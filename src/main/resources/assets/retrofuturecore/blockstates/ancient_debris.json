@@ -1,0 +1,10 @@
+{
+ "variants": {
+  "normal": {
+   "model": "retrofuturecore:modern/ancient_debris"
+  },
+  "inventory": {
+   "model": "retrofuturecore:modern/ancient_debris"
+  }
+ }
+}

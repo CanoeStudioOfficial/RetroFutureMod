@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "retrofuturetrailsandtales:jungle_hanging_sign"
+    },
+    "facing=south": {
+      "model": "retrofuturetrailsandtales:jungle_hanging_sign"
+    },
+    "facing=west": {
+      "model": "retrofuturetrailsandtales:jungle_hanging_sign"
+    },
+    "facing=east": {
+      "model": "retrofuturetrailsandtales:jungle_hanging_sign"
+    }
+  }
+}

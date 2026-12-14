@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "tip=true": {
+      "model": "retrofuturetrickytrials:pale_hanging_moss_tip"
+    },
+    "tip=false": {
+      "model": "retrofuturetrickytrials:pale_hanging_moss"
+    }
+  }
+}

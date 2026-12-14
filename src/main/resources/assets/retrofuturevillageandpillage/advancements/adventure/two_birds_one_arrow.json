@@ -1,0 +1,31 @@
+{
+  "conditions": [
+    {
+      "type": "retrofuturevillageandpillage:crossbow"
+    }
+  ],
+  "parent": "retrofuturevillageandpillage:adventure/ol_betsy",
+  "display": {
+    "icon": {
+      "item": "retrofuturevillageandpillage:crossbow"
+    },
+    "title": {
+      "translate": "advancements.retrofuturevillageandpillage.two_birds_one_arrow.title"
+    },
+    "description": {
+      "translate": "advancements.retrofuturevillageandpillage.two_birds_one_arrow.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "two_birds_one_arrow": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "rewards": {
+    "experience": 65
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "values": [
+    {
+      "id": "retrofuturebuzzybees:honeycomb_block",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:honeycomb_block",
+      "required": false
+    }
+  ]
+}

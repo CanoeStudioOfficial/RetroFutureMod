@@ -1,0 +1,35 @@
+{
+  "values": [
+    "#minecraft:signs",
+    "#minecraft:banners",
+    "#minecraft:pressure_plates",
+    "minecraft:redstone_torch[facing=up]",
+    "minecraft:torch[facing=up]",
+    "minecraft:tripwire",
+    "minecraft:unlit_redstone_torch[facing=up]",
+    {
+      "id": "retrofuturenetherupdate:soul_torch",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:soul_torch",
+      "required": false
+    },
+    {
+      "id": "retrofuturetrickytrials:copper_torch",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:copper_torch",
+      "required": false
+    },
+    {
+      "id": "retrofuturetrickytrials:cactus_flower",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:cactus_flower",
+      "required": false
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+ "parent": "retrofuturecore:block/modern/cube",
+ "textures": {
+  "down": "retrofuturecore:blocks/modern/birch_planks",
+  "east": "retrofuturecore:blocks/modern/fletching_table_side",
+  "north": "retrofuturecore:blocks/modern/fletching_table_front",
+  "particle": "retrofuturecore:blocks/modern/fletching_table_front",
+  "south": "retrofuturecore:blocks/modern/fletching_table_front",
+  "up": "retrofuturecore:blocks/modern/fletching_table_top",
+  "west": "retrofuturecore:blocks/modern/fletching_table_side"
+ }
+}

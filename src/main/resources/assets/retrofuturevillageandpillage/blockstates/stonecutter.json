@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "retrofuturevillageandpillage:stonecutter"
+    },
+    "facing=south": {
+      "model": "retrofuturevillageandpillage:stonecutter",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "retrofuturevillageandpillage:stonecutter",
+      "y": 270
+    },
+    "facing=east": {
+      "model": "retrofuturevillageandpillage:stonecutter",
+      "y": 90
+    }
+  }
+}

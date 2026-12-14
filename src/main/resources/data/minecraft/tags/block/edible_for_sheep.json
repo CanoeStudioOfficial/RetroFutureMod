@@ -1,0 +1,22 @@
+{
+  "values": [
+    "minecraft:tallgrass[type=fern]",
+    "minecraft:tallgrass[type=tall_grass]",
+    {
+      "id": "retrofuturetrickytrials:short_dry_grass",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:short_dry_grass",
+      "required": false
+    },
+    {
+      "id": "retrofuturetrickytrials:tall_dry_grass",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:tall_dry_grass",
+      "required": false
+    }
+  ]
+}

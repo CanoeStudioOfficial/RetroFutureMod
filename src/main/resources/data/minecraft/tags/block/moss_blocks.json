@@ -1,0 +1,20 @@
+{
+  "values": [
+    {
+      "id": "retrofuturelushcave:moss_block",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:moss_block",
+      "required": false
+    },
+    {
+      "id": "retrofuturetrickytrials:pale_moss_block",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:pale_moss_block",
+      "required": false
+    }
+  ]
+}

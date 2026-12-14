@@ -1,0 +1,7 @@
+{
+  "parent": "retrofuturelushcave:block/template_azalea",
+  "textures": {
+    "top": "retrofuturelushcave:block/flowering_azalea_top",
+    "side": "retrofuturelushcave:block/flowering_azalea_side"
+  }
+}

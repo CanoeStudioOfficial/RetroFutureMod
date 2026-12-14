@@ -1,0 +1,6 @@
+{
+  "parent": "retrofuturetrickytrials:block/template_torch_wall",
+  "textures": {
+    "torch": "retrofuturetrickytrials:block/copper_torch"
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "north": "true"
+      },
+      "apply": {
+        "model": "retrofuturetrickytrials:resin_clump"
+      }
+    },
+    {
+      "when": {
+        "east": "true"
+      },
+      "apply": {
+        "model": "retrofuturetrickytrials:resin_clump",
+        "uvlock": true,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "south": "true"
+      },
+      "apply": {
+        "model": "retrofuturetrickytrials:resin_clump",
+        "uvlock": true,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "west": "true"
+      },
+      "apply": {
+        "model": "retrofuturetrickytrials:resin_clump",
+        "uvlock": true,
+        "y": 270
+      }
+    },
+    {
+      "apply": {
+        "model": "retrofuturetrickytrials:resin_clump",
+        "uvlock": true,
+        "x": 90
+      }
+    }
+  ]
+}

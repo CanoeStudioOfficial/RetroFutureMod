@@ -1,0 +1,10 @@
+{
+ "variants": {
+  "normal": {
+   "model": "retrofuturecore:modern/cactus_flower"
+  },
+  "inventory": {
+   "model": "retrofuturecore:modern/cactus_flower"
+  }
+ }
+}

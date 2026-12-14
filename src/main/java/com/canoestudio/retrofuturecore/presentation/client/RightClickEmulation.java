@@ -1,0 +1,96 @@
+package com.canoestudio.retrofuturecore.presentation.client;
+
+import com.canoestudio.retrofuturecore.RetroFutureCore;
+import com.canoestudio.retrofuturecore.presentation.Presentation;
+
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiScreen;
+import net.minecraft.client.settings.KeyBinding;
+import net.minecraftforge.client.event.MouseEvent;
+import net.minecraftforge.fml.common.eventhandler.EventPriority;
+import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
+import net.minecraftforge.fml.relauncher.ReflectionHelper;
+import net.minecraftforge.fml.relauncher.Side;
+import net.minecraftforge.fml.relauncher.SideOnly;
+import org.lwjgl.input.Keyboard;
+import org.lwjgl.input.Mouse;
+
+import java.lang.reflect.Field;
+import java.lang.reflect.Method;
+
+@SideOnly(Side.CLIENT)
+public final class RightClickEmulation {
+
+    private static final int LEFT = 0;
+    private static final int RIGHT = 1;
+
+    private boolean held;
+    private static Field eventButton;
+    private static Field lastMouseEvent;
+    private static Method mouseClicked;
+    private static Method mouseReleased;
+    private static boolean failed;
+
+    public static volatile int emulated;
+
+    @SubscribeEvent(priority = EventPriority.HIGH)
+    public void onMouse(MouseEvent event) {
+        if (Mouse.getEventButton() != LEFT || failed) {
+            return;
+        }
+        boolean down = Mouse.getEventButtonState();
+        if (down) {
+            if (!on() || !(Keyboard.isKeyDown(Keyboard.KEY_LCONTROL) || Keyboard.isKeyDown(Keyboard.KEY_RCONTROL))) {
+                return;
+            }
+            this.held = true;
+            emulated++;
+        } else if (!this.held) {
+            return;
+        } else {
+            this.held = false;
+        }
+        event.setCanceled(true);
+        Minecraft mc = Minecraft.getMinecraft();
+        KeyBinding.setKeyBindState(RIGHT - 100, down);
+        if (mc.currentScreen == null) {
+            if (down) {
+                KeyBinding.onTick(RIGHT - 100);
+                if (!mc.inGameHasFocus) {
+                    mc.setIngameFocus();
+                }
+            }
+            return;
+        }
+        screen(mc.currentScreen, down);
+    }
+
+    private static boolean on() {
+        return Presentation.CTRL_CLICK_RIGHT_CLICK.isShown() && Presentation.CTRL_CLICK_RIGHT_CLICK.get();
+    }
+
+    private static void screen(GuiScreen gui, boolean down) {
+        try {
+            if (mouseClicked == null) {
+                eventButton = ReflectionHelper.findField(GuiScreen.class, "eventButton", "field_146287_f");
+                lastMouseEvent = ReflectionHelper.findField(GuiScreen.class, "lastMouseEvent", "field_146288_g");
+                mouseClicked = ReflectionHelper.findMethod(GuiScreen.class, "mouseClicked", "func_73864_a", int.class, int.class, int.class);
+                mouseReleased = ReflectionHelper.findMethod(GuiScreen.class, "mouseReleased", "func_146286_b", int.class, int.class, int.class);
+            }
+            Minecraft mc = Minecraft.getMinecraft();
+            int x = Mouse.getEventX() * gui.width / mc.displayWidth;
+            int y = gui.height - Mouse.getEventY() * gui.height / mc.displayHeight - 1;
+            if (down) {
+                eventButton.setInt(gui, RIGHT);
+                lastMouseEvent.setLong(gui, Minecraft.getSystemTime());
+                mouseClicked.invoke(gui, x, y, RIGHT);
+            } else {
+                eventButton.setInt(gui, -1);
+                mouseReleased.invoke(gui, x, y, RIGHT);
+            }
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            failed = true;
+            RetroFutureCore.LOGGER.error("Right Click Emulation: could not pass the click to {}; left clicks stay left clicks", gui.getClass().getName(), e);
+        }
+    }
+}

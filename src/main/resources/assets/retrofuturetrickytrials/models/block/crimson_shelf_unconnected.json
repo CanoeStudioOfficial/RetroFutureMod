@@ -1,0 +1,7 @@
+{
+  "parent": "retrofuturetrickytrials:block/template_shelf_unconnected",
+  "textures": {
+    "all": "retrofuturetrickytrials:block/crimson_shelf",
+    "particle": "retrofuturetrickytrials:block/stripped_crimson_stem"
+  }
+}

@@ -1,0 +1,6 @@
+{
+ "parent": "retrofuturecore:block/modern/template_hanging_lantern",
+ "textures": {
+  "lantern": "retrofuturecore:blocks/modern/weathered_copper_lantern"
+ }
+}

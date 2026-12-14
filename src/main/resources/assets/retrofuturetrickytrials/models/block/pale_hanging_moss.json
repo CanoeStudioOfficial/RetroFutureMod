@@ -1,0 +1,6 @@
+{
+  "parent": "block/cross",
+  "textures": {
+    "cross": "retrofuturetrickytrials:block/pale_hanging_moss"
+  }
+}

@@ -1,0 +1,13 @@
+{
+ "variants": {
+  "axis=x": {
+   "model": "retrofuturecore:modern/stripped_cherry_log_x"
+  },
+  "axis=y": {
+   "model": "retrofuturecore:modern/stripped_cherry_log_y"
+  },
+  "axis=z": {
+   "model": "retrofuturecore:modern/stripped_cherry_log_z"
+  }
+ }
+}

@@ -1,0 +1,17 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "retrofutureupdateaquatic:kelp_plant"
+      }
+    },
+    {
+      "when": {
+        "surface": "true"
+      },
+      "apply": {
+        "model": "retrofutureupdateaquatic:water_surface"
+      }
+    }
+  ]
+}

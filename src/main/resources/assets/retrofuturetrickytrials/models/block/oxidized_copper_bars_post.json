@@ -1,0 +1,7 @@
+{
+  "parent": "retrofuturetrickytrials:block/template_bars_post",
+  "textures": {
+    "bars": "retrofuturetrickytrials:block/oxidized_copper_bars",
+    "edge": "retrofuturetrickytrials:block/oxidized_copper_bars"
+  }
+}

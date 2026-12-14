@@ -1,0 +1,62 @@
+{
+  "values": [
+    "minecraft:double_wooden_slab",
+    "minecraft:wooden_slab",
+    {
+      "id": "retrofuturetrickytrials:pale_oak_slab",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:pale_oak_slab",
+      "required": false
+    },
+    {
+      "id": "retrofuturenetherupdate:crimson_slab",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:crimson_slab",
+      "required": false
+    },
+    {
+      "id": "retrofuturenetherupdate:warped_slab",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:warped_slab",
+      "required": false
+    },
+    {
+      "id": "retrofuturethewildupdate:mangrove_slab",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:mangrove_slab",
+      "required": false
+    },
+    {
+      "id": "retrofuturetrailsandtales:bamboo_slab",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:bamboo_slab",
+      "required": false
+    },
+    {
+      "id": "retrofuturetrailsandtales:cherry_slab",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:cherry_slab",
+      "required": false
+    },
+    {
+      "id": "retrofuturegamedrops:poplar_slab",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:poplar_slab",
+      "required": false
+    }
+  ]
+}

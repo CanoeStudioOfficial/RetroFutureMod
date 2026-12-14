@@ -1,0 +1,10 @@
+{
+ "variants": {
+  "normal": {
+   "model": "retrofuturecore:modern/cracked_deepslate_tiles"
+  },
+  "inventory": {
+   "model": "retrofuturecore:modern/cracked_deepslate_tiles"
+  }
+ }
+}

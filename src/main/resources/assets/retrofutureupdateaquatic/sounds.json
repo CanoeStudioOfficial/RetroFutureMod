@@ -1,0 +1,1450 @@
+{
+  "music.under_water": {
+    "category": "music",
+    "sounds": [
+      {
+        "name": "retrofutureupdateaquatic:music/game/water/shuniji",
+        "stream": true,
+        "volume": 0.4
+      },
+      {
+        "name": "retrofutureupdateaquatic:music/game/water/dragon_fish",
+        "stream": true,
+        "volume": 0.4
+      },
+      {
+        "name": "retrofutureupdateaquatic:music/game/water/axolotl",
+        "stream": true,
+        "volume": 0.4
+      }
+    ]
+  },
+  "block.wet_grass.break": {
+    "sounds": [
+      {
+        "name": "retrofutureupdateaquatic:dig/wet_grass1",
+        "volume": 0.8
+      },
+      {
+        "name": "retrofutureupdateaquatic:dig/wet_grass2",
+        "volume": 0.8
+      },
+      {
+        "name": "retrofutureupdateaquatic:dig/wet_grass3",
+        "volume": 0.8
+      },
+      {
+        "name": "retrofutureupdateaquatic:dig/wet_grass4",
+        "volume": 0.8
+      }
+    ],
+    "subtitle": "subtitles.block.generic.break"
+  },
+  "block.wet_grass.step": {
+    "sounds": [
+      "retrofutureupdateaquatic:step/wet_grass1",
+      "retrofutureupdateaquatic:step/wet_grass2",
+      "retrofutureupdateaquatic:step/wet_grass3",
+      "retrofutureupdateaquatic:step/wet_grass4",
+      "retrofutureupdateaquatic:step/wet_grass5",
+      "retrofutureupdateaquatic:step/wet_grass6"
+    ],
+    "subtitle": "subtitles.block.generic.footsteps"
+  },
+  "block.wet_grass.place": {
+    "sounds": [
+      {
+        "name": "retrofutureupdateaquatic:dig/wet_grass1",
+        "volume": 0.8
+      },
+      {
+        "name": "retrofutureupdateaquatic:dig/wet_grass2",
+        "volume": 0.8
+      },
+      {
+        "name": "retrofutureupdateaquatic:dig/wet_grass3",
+        "volume": 0.8
+      },
+      {
+        "name": "retrofutureupdateaquatic:dig/wet_grass4",
+        "volume": 0.8
+      }
+    ],
+    "subtitle": "subtitles.block.generic.place"
+  },
+  "block.wet_grass.hit": {
+    "sounds": [
+      "retrofutureupdateaquatic:step/wet_grass1",
+      "retrofutureupdateaquatic:step/wet_grass2",
+      "retrofutureupdateaquatic:step/wet_grass3",
+      "retrofutureupdateaquatic:step/wet_grass4",
+      "retrofutureupdateaquatic:step/wet_grass5",
+      "retrofutureupdateaquatic:step/wet_grass6"
+    ],
+    "subtitle": "subtitles.block.generic.hit"
+  },
+  "block.wet_grass.fall": {
+    "sounds": [
+      "retrofutureupdateaquatic:step/wet_grass1",
+      "retrofutureupdateaquatic:step/wet_grass2",
+      "retrofutureupdateaquatic:step/wet_grass3",
+      "retrofutureupdateaquatic:step/wet_grass4",
+      "retrofutureupdateaquatic:step/wet_grass5",
+      "retrofutureupdateaquatic:step/wet_grass6"
+    ]
+  },
+  "block.coral_block.break": {
+    "sounds": [
+      "retrofuturecore:shared/dig/coral1",
+      "retrofuturecore:shared/dig/coral2",
+      "retrofuturecore:shared/dig/coral3",
+      "retrofuturecore:shared/dig/coral4"
+    ],
+    "subtitle": "subtitles.block.generic.break"
+  },
+  "block.coral_block.step": {
+    "sounds": [
+      "retrofuturecore:shared/step/coral1",
+      "retrofuturecore:shared/step/coral2",
+      "retrofuturecore:shared/step/coral3",
+      "retrofuturecore:shared/step/coral4",
+      "retrofuturecore:shared/step/coral5",
+      "retrofuturecore:shared/step/coral6"
+    ],
+    "subtitle": "subtitles.block.generic.footsteps"
+  },
+  "block.coral_block.place": {
+    "sounds": [
+      "retrofuturecore:shared/dig/coral1",
+      "retrofuturecore:shared/dig/coral2",
+      "retrofuturecore:shared/dig/coral3",
+      "retrofuturecore:shared/dig/coral4"
+    ],
+    "subtitle": "subtitles.block.generic.place"
+  },
+  "block.coral_block.hit": {
+    "sounds": [
+      "retrofuturecore:shared/step/coral1",
+      "retrofuturecore:shared/step/coral2",
+      "retrofuturecore:shared/step/coral3",
+      "retrofuturecore:shared/step/coral4",
+      "retrofuturecore:shared/step/coral5",
+      "retrofuturecore:shared/step/coral6"
+    ],
+    "subtitle": "subtitles.block.generic.hit"
+  },
+  "block.coral_block.fall": {
+    "sounds": [
+      "retrofuturecore:shared/step/coral1",
+      "retrofuturecore:shared/step/coral2",
+      "retrofuturecore:shared/step/coral3",
+      "retrofuturecore:shared/step/coral4",
+      "retrofuturecore:shared/step/coral5",
+      "retrofuturecore:shared/step/coral6"
+    ]
+  },
+  "entity.cod.ambient": {
+    "sounds": []
+  },
+  "entity.cod.death": {
+    "sounds": [
+      "retrofutureupdateaquatic:entity/fish/hurt1",
+      "retrofutureupdateaquatic:entity/fish/hurt2",
+      "retrofutureupdateaquatic:entity/fish/hurt3",
+      "retrofutureupdateaquatic:entity/fish/hurt4"
+    ],
+    "subtitle": "subtitles.retrofutureupdateaquatic.entity.cod.death"
+  },
+  "entity.cod.flop": {
+    "sounds": [
+      {
+        "name": "retrofutureupdateaquatic:entity/fish/flop1",
+        "volume": 0.3
+      },
+      {
+        "name": "retrofutureupdateaquatic:entity/fish/flop2",
+        "volume": 0.3
+      },
+      {
+        "name": "retrofutureupdateaquatic:entity/fish/flop3",
+        "volume": 0.3
+      },
+      {
+        "name": "retrofutureupdateaquatic:entity/fish/flop4",
+        "volume": 0.3
+      }
+    ],
+    "subtitle": "subtitles.retrofutureupdateaquatic.entity.cod.flop"
+  },
+  "entity.cod.hurt": {
+    "sounds": [
+      "retrofutureupdateaquatic:entity/fish/hurt1",
+      "retrofutureupdateaquatic:entity/fish/hurt2",
+      "retrofutureupdateaquatic:entity/fish/hurt3",
+      "retrofutureupdateaquatic:entity/fish/hurt4"
+    ],
+    "subtitle": "subtitles.retrofutureupdateaquatic.entity.cod.hurt"
+  },
+  "entity.salmon.ambient": {
+    "sounds": []
+  },
+  "entity.salmon.death": {
+    "sounds": [
+      {
+        "name": "retrofutureupdateaquatic:entity/fish/hurt1",
+        "pitch": 0.8
+      },
+      {
+        "name": "retrofutureupdateaquatic:entity/fish/hurt2",
+        "pitch": 0.8
+      },
+      {
+        "name": "retrofutureupdateaquatic:entity/fish/hurt3",
+        "pitch": 0.8
+      },
+      {
+        "name": "retrofutureupdateaquatic:entity/fish/hurt4",
+        "pitch": 0.8
+      }
+    ],
+    "subtitle": "subtitles.retrofutureupdateaquatic.entity.salmon.death"
+  },
+  "entity.salmon.flop": {
+    "sounds": [
+      {
+        "name": "retrofutureupdateaquatic:entity/fish/flop1",
+        "pitch": 0.8,
+        "volume": 0.3
+      },
+      {
+        "name": "retrofutureupdateaquatic:entity/fish/flop2",
+        "pitch": 0.8,
+        "volume": 0.3
+      },
+      {
+        "name": "retrofutureupdateaquatic:entity/fish/flop3",
+        "pitch": 0.8,
+        "volume": 0.3
+      },
+      {
+        "name": "retrofutureupdateaquatic:entity/fish/flop4",
+        "pitch": 0.8,
+        "volume": 0.3
+      }
+    ],
+    "subtitle": "subtitles.retrofutureupdateaquatic.entity.salmon.flop"
+  },
+  "entity.salmon.hurt": {
+    "sounds": [
+      {
+        "name": "retrofutureupdateaquatic:entity/fish/hurt1",
+        "pitch": 0.8
+      },
+      {
+        "name": "retrofutureupdateaquatic:entity/fish/hurt2",
+        "pitch": 0.8
+      },
+      {
+        "name": "retrofutureupdateaquatic:entity/fish/hurt3",
+        "pitch": 0.8
+      },
+      {
+        "name": "retrofutureupdateaquatic:entity/fish/hurt4",
+        "pitch": 0.8
+      }
+    ],
+    "subtitle": "subtitles.retrofutureupdateaquatic.entity.salmon.hurt"
+  },
+  "entity.puffer_fish.ambient": {
+    "sounds": []
+  },
+  "entity.puffer_fish.blow_out": {
+    "sounds": [
+      {
+        "name": "retrofutureupdateaquatic:entity/pufferfish/blow_out1",
+        "volume": 0.7
+      },
+      {
+        "name": "retrofutureupdateaquatic:entity/pufferfish/blow_out2",
+        "volume": 0.7
+      }
+    ],
+    "subtitle": "subtitles.retrofutureupdateaquatic.entity.puffer_fish.blow_out"
+  },
+  "entity.puffer_fish.blow_up": {
+    "sounds": [
+      {
+        "name": "retrofutureupdateaquatic:entity/pufferfish/blow_up1",
+        "volume": 0.45
+      },
+      {
+        "name": "retrofutureupdateaquatic:entity/pufferfish/blow_up2",
+        "volume": 0.45
+      }
+    ],
+    "subtitle": "subtitles.retrofutureupdateaquatic.entity.puffer_fish.blow_up"
+  },
+  "entity.puffer_fish.death": {
+    "sounds": [
+      "retrofutureupdateaquatic:entity/pufferfish/death1",
+      "retrofutureupdateaquatic:entity/pufferfish/death2"
+    ],
+    "subtitle": "subtitles.retrofutureupdateaquatic.entity.puffer_fish.death"
+  },
+  "entity.puffer_fish.flop": {
+    "sounds": [
+      {
+        "name": "retrofutureupdateaquatic:entity/pufferfish/flop1",
+        "volume": 0.3
+      },
+      {
+        "name": "retrofutureupdateaquatic:entity/pufferfish/flop2",
+        "volume": 0.3
+      },
+      {
+        "name": "retrofutureupdateaquatic:entity/pufferfish/flop3",
+        "volume": 0.3
+      },
+      {
+        "name": "retrofutureupdateaquatic:entity/pufferfish/flop4",
+        "volume": 0.3
+      }
+    ],
+    "subtitle": "subtitles.retrofutureupdateaquatic.entity.puffer_fish.flop"
+  },
+  "entity.puffer_fish.hurt": {
+    "sounds": [
+      "retrofutureupdateaquatic:entity/pufferfish/hurt1",
+      "retrofutureupdateaquatic:entity/pufferfish/hurt2"
+    ],
+    "subtitle": "subtitles.retrofutureupdateaquatic.entity.puffer_fish.hurt"
+  },
+  "entity.puffer_fish.sting": {
+    "sounds": [
+      "retrofutureupdateaquatic:entity/pufferfish/sting1",
+      "retrofutureupdateaquatic:entity/pufferfish/sting2"
+    ],
+    "subtitle": "subtitles.retrofutureupdateaquatic.entity.puffer_fish.sting"
+  },
+  "entity.tropical_fish.ambient": {
+    "sounds": []
+  },
+  "entity.tropical_fish.death": {
+    "sounds": [
+      {
+        "name": "retrofutureupdateaquatic:entity/fish/hurt1",
+        "pitch": 0.8
+      },
+      {
+        "name": "retrofutureupdateaquatic:entity/fish/hurt2",
+        "pitch": 0.8
+      },
+      {
+        "name": "retrofutureupdateaquatic:entity/fish/hurt3",
+        "pitch": 0.8
+      },
+      {
+        "name": "retrofutureupdateaquatic:entity/fish/hurt4",
+        "pitch": 0.8
+      }
+    ],
+    "subtitle": "subtitles.retrofutureupdateaquatic.entity.tropical_fish.death"
+  },
+  "entity.tropical_fish.flop": {
+    "sounds": [
+      {
+        "name": "retrofutureupdateaquatic:entity/fish/flop1",
+        "volume": 0.3
+      },
+      {
+        "name": "retrofutureupdateaquatic:entity/fish/flop2",
+        "volume": 0.3
+      },
+      {
+        "name": "retrofutureupdateaquatic:entity/fish/flop3",
+        "volume": 0.3
+      },
+      {
+        "name": "retrofutureupdateaquatic:entity/fish/flop4",
+        "volume": 0.3
+      }
+    ],
+    "subtitle": "subtitles.retrofutureupdateaquatic.entity.tropical_fish.flop"
+  },
+  "entity.tropical_fish.hurt": {
+    "sounds": [
+      "retrofutureupdateaquatic:entity/fish/hurt1",
+      "retrofutureupdateaquatic:entity/fish/hurt2",
+      "retrofutureupdateaquatic:entity/fish/hurt3",
+      "retrofutureupdateaquatic:entity/fish/hurt4"
+    ],
+    "subtitle": "subtitles.retrofutureupdateaquatic.entity.tropical_fish.hurt"
+  },
+  "entity.fish.swim": {
+    "sounds": [
+      "retrofutureupdateaquatic:entity/fish/swim1",
+      "retrofutureupdateaquatic:entity/fish/swim2",
+      "retrofutureupdateaquatic:entity/fish/swim3",
+      "retrofutureupdateaquatic:entity/fish/swim4",
+      "retrofuturecore:shared/entity/fish/swim5",
+      "retrofuturecore:shared/entity/fish/swim6",
+      "retrofuturecore:shared/entity/fish/swim7"
+    ]
+  },
+  "item.bucket.fill_fish": {
+    "sounds": [
+      "retrofutureupdateaquatic:item/bucket/fill_fish1",
+      "retrofutureupdateaquatic:item/bucket/fill_fish2",
+      "retrofutureupdateaquatic:item/bucket/fill_fish3"
+    ],
+    "subtitle": "subtitles.retrofutureupdateaquatic.item.bucket.fill_fish"
+  },
+  "item.bucket.empty_fish": {
+    "sounds": [
+      "retrofuturecore:shared/item/bucket/empty_fish1",
+      "retrofuturecore:shared/item/bucket/empty_fish2",
+      "retrofuturecore:shared/item/bucket/empty_fish3"
+    ],
+    "subtitle": "subtitles.item.bucket.empty"
+  },
+  "entity.turtle.ambient_land": {
+    "sounds": [
+      {
+        "name": "retrofutureupdateaquatic:mob/turtle/idle1",
+        "volume": 0.8
+      },
+      {
+        "name": "retrofutureupdateaquatic:mob/turtle/idle2",
+        "volume": 0.7
+      },
+      {
+        "name": "retrofutureupdateaquatic:mob/turtle/idle3",
+        "volume": 0.8
+      }
+    ],
+    "subtitle": "subtitles.retrofutureupdateaquatic.entity.turtle.ambient_land"
+  },
+  "entity.turtle.death": {
+    "sounds": [
+      "retrofutureupdateaquatic:mob/turtle/death1",
+      "retrofutureupdateaquatic:mob/turtle/death2",
+      "retrofutureupdateaquatic:mob/turtle/death3"
+    ],
+    "subtitle": "subtitles.retrofutureupdateaquatic.entity.turtle.death"
+  },
+  "entity.turtle.death_baby": {
+    "sounds": [
+      "retrofutureupdateaquatic:mob/turtle/baby/death1",
+      "retrofutureupdateaquatic:mob/turtle/baby/death2"
+    ],
+    "subtitle": "subtitles.retrofutureupdateaquatic.entity.turtle.death_baby"
+  },
+  "entity.turtle.egg_break": {
+    "sounds": [
+      "retrofuturecore:shared/mob/turtle/egg/egg_break1",
+      "retrofuturecore:shared/mob/turtle/egg/egg_break2"
+    ],
+    "subtitle": "subtitles.retrofutureupdateaquatic.entity.turtle.egg_break"
+  },
+  "entity.turtle.egg_crack": {
+    "sounds": [
+      "retrofuturecore:shared/mob/turtle/egg/egg_crack1",
+      "retrofuturecore:shared/mob/turtle/egg/egg_crack2",
+      "retrofuturecore:shared/mob/turtle/egg/egg_crack3",
+      "retrofuturecore:shared/mob/turtle/egg/egg_crack4",
+      "retrofuturecore:shared/mob/turtle/egg/egg_crack5"
+    ],
+    "subtitle": "subtitles.retrofutureupdateaquatic.entity.turtle.egg_crack"
+  },
+  "entity.turtle.egg_hatch": {
+    "sounds": [
+      "retrofutureupdateaquatic:mob/turtle/baby/egg_hatched1",
+      "retrofutureupdateaquatic:mob/turtle/baby/egg_hatched2",
+      "retrofutureupdateaquatic:mob/turtle/baby/egg_hatched3"
+    ],
+    "subtitle": "subtitles.retrofutureupdateaquatic.entity.turtle.egg_hatch"
+  },
+  "entity.turtle.hurt": {
+    "sounds": [
+      "retrofutureupdateaquatic:mob/turtle/hurt1",
+      "retrofutureupdateaquatic:mob/turtle/hurt2",
+      "retrofutureupdateaquatic:mob/turtle/hurt3",
+      "retrofutureupdateaquatic:mob/turtle/hurt4",
+      "retrofutureupdateaquatic:mob/turtle/hurt5"
+    ],
+    "subtitle": "subtitles.retrofutureupdateaquatic.entity.turtle.hurt"
+  },
+  "entity.turtle.hurt_baby": {
+    "sounds": [
+      "retrofutureupdateaquatic:mob/turtle/baby/hurt1",
+      "retrofutureupdateaquatic:mob/turtle/baby/hurt2"
+    ],
+    "subtitle": "subtitles.retrofutureupdateaquatic.entity.turtle.hurt_baby"
+  },
+  "entity.turtle.lay_egg": {
+    "sounds": [
+      "retrofutureupdateaquatic:mob/turtle/egg/drop_egg1",
+      "retrofutureupdateaquatic:mob/turtle/egg/drop_egg2"
+    ],
+    "subtitle": "subtitles.retrofutureupdateaquatic.entity.turtle.lay_egg"
+  },
+  "entity.turtle.shamble": {
+    "sounds": [
+      "retrofutureupdateaquatic:mob/turtle/walk1",
+      "retrofutureupdateaquatic:mob/turtle/walk2",
+      "retrofutureupdateaquatic:mob/turtle/walk3",
+      "retrofutureupdateaquatic:mob/turtle/walk4",
+      "retrofutureupdateaquatic:mob/turtle/walk5"
+    ],
+    "subtitle": "subtitles.retrofutureupdateaquatic.entity.turtle.shamble"
+  },
+  "entity.turtle.shamble_baby": {
+    "sounds": [
+      "retrofutureupdateaquatic:mob/turtle/baby/shamble1",
+      "retrofutureupdateaquatic:mob/turtle/baby/shamble2",
+      "retrofutureupdateaquatic:mob/turtle/baby/shamble3",
+      "retrofutureupdateaquatic:mob/turtle/baby/shamble4"
+    ],
+    "subtitle": "subtitles.retrofutureupdateaquatic.entity.turtle.shamble_baby"
+  },
+  "entity.turtle.swim": {
+    "sounds": [
+      {
+        "name": "retrofutureupdateaquatic:mob/turtle/swim/swim1",
+        "volume": 0.6
+      },
+      {
+        "name": "retrofutureupdateaquatic:mob/turtle/swim/swim2",
+        "volume": 0.3
+      },
+      {
+        "name": "retrofutureupdateaquatic:mob/turtle/swim/swim3",
+        "volume": 0.2
+      },
+      {
+        "name": "retrofutureupdateaquatic:mob/turtle/swim/swim4",
+        "volume": 0.6
+      },
+      {
+        "name": "retrofutureupdateaquatic:mob/turtle/swim/swim5",
+        "volume": 0.3
+      }
+    ],
+    "subtitle": "subtitles.retrofutureupdateaquatic.entity.turtle.swim"
+  },
+  "entity.zombie.destroy_egg": {
+    "sounds": [
+      "retrofutureupdateaquatic:mob/turtle/egg/jump_egg1",
+      "retrofutureupdateaquatic:mob/turtle/egg/jump_egg2",
+      "retrofutureupdateaquatic:mob/turtle/egg/jump_egg3",
+      "retrofutureupdateaquatic:mob/turtle/egg/jump_egg4"
+    ],
+    "subtitle": "subtitles.retrofutureupdateaquatic.entity.zombie.destroy_egg"
+  },
+  "item.armor.equip_turtle": {
+    "sounds": [
+      "retrofutureupdateaquatic:mob/turtle/armor",
+      {
+        "name": "retrofutureupdateaquatic:mob/turtle/armor",
+        "pitch": 0.85
+      },
+      {
+        "name": "retrofutureupdateaquatic:mob/turtle/armor",
+        "pitch": 1.1
+      }
+    ],
+    "subtitle": "subtitles.retrofutureupdateaquatic.item.armor.equip_turtle"
+  },
+  "entity.dolphin.ambient": {
+    "sounds": [
+      "retrofutureupdateaquatic:mob/dolphin/blowhole1",
+      "retrofutureupdateaquatic:mob/dolphin/blowhole2",
+      "retrofutureupdateaquatic:mob/dolphin/idle1",
+      "retrofutureupdateaquatic:mob/dolphin/idle2",
+      "retrofutureupdateaquatic:mob/dolphin/idle3",
+      "retrofutureupdateaquatic:mob/dolphin/idle4",
+      "retrofutureupdateaquatic:mob/dolphin/idle5",
+      "retrofutureupdateaquatic:mob/dolphin/idle6"
+    ],
+    "subtitle": "subtitles.retrofutureupdateaquatic.entity.dolphin.ambient"
+  },
+  "entity.dolphin.ambient_water": {
+    "sounds": [
+      {
+        "name": "retrofutureupdateaquatic:mob/dolphin/idle_water1",
+        "volume": 0.8
+      },
+      "retrofutureupdateaquatic:mob/dolphin/idle_water2",
+      "retrofutureupdateaquatic:mob/dolphin/idle_water3",
+      "retrofutureupdateaquatic:mob/dolphin/idle_water4",
+      "retrofutureupdateaquatic:mob/dolphin/idle_water5",
+      "retrofutureupdateaquatic:mob/dolphin/idle_water6",
+      {
+        "name": "retrofutureupdateaquatic:mob/dolphin/idle_water7",
+        "volume": 0.75
+      },
+      {
+        "name": "retrofutureupdateaquatic:mob/dolphin/idle_water8",
+        "volume": 0.75
+      },
+      "retrofutureupdateaquatic:mob/dolphin/idle_water9",
+      {
+        "name": "retrofutureupdateaquatic:mob/dolphin/idle_water10",
+        "volume": 0.8
+      }
+    ],
+    "subtitle": "subtitles.retrofutureupdateaquatic.entity.dolphin.ambient_water"
+  },
+  "entity.dolphin.attack": {
+    "sounds": [
+      "retrofutureupdateaquatic:mob/dolphin/attack1",
+      "retrofutureupdateaquatic:mob/dolphin/attack2",
+      "retrofutureupdateaquatic:mob/dolphin/attack3"
+    ],
+    "subtitle": "subtitles.retrofutureupdateaquatic.entity.dolphin.attack"
+  },
+  "entity.dolphin.death": {
+    "sounds": [
+      "retrofutureupdateaquatic:mob/dolphin/death1",
+      "retrofutureupdateaquatic:mob/dolphin/death2"
+    ],
+    "subtitle": "subtitles.retrofutureupdateaquatic.entity.dolphin.death"
+  },
+  "entity.dolphin.eat": {
+    "sounds": [
+      {
+        "name": "retrofutureupdateaquatic:mob/dolphin/eat1",
+        "volume": 0.75
+      },
+      {
+        "name": "retrofutureupdateaquatic:mob/dolphin/eat2",
+        "volume": 0.75
+      },
+      {
+        "name": "retrofutureupdateaquatic:mob/dolphin/eat3",
+        "volume": 0.75
+      }
+    ],
+    "subtitle": "subtitles.retrofutureupdateaquatic.entity.dolphin.eat"
+  },
+  "entity.dolphin.hurt": {
+    "sounds": [
+      "retrofutureupdateaquatic:mob/dolphin/hurt1",
+      "retrofutureupdateaquatic:mob/dolphin/hurt2",
+      "retrofutureupdateaquatic:mob/dolphin/hurt3"
+    ],
+    "subtitle": "subtitles.retrofutureupdateaquatic.entity.dolphin.hurt"
+  },
+  "entity.dolphin.jump": {
+    "sounds": [
+      {
+        "name": "retrofutureupdateaquatic:mob/dolphin/jump1",
+        "volume": 0.75
+      },
+      {
+        "name": "retrofutureupdateaquatic:mob/dolphin/jump2",
+        "volume": 0.75
+      },
+      {
+        "name": "retrofutureupdateaquatic:mob/dolphin/jump3",
+        "volume": 0.75
+      }
+    ],
+    "subtitle": "subtitles.retrofutureupdateaquatic.entity.dolphin.jump"
+  },
+  "entity.dolphin.play": {
+    "sounds": [
+      "retrofutureupdateaquatic:mob/dolphin/play1",
+      "retrofutureupdateaquatic:mob/dolphin/play2"
+    ],
+    "subtitle": "subtitles.retrofutureupdateaquatic.entity.dolphin.play"
+  },
+  "entity.dolphin.splash": {
+    "sounds": [
+      "retrofuturecore:shared/mob/dolphin/splash1",
+      "retrofuturecore:shared/mob/dolphin/splash2",
+      "retrofuturecore:shared/mob/dolphin/splash3"
+    ],
+    "subtitle": "subtitles.retrofutureupdateaquatic.entity.dolphin.splash"
+  },
+  "entity.dolphin.swim": {
+    "sounds": [
+      "retrofuturecore:shared/entity/fish/swim5",
+      "retrofuturecore:shared/entity/fish/swim6",
+      "retrofuturecore:shared/entity/fish/swim7",
+      "retrofuturecore:shared/mob/dolphin/swim1",
+      "retrofuturecore:shared/mob/dolphin/swim2",
+      "retrofuturecore:shared/mob/dolphin/swim3",
+      "retrofuturecore:shared/mob/dolphin/swim4"
+    ],
+    "subtitle": "subtitles.retrofutureupdateaquatic.entity.dolphin.swim"
+  },
+  "entity.phantom.ambient": {
+    "sounds": [
+      {
+        "name": "retrofutureupdateaquatic:mob/phantom/idle1",
+        "volume": 0.8
+      },
+      {
+        "name": "retrofutureupdateaquatic:mob/phantom/idle2",
+        "volume": 0.8
+      },
+      {
+        "name": "retrofutureupdateaquatic:mob/phantom/idle3",
+        "volume": 0.8
+      },
+      {
+        "name": "retrofutureupdateaquatic:mob/phantom/idle4",
+        "volume": 0.8
+      },
+      {
+        "name": "retrofutureupdateaquatic:mob/phantom/idle5",
+        "volume": 0.8
+      }
+    ],
+    "subtitle": "subtitles.retrofutureupdateaquatic.entity.phantom.ambient"
+  },
+  "entity.phantom.bite": {
+    "sounds": [
+      "retrofutureupdateaquatic:mob/phantom/bite1",
+      "retrofutureupdateaquatic:mob/phantom/bite2"
+    ],
+    "subtitle": "subtitles.retrofutureupdateaquatic.entity.phantom.bite"
+  },
+  "entity.phantom.death": {
+    "sounds": [
+      "retrofutureupdateaquatic:mob/phantom/death1",
+      "retrofutureupdateaquatic:mob/phantom/death2",
+      "retrofutureupdateaquatic:mob/phantom/death3"
+    ],
+    "subtitle": "subtitles.retrofutureupdateaquatic.entity.phantom.death"
+  },
+  "entity.phantom.flap": {
+    "sounds": [
+      {
+        "name": "retrofutureupdateaquatic:mob/phantom/flap1",
+        "volume": 0.9
+      },
+      {
+        "name": "retrofutureupdateaquatic:mob/phantom/flap2",
+        "volume": 0.9
+      },
+      {
+        "name": "retrofutureupdateaquatic:mob/phantom/flap3",
+        "volume": 0.9
+      },
+      {
+        "name": "retrofutureupdateaquatic:mob/phantom/flap4",
+        "volume": 0.9
+      },
+      {
+        "name": "retrofutureupdateaquatic:mob/phantom/flap5",
+        "volume": 0.9
+      },
+      {
+        "name": "retrofutureupdateaquatic:mob/phantom/flap6",
+        "volume": 0.9
+      }
+    ],
+    "subtitle": "subtitles.retrofutureupdateaquatic.entity.phantom.flap"
+  },
+  "entity.phantom.hurt": {
+    "sounds": [
+      {
+        "name": "retrofutureupdateaquatic:mob/phantom/hurt1",
+        "volume": 0.75
+      },
+      {
+        "name": "retrofutureupdateaquatic:mob/phantom/hurt2",
+        "volume": 0.75
+      },
+      {
+        "name": "retrofutureupdateaquatic:mob/phantom/hurt3",
+        "volume": 0.75
+      }
+    ],
+    "subtitle": "subtitles.retrofutureupdateaquatic.entity.phantom.hurt"
+  },
+  "entity.phantom.swoop": {
+    "sounds": [
+      {
+        "name": "retrofutureupdateaquatic:mob/phantom/swoop1",
+        "volume": 0.7
+      },
+      {
+        "name": "retrofutureupdateaquatic:mob/phantom/swoop2",
+        "volume": 0.7
+      },
+      {
+        "name": "retrofutureupdateaquatic:mob/phantom/swoop3",
+        "volume": 0.7
+      },
+      {
+        "name": "retrofutureupdateaquatic:mob/phantom/swoop4",
+        "volume": 0.7
+      }
+    ],
+    "subtitle": "subtitles.retrofutureupdateaquatic.entity.phantom.swoop"
+  },
+  "item.trident.hit": {
+    "sounds": [
+      "retrofutureupdateaquatic:item/trident/pierce1",
+      "retrofutureupdateaquatic:item/trident/pierce2",
+      "retrofutureupdateaquatic:item/trident/pierce3"
+    ],
+    "subtitle": "subtitles.retrofutureupdateaquatic.item.trident.hit"
+  },
+  "item.trident.hit_ground": {
+    "sounds": [
+      {
+        "name": "retrofutureupdateaquatic:item/trident/ground_impact1",
+        "volume": 0.9
+      },
+      {
+        "name": "retrofutureupdateaquatic:item/trident/ground_impact2",
+        "volume": 0.9
+      },
+      {
+        "name": "retrofutureupdateaquatic:item/trident/ground_impact3",
+        "volume": 0.9
+      },
+      {
+        "name": "retrofutureupdateaquatic:item/trident/ground_impact4",
+        "volume": 0.9
+      }
+    ],
+    "subtitle": "subtitles.retrofutureupdateaquatic.item.trident.hit_ground"
+  },
+  "item.trident.return": {
+    "sounds": [
+      {
+        "name": "retrofutureupdateaquatic:item/trident/return1",
+        "volume": 0.8
+      },
+      {
+        "name": "retrofutureupdateaquatic:item/trident/return2",
+        "volume": 0.8
+      },
+      {
+        "name": "retrofutureupdateaquatic:item/trident/return2",
+        "pitch": 0.8,
+        "volume": 0.8
+      },
+      {
+        "name": "retrofutureupdateaquatic:item/trident/return2",
+        "pitch": 1.2,
+        "volume": 0.8
+      },
+      {
+        "name": "retrofutureupdateaquatic:item/trident/return2",
+        "pitch": 1.2,
+        "volume": 0.8
+      },
+      {
+        "name": "retrofutureupdateaquatic:item/trident/return3",
+        "volume": 0.8
+      },
+      {
+        "name": "retrofutureupdateaquatic:item/trident/return3",
+        "pitch": 0.8,
+        "volume": 0.8
+      },
+      {
+        "name": "retrofutureupdateaquatic:item/trident/return3",
+        "pitch": 0.8,
+        "volume": 0.8
+      },
+      {
+        "name": "retrofutureupdateaquatic:item/trident/return3",
+        "pitch": 1.2,
+        "volume": 0.8
+      }
+    ],
+    "subtitle": "subtitles.retrofutureupdateaquatic.item.trident.return"
+  },
+  "item.trident.riptide_1": {
+    "sounds": [
+      "retrofutureupdateaquatic:item/trident/riptide1"
+    ],
+    "subtitle": "subtitles.retrofutureupdateaquatic.item.trident.riptide"
+  },
+  "item.trident.riptide_2": {
+    "sounds": [
+      "retrofutureupdateaquatic:item/trident/riptide2"
+    ],
+    "subtitle": "subtitles.retrofutureupdateaquatic.item.trident.riptide"
+  },
+  "item.trident.riptide_3": {
+    "sounds": [
+      "retrofutureupdateaquatic:item/trident/riptide3"
+    ],
+    "subtitle": "subtitles.retrofutureupdateaquatic.item.trident.riptide"
+  },
+  "item.trident.throw": {
+    "sounds": [
+      "retrofutureupdateaquatic:item/trident/throw1",
+      "retrofutureupdateaquatic:item/trident/throw2"
+    ],
+    "subtitle": "subtitles.retrofutureupdateaquatic.item.trident.throw"
+  },
+  "item.trident.thunder": {
+    "sounds": [
+      "retrofutureupdateaquatic:item/trident/thunder1",
+      "retrofutureupdateaquatic:item/trident/thunder2"
+    ],
+    "subtitle": "subtitles.retrofutureupdateaquatic.item.trident.thunder"
+  },
+  "entity.drowned.ambient": {
+    "sounds": [
+      {
+        "name": "retrofutureupdateaquatic:mob/drowned/idle1",
+        "volume": 0.9
+      },
+      {
+        "name": "retrofutureupdateaquatic:mob/drowned/idle2",
+        "volume": 0.9
+      },
+      {
+        "name": "retrofutureupdateaquatic:mob/drowned/idle3",
+        "volume": 0.9
+      },
+      {
+        "name": "retrofutureupdateaquatic:mob/drowned/idle4",
+        "volume": 0.9
+      },
+      {
+        "name": "retrofutureupdateaquatic:mob/drowned/idle5",
+        "volume": 0.9
+      }
+    ],
+    "subtitle": "subtitles.retrofutureupdateaquatic.entity.drowned.ambient"
+  },
+  "entity.drowned.ambient_water": {
+    "sounds": [
+      {
+        "name": "retrofutureupdateaquatic:mob/drowned/water/idle1",
+        "volume": 0.9
+      },
+      {
+        "name": "retrofutureupdateaquatic:mob/drowned/water/idle2",
+        "volume": 0.9
+      },
+      {
+        "name": "retrofutureupdateaquatic:mob/drowned/water/idle3",
+        "volume": 0.9
+      },
+      {
+        "name": "retrofutureupdateaquatic:mob/drowned/water/idle4",
+        "volume": 0.9
+      }
+    ],
+    "subtitle": "subtitles.retrofutureupdateaquatic.entity.drowned.ambient_water"
+  },
+  "entity.drowned.death": {
+    "sounds": [
+      {
+        "name": "retrofutureupdateaquatic:mob/drowned/death1",
+        "volume": 0.9
+      },
+      {
+        "name": "retrofutureupdateaquatic:mob/drowned/death2",
+        "volume": 0.9
+      }
+    ],
+    "subtitle": "subtitles.retrofutureupdateaquatic.entity.drowned.death"
+  },
+  "entity.drowned.death_water": {
+    "sounds": [
+      {
+        "name": "retrofutureupdateaquatic:mob/drowned/water/death1",
+        "volume": 0.9
+      },
+      {
+        "name": "retrofutureupdateaquatic:mob/drowned/water/death2",
+        "volume": 0.9
+      }
+    ],
+    "subtitle": "subtitles.retrofutureupdateaquatic.entity.drowned.death"
+  },
+  "entity.drowned.hurt": {
+    "sounds": [
+      {
+        "name": "retrofutureupdateaquatic:mob/drowned/hurt1",
+        "volume": 0.9
+      },
+      {
+        "name": "retrofutureupdateaquatic:mob/drowned/hurt2",
+        "volume": 0.9
+      },
+      {
+        "name": "retrofutureupdateaquatic:mob/drowned/hurt3",
+        "volume": 0.9
+      }
+    ],
+    "subtitle": "subtitles.retrofutureupdateaquatic.entity.drowned.hurt"
+  },
+  "entity.drowned.hurt_water": {
+    "sounds": [
+      {
+        "name": "retrofutureupdateaquatic:mob/drowned/water/hurt1",
+        "volume": 0.9
+      },
+      {
+        "name": "retrofutureupdateaquatic:mob/drowned/water/hurt2",
+        "volume": 0.9
+      },
+      {
+        "name": "retrofutureupdateaquatic:mob/drowned/water/hurt3",
+        "volume": 0.9
+      }
+    ],
+    "subtitle": "subtitles.retrofutureupdateaquatic.entity.drowned.hurt"
+  },
+  "entity.drowned.shoot": {
+    "sounds": [
+      "retrofutureupdateaquatic:item/trident/throw1",
+      "retrofutureupdateaquatic:item/trident/throw2"
+    ],
+    "subtitle": "subtitles.retrofutureupdateaquatic.entity.drowned.shoot"
+  },
+  "entity.drowned.step": {
+    "sounds": [
+      "retrofutureupdateaquatic:mob/drowned/step1",
+      "retrofutureupdateaquatic:mob/drowned/step2",
+      "retrofutureupdateaquatic:mob/drowned/step3",
+      "retrofutureupdateaquatic:mob/drowned/step4",
+      "retrofutureupdateaquatic:mob/drowned/step5"
+    ],
+    "subtitle": "subtitles.retrofutureupdateaquatic.entity.drowned.step"
+  },
+  "entity.drowned.swim": {
+    "sounds": [
+      "retrofutureupdateaquatic:liquid/swim1",
+      "retrofutureupdateaquatic:liquid/swim2",
+      "retrofutureupdateaquatic:liquid/swim3",
+      "retrofutureupdateaquatic:liquid/swim4",
+      "retrofutureupdateaquatic:liquid/swim5"
+    ],
+    "subtitle": "subtitles.retrofutureupdateaquatic.entity.drowned.swim"
+  },
+  "entity.zombie.converted_to_drowned": {
+    "sounds": [
+      "retrofutureupdateaquatic:mob/drowned/convert1",
+      "retrofutureupdateaquatic:mob/drowned/convert2",
+      "retrofutureupdateaquatic:mob/drowned/convert3"
+    ],
+    "subtitle": "subtitles.retrofutureupdateaquatic.entity.zombie.converted_to_drowned"
+  },
+  "entity.husk.converted_to_zombie": {
+    "sounds": [
+      {
+        "name": "retrofutureupdateaquatic:mob/husk/convert1",
+        "volume": 0.8
+      },
+      {
+        "name": "retrofutureupdateaquatic:mob/husk/convert2",
+        "volume": 0.8
+      }
+    ],
+    "subtitle": "subtitles.retrofutureupdateaquatic.entity.husk.converted_to_zombie"
+  },
+  "block.conduit.activate": {
+    "sounds": [
+      {
+        "name": "retrofutureupdateaquatic:block/conduit/activate",
+        "volume": 0.9
+      }
+    ],
+    "subtitle": "subtitles.retrofutureupdateaquatic.block.conduit.activate"
+  },
+  "block.conduit.ambient": {
+    "sounds": [
+      {
+        "attenuation_distance": 8,
+        "name": "retrofutureupdateaquatic:block/conduit/ambient"
+      }
+    ],
+    "subtitle": "subtitles.retrofutureupdateaquatic.block.conduit.ambient"
+  },
+  "block.conduit.ambient.short": {
+    "sounds": [
+      {
+        "attenuation_distance": 8,
+        "name": "retrofutureupdateaquatic:block/conduit/short1"
+      },
+      {
+        "attenuation_distance": 8,
+        "name": "retrofutureupdateaquatic:block/conduit/short2"
+      },
+      {
+        "attenuation_distance": 8,
+        "name": "retrofutureupdateaquatic:block/conduit/short3"
+      },
+      {
+        "attenuation_distance": 8,
+        "name": "retrofutureupdateaquatic:block/conduit/short4"
+      },
+      {
+        "attenuation_distance": 8,
+        "name": "retrofutureupdateaquatic:block/conduit/short5"
+      },
+      {
+        "attenuation_distance": 8,
+        "name": "retrofutureupdateaquatic:block/conduit/short6"
+      },
+      {
+        "attenuation_distance": 8,
+        "name": "retrofutureupdateaquatic:block/conduit/short7"
+      },
+      {
+        "attenuation_distance": 8,
+        "name": "retrofutureupdateaquatic:block/conduit/short8"
+      },
+      {
+        "attenuation_distance": 8,
+        "name": "retrofutureupdateaquatic:block/conduit/short9"
+      }
+    ]
+  },
+  "block.conduit.attack.target": {
+    "sounds": [
+      "retrofutureupdateaquatic:block/conduit/attack1",
+      "retrofutureupdateaquatic:block/conduit/attack2",
+      "retrofutureupdateaquatic:block/conduit/attack3"
+    ],
+    "subtitle": "subtitles.retrofutureupdateaquatic.block.conduit.attack.target"
+  },
+  "block.conduit.deactivate": {
+    "sounds": [
+      {
+        "name": "retrofutureupdateaquatic:block/conduit/deactivate",
+        "volume": 0.7
+      }
+    ],
+    "subtitle": "subtitles.retrofutureupdateaquatic.block.conduit.deactivate"
+  },
+  "block.bubble_column.upwards_ambient": {
+    "sounds": [
+      {
+        "name": "retrofutureupdateaquatic:block/bubble_column/upwards_ambient1",
+        "volume": 0.6
+      },
+      {
+        "name": "retrofutureupdateaquatic:block/bubble_column/upwards_ambient2",
+        "volume": 0.6
+      },
+      {
+        "name": "retrofutureupdateaquatic:block/bubble_column/upwards_ambient3",
+        "volume": 0.6
+      },
+      {
+        "name": "retrofutureupdateaquatic:block/bubble_column/upwards_ambient4",
+        "volume": 0.6
+      },
+      {
+        "name": "retrofutureupdateaquatic:block/bubble_column/upwards_ambient5",
+        "volume": 0.6
+      }
+    ],
+    "subtitle": "subtitles.retrofutureupdateaquatic.block.bubble_column.upwards_ambient"
+  },
+  "block.bubble_column.upwards_inside": {
+    "sounds": [
+      {
+        "name": "retrofutureupdateaquatic:block/bubble_column/upwards_inside",
+        "volume": 0.7
+      }
+    ],
+    "subtitle": "subtitles.retrofutureupdateaquatic.block.bubble_column.upwards_inside"
+  },
+  "block.bubble_column.whirlpool_ambient": {
+    "sounds": [
+      {
+        "name": "retrofutureupdateaquatic:block/bubble_column/whirlpool_ambient1",
+        "volume": 0.6
+      },
+      {
+        "name": "retrofutureupdateaquatic:block/bubble_column/whirlpool_ambient2",
+        "volume": 0.6
+      },
+      {
+        "name": "retrofutureupdateaquatic:block/bubble_column/whirlpool_ambient3",
+        "volume": 0.6
+      },
+      {
+        "name": "retrofutureupdateaquatic:block/bubble_column/whirlpool_ambient4",
+        "volume": 0.6
+      },
+      {
+        "name": "retrofutureupdateaquatic:block/bubble_column/whirlpool_ambient5",
+        "volume": 0.6
+      }
+    ],
+    "subtitle": "subtitles.retrofutureupdateaquatic.block.bubble_column.whirlpool_ambient"
+  },
+  "block.bubble_column.whirlpool_inside": {
+    "sounds": [
+      {
+        "name": "retrofutureupdateaquatic:block/bubble_column/whirlpool_inside",
+        "volume": 0.7
+      }
+    ],
+    "subtitle": "subtitles.retrofutureupdateaquatic.block.bubble_column.whirlpool_inside"
+  },
+  "block.pumpkin.carve": {
+    "sounds": [
+      "retrofutureupdateaquatic:block/pumpkin/carve1",
+      "retrofutureupdateaquatic:block/pumpkin/carve2"
+    ],
+    "subtitle": "subtitles.retrofutureupdateaquatic.block.pumpkin.carve"
+  },
+  "ambient.underwater.enter": {
+    "sounds": [
+      {
+        "name": "retrofutureupdateaquatic:ambient/underwater/enter1",
+        "volume": 0.5
+      },
+      {
+        "name": "retrofutureupdateaquatic:ambient/underwater/enter2",
+        "volume": 0.5
+      },
+      {
+        "name": "retrofutureupdateaquatic:ambient/underwater/enter3",
+        "volume": 0.5
+      }
+    ]
+  },
+  "ambient.underwater.exit": {
+    "sounds": [
+      {
+        "name": "retrofutureupdateaquatic:ambient/underwater/exit1",
+        "volume": 0.3
+      },
+      {
+        "name": "retrofutureupdateaquatic:ambient/underwater/exit2",
+        "volume": 0.3
+      },
+      {
+        "name": "retrofutureupdateaquatic:ambient/underwater/exit3",
+        "volume": 0.3
+      }
+    ]
+  },
+  "ambient.underwater.loop": {
+    "sounds": [
+      {
+        "name": "retrofutureupdateaquatic:ambient/underwater/underwater_ambience",
+        "stream": true,
+        "volume": 0.65
+      }
+    ]
+  },
+  "ambient.underwater.loop.additions": {
+    "sounds": [
+      "retrofutureupdateaquatic:ambient/underwater/additions/bubbles1",
+      "retrofutureupdateaquatic:ambient/underwater/additions/bubbles2",
+      "retrofutureupdateaquatic:ambient/underwater/additions/bubbles3",
+      "retrofutureupdateaquatic:ambient/underwater/additions/bubbles4",
+      "retrofutureupdateaquatic:ambient/underwater/additions/bubbles5",
+      "retrofutureupdateaquatic:ambient/underwater/additions/bubbles6",
+      "retrofutureupdateaquatic:ambient/underwater/additions/water1",
+      "retrofutureupdateaquatic:ambient/underwater/additions/water2"
+    ]
+  },
+  "ambient.underwater.loop.additions.rare": {
+    "sounds": [
+      "retrofutureupdateaquatic:ambient/underwater/additions/animal1",
+      {
+        "name": "retrofutureupdateaquatic:ambient/underwater/additions/bass_whale1",
+        "volume": 0.45
+      },
+      {
+        "name": "retrofutureupdateaquatic:ambient/underwater/additions/bass_whale2",
+        "volume": 0.5
+      },
+      {
+        "name": "retrofutureupdateaquatic:ambient/underwater/additions/crackles1",
+        "volume": 0.7
+      },
+      "retrofutureupdateaquatic:ambient/underwater/additions/crackles2",
+      {
+        "name": "retrofutureupdateaquatic:ambient/underwater/additions/driplets1",
+        "volume": 0.5
+      },
+      {
+        "name": "retrofutureupdateaquatic:ambient/underwater/additions/driplets2",
+        "volume": 0.5
+      },
+      "retrofutureupdateaquatic:ambient/underwater/additions/earth_crack"
+    ]
+  },
+  "ambient.underwater.loop.additions.ultra_rare": {
+    "sounds": [
+      "retrofutureupdateaquatic:ambient/underwater/additions/animal2",
+      "retrofutureupdateaquatic:ambient/underwater/additions/dark1",
+      {
+        "name": "retrofutureupdateaquatic:ambient/underwater/additions/dark2",
+        "volume": 0.7
+      },
+      "retrofutureupdateaquatic:ambient/underwater/additions/dark3",
+      "retrofutureupdateaquatic:ambient/underwater/additions/dark4"
+    ]
+  },
+  "entity.squid.squirt": {
+    "sounds": [
+      "retrofutureupdateaquatic:entity/squid/squirt1",
+      "retrofutureupdateaquatic:entity/squid/squirt2",
+      "retrofutureupdateaquatic:entity/squid/squirt3"
+    ],
+    "subtitle": "subtitles.retrofutureupdateaquatic.entity.squid.squirt"
+  },
+  "entity.skeleton_horse.ambient_water": {
+    "sounds": [
+      "retrofutureupdateaquatic:mob/horse/skeleton/water/idle1",
+      "retrofutureupdateaquatic:mob/horse/skeleton/water/idle2",
+      "retrofutureupdateaquatic:mob/horse/skeleton/water/idle3",
+      "retrofutureupdateaquatic:mob/horse/skeleton/water/idle4",
+      "retrofutureupdateaquatic:mob/horse/skeleton/water/idle5"
+    ],
+    "subtitle": "subtitles.entity.skeleton_horse.ambient"
+  },
+  "entity.skeleton_horse.gallop_water": {
+    "sounds": [
+      {
+        "name": "retrofutureupdateaquatic:mob/horse/skeleton/water/gallop1",
+        "volume": 0.45
+      },
+      {
+        "name": "retrofutureupdateaquatic:mob/horse/skeleton/water/gallop2",
+        "volume": 0.45
+      },
+      {
+        "name": "retrofutureupdateaquatic:mob/horse/skeleton/water/gallop3",
+        "volume": 0.45
+      },
+      {
+        "name": "retrofutureupdateaquatic:mob/horse/skeleton/water/gallop4",
+        "volume": 0.45
+      }
+    ],
+    "subtitle": "subtitles.entity.horse.gallop"
+  },
+  "entity.skeleton_horse.step_water": {
+    "sounds": [
+      {
+        "name": "retrofutureupdateaquatic:mob/horse/skeleton/water/soft1",
+        "volume": 0.6
+      },
+      {
+        "name": "retrofutureupdateaquatic:mob/horse/skeleton/water/soft2",
+        "volume": 0.6
+      },
+      {
+        "name": "retrofutureupdateaquatic:mob/horse/skeleton/water/soft3",
+        "volume": 0.6
+      },
+      {
+        "name": "retrofutureupdateaquatic:mob/horse/skeleton/water/soft4",
+        "volume": 0.6
+      },
+      {
+        "name": "retrofutureupdateaquatic:mob/horse/skeleton/water/soft5",
+        "volume": 0.6
+      },
+      {
+        "name": "retrofutureupdateaquatic:mob/horse/skeleton/water/soft6",
+        "volume": 0.6
+      }
+    ],
+    "subtitle": "subtitles.block.generic.footsteps"
+  },
+  "entity.skeleton_horse.swim": {
+    "sounds": [
+      {
+        "name": "retrofutureupdateaquatic:liquid/swim9",
+        "volume": 0.4
+      },
+      {
+        "name": "retrofutureupdateaquatic:liquid/swim10",
+        "volume": 0.4
+      },
+      {
+        "name": "retrofutureupdateaquatic:liquid/swim11",
+        "volume": 0.4
+      },
+      {
+        "name": "retrofutureupdateaquatic:liquid/swim12",
+        "volume": 0.4
+      },
+      {
+        "name": "retrofutureupdateaquatic:liquid/swim14",
+        "volume": 0.6
+      },
+      {
+        "name": "retrofutureupdateaquatic:liquid/swim15",
+        "volume": 0.6
+      },
+      {
+        "name": "retrofutureupdateaquatic:liquid/swim16",
+        "volume": 0.6
+      },
+      {
+        "name": "retrofutureupdateaquatic:liquid/swim17",
+        "volume": 0.6
+      }
+    ],
+    "subtitle": "subtitles.retrofutureupdateaquatic.entity.skeleton_horse.swim"
+  },
+  "entity.parrot.imitate.phantom": {
+    "sounds": [
+      {
+        "name": "retrofutureupdateaquatic:entity.phantom.ambient",
+        "pitch": 1.7,
+        "type": "event",
+        "volume": 0.6
+      }
+    ],
+    "subtitle": "subtitles.retrofutureupdateaquatic.entity.parrot.imitate.phantom"
+  },
+  "entity.parrot.imitate.drowned": {
+    "sounds": [
+      {
+        "name": "retrofutureupdateaquatic:entity.drowned.ambient",
+        "pitch": 1.8,
+        "type": "event",
+        "volume": 0.6
+      }
+    ],
+    "subtitle": "subtitles.retrofutureupdateaquatic.entity.parrot.imitate.drowned"
+  },
+  "block.beacon.activate": {
+    "sounds": [
+      "retrofutureupdateaquatic:block/beacon/activate"
+    ],
+    "subtitle": "subtitles.retrofutureupdateaquatic.block.beacon.activate"
+  },
+  "block.beacon.ambient": {
+    "sounds": [
+      {
+        "attenuation_distance": 7,
+        "name": "retrofutureupdateaquatic:block/beacon/ambient",
+        "volume": 0.9
+      }
+    ],
+    "subtitle": "subtitles.retrofutureupdateaquatic.block.beacon.ambient"
+  },
+  "block.beacon.deactivate": {
+    "sounds": [
+      "retrofutureupdateaquatic:block/beacon/deactivate"
+    ],
+    "subtitle": "subtitles.retrofutureupdateaquatic.block.beacon.deactivate"
+  },
+  "block.beacon.power_select": {
+    "sounds": [
+      "retrofutureupdateaquatic:block/beacon/power1",
+      "retrofutureupdateaquatic:block/beacon/power2",
+      "retrofutureupdateaquatic:block/beacon/power3"
+    ],
+    "subtitle": "subtitles.retrofutureupdateaquatic.block.beacon.power_select"
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "parent": "block/outer_stairs",
+  "textures": {
+    "bottom": "retrofuturetrickytrials:block/polished_tuff",
+    "side": "retrofuturetrickytrials:block/polished_tuff",
+    "top": "retrofuturetrickytrials:block/polished_tuff"
+  }
+}

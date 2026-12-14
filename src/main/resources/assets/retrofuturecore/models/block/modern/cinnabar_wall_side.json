@@ -1,0 +1,6 @@
+{
+ "parent": "retrofuturecore:block/modern/template_wall_side",
+ "textures": {
+  "wall": "retrofuturecore:blocks/modern/cinnabar"
+ }
+}

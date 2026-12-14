@@ -1,0 +1,6 @@
+{
+ "parent": "retrofuturecore:block/modern/template_chiseled_bookshelf_slot_top_mid",
+ "textures": {
+  "texture": "retrofuturecore:blocks/modern/chiseled_bookshelf_empty"
+ }
+}

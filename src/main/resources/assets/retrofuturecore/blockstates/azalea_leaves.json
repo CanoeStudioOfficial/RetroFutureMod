@@ -1,0 +1,10 @@
+{
+ "variants": {
+  "normal": {
+   "model": "retrofuturecore:modern/azalea_leaves"
+  },
+  "inventory": {
+   "model": "retrofuturecore:modern/azalea_leaves"
+  }
+ }
+}

@@ -1,0 +1,458 @@
+{
+  "block.honey_block.break": {
+    "sounds": [
+      "retrofuturebuzzybees:block/honeyblock/break1",
+      "retrofuturebuzzybees:block/honeyblock/break2",
+      "retrofuturebuzzybees:block/honeyblock/break3",
+      "retrofuturebuzzybees:block/honeyblock/break4",
+      "retrofuturebuzzybees:block/honeyblock/break5"
+    ],
+    "subtitle": "subtitles.block.generic.break"
+  },
+  "block.honey_block.fall": {
+    "sounds": [
+      "retrofuturebuzzybees:block/honeyblock/step1",
+      "retrofuturebuzzybees:block/honeyblock/step2",
+      "retrofuturebuzzybees:block/honeyblock/step3",
+      "retrofuturebuzzybees:block/honeyblock/step4",
+      "retrofuturebuzzybees:block/honeyblock/step5"
+    ]
+  },
+  "block.honey_block.hit": {
+    "sounds": [
+      "retrofuturebuzzybees:block/honeyblock/step1",
+      "retrofuturebuzzybees:block/honeyblock/step2",
+      "retrofuturebuzzybees:block/honeyblock/step3",
+      "retrofuturebuzzybees:block/honeyblock/step4",
+      "retrofuturebuzzybees:block/honeyblock/step5"
+    ],
+    "subtitle": "subtitles.block.generic.hit"
+  },
+  "block.honey_block.place": {
+    "sounds": [
+      "retrofuturebuzzybees:block/honeyblock/break1",
+      "retrofuturebuzzybees:block/honeyblock/break2",
+      "retrofuturebuzzybees:block/honeyblock/break3",
+      "retrofuturebuzzybees:block/honeyblock/break4",
+      "retrofuturebuzzybees:block/honeyblock/break5"
+    ],
+    "subtitle": "subtitles.block.generic.place"
+  },
+  "block.honey_block.slide": {
+    "sounds": [
+      {
+        "name": "retrofuturebuzzybees:block/honeyblock/slide1",
+        "volume": 0.8
+      },
+      {
+        "name": "retrofuturebuzzybees:block/honeyblock/slide1",
+        "pitch": 0.9,
+        "volume": 0.8
+      },
+      {
+        "name": "retrofuturebuzzybees:block/honeyblock/slide2",
+        "volume": 0.8
+      },
+      {
+        "name": "retrofuturebuzzybees:block/honeyblock/slide2",
+        "pitch": 0.8,
+        "volume": 0.8
+      },
+      {
+        "name": "retrofuturebuzzybees:block/honeyblock/slide3",
+        "volume": 0.8
+      },
+      {
+        "name": "retrofuturebuzzybees:block/honeyblock/slide3",
+        "pitch": 0.8,
+        "volume": 0.8
+      },
+      {
+        "name": "retrofuturebuzzybees:block/honeyblock/slide4",
+        "volume": 0.8
+      },
+      {
+        "name": "retrofuturebuzzybees:block/honeyblock/slide4",
+        "pitch": 0.8,
+        "volume": 0.8
+      }
+    ],
+    "subtitle": "subtitles.retrofuturebuzzybees.block.honey_block.slide"
+  },
+  "block.honey_block.step": {
+    "sounds": [
+      "retrofuturebuzzybees:block/honeyblock/step1",
+      "retrofuturebuzzybees:block/honeyblock/step2",
+      "retrofuturebuzzybees:block/honeyblock/step3",
+      "retrofuturebuzzybees:block/honeyblock/step4",
+      "retrofuturebuzzybees:block/honeyblock/step5"
+    ],
+    "subtitle": "subtitles.block.generic.footsteps"
+  },
+  "item.honey_bottle.drink": {
+    "sounds": [
+      "retrofuturebuzzybees:item/bottle/drink_honey1",
+      "retrofuturebuzzybees:item/bottle/drink_honey2",
+      {
+        "name": "retrofuturebuzzybees:item/bottle/drink_honey3",
+        "volume": 0.35
+      },
+      {
+        "name": "retrofuturebuzzybees:item/bottle/drink_honey3",
+        "volume": 0.75
+      }
+    ],
+    "subtitle": "subtitles.retrofuturebuzzybees.item.honey_bottle.drink"
+  },
+  "block.coral_block.break": {
+    "sounds": [
+      "retrofuturecore:shared/dig/coral1",
+      "retrofuturecore:shared/dig/coral2",
+      "retrofuturecore:shared/dig/coral3",
+      "retrofuturecore:shared/dig/coral4"
+    ],
+    "subtitle": "subtitles.block.generic.break"
+  },
+  "block.coral_block.fall": {
+    "sounds": [
+      "retrofuturecore:shared/step/coral1",
+      "retrofuturecore:shared/step/coral2",
+      "retrofuturecore:shared/step/coral3",
+      "retrofuturecore:shared/step/coral4",
+      "retrofuturecore:shared/step/coral5",
+      "retrofuturecore:shared/step/coral6"
+    ]
+  },
+  "block.coral_block.hit": {
+    "sounds": [
+      "retrofuturecore:shared/step/coral1",
+      "retrofuturecore:shared/step/coral2",
+      "retrofuturecore:shared/step/coral3",
+      "retrofuturecore:shared/step/coral4",
+      "retrofuturecore:shared/step/coral5",
+      "retrofuturecore:shared/step/coral6"
+    ],
+    "subtitle": "subtitles.block.generic.hit"
+  },
+  "block.coral_block.place": {
+    "sounds": [
+      "retrofuturecore:shared/dig/coral1",
+      "retrofuturecore:shared/dig/coral2",
+      "retrofuturecore:shared/dig/coral3",
+      "retrofuturecore:shared/dig/coral4"
+    ],
+    "subtitle": "subtitles.block.generic.place"
+  },
+  "block.coral_block.step": {
+    "sounds": [
+      "retrofuturecore:shared/step/coral1",
+      "retrofuturecore:shared/step/coral2",
+      "retrofuturecore:shared/step/coral3",
+      "retrofuturecore:shared/step/coral4",
+      "retrofuturecore:shared/step/coral5",
+      "retrofuturecore:shared/step/coral6"
+    ],
+    "subtitle": "subtitles.block.generic.footsteps"
+  },
+  "entity.bee.loop": {
+    "sounds": [
+      {
+        "attenuation_distance": 6,
+        "name": "retrofuturebuzzybees:mob/bee/loop1",
+        "volume": 0.6
+      },
+      {
+        "attenuation_distance": 6,
+        "name": "retrofuturebuzzybees:mob/bee/loop2",
+        "volume": 0.6
+      },
+      {
+        "attenuation_distance": 6,
+        "name": "retrofuturebuzzybees:mob/bee/loop3",
+        "volume": 0.65
+      },
+      {
+        "attenuation_distance": 6,
+        "name": "retrofuturebuzzybees:mob/bee/loop4",
+        "volume": 0.65
+      },
+      {
+        "attenuation_distance": 6,
+        "name": "retrofuturebuzzybees:mob/bee/loop5",
+        "volume": 0.7
+      },
+      {
+        "attenuation_distance": 6,
+        "name": "retrofuturebuzzybees:mob/bee/loop5",
+        "volume": 0.75
+      }
+    ],
+    "subtitle": "subtitles.retrofuturebuzzybees.entity.bee.loop"
+  },
+  "entity.bee.loop_aggressive": {
+    "sounds": [
+      {
+        "attenuation_distance": 10,
+        "name": "retrofuturebuzzybees:mob/bee/aggressive1",
+        "volume": 0.8
+      },
+      {
+        "attenuation_distance": 10,
+        "name": "retrofuturebuzzybees:mob/bee/aggressive2",
+        "volume": 0.8
+      },
+      {
+        "attenuation_distance": 10,
+        "name": "retrofuturebuzzybees:mob/bee/aggressive3",
+        "volume": 0.8
+      }
+    ],
+    "subtitle": "subtitles.retrofuturebuzzybees.entity.bee.loop_aggressive"
+  },
+  "entity.bee.pollinate": {
+    "sounds": [
+      {
+        "attenuation_distance": 12,
+        "name": "retrofuturebuzzybees:mob/bee/pollinate1",
+        "volume": 0.8
+      },
+      {
+        "attenuation_distance": 12,
+        "name": "retrofuturebuzzybees:mob/bee/pollinate2",
+        "volume": 0.8
+      },
+      {
+        "attenuation_distance": 12,
+        "name": "retrofuturebuzzybees:mob/bee/pollinate3",
+        "volume": 0.8
+      },
+      {
+        "attenuation_distance": 12,
+        "name": "retrofuturebuzzybees:mob/bee/pollinate4",
+        "volume": 0.8
+      }
+    ],
+    "subtitle": "subtitles.retrofuturebuzzybees.entity.bee.pollinate"
+  },
+  "entity.bee.sting": {
+    "sounds": [
+      "retrofuturebuzzybees:mob/bee/sting",
+      {
+        "name": "retrofuturebuzzybees:mob/bee/sting",
+        "pitch": 0.8
+      }
+    ],
+    "subtitle": "subtitles.retrofuturebuzzybees.entity.bee.sting"
+  },
+  "entity.bee.hurt": {
+    "sounds": [
+      "retrofuturebuzzybees:mob/bee/hurt1",
+      {
+        "name": "retrofuturebuzzybees:mob/bee/hurt1",
+        "pitch": 1.2
+      },
+      "retrofuturebuzzybees:mob/bee/hurt2",
+      {
+        "name": "retrofuturebuzzybees:mob/bee/hurt2",
+        "pitch": 1.2
+      },
+      "retrofuturebuzzybees:mob/bee/hurt3",
+      {
+        "name": "retrofuturebuzzybees:mob/bee/hurt3",
+        "pitch": 1.2
+      }
+    ],
+    "subtitle": "subtitles.retrofuturebuzzybees.entity.bee.hurt"
+  },
+  "entity.bee.death": {
+    "sounds": [
+      "retrofuturebuzzybees:mob/bee/death1",
+      "retrofuturebuzzybees:mob/bee/death2"
+    ],
+    "subtitle": "subtitles.retrofuturebuzzybees.entity.bee.death"
+  },
+  "block.beehive.enter": {
+    "sounds": [
+      {
+        "attenuation_distance": 14,
+        "name": "retrofuturebuzzybees:block/beehive/enter",
+        "pitch": 0.7
+      },
+      {
+        "attenuation_distance": 14,
+        "name": "retrofuturebuzzybees:block/beehive/enter",
+        "pitch": 0.8
+      }
+    ],
+    "subtitle": "subtitles.retrofuturebuzzybees.block.beehive.enter"
+  },
+  "block.beehive.exit": {
+    "sounds": [
+      {
+        "attenuation_distance": 14,
+        "name": "retrofuturebuzzybees:block/beehive/exit"
+      },
+      {
+        "attenuation_distance": 14,
+        "name": "retrofuturebuzzybees:block/beehive/exit",
+        "pitch": 0.9
+      },
+      {
+        "attenuation_distance": 14,
+        "name": "retrofuturebuzzybees:block/beehive/exit",
+        "pitch": 1.1
+      }
+    ],
+    "subtitle": "subtitles.retrofuturebuzzybees.block.beehive.exit"
+  },
+  "block.beehive.work": {
+    "sounds": [
+      {
+        "attenuation_distance": 12,
+        "name": "retrofuturebuzzybees:block/beehive/work1",
+        "volume": 0.6
+      },
+      {
+        "attenuation_distance": 12,
+        "name": "retrofuturebuzzybees:block/beehive/work2",
+        "volume": 0.6
+      },
+      {
+        "attenuation_distance": 12,
+        "name": "retrofuturebuzzybees:block/beehive/work3",
+        "volume": 0.6
+      },
+      {
+        "attenuation_distance": 12,
+        "name": "retrofuturebuzzybees:block/beehive/work4",
+        "volume": 0.6
+      }
+    ],
+    "subtitle": "subtitles.retrofuturebuzzybees.block.beehive.work"
+  },
+  "block.beehive.shear": {
+    "sounds": [
+      {
+        "name": "retrofuturebuzzybees:block/beehive/shear",
+        "volume": 0.8
+      },
+      {
+        "name": "retrofuturebuzzybees:block/beehive/shear",
+        "pitch": 0.8,
+        "volume": 0.8
+      },
+      {
+        "name": "retrofuturebuzzybees:block/beehive/shear",
+        "pitch": 0.9,
+        "volume": 0.8
+      }
+    ],
+    "subtitle": "subtitles.retrofuturebuzzybees.block.beehive.shear"
+  },
+  "block.beehive.drip": {
+    "sounds": [
+      {
+        "attenuation_distance": 8,
+        "name": "retrofuturebuzzybees:block/beehive/drip1",
+        "pitch": 0.7,
+        "volume": 0.3
+      },
+      {
+        "attenuation_distance": 8,
+        "name": "retrofuturebuzzybees:block/beehive/drip1",
+        "pitch": 0.9,
+        "volume": 0.3
+      },
+      {
+        "attenuation_distance": 8,
+        "name": "retrofuturebuzzybees:block/beehive/drip2",
+        "pitch": 0.7,
+        "volume": 0.3
+      },
+      {
+        "attenuation_distance": 8,
+        "name": "retrofuturebuzzybees:block/beehive/drip2",
+        "pitch": 0.9,
+        "volume": 0.3
+      },
+      {
+        "attenuation_distance": 8,
+        "name": "retrofuturebuzzybees:block/beehive/drip3",
+        "pitch": 0.7,
+        "volume": 0.3
+      },
+      {
+        "attenuation_distance": 8,
+        "name": "retrofuturebuzzybees:block/beehive/drip3",
+        "pitch": 0.9,
+        "volume": 0.3
+      },
+      {
+        "attenuation_distance": 8,
+        "name": "retrofuturebuzzybees:block/beehive/drip4",
+        "pitch": 0.7,
+        "volume": 0.3
+      },
+      {
+        "attenuation_distance": 8,
+        "name": "retrofuturebuzzybees:block/beehive/drip4",
+        "pitch": 0.9,
+        "volume": 0.3
+      },
+      {
+        "attenuation_distance": 8,
+        "name": "retrofuturebuzzybees:block/beehive/drip5",
+        "pitch": 0.7,
+        "volume": 0.3
+      },
+      {
+        "attenuation_distance": 8,
+        "name": "retrofuturebuzzybees:block/beehive/drip5",
+        "pitch": 0.9,
+        "volume": 0.3
+      },
+      {
+        "attenuation_distance": 8,
+        "name": "retrofuturebuzzybees:block/beehive/drip6",
+        "pitch": 0.7,
+        "volume": 0.3
+      },
+      {
+        "attenuation_distance": 8,
+        "name": "retrofuturebuzzybees:block/beehive/drip6",
+        "pitch": 0.9,
+        "volume": 0.3
+      }
+    ],
+    "subtitle": "subtitles.retrofuturebuzzybees.block.beehive.drip"
+  },
+  "entity.iron_golem.damage": {
+    "sounds": [
+      {
+        "name": "retrofuturebuzzybees:mob/irongolem/damage1",
+        "volume": 0.8
+      },
+      {
+        "name": "retrofuturebuzzybees:mob/irongolem/damage1",
+        "pitch": 0.8,
+        "volume": 0.8
+      },
+      {
+        "name": "retrofuturebuzzybees:mob/irongolem/damage2",
+        "volume": 0.8
+      },
+      {
+        "name": "retrofuturebuzzybees:mob/irongolem/damage2",
+        "pitch": 0.8,
+        "volume": 0.8
+      }
+    ],
+    "subtitle": "subtitles.retrofuturebuzzybees.entity.iron_golem.damage"
+  },
+  "entity.iron_golem.repair": {
+    "sounds": [
+      "retrofuturebuzzybees:mob/irongolem/repair"
+    ],
+    "subtitle": "subtitles.retrofuturebuzzybees.entity.iron_golem.repair"
+  }
+}

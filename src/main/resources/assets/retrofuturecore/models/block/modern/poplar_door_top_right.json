@@ -1,0 +1,7 @@
+{
+ "parent": "retrofuturecore:block/modern/door_top_right",
+ "textures": {
+  "bottom": "retrofuturecore:blocks/modern/poplar_door_bottom",
+  "top": "retrofuturecore:blocks/modern/poplar_door_top"
+ }
+}

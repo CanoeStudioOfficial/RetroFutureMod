@@ -1,0 +1,10 @@
+{
+ "variants": {
+  "normal": {
+   "model": "retrofuturecore:modern/torchflower"
+  },
+  "inventory": {
+   "model": "retrofuturecore:modern/torchflower"
+  }
+ }
+}

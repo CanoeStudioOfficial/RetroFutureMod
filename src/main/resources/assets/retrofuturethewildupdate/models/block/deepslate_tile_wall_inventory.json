@@ -1,0 +1,6 @@
+{
+  "parent": "block/wall_inventory",
+  "textures": {
+    "wall": "retrofuturethewildupdate:block/deepslate_tiles"
+  }
+}

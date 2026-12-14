@@ -1,0 +1,6 @@
+{
+  "parent": "block/button_inventory",
+  "textures": {
+    "texture": "retrofuturenetherupdate:block/warped_planks"
+  }
+}

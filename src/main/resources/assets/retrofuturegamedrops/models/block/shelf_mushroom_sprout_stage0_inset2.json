@@ -1,0 +1,68 @@
+{
+  "textures": {
+    "particle": "retrofuturegamedrops:block/shelf_mushroom_particle",
+    "small": "retrofuturegamedrops:block/shelf_mushroom_stage0"
+  },
+  "elements": [
+    {
+      "name": "cap",
+      "from": [
+        7,
+        9,
+        16
+      ],
+      "to": [
+        9,
+        11,
+        18
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            5,
+            2,
+            6.0,
+            3.0
+          ],
+          "texture": "#small"
+        },
+        "east": {
+          "uv": [
+            5,
+            0,
+            6.0,
+            1.0
+          ],
+          "texture": "#small"
+        },
+        "west": {
+          "uv": [
+            5,
+            1,
+            6.0,
+            2.0
+          ],
+          "texture": "#small"
+        },
+        "up": {
+          "uv": [
+            5,
+            3.5,
+            4.0,
+            2.5
+          ],
+          "texture": "#small"
+        },
+        "down": {
+          "uv": [
+            5,
+            3.5,
+            4.0,
+            4.5
+          ],
+          "texture": "#small"
+        }
+      }
+    }
+  ]
+}

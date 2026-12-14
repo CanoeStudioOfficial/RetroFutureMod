@@ -1,0 +1,204 @@
+package com.canoestudio.retrofuturelushcave.terrain;
+
+import com.canoestudio.retrofuturelushcave.RetroFutureLushCave;
+import com.canoestudio.retrofuturelushcave.terrain.core.Decorator;
+import net.minecraft.init.Blocks;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.ChunkPos;
+import net.minecraft.world.World;
+import net.minecraft.world.biome.Biome;
+import net.minecraft.world.gen.IChunkGenerator;
+import net.minecraft.world.gen.feature.WorldGenMinable;
+import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.event.terraingen.DecorateBiomeEvent;
+import net.minecraftforge.event.terraingen.OreGenEvent;
+import net.minecraftforge.event.terraingen.PopulateChunkEvent;
+import net.minecraftforge.event.terraingen.TerrainGen;
+import net.minecraftforge.fml.common.Loader;
+
+import javax.annotation.Nullable;
+import java.lang.reflect.Method;
+import java.util.Random;
+
+final class ModDecoration {
+
+    private static final WorldGenMinable DIRT = new WorldGenMinable(Blocks.DIRT.getDefaultState(), 33);
+
+    private static int decorating;
+    private static boolean registered;
+    private static boolean warned;
+
+    private ModDecoration() {
+    }
+
+    static void populate(IChunkGenerator generator, World world, int x, int z, boolean village,
+                         @Nullable ModernFeatures modern, @Nullable ModdedBiomes modded) {
+        Random rand = new Random(world.getSeed() ^ ((long) x * 341873128712L + (long) z * 132897987541L) ^ 0x5DEECE66DL);
+        TerrainGen.populate(generator, world, rand, x, z, village, PopulateChunkEvent.Populate.EventType.DUNGEON);
+        BlockPos pos = new BlockPos(x << 4, 0, z << 4);
+        ChunkPos chunk = new ChunkPos(x, z);
+        Biome biome = world.getBiome(pos.add(16, 0, 16));
+        if (modded != null && modded.entry(biome) != null && biome.decorator != null) {
+            decorateModded(world, rand, pos, biome);
+            return;
+        }
+        net.minecraft.world.biome.BiomeDecorator decorator = biome.decorator;
+        BlockPos before = decorator == null ? null : decorator.chunkPos;
+        // BiomeDecorator.decorate sets it before its events; some handlers read it.
+        if (decorator != null) {
+            decorator.chunkPos = pos;
+        }
+        try {
+            MinecraftForge.EVENT_BUS.post(new DecorateBiomeEvent.Pre(world, rand, chunk));
+            MinecraftForge.ORE_GEN_BUS.post(new OreGenEvent.Pre(world, rand, pos));
+            TerrainGen.generateOre(world, rand, DIRT, pos, OreGenEvent.GenerateMinable.EventType.DIRT);
+            MinecraftForge.ORE_GEN_BUS.post(new OreGenEvent.Post(world, rand, pos));
+            DecorateBiomeEvent.Post post = new DecorateBiomeEvent.Post(world, rand, chunk);
+            if (modern != null) {
+                // Tricky Trials' 1.12.2 plants step aside: its 1.21.5 ones are placed in the terrain's own steps.
+                modern.postDecorated(post);
+            } else {
+                MinecraftForge.EVENT_BUS.post(post);
+            }
+        } finally {
+            if (decorator != null) {
+                decorator.chunkPos = before;
+            }
+        }
+    }
+
+    private static void decorateModded(World world, Random rand, BlockPos pos, Biome biome) {
+        if (!registered) {
+            registered = true;
+            Deny deny = new Deny();
+            MinecraftForge.ORE_GEN_BUS.register(deny);
+            MinecraftForge.TERRAIN_GEN_BUS.register(deny);
+        }
+        // The pipeline's freeze_top_layer has already snowed the chunk; 1.12 snows after its decoration. Biomes O'
+        // Plenty's trees and plants stand on the block at the height map (a snow layer there, so its fertile ground
+        // check failed and the snowy coniferous forest was bare): the population area's snow comes off for the
+        // biome's decoration and is laid again after it, as 1.12 and 1.18 both snow last.
+        java.util.List<BlockPos> thawed = thaw(world, pos);
+        decorating++;
+        try {
+            biome.decorate(world, rand, pos);
+        } catch (RuntimeException e) {
+            // "Already decorating": a neighbor's population reached the same biome's decorator, as can happen in 1.12.
+            if (!warned) {
+                warned = true;
+                RetroFutureLushCave.LOGGER.warn("{} could not decorate chunk {}, {} in the 1.18 terrain.",
+                        biome.getRegistryName(), pos.getX() >> 4, pos.getZ() >> 4, e);
+            }
+        } finally {
+            decorating--;
+            if (!thawed.isEmpty()) {
+                // The snow goes back exactly where it came off (deciding again by canSnowAt left square gaps), unless
+                // the decoration put something there; then freeze_top_layer snows what the decoration added.
+                net.minecraft.block.state.IBlockState snow = Blocks.SNOW_LAYER.getDefaultState();
+                for (BlockPos at : thawed) {
+                    if (world.isAirBlock(at) && Blocks.SNOW_LAYER.canPlaceBlockAt(world, at)) {
+                        world.setBlockState(at, snow, 2);
+                    }
+                }
+                com.canoestudio.retrofuturecore.structure.FreezeTopLayer.area(world, pos.getX() >> 4, pos.getZ() >> 4);
+            }
+        }
+    }
+
+    private static java.util.List<BlockPos> thaw(World world, BlockPos pos) {
+        java.util.List<BlockPos> cleared = new java.util.ArrayList<BlockPos>();
+        BlockPos.MutableBlockPos at = new BlockPos.MutableBlockPos();
+        for (int x = pos.getX() + 8; x < pos.getX() + 24; x++) {
+            for (int z = pos.getZ() + 8; z < pos.getZ() + 24; z++) {
+                at.setPos(x, world.getHeight(x, z), z);
+                net.minecraft.block.state.IBlockState state = world.getBlockState(at);
+                if (state.getBlock() == Blocks.SNOW_LAYER && state.getValue(net.minecraft.block.BlockSnow.LAYERS) == 1) {
+                    world.setBlockState(at, Blocks.AIR.getDefaultState(), 2);
+                    cleared.add(at.toImmutable());
+                }
+            }
+        }
+        return cleared;
+    }
+
+    public static final class Deny {
+        @net.minecraftforge.fml.common.eventhandler.SubscribeEvent(priority = net.minecraftforge.fml.common.eventhandler.EventPriority.LOWEST)
+        public void ore(OreGenEvent.GenerateMinable event) {
+            if (decorating > 0 && event.getType() != OreGenEvent.GenerateMinable.EventType.CUSTOM) {
+                event.setResult(net.minecraftforge.fml.common.eventhandler.Event.Result.DENY);
+            }
+        }
+
+        @net.minecraftforge.fml.common.eventhandler.SubscribeEvent(priority = net.minecraftforge.fml.common.eventhandler.EventPriority.LOWEST)
+        public void decorate(DecorateBiomeEvent.Decorate event) {
+            DecorateBiomeEvent.Decorate.EventType t = event.getType();
+            if (decorating > 0 && (t == DecorateBiomeEvent.Decorate.EventType.LAKE_WATER
+                    || t == DecorateBiomeEvent.Decorate.EventType.LAKE_LAVA || t == DecorateBiomeEvent.Decorate.EventType.SAND
+                    || t == DecorateBiomeEvent.Decorate.EventType.SAND_PASS2 || t == DecorateBiomeEvent.Decorate.EventType.CLAY)) {
+                event.setResult(net.minecraftforge.fml.common.eventhandler.Event.Result.DENY);
+            }
+        }
+    }
+
+    @Nullable
+    static Decorator.TreeGate gate(@Nullable final Decorator.TreeGate a, @Nullable final Decorator.TreeGate b) {
+        if (a == null || b == null) {
+            return a == null ? b : a;
+        }
+        return new Decorator.TreeGate() {
+            @Override
+            public boolean allows(int cx, int cz, int kind) {
+                return a.allows(cx, cz, kind) && b.allows(cx, cz, kind);
+            }
+
+            @Override
+            public boolean allowsAt(int x, int z, int biome, int kind) {
+                return a.allowsAt(x, z, biome, kind) && b.allowsAt(x, z, biome, kind);
+            }
+
+            @Override
+            public boolean hand(String species, int x, int y, int z) {
+                return a.hand(species, x, y, z) || b.hand(species, x, y, z);
+            }
+
+            @Override
+            public boolean handRooted(String species, int x, int y, int z, int rootY) {
+                return a.handRooted(species, x, y, z, rootY) || b.handRooted(species, x, y, z, rootY);
+            }
+        };
+    }
+
+    @Nullable
+    static Decorator.TreeGate quarkStones() {
+        if (!Loader.isModLoaded("quark")) {
+            return null;
+        }
+        try {
+            Class<?> loader = Class.forName("vazkii.quark.base.module.ModuleLoader");
+            Class<?> revamp = Class.forName("vazkii.quark.world.feature.RevampStoneGen");
+            Method enabled = loader.getMethod("isFeatureEnabled", Class.class);
+            if (!(Boolean) enabled.invoke(null, revamp)) {
+                return null;
+            }
+            final boolean granite = stone(revamp, "graniteInfo");
+            final boolean diorite = stone(revamp, "dioriteInfo");
+            final boolean andesite = stone(revamp, "andesiteInfo");
+            if (!granite && !diorite && !andesite) {
+                return null;
+            }
+            RetroFutureLushCave.LOGGER.info("Quark's stone revamp places its own{}{}{}: the 1.18 blobs step aside.",
+                    granite ? " granite" : "", diorite ? " diorite" : "", andesite ? " andesite" : "");
+            return (cx, cz, kind) -> !(kind == Decorator.TreeGate.GRANITE && granite
+                    || kind == Decorator.TreeGate.DIORITE && diorite || kind == Decorator.TreeGate.ANDESITE && andesite);
+        } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
+            RetroFutureLushCave.LOGGER.warn("Could not ask Quark which stones it generates; the 1.18 granite, diorite "
+                    + "and andesite are placed beside its own.", e);
+            return null;
+        }
+    }
+
+    private static boolean stone(Class<?> revamp, String field) throws ReflectiveOperationException {
+        Object info = revamp.getField(field).get(null);
+        return info != null && info.getClass().getField("enabled").getBoolean(info);
+    }
+}

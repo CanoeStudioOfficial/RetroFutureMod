@@ -1,0 +1,61 @@
+{
+  "values": [
+    "minecraft:planks",
+    {
+      "id": "retrofuturetrickytrials:pale_oak_planks",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:pale_oak_planks",
+      "required": false
+    },
+    {
+      "id": "retrofuturenetherupdate:crimson_planks",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:crimson_planks",
+      "required": false
+    },
+    {
+      "id": "retrofuturenetherupdate:warped_planks",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:warped_planks",
+      "required": false
+    },
+    {
+      "id": "retrofuturethewildupdate:mangrove_planks",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:mangrove_planks",
+      "required": false
+    },
+    {
+      "id": "retrofuturetrailsandtales:bamboo_planks",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:bamboo_planks",
+      "required": false
+    },
+    {
+      "id": "retrofuturetrailsandtales:cherry_planks",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:cherry_planks",
+      "required": false
+    },
+    {
+      "id": "retrofuturegamedrops:poplar_planks",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:poplar_planks",
+      "required": false
+    }
+  ]
+}

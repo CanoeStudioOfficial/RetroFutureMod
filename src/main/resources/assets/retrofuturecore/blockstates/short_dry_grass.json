@@ -1,0 +1,10 @@
+{
+ "variants": {
+  "normal": {
+   "model": "retrofuturecore:modern/short_dry_grass"
+  },
+  "inventory": {
+   "model": "retrofuturecore:modern/short_dry_grass"
+  }
+ }
+}

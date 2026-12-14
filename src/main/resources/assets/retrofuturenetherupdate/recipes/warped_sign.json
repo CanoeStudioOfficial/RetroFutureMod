@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "group": "retrofuturenetherupdate:wooden_sign",
+  "pattern": [
+    "###",
+    "###",
+    " X "
+  ],
+  "key": {
+    "#": {
+      "item": "retrofuturenetherupdate:warped_planks"
+    },
+    "X": {
+      "item": "minecraft:stick"
+    }
+  },
+  "result": {
+    "item": "retrofuturenetherupdate:warped_sign",
+    "count": 3
+  },
+  "conditions": [
+    {
+      "type": "retrofuturenetherupdate:items",
+      "items": [
+        "retrofuturenetherupdate:warped_planks",
+        "retrofuturenetherupdate:warped_sign"
+      ]
+    }
+  ]
+}

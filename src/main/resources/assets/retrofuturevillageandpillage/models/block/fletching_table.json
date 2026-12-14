@@ -1,0 +1,12 @@
+{
+  "parent": "block/cube",
+  "textures": {
+    "particle": "retrofuturevillageandpillage:blocks/fletching_table_front",
+    "down": "blocks/planks_birch",
+    "up": "retrofuturevillageandpillage:blocks/fletching_table_top",
+    "north": "retrofuturevillageandpillage:blocks/fletching_table_front",
+    "east": "retrofuturevillageandpillage:blocks/fletching_table_side",
+    "south": "retrofuturevillageandpillage:blocks/fletching_table_front",
+    "west": "retrofuturevillageandpillage:blocks/fletching_table_side"
+  }
+}

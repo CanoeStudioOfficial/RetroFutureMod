@@ -1,0 +1,44 @@
+{
+  "values": [
+    {
+      "id": "retrofutureupdateaquatic:tube_coral_block",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:tube_coral_block",
+      "required": false
+    },
+    {
+      "id": "retrofutureupdateaquatic:brain_coral_block",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:brain_coral_block",
+      "required": false
+    },
+    {
+      "id": "retrofutureupdateaquatic:bubble_coral_block",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:bubble_coral_block",
+      "required": false
+    },
+    {
+      "id": "retrofutureupdateaquatic:fire_coral_block",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:fire_coral_block",
+      "required": false
+    },
+    {
+      "id": "retrofutureupdateaquatic:horn_coral_block",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:horn_coral_block",
+      "required": false
+    }
+  ]
+}

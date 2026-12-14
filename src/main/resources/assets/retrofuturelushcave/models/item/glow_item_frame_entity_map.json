@@ -1,0 +1,6 @@
+{
+  "parent": "block/item_frame_map",
+  "textures": {
+    "back": "retrofuturelushcave:block/glow_item_frame"
+  }
+}

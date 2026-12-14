@@ -1,0 +1,7 @@
+{
+  "parent": "item/generated",
+  "textures": {
+    "layer0": "retrofuturetrickytrials:block/open_eyeblossom",
+    "layer1": "retrofuturetrickytrials:block/open_eyeblossom_emissive"
+  }
+}

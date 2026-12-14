@@ -1,0 +1,36 @@
+{
+  "values": [
+    {
+      "id": "retrofuturenetherupdate:crimson_stem",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:crimson_stem",
+      "required": false
+    },
+    {
+      "id": "retrofuturenetherupdate:stripped_crimson_stem",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:stripped_crimson_stem",
+      "required": false
+    },
+    {
+      "id": "retrofuturenetherupdate:crimson_hyphae",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:crimson_hyphae",
+      "required": false
+    },
+    {
+      "id": "retrofuturenetherupdate:stripped_crimson_hyphae",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:stripped_crimson_hyphae",
+      "required": false
+    }
+  ]
+}

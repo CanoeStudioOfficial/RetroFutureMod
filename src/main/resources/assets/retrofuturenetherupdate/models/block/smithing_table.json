@@ -1,0 +1,12 @@
+{
+  "parent": "block/cube",
+  "textures": {
+    "particle": "retrofuturenetherupdate:blocks/smithing_table_front",
+    "down": "retrofuturenetherupdate:blocks/smithing_table_bottom",
+    "up": "retrofuturenetherupdate:blocks/smithing_table_top",
+    "north": "retrofuturenetherupdate:blocks/smithing_table_front",
+    "east": "retrofuturenetherupdate:blocks/smithing_table_side",
+    "south": "retrofuturenetherupdate:blocks/smithing_table_front",
+    "west": "retrofuturenetherupdate:blocks/smithing_table_side"
+  }
+}

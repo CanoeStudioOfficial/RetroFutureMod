@@ -1,0 +1,8 @@
+{
+ "parent": "retrofuturecore:block/modern/stairs",
+ "textures": {
+  "bottom": "retrofuturecore:blocks/modern/end_stone_bricks",
+  "side": "retrofuturecore:blocks/modern/end_stone_bricks",
+  "top": "retrofuturecore:blocks/modern/end_stone_bricks"
+ }
+}

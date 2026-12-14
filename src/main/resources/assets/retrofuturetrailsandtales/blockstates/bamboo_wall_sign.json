@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "retrofuturetrailsandtales:bamboo_sign"
+    },
+    "facing=south": {
+      "model": "retrofuturetrailsandtales:bamboo_sign"
+    },
+    "facing=west": {
+      "model": "retrofuturetrailsandtales:bamboo_sign"
+    },
+    "facing=east": {
+      "model": "retrofuturetrailsandtales:bamboo_sign"
+    }
+  }
+}

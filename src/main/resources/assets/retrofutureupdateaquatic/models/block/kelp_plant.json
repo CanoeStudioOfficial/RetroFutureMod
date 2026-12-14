@@ -1,0 +1,6 @@
+{
+  "parent": "block/tinted_cross",
+  "textures": {
+    "cross": "retrofutureupdateaquatic:block/kelp_plant"
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "parent": "retrofuturethewildupdate:block/door_top_left",
+  "textures": {
+    "bottom": "blocks/door_dark_oak_lower",
+    "top": "blocks/door_dark_oak_upper"
+  }
+}

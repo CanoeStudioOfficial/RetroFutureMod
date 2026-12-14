@@ -1,0 +1,10 @@
+{
+ "variants": {
+  "normal": {
+   "model": "retrofuturecore:modern/dripstone_block"
+  },
+  "inventory": {
+   "model": "retrofuturecore:modern/dripstone_block"
+  }
+ }
+}

@@ -1,0 +1,8 @@
+{
+  "conditions": {
+    "items": "com.canoestudio.retrofuturenetherupdate.common.StreamCondition"
+  },
+  "recipes": {
+    "nether_wood_shaped": "com.canoestudio.retrofuturenetherupdate.common.NetherWoodRecipe$Factory"
+  }
+}

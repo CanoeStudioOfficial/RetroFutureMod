@@ -1,0 +1,114 @@
+package com.canoestudio.retrofuturetrickytrials.resin;
+
+import com.canoestudio.retrofuturetrickytrials.palegarden.BlockCreakingHeart;
+import net.minecraft.block.state.IBlockState;
+import net.minecraft.tileentity.TileEntity;
+import net.minecraft.util.EnumFacing;
+import net.minecraft.util.SoundCategory;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.World;
+
+import javax.annotation.Nullable;
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Queue;
+import java.util.Random;
+import java.util.Set;
+
+public final class ResinSpread {
+
+    public static final String CLASS = "com.canoestudio.retrofuturetrickytrials.resin.ResinSpread";
+
+    private ResinSpread() {
+    }
+
+    public static int creakingHurt(@Nullable TileEntity heart) {
+        if (heart == null || heart.getWorld() == null || heart.getWorld().isRemote || !BlockResinClump.registered()) {
+            return 0;
+        }
+        World world = heart.getWorld();
+        IBlockState state = world.getBlockState(heart.getPos());
+        if (!(state.getBlock() instanceof com.canoestudio.retrofuturetrickytrials.palegarden.CreakingHeartHost)
+                || ((com.canoestudio.retrofuturetrickytrials.palegarden.CreakingHeartHost) state.getBlock()).heartState(state)
+                != BlockCreakingHeart.State.AWAKE) {
+            return 0;
+        }
+        int n = 2 + world.rand.nextInt(2);
+        int placed = 0;
+        for (int i = 0; i < n; i++) {
+            BlockPos at = spreadResin(world, heart.getPos(), world.rand);
+            if (at != null) {
+                world.playSound(null, at, ResinContent.resinSound.getPlaceSound(), SoundCategory.BLOCKS, 1.0F, 1.0F);
+                placed++;
+            }
+        }
+        return placed;
+    }
+
+    @Nullable
+    public static BlockPos spreadResin(World world, BlockPos heart, Random rand) {
+        IBlockState heartState = world.getBlockState(heart);
+        com.canoestudio.retrofuturetrickytrials.palegarden.CreakingHeartHost host =
+                heartState.getBlock() instanceof com.canoestudio.retrofuturetrickytrials.palegarden.CreakingHeartHost
+                        ? (com.canoestudio.retrofuturetrickytrials.palegarden.CreakingHeartHost) heartState.getBlock() : null;
+        // Vanilla's heart walks 2 through pale oak logs; another mod's (Dynamic Trees - Backport's in a dynamic pale
+        // oak) through its own tree's wood as far as it says, resin only on that wood's full faces.
+        int maxDepth = host == null ? 2 : host.resinDepth();
+        Queue<Object[]> queue = new ArrayDeque<Object[]>();
+        Set<BlockPos> seen = new HashSet<BlockPos>();
+        queue.add(new Object[] {heart, 0});
+        int count = 0;
+        while (!queue.isEmpty()) {
+            Object[] node = queue.poll();
+            BlockPos pos = (BlockPos) node[0];
+            int depth = (Integer) node[1];
+            if (!seen.add(pos)) {
+                continue;
+            }
+            // The visitor: a pale oak log tries its neighbors; anything else (the heart) is accepted as it is.
+            IBlockState here = world.getBlockState(pos);
+            boolean vanillaLog = BlockCreakingHeart.isPaleOakLog(here);
+            if (vanillaLog || hostWood(host, world, pos, here)) {
+                for (EnumFacing d : shuffled(rand)) {
+                    BlockPos next = pos.offset(d);
+                    IBlockState s = world.getBlockState(next);
+                    EnumFacing face = d.getOpposite();
+                    boolean air = s.getBlock().isAir(s, world, next);
+                    if ((air || s.getBlock() instanceof BlockResinClump) && !BlockResinClump.has(BlockResinClump.faces(s), face)
+                            && (vanillaLog || host.resinFace(world, pos, d))) {
+                        world.setBlockState(next, BlockResinClump.of(BlockResinClump.faces(s) | (1 << face.getIndex())), 3);
+                        return next;
+                    }
+                }
+            }
+            if (++count >= 64) {
+                return null;
+            }
+            if (depth < maxDepth) {
+                for (EnumFacing d : shuffled(rand)) {
+                    BlockPos next = pos.offset(d);
+                    IBlockState ns = world.getBlockState(next);
+                    if (BlockCreakingHeart.isPaleOakLog(ns) || hostWood(host, world, next, ns)) {
+                        queue.add(new Object[] {next, depth + 1});
+                    }
+                }
+            }
+        }
+        return null;
+    }
+
+    private static boolean hostWood(@Nullable com.canoestudio.retrofuturetrickytrials.palegarden.CreakingHeartHost host, World world,
+            BlockPos pos, IBlockState state) {
+        return host != null && host.resinWood(world, pos, state);
+    }
+
+    private static List<EnumFacing> shuffled(Random rand) {
+        List<EnumFacing> list = new ArrayList<EnumFacing>(Arrays.asList(EnumFacing.values()));
+        Collections.shuffle(list, rand);
+        return list;
+    }
+}

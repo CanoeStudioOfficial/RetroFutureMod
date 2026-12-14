@@ -1,0 +1,36 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "group": "retrofuturenetherupdate:planks",
+  "ingredients": [
+    [
+      {
+        "item": "retrofuturenetherupdate:warped_stem"
+      },
+      {
+        "item": "retrofuturenetherupdate:stripped_warped_stem"
+      },
+      {
+        "item": "retrofuturenetherupdate:warped_hyphae"
+      },
+      {
+        "item": "retrofuturenetherupdate:stripped_warped_hyphae"
+      }
+    ]
+  ],
+  "result": {
+    "item": "retrofuturenetherupdate:warped_planks",
+    "count": 4
+  },
+  "conditions": [
+    {
+      "type": "retrofuturenetherupdate:items",
+      "items": [
+        "retrofuturenetherupdate:stripped_warped_hyphae",
+        "retrofuturenetherupdate:stripped_warped_stem",
+        "retrofuturenetherupdate:warped_hyphae",
+        "retrofuturenetherupdate:warped_planks",
+        "retrofuturenetherupdate:warped_stem"
+      ]
+    }
+  ]
+}

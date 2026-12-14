@@ -1,0 +1,6 @@
+{
+  "parent": "retrofuturetrickytrials:block/template_hanging_lantern",
+  "textures": {
+    "lantern": "retrofuturetrickytrials:block/weathered_copper_lantern"
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "retrofuturetrailsandtales:mangrove_hanging_sign"
+    },
+    "facing=south": {
+      "model": "retrofuturetrailsandtales:mangrove_hanging_sign"
+    },
+    "facing=west": {
+      "model": "retrofuturetrailsandtales:mangrove_hanging_sign"
+    },
+    "facing=east": {
+      "model": "retrofuturetrailsandtales:mangrove_hanging_sign"
+    }
+  }
+}

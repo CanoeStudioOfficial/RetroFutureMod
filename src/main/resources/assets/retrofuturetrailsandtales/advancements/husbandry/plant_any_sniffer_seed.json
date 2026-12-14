@@ -1,0 +1,36 @@
+{
+  "parent": "retrofuturetrailsandtales:husbandry/feed_snifflet",
+  "display": {
+    "icon": {
+      "item": "retrofuturetrailsandtales:pitcher_pod"
+    },
+    "title": {
+      "translate": "advancements.retrofuturetrailsandtales.husbandry.plant_any_sniffer_seed.title"
+    },
+    "description": {
+      "translate": "advancements.retrofuturetrailsandtales.husbandry.plant_any_sniffer_seed.description"
+    },
+    "frame": "task",
+    "hidden": true
+  },
+  "criteria": {
+    "torchflower": {
+      "trigger": "minecraft:placed_block",
+      "conditions": {
+        "block": "retrofuturetrailsandtales:torchflower_crop"
+      }
+    },
+    "pitcher_pod": {
+      "trigger": "minecraft:placed_block",
+      "conditions": {
+        "block": "retrofuturetrailsandtales:pitcher_crop"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "torchflower",
+      "pitcher_pod"
+    ]
+  ]
+}

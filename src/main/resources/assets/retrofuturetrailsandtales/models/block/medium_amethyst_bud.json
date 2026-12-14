@@ -1,0 +1,6 @@
+{
+  "parent": "block/cross",
+  "textures": {
+    "cross": "retrofuturetrailsandtales:block/medium_amethyst_bud"
+  }
+}

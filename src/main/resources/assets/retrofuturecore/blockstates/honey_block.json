@@ -1,0 +1,10 @@
+{
+ "variants": {
+  "normal": {
+   "model": "retrofuturecore:modern/honey_block"
+  },
+  "inventory": {
+   "model": "retrofuturecore:modern/honey_block"
+  }
+ }
+}

@@ -1,0 +1,37 @@
+{
+  "type": "retrofuturenetherupdate:nether_wood_shaped",
+  "pattern": [
+    "###",
+    "#X#",
+    "###"
+  ],
+  "key": {
+    "#": [
+      {
+        "item": "minecraft:planks",
+        "data": 32767
+      },
+      {
+        "item": "retrofuturenetherupdate:crimson_planks"
+      },
+      {
+        "item": "retrofuturenetherupdate:warped_planks"
+      }
+    ],
+    "X": {
+      "item": "minecraft:diamond"
+    }
+  },
+  "result": {
+    "item": "minecraft:jukebox"
+  },
+  "conditions": [
+    {
+      "type": "retrofuturenetherupdate:items",
+      "items": [
+        "retrofuturenetherupdate:crimson_planks",
+        "retrofuturenetherupdate:warped_planks"
+      ]
+    }
+  ]
+}

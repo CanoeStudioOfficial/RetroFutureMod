@@ -1,0 +1,21 @@
+{
+  "values": [
+    "minecraft:cobblestone",
+    {
+      "id": "retrofuturenetherupdate:blackstone",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:blackstone",
+      "required": false
+    },
+    {
+      "id": "retrofuturelushcave:cobbled_deepslate",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:cobbled_deepslate",
+      "required": false
+    }
+  ]
+}

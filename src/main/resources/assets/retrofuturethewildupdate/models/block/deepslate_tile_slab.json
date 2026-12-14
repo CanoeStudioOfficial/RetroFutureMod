@@ -1,0 +1,8 @@
+{
+  "parent": "retrofuturethewildupdate:block/slab",
+  "textures": {
+    "bottom": "retrofuturethewildupdate:block/deepslate_tiles",
+    "side": "retrofuturethewildupdate:block/deepslate_tiles",
+    "top": "retrofuturethewildupdate:block/deepslate_tiles"
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "half=bottom": {
+      "model": "retrofuturenetherupdate:warped_slab"
+    },
+    "half=top": {
+      "model": "retrofuturenetherupdate:warped_slab_top"
+    }
+  }
+}

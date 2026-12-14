@@ -1,0 +1,10 @@
+{
+ "variants": {
+  "normal": {
+   "model": "retrofuturecore:modern/fletching_table"
+  },
+  "inventory": {
+   "model": "retrofuturecore:modern/fletching_table"
+  }
+ }
+}

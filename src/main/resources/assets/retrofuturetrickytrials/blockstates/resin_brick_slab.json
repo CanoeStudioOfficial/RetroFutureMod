@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "half=bottom": {
+      "model": "retrofuturetrickytrials:resin_brick_slab"
+    },
+    "half=top": {
+      "model": "retrofuturetrickytrials:resin_brick_slab_top"
+    }
+  }
+}

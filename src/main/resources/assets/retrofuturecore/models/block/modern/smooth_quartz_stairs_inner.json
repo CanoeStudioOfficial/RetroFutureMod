@@ -1,0 +1,8 @@
+{
+ "parent": "retrofuturecore:block/modern/inner_stairs",
+ "textures": {
+  "bottom": "retrofuturecore:blocks/modern/quartz_block_bottom",
+  "side": "retrofuturecore:blocks/modern/quartz_block_bottom",
+  "top": "retrofuturecore:blocks/modern/quartz_block_bottom"
+ }
+}

@@ -1,0 +1,7 @@
+{
+  "parent": "block/cube_column",
+  "textures": {
+    "end": "retrofuturenetherupdate:block/blackstone_top",
+    "side": "retrofuturenetherupdate:block/blackstone"
+  }
+}

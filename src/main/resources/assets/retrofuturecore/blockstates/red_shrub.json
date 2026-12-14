@@ -1,0 +1,10 @@
+{
+ "variants": {
+  "normal": {
+   "model": "retrofuturecore:modern/red_shrub"
+  },
+  "inventory": {
+   "model": "retrofuturecore:modern/red_shrub"
+  }
+ }
+}

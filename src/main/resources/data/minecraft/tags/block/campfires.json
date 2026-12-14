@@ -1,0 +1,12 @@
+{
+  "values": [
+    {
+      "id": "retrofuturenetherupdate:soul_campfire",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:soul_campfire",
+      "required": false
+    }
+  ]
+}

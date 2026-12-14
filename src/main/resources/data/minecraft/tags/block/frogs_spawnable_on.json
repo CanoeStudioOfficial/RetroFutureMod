@@ -1,0 +1,21 @@
+{
+  "values": [
+    "minecraft:grass",
+    {
+      "id": "retrofuturethewildupdate:mud",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:mud",
+      "required": false
+    },
+    {
+      "id": "retrofuturethewildupdate:muddy_mangrove_roots",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:muddy_mangrove_roots",
+      "required": false
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+{
+  "parent": "retrofuturetrickytrials:item/template_bundle_open_back",
+  "textures": {
+    "layer0": "retrofuturetrickytrials:item/bundle_open_back"
+  }
+}

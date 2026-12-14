@@ -1,0 +1,10 @@
+{
+ "variants": {
+  "normal": {
+   "model": "retrofuturecore:modern/gilded_blackstone"
+  },
+  "inventory": {
+   "model": "retrofuturecore:modern/gilded_blackstone"
+  }
+ }
+}

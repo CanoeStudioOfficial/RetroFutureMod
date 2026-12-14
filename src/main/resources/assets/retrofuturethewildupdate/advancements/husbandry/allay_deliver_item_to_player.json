@@ -1,0 +1,31 @@
+{
+  "parent": "minecraft:husbandry/root",
+  "display": {
+    "icon": {
+      "item": "minecraft:cookie"
+    },
+    "title": {
+      "translate": "advancements.retrofuturethewildupdate.husbandry.allay_deliver_item_to_player.title"
+    },
+    "description": {
+      "translate": "advancements.retrofuturethewildupdate.husbandry.allay_deliver_item_to_player.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": true
+  },
+  "criteria": {
+    "allay_deliver_item_to_player": {
+      "trigger": "retrofuturethewildupdate:thrown_item_picked_up_by_player",
+      "conditions": {
+        "entity": "retrofuturethewildupdate:allay"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "allay_deliver_item_to_player"
+    ]
+  ]
+}

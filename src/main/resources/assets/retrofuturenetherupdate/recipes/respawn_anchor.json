@@ -1,0 +1,28 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "OOO",
+    "GGG",
+    "OOO"
+  ],
+  "key": {
+    "O": {
+      "item": "retrofuturenetherupdate:crying_obsidian"
+    },
+    "G": {
+      "item": "minecraft:glowstone"
+    }
+  },
+  "result": {
+    "item": "retrofuturenetherupdate:respawn_anchor"
+  },
+  "conditions": [
+    {
+      "type": "retrofuturenetherupdate:items",
+      "items": [
+        "retrofuturenetherupdate:crying_obsidian",
+        "retrofuturenetherupdate:respawn_anchor"
+      ]
+    }
+  ]
+}

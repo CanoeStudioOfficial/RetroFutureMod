@@ -1,0 +1,46 @@
+package com.canoestudio.retrofuturecore.asm;
+
+import net.minecraft.launchwrapper.IClassTransformer;
+import org.objectweb.asm.Opcodes;
+import org.objectweb.asm.tree.ClassNode;
+import org.objectweb.asm.tree.InsnNode;
+import org.objectweb.asm.tree.MethodInsnNode;
+import org.objectweb.asm.tree.MethodNode;
+import org.objectweb.asm.tree.VarInsnNode;
+
+public final class BiomeSearchTransformer implements IClassTransformer {
+
+    static final String PATCH = "P8";
+    private static final String WHAT = "biome search (BiomeProvider.findBiomePosition)";
+    private static final String TARGET = "net.minecraft.world.biome.BiomeProvider";
+    private static final String DESC = "(IIILjava/util/List;Ljava/util/Random;)Lnet/minecraft/util/math/BlockPos;";
+
+    @Override
+    public byte[] transform(String name, String transformedName, byte[] basicClass) {
+        if (!TARGET.equals(transformedName) || basicClass == null) {
+            return basicClass;
+        }
+        ClassNode node = Asm.read(basicClass);
+        MethodNode method = Asm.method(node, "findBiomePosition", "func_180630_a", DESC);
+        if (method == null) {
+            Asm.skipped(PATCH, WHAT, "findBiomePosition not found");
+            return basicClass;
+        }
+        method.instructions.clear();
+        method.tryCatchBlocks.clear();
+        if (method.localVariables != null) {
+            method.localVariables.clear();
+        }
+        method.instructions.add(new VarInsnNode(Opcodes.ALOAD, 0));
+        method.instructions.add(new VarInsnNode(Opcodes.ILOAD, 1));
+        method.instructions.add(new VarInsnNode(Opcodes.ILOAD, 2));
+        method.instructions.add(new VarInsnNode(Opcodes.ILOAD, 3));
+        method.instructions.add(new VarInsnNode(Opcodes.ALOAD, 4));
+        method.instructions.add(new VarInsnNode(Opcodes.ALOAD, 5));
+        method.instructions.add(new MethodInsnNode(Opcodes.INVOKESTATIC, Asm.WORLDGEN_HOOKS, "findBiomePosition",
+                "(Lnet/minecraft/world/biome/BiomeProvider;IIILjava/util/List;Ljava/util/Random;)Lnet/minecraft/util/math/BlockPos;", false));
+        method.instructions.add(new InsnNode(Opcodes.ARETURN));
+        Asm.applied(PATCH, WHAT);
+        return Asm.write(node);
+    }
+}

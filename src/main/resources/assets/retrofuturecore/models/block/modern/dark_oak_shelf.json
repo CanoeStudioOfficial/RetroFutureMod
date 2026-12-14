@@ -1,0 +1,7 @@
+{
+ "parent": "retrofuturecore:block/modern/template_shelf_body",
+ "textures": {
+  "all": "retrofuturecore:blocks/modern/dark_oak_shelf",
+  "particle": "retrofuturecore:blocks/modern/stripped_dark_oak_log"
+ }
+}

@@ -1,0 +1,10 @@
+{
+ "variants": {
+  "normal": {
+   "model": "retrofuturecore:modern/sulfur_bricks"
+  },
+  "inventory": {
+   "model": "retrofuturecore:modern/sulfur_bricks"
+  }
+ }
+}

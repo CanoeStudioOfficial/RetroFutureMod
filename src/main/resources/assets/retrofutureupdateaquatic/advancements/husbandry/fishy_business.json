@@ -1,0 +1,64 @@
+{
+  "parent": "minecraft:husbandry/root",
+  "display": {
+    "icon": {
+      "item": "minecraft:fishing_rod"
+    },
+    "title": {
+      "translate": "advancements.retrofutureupdateaquatic.husbandry.fishy_business.title"
+    },
+    "description": {
+      "translate": "advancements.retrofutureupdateaquatic.husbandry.fishy_business.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "cod": {
+      "trigger": "retrofutureupdateaquatic:fishing_rod_hooked",
+      "conditions": {
+        "item": {
+          "item": "minecraft:fish",
+          "data": 0
+        }
+      }
+    },
+    "salmon": {
+      "trigger": "retrofutureupdateaquatic:fishing_rod_hooked",
+      "conditions": {
+        "item": {
+          "item": "minecraft:fish",
+          "data": 1
+        }
+      }
+    },
+    "pufferfish": {
+      "trigger": "retrofutureupdateaquatic:fishing_rod_hooked",
+      "conditions": {
+        "item": {
+          "item": "minecraft:fish",
+          "data": 3
+        }
+      }
+    },
+    "tropical_fish": {
+      "trigger": "retrofutureupdateaquatic:fishing_rod_hooked",
+      "conditions": {
+        "item": {
+          "item": "minecraft:fish",
+          "data": 2
+        }
+      }
+    }
+  },
+  "requirements": [
+    [
+      "cod",
+      "salmon",
+      "pufferfish",
+      "tropical_fish"
+    ]
+  ]
+}

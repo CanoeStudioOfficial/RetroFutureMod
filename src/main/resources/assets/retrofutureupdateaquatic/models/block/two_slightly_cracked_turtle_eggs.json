@@ -1,0 +1,6 @@
+{
+  "parent": "retrofutureupdateaquatic:block/template_two_turtle_eggs",
+  "textures": {
+    "all": "retrofutureupdateaquatic:block/turtle_egg_slightly_cracked"
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "parent": "block/button_pressed",
+  "textures": {
+    "texture": "retrofuturetrailsandtales:block/cherry_planks"
+  }
+}

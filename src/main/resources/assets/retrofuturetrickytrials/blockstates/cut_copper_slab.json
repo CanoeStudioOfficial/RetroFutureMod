@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "half=bottom": {
+      "model": "retrofuturetrickytrials:cut_copper_slab"
+    },
+    "half=top": {
+      "model": "retrofuturetrickytrials:cut_copper_slab_top"
+    }
+  }
+}

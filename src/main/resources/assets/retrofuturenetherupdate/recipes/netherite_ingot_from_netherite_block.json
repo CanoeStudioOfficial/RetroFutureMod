@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "group": "retrofuturenetherupdate:netherite_ingot",
+  "ingredients": [
+    {
+      "item": "retrofuturenetherupdate:netherite_block"
+    }
+  ],
+  "result": {
+    "item": "retrofuturenetherupdate:netherite_ingot",
+    "count": 9
+  },
+  "conditions": [
+    {
+      "type": "retrofuturenetherupdate:items",
+      "items": [
+        "retrofuturenetherupdate:netherite_block",
+        "retrofuturenetherupdate:netherite_ingot"
+      ]
+    }
+  ]
+}

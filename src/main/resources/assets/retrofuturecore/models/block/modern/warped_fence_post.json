@@ -1,0 +1,6 @@
+{
+ "parent": "retrofuturecore:block/modern/fence_post",
+ "textures": {
+  "texture": "retrofuturecore:blocks/modern/warped_planks"
+ }
+}

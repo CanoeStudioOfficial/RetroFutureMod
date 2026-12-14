@@ -1,0 +1,15 @@
+{
+  "parent": "retrofuturelushcave:item/amethyst_bud",
+  "textures": {
+    "layer0": "retrofuturelushcave:block/medium_amethyst_bud"
+  },
+  "display": {
+    "fixed": {
+      "translation": [
+        0,
+        6,
+        0
+      ]
+    }
+  }
+}

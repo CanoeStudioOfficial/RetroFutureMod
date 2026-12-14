@@ -1,0 +1,10 @@
+{
+ "variants": {
+  "normal": {
+   "model": "retrofuturecore:modern/deepslate_iron_ore"
+  },
+  "inventory": {
+   "model": "retrofuturecore:modern/deepslate_iron_ore"
+  }
+ }
+}

@@ -1,0 +1,6 @@
+{
+  "parent": "retrofuturetrickytrials:block/template_orientable_trapdoor_top",
+  "textures": {
+    "texture": "retrofuturetrickytrials:block/pale_oak_trapdoor"
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "values": [
+    "minecraft:soul_sand",
+    {
+      "id": "retrofuturebuzzybees:honey_block",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:honey_block",
+      "required": false
+    },
+    {
+      "id": "retrofuturethewildupdate:mud",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:mud",
+      "required": false
+    }
+  ]
+}

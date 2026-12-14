@@ -1,0 +1,17 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "retrofutureupdateaquatic:bubble_column"
+      }
+    },
+    {
+      "when": {
+        "surface": "true"
+      },
+      "apply": {
+        "model": "retrofutureupdateaquatic:water_surface"
+      }
+    }
+  ]
+}

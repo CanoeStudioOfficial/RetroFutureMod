@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "retrofuturenetherupdate:blackstone"
+    }
+  },
+  "result": {
+    "item": "retrofuturenetherupdate:blackstone_slab",
+    "data": 0,
+    "count": 6
+  },
+  "conditions": [
+    {
+      "type": "retrofuturenetherupdate:items",
+      "items": [
+        "retrofuturenetherupdate:blackstone",
+        "retrofuturenetherupdate:blackstone_slab"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+{
+  "parent": "retrofuturetrailsandtales:block/custom_fence_side_south",
+  "textures": {
+    "texture": "retrofuturetrailsandtales:block/bamboo_fence"
+  }
+}

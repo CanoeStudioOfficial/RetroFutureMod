@@ -1,0 +1,13 @@
+{
+  "values": [
+    "minecraft:redstone_ore",
+    {
+      "id": "retrofuturelushcave:deepslate_redstone_ore",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:deepslate_redstone_ore",
+      "required": false
+    }
+  ]
+}

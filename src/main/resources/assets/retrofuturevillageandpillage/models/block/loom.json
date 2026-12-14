@@ -1,0 +1,9 @@
+{
+  "parent": "block/orientable",
+  "textures": {
+    "top": "retrofuturevillageandpillage:blocks/loom_top",
+    "bottom": "retrofuturevillageandpillage:blocks/loom_bottom",
+    "front": "retrofuturevillageandpillage:blocks/loom_front",
+    "side": "retrofuturevillageandpillage:blocks/loom_side"
+  }
+}

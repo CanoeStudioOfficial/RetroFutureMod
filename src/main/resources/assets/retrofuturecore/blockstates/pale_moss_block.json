@@ -1,0 +1,10 @@
+{
+ "variants": {
+  "normal": {
+   "model": "retrofuturecore:modern/pale_moss_block"
+  },
+  "inventory": {
+   "model": "retrofuturecore:modern/pale_moss_block"
+  }
+ }
+}

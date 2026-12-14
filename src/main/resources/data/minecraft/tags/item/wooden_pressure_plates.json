@@ -1,0 +1,81 @@
+{
+  "values": [
+    "minecraft:wooden_pressure_plate",
+    {
+      "id": "retrofuturecore:spruce_pressure_plate",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:birch_pressure_plate",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:jungle_pressure_plate",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:acacia_pressure_plate",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:dark_oak_pressure_plate",
+      "required": false
+    },
+    {
+      "id": "retrofuturetrickytrials:pale_oak_pressure_plate",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:pale_oak_pressure_plate",
+      "required": false
+    },
+    {
+      "id": "retrofuturenetherupdate:crimson_pressure_plate",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:crimson_pressure_plate",
+      "required": false
+    },
+    {
+      "id": "retrofuturenetherupdate:warped_pressure_plate",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:warped_pressure_plate",
+      "required": false
+    },
+    {
+      "id": "retrofuturethewildupdate:mangrove_pressure_plate",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:mangrove_pressure_plate",
+      "required": false
+    },
+    {
+      "id": "retrofuturetrailsandtales:bamboo_pressure_plate",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:bamboo_pressure_plate",
+      "required": false
+    },
+    {
+      "id": "retrofuturetrailsandtales:cherry_pressure_plate",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:cherry_pressure_plate",
+      "required": false
+    },
+    {
+      "id": "retrofuturegamedrops:poplar_pressure_plate",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:poplar_pressure_plate",
+      "required": false
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+{
+  "parent": "retrofuturetrailsandtales:block/template_orientable_trapdoor_bottom",
+  "textures": {
+    "texture": "retrofuturetrailsandtales:block/bamboo_trapdoor"
+  }
+}

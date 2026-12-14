@@ -1,0 +1,10 @@
+{
+ "variants": {
+  "normal": {
+   "model": "retrofuturecore:modern/smithing_table"
+  },
+  "inventory": {
+   "model": "retrofuturecore:modern/smithing_table"
+  }
+ }
+}

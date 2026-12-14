@@ -1,0 +1,30 @@
+{
+  "conditions": [
+    {
+      "type": "minecraft:item_exists",
+      "item": "retrofuturebuzzybees:honeycomb"
+    },
+    {
+      "type": "minecraft:item_exists",
+      "item": "retrofuturebuzzybees:beehive"
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "PPP",
+    "HHH",
+    "PPP"
+  ],
+  "key": {
+    "P": {
+      "type": "forge:ore_dict",
+      "ore": "plankWood"
+    },
+    "H": {
+      "item": "retrofuturebuzzybees:honeycomb"
+    }
+  },
+  "result": {
+    "item": "retrofuturebuzzybees:beehive"
+  }
+}

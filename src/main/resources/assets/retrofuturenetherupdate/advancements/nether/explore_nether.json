@@ -1,0 +1,70 @@
+{
+  "display": {
+    "icon": {
+      "item": "retrofuturenetherupdate:netherite_boots"
+    },
+    "title": {
+      "translate": "advancements.nether.explore_nether.title"
+    },
+    "description": {
+      "translate": "advancements.nether.explore_nether.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "minecraft:nether_wastes": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "biome": "minecraft:hell"
+      }
+    },
+    "minecraft:soul_sand_valley": {
+      "trigger": "retrofuturenetherupdate:event",
+      "conditions": {
+        "event": "visit_soul_sand_valley"
+      }
+    },
+    "minecraft:warped_forest": {
+      "trigger": "retrofuturenetherupdate:event",
+      "conditions": {
+        "event": "visit_warped_forest"
+      }
+    },
+    "minecraft:crimson_forest": {
+      "trigger": "retrofuturenetherupdate:event",
+      "conditions": {
+        "event": "visit_crimson_forest"
+      }
+    },
+    "minecraft:basalt_deltas": {
+      "trigger": "retrofuturenetherupdate:event",
+      "conditions": {
+        "event": "visit_basalt_deltas"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "minecraft:nether_wastes"
+    ],
+    [
+      "minecraft:soul_sand_valley"
+    ],
+    [
+      "minecraft:warped_forest"
+    ],
+    [
+      "minecraft:crimson_forest"
+    ],
+    [
+      "minecraft:basalt_deltas"
+    ]
+  ],
+  "rewards": {
+    "experience": 500
+  },
+  "parent": "retrofuturenetherupdate:nether/ride_strider"
+}

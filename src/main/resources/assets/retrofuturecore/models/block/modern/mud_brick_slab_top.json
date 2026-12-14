@@ -1,0 +1,8 @@
+{
+ "parent": "retrofuturecore:block/modern/slab_top",
+ "textures": {
+  "bottom": "retrofuturecore:blocks/modern/mud_bricks",
+  "side": "retrofuturecore:blocks/modern/mud_bricks",
+  "top": "retrofuturecore:blocks/modern/mud_bricks"
+ }
+}

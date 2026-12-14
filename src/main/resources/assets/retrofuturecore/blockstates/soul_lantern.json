@@ -1,0 +1,10 @@
+{
+ "variants": {
+  "hanging=false": {
+   "model": "retrofuturecore:modern/soul_lantern"
+  },
+  "hanging=true": {
+   "model": "retrofuturecore:modern/soul_lantern_hanging"
+  }
+ }
+}

@@ -1,0 +1,8 @@
+{
+ "parent": "retrofuturecore:block/modern/slab",
+ "textures": {
+  "bottom": "retrofuturecore:blocks/modern/red_nether_bricks",
+  "side": "retrofuturecore:blocks/modern/red_nether_bricks",
+  "top": "retrofuturecore:blocks/modern/red_nether_bricks"
+ }
+}

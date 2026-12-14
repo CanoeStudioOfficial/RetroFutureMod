@@ -1,0 +1,37 @@
+package com.canoestudio.retrofuturecore.tag;
+
+import com.canoestudio.retrofuturecore.locate.BiomeLocate;
+import com.canoestudio.retrofuturecore.structure.DataTags;
+
+import net.minecraft.util.ResourceLocation;
+import net.minecraft.world.biome.Biome;
+import net.minecraftforge.fml.common.registry.ForgeRegistries;
+
+import java.util.Set;
+
+public final class BiomeTag extends Tag<Biome> {
+
+    BiomeTag(ResourceLocation id) {
+        super(TagRegistry.BIOME, id);
+    }
+
+    @Override
+    protected Contents<Biome> build(Set<String> visiting) {
+        Contents<Biome> out = new Contents<Biome>();
+        String id = id().toString();
+        out.defined = DataTags.exists("worldgen/biome", id);
+        Set<String> members = DataTags.members("worldgen/biome", id);
+        for (Biome biome : ForgeRegistries.BIOMES) {
+            if (members.contains(BiomeLocate.id(biome))
+                    || biome.getRegistryName() != null && members.contains(biome.getRegistryName().toString())) {
+                out.addWhole(biome);
+            }
+        }
+        return out;
+    }
+
+    @Override
+    protected boolean add(TagEntry entry, Contents<Biome> out) {
+        throw new UnsupportedOperationException();
+    }
+}

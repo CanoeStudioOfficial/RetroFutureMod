@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "half=bottom": {
+      "model": "retrofuturevillageandpillage:mossy_stone_brick_slab"
+    },
+    "half=top": {
+      "model": "retrofuturevillageandpillage:mossy_stone_brick_slab_top"
+    }
+  }
+}

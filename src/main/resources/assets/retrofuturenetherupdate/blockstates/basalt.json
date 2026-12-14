@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis=x": {
+      "model": "retrofuturenetherupdate:basalt",
+      "x": 90,
+      "y": 90
+    },
+    "axis=y": {
+      "model": "retrofuturenetherupdate:basalt"
+    },
+    "axis=z": {
+      "model": "retrofuturenetherupdate:basalt",
+      "x": 90
+    }
+  }
+}

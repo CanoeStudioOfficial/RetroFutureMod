@@ -1,0 +1,10 @@
+{
+ "variants": {
+  "half=bottom,variant=default": {
+   "model": "retrofuturecore:modern/polished_diorite_slab"
+  },
+  "half=top,variant=default": {
+   "model": "retrofuturecore:modern/polished_diorite_slab_top"
+  }
+ }
+}

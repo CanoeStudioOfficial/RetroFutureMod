@@ -1,0 +1,6 @@
+{
+  "parent": "block/cross",
+  "textures": {
+    "cross": "retrofuturelushcave:block/cave_vines_lit"
+  }
+}

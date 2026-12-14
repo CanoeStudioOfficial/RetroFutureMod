@@ -1,0 +1,20 @@
+{
+  "values": [
+    {
+      "id": "retrofuturebuzzybees:bee_nest",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:bee_nest",
+      "required": false
+    },
+    {
+      "id": "retrofuturebuzzybees:beehive",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:beehive",
+      "required": false
+    }
+  ]
+}

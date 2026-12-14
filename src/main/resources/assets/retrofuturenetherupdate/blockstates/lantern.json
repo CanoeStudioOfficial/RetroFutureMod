@@ -1,0 +1,6 @@
+{
+  "variants": {
+    "hanging=true": { "model": "retrofuturenetherupdate:hanging_lantern" },
+    "hanging=false": { "model": "retrofuturenetherupdate:lantern" }
+  }
+}

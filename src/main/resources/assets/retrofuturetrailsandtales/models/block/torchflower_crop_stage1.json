@@ -1,0 +1,6 @@
+{
+  "parent": "block/cross",
+  "textures": {
+    "cross": "retrofuturetrailsandtales:block/torchflower_crop_stage1"
+  }
+}

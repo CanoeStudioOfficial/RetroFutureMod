@@ -1,0 +1,7 @@
+{
+  "parent": "retrofuturetrickytrials:block/template_shelf_unconnected",
+  "textures": {
+    "all": "retrofuturetrickytrials:block/pale_oak_shelf",
+    "particle": "retrofuturetrickytrials:block/stripped_pale_oak_log"
+  }
+}

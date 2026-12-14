@@ -1,0 +1,6 @@
+{
+  "parent": "retrofuturegamedrops:block/pointed_dripstone",
+  "textures": {
+    "cross": "retrofuturegamedrops:block/sulfur_spike_up_middle"
+  }
+}

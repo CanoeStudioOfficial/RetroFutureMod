@@ -1,0 +1,260 @@
+{
+  "values": [
+    {
+      "id": "retrofuturenetherupdate:warped_stem",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:warped_stem",
+      "required": false
+    },
+    {
+      "id": "retrofuturenetherupdate:stripped_warped_stem",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:stripped_warped_stem",
+      "required": false
+    },
+    {
+      "id": "retrofuturenetherupdate:warped_hyphae",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:warped_hyphae",
+      "required": false
+    },
+    {
+      "id": "retrofuturenetherupdate:stripped_warped_hyphae",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:stripped_warped_hyphae",
+      "required": false
+    },
+    {
+      "id": "retrofuturenetherupdate:crimson_stem",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:crimson_stem",
+      "required": false
+    },
+    {
+      "id": "retrofuturenetherupdate:stripped_crimson_stem",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:stripped_crimson_stem",
+      "required": false
+    },
+    {
+      "id": "retrofuturenetherupdate:crimson_hyphae",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:crimson_hyphae",
+      "required": false
+    },
+    {
+      "id": "retrofuturenetherupdate:stripped_crimson_hyphae",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:stripped_crimson_hyphae",
+      "required": false
+    },
+    {
+      "id": "retrofuturenetherupdate:crimson_planks",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:crimson_planks",
+      "required": false
+    },
+    {
+      "id": "retrofuturenetherupdate:warped_planks",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:warped_planks",
+      "required": false
+    },
+    {
+      "id": "retrofuturenetherupdate:crimson_slab",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:crimson_slab",
+      "required": false
+    },
+    {
+      "id": "retrofuturenetherupdate:warped_slab",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:warped_slab",
+      "required": false
+    },
+    {
+      "id": "retrofuturenetherupdate:crimson_pressure_plate",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:crimson_pressure_plate",
+      "required": false
+    },
+    {
+      "id": "retrofuturenetherupdate:warped_pressure_plate",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:warped_pressure_plate",
+      "required": false
+    },
+    {
+      "id": "retrofuturenetherupdate:crimson_fence",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:crimson_fence",
+      "required": false
+    },
+    {
+      "id": "retrofuturenetherupdate:warped_fence",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:warped_fence",
+      "required": false
+    },
+    {
+      "id": "retrofuturenetherupdate:crimson_trapdoor",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:crimson_trapdoor",
+      "required": false
+    },
+    {
+      "id": "retrofuturenetherupdate:warped_trapdoor",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:warped_trapdoor",
+      "required": false
+    },
+    {
+      "id": "retrofuturenetherupdate:crimson_fence_gate",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:crimson_fence_gate",
+      "required": false
+    },
+    {
+      "id": "retrofuturenetherupdate:warped_fence_gate",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:warped_fence_gate",
+      "required": false
+    },
+    {
+      "id": "retrofuturenetherupdate:crimson_stairs",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:crimson_stairs",
+      "required": false
+    },
+    {
+      "id": "retrofuturenetherupdate:warped_stairs",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:warped_stairs",
+      "required": false
+    },
+    {
+      "id": "retrofuturenetherupdate:crimson_button",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:crimson_button",
+      "required": false
+    },
+    {
+      "id": "retrofuturenetherupdate:warped_button",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:warped_button",
+      "required": false
+    },
+    {
+      "id": "retrofuturenetherupdate:crimson_door",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:crimson_door",
+      "required": false
+    },
+    {
+      "id": "retrofuturenetherupdate:warped_door",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:warped_door",
+      "required": false
+    },
+    {
+      "id": "retrofuturenetherupdate:crimson_sign",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:crimson_sign",
+      "required": false
+    },
+    {
+      "id": "retrofuturenetherupdate:warped_sign",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:warped_sign",
+      "required": false
+    },
+    {
+      "id": "retrofuturetrailsandtales:warped_hanging_sign",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:warped_hanging_sign",
+      "required": false
+    },
+    {
+      "id": "retrofuturetrailsandtales:crimson_hanging_sign",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:crimson_hanging_sign",
+      "required": false
+    },
+    {
+      "id": "retrofuturetrickytrials:warped_shelf",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:warped_shelf",
+      "required": false
+    },
+    {
+      "id": "retrofuturetrickytrials:crimson_shelf",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:crimson_shelf",
+      "required": false
+    }
+  ]
+}

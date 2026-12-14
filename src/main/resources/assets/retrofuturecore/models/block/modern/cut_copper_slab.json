@@ -1,0 +1,8 @@
+{
+ "parent": "retrofuturecore:block/modern/slab",
+ "textures": {
+  "bottom": "retrofuturecore:blocks/modern/cut_copper",
+  "side": "retrofuturecore:blocks/modern/cut_copper",
+  "top": "retrofuturecore:blocks/modern/cut_copper"
+ }
+}

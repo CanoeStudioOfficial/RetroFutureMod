@@ -1,0 +1,6 @@
+{
+  "parent": "block/button",
+  "textures": {
+    "texture": "retrofuturethewildupdate:block/mangrove_planks"
+  }
+}

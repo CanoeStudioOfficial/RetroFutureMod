@@ -1,0 +1,6 @@
+{
+ "parent": "retrofuturecore:block/modern/template_chain",
+ "textures": {
+  "texture": "retrofuturecore:blocks/modern/iron_chain"
+ }
+}

@@ -1,0 +1,7 @@
+{
+  "parent": "block/cube_column",
+  "textures": {
+    "end": "retrofuturenetherupdate:block/ancient_debris_top",
+    "side": "retrofuturenetherupdate:block/ancient_debris_side"
+  }
+}

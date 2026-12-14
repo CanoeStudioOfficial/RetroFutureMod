@@ -1,0 +1,7 @@
+{
+  "parent": "block/cube_column",
+  "textures": {
+    "end": "retrofuturegamedrops:block/calcite_pillar_top",
+    "side": "retrofuturegamedrops:block/calcite_pillar_side"
+  }
+}

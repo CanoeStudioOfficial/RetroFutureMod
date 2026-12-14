@@ -1,0 +1,17 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "retrofutureupdateaquatic:seagrass"
+      }
+    },
+    {
+      "when": {
+        "surface": "true"
+      },
+      "apply": {
+        "model": "retrofutureupdateaquatic:water_surface"
+      }
+    }
+  ]
+}

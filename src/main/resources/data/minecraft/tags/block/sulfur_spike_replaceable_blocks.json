@@ -1,0 +1,20 @@
+{
+  "values": [
+    {
+      "id": "retrofuturegamedrops:sulfur",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:sulfur",
+      "required": false
+    },
+    {
+      "id": "retrofuturegamedrops:cinnabar",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:cinnabar",
+      "required": false
+    }
+  ]
+}

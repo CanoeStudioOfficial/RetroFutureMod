@@ -1,0 +1,47 @@
+package com.canoestudio.retrofuturecore.smithing.client;
+
+import com.canoestudio.retrofuturecore.RetroFutureCore;
+
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.texture.AbstractTexture;
+import net.minecraft.client.renderer.texture.ITextureObject;
+import net.minecraft.client.renderer.texture.TextureManager;
+import net.minecraft.client.renderer.texture.TextureUtil;
+import net.minecraft.client.resources.IResourceManager;
+import net.minecraft.util.ResourceLocation;
+import net.minecraftforge.fml.relauncher.Side;
+import net.minecraftforge.fml.relauncher.SideOnly;
+
+import java.io.IOException;
+
+@SideOnly(Side.CLIENT)
+final class PalettedTexture extends AbstractTexture {
+
+    private final ResourceLocation source;
+    private final ResourceLocation palette;
+
+    private PalettedTexture(ResourceLocation source, ResourceLocation palette) {
+        this.source = source;
+        this.palette = palette;
+    }
+
+    static void ensure(ResourceLocation id, ResourceLocation source, ResourceLocation palette) {
+        TextureManager textures = Minecraft.getMinecraft().getTextureManager();
+        ITextureObject existing = textures.getTexture(id);
+        if (existing == null) {
+            textures.loadTexture(id, new PalettedTexture(source, palette));
+        }
+    }
+
+    @Override
+    public void loadTexture(IResourceManager manager) throws IOException {
+        deleteGlTexture();
+        try {
+            TextureUtil.uploadTextureImageAllocate(getGlTextureId(), Palettes.permute(manager, this.source, this.palette),
+                    false, false);
+        } catch (IOException e) {
+            RetroFutureCore.LOGGER.warn("Armor trims: cannot build {} in {}: {}", this.source, this.palette, e.toString());
+            throw e;
+        }
+    }
+}

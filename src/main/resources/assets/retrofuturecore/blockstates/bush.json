@@ -1,0 +1,10 @@
+{
+ "variants": {
+  "normal": {
+   "model": "retrofuturecore:modern/bush"
+  },
+  "inventory": {
+   "model": "retrofuturecore:modern/bush"
+  }
+ }
+}

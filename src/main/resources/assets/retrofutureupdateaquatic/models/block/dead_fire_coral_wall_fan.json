@@ -1,0 +1,6 @@
+{
+  "parent": "retrofutureupdateaquatic:block/coral_wall_fan",
+  "textures": {
+    "fan": "retrofutureupdateaquatic:block/dead_fire_coral_fan"
+  }
+}

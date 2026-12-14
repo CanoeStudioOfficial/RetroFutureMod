@@ -1,0 +1,10 @@
+{
+ "variants": {
+  "normal": {
+   "model": "retrofuturecore:modern/mud_bricks_north_west_mirrored"
+  },
+  "inventory": {
+   "model": "retrofuturecore:modern/mud_bricks_north_west_mirrored"
+  }
+ }
+}

@@ -1,0 +1,9 @@
+{
+  "parent": "retrofuturevillageandpillage:block/orientable_with_bottom",
+  "textures": {
+    "bottom": "retrofuturevillageandpillage:blocks/smoker_bottom",
+    "top": "retrofuturevillageandpillage:blocks/smoker_top",
+    "front": "retrofuturevillageandpillage:blocks/smoker_front",
+    "side": "retrofuturevillageandpillage:blocks/smoker_side"
+  }
+}

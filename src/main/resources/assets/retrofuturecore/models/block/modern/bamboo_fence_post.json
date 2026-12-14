@@ -1,0 +1,7 @@
+{
+ "parent": "retrofuturecore:block/modern/custom_fence_post",
+ "textures": {
+  "particle": "retrofuturecore:blocks/modern/bamboo_fence_particle",
+  "texture": "retrofuturecore:blocks/modern/bamboo_fence"
+ }
+}

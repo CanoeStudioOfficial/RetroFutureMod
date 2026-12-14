@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "group": "retrofuturenetherupdate:wooden_button",
+  "ingredients": [
+    {
+      "item": "retrofuturenetherupdate:crimson_planks"
+    }
+  ],
+  "result": {
+    "item": "retrofuturenetherupdate:crimson_button"
+  },
+  "conditions": [
+    {
+      "type": "retrofuturenetherupdate:items",
+      "items": [
+        "retrofuturenetherupdate:crimson_button",
+        "retrofuturenetherupdate:crimson_planks"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+{
+ "parent": "retrofuturecore:block/modern/carpet",
+ "textures": {
+  "wool": "retrofuturecore:blocks/modern/moss_block"
+ }
+}

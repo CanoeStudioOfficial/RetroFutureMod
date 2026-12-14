@@ -1,0 +1,9 @@
+{
+ "parent": "retrofuturecore:block/modern/orientable_with_bottom",
+ "textures": {
+  "bottom": "retrofuturecore:blocks/modern/smoker_bottom",
+  "front": "retrofuturecore:blocks/modern/smoker_front",
+  "side": "retrofuturecore:blocks/modern/smoker_side",
+  "top": "retrofuturecore:blocks/modern/smoker_top"
+ }
+}

@@ -1,0 +1,95 @@
+package com.canoestudio.retrofuturelushcave.height;
+
+import net.minecraft.block.state.IBlockState;
+import net.minecraft.init.Blocks;
+import net.minecraft.world.World;
+import net.minecraft.world.WorldType;
+import net.minecraft.world.chunk.Chunk;
+import net.minecraft.world.chunk.storage.ExtendedBlockStorage;
+import net.minecraft.world.gen.ChunkGeneratorOverworld;
+import net.minecraft.world.gen.IChunkGenerator;
+
+public class WorldTypeCavesAndCliffs extends WorldType {
+
+    public static final String NAME = "cavesandcliffs";
+
+    protected WorldTypeCavesAndCliffs() {
+        super(NAME);
+    }
+
+    @Override
+    public IChunkGenerator getChunkGenerator(World world, String generatorOptions) {
+        IChunkGenerator modern = com.canoestudio.retrofuturelushcave.terrain.ModernTerrain.generator(world);
+        if (modern != null) {
+            return modern;
+        }
+        // 1.12's terrain (a world made before the 1.18 terrain) never had options; ours are not 1.12's JSON.
+        return new Generator(world, world.getSeed(), world.getWorldInfo().isMapFeaturesEnabled(), "");
+    }
+
+    @Override
+    public net.minecraft.world.biome.BiomeProvider getBiomeProvider(World world) {
+        net.minecraft.world.biome.BiomeProvider modern = com.canoestudio.retrofuturelushcave.terrain.ModernTerrain.biomeProvider(world);
+        return modern != null ? modern : super.getBiomeProvider(world);
+    }
+
+    @Override
+    public boolean isCustomizable() {
+        return true;
+    }
+
+    @Override
+    @net.minecraftforge.fml.relauncher.SideOnly(net.minecraftforge.fml.relauncher.Side.CLIENT)
+    public void onCustomizeButton(net.minecraft.client.Minecraft mc, net.minecraft.client.gui.GuiCreateWorld guiCreateWorld) {
+        com.canoestudio.retrofuturelushcave.client.CustomizeWorldScreen.open(mc, guiCreateWorld);
+    }
+
+    static final class Generator extends ChunkGeneratorOverworld {
+        private final World world;
+        private boolean checked;
+
+        Generator(World world, long seed, boolean features, String options) {
+            super(world, seed, features, options);
+            this.world = world;
+        }
+
+        @Override
+        public Chunk generateChunk(int x, int z) {
+            Chunk chunk = super.generateChunk(x, z);
+            if (Heights.isExtended(this.world)) {
+                fillBelowZero(chunk, this.world.provider.hasSkyLight());
+                if (!this.checked) {
+                    this.checked = true;
+                    // A mixin that overwrites a patched Chunk method after our transformer is invisible to the drift
+                    // report; the first chunk shows it.
+                    if (chunk.getBlockState(0, HeightLayout.EXTENDED_MIN_Y, 0).getBlock() != Blocks.BEDROCK) {
+                        com.canoestudio.retrofuturelushcave.RetroFutureLushCave.LOGGER.error("Extended height is BROKEN in "
+                                + "this game: Chunk.getBlockState answers {} at y -64 where the chunk holds bedrock. Another mod "
+                                + "replaces that method after this mod's patch (a mixin @Overwrite). Remove it or turn that "
+                                + "part of it off, or set height.enabled=false.", chunk.getBlockState(0, -64, 0));
+                    }
+                }
+            }
+            return chunk;
+        }
+    }
+
+    static void fillBelowZero(Chunk chunk, boolean sky) {
+        ExtendedBlockStorage[] sections = chunk.getBlockStorageArray();
+        IBlockState stone = Blocks.STONE.getDefaultState();
+        IBlockState bedrock = Blocks.BEDROCK.getDefaultState();
+        for (int slot = HeightLayout.FIRST_LOW_SLOT; slot < HeightLayout.EXTENDED_SECTIONS; slot++) {
+            int base = HeightLayout.slotBase(slot);
+            ExtendedBlockStorage section = new ExtendedBlockStorage(base, sky);
+            for (int y = 0; y < 16; y++) {
+                IBlockState state = base + y == HeightLayout.EXTENDED_MIN_Y ? bedrock : stone;
+                for (int z = 0; z < 16; z++) {
+                    for (int x = 0; x < 16; x++) {
+                        section.set(x, y, z, state);
+                    }
+                }
+            }
+            sections[slot] = section;
+        }
+    }
+}

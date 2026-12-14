@@ -1,0 +1,10 @@
+{
+ "variants": {
+  "normal": {
+   "model": "retrofuturecore:modern/netherite_block"
+  },
+  "inventory": {
+   "model": "retrofuturecore:modern/netherite_block"
+  }
+ }
+}

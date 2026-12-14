@@ -1,0 +1,32 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "XX",
+    " #",
+    " #"
+  ],
+  "key": {
+    "#": {
+      "item": "minecraft:stick"
+    },
+    "X": [
+      {
+        "item": "minecraft:cobblestone"
+      },
+      {
+        "item": "retrofuturenetherupdate:blackstone"
+      }
+    ]
+  },
+  "result": {
+    "item": "minecraft:stone_hoe"
+  },
+  "conditions": [
+    {
+      "type": "retrofuturenetherupdate:items",
+      "items": [
+        "retrofuturenetherupdate:blackstone"
+      ]
+    }
+  ]
+}

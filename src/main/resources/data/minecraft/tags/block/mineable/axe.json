@@ -1,0 +1,133 @@
+{
+  "values": [
+    "#minecraft:banners",
+    "#minecraft:fence_gates",
+    "#minecraft:logs",
+    "#minecraft:planks",
+    "#minecraft:signs",
+    "#minecraft:wooden_buttons",
+    "#minecraft:wooden_doors",
+    "#minecraft:wooden_fences",
+    "#minecraft:wooden_pressure_plates",
+    "#minecraft:wooden_slabs",
+    "#minecraft:wooden_stairs",
+    "#minecraft:wooden_trapdoors",
+    "#minecraft:all_hanging_signs",
+    "#minecraft:bamboo_blocks",
+    "#minecraft:wooden_shelves",
+    "minecraft:bookshelf",
+    "minecraft:brown_mushroom_block",
+    "minecraft:chest",
+    "minecraft:chorus_flower",
+    "minecraft:chorus_plant",
+    "minecraft:cocoa",
+    "minecraft:crafting_table",
+    "minecraft:daylight_detector",
+    "minecraft:daylight_detector_inverted",
+    "minecraft:jukebox",
+    "minecraft:ladder",
+    "minecraft:lit_pumpkin",
+    "minecraft:melon_block",
+    "minecraft:noteblock",
+    "minecraft:pumpkin",
+    "minecraft:red_mushroom_block",
+    "minecraft:trapped_chest",
+    "minecraft:vine",
+    {
+      "id": "retrofuturevillageandpillage:barrel",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:barrel",
+      "required": false
+    },
+    {
+      "id": "retrofuturebuzzybees:bee_nest",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:bee_nest",
+      "required": false
+    },
+    {
+      "id": "retrofuturebuzzybees:beehive",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:beehive",
+      "required": false
+    },
+    {
+      "id": "retrofuturevillageandpillage:cartography_table",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:cartography_table",
+      "required": false
+    },
+    {
+      "id": "retrofuturevillageandpillage:fletching_table",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:fletching_table",
+      "required": false
+    },
+    {
+      "id": "retrofuturevillageandpillage:lectern",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:lectern",
+      "required": false
+    },
+    {
+      "id": "retrofuturevillageandpillage:smithing_table",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:smithing_table",
+      "required": false
+    },
+    {
+      "id": "retrofuturenetherupdate:soul_campfire",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:soul_campfire",
+      "required": false
+    },
+    {
+      "id": "retrofuturetrailsandtales:bamboo_mosaic",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:bamboo_mosaic",
+      "required": false
+    },
+    {
+      "id": "retrofuturetrailsandtales:bamboo_mosaic_slab",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:bamboo_mosaic_slab",
+      "required": false
+    },
+    {
+      "id": "retrofuturetrailsandtales:bamboo_mosaic_stairs",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:bamboo_mosaic_stairs",
+      "required": false
+    },
+    {
+      "id": "retrofuturetrailsandtales:chiseled_bookshelf",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:chiseled_bookshelf",
+      "required": false
+    }
+  ]
+}

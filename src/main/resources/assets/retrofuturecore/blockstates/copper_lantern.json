@@ -1,0 +1,10 @@
+{
+ "variants": {
+  "hanging=false": {
+   "model": "retrofuturecore:modern/copper_lantern"
+  },
+  "hanging=true": {
+   "model": "retrofuturecore:modern/copper_lantern_hanging"
+  }
+ }
+}

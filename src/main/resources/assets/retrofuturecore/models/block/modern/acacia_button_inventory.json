@@ -1,0 +1,6 @@
+{
+ "parent": "retrofuturecore:block/modern/button_inventory",
+ "textures": {
+  "texture": "retrofuturecore:blocks/modern/acacia_planks"
+ }
+}

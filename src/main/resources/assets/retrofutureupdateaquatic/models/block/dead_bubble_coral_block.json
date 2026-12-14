@@ -1,0 +1,6 @@
+{
+  "parent": "block/cube_all",
+  "textures": {
+    "all": "retrofutureupdateaquatic:block/dead_bubble_coral_block"
+  }
+}

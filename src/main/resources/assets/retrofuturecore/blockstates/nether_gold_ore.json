@@ -1,0 +1,10 @@
+{
+ "variants": {
+  "normal": {
+   "model": "retrofuturecore:modern/nether_gold_ore"
+  },
+  "inventory": {
+   "model": "retrofuturecore:modern/nether_gold_ore"
+  }
+ }
+}

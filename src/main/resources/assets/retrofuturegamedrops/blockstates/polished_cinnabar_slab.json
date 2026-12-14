@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "half=bottom": {
+      "model": "retrofuturegamedrops:polished_cinnabar_slab"
+    },
+    "half=top": {
+      "model": "retrofuturegamedrops:polished_cinnabar_slab_top"
+    }
+  }
+}

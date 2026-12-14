@@ -1,0 +1,8 @@
+{
+  "parent": "retrofuturetrickytrials:block/cube_bottom_top_inner_faces",
+  "textures": {
+    "bottom": "retrofuturetrickytrials:block/trial_spawner_bottom",
+    "side": "retrofuturetrickytrials:block/trial_spawner_side_active_ominous",
+    "top": "retrofuturetrickytrials:block/trial_spawner_top_ejecting_reward_ominous"
+  }
+}

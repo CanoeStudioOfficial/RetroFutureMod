@@ -1,0 +1,13 @@
+{
+  "values": [
+    "minecraft:portal",
+    {
+      "id": "retrofuturenetherupdate:warped_fungus",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:warped_fungus",
+      "required": false
+    }
+  ]
+}

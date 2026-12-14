@@ -1,0 +1,10 @@
+{
+  "parent": "retrofuturebuzzybees:block/orientable_with_bottom",
+  "textures": {
+    "top": "retrofuturebuzzybees:block/bee_nest_top",
+    "bottom": "retrofuturebuzzybees:block/bee_nest_bottom",
+    "side": "retrofuturebuzzybees:block/bee_nest_side",
+    "front": "retrofuturebuzzybees:block/bee_nest_front_honey",
+    "particle": "retrofuturebuzzybees:block/bee_nest_side"
+  }
+}

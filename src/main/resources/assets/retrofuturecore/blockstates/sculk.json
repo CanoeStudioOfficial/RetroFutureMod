@@ -1,0 +1,36 @@
+{
+ "variants": {
+  "normal": [
+   {
+    "model": "retrofuturecore:modern/sculk"
+   },
+   {
+    "model": "retrofuturecore:modern/sculk_mirrored"
+   },
+   {
+    "model": "retrofuturecore:modern/sculk",
+    "y": 180
+   },
+   {
+    "model": "retrofuturecore:modern/sculk_mirrored",
+    "y": 180
+   }
+  ],
+  "inventory": [
+   {
+    "model": "retrofuturecore:modern/sculk"
+   },
+   {
+    "model": "retrofuturecore:modern/sculk_mirrored"
+   },
+   {
+    "model": "retrofuturecore:modern/sculk",
+    "y": 180
+   },
+   {
+    "model": "retrofuturecore:modern/sculk_mirrored",
+    "y": 180
+   }
+  ]
+ }
+}

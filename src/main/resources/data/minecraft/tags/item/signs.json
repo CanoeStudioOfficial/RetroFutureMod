@@ -1,0 +1,101 @@
+{
+  "values": [
+    "minecraft:sign",
+    {
+      "id": "retrofuturevillageandpillage:spruce_sign",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:spruce_sign",
+      "required": false
+    },
+    {
+      "id": "retrofuturevillageandpillage:birch_sign",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:birch_sign",
+      "required": false
+    },
+    {
+      "id": "retrofuturevillageandpillage:acacia_sign",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:acacia_sign",
+      "required": false
+    },
+    {
+      "id": "retrofuturevillageandpillage:jungle_sign",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:jungle_sign",
+      "required": false
+    },
+    {
+      "id": "retrofuturevillageandpillage:dark_oak_sign",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:dark_oak_sign",
+      "required": false
+    },
+    {
+      "id": "retrofuturetrickytrials:pale_oak_sign",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:pale_oak_sign",
+      "required": false
+    },
+    {
+      "id": "retrofuturenetherupdate:crimson_sign",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:crimson_sign",
+      "required": false
+    },
+    {
+      "id": "retrofuturenetherupdate:warped_sign",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:warped_sign",
+      "required": false
+    },
+    {
+      "id": "retrofuturethewildupdate:mangrove_sign",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:mangrove_sign",
+      "required": false
+    },
+    {
+      "id": "retrofuturegamedrops:poplar_sign",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:poplar_sign",
+      "required": false
+    },
+    {
+      "id": "retrofuturetrailsandtales:bamboo_sign",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:bamboo_sign",
+      "required": false
+    },
+    {
+      "id": "retrofuturetrailsandtales:cherry_sign",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:cherry_sign",
+      "required": false
+    }
+  ]
+}

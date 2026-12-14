@@ -1,0 +1,22 @@
+{
+  "variants": {
+    "facing=up": {
+      "model": "retrofuturetrickytrials:copper_torch"
+    },
+    "facing=east": {
+      "model": "retrofuturetrickytrials:copper_wall_torch"
+    },
+    "facing=north": {
+      "model": "retrofuturetrickytrials:copper_wall_torch",
+      "y": 270
+    },
+    "facing=south": {
+      "model": "retrofuturetrickytrials:copper_wall_torch",
+      "y": 90
+    },
+    "facing=west": {
+      "model": "retrofuturetrickytrials:copper_wall_torch",
+      "y": 180
+    }
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "values": [
+    "minecraft:log2[variant=dark_oak]",
+    {
+      "id": "retrofuturetrailsandtales:stripped_dark_oak_log",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:stripped_dark_oak_log",
+      "required": false
+    },
+    {
+      "id": "retrofuturetrailsandtales:stripped_dark_oak_wood",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:stripped_dark_oak_wood",
+      "required": false
+    }
+  ]
+}

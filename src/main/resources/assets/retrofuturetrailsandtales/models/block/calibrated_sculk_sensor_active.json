@@ -1,0 +1,6 @@
+{
+  "parent": "retrofuturetrailsandtales:block/calibrated_sculk_sensor",
+  "textures": {
+    "tendrils": "retrofuturetrailsandtales:block/sculk_sensor_tendril_active"
+  }
+}

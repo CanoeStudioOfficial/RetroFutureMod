@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis=x": {
+      "model": "retrofuturethewildupdate:muddy_mangrove_roots",
+      "x": 90,
+      "y": 90
+    },
+    "axis=y": {
+      "model": "retrofuturethewildupdate:muddy_mangrove_roots"
+    },
+    "axis=z": {
+      "model": "retrofuturethewildupdate:muddy_mangrove_roots",
+      "x": 90
+    }
+  }
+}

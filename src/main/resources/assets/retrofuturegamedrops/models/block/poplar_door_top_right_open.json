@@ -1,0 +1,7 @@
+{
+  "parent": "retrofuturegamedrops:block/door_top_right_open",
+  "textures": {
+    "bottom": "retrofuturegamedrops:block/poplar_door_bottom",
+    "top": "retrofuturegamedrops:block/poplar_door_top"
+  }
+}

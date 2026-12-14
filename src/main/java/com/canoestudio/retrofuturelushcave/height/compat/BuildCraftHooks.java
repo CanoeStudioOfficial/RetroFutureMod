@@ -1,0 +1,44 @@
+package com.canoestudio.retrofuturelushcave.height.compat;
+
+import com.canoestudio.retrofuturelushcave.height.Heights;
+
+import net.minecraft.tileentity.TileEntity;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.World;
+
+import javax.annotation.Nullable;
+
+public final class BuildCraftHooks {
+
+    private BuildCraftHooks() {
+    }
+
+    public static int quarryFloor(TileEntity quarry) {
+        return Heights.minY(quarry.getWorld());
+    }
+
+    @Nullable
+    public static BlockPos savedQuarryFloor(TileEntity quarry, @Nullable BlockPos frameMax, @Nullable BlockPos miningMin,
+                                            int maxDepth) {
+        World world = quarry.getWorld();
+        int minY = Heights.minY(world);
+        if (minY >= 0 || frameMax == null || miningMin == null || miningMin.getY() != 0) {
+            return null;
+        }
+        int wanted = frameMax.getY() - 1 - maxDepth;
+        if (wanted >= 0) {
+            // A bottom of 0 the depth asked for, not the clamp.
+            return null;
+        }
+        return new BlockPos(miningMin.getX(), Math.max(minY, wanted), miningMin.getZ());
+    }
+
+    @Nullable
+    public static Object quarryIterator(@Nullable Object iterator, @Nullable BlockPos lowered) {
+        return lowered != null ? null : iterator;
+    }
+
+    public static int springY(int layer, World world) {
+        return layer + Heights.minY(world);
+    }
+}

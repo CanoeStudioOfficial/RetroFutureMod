@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "axis=x": {
+      "model": "retrofuturetrailsandtales:stripped_bamboo_block_x"
+    },
+    "axis=y": {
+      "model": "retrofuturetrailsandtales:stripped_bamboo_block_y"
+    },
+    "axis=z": {
+      "model": "retrofuturetrailsandtales:stripped_bamboo_block_z"
+    }
+  }
+}

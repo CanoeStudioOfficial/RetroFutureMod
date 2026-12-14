@@ -1,0 +1,6 @@
+{
+  "parent": "block/fence_side",
+  "textures": {
+    "texture": "retrofuturetrickytrials:block/pale_oak_planks"
+  }
+}

@@ -1,0 +1,6 @@
+{
+ "parent": "retrofuturecore:block/modern/template_fence_gate_wall_open",
+ "textures": {
+  "texture": "retrofuturecore:blocks/modern/poplar_planks"
+ }
+}

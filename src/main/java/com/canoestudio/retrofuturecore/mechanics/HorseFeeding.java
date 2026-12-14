@@ -1,0 +1,71 @@
+package com.canoestudio.retrofuturecore.mechanics;
+
+import com.canoestudio.retrofuturecore.presentation.Presentation;
+
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.passive.AbstractHorse;
+import net.minecraft.entity.passive.EntityDonkey;
+import net.minecraft.entity.passive.EntityHorse;
+import net.minecraft.entity.passive.EntityMule;
+import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.init.Blocks;
+import net.minecraft.init.Items;
+import net.minecraft.item.Item;
+import net.minecraft.item.ItemStack;
+import net.minecraft.util.EnumActionResult;
+import net.minecraftforge.event.entity.player.PlayerInteractEvent;
+import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
+import net.minecraftforge.fml.relauncher.ReflectionHelper;
+
+import java.lang.reflect.Method;
+
+public final class HorseFeeding {
+
+    private static final Method HANDLE_EATING = ReflectionHelper.findMethod(AbstractHorse.class, "handleEating", "func_190678_b",
+            EntityPlayer.class, ItemStack.class);
+
+    public static boolean active() {
+        return Presentation.installedNewest().isAtLeast("1.16");
+    }
+
+    static boolean food(ItemStack stack) {
+        Item item = stack.getItem();
+        return item == Items.WHEAT || item == Items.SUGAR || item == Item.getItemFromBlock(Blocks.HAY_BLOCK)
+                || item == Items.APPLE || item == Items.GOLDEN_CARROT || item == Items.GOLDEN_APPLE;
+    }
+
+    @SubscribeEvent
+    public void interact(PlayerInteractEvent.EntityInteract event) {
+        Entity target = event.getTarget();
+        Class<?> type = target.getClass();
+        if (type != EntityHorse.class && type != EntityDonkey.class && type != EntityMule.class) {
+            return; // another mod's horse runs its own processInteract
+        }
+        ItemStack stack = event.getItemStack();
+        if (stack.isEmpty() || !food(stack) || !active()) {
+            return;
+        }
+        if (!feed((AbstractHorse) target, event.getEntityPlayer(), stack)) {
+            return;
+        }
+        // 26.3 answers SUCCESS on the client whatever the server decides, so the food is not then used as an item.
+        event.setCanceled(true);
+        event.setCancellationResult(EnumActionResult.SUCCESS);
+    }
+
+    public static boolean feed(AbstractHorse horse, EntityPlayer player, ItemStack stack) {
+        if (!horse.isChild() && (horse.isTame() && player.isSneaking() || horse.isBeingRidden())) {
+            return false; // vanilla's inventory screen, or the rider's interaction
+        }
+        boolean ate;
+        try {
+            ate = (Boolean) HANDLE_EATING.invoke(horse, player, stack);
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            return false; // vanilla's way
+        }
+        if (ate && !player.capabilities.isCreativeMode) {
+            stack.shrink(1);
+        }
+        return true;
+    }
+}

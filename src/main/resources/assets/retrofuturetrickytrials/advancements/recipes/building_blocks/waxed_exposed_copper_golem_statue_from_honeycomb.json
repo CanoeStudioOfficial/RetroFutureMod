@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_exposed_copper_golem_statue": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "item": "retrofuturetrickytrials:exposed_copper_golem_statue"
+          }
+        ]
+      }
+    },
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipe": "retrofuturetrickytrials:waxed_exposed_copper_golem_statue_from_honeycomb"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_exposed_copper_golem_statue"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "retrofuturetrickytrials:waxed_exposed_copper_golem_statue_from_honeycomb"
+    ]
+  }
+}

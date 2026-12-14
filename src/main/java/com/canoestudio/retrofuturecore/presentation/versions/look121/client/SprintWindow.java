@@ -1,0 +1,55 @@
+package com.canoestudio.retrofuturecore.presentation.versions.look121.client;
+
+import com.canoestudio.retrofuturecore.RetroFutureCore;
+import com.canoestudio.retrofuturecore.presentation.versions.Look121;
+
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.entity.EntityPlayerSP;
+import net.minecraftforge.fml.common.ObfuscationReflectionHelper;
+import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
+import net.minecraftforge.fml.common.gameevent.TickEvent;
+import net.minecraftforge.fml.relauncher.Side;
+import net.minecraftforge.fml.relauncher.SideOnly;
+
+import java.lang.reflect.Field;
+
+@SideOnly(Side.CLIENT)
+public final class SprintWindow {
+
+    private static Field timer;
+    private static boolean failed;
+
+    private EntityPlayerSP lastPlayer;
+    private int last;
+
+    @SubscribeEvent
+    public void tick(TickEvent.ClientTickEvent event) {
+        if (event.phase != TickEvent.Phase.END || failed) {
+            return;
+        }
+        Minecraft mc = Minecraft.getMinecraft();
+        EntityPlayerSP player = mc.player;
+        // A paused game does not update the player, so its timer did not count down.
+        // A hidden option (Core's Look & Feel page turned its part off) leaves 1.12.2's 7 ticks.
+        if (player == null || mc.isGamePaused() || !Look121.SPRINT_WINDOW.isShown()) {
+            return;
+        }
+        int window = (int) Math.round(Look121.SPRINT_WINDOW.get());
+        try {
+            if (timer == null) {
+                timer = ObfuscationReflectionHelper.findField(EntityPlayerSP.class, "field_71156_d");
+            }
+            int value = timer.getInt(player);
+            int counted = player == this.lastPlayer && this.last > 0 ? this.last - 1 : 0;
+            if (value == 7 && counted != 7 && window != 7) {
+                value = window;
+                timer.setInt(player, value);
+            }
+            this.lastPlayer = player;
+            this.last = value;
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            failed = true;
+            RetroFutureCore.LOGGER.warn("Look and feel: Sprint Window cannot reach the player's sprint timer.", e);
+        }
+    }
+}

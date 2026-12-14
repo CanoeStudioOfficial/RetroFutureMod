@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "###",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "retrofuturenetherupdate:polished_blackstone_bricks"
+    }
+  },
+  "result": {
+    "item": "retrofuturenetherupdate:polished_blackstone_brick_wall",
+    "count": 6
+  },
+  "conditions": [
+    {
+      "type": "retrofuturenetherupdate:items",
+      "items": [
+        "retrofuturenetherupdate:polished_blackstone_brick_wall",
+        "retrofuturenetherupdate:polished_blackstone_bricks"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+ "variants": {
+  "normal": {
+   "model": "retrofuturecore:modern/chiseled_copper"
+  },
+  "inventory": {
+   "model": "retrofuturecore:modern/chiseled_copper"
+  }
+ }
+}

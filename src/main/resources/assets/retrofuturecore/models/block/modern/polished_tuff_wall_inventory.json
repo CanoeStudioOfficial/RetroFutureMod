@@ -1,0 +1,6 @@
+{
+ "parent": "retrofuturecore:block/modern/wall_inventory",
+ "textures": {
+  "wall": "retrofuturecore:blocks/modern/polished_tuff"
+ }
+}

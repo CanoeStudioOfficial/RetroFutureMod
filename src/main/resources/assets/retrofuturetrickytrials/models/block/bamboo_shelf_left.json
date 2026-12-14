@@ -1,0 +1,7 @@
+{
+  "parent": "retrofuturetrickytrials:block/template_shelf_left",
+  "textures": {
+    "all": "retrofuturetrickytrials:block/bamboo_shelf",
+    "particle": "retrofuturetrickytrials:block/stripped_bamboo_block"
+  }
+}

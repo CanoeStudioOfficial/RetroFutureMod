@@ -1,0 +1,6 @@
+{
+  "parent": "block/cube_all",
+  "textures": {
+    "all": "retrofuturegamedrops:block/red_poplar_leaves"
+  }
+}

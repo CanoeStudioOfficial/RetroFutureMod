@@ -1,0 +1,44 @@
+package com.canoestudio.retrofuturetrickytrials.decor;
+
+import net.minecraft.client.resources.I18n;
+import net.minecraft.client.util.ITooltipFlag;
+import net.minecraft.item.EnumRarity;
+import net.minecraft.item.Item;
+import net.minecraft.item.ItemStack;
+import net.minecraft.util.text.TextFormatting;
+import net.minecraft.world.World;
+import net.minecraftforge.fml.relauncher.Side;
+import net.minecraftforge.fml.relauncher.SideOnly;
+
+import javax.annotation.Nullable;
+import java.util.List;
+
+public class ItemTrimTemplate extends Item {
+
+    private final String pattern;
+
+    ItemTrimTemplate(String pattern) {
+        this.pattern = pattern;
+    }
+
+    public String pattern() {
+        return this.pattern;
+    }
+
+    @Override
+    public EnumRarity getRarity(ItemStack stack) {
+        return EnumRarity.UNCOMMON;
+    }
+
+    @Override
+    @SideOnly(Side.CLIENT)
+    public void addInformation(ItemStack stack, @Nullable World world, List<String> tooltip, ITooltipFlag flag) {
+        String key = "item.retrofuturetrickytrials.smithing_template";
+        tooltip.add(TextFormatting.GRAY + I18n.format("trim_pattern.retrofuturetrickytrials." + this.pattern));
+        tooltip.add("");
+        tooltip.add(TextFormatting.GRAY + I18n.format(key + ".applies_to"));
+        tooltip.add(" " + TextFormatting.BLUE + I18n.format(key + ".armor_trim.applies_to"));
+        tooltip.add(TextFormatting.GRAY + I18n.format(key + ".ingredients"));
+        tooltip.add(" " + TextFormatting.BLUE + I18n.format(key + ".armor_trim.ingredients"));
+    }
+}

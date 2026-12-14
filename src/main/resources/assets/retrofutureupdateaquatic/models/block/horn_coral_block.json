@@ -1,0 +1,6 @@
+{
+  "parent": "block/cube_all",
+  "textures": {
+    "all": "retrofutureupdateaquatic:block/horn_coral_block"
+  }
+}

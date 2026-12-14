@@ -1,0 +1,52 @@
+{
+  "variants": {
+    "level=0": {
+      "model": "retrofuturelushcave:light_00"
+    },
+    "level=1": {
+      "model": "retrofuturelushcave:light_01"
+    },
+    "level=10": {
+      "model": "retrofuturelushcave:light_10"
+    },
+    "level=11": {
+      "model": "retrofuturelushcave:light_11"
+    },
+    "level=12": {
+      "model": "retrofuturelushcave:light_12"
+    },
+    "level=13": {
+      "model": "retrofuturelushcave:light_13"
+    },
+    "level=14": {
+      "model": "retrofuturelushcave:light_14"
+    },
+    "level=15": {
+      "model": "retrofuturelushcave:light_15"
+    },
+    "level=2": {
+      "model": "retrofuturelushcave:light_02"
+    },
+    "level=3": {
+      "model": "retrofuturelushcave:light_03"
+    },
+    "level=4": {
+      "model": "retrofuturelushcave:light_04"
+    },
+    "level=5": {
+      "model": "retrofuturelushcave:light_05"
+    },
+    "level=6": {
+      "model": "retrofuturelushcave:light_06"
+    },
+    "level=7": {
+      "model": "retrofuturelushcave:light_07"
+    },
+    "level=8": {
+      "model": "retrofuturelushcave:light_08"
+    },
+    "level=9": {
+      "model": "retrofuturelushcave:light_09"
+    }
+  }
+}

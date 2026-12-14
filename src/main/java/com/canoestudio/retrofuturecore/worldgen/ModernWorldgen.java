@@ -1,0 +1,141 @@
+package com.canoestudio.retrofuturecore.worldgen;
+
+import com.canoestudio.retrofuturecore.RetroFutureCore;
+
+import net.minecraft.world.biome.Biome;
+import net.minecraft.world.gen.layer.GenLayer;
+import net.minecraft.world.gen.layer.GenLayerHills;
+import net.minecraft.world.gen.layer.GenLayerVoronoiZoom;
+import net.minecraft.world.gen.structure.MapGenScatteredFeature;
+import net.minecraft.world.gen.structure.MapGenStronghold;
+import net.minecraft.world.gen.structure.StructureOceanMonument;
+import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.event.terraingen.InitMapGenEvent;
+import net.minecraftforge.event.terraingen.WorldTypeEvent;
+import net.minecraftforge.fml.common.eventhandler.EventPriority;
+import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
+import net.minecraftforge.fml.relauncher.ReflectionHelper;
+
+import java.lang.reflect.Field;
+import java.lang.reflect.Modifier;
+import java.util.ArrayDeque;
+import java.util.Collections;
+import java.util.Deque;
+import java.util.IdentityHashMap;
+import java.util.Iterator;
+import java.util.Set;
+
+public final class ModernWorldgen {
+
+    private static final Field PARENT = ReflectionHelper.findField(GenLayer.class, "parent", "field_75909_a");
+
+    private ModernWorldgen() {
+    }
+
+    public static void init() {
+        MinecraftForge.TERRAIN_GEN_BUS.register(ModernWorldgen.class);
+    }
+
+    @SubscribeEvent(priority = EventPriority.LOWEST)
+    public static void onInitBiomeGens(WorldTypeEvent.InitBiomeGens event) {
+        // The layers read this for every cell; the version is complete once a world is made.
+        WorldgenHooks.layers116 = StructurePlacements.isAtLeast("1.16");
+        GenLayer[] layers = event.getNewBiomeGens();
+        if (layers == null || !StructurePlacements.isAtLeast("1.13")) {
+            return;
+        }
+        int seeded = seedHillsRiverNoise(layers, event.getSeed());
+        RetroFutureCore.LOGGER.debug("Seeded {} hills layer river noise(s) ({})", seeded, event.getWorldType().getName());
+        if (StructurePlacements.isAtLeast("1.15") && layers.length > 1 && layers[1] != null
+                && layers[1].getClass() == GenLayerVoronoiZoom.class) {
+            try {
+                FuzzyZoomLayer zoom = new FuzzyZoomLayer((GenLayer) PARENT.get(layers[1]));
+                zoom.initWorldGenSeed(event.getSeed());
+                layers[1] = zoom;
+                event.setNewBiomeGens(layers);
+            } catch (IllegalAccessException e) {
+                RetroFutureCore.LOGGER.warn("Could not reach the Voronoi layer's map; the block-scale biome stays 1.12.2's", e);
+            }
+        }
+    }
+
+    static int seedHillsRiverNoise(GenLayer[] layers, long seed) {
+        Set<Object> seen = Collections.newSetFromMap(new IdentityHashMap<Object, Boolean>());
+        Deque<GenLayer> todo = new ArrayDeque<GenLayer>();
+        for (GenLayer layer : layers) {
+            if (layer != null) {
+                todo.add(layer);
+            }
+        }
+        int seeded = 0;
+        try {
+            while (!todo.isEmpty()) {
+                GenLayer layer = todo.poll();
+                if (!seen.add(layer)) {
+                    continue;
+                }
+                for (Class<?> c = layer.getClass(); c != null && c != Object.class; c = c.getSuperclass()) {
+                    for (Field f : c.getDeclaredFields()) {
+                        if (!GenLayer.class.isAssignableFrom(f.getType()) || Modifier.isStatic(f.getModifiers())) {
+                            continue;
+                        }
+                        f.setAccessible(true);
+                        GenLayer child = (GenLayer) f.get(layer);
+                        if (child == null) {
+                            continue;
+                        }
+                        // GenLayerHills' second parent (its river noise) is the field that is not 'parent'.
+                        if (layer.getClass() == GenLayerHills.class && c == GenLayerHills.class) {
+                            child.initWorldGenSeed(seed);
+                            seeded++;
+                        }
+                        todo.add(child);
+                    }
+                }
+            }
+        } catch (IllegalAccessException e) {
+            RetroFutureCore.LOGGER.warn("Could not seed the hills layer's river noise; rare biome variants stay 1.12.2's", e);
+        }
+        return seeded;
+    }
+
+    @SubscribeEvent(priority = EventPriority.LOWEST)
+    public static void onInitMapGen(InitMapGenEvent event) {
+        if (!StructurePlacements.isAtLeast("1.13")) {
+            return;
+        }
+        switch (event.getType()) {
+            case SCATTERED_FEATURE:
+                if (event.getNewGen().getClass() == MapGenScatteredFeature.class) {
+                    event.setNewGen(new ModernTemples((MapGenScatteredFeature) event.getNewGen()));
+                }
+                break;
+            case OCEAN_MONUMENT:
+                if (event.getNewGen().getClass() == StructureOceanMonument.class) {
+                    event.setNewGen(new ModernMonument());
+                }
+                break;
+            case STRONGHOLD:
+                if (event.getNewGen() instanceof MapGenStronghold) {
+                    strongholdBiomes((MapGenStronghold) event.getNewGen());
+                }
+                break;
+            default:
+                break;
+        }
+    }
+
+    static void strongholdBiomes(MapGenStronghold stronghold) {
+        for (Iterator<Biome> it = stronghold.allowedBiomes.iterator(); it.hasNext(); ) {
+            if (Boolean.FALSE.equals(StructurePlacements.strongholdBiome(it.next()))) {
+                it.remove();
+            }
+        }
+        for (Biome biome : Biome.REGISTRY) {
+            if (biome != null && Boolean.TRUE.equals(StructurePlacements.strongholdBiome(biome)) && !stronghold.allowedBiomes.contains(biome)) {
+                stronghold.allowedBiomes.add(biome);
+            }
+        }
+    }
+
+}

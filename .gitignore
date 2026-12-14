@@ -1,0 +1,38 @@
+# eclipse
+bin
+*.launch
+.settings
+.metadata
+.classpath
+.project
+
+# idea
+out
+*.ipr
+*.iws
+*.iml
+.idea
+
+# gradle
+build
+.gradle
+
+# kate
+*.kate-swp
+
+# other
+eclipse
+run
+/模板/
+/参考
+retrofuturelushcave-compile.log
+modules/retrofuturelushcave/worldgen-carver-references.txt
+modules/retrofuturelushcave/cave-routing-dependency-audit.txt
+modules/retrofuturelushcave/humidity-reference-list.txt
+modules/retrofuturelushcave/randomsource-usage.txt
+/源码
+*.log
+/references
+
+# decompiled sources of the mods the height patches target, kept locally only
+/source

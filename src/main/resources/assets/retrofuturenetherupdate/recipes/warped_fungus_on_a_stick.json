@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "# ",
+    " X"
+  ],
+  "key": {
+    "#": {
+      "item": "minecraft:fishing_rod"
+    },
+    "X": {
+      "item": "retrofuturenetherupdate:warped_fungus"
+    }
+  },
+  "result": {
+    "item": "retrofuturenetherupdate:warped_fungus_on_a_stick"
+  },
+  "conditions": [
+    {
+      "type": "retrofuturenetherupdate:items",
+      "items": [
+        "retrofuturenetherupdate:warped_fungus",
+        "retrofuturenetherupdate:warped_fungus_on_a_stick"
+      ]
+    }
+  ]
+}

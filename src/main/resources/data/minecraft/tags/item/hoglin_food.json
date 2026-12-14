@@ -1,0 +1,12 @@
+{
+  "values": [
+    {
+      "id": "retrofuturenetherupdate:crimson_fungus",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:crimson_fungus",
+      "required": false
+    }
+  ]
+}

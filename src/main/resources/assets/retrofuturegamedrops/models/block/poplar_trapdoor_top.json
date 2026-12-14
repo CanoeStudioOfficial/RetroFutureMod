@@ -1,0 +1,6 @@
+{
+  "parent": "retrofuturegamedrops:block/template_orientable_trapdoor_top",
+  "textures": {
+    "texture": "retrofuturegamedrops:block/poplar_trapdoor"
+  }
+}

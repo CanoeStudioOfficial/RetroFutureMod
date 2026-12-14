@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "###",
+    "###",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "retrofuturenetherupdate:netherite_ingot"
+    }
+  },
+  "result": {
+    "item": "retrofuturenetherupdate:netherite_block"
+  },
+  "conditions": [
+    {
+      "type": "retrofuturenetherupdate:items",
+      "items": [
+        "retrofuturenetherupdate:netherite_block",
+        "retrofuturenetherupdate:netherite_ingot"
+      ]
+    }
+  ]
+}

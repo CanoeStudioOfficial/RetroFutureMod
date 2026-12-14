@@ -1,0 +1,438 @@
+{
+  "pools": [
+    {
+      "name": "pool0",
+      "rolls": 3,
+      "entries": [
+        {
+          "type": "item",
+          "name": "minecraft:stick",
+          "weight": 15,
+          "entryName": "netherite_ingot",
+          "conditions": [
+            {
+              "condition": "retrofuturenetherupdate:item_exists",
+              "items": [
+                "retrofuturenetherupdate:netherite_ingot"
+              ]
+            }
+          ],
+          "functions": [
+            {
+              "function": "retrofuturenetherupdate:set_item",
+              "items": [
+                "retrofuturenetherupdate:netherite_ingot"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "item",
+          "name": "minecraft:stick",
+          "weight": 10,
+          "entryName": "ancient_debris",
+          "conditions": [
+            {
+              "condition": "retrofuturenetherupdate:item_exists",
+              "items": [
+                "retrofuturenetherupdate:ancient_debris"
+              ]
+            }
+          ],
+          "functions": [
+            {
+              "function": "retrofuturenetherupdate:set_item",
+              "items": [
+                "retrofuturenetherupdate:ancient_debris"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "item",
+          "name": "minecraft:stick",
+          "weight": 8,
+          "entryName": "netherite_scrap",
+          "conditions": [
+            {
+              "condition": "retrofuturenetherupdate:item_exists",
+              "items": [
+                "retrofuturenetherupdate:netherite_scrap"
+              ]
+            }
+          ],
+          "functions": [
+            {
+              "function": "retrofuturenetherupdate:set_item",
+              "items": [
+                "retrofuturenetherupdate:netherite_scrap"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "item",
+          "name": "minecraft:stick",
+          "weight": 4,
+          "entryName": "ancient_debris_2",
+          "conditions": [
+            {
+              "condition": "retrofuturenetherupdate:item_exists",
+              "items": [
+                "retrofuturenetherupdate:ancient_debris"
+              ]
+            }
+          ],
+          "functions": [
+            {
+              "function": "retrofuturenetherupdate:set_item",
+              "items": [
+                "retrofuturenetherupdate:ancient_debris"
+              ]
+            },
+            {
+              "function": "set_count",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "type": "item",
+          "name": "minecraft:diamond_sword",
+          "weight": 6,
+          "entryName": "diamond_sword",
+          "functions": [
+            {
+              "function": "set_damage",
+              "damage": {
+                "min": 0.8,
+                "max": 1.0
+              }
+            },
+            {
+              "function": "enchant_randomly"
+            }
+          ]
+        },
+        {
+          "type": "item",
+          "name": "minecraft:diamond_chestplate",
+          "weight": 6,
+          "entryName": "diamond_chestplate",
+          "functions": [
+            {
+              "function": "set_damage",
+              "damage": {
+                "min": 0.8,
+                "max": 1.0
+              }
+            },
+            {
+              "function": "enchant_randomly"
+            }
+          ]
+        },
+        {
+          "type": "item",
+          "name": "minecraft:diamond_helmet",
+          "weight": 6,
+          "entryName": "diamond_helmet",
+          "functions": [
+            {
+              "function": "set_damage",
+              "damage": {
+                "min": 0.8,
+                "max": 1.0
+              }
+            },
+            {
+              "function": "enchant_randomly"
+            }
+          ]
+        },
+        {
+          "type": "item",
+          "name": "minecraft:diamond_leggings",
+          "weight": 6,
+          "entryName": "diamond_leggings",
+          "functions": [
+            {
+              "function": "set_damage",
+              "damage": {
+                "min": 0.8,
+                "max": 1.0
+              }
+            },
+            {
+              "function": "enchant_randomly"
+            }
+          ]
+        },
+        {
+          "type": "item",
+          "name": "minecraft:diamond_boots",
+          "weight": 6,
+          "entryName": "diamond_boots",
+          "functions": [
+            {
+              "function": "set_damage",
+              "damage": {
+                "min": 0.8,
+                "max": 1.0
+              }
+            },
+            {
+              "function": "enchant_randomly"
+            }
+          ]
+        },
+        {
+          "type": "item",
+          "name": "minecraft:diamond_sword",
+          "weight": 6,
+          "entryName": "diamond_sword_2"
+        },
+        {
+          "type": "item",
+          "name": "minecraft:diamond_chestplate",
+          "weight": 5,
+          "entryName": "diamond_chestplate_2"
+        },
+        {
+          "type": "item",
+          "name": "minecraft:diamond_helmet",
+          "weight": 5,
+          "entryName": "diamond_helmet_2"
+        },
+        {
+          "type": "item",
+          "name": "minecraft:diamond_boots",
+          "weight": 5,
+          "entryName": "diamond_boots_2"
+        },
+        {
+          "type": "item",
+          "name": "minecraft:diamond_leggings",
+          "weight": 5,
+          "entryName": "diamond_leggings_2"
+        },
+        {
+          "type": "item",
+          "name": "minecraft:diamond",
+          "weight": 5,
+          "entryName": "diamond",
+          "functions": [
+            {
+              "function": "set_count",
+              "count": {
+                "min": 2.0,
+                "max": 6.0
+              }
+            }
+          ]
+        },
+        {
+          "type": "item",
+          "name": "minecraft:golden_apple",
+          "weight": 2,
+          "entryName": "enchanted_golden_apple",
+          "functions": [
+            {
+              "function": "set_data",
+              "data": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "pool1",
+      "rolls": {
+        "min": 3.0,
+        "max": 4.0
+      },
+      "entries": [
+        {
+          "type": "item",
+          "name": "minecraft:spectral_arrow",
+          "weight": 1,
+          "entryName": "spectral_arrow",
+          "functions": [
+            {
+              "function": "set_count",
+              "count": {
+                "min": 12.0,
+                "max": 25.0
+              }
+            }
+          ]
+        },
+        {
+          "type": "item",
+          "name": "minecraft:gold_block",
+          "weight": 1,
+          "entryName": "gold_block",
+          "functions": [
+            {
+              "function": "set_count",
+              "count": {
+                "min": 2.0,
+                "max": 5.0
+              }
+            }
+          ]
+        },
+        {
+          "type": "item",
+          "name": "minecraft:iron_block",
+          "weight": 1,
+          "entryName": "iron_block",
+          "functions": [
+            {
+              "function": "set_count",
+              "count": {
+                "min": 2.0,
+                "max": 5.0
+              }
+            }
+          ]
+        },
+        {
+          "type": "item",
+          "name": "minecraft:gold_ingot",
+          "weight": 1,
+          "entryName": "gold_ingot",
+          "functions": [
+            {
+              "function": "set_count",
+              "count": {
+                "min": 3.0,
+                "max": 9.0
+              }
+            }
+          ]
+        },
+        {
+          "type": "item",
+          "name": "minecraft:iron_ingot",
+          "weight": 1,
+          "entryName": "iron_ingot",
+          "functions": [
+            {
+              "function": "set_count",
+              "count": {
+                "min": 3.0,
+                "max": 9.0
+              }
+            }
+          ]
+        },
+        {
+          "type": "item",
+          "name": "minecraft:stick",
+          "weight": 1,
+          "entryName": "crying_obsidian",
+          "conditions": [
+            {
+              "condition": "retrofuturenetherupdate:item_exists",
+              "items": [
+                "retrofuturenetherupdate:crying_obsidian"
+              ]
+            }
+          ],
+          "functions": [
+            {
+              "function": "retrofuturenetherupdate:set_item",
+              "items": [
+                "retrofuturenetherupdate:crying_obsidian"
+              ]
+            },
+            {
+              "function": "set_count",
+              "count": {
+                "min": 3.0,
+                "max": 5.0
+              }
+            }
+          ]
+        },
+        {
+          "type": "item",
+          "name": "minecraft:quartz",
+          "weight": 1,
+          "entryName": "quartz",
+          "functions": [
+            {
+              "function": "set_count",
+              "count": {
+                "min": 8.0,
+                "max": 23.0
+              }
+            }
+          ]
+        },
+        {
+          "type": "item",
+          "name": "minecraft:stick",
+          "weight": 1,
+          "entryName": "gilded_blackstone",
+          "conditions": [
+            {
+              "condition": "retrofuturenetherupdate:item_exists",
+              "items": [
+                "retrofuturenetherupdate:gilded_blackstone"
+              ]
+            }
+          ],
+          "functions": [
+            {
+              "function": "retrofuturenetherupdate:set_item",
+              "items": [
+                "retrofuturenetherupdate:gilded_blackstone"
+              ]
+            },
+            {
+              "function": "set_count",
+              "count": {
+                "min": 5.0,
+                "max": 15.0
+              }
+            }
+          ]
+        },
+        {
+          "type": "item",
+          "name": "minecraft:magma_cream",
+          "weight": 1,
+          "entryName": "magma_cream",
+          "functions": [
+            {
+              "function": "set_count",
+              "count": {
+                "min": 3.0,
+                "max": 8.0
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "advancement",
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "empty",
+          "weight": 1,
+          "entryName": "none"
+        }
+      ],
+      "conditions": [
+        {
+          "condition": "retrofuturenetherupdate:advancement_event",
+          "event": "loot_bastion_treasure"
+        }
+      ]
+    }
+  ]
+}

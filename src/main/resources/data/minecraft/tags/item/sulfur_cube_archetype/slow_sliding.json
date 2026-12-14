@@ -1,0 +1,16 @@
+{
+  "values": [
+    "#minecraft:wart_blocks",
+    "minecraft:brown_mushroom_block",
+    "minecraft:red_mushroom_block",
+    "minecraft:mycelium",
+    {
+      "id": "retrofuturenetherupdate:shroomlight",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:shroomlight",
+      "required": false
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+{
+  "parent": "block/cross",
+  "textures": {
+    "cross": "retrofutureupdateaquatic:block/dead_bubble_coral"
+  }
+}

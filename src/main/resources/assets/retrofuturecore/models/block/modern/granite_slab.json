@@ -1,0 +1,8 @@
+{
+ "parent": "retrofuturecore:block/modern/slab",
+ "textures": {
+  "bottom": "retrofuturecore:blocks/modern/granite",
+  "side": "retrofuturecore:blocks/modern/granite",
+  "top": "retrofuturecore:blocks/modern/granite"
+ }
+}

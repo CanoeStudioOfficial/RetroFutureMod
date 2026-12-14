@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "powered=false": {
+      "model": "retrofuturecore:shared/acacia_pressure_plate_up"
+    },
+    "powered=true": {
+      "model": "retrofuturecore:shared/acacia_pressure_plate_down"
+    }
+  }
+}

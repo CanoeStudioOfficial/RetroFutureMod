@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "half=bottom": {
+      "model": "retrofuturenetherupdate:polished_blackstone_brick_slab"
+    },
+    "half=top": {
+      "model": "retrofuturenetherupdate:polished_blackstone_brick_slab_top"
+    }
+  }
+}

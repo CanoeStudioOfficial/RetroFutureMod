@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "retrofuturetrailsandtales:spruce_hanging_sign"
+    },
+    "facing=south": {
+      "model": "retrofuturetrailsandtales:spruce_hanging_sign"
+    },
+    "facing=west": {
+      "model": "retrofuturetrailsandtales:spruce_hanging_sign"
+    },
+    "facing=east": {
+      "model": "retrofuturetrailsandtales:spruce_hanging_sign"
+    }
+  }
+}

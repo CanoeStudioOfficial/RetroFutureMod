@@ -1,0 +1,6 @@
+{
+  "parent": "retrofuturethewildupdate:block/template_orientable_trapdoor_bottom",
+  "textures": {
+    "texture": "retrofuturethewildupdate:block/mangrove_trapdoor"
+  }
+}

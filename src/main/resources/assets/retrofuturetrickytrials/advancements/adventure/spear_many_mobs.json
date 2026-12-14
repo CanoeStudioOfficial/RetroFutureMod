@@ -1,0 +1,23 @@
+{
+  "parent": "minecraft:adventure/kill_a_mob",
+  "display": {
+    "icon": {
+      "item": "retrofuturetrickytrials:iron_spear"
+    },
+    "title": {
+      "translate": "advancements.adventure.spear_many_mobs.title"
+    },
+    "description": {
+      "translate": "advancements.adventure.spear_many_mobs.description"
+    },
+    "frame": "goal"
+  },
+  "criteria": {
+    "spear_many_mobs": {
+      "trigger": "retrofuturetrickytrials:spear_mobs",
+      "conditions": {
+        "count": 5
+      }
+    }
+  }
+}

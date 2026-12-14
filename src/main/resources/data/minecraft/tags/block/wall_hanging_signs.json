@@ -1,0 +1,104 @@
+{
+  "values": [
+    {
+      "id": "retrofuturetrailsandtales:oak_wall_hanging_sign",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:oak_wall_hanging_sign",
+      "required": false
+    },
+    {
+      "id": "retrofuturetrailsandtales:spruce_wall_hanging_sign",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:spruce_wall_hanging_sign",
+      "required": false
+    },
+    {
+      "id": "retrofuturetrailsandtales:birch_wall_hanging_sign",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:birch_wall_hanging_sign",
+      "required": false
+    },
+    {
+      "id": "retrofuturetrailsandtales:acacia_wall_hanging_sign",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:acacia_wall_hanging_sign",
+      "required": false
+    },
+    {
+      "id": "retrofuturetrailsandtales:cherry_wall_hanging_sign",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:cherry_wall_hanging_sign",
+      "required": false
+    },
+    {
+      "id": "retrofuturetrailsandtales:jungle_wall_hanging_sign",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:jungle_wall_hanging_sign",
+      "required": false
+    },
+    {
+      "id": "retrofuturetrailsandtales:dark_oak_wall_hanging_sign",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:dark_oak_wall_hanging_sign",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:pale_oak_wall_hanging_sign",
+      "required": false
+    },
+    {
+      "id": "retrofuturetrailsandtales:crimson_wall_hanging_sign",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:crimson_wall_hanging_sign",
+      "required": false
+    },
+    {
+      "id": "retrofuturetrailsandtales:warped_wall_hanging_sign",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:warped_wall_hanging_sign",
+      "required": false
+    },
+    {
+      "id": "retrofuturetrailsandtales:mangrove_wall_hanging_sign",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:mangrove_wall_hanging_sign",
+      "required": false
+    },
+    {
+      "id": "retrofuturetrailsandtales:bamboo_wall_hanging_sign",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:bamboo_wall_hanging_sign",
+      "required": false
+    },
+    {
+      "id": "retrofuturetrailsandtales:poplar_wall_hanging_sign",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:poplar_wall_hanging_sign",
+      "required": false
+    }
+  ]
+}

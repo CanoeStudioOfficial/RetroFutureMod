@@ -1,0 +1,6 @@
+{
+ "parent": "retrofuturecore:block/modern/template_wall_side_tall",
+ "textures": {
+  "wall": "retrofuturecore:blocks/modern/bricks"
+ }
+}

@@ -1,0 +1,21 @@
+{
+  "conditions": [
+    {
+      "type": "retrofuturevillageandpillage:bamboo"
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "group": "sticks",
+  "pattern": [
+    "#",
+    "#"
+  ],
+  "key": {
+    "#": {
+      "item": "retrofuturevillageandpillage:bamboo"
+    }
+  },
+  "result": {
+    "item": "minecraft:stick"
+  }
+}

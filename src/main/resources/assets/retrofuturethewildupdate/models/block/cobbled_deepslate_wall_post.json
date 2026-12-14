@@ -1,0 +1,6 @@
+{
+  "parent": "retrofuturethewildupdate:block/template_wall_post",
+  "textures": {
+    "wall": "retrofuturethewildupdate:block/cobbled_deepslate"
+  }
+}

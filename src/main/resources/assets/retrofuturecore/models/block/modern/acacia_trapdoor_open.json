@@ -1,0 +1,6 @@
+{
+ "parent": "retrofuturecore:block/modern/template_orientable_trapdoor_open",
+ "textures": {
+  "texture": "retrofuturecore:blocks/modern/acacia_trapdoor"
+ }
+}

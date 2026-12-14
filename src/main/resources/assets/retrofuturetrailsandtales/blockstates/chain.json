@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis=x": {
+      "model": "retrofuturetrailsandtales:chain",
+      "x": 90,
+      "y": 90
+    },
+    "axis=y": {
+      "model": "retrofuturetrailsandtales:chain"
+    },
+    "axis=z": {
+      "model": "retrofuturetrailsandtales:chain",
+      "x": 90
+    }
+  }
+}

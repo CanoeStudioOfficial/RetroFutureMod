@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "half=bottom": {
+      "model": "retrofuturetrickytrials:polished_tuff_slab"
+    },
+    "half=top": {
+      "model": "retrofuturetrickytrials:polished_tuff_slab_top"
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+ "parent": "retrofuturecore:block/modern/template_wall_post",
+ "textures": {
+  "wall": "retrofuturecore:blocks/modern/resin_bricks"
+ }
+}

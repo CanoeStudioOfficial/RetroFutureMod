@@ -1,0 +1,6 @@
+{
+  "parent": "retrofuturevillageandpillage:item/crossbow_base",
+  "textures": {
+    "layer0": "retrofuturevillageandpillage:items/crossbow_pulling_2"
+  }
+}

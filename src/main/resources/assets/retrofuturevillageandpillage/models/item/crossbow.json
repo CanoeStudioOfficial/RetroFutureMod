@@ -1,0 +1,41 @@
+{
+  "parent": "retrofuturevillageandpillage:item/crossbow_base",
+  "textures": {
+    "layer0": "retrofuturevillageandpillage:items/crossbow_standby"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "retrofuturevillageandpillage:pulling": 1
+      },
+      "model": "retrofuturevillageandpillage:item/crossbow_pulling_0"
+    },
+    {
+      "predicate": {
+        "retrofuturevillageandpillage:pulling": 1,
+        "retrofuturevillageandpillage:pull": 0.58
+      },
+      "model": "retrofuturevillageandpillage:item/crossbow_pulling_1"
+    },
+    {
+      "predicate": {
+        "retrofuturevillageandpillage:pulling": 1,
+        "retrofuturevillageandpillage:pull": 1.0
+      },
+      "model": "retrofuturevillageandpillage:item/crossbow_pulling_2"
+    },
+    {
+      "predicate": {
+        "retrofuturevillageandpillage:charged": 1
+      },
+      "model": "retrofuturevillageandpillage:item/crossbow_arrow"
+    },
+    {
+      "predicate": {
+        "retrofuturevillageandpillage:charged": 1,
+        "retrofuturevillageandpillage:firework": 1
+      },
+      "model": "retrofuturevillageandpillage:item/crossbow_firework"
+    }
+  ]
+}

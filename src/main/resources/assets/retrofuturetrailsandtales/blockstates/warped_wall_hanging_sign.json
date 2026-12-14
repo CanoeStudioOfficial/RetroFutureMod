@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "retrofuturetrailsandtales:warped_hanging_sign"
+    },
+    "facing=south": {
+      "model": "retrofuturetrailsandtales:warped_hanging_sign"
+    },
+    "facing=west": {
+      "model": "retrofuturetrailsandtales:warped_hanging_sign"
+    },
+    "facing=east": {
+      "model": "retrofuturetrailsandtales:warped_hanging_sign"
+    }
+  }
+}

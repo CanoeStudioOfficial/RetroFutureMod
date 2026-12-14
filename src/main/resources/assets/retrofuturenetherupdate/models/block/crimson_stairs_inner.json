@@ -1,0 +1,8 @@
+{
+  "parent": "block/inner_stairs",
+  "textures": {
+    "bottom": "retrofuturenetherupdate:block/crimson_planks",
+    "top": "retrofuturenetherupdate:block/crimson_planks",
+    "side": "retrofuturenetherupdate:block/crimson_planks"
+  }
+}

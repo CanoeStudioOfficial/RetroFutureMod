@@ -1,0 +1,25 @@
+{
+  "conditions": [
+    {
+      "type": "retrofuturevillageandpillage:bamboo"
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "I~I",
+    "I I",
+    "I I"
+  ],
+  "key": {
+    "~": {
+      "item": "minecraft:string"
+    },
+    "I": {
+      "item": "retrofuturevillageandpillage:bamboo"
+    }
+  },
+  "result": {
+    "item": "retrofuturevillageandpillage:scaffolding",
+    "count": 6
+  }
+}

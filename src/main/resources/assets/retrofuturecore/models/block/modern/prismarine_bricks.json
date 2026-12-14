@@ -1,0 +1,6 @@
+{
+ "parent": "retrofuturecore:block/modern/cube_all",
+ "textures": {
+  "all": "retrofuturecore:blocks/modern/prismarine_bricks"
+ }
+}

@@ -1,0 +1,7 @@
+{
+  "parent": "retrofuturelushcave:block/cube_column_mirrored",
+  "textures": {
+    "end": "retrofuturelushcave:block/deepslate_top",
+    "side": "retrofuturelushcave:block/deepslate"
+  }
+}

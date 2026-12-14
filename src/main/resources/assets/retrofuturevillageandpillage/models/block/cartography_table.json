@@ -1,0 +1,12 @@
+{
+  "parent": "block/cube",
+  "textures": {
+    "particle": "retrofuturevillageandpillage:blocks/cartography_table_side3",
+    "down": "blocks/planks_big_oak",
+    "up": "retrofuturevillageandpillage:blocks/cartography_table_top",
+    "north": "retrofuturevillageandpillage:blocks/cartography_table_side3",
+    "east": "retrofuturevillageandpillage:blocks/cartography_table_side3",
+    "south": "retrofuturevillageandpillage:blocks/cartography_table_side1",
+    "west": "retrofuturevillageandpillage:blocks/cartography_table_side2"
+  }
+}

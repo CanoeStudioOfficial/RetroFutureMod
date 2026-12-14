@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "group": "retrofuturenetherupdate:wooden_sign",
+  "pattern": [
+    "###",
+    "###",
+    " X "
+  ],
+  "key": {
+    "#": {
+      "item": "retrofuturenetherupdate:crimson_planks"
+    },
+    "X": {
+      "item": "minecraft:stick"
+    }
+  },
+  "result": {
+    "item": "retrofuturenetherupdate:crimson_sign",
+    "count": 3
+  },
+  "conditions": [
+    {
+      "type": "retrofuturenetherupdate:items",
+      "items": [
+        "retrofuturenetherupdate:crimson_planks",
+        "retrofuturenetherupdate:crimson_sign"
+      ]
+    }
+  ]
+}

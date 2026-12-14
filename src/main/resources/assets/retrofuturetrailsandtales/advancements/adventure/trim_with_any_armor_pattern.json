@@ -1,0 +1,20 @@
+{
+  "parent": "minecraft:adventure/root",
+  "display": {
+    "icon": {
+      "item": "retrofuturetrailsandtales:dune_armor_trim_smithing_template"
+    },
+    "title": {
+      "translate": "advancements.retrofuturetrailsandtales.adventure.trim_with_any_armor_pattern.title"
+    },
+    "description": {
+      "translate": "advancements.retrofuturetrailsandtales.adventure.trim_with_any_armor_pattern.description"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "trimmed": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

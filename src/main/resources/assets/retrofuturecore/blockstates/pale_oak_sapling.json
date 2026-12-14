@@ -1,0 +1,10 @@
+{
+ "variants": {
+  "normal": {
+   "model": "retrofuturecore:modern/pale_oak_sapling"
+  },
+  "inventory": {
+   "model": "retrofuturecore:modern/pale_oak_sapling"
+  }
+ }
+}

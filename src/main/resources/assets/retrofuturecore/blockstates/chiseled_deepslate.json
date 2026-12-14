@@ -1,0 +1,10 @@
+{
+ "variants": {
+  "normal": {
+   "model": "retrofuturecore:modern/chiseled_deepslate"
+  },
+  "inventory": {
+   "model": "retrofuturecore:modern/chiseled_deepslate"
+  }
+ }
+}

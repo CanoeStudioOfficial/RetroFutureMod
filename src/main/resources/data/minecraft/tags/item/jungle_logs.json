@@ -1,0 +1,21 @@
+{
+  "values": [
+    "minecraft:log@3",
+    {
+      "id": "retrofuturetrailsandtales:stripped_jungle_log",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:stripped_jungle_log",
+      "required": false
+    },
+    {
+      "id": "retrofuturetrailsandtales:stripped_jungle_wood",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:stripped_jungle_wood",
+      "required": false
+    }
+  ]
+}

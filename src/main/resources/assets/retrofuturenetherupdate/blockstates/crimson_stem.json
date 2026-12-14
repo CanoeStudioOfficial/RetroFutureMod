@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis=x": {
+      "model": "retrofuturenetherupdate:crimson_stem",
+      "x": 90,
+      "y": 90
+    },
+    "axis=y": {
+      "model": "retrofuturenetherupdate:crimson_stem"
+    },
+    "axis=z": {
+      "model": "retrofuturenetherupdate:crimson_stem",
+      "x": 90
+    }
+  }
+}

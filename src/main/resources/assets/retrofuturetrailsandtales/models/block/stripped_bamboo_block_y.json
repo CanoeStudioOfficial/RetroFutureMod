@@ -1,0 +1,7 @@
+{
+  "parent": "retrofuturetrailsandtales:block/cube_column_uv_locked_y",
+  "textures": {
+    "end": "retrofuturetrailsandtales:block/stripped_bamboo_block_top",
+    "side": "retrofuturetrailsandtales:block/stripped_bamboo_block"
+  }
+}

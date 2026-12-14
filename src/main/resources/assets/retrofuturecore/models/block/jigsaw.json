@@ -1,0 +1,25 @@
+{
+    "parent": "block/block",
+    "textures": {
+        "particle": "retrofuturecore:blocks/jigsaw_top",
+        "down": "retrofuturecore:blocks/jigsaw_side",
+        "up": "retrofuturecore:blocks/jigsaw_lock",
+        "north": "retrofuturecore:blocks/jigsaw_top",
+        "south": "retrofuturecore:blocks/jigsaw_bottom",
+        "west": "retrofuturecore:blocks/jigsaw_side",
+        "east": "retrofuturecore:blocks/jigsaw_side"
+    },
+    "elements": [
+        {   "from": [ 0, 0, 0 ],
+            "to": [ 16, 16, 16 ],
+            "faces": {
+                "down":  { "texture": "#down", "cullface": "down", "rotation": 180 },
+                "up":    { "texture": "#up", "cullface": "up" },
+                "north": { "texture": "#north", "cullface": "north" },
+                "south": { "texture": "#south", "cullface": "south" },
+                "west":  { "texture": "#west", "cullface": "west", "rotation": 270 },
+                "east":  { "texture": "#east", "cullface": "east", "rotation": 90 }
+            }
+        }
+    ]
+}

@@ -1,0 +1,36 @@
+{
+  "values": [
+    {
+      "id": "retrofuturenetherupdate:warped_stem",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:warped_stem",
+      "required": false
+    },
+    {
+      "id": "retrofuturenetherupdate:stripped_warped_stem",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:stripped_warped_stem",
+      "required": false
+    },
+    {
+      "id": "retrofuturenetherupdate:warped_hyphae",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:warped_hyphae",
+      "required": false
+    },
+    {
+      "id": "retrofuturenetherupdate:stripped_warped_hyphae",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:stripped_warped_hyphae",
+      "required": false
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "parent": "block/inner_stairs",
+  "textures": {
+    "bottom": "retrofuturegamedrops:block/polished_calcite",
+    "side": "retrofuturegamedrops:block/polished_calcite",
+    "top": "retrofuturegamedrops:block/polished_calcite"
+  }
+}

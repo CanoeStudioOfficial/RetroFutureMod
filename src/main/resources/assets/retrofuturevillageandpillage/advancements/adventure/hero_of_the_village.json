@@ -1,0 +1,27 @@
+{
+  "display": {
+    "icon": {
+      "item": "minecraft:banner",
+      "data": 15
+    },
+    "title": {
+      "translate": "advancements.retrofuturevillageandpillage.hero_of_the_village.title"
+    },
+    "description": {
+      "translate": "advancements.retrofuturevillageandpillage.hero_of_the_village.description"
+    },
+    "frame": "challenge",
+    "hidden": true
+  },
+  "parent": "minecraft:adventure/root",
+  "criteria": {
+    "hero": {
+      "trigger": "minecraft:effects_changed",
+      "conditions": {
+        "effects": {
+          "minecraft:hero_of_the_village": {}
+        }
+      }
+    }
+  }
+}

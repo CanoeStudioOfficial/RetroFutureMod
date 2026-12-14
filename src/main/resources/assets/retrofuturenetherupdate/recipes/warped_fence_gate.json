@@ -1,0 +1,28 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "group": "retrofuturenetherupdate:wooden_fence_gate",
+  "pattern": [
+    "#W#",
+    "#W#"
+  ],
+  "key": {
+    "#": {
+      "item": "minecraft:stick"
+    },
+    "W": {
+      "item": "retrofuturenetherupdate:warped_planks"
+    }
+  },
+  "result": {
+    "item": "retrofuturenetherupdate:warped_fence_gate"
+  },
+  "conditions": [
+    {
+      "type": "retrofuturenetherupdate:items",
+      "items": [
+        "retrofuturenetherupdate:warped_fence_gate",
+        "retrofuturenetherupdate:warped_planks"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "parent": "retrofuturetrickytrials:block/template_shelf_right",
+  "textures": {
+    "all": "retrofuturetrickytrials:block/acacia_shelf",
+    "particle": "retrofuturetrickytrials:block/stripped_acacia_log"
+  }
+}

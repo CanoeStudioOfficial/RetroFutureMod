@@ -1,0 +1,126 @@
+package com.canoestudio.retrofuturecore.presentation.client;
+
+import com.canoestudio.retrofuturecore.RetroFutureCore;
+import com.canoestudio.retrofuturecore.presentation.Contribution;
+import com.canoestudio.retrofuturecore.presentation.MenuMusic;
+import com.canoestudio.retrofuturecore.presentation.Presentation;
+
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.audio.ISound;
+import net.minecraft.client.audio.ISoundEventAccessor;
+import net.minecraft.client.audio.MusicTicker;
+import net.minecraft.client.audio.PositionedSound;
+import net.minecraft.client.audio.Sound;
+import net.minecraft.client.audio.SoundEventAccessor;
+import net.minecraft.client.audio.SoundHandler;
+import net.minecraft.init.SoundEvents;
+import net.minecraft.util.ResourceLocation;
+import net.minecraft.util.SoundCategory;
+import net.minecraftforge.client.event.sound.PlaySoundEvent;
+import net.minecraftforge.fml.common.eventhandler.EventPriority;
+import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
+import net.minecraftforge.fml.relauncher.ReflectionHelper;
+import net.minecraftforge.fml.relauncher.Side;
+import net.minecraftforge.fml.relauncher.SideOnly;
+
+import java.lang.reflect.Field;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Random;
+
+@SideOnly(Side.CLIENT)
+public final class MenuMusicPlayer {
+
+    private static final ResourceLocation MENU = SoundEvents.MUSIC_MENU.getSoundName();
+    private static final Random RANDOM = new Random();
+
+    private static Field currentMusic;
+    private static Field accessorList;
+
+    public static volatile String lastPick;
+
+    @SubscribeEvent(priority = EventPriority.LOW)
+    public void onPlaySound(PlaySoundEvent event) {
+        ISound sound = event.getResultSound();
+        if (sound == null || !MENU.equals(sound.getSoundLocation())) {
+            return;
+        }
+        List<Contribution> installed = Presentation.installed(com.canoestudio.retrofuturecore.presentation.LookArea.MUSIC);
+        if (!MenuMusic.changed(installed)) {
+            return;
+        }
+        Minecraft mc = Minecraft.getMinecraft();
+        try {
+            if (currentMusic == null) {
+                currentMusic = ReflectionHelper.findField(MusicTicker.class, "currentMusic", "field_147678_c");
+                accessorList = ReflectionHelper.findField(SoundEventAccessor.class, "accessorList", "field_188716_a");
+            }
+            MusicTicker ticker = mc.getMusicTicker();
+            GameMusic.CoreTicker core = ticker instanceof GameMusic.CoreTicker ? (GameMusic.CoreTicker) ticker : null;
+            if ((core != null ? core.current() : currentMusic.get(ticker)) != sound) {
+                return; // someone else's menu-music sound, not the ticker's
+            }
+            Map<String, Sound> vanilla = new HashMap<String, Sound>();
+            List<MenuMusic.Track> base = baseTracks(mc.getSoundHandler(), vanilla);
+            MenuMusic.Track pick = MenuMusic.pick(MenuMusic.pool(base, installed), RANDOM);
+            if (pick == null) {
+                return;
+            }
+            Sound chosen = vanilla.get(pick.soundName);
+            if (chosen == null) {
+                chosen = new Sound(pick.soundName, pick.volume, 1.0F, pick.weight, Sound.Type.FILE, true);
+            }
+            Track replacement = new Track(chosen);
+            if (core != null) {
+                core.setCurrent(replacement);
+            } else {
+                currentMusic.set(ticker, replacement);
+            }
+            event.setResultSound(replacement);
+            lastPick = pick.soundName;
+        } catch (Exception e) {
+            RetroFutureCore.LOGGER.error("Presentation: menu music pick failed; vanilla's plays", e);
+        }
+    }
+
+    @SuppressWarnings("unchecked")
+    private static List<MenuMusic.Track> baseTracks(SoundHandler handler, Map<String, Sound> vanilla) throws IllegalAccessException {
+        List<MenuMusic.Track> out = new ArrayList<MenuMusic.Track>();
+        SoundEventAccessor accessor = handler.getAccessor(MENU);
+        if (accessor == null) {
+            return out;
+        }
+        for (ISoundEventAccessor<Sound> entry : (List<ISoundEventAccessor<Sound>>) accessorList.get(accessor)) {
+            if (entry instanceof Sound) {
+                Sound s = (Sound) entry;
+                String name = s.getSoundLocation().toString();
+                vanilla.put(name, s);
+                out.add(new MenuMusic.Track(name, s.getWeight(), s.getVolume()));
+            }
+        }
+        return out;
+    }
+
+    static final class Track extends PositionedSound {
+        private final Sound chosen;
+
+        Track(Sound chosen) {
+            super(MENU, SoundCategory.MUSIC);
+            this.chosen = chosen;
+            this.volume = 1.0F;
+            this.pitch = 1.0F;
+            this.repeat = false;
+            this.repeatDelay = 0;
+            this.attenuationType = ISound.AttenuationType.NONE;
+        }
+
+        @Override
+        public SoundEventAccessor createAccessor(SoundHandler handler) {
+            SoundEventAccessor accessor = handler.getAccessor(this.positionedSoundLocation);
+            this.sound = this.chosen;
+            return accessor;
+        }
+    }
+}

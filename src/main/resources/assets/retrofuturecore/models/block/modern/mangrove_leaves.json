@@ -1,0 +1,6 @@
+{
+ "parent": "retrofuturecore:block/modern/leaves",
+ "textures": {
+  "all": "retrofuturecore:blocks/modern/mangrove_leaves"
+ }
+}

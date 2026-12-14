@@ -1,0 +1,66 @@
+{
+  "values": [
+    "minecraft:oak_stairs",
+    "minecraft:spruce_stairs",
+    "minecraft:birch_stairs",
+    "minecraft:jungle_stairs",
+    "minecraft:acacia_stairs",
+    "minecraft:dark_oak_stairs",
+    {
+      "id": "retrofuturetrickytrials:pale_oak_stairs",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:pale_oak_stairs",
+      "required": false
+    },
+    {
+      "id": "retrofuturenetherupdate:crimson_stairs",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:crimson_stairs",
+      "required": false
+    },
+    {
+      "id": "retrofuturenetherupdate:warped_stairs",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:warped_stairs",
+      "required": false
+    },
+    {
+      "id": "retrofuturethewildupdate:mangrove_stairs",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:mangrove_stairs",
+      "required": false
+    },
+    {
+      "id": "retrofuturetrailsandtales:bamboo_stairs",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:bamboo_stairs",
+      "required": false
+    },
+    {
+      "id": "retrofuturetrailsandtales:cherry_stairs",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:cherry_stairs",
+      "required": false
+    },
+    {
+      "id": "retrofuturegamedrops:poplar_stairs",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:poplar_stairs",
+      "required": false
+    }
+  ]
+}

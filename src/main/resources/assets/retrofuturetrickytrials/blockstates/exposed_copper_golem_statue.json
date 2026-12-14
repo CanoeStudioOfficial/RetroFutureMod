@@ -1,0 +1,52 @@
+{
+  "variants": {
+    "copper_golem_pose=standing,facing=south": {
+      "model": "retrofuturetrickytrials:exposed_copper_golem_statue"
+    },
+    "copper_golem_pose=standing,facing=west": {
+      "model": "retrofuturetrickytrials:exposed_copper_golem_statue"
+    },
+    "copper_golem_pose=standing,facing=north": {
+      "model": "retrofuturetrickytrials:exposed_copper_golem_statue"
+    },
+    "copper_golem_pose=standing,facing=east": {
+      "model": "retrofuturetrickytrials:exposed_copper_golem_statue"
+    },
+    "copper_golem_pose=sitting,facing=south": {
+      "model": "retrofuturetrickytrials:exposed_copper_golem_statue"
+    },
+    "copper_golem_pose=sitting,facing=west": {
+      "model": "retrofuturetrickytrials:exposed_copper_golem_statue"
+    },
+    "copper_golem_pose=sitting,facing=north": {
+      "model": "retrofuturetrickytrials:exposed_copper_golem_statue"
+    },
+    "copper_golem_pose=sitting,facing=east": {
+      "model": "retrofuturetrickytrials:exposed_copper_golem_statue"
+    },
+    "copper_golem_pose=running,facing=south": {
+      "model": "retrofuturetrickytrials:exposed_copper_golem_statue"
+    },
+    "copper_golem_pose=running,facing=west": {
+      "model": "retrofuturetrickytrials:exposed_copper_golem_statue"
+    },
+    "copper_golem_pose=running,facing=north": {
+      "model": "retrofuturetrickytrials:exposed_copper_golem_statue"
+    },
+    "copper_golem_pose=running,facing=east": {
+      "model": "retrofuturetrickytrials:exposed_copper_golem_statue"
+    },
+    "copper_golem_pose=star,facing=south": {
+      "model": "retrofuturetrickytrials:exposed_copper_golem_statue"
+    },
+    "copper_golem_pose=star,facing=west": {
+      "model": "retrofuturetrickytrials:exposed_copper_golem_statue"
+    },
+    "copper_golem_pose=star,facing=north": {
+      "model": "retrofuturetrickytrials:exposed_copper_golem_statue"
+    },
+    "copper_golem_pose=star,facing=east": {
+      "model": "retrofuturetrickytrials:exposed_copper_golem_statue"
+    }
+  }
+}

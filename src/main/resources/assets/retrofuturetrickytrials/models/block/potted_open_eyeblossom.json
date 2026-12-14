@@ -1,0 +1,7 @@
+{
+  "parent": "retrofuturetrickytrials:block/flower_pot_cross_emissive",
+  "textures": {
+    "cross_emissive": "retrofuturetrickytrials:block/open_eyeblossom_emissive",
+    "plant": "retrofuturetrickytrials:block/open_eyeblossom"
+  }
+}

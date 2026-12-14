@@ -1,0 +1,7 @@
+{
+  "parent": "retrofuturetrickytrials:block/flowerbed_1",
+  "textures": {
+    "flowerbed": "retrofuturetrickytrials:block/wildflowers",
+    "stem": "retrofuturetrickytrials:block/wildflowers_stem"
+  }
+}

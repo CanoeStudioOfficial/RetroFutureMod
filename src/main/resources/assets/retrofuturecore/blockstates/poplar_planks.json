@@ -1,0 +1,10 @@
+{
+ "variants": {
+  "normal": {
+   "model": "retrofuturecore:modern/poplar_planks"
+  },
+  "inventory": {
+   "model": "retrofuturecore:modern/poplar_planks"
+  }
+ }
+}

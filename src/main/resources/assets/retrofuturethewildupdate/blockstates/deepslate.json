@@ -1,0 +1,62 @@
+{
+  "variants": {
+    "axis=x": [
+      {
+        "model": "retrofuturethewildupdate:deepslate",
+        "x": 90,
+        "y": 90
+      },
+      {
+        "model": "retrofuturethewildupdate:deepslate_mirrored",
+        "x": 90,
+        "y": 90
+      },
+      {
+        "model": "retrofuturethewildupdate:deepslate",
+        "x": 90,
+        "y": 90
+      },
+      {
+        "model": "retrofuturethewildupdate:deepslate_mirrored",
+        "x": 90,
+        "y": 90
+      }
+    ],
+    "axis=y": [
+      {
+        "model": "retrofuturethewildupdate:deepslate"
+      },
+      {
+        "model": "retrofuturethewildupdate:deepslate_mirrored"
+      },
+      {
+        "model": "retrofuturethewildupdate:deepslate",
+        "y": 180
+      },
+      {
+        "model": "retrofuturethewildupdate:deepslate_mirrored",
+        "y": 180
+      }
+    ],
+    "axis=z": [
+      {
+        "model": "retrofuturethewildupdate:deepslate",
+        "x": 90
+      },
+      {
+        "model": "retrofuturethewildupdate:deepslate_mirrored",
+        "x": 90
+      },
+      {
+        "model": "retrofuturethewildupdate:deepslate",
+        "x": 90,
+        "y": 180
+      },
+      {
+        "model": "retrofuturethewildupdate:deepslate_mirrored",
+        "x": 90,
+        "y": 180
+      }
+    ]
+  }
+}

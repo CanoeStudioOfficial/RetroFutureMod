@@ -1,0 +1,10 @@
+{
+ "variants": {
+  "normal": {
+   "model": "retrofuturecore:modern/nether_sprouts"
+  },
+  "inventory": {
+   "model": "retrofuturecore:modern/nether_sprouts"
+  }
+ }
+}

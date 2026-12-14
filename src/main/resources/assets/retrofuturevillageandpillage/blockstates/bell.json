@@ -1,0 +1,64 @@
+{
+  "variants": {
+    "attachment=floor,facing=north": {
+      "model": "retrofuturevillageandpillage:bell"
+    },
+    "attachment=floor,facing=south": {
+      "model": "retrofuturevillageandpillage:bell",
+      "y": 180
+    },
+    "attachment=floor,facing=east": {
+      "model": "retrofuturevillageandpillage:bell",
+      "y": 90
+    },
+    "attachment=floor,facing=west": {
+      "model": "retrofuturevillageandpillage:bell",
+      "y": 270
+    },
+    "attachment=ceiling,facing=north": {
+      "model": "retrofuturevillageandpillage:bell_ceiling"
+    },
+    "attachment=ceiling,facing=south": {
+      "model": "retrofuturevillageandpillage:bell_ceiling",
+      "y": 180
+    },
+    "attachment=ceiling,facing=east": {
+      "model": "retrofuturevillageandpillage:bell_ceiling",
+      "y": 90
+    },
+    "attachment=ceiling,facing=west": {
+      "model": "retrofuturevillageandpillage:bell_ceiling",
+      "y": 270
+    },
+    "attachment=single_wall,facing=east": {
+      "model": "retrofuturevillageandpillage:bell_wall"
+    },
+    "attachment=single_wall,facing=west": {
+      "model": "retrofuturevillageandpillage:bell_wall",
+      "y": 180
+    },
+    "attachment=single_wall,facing=south": {
+      "model": "retrofuturevillageandpillage:bell_wall",
+      "y": 90
+    },
+    "attachment=single_wall,facing=north": {
+      "model": "retrofuturevillageandpillage:bell_wall",
+      "y": 270
+    },
+    "attachment=double_wall,facing=east": {
+      "model": "retrofuturevillageandpillage:bell_between_walls"
+    },
+    "attachment=double_wall,facing=west": {
+      "model": "retrofuturevillageandpillage:bell_between_walls",
+      "y": 180
+    },
+    "attachment=double_wall,facing=north": {
+      "model": "retrofuturevillageandpillage:bell_between_walls",
+      "y": 90
+    },
+    "attachment=double_wall,facing=south": {
+      "model": "retrofuturevillageandpillage:bell_between_walls",
+      "y": 270
+    }
+  }
+}

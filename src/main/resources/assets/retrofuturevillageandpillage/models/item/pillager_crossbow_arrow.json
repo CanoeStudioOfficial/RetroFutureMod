@@ -1,0 +1,7 @@
+{
+  "parent": "retrofuturevillageandpillage:item/pillager_crossbow",
+  "textures": {
+    "layer0": "retrofuturevillageandpillage:items/crossbow_arrow"
+  },
+  "overrides": []
+}

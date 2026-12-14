@@ -1,0 +1,21 @@
+{
+  "values": [
+    "minecraft:log2@0",
+    {
+      "id": "retrofuturetrailsandtales:stripped_acacia_log",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:stripped_acacia_log",
+      "required": false
+    },
+    {
+      "id": "retrofuturetrailsandtales:stripped_acacia_wood",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:stripped_acacia_wood",
+      "required": false
+    }
+  ]
+}

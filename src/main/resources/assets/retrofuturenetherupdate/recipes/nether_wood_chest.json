@@ -1,0 +1,34 @@
+{
+  "type": "retrofuturenetherupdate:nether_wood_shaped",
+  "pattern": [
+    "###",
+    "# #",
+    "###"
+  ],
+  "key": {
+    "#": [
+      {
+        "item": "minecraft:planks",
+        "data": 32767
+      },
+      {
+        "item": "retrofuturenetherupdate:crimson_planks"
+      },
+      {
+        "item": "retrofuturenetherupdate:warped_planks"
+      }
+    ]
+  },
+  "result": {
+    "item": "minecraft:chest"
+  },
+  "conditions": [
+    {
+      "type": "retrofuturenetherupdate:items",
+      "items": [
+        "retrofuturenetherupdate:crimson_planks",
+        "retrofuturenetherupdate:warped_planks"
+      ]
+    }
+  ]
+}

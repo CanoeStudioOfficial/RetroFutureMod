@@ -1,0 +1,29 @@
+{
+  "display": {
+    "icon": {
+      "item": "retrofuturelushcave:lightning_rod"
+    },
+    "title": {
+      "translate": "advancements.retrofuturelushcave.lightning_rod_with_villager_no_fire.title"
+    },
+    "description": {
+      "translate": "advancements.retrofuturelushcave.lightning_rod_with_villager_no_fire.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "parent": "minecraft:adventure/root",
+  "criteria": {
+    "code": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "conditions": [
+    {
+      "type": "minecraft:item_exists",
+      "item": "retrofuturelushcave:lightning_rod"
+    }
+  ]
+}

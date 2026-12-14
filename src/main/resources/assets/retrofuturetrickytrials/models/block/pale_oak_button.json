@@ -1,0 +1,6 @@
+{
+  "parent": "block/button",
+  "textures": {
+    "texture": "retrofuturetrickytrials:block/pale_oak_planks"
+  }
+}

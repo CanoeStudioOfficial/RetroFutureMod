@@ -1,0 +1,20 @@
+{
+  "variants": {
+    "normal": [
+      {
+        "model": "retrofuturethewildupdate:sculk"
+      },
+      {
+        "model": "retrofuturethewildupdate:sculk_mirrored"
+      },
+      {
+        "model": "retrofuturethewildupdate:sculk",
+        "y": 180
+      },
+      {
+        "model": "retrofuturethewildupdate:sculk_mirrored",
+        "y": 180
+      }
+    ]
+  }
+}

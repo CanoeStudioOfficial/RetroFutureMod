@@ -1,0 +1,6 @@
+{
+  "parent": "retrofuturegamedrops:block/template_fence_gate_wall",
+  "textures": {
+    "texture": "retrofuturegamedrops:block/poplar_planks"
+  }
+}

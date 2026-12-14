@@ -1,0 +1,7 @@
+{
+  "parent": "block/cube_column",
+  "textures": {
+    "end": "retrofuturetrailsandtales:block/cherry_log",
+    "side": "retrofuturetrailsandtales:block/cherry_log"
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "parent": "block/cube_column",
+  "textures": {
+    "end": "retrofuturenetherupdate:block/crimson_stem_top",
+    "side": "retrofuturenetherupdate:block/crimson_stem"
+  }
+}

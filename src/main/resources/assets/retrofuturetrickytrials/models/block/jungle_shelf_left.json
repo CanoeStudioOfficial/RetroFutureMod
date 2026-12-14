@@ -1,0 +1,7 @@
+{
+  "parent": "retrofuturetrickytrials:block/template_shelf_left",
+  "textures": {
+    "all": "retrofuturetrickytrials:block/jungle_shelf",
+    "particle": "retrofuturetrickytrials:block/stripped_jungle_log"
+  }
+}

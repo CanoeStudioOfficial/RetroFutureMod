@@ -1,0 +1,7 @@
+{
+  "parent": "block/door_top_rh",
+  "textures": {
+    "top": "retrofuturenetherupdate:block/warped_door_top",
+    "bottom": "retrofuturenetherupdate:block/warped_door_bottom"
+  }
+}

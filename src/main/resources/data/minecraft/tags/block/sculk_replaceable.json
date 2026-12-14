@@ -1,0 +1,64 @@
+{
+  "values": [
+    "#minecraft:base_stone_overworld",
+    "#minecraft:substrate_overworld",
+    "#minecraft:terracotta",
+    "#minecraft:nylium",
+    "#minecraft:base_stone_nether",
+    "minecraft:clay",
+    "minecraft:end_stone",
+    "minecraft:gravel",
+    "minecraft:red_sandstone[type=red_sandstone]",
+    "minecraft:sand",
+    "minecraft:sandstone[type=sandstone]",
+    "minecraft:soul_sand",
+    {
+      "id": "retrofuturenetherupdate:soul_soil",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:soul_soil",
+      "required": false
+    },
+    {
+      "id": "retrofuturelushcave:calcite",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:calcite",
+      "required": false
+    },
+    {
+      "id": "retrofuturelushcave:smooth_basalt",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:smooth_basalt",
+      "required": false
+    },
+    {
+      "id": "retrofuturelushcave:dripstone_block",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:dripstone_block",
+      "required": false
+    },
+    {
+      "id": "retrofuturegamedrops:sulfur",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:sulfur",
+      "required": false
+    },
+    {
+      "id": "retrofuturegamedrops:cinnabar",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:cinnabar",
+      "required": false
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+{
+ "parent": "retrofuturecore:block/modern/template_lantern",
+ "textures": {
+  "lantern": "retrofuturecore:blocks/modern/soul_lantern"
+ }
+}

@@ -1,0 +1,40 @@
+{
+  "variants": {
+    "axis=x,creaking_heart_state=uprooted": {
+      "model": "retrofuturetrickytrials:creaking_heart_horizontal",
+      "x": 90,
+      "y": 90
+    },
+    "axis=x,creaking_heart_state=dormant": {
+      "model": "retrofuturetrickytrials:creaking_heart_dormant_horizontal",
+      "x": 90,
+      "y": 90
+    },
+    "axis=x,creaking_heart_state=awake": {
+      "model": "retrofuturetrickytrials:creaking_heart_awake_horizontal",
+      "x": 90,
+      "y": 90
+    },
+    "axis=y,creaking_heart_state=uprooted": {
+      "model": "retrofuturetrickytrials:creaking_heart"
+    },
+    "axis=y,creaking_heart_state=dormant": {
+      "model": "retrofuturetrickytrials:creaking_heart_dormant"
+    },
+    "axis=y,creaking_heart_state=awake": {
+      "model": "retrofuturetrickytrials:creaking_heart_awake"
+    },
+    "axis=z,creaking_heart_state=uprooted": {
+      "model": "retrofuturetrickytrials:creaking_heart_horizontal",
+      "x": 90
+    },
+    "axis=z,creaking_heart_state=dormant": {
+      "model": "retrofuturetrickytrials:creaking_heart_dormant_horizontal",
+      "x": 90
+    },
+    "axis=z,creaking_heart_state=awake": {
+      "model": "retrofuturetrickytrials:creaking_heart_awake_horizontal",
+      "x": 90
+    }
+  }
+}

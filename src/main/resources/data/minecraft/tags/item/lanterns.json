@@ -1,0 +1,84 @@
+{
+  "values": [
+    {
+      "id": "retrofuturevillageandpillage:lantern",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:lantern",
+      "required": false
+    },
+    {
+      "id": "retrofuturenetherupdate:soul_lantern",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:soul_lantern",
+      "required": false
+    },
+    {
+      "id": "retrofuturetrickytrials:copper_lantern",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:copper_lantern",
+      "required": false
+    },
+    {
+      "id": "retrofuturetrickytrials:exposed_copper_lantern",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:exposed_copper_lantern",
+      "required": false
+    },
+    {
+      "id": "retrofuturetrickytrials:weathered_copper_lantern",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:weathered_copper_lantern",
+      "required": false
+    },
+    {
+      "id": "retrofuturetrickytrials:oxidized_copper_lantern",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:oxidized_copper_lantern",
+      "required": false
+    },
+    {
+      "id": "retrofuturetrickytrials:waxed_copper_lantern",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:waxed_copper_lantern",
+      "required": false
+    },
+    {
+      "id": "retrofuturetrickytrials:waxed_exposed_copper_lantern",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:waxed_exposed_copper_lantern",
+      "required": false
+    },
+    {
+      "id": "retrofuturetrickytrials:waxed_weathered_copper_lantern",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:waxed_weathered_copper_lantern",
+      "required": false
+    },
+    {
+      "id": "retrofuturetrickytrials:waxed_oxidized_copper_lantern",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:waxed_oxidized_copper_lantern",
+      "required": false
+    }
+  ]
+}

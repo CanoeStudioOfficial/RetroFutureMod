@@ -1,0 +1,6 @@
+{
+  "parent": "retrofuturetrickytrials:block/template_chain",
+  "textures": {
+    "texture": "retrofuturetrickytrials:block/oxidized_copper_chain"
+  }
+}

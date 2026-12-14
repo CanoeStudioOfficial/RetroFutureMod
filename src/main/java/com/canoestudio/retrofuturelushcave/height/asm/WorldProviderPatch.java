@@ -1,0 +1,24 @@
+package com.canoestudio.retrofuturelushcave.height.asm;
+
+import org.objectweb.asm.tree.AbstractInsnNode;
+import org.objectweb.asm.tree.ClassNode;
+import org.objectweb.asm.tree.MethodNode;
+
+import static com.canoestudio.retrofuturelushcave.height.asm.Asm.*;
+
+final class WorldProviderPatch extends ClassPatch {
+
+    WorldProviderPatch() {
+        super("net.minecraft.world.WorldProvider");
+    }
+
+    @Override
+    protected void apply(ClassNode node) {
+        for (String name : new String[] {"getHeight", "getActualHeight"}) {
+            MethodNode m = method(node, name, name, "()I");
+            for (AbstractInsnNode n : expect(name, m, 1, icst(256))) {
+                replace(m, n, worldInt(selfField("net/minecraft/world/WorldProvider", n("world", "field_76579_a"), WORLD_DESC), "maxY"));
+            }
+        }
+    }
+}

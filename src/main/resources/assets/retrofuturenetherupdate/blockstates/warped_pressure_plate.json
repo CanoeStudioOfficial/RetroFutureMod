@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "powered=false": {
+      "model": "retrofuturenetherupdate:warped_pressure_plate"
+    },
+    "powered=true": {
+      "model": "retrofuturenetherupdate:warped_pressure_plate_down"
+    }
+  }
+}

@@ -1,0 +1,517 @@
+package com.canoestudio.retrofuturecore.creative.client;
+
+import com.canoestudio.retrofuturecore.RetroFutureCore;
+import com.canoestudio.retrofuturecore.asm.Asm;
+import com.canoestudio.retrofuturecore.creative.CreativePlacement;
+import com.canoestudio.retrofuturecore.creative.CreativePlacement.Placement;
+import com.canoestudio.retrofuturecore.presentation.LookArea;
+import com.canoestudio.retrofuturecore.presentation.Presentation;
+
+import net.minecraft.client.Minecraft;
+import net.minecraft.creativetab.CreativeTabs;
+import net.minecraft.enchantment.Enchantment;
+import net.minecraft.enchantment.EnchantmentData;
+import net.minecraft.init.Blocks;
+import net.minecraft.init.Items;
+import net.minecraft.item.Item;
+import net.minecraft.item.ItemEnchantedBook;
+import net.minecraft.item.ItemMonsterPlacer;
+import net.minecraft.item.ItemStack;
+import net.minecraft.util.NonNullList;
+import net.minecraft.util.ResourceLocation;
+import net.minecraftforge.fml.relauncher.Side;
+import net.minecraftforge.fml.relauncher.SideOnly;
+
+import javax.annotation.Nullable;
+import java.io.BufferedReader;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.EnumMap;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.IdentityHashMap;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
+@SideOnly(Side.CLIENT)
+public final class ModernTabs {
+
+    public static final String VERSION = "1.19.3";
+    static final String PATCH = "P47";
+    public static final String TABS_TEXTURE = "textures/gui/container/creative_inventory/tabs.png";
+
+    private static final String FILE = "/assets/retrofuturecore/creative/tabs_1_19_3.txt";
+
+    public enum Def {
+        BUILDING_BLOCKS("building_blocks", "buildingBlocks", true, 0, false, "minecraft:bricks"),
+        COLORED_BLOCKS("colored_blocks", "coloredBlocks", true, 1, false, "minecraft:cyan_wool"),
+        NATURAL_BLOCKS("natural_blocks", "natural", true, 2, false, "minecraft:grass_block"),
+        FUNCTIONAL_BLOCKS("functional_blocks", "functional", true, 3, false, "minecraft:oak_sign"),
+        REDSTONE_BLOCKS("redstone_blocks", "redstone", true, 4, false, "minecraft:redstone"),
+        TOOLS_AND_UTILITIES("tools_and_utilities", "tools", false, 0, false, "minecraft:diamond_pickaxe"),
+        COMBAT("combat", "combat", false, 1, false, "minecraft:netherite_sword"),
+        FOOD_AND_DRINKS("food_and_drinks", "foodAndDrink", false, 2, false, "minecraft:golden_apple"),
+        INGREDIENTS("ingredients", "ingredients", false, 3, false, "minecraft:iron_ingot"),
+        SPAWN_EGGS("spawn_eggs", "spawnEggs", false, 4, false, "minecraft:pig_spawn_egg"),
+        OP_BLOCKS("op_blocks", "op", false, 5, true, "minecraft:command_block");
+
+        public final String id;
+        public final String langKey;
+        public final boolean top;
+        public final int column;
+        public final boolean alignedRight;
+        final String icon;
+
+        Def(String id, String key, boolean top, int column, boolean alignedRight, String icon) {
+            this.id = id;
+            this.langKey = "retrofuturecore.itemGroup." + key;
+            this.top = top;
+            this.column = column;
+            this.alignedRight = alignedRight;
+            this.icon = icon;
+        }
+    }
+
+    private static final Map<Def, ModernTab> TABS = new EnumMap<Def, ModernTab>(Def.class);
+    private static Map<String, Map<String, Integer>> table;
+    private static Map<String, List<String>> opItems;
+    private static Map<Def, List<ItemStack>> contents = Collections.emptyMap();
+    private static Map<Item, Def> firstTab = new IdentityHashMap<Item, Def>();
+    private static final Set<String> WARNED = new HashSet<String>();
+
+    private ModernTabs() {
+    }
+
+    // ---- State ----
+
+    public static synchronized void install() {
+        if (!TABS.isEmpty()) {
+            return;
+        }
+        try {
+            Class.forName("net.minecraft.client.gui.inventory.GuiContainerCreative");
+        } catch (Throwable t) {
+            RetroFutureCore.LOGGER.warn("Creative tabs: could not load the creative screen", t);
+        }
+        String state = Asm.state(PATCH);
+        if (!"applied".equals(state)) {
+            RetroFutureCore.LOGGER.warn("Creative tabs: patch {} is not in place ({}); 1.19.3's tabs are off", PATCH, state);
+            return;
+        }
+        for (Def def : Def.values()) {
+            TABS.put(def, new ModernTab(def));
+        }
+        RetroFutureCore.LOGGER.info("Creative tabs: 1.19.3's tabs added at indexes {} to {}", TABS.get(Def.BUILDING_BLOCKS).getIndex(),
+                TABS.get(Def.OP_BLOCKS).getIndex());
+    }
+
+    public static boolean installed() {
+        return !TABS.isEmpty();
+    }
+
+    public static boolean active() {
+        return installed() && Presentation.isAtLeast(LookArea.INVENTORY, VERSION);
+    }
+
+    @Nullable
+    public static ModernTab tab(Def def) {
+        return TABS.get(def);
+    }
+
+    static int count() {
+        return TABS.size();
+    }
+
+    static boolean shown(Def def) {
+        if (def != Def.OP_BLOCKS) {
+            return true;
+        }
+        if (!Presentation.OPERATOR_ITEMS_TAB.isShown() || !Presentation.OPERATOR_ITEMS_TAB.get()) {
+            return false;
+        }
+        Minecraft mc = Minecraft.getMinecraft();
+        return mc.player != null && mc.player.canUseCommand(2, "");
+    }
+
+    public static boolean modernSprites() {
+        if (Presentation.asset(TABS_TEXTURE) == null) {
+            return false;
+        }
+        Boolean ours = coreSprites;
+        if (ours == null) {
+            ours = coreSprites = suppliedByCore();
+        }
+        return ours;
+    }
+
+    private static volatile Boolean coreSprites;
+
+    public static void invalidateSprites() {
+        coreSprites = null;
+    }
+
+    private static boolean suppliedByCore() {
+        try (net.minecraft.client.resources.IResource r = Minecraft.getMinecraft().getResourceManager()
+                .getResource(new ResourceLocation(TABS_TEXTURE))) {
+            String pack = r.getResourcePackName();
+            boolean ours = (RetroFutureCore.MOD_ID + ":vanilla_by_version").equals(pack);
+            // A pack made for 1.19.3 (pack format 12) or later draws 1.19.3's 26-pixel tabs: its own tabs.png, or one
+            // rebuilt from its 1.20.2 sprites in that layout.
+            com.canoestudio.retrofuturecore.client.modernpacks.ModernPack view = ours ? null
+                    : com.canoestudio.retrofuturecore.client.modernpacks.ModernPacks.viewNamed(pack);
+            if (view != null && view.newestFormat() >= 12) {
+                ours = true;
+            }
+            if (!ours) {
+                RetroFutureCore.LOGGER.info("Creative tabs: {} comes from {}; drawing its 1.12.2 sprites at 1.19.3's width", TABS_TEXTURE, pack);
+            }
+            return ours;
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    // ---- Tables ----
+
+    static int rank(Def def, String modernId) {
+        if (def != Def.OP_BLOCKS && ModernOrder.active()) {
+            return ModernOrder.tabRank(def.id, modernId);
+        }
+        load();
+        Map<String, Integer> order = table.get(def.id);
+        Integer r = order == null ? null : order.get(ModernOrder.alias(modernId));
+        return r == null ? -1 : r;
+    }
+
+    private static synchronized void load() {
+        if (table != null) {
+            return;
+        }
+        Map<String, Map<String, Integer>> out = new HashMap<String, Map<String, Integer>>();
+        Map<String, List<String>> lists = new LinkedHashMap<String, List<String>>();
+        try (InputStream in = ModernTabs.class.getResourceAsStream(FILE)) {
+            if (in == null) {
+                RetroFutureCore.LOGGER.error("Creative tabs: {} is missing from the jar", FILE);
+            } else {
+                BufferedReader r = new BufferedReader(new InputStreamReader(in, StandardCharsets.UTF_8));
+                String line;
+                List<String> current = null;
+                while ((line = r.readLine()) != null) {
+                    line = line.trim();
+                    if (line.isEmpty() || line.startsWith("#")) {
+                        continue;
+                    }
+                    String[] f = line.split(" ");
+                    if ("tab".equals(f[0]) && f.length == 2) {
+                        current = new ArrayList<String>();
+                        lists.put(f[1], current);
+                    } else if (current != null) {
+                        current.add(f[0]);
+                    }
+                }
+            }
+        } catch (Exception e) {
+            RetroFutureCore.LOGGER.error("Creative tabs: could not read {}", FILE, e);
+        }
+        for (Map.Entry<String, List<String>> e : lists.entrySet()) {
+            Map<String, Integer> order = new HashMap<String, Integer>();
+            for (String id : e.getValue()) {
+                if (!order.containsKey(id)) {
+                    order.put(id, order.size());
+                }
+            }
+            out.put(e.getKey(), order);
+        }
+        opItems = lists;
+        table = out;
+    }
+
+    // ---- Contents ----
+
+    static List<ItemStack> list(Def def) {
+        try {
+            contents = build();
+        } catch (RuntimeException e) {
+            if (WARNED.add("build")) {
+                RetroFutureCore.LOGGER.error("Creative tabs: could not list 1.19.3's tabs", e);
+            }
+        }
+        List<ItemStack> out = contents.get(def);
+        return out == null ? Collections.<ItemStack>emptyList() : out;
+    }
+
+    @Nullable
+    static Def firstTab(Item item) {
+        if (contents.isEmpty()) {
+            list(Def.BUILDING_BLOCKS);
+        }
+        return firstTab.get(item);
+    }
+
+    private static Map<Def, List<ItemStack>> build() {
+        CreativeTabsClient.rebuild();
+        // Every stack 1.12.2's nine tabs list, once, with the tab it came from.
+        List<ItemStack> stacks = new ArrayList<ItemStack>();
+        List<CreativeTabs> from = new ArrayList<CreativeTabs>();
+        Set<String> seen = new HashSet<String>();
+        for (CreativeTabs tab : CreativeTabsClient.VANILLA_TABS) {
+            CreativeTabs inArray = CreativeTabs.CREATIVE_TAB_ARRAY[tab.getIndex()];
+            CreativeTabs lister = inArray instanceof VanillaTab ? inArray : tab;
+            NonNullList<ItemStack> listed = NonNullList.create();
+            lister.displayAllRelevantItems(listed);
+            for (ItemStack s : listed) {
+                if (s.isEmpty() || s.getItem() == Items.ENCHANTED_BOOK) {
+                    continue;
+                }
+                if (seen.add(identity(s))) {
+                    stacks.add(s);
+                    from.add(tab);
+                }
+            }
+        }
+        // What 1.19.3's tabs list and no 1.12.2 tab does: the spawner (22w43a), the dragon egg and the ominous banner.
+        for (ItemStack s : unlisted()) {
+            if (seen.add(identity(s))) {
+                stacks.add(s);
+                from.add(CreativeTabs.MISC);
+            }
+        }
+        // 1.19.3's books: every enchantment at its top level (generateEnchantmentBookTypesOnlyMaxLevel), in Ingredients.
+        List<ItemStack> books = new ArrayList<ItemStack>();
+        for (Enchantment e : Enchantment.REGISTRY) {
+            if (e.type != null) {
+                books.add(ItemEnchantedBook.getEnchantedItemStack(new EnchantmentData(e, e.getMaxLevel())));
+            }
+        }
+
+        Map<Def, List<ItemStack>> lists = new EnumMap<Def, List<ItemStack>>(Def.class);
+        Map<Def, List<Double>> keys = new EnumMap<Def, List<Double>>(Def.class);
+        for (Def def : Def.values()) {
+            lists.put(def, new ArrayList<ItemStack>());
+            keys.put(def, new ArrayList<Double>());
+        }
+        Map<Item, Def> first = new IdentityHashMap<Item, Def>();
+        for (int i = 0; i < stacks.size(); i++) {
+            ItemStack s = stacks.get(i);
+            boolean listed = false;
+            for (Def def : Def.values()) {
+                if (def == Def.OP_BLOCKS) {
+                    continue;
+                }
+                double key = isOminousBanner(s) ? ominousKey(def) : CreativeTabsClient.modernKey(id -> rank(def, id), s);
+                if (!Double.isNaN(key)) {
+                    lists.get(def).add(s);
+                    keys.get(def).add(key);
+                    listed = true;
+                    if (!first.containsKey(s.getItem())) {
+                        first.put(s.getItem(), def);
+                    }
+                }
+            }
+            if (!listed) {
+                Def home = fallback(s, from.get(i));
+                lists.get(home).add(s);
+                keys.get(home).add(Double.POSITIVE_INFINITY);
+                if (!first.containsKey(s.getItem())) {
+                    first.put(s.getItem(), home);
+                }
+            }
+        }
+        int bookRank = rank(Def.INGREDIENTS, "minecraft:enchanted_book");
+        for (int i = 0; i < books.size(); i++) {
+            lists.get(Def.INGREDIENTS).add(books.get(i));
+            keys.get(Def.INGREDIENTS).add(bookRank < 0 ? Double.POSITIVE_INFINITY : bookRank + i * 1e-6);
+        }
+        if (!books.isEmpty()) {
+            first.put(Items.ENCHANTED_BOOK, Def.INGREDIENTS);
+        }
+
+        Map<Def, List<ItemStack>> out = new EnumMap<Def, List<ItemStack>>(Def.class);
+        for (Def def : Def.values()) {
+            final List<Double> k = keys.get(def);
+            List<ItemStack> l = lists.get(def);
+            Integer[] order = new Integer[l.size()];
+            for (int i = 0; i < order.length; i++) {
+                order[i] = i;
+            }
+            // Stable: the variants of one item, and stacks no table lists, keep the order they were listed in.
+            java.util.Arrays.sort(order, Comparator.comparingDouble(i -> k.get(i)));
+            List<ItemStack> sorted = new ArrayList<ItemStack>(order.length);
+            for (int i : order) {
+                sorted.add(l.get(i));
+            }
+            out.put(def, sorted);
+        }
+        out.put(Def.OP_BLOCKS, operatorItems());
+        firstTab = first;
+        return out;
+    }
+
+    static List<ItemStack> unlisted() {
+        List<ItemStack> out = new ArrayList<ItemStack>();
+        Item spawner = Item.getItemFromBlock(Blocks.MOB_SPAWNER);
+        if (spawner != Items.AIR) {
+            out.add(new ItemStack(spawner));
+        }
+        // 22w42a: the dragon egg, in Functional Blocks after the dragon head.
+        Item egg = Item.getItemFromBlock(Blocks.DRAGON_EGG);
+        if (egg != Items.AIR) {
+            out.add(new ItemStack(egg));
+        }
+        // 22w42a: the ominous banner, in Functional Blocks after the banners. A 1.14 item: only with Village &
+        // Pillage Backport, whose banner it is (its raid captains' own stack, which it knows by its tag).
+        ItemStack ominous = ominousBanner();
+        if (!ominous.isEmpty()) {
+            out.add(ominous);
+        }
+        // 22w42a: firework rockets at flight durations 1 to 3, in Tools & Utilities and Combat.
+        for (byte flight = 1; flight <= 3; flight++) {
+            ItemStack rocket = new ItemStack(Items.FIREWORKS);
+            net.minecraft.nbt.NBTTagCompound fireworks = new net.minecraft.nbt.NBTTagCompound();
+            fireworks.setByte("Flight", flight);
+            rocket.setTagInfo("Fireworks", fireworks);
+            out.add(rocket);
+        }
+        return out;
+    }
+
+    private static final String OMINOUS_BANNER = "com.canoestudio.retrofuturevillageandpillage.raid.OminousBanner";
+
+    public static ItemStack ominousBanner() {
+        if (!net.minecraftforge.fml.common.Loader.isModLoaded("retrofuturevillageandpillage")) {
+            return ItemStack.EMPTY;
+        }
+        try {
+            Object stack = Class.forName(OMINOUS_BANNER).getMethod("create").invoke(null);
+            return stack instanceof ItemStack ? (ItemStack) stack : ItemStack.EMPTY;
+        } catch (ReflectiveOperationException | LinkageError e) {
+            if (WARNED.add("ominous")) {
+                RetroFutureCore.LOGGER.warn("Creative tabs: could not make Village & Pillage Backport's ominous banner", e);
+            }
+            return ItemStack.EMPTY;
+        }
+    }
+
+    public static boolean isOminousBanner(ItemStack stack) {
+        return stack.getItem() == Items.BANNER && stack.hasTagCompound() && stack.getTagCompound().getBoolean("retrofuturevillageandpillage:ominous");
+    }
+
+    static double ominousKey(Def def) {
+        if (def != Def.FUNCTIONAL_BLOCKS) {
+            return Double.NaN;
+        }
+        int pink = rank(def, "minecraft:pink_banner");
+        return pink < 0 ? Double.POSITIVE_INFINITY : pink + 0.5;
+    }
+
+    private static List<ItemStack> operatorItems() {
+        load();
+        List<ItemStack> out = new ArrayList<ItemStack>();
+        List<String> ids = opItems.get(Def.OP_BLOCKS.id);
+        if (ids == null) {
+            return out;
+        }
+        for (String id : ids) {
+            Item item = Item.getByNameOrId(id);
+            if (item == null && "minecraft:jigsaw".equals(id)) {
+                // 1.12.2 has no jigsaw block: Core's (since 1.4.5).
+                item = com.canoestudio.retrofuturecore.block.CoreBlocks.jigsawItem;
+            } else if (item == null && "minecraft:debug_stick".equals(id)) {
+                // 1.12.2 has no debug stick: Core's (since 1.5.1), or an older RetroFuture Update Aquatic's.
+                item = com.canoestudio.retrofuturecore.item.DebugStick.item();
+            }
+            if (item != null && item != Items.AIR) {
+                out.add(new ItemStack(item));
+            }
+            if ("minecraft:debug_stick".equals(id)) {
+                // 1.21.5's test blocks, where 26.3 lists them (Core's, since 1.8.0; the table predates them).
+                out.add(new ItemStack(com.canoestudio.retrofuturecore.block.CoreBlocks.testInstanceItem));
+                for (com.canoestudio.retrofuturecore.block.TestBlockMode mode : com.canoestudio.retrofuturecore.block.TestBlockMode.values()) {
+                    out.add(com.canoestudio.retrofuturecore.block.ItemTestBlock.stack(mode));
+                }
+            }
+        }
+        return out;
+    }
+
+    static Def fallback(ItemStack stack, CreativeTabs from) {
+        if (stack.getItem() instanceof ItemMonsterPlacer) {
+            return Def.SPAWN_EGGS;
+        }
+        if (from == CreativeTabs.BUILDING_BLOCKS) {
+            return Def.BUILDING_BLOCKS;
+        }
+        if (from == CreativeTabs.DECORATIONS) {
+            return Def.FUNCTIONAL_BLOCKS;
+        }
+        if (from == CreativeTabs.REDSTONE) {
+            return Def.REDSTONE_BLOCKS;
+        }
+        if (from == CreativeTabs.TRANSPORTATION || from == CreativeTabs.TOOLS) {
+            return Def.TOOLS_AND_UTILITIES;
+        }
+        if (from == CreativeTabs.COMBAT) {
+            return Def.COMBAT;
+        }
+        if (from == CreativeTabs.FOOD || from == CreativeTabs.BREWING) {
+            return Def.FOOD_AND_DRINKS;
+        }
+        return Def.INGREDIENTS;
+    }
+
+    private static String identity(ItemStack s) {
+        return s.getItem().getRegistryName() + "@" + s.getMetadata() + (s.hasTagCompound() ? s.getTagCompound().toString() : "");
+    }
+
+    // ---- Icons ----
+
+    public static String spawnEggsIcon() {
+        return Presentation.isAtLeast(LookArea.INVENTORY, "1.21.5") ? "creeper" : "pig";
+    }
+
+    static ItemStack icon(Def def) {
+        for (Placement p : CreativePlacement.all()) {
+            if (def.icon.equals(p.modernId) && p.eggEntity == null) {
+                Item item = p.item();
+                if (item != null) {
+                    return new ItemStack(item, 1, p.meta == CreativePlacement.ANY ? 0 : p.meta);
+                }
+            }
+        }
+        switch (def) {
+            case BUILDING_BLOCKS:
+                return new ItemStack(Blocks.BRICK_BLOCK);
+            case COLORED_BLOCKS:
+                return new ItemStack(Blocks.WOOL, 1, 9);
+            case NATURAL_BLOCKS:
+                return new ItemStack(Blocks.GRASS);
+            case FUNCTIONAL_BLOCKS:
+                return new ItemStack(Items.SIGN);
+            case REDSTONE_BLOCKS:
+                return new ItemStack(Items.REDSTONE);
+            case TOOLS_AND_UTILITIES:
+                return new ItemStack(Items.DIAMOND_PICKAXE);
+            case COMBAT:
+                // 1.19.3's is the netherite sword; without a backport that has one, 1.12.2's best.
+                return new ItemStack(Items.DIAMOND_SWORD);
+            case FOOD_AND_DRINKS:
+                return new ItemStack(Items.GOLDEN_APPLE);
+            case INGREDIENTS:
+                return new ItemStack(Items.IRON_INGOT);
+            case SPAWN_EGGS: {
+                // 1.19.3 to 1.21.4: the pig spawn egg; 1.21.5 (its new spawn egg textures) to 26.3: the creeper's.
+                ItemStack egg = new ItemStack(Items.SPAWN_EGG);
+                ItemMonsterPlacer.applyEntityIdToItemStack(egg, new ResourceLocation("minecraft", spawnEggsIcon()));
+                return egg;
+            }
+            default:
+                return new ItemStack(Blocks.COMMAND_BLOCK);
+        }
+    }
+}

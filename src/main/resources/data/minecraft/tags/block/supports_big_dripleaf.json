@@ -1,0 +1,41 @@
+{
+  "values": [
+    "#minecraft:supports_small_dripleaf",
+    "minecraft:dirt",
+    "minecraft:farmland",
+    "minecraft:grass",
+    "minecraft:mycelium",
+    {
+      "id": "retrofuturelushcave:rooted_dirt",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:rooted_dirt",
+      "required": false
+    },
+    {
+      "id": "retrofuturelushcave:moss_block",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:moss_block",
+      "required": false
+    },
+    {
+      "id": "retrofuturethewildupdate:mud",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:mud",
+      "required": false
+    },
+    {
+      "id": "retrofuturethewildupdate:muddy_mangrove_roots",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:muddy_mangrove_roots",
+      "required": false
+    }
+  ]
+}

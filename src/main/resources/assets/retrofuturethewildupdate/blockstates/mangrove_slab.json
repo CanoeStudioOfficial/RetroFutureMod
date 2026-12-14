@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "half=bottom": {
+      "model": "retrofuturethewildupdate:mangrove_slab"
+    },
+    "half=top": {
+      "model": "retrofuturethewildupdate:mangrove_slab_top"
+    }
+  }
+}

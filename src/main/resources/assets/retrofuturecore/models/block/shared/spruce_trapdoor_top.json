@@ -1,0 +1,6 @@
+{
+  "parent": "block/trapdoor_top",
+  "textures": {
+    "texture": "retrofuturecore:blocks/shared/spruce_trapdoor"
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "half=bottom": {
+      "model": "retrofuturevillageandpillage:andesite_slab"
+    },
+    "half=top": {
+      "model": "retrofuturevillageandpillage:andesite_slab_top"
+    }
+  }
+}

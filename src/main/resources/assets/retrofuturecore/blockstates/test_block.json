@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "mode=accept": {
+      "model": "retrofuturecore:test_block_accept"
+    },
+    "mode=fail": {
+      "model": "retrofuturecore:test_block_fail"
+    },
+    "mode=log": {
+      "model": "retrofuturecore:test_block_log"
+    },
+    "mode=start": {
+      "model": "retrofuturecore:test_block_start"
+    }
+  }
+}

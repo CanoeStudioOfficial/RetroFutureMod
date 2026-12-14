@@ -1,0 +1,21 @@
+{
+  "values": [
+    "minecraft:log@0",
+    {
+      "id": "retrofuturetrailsandtales:stripped_oak_log",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:stripped_oak_log",
+      "required": false
+    },
+    {
+      "id": "retrofuturetrailsandtales:stripped_oak_wood",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:stripped_oak_wood",
+      "required": false
+    }
+  ]
+}

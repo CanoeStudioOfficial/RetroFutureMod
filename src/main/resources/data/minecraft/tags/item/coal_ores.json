@@ -1,0 +1,13 @@
+{
+  "values": [
+    "minecraft:coal_ore",
+    {
+      "id": "retrofuturelushcave:deepslate_coal_ore",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:deepslate_coal_ore",
+      "required": false
+    }
+  ]
+}

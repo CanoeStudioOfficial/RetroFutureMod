@@ -1,0 +1,14 @@
+{
+  "values": [
+    "minecraft:dirt@0",
+    "minecraft:dirt@1",
+    {
+      "id": "retrofuturelushcave:rooted_dirt",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:rooted_dirt",
+      "required": false
+    }
+  ]
+}

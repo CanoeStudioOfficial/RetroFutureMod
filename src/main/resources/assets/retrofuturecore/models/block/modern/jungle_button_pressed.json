@@ -1,0 +1,6 @@
+{
+ "parent": "retrofuturecore:block/modern/button_pressed",
+ "textures": {
+  "texture": "retrofuturecore:blocks/modern/jungle_planks"
+ }
+}

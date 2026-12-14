@@ -1,0 +1,7 @@
+{
+  "parent": "retrofuturegamedrops:block/cube_column_horizontal",
+  "textures": {
+    "end": "retrofuturegamedrops:block/poplar_log_top",
+    "side": "retrofuturegamedrops:block/poplar_log"
+  }
+}

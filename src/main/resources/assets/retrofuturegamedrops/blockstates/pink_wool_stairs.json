@@ -1,0 +1,414 @@
+{
+  "variants": {
+    "color=gray,facing=east,half=bottom,shape=inner_left": {
+      "model": "retrofuturegamedrops:gray_wool_inner_stairs",
+      "y": 270,
+      "uvlock": true
+    },
+    "color=gray,facing=east,half=bottom,shape=inner_right": {
+      "model": "retrofuturegamedrops:gray_wool_inner_stairs"
+    },
+    "color=gray,facing=east,half=bottom,shape=outer_left": {
+      "model": "retrofuturegamedrops:gray_wool_outer_stairs",
+      "y": 270,
+      "uvlock": true
+    },
+    "color=gray,facing=east,half=bottom,shape=outer_right": {
+      "model": "retrofuturegamedrops:gray_wool_outer_stairs"
+    },
+    "color=gray,facing=east,half=bottom,shape=straight": {
+      "model": "retrofuturegamedrops:gray_wool_stairs"
+    },
+    "color=gray,facing=east,half=top,shape=inner_left": {
+      "model": "retrofuturegamedrops:gray_wool_inner_stairs",
+      "x": 180,
+      "uvlock": true
+    },
+    "color=gray,facing=east,half=top,shape=inner_right": {
+      "model": "retrofuturegamedrops:gray_wool_inner_stairs",
+      "x": 180,
+      "y": 90,
+      "uvlock": true
+    },
+    "color=gray,facing=east,half=top,shape=outer_left": {
+      "model": "retrofuturegamedrops:gray_wool_outer_stairs",
+      "x": 180,
+      "uvlock": true
+    },
+    "color=gray,facing=east,half=top,shape=outer_right": {
+      "model": "retrofuturegamedrops:gray_wool_outer_stairs",
+      "x": 180,
+      "y": 90,
+      "uvlock": true
+    },
+    "color=gray,facing=east,half=top,shape=straight": {
+      "model": "retrofuturegamedrops:gray_wool_stairs",
+      "x": 180,
+      "uvlock": true
+    },
+    "color=gray,facing=north,half=bottom,shape=inner_left": {
+      "model": "retrofuturegamedrops:gray_wool_inner_stairs",
+      "y": 180,
+      "uvlock": true
+    },
+    "color=gray,facing=north,half=bottom,shape=inner_right": {
+      "model": "retrofuturegamedrops:gray_wool_inner_stairs",
+      "y": 270,
+      "uvlock": true
+    },
+    "color=gray,facing=north,half=bottom,shape=outer_left": {
+      "model": "retrofuturegamedrops:gray_wool_outer_stairs",
+      "y": 180,
+      "uvlock": true
+    },
+    "color=gray,facing=north,half=bottom,shape=outer_right": {
+      "model": "retrofuturegamedrops:gray_wool_outer_stairs",
+      "y": 270,
+      "uvlock": true
+    },
+    "color=gray,facing=north,half=bottom,shape=straight": {
+      "model": "retrofuturegamedrops:gray_wool_stairs",
+      "y": 270,
+      "uvlock": true
+    },
+    "color=gray,facing=north,half=top,shape=inner_left": {
+      "model": "retrofuturegamedrops:gray_wool_inner_stairs",
+      "x": 180,
+      "y": 270,
+      "uvlock": true
+    },
+    "color=gray,facing=north,half=top,shape=inner_right": {
+      "model": "retrofuturegamedrops:gray_wool_inner_stairs",
+      "x": 180,
+      "uvlock": true
+    },
+    "color=gray,facing=north,half=top,shape=outer_left": {
+      "model": "retrofuturegamedrops:gray_wool_outer_stairs",
+      "x": 180,
+      "y": 270,
+      "uvlock": true
+    },
+    "color=gray,facing=north,half=top,shape=outer_right": {
+      "model": "retrofuturegamedrops:gray_wool_outer_stairs",
+      "x": 180,
+      "uvlock": true
+    },
+    "color=gray,facing=north,half=top,shape=straight": {
+      "model": "retrofuturegamedrops:gray_wool_stairs",
+      "x": 180,
+      "y": 270,
+      "uvlock": true
+    },
+    "color=gray,facing=south,half=bottom,shape=inner_left": {
+      "model": "retrofuturegamedrops:gray_wool_inner_stairs"
+    },
+    "color=gray,facing=south,half=bottom,shape=inner_right": {
+      "model": "retrofuturegamedrops:gray_wool_inner_stairs",
+      "y": 90,
+      "uvlock": true
+    },
+    "color=gray,facing=south,half=bottom,shape=outer_left": {
+      "model": "retrofuturegamedrops:gray_wool_outer_stairs"
+    },
+    "color=gray,facing=south,half=bottom,shape=outer_right": {
+      "model": "retrofuturegamedrops:gray_wool_outer_stairs",
+      "y": 90,
+      "uvlock": true
+    },
+    "color=gray,facing=south,half=bottom,shape=straight": {
+      "model": "retrofuturegamedrops:gray_wool_stairs",
+      "y": 90,
+      "uvlock": true
+    },
+    "color=gray,facing=south,half=top,shape=inner_left": {
+      "model": "retrofuturegamedrops:gray_wool_inner_stairs",
+      "x": 180,
+      "y": 90,
+      "uvlock": true
+    },
+    "color=gray,facing=south,half=top,shape=inner_right": {
+      "model": "retrofuturegamedrops:gray_wool_inner_stairs",
+      "x": 180,
+      "y": 180,
+      "uvlock": true
+    },
+    "color=gray,facing=south,half=top,shape=outer_left": {
+      "model": "retrofuturegamedrops:gray_wool_outer_stairs",
+      "x": 180,
+      "y": 90,
+      "uvlock": true
+    },
+    "color=gray,facing=south,half=top,shape=outer_right": {
+      "model": "retrofuturegamedrops:gray_wool_outer_stairs",
+      "x": 180,
+      "y": 180,
+      "uvlock": true
+    },
+    "color=gray,facing=south,half=top,shape=straight": {
+      "model": "retrofuturegamedrops:gray_wool_stairs",
+      "x": 180,
+      "y": 90,
+      "uvlock": true
+    },
+    "color=gray,facing=west,half=bottom,shape=inner_left": {
+      "model": "retrofuturegamedrops:gray_wool_inner_stairs",
+      "y": 90,
+      "uvlock": true
+    },
+    "color=gray,facing=west,half=bottom,shape=inner_right": {
+      "model": "retrofuturegamedrops:gray_wool_inner_stairs",
+      "y": 180,
+      "uvlock": true
+    },
+    "color=gray,facing=west,half=bottom,shape=outer_left": {
+      "model": "retrofuturegamedrops:gray_wool_outer_stairs",
+      "y": 90,
+      "uvlock": true
+    },
+    "color=gray,facing=west,half=bottom,shape=outer_right": {
+      "model": "retrofuturegamedrops:gray_wool_outer_stairs",
+      "y": 180,
+      "uvlock": true
+    },
+    "color=gray,facing=west,half=bottom,shape=straight": {
+      "model": "retrofuturegamedrops:gray_wool_stairs",
+      "y": 180,
+      "uvlock": true
+    },
+    "color=gray,facing=west,half=top,shape=inner_left": {
+      "model": "retrofuturegamedrops:gray_wool_inner_stairs",
+      "x": 180,
+      "y": 180,
+      "uvlock": true
+    },
+    "color=gray,facing=west,half=top,shape=inner_right": {
+      "model": "retrofuturegamedrops:gray_wool_inner_stairs",
+      "x": 180,
+      "y": 270,
+      "uvlock": true
+    },
+    "color=gray,facing=west,half=top,shape=outer_left": {
+      "model": "retrofuturegamedrops:gray_wool_outer_stairs",
+      "x": 180,
+      "y": 180,
+      "uvlock": true
+    },
+    "color=gray,facing=west,half=top,shape=outer_right": {
+      "model": "retrofuturegamedrops:gray_wool_outer_stairs",
+      "x": 180,
+      "y": 270,
+      "uvlock": true
+    },
+    "color=gray,facing=west,half=top,shape=straight": {
+      "model": "retrofuturegamedrops:gray_wool_stairs",
+      "x": 180,
+      "y": 180,
+      "uvlock": true
+    },
+    "color=pink,facing=east,half=bottom,shape=inner_left": {
+      "model": "retrofuturegamedrops:pink_wool_inner_stairs",
+      "y": 270,
+      "uvlock": true
+    },
+    "color=pink,facing=east,half=bottom,shape=inner_right": {
+      "model": "retrofuturegamedrops:pink_wool_inner_stairs"
+    },
+    "color=pink,facing=east,half=bottom,shape=outer_left": {
+      "model": "retrofuturegamedrops:pink_wool_outer_stairs",
+      "y": 270,
+      "uvlock": true
+    },
+    "color=pink,facing=east,half=bottom,shape=outer_right": {
+      "model": "retrofuturegamedrops:pink_wool_outer_stairs"
+    },
+    "color=pink,facing=east,half=bottom,shape=straight": {
+      "model": "retrofuturegamedrops:pink_wool_stairs"
+    },
+    "color=pink,facing=east,half=top,shape=inner_left": {
+      "model": "retrofuturegamedrops:pink_wool_inner_stairs",
+      "x": 180,
+      "uvlock": true
+    },
+    "color=pink,facing=east,half=top,shape=inner_right": {
+      "model": "retrofuturegamedrops:pink_wool_inner_stairs",
+      "x": 180,
+      "y": 90,
+      "uvlock": true
+    },
+    "color=pink,facing=east,half=top,shape=outer_left": {
+      "model": "retrofuturegamedrops:pink_wool_outer_stairs",
+      "x": 180,
+      "uvlock": true
+    },
+    "color=pink,facing=east,half=top,shape=outer_right": {
+      "model": "retrofuturegamedrops:pink_wool_outer_stairs",
+      "x": 180,
+      "y": 90,
+      "uvlock": true
+    },
+    "color=pink,facing=east,half=top,shape=straight": {
+      "model": "retrofuturegamedrops:pink_wool_stairs",
+      "x": 180,
+      "uvlock": true
+    },
+    "color=pink,facing=north,half=bottom,shape=inner_left": {
+      "model": "retrofuturegamedrops:pink_wool_inner_stairs",
+      "y": 180,
+      "uvlock": true
+    },
+    "color=pink,facing=north,half=bottom,shape=inner_right": {
+      "model": "retrofuturegamedrops:pink_wool_inner_stairs",
+      "y": 270,
+      "uvlock": true
+    },
+    "color=pink,facing=north,half=bottom,shape=outer_left": {
+      "model": "retrofuturegamedrops:pink_wool_outer_stairs",
+      "y": 180,
+      "uvlock": true
+    },
+    "color=pink,facing=north,half=bottom,shape=outer_right": {
+      "model": "retrofuturegamedrops:pink_wool_outer_stairs",
+      "y": 270,
+      "uvlock": true
+    },
+    "color=pink,facing=north,half=bottom,shape=straight": {
+      "model": "retrofuturegamedrops:pink_wool_stairs",
+      "y": 270,
+      "uvlock": true
+    },
+    "color=pink,facing=north,half=top,shape=inner_left": {
+      "model": "retrofuturegamedrops:pink_wool_inner_stairs",
+      "x": 180,
+      "y": 270,
+      "uvlock": true
+    },
+    "color=pink,facing=north,half=top,shape=inner_right": {
+      "model": "retrofuturegamedrops:pink_wool_inner_stairs",
+      "x": 180,
+      "uvlock": true
+    },
+    "color=pink,facing=north,half=top,shape=outer_left": {
+      "model": "retrofuturegamedrops:pink_wool_outer_stairs",
+      "x": 180,
+      "y": 270,
+      "uvlock": true
+    },
+    "color=pink,facing=north,half=top,shape=outer_right": {
+      "model": "retrofuturegamedrops:pink_wool_outer_stairs",
+      "x": 180,
+      "uvlock": true
+    },
+    "color=pink,facing=north,half=top,shape=straight": {
+      "model": "retrofuturegamedrops:pink_wool_stairs",
+      "x": 180,
+      "y": 270,
+      "uvlock": true
+    },
+    "color=pink,facing=south,half=bottom,shape=inner_left": {
+      "model": "retrofuturegamedrops:pink_wool_inner_stairs"
+    },
+    "color=pink,facing=south,half=bottom,shape=inner_right": {
+      "model": "retrofuturegamedrops:pink_wool_inner_stairs",
+      "y": 90,
+      "uvlock": true
+    },
+    "color=pink,facing=south,half=bottom,shape=outer_left": {
+      "model": "retrofuturegamedrops:pink_wool_outer_stairs"
+    },
+    "color=pink,facing=south,half=bottom,shape=outer_right": {
+      "model": "retrofuturegamedrops:pink_wool_outer_stairs",
+      "y": 90,
+      "uvlock": true
+    },
+    "color=pink,facing=south,half=bottom,shape=straight": {
+      "model": "retrofuturegamedrops:pink_wool_stairs",
+      "y": 90,
+      "uvlock": true
+    },
+    "color=pink,facing=south,half=top,shape=inner_left": {
+      "model": "retrofuturegamedrops:pink_wool_inner_stairs",
+      "x": 180,
+      "y": 90,
+      "uvlock": true
+    },
+    "color=pink,facing=south,half=top,shape=inner_right": {
+      "model": "retrofuturegamedrops:pink_wool_inner_stairs",
+      "x": 180,
+      "y": 180,
+      "uvlock": true
+    },
+    "color=pink,facing=south,half=top,shape=outer_left": {
+      "model": "retrofuturegamedrops:pink_wool_outer_stairs",
+      "x": 180,
+      "y": 90,
+      "uvlock": true
+    },
+    "color=pink,facing=south,half=top,shape=outer_right": {
+      "model": "retrofuturegamedrops:pink_wool_outer_stairs",
+      "x": 180,
+      "y": 180,
+      "uvlock": true
+    },
+    "color=pink,facing=south,half=top,shape=straight": {
+      "model": "retrofuturegamedrops:pink_wool_stairs",
+      "x": 180,
+      "y": 90,
+      "uvlock": true
+    },
+    "color=pink,facing=west,half=bottom,shape=inner_left": {
+      "model": "retrofuturegamedrops:pink_wool_inner_stairs",
+      "y": 90,
+      "uvlock": true
+    },
+    "color=pink,facing=west,half=bottom,shape=inner_right": {
+      "model": "retrofuturegamedrops:pink_wool_inner_stairs",
+      "y": 180,
+      "uvlock": true
+    },
+    "color=pink,facing=west,half=bottom,shape=outer_left": {
+      "model": "retrofuturegamedrops:pink_wool_outer_stairs",
+      "y": 90,
+      "uvlock": true
+    },
+    "color=pink,facing=west,half=bottom,shape=outer_right": {
+      "model": "retrofuturegamedrops:pink_wool_outer_stairs",
+      "y": 180,
+      "uvlock": true
+    },
+    "color=pink,facing=west,half=bottom,shape=straight": {
+      "model": "retrofuturegamedrops:pink_wool_stairs",
+      "y": 180,
+      "uvlock": true
+    },
+    "color=pink,facing=west,half=top,shape=inner_left": {
+      "model": "retrofuturegamedrops:pink_wool_inner_stairs",
+      "x": 180,
+      "y": 180,
+      "uvlock": true
+    },
+    "color=pink,facing=west,half=top,shape=inner_right": {
+      "model": "retrofuturegamedrops:pink_wool_inner_stairs",
+      "x": 180,
+      "y": 270,
+      "uvlock": true
+    },
+    "color=pink,facing=west,half=top,shape=outer_left": {
+      "model": "retrofuturegamedrops:pink_wool_outer_stairs",
+      "x": 180,
+      "y": 180,
+      "uvlock": true
+    },
+    "color=pink,facing=west,half=top,shape=outer_right": {
+      "model": "retrofuturegamedrops:pink_wool_outer_stairs",
+      "x": 180,
+      "y": 270,
+      "uvlock": true
+    },
+    "color=pink,facing=west,half=top,shape=straight": {
+      "model": "retrofuturegamedrops:pink_wool_stairs",
+      "x": 180,
+      "y": 180,
+      "uvlock": true
+    }
+  }
+}

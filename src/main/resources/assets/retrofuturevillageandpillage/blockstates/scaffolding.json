@@ -1,0 +1,52 @@
+{
+  "variants": {
+    "bottom=false,distance=0": {
+      "model": "retrofuturevillageandpillage:scaffolding_stable"
+    },
+    "bottom=false,distance=1": {
+      "model": "retrofuturevillageandpillage:scaffolding_stable"
+    },
+    "bottom=false,distance=2": {
+      "model": "retrofuturevillageandpillage:scaffolding_stable"
+    },
+    "bottom=false,distance=3": {
+      "model": "retrofuturevillageandpillage:scaffolding_stable"
+    },
+    "bottom=false,distance=4": {
+      "model": "retrofuturevillageandpillage:scaffolding_stable"
+    },
+    "bottom=false,distance=5": {
+      "model": "retrofuturevillageandpillage:scaffolding_stable"
+    },
+    "bottom=false,distance=6": {
+      "model": "retrofuturevillageandpillage:scaffolding_stable"
+    },
+    "bottom=false,distance=7": {
+      "model": "retrofuturevillageandpillage:scaffolding_stable"
+    },
+    "bottom=true,distance=0": {
+      "model": "retrofuturevillageandpillage:scaffolding_unstable"
+    },
+    "bottom=true,distance=1": {
+      "model": "retrofuturevillageandpillage:scaffolding_unstable"
+    },
+    "bottom=true,distance=2": {
+      "model": "retrofuturevillageandpillage:scaffolding_unstable"
+    },
+    "bottom=true,distance=3": {
+      "model": "retrofuturevillageandpillage:scaffolding_unstable"
+    },
+    "bottom=true,distance=4": {
+      "model": "retrofuturevillageandpillage:scaffolding_unstable"
+    },
+    "bottom=true,distance=5": {
+      "model": "retrofuturevillageandpillage:scaffolding_unstable"
+    },
+    "bottom=true,distance=6": {
+      "model": "retrofuturevillageandpillage:scaffolding_unstable"
+    },
+    "bottom=true,distance=7": {
+      "model": "retrofuturevillageandpillage:scaffolding_unstable"
+    }
+  }
+}

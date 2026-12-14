@@ -1,0 +1,32 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "XXX",
+    " # ",
+    " # "
+  ],
+  "key": {
+    "#": {
+      "item": "minecraft:stick"
+    },
+    "X": [
+      {
+        "item": "minecraft:cobblestone"
+      },
+      {
+        "item": "retrofuturenetherupdate:blackstone"
+      }
+    ]
+  },
+  "result": {
+    "item": "minecraft:stone_pickaxe"
+  },
+  "conditions": [
+    {
+      "type": "retrofuturenetherupdate:items",
+      "items": [
+        "retrofuturenetherupdate:blackstone"
+      ]
+    }
+  ]
+}

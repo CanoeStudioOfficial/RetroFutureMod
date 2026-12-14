@@ -1,0 +1,36 @@
+{
+  "music.game": {
+    "sounds": [
+      {
+        "name": "retrofuturegamedrops:music/game/ebb",
+        "stream": true,
+        "volume": 0.4,
+        "weight": 2
+      },
+      {
+        "name": "retrofuturegamedrops:music/game/home",
+        "stream": true,
+        "volume": 0.4,
+        "weight": 2
+      },
+      {
+        "name": "retrofuturegamedrops:music/game/memories",
+        "stream": true,
+        "volume": 0.4,
+        "weight": 2
+      },
+      {
+        "name": "retrofuturegamedrops:music/game/nightly",
+        "stream": true,
+        "volume": 0.4,
+        "weight": 2
+      },
+      {
+        "name": "retrofuturegamedrops:music/game/shores",
+        "stream": true,
+        "volume": 0.4,
+        "weight": 2
+      }
+    ]
+  }
+}

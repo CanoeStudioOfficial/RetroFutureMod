@@ -1,0 +1,79 @@
+{
+  "values": [
+    "minecraft:air",
+    "minecraft:deadbush",
+    "minecraft:double_plant[half=lower,variant=double_fern]",
+    "minecraft:double_plant[half=lower,variant=double_grass]",
+    "minecraft:fire",
+    "minecraft:lava",
+    "minecraft:snow_layer",
+    "minecraft:structure_void",
+    "minecraft:tallgrass",
+    "minecraft:vine",
+    "minecraft:water",
+    {
+      "id": "retrofuturetrickytrials:bush",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:bush",
+      "required": false
+    },
+    {
+      "id": "retrofuturegamedrops:red_shrub",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:red_shrub",
+      "required": false
+    },
+    {
+      "id": "retrofuturetrickytrials:short_dry_grass",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:short_dry_grass",
+      "required": false
+    },
+    {
+      "id": "retrofuturetrickytrials:tall_dry_grass",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:tall_dry_grass",
+      "required": false
+    },
+    {
+      "id": "retrofuturenetherupdate:warped_roots",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:warped_roots",
+      "required": false
+    },
+    {
+      "id": "retrofuturenetherupdate:nether_sprouts",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:nether_sprouts",
+      "required": false
+    },
+    {
+      "id": "retrofuturenetherupdate:crimson_roots",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:crimson_roots",
+      "required": false
+    },
+    {
+      "id": "retrofuturelushcave:hanging_roots",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:hanging_roots",
+      "required": false
+    }
+  ]
+}

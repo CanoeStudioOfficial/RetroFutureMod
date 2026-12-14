@@ -1,0 +1,7 @@
+{
+ "parent": "retrofuturecore:block/modern/template_wall_sign",
+ "textures": {
+  "all": "retrofuturecore:blocks/modern/acacia_sign",
+  "particle": "retrofuturecore:blocks/modern/acacia_planks"
+ }
+}

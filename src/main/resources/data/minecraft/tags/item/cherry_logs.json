@@ -1,0 +1,36 @@
+{
+  "values": [
+    {
+      "id": "retrofuturetrailsandtales:cherry_log",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:cherry_log",
+      "required": false
+    },
+    {
+      "id": "retrofuturetrailsandtales:cherry_wood",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:cherry_wood",
+      "required": false
+    },
+    {
+      "id": "retrofuturetrailsandtales:stripped_cherry_log",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:stripped_cherry_log",
+      "required": false
+    },
+    {
+      "id": "retrofuturetrailsandtales:stripped_cherry_wood",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:stripped_cherry_wood",
+      "required": false
+    }
+  ]
+}

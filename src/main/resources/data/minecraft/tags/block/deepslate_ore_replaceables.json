@@ -1,0 +1,12 @@
+{
+  "values": [
+    {
+      "id": "retrofuturelushcave:deepslate",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:deepslate",
+      "required": false
+    }
+  ]
+}

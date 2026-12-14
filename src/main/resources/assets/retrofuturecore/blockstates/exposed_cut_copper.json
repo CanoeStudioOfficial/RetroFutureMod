@@ -1,0 +1,10 @@
+{
+ "variants": {
+  "normal": {
+   "model": "retrofuturecore:modern/exposed_cut_copper"
+  },
+  "inventory": {
+   "model": "retrofuturecore:modern/exposed_cut_copper"
+  }
+ }
+}

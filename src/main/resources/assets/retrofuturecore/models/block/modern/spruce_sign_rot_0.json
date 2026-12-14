@@ -1,0 +1,7 @@
+{
+ "parent": "retrofuturecore:block/modern/template_sign_rot_0",
+ "textures": {
+  "all": "retrofuturecore:blocks/modern/spruce_sign",
+  "particle": "retrofuturecore:blocks/modern/spruce_planks"
+ }
+}

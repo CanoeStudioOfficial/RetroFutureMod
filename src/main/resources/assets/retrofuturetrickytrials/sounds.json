@@ -1,0 +1,4101 @@
+{
+  "block.tuff.break": {
+    "sounds": [
+      "retrofuturecore:modern/block/tuff/break1",
+      "retrofuturecore:modern/block/tuff/break2",
+      "retrofuturecore:modern/block/tuff/break3",
+      "retrofuturecore:modern/block/tuff/break4"
+    ],
+    "subtitle": "subtitles.block.generic.break"
+  },
+  "block.tuff.step": {
+    "sounds": [
+      "retrofuturecore:modern/block/tuff/step1",
+      "retrofuturecore:modern/block/tuff/step2",
+      "retrofuturecore:modern/block/tuff/step3",
+      "retrofuturecore:modern/block/tuff/step4",
+      "retrofuturecore:modern/block/tuff/step5",
+      "retrofuturecore:modern/block/tuff/step6"
+    ],
+    "subtitle": "subtitles.block.generic.footsteps"
+  },
+  "block.tuff.place": {
+    "sounds": [
+      "retrofuturecore:modern/block/tuff/break1",
+      "retrofuturecore:modern/block/tuff/break2",
+      "retrofuturecore:modern/block/tuff/break3",
+      "retrofuturecore:modern/block/tuff/break4"
+    ],
+    "subtitle": "subtitles.block.generic.place"
+  },
+  "block.tuff.hit": {
+    "sounds": [
+      "retrofuturecore:modern/block/tuff/step1",
+      "retrofuturecore:modern/block/tuff/step2",
+      "retrofuturecore:modern/block/tuff/step3",
+      "retrofuturecore:modern/block/tuff/step4",
+      "retrofuturecore:modern/block/tuff/step5",
+      "retrofuturecore:modern/block/tuff/step6"
+    ],
+    "subtitle": "subtitles.block.generic.hit"
+  },
+  "block.tuff.fall": {
+    "sounds": [
+      "retrofuturecore:modern/block/tuff/step1",
+      "retrofuturecore:modern/block/tuff/step2",
+      "retrofuturecore:modern/block/tuff/step3",
+      "retrofuturecore:modern/block/tuff/step4",
+      "retrofuturecore:modern/block/tuff/step5",
+      "retrofuturecore:modern/block/tuff/step6"
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.block.generic.fall"
+  },
+  "block.polished_tuff.break": {
+    "sounds": [
+      {
+        "name": "retrofuturecore:modern/block/tuff/break1",
+        "pitch": 1.2
+      },
+      {
+        "name": "retrofuturecore:modern/block/tuff/break2",
+        "pitch": 1.2
+      },
+      {
+        "name": "retrofuturecore:modern/block/tuff/break3",
+        "pitch": 1.2
+      },
+      {
+        "name": "retrofuturecore:modern/block/tuff/break4",
+        "pitch": 1.2
+      },
+      {
+        "name": "retrofuturecore:modern/block/tuff/break5",
+        "pitch": 1.2
+      }
+    ],
+    "subtitle": "subtitles.block.generic.break"
+  },
+  "block.polished_tuff.step": {
+    "sounds": [
+      {
+        "name": "retrofuturecore:modern/block/tuff/step1",
+        "pitch": 1.2
+      },
+      {
+        "name": "retrofuturecore:modern/block/tuff/step2",
+        "pitch": 1.2
+      },
+      {
+        "name": "retrofuturecore:modern/block/tuff/step3",
+        "pitch": 1.2
+      },
+      {
+        "name": "retrofuturecore:modern/block/tuff/step4",
+        "pitch": 1.2
+      },
+      {
+        "name": "retrofuturecore:modern/block/tuff/step5",
+        "pitch": 1.2
+      },
+      {
+        "name": "retrofuturecore:modern/block/tuff/step6",
+        "pitch": 1.2
+      }
+    ],
+    "subtitle": "subtitles.block.generic.footsteps"
+  },
+  "block.polished_tuff.place": {
+    "sounds": [
+      {
+        "name": "retrofuturecore:modern/block/tuff/break1",
+        "pitch": 1.2
+      },
+      {
+        "name": "retrofuturecore:modern/block/tuff/break2",
+        "pitch": 1.2
+      },
+      {
+        "name": "retrofuturecore:modern/block/tuff/break3",
+        "pitch": 1.2
+      },
+      {
+        "name": "retrofuturecore:modern/block/tuff/break4",
+        "pitch": 1.2
+      },
+      {
+        "name": "retrofuturecore:modern/block/tuff/break5",
+        "pitch": 1.2
+      }
+    ],
+    "subtitle": "subtitles.block.generic.place"
+  },
+  "block.polished_tuff.hit": {
+    "sounds": [
+      {
+        "name": "retrofuturecore:modern/block/tuff/step1",
+        "pitch": 1.2
+      },
+      {
+        "name": "retrofuturecore:modern/block/tuff/step2",
+        "pitch": 1.2
+      },
+      {
+        "name": "retrofuturecore:modern/block/tuff/step3",
+        "pitch": 1.2
+      },
+      {
+        "name": "retrofuturecore:modern/block/tuff/step4",
+        "pitch": 1.2
+      },
+      {
+        "name": "retrofuturecore:modern/block/tuff/step5",
+        "pitch": 1.2
+      },
+      {
+        "name": "retrofuturecore:modern/block/tuff/step6",
+        "pitch": 1.2
+      }
+    ],
+    "subtitle": "subtitles.block.generic.hit"
+  },
+  "block.polished_tuff.fall": {
+    "sounds": [
+      {
+        "name": "retrofuturecore:modern/block/tuff/step1",
+        "pitch": 1.2
+      },
+      {
+        "name": "retrofuturecore:modern/block/tuff/step2",
+        "pitch": 1.2
+      },
+      {
+        "name": "retrofuturecore:modern/block/tuff/step3",
+        "pitch": 1.2
+      },
+      {
+        "name": "retrofuturecore:modern/block/tuff/step4",
+        "pitch": 1.2
+      },
+      {
+        "name": "retrofuturecore:modern/block/tuff/step5",
+        "pitch": 1.2
+      },
+      {
+        "name": "retrofuturecore:modern/block/tuff/step6",
+        "pitch": 1.2
+      }
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.block.generic.fall"
+  },
+  "block.tuff_bricks.break": {
+    "sounds": [
+      "retrofuturecore:modern/block/tuff_bricks/place1",
+      "retrofuturecore:modern/block/tuff_bricks/place2",
+      "retrofuturecore:modern/block/tuff_bricks/place3",
+      "retrofuturecore:modern/block/tuff_bricks/place4",
+      "retrofuturecore:modern/block/tuff_bricks/place5"
+    ],
+    "subtitle": "subtitles.block.generic.break"
+  },
+  "block.tuff_bricks.step": {
+    "sounds": [
+      "retrofuturecore:modern/block/tuff_bricks/step1",
+      "retrofuturecore:modern/block/tuff_bricks/step2",
+      "retrofuturecore:modern/block/tuff_bricks/step3",
+      "retrofuturecore:modern/block/tuff_bricks/step4",
+      "retrofuturecore:modern/block/tuff_bricks/step5",
+      "retrofuturecore:modern/block/tuff_bricks/step6"
+    ],
+    "subtitle": "subtitles.block.generic.footsteps"
+  },
+  "block.tuff_bricks.place": {
+    "sounds": [
+      "retrofuturecore:modern/block/tuff_bricks/place1",
+      "retrofuturecore:modern/block/tuff_bricks/place2",
+      "retrofuturecore:modern/block/tuff_bricks/place3",
+      "retrofuturecore:modern/block/tuff_bricks/place4",
+      "retrofuturecore:modern/block/tuff_bricks/place5"
+    ],
+    "subtitle": "subtitles.block.generic.place"
+  },
+  "block.tuff_bricks.hit": {
+    "sounds": [
+      "retrofuturecore:modern/block/tuff_bricks/step1",
+      "retrofuturecore:modern/block/tuff_bricks/step2",
+      "retrofuturecore:modern/block/tuff_bricks/step3",
+      "retrofuturecore:modern/block/tuff_bricks/step4",
+      "retrofuturecore:modern/block/tuff_bricks/step5",
+      "retrofuturecore:modern/block/tuff_bricks/step6"
+    ],
+    "subtitle": "subtitles.block.generic.hit"
+  },
+  "block.tuff_bricks.fall": {
+    "sounds": [
+      "retrofuturecore:modern/block/tuff_bricks/step1",
+      "retrofuturecore:modern/block/tuff_bricks/step2",
+      "retrofuturecore:modern/block/tuff_bricks/step3",
+      "retrofuturecore:modern/block/tuff_bricks/step4",
+      "retrofuturecore:modern/block/tuff_bricks/step5",
+      "retrofuturecore:modern/block/tuff_bricks/step6"
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.block.generic.fall"
+  },
+  "entity.bogged.ambient": {
+    "sounds": [
+      "retrofuturetrickytrials:mob/bogged/ambient1",
+      "retrofuturetrickytrials:mob/bogged/ambient2",
+      "retrofuturetrickytrials:mob/bogged/ambient3",
+      "retrofuturetrickytrials:mob/bogged/ambient4"
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.entity.bogged.ambient"
+  },
+  "entity.bogged.death": {
+    "sounds": [
+      "retrofuturetrickytrials:mob/bogged/death"
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.entity.bogged.death"
+  },
+  "entity.bogged.hurt": {
+    "sounds": [
+      "retrofuturetrickytrials:mob/bogged/hurt1",
+      "retrofuturetrickytrials:mob/bogged/hurt2",
+      "retrofuturetrickytrials:mob/bogged/hurt3",
+      "retrofuturetrickytrials:mob/bogged/hurt4"
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.entity.bogged.hurt"
+  },
+  "entity.bogged.shear": {
+    "sounds": [
+      "retrofuturetrickytrials:mob/sheep/shear"
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.item.shears.shear"
+  },
+  "entity.bogged.step": {
+    "sounds": [
+      "retrofuturetrickytrials:mob/bogged/step1",
+      "retrofuturetrickytrials:mob/bogged/step2",
+      "retrofuturetrickytrials:mob/bogged/step3",
+      "retrofuturetrickytrials:mob/bogged/step4"
+    ],
+    "subtitle": "subtitles.block.generic.footsteps"
+  },
+  "entity.breeze.charge": {
+    "sounds": [
+      "retrofuturetrickytrials:mob/breeze/charge1",
+      "retrofuturetrickytrials:mob/breeze/charge2",
+      "retrofuturetrickytrials:mob/breeze/charge3"
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.entity.breeze.charge"
+  },
+  "entity.breeze.death": {
+    "sounds": [
+      "retrofuturetrickytrials:mob/breeze/death1",
+      "retrofuturetrickytrials:mob/breeze/death2"
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.entity.breeze.death"
+  },
+  "entity.breeze.deflect": {
+    "sounds": [
+      "retrofuturetrickytrials:mob/breeze/deflect1",
+      "retrofuturetrickytrials:mob/breeze/deflect2",
+      "retrofuturetrickytrials:mob/breeze/deflect3"
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.entity.breeze.deflect"
+  },
+  "entity.breeze.hurt": {
+    "sounds": [
+      "retrofuturetrickytrials:mob/breeze/hurt1",
+      "retrofuturetrickytrials:mob/breeze/hurt2",
+      "retrofuturetrickytrials:mob/breeze/hurt3"
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.entity.breeze.hurt"
+  },
+  "entity.breeze.idle_air": {
+    "sounds": [
+      "retrofuturetrickytrials:mob/breeze/idle_air1",
+      "retrofuturetrickytrials:mob/breeze/idle_air2",
+      "retrofuturetrickytrials:mob/breeze/idle_air3",
+      "retrofuturetrickytrials:mob/breeze/idle_air4"
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.entity.breeze.idle_air"
+  },
+  "entity.breeze.idle_ground": {
+    "sounds": [
+      "retrofuturetrickytrials:mob/breeze/idle1",
+      "retrofuturetrickytrials:mob/breeze/idle2",
+      "retrofuturetrickytrials:mob/breeze/idle3",
+      "retrofuturetrickytrials:mob/breeze/idle4"
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.entity.breeze.idle_ground"
+  },
+  "entity.breeze.inhale": {
+    "sounds": [
+      "retrofuturetrickytrials:mob/breeze/inhale1",
+      {
+        "name": "retrofuturetrickytrials:mob/breeze/inhale1",
+        "pitch": 1.1
+      },
+      "retrofuturetrickytrials:mob/breeze/inhale2",
+      {
+        "name": "retrofuturetrickytrials:mob/breeze/inhale2",
+        "pitch": 1.1
+      }
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.entity.breeze.inhale"
+  },
+  "entity.breeze.jump": {
+    "sounds": [
+      "retrofuturetrickytrials:mob/breeze/jump1",
+      "retrofuturetrickytrials:mob/breeze/jump2"
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.entity.breeze.jump"
+  },
+  "entity.breeze.land": {
+    "sounds": [
+      "retrofuturetrickytrials:mob/breeze/land1",
+      "retrofuturetrickytrials:mob/breeze/land2"
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.entity.breeze.land"
+  },
+  "entity.breeze.shoot": {
+    "sounds": [
+      "retrofuturetrickytrials:mob/breeze/shoot",
+      {
+        "name": "retrofuturetrickytrials:mob/breeze/shoot",
+        "pitch": 1.1
+      },
+      {
+        "name": "retrofuturetrickytrials:mob/breeze/shoot",
+        "pitch": 1.2
+      }
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.entity.breeze.shoot"
+  },
+  "entity.breeze.slide": {
+    "sounds": [
+      "retrofuturetrickytrials:mob/breeze/slide1",
+      "retrofuturetrickytrials:mob/breeze/slide2",
+      "retrofuturetrickytrials:mob/breeze/slide3",
+      "retrofuturetrickytrials:mob/breeze/slide4"
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.entity.breeze.slide"
+  },
+  "entity.breeze.whirl": {
+    "sounds": [
+      "retrofuturetrickytrials:mob/breeze/whirl"
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.entity.breeze.whirl"
+  },
+  "entity.breeze.wind_burst": {
+    "sounds": [
+      {
+        "name": "retrofuturetrickytrials:mob/breeze/wind_burst1",
+        "pitch": 1.2
+      },
+      {
+        "name": "retrofuturetrickytrials:mob/breeze/wind_burst2",
+        "pitch": 1.2
+      },
+      {
+        "name": "retrofuturetrickytrials:mob/breeze/wind_burst3",
+        "pitch": 1.2
+      }
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.entity.breeze.wind_burst"
+  },
+  "entity.wind_charge.throw": {
+    "sounds": [
+      "retrofuturecore:shared/random/bow"
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.entity.wind_charge.throw"
+  },
+  "entity.wind_charge.wind_burst": {
+    "sounds": [
+      {
+        "attenuation_distance": 8,
+        "name": "retrofuturetrickytrials:entity/wind_charge/wind_burst1",
+        "pitch": 1.25
+      },
+      {
+        "attenuation_distance": 8,
+        "name": "retrofuturetrickytrials:entity/wind_charge/wind_burst2",
+        "pitch": 1.25
+      },
+      {
+        "attenuation_distance": 8,
+        "name": "retrofuturetrickytrials:entity/wind_charge/wind_burst3",
+        "pitch": 1.25
+      }
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.entity.wind_charge.wind_burst"
+  },
+  "block.heavy_core.break": {
+    "sounds": [
+      "retrofuturecore:modern/block/heavy_core/break1",
+      "retrofuturecore:modern/block/heavy_core/break2",
+      "retrofuturecore:modern/block/heavy_core/break3",
+      "retrofuturecore:modern/block/heavy_core/break4"
+    ],
+    "subtitle": "subtitles.block.generic.break"
+  },
+  "block.heavy_core.fall": {
+    "sounds": [
+      "retrofuturecore:modern/block/heavy_core/step1",
+      "retrofuturecore:modern/block/heavy_core/step2",
+      "retrofuturecore:modern/block/heavy_core/step3",
+      "retrofuturecore:modern/block/heavy_core/step4"
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.block.generic.fall"
+  },
+  "block.heavy_core.hit": {
+    "sounds": [
+      "retrofuturecore:modern/block/heavy_core/step1",
+      "retrofuturecore:modern/block/heavy_core/step2",
+      "retrofuturecore:modern/block/heavy_core/step3",
+      "retrofuturecore:modern/block/heavy_core/step4"
+    ],
+    "subtitle": "subtitles.block.generic.hit"
+  },
+  "block.heavy_core.place": {
+    "sounds": [
+      "retrofuturecore:modern/block/heavy_core/break1",
+      "retrofuturecore:modern/block/heavy_core/break2",
+      "retrofuturecore:modern/block/heavy_core/break3",
+      "retrofuturecore:modern/block/heavy_core/break4"
+    ],
+    "subtitle": "subtitles.block.generic.place"
+  },
+  "block.heavy_core.step": {
+    "sounds": [
+      "retrofuturecore:modern/block/heavy_core/step1",
+      "retrofuturecore:modern/block/heavy_core/step2",
+      "retrofuturecore:modern/block/heavy_core/step3",
+      "retrofuturecore:modern/block/heavy_core/step4"
+    ],
+    "subtitle": "subtitles.block.generic.footsteps"
+  },
+  "item.mace.smash_air": {
+    "sounds": [
+      "retrofuturetrickytrials:item/mace/smash_air1",
+      "retrofuturetrickytrials:item/mace/smash_air2",
+      "retrofuturetrickytrials:item/mace/smash_air3"
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.item.mace.smash_air"
+  },
+  "item.mace.smash_ground": {
+    "sounds": [
+      "retrofuturetrickytrials:item/mace/smash_ground1",
+      "retrofuturetrickytrials:item/mace/smash_ground2",
+      "retrofuturetrickytrials:item/mace/smash_ground3",
+      "retrofuturetrickytrials:item/mace/smash_ground4"
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.item.mace.smash_ground"
+  },
+  "item.mace.smash_ground_heavy": {
+    "sounds": [
+      "retrofuturetrickytrials:item/mace/smash_ground_heavy"
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.item.mace.smash_ground"
+  },
+  "block.crafter.craft": {
+    "sounds": [
+      {
+        "attenuation_distance": 5,
+        "name": "retrofuturetrickytrials:block/crafter/craft"
+      },
+      {
+        "attenuation_distance": 5,
+        "name": "retrofuturetrickytrials:block/crafter/craft",
+        "pitch": 0.96
+      },
+      {
+        "attenuation_distance": 5,
+        "name": "retrofuturetrickytrials:block/crafter/craft",
+        "pitch": 1.04
+      }
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.block.crafter.craft"
+  },
+  "block.crafter.fail": {
+    "sounds": [
+      {
+        "attenuation_distance": 3,
+        "name": "retrofuturetrickytrials:block/crafter/fail"
+      },
+      {
+        "attenuation_distance": 3,
+        "name": "retrofuturetrickytrials:block/crafter/fail",
+        "pitch": 0.96
+      },
+      {
+        "attenuation_distance": 3,
+        "name": "retrofuturetrickytrials:block/crafter/fail",
+        "pitch": 1.04
+      }
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.block.crafter.fail"
+  },
+  "block.copper.break": {
+    "sounds": [
+      "retrofuturecore:modern/block/copper/break1",
+      "retrofuturecore:modern/block/copper/break2",
+      "retrofuturecore:modern/block/copper/break3",
+      "retrofuturecore:modern/block/copper/break4"
+    ],
+    "subtitle": "subtitles.block.generic.break"
+  },
+  "block.copper.step": {
+    "sounds": [
+      "retrofuturecore:modern/block/copper/step1",
+      "retrofuturecore:modern/block/copper/step2",
+      "retrofuturecore:modern/block/copper/step3",
+      "retrofuturecore:modern/block/copper/step4",
+      "retrofuturecore:modern/block/copper/step5",
+      "retrofuturecore:modern/block/copper/step6"
+    ],
+    "subtitle": "subtitles.block.generic.footsteps"
+  },
+  "block.copper.place": {
+    "sounds": [
+      "retrofuturecore:modern/block/copper/break1",
+      "retrofuturecore:modern/block/copper/break2",
+      "retrofuturecore:modern/block/copper/break3",
+      "retrofuturecore:modern/block/copper/break4"
+    ],
+    "subtitle": "subtitles.block.generic.place"
+  },
+  "block.copper.hit": {
+    "sounds": [
+      "retrofuturecore:modern/block/copper/step1",
+      "retrofuturecore:modern/block/copper/step2",
+      "retrofuturecore:modern/block/copper/step3",
+      "retrofuturecore:modern/block/copper/step4",
+      "retrofuturecore:modern/block/copper/step5",
+      "retrofuturecore:modern/block/copper/step6"
+    ],
+    "subtitle": "subtitles.block.generic.hit"
+  },
+  "block.copper.fall": {
+    "sounds": [
+      "retrofuturecore:modern/block/copper/step1",
+      "retrofuturecore:modern/block/copper/step2",
+      "retrofuturecore:modern/block/copper/step3",
+      "retrofuturecore:modern/block/copper/step4",
+      "retrofuturecore:modern/block/copper/step5",
+      "retrofuturecore:modern/block/copper/step6"
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.block.generic.fall"
+  },
+  "block.copper_bulb.break": {
+    "sounds": [
+      "retrofuturetrickytrials:block/copper_bulb/break1",
+      "retrofuturetrickytrials:block/copper_bulb/break2",
+      "retrofuturetrickytrials:block/copper_bulb/break3",
+      "retrofuturetrickytrials:block/copper_bulb/break4"
+    ],
+    "subtitle": "subtitles.block.generic.break"
+  },
+  "block.copper_bulb.step": {
+    "sounds": [
+      "retrofuturetrickytrials:block/copper_bulb/step1",
+      "retrofuturetrickytrials:block/copper_bulb/step2",
+      "retrofuturetrickytrials:block/copper_bulb/step3",
+      "retrofuturetrickytrials:block/copper_bulb/step4",
+      "retrofuturetrickytrials:block/copper_bulb/step5",
+      "retrofuturetrickytrials:block/copper_bulb/step6"
+    ],
+    "subtitle": "subtitles.block.generic.footsteps"
+  },
+  "block.copper_bulb.place": {
+    "sounds": [
+      "retrofuturetrickytrials:block/copper_bulb/place1",
+      "retrofuturetrickytrials:block/copper_bulb/place2",
+      "retrofuturetrickytrials:block/copper_bulb/place3",
+      "retrofuturetrickytrials:block/copper_bulb/place4"
+    ],
+    "subtitle": "subtitles.block.generic.place"
+  },
+  "block.copper_bulb.hit": {
+    "sounds": [
+      "retrofuturetrickytrials:block/copper_bulb/step1",
+      "retrofuturetrickytrials:block/copper_bulb/step2",
+      "retrofuturetrickytrials:block/copper_bulb/step3",
+      "retrofuturetrickytrials:block/copper_bulb/step4",
+      "retrofuturetrickytrials:block/copper_bulb/step5",
+      "retrofuturetrickytrials:block/copper_bulb/step6"
+    ],
+    "subtitle": "subtitles.block.generic.hit"
+  },
+  "block.copper_bulb.fall": {
+    "sounds": [
+      "retrofuturetrickytrials:block/copper_bulb/step1",
+      "retrofuturetrickytrials:block/copper_bulb/step2",
+      "retrofuturetrickytrials:block/copper_bulb/step3",
+      "retrofuturetrickytrials:block/copper_bulb/step4",
+      "retrofuturetrickytrials:block/copper_bulb/step5",
+      "retrofuturetrickytrials:block/copper_bulb/step6"
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.block.generic.fall"
+  },
+  "block.copper_bulb.turn_on": {
+    "sounds": [
+      {
+        "attenuation_distance": 6,
+        "name": "retrofuturetrickytrials:block/copper_bulb/toggle"
+      }
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.block.copper_bulb.turn_on"
+  },
+  "block.copper_bulb.turn_off": {
+    "sounds": [
+      {
+        "attenuation_distance": 6,
+        "name": "retrofuturetrickytrials:block/copper_bulb/toggle",
+        "pitch": 0.75
+      }
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.block.copper_bulb.turn_off"
+  },
+  "block.copper_grate.break": {
+    "sounds": [
+      "retrofuturecore:modern/block/copper_grate/break1",
+      "retrofuturecore:modern/block/copper_grate/break2",
+      "retrofuturecore:modern/block/copper_grate/break3",
+      "retrofuturecore:modern/block/copper_grate/break4"
+    ],
+    "subtitle": "subtitles.block.generic.break"
+  },
+  "block.copper_grate.step": {
+    "sounds": [
+      "retrofuturecore:modern/block/copper_grate/step1",
+      "retrofuturecore:modern/block/copper_grate/step2",
+      "retrofuturecore:modern/block/copper_grate/step3",
+      "retrofuturecore:modern/block/copper_grate/step4",
+      "retrofuturecore:modern/block/copper_grate/step5",
+      "retrofuturecore:modern/block/copper_grate/step6"
+    ],
+    "subtitle": "subtitles.block.generic.footsteps"
+  },
+  "block.copper_grate.place": {
+    "sounds": [
+      "retrofuturecore:modern/block/copper_grate/break1",
+      {
+        "name": "retrofuturecore:modern/block/copper_grate/break1",
+        "pitch": 0.95
+      },
+      "retrofuturecore:modern/block/copper_grate/break2",
+      "retrofuturecore:modern/block/copper_grate/break3",
+      "retrofuturecore:modern/block/copper_grate/break4"
+    ],
+    "subtitle": "subtitles.block.generic.place"
+  },
+  "block.copper_grate.hit": {
+    "sounds": [
+      "retrofuturecore:modern/block/copper_grate/step1",
+      "retrofuturecore:modern/block/copper_grate/step2",
+      "retrofuturecore:modern/block/copper_grate/step3",
+      "retrofuturecore:modern/block/copper_grate/step4",
+      "retrofuturecore:modern/block/copper_grate/step5",
+      "retrofuturecore:modern/block/copper_grate/step6"
+    ],
+    "subtitle": "subtitles.block.generic.hit"
+  },
+  "block.copper_grate.fall": {
+    "sounds": [
+      "retrofuturecore:modern/block/copper_grate/step1",
+      "retrofuturecore:modern/block/copper_grate/step2",
+      "retrofuturecore:modern/block/copper_grate/step3",
+      "retrofuturecore:modern/block/copper_grate/step4",
+      "retrofuturecore:modern/block/copper_grate/step5",
+      "retrofuturecore:modern/block/copper_grate/step6"
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.block.generic.fall"
+  },
+  "block.copper_door.open": {
+    "sounds": [
+      "retrofuturetrickytrials:block/copper_door/toggle1",
+      "retrofuturetrickytrials:block/copper_door/toggle2",
+      {
+        "name": "retrofuturetrickytrials:block/copper_door/toggle2",
+        "pitch": 1.1
+      },
+      "retrofuturetrickytrials:block/copper_door/toggle3",
+      {
+        "name": "retrofuturetrickytrials:block/copper_door/toggle3",
+        "pitch": 1.1
+      }
+    ],
+    "subtitle": "subtitles.block.door.toggle"
+  },
+  "block.copper_door.close": {
+    "sounds": [
+      "retrofuturetrickytrials:block/copper_door/toggle1",
+      "retrofuturetrickytrials:block/copper_door/toggle2",
+      "retrofuturetrickytrials:block/copper_door/toggle3"
+    ],
+    "subtitle": "subtitles.block.door.toggle"
+  },
+  "block.copper_trapdoor.open": {
+    "sounds": [
+      "retrofuturetrickytrials:block/copper_trapdoor/toggle1",
+      "retrofuturetrickytrials:block/copper_trapdoor/toggle2",
+      "retrofuturetrickytrials:block/copper_trapdoor/toggle3",
+      "retrofuturetrickytrials:block/copper_trapdoor/toggle4"
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.block.trapdoor.open"
+  },
+  "block.copper_trapdoor.close": {
+    "sounds": [
+      "retrofuturetrickytrials:block/copper_trapdoor/toggle1",
+      "retrofuturetrickytrials:block/copper_trapdoor/toggle2",
+      "retrofuturetrickytrials:block/copper_trapdoor/toggle3",
+      "retrofuturetrickytrials:block/copper_trapdoor/toggle4"
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.block.trapdoor.close"
+  },
+  "item.honeycomb.wax_on": {
+    "sounds": [
+      "retrofuturetrickytrials:item/honeycomb/wax_on1",
+      {
+        "name": "retrofuturetrickytrials:item/honeycomb/wax_on1",
+        "pitch": 0.9
+      },
+      {
+        "name": "retrofuturetrickytrials:item/honeycomb/wax_on1",
+        "pitch": 1.1
+      },
+      "retrofuturetrickytrials:item/honeycomb/wax_on2",
+      {
+        "name": "retrofuturetrickytrials:item/honeycomb/wax_on2",
+        "pitch": 0.9
+      },
+      {
+        "name": "retrofuturetrickytrials:item/honeycomb/wax_on2",
+        "pitch": 1.1
+      },
+      "retrofuturetrickytrials:item/honeycomb/wax_on3",
+      {
+        "name": "retrofuturetrickytrials:item/honeycomb/wax_on3",
+        "pitch": 0.9
+      },
+      {
+        "name": "retrofuturetrickytrials:item/honeycomb/wax_on3",
+        "pitch": 1.1
+      }
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.item.honeycomb.wax_on"
+  },
+  "item.axe.wax_off": {
+    "sounds": [
+      "retrofuturetrickytrials:item/axe/wax_off1",
+      {
+        "name": "retrofuturetrickytrials:item/axe/wax_off1",
+        "pitch": 0.9
+      },
+      {
+        "name": "retrofuturetrickytrials:item/axe/wax_off1",
+        "pitch": 1.1
+      },
+      "retrofuturetrickytrials:item/axe/wax_off2",
+      {
+        "name": "retrofuturetrickytrials:item/axe/wax_off2",
+        "pitch": 0.9
+      },
+      {
+        "name": "retrofuturetrickytrials:item/axe/wax_off2",
+        "pitch": 1.1
+      },
+      "retrofuturetrickytrials:item/axe/wax_off3",
+      {
+        "name": "retrofuturetrickytrials:item/axe/wax_off3",
+        "pitch": 0.9
+      },
+      {
+        "name": "retrofuturetrickytrials:item/axe/wax_off3",
+        "pitch": 1.1
+      }
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.item.axe.wax_off"
+  },
+  "item.axe.scrape": {
+    "sounds": [
+      "retrofuturetrickytrials:item/axe/scrape1",
+      {
+        "name": "retrofuturetrickytrials:item/axe/scrape1",
+        "pitch": 0.9
+      },
+      {
+        "name": "retrofuturetrickytrials:item/axe/scrape1",
+        "pitch": 1.1
+      },
+      "retrofuturetrickytrials:item/axe/scrape2",
+      {
+        "name": "retrofuturetrickytrials:item/axe/scrape2",
+        "pitch": 0.9
+      },
+      {
+        "name": "retrofuturetrickytrials:item/axe/scrape2",
+        "pitch": 1.1
+      },
+      "retrofuturetrickytrials:item/axe/scrape3",
+      {
+        "name": "retrofuturetrickytrials:item/axe/scrape3",
+        "pitch": 0.9
+      },
+      {
+        "name": "retrofuturetrickytrials:item/axe/scrape3",
+        "pitch": 1.1
+      }
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.item.axe.scrape"
+  },
+  "block.trial_spawner.about_to_spawn_item": {
+    "sounds": [
+      "retrofuturetrickytrials:block/trial_spawner/about_to_spawn_item"
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.block.trial_spawner.about_to_spawn_item"
+  },
+  "block.trial_spawner.ambient": {
+    "sounds": [
+      "retrofuturetrickytrials:block/trial_spawner/ambient1",
+      "retrofuturetrickytrials:block/trial_spawner/ambient2",
+      "retrofuturetrickytrials:block/trial_spawner/ambient3",
+      "retrofuturetrickytrials:block/trial_spawner/ambient4",
+      "retrofuturetrickytrials:block/trial_spawner/ambient5"
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.block.trial_spawner.ambient"
+  },
+  "block.trial_spawner.ambient_ominous": {
+    "sounds": [
+      "retrofuturetrickytrials:block/trial_spawner/ambient_ominous1",
+      "retrofuturetrickytrials:block/trial_spawner/ambient_ominous2",
+      "retrofuturetrickytrials:block/trial_spawner/ambient_ominous3",
+      "retrofuturetrickytrials:block/trial_spawner/ambient_ominous4",
+      "retrofuturetrickytrials:block/trial_spawner/ambient_ominous5"
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.block.trial_spawner.ambient_ominous"
+  },
+  "block.trial_spawner.break": {
+    "sounds": [
+      {
+        "name": "retrofuturetrickytrials:block/trial_spawner/break1",
+        "volume": 0.9
+      },
+      {
+        "name": "retrofuturetrickytrials:block/trial_spawner/break2",
+        "volume": 0.9
+      },
+      {
+        "name": "retrofuturetrickytrials:block/trial_spawner/break3",
+        "volume": 0.9
+      }
+    ],
+    "subtitle": "subtitles.block.generic.break"
+  },
+  "block.trial_spawner.close_shutter": {
+    "sounds": [
+      "retrofuturetrickytrials:block/trial_spawner/close_shutter"
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.block.trial_spawner.close_shutter"
+  },
+  "block.trial_spawner.detect_player": {
+    "sounds": [
+      "retrofuturetrickytrials:block/trial_spawner/detect_player1",
+      {
+        "name": "retrofuturetrickytrials:block/trial_spawner/detect_player1",
+        "pitch": 0.95
+      },
+      "retrofuturetrickytrials:block/trial_spawner/detect_player2",
+      {
+        "name": "retrofuturetrickytrials:block/trial_spawner/detect_player2",
+        "pitch": 0.95
+      },
+      "retrofuturetrickytrials:block/trial_spawner/detect_player3",
+      {
+        "name": "retrofuturetrickytrials:block/trial_spawner/detect_player3",
+        "pitch": 0.95
+      }
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.block.trial_spawner.detect_player"
+  },
+  "block.trial_spawner.eject_item": {
+    "sounds": [
+      "retrofuturetrickytrials:block/trial_spawner/eject_item1"
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.block.trial_spawner.eject_item"
+  },
+  "block.trial_spawner.fall": {
+    "sounds": [
+      "retrofuturetrickytrials:block/trial_spawner/step1",
+      "retrofuturetrickytrials:block/trial_spawner/step2",
+      "retrofuturetrickytrials:block/trial_spawner/step3",
+      "retrofuturetrickytrials:block/trial_spawner/step4",
+      "retrofuturetrickytrials:block/trial_spawner/step5"
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.block.generic.fall"
+  },
+  "block.trial_spawner.hit": {
+    "sounds": [
+      "retrofuturetrickytrials:block/trial_spawner/step1",
+      "retrofuturetrickytrials:block/trial_spawner/step2",
+      "retrofuturetrickytrials:block/trial_spawner/step3",
+      "retrofuturetrickytrials:block/trial_spawner/step4",
+      "retrofuturetrickytrials:block/trial_spawner/step5"
+    ],
+    "subtitle": "subtitles.block.generic.hit"
+  },
+  "block.trial_spawner.ominous_activate": {
+    "sounds": [
+      "retrofuturetrickytrials:block/trial_spawner/ominous_activate"
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.block.trial_spawner.ominous_activate"
+  },
+  "block.trial_spawner.open_shutter": {
+    "sounds": [
+      "retrofuturetrickytrials:block/trial_spawner/open_shutter"
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.block.trial_spawner.open_shutter"
+  },
+  "block.trial_spawner.place": {
+    "sounds": [
+      "retrofuturetrickytrials:block/trial_spawner/place1",
+      "retrofuturetrickytrials:block/trial_spawner/place2",
+      "retrofuturetrickytrials:block/trial_spawner/place3"
+    ],
+    "subtitle": "subtitles.block.generic.place"
+  },
+  "block.trial_spawner.spawn_item": {
+    "sounds": [
+      "retrofuturetrickytrials:block/trial_spawner/spawn_item1",
+      "retrofuturetrickytrials:block/trial_spawner/spawn_item2",
+      "retrofuturetrickytrials:block/trial_spawner/spawn_item3"
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.block.trial_spawner.spawn_item"
+  },
+  "block.trial_spawner.spawn_item_begin": {
+    "sounds": [
+      "retrofuturetrickytrials:block/trial_spawner/spawn_item_begin1",
+      "retrofuturetrickytrials:block/trial_spawner/spawn_item_begin2",
+      "retrofuturetrickytrials:block/trial_spawner/spawn_item_begin3"
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.block.trial_spawner.spawn_item_begin"
+  },
+  "block.trial_spawner.spawn_mob": {
+    "sounds": [
+      "retrofuturetrickytrials:block/trial_spawner/spawn1",
+      "retrofuturetrickytrials:block/trial_spawner/spawn2",
+      "retrofuturetrickytrials:block/trial_spawner/spawn3",
+      "retrofuturetrickytrials:block/trial_spawner/spawn4"
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.block.trial_spawner.spawn_mob"
+  },
+  "block.trial_spawner.step": {
+    "sounds": [
+      "retrofuturetrickytrials:block/trial_spawner/step1",
+      "retrofuturetrickytrials:block/trial_spawner/step2",
+      "retrofuturetrickytrials:block/trial_spawner/step3",
+      "retrofuturetrickytrials:block/trial_spawner/step4",
+      "retrofuturetrickytrials:block/trial_spawner/step5"
+    ],
+    "subtitle": "subtitles.block.generic.footsteps"
+  },
+  "block.vault.activate": {
+    "sounds": [
+      "retrofuturetrickytrials:block/vault/activate"
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.block.vault.activate"
+  },
+  "block.vault.ambient": {
+    "sounds": [
+      "retrofuturetrickytrials:block/vault/ambient1",
+      "retrofuturetrickytrials:block/vault/ambient2",
+      "retrofuturetrickytrials:block/vault/ambient3"
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.block.vault.ambient"
+  },
+  "block.vault.break": {
+    "sounds": [
+      "retrofuturetrickytrials:block/vault/break1",
+      "retrofuturetrickytrials:block/vault/break2",
+      "retrofuturetrickytrials:block/vault/break3",
+      "retrofuturetrickytrials:block/vault/break4"
+    ],
+    "subtitle": "subtitles.block.generic.break"
+  },
+  "block.vault.close_shutter": {
+    "sounds": [
+      "retrofuturetrickytrials:block/trial_spawner/close_shutter"
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.block.vault.close_shutter"
+  },
+  "block.vault.deactivate": {
+    "sounds": [
+      "retrofuturetrickytrials:block/vault/deactivate"
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.block.vault.deactivate"
+  },
+  "block.vault.eject_item": {
+    "sounds": [
+      "retrofuturetrickytrials:block/vault/eject1",
+      "retrofuturetrickytrials:block/vault/eject2",
+      "retrofuturetrickytrials:block/vault/eject3"
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.block.vault.eject_item"
+  },
+  "block.vault.fall": {
+    "sounds": [
+      "retrofuturetrickytrials:block/vault/step1",
+      "retrofuturetrickytrials:block/vault/step2",
+      "retrofuturetrickytrials:block/vault/step3",
+      "retrofuturetrickytrials:block/vault/step4",
+      "retrofuturetrickytrials:block/vault/step5",
+      "retrofuturetrickytrials:block/vault/step6",
+      "retrofuturetrickytrials:block/vault/step7",
+      "retrofuturetrickytrials:block/vault/step8"
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.block.generic.fall"
+  },
+  "block.vault.hit": {
+    "sounds": [
+      "retrofuturetrickytrials:block/vault/step1",
+      "retrofuturetrickytrials:block/vault/step2",
+      "retrofuturetrickytrials:block/vault/step3",
+      "retrofuturetrickytrials:block/vault/step4",
+      "retrofuturetrickytrials:block/vault/step5",
+      "retrofuturetrickytrials:block/vault/step6",
+      "retrofuturetrickytrials:block/vault/step7",
+      "retrofuturetrickytrials:block/vault/step8"
+    ],
+    "subtitle": "subtitles.block.generic.hit"
+  },
+  "block.vault.insert_item": {
+    "sounds": [
+      "retrofuturetrickytrials:block/vault/insert"
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.block.vault.insert_item"
+  },
+  "block.vault.insert_item_fail": {
+    "sounds": [
+      "retrofuturetrickytrials:block/vault/insert_fail"
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.block.vault.insert_item_fail"
+  },
+  "block.vault.open_shutter": {
+    "sounds": [
+      "retrofuturetrickytrials:block/vault/open_shutter"
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.block.vault.open_shutter"
+  },
+  "block.vault.place": {
+    "sounds": [
+      "retrofuturetrickytrials:block/vault/place1",
+      "retrofuturetrickytrials:block/vault/place2",
+      "retrofuturetrickytrials:block/vault/place3",
+      "retrofuturetrickytrials:block/vault/place4"
+    ],
+    "subtitle": "subtitles.block.generic.place"
+  },
+  "block.vault.reject_rewarded_player": {
+    "sounds": [
+      "retrofuturetrickytrials:block/vault/reject_rewarded_player"
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.block.vault.reject_rewarded_player"
+  },
+  "block.vault.step": {
+    "sounds": [
+      "retrofuturetrickytrials:block/vault/step1",
+      "retrofuturetrickytrials:block/vault/step2",
+      "retrofuturetrickytrials:block/vault/step3",
+      "retrofuturetrickytrials:block/vault/step4",
+      "retrofuturetrickytrials:block/vault/step5",
+      "retrofuturetrickytrials:block/vault/step6",
+      "retrofuturetrickytrials:block/vault/step7",
+      "retrofuturetrickytrials:block/vault/step8"
+    ],
+    "subtitle": "subtitles.block.generic.footsteps"
+  },
+  "event.mob_effect.trial_omen": {
+    "sounds": [
+      "retrofuturetrickytrials:event/mob_effects/trial_omen"
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.event.mob_effect.trial_omen"
+  },
+  "event.mob_effect.bad_omen": {
+    "sounds": [
+      "retrofuturetrickytrials:event/mob_effects/bad_omen"
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.event.mob_effect.bad_omen"
+  },
+  "item.ominous_bottle.dispose": {
+    "sounds": [
+      "retrofuturetrickytrials:item/ominous_bottle/dispose"
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.item.ominous_bottle.dispose"
+  },
+  "item.bundle.insert": {
+    "sounds": [
+      "retrofuturetrickytrials:item/bundle/insert1",
+      {
+        "name": "retrofuturetrickytrials:item/bundle/insert1",
+        "pitch": 0.95
+      },
+      {
+        "name": "retrofuturetrickytrials:item/bundle/insert1",
+        "pitch": 1.05
+      },
+      "retrofuturetrickytrials:item/bundle/insert2",
+      {
+        "name": "retrofuturetrickytrials:item/bundle/insert2",
+        "pitch": 0.95
+      },
+      {
+        "name": "retrofuturetrickytrials:item/bundle/insert2",
+        "pitch": 1.05
+      },
+      "retrofuturetrickytrials:item/bundle/insert3",
+      {
+        "name": "retrofuturetrickytrials:item/bundle/insert3",
+        "pitch": 0.95
+      },
+      {
+        "name": "retrofuturetrickytrials:item/bundle/insert3",
+        "pitch": 1.05
+      }
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.item.bundle.insert"
+  },
+  "item.bundle.insert_fail": {
+    "sounds": [
+      "retrofuturetrickytrials:item/bundle/insert_fail"
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.item.bundle.insert_fail"
+  },
+  "item.bundle.remove_one": {
+    "sounds": [
+      "retrofuturetrickytrials:item/bundle/remove_one1",
+      {
+        "name": "retrofuturetrickytrials:item/bundle/remove_one1",
+        "pitch": 1.05
+      },
+      {
+        "name": "retrofuturetrickytrials:item/bundle/remove_one1",
+        "pitch": 1.1
+      },
+      "retrofuturetrickytrials:item/bundle/remove_one2",
+      {
+        "name": "retrofuturetrickytrials:item/bundle/remove_one2",
+        "pitch": 1.05
+      },
+      {
+        "name": "retrofuturetrickytrials:item/bundle/remove_one2",
+        "pitch": 1.1
+      },
+      "retrofuturetrickytrials:item/bundle/remove_one3",
+      {
+        "name": "retrofuturetrickytrials:item/bundle/remove_one3",
+        "pitch": 1.05
+      },
+      {
+        "name": "retrofuturetrickytrials:item/bundle/remove_one3",
+        "pitch": 1.1
+      }
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.item.bundle.remove_one"
+  },
+  "item.bundle.drop_contents": {
+    "sounds": [
+      "retrofuturetrickytrials:item/bundle/drop_contents1",
+      {
+        "name": "retrofuturetrickytrials:item/bundle/drop_contents1",
+        "pitch": 0.95
+      },
+      "retrofuturetrickytrials:item/bundle/drop_contents2",
+      {
+        "name": "retrofuturetrickytrials:item/bundle/drop_contents2",
+        "pitch": 0.95
+      },
+      "retrofuturetrickytrials:item/bundle/drop_contents3",
+      {
+        "name": "retrofuturetrickytrials:item/bundle/drop_contents3",
+        "pitch": 0.95
+      }
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.item.bundle.drop_contents"
+  },
+  "block.cobweb.place": {
+    "sounds": [
+      "retrofuturetrickytrials:block/cobweb/break1",
+      "retrofuturetrickytrials:block/cobweb/break2",
+      "retrofuturetrickytrials:block/cobweb/break3",
+      "retrofuturetrickytrials:block/cobweb/break4",
+      "retrofuturetrickytrials:block/cobweb/break5",
+      "retrofuturetrickytrials:block/cobweb/break6"
+    ],
+    "subtitle": "subtitles.block.generic.place"
+  },
+  "music_disc.creator": {
+    "sounds": [
+      {
+        "name": "retrofuturetrickytrials:records/creator",
+        "stream": true
+      }
+    ]
+  },
+  "music_disc.creator_music_box": {
+    "sounds": [
+      {
+        "name": "retrofuturetrickytrials:records/creator_music_box",
+        "stream": true
+      }
+    ]
+  },
+  "music_disc.precipice": {
+    "sounds": [
+      {
+        "name": "retrofuturetrickytrials:records/precipice",
+        "stream": true
+      }
+    ]
+  },
+  "music_disc.tears": {
+    "sounds": [
+      {
+        "name": "retrofuturetrickytrials:records/tears",
+        "stream": true
+      }
+    ]
+  },
+  "music_disc.lava_chicken": {
+    "sounds": [
+      {
+        "name": "retrofuturetrickytrials:records/lava_chicken",
+        "stream": true
+      }
+    ]
+  },
+  "block.moss.break": {
+    "sounds": [
+      {
+        "name": "retrofuturecore:modern/block/moss/break1",
+        "volume": 0.95
+      },
+      {
+        "name": "retrofuturecore:modern/block/moss/break2",
+        "volume": 0.93
+      },
+      {
+        "name": "retrofuturecore:modern/block/moss/break3",
+        "volume": 0.93
+      },
+      {
+        "name": "retrofuturecore:modern/block/moss/break4",
+        "volume": 0.93
+      },
+      {
+        "name": "retrofuturecore:modern/block/moss/break5",
+        "volume": 0.93
+      }
+    ],
+    "subtitle": "subtitles.block.generic.break"
+  },
+  "block.moss.step": {
+    "sounds": [
+      "retrofuturecore:modern/block/moss/step1",
+      "retrofuturecore:modern/block/moss/step2",
+      "retrofuturecore:modern/block/moss/step3",
+      "retrofuturecore:modern/block/moss/step4",
+      "retrofuturecore:modern/block/moss/step5",
+      "retrofuturecore:modern/block/moss/step6"
+    ],
+    "subtitle": "subtitles.block.generic.footsteps"
+  },
+  "block.moss.place": {
+    "sounds": [
+      {
+        "name": "retrofuturecore:modern/block/moss/break1",
+        "volume": 0.93
+      },
+      {
+        "name": "retrofuturecore:modern/block/moss/break2",
+        "volume": 0.93
+      },
+      {
+        "name": "retrofuturecore:modern/block/moss/break3",
+        "volume": 0.93
+      },
+      {
+        "name": "retrofuturecore:modern/block/moss/break4",
+        "volume": 0.93
+      },
+      {
+        "name": "retrofuturecore:modern/block/moss/break5",
+        "volume": 0.93
+      }
+    ],
+    "subtitle": "subtitles.block.generic.place"
+  },
+  "block.moss.hit": {
+    "sounds": [
+      "retrofuturecore:modern/block/moss/step1",
+      "retrofuturecore:modern/block/moss/step2",
+      "retrofuturecore:modern/block/moss/step3",
+      "retrofuturecore:modern/block/moss/step4",
+      "retrofuturecore:modern/block/moss/step5",
+      "retrofuturecore:modern/block/moss/step6"
+    ],
+    "subtitle": "subtitles.block.generic.hit"
+  },
+  "block.moss.fall": {
+    "sounds": [
+      "retrofuturecore:modern/block/moss/step1",
+      "retrofuturecore:modern/block/moss/step2",
+      "retrofuturecore:modern/block/moss/step3",
+      "retrofuturecore:modern/block/moss/step4",
+      "retrofuturecore:modern/block/moss/step5",
+      "retrofuturecore:modern/block/moss/step6"
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.block.generic.fall"
+  },
+  "block.moss_carpet.break": {
+    "sounds": [
+      {
+        "name": "retrofuturecore:modern/block/moss/break1",
+        "pitch": 1.1,
+        "volume": 0.9
+      },
+      {
+        "name": "retrofuturecore:modern/block/moss/break2",
+        "pitch": 1.1,
+        "volume": 0.9
+      },
+      {
+        "name": "retrofuturecore:modern/block/moss/break3",
+        "pitch": 1.1,
+        "volume": 0.9
+      },
+      {
+        "name": "retrofuturecore:modern/block/moss/break4",
+        "pitch": 1.1,
+        "volume": 0.9
+      },
+      {
+        "name": "retrofuturecore:modern/block/moss/break5",
+        "pitch": 1.1,
+        "volume": 0.9
+      }
+    ],
+    "subtitle": "subtitles.block.generic.break"
+  },
+  "block.moss_carpet.step": {
+    "sounds": [
+      {
+        "name": "retrofuturecore:modern/block/moss/step1",
+        "pitch": 1.1,
+        "volume": 0.9
+      },
+      {
+        "name": "retrofuturecore:modern/block/moss/step2",
+        "pitch": 1.1,
+        "volume": 0.9
+      },
+      {
+        "name": "retrofuturecore:modern/block/moss/step3",
+        "pitch": 1.1,
+        "volume": 0.9
+      },
+      {
+        "name": "retrofuturecore:modern/block/moss/step4",
+        "pitch": 1.1,
+        "volume": 0.9
+      },
+      {
+        "name": "retrofuturecore:modern/block/moss/step5",
+        "pitch": 1.1,
+        "volume": 0.9
+      },
+      {
+        "name": "retrofuturecore:modern/block/moss/step6",
+        "pitch": 1.1,
+        "volume": 0.9
+      }
+    ],
+    "subtitle": "subtitles.block.generic.footsteps"
+  },
+  "block.moss_carpet.place": {
+    "sounds": [
+      {
+        "name": "retrofuturecore:modern/block/moss/break1",
+        "pitch": 1.1,
+        "volume": 0.9
+      },
+      {
+        "name": "retrofuturecore:modern/block/moss/break2",
+        "pitch": 1.1,
+        "volume": 0.9
+      },
+      {
+        "name": "retrofuturecore:modern/block/moss/break3",
+        "pitch": 1.1,
+        "volume": 0.9
+      },
+      {
+        "name": "retrofuturecore:modern/block/moss/break4",
+        "pitch": 1.1,
+        "volume": 0.9
+      },
+      {
+        "name": "retrofuturecore:modern/block/moss/break5",
+        "pitch": 1.1,
+        "volume": 0.9
+      }
+    ],
+    "subtitle": "subtitles.block.generic.place"
+  },
+  "block.moss_carpet.hit": {
+    "sounds": [
+      {
+        "name": "retrofuturecore:modern/block/moss/step1",
+        "pitch": 1.1,
+        "volume": 0.9
+      },
+      {
+        "name": "retrofuturecore:modern/block/moss/step2",
+        "pitch": 1.1,
+        "volume": 0.9
+      },
+      {
+        "name": "retrofuturecore:modern/block/moss/step3",
+        "pitch": 1.1,
+        "volume": 0.9
+      },
+      {
+        "name": "retrofuturecore:modern/block/moss/step4",
+        "pitch": 1.1,
+        "volume": 0.9
+      },
+      {
+        "name": "retrofuturecore:modern/block/moss/step5",
+        "pitch": 1.1,
+        "volume": 0.9
+      },
+      {
+        "name": "retrofuturecore:modern/block/moss/step6",
+        "pitch": 1.1,
+        "volume": 0.9
+      }
+    ],
+    "subtitle": "subtitles.block.generic.hit"
+  },
+  "block.moss_carpet.fall": {
+    "sounds": [
+      {
+        "name": "retrofuturecore:modern/block/moss/step1",
+        "pitch": 1.1,
+        "volume": 0.9
+      },
+      {
+        "name": "retrofuturecore:modern/block/moss/step2",
+        "pitch": 1.1,
+        "volume": 0.9
+      },
+      {
+        "name": "retrofuturecore:modern/block/moss/step3",
+        "pitch": 1.1,
+        "volume": 0.9
+      },
+      {
+        "name": "retrofuturecore:modern/block/moss/step4",
+        "pitch": 1.1,
+        "volume": 0.9
+      },
+      {
+        "name": "retrofuturecore:modern/block/moss/step5",
+        "pitch": 1.1,
+        "volume": 0.9
+      },
+      {
+        "name": "retrofuturecore:modern/block/moss/step6",
+        "pitch": 1.1,
+        "volume": 0.9
+      }
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.block.generic.fall"
+  },
+  "block.creaking_heart.break": {
+    "sounds": [
+      {
+        "name": "retrofuturetrickytrials:block/creaking_heart/break/creaking_heart_break",
+        "volume": 0.5
+      }
+    ],
+    "subtitle": "subtitles.block.generic.break"
+  },
+  "block.creaking_heart.step": {
+    "sounds": [
+      "retrofuturetrickytrials:block/creaking_heart/step/creaking_heart_step1",
+      "retrofuturetrickytrials:block/creaking_heart/step/creaking_heart_step2",
+      "retrofuturetrickytrials:block/creaking_heart/step/creaking_heart_step3",
+      "retrofuturetrickytrials:block/creaking_heart/step/creaking_heart_step4",
+      "retrofuturetrickytrials:block/creaking_heart/step/creaking_heart_step5",
+      "retrofuturetrickytrials:block/creaking_heart/step/creaking_heart_step6"
+    ],
+    "subtitle": "subtitles.block.generic.footsteps"
+  },
+  "block.creaking_heart.place": {
+    "sounds": [
+      "retrofuturetrickytrials:block/creaking_heart/place/creaking_heart_place1",
+      "retrofuturetrickytrials:block/creaking_heart/place/creaking_heart_place2",
+      "retrofuturetrickytrials:block/creaking_heart/place/creaking_heart_place3",
+      "retrofuturetrickytrials:block/creaking_heart/place/creaking_heart_place4"
+    ],
+    "subtitle": "subtitles.block.generic.place"
+  },
+  "block.creaking_heart.hit": {
+    "sounds": [
+      "retrofuturetrickytrials:block/creaking_heart/hit/creaking_heart_hit1",
+      "retrofuturetrickytrials:block/creaking_heart/hit/creaking_heart_hit2",
+      "retrofuturetrickytrials:block/creaking_heart/hit/creaking_heart_hit3",
+      "retrofuturetrickytrials:block/creaking_heart/hit/creaking_heart_hit4",
+      "retrofuturetrickytrials:block/creaking_heart/hit/creaking_heart_hit5"
+    ],
+    "subtitle": "subtitles.block.generic.hit"
+  },
+  "block.creaking_heart.fall": {
+    "sounds": [
+      "retrofuturetrickytrials:block/creaking_heart/fall/creaking_heart_fall"
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.block.generic.fall"
+  },
+  "block.creaking_heart.idle": {
+    "sounds": [
+      "retrofuturetrickytrials:block/creaking_heart/idle/creaking_heart_idle1",
+      "retrofuturetrickytrials:block/creaking_heart/idle/creaking_heart_idle2",
+      "retrofuturetrickytrials:block/creaking_heart/idle/creaking_heart_idle3",
+      "retrofuturetrickytrials:block/creaking_heart/idle/creaking_heart_idle4"
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.ambient.sound"
+  },
+  "block.pale_hanging_moss.idle": {
+    "sounds": [
+      "retrofuturetrickytrials:block/pale_hanging_moss/pale_hanging_moss1",
+      "retrofuturetrickytrials:block/pale_hanging_moss/pale_hanging_moss2",
+      "retrofuturetrickytrials:block/pale_hanging_moss/pale_hanging_moss3",
+      "retrofuturetrickytrials:block/pale_hanging_moss/pale_hanging_moss4",
+      "retrofuturetrickytrials:block/pale_hanging_moss/pale_hanging_moss5",
+      "retrofuturetrickytrials:block/pale_hanging_moss/pale_hanging_moss6",
+      "retrofuturetrickytrials:block/pale_hanging_moss/pale_hanging_moss7",
+      "retrofuturetrickytrials:block/pale_hanging_moss/pale_hanging_moss8",
+      "retrofuturetrickytrials:block/pale_hanging_moss/pale_hanging_moss9",
+      "retrofuturetrickytrials:block/pale_hanging_moss/pale_hanging_moss10",
+      "retrofuturetrickytrials:block/pale_hanging_moss/pale_hanging_moss11",
+      "retrofuturetrickytrials:block/pale_hanging_moss/pale_hanging_moss12",
+      "retrofuturetrickytrials:block/pale_hanging_moss/pale_hanging_moss13",
+      "retrofuturetrickytrials:block/pale_hanging_moss/pale_hanging_moss14",
+      "retrofuturetrickytrials:block/pale_hanging_moss/pale_hanging_moss15"
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.ambient.sound"
+  },
+  "block.eyeblossom.idle": {
+    "sounds": [
+      "retrofuturetrickytrials:block/eyeblossom/eyeblossom_idle1",
+      "retrofuturetrickytrials:block/eyeblossom/eyeblossom_idle2",
+      "retrofuturetrickytrials:block/eyeblossom/eyeblossom_idle3",
+      "retrofuturetrickytrials:block/eyeblossom/eyeblossom_idle4",
+      "retrofuturetrickytrials:block/eyeblossom/eyeblossom_idle5",
+      "retrofuturetrickytrials:block/eyeblossom/eyeblossom_idle6"
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.ambient.sound"
+  },
+  "block.eyeblossom.open": {
+    "sounds": [
+      "retrofuturetrickytrials:block/eyeblossom/eyeblossom_open1",
+      "retrofuturetrickytrials:block/eyeblossom/eyeblossom_open2",
+      "retrofuturetrickytrials:block/eyeblossom/eyeblossom_open3",
+      "retrofuturetrickytrials:block/eyeblossom/eyeblossom_open4"
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.block.eyeblossom.open"
+  },
+  "block.eyeblossom.open_long": {
+    "sounds": [
+      "retrofuturetrickytrials:block/eyeblossom/eyeblossom_open_long"
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.block.eyeblossom.open"
+  },
+  "block.eyeblossom.close": {
+    "sounds": [
+      "retrofuturetrickytrials:block/eyeblossom/eyeblossom_close1",
+      "retrofuturetrickytrials:block/eyeblossom/eyeblossom_close2",
+      "retrofuturetrickytrials:block/eyeblossom/eyeblossom_close3"
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.block.eyeblossom.close"
+  },
+  "block.eyeblossom.close_long": {
+    "sounds": [
+      "retrofuturetrickytrials:block/eyeblossom/eyeblossom_close_long"
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.block.eyeblossom.close"
+  },
+  "item.axe.strip": {
+    "sounds": [
+      {
+        "name": "retrofuturecore:shared/item/axe/strip1",
+        "volume": 0.9
+      },
+      {
+        "name": "retrofuturecore:shared/item/axe/strip1",
+        "pitch": 0.85,
+        "volume": 0.9
+      },
+      {
+        "name": "retrofuturecore:shared/item/axe/strip2",
+        "volume": 0.9
+      },
+      {
+        "name": "retrofuturecore:shared/item/axe/strip2",
+        "pitch": 0.85,
+        "volume": 0.9
+      },
+      {
+        "name": "retrofuturecore:shared/item/axe/strip3",
+        "volume": 0.9
+      },
+      {
+        "name": "retrofuturecore:shared/item/axe/strip3",
+        "pitch": 0.85,
+        "volume": 0.9
+      },
+      {
+        "name": "retrofuturecore:shared/item/axe/strip4",
+        "volume": 0.9
+      },
+      {
+        "name": "retrofuturecore:shared/item/axe/strip4",
+        "pitch": 0.85,
+        "volume": 0.9
+      }
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.item.axe.strip"
+  },
+  "block.spawner.break": {
+    "sounds": [
+      "retrofuturetrickytrials:block/spawner/break1",
+      "retrofuturetrickytrials:block/spawner/break2",
+      "retrofuturetrickytrials:block/spawner/break3",
+      "retrofuturetrickytrials:block/spawner/break4"
+    ],
+    "subtitle": "subtitles.block.generic.break"
+  },
+  "block.spawner.fall": {
+    "sounds": [
+      "retrofuturetrickytrials:block/spawner/step1",
+      "retrofuturetrickytrials:block/spawner/step2",
+      "retrofuturetrickytrials:block/spawner/step3",
+      "retrofuturetrickytrials:block/spawner/step4",
+      "retrofuturetrickytrials:block/spawner/step5"
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.block.generic.fall"
+  },
+  "block.spawner.hit": {
+    "sounds": [
+      "retrofuturetrickytrials:block/spawner/step1",
+      "retrofuturetrickytrials:block/spawner/step2",
+      "retrofuturetrickytrials:block/spawner/step3",
+      "retrofuturetrickytrials:block/spawner/step4",
+      "retrofuturetrickytrials:block/spawner/step5"
+    ],
+    "subtitle": "subtitles.block.generic.hit"
+  },
+  "block.spawner.place": {
+    "sounds": [
+      "retrofuturetrickytrials:block/spawner/break1",
+      "retrofuturetrickytrials:block/spawner/break2",
+      "retrofuturetrickytrials:block/spawner/break3",
+      "retrofuturetrickytrials:block/spawner/break4"
+    ],
+    "subtitle": "subtitles.block.generic.place"
+  },
+  "block.spawner.step": {
+    "sounds": [
+      "retrofuturetrickytrials:block/spawner/step1",
+      "retrofuturetrickytrials:block/spawner/step2",
+      "retrofuturetrickytrials:block/spawner/step3",
+      "retrofuturetrickytrials:block/spawner/step4",
+      "retrofuturetrickytrials:block/spawner/step5"
+    ],
+    "subtitle": "subtitles.block.generic.footsteps"
+  },
+  "entity.creaking.activate": {
+    "sounds": [
+      "retrofuturetrickytrials:mob/creaking/creaking_activate"
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.entity.creaking.activate"
+  },
+  "entity.creaking.ambient": {
+    "sounds": [
+      "retrofuturetrickytrials:mob/creaking/creaking_idle1",
+      "retrofuturetrickytrials:mob/creaking/creaking_idle2",
+      "retrofuturetrickytrials:mob/creaking/creaking_idle3",
+      "retrofuturetrickytrials:mob/creaking/creaking_idle4",
+      "retrofuturetrickytrials:mob/creaking/creaking_idle5",
+      "retrofuturetrickytrials:mob/creaking/creaking_idle6"
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.entity.creaking.ambient"
+  },
+  "entity.creaking.attack": {
+    "sounds": [
+      "retrofuturetrickytrials:mob/creaking/creaking_attack1",
+      "retrofuturetrickytrials:mob/creaking/creaking_attack2",
+      "retrofuturetrickytrials:mob/creaking/creaking_attack3",
+      "retrofuturetrickytrials:mob/creaking/creaking_attack4"
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.entity.creaking.attack"
+  },
+  "entity.creaking.deactivate": {
+    "sounds": [
+      "retrofuturetrickytrials:mob/creaking/creaking_deactivate"
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.entity.creaking.deactivate"
+  },
+  "entity.creaking.death": {
+    "sounds": [
+      "retrofuturetrickytrials:mob/creaking/creaking_death"
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.entity.creaking.death"
+  },
+  "entity.creaking.freeze": {
+    "sounds": [
+      "retrofuturetrickytrials:mob/creaking/creaking_freeze1",
+      "retrofuturetrickytrials:mob/creaking/creaking_freeze2",
+      "retrofuturetrickytrials:mob/creaking/creaking_freeze3",
+      "retrofuturetrickytrials:mob/creaking/creaking_freeze4"
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.entity.creaking.freeze"
+  },
+  "entity.creaking.spawn": {
+    "sounds": [
+      "retrofuturetrickytrials:mob/creaking/creaking_spawn"
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.entity.creaking.spawn"
+  },
+  "entity.creaking.step": {
+    "sounds": [
+      "retrofuturetrickytrials:mob/creaking/creaking_step1",
+      "retrofuturetrickytrials:mob/creaking/creaking_step2",
+      "retrofuturetrickytrials:mob/creaking/creaking_step3",
+      "retrofuturetrickytrials:mob/creaking/creaking_step4",
+      "retrofuturetrickytrials:mob/creaking/creaking_step5"
+    ],
+    "subtitle": "subtitles.block.generic.footsteps"
+  },
+  "entity.creaking.sway": {
+    "sounds": [
+      "retrofuturetrickytrials:mob/creaking/creaking_sway1",
+      "retrofuturetrickytrials:mob/creaking/creaking_sway2",
+      "retrofuturetrickytrials:mob/creaking/creaking_sway3",
+      "retrofuturetrickytrials:mob/creaking/creaking_sway4"
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.entity.creaking.sway"
+  },
+  "entity.creaking.twitch": {
+    "sounds": [
+      "retrofuturetrickytrials:mob/creaking/creaking_twitch"
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.entity.creaking.twitch"
+  },
+  "entity.creaking.unfreeze": {
+    "sounds": [
+      "retrofuturetrickytrials:mob/creaking/creaking_unfreeze1",
+      "retrofuturetrickytrials:mob/creaking/creaking_unfreeze2",
+      "retrofuturetrickytrials:mob/creaking/creaking_unfreeze3"
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.entity.creaking.unfreeze"
+  },
+  "block.creaking_heart.hurt": {
+    "sounds": [
+      "retrofuturetrickytrials:block/creaking_heart/hurt/trail1",
+      "retrofuturetrickytrials:block/creaking_heart/hurt/trail2",
+      "retrofuturetrickytrials:block/creaking_heart/hurt/trail3",
+      "retrofuturetrickytrials:block/creaking_heart/hurt/trail4",
+      "retrofuturetrickytrials:block/creaking_heart/hurt/trail5",
+      "retrofuturetrickytrials:block/creaking_heart/hurt/trail6",
+      "retrofuturetrickytrials:block/creaking_heart/hurt/trail7"
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.block.creaking_heart.hurt"
+  },
+  "block.creaking_heart.spawn": {
+    "sounds": [
+      "retrofuturetrickytrials:block/creaking_heart/spawnmob/creaking_heart_spawnmob"
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.block.creaking_heart.spawn"
+  },
+  "block.resin.break": {
+    "sounds": [
+      "retrofuturecore:modern/block/resin/resin_break1",
+      "retrofuturecore:modern/block/resin/resin_break2",
+      "retrofuturecore:modern/block/resin/resin_break3",
+      "retrofuturecore:modern/block/resin/resin_break4",
+      "retrofuturecore:modern/block/resin/resin_break5"
+    ],
+    "subtitle": "subtitles.block.generic.break"
+  },
+  "block.resin.step": {
+    "sounds": [
+      "retrofuturecore:modern/block/resin/resin_step1",
+      "retrofuturecore:modern/block/resin/resin_step2",
+      "retrofuturecore:modern/block/resin/resin_step3",
+      "retrofuturecore:modern/block/resin/resin_step4",
+      "retrofuturecore:modern/block/resin/resin_step5"
+    ],
+    "subtitle": "subtitles.block.generic.footsteps"
+  },
+  "block.resin.place": {
+    "sounds": [
+      "retrofuturetrickytrials:block/resin/resin_place1",
+      "retrofuturetrickytrials:block/resin/resin_place2",
+      "retrofuturetrickytrials:block/resin/resin_place3",
+      "retrofuturetrickytrials:block/resin/resin_place4"
+    ],
+    "subtitle": "subtitles.block.generic.place"
+  },
+  "block.resin.fall": {
+    "sounds": [
+      "retrofuturecore:modern/block/resin/resin_fall"
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.block.generic.fall"
+  },
+  "block.resin_bricks.break": {
+    "sounds": [
+      "retrofuturecore:modern/block/resin_bricks/resin_brick_break"
+    ],
+    "subtitle": "subtitles.block.generic.break"
+  },
+  "block.resin_bricks.step": {
+    "sounds": [
+      "retrofuturecore:modern/block/resin_bricks/resin_brick_step1",
+      "retrofuturecore:modern/block/resin_bricks/resin_brick_step2",
+      "retrofuturecore:modern/block/resin_bricks/resin_brick_step3",
+      "retrofuturecore:modern/block/resin_bricks/resin_brick_step4",
+      "retrofuturecore:modern/block/resin_bricks/resin_brick_step5"
+    ],
+    "subtitle": "subtitles.block.generic.footsteps"
+  },
+  "block.resin_bricks.place": {
+    "sounds": [
+      "retrofuturecore:modern/block/resin_bricks/resin_brick_place1",
+      "retrofuturecore:modern/block/resin_bricks/resin_brick_place2",
+      "retrofuturecore:modern/block/resin_bricks/resin_brick_place3",
+      "retrofuturecore:modern/block/resin_bricks/resin_brick_place4",
+      "retrofuturecore:modern/block/resin_bricks/resin_brick_place5"
+    ],
+    "subtitle": "subtitles.block.generic.place"
+  },
+  "block.resin_bricks.hit": {
+    "sounds": [
+      "retrofuturecore:modern/block/resin_bricks/resin_brick_hit1",
+      "retrofuturecore:modern/block/resin_bricks/resin_brick_hit2",
+      "retrofuturecore:modern/block/resin_bricks/resin_brick_hit3",
+      "retrofuturecore:modern/block/resin_bricks/resin_brick_hit4",
+      "retrofuturecore:modern/block/resin_bricks/resin_brick_hit5"
+    ],
+    "subtitle": "subtitles.block.generic.hit"
+  },
+  "block.resin_bricks.fall": {
+    "sounds": [
+      "retrofuturecore:modern/block/resin_bricks/resin_brick_fall"
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.block.generic.fall"
+  },
+  "block.pink_petals.break": {
+    "sounds": [
+      {
+        "name": "retrofuturecore:modern/block/cherry_leaves/break1",
+        "pitch": 1.2,
+        "volume": 0.8
+      },
+      {
+        "name": "retrofuturecore:modern/block/cherry_leaves/break2",
+        "pitch": 1.2,
+        "volume": 0.8
+      },
+      {
+        "name": "retrofuturecore:modern/block/cherry_leaves/break3",
+        "pitch": 1.2,
+        "volume": 0.8
+      },
+      {
+        "name": "retrofuturecore:modern/block/cherry_leaves/break4",
+        "pitch": 1.2,
+        "volume": 0.8
+      },
+      {
+        "name": "retrofuturecore:modern/block/cherry_leaves/break5",
+        "pitch": 1.2,
+        "volume": 0.8
+      }
+    ],
+    "subtitle": "subtitles.block.generic.break"
+  },
+  "block.pink_petals.step": {
+    "sounds": [
+      {
+        "name": "retrofuturecore:modern/block/cherry_leaves/step1",
+        "pitch": 1.2,
+        "volume": 0.8
+      },
+      {
+        "name": "retrofuturecore:modern/block/cherry_leaves/step2",
+        "pitch": 1.2,
+        "volume": 0.8
+      },
+      {
+        "name": "retrofuturecore:modern/block/cherry_leaves/step3",
+        "pitch": 1.2,
+        "volume": 0.8
+      },
+      {
+        "name": "retrofuturecore:modern/block/cherry_leaves/step4",
+        "pitch": 1.2,
+        "volume": 0.8
+      },
+      {
+        "name": "retrofuturecore:modern/block/cherry_leaves/step5",
+        "pitch": 1.2,
+        "volume": 0.8
+      }
+    ],
+    "subtitle": "subtitles.block.generic.footsteps"
+  },
+  "block.pink_petals.place": {
+    "sounds": [
+      {
+        "name": "retrofuturecore:modern/block/cherry_leaves/break1",
+        "pitch": 1.2,
+        "volume": 0.8
+      },
+      {
+        "name": "retrofuturecore:modern/block/cherry_leaves/break2",
+        "pitch": 1.2,
+        "volume": 0.8
+      },
+      {
+        "name": "retrofuturecore:modern/block/cherry_leaves/break3",
+        "pitch": 1.2,
+        "volume": 0.8
+      },
+      {
+        "name": "retrofuturecore:modern/block/cherry_leaves/break4",
+        "pitch": 1.2,
+        "volume": 0.8
+      },
+      {
+        "name": "retrofuturecore:modern/block/cherry_leaves/break5",
+        "pitch": 1.2,
+        "volume": 0.8
+      }
+    ],
+    "subtitle": "subtitles.block.generic.place"
+  },
+  "block.pink_petals.hit": {
+    "sounds": [
+      {
+        "name": "retrofuturecore:modern/block/cherry_leaves/step1",
+        "pitch": 1.2,
+        "volume": 0.8
+      },
+      {
+        "name": "retrofuturecore:modern/block/cherry_leaves/step2",
+        "pitch": 1.2,
+        "volume": 0.8
+      },
+      {
+        "name": "retrofuturecore:modern/block/cherry_leaves/step3",
+        "pitch": 1.2,
+        "volume": 0.8
+      },
+      {
+        "name": "retrofuturecore:modern/block/cherry_leaves/step4",
+        "pitch": 1.2,
+        "volume": 0.8
+      },
+      {
+        "name": "retrofuturecore:modern/block/cherry_leaves/step5",
+        "pitch": 1.2,
+        "volume": 0.8
+      }
+    ],
+    "subtitle": "subtitles.block.generic.hit"
+  },
+  "block.pink_petals.fall": {
+    "sounds": [
+      {
+        "name": "retrofuturecore:modern/block/cherry_leaves/step1",
+        "pitch": 1.2,
+        "volume": 0.8
+      },
+      {
+        "name": "retrofuturecore:modern/block/cherry_leaves/step2",
+        "pitch": 1.2,
+        "volume": 0.8
+      },
+      {
+        "name": "retrofuturecore:modern/block/cherry_leaves/step3",
+        "pitch": 1.2,
+        "volume": 0.8
+      },
+      {
+        "name": "retrofuturecore:modern/block/cherry_leaves/step4",
+        "pitch": 1.2,
+        "volume": 0.8
+      },
+      {
+        "name": "retrofuturecore:modern/block/cherry_leaves/step5",
+        "pitch": 1.2,
+        "volume": 0.8
+      }
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.block.generic.fall"
+  },
+  "block.leaf_litter.break": {
+    "sounds": [
+      "retrofuturecore:modern/block/leaf_litter/break1",
+      "retrofuturecore:modern/block/leaf_litter/break2",
+      "retrofuturecore:modern/block/leaf_litter/break3",
+      "retrofuturecore:modern/block/leaf_litter/break4",
+      "retrofuturecore:modern/block/leaf_litter/break5"
+    ],
+    "subtitle": "subtitles.block.generic.break"
+  },
+  "block.leaf_litter.step": {
+    "sounds": [
+      "retrofuturecore:modern/block/leaf_litter/step1",
+      "retrofuturecore:modern/block/leaf_litter/step2",
+      "retrofuturecore:modern/block/leaf_litter/step3",
+      "retrofuturecore:modern/block/leaf_litter/step4",
+      "retrofuturecore:modern/block/leaf_litter/step5",
+      "retrofuturecore:modern/block/leaf_litter/step6"
+    ],
+    "subtitle": "subtitles.block.generic.footsteps"
+  },
+  "block.leaf_litter.place": {
+    "sounds": [
+      "retrofuturecore:modern/block/leaf_litter/place1",
+      "retrofuturecore:modern/block/leaf_litter/place2",
+      "retrofuturecore:modern/block/leaf_litter/place3",
+      "retrofuturecore:modern/block/leaf_litter/place4",
+      "retrofuturecore:modern/block/leaf_litter/place5"
+    ],
+    "subtitle": "subtitles.block.generic.place"
+  },
+  "block.leaf_litter.hit": {
+    "sounds": [
+      "retrofuturecore:modern/block/leaf_litter/step1",
+      "retrofuturecore:modern/block/leaf_litter/step2",
+      "retrofuturecore:modern/block/leaf_litter/step3",
+      "retrofuturecore:modern/block/leaf_litter/step4",
+      "retrofuturecore:modern/block/leaf_litter/step5",
+      "retrofuturecore:modern/block/leaf_litter/step6"
+    ],
+    "subtitle": "subtitles.block.generic.hit"
+  },
+  "block.leaf_litter.fall": {
+    "sounds": [
+      "retrofuturecore:modern/block/leaf_litter/step1",
+      "retrofuturecore:modern/block/leaf_litter/step2",
+      "retrofuturecore:modern/block/leaf_litter/step3",
+      "retrofuturecore:modern/block/leaf_litter/step4",
+      "retrofuturecore:modern/block/leaf_litter/step5",
+      "retrofuturecore:modern/block/leaf_litter/step6"
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.block.generic.fall"
+  },
+  "block.cactus_flower.break": {
+    "sounds": [
+      "retrofuturecore:modern/block/cactus_flower/break1",
+      "retrofuturecore:modern/block/cactus_flower/break2",
+      "retrofuturecore:modern/block/cactus_flower/break3",
+      "retrofuturecore:modern/block/cactus_flower/break4",
+      "retrofuturecore:modern/block/cactus_flower/break5"
+    ],
+    "subtitle": "subtitles.block.generic.break"
+  },
+  "block.cactus_flower.place": {
+    "sounds": [
+      "retrofuturecore:modern/block/cactus_flower/place1",
+      "retrofuturecore:modern/block/cactus_flower/place2",
+      "retrofuturecore:modern/block/cactus_flower/place3",
+      "retrofuturecore:modern/block/cactus_flower/place4"
+    ],
+    "subtitle": "subtitles.block.generic.place"
+  },
+  "block.sweet_berry_bush.break": {
+    "sounds": [
+      {
+        "name": "retrofuturetrickytrials:block/sweet_berry_bush/break1",
+        "volume": 0.8
+      },
+      {
+        "name": "retrofuturetrickytrials:block/sweet_berry_bush/break2",
+        "volume": 0.8
+      },
+      {
+        "name": "retrofuturetrickytrials:block/sweet_berry_bush/break3",
+        "volume": 0.8
+      },
+      {
+        "name": "retrofuturetrickytrials:block/sweet_berry_bush/break4",
+        "volume": 0.8
+      }
+    ],
+    "subtitle": "subtitles.block.generic.break"
+  },
+  "block.sweet_berry_bush.place": {
+    "sounds": [
+      {
+        "name": "retrofuturetrickytrials:block/sweet_berry_bush/place1",
+        "volume": 0.8
+      },
+      {
+        "name": "retrofuturetrickytrials:block/sweet_berry_bush/place2",
+        "volume": 0.8
+      },
+      {
+        "name": "retrofuturetrickytrials:block/sweet_berry_bush/place3",
+        "volume": 0.8
+      },
+      {
+        "name": "retrofuturetrickytrials:block/sweet_berry_bush/place4",
+        "volume": 0.8
+      },
+      {
+        "name": "retrofuturetrickytrials:block/sweet_berry_bush/place5",
+        "volume": 0.8
+      },
+      {
+        "name": "retrofuturetrickytrials:block/sweet_berry_bush/place6",
+        "volume": 0.8
+      }
+    ],
+    "subtitle": "subtitles.block.generic.place"
+  },
+  "block.firefly_bush.idle": {
+    "sounds": [
+      {
+        "name": "retrofuturetrickytrials:block/firefly_bush/firefly_bush1",
+        "volume": 4.0
+      },
+      {
+        "name": "retrofuturetrickytrials:block/firefly_bush/firefly_bush2",
+        "volume": 4.0
+      },
+      {
+        "name": "retrofuturetrickytrials:block/firefly_bush/firefly_bush3",
+        "volume": 4.0
+      },
+      {
+        "name": "retrofuturetrickytrials:block/firefly_bush/firefly_bush4",
+        "volume": 4.0
+      },
+      {
+        "name": "retrofuturetrickytrials:block/firefly_bush/firefly_bush5",
+        "volume": 4.0
+      },
+      {
+        "name": "retrofuturetrickytrials:block/firefly_bush/firefly_bush6",
+        "volume": 4.0
+      },
+      {
+        "name": "retrofuturetrickytrials:block/firefly_bush/firefly_bush7",
+        "volume": 4.0,
+        "weight": 2
+      },
+      {
+        "name": "retrofuturetrickytrials:block/firefly_bush/firefly_bush8",
+        "volume": 4.0,
+        "weight": 2
+      },
+      {
+        "name": "retrofuturetrickytrials:block/firefly_bush/firefly_bush9",
+        "volume": 4.0,
+        "weight": 2
+      },
+      {
+        "name": "retrofuturetrickytrials:block/firefly_bush/firefly_bush10",
+        "volume": 4.0,
+        "weight": 2
+      },
+      {
+        "name": "retrofuturetrickytrials:block/firefly_bush/firefly_bush11",
+        "volume": 4.0
+      }
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.block.firefly_bush.idle"
+  },
+  "block.deadbush.idle": {
+    "sounds": [
+      {
+        "name": "retrofuturetrickytrials:block/deadbush/sandblock_version/bushrustle1",
+        "volume": 4.0
+      },
+      {
+        "name": "retrofuturetrickytrials:block/deadbush/sandblock_version/bushrustle2",
+        "volume": 4.0
+      },
+      {
+        "name": "retrofuturetrickytrials:block/deadbush/sandblock_version/bushrustle3",
+        "volume": 4.0
+      },
+      {
+        "name": "retrofuturetrickytrials:block/deadbush/sandblock_version/creakysand1",
+        "volume": 4.0
+      },
+      {
+        "name": "retrofuturetrickytrials:block/deadbush/sandblock_version/crickets",
+        "volume": 4.0,
+        "weight": 3
+      },
+      {
+        "name": "retrofuturetrickytrials:block/deadbush/sandblock_version/howlingwind1",
+        "volume": 4.0
+      },
+      {
+        "name": "retrofuturetrickytrials:block/deadbush/sandblock_version/insect1",
+        "volume": 4.0
+      },
+      {
+        "name": "retrofuturetrickytrials:block/deadbush/sandblock_version/leaves",
+        "volume": 4.0
+      },
+      {
+        "name": "retrofuturetrickytrials:block/deadbush/sandblock_version/movingsand1",
+        "volume": 4.0,
+        "weight": 2
+      },
+      {
+        "name": "retrofuturetrickytrials:block/deadbush/sandblock_version/movingsand2",
+        "volume": 4.0,
+        "weight": 2
+      },
+      {
+        "name": "retrofuturetrickytrials:block/deadbush/sandblock_version/movingsand3",
+        "volume": 4.0,
+        "weight": 2
+      }
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.block.deadbush.idle"
+  },
+  "block.dry_grass.ambient": {
+    "sounds": [
+      "retrofuturetrickytrials:block/dry_grass/wind1",
+      "retrofuturetrickytrials:block/dry_grass/wind2",
+      "retrofuturetrickytrials:block/dry_grass/wind3",
+      "retrofuturetrickytrials:block/dry_grass/wind4",
+      "retrofuturetrickytrials:block/dry_grass/wind5",
+      "retrofuturetrickytrials:block/dry_grass/wind6",
+      "retrofuturetrickytrials:block/dry_grass/wind7",
+      "retrofuturetrickytrials:block/dry_grass/wind8",
+      "retrofuturetrickytrials:block/dry_grass/wind9",
+      "retrofuturetrickytrials:block/dry_grass/wind10",
+      "retrofuturetrickytrials:block/dry_grass/wind11",
+      "retrofuturetrickytrials:block/dry_grass/wind12"
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.block.dry_grass.ambient"
+  },
+  "block.sand.idle": {
+    "sounds": [
+      {
+        "name": "retrofuturetrickytrials:block/sand/sand1",
+        "volume": 4.0,
+        "weight": 2
+      },
+      {
+        "name": "retrofuturetrickytrials:block/sand/sand2",
+        "volume": 4.0,
+        "weight": 2
+      },
+      {
+        "name": "retrofuturetrickytrials:block/sand/sand3",
+        "volume": 4.0,
+        "weight": 2
+      },
+      {
+        "name": "retrofuturetrickytrials:block/sand/sand4",
+        "volume": 4.0
+      },
+      {
+        "name": "retrofuturetrickytrials:block/sand/sand5",
+        "volume": 4.0,
+        "weight": 2
+      },
+      {
+        "name": "retrofuturetrickytrials:block/sand/sand6",
+        "volume": 4.0,
+        "weight": 2
+      },
+      {
+        "name": "retrofuturetrickytrials:block/sand/sand7",
+        "volume": 4.0
+      },
+      {
+        "name": "retrofuturetrickytrials:block/sand/sand8",
+        "volume": 4.0
+      },
+      {
+        "name": "retrofuturetrickytrials:block/sand/sand9",
+        "volume": 4.0
+      },
+      {
+        "name": "retrofuturetrickytrials:block/sand/sand10",
+        "volume": 4.0
+      },
+      {
+        "name": "retrofuturetrickytrials:block/sand/sand10",
+        "volume": 4.0,
+        "weight": 2
+      },
+      {
+        "name": "retrofuturetrickytrials:block/sand/sand11",
+        "volume": 4.0
+      },
+      {
+        "name": "retrofuturetrickytrials:block/sand/sand12",
+        "volume": 4.0
+      },
+      {
+        "name": "retrofuturetrickytrials:block/sand/sand12",
+        "volume": 4.0
+      },
+      {
+        "name": "retrofuturetrickytrials:block/sand/sand13",
+        "volume": 4.0
+      },
+      {
+        "name": "retrofuturetrickytrials:block/sand/sand14",
+        "volume": 4.0
+      },
+      {
+        "name": "retrofuturetrickytrials:block/sand/sand15",
+        "volume": 4.0
+      },
+      {
+        "name": "retrofuturetrickytrials:block/sand/sand16",
+        "volume": 4.0
+      },
+      {
+        "name": "retrofuturetrickytrials:block/sand/sand17",
+        "volume": 4.0
+      },
+      {
+        "name": "retrofuturetrickytrials:block/sand/sand18",
+        "volume": 4.0
+      },
+      {
+        "name": "retrofuturetrickytrials:block/sand/sand19",
+        "volume": 4.0
+      },
+      {
+        "name": "retrofuturetrickytrials:block/sand/sand20",
+        "volume": 4.0
+      },
+      {
+        "name": "retrofuturetrickytrials:block/sand/sand21",
+        "volume": 4.0
+      }
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.block.sand.idle"
+  },
+  "intentionally_empty": {
+    "sounds": []
+  },
+  "item.saddle.unequip": {
+    "sounds": [
+      "retrofuturetrickytrials:mob/horse/saddle_unequip"
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.item.saddle.unequip"
+  },
+  "item.horse_armor.unequip": {
+    "sounds": [
+      "retrofuturetrickytrials:mob/horse/armor_unequip"
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.item.horse_armor.unequip"
+  },
+  "item.llama_carpet.unequip": {
+    "sounds": [
+      "retrofuturetrickytrials:mob/llama/unequip"
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.item.llama_carpet.unequip"
+  },
+  "item.lead.tied": {
+    "sounds": [
+      "retrofuturetrickytrials:entity/leashknot/leash1",
+      "retrofuturetrickytrials:entity/leashknot/leash2",
+      "retrofuturetrickytrials:entity/leashknot/leash3"
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.item.lead.tied"
+  },
+  "item.lead.break": {
+    "sounds": [
+      "retrofuturetrickytrials:entity/leashknot/break"
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.item.lead.break"
+  },
+  "item.shears.snip": {
+    "sounds": [
+      "retrofuturetrickytrials:mob/sheep/shear"
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.item.shears.snip"
+  },
+  "block.iron.break": {
+    "sounds": [
+      "retrofuturetrickytrials:block/iron/break1",
+      "retrofuturetrickytrials:block/iron/break2",
+      "retrofuturetrickytrials:block/iron/break3",
+      "retrofuturetrickytrials:block/iron/break4",
+      "retrofuturetrickytrials:block/iron/break5",
+      "retrofuturetrickytrials:block/iron/break6",
+      "retrofuturetrickytrials:block/iron/break7",
+      "retrofuturetrickytrials:block/iron/break8"
+    ],
+    "subtitle": "subtitles.block.generic.break"
+  },
+  "block.iron.step": {
+    "sounds": [
+      "retrofuturetrickytrials:block/iron/step1",
+      "retrofuturetrickytrials:block/iron/step2",
+      "retrofuturetrickytrials:block/iron/step3",
+      "retrofuturetrickytrials:block/iron/step4"
+    ],
+    "subtitle": "subtitles.block.generic.footsteps"
+  },
+  "block.iron.place": {
+    "sounds": [
+      "retrofuturetrickytrials:block/iron/break1",
+      "retrofuturetrickytrials:block/iron/break2",
+      "retrofuturetrickytrials:block/iron/break3",
+      "retrofuturetrickytrials:block/iron/break4",
+      "retrofuturetrickytrials:block/iron/break5",
+      "retrofuturetrickytrials:block/iron/break6",
+      "retrofuturetrickytrials:block/iron/break7",
+      "retrofuturetrickytrials:block/iron/break8"
+    ],
+    "subtitle": "subtitles.block.generic.place"
+  },
+  "block.iron.hit": {
+    "sounds": [
+      "retrofuturetrickytrials:block/iron/step1",
+      "retrofuturetrickytrials:block/iron/step2",
+      "retrofuturetrickytrials:block/iron/step3",
+      "retrofuturetrickytrials:block/iron/step4"
+    ],
+    "subtitle": "subtitles.block.generic.hit"
+  },
+  "block.iron.fall": {
+    "sounds": [
+      "retrofuturetrickytrials:block/iron/step1",
+      "retrofuturetrickytrials:block/iron/step2",
+      "retrofuturetrickytrials:block/iron/step3",
+      "retrofuturetrickytrials:block/iron/step4"
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.block.generic.fall"
+  },
+  "entity.wolf_puglin.ambient": {
+    "sounds": [
+      "retrofuturetrickytrials:mob/wolf/puglin/bark1",
+      "retrofuturetrickytrials:mob/wolf/puglin/bark2",
+      "retrofuturetrickytrials:mob/wolf/puglin/bark3"
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.entity.wolf.bark"
+  },
+  "entity.wolf_puglin.death": {
+    "sounds": [
+      "retrofuturetrickytrials:mob/wolf/puglin/death"
+    ],
+    "subtitle": "subtitles.entity.wolf.death"
+  },
+  "entity.wolf_puglin.growl": {
+    "sounds": [
+      "retrofuturetrickytrials:mob/wolf/puglin/growl1",
+      "retrofuturetrickytrials:mob/wolf/puglin/growl2",
+      "retrofuturetrickytrials:mob/wolf/puglin/growl3"
+    ],
+    "subtitle": "subtitles.entity.wolf.growl"
+  },
+  "entity.wolf_puglin.hurt": {
+    "sounds": [
+      "retrofuturetrickytrials:mob/wolf/puglin/hurt1",
+      "retrofuturetrickytrials:mob/wolf/puglin/hurt2",
+      "retrofuturetrickytrials:mob/wolf/puglin/hurt3"
+    ],
+    "subtitle": "subtitles.entity.wolf.hurt"
+  },
+  "entity.wolf_puglin.pant": {
+    "sounds": [
+      "retrofuturetrickytrials:mob/wolf/puglin/panting"
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.entity.wolf.pant"
+  },
+  "entity.wolf_puglin.whine": {
+    "sounds": [
+      "retrofuturetrickytrials:mob/wolf/puglin/whine"
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.entity.wolf.whine"
+  },
+  "entity.wolf_sad.ambient": {
+    "sounds": [
+      "retrofuturetrickytrials:mob/wolf/sad/bark1",
+      "retrofuturetrickytrials:mob/wolf/sad/bark2",
+      "retrofuturetrickytrials:mob/wolf/sad/bark3"
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.entity.wolf.bark"
+  },
+  "entity.wolf_sad.death": {
+    "sounds": [
+      "retrofuturetrickytrials:mob/wolf/sad/death"
+    ],
+    "subtitle": "subtitles.entity.wolf.death"
+  },
+  "entity.wolf_sad.growl": {
+    "sounds": [
+      "retrofuturetrickytrials:mob/wolf/sad/growl1",
+      "retrofuturetrickytrials:mob/wolf/sad/growl2",
+      "retrofuturetrickytrials:mob/wolf/sad/growl3"
+    ],
+    "subtitle": "subtitles.entity.wolf.growl"
+  },
+  "entity.wolf_sad.hurt": {
+    "sounds": [
+      "retrofuturetrickytrials:mob/wolf/sad/hurt1",
+      "retrofuturetrickytrials:mob/wolf/sad/hurt2",
+      "retrofuturetrickytrials:mob/wolf/sad/hurt3"
+    ],
+    "subtitle": "subtitles.entity.wolf.hurt"
+  },
+  "entity.wolf_sad.pant": {
+    "sounds": [
+      "retrofuturetrickytrials:mob/wolf/sad/panting"
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.entity.wolf.pant"
+  },
+  "entity.wolf_sad.whine": {
+    "sounds": [
+      "retrofuturetrickytrials:mob/wolf/sad/whine"
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.entity.wolf.whine"
+  },
+  "entity.wolf_angry.ambient": {
+    "sounds": [
+      "retrofuturetrickytrials:mob/wolf/angry/bark1",
+      "retrofuturetrickytrials:mob/wolf/angry/bark2",
+      "retrofuturetrickytrials:mob/wolf/angry/bark3"
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.entity.wolf.bark"
+  },
+  "entity.wolf_angry.death": {
+    "sounds": [
+      "retrofuturetrickytrials:mob/wolf/angry/death"
+    ],
+    "subtitle": "subtitles.entity.wolf.death"
+  },
+  "entity.wolf_angry.growl": {
+    "sounds": [
+      "retrofuturetrickytrials:mob/wolf/angry/growl1",
+      "retrofuturetrickytrials:mob/wolf/angry/growl2",
+      "retrofuturetrickytrials:mob/wolf/angry/growl3"
+    ],
+    "subtitle": "subtitles.entity.wolf.growl"
+  },
+  "entity.wolf_angry.hurt": {
+    "sounds": [
+      "retrofuturetrickytrials:mob/wolf/angry/hurt1",
+      "retrofuturetrickytrials:mob/wolf/angry/hurt2",
+      "retrofuturetrickytrials:mob/wolf/angry/hurt3"
+    ],
+    "subtitle": "subtitles.entity.wolf.hurt"
+  },
+  "entity.wolf_angry.pant": {
+    "sounds": [
+      "retrofuturetrickytrials:mob/wolf/angry/panting"
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.entity.wolf.pant"
+  },
+  "entity.wolf_angry.whine": {
+    "sounds": [
+      "retrofuturetrickytrials:mob/wolf/angry/whine"
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.entity.wolf.whine"
+  },
+  "entity.wolf_grumpy.ambient": {
+    "sounds": [
+      "retrofuturetrickytrials:mob/wolf/grumpy/bark1",
+      "retrofuturetrickytrials:mob/wolf/grumpy/bark2",
+      "retrofuturetrickytrials:mob/wolf/grumpy/bark3"
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.entity.wolf.bark"
+  },
+  "entity.wolf_grumpy.death": {
+    "sounds": [
+      "retrofuturetrickytrials:mob/wolf/grumpy/death"
+    ],
+    "subtitle": "subtitles.entity.wolf.death"
+  },
+  "entity.wolf_grumpy.growl": {
+    "sounds": [
+      "retrofuturetrickytrials:mob/wolf/grumpy/growl1",
+      "retrofuturetrickytrials:mob/wolf/grumpy/growl2",
+      "retrofuturetrickytrials:mob/wolf/grumpy/growl3"
+    ],
+    "subtitle": "subtitles.entity.wolf.growl"
+  },
+  "entity.wolf_grumpy.hurt": {
+    "sounds": [
+      "retrofuturetrickytrials:mob/wolf/grumpy/hurt1",
+      "retrofuturetrickytrials:mob/wolf/grumpy/hurt2",
+      "retrofuturetrickytrials:mob/wolf/grumpy/hurt3"
+    ],
+    "subtitle": "subtitles.entity.wolf.hurt"
+  },
+  "entity.wolf_grumpy.pant": {
+    "sounds": [
+      "retrofuturetrickytrials:mob/wolf/grumpy/panting"
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.entity.wolf.pant"
+  },
+  "entity.wolf_grumpy.whine": {
+    "sounds": [
+      "retrofuturetrickytrials:mob/wolf/grumpy/whine"
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.entity.wolf.whine"
+  },
+  "entity.wolf_big.ambient": {
+    "sounds": [
+      "retrofuturetrickytrials:mob/wolf/big/bark1",
+      "retrofuturetrickytrials:mob/wolf/big/bark2",
+      "retrofuturetrickytrials:mob/wolf/big/bark3"
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.entity.wolf.bark"
+  },
+  "entity.wolf_big.death": {
+    "sounds": [
+      "retrofuturetrickytrials:mob/wolf/big/death"
+    ],
+    "subtitle": "subtitles.entity.wolf.death"
+  },
+  "entity.wolf_big.growl": {
+    "sounds": [
+      "retrofuturetrickytrials:mob/wolf/big/growl1",
+      "retrofuturetrickytrials:mob/wolf/big/growl2",
+      "retrofuturetrickytrials:mob/wolf/big/growl3"
+    ],
+    "subtitle": "subtitles.entity.wolf.growl"
+  },
+  "entity.wolf_big.hurt": {
+    "sounds": [
+      "retrofuturetrickytrials:mob/wolf/big/hurt1",
+      "retrofuturetrickytrials:mob/wolf/big/hurt2",
+      "retrofuturetrickytrials:mob/wolf/big/hurt3"
+    ],
+    "subtitle": "subtitles.entity.wolf.hurt"
+  },
+  "entity.wolf_big.pant": {
+    "sounds": [
+      "retrofuturetrickytrials:mob/wolf/big/panting"
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.entity.wolf.pant"
+  },
+  "entity.wolf_big.whine": {
+    "sounds": [
+      "retrofuturetrickytrials:mob/wolf/big/whine"
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.entity.wolf.whine"
+  },
+  "entity.wolf_cute.ambient": {
+    "sounds": [
+      "retrofuturetrickytrials:mob/wolf/cute/bark1",
+      "retrofuturetrickytrials:mob/wolf/cute/bark2",
+      "retrofuturetrickytrials:mob/wolf/cute/bark3"
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.entity.wolf.bark"
+  },
+  "entity.wolf_cute.death": {
+    "sounds": [
+      "retrofuturetrickytrials:mob/wolf/cute/death"
+    ],
+    "subtitle": "subtitles.entity.wolf.death"
+  },
+  "entity.wolf_cute.growl": {
+    "sounds": [
+      "retrofuturetrickytrials:mob/wolf/cute/growl1",
+      "retrofuturetrickytrials:mob/wolf/cute/growl2",
+      "retrofuturetrickytrials:mob/wolf/cute/growl3"
+    ],
+    "subtitle": "subtitles.entity.wolf.growl"
+  },
+  "entity.wolf_cute.hurt": {
+    "sounds": [
+      "retrofuturetrickytrials:mob/wolf/cute/hurt1",
+      "retrofuturetrickytrials:mob/wolf/cute/hurt2",
+      "retrofuturetrickytrials:mob/wolf/cute/hurt3"
+    ],
+    "subtitle": "subtitles.entity.wolf.hurt"
+  },
+  "entity.wolf_cute.pant": {
+    "sounds": [
+      "retrofuturetrickytrials:mob/wolf/cute/panting"
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.entity.wolf.pant"
+  },
+  "entity.wolf_cute.whine": {
+    "sounds": [
+      "retrofuturetrickytrials:mob/wolf/cute/whine"
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.entity.wolf.whine"
+  },
+  "entity.happy_ghast.ambient": {
+    "sounds": [
+      "retrofuturetrickytrials:mob/happy_ghast/ambient1",
+      {
+        "name": "retrofuturetrickytrials:mob/happy_ghast/ambient2",
+        "weight": 3
+      },
+      {
+        "name": "retrofuturetrickytrials:mob/happy_ghast/ambient3",
+        "weight": 2
+      },
+      "retrofuturetrickytrials:mob/happy_ghast/ambient4",
+      {
+        "name": "retrofuturetrickytrials:mob/happy_ghast/ambient5",
+        "weight": 2
+      },
+      "retrofuturetrickytrials:mob/happy_ghast/ambient6",
+      {
+        "name": "retrofuturetrickytrials:mob/happy_ghast/ambient7",
+        "weight": 2
+      },
+      "retrofuturetrickytrials:mob/happy_ghast/ambient8",
+      "retrofuturetrickytrials:mob/happy_ghast/ambient9",
+      "retrofuturetrickytrials:mob/happy_ghast/ambient10",
+      "retrofuturetrickytrials:mob/happy_ghast/ambient11",
+      {
+        "name": "retrofuturetrickytrials:mob/happy_ghast/ambient12",
+        "weight": 2
+      },
+      {
+        "name": "retrofuturetrickytrials:mob/happy_ghast/ambient13",
+        "weight": 2
+      },
+      "retrofuturetrickytrials:mob/happy_ghast/ambient14"
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.entity.happy_ghast.ambient"
+  },
+  "entity.happy_ghast.death": {
+    "sounds": [
+      "retrofuturetrickytrials:mob/happy_ghast/death"
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.entity.happy_ghast.death"
+  },
+  "entity.happy_ghast.hurt": {
+    "sounds": [
+      "retrofuturetrickytrials:mob/happy_ghast/hurt1",
+      "retrofuturetrickytrials:mob/happy_ghast/hurt2",
+      "retrofuturetrickytrials:mob/happy_ghast/hurt3",
+      "retrofuturetrickytrials:mob/happy_ghast/hurt4",
+      "retrofuturetrickytrials:mob/happy_ghast/hurt5",
+      "retrofuturetrickytrials:mob/happy_ghast/hurt6"
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.entity.happy_ghast.hurt"
+  },
+  "entity.happy_ghast.riding": {
+    "sounds": [
+      "retrofuturetrickytrials:mob/happy_ghast/ghast_ride"
+    ]
+  },
+  "entity.happy_ghast.equip": {
+    "sounds": [
+      "retrofuturetrickytrials:mob/happy_ghast/harness_equip"
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.entity.happy_ghast.equip"
+  },
+  "entity.happy_ghast.unequip": {
+    "sounds": [
+      "retrofuturetrickytrials:mob/happy_ghast/harness_unequip"
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.entity.happy_ghast.unequip"
+  },
+  "entity.happy_ghast.harness_goggles_down": {
+    "sounds": [
+      "retrofuturetrickytrials:mob/happy_ghast/goggles_down"
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.entity.happy_ghast.harness_goggles_down"
+  },
+  "entity.happy_ghast.harness_goggles_up": {
+    "sounds": [
+      "retrofuturetrickytrials:mob/happy_ghast/goggles_up"
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.entity.happy_ghast.harness_goggles_up"
+  },
+  "entity.ghastling.ambient": {
+    "sounds": [
+      "retrofuturetrickytrials:mob/ghastling/ghastling1",
+      "retrofuturetrickytrials:mob/ghastling/ghastling2",
+      "retrofuturetrickytrials:mob/ghastling/ghastling3",
+      "retrofuturetrickytrials:mob/ghastling/ghastling4",
+      "retrofuturetrickytrials:mob/ghastling/ghastling5",
+      "retrofuturetrickytrials:mob/ghastling/ghastling6",
+      "retrofuturetrickytrials:mob/ghastling/ghastling7"
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.entity.ghastling.ambient"
+  },
+  "entity.ghastling.death": {
+    "sounds": [
+      "retrofuturetrickytrials:mob/ghastling/death"
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.entity.ghastling.death"
+  },
+  "entity.ghastling.hurt": {
+    "sounds": [
+      "retrofuturetrickytrials:mob/ghastling/hurt1",
+      "retrofuturetrickytrials:mob/ghastling/hurt2",
+      "retrofuturetrickytrials:mob/ghastling/hurt3",
+      "retrofuturetrickytrials:mob/ghastling/hurt4",
+      "retrofuturetrickytrials:mob/ghastling/hurt5"
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.entity.ghastling.hurt"
+  },
+  "entity.ghastling.spawn": {
+    "sounds": [
+      "retrofuturetrickytrials:mob/ghastling/spawn"
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.entity.ghastling.spawn"
+  },
+  "block.dried_ghast.ambient": {
+    "sounds": [
+      "retrofuturetrickytrials:block/dried_ghast/ambient1",
+      "retrofuturetrickytrials:block/dried_ghast/ambient2",
+      "retrofuturetrickytrials:block/dried_ghast/ambient3",
+      "retrofuturetrickytrials:block/dried_ghast/ambient4"
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.block.dried_ghast.ambient"
+  },
+  "block.dried_ghast.ambient_water": {
+    "sounds": [
+      "retrofuturetrickytrials:block/dried_ghast/ambient_water1",
+      "retrofuturetrickytrials:block/dried_ghast/ambient_water2"
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.block.dried_ghast.ambient_water"
+  },
+  "block.dried_ghast.break": {
+    "sounds": [
+      "retrofuturetrickytrials:block/dried_ghast/break"
+    ],
+    "subtitle": "subtitles.block.generic.break"
+  },
+  "block.dried_ghast.fall": {
+    "sounds": [
+      "retrofuturetrickytrials:block/dried_ghast/step1",
+      "retrofuturetrickytrials:block/dried_ghast/step2",
+      "retrofuturetrickytrials:block/dried_ghast/step3",
+      "retrofuturetrickytrials:block/dried_ghast/step4",
+      "retrofuturetrickytrials:block/dried_ghast/step5",
+      "retrofuturetrickytrials:block/dried_ghast/step6"
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.block.generic.fall"
+  },
+  "block.dried_ghast.place": {
+    "sounds": [
+      "retrofuturetrickytrials:block/dried_ghast/place1",
+      "retrofuturetrickytrials:block/dried_ghast/place2",
+      "retrofuturetrickytrials:block/dried_ghast/place3",
+      "retrofuturetrickytrials:block/dried_ghast/place4",
+      "retrofuturetrickytrials:block/dried_ghast/place5",
+      "retrofuturetrickytrials:block/dried_ghast/place6"
+    ],
+    "subtitle": "subtitles.block.generic.place"
+  },
+  "block.dried_ghast.place_in_water": {
+    "sounds": [
+      "retrofuturetrickytrials:block/dried_ghast/placeinwater"
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.block.dried_ghast.place_in_water"
+  },
+  "block.dried_ghast.step": {
+    "sounds": [
+      "retrofuturetrickytrials:block/dried_ghast/step1",
+      "retrofuturetrickytrials:block/dried_ghast/step2",
+      "retrofuturetrickytrials:block/dried_ghast/step3",
+      "retrofuturetrickytrials:block/dried_ghast/step4",
+      "retrofuturetrickytrials:block/dried_ghast/step5",
+      "retrofuturetrickytrials:block/dried_ghast/step6"
+    ],
+    "subtitle": "subtitles.block.generic.footsteps"
+  },
+  "block.dried_ghast.transition": {
+    "sounds": [
+      "retrofuturetrickytrials:block/dried_ghast/transition"
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.block.dried_ghast.transition"
+  },
+  "item.armor.equip_copper": {
+    "sounds": [
+      "retrofuturetrickytrials:item/armor/equip_copper1",
+      "retrofuturetrickytrials:item/armor/equip_copper2",
+      "retrofuturetrickytrials:item/armor/equip_copper3",
+      "retrofuturetrickytrials:item/armor/equip_copper4",
+      "retrofuturetrickytrials:item/armor/equip_copper5",
+      "retrofuturetrickytrials:item/armor/equip_copper6"
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.item.armor.equip_copper"
+  },
+  "block.chain.break": {
+    "sounds": [
+      {
+        "name": "retrofuturecore:modern/block/chain/break1",
+        "volume": 0.5
+      },
+      {
+        "name": "retrofuturecore:modern/block/chain/break2",
+        "volume": 0.5
+      },
+      {
+        "name": "retrofuturecore:modern/block/chain/break3",
+        "volume": 0.5
+      },
+      {
+        "name": "retrofuturecore:modern/block/chain/break4",
+        "volume": 0.5
+      }
+    ],
+    "subtitle": "subtitles.block.generic.break"
+  },
+  "block.lantern.break": {
+    "sounds": [
+      "retrofuturecore:modern/block/lantern/break1",
+      "retrofuturecore:modern/block/lantern/break2",
+      "retrofuturecore:modern/block/lantern/break3",
+      "retrofuturecore:modern/block/lantern/break4",
+      "retrofuturecore:modern/block/lantern/break5",
+      "retrofuturecore:modern/block/lantern/break6"
+    ],
+    "subtitle": "subtitles.block.generic.break"
+  },
+  "block.chain.step": {
+    "sounds": [
+      "retrofuturecore:modern/block/chain/step1",
+      "retrofuturecore:modern/block/chain/step2",
+      "retrofuturecore:modern/block/chain/step3",
+      "retrofuturecore:modern/block/chain/step4",
+      "retrofuturecore:modern/block/chain/step5",
+      "retrofuturecore:modern/block/chain/step6"
+    ],
+    "subtitle": "subtitles.block.generic.footsteps"
+  },
+  "block.lantern.step": {
+    "sounds": [
+      "retrofuturecore:modern/block/lantern/break1",
+      "retrofuturecore:modern/block/lantern/break2",
+      "retrofuturecore:modern/block/lantern/break3",
+      "retrofuturecore:modern/block/lantern/break4",
+      "retrofuturecore:modern/block/lantern/break5",
+      "retrofuturecore:modern/block/lantern/break6"
+    ],
+    "subtitle": "subtitles.block.generic.footsteps"
+  },
+  "block.chain.place": {
+    "sounds": [
+      {
+        "name": "retrofuturecore:modern/block/chain/break1",
+        "volume": 0.5
+      },
+      {
+        "name": "retrofuturecore:modern/block/chain/break2",
+        "volume": 0.5
+      },
+      {
+        "name": "retrofuturecore:modern/block/chain/break3",
+        "volume": 0.5
+      },
+      {
+        "name": "retrofuturecore:modern/block/chain/break4",
+        "volume": 0.5
+      }
+    ],
+    "subtitle": "subtitles.block.generic.place"
+  },
+  "block.lantern.place": {
+    "sounds": [
+      {
+        "name": "retrofuturecore:modern/block/lantern/place1",
+        "pitch": 1.1
+      },
+      {
+        "name": "retrofuturecore:modern/block/lantern/place2",
+        "pitch": 1.1
+      },
+      {
+        "name": "retrofuturecore:modern/block/lantern/place3",
+        "pitch": 1.1
+      },
+      {
+        "name": "retrofuturecore:modern/block/lantern/place4",
+        "pitch": 1.1
+      },
+      {
+        "name": "retrofuturecore:modern/block/lantern/place5",
+        "pitch": 1.1
+      },
+      {
+        "name": "retrofuturecore:modern/block/lantern/place6",
+        "pitch": 1.1
+      }
+    ],
+    "subtitle": "subtitles.block.generic.place"
+  },
+  "block.chain.hit": {
+    "sounds": [
+      {
+        "name": "retrofuturecore:modern/block/chain/step1",
+        "volume": 0.8
+      },
+      {
+        "name": "retrofuturecore:modern/block/chain/step2",
+        "volume": 0.8
+      },
+      {
+        "name": "retrofuturecore:modern/block/chain/step3",
+        "volume": 0.8
+      },
+      {
+        "name": "retrofuturecore:modern/block/chain/step4",
+        "volume": 0.8
+      },
+      {
+        "name": "retrofuturecore:modern/block/chain/step5",
+        "volume": 0.8
+      },
+      {
+        "name": "retrofuturecore:modern/block/chain/step6",
+        "volume": 0.8
+      }
+    ],
+    "subtitle": "subtitles.block.generic.hit"
+  },
+  "block.lantern.hit": {
+    "sounds": [
+      "retrofuturecore:modern/block/lantern/place1",
+      "retrofuturecore:modern/block/lantern/place2",
+      "retrofuturecore:modern/block/lantern/place3",
+      "retrofuturecore:modern/block/lantern/place4",
+      "retrofuturecore:modern/block/lantern/place5",
+      "retrofuturecore:modern/block/lantern/place6"
+    ],
+    "subtitle": "subtitles.block.generic.hit"
+  },
+  "block.chain.fall": {
+    "sounds": [
+      "retrofuturecore:modern/block/chain/step1",
+      "retrofuturecore:modern/block/chain/step2",
+      "retrofuturecore:modern/block/chain/step3",
+      "retrofuturecore:modern/block/chain/step4",
+      "retrofuturecore:modern/block/chain/step5",
+      "retrofuturecore:modern/block/chain/step6"
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.block.generic.fall"
+  },
+  "block.lantern.fall": {
+    "sounds": [
+      "retrofuturecore:modern/block/lantern/break1",
+      "retrofuturecore:modern/block/lantern/break2",
+      "retrofuturecore:modern/block/lantern/break3",
+      "retrofuturecore:modern/block/lantern/break4",
+      "retrofuturecore:modern/block/lantern/break5",
+      "retrofuturecore:modern/block/lantern/break6"
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.block.generic.fall"
+  },
+  "block.shelf.activate": {
+    "sounds": [
+      "retrofuturetrickytrials:block/shelf/activate1",
+      "retrofuturetrickytrials:block/shelf/activate2",
+      "retrofuturetrickytrials:block/shelf/activate3"
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.block.shelf.activate"
+  },
+  "block.shelf.deactivate": {
+    "sounds": [
+      "retrofuturetrickytrials:block/shelf/deactivate1",
+      "retrofuturetrickytrials:block/shelf/deactivate2",
+      "retrofuturetrickytrials:block/shelf/deactivate3"
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.block.shelf.deactivate"
+  },
+  "block.shelf.multi_swap": {
+    "sounds": [
+      "retrofuturetrickytrials:block/shelf/multi_swap1",
+      "retrofuturetrickytrials:block/shelf/multi_swap2",
+      "retrofuturetrickytrials:block/shelf/multi_swap3"
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.block.shelf.multi_swap"
+  },
+  "block.shelf.place_item": {
+    "sounds": [
+      "retrofuturecore:modern/block/shelf/place_item1",
+      "retrofuturecore:modern/block/shelf/place_item2",
+      "retrofuturecore:modern/block/shelf/place_item3",
+      "retrofuturecore:modern/block/shelf/place_item4"
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.block.shelf.place_item"
+  },
+  "block.shelf.single_swap": {
+    "sounds": [
+      "retrofuturecore:modern/block/shelf/single_swap1",
+      "retrofuturecore:modern/block/shelf/single_swap2",
+      "retrofuturecore:modern/block/shelf/single_swap3",
+      "retrofuturecore:modern/block/shelf/single_swap4"
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.block.shelf.single_swap"
+  },
+  "block.shelf.take_item": {
+    "sounds": [
+      "retrofuturecore:modern/block/shelf/single_swap1",
+      "retrofuturecore:modern/block/shelf/single_swap2",
+      "retrofuturecore:modern/block/shelf/single_swap3",
+      "retrofuturecore:modern/block/shelf/single_swap4"
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.block.shelf.take_item"
+  },
+  "block.shelf.break": {
+    "sounds": [
+      "retrofuturecore:modern/block/chiseled_bookshelf/break1",
+      "retrofuturecore:modern/block/chiseled_bookshelf/break2",
+      "retrofuturecore:modern/block/chiseled_bookshelf/break3",
+      "retrofuturecore:modern/block/chiseled_bookshelf/break4",
+      "retrofuturecore:modern/block/chiseled_bookshelf/break5",
+      "retrofuturecore:modern/block/chiseled_bookshelf/break6"
+    ],
+    "subtitle": "subtitles.block.generic.break"
+  },
+  "block.shelf.step": {
+    "sounds": [
+      "retrofuturecore:modern/block/chiseled_bookshelf/step1",
+      "retrofuturecore:modern/block/chiseled_bookshelf/step2",
+      "retrofuturecore:modern/block/chiseled_bookshelf/step3",
+      "retrofuturecore:modern/block/chiseled_bookshelf/step4",
+      "retrofuturecore:modern/block/chiseled_bookshelf/step5"
+    ],
+    "subtitle": "subtitles.block.generic.footsteps"
+  },
+  "block.shelf.place": {
+    "sounds": [
+      "retrofuturecore:modern/block/chiseled_bookshelf/break1",
+      "retrofuturecore:modern/block/chiseled_bookshelf/break2",
+      "retrofuturecore:modern/block/chiseled_bookshelf/break3",
+      "retrofuturecore:modern/block/chiseled_bookshelf/break4",
+      "retrofuturecore:modern/block/chiseled_bookshelf/break5",
+      "retrofuturecore:modern/block/chiseled_bookshelf/break6"
+    ],
+    "subtitle": "subtitles.block.generic.place"
+  },
+  "block.shelf.hit": {
+    "sounds": [
+      "retrofuturecore:modern/block/chiseled_bookshelf/step1",
+      "retrofuturecore:modern/block/chiseled_bookshelf/step2",
+      "retrofuturecore:modern/block/chiseled_bookshelf/step3",
+      "retrofuturecore:modern/block/chiseled_bookshelf/step4",
+      "retrofuturecore:modern/block/chiseled_bookshelf/step5"
+    ],
+    "subtitle": "subtitles.block.generic.hit"
+  },
+  "block.shelf.fall": {
+    "sounds": [
+      "retrofuturecore:modern/block/chiseled_bookshelf/step1",
+      "retrofuturecore:modern/block/chiseled_bookshelf/step2",
+      "retrofuturecore:modern/block/chiseled_bookshelf/step3",
+      "retrofuturecore:modern/block/chiseled_bookshelf/step4",
+      "retrofuturecore:modern/block/chiseled_bookshelf/step5"
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.block.generic.fall"
+  },
+  "entity.copper_golem.death": {
+    "sounds": [
+      "retrofuturetrickytrials:mob/coppergolem/regular/death"
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.entity.copper_golem.death"
+  },
+  "entity.copper_golem.hurt": {
+    "sounds": [
+      "retrofuturetrickytrials:mob/coppergolem/regular/hurt1",
+      "retrofuturetrickytrials:mob/coppergolem/regular/hurt2",
+      "retrofuturetrickytrials:mob/coppergolem/regular/hurt3",
+      "retrofuturetrickytrials:mob/coppergolem/regular/hurt4"
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.entity.copper_golem.hurt"
+  },
+  "entity.copper_golem.item_drop": {
+    "sounds": [
+      {
+        "attenuation_distance": 12,
+        "name": "retrofuturetrickytrials:mob/coppergolem/item_drop"
+      }
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.entity.copper_golem.item_drop"
+  },
+  "entity.copper_golem.item_no_drop": {
+    "sounds": [
+      {
+        "attenuation_distance": 12,
+        "name": "retrofuturetrickytrials:mob/coppergolem/item_no_drop"
+      }
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.entity.copper_golem.item_no_drop"
+  },
+  "entity.copper_golem.no_item_get": {
+    "sounds": [
+      {
+        "attenuation_distance": 12,
+        "name": "retrofuturetrickytrials:mob/coppergolem/no_item_get"
+      }
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.entity.copper_golem.no_item_get"
+  },
+  "entity.copper_golem.no_item_no_get": {
+    "sounds": [
+      {
+        "attenuation_distance": 12,
+        "name": "retrofuturetrickytrials:mob/coppergolem/no_item_no_get"
+      }
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.entity.copper_golem.no_item_no_get"
+  },
+  "entity.copper_golem.shear": {
+    "sounds": [
+      "retrofuturetrickytrials:mob/sheep/shear"
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.item.shears.shear"
+  },
+  "entity.copper_golem.spawn": {
+    "sounds": [
+      "retrofuturetrickytrials:mob/coppergolem/spawn"
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.entity.copper_golem.spawn"
+  },
+  "entity.copper_golem.spin": {
+    "sounds": [
+      {
+        "attenuation_distance": 12,
+        "name": "retrofuturetrickytrials:mob/coppergolem/regular/spin1"
+      },
+      {
+        "attenuation_distance": 12,
+        "name": "retrofuturetrickytrials:mob/coppergolem/regular/spin2"
+      },
+      {
+        "attenuation_distance": 12,
+        "name": "retrofuturetrickytrials:mob/coppergolem/regular/spin3"
+      },
+      {
+        "attenuation_distance": 12,
+        "name": "retrofuturetrickytrials:mob/coppergolem/regular/spin4"
+      },
+      {
+        "attenuation_distance": 12,
+        "name": "retrofuturetrickytrials:mob/coppergolem/regular/spin5"
+      },
+      {
+        "attenuation_distance": 12,
+        "name": "retrofuturetrickytrials:mob/coppergolem/regular/spin6"
+      },
+      {
+        "attenuation_distance": 12,
+        "name": "retrofuturetrickytrials:mob/coppergolem/regular/spin7"
+      }
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.entity.copper_golem.spin"
+  },
+  "entity.copper_golem.step": {
+    "sounds": [
+      {
+        "attenuation_distance": 12,
+        "name": "retrofuturetrickytrials:mob/coppergolem/regular/step1"
+      },
+      {
+        "attenuation_distance": 12,
+        "name": "retrofuturetrickytrials:mob/coppergolem/regular/step2"
+      },
+      {
+        "attenuation_distance": 12,
+        "name": "retrofuturetrickytrials:mob/coppergolem/regular/step3"
+      },
+      {
+        "attenuation_distance": 12,
+        "name": "retrofuturetrickytrials:mob/coppergolem/regular/step4"
+      },
+      {
+        "attenuation_distance": 12,
+        "name": "retrofuturetrickytrials:mob/coppergolem/regular/step5"
+      },
+      {
+        "attenuation_distance": 12,
+        "name": "retrofuturetrickytrials:mob/coppergolem/regular/step6"
+      },
+      {
+        "attenuation_distance": 12,
+        "name": "retrofuturetrickytrials:mob/coppergolem/regular/step7"
+      },
+      {
+        "attenuation_distance": 12,
+        "name": "retrofuturetrickytrials:mob/coppergolem/regular/step8"
+      },
+      {
+        "attenuation_distance": 12,
+        "name": "retrofuturetrickytrials:mob/coppergolem/regular/step9"
+      }
+    ],
+    "subtitle": "subtitles.block.generic.footsteps"
+  },
+  "entity.copper_golem_become_statue": {
+    "sounds": [
+      "retrofuturetrickytrials:block/copper_statue/become_statue1",
+      "retrofuturetrickytrials:block/copper_statue/become_statue2",
+      "retrofuturetrickytrials:block/copper_statue/become_statue3",
+      "retrofuturetrickytrials:block/copper_statue/become_statue4"
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.entity.copper_golem_become_statue"
+  },
+  "entity.copper_golem_weathered.death": {
+    "sounds": [
+      "retrofuturetrickytrials:mob/coppergolem/weathered/death"
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.entity.copper_golem.death"
+  },
+  "entity.copper_golem_weathered.hurt": {
+    "sounds": [
+      "retrofuturetrickytrials:mob/coppergolem/weathered/hurt1",
+      "retrofuturetrickytrials:mob/coppergolem/weathered/hurt2",
+      "retrofuturetrickytrials:mob/coppergolem/weathered/hurt3",
+      "retrofuturetrickytrials:mob/coppergolem/weathered/hurt4"
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.entity.copper_golem.hurt"
+  },
+  "entity.copper_golem_weathered.spin": {
+    "sounds": [
+      {
+        "attenuation_distance": 12,
+        "name": "retrofuturetrickytrials:mob/coppergolem/weathered/spin1"
+      },
+      {
+        "attenuation_distance": 12,
+        "name": "retrofuturetrickytrials:mob/coppergolem/weathered/spin2"
+      },
+      {
+        "attenuation_distance": 12,
+        "name": "retrofuturetrickytrials:mob/coppergolem/weathered/spin3"
+      },
+      {
+        "attenuation_distance": 12,
+        "name": "retrofuturetrickytrials:mob/coppergolem/weathered/spin4"
+      },
+      {
+        "attenuation_distance": 12,
+        "name": "retrofuturetrickytrials:mob/coppergolem/weathered/spin5"
+      },
+      {
+        "attenuation_distance": 12,
+        "name": "retrofuturetrickytrials:mob/coppergolem/weathered/spin6"
+      },
+      {
+        "attenuation_distance": 12,
+        "name": "retrofuturetrickytrials:mob/coppergolem/weathered/spin7"
+      }
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.entity.copper_golem.spin"
+  },
+  "entity.copper_golem_weathered.step": {
+    "sounds": [
+      {
+        "attenuation_distance": 12,
+        "name": "retrofuturetrickytrials:mob/coppergolem/weathered/step1"
+      },
+      {
+        "attenuation_distance": 12,
+        "name": "retrofuturetrickytrials:mob/coppergolem/weathered/step2"
+      },
+      {
+        "attenuation_distance": 12,
+        "name": "retrofuturetrickytrials:mob/coppergolem/weathered/step3"
+      },
+      {
+        "attenuation_distance": 12,
+        "name": "retrofuturetrickytrials:mob/coppergolem/weathered/step4"
+      },
+      {
+        "attenuation_distance": 12,
+        "name": "retrofuturetrickytrials:mob/coppergolem/weathered/step5"
+      },
+      {
+        "attenuation_distance": 12,
+        "name": "retrofuturetrickytrials:mob/coppergolem/weathered/step6"
+      },
+      {
+        "attenuation_distance": 12,
+        "name": "retrofuturetrickytrials:mob/coppergolem/weathered/step7"
+      },
+      {
+        "attenuation_distance": 12,
+        "name": "retrofuturetrickytrials:mob/coppergolem/weathered/step8"
+      },
+      {
+        "attenuation_distance": 12,
+        "name": "retrofuturetrickytrials:mob/coppergolem/weathered/step9"
+      }
+    ],
+    "subtitle": "subtitles.block.generic.footsteps"
+  },
+  "entity.copper_golem_oxidized.death": {
+    "sounds": [
+      "retrofuturetrickytrials:mob/coppergolem/oxidized/death"
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.entity.copper_golem.death"
+  },
+  "entity.copper_golem_oxidized.hurt": {
+    "sounds": [
+      "retrofuturetrickytrials:mob/coppergolem/oxidized/hurt1",
+      "retrofuturetrickytrials:mob/coppergolem/oxidized/hurt2",
+      "retrofuturetrickytrials:mob/coppergolem/oxidized/hurt3",
+      "retrofuturetrickytrials:mob/coppergolem/oxidized/hurt4"
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.entity.copper_golem.hurt"
+  },
+  "entity.copper_golem_oxidized.spin": {
+    "sounds": [
+      {
+        "attenuation_distance": 12,
+        "name": "retrofuturetrickytrials:mob/coppergolem/oxidized/spin1"
+      },
+      {
+        "attenuation_distance": 12,
+        "name": "retrofuturetrickytrials:mob/coppergolem/oxidized/spin2"
+      },
+      {
+        "attenuation_distance": 12,
+        "name": "retrofuturetrickytrials:mob/coppergolem/oxidized/spin3"
+      },
+      {
+        "attenuation_distance": 12,
+        "name": "retrofuturetrickytrials:mob/coppergolem/oxidized/spin4"
+      },
+      {
+        "attenuation_distance": 12,
+        "name": "retrofuturetrickytrials:mob/coppergolem/oxidized/spin5"
+      },
+      {
+        "attenuation_distance": 12,
+        "name": "retrofuturetrickytrials:mob/coppergolem/oxidized/spin6"
+      },
+      {
+        "attenuation_distance": 12,
+        "name": "retrofuturetrickytrials:mob/coppergolem/oxidized/spin7"
+      }
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.entity.copper_golem.spin"
+  },
+  "entity.copper_golem_oxidized.step": {
+    "sounds": [
+      {
+        "attenuation_distance": 12,
+        "name": "retrofuturetrickytrials:mob/coppergolem/oxidized/step1"
+      },
+      {
+        "attenuation_distance": 12,
+        "name": "retrofuturetrickytrials:mob/coppergolem/oxidized/step2"
+      },
+      {
+        "attenuation_distance": 12,
+        "name": "retrofuturetrickytrials:mob/coppergolem/oxidized/step3"
+      },
+      {
+        "attenuation_distance": 12,
+        "name": "retrofuturetrickytrials:mob/coppergolem/oxidized/step4"
+      },
+      {
+        "attenuation_distance": 12,
+        "name": "retrofuturetrickytrials:mob/coppergolem/oxidized/step5"
+      },
+      {
+        "attenuation_distance": 12,
+        "name": "retrofuturetrickytrials:mob/coppergolem/oxidized/step6"
+      },
+      {
+        "attenuation_distance": 12,
+        "name": "retrofuturetrickytrials:mob/coppergolem/oxidized/step7"
+      },
+      {
+        "attenuation_distance": 12,
+        "name": "retrofuturetrickytrials:mob/coppergolem/oxidized/step8"
+      },
+      {
+        "attenuation_distance": 12,
+        "name": "retrofuturetrickytrials:mob/coppergolem/oxidized/step9"
+      }
+    ],
+    "subtitle": "subtitles.block.generic.footsteps"
+  },
+  "block.copper_chest.open": {
+    "sounds": [
+      {
+        "attenuation_distance": 12,
+        "name": "retrofuturecore:modern/block/copper_chest/copper_chest_open1"
+      },
+      {
+        "attenuation_distance": 12,
+        "name": "retrofuturecore:modern/block/copper_chest/copper_chest_open2"
+      },
+      {
+        "attenuation_distance": 12,
+        "name": "retrofuturecore:modern/block/copper_chest/copper_chest_open3"
+      }
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.block.copper_chest.open"
+  },
+  "block.copper_chest.close": {
+    "sounds": [
+      {
+        "attenuation_distance": 12,
+        "name": "retrofuturecore:modern/block/copper_chest/copper_chest_close1"
+      },
+      {
+        "attenuation_distance": 12,
+        "name": "retrofuturecore:modern/block/copper_chest/copper_chest_close2"
+      },
+      {
+        "attenuation_distance": 12,
+        "name": "retrofuturecore:modern/block/copper_chest/copper_chest_close3"
+      }
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.block.copper_chest.close"
+  },
+  "block.copper_chest_weathered.open": {
+    "sounds": [
+      {
+        "attenuation_distance": 12,
+        "name": "retrofuturecore:modern/block/copper_chest/copper_chest_weathered_open1"
+      },
+      {
+        "attenuation_distance": 12,
+        "name": "retrofuturecore:modern/block/copper_chest/copper_chest_weathered_open2"
+      },
+      {
+        "attenuation_distance": 12,
+        "name": "retrofuturecore:modern/block/copper_chest/copper_chest_weathered_open3"
+      }
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.block.copper_chest.open"
+  },
+  "block.copper_chest_weathered.close": {
+    "sounds": [
+      {
+        "attenuation_distance": 12,
+        "name": "retrofuturecore:modern/block/copper_chest/copper_chest_weathered_close1"
+      },
+      {
+        "attenuation_distance": 12,
+        "name": "retrofuturecore:modern/block/copper_chest/copper_chest_weathered_close2"
+      },
+      {
+        "attenuation_distance": 12,
+        "name": "retrofuturecore:modern/block/copper_chest/copper_chest_weathered_close3"
+      }
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.block.copper_chest.close"
+  },
+  "block.copper_chest_oxidized.open": {
+    "sounds": [
+      {
+        "attenuation_distance": 12,
+        "name": "retrofuturecore:modern/block/copper_chest/copper_chest_oxidized_open1"
+      },
+      {
+        "attenuation_distance": 12,
+        "name": "retrofuturecore:modern/block/copper_chest/copper_chest_oxidized_open2"
+      },
+      {
+        "attenuation_distance": 12,
+        "name": "retrofuturecore:modern/block/copper_chest/copper_chest_oxidized_open3"
+      }
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.block.copper_chest.open"
+  },
+  "block.copper_chest_oxidized.close": {
+    "sounds": [
+      {
+        "attenuation_distance": 12,
+        "name": "retrofuturecore:modern/block/copper_chest/copper_chest_oxidized_close1"
+      },
+      {
+        "attenuation_distance": 12,
+        "name": "retrofuturecore:modern/block/copper_chest/copper_chest_oxidized_close2"
+      },
+      {
+        "attenuation_distance": 12,
+        "name": "retrofuturecore:modern/block/copper_chest/copper_chest_oxidized_close3"
+      }
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.block.copper_chest.close"
+  },
+  "block.copper_golem_statue.break": {
+    "sounds": [
+      "retrofuturetrickytrials:block/copper_statue/break1",
+      "retrofuturetrickytrials:block/copper_statue/break2",
+      "retrofuturetrickytrials:block/copper_statue/break3"
+    ],
+    "subtitle": "subtitles.block.generic.break"
+  },
+  "block.copper_golem_statue.fall": {
+    "sounds": [
+      "retrofuturetrickytrials:block/copper_statue/hit1",
+      "retrofuturetrickytrials:block/copper_statue/hit2",
+      "retrofuturetrickytrials:block/copper_statue/hit3",
+      "retrofuturetrickytrials:block/copper_statue/hit4"
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.block.generic.fall"
+  },
+  "block.copper_golem_statue.hit": {
+    "sounds": [
+      "retrofuturetrickytrials:block/copper_statue/hit1",
+      "retrofuturetrickytrials:block/copper_statue/hit2",
+      "retrofuturetrickytrials:block/copper_statue/hit3",
+      "retrofuturetrickytrials:block/copper_statue/hit4"
+    ],
+    "subtitle": "subtitles.block.generic.hit"
+  },
+  "block.copper_golem_statue.place": {
+    "sounds": [
+      "retrofuturetrickytrials:block/copper_statue/place1",
+      "retrofuturetrickytrials:block/copper_statue/place2",
+      "retrofuturetrickytrials:block/copper_statue/place3",
+      "retrofuturetrickytrials:block/copper_statue/place4"
+    ],
+    "subtitle": "subtitles.block.generic.place"
+  },
+  "block.copper_golem_statue.step": {
+    "sounds": [
+      "retrofuturetrickytrials:block/copper_statue/hit1",
+      "retrofuturetrickytrials:block/copper_statue/hit2",
+      "retrofuturetrickytrials:block/copper_statue/hit3",
+      "retrofuturetrickytrials:block/copper_statue/hit4"
+    ],
+    "subtitle": "subtitles.block.generic.footsteps"
+  },
+  "item.spear.attack": {
+    "sounds": [
+      "retrofuturetrickytrials:item/spear/attack1",
+      "retrofuturetrickytrials:item/spear/attack2",
+      "retrofuturetrickytrials:item/spear/attack3"
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.item.spear.attack"
+  },
+  "item.spear.hit": {
+    "sounds": [
+      "retrofuturetrickytrials:item/spear/hit1",
+      "retrofuturetrickytrials:item/spear/hit2",
+      "retrofuturetrickytrials:item/spear/hit3"
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.item.spear.hit"
+  },
+  "item.spear.use": {
+    "sounds": [
+      "retrofuturetrickytrials:item/spear/use"
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.item.spear.use"
+  },
+  "item.spear.lunge_1": {
+    "sounds": [
+      "retrofuturetrickytrials:item/spear/lunge1"
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.item.spear.lunge"
+  },
+  "item.spear.lunge_2": {
+    "sounds": [
+      "retrofuturetrickytrials:item/spear/lunge2"
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.item.spear.lunge"
+  },
+  "item.spear.lunge_3": {
+    "sounds": [
+      "retrofuturetrickytrials:item/spear/lunge3"
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.item.spear.lunge"
+  },
+  "item.spear_wood.attack": {
+    "sounds": [
+      "retrofuturetrickytrials:item/spear/wood/attack1",
+      "retrofuturetrickytrials:item/spear/wood/attack2",
+      "retrofuturetrickytrials:item/spear/wood/attack3"
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.item.spear_wood.attack"
+  },
+  "item.spear_wood.hit": {
+    "sounds": [
+      "retrofuturetrickytrials:item/spear/wood/hit1",
+      "retrofuturetrickytrials:item/spear/wood/hit2",
+      "retrofuturetrickytrials:item/spear/wood/hit3"
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.item.spear_wood.hit"
+  },
+  "item.spear_wood.use": {
+    "sounds": [
+      "retrofuturetrickytrials:item/spear/wood/use"
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.item.spear_wood.use"
+  },
+  "entity.parched.ambient": {
+    "sounds": [
+      "retrofuturetrickytrials:mob/parched/ambient1",
+      "retrofuturetrickytrials:mob/parched/ambient2",
+      "retrofuturetrickytrials:mob/parched/ambient3",
+      "retrofuturetrickytrials:mob/parched/ambient4"
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.entity.parched.ambient"
+  },
+  "entity.parched.death": {
+    "sounds": [
+      "retrofuturetrickytrials:mob/parched/death"
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.entity.parched.death"
+  },
+  "entity.parched.hurt": {
+    "sounds": [
+      "retrofuturetrickytrials:mob/parched/hurt1",
+      "retrofuturetrickytrials:mob/parched/hurt2",
+      "retrofuturetrickytrials:mob/parched/hurt3",
+      "retrofuturetrickytrials:mob/parched/hurt4"
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.entity.parched.hurt"
+  },
+  "entity.parched.step": {
+    "sounds": [
+      "retrofuturetrickytrials:mob/parched/step1",
+      "retrofuturetrickytrials:mob/parched/step2",
+      "retrofuturetrickytrials:mob/parched/step3",
+      "retrofuturetrickytrials:mob/parched/step4"
+    ],
+    "subtitle": "subtitles.block.generic.footsteps"
+  },
+  "entity.nautilus.ambient": {
+    "sounds": [
+      "retrofuturetrickytrials:mob/nautilus/ambient1",
+      "retrofuturetrickytrials:mob/nautilus/ambient2",
+      "retrofuturetrickytrials:mob/nautilus/ambient3",
+      "retrofuturetrickytrials:mob/nautilus/ambient4",
+      "retrofuturetrickytrials:mob/nautilus/ambient5",
+      "retrofuturetrickytrials:mob/nautilus/ambient6",
+      "retrofuturetrickytrials:mob/nautilus/ambient7",
+      "retrofuturetrickytrials:mob/nautilus/ambient8"
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.entity.nautilus.ambient"
+  },
+  "entity.nautilus.ambient_land": {
+    "sounds": [
+      "retrofuturetrickytrials:mob/nautilus/ambient_land1",
+      "retrofuturetrickytrials:mob/nautilus/ambient_land2",
+      "retrofuturetrickytrials:mob/nautilus/ambient_land3",
+      "retrofuturetrickytrials:mob/nautilus/ambient_land4",
+      "retrofuturetrickytrials:mob/nautilus/ambient_land5",
+      "retrofuturetrickytrials:mob/nautilus/ambient_land6",
+      "retrofuturetrickytrials:mob/nautilus/ambient_land7"
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.entity.nautilus.ambient_land"
+  },
+  "entity.nautilus.dash": {
+    "sounds": [
+      "retrofuturetrickytrials:mob/nautilus/dash1",
+      "retrofuturetrickytrials:mob/nautilus/dash2",
+      "retrofuturetrickytrials:mob/nautilus/dash3",
+      "retrofuturetrickytrials:mob/nautilus/dash4"
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.entity.nautilus.dash"
+  },
+  "entity.nautilus.dash_land": {
+    "sounds": [
+      "retrofuturetrickytrials:mob/nautilus/dash_land1",
+      "retrofuturetrickytrials:mob/nautilus/dash_land2",
+      "retrofuturetrickytrials:mob/nautilus/dash_land3",
+      "retrofuturetrickytrials:mob/nautilus/dash_land4"
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.entity.nautilus.dash_land"
+  },
+  "entity.nautilus.dash_ready": {
+    "sounds": [
+      "retrofuturetrickytrials:mob/nautilus/dash_ready1",
+      "retrofuturetrickytrials:mob/nautilus/dash_ready2",
+      "retrofuturetrickytrials:mob/nautilus/dash_ready3"
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.entity.nautilus.dash_ready"
+  },
+  "entity.nautilus.dash_ready_land": {
+    "sounds": [
+      "retrofuturetrickytrials:mob/nautilus/dash_ready_land1",
+      "retrofuturetrickytrials:mob/nautilus/dash_ready_land2",
+      "retrofuturetrickytrials:mob/nautilus/dash_ready_land3",
+      "retrofuturetrickytrials:mob/nautilus/dash_ready_land4"
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.entity.nautilus.dash_ready_land"
+  },
+  "entity.nautilus.death": {
+    "sounds": [
+      "retrofuturetrickytrials:mob/nautilus/death"
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.entity.nautilus.death"
+  },
+  "entity.nautilus.death_land": {
+    "sounds": [
+      "retrofuturetrickytrials:mob/nautilus/death_land"
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.entity.nautilus.death_land"
+  },
+  "entity.nautilus.eat": {
+    "sounds": [
+      "retrofuturetrickytrials:mob/nautilus/eat1",
+      "retrofuturetrickytrials:mob/nautilus/eat2"
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.entity.nautilus.eat"
+  },
+  "entity.nautilus.hurt": {
+    "sounds": [
+      "retrofuturetrickytrials:mob/nautilus/hurt1",
+      "retrofuturetrickytrials:mob/nautilus/hurt2",
+      "retrofuturetrickytrials:mob/nautilus/hurt3",
+      "retrofuturetrickytrials:mob/nautilus/hurt4"
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.entity.nautilus.hurt"
+  },
+  "entity.nautilus.hurt_land": {
+    "sounds": [
+      "retrofuturetrickytrials:mob/nautilus/hurt_land1",
+      "retrofuturetrickytrials:mob/nautilus/hurt_land2",
+      "retrofuturetrickytrials:mob/nautilus/hurt_land3",
+      "retrofuturetrickytrials:mob/nautilus/hurt_land4"
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.entity.nautilus.hurt_land"
+  },
+  "entity.nautilus.riding": {
+    "sounds": [
+      "retrofuturetrickytrials:mob/nautilus/ride"
+    ]
+  },
+  "entity.nautilus.swim": {
+    "sounds": [
+      "retrofuturetrickytrials:mob/nautilus/swim1",
+      "retrofuturetrickytrials:mob/nautilus/swim2",
+      "retrofuturetrickytrials:mob/nautilus/swim3",
+      "retrofuturetrickytrials:mob/nautilus/swim4",
+      "retrofuturetrickytrials:mob/nautilus/swim5",
+      "retrofuturetrickytrials:mob/nautilus/swim6",
+      "retrofuturetrickytrials:mob/nautilus/swim7",
+      "retrofuturetrickytrials:mob/nautilus/swim8",
+      "retrofuturetrickytrials:mob/nautilus/swim9"
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.entity.nautilus.swim"
+  },
+  "entity.baby_nautilus.ambient": {
+    "sounds": [
+      "retrofuturetrickytrials:mob/baby_nautilus/ambient1",
+      "retrofuturetrickytrials:mob/baby_nautilus/ambient2",
+      "retrofuturetrickytrials:mob/baby_nautilus/ambient3",
+      "retrofuturetrickytrials:mob/baby_nautilus/ambient4",
+      "retrofuturetrickytrials:mob/baby_nautilus/ambient5",
+      "retrofuturetrickytrials:mob/baby_nautilus/ambient6"
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.entity.baby_nautilus.ambient"
+  },
+  "entity.baby_nautilus.ambient_land": {
+    "sounds": [
+      "retrofuturetrickytrials:mob/baby_nautilus/ambient_land1",
+      "retrofuturetrickytrials:mob/baby_nautilus/ambient_land2",
+      "retrofuturetrickytrials:mob/baby_nautilus/ambient_land3",
+      "retrofuturetrickytrials:mob/baby_nautilus/ambient_land4"
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.entity.baby_nautilus.ambient_land"
+  },
+  "entity.baby_nautilus.death": {
+    "sounds": [
+      "retrofuturetrickytrials:mob/baby_nautilus/death"
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.entity.baby_nautilus.death"
+  },
+  "entity.baby_nautilus.death_land": {
+    "sounds": [
+      "retrofuturetrickytrials:mob/baby_nautilus/death_land"
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.entity.baby_nautilus.death_land"
+  },
+  "entity.baby_nautilus.eat": {
+    "sounds": [
+      "retrofuturetrickytrials:mob/baby_nautilus/eat1",
+      "retrofuturetrickytrials:mob/baby_nautilus/eat2"
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.entity.baby_nautilus.eat"
+  },
+  "entity.baby_nautilus.hurt": {
+    "sounds": [
+      "retrofuturetrickytrials:mob/baby_nautilus/hurt1",
+      "retrofuturetrickytrials:mob/baby_nautilus/hurt2",
+      "retrofuturetrickytrials:mob/baby_nautilus/hurt3",
+      "retrofuturetrickytrials:mob/baby_nautilus/hurt4"
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.entity.baby_nautilus.hurt"
+  },
+  "entity.baby_nautilus.hurt_land": {
+    "sounds": [
+      "retrofuturetrickytrials:mob/baby_nautilus/hurt_land1",
+      "retrofuturetrickytrials:mob/baby_nautilus/hurt_land2",
+      "retrofuturetrickytrials:mob/baby_nautilus/hurt_land3",
+      "retrofuturetrickytrials:mob/baby_nautilus/hurt_land4"
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.entity.baby_nautilus.hurt_land"
+  },
+  "entity.baby_nautilus.swim": {
+    "sounds": [
+      "retrofuturetrickytrials:mob/nautilus/swim1",
+      "retrofuturetrickytrials:mob/nautilus/swim2",
+      "retrofuturetrickytrials:mob/nautilus/swim3",
+      "retrofuturetrickytrials:mob/nautilus/swim4",
+      "retrofuturetrickytrials:mob/nautilus/swim5",
+      "retrofuturetrickytrials:mob/nautilus/swim6",
+      "retrofuturetrickytrials:mob/nautilus/swim7",
+      "retrofuturetrickytrials:mob/nautilus/swim8",
+      "retrofuturetrickytrials:mob/nautilus/swim9"
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.entity.baby_nautilus.swim"
+  },
+  "entity.zombie_nautilus.ambient": {
+    "sounds": [
+      "retrofuturetrickytrials:mob/zombie_nautilus/ambient1",
+      "retrofuturetrickytrials:mob/zombie_nautilus/ambient2",
+      "retrofuturetrickytrials:mob/zombie_nautilus/ambient3",
+      "retrofuturetrickytrials:mob/zombie_nautilus/ambient4",
+      "retrofuturetrickytrials:mob/zombie_nautilus/ambient5"
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.entity.zombie_nautilus.ambient"
+  },
+  "entity.zombie_nautilus.ambient_land": {
+    "sounds": [
+      "retrofuturetrickytrials:mob/zombie_nautilus/ambient_land1",
+      "retrofuturetrickytrials:mob/zombie_nautilus/ambient_land2",
+      "retrofuturetrickytrials:mob/zombie_nautilus/ambient_land3",
+      "retrofuturetrickytrials:mob/zombie_nautilus/ambient_land4",
+      "retrofuturetrickytrials:mob/zombie_nautilus/ambient_land5",
+      "retrofuturetrickytrials:mob/zombie_nautilus/ambient_land6"
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.entity.zombie_nautilus.ambient_land"
+  },
+  "entity.zombie_nautilus.dash": {
+    "sounds": [
+      {
+        "name": "retrofuturetrickytrials:entity.nautilus.dash",
+        "type": "event"
+      }
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.entity.zombie_nautilus.dash"
+  },
+  "entity.zombie_nautilus.dash_land": {
+    "sounds": [
+      "retrofuturetrickytrials:mob/zombie_nautilus/dash_land1",
+      "retrofuturetrickytrials:mob/zombie_nautilus/dash_land2",
+      "retrofuturetrickytrials:mob/zombie_nautilus/dash_land3",
+      "retrofuturetrickytrials:mob/zombie_nautilus/dash_land4"
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.entity.zombie_nautilus.dash_land"
+  },
+  "entity.zombie_nautilus.dash_ready": {
+    "sounds": [
+      "retrofuturetrickytrials:mob/zombie_nautilus/dash_ready1",
+      "retrofuturetrickytrials:mob/zombie_nautilus/dash_ready2",
+      "retrofuturetrickytrials:mob/zombie_nautilus/dash_ready3"
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.entity.zombie_nautilus.dash_ready"
+  },
+  "entity.zombie_nautilus.dash_ready_land": {
+    "sounds": [
+      "retrofuturetrickytrials:mob/zombie_nautilus/dash_ready_land1",
+      "retrofuturetrickytrials:mob/zombie_nautilus/dash_ready_land2",
+      "retrofuturetrickytrials:mob/zombie_nautilus/dash_ready_land3",
+      "retrofuturetrickytrials:mob/zombie_nautilus/dash_ready_land4"
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.entity.zombie_nautilus.dash_ready_land"
+  },
+  "entity.zombie_nautilus.death": {
+    "sounds": [
+      "retrofuturetrickytrials:mob/zombie_nautilus/death"
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.entity.zombie_nautilus.death"
+  },
+  "entity.zombie_nautilus.death_land": {
+    "sounds": [
+      "retrofuturetrickytrials:mob/zombie_nautilus/death_land"
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.entity.zombie_nautilus.death_land"
+  },
+  "entity.zombie_nautilus.eat": {
+    "sounds": [
+      "retrofuturetrickytrials:mob/zombie_nautilus/eat1",
+      "retrofuturetrickytrials:mob/zombie_nautilus/eat2"
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.entity.zombie_nautilus.eat"
+  },
+  "entity.zombie_nautilus.hurt": {
+    "sounds": [
+      "retrofuturetrickytrials:mob/zombie_nautilus/hurt1",
+      "retrofuturetrickytrials:mob/zombie_nautilus/hurt2",
+      "retrofuturetrickytrials:mob/zombie_nautilus/hurt3",
+      "retrofuturetrickytrials:mob/zombie_nautilus/hurt4"
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.entity.zombie_nautilus.hurt"
+  },
+  "entity.zombie_nautilus.hurt_land": {
+    "sounds": [
+      "retrofuturetrickytrials:mob/zombie_nautilus/hurt_land1",
+      "retrofuturetrickytrials:mob/zombie_nautilus/hurt_land2",
+      "retrofuturetrickytrials:mob/zombie_nautilus/hurt_land3",
+      "retrofuturetrickytrials:mob/zombie_nautilus/hurt_land4"
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.entity.zombie_nautilus.hurt_land"
+  },
+  "entity.zombie_nautilus.swim": {
+    "sounds": [
+      "retrofuturetrickytrials:mob/nautilus/swim1",
+      "retrofuturetrickytrials:mob/nautilus/swim2",
+      "retrofuturetrickytrials:mob/nautilus/swim3",
+      "retrofuturetrickytrials:mob/nautilus/swim4",
+      "retrofuturetrickytrials:mob/nautilus/swim5",
+      "retrofuturetrickytrials:mob/nautilus/swim6",
+      "retrofuturetrickytrials:mob/nautilus/swim7",
+      "retrofuturetrickytrials:mob/nautilus/swim8",
+      "retrofuturetrickytrials:mob/nautilus/swim9"
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.entity.zombie_nautilus.swim"
+  },
+  "item.armor.equip_nautilus": {
+    "sounds": [
+      "retrofuturetrickytrials:item/armor/equip_wolf1",
+      "retrofuturetrickytrials:item/armor/equip_wolf2"
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.item.armor.equip_nautilus"
+  },
+  "item.armor.unequip_nautilus": {
+    "sounds": [
+      "retrofuturetrickytrials:item/armor/unequip_wolf1",
+      "retrofuturetrickytrials:item/armor/unequip_wolf2"
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.item.armor.unequip_nautilus"
+  },
+  "item.nautilus_saddle_equip": {
+    "sounds": [
+      "retrofuturetrickytrials:mob/nautilus/nautilus_saddle_equip"
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.item.nautilus_saddle_equip"
+  },
+  "item.nautilus_saddle_underwater_equip": {
+    "sounds": [
+      "retrofuturetrickytrials:mob/nautilus/nautilus_saddle_underwater_equip"
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.item.nautilus_saddle_underwater_equip"
+  }
+}

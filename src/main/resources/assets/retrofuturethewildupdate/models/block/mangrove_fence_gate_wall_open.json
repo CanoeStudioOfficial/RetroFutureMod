@@ -1,0 +1,6 @@
+{
+  "parent": "retrofuturethewildupdate:block/template_fence_gate_wall_open",
+  "textures": {
+    "texture": "retrofuturethewildupdate:block/mangrove_planks"
+  }
+}

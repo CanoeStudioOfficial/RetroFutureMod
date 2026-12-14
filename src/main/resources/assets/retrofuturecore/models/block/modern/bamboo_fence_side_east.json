@@ -1,0 +1,6 @@
+{
+ "parent": "retrofuturecore:block/modern/custom_fence_side_east",
+ "textures": {
+  "texture": "retrofuturecore:blocks/modern/bamboo_fence"
+ }
+}

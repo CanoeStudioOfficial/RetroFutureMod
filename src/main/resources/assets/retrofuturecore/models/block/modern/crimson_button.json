@@ -1,0 +1,6 @@
+{
+ "parent": "retrofuturecore:block/modern/button",
+ "textures": {
+  "texture": "retrofuturecore:blocks/modern/crimson_planks"
+ }
+}

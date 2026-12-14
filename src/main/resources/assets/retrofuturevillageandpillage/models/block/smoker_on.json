@@ -1,0 +1,12 @@
+{
+  "parent": "block/cube",
+  "textures": {
+    "particle": "retrofuturevillageandpillage:blocks/smoker_front_on",
+    "down": "retrofuturevillageandpillage:blocks/smoker_bottom",
+    "up": "retrofuturevillageandpillage:blocks/smoker_top",
+    "north": "retrofuturevillageandpillage:blocks/smoker_front_on",
+    "east": "retrofuturevillageandpillage:blocks/smoker_side",
+    "south": "retrofuturevillageandpillage:blocks/smoker_side",
+    "west": "retrofuturevillageandpillage:blocks/smoker_side"
+  }
+}

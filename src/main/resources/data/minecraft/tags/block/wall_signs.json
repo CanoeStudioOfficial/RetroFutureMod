@@ -1,0 +1,101 @@
+{
+  "values": [
+    "minecraft:wall_sign",
+    {
+      "id": "retrofuturevillageandpillage:spruce_wall_sign",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:spruce_wall_sign",
+      "required": false
+    },
+    {
+      "id": "retrofuturevillageandpillage:birch_wall_sign",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:birch_wall_sign",
+      "required": false
+    },
+    {
+      "id": "retrofuturevillageandpillage:acacia_wall_sign",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:acacia_wall_sign",
+      "required": false
+    },
+    {
+      "id": "retrofuturevillageandpillage:jungle_wall_sign",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:jungle_wall_sign",
+      "required": false
+    },
+    {
+      "id": "retrofuturevillageandpillage:dark_oak_wall_sign",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:dark_oak_wall_sign",
+      "required": false
+    },
+    {
+      "id": "retrofuturetrickytrials:pale_oak_wall_sign",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:pale_oak_wall_sign",
+      "required": false
+    },
+    {
+      "id": "retrofuturenetherupdate:crimson_wall_sign",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:crimson_wall_sign",
+      "required": false
+    },
+    {
+      "id": "retrofuturenetherupdate:warped_wall_sign",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:warped_wall_sign",
+      "required": false
+    },
+    {
+      "id": "retrofuturethewildupdate:mangrove_wall_sign",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:mangrove_wall_sign",
+      "required": false
+    },
+    {
+      "id": "retrofuturetrailsandtales:bamboo_wall_sign",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:bamboo_wall_sign",
+      "required": false
+    },
+    {
+      "id": "retrofuturetrailsandtales:cherry_wall_sign",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:cherry_wall_sign",
+      "required": false
+    },
+    {
+      "id": "retrofuturegamedrops:poplar_wall_sign",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:poplar_wall_sign",
+      "required": false
+    }
+  ]
+}

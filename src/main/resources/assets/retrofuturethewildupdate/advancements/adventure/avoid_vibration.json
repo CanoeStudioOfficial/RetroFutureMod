@@ -1,0 +1,28 @@
+{
+  "parent": "minecraft:adventure/root",
+  "display": {
+    "icon": {
+      "item": "retrofuturethewildupdate:sculk_sensor"
+    },
+    "title": {
+      "translate": "advancements.retrofuturethewildupdate.avoid_vibration.title"
+    },
+    "description": {
+      "translate": "advancements.retrofuturethewildupdate.avoid_vibration.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "avoid_vibration": {
+      "trigger": "retrofuturecore:avoid_vibration"
+    }
+  },
+  "requirements": [
+    [
+      "avoid_vibration"
+    ]
+  ]
+}

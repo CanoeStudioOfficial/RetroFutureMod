@@ -1,0 +1,15 @@
+{
+  "values": [
+    "minecraft:barrier",
+    "minecraft:glass",
+    "minecraft:stained_glass",
+    {
+      "id": "retrofuturelushcave:tinted_glass",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:tinted_glass",
+      "required": false
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "parent": "block/cube_column",
+  "textures": {
+    "end": "retrofuturethewildupdate:block/deepslate_top",
+    "side": "retrofuturethewildupdate:block/deepslate"
+  }
+}

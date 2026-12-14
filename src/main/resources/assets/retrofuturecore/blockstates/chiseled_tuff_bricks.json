@@ -1,0 +1,10 @@
+{
+ "variants": {
+  "normal": {
+   "model": "retrofuturecore:modern/chiseled_tuff_bricks"
+  },
+  "inventory": {
+   "model": "retrofuturecore:modern/chiseled_tuff_bricks"
+  }
+ }
+}

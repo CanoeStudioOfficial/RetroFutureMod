@@ -1,0 +1,121 @@
+package com.canoestudio.retrofuturelushcave.upgrade.client;
+
+import com.canoestudio.retrofuturelushcave.upgrade.LoadChanges;
+
+import net.minecraft.client.gui.GuiButton;
+import net.minecraft.client.gui.GuiScreen;
+import net.minecraft.client.resources.I18n;
+import net.minecraft.util.text.TextFormatting;
+import net.minecraftforge.fml.client.config.GuiCheckBox;
+import net.minecraftforge.fml.relauncher.Side;
+import net.minecraftforge.fml.relauncher.SideOnly;
+
+import java.io.File;
+import java.util.ArrayList;
+import java.util.List;
+
+@SideOnly(Side.CLIENT)
+public final class LoadWarningScreen extends GuiScreen {
+
+    private static final int BACK = 0;
+    private static final int CONTINUE = 1;
+    private static final int DONT_SHOW = 2;
+
+    private final GuiScreen parent;
+    private final String worldName;
+    private final File dir;
+    private final List<String> keys;
+    private final Runnable proceed;
+    private final List<String> lines = new ArrayList<String>();
+    private GuiCheckBox dontShow;
+    private boolean checked;
+
+    public LoadWarningScreen(GuiScreen parent, String worldName, File dir, List<String> keys, Runnable proceed) {
+        this.parent = parent;
+        this.worldName = worldName;
+        this.dir = dir;
+        this.keys = keys;
+        this.proceed = proceed;
+    }
+
+    @Override
+    public void initGui() {
+        this.buttonList.clear();
+        this.lines.clear();
+        int wrap = Math.min(this.width - 50, 360);
+        for (String key : this.keys) {
+            this.lines.addAll(this.fontRenderer.listFormattedStringToWidth(I18n.format(key), wrap));
+            this.lines.add("");
+        }
+        String done = LoadChanges.backup(this.dir);
+        String backup = done != null && new File(done).isFile()
+                ? I18n.format("gui.retrofuturelushcave.loadwarning.backupdone", done)
+                : I18n.format("gui.retrofuturelushcave.loadwarning.backup", LoadChanges.backupDir(this.dir).getAbsolutePath());
+        this.lines.addAll(this.fontRenderer.listFormattedStringToWidth(TextFormatting.GRAY + backup, wrap));
+
+        int bottom = this.height - 28;
+        String label = I18n.format("gui.retrofuturelushcave.loadwarning.dontshow");
+        int boxWidth = 13 + this.fontRenderer.getStringWidth(label);
+        this.dontShow = new GuiCheckBox(DONT_SHOW, this.width / 2 - boxWidth / 2, bottom - 20, label, this.checked);
+        this.buttonList.add(this.dontShow);
+        this.buttonList.add(new GuiButton(BACK, this.width / 2 - 155, bottom, 150, 20, I18n.format("gui.back")));
+        this.buttonList.add(new GuiButton(CONTINUE, this.width / 2 + 5, bottom, 150, 20,
+                I18n.format("gui.retrofuturelushcave.loadwarning.continue")));
+    }
+
+    @Override
+    protected void actionPerformed(GuiButton button) {
+        if (button.id == BACK) {
+            back();
+        } else if (button.id == CONTINUE) {
+            proceed();
+        } else if (button.id == DONT_SHOW) {
+            this.checked = this.dontShow.isChecked();
+        }
+    }
+
+    @Override
+    protected void keyTyped(char typedChar, int keyCode) {
+        if (keyCode == 1) {
+            back();
+        }
+    }
+
+    public void back() {
+        this.mc.displayGuiScreen(this.parent);
+    }
+
+    public void proceed() {
+        if (this.checked) {
+            LoadChanges.setDontShow(this.dir);
+        }
+        this.proceed.run();
+    }
+
+    public void setDontShow(boolean on) {
+        this.checked = on;
+        if (this.dontShow != null) {
+            this.dontShow.setIsChecked(on);
+        }
+    }
+
+    @Override
+    public void drawScreen(int mouseX, int mouseY, float partialTicks) {
+        drawDefaultBackground();
+        int y = Math.max(20, (this.height - 28 - 24 - (this.lines.size() * 10) - 34) / 2);
+        drawCenteredString(this.fontRenderer, TextFormatting.BOLD + I18n.format("gui.retrofuturelushcave.loadwarning.title"),
+                this.width / 2, y, 0xFFFF55);
+        drawCenteredString(this.fontRenderer, this.worldName, this.width / 2, y + 14, 0xA0A0A0);
+        y += 34;
+        for (String line : this.lines) {
+            drawCenteredString(this.fontRenderer, line, this.width / 2, y, 0xFFFFFF);
+            y += 10;
+        }
+        super.drawScreen(mouseX, mouseY, partialTicks);
+    }
+
+    @Override
+    public boolean doesGuiPauseGame() {
+        return false;
+    }
+}

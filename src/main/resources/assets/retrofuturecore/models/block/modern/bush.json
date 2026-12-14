@@ -1,0 +1,6 @@
+{
+ "parent": "retrofuturecore:block/modern/tinted_cross",
+ "textures": {
+  "cross": "retrofuturecore:blocks/modern/bush"
+ }
+}

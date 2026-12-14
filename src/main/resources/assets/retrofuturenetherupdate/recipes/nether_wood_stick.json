@@ -1,0 +1,35 @@
+{
+  "type": "retrofuturenetherupdate:nether_wood_shaped",
+  "group": "retrofuturenetherupdate:sticks",
+  "pattern": [
+    "#",
+    "#"
+  ],
+  "key": {
+    "#": [
+      {
+        "item": "minecraft:planks",
+        "data": 32767
+      },
+      {
+        "item": "retrofuturenetherupdate:crimson_planks"
+      },
+      {
+        "item": "retrofuturenetherupdate:warped_planks"
+      }
+    ]
+  },
+  "result": {
+    "item": "minecraft:stick",
+    "count": 4
+  },
+  "conditions": [
+    {
+      "type": "retrofuturenetherupdate:items",
+      "items": [
+        "retrofuturenetherupdate:crimson_planks",
+        "retrofuturenetherupdate:warped_planks"
+      ]
+    }
+  ]
+}

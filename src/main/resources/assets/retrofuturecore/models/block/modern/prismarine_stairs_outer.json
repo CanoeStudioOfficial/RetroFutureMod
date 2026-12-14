@@ -1,0 +1,8 @@
+{
+ "parent": "retrofuturecore:block/modern/outer_stairs",
+ "textures": {
+  "bottom": "retrofuturecore:blocks/modern/prismarine",
+  "side": "retrofuturecore:blocks/modern/prismarine",
+  "top": "retrofuturecore:blocks/modern/prismarine"
+ }
+}

@@ -1,0 +1,7 @@
+{
+ "parent": "retrofuturecore:block/modern/template_shelf_right",
+ "textures": {
+  "all": "retrofuturecore:blocks/modern/jungle_shelf",
+  "particle": "retrofuturecore:blocks/modern/stripped_jungle_log"
+ }
+}

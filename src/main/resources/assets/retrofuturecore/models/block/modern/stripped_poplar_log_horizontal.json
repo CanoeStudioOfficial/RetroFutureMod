@@ -1,0 +1,7 @@
+{
+ "parent": "retrofuturecore:block/modern/cube_column_horizontal",
+ "textures": {
+  "end": "retrofuturecore:blocks/modern/stripped_poplar_log_top",
+  "side": "retrofuturecore:blocks/modern/stripped_poplar_log"
+ }
+}

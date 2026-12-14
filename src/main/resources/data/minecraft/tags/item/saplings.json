@@ -1,0 +1,29 @@
+{
+  "values": [
+    "minecraft:sapling",
+    {
+      "id": "retrofuturetrickytrials:pale_oak_sapling",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:pale_oak_sapling",
+      "required": false
+    },
+    {
+      "id": "retrofuturetrailsandtales:cherry_sapling",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:cherry_sapling",
+      "required": false
+    },
+    {
+      "id": "retrofuturegamedrops:poplar_sapling",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:poplar_sapling",
+      "required": false
+    }
+  ]
+}

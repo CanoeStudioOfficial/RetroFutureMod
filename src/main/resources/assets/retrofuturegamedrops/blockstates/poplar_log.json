@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis=x": {
+      "model": "retrofuturegamedrops:poplar_log_horizontal",
+      "x": 90,
+      "y": 90
+    },
+    "axis=y": {
+      "model": "retrofuturegamedrops:poplar_log"
+    },
+    "axis=z": {
+      "model": "retrofuturegamedrops:poplar_log_horizontal",
+      "x": 90
+    }
+  }
+}

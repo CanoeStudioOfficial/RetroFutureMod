@@ -1,0 +1,13 @@
+{
+  "values": [
+    "minecraft:sand",
+    {
+      "id": "retrofuturetrailsandtales:suspicious_sand",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:suspicious_sand",
+      "required": false
+    }
+  ]
+}

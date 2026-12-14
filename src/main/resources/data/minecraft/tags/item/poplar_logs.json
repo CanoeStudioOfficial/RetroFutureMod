@@ -1,0 +1,36 @@
+{
+  "values": [
+    {
+      "id": "retrofuturegamedrops:poplar_log",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:poplar_log",
+      "required": false
+    },
+    {
+      "id": "retrofuturegamedrops:poplar_wood",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:poplar_wood",
+      "required": false
+    },
+    {
+      "id": "retrofuturegamedrops:stripped_poplar_log",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:stripped_poplar_log",
+      "required": false
+    },
+    {
+      "id": "retrofuturegamedrops:stripped_poplar_wood",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:stripped_poplar_wood",
+      "required": false
+    }
+  ]
+}

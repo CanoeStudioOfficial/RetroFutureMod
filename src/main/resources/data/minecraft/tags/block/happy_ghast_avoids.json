@@ -1,0 +1,15 @@
+{
+  "values": [
+    "minecraft:cactus",
+    "minecraft:fire",
+    "minecraft:magma",
+    {
+      "id": "retrofuturevillageandpillage:wither_rose",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:wither_rose",
+      "required": false
+    }
+  ]
+}

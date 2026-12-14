@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "hanging=false": {
+      "model": "retrofuturetrickytrials:copper_lantern"
+    },
+    "hanging=true": {
+      "model": "retrofuturetrickytrials:copper_lantern_hanging"
+    }
+  }
+}

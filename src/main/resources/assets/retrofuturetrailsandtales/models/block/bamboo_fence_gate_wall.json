@@ -1,0 +1,7 @@
+{
+  "parent": "retrofuturetrailsandtales:block/template_custom_fence_gate_wall",
+  "textures": {
+    "particle": "retrofuturetrailsandtales:block/bamboo_fence_gate_particle",
+    "texture": "retrofuturetrailsandtales:block/bamboo_fence_gate"
+  }
+}

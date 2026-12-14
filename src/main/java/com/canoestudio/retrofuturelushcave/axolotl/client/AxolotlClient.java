@@ -1,0 +1,41 @@
+package com.canoestudio.retrofuturelushcave.axolotl.client;
+
+import com.canoestudio.retrofuturelushcave.RetroFutureLushCave;
+import com.canoestudio.retrofuturelushcave.axolotl.AxolotlVariant;
+import com.canoestudio.retrofuturelushcave.axolotl.EntityAxolotl;
+import com.canoestudio.retrofuturelushcave.babies.client.CaveBabies;
+
+import net.minecraft.client.renderer.entity.RenderLiving;
+import net.minecraft.client.renderer.entity.RenderManager;
+import net.minecraft.util.ResourceLocation;
+import net.minecraftforge.fml.client.registry.RenderingRegistry;
+
+public final class AxolotlClient {
+
+    private AxolotlClient() {
+    }
+
+    public static void init() {
+        RenderingRegistry.registerEntityRenderingHandler(EntityAxolotl.class, m -> CaveBabies.axolotl(m, new Render(m)));
+    }
+
+    static final class Render extends RenderLiving<EntityAxolotl> {
+
+        private static final ResourceLocation[] TEXTURES = new ResourceLocation[AxolotlVariant.values().length];
+
+        static {
+            for (AxolotlVariant v : AxolotlVariant.values()) {
+                TEXTURES[v.id] = new ResourceLocation(RetroFutureLushCave.MOD_ID, "textures/entity/axolotl/axolotl_" + v.name + ".png");
+            }
+        }
+
+        Render(RenderManager manager) {
+            super(manager, new ModelAxolotl(), 0.5F);
+        }
+
+        @Override
+        protected ResourceLocation getEntityTexture(EntityAxolotl entity) {
+            return TEXTURES[entity.getVariant().id];
+        }
+    }
+}

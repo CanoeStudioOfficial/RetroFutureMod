@@ -1,0 +1,99 @@
+package com.canoestudio.retrofuturecore.terrain;
+
+import com.canoestudio.retrofuturecore.RetroFutureCore;
+
+import net.minecraft.world.World;
+import net.minecraft.world.chunk.ChunkPrimer;
+import net.minecraft.world.gen.IChunkGenerator;
+
+import javax.annotation.Nullable;
+import java.lang.reflect.Method;
+import java.util.LinkedHashMap;
+import java.util.Map;
+
+public final class BopTerrain implements ColumnTerrain {
+
+    static final String GENERATOR = "biomesoplenty.common.world.ChunkGeneratorOverworldBOP";
+
+    private static final int CACHED_CHUNKS = 400;
+
+
+    private final Object generator;
+    private final Method terrain;
+
+    private final Map<Long, int[]> chunks = new LinkedHashMap<Long, int[]>(64, 0.75F, true) {
+        @Override
+        protected boolean removeEldestEntry(Map.Entry<Long, int[]> eldest) {
+            return size() > CACHED_CHUNKS;
+        }
+    };
+
+    private BopTerrain(Object generator, Method terrain) {
+        this.generator = generator;
+        this.terrain = terrain;
+    }
+
+    public static boolean handles(@Nullable IChunkGenerator generator) {
+        return generator != null && GENERATOR.equals(generator.getClass().getName());
+    }
+
+    @Nullable
+    public static BopTerrain of(World world, IChunkGenerator live) {
+        try {
+            Class<?> type = live.getClass();
+            Object copy = type.getConstructor(World.class, long.class, boolean.class, String.class)
+                    .newInstance(world, world.getSeed(), false, world.getWorldInfo().getGeneratorOptions());
+            Method terrain = type.getMethod("setChunkAirStoneWater", int.class, int.class, ChunkPrimer.class);
+            RetroFutureCore.LOGGER.info("Planning 1.14 structures on Biomes O' Plenty's terrain.");
+            return new BopTerrain(copy, terrain);
+        } catch (Exception e) {
+            RetroFutureCore.LOGGER.warn("Biomes O' Plenty's terrain could not be read, so structures planned ahead (1.14 villages among them) stay "
+                    + "1.12.2's.", e);
+            return null;
+        }
+    }
+
+    @Override
+    public int height(int x, int z) {
+        return column(x, z) & TerrainHeights.HEIGHT_MASK;
+    }
+
+    @Override
+    public int floor(int x, int z) {
+        return (column(x, z) >> TerrainHeights.FLOOR_SHIFT) & TerrainHeights.HEIGHT_MASK;
+    }
+
+    @Override
+    public boolean wet(int x, int z) {
+        return (column(x, z) & TerrainHeights.WET) != 0;
+    }
+
+    private int column(int x, int z) {
+        int chunkX = x >> 4;
+        int chunkZ = z >> 4;
+        long key = ((long) chunkX << 32) ^ (chunkZ & 0xFFFFFFFFL);
+        int[] column = this.chunks.get(key);
+        if (column == null) {
+            column = sample(chunkX, chunkZ);
+            this.chunks.put(key, column);
+        }
+        return column[(z & 15) << 4 | (x & 15)];
+    }
+
+    private int[] sample(int chunkX, int chunkZ) {
+        int[] out = new int[256];
+        try {
+            ChunkPrimer primer = new ChunkPrimer();
+            this.terrain.invoke(this.generator, chunkX, chunkZ, primer);
+            for (int x = 0; x < 16; x++) {
+                for (int z = 0; z < 16; z++) {
+                    out[z << 4 | x] = TerrainHeights.packColumn(primer, x, z);
+                }
+            }
+        } catch (Exception e) {
+            RetroFutureCore.LOGGER.warn("Reading Biomes O' Plenty's terrain failed at chunk {}, {}.", chunkX, chunkZ, e);
+            java.util.Arrays.fill(out, TerrainHeights.pack(64, 64, false));
+        }
+        return out;
+    }
+}

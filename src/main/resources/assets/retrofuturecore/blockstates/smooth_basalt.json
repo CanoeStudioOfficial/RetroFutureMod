@@ -1,0 +1,10 @@
+{
+ "variants": {
+  "normal": {
+   "model": "retrofuturecore:modern/smooth_basalt"
+  },
+  "inventory": {
+   "model": "retrofuturecore:modern/smooth_basalt"
+  }
+ }
+}

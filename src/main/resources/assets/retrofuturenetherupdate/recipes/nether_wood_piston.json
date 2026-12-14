@@ -1,0 +1,43 @@
+{
+  "type": "retrofuturenetherupdate:nether_wood_shaped",
+  "pattern": [
+    "TTT",
+    "#X#",
+    "#R#"
+  ],
+  "key": {
+    "R": {
+      "item": "minecraft:redstone"
+    },
+    "#": {
+      "item": "minecraft:cobblestone"
+    },
+    "T": [
+      {
+        "item": "minecraft:planks",
+        "data": 32767
+      },
+      {
+        "item": "retrofuturenetherupdate:crimson_planks"
+      },
+      {
+        "item": "retrofuturenetherupdate:warped_planks"
+      }
+    ],
+    "X": {
+      "item": "minecraft:iron_ingot"
+    }
+  },
+  "result": {
+    "item": "minecraft:piston"
+  },
+  "conditions": [
+    {
+      "type": "retrofuturenetherupdate:items",
+      "items": [
+        "retrofuturenetherupdate:crimson_planks",
+        "retrofuturenetherupdate:warped_planks"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+{
+  "parent": "retrofuturetrickytrials:item/spear_in_hand",
+  "textures": {
+    "layer0": "retrofuturetrickytrials:item/iron_spear_in_hand"
+  }
+}

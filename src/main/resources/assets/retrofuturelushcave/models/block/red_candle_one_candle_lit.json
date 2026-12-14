@@ -1,0 +1,7 @@
+{
+  "parent": "retrofuturelushcave:block/template_candle",
+  "textures": {
+    "all": "retrofuturelushcave:block/red_candle_lit",
+    "particle": "retrofuturelushcave:block/red_candle_lit"
+  }
+}

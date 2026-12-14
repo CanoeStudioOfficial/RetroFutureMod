@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "half=bottom": {
+      "model": "retrofuturegamedrops:packed_ice_brick_slab"
+    },
+    "half=top": {
+      "model": "retrofuturegamedrops:packed_ice_brick_slab_top"
+    }
+  }
+}

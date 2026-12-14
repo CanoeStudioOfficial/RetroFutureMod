@@ -1,0 +1,60 @@
+{
+  "parent": "retrofutureupdateaquatic:husbandry/fishy_business",
+  "display": {
+    "icon": {
+      "item": "retrofutureupdateaquatic:pufferfish_bucket"
+    },
+    "title": {
+      "translate": "advancements.retrofutureupdateaquatic.husbandry.tactical_fishing.title"
+    },
+    "description": {
+      "translate": "advancements.retrofutureupdateaquatic.husbandry.tactical_fishing.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "cod_bucket": {
+      "trigger": "retrofutureupdateaquatic:filled_bucket",
+      "conditions": {
+        "item": {
+          "item": "retrofutureupdateaquatic:cod_bucket"
+        }
+      }
+    },
+    "salmon_bucket": {
+      "trigger": "retrofutureupdateaquatic:filled_bucket",
+      "conditions": {
+        "item": {
+          "item": "retrofutureupdateaquatic:salmon_bucket"
+        }
+      }
+    },
+    "pufferfish_bucket": {
+      "trigger": "retrofutureupdateaquatic:filled_bucket",
+      "conditions": {
+        "item": {
+          "item": "retrofutureupdateaquatic:pufferfish_bucket"
+        }
+      }
+    },
+    "tropical_fish_bucket": {
+      "trigger": "retrofutureupdateaquatic:filled_bucket",
+      "conditions": {
+        "item": {
+          "item": "retrofutureupdateaquatic:tropical_fish_bucket"
+        }
+      }
+    }
+  },
+  "requirements": [
+    [
+      "cod_bucket",
+      "salmon_bucket",
+      "pufferfish_bucket",
+      "tropical_fish_bucket"
+    ]
+  ]
+}

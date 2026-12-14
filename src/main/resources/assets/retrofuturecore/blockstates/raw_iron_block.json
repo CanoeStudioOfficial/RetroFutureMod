@@ -1,0 +1,10 @@
+{
+ "variants": {
+  "normal": {
+   "model": "retrofuturecore:modern/raw_iron_block"
+  },
+  "inventory": {
+   "model": "retrofuturecore:modern/raw_iron_block"
+  }
+ }
+}

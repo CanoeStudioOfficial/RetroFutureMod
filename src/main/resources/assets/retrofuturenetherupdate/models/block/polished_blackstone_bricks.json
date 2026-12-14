@@ -1,0 +1,6 @@
+{
+  "parent": "block/cube_all",
+  "textures": {
+    "all": "retrofuturenetherupdate:block/polished_blackstone_bricks"
+  }
+}

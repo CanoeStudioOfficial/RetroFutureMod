@@ -1,0 +1,24 @@
+{
+  "values": [
+    "minecraft:stone[variant=andesite]",
+    "minecraft:stone[variant=diorite]",
+    "minecraft:stone[variant=granite]",
+    "minecraft:stone[variant=stone]",
+    {
+      "id": "retrofuturelushcave:tuff",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:tuff",
+      "required": false
+    },
+    {
+      "id": "retrofuturelushcave:deepslate",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:deepslate",
+      "required": false
+    }
+  ]
+}

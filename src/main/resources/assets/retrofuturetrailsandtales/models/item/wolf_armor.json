@@ -1,0 +1,14 @@
+{
+  "parent": "item/generated",
+  "textures": {
+    "layer0": "retrofuturetrailsandtales:item/wolf_armor"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "retrofuturetrailsandtales:dyed": 1
+      },
+      "model": "retrofuturetrailsandtales:item/wolf_armor_dyed"
+    }
+  ]
+}

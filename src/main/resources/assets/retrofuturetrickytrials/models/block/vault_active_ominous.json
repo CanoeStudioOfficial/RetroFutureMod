@@ -1,0 +1,9 @@
+{
+  "parent": "retrofuturetrickytrials:block/template_vault",
+  "textures": {
+    "bottom": "retrofuturetrickytrials:block/vault_bottom_ominous",
+    "front": "retrofuturetrickytrials:block/vault_front_on_ominous",
+    "side": "retrofuturetrickytrials:block/vault_side_on_ominous",
+    "top": "retrofuturetrickytrials:block/vault_top_ominous"
+  }
+}

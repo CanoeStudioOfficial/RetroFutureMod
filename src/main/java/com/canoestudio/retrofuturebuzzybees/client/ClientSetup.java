@@ -1,0 +1,59 @@
+package com.canoestudio.retrofuturebuzzybees.client;
+
+import com.canoestudio.retrofuturebuzzybees.RetroFutureBuzzyBees;
+import com.canoestudio.retrofuturebuzzybees.common.Content;
+
+import net.minecraft.block.Block;
+import net.minecraft.block.state.IBlockState;
+import net.minecraft.client.renderer.block.model.ModelResourceLocation;
+import net.minecraft.client.renderer.block.statemap.StateMapperBase;
+import net.minecraft.item.Item;
+import net.minecraftforge.client.event.ModelRegistryEvent;
+import net.minecraftforge.client.model.ModelLoader;
+import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
+
+import java.util.Map;
+
+public final class ClientSetup {
+
+    private ClientSetup() {
+    }
+
+    public static void init() {
+        MinecraftForge.EVENT_BUS.register(new ClientSetup());
+        com.canoestudio.retrofuturebuzzybees.honey.client.HoneyClient.init();
+        com.canoestudio.retrofuturebuzzybees.bee.client.BeeClient.init();
+        com.canoestudio.retrofuturebuzzybees.tweaks.client.TweaksClient.init();
+        // Sneak and Sprint, Hold or Toggle, are Backport Core's since 1.4.7: an old config's Toggle carries over.
+        com.canoestudio.retrofuturebuzzybees.lookfeel.client.ToggleMigration.migrate();
+        // `runClient -Pselftest=client`: the look-and-feel title-screen check, reached by name (a release jar has no test classes).
+        String selftest = System.getProperty(RetroFutureBuzzyBees.MOD_ID + ".selftest");
+        if (selftest != null && selftest.contains("client")) {
+            try {
+                Class.forName("com.canoestudio.retrofuturebuzzybees.selftest.ClientLookFeelTest").getMethod("register").invoke(null);
+            } catch (ReflectiveOperationException e) {
+                RetroFutureBuzzyBees.LOGGER.error("CLIENT SELFTEST DONE pass=0 fail=1: the test classes are not in this build", e);
+            }
+        }
+    }
+
+    @SubscribeEvent
+    public void registerModels(ModelRegistryEvent event) {
+        for (Map.Entry<Item, Map<Integer, String>> entry : Content.itemModels().entrySet()) {
+            for (Map.Entry<Integer, String> meta : entry.getValue().entrySet()) {
+                ModelLoader.setCustomModelResourceLocation(entry.getKey(), meta.getKey(),
+                        new ModelResourceLocation(RetroFutureBuzzyBees.MOD_ID + ":" + meta.getValue(), "inventory"));
+            }
+        }
+        for (final Block block : Content.multipartBlocks()) {
+            final ModelResourceLocation one = new ModelResourceLocation(block.getRegistryName(), "multipart");
+            ModelLoader.setCustomStateMapper(block, new StateMapperBase() {
+                @Override
+                protected ModelResourceLocation getModelResourceLocation(IBlockState state) {
+                    return one;
+                }
+            });
+        }
+    }
+}

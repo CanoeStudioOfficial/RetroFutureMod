@@ -1,0 +1,8 @@
+{
+ "parent": "retrofuturecore:block/modern/inner_stairs",
+ "textures": {
+  "bottom": "retrofuturecore:blocks/modern/sulfur",
+  "side": "retrofuturecore:blocks/modern/sulfur",
+  "top": "retrofuturecore:blocks/modern/sulfur"
+ }
+}

@@ -1,0 +1,505 @@
+{
+  "values": [
+    "#minecraft:copper_chests",
+    "minecraft:iron_block",
+    "minecraft:iron_ore",
+    "minecraft:lapis_block",
+    "minecraft:lapis_ore",
+    {
+      "id": "retrofuturelushcave:raw_iron_block",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:raw_iron_block",
+      "required": false
+    },
+    {
+      "id": "retrofuturelushcave:deepslate_iron_ore",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:deepslate_iron_ore",
+      "required": false
+    },
+    {
+      "id": "retrofuturelushcave:deepslate_lapis_ore",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:deepslate_lapis_ore",
+      "required": false
+    },
+    {
+      "id": "retrofuturelushcave:raw_copper_block",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:raw_copper_block",
+      "required": false
+    },
+    {
+      "id": "retrofuturelushcave:copper_ore",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:copper_ore",
+      "required": false
+    },
+    {
+      "id": "retrofuturelushcave:deepslate_copper_ore",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:deepslate_copper_ore",
+      "required": false
+    },
+    {
+      "id": "retrofuturelushcave:copper_block",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:copper_block",
+      "required": false
+    },
+    {
+      "id": "retrofuturelushcave:exposed_copper",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:exposed_copper",
+      "required": false
+    },
+    {
+      "id": "retrofuturelushcave:weathered_copper",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:weathered_copper",
+      "required": false
+    },
+    {
+      "id": "retrofuturelushcave:oxidized_copper",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:oxidized_copper",
+      "required": false
+    },
+    {
+      "id": "retrofuturelushcave:waxed_copper_block",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:waxed_copper_block",
+      "required": false
+    },
+    {
+      "id": "retrofuturelushcave:waxed_exposed_copper",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:waxed_exposed_copper",
+      "required": false
+    },
+    {
+      "id": "retrofuturelushcave:waxed_weathered_copper",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:waxed_weathered_copper",
+      "required": false
+    },
+    {
+      "id": "retrofuturelushcave:waxed_oxidized_copper",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:waxed_oxidized_copper",
+      "required": false
+    },
+    {
+      "id": "retrofuturelushcave:cut_copper",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:cut_copper",
+      "required": false
+    },
+    {
+      "id": "retrofuturelushcave:exposed_cut_copper",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:exposed_cut_copper",
+      "required": false
+    },
+    {
+      "id": "retrofuturelushcave:weathered_cut_copper",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:weathered_cut_copper",
+      "required": false
+    },
+    {
+      "id": "retrofuturelushcave:oxidized_cut_copper",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:oxidized_cut_copper",
+      "required": false
+    },
+    {
+      "id": "retrofuturelushcave:waxed_cut_copper",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:waxed_cut_copper",
+      "required": false
+    },
+    {
+      "id": "retrofuturelushcave:waxed_exposed_cut_copper",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:waxed_exposed_cut_copper",
+      "required": false
+    },
+    {
+      "id": "retrofuturelushcave:waxed_weathered_cut_copper",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:waxed_weathered_cut_copper",
+      "required": false
+    },
+    {
+      "id": "retrofuturelushcave:waxed_oxidized_cut_copper",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:waxed_oxidized_cut_copper",
+      "required": false
+    },
+    {
+      "id": "retrofuturetrickytrials:chiseled_copper",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:chiseled_copper",
+      "required": false
+    },
+    {
+      "id": "retrofuturetrickytrials:exposed_chiseled_copper",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:exposed_chiseled_copper",
+      "required": false
+    },
+    {
+      "id": "retrofuturetrickytrials:weathered_chiseled_copper",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:weathered_chiseled_copper",
+      "required": false
+    },
+    {
+      "id": "retrofuturetrickytrials:oxidized_chiseled_copper",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:oxidized_chiseled_copper",
+      "required": false
+    },
+    {
+      "id": "retrofuturetrickytrials:waxed_chiseled_copper",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:waxed_chiseled_copper",
+      "required": false
+    },
+    {
+      "id": "retrofuturetrickytrials:waxed_exposed_chiseled_copper",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:waxed_exposed_chiseled_copper",
+      "required": false
+    },
+    {
+      "id": "retrofuturetrickytrials:waxed_weathered_chiseled_copper",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:waxed_weathered_chiseled_copper",
+      "required": false
+    },
+    {
+      "id": "retrofuturetrickytrials:waxed_oxidized_chiseled_copper",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:waxed_oxidized_chiseled_copper",
+      "required": false
+    },
+    {
+      "id": "retrofuturelushcave:cut_copper_stairs",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:cut_copper_stairs",
+      "required": false
+    },
+    {
+      "id": "retrofuturelushcave:exposed_cut_copper_stairs",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:exposed_cut_copper_stairs",
+      "required": false
+    },
+    {
+      "id": "retrofuturelushcave:weathered_cut_copper_stairs",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:weathered_cut_copper_stairs",
+      "required": false
+    },
+    {
+      "id": "retrofuturelushcave:oxidized_cut_copper_stairs",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:oxidized_cut_copper_stairs",
+      "required": false
+    },
+    {
+      "id": "retrofuturelushcave:waxed_cut_copper_stairs",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:waxed_cut_copper_stairs",
+      "required": false
+    },
+    {
+      "id": "retrofuturelushcave:waxed_exposed_cut_copper_stairs",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:waxed_exposed_cut_copper_stairs",
+      "required": false
+    },
+    {
+      "id": "retrofuturelushcave:waxed_weathered_cut_copper_stairs",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:waxed_weathered_cut_copper_stairs",
+      "required": false
+    },
+    {
+      "id": "retrofuturelushcave:waxed_oxidized_cut_copper_stairs",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:waxed_oxidized_cut_copper_stairs",
+      "required": false
+    },
+    {
+      "id": "retrofuturelushcave:cut_copper_slab",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:cut_copper_slab",
+      "required": false
+    },
+    {
+      "id": "retrofuturelushcave:exposed_cut_copper_slab",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:exposed_cut_copper_slab",
+      "required": false
+    },
+    {
+      "id": "retrofuturelushcave:weathered_cut_copper_slab",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:weathered_cut_copper_slab",
+      "required": false
+    },
+    {
+      "id": "retrofuturelushcave:oxidized_cut_copper_slab",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:oxidized_cut_copper_slab",
+      "required": false
+    },
+    {
+      "id": "retrofuturelushcave:waxed_cut_copper_slab",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:waxed_cut_copper_slab",
+      "required": false
+    },
+    {
+      "id": "retrofuturelushcave:waxed_exposed_cut_copper_slab",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:waxed_exposed_cut_copper_slab",
+      "required": false
+    },
+    {
+      "id": "retrofuturelushcave:waxed_weathered_cut_copper_slab",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:waxed_weathered_cut_copper_slab",
+      "required": false
+    },
+    {
+      "id": "retrofuturelushcave:waxed_oxidized_cut_copper_slab",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:waxed_oxidized_cut_copper_slab",
+      "required": false
+    },
+    {
+      "id": "retrofuturetrickytrials:copper_trapdoor",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:copper_trapdoor",
+      "required": false
+    },
+    {
+      "id": "retrofuturetrickytrials:exposed_copper_trapdoor",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:exposed_copper_trapdoor",
+      "required": false
+    },
+    {
+      "id": "retrofuturetrickytrials:weathered_copper_trapdoor",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:weathered_copper_trapdoor",
+      "required": false
+    },
+    {
+      "id": "retrofuturetrickytrials:oxidized_copper_trapdoor",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:oxidized_copper_trapdoor",
+      "required": false
+    },
+    {
+      "id": "retrofuturetrickytrials:waxed_copper_trapdoor",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:waxed_copper_trapdoor",
+      "required": false
+    },
+    {
+      "id": "retrofuturetrickytrials:waxed_exposed_copper_trapdoor",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:waxed_exposed_copper_trapdoor",
+      "required": false
+    },
+    {
+      "id": "retrofuturetrickytrials:waxed_weathered_copper_trapdoor",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:waxed_weathered_copper_trapdoor",
+      "required": false
+    },
+    {
+      "id": "retrofuturetrickytrials:waxed_oxidized_copper_trapdoor",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:waxed_oxidized_copper_trapdoor",
+      "required": false
+    },
+    {
+      "id": "retrofuturetrickytrials:copper_grate",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:copper_grate",
+      "required": false
+    },
+    {
+      "id": "retrofuturetrickytrials:exposed_copper_grate",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:exposed_copper_grate",
+      "required": false
+    },
+    {
+      "id": "retrofuturetrickytrials:weathered_copper_grate",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:weathered_copper_grate",
+      "required": false
+    },
+    {
+      "id": "retrofuturetrickytrials:oxidized_copper_grate",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:oxidized_copper_grate",
+      "required": false
+    },
+    {
+      "id": "retrofuturetrickytrials:waxed_copper_grate",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:waxed_copper_grate",
+      "required": false
+    },
+    {
+      "id": "retrofuturetrickytrials:waxed_exposed_copper_grate",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:waxed_exposed_copper_grate",
+      "required": false
+    },
+    {
+      "id": "retrofuturetrickytrials:waxed_weathered_copper_grate",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:waxed_weathered_copper_grate",
+      "required": false
+    },
+    {
+      "id": "retrofuturetrickytrials:waxed_oxidized_copper_grate",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:waxed_oxidized_copper_grate",
+      "required": false
+    }
+  ]
+}

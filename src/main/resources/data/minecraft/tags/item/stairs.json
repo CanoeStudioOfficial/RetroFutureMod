@@ -1,0 +1,357 @@
+{
+  "values": [
+    "#minecraft:wooden_stairs",
+    "minecraft:stone_stairs",
+    "minecraft:sandstone_stairs",
+    "minecraft:brick_stairs",
+    "minecraft:stone_brick_stairs",
+    "minecraft:nether_brick_stairs",
+    "minecraft:quartz_stairs",
+    "minecraft:red_sandstone_stairs",
+    {
+      "id": "retrofutureupdateaquatic:prismarine_stairs",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:prismarine_stairs",
+      "required": false
+    },
+    {
+      "id": "retrofutureupdateaquatic:prismarine_brick_stairs",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:prismarine_brick_stairs",
+      "required": false
+    },
+    {
+      "id": "retrofutureupdateaquatic:dark_prismarine_stairs",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:dark_prismarine_stairs",
+      "required": false
+    },
+    "minecraft:purpur_stairs",
+    {
+      "id": "retrofuturevillageandpillage:end_stone_brick_stairs",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:end_stone_brick_stairs",
+      "required": false
+    },
+    {
+      "id": "retrofuturevillageandpillage:smooth_sandstone_stairs",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:smooth_sandstone_stairs",
+      "required": false
+    },
+    {
+      "id": "retrofuturevillageandpillage:smooth_red_sandstone_stairs",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:smooth_red_sandstone_stairs",
+      "required": false
+    },
+    {
+      "id": "retrofuturevillageandpillage:smooth_quartz_stairs",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:smooth_quartz_stairs",
+      "required": false
+    },
+    {
+      "id": "retrofuturevillageandpillage:mossy_cobblestone_stairs",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:mossy_cobblestone_stairs",
+      "required": false
+    },
+    {
+      "id": "retrofuturevillageandpillage:mossy_stone_brick_stairs",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:mossy_stone_brick_stairs",
+      "required": false
+    },
+    {
+      "id": "retrofuturevillageandpillage:granite_stairs",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:granite_stairs",
+      "required": false
+    },
+    {
+      "id": "retrofuturevillageandpillage:polished_granite_stairs",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:polished_granite_stairs",
+      "required": false
+    },
+    {
+      "id": "retrofuturevillageandpillage:diorite_stairs",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:diorite_stairs",
+      "required": false
+    },
+    {
+      "id": "retrofuturevillageandpillage:polished_diorite_stairs",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:polished_diorite_stairs",
+      "required": false
+    },
+    {
+      "id": "retrofuturevillageandpillage:andesite_stairs",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:andesite_stairs",
+      "required": false
+    },
+    {
+      "id": "retrofuturevillageandpillage:polished_andesite_stairs",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:polished_andesite_stairs",
+      "required": false
+    },
+    {
+      "id": "retrofuturevillageandpillage:red_nether_brick_stairs",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:red_nether_brick_stairs",
+      "required": false
+    },
+    {
+      "id": "retrofuturenetherupdate:blackstone_stairs",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:blackstone_stairs",
+      "required": false
+    },
+    {
+      "id": "retrofuturenetherupdate:polished_blackstone_stairs",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:polished_blackstone_stairs",
+      "required": false
+    },
+    {
+      "id": "retrofuturenetherupdate:polished_blackstone_brick_stairs",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:polished_blackstone_brick_stairs",
+      "required": false
+    },
+    {
+      "id": "retrofuturelushcave:cut_copper_stairs",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:cut_copper_stairs",
+      "required": false
+    },
+    {
+      "id": "retrofuturelushcave:exposed_cut_copper_stairs",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:exposed_cut_copper_stairs",
+      "required": false
+    },
+    {
+      "id": "retrofuturelushcave:weathered_cut_copper_stairs",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:weathered_cut_copper_stairs",
+      "required": false
+    },
+    {
+      "id": "retrofuturelushcave:oxidized_cut_copper_stairs",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:oxidized_cut_copper_stairs",
+      "required": false
+    },
+    {
+      "id": "retrofuturelushcave:waxed_cut_copper_stairs",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:waxed_cut_copper_stairs",
+      "required": false
+    },
+    {
+      "id": "retrofuturelushcave:waxed_exposed_cut_copper_stairs",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:waxed_exposed_cut_copper_stairs",
+      "required": false
+    },
+    {
+      "id": "retrofuturelushcave:waxed_weathered_cut_copper_stairs",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:waxed_weathered_cut_copper_stairs",
+      "required": false
+    },
+    {
+      "id": "retrofuturelushcave:waxed_oxidized_cut_copper_stairs",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:waxed_oxidized_cut_copper_stairs",
+      "required": false
+    },
+    {
+      "id": "retrofuturelushcave:cobbled_deepslate_stairs",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:cobbled_deepslate_stairs",
+      "required": false
+    },
+    {
+      "id": "retrofuturelushcave:polished_deepslate_stairs",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:polished_deepslate_stairs",
+      "required": false
+    },
+    {
+      "id": "retrofuturelushcave:deepslate_brick_stairs",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:deepslate_brick_stairs",
+      "required": false
+    },
+    {
+      "id": "retrofuturelushcave:deepslate_tile_stairs",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:deepslate_tile_stairs",
+      "required": false
+    },
+    {
+      "id": "retrofuturethewildupdate:mud_brick_stairs",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:mud_brick_stairs",
+      "required": false
+    },
+    {
+      "id": "retrofuturetrailsandtales:bamboo_mosaic_stairs",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:bamboo_mosaic_stairs",
+      "required": false
+    },
+    {
+      "id": "retrofuturetrickytrials:tuff_stairs",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:tuff_stairs",
+      "required": false
+    },
+    {
+      "id": "retrofuturetrickytrials:polished_tuff_stairs",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:polished_tuff_stairs",
+      "required": false
+    },
+    {
+      "id": "retrofuturetrickytrials:tuff_brick_stairs",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:tuff_brick_stairs",
+      "required": false
+    },
+    {
+      "id": "retrofuturetrickytrials:resin_brick_stairs",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:resin_brick_stairs",
+      "required": false
+    },
+    {
+      "id": "retrofuturegamedrops:cinnabar_stairs",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:cinnabar_stairs",
+      "required": false
+    },
+    {
+      "id": "retrofuturegamedrops:polished_cinnabar_stairs",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:polished_cinnabar_stairs",
+      "required": false
+    },
+    {
+      "id": "retrofuturegamedrops:cinnabar_brick_stairs",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:cinnabar_brick_stairs",
+      "required": false
+    },
+    {
+      "id": "retrofuturegamedrops:sulfur_stairs",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:sulfur_stairs",
+      "required": false
+    },
+    {
+      "id": "retrofuturegamedrops:polished_sulfur_stairs",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:polished_sulfur_stairs",
+      "required": false
+    },
+    {
+      "id": "retrofuturegamedrops:sulfur_brick_stairs",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:sulfur_brick_stairs",
+      "required": false
+    }
+  ]
+}

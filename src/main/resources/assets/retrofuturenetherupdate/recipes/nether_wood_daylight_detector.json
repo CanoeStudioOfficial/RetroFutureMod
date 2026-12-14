@@ -1,0 +1,42 @@
+{
+  "type": "retrofuturenetherupdate:nether_wood_shaped",
+  "pattern": [
+    "GGG",
+    "QQQ",
+    "WWW"
+  ],
+  "key": {
+    "Q": {
+      "item": "minecraft:quartz"
+    },
+    "G": {
+      "item": "minecraft:glass"
+    },
+    "W": [
+      {
+        "item": "minecraft:wooden_slab",
+        "data": 32767
+      },
+      {
+        "item": "retrofuturenetherupdate:crimson_slab",
+        "data": 0
+      },
+      {
+        "item": "retrofuturenetherupdate:warped_slab",
+        "data": 0
+      }
+    ]
+  },
+  "result": {
+    "item": "minecraft:daylight_detector"
+  },
+  "conditions": [
+    {
+      "type": "retrofuturenetherupdate:items",
+      "items": [
+        "retrofuturenetherupdate:crimson_slab",
+        "retrofuturenetherupdate:warped_slab"
+      ]
+    }
+  ]
+}

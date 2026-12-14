@@ -1,0 +1,12 @@
+{
+  "values": [
+    {
+      "id": "retrofuturelushcave:amethyst_block",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:amethyst_block",
+      "required": false
+    }
+  ]
+}

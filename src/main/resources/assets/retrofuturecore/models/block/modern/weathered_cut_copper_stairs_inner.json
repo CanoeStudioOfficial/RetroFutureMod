@@ -1,0 +1,8 @@
+{
+ "parent": "retrofuturecore:block/modern/inner_stairs",
+ "textures": {
+  "bottom": "retrofuturecore:blocks/modern/weathered_cut_copper",
+  "side": "retrofuturecore:blocks/modern/weathered_cut_copper",
+  "top": "retrofuturecore:blocks/modern/weathered_cut_copper"
+ }
+}

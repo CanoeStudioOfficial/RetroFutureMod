@@ -1,0 +1,28 @@
+{
+  "conditions": [
+    {
+      "type": "retrofuturevillageandpillage:building"
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "III",
+    "IFI",
+    "###"
+  ],
+  "key": {
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "F": {
+      "item": "minecraft:furnace"
+    },
+    "#": {
+      "item": "retrofuturevillageandpillage:smooth_stone"
+    }
+  },
+  "result": {
+    "item": "retrofuturevillageandpillage:blast_furnace",
+    "count": 1
+  }
+}

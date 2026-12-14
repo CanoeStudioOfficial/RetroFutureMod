@@ -1,0 +1,6 @@
+{
+  "parent": "retrofuturenetherupdate:block/template_fire_side",
+  "textures": {
+    "fire": "retrofuturenetherupdate:block/soul_fire_0"
+  }
+}

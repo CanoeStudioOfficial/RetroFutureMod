@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "stage=0": {
+      "model": "retrofuturetrailsandtales:cherry_sapling"
+    },
+    "stage=1": {
+      "model": "retrofuturetrailsandtales:cherry_sapling"
+    }
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "values": [
+    "minecraft:netherrack",
+    {
+      "id": "retrofuturenetherupdate:basalt",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:basalt",
+      "required": false
+    },
+    {
+      "id": "retrofuturenetherupdate:blackstone",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:blackstone",
+      "required": false
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "###",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "minecraft:stonebrick",
+      "data": 1
+    }
+  },
+  "result": {
+    "item": "retrofuturenetherupdate:mossy_stone_brick_wall",
+    "count": 6
+  },
+  "conditions": [
+    {
+      "type": "retrofuturenetherupdate:items",
+      "items": [
+        "retrofuturenetherupdate:mossy_stone_brick_wall"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+ "variants": {
+  "normal": {
+   "model": "retrofuturecore:modern/yellow_poplar_leaves"
+  },
+  "inventory": {
+   "model": "retrofuturecore:modern/yellow_poplar_leaves"
+  }
+ }
+}

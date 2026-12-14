@@ -1,0 +1,7 @@
+{
+  "parent": "block/door_top_rh",
+  "textures": {
+    "top": "retrofuturenetherupdate:block/crimson_door_top",
+    "bottom": "retrofuturenetherupdate:block/crimson_door_bottom"
+  }
+}

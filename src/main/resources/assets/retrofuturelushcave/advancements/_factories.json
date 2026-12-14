@@ -1,0 +1,5 @@
+{
+  "conditions": {
+    "goats": "com.canoestudio.retrofuturelushcave.goat.GoatCondition"
+  }
+}

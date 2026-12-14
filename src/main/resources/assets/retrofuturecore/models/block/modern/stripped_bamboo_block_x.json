@@ -1,0 +1,7 @@
+{
+ "parent": "retrofuturecore:block/modern/cube_column_uv_locked_x",
+ "textures": {
+  "end": "retrofuturecore:blocks/modern/stripped_bamboo_block_top",
+  "side": "retrofuturecore:blocks/modern/stripped_bamboo_block"
+ }
+}

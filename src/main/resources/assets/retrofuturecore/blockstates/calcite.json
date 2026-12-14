@@ -1,0 +1,10 @@
+{
+ "variants": {
+  "normal": {
+   "model": "retrofuturecore:modern/calcite"
+  },
+  "inventory": {
+   "model": "retrofuturecore:modern/calcite"
+  }
+ }
+}

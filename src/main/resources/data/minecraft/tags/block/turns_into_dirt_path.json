@@ -1,0 +1,15 @@
+{
+  "values": [
+    "minecraft:dirt",
+    "minecraft:grass",
+    "minecraft:mycelium",
+    {
+      "id": "retrofuturelushcave:rooted_dirt",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:rooted_dirt",
+      "required": false
+    }
+  ]
+}

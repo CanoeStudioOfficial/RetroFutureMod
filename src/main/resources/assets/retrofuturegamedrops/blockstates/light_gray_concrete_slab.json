@@ -1,0 +1,52 @@
+{
+  "variants": {
+    "color=silver,half=bottom": {
+      "model": "retrofuturegamedrops:light_gray_concrete_slab"
+    },
+    "color=silver,half=top": {
+      "model": "retrofuturegamedrops:light_gray_concrete_slab_top"
+    },
+    "color=cyan,half=bottom": {
+      "model": "retrofuturegamedrops:cyan_concrete_slab"
+    },
+    "color=cyan,half=top": {
+      "model": "retrofuturegamedrops:cyan_concrete_slab_top"
+    },
+    "color=purple,half=bottom": {
+      "model": "retrofuturegamedrops:purple_concrete_slab"
+    },
+    "color=purple,half=top": {
+      "model": "retrofuturegamedrops:purple_concrete_slab_top"
+    },
+    "color=blue,half=bottom": {
+      "model": "retrofuturegamedrops:blue_concrete_slab"
+    },
+    "color=blue,half=top": {
+      "model": "retrofuturegamedrops:blue_concrete_slab_top"
+    },
+    "color=brown,half=bottom": {
+      "model": "retrofuturegamedrops:brown_concrete_slab"
+    },
+    "color=brown,half=top": {
+      "model": "retrofuturegamedrops:brown_concrete_slab_top"
+    },
+    "color=green,half=bottom": {
+      "model": "retrofuturegamedrops:green_concrete_slab"
+    },
+    "color=green,half=top": {
+      "model": "retrofuturegamedrops:green_concrete_slab_top"
+    },
+    "color=red,half=bottom": {
+      "model": "retrofuturegamedrops:red_concrete_slab"
+    },
+    "color=red,half=top": {
+      "model": "retrofuturegamedrops:red_concrete_slab_top"
+    },
+    "color=black,half=bottom": {
+      "model": "retrofuturegamedrops:black_concrete_slab"
+    },
+    "color=black,half=top": {
+      "model": "retrofuturegamedrops:black_concrete_slab_top"
+    }
+  }
+}

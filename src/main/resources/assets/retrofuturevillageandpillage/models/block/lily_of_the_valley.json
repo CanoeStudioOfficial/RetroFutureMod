@@ -1,0 +1,6 @@
+{
+  "parent": "block/cross",
+  "textures": {
+    "cross": "retrofuturevillageandpillage:blocks/lily_of_the_valley"
+  }
+}

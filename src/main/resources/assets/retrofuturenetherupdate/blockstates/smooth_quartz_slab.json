@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "half=bottom": {
+      "model": "retrofuturenetherupdate:smooth_quartz_slab"
+    },
+    "half=top": {
+      "model": "retrofuturenetherupdate:smooth_quartz_slab_top"
+    }
+  }
+}

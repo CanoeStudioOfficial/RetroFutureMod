@@ -1,0 +1,36 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "SSS",
+    "S#S",
+    "SSS"
+  ],
+  "key": {
+    "S": {
+      "item": "minecraft:stonebrick",
+      "data": 3
+    },
+    "#": {
+      "item": "retrofuturenetherupdate:netherite_ingot"
+    }
+  },
+  "result": {
+    "item": "retrofuturenetherupdate:lodestone"
+  },
+  "conditions": [
+    {
+      "type": "retrofuturenetherupdate:items",
+      "items": [
+        "retrofuturenetherupdate:lodestone",
+        "retrofuturenetherupdate:netherite_ingot"
+      ]
+    },
+    {
+      "type": "forge:not",
+      "value": {
+        "type": "forge:mod_loaded",
+        "modid": "retrofuturetrickytrials"
+      }
+    }
+  ]
+}

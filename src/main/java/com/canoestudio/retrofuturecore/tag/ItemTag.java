@@ -1,0 +1,94 @@
+package com.canoestudio.retrofuturecore.tag;
+
+import com.canoestudio.retrofuturecore.structure.ModernItems;
+import com.canoestudio.retrofuturecore.structure.ModernPalette;
+
+import net.minecraft.block.state.IBlockState;
+import net.minecraft.init.Items;
+import net.minecraft.item.Item;
+import net.minecraft.item.ItemStack;
+import net.minecraft.util.ResourceLocation;
+import net.minecraftforge.fml.common.registry.ForgeRegistries;
+import net.minecraftforge.oredict.OreDictionary;
+
+import java.util.ArrayList;
+import java.util.BitSet;
+import java.util.List;
+
+public final class ItemTag extends Tag<Item> {
+
+    ItemTag(ResourceLocation id) {
+        super(TagRegistry.ITEM, id);
+    }
+
+    public boolean contains(ItemStack stack) {
+        return stack != null && !stack.isEmpty() && contains(stack.getItem(), stack.getMetadata());
+    }
+
+    public List<ItemStack> stacks() {
+        List<ItemStack> out = new ArrayList<ItemStack>();
+        Contents<Item> c = contents();
+        for (Item item : c.values) {
+            if (c.whole.contains(item)) {
+                out.add(new ItemStack(item, 1, OreDictionary.WILDCARD_VALUE));
+            } else {
+                BitSet bits = c.metas.get(item);
+                for (int m = bits.nextSetBit(0); m >= 0; m = bits.nextSetBit(m + 1)) {
+                    out.add(new ItemStack(item, 1, m));
+                }
+            }
+        }
+        return out;
+    }
+
+    @Override
+    protected boolean add(TagEntry entry, Contents<Item> out) {
+        ResourceLocation rl = Tags.location(entry.id);
+        if (!ForgeRegistries.ITEMS.containsKey(rl)) {
+            return entry.properties == null && entry.meta == TagEntry.ANY && "minecraft".equals(rl.getNamespace())
+                    && addModern(entry.id, out);
+        }
+        Item item = ForgeRegistries.ITEMS.getValue(rl);
+        if (entry.properties != null) {
+            throw new IllegalArgumentException("an item entry takes @metadata, not [properties]: " + entry);
+        }
+        if (entry.meta == TagEntry.ANY || entry.meta == OreDictionary.WILDCARD_VALUE) {
+            out.addWhole(item);
+        } else {
+            out.addMeta(item, entry.meta);
+        }
+        return true;
+    }
+
+    private static boolean addModern(String id, Contents<Item> out) {
+        ItemStack stack = ModernItems.stack(id);
+        if (!stack.isEmpty()) {
+            add(stack.getItem(), stack.getMetadata(), out);
+            return true;
+        }
+        boolean any = false;
+        for (IBlockState state : ModernPalette.legacyStates(id)) {
+            Item item = Item.getItemFromBlock(state.getBlock());
+            if (item != Items.AIR) {
+                add(item, state.getBlock().damageDropped(state), out);
+                any = true;
+            }
+        }
+        if (!any) {
+            Item own = Tags.family(ForgeRegistries.ITEMS, id);
+            if (own != null) {
+                out.addWhole(own);
+                any = true;
+            }
+        }
+        return any;
+    }
+
+    private static void add(Item item, int meta, Contents<Item> out) {
+        if (item.getHasSubtypes()) {
+            out.addMeta(item, meta);
+        } else {
+            out.addWhole(item);
+        }
+    }
+}

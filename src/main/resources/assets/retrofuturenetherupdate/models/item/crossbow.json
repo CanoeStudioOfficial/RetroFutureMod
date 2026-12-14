@@ -1,0 +1,41 @@
+{
+  "parent": "retrofuturenetherupdate:item/crossbow_base",
+  "textures": {
+    "layer0": "retrofuturenetherupdate:items/crossbow_standby"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "retrofuturenetherupdate:pulling": 1
+      },
+      "model": "retrofuturenetherupdate:item/crossbow_pulling_0"
+    },
+    {
+      "predicate": {
+        "retrofuturenetherupdate:pulling": 1,
+        "retrofuturenetherupdate:pull": 0.58
+      },
+      "model": "retrofuturenetherupdate:item/crossbow_pulling_1"
+    },
+    {
+      "predicate": {
+        "retrofuturenetherupdate:pulling": 1,
+        "retrofuturenetherupdate:pull": 1.0
+      },
+      "model": "retrofuturenetherupdate:item/crossbow_pulling_2"
+    },
+    {
+      "predicate": {
+        "retrofuturenetherupdate:charged": 1
+      },
+      "model": "retrofuturenetherupdate:item/crossbow_arrow"
+    },
+    {
+      "predicate": {
+        "retrofuturenetherupdate:charged": 1,
+        "retrofuturenetherupdate:firework": 1
+      },
+      "model": "retrofuturenetherupdate:item/crossbow_firework"
+    }
+  ]
+}

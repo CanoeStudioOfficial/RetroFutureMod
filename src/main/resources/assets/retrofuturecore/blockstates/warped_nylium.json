@@ -1,0 +1,10 @@
+{
+ "variants": {
+  "normal": {
+   "model": "retrofuturecore:modern/warped_nylium"
+  },
+  "inventory": {
+   "model": "retrofuturecore:modern/warped_nylium"
+  }
+ }
+}

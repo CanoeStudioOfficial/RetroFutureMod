@@ -1,0 +1,66 @@
+package com.canoestudio.retrofutureupdateaquatic.trident;
+
+import net.minecraft.enchantment.Enchantment;
+import net.minecraft.enchantment.EnumEnchantmentType;
+import net.minecraft.inventory.EntityEquipmentSlot;
+
+public final class EnchantmentTrident extends Enchantment {
+
+    public enum Kind {
+        LOYALTY(Rarity.UNCOMMON, 3),
+        RIPTIDE(Rarity.RARE, 3),
+        IMPALING(Rarity.RARE, 5),
+        CHANNELING(Rarity.VERY_RARE, 1);
+
+        final Rarity rarity;
+        final int maxLevel;
+
+        Kind(Rarity rarity, int maxLevel) {
+            this.rarity = rarity;
+            this.maxLevel = maxLevel;
+        }
+    }
+
+    public final Kind kind;
+
+    EnchantmentTrident(Kind kind, EnumEnchantmentType type) {
+        super(kind.rarity, type, new EntityEquipmentSlot[] {EntityEquipmentSlot.MAINHAND});
+        this.kind = kind;
+    }
+
+    @Override
+    public int getMaxLevel() {
+        return this.kind.maxLevel;
+    }
+
+    @Override
+    public int getMinEnchantability(int level) {
+        switch (this.kind) {
+            case LOYALTY:
+                return 5 + level * 7;
+            case RIPTIDE:
+                return 10 + level * 7;
+            case IMPALING:
+                return 1 + (level - 1) * 8;
+            default:
+                return 25;
+        }
+    }
+
+    @Override
+    public int getMaxEnchantability(int level) {
+        return this.kind == Kind.IMPALING ? this.getMinEnchantability(level) + 20 : 50;
+    }
+
+    @Override
+    protected boolean canApplyTogether(Enchantment other) {
+        if (!super.canApplyTogether(other)) {
+            return false;
+        }
+        if (this.kind == Kind.RIPTIDE && other instanceof EnchantmentTrident) {
+            Kind k = ((EnchantmentTrident) other).kind;
+            return k != Kind.LOYALTY && k != Kind.CHANNELING;
+        }
+        return true;
+    }
+}

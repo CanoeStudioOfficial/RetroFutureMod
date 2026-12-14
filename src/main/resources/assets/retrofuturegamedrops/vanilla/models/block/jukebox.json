@@ -1,0 +1,8 @@
+{
+  "parent": "block/cube_bottom_top",
+  "textures": {
+    "bottom": "retrofuturegamedrops:blocks/jukebox_bottom",
+    "side": "retrofuturegamedrops:blocks/jukebox_side",
+    "top": "retrofuturegamedrops:blocks/jukebox_top"
+  }
+}

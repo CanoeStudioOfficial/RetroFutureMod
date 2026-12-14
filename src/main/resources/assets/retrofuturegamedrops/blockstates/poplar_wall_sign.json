@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "retrofuturegamedrops:poplar_sign"
+    },
+    "facing=south": {
+      "model": "retrofuturegamedrops:poplar_sign"
+    },
+    "facing=west": {
+      "model": "retrofuturegamedrops:poplar_sign"
+    },
+    "facing=east": {
+      "model": "retrofuturegamedrops:poplar_sign"
+    }
+  }
+}

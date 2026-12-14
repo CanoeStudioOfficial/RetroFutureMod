@@ -1,0 +1,7 @@
+{
+  "parent": "retrofuturetrickytrials:block/cube_column_horizontal",
+  "textures": {
+    "end": "retrofuturetrickytrials:block/creaking_heart_top_dormant",
+    "side": "retrofuturetrickytrials:block/creaking_heart_dormant"
+  }
+}

@@ -1,0 +1,10 @@
+{
+ "variants": {
+  "normal": {
+   "model": "retrofuturecore:modern/crying_obsidian"
+  },
+  "inventory": {
+   "model": "retrofuturecore:modern/crying_obsidian"
+  }
+ }
+}

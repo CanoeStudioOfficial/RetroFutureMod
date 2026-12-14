@@ -1,0 +1,415 @@
+package com.canoestudio.retrofuturecore.client.modernpacks;
+
+import java.io.File;
+import java.io.IOException;
+import java.lang.reflect.Type;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.util.ArrayList;
+import java.util.IdentityHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
+import javax.annotation.Nullable;
+
+import com.canoestudio.retrofuturecore.RetroFutureCore;
+import com.canoestudio.retrofuturecore.CoreConfig;
+import com.google.gson.Gson;
+import com.google.gson.reflect.TypeToken;
+
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.resources.AbstractResourcePack;
+import net.minecraft.client.resources.FallbackResourceManager;
+import net.minecraft.client.resources.IResourceManager;
+import net.minecraft.client.resources.IResourceManagerReloadListener;
+import net.minecraft.client.resources.IResourcePack;
+import net.minecraft.client.resources.ResourcePackRepository;
+import net.minecraft.client.resources.SimpleReloadableResourceManager;
+import net.minecraft.client.resources.data.MetadataSerializer;
+import net.minecraft.client.resources.data.PackMetadataSection;
+import net.minecraftforge.fml.common.ObfuscationReflectionHelper;
+import net.minecraftforge.fml.relauncher.Side;
+import net.minecraftforge.fml.relauncher.SideOnly;
+
+@SideOnly(Side.CLIENT)
+public final class ModernPacks implements IResourceManagerReloadListener {
+
+    private static final Map<IResourcePack, ModernPack> VIEWS = new IdentityHashMap<>();
+    private static volatile Map<IResourcePack, ModernPack> current = new IdentityHashMap<>();
+    private static boolean installed;
+
+    private ModernPacks() {
+    }
+
+    public static boolean enabled() {
+        return CoreConfig.textures.modernResourcePacks;
+    }
+
+    public static void install() {
+        if (installed) {
+            return;
+        }
+        installed = true;
+        Minecraft mc = Minecraft.getMinecraft();
+        try {
+            ResourcePackRepository repo = mc.getResourcePackRepository();
+            MetadataSerializer serializer = repo.rprMetadataSerializer;
+            serializer.registerMetadataSectionType(new PackMeta.Serializer(), PackMetadataSection.class);
+            relist(mc, repo);
+            List<IResourceManagerReloadListener> listeners = ObfuscationReflectionHelper.getPrivateValue(
+                    SimpleReloadableResourceManager.class, (SimpleReloadableResourceManager) mc.getResourceManager(), "field_110546_b");
+            listeners.add(0, new ModernPacks());
+            RetroFutureCore.LOGGER.info("Modern resource packs: {}.", enabled() ? "on" : "off");
+        } catch (RuntimeException e) {
+            RetroFutureCore.LOGGER.error("Modern resource packs: could not set up; packs made for later versions are read as 1.12.2 reads them.", e);
+        }
+    }
+
+    private static void relist(Minecraft mc, ResourcePackRepository repo) {
+        for (ResourcePackRepository.Entry e : repo.getRepositoryEntriesAll()) {
+            if (e.getPackFormat() != PackMeta.OURS) {
+                try {
+                    e.updateResourcePack();
+                } catch (IOException | RuntimeException ex) {
+                    // stays as it was
+                }
+            }
+        }
+        repo.updateRepositoryEntriesAll();
+        List<String> picked = optionsPacks(mc);
+        if (picked == null) {
+            return;
+        }
+        List<ResourcePackRepository.Entry> entries = new ArrayList<>();
+        List<String> names = new ArrayList<>();
+        for (String name : picked) {
+            for (ResourcePackRepository.Entry e : repo.getRepositoryEntriesAll()) {
+                if (e.getResourcePackName().equals(name)
+                        && (e.getPackFormat() == PackMeta.OURS || mc.gameSettings.incompatibleResourcePacks.contains(name))) {
+                    entries.add(e);
+                    names.add(name);
+                    break;
+                }
+            }
+        }
+        // A pack 1.12.2 could not read at all (no pack_format) was never removed from the settings, only left out of
+        // the repository: compare with what the repository picked.
+        if (!names.equals(mc.gameSettings.resourcePacks) || !entries.equals(repo.getRepositoryEntries())) {
+            repo.setRepositories(entries);
+            mc.gameSettings.resourcePacks.clear();
+            mc.gameSettings.resourcePacks.addAll(names);
+            RetroFutureCore.LOGGER.info("Modern resource packs: picked packs are now {}", names);
+        }
+    }
+
+    @Nullable
+    private static List<String> optionsPacks(Minecraft mc) {
+        try {
+            File options = new File(mc.gameDir, "options.txt");
+            if (!options.isFile()) {
+                return null;
+            }
+            for (String line : Files.readAllLines(options.toPath(), StandardCharsets.UTF_8)) {
+                if (line.startsWith("resourcePacks:")) {
+                    Type type = new TypeToken<List<String>>() {
+                    }.getType();
+                    List<String> list = new Gson().fromJson(line.substring("resourcePacks:".length()), type);
+                    return list;
+                }
+            }
+        } catch (IOException | RuntimeException e) {
+            RetroFutureCore.LOGGER.warn("Modern resource packs: could not read options.txt's packs ({})", e.toString());
+        }
+        return null;
+    }
+
+    public static IResourcePack view(IResourcePack pack) {
+        ModernPack v = current.get(pack);
+        return v == null ? pack : v;
+    }
+
+    @Nullable
+    public static ModernPack viewNamed(String name) {
+        for (ModernPack v : current.values()) {
+            if (v != null && v.getPackName().equals(name)) {
+                return v;
+            }
+        }
+        return null;
+    }
+
+    @Override
+    public void onResourceManagerReload(IResourceManager manager) {
+        if (!(manager instanceof SimpleReloadableResourceManager)) {
+            return;
+        }
+        try {
+            wrap((SimpleReloadableResourceManager) manager);
+        } catch (RuntimeException e) {
+            RetroFutureCore.LOGGER.error("Modern resource packs: could not put the modern views in place.", e);
+        }
+    }
+
+    private static void wrap(SimpleReloadableResourceManager manager) {
+        Minecraft mc = Minecraft.getMinecraft();
+        ResourcePackRepository repo = mc.getResourcePackRepository();
+        // The order Minecraft.refreshResources loads them in.
+        List<IResourcePack> order = new ArrayList<>(ObfuscationReflectionHelper.<List<IResourcePack>, Minecraft>getPrivateValue(
+                Minecraft.class, mc, "field_110449_ao"));
+        List<IResourcePack> picked = new ArrayList<>();
+        for (ResourcePackRepository.Entry e : repo.getRepositoryEntries()) {
+            picked.add(e.getResourcePack());
+        }
+        if (repo.getServerResourcePack() != null) {
+            picked.add(repo.getServerResourcePack());
+        }
+        order.addAll(picked);
+
+        Map<IResourcePack, ModernPack> views = new IdentityHashMap<>();
+        if (enabled()) {
+            for (IResourcePack p : picked) {
+                ModernPack v = viewOf(p);
+                if (v != null) {
+                    views.put(p, v);
+                }
+            }
+        }
+        // Views of packs no longer picked let go of their files.
+        synchronized (VIEWS) {
+            for (Map.Entry<IResourcePack, ModernPack> e : new ArrayList<>(VIEWS.entrySet())) {
+                if (!views.containsKey(e.getKey())) {
+                    VIEWS.remove(e.getKey());
+                    if (e.getValue() == null) {
+                        continue;
+                    }
+                    try {
+                        e.getValue().close();
+                    } catch (IOException ignored) {
+                        // nothing to do
+                    }
+                }
+            }
+        }
+        current = views;
+        if (views.isEmpty()) {
+            return;
+        }
+
+        Map<IResourcePack, Integer> rank = new IdentityHashMap<>();
+        for (int i = 0; i < order.size(); i++) {
+            rank.put(order.get(i), i);
+        }
+        for (Map.Entry<IResourcePack, ModernPack> e : views.entrySet()) {
+            rank.put(e.getValue(), rank.containsKey(e.getKey()) ? rank.get(e.getKey()) : Integer.MAX_VALUE);
+        }
+        Map<String, FallbackResourceManager> domains = ObfuscationReflectionHelper.getPrivateValue(
+                SimpleReloadableResourceManager.class, manager, "field_110548_a");
+        Set<String> domainNames = ObfuscationReflectionHelper.getPrivateValue(
+                SimpleReloadableResourceManager.class, manager, "field_135057_d");
+        MetadataSerializer serializer = ObfuscationReflectionHelper.getPrivateValue(
+                SimpleReloadableResourceManager.class, manager, "field_110547_c");
+        for (FallbackResourceManager f : domains.values()) {
+            List<IResourcePack> packs = packsOf(f);
+            for (int i = 0; i < packs.size(); i++) {
+                ModernPack v = views.get(packs.get(i));
+                if (v != null) {
+                    packs.set(i, v);
+                }
+            }
+        }
+        for (ModernPack v : views.values()) {
+            for (String d : v.getResourceDomains()) {
+                FallbackResourceManager f = domains.get(d);
+                if (f == null) {
+                    f = new FallbackResourceManager(serializer);
+                    domains.put(d, f);
+                    domainNames.add(d);
+                }
+                List<IResourcePack> packs = packsOf(f);
+                if (packs.contains(v)) {
+                    continue;
+                }
+                int at = 0;
+                int mine = rank.get(v);
+                while (at < packs.size() && (rank.containsKey(packs.get(at)) ? rank.get(packs.get(at)) : -1) < mine) {
+                    at++;
+                }
+                packs.add(at, v);
+            }
+        }
+        RetroFutureCore.LOGGER.info("Modern resource packs: {}", ModernPack.describe(new ArrayList<>(views.values())));
+        com.canoestudio.retrofuturecore.presentation.GameVersion newest = null;
+        for (ModernPack v : views.values()) {
+            com.canoestudio.retrofuturecore.presentation.GameVersion made = v.madeFor();
+            if (made != null && (newest == null || made.compareTo(newest) > 0)) {
+                newest = made;
+            }
+        }
+        com.canoestudio.retrofuturecore.presentation.Presentation.setPackTextures(newest);
+    }
+
+    @Nullable
+    static java.awt.image.BufferedImage below(IResourcePack self, net.minecraft.util.ResourceLocation location) {
+        try {
+            if (!(Minecraft.getMinecraft().getResourceManager() instanceof SimpleReloadableResourceManager)) {
+                return null;
+            }
+            Map<String, FallbackResourceManager> domains = ObfuscationReflectionHelper.getPrivateValue(
+                    SimpleReloadableResourceManager.class, (SimpleReloadableResourceManager) Minecraft.getMinecraft().getResourceManager(),
+                    "field_110548_a");
+            FallbackResourceManager f = domains.get(location.getNamespace());
+            if (f == null) {
+                return null;
+            }
+            List<IResourcePack> packs = packsOf(f);
+            int at = packs.indexOf(self);
+            for (int i = (at < 0 ? packs.size() : at) - 1; i >= 0; i--) {
+                IResourcePack p = packs.get(i);
+                if (p.resourceExists(location)) {
+                    try (java.io.InputStream in = p.getInputStream(location)) {
+                        return javax.imageio.ImageIO.read(in);
+                    }
+                }
+            }
+        } catch (java.io.IOException | RuntimeException e) {
+            RetroFutureCore.LOGGER.debug("Modern resource packs: nothing below for {} ({})", location, e.toString());
+        }
+        return null;
+    }
+
+    @Nullable
+    static byte[] belowBytes(IResourcePack self, net.minecraft.util.ResourceLocation location) {
+        try {
+            if (!(Minecraft.getMinecraft().getResourceManager() instanceof SimpleReloadableResourceManager)) {
+                return null;
+            }
+            Map<String, FallbackResourceManager> domains = ObfuscationReflectionHelper.getPrivateValue(
+                    SimpleReloadableResourceManager.class, (SimpleReloadableResourceManager) Minecraft.getMinecraft().getResourceManager(),
+                    "field_110548_a");
+            FallbackResourceManager f = domains.get(location.getNamespace());
+            if (f == null) {
+                return null;
+            }
+            List<IResourcePack> packs = packsOf(f);
+            int at = packs.indexOf(self);
+            for (int i = (at < 0 ? packs.size() : at) - 1; i >= 0; i--) {
+                IResourcePack p = packs.get(i);
+                if (p.resourceExists(location)) {
+                    try (java.io.InputStream in = p.getInputStream(location)) {
+                        return org.apache.commons.io.IOUtils.toByteArray(in);
+                    }
+                }
+            }
+        } catch (java.io.IOException | RuntimeException e) {
+            RetroFutureCore.LOGGER.debug("Modern resource packs: nothing below for {} ({})", location, e.toString());
+        }
+        return null;
+    }
+
+    static boolean belowOwns(IResourcePack self, String ns, String path) {
+        try {
+            if (!(Minecraft.getMinecraft().getResourceManager() instanceof SimpleReloadableResourceManager)) {
+                return false;
+            }
+            Map<String, FallbackResourceManager> domains = ObfuscationReflectionHelper.getPrivateValue(
+                    SimpleReloadableResourceManager.class, (SimpleReloadableResourceManager) Minecraft.getMinecraft().getResourceManager(),
+                    "field_110548_a");
+            FallbackResourceManager f = domains.get(ns);
+            if (f == null) {
+                return false;
+            }
+            List<IResourcePack> packs = packsOf(f);
+            int at = packs.indexOf(self);
+            for (int i = (at < 0 ? packs.size() : at) - 1; i >= 0; i--) {
+                IResourcePack p = packs.get(i);
+                if (p instanceof ModernPack && ((ModernPack) p).owns(ns, path)) {
+                    return true;
+                }
+            }
+        } catch (RuntimeException e) {
+            RetroFutureCore.LOGGER.debug("Modern resource packs: nothing below for {}:{} ({})", ns, path, e.toString());
+        }
+        return false;
+    }
+
+    private static final ThreadLocal<String[]> OPTIFINE_FILES = new ThreadLocal<>();
+
+    public static void optiFineList(IResourcePack pack, String[] prefixes, String[] suffixes) {
+        String[] files = null;
+        if (pack instanceof ModernPack && prefixes != null) {
+            try {
+                files = ((ModernPack) pack).optiFineFiles(prefixes, suffixes);
+            } catch (RuntimeException e) {
+                RetroFutureCore.LOGGER.warn("Modern resource packs: could not list {} for OptiFine ({})", pack.getPackName(), e.toString());
+            }
+        }
+        OPTIFINE_FILES.set(files);
+    }
+
+    public static String[] optiFineFiles(String[] found) {
+        String[] mine = OPTIFINE_FILES.get();
+        OPTIFINE_FILES.remove();
+        return mine != null ? mine : found;
+    }
+
+    public static IResourcePack[] forOptiFine(IResourcePack[] packs) {
+        Map<IResourcePack, ModernPack> views = current;
+        if (packs == null || views.isEmpty()) {
+            return packs;
+        }
+        IResourcePack[] out = packs.clone();
+        for (int i = 0; i < out.length; i++) {
+            ModernPack v = views.get(out[i]);
+            if (v != null) {
+                out[i] = v;
+            }
+        }
+        return out;
+    }
+
+    static boolean belowExists(IResourcePack self, net.minecraft.util.ResourceLocation location) {
+        try {
+            if (!(Minecraft.getMinecraft().getResourceManager() instanceof SimpleReloadableResourceManager)) {
+                return false;
+            }
+            Map<String, FallbackResourceManager> domains = ObfuscationReflectionHelper.getPrivateValue(
+                    SimpleReloadableResourceManager.class, (SimpleReloadableResourceManager) Minecraft.getMinecraft().getResourceManager(),
+                    "field_110548_a");
+            FallbackResourceManager f = domains.get(location.getNamespace());
+            if (f == null) {
+                return false;
+            }
+            List<IResourcePack> packs = packsOf(f);
+            int at = packs.indexOf(self);
+            for (int i = (at < 0 ? packs.size() : at) - 1; i >= 0; i--) {
+                if (packs.get(i).resourceExists(location)) {
+                    return true;
+                }
+            }
+        } catch (RuntimeException e) {
+            RetroFutureCore.LOGGER.debug("Modern resource packs: nothing below for {} ({})", location, e.toString());
+        }
+        return false;
+    }
+
+    private static List<IResourcePack> packsOf(FallbackResourceManager f) {
+        return ObfuscationReflectionHelper.getPrivateValue(FallbackResourceManager.class, f, "field_110540_a");
+    }
+
+    @Nullable
+    private static ModernPack viewOf(IResourcePack pack) {
+        if (!(pack instanceof AbstractResourcePack) || pack instanceof ModernPack) {
+            return null;
+        }
+        synchronized (VIEWS) {
+            if (VIEWS.containsKey(pack)) {
+                return VIEWS.get(pack);
+            }
+            File file = ObfuscationReflectionHelper.getPrivateValue(AbstractResourcePack.class, (AbstractResourcePack) pack, "field_110597_b");
+            ModernPack v = ModernPack.of(pack, file);
+            VIEWS.put(pack, v);
+            return v;
+        }
+    }
+}

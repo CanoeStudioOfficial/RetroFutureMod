@@ -1,0 +1,6 @@
+{
+  "parent": "block/cube_all",
+  "textures": {
+    "all": "retrofuturenetherupdate:block/cracked_nether_bricks"
+  }
+}

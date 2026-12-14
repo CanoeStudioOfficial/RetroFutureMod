@@ -1,0 +1,67 @@
+{
+  "values": [
+    "minecraft:yellow_flower",
+    "minecraft:red_flower",
+    {
+      "id": "retrofuturevillageandpillage:cornflower",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:cornflower",
+      "required": false
+    },
+    {
+      "id": "retrofuturevillageandpillage:lily_of_the_valley",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:lily_of_the_valley",
+      "required": false
+    },
+    {
+      "id": "retrofuturevillageandpillage:wither_rose",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:wither_rose",
+      "required": false
+    },
+    {
+      "id": "retrofuturetrailsandtales:torchflower",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:torchflower",
+      "required": false
+    },
+    "minecraft:double_plant@0",
+    "minecraft:double_plant@1",
+    "minecraft:double_plant@5",
+    "minecraft:double_plant@4",
+    {
+      "id": "retrofuturelushcave:flowering_azalea_leaves",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:flowering_azalea_leaves",
+      "required": false
+    },
+    {
+      "id": "retrofuturetrailsandtales:cherry_leaves",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:cherry_leaves",
+      "required": false
+    },
+    "minecraft:chorus_flower",
+    {
+      "id": "retrofuturetrickytrials:cactus_flower",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:cactus_flower",
+      "required": false
+    }
+  ]
+}

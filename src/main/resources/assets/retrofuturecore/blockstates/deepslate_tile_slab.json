@@ -1,0 +1,10 @@
+{
+ "variants": {
+  "half=bottom,variant=default": {
+   "model": "retrofuturecore:modern/deepslate_tile_slab"
+  },
+  "half=top,variant=default": {
+   "model": "retrofuturecore:modern/deepslate_tile_slab_top"
+  }
+ }
+}

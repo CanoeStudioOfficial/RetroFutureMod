@@ -1,0 +1,7 @@
+{
+  "parent": "retrofuturetrailsandtales:block/custom_fence_post",
+  "textures": {
+    "particle": "retrofuturetrailsandtales:block/bamboo_fence_particle",
+    "texture": "retrofuturetrailsandtales:block/bamboo_fence"
+  }
+}

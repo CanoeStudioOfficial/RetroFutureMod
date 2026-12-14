@@ -1,0 +1,6 @@
+{
+  "parent": "retrofuturetrickytrials:block/template_wall_side",
+  "textures": {
+    "wall": "retrofuturetrickytrials:block/polished_tuff"
+  }
+}

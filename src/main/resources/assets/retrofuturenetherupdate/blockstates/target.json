@@ -1,0 +1,52 @@
+{
+  "variants": {
+    "power=0": {
+      "model": "retrofuturenetherupdate:target"
+    },
+    "power=1": {
+      "model": "retrofuturenetherupdate:target"
+    },
+    "power=2": {
+      "model": "retrofuturenetherupdate:target"
+    },
+    "power=3": {
+      "model": "retrofuturenetherupdate:target"
+    },
+    "power=4": {
+      "model": "retrofuturenetherupdate:target"
+    },
+    "power=5": {
+      "model": "retrofuturenetherupdate:target"
+    },
+    "power=6": {
+      "model": "retrofuturenetherupdate:target"
+    },
+    "power=7": {
+      "model": "retrofuturenetherupdate:target"
+    },
+    "power=8": {
+      "model": "retrofuturenetherupdate:target"
+    },
+    "power=9": {
+      "model": "retrofuturenetherupdate:target"
+    },
+    "power=10": {
+      "model": "retrofuturenetherupdate:target"
+    },
+    "power=11": {
+      "model": "retrofuturenetherupdate:target"
+    },
+    "power=12": {
+      "model": "retrofuturenetherupdate:target"
+    },
+    "power=13": {
+      "model": "retrofuturenetherupdate:target"
+    },
+    "power=14": {
+      "model": "retrofuturenetherupdate:target"
+    },
+    "power=15": {
+      "model": "retrofuturenetherupdate:target"
+    }
+  }
+}

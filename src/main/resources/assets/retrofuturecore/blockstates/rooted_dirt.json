@@ -1,0 +1,38 @@
+{
+ "variants": {
+  "normal": [
+   {
+    "model": "retrofuturecore:modern/rooted_dirt"
+   },
+   {
+    "model": "retrofuturecore:modern/rooted_dirt",
+    "y": 90
+   },
+   {
+    "model": "retrofuturecore:modern/rooted_dirt",
+    "y": 180
+   },
+   {
+    "model": "retrofuturecore:modern/rooted_dirt",
+    "y": 270
+   }
+  ],
+  "inventory": [
+   {
+    "model": "retrofuturecore:modern/rooted_dirt"
+   },
+   {
+    "model": "retrofuturecore:modern/rooted_dirt",
+    "y": 90
+   },
+   {
+    "model": "retrofuturecore:modern/rooted_dirt",
+    "y": 180
+   },
+   {
+    "model": "retrofuturecore:modern/rooted_dirt",
+    "y": 270
+   }
+  ]
+ }
+}

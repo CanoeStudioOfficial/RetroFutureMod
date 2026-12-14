@@ -1,0 +1,7 @@
+{
+  "parent": "retrofuturetrickytrials:block/cube_column_horizontal",
+  "textures": {
+    "end": "retrofuturetrickytrials:block/stripped_pale_oak_log_top",
+    "side": "retrofuturetrickytrials:block/stripped_pale_oak_log"
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "values": [
+    "minecraft:soul_sand",
+    {
+      "id": "retrofuturenetherupdate:soul_soil",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:soul_soil",
+      "required": false
+    }
+  ]
+}

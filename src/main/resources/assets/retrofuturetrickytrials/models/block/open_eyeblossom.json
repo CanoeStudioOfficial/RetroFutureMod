@@ -1,0 +1,7 @@
+{
+  "parent": "retrofuturetrickytrials:block/cross_emissive",
+  "textures": {
+    "cross": "retrofuturetrickytrials:block/open_eyeblossom",
+    "cross_emissive": "retrofuturetrickytrials:block/open_eyeblossom_emissive"
+  }
+}

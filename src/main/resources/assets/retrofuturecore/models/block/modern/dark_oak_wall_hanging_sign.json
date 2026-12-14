@@ -1,0 +1,7 @@
+{
+ "parent": "retrofuturecore:block/modern/template_wall_hanging_sign",
+ "textures": {
+  "all": "retrofuturecore:blocks/modern/dark_oak_hanging_sign",
+  "particle": "retrofuturecore:blocks/modern/stripped_dark_oak_log"
+ }
+}

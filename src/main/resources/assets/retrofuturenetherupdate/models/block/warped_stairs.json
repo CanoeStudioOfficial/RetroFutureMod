@@ -1,0 +1,8 @@
+{
+  "parent": "block/stairs",
+  "textures": {
+    "bottom": "retrofuturenetherupdate:block/warped_planks",
+    "top": "retrofuturenetherupdate:block/warped_planks",
+    "side": "retrofuturenetherupdate:block/warped_planks"
+  }
+}

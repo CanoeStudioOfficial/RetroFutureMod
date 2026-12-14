@@ -1,0 +1,25 @@
+{
+  "parent": "retrofuturetrickytrials:adventure/under_lock_and_key",
+  "display": {
+    "icon": {
+      "item": "retrofuturetrickytrials:ominous_trial_key"
+    },
+    "title": {
+      "translate": "advancements.adventure.revaulting.title"
+    },
+    "description": {
+      "translate": "advancements.adventure.revaulting.description"
+    },
+    "frame": "goal"
+  },
+  "criteria": {
+    "revaulting": {
+      "trigger": "retrofuturetrickytrials:ominous_vault_used",
+      "conditions": {
+        "item": {
+          "item": "retrofuturetrickytrials:ominous_trial_key"
+        }
+      }
+    }
+  }
+}

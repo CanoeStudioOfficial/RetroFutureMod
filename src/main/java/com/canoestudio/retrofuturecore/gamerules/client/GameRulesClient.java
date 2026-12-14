@@ -1,0 +1,131 @@
+package com.canoestudio.retrofuturecore.gamerules.client;
+
+import com.canoestudio.retrofuturecore.RetroFutureCore;
+import com.canoestudio.retrofuturecore.gamerules.NewWorldRules;
+import com.canoestudio.retrofuturecore.presentation.client.OptionWidgets;
+
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiButton;
+import net.minecraft.client.gui.GuiCreateWorld;
+import net.minecraft.client.gui.GuiScreen;
+import net.minecraft.client.resources.I18n;
+import net.minecraftforge.client.event.GuiScreenEvent;
+import net.minecraftforge.fml.common.eventhandler.EventPriority;
+import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
+import net.minecraftforge.fml.relauncher.ReflectionHelper;
+import net.minecraftforge.fml.relauncher.Side;
+import net.minecraftforge.fml.relauncher.SideOnly;
+
+import javax.annotation.Nullable;
+import java.util.Collections;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.WeakHashMap;
+
+@SideOnly(Side.CLIENT)
+public final class GameRulesClient {
+
+    private static final Map<GuiScreen, Map<String, String>> CHOSEN = Collections.synchronizedMap(new WeakHashMap<GuiScreen, Map<String, String>>());
+
+    @SubscribeEvent(priority = EventPriority.LOW)
+    public void onInit(GuiScreenEvent.InitGuiEvent.Post event) {
+        if (!(event.getGui() instanceof GuiCreateWorld) || !GameRulesScreen.available()
+                || com.canoestudio.retrofuturecore.presentation.client.CreateWorldTabs.applies(event.getGui())) {
+            return; // 1.19.4's tabbed screen has its own Game Rules button, on the More tab
+        }
+        final GuiScreen gui = event.getGui();
+        for (GuiButton b : event.getButtonList()) {
+            if (b.id == 3) {
+                b.x = gui.width / 2 + 5;
+                b.width = 150;
+            }
+        }
+        GameRulesButton button = new GameRulesButton(gui.width / 2 - 155, 187, () -> open(gui));
+        button.visible = mainPage(event.getButtonList());
+        event.getButtonList().add(button);
+    }
+
+    @SubscribeEvent
+    public void onDraw(GuiScreenEvent.DrawScreenEvent.Pre event) {
+        if (event.getGui() instanceof GuiCreateWorld) {
+            java.util.List<GuiButton> buttons = buttons(event.getGui());
+            if (buttons != null) {
+                boolean main = mainPage(buttons);
+                for (GuiButton b : buttons) {
+                    if (b instanceof GameRulesButton) {
+                        b.visible = main;
+                    }
+                }
+            }
+        }
+    }
+
+    @SubscribeEvent(priority = EventPriority.HIGHEST)
+    public void onAction(GuiScreenEvent.ActionPerformedEvent.Pre event) {
+        if (!(event.getGui() instanceof GuiCreateWorld) || event.getButton().id != 0 || !event.getButton().enabled) {
+            return;
+        }
+        Map<String, String> chosen = CHOSEN.get(event.getGui());
+        if (chosen == null || chosen.isEmpty()) {
+            NewWorldRules.clear();
+            return;
+        }
+        String folder = saveFolder((GuiCreateWorld) event.getGui());
+        if (folder != null) {
+            NewWorldRules.expect(folder, chosen);
+        }
+    }
+
+    public static boolean mainPage(java.util.List<GuiButton> buttons) {
+        for (GuiButton b : buttons) {
+            if (b.id == 2) {
+                return b.visible;
+            }
+        }
+        return true;
+    }
+
+    public static void open(GuiScreen createWorld) {
+        Map<String, String> chosen = CHOSEN.get(createWorld);
+        Minecraft.getMinecraft().displayGuiScreen(GameRulesScreen.forNewWorld(createWorld,
+                chosen == null ? Collections.<String, String>emptyMap() : chosen,
+                values -> CHOSEN.put(createWorld, new LinkedHashMap<String, String>(values))));
+    }
+
+    @Nullable
+    public static Map<String, String> chosen(GuiScreen createWorld) {
+        return CHOSEN.get(createWorld);
+    }
+
+    @Nullable
+    static String saveFolder(GuiCreateWorld gui) {
+        try {
+            return (String) ReflectionHelper.findField(GuiCreateWorld.class, "saveDirName", "field_146336_i").get(gui);
+        } catch (Exception e) {
+            RetroFutureCore.LOGGER.error("Game rules: cannot read the new world's folder; its rules stay at their defaults", e);
+            return null;
+        }
+    }
+
+    @Nullable
+    private static java.lang.reflect.Field buttonList;
+
+    @Nullable
+    @SuppressWarnings("unchecked")
+    public static java.util.List<GuiButton> buttons(GuiScreen gui) {
+        try {
+            if (buttonList == null) {
+                buttonList = ReflectionHelper.findField(GuiScreen.class, "buttonList", "field_146292_n");
+            }
+            return (java.util.List<GuiButton>) buttonList.get(gui);
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    public static final class GameRulesButton extends OptionWidgets.Action {
+        GameRulesButton(int x, int y, Runnable action) {
+            super(x, y, 150, I18n.format("selectWorld.gameRules"), action);
+        }
+    }
+}

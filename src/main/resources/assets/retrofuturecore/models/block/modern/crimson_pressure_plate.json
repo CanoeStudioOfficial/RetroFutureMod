@@ -1,0 +1,6 @@
+{
+ "parent": "retrofuturecore:block/modern/pressure_plate_up",
+ "textures": {
+  "texture": "retrofuturecore:blocks/modern/crimson_planks"
+ }
+}

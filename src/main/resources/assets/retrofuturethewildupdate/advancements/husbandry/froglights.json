@@ -1,0 +1,41 @@
+{
+  "parent": "retrofuturethewildupdate:husbandry/leash_all_frog_variants",
+  "display": {
+    "icon": {
+      "item": "retrofuturethewildupdate:verdant_froglight"
+    },
+    "title": {
+      "translate": "advancements.retrofuturethewildupdate.husbandry.froglights.title"
+    },
+    "description": {
+      "translate": "advancements.retrofuturethewildupdate.husbandry.froglights.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "froglights": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "item": "retrofuturethewildupdate:ochre_froglight"
+          },
+          {
+            "item": "retrofuturethewildupdate:pearlescent_froglight"
+          },
+          {
+            "item": "retrofuturethewildupdate:verdant_froglight"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "froglights"
+    ]
+  ]
+}

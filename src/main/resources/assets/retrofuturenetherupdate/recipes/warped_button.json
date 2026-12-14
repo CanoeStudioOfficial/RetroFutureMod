@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "group": "retrofuturenetherupdate:wooden_button",
+  "ingredients": [
+    {
+      "item": "retrofuturenetherupdate:warped_planks"
+    }
+  ],
+  "result": {
+    "item": "retrofuturenetherupdate:warped_button"
+  },
+  "conditions": [
+    {
+      "type": "retrofuturenetherupdate:items",
+      "items": [
+        "retrofuturenetherupdate:warped_button",
+        "retrofuturenetherupdate:warped_planks"
+      ]
+    }
+  ]
+}

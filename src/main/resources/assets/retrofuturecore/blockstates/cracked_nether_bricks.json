@@ -1,0 +1,10 @@
+{
+ "variants": {
+  "normal": {
+   "model": "retrofuturecore:modern/cracked_nether_bricks"
+  },
+  "inventory": {
+   "model": "retrofuturecore:modern/cracked_nether_bricks"
+  }
+ }
+}

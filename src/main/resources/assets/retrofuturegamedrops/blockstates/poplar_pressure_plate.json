@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "powered=true": {
+      "model": "retrofuturegamedrops:poplar_pressure_plate_down"
+    },
+    "powered=false": {
+      "model": "retrofuturegamedrops:poplar_pressure_plate"
+    }
+  }
+}

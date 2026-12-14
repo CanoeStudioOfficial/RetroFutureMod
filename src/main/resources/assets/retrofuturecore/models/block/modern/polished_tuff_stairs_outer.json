@@ -1,0 +1,8 @@
+{
+ "parent": "retrofuturecore:block/modern/outer_stairs",
+ "textures": {
+  "bottom": "retrofuturecore:blocks/modern/polished_tuff",
+  "side": "retrofuturecore:blocks/modern/polished_tuff",
+  "top": "retrofuturecore:blocks/modern/polished_tuff"
+ }
+}

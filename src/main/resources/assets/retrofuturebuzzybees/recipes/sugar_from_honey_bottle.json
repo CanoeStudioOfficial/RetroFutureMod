@@ -1,0 +1,19 @@
+{
+  "conditions": [
+    {
+      "type": "minecraft:item_exists",
+      "item": "retrofuturebuzzybees:honey_bottle"
+    }
+  ],
+  "type": "minecraft:crafting_shapeless",
+  "group": "sugar",
+  "ingredients": [
+    {
+      "item": "retrofuturebuzzybees:honey_bottle"
+    }
+  ],
+  "result": {
+    "item": "minecraft:sugar",
+    "count": 3
+  }
+}

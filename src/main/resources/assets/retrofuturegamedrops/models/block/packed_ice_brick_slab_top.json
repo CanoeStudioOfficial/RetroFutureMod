@@ -1,0 +1,8 @@
+{
+  "parent": "retrofuturegamedrops:block/slab_top",
+  "textures": {
+    "bottom": "retrofuturegamedrops:block/packed_ice_bricks",
+    "side": "retrofuturegamedrops:block/packed_ice_bricks",
+    "top": "retrofuturegamedrops:block/packed_ice_bricks"
+  }
+}

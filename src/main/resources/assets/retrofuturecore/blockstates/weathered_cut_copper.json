@@ -1,0 +1,10 @@
+{
+ "variants": {
+  "normal": {
+   "model": "retrofuturecore:modern/weathered_cut_copper"
+  },
+  "inventory": {
+   "model": "retrofuturecore:modern/weathered_cut_copper"
+  }
+ }
+}

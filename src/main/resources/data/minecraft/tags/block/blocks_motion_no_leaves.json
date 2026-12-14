@@ -1,0 +1,1022 @@
+{
+  "values": [
+    "#minecraft:all_hanging_signs",
+    "#minecraft:chains",
+    "#minecraft:banners",
+    "#minecraft:shulker_boxes",
+    "#minecraft:lanterns",
+    "#minecraft:beds",
+    "#minecraft:wool",
+    "#minecraft:bars",
+    "#minecraft:cauldrons",
+    "#minecraft:terracotta",
+    "#minecraft:glazed_terracotta",
+    "#minecraft:concrete",
+    "#minecraft:concrete_powders",
+    "#minecraft:copper",
+    "#minecraft:copper_chests",
+    "#minecraft:pressure_plates",
+    "#minecraft:fences",
+    "#minecraft:fence_gates",
+    "#minecraft:walls",
+    "#minecraft:coral_blocks",
+    "#minecraft:planks",
+    "#minecraft:logs",
+    "#minecraft:bamboo_blocks",
+    "#minecraft:wooden_shelves",
+    "#minecraft:stairs",
+    "#minecraft:slabs",
+    "#minecraft:doors",
+    "#minecraft:trapdoors",
+    "#minecraft:ores",
+    "#minecraft:grass_blocks",
+    "#minecraft:dirt",
+    "#minecraft:sand",
+    "#minecraft:ice",
+    "#minecraft:stone_bricks",
+    "#minecraft:anvil",
+    "minecraft:barrier",
+    "minecraft:beacon",
+    "minecraft:bedrock",
+    "minecraft:bone_block",
+    "minecraft:bookshelf",
+    "minecraft:brewing_stand",
+    "minecraft:brick_block",
+    "minecraft:brown_mushroom_block",
+    "minecraft:cactus",
+    "minecraft:cake",
+    "minecraft:chain_command_block",
+    "minecraft:chest",
+    "minecraft:clay",
+    "minecraft:coal_block",
+    "minecraft:cobblestone",
+    "minecraft:command_block",
+    "minecraft:crafting_table",
+    "minecraft:daylight_detector",
+    "minecraft:daylight_detector_inverted",
+    "minecraft:diamond_block",
+    "minecraft:dispenser",
+    "minecraft:double_stone_slab[seamless=true,variant=quartz]",
+    "minecraft:double_stone_slab[seamless=true,variant=sandstone]",
+    "minecraft:double_stone_slab[seamless=true,variant=stone]",
+    "minecraft:double_stone_slab2[seamless=true]",
+    "minecraft:dragon_egg",
+    "minecraft:dropper",
+    "minecraft:emerald_block",
+    "minecraft:enchanting_table",
+    "minecraft:end_bricks",
+    "minecraft:end_portal_frame",
+    "minecraft:end_stone",
+    "minecraft:ender_chest",
+    "minecraft:farmland",
+    "minecraft:furnace",
+    "minecraft:glass",
+    "minecraft:glass_pane",
+    "minecraft:glowstone",
+    "minecraft:gold_block",
+    "minecraft:grass_path",
+    "minecraft:gravel",
+    "minecraft:hay_block",
+    "minecraft:hopper",
+    "minecraft:iron_block",
+    "minecraft:jukebox",
+    "minecraft:lapis_block",
+    "minecraft:lit_furnace",
+    "minecraft:lit_pumpkin",
+    "minecraft:lit_redstone_lamp",
+    "minecraft:magma",
+    "minecraft:melon_block",
+    "minecraft:mob_spawner",
+    "minecraft:monster_egg",
+    "minecraft:mossy_cobblestone",
+    "minecraft:nether_brick",
+    "minecraft:nether_wart_block",
+    "minecraft:netherrack",
+    "minecraft:noteblock",
+    "minecraft:observer",
+    "minecraft:obsidian",
+    "minecraft:piston",
+    "minecraft:piston_extension",
+    "minecraft:piston_head",
+    "minecraft:prismarine",
+    "minecraft:pumpkin",
+    "minecraft:purpur_block",
+    "minecraft:purpur_pillar",
+    "minecraft:quartz_block",
+    "minecraft:red_mushroom_block",
+    "minecraft:red_nether_brick",
+    "minecraft:red_sandstone",
+    "minecraft:redstone_block",
+    "minecraft:redstone_lamp",
+    "minecraft:repeating_command_block",
+    "minecraft:sandstone",
+    "minecraft:sea_lantern",
+    "minecraft:slime",
+    "minecraft:snow",
+    "minecraft:soul_sand",
+    "minecraft:sponge",
+    "minecraft:stained_glass",
+    "minecraft:stained_glass_pane",
+    "minecraft:sticky_piston",
+    "minecraft:stone",
+    "minecraft:structure_block",
+    "minecraft:tnt",
+    "minecraft:trapped_chest",
+    {
+      "id": "retrofuturelushcave:cut_copper",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:cut_copper",
+      "required": false
+    },
+    {
+      "id": "retrofuturelushcave:exposed_cut_copper",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:exposed_cut_copper",
+      "required": false
+    },
+    {
+      "id": "retrofuturelushcave:weathered_cut_copper",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:weathered_cut_copper",
+      "required": false
+    },
+    {
+      "id": "retrofuturelushcave:oxidized_cut_copper",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:oxidized_cut_copper",
+      "required": false
+    },
+    {
+      "id": "retrofuturelushcave:waxed_cut_copper",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:waxed_cut_copper",
+      "required": false
+    },
+    {
+      "id": "retrofuturelushcave:waxed_exposed_cut_copper",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:waxed_exposed_cut_copper",
+      "required": false
+    },
+    {
+      "id": "retrofuturelushcave:waxed_weathered_cut_copper",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:waxed_weathered_cut_copper",
+      "required": false
+    },
+    {
+      "id": "retrofuturelushcave:waxed_oxidized_cut_copper",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:waxed_oxidized_cut_copper",
+      "required": false
+    },
+    {
+      "id": "retrofuturetrickytrials:chiseled_copper",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:chiseled_copper",
+      "required": false
+    },
+    {
+      "id": "retrofuturetrickytrials:exposed_chiseled_copper",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:exposed_chiseled_copper",
+      "required": false
+    },
+    {
+      "id": "retrofuturetrickytrials:weathered_chiseled_copper",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:weathered_chiseled_copper",
+      "required": false
+    },
+    {
+      "id": "retrofuturetrickytrials:oxidized_chiseled_copper",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:oxidized_chiseled_copper",
+      "required": false
+    },
+    {
+      "id": "retrofuturetrickytrials:waxed_chiseled_copper",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:waxed_chiseled_copper",
+      "required": false
+    },
+    {
+      "id": "retrofuturetrickytrials:waxed_exposed_chiseled_copper",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:waxed_exposed_chiseled_copper",
+      "required": false
+    },
+    {
+      "id": "retrofuturetrickytrials:waxed_weathered_chiseled_copper",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:waxed_weathered_chiseled_copper",
+      "required": false
+    },
+    {
+      "id": "retrofuturetrickytrials:waxed_oxidized_chiseled_copper",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:waxed_oxidized_chiseled_copper",
+      "required": false
+    },
+    {
+      "id": "retrofuturetrickytrials:copper_grate",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:copper_grate",
+      "required": false
+    },
+    {
+      "id": "retrofuturetrickytrials:exposed_copper_grate",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:exposed_copper_grate",
+      "required": false
+    },
+    {
+      "id": "retrofuturetrickytrials:weathered_copper_grate",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:weathered_copper_grate",
+      "required": false
+    },
+    {
+      "id": "retrofuturetrickytrials:oxidized_copper_grate",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:oxidized_copper_grate",
+      "required": false
+    },
+    {
+      "id": "retrofuturetrickytrials:waxed_copper_grate",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:waxed_copper_grate",
+      "required": false
+    },
+    {
+      "id": "retrofuturetrickytrials:waxed_exposed_copper_grate",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:waxed_exposed_copper_grate",
+      "required": false
+    },
+    {
+      "id": "retrofuturetrickytrials:waxed_weathered_copper_grate",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:waxed_weathered_copper_grate",
+      "required": false
+    },
+    {
+      "id": "retrofuturetrickytrials:waxed_oxidized_copper_grate",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:waxed_oxidized_copper_grate",
+      "required": false
+    },
+    {
+      "id": "retrofutureupdateaquatic:dead_tube_coral_block",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:dead_tube_coral_block",
+      "required": false
+    },
+    {
+      "id": "retrofutureupdateaquatic:dead_brain_coral_block",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:dead_brain_coral_block",
+      "required": false
+    },
+    {
+      "id": "retrofutureupdateaquatic:dead_bubble_coral_block",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:dead_bubble_coral_block",
+      "required": false
+    },
+    {
+      "id": "retrofutureupdateaquatic:dead_fire_coral_block",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:dead_fire_coral_block",
+      "required": false
+    },
+    {
+      "id": "retrofutureupdateaquatic:dead_horn_coral_block",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:dead_horn_coral_block",
+      "required": false
+    },
+    {
+      "id": "retrofuturevillageandpillage:bell",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:bell",
+      "required": false
+    },
+    {
+      "id": "retrofuturetrailsandtales:bamboo_mosaic",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:bamboo_mosaic",
+      "required": false
+    },
+    {
+      "id": "retrofuturetrailsandtales:suspicious_gravel",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:suspicious_gravel",
+      "required": false
+    },
+    {
+      "id": "retrofuturethewildupdate:muddy_mangrove_roots",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:muddy_mangrove_roots",
+      "required": false
+    },
+    {
+      "id": "retrofuturetrailsandtales:chiseled_bookshelf",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:chiseled_bookshelf",
+      "required": false
+    },
+    {
+      "id": "retrofuturenetherupdate:soul_soil",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:soul_soil",
+      "required": false
+    },
+    {
+      "id": "retrofuturenetherupdate:basalt",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:basalt",
+      "required": false
+    },
+    {
+      "id": "retrofuturenetherupdate:polished_basalt",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:polished_basalt",
+      "required": false
+    },
+    {
+      "id": "retrofuturethewildupdate:packed_mud",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:packed_mud",
+      "required": false
+    },
+    {
+      "id": "retrofuturethewildupdate:mud_bricks",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:mud_bricks",
+      "required": false
+    },
+    {
+      "id": "retrofuturetrickytrials:resin_block",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:resin_block",
+      "required": false
+    },
+    {
+      "id": "retrofuturetrickytrials:resin_bricks",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:resin_bricks",
+      "required": false
+    },
+    {
+      "id": "retrofuturetrickytrials:chiseled_resin_bricks",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:chiseled_resin_bricks",
+      "required": false
+    },
+    {
+      "id": "retrofutureupdateaquatic:dried_kelp_block",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:dried_kelp_block",
+      "required": false
+    },
+    {
+      "id": "retrofuturevillageandpillage:barrel",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:barrel",
+      "required": false
+    },
+    {
+      "id": "retrofuturevillageandpillage:smoker",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:smoker",
+      "required": false
+    },
+    {
+      "id": "retrofuturevillageandpillage:blast_furnace",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:blast_furnace",
+      "required": false
+    },
+    {
+      "id": "retrofuturevillageandpillage:cartography_table",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:cartography_table",
+      "required": false
+    },
+    {
+      "id": "retrofuturevillageandpillage:fletching_table",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:fletching_table",
+      "required": false
+    },
+    {
+      "id": "retrofuturevillageandpillage:lectern",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:lectern",
+      "required": false
+    },
+    {
+      "id": "retrofuturevillageandpillage:smithing_table",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:smithing_table",
+      "required": false
+    },
+    {
+      "id": "retrofuturenetherupdate:soul_campfire",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:soul_campfire",
+      "required": false
+    },
+    {
+      "id": "retrofuturenetherupdate:warped_nylium",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:warped_nylium",
+      "required": false
+    },
+    {
+      "id": "retrofuturenetherupdate:warped_wart_block",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:warped_wart_block",
+      "required": false
+    },
+    {
+      "id": "retrofuturenetherupdate:crimson_nylium",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:crimson_nylium",
+      "required": false
+    },
+    {
+      "id": "retrofuturenetherupdate:shroomlight",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:shroomlight",
+      "required": false
+    },
+    {
+      "id": "retrofuturenetherupdate:target",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:target",
+      "required": false
+    },
+    {
+      "id": "retrofuturebuzzybees:bee_nest",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:bee_nest",
+      "required": false
+    },
+    {
+      "id": "retrofuturebuzzybees:beehive",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:beehive",
+      "required": false
+    },
+    {
+      "id": "retrofuturebuzzybees:honey_block",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:honey_block",
+      "required": false
+    },
+    {
+      "id": "retrofuturebuzzybees:honeycomb_block",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:honeycomb_block",
+      "required": false
+    },
+    {
+      "id": "retrofuturenetherupdate:netherite_block",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:netherite_block",
+      "required": false
+    },
+    {
+      "id": "retrofuturenetherupdate:ancient_debris",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:ancient_debris",
+      "required": false
+    },
+    {
+      "id": "retrofuturenetherupdate:crying_obsidian",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:crying_obsidian",
+      "required": false
+    },
+    {
+      "id": "retrofuturenetherupdate:lodestone",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:lodestone",
+      "required": false
+    },
+    {
+      "id": "retrofuturenetherupdate:blackstone",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:blackstone",
+      "required": false
+    },
+    {
+      "id": "retrofuturenetherupdate:polished_blackstone",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:polished_blackstone",
+      "required": false
+    },
+    {
+      "id": "retrofuturenetherupdate:polished_blackstone_bricks",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:polished_blackstone_bricks",
+      "required": false
+    },
+    {
+      "id": "retrofuturenetherupdate:cracked_polished_blackstone_bricks",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:cracked_polished_blackstone_bricks",
+      "required": false
+    },
+    {
+      "id": "retrofuturenetherupdate:chiseled_polished_blackstone",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:chiseled_polished_blackstone",
+      "required": false
+    },
+    {
+      "id": "retrofuturenetherupdate:gilded_blackstone",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:gilded_blackstone",
+      "required": false
+    },
+    {
+      "id": "retrofuturenetherupdate:chiseled_nether_bricks",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:chiseled_nether_bricks",
+      "required": false
+    },
+    {
+      "id": "retrofuturenetherupdate:cracked_nether_bricks",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:cracked_nether_bricks",
+      "required": false
+    },
+    {
+      "id": "retrofuturenetherupdate:quartz_bricks",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:quartz_bricks",
+      "required": false
+    },
+    {
+      "id": "retrofuturelushcave:amethyst_block",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:amethyst_block",
+      "required": false
+    },
+    {
+      "id": "retrofuturelushcave:budding_amethyst",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:budding_amethyst",
+      "required": false
+    },
+    {
+      "id": "retrofuturelushcave:tuff",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:tuff",
+      "required": false
+    },
+    {
+      "id": "retrofuturetrickytrials:polished_tuff",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:polished_tuff",
+      "required": false
+    },
+    {
+      "id": "retrofuturetrickytrials:chiseled_tuff",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:chiseled_tuff",
+      "required": false
+    },
+    {
+      "id": "retrofuturetrickytrials:tuff_bricks",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:tuff_bricks",
+      "required": false
+    },
+    {
+      "id": "retrofuturetrickytrials:chiseled_tuff_bricks",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:chiseled_tuff_bricks",
+      "required": false
+    },
+    {
+      "id": "retrofuturegamedrops:sulfur",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:sulfur",
+      "required": false
+    },
+    {
+      "id": "retrofuturegamedrops:polished_sulfur",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:polished_sulfur",
+      "required": false
+    },
+    {
+      "id": "retrofuturegamedrops:sulfur_bricks",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:sulfur_bricks",
+      "required": false
+    },
+    {
+      "id": "retrofuturegamedrops:chiseled_sulfur",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:chiseled_sulfur",
+      "required": false
+    },
+    {
+      "id": "retrofuturegamedrops:cinnabar",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:cinnabar",
+      "required": false
+    },
+    {
+      "id": "retrofuturegamedrops:polished_cinnabar",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:polished_cinnabar",
+      "required": false
+    },
+    {
+      "id": "retrofuturegamedrops:cinnabar_bricks",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:cinnabar_bricks",
+      "required": false
+    },
+    {
+      "id": "retrofuturegamedrops:chiseled_cinnabar",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:chiseled_cinnabar",
+      "required": false
+    },
+    {
+      "id": "retrofuturelushcave:calcite",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:calcite",
+      "required": false
+    },
+    {
+      "id": "retrofuturelushcave:tinted_glass",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:tinted_glass",
+      "required": false
+    },
+    {
+      "id": "retrofuturethewildupdate:sculk",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:sculk",
+      "required": false
+    },
+    {
+      "id": "retrofuturelushcave:dripstone_block",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:dripstone_block",
+      "required": false
+    },
+    {
+      "id": "retrofuturelushcave:moss_block",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:moss_block",
+      "required": false
+    },
+    {
+      "id": "retrofuturethewildupdate:mud",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:mud",
+      "required": false
+    },
+    {
+      "id": "retrofuturelushcave:deepslate",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:deepslate",
+      "required": false
+    },
+    {
+      "id": "retrofuturelushcave:cobbled_deepslate",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:cobbled_deepslate",
+      "required": false
+    },
+    {
+      "id": "retrofuturelushcave:polished_deepslate",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:polished_deepslate",
+      "required": false
+    },
+    {
+      "id": "retrofuturelushcave:deepslate_tiles",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:deepslate_tiles",
+      "required": false
+    },
+    {
+      "id": "retrofuturelushcave:deepslate_bricks",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:deepslate_bricks",
+      "required": false
+    },
+    {
+      "id": "retrofuturelushcave:chiseled_deepslate",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:chiseled_deepslate",
+      "required": false
+    },
+    {
+      "id": "retrofuturelushcave:cracked_deepslate_bricks",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:cracked_deepslate_bricks",
+      "required": false
+    },
+    {
+      "id": "retrofuturelushcave:cracked_deepslate_tiles",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:cracked_deepslate_tiles",
+      "required": false
+    },
+    {
+      "id": "retrofuturelushcave:smooth_basalt",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:smooth_basalt",
+      "required": false
+    },
+    {
+      "id": "retrofuturelushcave:raw_iron_block",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:raw_iron_block",
+      "required": false
+    },
+    {
+      "id": "retrofuturelushcave:raw_copper_block",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:raw_copper_block",
+      "required": false
+    },
+    {
+      "id": "retrofuturelushcave:raw_gold_block",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:raw_gold_block",
+      "required": false
+    },
+    {
+      "id": "retrofuturethewildupdate:ochre_froglight",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:ochre_froglight",
+      "required": false
+    },
+    {
+      "id": "retrofuturethewildupdate:verdant_froglight",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:verdant_froglight",
+      "required": false
+    },
+    {
+      "id": "retrofuturethewildupdate:pearlescent_froglight",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:pearlescent_froglight",
+      "required": false
+    },
+    {
+      "id": "retrofuturethewildupdate:reinforced_deepslate",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:reinforced_deepslate",
+      "required": false
+    },
+    {
+      "id": "retrofuturetrailsandtales:decorated_pot",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:decorated_pot",
+      "required": false
+    },
+    {
+      "id": "retrofuturetrickytrials:pale_moss_block",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:pale_moss_block",
+      "required": false
+    }
+  ]
+}

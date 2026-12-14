@@ -1,0 +1,15 @@
+{
+  "values": [
+    "#minecraft:supports_vegetation",
+    "minecraft:netherrack",
+    "minecraft:soul_sand",
+    {
+      "id": "retrofuturenetherupdate:soul_soil",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:soul_soil",
+      "required": false
+    }
+  ]
+}

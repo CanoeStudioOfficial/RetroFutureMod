@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "powered=false": {
+      "model": "retrofuturecore:shared/birch_pressure_plate_up"
+    },
+    "powered=true": {
+      "model": "retrofuturecore:shared/birch_pressure_plate_down"
+    }
+  }
+}

@@ -1,0 +1,10 @@
+{
+ "variants": {
+  "normal": {
+   "model": "retrofuturecore:modern/soul_soil"
+  },
+  "inventory": {
+   "model": "retrofuturecore:modern/soul_soil"
+  }
+ }
+}

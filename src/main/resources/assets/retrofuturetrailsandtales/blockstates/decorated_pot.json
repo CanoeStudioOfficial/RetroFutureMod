@@ -1,0 +1,28 @@
+{
+  "variants": {
+    "cracked=false,facing=north": {
+      "model": "retrofuturetrailsandtales:decorated_pot"
+    },
+    "cracked=false,facing=south": {
+      "model": "retrofuturetrailsandtales:decorated_pot"
+    },
+    "cracked=false,facing=west": {
+      "model": "retrofuturetrailsandtales:decorated_pot"
+    },
+    "cracked=false,facing=east": {
+      "model": "retrofuturetrailsandtales:decorated_pot"
+    },
+    "cracked=true,facing=north": {
+      "model": "retrofuturetrailsandtales:decorated_pot"
+    },
+    "cracked=true,facing=south": {
+      "model": "retrofuturetrailsandtales:decorated_pot"
+    },
+    "cracked=true,facing=west": {
+      "model": "retrofuturetrailsandtales:decorated_pot"
+    },
+    "cracked=true,facing=east": {
+      "model": "retrofuturetrailsandtales:decorated_pot"
+    }
+  }
+}

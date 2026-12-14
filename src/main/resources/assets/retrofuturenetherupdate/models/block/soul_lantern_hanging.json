@@ -1,0 +1,6 @@
+{
+  "parent": "retrofuturenetherupdate:block/template_hanging_lantern",
+  "textures": {
+    "lantern": "retrofuturenetherupdate:block/soul_lantern"
+  }
+}

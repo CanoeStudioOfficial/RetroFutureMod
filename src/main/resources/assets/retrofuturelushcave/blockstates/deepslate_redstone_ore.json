@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=false": {
+      "model": "retrofuturelushcave:deepslate_redstone_ore"
+    },
+    "lit=true": {
+      "model": "retrofuturelushcave:deepslate_redstone_ore"
+    }
+  }
+}

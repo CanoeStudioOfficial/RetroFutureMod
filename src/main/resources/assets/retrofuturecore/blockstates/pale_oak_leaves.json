@@ -1,0 +1,10 @@
+{
+ "variants": {
+  "normal": {
+   "model": "retrofuturecore:modern/pale_oak_leaves"
+  },
+  "inventory": {
+   "model": "retrofuturecore:modern/pale_oak_leaves"
+  }
+ }
+}

@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "retrofuturetrailsandtales:birch_hanging_sign"
+    },
+    "facing=south": {
+      "model": "retrofuturetrailsandtales:birch_hanging_sign"
+    },
+    "facing=west": {
+      "model": "retrofuturetrailsandtales:birch_hanging_sign"
+    },
+    "facing=east": {
+      "model": "retrofuturetrailsandtales:birch_hanging_sign"
+    }
+  }
+}

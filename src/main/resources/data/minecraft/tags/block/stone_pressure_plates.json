@@ -1,0 +1,13 @@
+{
+  "values": [
+    "minecraft:stone_pressure_plate",
+    {
+      "id": "retrofuturenetherupdate:polished_blackstone_pressure_plate",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:polished_blackstone_pressure_plate",
+      "required": false
+    }
+  ]
+}

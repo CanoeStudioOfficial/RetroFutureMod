@@ -1,0 +1,10 @@
+{
+ "variants": {
+  "half=bottom,variant=default": {
+   "model": "retrofuturecore:modern/smooth_quartz_slab"
+  },
+  "half=top,variant=default": {
+   "model": "retrofuturecore:modern/smooth_quartz_slab_top"
+  }
+ }
+}

@@ -1,0 +1,12 @@
+{
+  "values": [
+    {
+      "id": "retrofuturevillageandpillage:wither_rose",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:wither_rose",
+      "required": false
+    }
+  ]
+}

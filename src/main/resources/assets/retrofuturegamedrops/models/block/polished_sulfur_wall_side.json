@@ -1,0 +1,6 @@
+{
+  "parent": "retrofuturegamedrops:block/template_wall_side",
+  "textures": {
+    "wall": "retrofuturegamedrops:block/polished_sulfur"
+  }
+}

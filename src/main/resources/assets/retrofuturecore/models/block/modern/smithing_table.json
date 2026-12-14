@@ -1,0 +1,12 @@
+{
+ "parent": "retrofuturecore:block/modern/cube",
+ "textures": {
+  "down": "retrofuturecore:blocks/modern/smithing_table_bottom",
+  "east": "retrofuturecore:blocks/modern/smithing_table_side",
+  "north": "retrofuturecore:blocks/modern/smithing_table_front",
+  "particle": "retrofuturecore:blocks/modern/smithing_table_front",
+  "south": "retrofuturecore:blocks/modern/smithing_table_front",
+  "up": "retrofuturecore:blocks/modern/smithing_table_top",
+  "west": "retrofuturecore:blocks/modern/smithing_table_side"
+ }
+}

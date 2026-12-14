@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "powered=true": {
+      "model": "retrofuturetrailsandtales:bamboo_pressure_plate_down"
+    },
+    "powered=false": {
+      "model": "retrofuturetrailsandtales:bamboo_pressure_plate"
+    }
+  }
+}

@@ -1,0 +1,66 @@
+{
+  "values": [
+    "minecraft:wooden_door",
+    "minecraft:spruce_door",
+    "minecraft:birch_door",
+    "minecraft:jungle_door",
+    "minecraft:acacia_door",
+    "minecraft:dark_oak_door",
+    {
+      "id": "retrofuturetrickytrials:pale_oak_door",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:pale_oak_door",
+      "required": false
+    },
+    {
+      "id": "retrofuturenetherupdate:crimson_door",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:crimson_door",
+      "required": false
+    },
+    {
+      "id": "retrofuturenetherupdate:warped_door",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:warped_door",
+      "required": false
+    },
+    {
+      "id": "retrofuturethewildupdate:mangrove_door",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:mangrove_door",
+      "required": false
+    },
+    {
+      "id": "retrofuturetrailsandtales:bamboo_door",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:bamboo_door",
+      "required": false
+    },
+    {
+      "id": "retrofuturetrailsandtales:cherry_door",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:cherry_door",
+      "required": false
+    },
+    {
+      "id": "retrofuturegamedrops:poplar_door",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:poplar_door",
+      "required": false
+    }
+  ]
+}

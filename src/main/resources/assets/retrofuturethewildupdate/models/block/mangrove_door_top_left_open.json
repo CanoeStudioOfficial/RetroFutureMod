@@ -1,0 +1,7 @@
+{
+  "parent": "retrofuturethewildupdate:block/door_top_left_open",
+  "textures": {
+    "bottom": "retrofuturethewildupdate:block/mangrove_door_bottom",
+    "top": "retrofuturethewildupdate:block/mangrove_door_top"
+  }
+}

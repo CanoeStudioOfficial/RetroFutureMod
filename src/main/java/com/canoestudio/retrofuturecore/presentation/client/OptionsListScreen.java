@@ -1,0 +1,287 @@
+package com.canoestudio.retrofuturecore.presentation.client;
+
+import com.canoestudio.retrofuturecore.presentation.GameVersion;
+import com.canoestudio.retrofuturecore.presentation.Presentation;
+import com.canoestudio.retrofuturecore.presentation.VanillaRevisions;
+import com.canoestudio.retrofuturecore.presentation.option.OptionScreen;
+import com.canoestudio.retrofuturecore.presentation.option.PresentationOption;
+
+import net.minecraft.client.gui.GuiButton;
+import net.minecraft.client.gui.GuiOptionButton;
+import net.minecraft.client.gui.GuiOptionSlider;
+import net.minecraft.client.gui.GuiScreen;
+import net.minecraft.client.gui.chat.NarratorChatListener;
+import net.minecraft.client.resources.I18n;
+import net.minecraft.client.settings.GameSettings;
+import net.minecraftforge.fml.relauncher.Side;
+import net.minecraftforge.fml.relauncher.SideOnly;
+
+import javax.annotation.Nullable;
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.List;
+
+@SideOnly(Side.CLIENT)
+public class OptionsListScreen extends GuiScreen {
+
+    public static final GameSettings.Options[] ACCESSIBILITY = {
+            GameSettings.Options.NARRATOR, GameSettings.Options.SHOW_SUBTITLES, GameSettings.Options.CHAT_OPACITY, GameSettings.Options.AUTO_JUMP};
+    public static final GameSettings.Options[] MOUSE = {
+            GameSettings.Options.SENSITIVITY, GameSettings.Options.INVERT_MOUSE, GameSettings.Options.TOUCHSCREEN};
+
+    private final GuiScreen parent;
+    private final String titleKey;
+    private final OptionScreen screen;
+    private final GameSettings.Options[] vanilla;
+    private String title = "";
+    @Nullable
+    private OptionRowList list;
+    private final List<GuiButton> rowButtons = new ArrayList<GuiButton>();
+
+    public OptionsListScreen(GuiScreen parent, String titleKey, OptionScreen screen, GameSettings.Options[] vanilla) {
+        this.parent = parent;
+        this.titleKey = titleKey;
+        this.screen = screen;
+        this.vanilla = vanilla.clone();
+    }
+
+    public static OptionsListScreen accessibility(GuiScreen parent) {
+        return new OptionsListScreen(parent, "options.accessibility.title", OptionScreen.ACCESSIBILITY, ACCESSIBILITY);
+    }
+
+    public static final GameSettings.Options[] CONTROLS = {GameSettings.Options.AUTO_JUMP};
+
+    static final String[] CONTROLS_ORDER = {"toggle_crouch", "toggle_sprint", "toggle_attack", "toggle_use", "AUTO_JUMP",
+            "sprint_window", "quit_shortcuts", "ctrl_click_emulates_right_click", "operator_items_tab"};
+
+    public static OptionsListScreen controls(GuiScreen parent) {
+        return new OptionsListScreen(parent, "controls.title", OptionScreen.CONTROLS, CONTROLS);
+    }
+
+    public static final GameSettings.Options[] ONLINE = {GameSettings.Options.REALMS_NOTIFICATIONS};
+
+    public static OptionsListScreen online(GuiScreen parent) {
+        return new OptionsListScreen(parent, "options.online.title", OptionScreen.ONLINE, ONLINE);
+    }
+
+    public static OptionsListScreen mouse(GuiScreen parent) {
+        return new OptionsListScreen(parent, "options.mouse_settings.title", OptionScreen.MOUSE, MOUSE);
+    }
+
+    public OptionScreen screen() {
+        return this.screen;
+    }
+
+    @Override
+    public void initGui() {
+        this.title = I18n.format(this.titleKey);
+        this.buttonList.clear();
+        List<GuiButton> entries = new ArrayList<GuiButton>();
+        List<String> keys = new ArrayList<String>();
+        GameVersion newest = Presentation.newest(com.canoestudio.retrofuturecore.presentation.LookArea.OPTIONS);
+        for (GameSettings.Options o : this.vanilla) {
+            if (o == GameSettings.Options.AUTO_JUMP && this.screen == OptionScreen.ACCESSIBILITY && VanillaRevisions.controlsLeaveAccessibility(newest)) {
+                continue;
+            }
+            if (o == GameSettings.Options.TOUCHSCREEN && VanillaRevisions.touchscreenRemoved(newest)) {
+                // 26.2: Touchscreen left Mouse Settings (and the game).
+                continue;
+            }
+            entries.add(vanillaButton(o));
+            keys.add(o.name());
+        }
+        if (this.screen == OptionScreen.ACCESSIBILITY && VanillaRevisions.videoSections(Presentation.newest(com.canoestudio.retrofuturecore.presentation.LookArea.VIDEO))) {
+            // 1.21.11: View Bobbing left Video Settings for Accessibility.
+            entries.add(vanillaButton(GameSettings.Options.VIEW_BOBBING));
+            keys.add(GameSettings.Options.VIEW_BOBBING.name());
+        }
+        OptionsInjector.insertAfterAnchors(entries, keys, Presentation.optionsOn(this.screen));
+        if (this.screen == OptionScreen.CONTROLS) {
+            order(entries, keys, CONTROLS_ORDER);
+            // 1.18's ControlsScreen: Mouse Settings... and Key Binds... first.
+            entries.add(0, new OptionWidgets.Action(0, 0, 150, I18n.format("options.mouse_settings"),
+                    () -> this.mc.displayGuiScreen(mouse(this))));
+            entries.add(1, new OptionWidgets.Action(0, 0, 150, I18n.format("controls.keybinds"),
+                    () -> this.mc.displayGuiScreen(new net.minecraft.client.gui.GuiControls(this, this.mc.gameSettings))));
+        } else if (this.screen == OptionScreen.ACCESSIBILITY && VanillaRevisions.controlsLeaveAccessibility(newest)) {
+            order(entries, keys, VanillaRevisions.ACCESSIBILITY_ORDER);
+            // 1.21.9: "Controls..." beside Narrator.
+            int at = keys.indexOf(GameSettings.Options.NARRATOR.name());
+            entries.add(at + 1, new OptionWidgets.Action(0, 0, 150, I18n.format("options.controls"),
+                    () -> this.mc.displayGuiScreen(controls(this))));
+        }
+        boolean footer = this.screen == OptionScreen.ACCESSIBILITY && Presentation.isAtLeast(com.canoestudio.retrofuturecore.presentation.LookArea.OPTIONS, "1.16.4");
+        this.list = null;
+        this.rowButtons.clear();
+        if (HeaderFooterLayout.active(com.canoestudio.retrofuturecore.presentation.LookArea.OPTIONS)) {
+            // 1.20.5's OptionsSubScreen: the title in the header, the options a list between the separators, Done (or the
+            // Accessibility Guide and Done) in the footer.
+            HeaderFooterLayout.title(this, this.title, HeaderFooterLayout.HEADER);
+            scrolling(entries, footer);
+            return;
+        }
+        int gridBottom = this.height / 6 + 24 * ((entries.size() + 1) / 2 - 1) + 20;
+        if (gridBottom > (footer ? this.height - 31 : this.height - 28)) {
+            scrolling(entries, footer);
+            return;
+        }
+        int i = 0;
+        int lastY = this.height / 6;
+        for (GuiButton b : entries) {
+            b.x = this.width / 2 - 155 + i % 2 * 160;
+            b.y = this.height / 6 + 24 * (i >> 1);
+            lastY = b.y;
+            this.buttonList.add(b);
+            i++;
+        }
+        if (footer) {
+            addFooter();
+            return;
+        }
+        int doneY = Math.max(this.height / 6 + 144, lastY + 24);
+        this.buttonList.add(new GuiButton(200, this.width / 2 - 100, doneY, I18n.format("gui.done")));
+    }
+
+    private void addFooter() {
+        GuiButton guide = new OptionWidgets.Action(this.width / 2 - 155, this.height - 27, 150, I18n.format("options.accessibility.link"),
+                () -> MenuScreens.confirmLink(this, GUIDE_URL));
+        GuiButton done = new GuiButton(200, this.width / 2 + 5, this.height - 27, 150, 20, I18n.format("gui.done"));
+        this.buttonList.add(guide);
+        this.buttonList.add(done);
+        if (HeaderFooterLayout.active(com.canoestudio.retrofuturecore.presentation.LookArea.OPTIONS)) {
+            HeaderFooterLayout.footer(this, guide, done);
+        }
+    }
+
+    private void scrolling(List<GuiButton> entries, boolean footer) {
+        List<net.minecraft.client.gui.GuiOptionsRowList.Row> rows = new ArrayList<net.minecraft.client.gui.GuiOptionsRowList.Row>();
+        int left = this.width / 2 - 155;
+        if (this.screen == OptionScreen.ONLINE) {
+            // 26.3's OnlineOptionsScreen: each section under its header.
+            rows.add(new VideoLayout.HeaderRow(I18n.format("options.online.realms.header"), left));
+        }
+        for (int i = 0; i < entries.size(); i += 2) {
+            GuiButton a = entries.get(i);
+            GuiButton b = i + 1 < entries.size() ? entries.get(i + 1) : null;
+            a.x = left;
+            if (b != null) {
+                b.x = left + 160;
+            }
+            rows.add(new OptionRowList.ButtonRow(a, b));
+        }
+        this.rowButtons.addAll(entries);
+        boolean modern = HeaderFooterLayout.active(com.canoestudio.retrofuturecore.presentation.LookArea.OPTIONS);
+        int top = modern ? HeaderFooterLayout.HEADER : 32;
+        int bottom = modern ? this.height - HeaderFooterLayout.FOOTER : this.height - 32;
+        this.list = new OptionRowList(this.mc, this.width, this.height, top, bottom, HeaderFooterLayout.ROW, rows);
+        if (footer) {
+            addFooter();
+        } else {
+            GuiButton done = new GuiButton(200, this.width / 2 - 100, this.height - 27, I18n.format("gui.done"));
+            this.buttonList.add(done);
+            if (modern) {
+                HeaderFooterLayout.footer(this, done);
+            }
+        }
+    }
+
+    @Nullable
+    public List<GuiButton> rowButtons() {
+        return this.list == null ? null : this.rowButtons;
+    }
+
+    @Override
+    public void handleMouseInput() throws IOException {
+        super.handleMouseInput();
+        if (this.list != null) {
+            this.list.handleMouseInput();
+        }
+    }
+
+    @Override
+    protected void mouseClicked(int mouseX, int mouseY, int mouseButton) throws IOException {
+        super.mouseClicked(mouseX, mouseY, mouseButton);
+        if (this.list != null && this.mc.currentScreen == this) {
+            this.list.mouseClicked(mouseX, mouseY, mouseButton);
+        }
+    }
+
+    @Override
+    protected void mouseReleased(int mouseX, int mouseY, int state) {
+        super.mouseReleased(mouseX, mouseY, state);
+        if (this.list != null) {
+            this.list.mouseReleased(mouseX, mouseY, state);
+        }
+    }
+
+    static void order(List<GuiButton> entries, List<String> keys, String[] order) {
+        List<GuiButton> e = new ArrayList<GuiButton>();
+        List<String> k = new ArrayList<String>();
+        for (String name : order) {
+            for (int i = 0; i < keys.size(); i++) {
+                String key = keys.get(i);
+                if (key.equals(name) || key.indexOf(':') > 0 && key.substring(key.indexOf(':') + 1).equals(name)) {
+                    e.add(entries.remove(i));
+                    k.add(keys.remove(i));
+                    break;
+                }
+            }
+        }
+        e.addAll(entries);
+        k.addAll(keys);
+        entries.clear();
+        keys.clear();
+        entries.addAll(e);
+        keys.addAll(k);
+    }
+
+    static final String GUIDE_URL = "https://aka.ms/MinecraftJavaAccessibility";
+
+
+    private GuiButton vanillaButton(GameSettings.Options o) {
+        if (o.isFloat()) {
+            return new GuiOptionSlider(o.getOrdinal(), 0, 0, o);
+        }
+        GuiOptionButton b = new GuiOptionButton(o.getOrdinal(), 0, 0, o, this.mc.gameSettings.getKeyBinding(o));
+        if (o == GameSettings.Options.NARRATOR) {
+            // As 1.12.2's chat settings: the narrator button only works where the system has a narrator.
+            b.enabled = NarratorChatListener.INSTANCE.isActive();
+        }
+        return b;
+    }
+
+    @Override
+    protected void actionPerformed(GuiButton button) throws IOException {
+        if (!button.enabled) {
+            return;
+        }
+        if (button.id == 200) {
+            this.mc.gameSettings.saveOptions();
+            this.mc.displayGuiScreen(this.parent);
+        } else if (button instanceof GuiOptionButton) {
+            GameSettings.Options o = ((GuiOptionButton) button).getOption();
+            this.mc.gameSettings.setOptionValue(o, 1);
+            button.displayString = this.mc.gameSettings.getKeyBinding(GameSettings.Options.byOrdinal(button.id));
+        }
+    }
+
+    @Override
+    protected void keyTyped(char typedChar, int keyCode) throws IOException {
+        if (keyCode == 1) {
+            this.mc.gameSettings.saveOptions();
+        }
+        super.keyTyped(typedChar, keyCode);
+    }
+
+    @Override
+    public void drawScreen(int mouseX, int mouseY, float partialTicks) {
+        drawDefaultBackground();
+        if (this.list != null) {
+            this.list.drawScreen(mouseX, mouseY, partialTicks);
+        }
+        if (!HeaderFooterLayout.active(com.canoestudio.retrofuturecore.presentation.LookArea.OPTIONS)) {
+            drawCenteredString(this.fontRenderer, this.title, this.width / 2, 20, 0xFFFFFF);
+        }
+        super.drawScreen(mouseX, mouseY, partialTicks);
+    }
+}

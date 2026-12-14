@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "retrofuturevillageandpillage:lectern"
+    },
+    "facing=south": {
+      "model": "retrofuturevillageandpillage:lectern",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "retrofuturevillageandpillage:lectern",
+      "y": 270
+    },
+    "facing=east": {
+      "model": "retrofuturevillageandpillage:lectern",
+      "y": 90
+    }
+  }
+}

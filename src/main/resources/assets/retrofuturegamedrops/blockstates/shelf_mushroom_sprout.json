@@ -1,0 +1,229 @@
+{
+  "variants": {
+    "facing=north,inset=0,stage=0": {
+      "model": "retrofuturegamedrops:shelf_mushroom_sprout_stage0_inset0"
+    },
+    "facing=north,inset=0,stage=1": {
+      "model": "retrofuturegamedrops:shelf_mushroom_sprout_stage1_inset0"
+    },
+    "facing=north,inset=0,stage=2": {
+      "model": "retrofuturegamedrops:shelf_mushroom_sprout_stage2_inset0"
+    },
+    "facing=north,inset=1,stage=0": {
+      "model": "retrofuturegamedrops:shelf_mushroom_sprout_stage0_inset1"
+    },
+    "facing=north,inset=1,stage=1": {
+      "model": "retrofuturegamedrops:shelf_mushroom_sprout_stage1_inset1"
+    },
+    "facing=north,inset=1,stage=2": {
+      "model": "retrofuturegamedrops:shelf_mushroom_sprout_stage2_inset1"
+    },
+    "facing=north,inset=2,stage=0": {
+      "model": "retrofuturegamedrops:shelf_mushroom_sprout_stage0_inset2"
+    },
+    "facing=north,inset=2,stage=1": {
+      "model": "retrofuturegamedrops:shelf_mushroom_sprout_stage1_inset2"
+    },
+    "facing=north,inset=2,stage=2": {
+      "model": "retrofuturegamedrops:shelf_mushroom_sprout_stage2_inset2"
+    },
+    "facing=north,inset=3,stage=0": {
+      "model": "retrofuturegamedrops:shelf_mushroom_sprout_stage0_inset3"
+    },
+    "facing=north,inset=3,stage=1": {
+      "model": "retrofuturegamedrops:shelf_mushroom_sprout_stage1_inset3"
+    },
+    "facing=north,inset=3,stage=2": {
+      "model": "retrofuturegamedrops:shelf_mushroom_sprout_stage2_inset3"
+    },
+    "facing=north,inset=4,stage=0": {
+      "model": "retrofuturegamedrops:shelf_mushroom_sprout_stage0_inset4"
+    },
+    "facing=north,inset=4,stage=1": {
+      "model": "retrofuturegamedrops:shelf_mushroom_sprout_stage1_inset4"
+    },
+    "facing=north,inset=4,stage=2": {
+      "model": "retrofuturegamedrops:shelf_mushroom_sprout_stage2_inset4"
+    },
+    "facing=south,inset=0,stage=0": {
+      "model": "retrofuturegamedrops:shelf_mushroom_sprout_stage0_inset0",
+      "y": 180
+    },
+    "facing=south,inset=0,stage=1": {
+      "model": "retrofuturegamedrops:shelf_mushroom_sprout_stage1_inset0",
+      "y": 180
+    },
+    "facing=south,inset=0,stage=2": {
+      "model": "retrofuturegamedrops:shelf_mushroom_sprout_stage2_inset0",
+      "y": 180
+    },
+    "facing=south,inset=1,stage=0": {
+      "model": "retrofuturegamedrops:shelf_mushroom_sprout_stage0_inset1",
+      "y": 180
+    },
+    "facing=south,inset=1,stage=1": {
+      "model": "retrofuturegamedrops:shelf_mushroom_sprout_stage1_inset1",
+      "y": 180
+    },
+    "facing=south,inset=1,stage=2": {
+      "model": "retrofuturegamedrops:shelf_mushroom_sprout_stage2_inset1",
+      "y": 180
+    },
+    "facing=south,inset=2,stage=0": {
+      "model": "retrofuturegamedrops:shelf_mushroom_sprout_stage0_inset2",
+      "y": 180
+    },
+    "facing=south,inset=2,stage=1": {
+      "model": "retrofuturegamedrops:shelf_mushroom_sprout_stage1_inset2",
+      "y": 180
+    },
+    "facing=south,inset=2,stage=2": {
+      "model": "retrofuturegamedrops:shelf_mushroom_sprout_stage2_inset2",
+      "y": 180
+    },
+    "facing=south,inset=3,stage=0": {
+      "model": "retrofuturegamedrops:shelf_mushroom_sprout_stage0_inset3",
+      "y": 180
+    },
+    "facing=south,inset=3,stage=1": {
+      "model": "retrofuturegamedrops:shelf_mushroom_sprout_stage1_inset3",
+      "y": 180
+    },
+    "facing=south,inset=3,stage=2": {
+      "model": "retrofuturegamedrops:shelf_mushroom_sprout_stage2_inset3",
+      "y": 180
+    },
+    "facing=south,inset=4,stage=0": {
+      "model": "retrofuturegamedrops:shelf_mushroom_sprout_stage0_inset4",
+      "y": 180
+    },
+    "facing=south,inset=4,stage=1": {
+      "model": "retrofuturegamedrops:shelf_mushroom_sprout_stage1_inset4",
+      "y": 180
+    },
+    "facing=south,inset=4,stage=2": {
+      "model": "retrofuturegamedrops:shelf_mushroom_sprout_stage2_inset4",
+      "y": 180
+    },
+    "facing=west,inset=0,stage=0": {
+      "model": "retrofuturegamedrops:shelf_mushroom_sprout_stage0_inset0",
+      "y": 270
+    },
+    "facing=west,inset=0,stage=1": {
+      "model": "retrofuturegamedrops:shelf_mushroom_sprout_stage1_inset0",
+      "y": 270
+    },
+    "facing=west,inset=0,stage=2": {
+      "model": "retrofuturegamedrops:shelf_mushroom_sprout_stage2_inset0",
+      "y": 270
+    },
+    "facing=west,inset=1,stage=0": {
+      "model": "retrofuturegamedrops:shelf_mushroom_sprout_stage0_inset1",
+      "y": 270
+    },
+    "facing=west,inset=1,stage=1": {
+      "model": "retrofuturegamedrops:shelf_mushroom_sprout_stage1_inset1",
+      "y": 270
+    },
+    "facing=west,inset=1,stage=2": {
+      "model": "retrofuturegamedrops:shelf_mushroom_sprout_stage2_inset1",
+      "y": 270
+    },
+    "facing=west,inset=2,stage=0": {
+      "model": "retrofuturegamedrops:shelf_mushroom_sprout_stage0_inset2",
+      "y": 270
+    },
+    "facing=west,inset=2,stage=1": {
+      "model": "retrofuturegamedrops:shelf_mushroom_sprout_stage1_inset2",
+      "y": 270
+    },
+    "facing=west,inset=2,stage=2": {
+      "model": "retrofuturegamedrops:shelf_mushroom_sprout_stage2_inset2",
+      "y": 270
+    },
+    "facing=west,inset=3,stage=0": {
+      "model": "retrofuturegamedrops:shelf_mushroom_sprout_stage0_inset3",
+      "y": 270
+    },
+    "facing=west,inset=3,stage=1": {
+      "model": "retrofuturegamedrops:shelf_mushroom_sprout_stage1_inset3",
+      "y": 270
+    },
+    "facing=west,inset=3,stage=2": {
+      "model": "retrofuturegamedrops:shelf_mushroom_sprout_stage2_inset3",
+      "y": 270
+    },
+    "facing=west,inset=4,stage=0": {
+      "model": "retrofuturegamedrops:shelf_mushroom_sprout_stage0_inset4",
+      "y": 270
+    },
+    "facing=west,inset=4,stage=1": {
+      "model": "retrofuturegamedrops:shelf_mushroom_sprout_stage1_inset4",
+      "y": 270
+    },
+    "facing=west,inset=4,stage=2": {
+      "model": "retrofuturegamedrops:shelf_mushroom_sprout_stage2_inset4",
+      "y": 270
+    },
+    "facing=east,inset=0,stage=0": {
+      "model": "retrofuturegamedrops:shelf_mushroom_sprout_stage0_inset0",
+      "y": 90
+    },
+    "facing=east,inset=0,stage=1": {
+      "model": "retrofuturegamedrops:shelf_mushroom_sprout_stage1_inset0",
+      "y": 90
+    },
+    "facing=east,inset=0,stage=2": {
+      "model": "retrofuturegamedrops:shelf_mushroom_sprout_stage2_inset0",
+      "y": 90
+    },
+    "facing=east,inset=1,stage=0": {
+      "model": "retrofuturegamedrops:shelf_mushroom_sprout_stage0_inset1",
+      "y": 90
+    },
+    "facing=east,inset=1,stage=1": {
+      "model": "retrofuturegamedrops:shelf_mushroom_sprout_stage1_inset1",
+      "y": 90
+    },
+    "facing=east,inset=1,stage=2": {
+      "model": "retrofuturegamedrops:shelf_mushroom_sprout_stage2_inset1",
+      "y": 90
+    },
+    "facing=east,inset=2,stage=0": {
+      "model": "retrofuturegamedrops:shelf_mushroom_sprout_stage0_inset2",
+      "y": 90
+    },
+    "facing=east,inset=2,stage=1": {
+      "model": "retrofuturegamedrops:shelf_mushroom_sprout_stage1_inset2",
+      "y": 90
+    },
+    "facing=east,inset=2,stage=2": {
+      "model": "retrofuturegamedrops:shelf_mushroom_sprout_stage2_inset2",
+      "y": 90
+    },
+    "facing=east,inset=3,stage=0": {
+      "model": "retrofuturegamedrops:shelf_mushroom_sprout_stage0_inset3",
+      "y": 90
+    },
+    "facing=east,inset=3,stage=1": {
+      "model": "retrofuturegamedrops:shelf_mushroom_sprout_stage1_inset3",
+      "y": 90
+    },
+    "facing=east,inset=3,stage=2": {
+      "model": "retrofuturegamedrops:shelf_mushroom_sprout_stage2_inset3",
+      "y": 90
+    },
+    "facing=east,inset=4,stage=0": {
+      "model": "retrofuturegamedrops:shelf_mushroom_sprout_stage0_inset4",
+      "y": 90
+    },
+    "facing=east,inset=4,stage=1": {
+      "model": "retrofuturegamedrops:shelf_mushroom_sprout_stage1_inset4",
+      "y": 90
+    },
+    "facing=east,inset=4,stage=2": {
+      "model": "retrofuturegamedrops:shelf_mushroom_sprout_stage2_inset4",
+      "y": 90
+    }
+  }
+}

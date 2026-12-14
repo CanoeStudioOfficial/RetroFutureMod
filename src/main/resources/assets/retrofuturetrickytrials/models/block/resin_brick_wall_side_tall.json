@@ -1,0 +1,6 @@
+{
+  "parent": "retrofuturetrickytrials:block/template_wall_side_tall",
+  "textures": {
+    "wall": "retrofuturetrickytrials:block/resin_bricks"
+  }
+}

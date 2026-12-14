@@ -1,0 +1,132 @@
+package com.canoestudio.retrofuturetrailsandtales.wolf;
+
+import net.minecraft.entity.SharedMonsterAttributes;
+import net.minecraft.entity.ai.attributes.AttributeModifier;
+import net.minecraft.entity.ai.attributes.IAttributeInstance;
+import net.minecraft.entity.passive.EntityWolf;
+import net.minecraft.init.Items;
+import net.minecraft.item.Item;
+import net.minecraft.item.ItemStack;
+import net.minecraft.util.DamageSource;
+import net.minecraft.util.EnumParticleTypes;
+import net.minecraft.world.WorldServer;
+
+import com.canoestudio.retrofuturetrailsandtales.common.Owners;
+
+import java.util.Arrays;
+import java.util.HashSet;
+import java.util.Set;
+import java.util.UUID;
+
+public final class WolfArmor {
+
+    public static final UUID BODY_MODIFIER = UUID.fromString("C1C72771-8B8E-BA4A-ACE0-81A93C8928B2");
+
+    static final Set<String> BYPASSES_WOLF_ARMOR = new HashSet<String>(Arrays.asList("outOfWorld", "genericKill", "cramming",
+            "drown", "dryout", "dryOut", "freeze", "inWall", "indirectMagic", "magic", "outsideBorder", "starve", "thorns",
+            "wither"));
+
+    public enum Crack {
+        NONE, LOW, MEDIUM, HIGH;
+
+        public static Crack byFraction(float left) {
+            if (left < 0.32F) {
+                return HIGH;
+            } else if (left < 0.69F) {
+                return MEDIUM;
+            }
+            return left < 0.95F ? LOW : NONE;
+        }
+
+        public static Crack byDamage(int damage, int max) {
+            return byFraction((float) (max - damage) / (float) max);
+        }
+
+        public static Crack of(ItemStack stack) {
+            return stack.isEmpty() || !stack.isItemStackDamageable() ? NONE : byDamage(stack.getItemDamage(), stack.getMaxDamage());
+        }
+    }
+
+    private WolfArmor() {
+    }
+
+    public static boolean isWolfArmor(ItemStack stack) {
+        return !stack.isEmpty() && stack.getItem() instanceof ItemWolfArmor;
+    }
+
+    public static boolean bypasses(DamageSource source) {
+        return BYPASSES_WOLF_ARMOR.contains(source.getDamageType());
+    }
+
+    public static boolean canAbsorb(WolfData data, DamageSource source) {
+        return data.hasArmor() && !bypasses(source);
+    }
+
+    public static void set(EntityWolf wolf, WolfData data, ItemStack stack) {
+        data.armor = stack;
+        updateModifier(wolf, data);
+        WolfNetwork.broadcastState(wolf);
+    }
+
+    static void updateModifier(EntityWolf wolf, WolfData data) {
+        IAttributeInstance armor = wolf.getEntityAttribute(SharedMonsterAttributes.ARMOR);
+        AttributeModifier have = armor.getModifier(BODY_MODIFIER);
+        if (data.hasArmor() && have == null) {
+            armor.applyModifier(new AttributeModifier(BODY_MODIFIER, "Armor modifier", ItemWolfArmor.DEFENSE, 0));
+        } else if (!data.hasArmor() && have != null) {
+            armor.removeModifier(BODY_MODIFIER);
+        }
+    }
+
+    static void absorb(EntityWolf wolf, WolfData data, float amount) {
+        ItemStack stack = data.armor;
+        int before = stack.getItemDamage();
+        int max = stack.getMaxDamage();
+        boolean broke = hurtAndBreak(wolf, data, (int) Math.ceil(amount));
+        Crack after = broke ? Crack.NONE : Crack.of(data.armor);
+        if (Crack.byDamage(before, max) != after) {
+            wolf.playSound(WolfContent.WOLF_ARMOR_CRACK, 1.0F, 1.0F);
+            if (wolf.world instanceof WorldServer) {
+                Item scute = Owners.ours("armadillo_scute");
+                Item shown = scute == null ? Items.LEATHER : scute;
+                ((WorldServer) wolf.world).spawnParticle(EnumParticleTypes.ITEM_CRACK, wolf.posX, wolf.posY + 1.0D, wolf.posZ,
+                        20, 0.2D, 0.1D, 0.2D, 0.1D, Item.getIdFromItem(shown), 0);
+            }
+        }
+    }
+
+    static void hurtByUnabsorbed(EntityWolf wolf, WolfData data, float amount) {
+        if (amount <= 0.0F || !data.hasArmor()) {
+            return;
+        }
+        float d = amount / 4.0F;
+        if (d < 1.0F) {
+            d = 1.0F;
+        }
+        hurtAndBreak(wolf, data, (int) d);
+    }
+
+    static boolean hurtAndBreak(EntityWolf wolf, WolfData data, int amount) {
+        if (amount <= 0 || !data.hasArmor()) {
+            return false;
+        }
+        ItemStack stack = data.armor.copy();
+        int damage = stack.getItemDamage() + amount;
+        if (damage >= stack.getMaxDamage()) {
+            set(wolf, data, ItemStack.EMPTY);
+            WolfNetwork.broadcastArmorBroke(wolf, stack);
+            return true;
+        }
+        stack.setItemDamage(damage);
+        set(wolf, data, stack);
+        return false;
+    }
+
+    static void repair(EntityWolf wolf, WolfData data) {
+        ItemStack stack = data.armor.copy();
+        int unit = (int) ((float) stack.getMaxDamage() * 0.125F);
+        stack.setItemDamage(Math.max(0, stack.getItemDamage() - unit));
+        set(wolf, data, stack);
+        wolf.playSound(WolfContent.WOLF_ARMOR_REPAIR, 1.0F, 1.0F);
+    }
+}

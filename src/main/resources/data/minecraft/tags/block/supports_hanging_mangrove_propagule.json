@@ -1,0 +1,12 @@
+{
+  "values": [
+    {
+      "id": "retrofuturethewildupdate:mangrove_leaves",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:mangrove_leaves",
+      "required": false
+    }
+  ]
+}

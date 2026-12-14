@@ -1,0 +1,10 @@
+{
+ "variants": {
+  "normal": {
+   "model": "retrofuturecore:modern/budding_amethyst"
+  },
+  "inventory": {
+   "model": "retrofuturecore:modern/budding_amethyst"
+  }
+ }
+}

@@ -1,0 +1,104 @@
+{
+  "values": [
+    {
+      "id": "retrofuturetrailsandtales:oak_hanging_sign",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:oak_hanging_sign",
+      "required": false
+    },
+    {
+      "id": "retrofuturetrailsandtales:spruce_hanging_sign",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:spruce_hanging_sign",
+      "required": false
+    },
+    {
+      "id": "retrofuturetrailsandtales:birch_hanging_sign",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:birch_hanging_sign",
+      "required": false
+    },
+    {
+      "id": "retrofuturetrailsandtales:acacia_hanging_sign",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:acacia_hanging_sign",
+      "required": false
+    },
+    {
+      "id": "retrofuturetrailsandtales:cherry_hanging_sign",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:cherry_hanging_sign",
+      "required": false
+    },
+    {
+      "id": "retrofuturetrailsandtales:jungle_hanging_sign",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:jungle_hanging_sign",
+      "required": false
+    },
+    {
+      "id": "retrofuturetrailsandtales:dark_oak_hanging_sign",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:dark_oak_hanging_sign",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:pale_oak_hanging_sign",
+      "required": false
+    },
+    {
+      "id": "retrofuturetrailsandtales:crimson_hanging_sign",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:crimson_hanging_sign",
+      "required": false
+    },
+    {
+      "id": "retrofuturetrailsandtales:warped_hanging_sign",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:warped_hanging_sign",
+      "required": false
+    },
+    {
+      "id": "retrofuturetrailsandtales:mangrove_hanging_sign",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:mangrove_hanging_sign",
+      "required": false
+    },
+    {
+      "id": "retrofuturetrailsandtales:poplar_hanging_sign",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:poplar_hanging_sign",
+      "required": false
+    },
+    {
+      "id": "retrofuturetrailsandtales:bamboo_hanging_sign",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:bamboo_hanging_sign",
+      "required": false
+    }
+  ]
+}

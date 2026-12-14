@@ -1,0 +1,21 @@
+package com.canoestudio.retrofuturecore.goat.client;
+
+import com.canoestudio.retrofuturecore.goat.EntityGoat;
+
+import net.minecraft.client.renderer.entity.RenderLiving;
+import net.minecraft.client.renderer.entity.RenderManager;
+import net.minecraft.util.ResourceLocation;
+
+public class RenderGoat extends RenderLiving<EntityGoat> {
+
+    private static final ResourceLocation TEXTURE = new ResourceLocation("retrofuturecore", "textures/entity/goat/goat.png");
+
+    public RenderGoat(RenderManager manager) {
+        super(manager, new ModelGoat(), 0.7F);
+    }
+
+    @Override
+    protected ResourceLocation getEntityTexture(EntityGoat goat) {
+        return TEXTURE;
+    }
+}

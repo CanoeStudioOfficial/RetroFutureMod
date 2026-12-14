@@ -1,0 +1,6 @@
+{
+  "parent": "retrofuturetrickytrials:block/template_trapdoor_open",
+  "textures": {
+    "texture": "retrofuturetrickytrials:block/copper_trapdoor"
+  }
+}

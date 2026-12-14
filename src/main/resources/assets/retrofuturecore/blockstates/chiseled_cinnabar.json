@@ -1,0 +1,10 @@
+{
+ "variants": {
+  "normal": {
+   "model": "retrofuturecore:modern/chiseled_cinnabar"
+  },
+  "inventory": {
+   "model": "retrofuturecore:modern/chiseled_cinnabar"
+  }
+ }
+}

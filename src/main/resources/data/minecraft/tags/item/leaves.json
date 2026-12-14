@@ -1,0 +1,70 @@
+{
+  "values": [
+    "minecraft:leaves",
+    {
+      "id": "retrofuturetrickytrials:pale_oak_leaves",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:pale_oak_leaves",
+      "required": false
+    },
+    "minecraft:leaves2",
+    {
+      "id": "retrofuturelushcave:azalea_leaves",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:azalea_leaves",
+      "required": false
+    },
+    {
+      "id": "retrofuturelushcave:flowering_azalea_leaves",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:flowering_azalea_leaves",
+      "required": false
+    },
+    {
+      "id": "retrofuturethewildupdate:mangrove_leaves",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:mangrove_leaves",
+      "required": false
+    },
+    {
+      "id": "retrofuturetrailsandtales:cherry_leaves",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:cherry_leaves",
+      "required": false
+    },
+    {
+      "id": "retrofuturegamedrops:red_poplar_leaves",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:red_poplar_leaves",
+      "required": false
+    },
+    {
+      "id": "retrofuturegamedrops:orange_poplar_leaves",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:orange_poplar_leaves",
+      "required": false
+    },
+    {
+      "id": "retrofuturegamedrops:yellow_poplar_leaves",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:yellow_poplar_leaves",
+      "required": false
+    }
+  ]
+}

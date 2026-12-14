@@ -1,0 +1,21 @@
+{
+  "conditions": [
+    {
+      "type": "minecraft:item_exists",
+      "item": "retrofuturebuzzybees:honey_block"
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "SS",
+    "SS"
+  ],
+  "key": {
+    "S": {
+      "item": "retrofuturebuzzybees:honey_bottle"
+    }
+  },
+  "result": {
+    "item": "retrofuturebuzzybees:honey_block"
+  }
+}

@@ -1,0 +1,10 @@
+{
+ "variants": {
+  "normal": {
+   "model": "retrofuturecore:modern/warped_wart_block"
+  },
+  "inventory": {
+   "model": "retrofuturecore:modern/warped_wart_block"
+  }
+ }
+}

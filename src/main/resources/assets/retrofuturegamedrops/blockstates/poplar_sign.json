@@ -1,0 +1,52 @@
+{
+  "variants": {
+    "rotation=0": {
+      "model": "retrofuturegamedrops:poplar_sign"
+    },
+    "rotation=1": {
+      "model": "retrofuturegamedrops:poplar_sign"
+    },
+    "rotation=2": {
+      "model": "retrofuturegamedrops:poplar_sign"
+    },
+    "rotation=3": {
+      "model": "retrofuturegamedrops:poplar_sign"
+    },
+    "rotation=4": {
+      "model": "retrofuturegamedrops:poplar_sign"
+    },
+    "rotation=5": {
+      "model": "retrofuturegamedrops:poplar_sign"
+    },
+    "rotation=6": {
+      "model": "retrofuturegamedrops:poplar_sign"
+    },
+    "rotation=7": {
+      "model": "retrofuturegamedrops:poplar_sign"
+    },
+    "rotation=8": {
+      "model": "retrofuturegamedrops:poplar_sign"
+    },
+    "rotation=9": {
+      "model": "retrofuturegamedrops:poplar_sign"
+    },
+    "rotation=10": {
+      "model": "retrofuturegamedrops:poplar_sign"
+    },
+    "rotation=11": {
+      "model": "retrofuturegamedrops:poplar_sign"
+    },
+    "rotation=12": {
+      "model": "retrofuturegamedrops:poplar_sign"
+    },
+    "rotation=13": {
+      "model": "retrofuturegamedrops:poplar_sign"
+    },
+    "rotation=14": {
+      "model": "retrofuturegamedrops:poplar_sign"
+    },
+    "rotation=15": {
+      "model": "retrofuturegamedrops:poplar_sign"
+    }
+  }
+}

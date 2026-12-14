@@ -1,0 +1,6 @@
+{
+  "parent": "retrofuturetrailsandtales:block/template_chiseled_bookshelf_slot_top_mid",
+  "textures": {
+    "texture": "retrofuturetrailsandtales:block/chiseled_bookshelf_occupied"
+  }
+}

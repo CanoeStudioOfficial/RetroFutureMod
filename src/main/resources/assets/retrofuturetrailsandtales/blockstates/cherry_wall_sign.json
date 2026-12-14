@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "retrofuturetrailsandtales:cherry_sign"
+    },
+    "facing=south": {
+      "model": "retrofuturetrailsandtales:cherry_sign"
+    },
+    "facing=west": {
+      "model": "retrofuturetrailsandtales:cherry_sign"
+    },
+    "facing=east": {
+      "model": "retrofuturetrailsandtales:cherry_sign"
+    }
+  }
+}

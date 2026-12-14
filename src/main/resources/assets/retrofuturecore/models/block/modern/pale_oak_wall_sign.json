@@ -1,0 +1,7 @@
+{
+ "parent": "retrofuturecore:block/modern/template_wall_sign",
+ "textures": {
+  "all": "retrofuturecore:blocks/modern/pale_oak_sign",
+  "particle": "retrofuturecore:blocks/modern/pale_oak_planks"
+ }
+}

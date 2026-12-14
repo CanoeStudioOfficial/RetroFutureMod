@@ -1,0 +1,33 @@
+package com.canoestudio.retrofuturecore.creative.client;
+
+import com.canoestudio.retrofuturecore.RetroFutureCore;
+import com.canoestudio.retrofuturecore.creative.MushroomStem;
+
+import net.minecraft.client.renderer.block.model.ModelResourceLocation;
+import net.minecraft.init.Blocks;
+import net.minecraft.item.Item;
+import net.minecraftforge.client.event.ModelRegistryEvent;
+import net.minecraftforge.client.model.ModelLoader;
+import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
+import net.minecraftforge.fml.relauncher.Side;
+import net.minecraftforge.fml.relauncher.SideOnly;
+
+@SideOnly(Side.CLIENT)
+@Mod.EventBusSubscriber(modid = RetroFutureCore.MOD_ID, value = Side.CLIENT)
+public final class MushroomStemClient {
+
+    private MushroomStemClient() {
+    }
+
+    @SubscribeEvent
+    public static void models(ModelRegistryEvent event) {
+        Item brown = Item.getItemFromBlock(Blocks.BROWN_MUSHROOM_BLOCK);
+        Item red = Item.getItemFromBlock(Blocks.RED_MUSHROOM_BLOCK);
+        ModelLoader.setCustomModelResourceLocation(brown, 0, new ModelResourceLocation(RetroFutureCore.MOD_ID + ":brown_mushroom_block", "inventory"));
+        ModelLoader.setCustomModelResourceLocation(red, 0, new ModelResourceLocation(RetroFutureCore.MOD_ID + ":red_mushroom_block", "inventory"));
+        ModelResourceLocation stem = new ModelResourceLocation(RetroFutureCore.MOD_ID + ":mushroom_stem", "inventory");
+        ModelLoader.setCustomModelResourceLocation(brown, MushroomStem.META, stem);
+        ModelLoader.setCustomModelResourceLocation(red, MushroomStem.META, stem);
+    }
+}

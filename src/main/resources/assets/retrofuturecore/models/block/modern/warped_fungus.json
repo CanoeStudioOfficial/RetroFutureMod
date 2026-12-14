@@ -1,0 +1,6 @@
+{
+ "parent": "retrofuturecore:block/modern/cross",
+ "textures": {
+  "cross": "retrofuturecore:blocks/modern/warped_fungus"
+ }
+}

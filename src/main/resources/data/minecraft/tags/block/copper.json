@@ -1,0 +1,68 @@
+{
+  "values": [
+    {
+      "id": "retrofuturelushcave:copper_block",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:copper_block",
+      "required": false
+    },
+    {
+      "id": "retrofuturelushcave:exposed_copper",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:exposed_copper",
+      "required": false
+    },
+    {
+      "id": "retrofuturelushcave:weathered_copper",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:weathered_copper",
+      "required": false
+    },
+    {
+      "id": "retrofuturelushcave:oxidized_copper",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:oxidized_copper",
+      "required": false
+    },
+    {
+      "id": "retrofuturelushcave:waxed_copper_block",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:waxed_copper_block",
+      "required": false
+    },
+    {
+      "id": "retrofuturelushcave:waxed_exposed_copper",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:waxed_exposed_copper",
+      "required": false
+    },
+    {
+      "id": "retrofuturelushcave:waxed_weathered_copper",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:waxed_weathered_copper",
+      "required": false
+    },
+    {
+      "id": "retrofuturelushcave:waxed_oxidized_copper",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:waxed_oxidized_copper",
+      "required": false
+    }
+  ]
+}

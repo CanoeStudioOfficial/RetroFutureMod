@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "half=bottom": {
+      "model": "retrofuturenetherupdate:crimson_slab"
+    },
+    "half=top": {
+      "model": "retrofuturenetherupdate:crimson_slab_top"
+    }
+  }
+}

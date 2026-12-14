@@ -1,0 +1,12 @@
+{
+ "parent": "retrofuturecore:block/modern/cube",
+ "textures": {
+  "down": "retrofuturecore:blocks/modern/dark_oak_planks",
+  "east": "retrofuturecore:blocks/modern/cartography_table_side3",
+  "north": "retrofuturecore:blocks/modern/cartography_table_side3",
+  "particle": "retrofuturecore:blocks/modern/cartography_table_side3",
+  "south": "retrofuturecore:blocks/modern/cartography_table_side1",
+  "up": "retrofuturecore:blocks/modern/cartography_table_top",
+  "west": "retrofuturecore:blocks/modern/cartography_table_side2"
+ }
+}

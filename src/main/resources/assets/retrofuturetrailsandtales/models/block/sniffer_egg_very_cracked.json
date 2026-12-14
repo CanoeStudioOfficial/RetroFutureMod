@@ -1,0 +1,11 @@
+{
+  "parent": "retrofuturetrailsandtales:block/sniffer_egg",
+  "textures": {
+    "bottom": "retrofuturetrailsandtales:block/sniffer_egg_very_cracked_bottom",
+    "east": "retrofuturetrailsandtales:block/sniffer_egg_very_cracked_east",
+    "north": "retrofuturetrailsandtales:block/sniffer_egg_very_cracked_north",
+    "south": "retrofuturetrailsandtales:block/sniffer_egg_very_cracked_south",
+    "top": "retrofuturetrailsandtales:block/sniffer_egg_very_cracked_top",
+    "west": "retrofuturetrailsandtales:block/sniffer_egg_very_cracked_west"
+  }
+}

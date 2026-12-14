@@ -1,0 +1,10 @@
+{
+ "variants": {
+  "normal": {
+   "model": "retrofuturecore:modern/shroomlight"
+  },
+  "inventory": {
+   "model": "retrofuturecore:modern/shroomlight"
+  }
+ }
+}

@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "group": "retrofuturenetherupdate:wooden_pressure_plate",
+  "pattern": [
+    "##"
+  ],
+  "key": {
+    "#": {
+      "item": "retrofuturenetherupdate:crimson_planks"
+    }
+  },
+  "result": {
+    "item": "retrofuturenetherupdate:crimson_pressure_plate"
+  },
+  "conditions": [
+    {
+      "type": "retrofuturenetherupdate:items",
+      "items": [
+        "retrofuturenetherupdate:crimson_planks",
+        "retrofuturenetherupdate:crimson_pressure_plate"
+      ]
+    }
+  ]
+}

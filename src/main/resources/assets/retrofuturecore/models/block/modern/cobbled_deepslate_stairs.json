@@ -1,0 +1,8 @@
+{
+ "parent": "retrofuturecore:block/modern/stairs",
+ "textures": {
+  "bottom": "retrofuturecore:blocks/modern/cobbled_deepslate",
+  "side": "retrofuturecore:blocks/modern/cobbled_deepslate",
+  "top": "retrofuturecore:blocks/modern/cobbled_deepslate"
+ }
+}

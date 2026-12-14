@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "axis=x": {
+      "model": "retrofuturethewildupdate:stripped_mangrove_log_horizontal",
+      "x": 90,
+      "y": 90
+    },
+    "axis=y": {
+      "model": "retrofuturethewildupdate:stripped_mangrove_log"
+    },
+    "axis=z": {
+      "model": "retrofuturethewildupdate:stripped_mangrove_log_horizontal",
+      "x": 90
+    },
+    "axis=none": {
+      "model": "retrofuturethewildupdate:stripped_mangrove_wood"
+    }
+  }
+}

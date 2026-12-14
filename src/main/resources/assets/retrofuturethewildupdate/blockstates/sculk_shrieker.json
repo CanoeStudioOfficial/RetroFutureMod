@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "can_summon=false": {
+      "model": "retrofuturethewildupdate:sculk_shrieker"
+    },
+    "can_summon=true": {
+      "model": "retrofuturethewildupdate:sculk_shrieker_can_summon"
+    }
+  }
+}

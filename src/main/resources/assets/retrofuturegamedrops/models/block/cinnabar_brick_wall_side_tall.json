@@ -1,0 +1,6 @@
+{
+  "parent": "retrofuturegamedrops:block/template_wall_side_tall",
+  "textures": {
+    "wall": "retrofuturegamedrops:block/cinnabar_bricks"
+  }
+}

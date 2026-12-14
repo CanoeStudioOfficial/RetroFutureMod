@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "#",
+    "#"
+  ],
+  "key": {
+    "#": {
+      "item": "retrofuturenetherupdate:polished_blackstone_slab",
+      "data": 0
+    }
+  },
+  "result": {
+    "item": "retrofuturenetherupdate:chiseled_polished_blackstone"
+  },
+  "conditions": [
+    {
+      "type": "retrofuturenetherupdate:items",
+      "items": [
+        "retrofuturenetherupdate:chiseled_polished_blackstone",
+        "retrofuturenetherupdate:polished_blackstone_slab"
+      ]
+    }
+  ]
+}

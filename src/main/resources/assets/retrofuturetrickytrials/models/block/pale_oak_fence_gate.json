@@ -1,0 +1,6 @@
+{
+  "parent": "retrofuturetrickytrials:block/template_fence_gate",
+  "textures": {
+    "texture": "retrofuturetrickytrials:block/pale_oak_planks"
+  }
+}

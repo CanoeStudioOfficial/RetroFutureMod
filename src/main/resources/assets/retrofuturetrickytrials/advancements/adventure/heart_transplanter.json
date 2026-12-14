@@ -1,0 +1,24 @@
+{
+  "parent": "minecraft:adventure/root",
+  "display": {
+    "icon": {
+      "item": "retrofuturetrickytrials:creaking_heart"
+    },
+    "title": {
+      "translate": "advancements.adventure.heart_transplanter.title"
+    },
+    "description": {
+      "translate": "advancements.adventure.heart_transplanter.description"
+    }
+  },
+  "criteria": {
+    "heart_transplanter": {
+      "trigger": "retrofuturetrickytrials:heart_transplanted",
+      "conditions": {
+        "item": {
+          "item": "retrofuturetrickytrials:creaking_heart"
+        }
+      }
+    }
+  }
+}

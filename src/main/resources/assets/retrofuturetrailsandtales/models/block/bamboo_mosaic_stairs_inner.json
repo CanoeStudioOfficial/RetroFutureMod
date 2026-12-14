@@ -1,0 +1,8 @@
+{
+  "parent": "block/inner_stairs",
+  "textures": {
+    "bottom": "retrofuturetrailsandtales:block/bamboo_mosaic",
+    "side": "retrofuturetrailsandtales:block/bamboo_mosaic",
+    "top": "retrofuturetrailsandtales:block/bamboo_mosaic"
+  }
+}

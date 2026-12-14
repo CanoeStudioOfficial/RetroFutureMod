@@ -1,0 +1,28 @@
+{
+  "values": [
+    {
+      "id": "retrofuturenetherupdate:soul_torch",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:soul_torch",
+      "required": false
+    },
+    {
+      "id": "retrofuturenetherupdate:soul_lantern",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:soul_lantern",
+      "required": false
+    },
+    {
+      "id": "retrofuturenetherupdate:soul_campfire",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:soul_campfire",
+      "required": false
+    }
+  ]
+}

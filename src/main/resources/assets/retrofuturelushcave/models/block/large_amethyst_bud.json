@@ -1,0 +1,6 @@
+{
+  "parent": "block/cross",
+  "textures": {
+    "cross": "retrofuturelushcave:block/large_amethyst_bud"
+  }
+}

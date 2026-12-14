@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "half=bottom": {
+      "model": "retrofuturenetherupdate:mossy_stone_brick_slab"
+    },
+    "half=top": {
+      "model": "retrofuturenetherupdate:mossy_stone_brick_slab_top"
+    }
+  }
+}

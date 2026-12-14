@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "half=bottom": {
+      "model": "retrofuturevillageandpillage:diorite_slab"
+    },
+    "half=top": {
+      "model": "retrofuturevillageandpillage:diorite_slab_top"
+    }
+  }
+}

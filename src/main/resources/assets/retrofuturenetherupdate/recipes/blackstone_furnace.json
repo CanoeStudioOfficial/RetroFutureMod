@@ -1,0 +1,29 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "###",
+    "# #",
+    "###"
+  ],
+  "key": {
+    "#": [
+      {
+        "item": "minecraft:cobblestone"
+      },
+      {
+        "item": "retrofuturenetherupdate:blackstone"
+      }
+    ]
+  },
+  "result": {
+    "item": "minecraft:furnace"
+  },
+  "conditions": [
+    {
+      "type": "retrofuturenetherupdate:items",
+      "items": [
+        "retrofuturenetherupdate:blackstone"
+      ]
+    }
+  ]
+}

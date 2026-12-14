@@ -1,0 +1,115 @@
+package com.canoestudio.retrofuturecore.presentation;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+
+public final class OrderedSteps<T> {
+
+    private static final class Slot<T> {
+        final GameVersion version;
+        final int order;
+        final String name;
+        final T step;
+
+        Slot(GameVersion version, int order, String name, T step) {
+            this.version = version;
+            this.order = order;
+            this.name = name;
+            this.step = step;
+        }
+    }
+
+    private final List<Slot<T>> slots = new ArrayList<Slot<T>>();
+    private volatile List<T> cache = Collections.emptyList();
+    private volatile GameVersion builtFor;
+    private int added;
+    @javax.annotation.Nullable
+    private final LookArea area;
+
+    public OrderedSteps() {
+        this(null);
+    }
+
+    public OrderedSteps(@javax.annotation.Nullable LookArea area) {
+        this.area = area;
+        if (area != null) {
+            synchronized (ALL) {
+                ALL.add(new java.lang.ref.WeakReference<OrderedSteps<?>>(this));
+            }
+        }
+    }
+
+    private static final List<java.lang.ref.WeakReference<OrderedSteps<?>>> ALL = new ArrayList<java.lang.ref.WeakReference<OrderedSteps<?>>>();
+
+    static List<GameVersion> versions(LookArea area, GameVersion top) {
+        List<GameVersion> out = new ArrayList<GameVersion>();
+        synchronized (ALL) {
+            for (java.lang.ref.WeakReference<OrderedSteps<?>> ref : ALL) {
+                OrderedSteps<?> s = ref.get();
+                if (s == null || s.area != area) {
+                    continue;
+                }
+                synchronized (s) {
+                    for (Slot<?> slot : s.slots) {
+                        if (top.isAtLeast(slot.version)) {
+                            out.add(slot.version);
+                        }
+                    }
+                }
+            }
+        }
+        return out;
+    }
+
+    private GameVersion version() {
+        return this.area == null ? Presentation.newest() : Presentation.newest(this.area);
+    }
+
+    public synchronized void add(String version, String name, T step) {
+        GameVersion v = GameVersion.parse(version);
+        for (Slot<T> s : this.slots) {
+            if (s.version.equals(v) && s.name.equals(name)) {
+                // RetroFutureCore owns this step now (Core 1.4.7) and an older backport jar still adds its copy: the first
+                // one, Core's, stays.
+                Presentation.LOG.info("Presentation: step \"{} {}\" is already there; the copy is left out", version, name);
+                return;
+            }
+        }
+        this.slots.add(new Slot<T>(v, this.added++, name, step));
+        this.slots.sort((a, b) -> {
+            int c = a.version.compareTo(b.version);
+            return c != 0 ? c : Integer.compare(a.order, b.order);
+        });
+        rebuild();
+    }
+
+    public List<T> steps() {
+        if (!version().equals(this.builtFor)) {
+            rebuild();
+        }
+        return this.cache;
+    }
+
+    public synchronized List<String> names(GameVersion newest) {
+        List<String> out = new ArrayList<String>();
+        for (Slot<T> s : this.slots) {
+            if (newest.isAtLeast(s.version)) {
+                out.add(s.version + " " + s.name);
+            }
+        }
+        return out;
+    }
+
+    public synchronized void rebuild() {
+        GameVersion newest = version();
+        List<T> out = new ArrayList<T>();
+        for (Slot<T> s : this.slots) {
+            if (newest.isAtLeast(s.version)) {
+                out.add(s.step);
+            }
+        }
+        this.cache = Collections.unmodifiableList(out);
+        this.builtFor = newest;
+    }
+}

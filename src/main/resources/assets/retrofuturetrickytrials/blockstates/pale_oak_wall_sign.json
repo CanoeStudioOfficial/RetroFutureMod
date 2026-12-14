@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "retrofuturetrickytrials:pale_oak_sign"
+    },
+    "facing=south": {
+      "model": "retrofuturetrickytrials:pale_oak_sign"
+    },
+    "facing=west": {
+      "model": "retrofuturetrickytrials:pale_oak_sign"
+    },
+    "facing=east": {
+      "model": "retrofuturetrickytrials:pale_oak_sign"
+    }
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "values": [
+    {
+      "id": "retrofuturelushcave:tuff",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:tuff",
+      "required": false
+    }
+  ]
+}

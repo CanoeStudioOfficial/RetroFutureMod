@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "axis=x": {
+      "model": "retrofuturetrailsandtales:stripped_cherry_log_x"
+    },
+    "axis=y": {
+      "model": "retrofuturetrailsandtales:stripped_cherry_log_y"
+    },
+    "axis=z": {
+      "model": "retrofuturetrailsandtales:stripped_cherry_log_z"
+    }
+  }
+}

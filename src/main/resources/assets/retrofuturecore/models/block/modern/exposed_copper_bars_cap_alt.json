@@ -1,0 +1,7 @@
+{
+ "parent": "retrofuturecore:block/modern/template_bars_cap_alt",
+ "textures": {
+  "bars": "retrofuturecore:blocks/modern/exposed_copper_bars",
+  "edge": "retrofuturecore:blocks/modern/exposed_copper_bars"
+ }
+}

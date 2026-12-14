@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "half=bottom": {
+      "model": "retrofuturegamedrops:polished_sulfur_slab"
+    },
+    "half=top": {
+      "model": "retrofuturegamedrops:polished_sulfur_slab_top"
+    }
+  }
+}

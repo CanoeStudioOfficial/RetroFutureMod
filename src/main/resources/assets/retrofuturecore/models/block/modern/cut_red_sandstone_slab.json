@@ -1,0 +1,8 @@
+{
+ "parent": "retrofuturecore:block/modern/slab",
+ "textures": {
+  "bottom": "retrofuturecore:blocks/modern/red_sandstone_top",
+  "side": "retrofuturecore:blocks/modern/cut_red_sandstone",
+  "top": "retrofuturecore:blocks/modern/red_sandstone_top"
+ }
+}

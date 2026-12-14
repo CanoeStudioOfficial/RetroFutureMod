@@ -1,0 +1,7 @@
+{
+ "parent": "retrofuturecore:block/modern/template_shelf_unpowered",
+ "textures": {
+  "all": "retrofuturecore:blocks/modern/cherry_shelf",
+  "particle": "retrofuturecore:blocks/modern/stripped_cherry_log"
+ }
+}

@@ -1,0 +1,10 @@
+{
+ "variants": {
+  "half=bottom,variant=default": {
+   "model": "retrofuturecore:modern/warped_slab"
+  },
+  "half=top,variant=default": {
+   "model": "retrofuturecore:modern/warped_slab_top"
+  }
+ }
+}

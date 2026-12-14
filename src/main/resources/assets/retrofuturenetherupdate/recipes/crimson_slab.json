@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "group": "retrofuturenetherupdate:wooden_slab",
+  "pattern": [
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "retrofuturenetherupdate:crimson_planks"
+    }
+  },
+  "result": {
+    "item": "retrofuturenetherupdate:crimson_slab",
+    "data": 0,
+    "count": 6
+  },
+  "conditions": [
+    {
+      "type": "retrofuturenetherupdate:items",
+      "items": [
+        "retrofuturenetherupdate:crimson_planks",
+        "retrofuturenetherupdate:crimson_slab"
+      ]
+    }
+  ]
+}

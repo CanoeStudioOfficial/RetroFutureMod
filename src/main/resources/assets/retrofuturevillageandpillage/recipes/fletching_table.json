@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "FF",
+    "##",
+    "##"
+  ],
+  "key": {
+    "F": {
+      "item": "minecraft:flint"
+    },
+    "#": {
+      "type": "forge:ore_dict",
+      "ore": "plankWood"
+    }
+  },
+  "result": {
+    "item": "retrofuturevillageandpillage:fletching_table",
+    "count": 1
+  }
+}

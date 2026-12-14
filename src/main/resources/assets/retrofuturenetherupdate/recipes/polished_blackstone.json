@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "SS",
+    "SS"
+  ],
+  "key": {
+    "S": {
+      "item": "retrofuturenetherupdate:blackstone"
+    }
+  },
+  "result": {
+    "item": "retrofuturenetherupdate:polished_blackstone",
+    "count": 4
+  },
+  "conditions": [
+    {
+      "type": "retrofuturenetherupdate:items",
+      "items": [
+        "retrofuturenetherupdate:blackstone",
+        "retrofuturenetherupdate:polished_blackstone"
+      ]
+    }
+  ]
+}

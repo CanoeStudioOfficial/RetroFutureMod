@@ -1,0 +1,6 @@
+{
+  "parent": "block/cube_all",
+  "textures": {
+    "all": "retrofuturecore:blocks/shared/stripped_spruce_log"
+  }
+}

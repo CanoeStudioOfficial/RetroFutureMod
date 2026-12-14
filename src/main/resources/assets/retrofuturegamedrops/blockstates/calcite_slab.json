@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "half=bottom": {
+      "model": "retrofuturegamedrops:calcite_slab"
+    },
+    "half=top": {
+      "model": "retrofuturegamedrops:calcite_slab_top"
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "parent": "block/fence_inventory",
+  "textures": {
+    "texture": "retrofuturetrailsandtales:block/cherry_planks"
+  }
+}

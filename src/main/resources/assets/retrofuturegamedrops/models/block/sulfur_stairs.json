@@ -1,0 +1,8 @@
+{
+  "parent": "block/stairs",
+  "textures": {
+    "bottom": "retrofuturegamedrops:block/sulfur",
+    "side": "retrofuturegamedrops:block/sulfur",
+    "top": "retrofuturegamedrops:block/sulfur"
+  }
+}

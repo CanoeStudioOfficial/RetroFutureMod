@@ -1,0 +1,81 @@
+package com.canoestudio.retrofuturelushcave.copper;
+
+import com.canoestudio.retrofuturelushcave.ModConfig;
+import com.canoestudio.retrofuturelushcave.common.Owners;
+
+import net.minecraft.block.Block;
+import net.minecraft.block.state.IBlockState;
+import net.minecraft.init.Blocks;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.MathHelper;
+import net.minecraft.world.World;
+import net.minecraft.world.chunk.IChunkProvider;
+import net.minecraft.world.gen.IChunkGenerator;
+import net.minecraftforge.fml.common.IWorldGenerator;
+
+import java.util.Random;
+
+public final class CopperOreGenerator implements IWorldGenerator {
+
+    @Override
+    public void generate(Random random, int chunkX, int chunkZ, World world, IChunkGenerator generator, IChunkProvider provider) {
+        if (com.canoestudio.retrofuturelushcave.terrain.ModernTerrain.owns(world)) {
+            return; // the 1.18 terrain places its own
+        }
+        if (!ModConfig.copper.generate || world.provider.getDimension() != 0
+                || !com.canoestudio.retrofuturecore.worldgen.FlatWorlds.decoration(world)) { // superflat: only with decoration, as 1.17's ores
+            return;
+        }
+        int lo = Math.max(1, ModConfig.copper.minY);
+        int hi = Math.max(lo + 1, Math.min(255, ModConfig.copper.maxY));
+        for (int i = 0; i < ModConfig.copper.veinsPerChunk; i++) {
+            BlockPos at = new BlockPos(chunkX * 16 + 8 + random.nextInt(16), lo + random.nextInt(hi - lo), chunkZ * 16 + 8 + random.nextInt(16));
+            vein(world, random, at, ModConfig.copper.veinSize);
+        }
+    }
+
+    public static int vein(World world, Random random, BlockPos at, int size) {
+        Block ore = Owners.ourBlock("copper_ore");
+        Block deepOre = Owners.ourBlock("deepslate_copper_ore");
+        // Ours, or (deepslate off) another mod's: copper there is deepslate copper ore all the same.
+        Block deepslate = com.canoestudio.retrofuturelushcave.deepslate.DeepslateContent.host();
+        if (ore == null || size <= 0) {
+            return 0;
+        }
+        IBlockState oreState = ore.getDefaultState();
+        float angle = random.nextFloat() * (float) Math.PI;
+        float pitch = (random.nextFloat() - 0.5F) * 0.8F;
+        float half = size / 8.0F;
+        double x0 = at.getX() + 0.5 - MathHelper.cos(angle) * half, x1 = at.getX() + 0.5 + MathHelper.cos(angle) * half;
+        double z0 = at.getZ() + 0.5 - MathHelper.sin(angle) * half, z1 = at.getZ() + 0.5 + MathHelper.sin(angle) * half;
+        double y0 = at.getY() + 0.5 - pitch * half, y1 = at.getY() + 0.5 + pitch * half;
+        int placed = 0;
+        BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
+        for (int n = 0; n < size; n++) {
+            float t = n / (float) size;
+            double cx = x0 + (x1 - x0) * t, cy = y0 + (y1 - y0) * t, cz = z0 + (z1 - z0) * t;
+            double swell = MathHelper.sin((float) Math.PI * t) + 1.0;
+            double r = (random.nextDouble() * size / 16.0 * swell + 1.0) / 2.0;
+            for (int x = MathHelper.floor(cx - r); x <= MathHelper.floor(cx + r); x++) {
+                for (int y = MathHelper.floor(cy - r); y <= MathHelper.floor(cy + r); y++) {
+                    for (int z = MathHelper.floor(cz - r); z <= MathHelper.floor(cz + r); z++) {
+                        double dx = (x + 0.5 - cx) / r, dy = (y + 0.5 - cy) / r, dz = (z + 0.5 - cz) / r;
+                        if (dx * dx + dy * dy + dz * dz >= 1 || y < 1 || y > 255) {
+                            continue;
+                        }
+                        p.setPos(x, y, z);
+                        Block here = world.getBlockState(p).getBlock();
+                        if (here == Blocks.STONE) {
+                            world.setBlockState(p, oreState, 2);
+                            placed++;
+                        } else if (here == deepslate && deepOre != null) {
+                            world.setBlockState(p, deepOre.getDefaultState(), 2);
+                            placed++;
+                        }
+                    }
+                }
+            }
+        }
+        return placed;
+    }
+}

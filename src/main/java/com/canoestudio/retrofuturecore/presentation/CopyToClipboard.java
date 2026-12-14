@@ -1,0 +1,47 @@
+package com.canoestudio.retrofuturecore.presentation;
+
+import com.canoestudio.retrofuturecore.RetroFutureCore;
+
+import net.minecraft.util.text.event.ClickEvent;
+import net.minecraftforge.common.util.EnumHelper;
+
+import javax.annotation.Nullable;
+import java.lang.reflect.Field;
+import java.lang.reflect.Modifier;
+import java.util.Map;
+
+public final class CopyToClipboard {
+
+    @Nullable
+    public static ClickEvent.Action ACTION;
+
+    private CopyToClipboard() {
+    }
+
+    @SuppressWarnings("unchecked")
+    public static void init() {
+        if (ACTION != null) {
+            return;
+        }
+        try {
+            ClickEvent.Action action = ClickEvent.Action.getValueByCanonicalName("copy_to_clipboard");
+            if (action == null) {
+                action = EnumHelper.addEnum(ClickEvent.Action.class, "COPY_TO_CLIPBOARD", new Class<?>[] {String.class, boolean.class},
+                        "copy_to_clipboard", true);
+            }
+            if (action == null) {
+                return;
+            }
+            // getValueByCanonicalName reads a map filled once by the enum's static block: the new name goes in too.
+            for (Field f : ClickEvent.Action.class.getDeclaredFields()) {
+                if (Modifier.isStatic(f.getModifiers()) && Map.class.isAssignableFrom(f.getType())) {
+                    f.setAccessible(true);
+                    ((Map<String, ClickEvent.Action>) f.get(null)).put("copy_to_clipboard", action);
+                }
+            }
+            ACTION = ClickEvent.Action.getValueByCanonicalName("copy_to_clipboard") == action ? action : null;
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            RetroFutureCore.LOGGER.warn("Could not add the copy_to_clipboard click action; such clicks are dropped as in 1.12.2.", e);
+        }
+    }
+}

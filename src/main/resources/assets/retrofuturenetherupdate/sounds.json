@@ -1,0 +1,3825 @@
+{
+  "block.basalt.break": {
+    "sounds": [
+      "retrofuturecore:shared/block/basalt/break1",
+      "retrofuturecore:shared/block/basalt/break2",
+      "retrofuturecore:shared/block/basalt/break3",
+      "retrofuturecore:shared/block/basalt/break4",
+      "retrofuturecore:shared/block/basalt/break5"
+    ],
+    "subtitle": "subtitles.block.generic.break"
+  },
+  "block.basalt.step": {
+    "sounds": [
+      "retrofuturecore:shared/block/basalt/step1",
+      "retrofuturecore:shared/block/basalt/step2",
+      "retrofuturecore:shared/block/basalt/step3",
+      "retrofuturecore:shared/block/basalt/step4",
+      "retrofuturecore:shared/block/basalt/step5",
+      "retrofuturecore:shared/block/basalt/step6"
+    ],
+    "subtitle": "subtitles.block.generic.footsteps"
+  },
+  "block.basalt.place": {
+    "sounds": [
+      "retrofuturecore:shared/block/basalt/break1",
+      "retrofuturecore:shared/block/basalt/break2",
+      "retrofuturecore:shared/block/basalt/break3",
+      "retrofuturecore:shared/block/basalt/break4",
+      "retrofuturecore:shared/block/basalt/break5"
+    ],
+    "subtitle": "subtitles.block.generic.place"
+  },
+  "block.basalt.hit": {
+    "sounds": [
+      "retrofuturecore:shared/block/basalt/step1",
+      "retrofuturecore:shared/block/basalt/step2",
+      "retrofuturecore:shared/block/basalt/step3",
+      "retrofuturecore:shared/block/basalt/step4",
+      "retrofuturecore:shared/block/basalt/step5",
+      "retrofuturecore:shared/block/basalt/step6"
+    ],
+    "subtitle": "subtitles.block.generic.hit"
+  },
+  "block.basalt.fall": {
+    "sounds": [
+      "retrofuturecore:shared/block/basalt/step1",
+      "retrofuturecore:shared/block/basalt/step2",
+      "retrofuturecore:shared/block/basalt/step3",
+      "retrofuturecore:shared/block/basalt/step4",
+      "retrofuturecore:shared/block/basalt/step5",
+      "retrofuturecore:shared/block/basalt/step6"
+    ]
+  },
+  "block.gilded_blackstone.break": {
+    "sounds": [
+      "retrofuturenetherupdate:block/nether_ore/break1",
+      "retrofuturenetherupdate:block/nether_ore/break2",
+      "retrofuturenetherupdate:block/nether_ore/break3",
+      "retrofuturenetherupdate:block/nether_ore/break4"
+    ],
+    "subtitle": "subtitles.block.generic.break"
+  },
+  "block.gilded_blackstone.step": {
+    "sounds": [
+      "retrofuturenetherupdate:block/nether_ore/step1",
+      "retrofuturenetherupdate:block/nether_ore/step2",
+      "retrofuturenetherupdate:block/nether_ore/step3",
+      "retrofuturenetherupdate:block/nether_ore/step4",
+      "retrofuturenetherupdate:block/nether_ore/step5"
+    ],
+    "subtitle": "subtitles.block.generic.footsteps"
+  },
+  "block.gilded_blackstone.place": {
+    "sounds": [
+      "retrofuturenetherupdate:block/nether_ore/break1",
+      "retrofuturenetherupdate:block/nether_ore/break2",
+      "retrofuturenetherupdate:block/nether_ore/break3",
+      "retrofuturenetherupdate:block/nether_ore/break4"
+    ],
+    "subtitle": "subtitles.block.generic.place"
+  },
+  "block.gilded_blackstone.hit": {
+    "sounds": [
+      "retrofuturenetherupdate:block/nether_ore/step1",
+      "retrofuturenetherupdate:block/nether_ore/step2",
+      "retrofuturenetherupdate:block/nether_ore/step3",
+      "retrofuturenetherupdate:block/nether_ore/step4",
+      "retrofuturenetherupdate:block/nether_ore/step5"
+    ],
+    "subtitle": "subtitles.block.generic.hit"
+  },
+  "block.gilded_blackstone.fall": {
+    "sounds": [
+      "retrofuturenetherupdate:block/nether_ore/step1",
+      "retrofuturenetherupdate:block/nether_ore/step2",
+      "retrofuturenetherupdate:block/nether_ore/step3",
+      "retrofuturenetherupdate:block/nether_ore/step4",
+      "retrofuturenetherupdate:block/nether_ore/step5"
+    ]
+  },
+  "block.chain.break": {
+    "sounds": [
+      {
+        "name": "retrofuturecore:shared/block/chain/break1",
+        "volume": 0.5
+      },
+      {
+        "name": "retrofuturecore:shared/block/chain/break2",
+        "volume": 0.5
+      },
+      {
+        "name": "retrofuturecore:shared/block/chain/break3",
+        "volume": 0.5
+      },
+      {
+        "name": "retrofuturecore:shared/block/chain/break4",
+        "volume": 0.5
+      }
+    ],
+    "subtitle": "subtitles.block.generic.break"
+  },
+  "block.chain.step": {
+    "sounds": [
+      "retrofuturecore:shared/block/chain/step1",
+      "retrofuturecore:shared/block/chain/step2",
+      "retrofuturecore:shared/block/chain/step3",
+      "retrofuturecore:shared/block/chain/step4",
+      "retrofuturecore:shared/block/chain/step5",
+      "retrofuturecore:shared/block/chain/step6"
+    ],
+    "subtitle": "subtitles.block.generic.footsteps"
+  },
+  "block.chain.place": {
+    "sounds": [
+      {
+        "name": "retrofuturecore:shared/block/chain/break1",
+        "volume": 0.5
+      },
+      {
+        "name": "retrofuturecore:shared/block/chain/break2",
+        "volume": 0.5
+      },
+      {
+        "name": "retrofuturecore:shared/block/chain/break3",
+        "volume": 0.5
+      },
+      {
+        "name": "retrofuturecore:shared/block/chain/break4",
+        "volume": 0.5
+      }
+    ],
+    "subtitle": "subtitles.block.generic.place"
+  },
+  "block.chain.hit": {
+    "sounds": [
+      {
+        "name": "retrofuturecore:shared/block/chain/step1",
+        "volume": 0.8
+      },
+      {
+        "name": "retrofuturecore:shared/block/chain/step2",
+        "volume": 0.8
+      },
+      {
+        "name": "retrofuturecore:shared/block/chain/step3",
+        "volume": 0.8
+      },
+      {
+        "name": "retrofuturecore:shared/block/chain/step4",
+        "volume": 0.8
+      },
+      {
+        "name": "retrofuturecore:shared/block/chain/step5",
+        "volume": 0.8
+      },
+      {
+        "name": "retrofuturecore:shared/block/chain/step6",
+        "volume": 0.8
+      }
+    ],
+    "subtitle": "subtitles.block.generic.hit"
+  },
+  "block.chain.fall": {
+    "sounds": [
+      "retrofuturecore:shared/block/chain/step1",
+      "retrofuturecore:shared/block/chain/step2",
+      "retrofuturecore:shared/block/chain/step3",
+      "retrofuturecore:shared/block/chain/step4",
+      "retrofuturecore:shared/block/chain/step5",
+      "retrofuturecore:shared/block/chain/step6"
+    ]
+  },
+  "block.nether_bricks.break": {
+    "sounds": [
+      {
+        "name": "retrofuturenetherupdate:block/nether_bricks/break1",
+        "volume": 0.8
+      },
+      {
+        "name": "retrofuturenetherupdate:block/nether_bricks/break2",
+        "volume": 0.8
+      },
+      {
+        "name": "retrofuturenetherupdate:block/nether_bricks/break3",
+        "volume": 0.8
+      },
+      {
+        "name": "retrofuturenetherupdate:block/nether_bricks/break4",
+        "volume": 0.8
+      },
+      {
+        "name": "retrofuturenetherupdate:block/nether_bricks/break5",
+        "volume": 0.8
+      },
+      {
+        "name": "retrofuturenetherupdate:block/nether_bricks/break6",
+        "volume": 0.8
+      }
+    ],
+    "subtitle": "subtitles.block.generic.break"
+  },
+  "block.nether_bricks.step": {
+    "sounds": [
+      "retrofuturenetherupdate:block/nether_bricks/step1",
+      "retrofuturenetherupdate:block/nether_bricks/step2",
+      "retrofuturenetherupdate:block/nether_bricks/step3",
+      "retrofuturenetherupdate:block/nether_bricks/step4",
+      "retrofuturenetherupdate:block/nether_bricks/step5",
+      "retrofuturenetherupdate:block/nether_bricks/step6"
+    ],
+    "subtitle": "subtitles.block.generic.footsteps"
+  },
+  "block.nether_bricks.place": {
+    "sounds": [
+      {
+        "name": "retrofuturenetherupdate:block/nether_bricks/break1",
+        "volume": 0.8
+      },
+      {
+        "name": "retrofuturenetherupdate:block/nether_bricks/break2",
+        "volume": 0.8
+      },
+      {
+        "name": "retrofuturenetherupdate:block/nether_bricks/break3",
+        "volume": 0.8
+      },
+      {
+        "name": "retrofuturenetherupdate:block/nether_bricks/break4",
+        "volume": 0.8
+      },
+      {
+        "name": "retrofuturenetherupdate:block/nether_bricks/break5",
+        "volume": 0.8
+      },
+      {
+        "name": "retrofuturenetherupdate:block/nether_bricks/break6",
+        "volume": 0.8
+      }
+    ],
+    "subtitle": "subtitles.block.generic.place"
+  },
+  "block.nether_bricks.hit": {
+    "sounds": [
+      "retrofuturenetherupdate:block/nether_bricks/step1",
+      "retrofuturenetherupdate:block/nether_bricks/step2",
+      "retrofuturenetherupdate:block/nether_bricks/step3",
+      "retrofuturenetherupdate:block/nether_bricks/step4",
+      "retrofuturenetherupdate:block/nether_bricks/step5",
+      "retrofuturenetherupdate:block/nether_bricks/step6"
+    ],
+    "subtitle": "subtitles.block.generic.hit"
+  },
+  "block.nether_bricks.fall": {
+    "sounds": [
+      "retrofuturenetherupdate:block/nether_bricks/step1",
+      "retrofuturenetherupdate:block/nether_bricks/step2",
+      "retrofuturenetherupdate:block/nether_bricks/step3",
+      "retrofuturenetherupdate:block/nether_bricks/step4",
+      "retrofuturenetherupdate:block/nether_bricks/step5",
+      "retrofuturenetherupdate:block/nether_bricks/step6"
+    ]
+  },
+  "block.nether_gold_ore.break": {
+    "sounds": [
+      "retrofuturenetherupdate:block/nether_ore/break1",
+      "retrofuturenetherupdate:block/nether_ore/break2",
+      "retrofuturenetherupdate:block/nether_ore/break3",
+      "retrofuturenetherupdate:block/nether_ore/break4"
+    ],
+    "subtitle": "subtitles.block.generic.break"
+  },
+  "block.nether_gold_ore.step": {
+    "sounds": [
+      "retrofuturenetherupdate:block/nether_ore/step1",
+      "retrofuturenetherupdate:block/nether_ore/step2",
+      "retrofuturenetherupdate:block/nether_ore/step3",
+      "retrofuturenetherupdate:block/nether_ore/step4",
+      "retrofuturenetherupdate:block/nether_ore/step5"
+    ],
+    "subtitle": "subtitles.block.generic.footsteps"
+  },
+  "block.nether_gold_ore.place": {
+    "sounds": [
+      "retrofuturenetherupdate:block/nether_ore/break1",
+      "retrofuturenetherupdate:block/nether_ore/break2",
+      "retrofuturenetherupdate:block/nether_ore/break3",
+      "retrofuturenetherupdate:block/nether_ore/break4"
+    ],
+    "subtitle": "subtitles.block.generic.place"
+  },
+  "block.nether_gold_ore.hit": {
+    "sounds": [
+      "retrofuturenetherupdate:block/nether_ore/step1",
+      "retrofuturenetherupdate:block/nether_ore/step2",
+      "retrofuturenetherupdate:block/nether_ore/step3",
+      "retrofuturenetherupdate:block/nether_ore/step4",
+      "retrofuturenetherupdate:block/nether_ore/step5"
+    ],
+    "subtitle": "subtitles.block.generic.hit"
+  },
+  "block.nether_gold_ore.fall": {
+    "sounds": [
+      "retrofuturenetherupdate:block/nether_ore/step1",
+      "retrofuturenetherupdate:block/nether_ore/step2",
+      "retrofuturenetherupdate:block/nether_ore/step3",
+      "retrofuturenetherupdate:block/nether_ore/step4",
+      "retrofuturenetherupdate:block/nether_ore/step5"
+    ]
+  },
+  "block.lodestone.break": {
+    "sounds": [
+      "retrofuturenetherupdate:dig/stone1",
+      "retrofuturenetherupdate:dig/stone2",
+      "retrofuturenetherupdate:dig/stone3",
+      "retrofuturenetherupdate:dig/stone4"
+    ],
+    "subtitle": "subtitles.block.generic.break"
+  },
+  "block.lodestone.step": {
+    "sounds": [
+      "retrofuturenetherupdate:step/stone1",
+      "retrofuturenetherupdate:step/stone2",
+      "retrofuturenetherupdate:step/stone3",
+      "retrofuturenetherupdate:step/stone4",
+      "retrofuturenetherupdate:step/stone5",
+      "retrofuturenetherupdate:step/stone6"
+    ]
+  },
+  "block.lodestone.place": {
+    "sounds": [
+      "retrofuturenetherupdate:block/lodestone/place1",
+      "retrofuturenetherupdate:block/lodestone/place2",
+      "retrofuturenetherupdate:block/lodestone/place3",
+      "retrofuturenetherupdate:block/lodestone/place4"
+    ],
+    "subtitle": "subtitles.block.generic.place"
+  },
+  "block.lodestone.hit": {
+    "sounds": [
+      "retrofuturenetherupdate:step/stone1",
+      "retrofuturenetherupdate:step/stone2",
+      "retrofuturenetherupdate:step/stone3",
+      "retrofuturenetherupdate:step/stone4",
+      "retrofuturenetherupdate:step/stone5",
+      "retrofuturenetherupdate:step/stone6"
+    ],
+    "subtitle": "subtitles.block.generic.hit"
+  },
+  "block.lodestone.fall": {
+    "sounds": [
+      "retrofuturenetherupdate:step/stone1",
+      "retrofuturenetherupdate:step/stone2",
+      "retrofuturenetherupdate:step/stone3",
+      "retrofuturenetherupdate:step/stone4",
+      "retrofuturenetherupdate:step/stone5",
+      "retrofuturenetherupdate:step/stone6"
+    ]
+  },
+  "block.respawn_anchor.charge": {
+    "sounds": [
+      "retrofuturenetherupdate:block/respawn_anchor/charge1",
+      "retrofuturenetherupdate:block/respawn_anchor/charge2",
+      "retrofuturenetherupdate:block/respawn_anchor/charge3"
+    ],
+    "subtitle": "subtitles.retrofuturenetherupdate.block.respawn_anchor.charge"
+  },
+  "block.respawn_anchor.set_spawn": {
+    "sounds": [
+      "retrofuturenetherupdate:block/respawn_anchor/set_spawn1",
+      "retrofuturenetherupdate:block/respawn_anchor/set_spawn2",
+      "retrofuturenetherupdate:block/respawn_anchor/set_spawn3"
+    ],
+    "subtitle": "subtitles.retrofuturenetherupdate.block.respawn_anchor.set_spawn"
+  },
+  "block.respawn_anchor.deplete": {
+    "sounds": [
+      "retrofuturenetherupdate:block/respawn_anchor/deplete1",
+      "retrofuturenetherupdate:block/respawn_anchor/deplete2"
+    ],
+    "subtitle": "subtitles.retrofuturenetherupdate.block.respawn_anchor.deplete"
+  },
+  "block.respawn_anchor.ambient": {
+    "sounds": [
+      {
+        "attenuation_distance": 7,
+        "name": "retrofuturenetherupdate:block/respawn_anchor/ambient1"
+      },
+      {
+        "attenuation_distance": 7,
+        "name": "retrofuturenetherupdate:block/respawn_anchor/ambient2"
+      },
+      {
+        "attenuation_distance": 7,
+        "name": "retrofuturenetherupdate:block/respawn_anchor/ambient3"
+      }
+    ],
+    "subtitle": "subtitles.retrofuturenetherupdate.block.respawn_anchor.ambient"
+  },
+  "item.lodestone_compass.lock": {
+    "sounds": [
+      {
+        "name": "retrofuturenetherupdate:block/lodestone/lock1",
+        "pitch": 0.85
+      },
+      {
+        "name": "retrofuturenetherupdate:block/lodestone/lock1",
+        "pitch": 0.95
+      },
+      {
+        "name": "retrofuturenetherupdate:block/lodestone/lock2",
+        "pitch": 0.85
+      },
+      {
+        "name": "retrofuturenetherupdate:block/lodestone/lock2",
+        "pitch": 0.95
+      }
+    ],
+    "subtitle": "subtitles.retrofuturenetherupdate.item.lodestone_compass.lock"
+  },
+  "block.nylium.break": {
+    "sounds": [
+      {
+        "name": "retrofuturenetherupdate:block/nylium/break1",
+        "volume": 0.85
+      },
+      {
+        "name": "retrofuturenetherupdate:block/nylium/break2",
+        "volume": 0.85
+      },
+      {
+        "name": "retrofuturenetherupdate:block/nylium/break3",
+        "volume": 0.85
+      },
+      {
+        "name": "retrofuturenetherupdate:block/nylium/break4",
+        "volume": 0.85
+      },
+      {
+        "name": "retrofuturenetherupdate:block/nylium/break5",
+        "volume": 0.85
+      },
+      {
+        "name": "retrofuturenetherupdate:block/nylium/break6",
+        "volume": 0.85
+      }
+    ],
+    "subtitle": "subtitles.block.generic.break"
+  },
+  "block.nylium.step": {
+    "sounds": [
+      "retrofuturenetherupdate:block/nylium/step1",
+      "retrofuturenetherupdate:block/nylium/step2",
+      "retrofuturenetherupdate:block/nylium/step3",
+      "retrofuturenetherupdate:block/nylium/step4",
+      "retrofuturenetherupdate:block/nylium/step5",
+      "retrofuturenetherupdate:block/nylium/step6"
+    ],
+    "subtitle": "subtitles.block.generic.footsteps"
+  },
+  "block.nylium.place": {
+    "sounds": [
+      {
+        "name": "retrofuturenetherupdate:block/nylium/break1",
+        "volume": 0.85
+      },
+      {
+        "name": "retrofuturenetherupdate:block/nylium/break2",
+        "volume": 0.85
+      },
+      {
+        "name": "retrofuturenetherupdate:block/nylium/break3",
+        "volume": 0.85
+      },
+      {
+        "name": "retrofuturenetherupdate:block/nylium/break4",
+        "volume": 0.85
+      },
+      {
+        "name": "retrofuturenetherupdate:block/nylium/break5",
+        "volume": 0.85
+      },
+      {
+        "name": "retrofuturenetherupdate:block/nylium/break6",
+        "volume": 0.85
+      }
+    ],
+    "subtitle": "subtitles.block.generic.place"
+  },
+  "block.nylium.hit": {
+    "sounds": [
+      "retrofuturenetherupdate:block/nylium/step1",
+      "retrofuturenetherupdate:block/nylium/step2",
+      "retrofuturenetherupdate:block/nylium/step3",
+      "retrofuturenetherupdate:block/nylium/step4",
+      "retrofuturenetherupdate:block/nylium/step5",
+      "retrofuturenetherupdate:block/nylium/step6"
+    ],
+    "subtitle": "subtitles.block.generic.hit"
+  },
+  "block.nylium.fall": {
+    "sounds": [
+      "retrofuturenetherupdate:block/nylium/step1",
+      "retrofuturenetherupdate:block/nylium/step2",
+      "retrofuturenetherupdate:block/nylium/step3",
+      "retrofuturenetherupdate:block/nylium/step4",
+      "retrofuturenetherupdate:block/nylium/step5",
+      "retrofuturenetherupdate:block/nylium/step6"
+    ]
+  },
+  "block.fungus.break": {
+    "sounds": [
+      "retrofuturenetherupdate:block/fungus/break1",
+      "retrofuturenetherupdate:block/fungus/break2",
+      "retrofuturenetherupdate:block/fungus/break3",
+      "retrofuturenetherupdate:block/fungus/break4",
+      "retrofuturenetherupdate:block/fungus/break5",
+      "retrofuturenetherupdate:block/fungus/break6"
+    ],
+    "subtitle": "subtitles.block.generic.break"
+  },
+  "block.fungus.step": {
+    "sounds": [
+      {
+        "name": "retrofuturecore:shared/item/plant/netherwart1",
+        "pitch": 0.9,
+        "volume": 0.9
+      },
+      {
+        "name": "retrofuturecore:shared/item/plant/netherwart1",
+        "pitch": 1.12,
+        "volume": 0.9
+      },
+      {
+        "name": "retrofuturecore:shared/item/plant/netherwart2",
+        "pitch": 0.9,
+        "volume": 0.9
+      },
+      {
+        "name": "retrofuturecore:shared/item/plant/netherwart2",
+        "pitch": 1.12,
+        "volume": 0.9
+      },
+      {
+        "name": "retrofuturecore:shared/item/plant/netherwart3",
+        "pitch": 0.9,
+        "volume": 0.9
+      },
+      {
+        "name": "retrofuturecore:shared/item/plant/netherwart3",
+        "pitch": 1.12,
+        "volume": 0.9
+      },
+      {
+        "name": "retrofuturecore:shared/item/plant/netherwart4",
+        "pitch": 0.9,
+        "volume": 0.9
+      },
+      {
+        "name": "retrofuturecore:shared/item/plant/netherwart4",
+        "pitch": 1.12,
+        "volume": 0.9
+      },
+      {
+        "name": "retrofuturecore:shared/item/plant/netherwart5",
+        "pitch": 0.9,
+        "volume": 0.9
+      },
+      {
+        "name": "retrofuturecore:shared/item/plant/netherwart5",
+        "pitch": 1.12,
+        "volume": 0.9
+      },
+      {
+        "name": "retrofuturecore:shared/item/plant/netherwart6",
+        "pitch": 0.9,
+        "volume": 0.9
+      },
+      {
+        "name": "retrofuturecore:shared/item/plant/netherwart6",
+        "pitch": 1.12,
+        "volume": 0.9
+      }
+    ],
+    "subtitle": "subtitles.block.generic.footsteps"
+  },
+  "block.fungus.place": {
+    "sounds": [
+      "retrofuturenetherupdate:block/fungus/break1",
+      "retrofuturenetherupdate:block/fungus/break2",
+      "retrofuturenetherupdate:block/fungus/break3",
+      "retrofuturenetherupdate:block/fungus/break4",
+      "retrofuturenetherupdate:block/fungus/break5",
+      "retrofuturenetherupdate:block/fungus/break6"
+    ],
+    "subtitle": "subtitles.block.generic.place"
+  },
+  "block.fungus.hit": {
+    "sounds": [],
+    "subtitle": "subtitles.block.generic.hit"
+  },
+  "block.fungus.fall": {
+    "sounds": []
+  },
+  "block.roots.break": {
+    "sounds": [
+      "retrofuturenetherupdate:block/roots/break1",
+      "retrofuturenetherupdate:block/roots/break2",
+      "retrofuturenetherupdate:block/roots/break3",
+      "retrofuturenetherupdate:block/roots/break4",
+      "retrofuturenetherupdate:block/roots/break5",
+      "retrofuturenetherupdate:block/roots/break6"
+    ],
+    "subtitle": "subtitles.block.generic.break"
+  },
+  "block.roots.step": {
+    "sounds": [],
+    "subtitle": "subtitles.block.generic.footsteps"
+  },
+  "block.roots.place": {
+    "sounds": [
+      "retrofuturenetherupdate:block/roots/break1",
+      "retrofuturenetherupdate:block/roots/break2",
+      "retrofuturenetherupdate:block/roots/break3",
+      "retrofuturenetherupdate:block/roots/break4",
+      "retrofuturenetherupdate:block/roots/break5",
+      "retrofuturenetherupdate:block/roots/break6"
+    ],
+    "subtitle": "subtitles.block.generic.place"
+  },
+  "block.roots.hit": {
+    "sounds": [],
+    "subtitle": "subtitles.block.generic.hit"
+  },
+  "block.roots.fall": {
+    "sounds": []
+  },
+  "block.nether_sprouts.break": {
+    "sounds": [
+      {
+        "name": "retrofuturenetherupdate:block/nether_sprouts/break1",
+        "volume": 0.7
+      },
+      {
+        "name": "retrofuturenetherupdate:block/nether_sprouts/break2",
+        "volume": 0.7
+      },
+      {
+        "name": "retrofuturenetherupdate:block/nether_sprouts/break3",
+        "volume": 0.7
+      },
+      {
+        "name": "retrofuturenetherupdate:block/nether_sprouts/break4",
+        "volume": 0.7
+      }
+    ],
+    "subtitle": "subtitles.block.generic.break"
+  },
+  "block.nether_sprouts.step": {
+    "sounds": [
+      {
+        "name": "retrofuturenetherupdate:block/nether_sprouts/step1",
+        "volume": 0.5
+      },
+      {
+        "name": "retrofuturenetherupdate:block/nether_sprouts/step2",
+        "volume": 0.5
+      },
+      {
+        "name": "retrofuturenetherupdate:block/nether_sprouts/step3",
+        "volume": 0.5
+      },
+      {
+        "name": "retrofuturenetherupdate:block/nether_sprouts/step4",
+        "volume": 0.5
+      },
+      {
+        "name": "retrofuturenetherupdate:block/nether_sprouts/step5",
+        "volume": 0.5
+      }
+    ],
+    "subtitle": "subtitles.block.generic.footsteps"
+  },
+  "block.nether_sprouts.place": {
+    "sounds": [
+      {
+        "name": "retrofuturenetherupdate:block/nether_sprouts/break1",
+        "volume": 0.7
+      },
+      {
+        "name": "retrofuturenetherupdate:block/nether_sprouts/break2",
+        "volume": 0.7
+      },
+      {
+        "name": "retrofuturenetherupdate:block/nether_sprouts/break3",
+        "volume": 0.7
+      },
+      {
+        "name": "retrofuturenetherupdate:block/nether_sprouts/break4",
+        "volume": 0.7
+      }
+    ],
+    "subtitle": "subtitles.block.generic.place"
+  },
+  "block.nether_sprouts.hit": {
+    "sounds": [
+      "retrofuturenetherupdate:block/nether_sprouts/step1",
+      "retrofuturenetherupdate:block/nether_sprouts/step2",
+      "retrofuturenetherupdate:block/nether_sprouts/step3",
+      "retrofuturenetherupdate:block/nether_sprouts/step4",
+      "retrofuturenetherupdate:block/nether_sprouts/step5"
+    ],
+    "subtitle": "subtitles.block.generic.hit"
+  },
+  "block.nether_sprouts.fall": {
+    "sounds": [
+      "retrofuturenetherupdate:block/nether_sprouts/step1",
+      "retrofuturenetherupdate:block/nether_sprouts/step2",
+      "retrofuturenetherupdate:block/nether_sprouts/step3",
+      "retrofuturenetherupdate:block/nether_sprouts/step4",
+      "retrofuturenetherupdate:block/nether_sprouts/step5"
+    ]
+  },
+  "block.weeping_vines.break": {
+    "sounds": [
+      "retrofuturenetherupdate:block/roots/break1",
+      "retrofuturenetherupdate:block/roots/break2",
+      "retrofuturenetherupdate:block/roots/break3",
+      "retrofuturenetherupdate:block/roots/break4",
+      "retrofuturenetherupdate:block/roots/break5",
+      "retrofuturenetherupdate:block/roots/break6"
+    ],
+    "subtitle": "subtitles.block.generic.break"
+  },
+  "block.weeping_vines.step": {
+    "sounds": [
+      "retrofuturenetherupdate:block/roots/step1",
+      "retrofuturenetherupdate:block/roots/step2",
+      "retrofuturenetherupdate:block/roots/step3",
+      "retrofuturenetherupdate:block/roots/step4",
+      "retrofuturenetherupdate:block/roots/step5"
+    ],
+    "subtitle": "subtitles.block.generic.footsteps"
+  },
+  "block.weeping_vines.place": {
+    "sounds": [
+      "retrofuturenetherupdate:block/roots/break1",
+      "retrofuturenetherupdate:block/roots/break2",
+      "retrofuturenetherupdate:block/roots/break3",
+      "retrofuturenetherupdate:block/roots/break4",
+      "retrofuturenetherupdate:block/roots/break5",
+      "retrofuturenetherupdate:block/roots/break6"
+    ],
+    "subtitle": "subtitles.block.generic.place"
+  },
+  "block.weeping_vines.hit": {
+    "sounds": [
+      "retrofuturenetherupdate:block/roots/break1",
+      "retrofuturenetherupdate:block/roots/break2",
+      "retrofuturenetherupdate:block/roots/break3",
+      "retrofuturenetherupdate:block/roots/break4",
+      "retrofuturenetherupdate:block/roots/break5",
+      "retrofuturenetherupdate:block/roots/break6"
+    ],
+    "subtitle": "subtitles.block.generic.hit"
+  },
+  "block.weeping_vines.fall": {
+    "sounds": [
+      "retrofuturenetherupdate:block/roots/break1",
+      "retrofuturenetherupdate:block/roots/break2",
+      "retrofuturenetherupdate:block/roots/break3",
+      "retrofuturenetherupdate:block/roots/break4",
+      "retrofuturenetherupdate:block/roots/break5",
+      "retrofuturenetherupdate:block/roots/break6"
+    ]
+  },
+  "block.stem.break": {
+    "sounds": [
+      "retrofuturenetherupdate:block/stem/break1",
+      "retrofuturenetherupdate:block/stem/break2",
+      "retrofuturenetherupdate:block/stem/break3",
+      "retrofuturenetherupdate:block/stem/break4",
+      "retrofuturenetherupdate:block/stem/break5",
+      "retrofuturenetherupdate:block/stem/break6"
+    ],
+    "subtitle": "subtitles.block.generic.break"
+  },
+  "block.stem.step": {
+    "sounds": [
+      "retrofuturenetherupdate:block/stem/step1",
+      "retrofuturenetherupdate:block/stem/step2",
+      "retrofuturenetherupdate:block/stem/step3",
+      "retrofuturenetherupdate:block/stem/step4",
+      "retrofuturenetherupdate:block/stem/step5",
+      "retrofuturenetherupdate:block/stem/step6"
+    ],
+    "subtitle": "subtitles.block.generic.footsteps"
+  },
+  "block.stem.place": {
+    "sounds": [
+      {
+        "name": "retrofuturenetherupdate:block/stem/break1",
+        "pitch": 1.1,
+        "volume": 0.8
+      },
+      {
+        "name": "retrofuturenetherupdate:block/stem/break2",
+        "pitch": 1.1,
+        "volume": 0.8
+      },
+      {
+        "name": "retrofuturenetherupdate:block/stem/break3",
+        "pitch": 1.1,
+        "volume": 0.8
+      },
+      {
+        "name": "retrofuturenetherupdate:block/stem/break4",
+        "pitch": 1.1,
+        "volume": 0.8
+      },
+      {
+        "name": "retrofuturenetherupdate:block/stem/break5",
+        "pitch": 1.1,
+        "volume": 0.8
+      },
+      {
+        "name": "retrofuturenetherupdate:block/stem/break6",
+        "pitch": 1.1,
+        "volume": 0.8
+      }
+    ],
+    "subtitle": "subtitles.block.generic.place"
+  },
+  "block.stem.hit": {
+    "sounds": [
+      {
+        "name": "retrofuturenetherupdate:block/stem/step1",
+        "volume": 0.8
+      },
+      {
+        "name": "retrofuturenetherupdate:block/stem/step2",
+        "volume": 0.8
+      },
+      {
+        "name": "retrofuturenetherupdate:block/stem/step3",
+        "volume": 0.8
+      },
+      {
+        "name": "retrofuturenetherupdate:block/stem/step4",
+        "volume": 0.8
+      },
+      {
+        "name": "retrofuturenetherupdate:block/stem/step5",
+        "volume": 0.8
+      },
+      {
+        "name": "retrofuturenetherupdate:block/stem/step6",
+        "volume": 0.8
+      }
+    ],
+    "subtitle": "subtitles.block.generic.hit"
+  },
+  "block.stem.fall": {
+    "sounds": [
+      "retrofuturenetherupdate:block/stem/step1",
+      "retrofuturenetherupdate:block/stem/step2",
+      "retrofuturenetherupdate:block/stem/step3",
+      "retrofuturenetherupdate:block/stem/step4",
+      "retrofuturenetherupdate:block/stem/step5",
+      "retrofuturenetherupdate:block/stem/step6"
+    ]
+  },
+  "block.wart_block.break": {
+    "sounds": [
+      {
+        "name": "retrofuturenetherupdate:block/netherwart/break1",
+        "volume": 0.8
+      },
+      {
+        "name": "retrofuturenetherupdate:block/netherwart/break2",
+        "volume": 0.8
+      },
+      {
+        "name": "retrofuturenetherupdate:block/netherwart/break3",
+        "volume": 0.8
+      },
+      {
+        "name": "retrofuturenetherupdate:block/netherwart/break4",
+        "volume": 0.8
+      },
+      {
+        "name": "retrofuturenetherupdate:block/netherwart/break5",
+        "volume": 0.8
+      },
+      {
+        "name": "retrofuturenetherupdate:block/netherwart/break6",
+        "volume": 0.8
+      }
+    ],
+    "subtitle": "subtitles.block.generic.break"
+  },
+  "block.wart_block.step": {
+    "sounds": [
+      "retrofuturenetherupdate:block/netherwart/step1",
+      "retrofuturenetherupdate:block/netherwart/step2",
+      "retrofuturenetherupdate:block/netherwart/step3",
+      "retrofuturenetherupdate:block/netherwart/step4",
+      "retrofuturenetherupdate:block/netherwart/step5"
+    ],
+    "subtitle": "subtitles.block.generic.footsteps"
+  },
+  "block.wart_block.place": {
+    "sounds": [
+      {
+        "name": "retrofuturenetherupdate:block/netherwart/break1",
+        "volume": 0.8
+      },
+      {
+        "name": "retrofuturenetherupdate:block/netherwart/break2",
+        "volume": 0.8
+      },
+      {
+        "name": "retrofuturenetherupdate:block/netherwart/break3",
+        "volume": 0.8
+      },
+      {
+        "name": "retrofuturenetherupdate:block/netherwart/break4",
+        "volume": 0.8
+      },
+      {
+        "name": "retrofuturenetherupdate:block/netherwart/break5",
+        "volume": 0.8
+      },
+      {
+        "name": "retrofuturenetherupdate:block/netherwart/break6",
+        "volume": 0.8
+      }
+    ],
+    "subtitle": "subtitles.block.generic.place"
+  },
+  "block.wart_block.hit": {
+    "sounds": [
+      {
+        "name": "retrofuturenetherupdate:block/netherwart/step1",
+        "volume": 0.7
+      },
+      {
+        "name": "retrofuturenetherupdate:block/netherwart/step2",
+        "volume": 0.7
+      },
+      {
+        "name": "retrofuturenetherupdate:block/netherwart/step3",
+        "volume": 0.7
+      },
+      {
+        "name": "retrofuturenetherupdate:block/netherwart/step4",
+        "volume": 0.7
+      },
+      {
+        "name": "retrofuturenetherupdate:block/netherwart/step5",
+        "volume": 0.7
+      }
+    ],
+    "subtitle": "subtitles.block.generic.hit"
+  },
+  "block.wart_block.fall": {
+    "sounds": [
+      "retrofuturenetherupdate:block/netherwart/step1",
+      "retrofuturenetherupdate:block/netherwart/step2",
+      "retrofuturenetherupdate:block/netherwart/step3",
+      "retrofuturenetherupdate:block/netherwart/step4",
+      "retrofuturenetherupdate:block/netherwart/step5"
+    ]
+  },
+  "block.shroomlight.break": {
+    "sounds": [
+      "retrofuturenetherupdate:block/shroomlight/break1",
+      "retrofuturenetherupdate:block/shroomlight/break2",
+      "retrofuturenetherupdate:block/shroomlight/break3",
+      "retrofuturenetherupdate:block/shroomlight/break4",
+      "retrofuturenetherupdate:block/shroomlight/break5"
+    ],
+    "subtitle": "subtitles.block.generic.break"
+  },
+  "block.shroomlight.step": {
+    "sounds": [
+      "retrofuturenetherupdate:block/shroomlight/step1",
+      "retrofuturenetherupdate:block/shroomlight/step2",
+      "retrofuturenetherupdate:block/shroomlight/step3",
+      "retrofuturenetherupdate:block/shroomlight/step4",
+      "retrofuturenetherupdate:block/shroomlight/step5",
+      "retrofuturenetherupdate:block/shroomlight/step6"
+    ],
+    "subtitle": "subtitles.block.generic.footsteps"
+  },
+  "block.shroomlight.place": {
+    "sounds": [
+      "retrofuturenetherupdate:block/shroomlight/break1",
+      "retrofuturenetherupdate:block/shroomlight/break2",
+      "retrofuturenetherupdate:block/shroomlight/break3",
+      "retrofuturenetherupdate:block/shroomlight/break4",
+      "retrofuturenetherupdate:block/shroomlight/break5"
+    ],
+    "subtitle": "subtitles.block.generic.place"
+  },
+  "block.shroomlight.hit": {
+    "sounds": [
+      "retrofuturenetherupdate:block/shroomlight/step1",
+      "retrofuturenetherupdate:block/shroomlight/step2",
+      "retrofuturenetherupdate:block/shroomlight/step3",
+      "retrofuturenetherupdate:block/shroomlight/step4",
+      "retrofuturenetherupdate:block/shroomlight/step5",
+      "retrofuturenetherupdate:block/shroomlight/step6"
+    ],
+    "subtitle": "subtitles.block.generic.hit"
+  },
+  "block.shroomlight.fall": {
+    "sounds": [
+      "retrofuturenetherupdate:block/shroomlight/step1",
+      "retrofuturenetherupdate:block/shroomlight/step2",
+      "retrofuturenetherupdate:block/shroomlight/step3",
+      "retrofuturenetherupdate:block/shroomlight/step4",
+      "retrofuturenetherupdate:block/shroomlight/step5",
+      "retrofuturenetherupdate:block/shroomlight/step6"
+    ]
+  },
+  "item.axe.strip": {
+    "sounds": [
+      {
+        "name": "retrofuturecore:item/axe/strip1",
+        "volume": 0.9
+      },
+      {
+        "name": "retrofuturecore:item/axe/strip1",
+        "pitch": 0.85,
+        "volume": 0.9
+      },
+      {
+        "name": "retrofuturecore:item/axe/strip2",
+        "volume": 0.9
+      },
+      {
+        "name": "retrofuturecore:item/axe/strip2",
+        "pitch": 0.85,
+        "volume": 0.9
+      },
+      {
+        "name": "retrofuturecore:item/axe/strip3",
+        "volume": 0.9
+      },
+      {
+        "name": "retrofuturecore:item/axe/strip3",
+        "pitch": 0.85,
+        "volume": 0.9
+      },
+      {
+        "name": "retrofuturecore:item/axe/strip4",
+        "volume": 0.9
+      },
+      {
+        "name": "retrofuturecore:item/axe/strip4",
+        "pitch": 0.85,
+        "volume": 0.9
+      }
+    ],
+    "subtitle": "subtitles.retrofuturenetherupdate.item.axe.strip"
+  },
+  "block.growing_plant.crop": {
+    "sounds": [
+      "retrofuturecore:shared/mob/sheep/shear"
+    ],
+    "subtitle": "subtitles.retrofuturenetherupdate.block.growing_plant.crop"
+  },
+  "block.soul_soil.break": {
+    "sounds": [
+      {
+        "name": "retrofuturenetherupdate:block/soul_soil/break1",
+        "volume": 0.8
+      },
+      {
+        "name": "retrofuturenetherupdate:block/soul_soil/break2",
+        "volume": 0.8
+      },
+      {
+        "name": "retrofuturenetherupdate:block/soul_soil/break3",
+        "volume": 0.8
+      },
+      {
+        "name": "retrofuturenetherupdate:block/soul_soil/break4",
+        "volume": 0.8
+      },
+      {
+        "name": "retrofuturenetherupdate:block/soul_soil/break5",
+        "volume": 0.8
+      },
+      {
+        "name": "retrofuturenetherupdate:block/soul_soil/break6",
+        "volume": 0.8
+      }
+    ],
+    "subtitle": "subtitles.block.generic.break"
+  },
+  "block.soul_soil.step": {
+    "sounds": [
+      "retrofuturenetherupdate:block/soul_soil/step1",
+      "retrofuturenetherupdate:block/soul_soil/step2",
+      "retrofuturenetherupdate:block/soul_soil/step3",
+      "retrofuturenetherupdate:block/soul_soil/step4",
+      "retrofuturenetherupdate:block/soul_soil/step5"
+    ],
+    "subtitle": "subtitles.block.generic.footsteps"
+  },
+  "block.soul_soil.place": {
+    "sounds": [
+      {
+        "name": "retrofuturenetherupdate:block/soul_soil/break1",
+        "volume": 0.8
+      },
+      {
+        "name": "retrofuturenetherupdate:block/soul_soil/break2",
+        "volume": 0.8
+      },
+      {
+        "name": "retrofuturenetherupdate:block/soul_soil/break3",
+        "volume": 0.8
+      },
+      {
+        "name": "retrofuturenetherupdate:block/soul_soil/break4",
+        "volume": 0.8
+      },
+      {
+        "name": "retrofuturenetherupdate:block/soul_soil/break5",
+        "volume": 0.8
+      },
+      {
+        "name": "retrofuturenetherupdate:block/soul_soil/break6",
+        "volume": 0.8
+      }
+    ],
+    "subtitle": "subtitles.block.generic.place"
+  },
+  "block.soul_soil.hit": {
+    "sounds": [
+      {
+        "name": "retrofuturenetherupdate:block/soul_soil/step1",
+        "volume": 0.66
+      },
+      {
+        "name": "retrofuturenetherupdate:block/soul_soil/step2",
+        "volume": 0.66
+      },
+      {
+        "name": "retrofuturenetherupdate:block/soul_soil/step3",
+        "volume": 0.66
+      },
+      {
+        "name": "retrofuturenetherupdate:block/soul_soil/step4",
+        "volume": 0.66
+      },
+      {
+        "name": "retrofuturenetherupdate:block/soul_soil/step5",
+        "volume": 0.66
+      }
+    ],
+    "subtitle": "subtitles.block.generic.hit"
+  },
+  "block.soul_soil.fall": {
+    "sounds": [
+      "retrofuturenetherupdate:block/soul_soil/step1",
+      "retrofuturenetherupdate:block/soul_soil/step2",
+      "retrofuturenetherupdate:block/soul_soil/step3",
+      "retrofuturenetherupdate:block/soul_soil/step4",
+      "retrofuturenetherupdate:block/soul_soil/step5"
+    ]
+  },
+  "block.lantern.break": {
+    "sounds": [
+      "retrofuturenetherupdate:block/lantern/break1",
+      "retrofuturenetherupdate:block/lantern/break2",
+      "retrofuturenetherupdate:block/lantern/break3",
+      "retrofuturenetherupdate:block/lantern/break4",
+      "retrofuturenetherupdate:block/lantern/break5",
+      "retrofuturenetherupdate:block/lantern/break6"
+    ],
+    "subtitle": "subtitles.block.generic.break"
+  },
+  "block.lantern.step": {
+    "sounds": [
+      "retrofuturenetherupdate:block/lantern/break1",
+      "retrofuturenetherupdate:block/lantern/break2",
+      "retrofuturenetherupdate:block/lantern/break3",
+      "retrofuturenetherupdate:block/lantern/break4",
+      "retrofuturenetherupdate:block/lantern/break5",
+      "retrofuturenetherupdate:block/lantern/break6"
+    ],
+    "subtitle": "subtitles.block.generic.footsteps"
+  },
+  "block.lantern.place": {
+    "sounds": [
+      {
+        "name": "retrofuturenetherupdate:block/lantern/place1",
+        "pitch": 1.1
+      },
+      {
+        "name": "retrofuturenetherupdate:block/lantern/place2",
+        "pitch": 1.1
+      },
+      {
+        "name": "retrofuturenetherupdate:block/lantern/place3",
+        "pitch": 1.1
+      },
+      {
+        "name": "retrofuturenetherupdate:block/lantern/place4",
+        "pitch": 1.1
+      },
+      {
+        "name": "retrofuturenetherupdate:block/lantern/place5",
+        "pitch": 1.1
+      },
+      {
+        "name": "retrofuturenetherupdate:block/lantern/place6",
+        "pitch": 1.1
+      }
+    ],
+    "subtitle": "subtitles.block.generic.place"
+  },
+  "block.lantern.hit": {
+    "sounds": [
+      "retrofuturenetherupdate:block/lantern/place1",
+      "retrofuturenetherupdate:block/lantern/place2",
+      "retrofuturenetherupdate:block/lantern/place3",
+      "retrofuturenetherupdate:block/lantern/place4",
+      "retrofuturenetherupdate:block/lantern/place5",
+      "retrofuturenetherupdate:block/lantern/place6"
+    ],
+    "subtitle": "subtitles.block.generic.hit"
+  },
+  "block.lantern.fall": {
+    "sounds": [
+      "retrofuturenetherupdate:block/lantern/break1",
+      "retrofuturenetherupdate:block/lantern/break2",
+      "retrofuturenetherupdate:block/lantern/break3",
+      "retrofuturenetherupdate:block/lantern/break4",
+      "retrofuturenetherupdate:block/lantern/break5",
+      "retrofuturenetherupdate:block/lantern/break6"
+    ]
+  },
+  "block.campfire.crackle": {
+    "sounds": [
+      "retrofuturecore:block/campfire/crackle1",
+      "retrofuturecore:block/campfire/crackle2",
+      "retrofuturecore:block/campfire/crackle3",
+      "retrofuturecore:block/campfire/crackle4",
+      "retrofuturecore:block/campfire/crackle5",
+      "retrofuturecore:block/campfire/crackle6"
+    ],
+    "subtitle": "subtitles.retrofuturenetherupdate.block.campfire.crackle"
+  },
+  "particle.soul_escape": {
+    "sounds": [
+      {
+        "attenuation_distance": 12,
+        "name": "retrofuturecore:shared/enchant/soulspeed/soulspeed1",
+        "volume": 0.25
+      },
+      {
+        "attenuation_distance": 12,
+        "name": "retrofuturecore:shared/enchant/soulspeed/soulspeed2",
+        "volume": 0.25
+      },
+      {
+        "attenuation_distance": 12,
+        "name": "retrofuturecore:shared/enchant/soulspeed/soulspeed3",
+        "volume": 0.25
+      },
+      {
+        "attenuation_distance": 12,
+        "name": "retrofuturecore:shared/enchant/soulspeed/soulspeed4",
+        "volume": 0.25
+      },
+      {
+        "attenuation_distance": 12,
+        "name": "retrofuturecore:shared/enchant/soulspeed/soulspeed5",
+        "volume": 0.25
+      },
+      {
+        "attenuation_distance": 12,
+        "name": "retrofuturecore:shared/enchant/soulspeed/soulspeed6",
+        "volume": 0.25
+      },
+      {
+        "attenuation_distance": 12,
+        "name": "retrofuturecore:shared/enchant/soulspeed/soulspeed7",
+        "volume": 0.25
+      },
+      {
+        "attenuation_distance": 12,
+        "name": "retrofuturecore:shared/enchant/soulspeed/soulspeed8",
+        "volume": 0.25
+      },
+      {
+        "attenuation_distance": 12,
+        "name": "retrofuturecore:shared/enchant/soulspeed/soulspeed9",
+        "volume": 0.25
+      },
+      {
+        "attenuation_distance": 12,
+        "name": "retrofuturecore:shared/enchant/soulspeed/soulspeed10",
+        "volume": 0.25
+      },
+      {
+        "attenuation_distance": 12,
+        "name": "retrofuturecore:shared/enchant/soulspeed/soulspeed11",
+        "volume": 0.25
+      },
+      {
+        "attenuation_distance": 12,
+        "name": "retrofuturecore:shared/enchant/soulspeed/soulspeed12",
+        "volume": 0.25
+      },
+      {
+        "attenuation_distance": 12,
+        "name": "retrofuturecore:shared/enchant/soulspeed/soulspeed13",
+        "volume": 0.25
+      }
+    ],
+    "subtitle": "subtitles.retrofuturenetherupdate.particle.soul_escape"
+  },
+  "block.ancient_debris.break": {
+    "sounds": [
+      "retrofuturenetherupdate:block/ancient_debris/break1",
+      "retrofuturenetherupdate:block/ancient_debris/break2",
+      "retrofuturenetherupdate:block/ancient_debris/break3",
+      "retrofuturenetherupdate:block/ancient_debris/break4",
+      "retrofuturenetherupdate:block/ancient_debris/break5"
+    ],
+    "subtitle": "subtitles.block.generic.break"
+  },
+  "block.ancient_debris.step": {
+    "sounds": [
+      "retrofuturecore:shared/block/basalt/step1",
+      "retrofuturecore:shared/block/basalt/step2",
+      "retrofuturecore:shared/block/basalt/step3",
+      "retrofuturecore:shared/block/basalt/step4",
+      "retrofuturecore:shared/block/basalt/step5",
+      "retrofuturecore:shared/block/basalt/step6"
+    ],
+    "subtitle": "subtitles.block.generic.footsteps"
+  },
+  "block.ancient_debris.place": {
+    "sounds": [
+      "retrofuturenetherupdate:block/ancient_debris/break1",
+      "retrofuturenetherupdate:block/ancient_debris/break2",
+      "retrofuturenetherupdate:block/ancient_debris/break3",
+      "retrofuturenetherupdate:block/ancient_debris/break4",
+      "retrofuturenetherupdate:block/ancient_debris/break5"
+    ],
+    "subtitle": "subtitles.block.generic.place"
+  },
+  "block.ancient_debris.hit": {
+    "sounds": [
+      "retrofuturecore:shared/block/basalt/step1",
+      "retrofuturecore:shared/block/basalt/step2",
+      "retrofuturecore:shared/block/basalt/step3",
+      "retrofuturecore:shared/block/basalt/step4",
+      "retrofuturecore:shared/block/basalt/step5",
+      "retrofuturecore:shared/block/basalt/step6"
+    ],
+    "subtitle": "subtitles.block.generic.hit"
+  },
+  "block.ancient_debris.fall": {
+    "sounds": [
+      "retrofuturecore:shared/block/basalt/step1",
+      "retrofuturecore:shared/block/basalt/step2",
+      "retrofuturecore:shared/block/basalt/step3",
+      "retrofuturecore:shared/block/basalt/step4",
+      "retrofuturecore:shared/block/basalt/step5",
+      "retrofuturecore:shared/block/basalt/step6"
+    ]
+  },
+  "block.netherite_block.break": {
+    "sounds": [
+      {
+        "name": "retrofuturenetherupdate:block/netherite/break1",
+        "volume": 0.95
+      },
+      {
+        "name": "retrofuturenetherupdate:block/netherite/break1",
+        "pitch": 0.9,
+        "volume": 0.95
+      },
+      {
+        "name": "retrofuturenetherupdate:block/netherite/break2",
+        "volume": 0.95
+      },
+      {
+        "name": "retrofuturenetherupdate:block/netherite/break2",
+        "pitch": 0.9,
+        "volume": 0.95
+      },
+      {
+        "name": "retrofuturenetherupdate:block/netherite/break3",
+        "volume": 0.95
+      },
+      {
+        "name": "retrofuturenetherupdate:block/netherite/break3",
+        "pitch": 0.9,
+        "volume": 0.95
+      },
+      {
+        "name": "retrofuturenetherupdate:block/netherite/break4",
+        "volume": 0.95
+      },
+      {
+        "name": "retrofuturenetherupdate:block/netherite/break4",
+        "pitch": 0.9,
+        "volume": 0.95
+      }
+    ],
+    "subtitle": "subtitles.block.generic.break"
+  },
+  "block.netherite_block.step": {
+    "sounds": [
+      "retrofuturenetherupdate:block/netherite/step1",
+      "retrofuturenetherupdate:block/netherite/step2",
+      "retrofuturenetherupdate:block/netherite/step3",
+      "retrofuturenetherupdate:block/netherite/step4",
+      "retrofuturenetherupdate:block/netherite/step5",
+      "retrofuturenetherupdate:block/netherite/step6"
+    ],
+    "subtitle": "subtitles.block.generic.footsteps"
+  },
+  "block.netherite_block.place": {
+    "sounds": [
+      {
+        "name": "retrofuturenetherupdate:block/netherite/break1",
+        "volume": 0.95
+      },
+      {
+        "name": "retrofuturenetherupdate:block/netherite/break1",
+        "pitch": 0.9,
+        "volume": 0.95
+      },
+      {
+        "name": "retrofuturenetherupdate:block/netherite/break2",
+        "volume": 0.95
+      },
+      {
+        "name": "retrofuturenetherupdate:block/netherite/break2",
+        "pitch": 0.9,
+        "volume": 0.95
+      },
+      {
+        "name": "retrofuturenetherupdate:block/netherite/break3",
+        "volume": 0.95
+      },
+      {
+        "name": "retrofuturenetherupdate:block/netherite/break3",
+        "pitch": 0.9,
+        "volume": 0.95
+      },
+      {
+        "name": "retrofuturenetherupdate:block/netherite/break4",
+        "volume": 0.95
+      },
+      {
+        "name": "retrofuturenetherupdate:block/netherite/break4",
+        "pitch": 0.9,
+        "volume": 0.95
+      }
+    ],
+    "subtitle": "subtitles.block.generic.place"
+  },
+  "block.netherite_block.hit": {
+    "sounds": [
+      "retrofuturenetherupdate:block/netherite/step1",
+      "retrofuturenetherupdate:block/netherite/step2",
+      "retrofuturenetherupdate:block/netherite/step3",
+      "retrofuturenetherupdate:block/netherite/step4",
+      "retrofuturenetherupdate:block/netherite/step5",
+      "retrofuturenetherupdate:block/netherite/step6"
+    ],
+    "subtitle": "subtitles.block.generic.hit"
+  },
+  "block.netherite_block.fall": {
+    "sounds": [
+      "retrofuturenetherupdate:block/netherite/step1",
+      "retrofuturenetherupdate:block/netherite/step2",
+      "retrofuturenetherupdate:block/netherite/step3",
+      "retrofuturenetherupdate:block/netherite/step4",
+      "retrofuturenetherupdate:block/netherite/step5",
+      "retrofuturenetherupdate:block/netherite/step6"
+    ]
+  },
+  "item.armor.equip_netherite": {
+    "sounds": [
+      {
+        "name": "retrofuturenetherupdate:item/armor/equip_netherite1",
+        "volume": 0.8
+      },
+      {
+        "name": "retrofuturenetherupdate:item/armor/equip_netherite1",
+        "pitch": 0.9,
+        "volume": 0.8
+      },
+      {
+        "name": "retrofuturenetherupdate:item/armor/equip_netherite2",
+        "volume": 0.8
+      },
+      {
+        "name": "retrofuturenetherupdate:item/armor/equip_netherite2",
+        "pitch": 0.9,
+        "volume": 0.8
+      },
+      {
+        "name": "retrofuturenetherupdate:item/armor/equip_netherite3",
+        "volume": 0.8
+      },
+      {
+        "name": "retrofuturenetherupdate:item/armor/equip_netherite3",
+        "pitch": 0.9,
+        "volume": 0.8
+      },
+      {
+        "name": "retrofuturenetherupdate:item/armor/equip_netherite4",
+        "volume": 0.8
+      },
+      {
+        "name": "retrofuturenetherupdate:item/armor/equip_netherite4",
+        "pitch": 0.9,
+        "volume": 0.8
+      }
+    ],
+    "subtitle": "subtitles.retrofuturenetherupdate.item.armor.equip_netherite"
+  },
+  "entity.hoglin.ambient": {
+    "sounds": [
+      {
+        "name": "retrofuturenetherupdate:mob/hoglin/idle1",
+        "volume": 0.65
+      },
+      {
+        "name": "retrofuturenetherupdate:mob/hoglin/idle2",
+        "volume": 0.9
+      },
+      {
+        "name": "retrofuturenetherupdate:mob/hoglin/idle3",
+        "volume": 0.9
+      },
+      {
+        "name": "retrofuturenetherupdate:mob/hoglin/idle4",
+        "volume": 0.7
+      },
+      {
+        "name": "retrofuturenetherupdate:mob/hoglin/idle5",
+        "volume": 0.9
+      },
+      {
+        "name": "retrofuturenetherupdate:mob/hoglin/idle6",
+        "volume": 0.9
+      },
+      {
+        "name": "retrofuturenetherupdate:mob/hoglin/idle7",
+        "volume": 0.9
+      },
+      {
+        "name": "retrofuturenetherupdate:mob/hoglin/idle8",
+        "volume": 0.9
+      },
+      {
+        "name": "retrofuturenetherupdate:mob/hoglin/idle9",
+        "volume": 0.9
+      },
+      {
+        "name": "retrofuturenetherupdate:mob/hoglin/idle10",
+        "volume": 0.9
+      },
+      {
+        "name": "retrofuturenetherupdate:mob/hoglin/idle11",
+        "volume": 0.9
+      }
+    ],
+    "subtitle": "subtitles.retrofuturenetherupdate.entity.hoglin.ambient"
+  },
+  "entity.hoglin.angry": {
+    "sounds": [
+      "retrofuturenetherupdate:mob/hoglin/angry1",
+      "retrofuturenetherupdate:mob/hoglin/angry2",
+      "retrofuturenetherupdate:mob/hoglin/angry3",
+      "retrofuturenetherupdate:mob/hoglin/angry4",
+      "retrofuturenetherupdate:mob/hoglin/angry5",
+      "retrofuturenetherupdate:mob/hoglin/angry6"
+    ],
+    "subtitle": "subtitles.retrofuturenetherupdate.entity.hoglin.angry"
+  },
+  "entity.hoglin.attack": {
+    "sounds": [
+      {
+        "name": "retrofuturenetherupdate:mob/hoglin/attack1",
+        "volume": 0.8
+      },
+      {
+        "name": "retrofuturenetherupdate:mob/hoglin/attack1",
+        "pitch": 0.8,
+        "volume": 0.8
+      },
+      {
+        "name": "retrofuturenetherupdate:mob/hoglin/attack2",
+        "volume": 0.8
+      },
+      {
+        "name": "retrofuturenetherupdate:mob/hoglin/attack2",
+        "pitch": 0.8,
+        "volume": 0.8
+      }
+    ],
+    "subtitle": "subtitles.retrofuturenetherupdate.entity.hoglin.attack"
+  },
+  "entity.hoglin.converted_to_zombified": {
+    "sounds": [
+      {
+        "name": "retrofuturenetherupdate:mob/hoglin/converted1",
+        "volume": 0.8
+      },
+      {
+        "name": "retrofuturenetherupdate:mob/hoglin/converted2",
+        "volume": 0.8
+      }
+    ],
+    "subtitle": "subtitles.retrofuturenetherupdate.entity.hoglin.converted_to_zombified"
+  },
+  "entity.hoglin.death": {
+    "sounds": [
+      {
+        "name": "retrofuturenetherupdate:mob/hoglin/death1",
+        "volume": 0.9
+      },
+      {
+        "name": "retrofuturenetherupdate:mob/hoglin/death2",
+        "volume": 0.9
+      },
+      {
+        "name": "retrofuturenetherupdate:mob/hoglin/death3",
+        "volume": 0.9
+      }
+    ],
+    "subtitle": "subtitles.retrofuturenetherupdate.entity.hoglin.death"
+  },
+  "entity.hoglin.hurt": {
+    "sounds": [
+      {
+        "name": "retrofuturenetherupdate:mob/hoglin/hurt1",
+        "volume": 0.8
+      },
+      {
+        "name": "retrofuturenetherupdate:mob/hoglin/hurt2",
+        "volume": 0.8
+      },
+      {
+        "name": "retrofuturenetherupdate:mob/hoglin/hurt3",
+        "volume": 0.8
+      },
+      {
+        "name": "retrofuturenetherupdate:mob/hoglin/hurt4",
+        "volume": 0.8
+      }
+    ],
+    "subtitle": "subtitles.retrofuturenetherupdate.entity.hoglin.hurt"
+  },
+  "entity.hoglin.retreat": {
+    "sounds": [
+      {
+        "name": "retrofuturenetherupdate:mob/hoglin/idle11",
+        "volume": 0.8
+      },
+      {
+        "name": "retrofuturenetherupdate:mob/hoglin/retreat1",
+        "volume": 0.7
+      },
+      {
+        "name": "retrofuturenetherupdate:mob/hoglin/retreat2",
+        "volume": 0.8
+      },
+      {
+        "name": "retrofuturenetherupdate:mob/hoglin/retreat3",
+        "volume": 0.8
+      }
+    ],
+    "subtitle": "subtitles.retrofuturenetherupdate.entity.hoglin.retreat"
+  },
+  "entity.hoglin.step": {
+    "sounds": [
+      "retrofuturenetherupdate:mob/hoglin/step1",
+      "retrofuturenetherupdate:mob/hoglin/step2",
+      "retrofuturenetherupdate:mob/hoglin/step3",
+      "retrofuturenetherupdate:mob/hoglin/step4",
+      "retrofuturenetherupdate:mob/hoglin/step5",
+      "retrofuturenetherupdate:mob/hoglin/step6"
+    ],
+    "subtitle": "subtitles.retrofuturenetherupdate.entity.hoglin.step"
+  },
+  "entity.zoglin.ambient": {
+    "sounds": [
+      {
+        "name": "retrofuturenetherupdate:mob/zoglin/idle1",
+        "volume": 0.9
+      },
+      {
+        "name": "retrofuturenetherupdate:mob/zoglin/idle1",
+        "pitch": 0.8,
+        "volume": 0.9
+      },
+      {
+        "name": "retrofuturenetherupdate:mob/zoglin/idle2",
+        "volume": 0.9
+      },
+      {
+        "name": "retrofuturenetherupdate:mob/zoglin/idle3",
+        "volume": 0.9
+      },
+      {
+        "name": "retrofuturenetherupdate:mob/zoglin/idle4",
+        "volume": 0.9
+      },
+      {
+        "name": "retrofuturenetherupdate:mob/zoglin/idle5",
+        "volume": 0.9
+      },
+      {
+        "name": "retrofuturenetherupdate:mob/zoglin/idle6",
+        "volume": 0.9
+      }
+    ],
+    "subtitle": "subtitles.retrofuturenetherupdate.entity.zoglin.ambient"
+  },
+  "entity.zoglin.angry": {
+    "sounds": [
+      {
+        "name": "retrofuturenetherupdate:mob/zoglin/angry1",
+        "volume": 0.8
+      },
+      {
+        "name": "retrofuturenetherupdate:mob/zoglin/angry2",
+        "volume": 0.8
+      },
+      {
+        "name": "retrofuturenetherupdate:mob/zoglin/angry3",
+        "volume": 0.8
+      }
+    ],
+    "subtitle": "subtitles.retrofuturenetherupdate.entity.zoglin.angry"
+  },
+  "entity.zoglin.attack": {
+    "sounds": [
+      {
+        "name": "retrofuturenetherupdate:mob/zoglin/attack1",
+        "volume": 0.8
+      },
+      {
+        "name": "retrofuturenetherupdate:mob/zoglin/attack1",
+        "pitch": 0.8,
+        "volume": 0.8
+      },
+      {
+        "name": "retrofuturenetherupdate:mob/zoglin/attack2",
+        "volume": 0.8
+      },
+      {
+        "name": "retrofuturenetherupdate:mob/zoglin/attack2",
+        "pitch": 0.8,
+        "volume": 0.8
+      }
+    ],
+    "subtitle": "subtitles.retrofuturenetherupdate.entity.zoglin.attack"
+  },
+  "entity.zoglin.death": {
+    "sounds": [
+      {
+        "name": "retrofuturenetherupdate:mob/zoglin/death1",
+        "volume": 0.93
+      },
+      {
+        "name": "retrofuturenetherupdate:mob/zoglin/death2",
+        "volume": 0.93
+      },
+      {
+        "name": "retrofuturenetherupdate:mob/zoglin/death3",
+        "volume": 0.93
+      }
+    ],
+    "subtitle": "subtitles.retrofuturenetherupdate.entity.zoglin.death"
+  },
+  "entity.zoglin.hurt": {
+    "sounds": [
+      {
+        "name": "retrofuturenetherupdate:mob/zoglin/hurt1",
+        "volume": 0.83
+      },
+      {
+        "name": "retrofuturenetherupdate:mob/zoglin/hurt2",
+        "volume": 0.9
+      },
+      {
+        "name": "retrofuturenetherupdate:mob/zoglin/hurt3",
+        "volume": 0.9
+      }
+    ],
+    "subtitle": "subtitles.retrofuturenetherupdate.entity.zoglin.hurt"
+  },
+  "entity.zoglin.step": {
+    "sounds": [
+      "retrofuturenetherupdate:mob/zoglin/step1",
+      "retrofuturenetherupdate:mob/zoglin/step2",
+      "retrofuturenetherupdate:mob/zoglin/step3",
+      "retrofuturenetherupdate:mob/zoglin/step4",
+      "retrofuturenetherupdate:mob/zoglin/step5"
+    ],
+    "subtitle": "subtitles.retrofuturenetherupdate.entity.zoglin.step"
+  },
+  "entity.strider.ambient": {
+    "sounds": [
+      "retrofuturenetherupdate:mob/strider/idle1",
+      "retrofuturenetherupdate:mob/strider/idle2",
+      "retrofuturenetherupdate:mob/strider/idle3",
+      "retrofuturenetherupdate:mob/strider/idle4",
+      "retrofuturenetherupdate:mob/strider/idle5",
+      "retrofuturenetherupdate:mob/strider/idle6"
+    ],
+    "subtitle": "subtitles.retrofuturenetherupdate.entity.strider.idle"
+  },
+  "entity.strider.death": {
+    "sounds": [
+      "retrofuturenetherupdate:mob/strider/death1",
+      "retrofuturenetherupdate:mob/strider/death2",
+      "retrofuturenetherupdate:mob/strider/death3",
+      "retrofuturenetherupdate:mob/strider/death4"
+    ],
+    "subtitle": "subtitles.retrofuturenetherupdate.entity.strider.death"
+  },
+  "entity.strider.eat": {
+    "sounds": [
+      "retrofuturenetherupdate:mob/strider/eat1",
+      "retrofuturenetherupdate:mob/strider/eat2",
+      "retrofuturenetherupdate:mob/strider/eat3"
+    ],
+    "subtitle": "subtitles.retrofuturenetherupdate.entity.strider.eat"
+  },
+  "entity.strider.happy": {
+    "sounds": [
+      "retrofuturenetherupdate:mob/strider/happy1",
+      "retrofuturenetherupdate:mob/strider/happy2",
+      "retrofuturenetherupdate:mob/strider/happy3",
+      "retrofuturenetherupdate:mob/strider/happy4",
+      "retrofuturenetherupdate:mob/strider/happy5"
+    ],
+    "subtitle": "subtitles.retrofuturenetherupdate.entity.strider.happy"
+  },
+  "entity.strider.hurt": {
+    "sounds": [
+      "retrofuturenetherupdate:mob/strider/hurt1",
+      "retrofuturenetherupdate:mob/strider/hurt2",
+      "retrofuturenetherupdate:mob/strider/hurt3",
+      "retrofuturenetherupdate:mob/strider/hurt4"
+    ],
+    "subtitle": "subtitles.retrofuturenetherupdate.entity.strider.hurt"
+  },
+  "entity.strider.retreat": {
+    "sounds": [
+      {
+        "name": "retrofuturenetherupdate:mob/strider/retreat1",
+        "volume": 0.8
+      },
+      {
+        "name": "retrofuturenetherupdate:mob/strider/retreat2",
+        "volume": 0.8
+      },
+      {
+        "name": "retrofuturenetherupdate:mob/strider/retreat3",
+        "volume": 0.8
+      },
+      {
+        "name": "retrofuturenetherupdate:mob/strider/retreat4",
+        "volume": 0.8
+      },
+      {
+        "name": "retrofuturenetherupdate:mob/strider/retreat5",
+        "volume": 0.8
+      }
+    ],
+    "subtitle": "subtitles.retrofuturenetherupdate.entity.strider.retreat"
+  },
+  "entity.strider.saddle": {
+    "sounds": [
+      {
+        "name": "retrofuturenetherupdate:mob/horse/leather",
+        "volume": 0.5
+      }
+    ]
+  },
+  "entity.strider.step": {
+    "sounds": [
+      {
+        "name": "retrofuturenetherupdate:mob/strider/step1",
+        "volume": 0.25
+      },
+      {
+        "name": "retrofuturenetherupdate:mob/strider/step2",
+        "volume": 0.25
+      },
+      {
+        "name": "retrofuturenetherupdate:mob/strider/step3",
+        "volume": 0.25
+      },
+      {
+        "name": "retrofuturenetherupdate:mob/strider/step4",
+        "volume": 0.25
+      },
+      {
+        "name": "retrofuturenetherupdate:mob/strider/step5",
+        "volume": 0.25
+      }
+    ],
+    "subtitle": "subtitles.block.generic.footsteps"
+  },
+  "entity.strider.step_lava": {
+    "sounds": [
+      {
+        "name": "retrofuturenetherupdate:mob/strider/step_lava1",
+        "volume": 0.2
+      },
+      {
+        "name": "retrofuturenetherupdate:mob/strider/step_lava2",
+        "volume": 0.2
+      },
+      {
+        "name": "retrofuturenetherupdate:mob/strider/step_lava3",
+        "volume": 0.2
+      },
+      {
+        "name": "retrofuturenetherupdate:mob/strider/step_lava4",
+        "volume": 0.2
+      },
+      {
+        "name": "retrofuturenetherupdate:mob/strider/step_lava5",
+        "volume": 0.2
+      },
+      {
+        "name": "retrofuturenetherupdate:mob/strider/step_lava6",
+        "volume": 0.2
+      }
+    ],
+    "subtitle": "subtitles.block.generic.footsteps"
+  },
+  "block.smithing_table.use": {
+    "category": "block",
+    "sounds": [
+      {
+        "name": "retrofuturecore:shared/block/smithing_table/smithing_table1",
+        "stream": false
+      },
+      {
+        "name": "retrofuturecore:shared/block/smithing_table/smithing_table2",
+        "stream": false
+      },
+      {
+        "name": "retrofuturecore:shared/block/smithing_table/smithing_table3",
+        "stream": false
+      }
+    ]
+  },
+  "entity.zombified_piglin.ambient": {
+    "sounds": [
+      "retrofuturenetherupdate:mob/zombified_piglin/zpig1",
+      "retrofuturenetherupdate:mob/zombified_piglin/zpig2",
+      "retrofuturenetherupdate:mob/zombified_piglin/zpig3",
+      "retrofuturenetherupdate:mob/zombified_piglin/zpig4"
+    ],
+    "subtitle": "subtitles.retrofuturenetherupdate.entity.zombified_piglin.ambient"
+  },
+  "entity.zombified_piglin.angry": {
+    "sounds": [
+      "retrofuturenetherupdate:mob/zombified_piglin/zpigangry1",
+      "retrofuturenetherupdate:mob/zombified_piglin/zpigangry2",
+      "retrofuturenetherupdate:mob/zombified_piglin/zpigangry3",
+      "retrofuturenetherupdate:mob/zombified_piglin/zpigangry4"
+    ],
+    "subtitle": "subtitles.retrofuturenetherupdate.entity.zombified_piglin.angry"
+  },
+  "entity.zombified_piglin.death": {
+    "sounds": [
+      "retrofuturenetherupdate:mob/zombified_piglin/zpigdeath"
+    ],
+    "subtitle": "subtitles.retrofuturenetherupdate.entity.zombified_piglin.death"
+  },
+  "entity.zombified_piglin.hurt": {
+    "sounds": [
+      "retrofuturenetherupdate:mob/zombified_piglin/zpighurt1",
+      "retrofuturenetherupdate:mob/zombified_piglin/zpighurt2"
+    ],
+    "subtitle": "subtitles.retrofuturenetherupdate.entity.zombified_piglin.hurt"
+  },
+  "item.crossbow.shoot": {
+    "category": "player",
+    "sounds": [
+      {
+        "name": "retrofuturecore:shared/item/crossbow/shoot1",
+        "volume": 0.8,
+        "stream": false
+      },
+      {
+        "name": "retrofuturecore:shared/item/crossbow/shoot1",
+        "volume": 0.9,
+        "stream": false
+      },
+      {
+        "name": "retrofuturecore:shared/item/crossbow/shoot1",
+        "pitch": 0.9,
+        "volume": 0.9,
+        "stream": false
+      },
+      {
+        "name": "retrofuturecore:shared/item/crossbow/shoot2",
+        "volume": 0.8,
+        "stream": false
+      },
+      {
+        "name": "retrofuturecore:shared/item/crossbow/shoot2",
+        "volume": 0.9,
+        "stream": false
+      },
+      {
+        "name": "retrofuturecore:shared/item/crossbow/shoot2",
+        "pitch": 0.9,
+        "volume": 0.9,
+        "stream": false
+      },
+      {
+        "name": "retrofuturecore:shared/item/crossbow/shoot3",
+        "volume": 0.8,
+        "stream": false
+      },
+      {
+        "name": "retrofuturecore:shared/item/crossbow/shoot3",
+        "volume": 0.9,
+        "stream": false
+      },
+      {
+        "name": "retrofuturecore:shared/item/crossbow/shoot3",
+        "pitch": 0.9,
+        "volume": 0.9,
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.retrofuturenetherupdate.item.crossbow.shoot"
+  },
+  "item.crossbow.loading_start": {
+    "category": "player",
+    "sounds": [
+      {
+        "name": "retrofuturecore:shared/item/crossbow/loading_start",
+        "volume": 0.3,
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.retrofuturenetherupdate.item.crossbow.charge"
+  },
+  "item.crossbow.loading_middle": {
+    "category": "player",
+    "sounds": [
+      {
+        "name": "retrofuturecore:shared/item/crossbow/loading_middle1",
+        "volume": 0.65,
+        "stream": false
+      },
+      {
+        "name": "retrofuturecore:shared/item/crossbow/loading_middle1",
+        "pitch": 0.95,
+        "volume": 0.65,
+        "stream": false
+      },
+      {
+        "name": "retrofuturecore:shared/item/crossbow/loading_middle1",
+        "pitch": 1.2,
+        "volume": 0.65,
+        "stream": false
+      },
+      {
+        "name": "retrofuturecore:shared/item/crossbow/loading_middle2",
+        "volume": 0.65,
+        "stream": false
+      },
+      {
+        "name": "retrofuturecore:shared/item/crossbow/loading_middle2",
+        "pitch": 0.9,
+        "volume": 0.65,
+        "stream": false
+      },
+      {
+        "name": "retrofuturecore:shared/item/crossbow/loading_middle2",
+        "pitch": 1.05,
+        "volume": 0.65,
+        "stream": false
+      },
+      {
+        "name": "retrofuturecore:shared/item/crossbow/loading_middle3",
+        "volume": 0.65,
+        "stream": false
+      },
+      {
+        "name": "retrofuturecore:shared/item/crossbow/loading_middle3",
+        "pitch": 0.9,
+        "volume": 0.65,
+        "stream": false
+      },
+      {
+        "name": "retrofuturecore:shared/item/crossbow/loading_middle3",
+        "pitch": 1.05,
+        "volume": 0.65,
+        "stream": false
+      },
+      {
+        "name": "retrofuturecore:shared/item/crossbow/loading_middle4",
+        "volume": 0.65,
+        "stream": false
+      }
+    ]
+  },
+  "item.crossbow.loading_end": {
+    "category": "player",
+    "sounds": [
+      {
+        "name": "retrofuturecore:shared/item/crossbow/loading_end",
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.retrofuturenetherupdate.item.crossbow.load"
+  },
+  "item.crossbow.quick_charge_1": {
+    "category": "player",
+    "sounds": [
+      {
+        "name": "retrofuturecore:shared/item/crossbow/quick_charge/quick1_1",
+        "volume": 0.65,
+        "stream": false
+      },
+      {
+        "name": "retrofuturecore:shared/item/crossbow/quick_charge/quick1_1",
+        "pitch": 0.9,
+        "volume": 0.5,
+        "stream": false
+      },
+      {
+        "name": "retrofuturecore:shared/item/crossbow/quick_charge/quick1_2",
+        "volume": 0.65,
+        "stream": false
+      },
+      {
+        "name": "retrofuturecore:shared/item/crossbow/quick_charge/quick1_2",
+        "pitch": 0.95,
+        "volume": 0.65,
+        "stream": false
+      },
+      {
+        "name": "retrofuturecore:shared/item/crossbow/quick_charge/quick1_3",
+        "volume": 0.65,
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.retrofuturenetherupdate.item.crossbow.charge"
+  },
+  "item.crossbow.quick_charge_2": {
+    "category": "player",
+    "sounds": [
+      {
+        "name": "retrofuturecore:shared/item/crossbow/quick_charge/quick2_1",
+        "volume": 0.65,
+        "stream": false
+      },
+      {
+        "name": "retrofuturecore:shared/item/crossbow/quick_charge/quick2_1",
+        "pitch": 0.95,
+        "volume": 0.5,
+        "stream": false
+      },
+      {
+        "name": "retrofuturecore:shared/item/crossbow/quick_charge/quick2_2",
+        "volume": 0.65,
+        "stream": false
+      },
+      {
+        "name": "retrofuturecore:shared/item/crossbow/quick_charge/quick2_2",
+        "pitch": 0.95,
+        "volume": 0.65,
+        "stream": false
+      },
+      {
+        "name": "retrofuturecore:shared/item/crossbow/quick_charge/quick2_2",
+        "pitch": 1.05,
+        "volume": 0.65,
+        "stream": false
+      },
+      {
+        "name": "retrofuturecore:shared/item/crossbow/quick_charge/quick2_3",
+        "volume": 0.65,
+        "stream": false
+      },
+      {
+        "name": "retrofuturecore:shared/item/crossbow/quick_charge/quick2_3",
+        "pitch": 0.9,
+        "volume": 0.65,
+        "stream": false
+      },
+      {
+        "name": "retrofuturecore:shared/item/crossbow/quick_charge/quick2_3",
+        "pitch": 1.05,
+        "volume": 0.65,
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.retrofuturenetherupdate.item.crossbow.charge"
+  },
+  "item.crossbow.quick_charge_3": {
+    "category": "player",
+    "sounds": [
+      {
+        "name": "retrofuturecore:shared/item/crossbow/quick_charge/quick3_1",
+        "volume": 0.65,
+        "stream": false
+      },
+      {
+        "name": "retrofuturecore:shared/item/crossbow/quick_charge/quick3_1",
+        "pitch": 0.95,
+        "volume": 0.5,
+        "stream": false
+      },
+      {
+        "name": "retrofuturecore:shared/item/crossbow/quick_charge/quick3_2",
+        "volume": 0.65,
+        "stream": false
+      },
+      {
+        "name": "retrofuturecore:shared/item/crossbow/quick_charge/quick3_2",
+        "pitch": 0.95,
+        "volume": 0.65,
+        "stream": false
+      },
+      {
+        "name": "retrofuturecore:shared/item/crossbow/quick_charge/quick3_2",
+        "pitch": 1.05,
+        "volume": 0.65,
+        "stream": false
+      },
+      {
+        "name": "retrofuturecore:shared/item/crossbow/quick_charge/quick3_3",
+        "volume": 0.65,
+        "stream": false
+      },
+      {
+        "name": "retrofuturecore:shared/item/crossbow/quick_charge/quick3_3",
+        "pitch": 0.9,
+        "volume": 0.65,
+        "stream": false
+      },
+      {
+        "name": "retrofuturecore:shared/item/crossbow/quick_charge/quick3_3",
+        "pitch": 1.05,
+        "volume": 0.65,
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.retrofuturenetherupdate.item.crossbow.charge"
+  },
+  "entity.piglin.admiring_item": {
+    "sounds": [
+      {
+        "name": "retrofuturenetherupdate:mob/piglin/admire1",
+        "volume": 0.8
+      },
+      {
+        "name": "retrofuturenetherupdate:mob/piglin/admire2",
+        "volume": 0.8
+      },
+      {
+        "name": "retrofuturenetherupdate:mob/piglin/celebrate2",
+        "volume": 0.8
+      },
+      {
+        "name": "retrofuturenetherupdate:mob/piglin/celebrate4",
+        "volume": 0.85
+      }
+    ],
+    "subtitle": "subtitles.retrofuturenetherupdate.entity.piglin.admiring_item"
+  },
+  "entity.piglin.ambient": {
+    "sounds": [
+      {
+        "name": "retrofuturecore:shared/mob/piglin/idle1",
+        "volume": 0.66
+      },
+      {
+        "name": "retrofuturecore:shared/mob/piglin/idle2",
+        "volume": 0.66
+      },
+      {
+        "name": "retrofuturecore:shared/mob/piglin/idle3",
+        "volume": 0.66
+      },
+      {
+        "name": "retrofuturecore:shared/mob/piglin/idle4",
+        "volume": 0.66
+      },
+      {
+        "name": "retrofuturecore:shared/mob/piglin/idle5",
+        "volume": 0.66
+      }
+    ],
+    "subtitle": "subtitles.retrofuturenetherupdate.entity.piglin.ambient"
+  },
+  "entity.piglin.angry": {
+    "sounds": [
+      {
+        "name": "retrofuturenetherupdate:mob/piglin/angry1",
+        "volume": 0.7
+      },
+      {
+        "name": "retrofuturenetherupdate:mob/piglin/angry2",
+        "volume": 0.7
+      },
+      {
+        "name": "retrofuturenetherupdate:mob/piglin/angry3",
+        "volume": 0.7
+      },
+      {
+        "name": "retrofuturenetherupdate:mob/piglin/angry4",
+        "volume": 0.7
+      }
+    ],
+    "subtitle": "subtitles.retrofuturenetherupdate.entity.piglin.angry"
+  },
+  "entity.piglin.celebrate": {
+    "sounds": [
+      {
+        "name": "retrofuturenetherupdate:mob/piglin/celebrate1",
+        "volume": 0.8
+      },
+      {
+        "name": "retrofuturenetherupdate:mob/piglin/celebrate2",
+        "volume": 0.8
+      },
+      {
+        "name": "retrofuturenetherupdate:mob/piglin/celebrate3",
+        "volume": 0.75
+      },
+      {
+        "name": "retrofuturenetherupdate:mob/piglin/celebrate4",
+        "volume": 0.8
+      }
+    ],
+    "subtitle": "subtitles.retrofuturenetherupdate.entity.piglin.celebrate"
+  },
+  "entity.piglin.converted_to_zombified": {
+    "sounds": [
+      "retrofuturenetherupdate:mob/piglin/converted1",
+      "retrofuturenetherupdate:mob/piglin/converted2"
+    ],
+    "subtitle": "subtitles.retrofuturenetherupdate.entity.piglin.converted_to_zombified"
+  },
+  "entity.piglin.death": {
+    "sounds": [
+      {
+        "name": "retrofuturenetherupdate:mob/piglin/death1",
+        "volume": 0.7
+      },
+      {
+        "name": "retrofuturenetherupdate:mob/piglin/death2",
+        "volume": 0.7
+      },
+      {
+        "name": "retrofuturenetherupdate:mob/piglin/death3",
+        "volume": 0.8
+      },
+      {
+        "name": "retrofuturenetherupdate:mob/piglin/death4",
+        "volume": 0.8
+      }
+    ],
+    "subtitle": "subtitles.retrofuturenetherupdate.entity.piglin.death"
+  },
+  "entity.piglin.hurt": {
+    "sounds": [
+      {
+        "name": "retrofuturenetherupdate:mob/piglin/hurt1",
+        "volume": 0.7
+      },
+      {
+        "name": "retrofuturenetherupdate:mob/piglin/hurt2",
+        "volume": 0.7
+      },
+      {
+        "name": "retrofuturenetherupdate:mob/piglin/hurt3",
+        "volume": 0.7
+      }
+    ],
+    "subtitle": "subtitles.retrofuturenetherupdate.entity.piglin.hurt"
+  },
+  "entity.piglin.jealous": {
+    "sounds": [
+      {
+        "name": "retrofuturenetherupdate:mob/piglin/jealous1",
+        "volume": 0.8
+      },
+      {
+        "name": "retrofuturenetherupdate:mob/piglin/jealous2",
+        "volume": 0.8
+      },
+      {
+        "name": "retrofuturenetherupdate:mob/piglin/jealous3",
+        "volume": 0.8
+      },
+      {
+        "name": "retrofuturenetherupdate:mob/piglin/jealous4",
+        "volume": 0.8
+      },
+      {
+        "name": "retrofuturenetherupdate:mob/piglin/jealous5",
+        "volume": 0.8
+      }
+    ],
+    "subtitle": "subtitles.retrofuturenetherupdate.entity.piglin.jealous"
+  },
+  "entity.piglin.retreat": {
+    "sounds": [
+      {
+        "name": "retrofuturenetherupdate:mob/piglin/retreat1",
+        "volume": 0.65
+      },
+      {
+        "name": "retrofuturenetherupdate:mob/piglin/retreat2",
+        "volume": 0.65
+      },
+      {
+        "name": "retrofuturenetherupdate:mob/piglin/retreat3",
+        "volume": 0.65
+      },
+      {
+        "name": "retrofuturenetherupdate:mob/piglin/retreat4",
+        "volume": 0.65
+      }
+    ],
+    "subtitle": "subtitles.retrofuturenetherupdate.entity.piglin.retreat"
+  },
+  "entity.piglin.step": {
+    "sounds": [
+      {
+        "name": "retrofuturenetherupdate:mob/piglin/step1",
+        "volume": 0.75
+      },
+      {
+        "name": "retrofuturenetherupdate:mob/piglin/step2",
+        "volume": 0.75
+      },
+      {
+        "name": "retrofuturenetherupdate:mob/piglin/step3",
+        "volume": 0.75
+      },
+      {
+        "name": "retrofuturenetherupdate:mob/piglin/step4",
+        "volume": 0.75
+      },
+      {
+        "name": "retrofuturenetherupdate:mob/piglin/step5",
+        "volume": 0.75
+      }
+    ],
+    "subtitle": "subtitles.retrofuturenetherupdate.entity.piglin.step"
+  },
+  "entity.piglin_brute.ambient": {
+    "sounds": [
+      {
+        "name": "retrofuturenetherupdate:mob/piglin_brute/idle1",
+        "volume": 0.9
+      },
+      {
+        "name": "retrofuturenetherupdate:mob/piglin_brute/idle2",
+        "volume": 0.9
+      },
+      {
+        "name": "retrofuturenetherupdate:mob/piglin_brute/idle3",
+        "volume": 0.9
+      },
+      {
+        "name": "retrofuturenetherupdate:mob/piglin_brute/idle4",
+        "volume": 0.9
+      },
+      {
+        "name": "retrofuturenetherupdate:mob/piglin_brute/idle5",
+        "volume": 0.9
+      },
+      {
+        "name": "retrofuturenetherupdate:mob/piglin_brute/idle6",
+        "volume": 0.9
+      },
+      {
+        "name": "retrofuturenetherupdate:mob/piglin_brute/idle7",
+        "volume": 0.9
+      },
+      {
+        "name": "retrofuturenetherupdate:mob/piglin_brute/idle8",
+        "volume": 0.9
+      },
+      {
+        "name": "retrofuturenetherupdate:mob/piglin_brute/idle9",
+        "volume": 0.9
+      }
+    ],
+    "subtitle": "subtitles.retrofuturenetherupdate.entity.piglin_brute.ambient"
+  },
+  "entity.piglin_brute.angry": {
+    "sounds": [
+      {
+        "name": "retrofuturenetherupdate:mob/piglin_brute/angry1",
+        "volume": 0.9
+      },
+      {
+        "name": "retrofuturenetherupdate:mob/piglin_brute/angry2",
+        "volume": 0.9
+      },
+      {
+        "name": "retrofuturenetherupdate:mob/piglin_brute/angry3",
+        "volume": 0.9
+      },
+      {
+        "name": "retrofuturenetherupdate:mob/piglin_brute/angry4",
+        "volume": 0.9
+      },
+      {
+        "name": "retrofuturenetherupdate:mob/piglin_brute/angry5",
+        "volume": 0.9
+      }
+    ],
+    "subtitle": "subtitles.retrofuturenetherupdate.entity.piglin_brute.angry"
+  },
+  "entity.piglin_brute.converted_to_zombified": {
+    "sounds": [
+      {
+        "name": "retrofuturenetherupdate:mob/piglin/converted1",
+        "pitch": 0.9
+      },
+      {
+        "name": "retrofuturenetherupdate:mob/piglin/converted2",
+        "pitch": 0.9
+      }
+    ],
+    "subtitle": "subtitles.retrofuturenetherupdate.entity.piglin_brute.converted_to_zombified"
+  },
+  "entity.piglin_brute.death": {
+    "sounds": [
+      {
+        "name": "retrofuturenetherupdate:mob/piglin_brute/death1",
+        "volume": 0.8
+      },
+      {
+        "name": "retrofuturenetherupdate:mob/piglin_brute/death2",
+        "volume": 0.8
+      },
+      {
+        "name": "retrofuturenetherupdate:mob/piglin_brute/death3",
+        "volume": 0.8
+      }
+    ],
+    "subtitle": "subtitles.retrofuturenetherupdate.entity.piglin_brute.death"
+  },
+  "entity.piglin_brute.hurt": {
+    "sounds": [
+      {
+        "name": "retrofuturenetherupdate:mob/piglin_brute/hurt1",
+        "volume": 0.64
+      },
+      {
+        "name": "retrofuturenetherupdate:mob/piglin_brute/hurt2",
+        "volume": 0.64
+      },
+      {
+        "name": "retrofuturenetherupdate:mob/piglin_brute/hurt3",
+        "volume": 0.64
+      },
+      {
+        "name": "retrofuturenetherupdate:mob/piglin_brute/hurt4",
+        "volume": 0.65
+      }
+    ],
+    "subtitle": "subtitles.retrofuturenetherupdate.entity.piglin_brute.hurt"
+  },
+  "entity.piglin_brute.step": {
+    "sounds": [
+      {
+        "name": "retrofuturenetherupdate:mob/piglin_brute/step1",
+        "volume": 0.75
+      },
+      {
+        "name": "retrofuturenetherupdate:mob/piglin_brute/step2",
+        "volume": 0.75
+      },
+      {
+        "name": "retrofuturenetherupdate:mob/piglin_brute/step3",
+        "volume": 0.75
+      },
+      {
+        "name": "retrofuturenetherupdate:mob/piglin_brute/step4",
+        "volume": 0.75
+      },
+      {
+        "name": "retrofuturenetherupdate:mob/piglin_brute/step5",
+        "volume": 0.75
+      }
+    ],
+    "subtitle": "subtitles.retrofuturenetherupdate.entity.piglin_brute.step"
+  },
+  "music.nether.nether_wastes": {
+    "sounds": [
+      {
+        "name": "minecraft:music/game/nether/nether1",
+        "stream": true
+      },
+      {
+        "name": "minecraft:music/game/nether/nether2",
+        "stream": true
+      },
+      {
+        "name": "minecraft:music/game/nether/nether3",
+        "stream": true
+      },
+      {
+        "name": "minecraft:music/game/nether/nether4",
+        "stream": true
+      },
+      {
+        "name": "retrofuturenetherupdate:music/game/nether/nether_wastes/rubedo",
+        "stream": true,
+        "volume": 0.5,
+        "weight": 6
+      }
+    ]
+  },
+  "ambient.nether_wastes.loop": {
+    "sounds": [
+      {
+        "name": "retrofuturenetherupdate:ambient/nether/nether_wastes/ambience",
+        "stream": true,
+        "volume": 0.77
+      }
+    ]
+  },
+  "ambient.nether_wastes.mood": {
+    "sounds": [
+      "retrofuturenetherupdate:ambient/nether/nether_wastes/mood1",
+      "retrofuturenetherupdate:ambient/nether/nether_wastes/mood2",
+      "retrofuturenetherupdate:ambient/nether/nether_wastes/mood3",
+      "retrofuturenetherupdate:ambient/nether/nether_wastes/mood4",
+      "retrofuturenetherupdate:ambient/nether/nether_wastes/mood5"
+    ]
+  },
+  "ambient.nether_wastes.additions": {
+    "sounds": [
+      {
+        "name": "retrofuturenetherupdate:ambient/nether/nether_wastes/addition1",
+        "volume": 0.3
+      },
+      {
+        "name": "retrofuturenetherupdate:ambient/nether/nether_wastes/addition2",
+        "volume": 0.3
+      },
+      {
+        "name": "retrofuturenetherupdate:ambient/nether/nether_wastes/addition3",
+        "volume": 0.1
+      },
+      {
+        "name": "retrofuturenetherupdate:ambient/nether/nether_wastes/addition4",
+        "volume": 0.67,
+        "weight": 5
+      },
+      {
+        "name": "retrofuturenetherupdate:ambient/nether/nether_wastes/addition5",
+        "volume": 0.3
+      },
+      {
+        "name": "retrofuturenetherupdate:ambient/nether/nether_wastes/addition6",
+        "volume": 0.3
+      },
+      {
+        "name": "retrofuturenetherupdate:ambient/nether/nether_wastes/addition7",
+        "volume": 0.3
+      },
+      {
+        "name": "retrofuturenetherupdate:ambient/nether/nether_wastes/addition8",
+        "volume": 0.67,
+        "weight": 5
+      },
+      {
+        "name": "retrofuturenetherupdate:ambient/nether/nether_wastes/dark1",
+        "volume": 0.9,
+        "weight": 5
+      },
+      {
+        "name": "retrofuturenetherupdate:ambient/nether/nether_wastes/dark2",
+        "volume": 0.9,
+        "weight": 5
+      },
+      {
+        "name": "retrofuturenetherupdate:ambient/nether/nether_wastes/ground1",
+        "volume": 0.25,
+        "weight": 3
+      },
+      {
+        "name": "retrofuturenetherupdate:ambient/nether/nether_wastes/ground2",
+        "volume": 0.4
+      },
+      {
+        "name": "retrofuturenetherupdate:ambient/nether/nether_wastes/ground3",
+        "volume": 0.4
+      },
+      {
+        "name": "retrofuturenetherupdate:ambient/nether/nether_wastes/ground4",
+        "volume": 0.4
+      }
+    ]
+  },
+  "music.nether.crimson_forest": {
+    "sounds": [
+      {
+        "name": "retrofuturenetherupdate:music/game/nether/crimson_forest/chrysopoeia",
+        "stream": true,
+        "volume": 0.5,
+        "weight": 7
+      },
+      {
+        "name": "minecraft:music/game/nether/nether1",
+        "stream": true
+      },
+      {
+        "name": "minecraft:music/game/nether/nether2",
+        "stream": true
+      },
+      {
+        "name": "minecraft:music/game/nether/nether3",
+        "stream": true
+      },
+      {
+        "name": "minecraft:music/game/nether/nether4",
+        "stream": true
+      }
+    ]
+  },
+  "ambient.crimson_forest.loop": {
+    "sounds": [
+      {
+        "name": "retrofuturenetherupdate:ambient/nether/crimson_forest/ambience",
+        "stream": true,
+        "volume": 0.74
+      }
+    ]
+  },
+  "ambient.crimson_forest.mood": {
+    "sounds": [
+      "retrofuturenetherupdate:ambient/nether/crimson_forest/mood1",
+      "retrofuturenetherupdate:ambient/nether/crimson_forest/mood2",
+      "retrofuturenetherupdate:ambient/nether/crimson_forest/mood3",
+      "retrofuturenetherupdate:ambient/nether/crimson_forest/mood4"
+    ]
+  },
+  "ambient.crimson_forest.additions": {
+    "sounds": [
+      {
+        "name": "retrofuturenetherupdate:ambient/nether/crimson_forest/addition1",
+        "volume": 0.4,
+        "weight": 3
+      },
+      {
+        "name": "retrofuturenetherupdate:ambient/nether/crimson_forest/addition2",
+        "volume": 0.5,
+        "weight": 3
+      },
+      {
+        "name": "retrofuturenetherupdate:ambient/nether/crimson_forest/addition3",
+        "volume": 0.32,
+        "weight": 3
+      },
+      {
+        "name": "retrofuturenetherupdate:ambient/nether/crimson_forest/particles1",
+        "volume": 0.4,
+        "weight": 35
+      },
+      {
+        "name": "retrofuturenetherupdate:ambient/nether/crimson_forest/particles2",
+        "volume": 0.4,
+        "weight": 35
+      },
+      {
+        "name": "retrofuturenetherupdate:ambient/nether/crimson_forest/particles3",
+        "volume": 0.4,
+        "weight": 35
+      },
+      {
+        "name": "retrofuturenetherupdate:ambient/nether/crimson_forest/shine1",
+        "pitch": 0.5,
+        "volume": 0.1,
+        "weight": 6
+      },
+      {
+        "name": "retrofuturenetherupdate:ambient/nether/crimson_forest/shine2",
+        "pitch": 0.5,
+        "volume": 0.1,
+        "weight": 6
+      },
+      {
+        "name": "retrofuturenetherupdate:ambient/nether/crimson_forest/shine3",
+        "pitch": 0.5,
+        "volume": 0.1,
+        "weight": 6
+      },
+      {
+        "name": "retrofuturenetherupdate:ambient/nether/crimson_forest/shroom1",
+        "volume": 0.25,
+        "weight": 2
+      },
+      {
+        "name": "retrofuturenetherupdate:ambient/nether/crimson_forest/shroom2",
+        "volume": 0.25,
+        "weight": 2
+      },
+      {
+        "name": "retrofuturenetherupdate:ambient/nether/crimson_forest/shroom3",
+        "volume": 0.25,
+        "weight": 2
+      },
+      {
+        "name": "retrofuturenetherupdate:ambient/nether/crimson_forest/twang1",
+        "volume": 0.25,
+        "weight": 2
+      },
+      {
+        "name": "retrofuturenetherupdate:ambient/nether/crimson_forest/voom1",
+        "volume": 0.7,
+        "weight": 4
+      },
+      {
+        "name": "retrofuturenetherupdate:ambient/nether/crimson_forest/voom1",
+        "pitch": 0.8,
+        "volume": 0.7,
+        "weight": 4
+      },
+      {
+        "name": "retrofuturenetherupdate:ambient/nether/crimson_forest/voom2",
+        "volume": 0.7,
+        "weight": 4
+      },
+      {
+        "name": "retrofuturenetherupdate:ambient/nether/crimson_forest/voom2",
+        "pitch": 0.8,
+        "volume": 0.7,
+        "weight": 4
+      }
+    ]
+  },
+  "music.nether.warped_forest": {
+    "sounds": []
+  },
+  "ambient.warped_forest.loop": {
+    "sounds": [
+      {
+        "name": "retrofuturenetherupdate:ambient/nether/warped_forest/ambience",
+        "stream": true,
+        "volume": 0.71
+      }
+    ]
+  },
+  "ambient.warped_forest.mood": {
+    "sounds": [
+      "retrofuturenetherupdate:ambient/nether/warped_forest/creak1",
+      "retrofuturenetherupdate:ambient/nether/warped_forest/creak2",
+      "retrofuturenetherupdate:ambient/nether/warped_forest/creak3",
+      "retrofuturenetherupdate:ambient/nether/warped_forest/creak4",
+      "retrofuturenetherupdate:ambient/nether/warped_forest/creak5",
+      "retrofuturenetherupdate:ambient/nether/warped_forest/mood1",
+      "retrofuturenetherupdate:ambient/nether/warped_forest/mood2",
+      "retrofuturenetherupdate:ambient/nether/warped_forest/mood3",
+      "retrofuturenetherupdate:ambient/nether/warped_forest/mood4",
+      "retrofuturenetherupdate:ambient/nether/warped_forest/mood5",
+      "retrofuturenetherupdate:ambient/nether/warped_forest/mood6",
+      "retrofuturenetherupdate:ambient/nether/warped_forest/mood7"
+    ]
+  },
+  "ambient.warped_forest.additions": {
+    "sounds": [
+      {
+        "name": "retrofuturenetherupdate:ambient/nether/crimson_forest/addition1",
+        "volume": 0.3
+      },
+      {
+        "name": "retrofuturenetherupdate:ambient/nether/crimson_forest/particles1",
+        "pitch": 0.8,
+        "volume": 0.4,
+        "weight": 40
+      },
+      {
+        "name": "retrofuturenetherupdate:ambient/nether/crimson_forest/particles2",
+        "pitch": 0.8,
+        "volume": 0.3,
+        "weight": 40
+      },
+      {
+        "name": "retrofuturenetherupdate:ambient/nether/crimson_forest/particles3",
+        "pitch": 0.8,
+        "volume": 0.3,
+        "weight": 40
+      },
+      {
+        "name": "retrofuturenetherupdate:ambient/nether/warped_forest/addition1",
+        "pitch": 0.8,
+        "volume": 0.06,
+        "weight": 3
+      },
+      {
+        "name": "retrofuturenetherupdate:ambient/nether/warped_forest/addition2",
+        "pitch": 0.7,
+        "volume": 0.06,
+        "weight": 3
+      },
+      {
+        "name": "retrofuturenetherupdate:ambient/nether/warped_forest/addition3",
+        "pitch": 0.1,
+        "volume": 0.06,
+        "weight": 3
+      },
+      {
+        "name": "retrofuturenetherupdate:ambient/nether/warped_forest/addition4",
+        "volume": 0.07,
+        "weight": 3
+      },
+      {
+        "name": "retrofuturenetherupdate:ambient/nether/warped_forest/addition5",
+        "volume": 0.07,
+        "weight": 3
+      },
+      {
+        "name": "retrofuturenetherupdate:ambient/nether/warped_forest/addition6",
+        "volume": 0.15
+      },
+      {
+        "name": "retrofuturenetherupdate:ambient/nether/warped_forest/enish1",
+        "pitch": 0.2,
+        "volume": 0.1,
+        "weight": 10
+      },
+      {
+        "name": "retrofuturenetherupdate:ambient/nether/warped_forest/enish2",
+        "pitch": 0.2,
+        "volume": 0.1,
+        "weight": 6
+      },
+      {
+        "name": "retrofuturenetherupdate:ambient/nether/warped_forest/enish3",
+        "pitch": 0.2,
+        "volume": 0.07,
+        "weight": 6
+      },
+      {
+        "name": "retrofuturenetherupdate:ambient/nether/warped_forest/help1",
+        "volume": 0.2
+      },
+      {
+        "name": "retrofuturenetherupdate:ambient/nether/warped_forest/help2",
+        "volume": 0.2
+      },
+      {
+        "name": "retrofuturenetherupdate:ambient/nether/warped_forest/here1",
+        "volume": 0.1,
+        "weight": 2
+      },
+      {
+        "name": "retrofuturenetherupdate:ambient/nether/warped_forest/here1",
+        "pitch": 0.7,
+        "volume": 0.1,
+        "weight": 2
+      },
+      {
+        "name": "retrofuturenetherupdate:ambient/nether/warped_forest/here2",
+        "volume": 0.2,
+        "weight": 3
+      },
+      {
+        "name": "retrofuturenetherupdate:ambient/nether/warped_forest/here2",
+        "pitch": 0.7,
+        "volume": 0.2,
+        "weight": 3
+      },
+      {
+        "name": "retrofuturenetherupdate:ambient/nether/warped_forest/here3",
+        "volume": 0.2,
+        "weight": 3
+      }
+    ]
+  },
+  "music.nether.soul_sand_valley": {
+    "sounds": [
+      {
+        "name": "minecraft:music/game/nether/nether1",
+        "stream": true
+      },
+      {
+        "name": "minecraft:music/game/nether/nether2",
+        "stream": true
+      },
+      {
+        "name": "minecraft:music/game/nether/nether3",
+        "stream": true
+      },
+      {
+        "name": "minecraft:music/game/nether/nether4",
+        "stream": true
+      },
+      {
+        "name": "retrofuturenetherupdate:music/game/nether/soulsand_valley/so_below",
+        "stream": true,
+        "volume": 0.5,
+        "weight": 7
+      }
+    ]
+  },
+  "ambient.soul_sand_valley.loop": {
+    "sounds": [
+      {
+        "name": "retrofuturenetherupdate:ambient/nether/soulsand_valley/ambience",
+        "stream": true,
+        "volume": 0.85
+      }
+    ]
+  },
+  "ambient.soul_sand_valley.mood": {
+    "sounds": [
+      "retrofuturenetherupdate:ambient/nether/soulsand_valley/mood1",
+      "retrofuturenetherupdate:ambient/nether/soulsand_valley/mood2",
+      "retrofuturenetherupdate:ambient/nether/soulsand_valley/mood3",
+      "retrofuturenetherupdate:ambient/nether/soulsand_valley/mood4"
+    ]
+  },
+  "ambient.soul_sand_valley.additions": {
+    "sounds": [
+      {
+        "name": "retrofuturenetherupdate:ambient/nether/soulsand_valley/sand1",
+        "volume": 0.2,
+        "weight": 25
+      },
+      {
+        "name": "retrofuturenetherupdate:ambient/nether/soulsand_valley/sand2",
+        "volume": 0.2,
+        "weight": 25
+      },
+      {
+        "name": "retrofuturenetherupdate:ambient/nether/soulsand_valley/sand3",
+        "volume": 0.4,
+        "weight": 2
+      },
+      {
+        "name": "retrofuturenetherupdate:ambient/nether/soulsand_valley/voices1",
+        "volume": 0.4,
+        "weight": 5
+      },
+      {
+        "name": "retrofuturenetherupdate:ambient/nether/soulsand_valley/voices2",
+        "volume": 0.4,
+        "weight": 5
+      },
+      {
+        "name": "retrofuturenetherupdate:ambient/nether/soulsand_valley/voices3",
+        "volume": 0.4,
+        "weight": 5
+      },
+      {
+        "name": "retrofuturenetherupdate:ambient/nether/soulsand_valley/voices4",
+        "volume": 0.8,
+        "weight": 5
+      },
+      {
+        "name": "retrofuturenetherupdate:ambient/nether/soulsand_valley/voices5",
+        "volume": 0.4,
+        "weight": 5
+      },
+      {
+        "name": "retrofuturenetherupdate:ambient/nether/soulsand_valley/voices5",
+        "pitch": 0.7,
+        "volume": 0.15,
+        "weight": 5
+      },
+      {
+        "name": "retrofuturenetherupdate:ambient/nether/soulsand_valley/whisper1",
+        "volume": 0.9,
+        "weight": 5
+      },
+      {
+        "name": "retrofuturenetherupdate:ambient/nether/soulsand_valley/whisper2",
+        "volume": 0.9,
+        "weight": 5
+      },
+      {
+        "name": "retrofuturenetherupdate:ambient/nether/soulsand_valley/whisper3",
+        "volume": 0.9,
+        "weight": 5
+      },
+      {
+        "name": "retrofuturenetherupdate:ambient/nether/soulsand_valley/whisper4",
+        "volume": 0.9,
+        "weight": 5
+      },
+      {
+        "name": "retrofuturenetherupdate:ambient/nether/soulsand_valley/whisper5",
+        "volume": 0.9,
+        "weight": 5
+      },
+      {
+        "name": "retrofuturenetherupdate:ambient/nether/soulsand_valley/whisper6",
+        "volume": 0.9,
+        "weight": 5
+      },
+      {
+        "name": "retrofuturenetherupdate:ambient/nether/soulsand_valley/whisper7",
+        "volume": 0.9,
+        "weight": 5
+      },
+      {
+        "name": "retrofuturenetherupdate:ambient/nether/soulsand_valley/whisper8",
+        "weight": 5
+      },
+      {
+        "name": "retrofuturenetherupdate:ambient/nether/soulsand_valley/wind1",
+        "volume": 0.3,
+        "weight": 25
+      },
+      {
+        "name": "retrofuturenetherupdate:ambient/nether/soulsand_valley/wind1",
+        "pitch": 0.75,
+        "volume": 0.3,
+        "weight": 25
+      },
+      {
+        "name": "retrofuturenetherupdate:ambient/nether/soulsand_valley/wind2",
+        "volume": 0.25,
+        "weight": 25
+      },
+      {
+        "name": "retrofuturenetherupdate:ambient/nether/soulsand_valley/wind2",
+        "pitch": 0.75,
+        "volume": 0.3,
+        "weight": 25
+      },
+      {
+        "name": "retrofuturenetherupdate:ambient/nether/soulsand_valley/wind3",
+        "volume": 0.25,
+        "weight": 25
+      },
+      {
+        "name": "retrofuturenetherupdate:ambient/nether/soulsand_valley/wind3",
+        "pitch": 0.75,
+        "volume": 0.3,
+        "weight": 25
+      },
+      {
+        "name": "retrofuturenetherupdate:ambient/nether/soulsand_valley/wind4",
+        "volume": 0.3,
+        "weight": 25
+      },
+      {
+        "name": "retrofuturenetherupdate:ambient/nether/soulsand_valley/wind4",
+        "pitch": 0.75,
+        "volume": 0.3,
+        "weight": 25
+      },
+      {
+        "name": "retrofuturenetherupdate:ambient/nether/soulsand_valley/with1",
+        "volume": 0.6,
+        "weight": 4
+      }
+    ]
+  },
+  "music.nether.basalt_deltas": {
+    "sounds": [
+      {
+        "name": "minecraft:music/game/nether/nether1",
+        "stream": true
+      },
+      {
+        "name": "minecraft:music/game/nether/nether2",
+        "stream": true
+      },
+      {
+        "name": "minecraft:music/game/nether/nether3",
+        "stream": true
+      },
+      {
+        "name": "minecraft:music/game/nether/nether4",
+        "stream": true
+      },
+      {
+        "name": "retrofuturenetherupdate:music/game/nether/soulsand_valley/so_below",
+        "stream": true,
+        "volume": 0.5,
+        "weight": 7
+      }
+    ]
+  },
+  "ambient.basalt_deltas.loop": {
+    "sounds": [
+      {
+        "name": "retrofuturenetherupdate:ambient/nether/basalt_deltas/ambience",
+        "stream": true,
+        "volume": 0.5
+      }
+    ]
+  },
+  "ambient.basalt_deltas.mood": {
+    "sounds": [
+      "retrofuturenetherupdate:ambient/nether/nether_wastes/mood1",
+      "retrofuturenetherupdate:ambient/nether/nether_wastes/mood2",
+      "retrofuturenetherupdate:ambient/nether/nether_wastes/mood3",
+      "retrofuturenetherupdate:ambient/nether/nether_wastes/mood4",
+      "retrofuturenetherupdate:ambient/nether/nether_wastes/mood5"
+    ]
+  },
+  "ambient.basalt_deltas.additions": {
+    "sounds": [
+      {
+        "name": "retrofuturenetherupdate:ambient/nether/basalt_deltas/basaltground1",
+        "volume": 0.55,
+        "weight": 10
+      },
+      {
+        "name": "retrofuturenetherupdate:ambient/nether/basalt_deltas/basaltground2",
+        "volume": 0.55,
+        "weight": 10
+      },
+      {
+        "name": "retrofuturenetherupdate:ambient/nether/basalt_deltas/basaltground3",
+        "volume": 0.55,
+        "weight": 10
+      },
+      {
+        "name": "retrofuturenetherupdate:ambient/nether/basalt_deltas/click1",
+        "volume": 0.19,
+        "weight": 20
+      },
+      {
+        "name": "retrofuturenetherupdate:ambient/nether/basalt_deltas/click2",
+        "volume": 0.19,
+        "weight": 20
+      },
+      {
+        "name": "retrofuturenetherupdate:ambient/nether/basalt_deltas/click3",
+        "volume": 0.19,
+        "weight": 20
+      },
+      {
+        "name": "retrofuturenetherupdate:ambient/nether/basalt_deltas/click4",
+        "volume": 0.25,
+        "weight": 20
+      },
+      {
+        "name": "retrofuturenetherupdate:ambient/nether/basalt_deltas/click5",
+        "volume": 0.25,
+        "weight": 20
+      },
+      {
+        "name": "retrofuturenetherupdate:ambient/nether/basalt_deltas/click6",
+        "volume": 0.01,
+        "weight": 20
+      },
+      {
+        "name": "retrofuturenetherupdate:ambient/nether/basalt_deltas/click7",
+        "volume": 0.01,
+        "weight": 25
+      },
+      {
+        "name": "retrofuturenetherupdate:ambient/nether/basalt_deltas/click8",
+        "volume": 0.01,
+        "weight": 25
+      },
+      {
+        "name": "retrofuturenetherupdate:ambient/nether/basalt_deltas/debris1",
+        "volume": 0.35,
+        "weight": 40
+      },
+      {
+        "name": "retrofuturenetherupdate:ambient/nether/basalt_deltas/debris2",
+        "volume": 0.35,
+        "weight": 40
+      },
+      {
+        "name": "retrofuturenetherupdate:ambient/nether/basalt_deltas/debris3",
+        "volume": 0.35,
+        "weight": 40
+      },
+      {
+        "name": "retrofuturenetherupdate:ambient/nether/basalt_deltas/heavy_click1",
+        "volume": 0.25,
+        "weight": 20
+      },
+      {
+        "name": "retrofuturenetherupdate:ambient/nether/basalt_deltas/heavy_click2",
+        "volume": 0.25,
+        "weight": 20
+      },
+      {
+        "name": "retrofuturenetherupdate:ambient/nether/basalt_deltas/long_debris1",
+        "volume": 0.35,
+        "weight": 40
+      },
+      {
+        "name": "retrofuturenetherupdate:ambient/nether/basalt_deltas/long_debris2",
+        "volume": 0.35,
+        "weight": 40
+      },
+      {
+        "name": "retrofuturenetherupdate:ambient/nether/basalt_deltas/plode1",
+        "volume": 0.5,
+        "weight": 10
+      },
+      {
+        "name": "retrofuturenetherupdate:ambient/nether/basalt_deltas/plode2",
+        "volume": 0.5,
+        "weight": 10
+      },
+      {
+        "name": "retrofuturenetherupdate:ambient/nether/basalt_deltas/plode3",
+        "volume": 0.5,
+        "weight": 10
+      },
+      {
+        "name": "retrofuturenetherupdate:ambient/nether/basalt_deltas/twist1",
+        "volume": 0.66
+      },
+      {
+        "name": "retrofuturenetherupdate:ambient/nether/basalt_deltas/twist2",
+        "volume": 0.66
+      },
+      {
+        "name": "retrofuturenetherupdate:ambient/nether/basalt_deltas/twist3",
+        "volume": 0.77
+      },
+      {
+        "name": "retrofuturenetherupdate:ambient/nether/basalt_deltas/twist4",
+        "volume": 0.66
+      },
+      {
+        "name": "retrofuturenetherupdate:ambient/nether/soulsand_valley/wind1",
+        "volume": 0.3,
+        "weight": 25
+      },
+      {
+        "name": "retrofuturenetherupdate:ambient/nether/soulsand_valley/wind2",
+        "volume": 0.25,
+        "weight": 25
+      },
+      {
+        "name": "retrofuturenetherupdate:ambient/nether/soulsand_valley/wind3",
+        "volume": 0.25,
+        "weight": 25
+      },
+      {
+        "name": "retrofuturenetherupdate:ambient/nether/soulsand_valley/wind4",
+        "volume": 0.3,
+        "weight": 25
+      }
+    ]
+  },
+  "music_disc.pigstep": {
+    "sounds": [
+      {
+        "name": "retrofuturenetherupdate:records/pigstep",
+        "stream": true
+      }
+    ]
+  },
+  "block.netherrack.break": {
+    "sounds": [
+      "retrofuturenetherupdate:block/netherrack/break1",
+      "retrofuturenetherupdate:block/netherrack/break2",
+      "retrofuturenetherupdate:block/netherrack/break3",
+      "retrofuturenetherupdate:block/netherrack/break4",
+      "retrofuturenetherupdate:block/netherrack/break5",
+      "retrofuturenetherupdate:block/netherrack/break6"
+    ],
+    "subtitle": "subtitles.block.generic.break"
+  },
+  "block.netherrack.step": {
+    "sounds": [
+      "retrofuturenetherupdate:block/netherrack/step1",
+      "retrofuturenetherupdate:block/netherrack/step2",
+      "retrofuturenetherupdate:block/netherrack/step3",
+      "retrofuturenetherupdate:block/netherrack/step4",
+      "retrofuturenetherupdate:block/netherrack/step5",
+      "retrofuturenetherupdate:block/netherrack/step6"
+    ],
+    "subtitle": "subtitles.block.generic.footsteps"
+  },
+  "block.netherrack.place": {
+    "sounds": [
+      "retrofuturenetherupdate:block/netherrack/break1",
+      "retrofuturenetherupdate:block/netherrack/break2",
+      "retrofuturenetherupdate:block/netherrack/break3",
+      "retrofuturenetherupdate:block/netherrack/break4",
+      "retrofuturenetherupdate:block/netherrack/break5",
+      "retrofuturenetherupdate:block/netherrack/break6"
+    ],
+    "subtitle": "subtitles.block.generic.place"
+  },
+  "block.netherrack.hit": {
+    "sounds": [
+      {
+        "name": "retrofuturenetherupdate:block/netherrack/step1",
+        "volume": 0.55
+      },
+      {
+        "name": "retrofuturenetherupdate:block/netherrack/step2",
+        "volume": 0.55
+      },
+      {
+        "name": "retrofuturenetherupdate:block/netherrack/step3",
+        "volume": 0.55
+      },
+      {
+        "name": "retrofuturenetherupdate:block/netherrack/step4",
+        "volume": 0.55
+      },
+      {
+        "name": "retrofuturenetherupdate:block/netherrack/step5",
+        "volume": 0.55
+      },
+      {
+        "name": "retrofuturenetherupdate:block/netherrack/step6",
+        "volume": 0.55
+      }
+    ],
+    "subtitle": "subtitles.block.generic.hit"
+  },
+  "block.netherrack.fall": {
+    "sounds": [
+      "retrofuturenetherupdate:block/netherrack/step1",
+      "retrofuturenetherupdate:block/netherrack/step2",
+      "retrofuturenetherupdate:block/netherrack/step3",
+      "retrofuturenetherupdate:block/netherrack/step4",
+      "retrofuturenetherupdate:block/netherrack/step5",
+      "retrofuturenetherupdate:block/netherrack/step6"
+    ]
+  },
+  "block.nether_ore.break": {
+    "sounds": [
+      "retrofuturenetherupdate:block/nether_ore/break1",
+      "retrofuturenetherupdate:block/nether_ore/break2",
+      "retrofuturenetherupdate:block/nether_ore/break3",
+      "retrofuturenetherupdate:block/nether_ore/break4"
+    ],
+    "subtitle": "subtitles.block.generic.break"
+  },
+  "block.nether_ore.step": {
+    "sounds": [
+      "retrofuturenetherupdate:block/nether_ore/step1",
+      "retrofuturenetherupdate:block/nether_ore/step2",
+      "retrofuturenetherupdate:block/nether_ore/step3",
+      "retrofuturenetherupdate:block/nether_ore/step4",
+      "retrofuturenetherupdate:block/nether_ore/step5"
+    ],
+    "subtitle": "subtitles.block.generic.footsteps"
+  },
+  "block.nether_ore.place": {
+    "sounds": [
+      "retrofuturenetherupdate:block/nether_ore/break1",
+      "retrofuturenetherupdate:block/nether_ore/break2",
+      "retrofuturenetherupdate:block/nether_ore/break3",
+      "retrofuturenetherupdate:block/nether_ore/break4"
+    ],
+    "subtitle": "subtitles.block.generic.place"
+  },
+  "block.nether_ore.hit": {
+    "sounds": [
+      "retrofuturenetherupdate:block/nether_ore/step1",
+      "retrofuturenetherupdate:block/nether_ore/step2",
+      "retrofuturenetherupdate:block/nether_ore/step3",
+      "retrofuturenetherupdate:block/nether_ore/step4",
+      "retrofuturenetherupdate:block/nether_ore/step5"
+    ],
+    "subtitle": "subtitles.block.generic.hit"
+  },
+  "block.nether_ore.fall": {
+    "sounds": [
+      "retrofuturenetherupdate:block/nether_ore/step1",
+      "retrofuturenetherupdate:block/nether_ore/step2",
+      "retrofuturenetherupdate:block/nether_ore/step3",
+      "retrofuturenetherupdate:block/nether_ore/step4",
+      "retrofuturenetherupdate:block/nether_ore/step5"
+    ]
+  },
+  "block.bone_block.break": {
+    "sounds": [
+      {
+        "name": "retrofuturenetherupdate:block/bone_block/break1",
+        "volume": 0.9
+      },
+      {
+        "name": "retrofuturenetherupdate:block/bone_block/break2",
+        "volume": 0.9
+      },
+      {
+        "name": "retrofuturenetherupdate:block/bone_block/break3",
+        "volume": 0.9
+      },
+      {
+        "name": "retrofuturenetherupdate:block/bone_block/break4",
+        "volume": 0.9
+      },
+      {
+        "name": "retrofuturenetherupdate:block/bone_block/break5",
+        "volume": 0.9
+      }
+    ],
+    "subtitle": "subtitles.block.generic.break"
+  },
+  "block.bone_block.step": {
+    "sounds": [
+      "retrofuturenetherupdate:block/bone_block/step1",
+      "retrofuturenetherupdate:block/bone_block/step2",
+      "retrofuturenetherupdate:block/bone_block/step3",
+      "retrofuturenetherupdate:block/bone_block/step4",
+      "retrofuturenetherupdate:block/bone_block/step5"
+    ],
+    "subtitle": "subtitles.block.generic.footsteps"
+  },
+  "block.bone_block.place": {
+    "sounds": [
+      {
+        "name": "retrofuturenetherupdate:block/bone_block/break1",
+        "volume": 0.9
+      },
+      {
+        "name": "retrofuturenetherupdate:block/bone_block/break2",
+        "volume": 0.9
+      },
+      {
+        "name": "retrofuturenetherupdate:block/bone_block/break3",
+        "volume": 0.9
+      },
+      {
+        "name": "retrofuturenetherupdate:block/bone_block/break4",
+        "volume": 0.9
+      },
+      {
+        "name": "retrofuturenetherupdate:block/bone_block/break5",
+        "volume": 0.9
+      }
+    ],
+    "subtitle": "subtitles.block.generic.place"
+  },
+  "block.bone_block.hit": {
+    "sounds": [
+      "retrofuturenetherupdate:block/bone_block/step1",
+      "retrofuturenetherupdate:block/bone_block/step2",
+      "retrofuturenetherupdate:block/bone_block/step3",
+      "retrofuturenetherupdate:block/bone_block/step4",
+      "retrofuturenetherupdate:block/bone_block/step5"
+    ],
+    "subtitle": "subtitles.block.generic.hit"
+  },
+  "block.bone_block.fall": {
+    "sounds": [
+      "retrofuturenetherupdate:block/bone_block/step1",
+      "retrofuturenetherupdate:block/bone_block/step2",
+      "retrofuturenetherupdate:block/bone_block/step3",
+      "retrofuturenetherupdate:block/bone_block/step4",
+      "retrofuturenetherupdate:block/bone_block/step5"
+    ]
+  },
+  "block.soul_sand.break": {
+    "sounds": [
+      "retrofuturenetherupdate:block/soul_sand/break1",
+      "retrofuturenetherupdate:block/soul_sand/break2",
+      "retrofuturenetherupdate:block/soul_sand/break3",
+      "retrofuturenetherupdate:block/soul_sand/break4",
+      "retrofuturenetherupdate:block/soul_sand/break5",
+      "retrofuturenetherupdate:block/soul_sand/break6",
+      "retrofuturenetherupdate:block/soul_sand/break7",
+      "retrofuturenetherupdate:block/soul_sand/break8",
+      "retrofuturenetherupdate:block/soul_sand/break9"
+    ],
+    "subtitle": "subtitles.block.generic.break"
+  },
+  "block.soul_sand.step": {
+    "sounds": [
+      "retrofuturenetherupdate:block/soul_sand/step1",
+      "retrofuturenetherupdate:block/soul_sand/step2",
+      "retrofuturenetherupdate:block/soul_sand/step3",
+      "retrofuturenetherupdate:block/soul_sand/step4",
+      "retrofuturenetherupdate:block/soul_sand/step5"
+    ],
+    "subtitle": "subtitles.block.generic.footsteps"
+  },
+  "block.soul_sand.place": {
+    "sounds": [
+      "retrofuturenetherupdate:block/soul_sand/break1",
+      "retrofuturenetherupdate:block/soul_sand/break2",
+      "retrofuturenetherupdate:block/soul_sand/break3",
+      "retrofuturenetherupdate:block/soul_sand/break4",
+      "retrofuturenetherupdate:block/soul_sand/break5",
+      "retrofuturenetherupdate:block/soul_sand/break6",
+      "retrofuturenetherupdate:block/soul_sand/break7",
+      "retrofuturenetherupdate:block/soul_sand/break8",
+      "retrofuturenetherupdate:block/soul_sand/break9"
+    ],
+    "subtitle": "subtitles.block.generic.place"
+  },
+  "block.soul_sand.hit": {
+    "sounds": [
+      {
+        "name": "retrofuturenetherupdate:block/soul_sand/step1",
+        "volume": 0.55
+      },
+      {
+        "name": "retrofuturenetherupdate:block/soul_sand/step2",
+        "volume": 0.55
+      },
+      {
+        "name": "retrofuturenetherupdate:block/soul_sand/step3",
+        "volume": 0.55
+      },
+      {
+        "name": "retrofuturenetherupdate:block/soul_sand/step4",
+        "volume": 0.55
+      },
+      {
+        "name": "retrofuturenetherupdate:block/soul_sand/step5",
+        "volume": 0.55
+      }
+    ],
+    "subtitle": "subtitles.block.generic.hit"
+  },
+  "block.soul_sand.fall": {
+    "sounds": [
+      "retrofuturenetherupdate:block/soul_sand/step1",
+      "retrofuturenetherupdate:block/soul_sand/step2",
+      "retrofuturenetherupdate:block/soul_sand/step3",
+      "retrofuturenetherupdate:block/soul_sand/step4",
+      "retrofuturenetherupdate:block/soul_sand/step5"
+    ]
+  },
+  "block.nether_wart.break": {
+    "sounds": [
+      {
+        "name": "retrofuturecore:shared/item/plant/netherwart1",
+        "pitch": 0.9,
+        "volume": 0.9
+      },
+      {
+        "name": "retrofuturecore:shared/item/plant/netherwart2",
+        "pitch": 0.9,
+        "volume": 0.9
+      },
+      {
+        "name": "retrofuturecore:shared/item/plant/netherwart3",
+        "pitch": 0.9,
+        "volume": 0.9
+      },
+      {
+        "name": "retrofuturecore:shared/item/plant/netherwart4",
+        "pitch": 0.9,
+        "volume": 0.9
+      },
+      {
+        "name": "retrofuturecore:shared/item/plant/netherwart5",
+        "pitch": 0.9,
+        "volume": 0.9
+      },
+      {
+        "name": "retrofuturecore:shared/item/plant/netherwart6",
+        "pitch": 0.9,
+        "volume": 0.9
+      }
+    ],
+    "subtitle": "subtitles.block.generic.break"
+  },
+  "item.nether_wart.plant": {
+    "sounds": [
+      {
+        "name": "retrofuturecore:shared/item/plant/netherwart1",
+        "volume": 0.9
+      },
+      {
+        "name": "retrofuturecore:shared/item/plant/netherwart1",
+        "pitch": 1.12,
+        "volume": 0.9
+      },
+      {
+        "name": "retrofuturecore:shared/item/plant/netherwart2",
+        "volume": 0.9
+      },
+      {
+        "name": "retrofuturecore:shared/item/plant/netherwart2",
+        "pitch": 1.12,
+        "volume": 0.9
+      },
+      {
+        "name": "retrofuturecore:shared/item/plant/netherwart3",
+        "volume": 0.9
+      },
+      {
+        "name": "retrofuturecore:shared/item/plant/netherwart3",
+        "pitch": 1.12,
+        "volume": 0.9
+      },
+      {
+        "name": "retrofuturecore:shared/item/plant/netherwart4",
+        "volume": 0.9
+      },
+      {
+        "name": "retrofuturecore:shared/item/plant/netherwart4",
+        "pitch": 1.12,
+        "volume": 0.9
+      },
+      {
+        "name": "retrofuturecore:shared/item/plant/netherwart5",
+        "volume": 0.9
+      },
+      {
+        "name": "retrofuturecore:shared/item/plant/netherwart5",
+        "pitch": 1.12,
+        "volume": 0.9
+      },
+      {
+        "name": "retrofuturecore:shared/item/plant/netherwart6",
+        "volume": 0.9
+      },
+      {
+        "name": "retrofuturecore:shared/item/plant/netherwart6",
+        "pitch": 1.12,
+        "volume": 0.9
+      }
+    ],
+    "subtitle": "subtitles.block.generic.place"
+  },
+  "block.vine.step": {
+    "sounds": [
+      "retrofuturecore:shared/block/vine/climb1",
+      "retrofuturecore:shared/block/vine/climb2",
+      "retrofuturecore:shared/block/vine/climb3",
+      "retrofuturecore:shared/block/vine/climb4",
+      "retrofuturecore:shared/block/vine/climb5"
+    ],
+    "subtitle": "subtitles.block.generic.footsteps"
+  },
+  "entity.parrot.imitate.hoglin": {
+    "sounds": [
+      {
+        "name": "retrofuturenetherupdate:entity.hoglin.ambient",
+        "pitch": 1.9,
+        "type": "event",
+        "volume": 0.6
+      }
+    ],
+    "subtitle": "subtitles.retrofuturenetherupdate.entity.parrot.imitate.hoglin"
+  },
+  "entity.parrot.imitate.piglin": {
+    "sounds": [
+      {
+        "name": "retrofuturenetherupdate:entity.piglin.ambient",
+        "pitch": 1.8,
+        "type": "event",
+        "volume": 0.6
+      }
+    ],
+    "subtitle": "subtitles.retrofuturenetherupdate.entity.parrot.imitate.piglin"
+  },
+  "entity.parrot.imitate.piglin_brute": {
+    "sounds": [
+      {
+        "name": "retrofuturenetherupdate:entity.piglin_brute.ambient",
+        "pitch": 1.8,
+        "type": "event",
+        "volume": 0.6
+      }
+    ],
+    "subtitle": "subtitles.retrofuturenetherupdate.entity.parrot.imitate.piglin_brute"
+  },
+  "entity.parrot.imitate.zoglin": {
+    "sounds": [
+      {
+        "name": "retrofuturenetherupdate:entity.zoglin.ambient",
+        "pitch": 1.9,
+        "type": "event",
+        "volume": 0.6
+      }
+    ],
+    "subtitle": "subtitles.retrofuturenetherupdate.entity.parrot.imitate.zoglin"
+  },
+  "entity.snow_golem.shear": {
+    "sounds": [
+      "minecraft:mob/sheep/shear"
+    ],
+    "subtitle": "subtitles.item.shears.shear"
+  }
+}

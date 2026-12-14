@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "potent_sulfur_state=dry": {
+      "model": "retrofuturegamedrops:potent_sulfur"
+    },
+    "potent_sulfur_state=wet": {
+      "model": "retrofuturegamedrops:potent_sulfur"
+    },
+    "potent_sulfur_state=dormant": {
+      "model": "retrofuturegamedrops:potent_sulfur"
+    },
+    "potent_sulfur_state=erupting": {
+      "model": "retrofuturegamedrops:potent_sulfur"
+    },
+    "potent_sulfur_state=continuous": {
+      "model": "retrofuturegamedrops:potent_sulfur"
+    }
+  }
+}

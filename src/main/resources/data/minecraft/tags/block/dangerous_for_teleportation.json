@@ -1,0 +1,23 @@
+{
+  "values": [
+    "minecraft:cactus",
+    "minecraft:fire",
+    "minecraft:magma",
+    {
+      "id": "retrofuturenetherupdate:soul_campfire",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:soul_campfire",
+      "required": false
+    },
+    {
+      "id": "retrofuturevillageandpillage:wither_rose",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:wither_rose",
+      "required": false
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+{
+  "parent": "retrofuturetrickytrials:block/template_leaf_litter_1",
+  "textures": {
+    "texture": "retrofuturetrickytrials:block/leaf_litter"
+  }
+}

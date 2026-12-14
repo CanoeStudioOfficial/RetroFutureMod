@@ -1,0 +1,6 @@
+{
+  "parent": "block/leaves",
+  "textures": {
+    "all": "retrofuturetrickytrials:block/pale_oak_leaves"
+  }
+}

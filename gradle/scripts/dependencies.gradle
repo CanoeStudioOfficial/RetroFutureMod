@@ -1,0 +1,115 @@
+apply from: 'gradle/scripts/helpers.gradle'
+
+repositories {
+    // Other repositories described by default:
+    // CleanroomMC: https://maven.cleanroommc.com
+    exclusiveContent {
+        forRepository {
+            maven {
+                name 'CleanroomMC CurseMaven'
+                url 'https://cursemaven.com/'
+            }
+        }
+        filter {
+            includeGroup 'curse.maven'
+        }
+    }
+    exclusiveContent {
+        forRepository {
+            maven {
+                name 'Modrinth'
+                url 'https://api.modrinth.com/maven'
+            }
+        }
+        filter {
+            includeGroup 'maven.modrinth'
+        }
+    }
+    maven {
+        name 'BlameJared'
+        url 'https://maven.blamejared.com/'
+    }
+    mavenLocal() // Must be last for caching to work
+}
+
+configurations {
+    shade
+    implementation.extendsFrom(shade)
+}
+
+// CurseForge file ids for the whole family, kept in one place.
+def curseDependencies = [
+        fluidlogged  : 'curse.maven:fluidlogged-api-485654:8445863',
+        rtgu         : 'curse.maven:rtgu-648514:4696300',
+        cubicChunks  : 'curse.maven:cubicchunks-292243:9027901',
+        netherApi    : 'curse.maven:nether-api-1306115:9271331',
+        dynamicTrees : 'curse.maven:dynamic-trees-252818:3812473',
+        extraGolems  : 'curse.maven:extra-golems-233300:2887694'
+]
+
+dependencies {
+    // Include StripLatestForgeRequirements by default for the dev env, saves everyone a hassle
+    runtimeOnly 'com.cleanroommc:strip-latest-forge-requirements:1.0'
+    // Include OSXNarratorBlocker by default for the dev env, for M1+ Macs
+    runtimeOnly 'com.cleanroommc:osxnarratorblocker:1.0'
+
+    // Fluidlogged API: compile and dev runtime dependency for the waterlogging code.
+    // Pass -PdisableFluidlogged=true to test RetroFutureCore's built-in waterlogging instead.
+    def useFluidlogged = !project.hasProperty('disableFluidlogged')
+            || project.property('disableFluidlogged').toString() != 'true'
+    if (useFluidlogged) {
+        implementation rfg.deobf(curseDependencies.fluidlogged)
+    }
+
+    // Everything else is present only at compile time; the real mod supplies it at runtime.
+    compileOnly rfg.deobf(curseDependencies.rtgu)
+    compileOnly rfg.deobf(curseDependencies.dynamicTrees)
+    compileOnly rfg.deobf(curseDependencies.cubicChunks)
+    // Nether API ships deobfuscated artifacts.
+    compileOnly curseDependencies.netherApi
+    // Extra Golems (CurseForge 233300): for compat/ExtraGolems*, which registers only when it is installed.
+    compileOnly rfg.deobf(curseDependencies.extraGolems)
+    // Hwyla 1.8.26 (CurseForge 253449, file 2568751): for compat/HwylaNames, which Hwyla loads by IMC.
+    compileOnly rfg.deobf('curse.maven:hwyla-253449:2568751')
+
+    // CraftTweaker 4.1.20, compile only for compat/crafttweaker.
+    compileOnly 'CraftTweaker2:CraftTweaker2-MC1120-Main:1.12-4.1.20.718'
+    compileOnly 'CraftTweaker2:CraftTweaker2-API:4.1.20.718'
+    compileOnly 'CraftTweaker2:ZenScript:4.1.20.718'
+
+    compileOnly 'mezz.jei:jei_1.12.2:4.16.1.302:api'
+
+    // Xaero's Minimap / XaeroLib / Xaero's World Map: compile and dev runtime, for the map compat code.
+    implementation rfg.deobf('curse.maven:xaeros-minimap-263420:9067150')
+    implementation rfg.deobf('curse.maven:xaerolib-1417462:8849823')
+    implementation rfg.deobf('curse.maven:xaeros-world-map-317780:9067249')
+}
+
+// Celeritas 2.5.0-dev (not on any maven; a local jar, -PceleritasJar=<path>): compile only, for
+// compat/client/CeleritasVideoPage, the one class that links against it. Without the jar the class is left out.
+def celeritasJar = file(project.findProperty('celeritasJar') ?: 'E:/MincraftModding/ThirdParty/Celeritas/01-celeritas-forge-mc12.2-2.5.0-dev.jar')
+if (celeritasJar.isFile()) {
+    dependencies {
+        compileOnly files(celeritasJar)
+    }
+} else {
+    sourceSets.main.java.exclude 'com/canoestudio/retrofuturecore/compat/client/CeleritasVideoPage.java'
+}
+
+// Need reobfJar to use uber jars, so dependencies that are shaded in are present
+// Only redirect reobfJar through shadowJar when there's actually something to shade
+if (!configurations.shade.dependencies.empty) {
+    tasks.named('reobfJar').configure {
+        inputJar.set(tasks.named('shadowJar').flatMap({ it.archiveFile }))
+    }
+}
+
+// By default, it will use a "uberdev" suffix, and only pack shade configuration dependencies
+// Uberdev: dev jar w/ dependencies, NOT a reobfuscated artifact!
+// The end result (reobfJar) will have a non-suffixed name, as unlike normal shading envs, reobfJar is the end task
+tasks.shadowJar {
+    // Shadow wires shadowJar into the assemble task, so it runs even when nothing is shaded
+    enabled = !project.configurations.shade.dependencies.empty
+    archiveClassifier = 'uberdev'
+    configurations = [ project.configurations.shade ]
+}

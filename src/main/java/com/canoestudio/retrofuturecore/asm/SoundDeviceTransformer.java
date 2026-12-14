@@ -1,0 +1,38 @@
+package com.canoestudio.retrofuturecore.asm;
+
+import net.minecraft.launchwrapper.IClassTransformer;
+import org.objectweb.asm.Opcodes;
+import org.objectweb.asm.tree.ClassNode;
+import org.objectweb.asm.tree.MethodInsnNode;
+import org.objectweb.asm.tree.MethodNode;
+
+import java.util.List;
+
+public final class SoundDeviceTransformer implements IClassTransformer {
+
+    static final String PATCH = "P52";
+    private static final String WHAT = "sound device and HRTF (LibraryLWJGLOpenAL.init)";
+
+    @Override
+    public byte[] transform(String name, String transformedName, byte[] basicClass) {
+        if (!"paulscode.sound.libraries.LibraryLWJGLOpenAL".equals(transformedName) || basicClass == null) {
+            return basicClass;
+        }
+        ClassNode node = Asm.read(basicClass);
+        MethodNode m = Asm.method(node, "init", "init", "()V");
+        if (m == null) {
+            Asm.skipped(PATCH, WHAT, "method not found");
+            return basicClass;
+        }
+        // Any owner: LWJGL 2's org/lwjgl/openal/AL, or lwjglx's where Cleanroom has already moved the reference.
+        List<MethodInsnNode> calls = Asm.calls(m, Opcodes.INVOKESTATIC, null, "create", "create", "()V");
+        if (calls.size() != 1 || !calls.get(0).owner.endsWith("/openal/AL")) {
+            Asm.skipped(PATCH, WHAT, calls.size() + " AL.create() calls");
+            return basicClass;
+        }
+        m.instructions.set(calls.get(0), new MethodInsnNode(Opcodes.INVOKESTATIC,
+                "com/canoestudio/retrofuturecore/presentation/client/SoundDevices", "createAL", "()V", false));
+        Asm.applied(PATCH, WHAT);
+        return Asm.write(node);
+    }
+}

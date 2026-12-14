@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "minecraft:paper"
+    },
+    {
+      "item": "minecraft:skull",
+      "data": 4
+    }
+  ],
+  "result": {
+    "item": "retrofuturevillageandpillage:creeper_banner_pattern",
+    "count": 1
+  }
+}

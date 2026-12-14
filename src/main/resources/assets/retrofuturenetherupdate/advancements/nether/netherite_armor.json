@@ -1,0 +1,42 @@
+{
+  "display": {
+    "icon": {
+      "item": "retrofuturenetherupdate:netherite_chestplate"
+    },
+    "title": {
+      "translate": "advancements.nether.netherite_armor.title"
+    },
+    "description": {
+      "translate": "advancements.nether.netherite_armor.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "netherite_armor": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "item": "retrofuturenetherupdate:netherite_helmet"
+          },
+          {
+            "item": "retrofuturenetherupdate:netherite_chestplate"
+          },
+          {
+            "item": "retrofuturenetherupdate:netherite_leggings"
+          },
+          {
+            "item": "retrofuturenetherupdate:netherite_boots"
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "experience": 100
+  },
+  "parent": "retrofuturenetherupdate:nether/obtain_ancient_debris"
+}

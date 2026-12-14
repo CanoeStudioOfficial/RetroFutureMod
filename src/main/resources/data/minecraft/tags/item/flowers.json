@@ -1,0 +1,34 @@
+{
+  "values": [
+    "#minecraft:small_flowers",
+    "minecraft:double_plant@0",
+    "minecraft:double_plant@1",
+    "minecraft:double_plant@5",
+    "minecraft:double_plant@4",
+    {
+      "id": "retrofuturelushcave:flowering_azalea_leaves",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:flowering_azalea_leaves",
+      "required": false
+    },
+    {
+      "id": "retrofuturetrailsandtales:cherry_leaves",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:cherry_leaves",
+      "required": false
+    },
+    "minecraft:chorus_flower",
+    {
+      "id": "retrofuturetrickytrials:cactus_flower",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:cactus_flower",
+      "required": false
+    }
+  ]
+}

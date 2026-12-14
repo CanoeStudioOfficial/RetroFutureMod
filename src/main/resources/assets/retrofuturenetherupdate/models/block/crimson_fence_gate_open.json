@@ -1,0 +1,6 @@
+{
+  "parent": "retrofuturenetherupdate:block/template_fence_gate_open",
+  "textures": {
+    "texture": "retrofuturenetherupdate:block/crimson_planks"
+  }
+}

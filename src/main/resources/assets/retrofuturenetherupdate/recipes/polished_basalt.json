@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "SS",
+    "SS"
+  ],
+  "key": {
+    "S": {
+      "item": "retrofuturenetherupdate:basalt"
+    }
+  },
+  "result": {
+    "item": "retrofuturenetherupdate:polished_basalt",
+    "count": 4
+  },
+  "conditions": [
+    {
+      "type": "retrofuturenetherupdate:items",
+      "items": [
+        "retrofuturenetherupdate:basalt",
+        "retrofuturenetherupdate:polished_basalt"
+      ]
+    }
+  ]
+}

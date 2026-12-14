@@ -1,0 +1,31 @@
+package com.canoestudio.retrofuturecore.asm;
+
+import net.minecraft.launchwrapper.IClassTransformer;
+import org.objectweb.asm.Opcodes;
+import org.objectweb.asm.tree.ClassNode;
+import org.objectweb.asm.tree.MethodInsnNode;
+import org.objectweb.asm.tree.MethodNode;
+
+public final class ModListLogoTransformer implements IClassTransformer {
+
+    static final String PATCH = "P45";
+    private static final String WHAT = "mod list logo color (GuiModList.Info.drawHeader)";
+    private static final String TARGET = "net.minecraftforge.fml.client.GuiModList$Info";
+
+    @Override
+    public byte[] transform(String name, String transformedName, byte[] basicClass) {
+        if (!TARGET.equals(transformedName) || basicClass == null) {
+            return basicClass;
+        }
+        ClassNode node = Asm.read(basicClass);
+        MethodNode m = Asm.method(node, "drawHeader", "drawHeader", "(IILnet/minecraft/client/renderer/Tessellator;)V");
+        if (m == null) {
+            Asm.skipped(PATCH, WHAT, "method not found");
+            return basicClass;
+        }
+        m.instructions.insert(new MethodInsnNode(Opcodes.INVOKESTATIC,
+                "com/canoestudio/retrofuturecore/presentation/client/PresentationHooks", "modListHeader", "()V", false));
+        Asm.applied(PATCH, WHAT);
+        return Asm.write(node);
+    }
+}

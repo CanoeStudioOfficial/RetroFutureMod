@@ -1,0 +1,66 @@
+{
+  "values": [
+    "minecraft:fence",
+    "minecraft:acacia_fence",
+    "minecraft:dark_oak_fence",
+    {
+      "id": "retrofuturetrickytrials:pale_oak_fence",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:pale_oak_fence",
+      "required": false
+    },
+    "minecraft:spruce_fence",
+    "minecraft:birch_fence",
+    "minecraft:jungle_fence",
+    {
+      "id": "retrofuturenetherupdate:crimson_fence",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:crimson_fence",
+      "required": false
+    },
+    {
+      "id": "retrofuturenetherupdate:warped_fence",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:warped_fence",
+      "required": false
+    },
+    {
+      "id": "retrofuturethewildupdate:mangrove_fence",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:mangrove_fence",
+      "required": false
+    },
+    {
+      "id": "retrofuturetrailsandtales:bamboo_fence",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:bamboo_fence",
+      "required": false
+    },
+    {
+      "id": "retrofuturetrailsandtales:cherry_fence",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:cherry_fence",
+      "required": false
+    },
+    {
+      "id": "retrofuturegamedrops:poplar_fence",
+      "required": false
+    },
+    {
+      "id": "retrofuturecore:poplar_fence",
+      "required": false
+    }
+  ]
+}

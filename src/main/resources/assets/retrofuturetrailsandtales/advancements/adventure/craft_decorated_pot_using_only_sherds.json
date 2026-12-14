@@ -1,0 +1,21 @@
+{
+  "parent": "retrofuturetrailsandtales:adventure/salvage_sherd",
+  "display": {
+    "icon": {
+      "item": "retrofuturetrailsandtales:decorated_pot",
+      "nbt": "{BlockEntityTag:{sherds:[\"minecraft:brick\",\"retrofuturetrailsandtales:heart_pottery_sherd\",\"minecraft:brick\",\"retrofuturetrailsandtales:explorer_pottery_sherd\"]}}"
+    },
+    "title": {
+      "translate": "advancements.retrofuturetrailsandtales.adventure.craft_decorated_pot_using_only_sherds.title"
+    },
+    "description": {
+      "translate": "advancements.retrofuturetrailsandtales.adventure.craft_decorated_pot_using_only_sherds.description"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "pot_crafted_using_only_sherds": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

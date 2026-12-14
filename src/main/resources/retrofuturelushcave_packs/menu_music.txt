@@ -1,0 +1,5 @@
+retrofuturelushcave:music/game/infinite_amethyst 1
+retrofuturelushcave:music/game/left_to_bloom 1
+retrofuturelushcave:music/game/one_more_day 1
+retrofuturelushcave:music/game/stand_tall 1
+retrofuturelushcave:music/game/wending 1

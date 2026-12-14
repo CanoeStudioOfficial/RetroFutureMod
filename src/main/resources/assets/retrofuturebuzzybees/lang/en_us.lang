@@ -1,0 +1,130 @@
+
+config.retrofuturebuzzybees.honey=Honey
+config.retrofuturebuzzybees.honey.tooltip=Honey bottles, honeycomb, honey blocks and honeycomb blocks.
+config.retrofuturebuzzybees.honey.enabled=Enabled
+config.retrofuturebuzzybees.honey.enabled.tooltip=Honey bottles, honeycomb, honey blocks and honeycomb blocks. Off, nothing is registered.
+config.retrofuturebuzzybees.bees=Bees
+config.retrofuturebuzzybees.bees.tooltip=Bees, bee nests and beehives.
+config.retrofuturebuzzybees.bees.enabled=Enabled
+config.retrofuturebuzzybees.bees.enabled.tooltip=Bees, bee nests and beehives. Off, nothing is registered.
+config.retrofuturebuzzybees.nests=Nest Generation
+config.retrofuturebuzzybees.nests.tooltip=Bee nests generating on trees and growing with saplings near flowers.
+config.retrofuturebuzzybees.nests.enabled=Enabled
+config.retrofuturebuzzybees.nests.enabled.tooltip=Bee nests generate on oak and birch trees in newly generated chunks, and sometimes grow with saplings near flowers.
+config.retrofuturebuzzybees.nests.moddedBiomes=Nests in Other Mods' Biomes
+config.retrofuturebuzzybees.nests.moddedBiomes.tooltip=Other mods' biomes get nests too, by their Forge biome types: plains like plains (5%% of trees), broadleaf forests like forests (0.2%%).
+config.retrofuturebuzzybees.golems=Iron Golems
+config.retrofuturebuzzybees.golems.tooltip=Iron golems cracking as they are hurt, and repairing them with iron ingots.
+config.retrofuturebuzzybees.golems.enabled=Enabled
+config.retrofuturebuzzybees.golems.enabled.tooltip=Iron golems show cracks as they lose health and can be repaired with iron ingots.
+config.retrofuturebuzzybees.tweaks=Other 1.15 Changes
+config.retrofuturebuzzybees.tweaks.tooltip=1.15's smaller changes, each with its own switch.
+config.retrofuturebuzzybees.tweaks.enabled=Enabled
+config.retrofuturebuzzybees.tweaks.enabled.tooltip=1.15's smaller changes. Off, none of them apply, whatever their own switches say.
+config.retrofuturebuzzybees.compat=Compatibility
+config.retrofuturebuzzybees.compat.tooltip=Worlds and blocks from other mods that add the same things.
+config.retrofuturebuzzybees.compat.convertRemoved=Convert Removed Mod's Content
+config.retrofuturebuzzybees.compat.convertRemoved.tooltip=Convert blocks, items and bees left behind by another mod that added them, when that mod is removed from a world.
+config.retrofuturebuzzybees.compat.duplicates=Duplicate Blocks
+config.retrofuturebuzzybees.compat.duplicates.tooltip=When another installed mod adds the same blocks and items: OURS hides theirs, THEIRS hides ours, BOTH hides nothing.
+
+# --- honey ---
+advancements.retrofuturebuzzybees.honey_block_slide.description=Jump into a Honey Block to break your fall
+advancements.retrofuturebuzzybees.honey_block_slide.title=Sticky Situation
+item.retrofuturebuzzybees.honey_bottle.name=Honey Bottle
+item.retrofuturebuzzybees.honeycomb.name=Honeycomb
+tile.retrofuturebuzzybees.honey_block.name=Honey Block
+tile.retrofuturebuzzybees.honeycomb_block.name=Honeycomb Block
+subtitles.retrofuturebuzzybees.block.honey_block.slide=Sliding down a honey block
+subtitles.retrofuturebuzzybees.item.honey_bottle.drink=Gulping
+
+# --- bees ---
+advancements.retrofuturebuzzybees.safely_harvest_honey.description=Use a Campfire to collect Honey from a Beehive using a Bottle without aggravating the bees
+advancements.retrofuturebuzzybees.safely_harvest_honey.title=Bee Our Guest
+advancements.retrofuturebuzzybees.silk_touch_nest.description=Move a Bee Nest, with 3 bees inside, using Silk Touch
+advancements.retrofuturebuzzybees.silk_touch_nest.title=Total Beelocation
+death.attack.retrofuturebuzzybees.sting.player=%1$s was stung to death by %2$s
+death.attack.retrofuturebuzzybees.sting=%1$s was stung to death
+entity.retrofuturebuzzybees.bee.name=Bee
+tile.retrofuturebuzzybees.bee_nest.name=Bee Nest
+tile.retrofuturebuzzybees.beehive.name=Beehive
+subtitles.retrofuturebuzzybees.block.beehive.drip=Honey drips
+subtitles.retrofuturebuzzybees.block.beehive.enter=Bee enters hive
+subtitles.retrofuturebuzzybees.block.beehive.exit=Bee leaves hive
+subtitles.retrofuturebuzzybees.block.beehive.shear=Shears scrape
+subtitles.retrofuturebuzzybees.block.beehive.work=Bees work
+subtitles.retrofuturebuzzybees.entity.bee.death=Bee dies
+subtitles.retrofuturebuzzybees.entity.bee.hurt=Bee hurts
+subtitles.retrofuturebuzzybees.entity.bee.loop=Bee buzzes
+subtitles.retrofuturebuzzybees.entity.bee.loop_aggressive=Bee buzzes angrily
+subtitles.retrofuturebuzzybees.entity.bee.pollinate=Bee buzzes happily
+subtitles.retrofuturebuzzybees.entity.bee.sting=Bee stings
+tooltip.retrofuturebuzzybees.beehive.bees=Bees: %s / %s
+tooltip.retrofuturebuzzybees.beehive.honey=Honey: %s / %s
+
+# --- golems ---
+subtitles.retrofuturebuzzybees.entity.iron_golem.damage=Iron Golem breaks
+subtitles.retrofuturebuzzybees.entity.iron_golem.repair=Iron Golem repaired
+
+# --- campfire ---
+config.retrofuturebuzzybees.campfire=Campfire
+config.retrofuturebuzzybees.campfire.tooltip=The campfire, when Village & Pillage Backport is not installed.
+config.retrofuturebuzzybees.campfire.cookTime=Cooking Time
+config.retrofuturebuzzybees.campfire.cookTime.tooltip=How long one item takes to cook, in ticks. 1.14's is 600 (30 seconds), three times a furnace.
+config.retrofuturebuzzybees.campfire.extraFoods=Extra Foods
+config.retrofuturebuzzybees.campfire.extraFoods.tooltip=What the campfire cooks. By default: every furnace recipe whose input and output are both food, which is 1.14's own list (raw meat, raw fish, potatoes) plus any mod's raw foods. Add an item the default leaves out as 'modid:item' (cooked as the furnace would) or 'modid:item=modid:result' (cooked into that). Add ':meta' after either to pick one variant, e.g. 'minecraft:fish:1=minecraft:cooked_fish:1'.
+config.retrofuturebuzzybees.campfire.excludedFoods=Excluded Foods
+config.retrofuturebuzzybees.campfire.excludedFoods.tooltip=Items the campfire refuses, even though the rule above would cook them, as 'modid:item' or 'modid:item:meta'.
+
+# --- tweaks ---
+config.retrofuturebuzzybees.tweaks.endStoneBricks=End Stone Bricks Hardness
+config.retrofuturebuzzybees.tweaks.endStoneBricks.tooltip=End stone bricks take as long to mine as stone (hardness 3) and resist explosions like it (9).
+config.retrofuturebuzzybees.tweaks.boatFuel=Boats as Fuel
+config.retrofuturebuzzybees.tweaks.boatFuel.tooltip=A boat burns long enough to smelt 6 items.
+config.retrofuturebuzzybees.tweaks.spongeDries=Sponges Dry in the Nether
+config.retrofuturebuzzybees.tweaks.spongeDries.tooltip=A wet sponge placed in the Nether dries at once.
+config.retrofuturebuzzybees.tweaks.railFacing=Rails Face the Player
+config.retrofuturebuzzybees.tweaks.railFacing.tooltip=A rail with nothing to connect to is placed along the way you are facing.
+config.retrofuturebuzzybees.tweaks.fernSeeds=Large Ferns Drop Seeds
+config.retrofuturebuzzybees.tweaks.fernSeeds.tooltip=Large ferns drop wheat seeds like tall grass.
+config.retrofuturebuzzybees.tweaks.spawnEggBabies=Spawn Eggs Make Baby Zombies
+config.retrofuturebuzzybees.tweaks.spawnEggBabies.tooltip=Using a spawn egg on an adult zombie, husk, zombie villager, zombie pigman or drowned of its kind spawns a baby.
+config.retrofuturebuzzybees.tweaks.babyAnimals=Babies in Animal Groups
+config.retrofuturebuzzybees.tweaks.babyAnimals.tooltip=Animals spawning in groups are sometimes babies: 5%% for cows, sheep, pigs, chickens and foxes, 10%% for wolves, horses and llamas.
+config.retrofuturebuzzybees.tweaks.parrotImitation=Parrots Imitate Fewer Mobs
+config.retrofuturebuzzybees.tweaks.parrotImitation.tooltip=Parrots no longer imitate endermen, polar bears, wolves or zombie pigmen.
+config.retrofuturebuzzybees.tweaks.creativeEating=Eat in Creative
+config.retrofuturebuzzybees.tweaks.creativeEating.tooltip=Food and cake can be eaten in Creative mode.
+config.retrofuturebuzzybees.tweaks.bedSpawn=Beds Set Spawn on Use
+config.retrofuturebuzzybees.tweaks.bedSpawn.tooltip=Using a bed sets your respawn point and says so, even when it is too early to sleep.
+config.retrofuturebuzzybees.tweaks.gameRules=1.15 Game Rules
+config.retrofuturebuzzybees.tweaks.gameRules.tooltip=Adds the game rules fallDamage, fireDamage, drowningDamage, doImmediateRespawn and doInsomnia.
+config.retrofuturebuzzybees.tweaks.dispensers=Dispenser Changes
+config.retrofuturebuzzybees.tweaks.dispensers.tooltip=Dispensers fill glass bottles from water, place armor stands and light campfires with fire charges.
+config.retrofuturebuzzybees.tweaks.bellRedstone=Bells Ring on Redstone
+config.retrofuturebuzzybees.tweaks.bellRedstone.tooltip=A bell rings when it is powered by redstone.
+config.retrofuturebuzzybees.tweaks.craftingShiftClick=Shift-Click into the Crafting Grid
+config.retrofuturebuzzybees.tweaks.craftingShiftClick.tooltip=At a crafting table, shift-clicking a stack in your inventory moves it into the crafting grid, and only to the other part of the inventory when the grid has no room.
+config.retrofuturebuzzybees.tweaks.elytraJump=Open Elytra While Rising
+config.retrofuturebuzzybees.tweaks.elytraJump.tooltip=Elytra can be opened right after a jump, while you are still rising.
+config.retrofuturebuzzybees.tweaks.dispensedFireworks=Dispensed Fireworks Fly Forward
+config.retrofuturebuzzybees.tweaks.dispensedFireworks.tooltip=A firework rocket fired from a dispenser flies straight the way the dispenser faces.
+config.retrofuturebuzzybees.tweaks.advancementBees=Bees in Husbandry Advancements
+config.retrofuturebuzzybees.tweaks.advancementBees.tooltip=Two by Two also needs bees bred, and A Balanced Diet also needs a honey bottle.
+config.retrofuturebuzzybees.tweaks.parrotsWhileRiding=Parrots Stay on Shoulders
+config.retrofuturebuzzybees.tweaks.parrotsWhileRiding.tooltip=Parrots stay on your shoulders while you ride a horse, boat, minecart or anything else.
+config.retrofuturebuzzybees.tweaks.xpWithLoot=Experience Drops With Loot
+config.retrofuturebuzzybees.tweaks.xpWithLoot.tooltip=A dying mob or player drops its experience at once, with its loot, instead of after the death animation.
+config.retrofuturebuzzybees.tweaks.hiddenEffects=Weaker Effects Wait
+config.retrofuturebuzzybees.tweaks.hiddenEffects.tooltip=A weaker effect is kept under a stronger one of the same kind and comes back when the stronger one runs out, so a beacon no longer wipes a potion's effect.
+config.retrofuturebuzzybees.tweaks.portalLinkHeight=Portals Link Above Y 128
+config.retrofuturebuzzybees.tweaks.portalLinkHeight.tooltip=An Overworld portal links to a portal in the top half of the Nether, above y 128, instead of building a new one.
+config.retrofuturebuzzybees.tweaks.lavaPathing=Mobs Avoid Lava
+config.retrofuturebuzzybees.tweaks.lavaPathing.tooltip=Mobs keep a block away from lava when they find a path, as they do from fire.
+config.retrofuturebuzzybees.tweaks.farmlandPistons=Farmland and Pistons
+config.retrofuturebuzzybees.tweaks.farmlandPistons.tooltip=A block a piston pushes over farmland no longer turns the farmland to dirt on its way.
+config.retrofuturebuzzybees.tweaks.hardcoreDeathScreen=Hardcore Death Screen
+config.retrofuturebuzzybees.tweaks.hardcoreDeathScreen.tooltip=Client: the Hardcore death screen offers Spectate World and Title Screen, which leaves the world, instead of Delete World or Leave Server.
+block.retrofuturebuzzybees.set_spawn=Respawn point set
+
+# Look and feel: 1.15's Accessibility options, window title and reworded vanilla text.

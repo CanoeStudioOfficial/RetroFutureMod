@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "half=bottom": {
+      "model": "retrofuturevillageandpillage:smooth_quartz_slab"
+    },
+    "half=top": {
+      "model": "retrofuturevillageandpillage:smooth_quartz_slab_top"
+    }
+  }
+}

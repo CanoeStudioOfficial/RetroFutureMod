@@ -1,0 +1,8 @@
+{
+  "parent": "block/inner_stairs",
+  "textures": {
+    "bottom": "retrofuturetrickytrials:block/pale_oak_planks",
+    "side": "retrofuturetrickytrials:block/pale_oak_planks",
+    "top": "retrofuturetrickytrials:block/pale_oak_planks"
+  }
+}

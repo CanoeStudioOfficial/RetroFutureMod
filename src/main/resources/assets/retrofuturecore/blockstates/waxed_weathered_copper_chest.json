@@ -1,0 +1,10 @@
+{
+ "variants": {
+  "normal": {
+   "model": "retrofuturecore:modern/weathered_copper_chest"
+  },
+  "inventory": {
+   "model": "retrofuturecore:modern/weathered_copper_chest"
+  }
+ }
+}

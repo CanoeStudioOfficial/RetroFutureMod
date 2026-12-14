@@ -1,0 +1,29 @@
+{
+  "display": {
+    "icon": {
+      "item": "minecraft:stone_axe"
+    },
+    "title": {
+      "translate": "advancements.retrofuturelushcave.wax_off.title"
+    },
+    "description": {
+      "translate": "advancements.retrofuturelushcave.wax_off.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "parent": "retrofuturelushcave:husbandry/wax_on",
+  "criteria": {
+    "code": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "conditions": [
+    {
+      "type": "minecraft:item_exists",
+      "item": "retrofuturelushcave:waxed_copper_block"
+    }
+  ]
+}

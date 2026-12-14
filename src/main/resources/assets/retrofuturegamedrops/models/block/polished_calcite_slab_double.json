@@ -1,0 +1,7 @@
+{
+  "parent": "block/cube_column",
+  "textures": {
+    "end": "retrofuturegamedrops:block/polished_calcite",
+    "side": "retrofuturegamedrops:block/polished_calcite_slab_side"
+  }
+}

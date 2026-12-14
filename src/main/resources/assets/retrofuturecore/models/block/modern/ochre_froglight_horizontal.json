@@ -1,0 +1,7 @@
+{
+ "parent": "retrofuturecore:block/modern/cube_column_horizontal",
+ "textures": {
+  "end": "retrofuturecore:blocks/modern/ochre_froglight_top",
+  "side": "retrofuturecore:blocks/modern/ochre_froglight_side"
+ }
+}

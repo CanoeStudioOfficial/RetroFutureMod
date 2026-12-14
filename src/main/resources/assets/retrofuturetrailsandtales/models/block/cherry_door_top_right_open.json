@@ -1,0 +1,7 @@
+{
+  "parent": "retrofuturetrailsandtales:block/door_top_right_open",
+  "textures": {
+    "bottom": "retrofuturetrailsandtales:block/cherry_door_bottom",
+    "top": "retrofuturetrailsandtales:block/cherry_door_top"
+  }
+}

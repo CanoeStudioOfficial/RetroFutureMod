@@ -1,0 +1,7 @@
+{
+  "conditions": {
+    "crossbow": "com.canoestudio.retrofuturevillageandpillage.crossbow.CrossbowCondition",
+    "bamboo": "com.canoestudio.retrofuturevillageandpillage.bamboo.BambooCondition",
+    "building": "com.canoestudio.retrofuturevillageandpillage.building.BuildingCondition"
+  }
+}

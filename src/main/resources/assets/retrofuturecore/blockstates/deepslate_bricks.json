@@ -1,0 +1,10 @@
+{
+ "variants": {
+  "normal": {
+   "model": "retrofuturecore:modern/deepslate_bricks"
+  },
+  "inventory": {
+   "model": "retrofuturecore:modern/deepslate_bricks"
+  }
+ }
+}

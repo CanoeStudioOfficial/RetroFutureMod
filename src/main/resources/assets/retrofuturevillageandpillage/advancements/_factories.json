@@ -1,0 +1,6 @@
+{
+  "conditions": {
+    "crossbow": "com.canoestudio.retrofuturevillageandpillage.crossbow.CrossbowCondition",
+    "cats": "com.canoestudio.retrofuturevillageandpillage.cat.CatCondition"
+  }
+}

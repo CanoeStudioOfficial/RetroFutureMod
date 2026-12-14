@@ -1,0 +1,83 @@
+package com.canoestudio.retrofuturecore.settings.client;
+
+import com.canoestudio.retrofuturecore.gamerules.client.GameRulesClient;
+import com.canoestudio.retrofuturecore.presentation.client.CreateWorldTabs;
+import com.canoestudio.retrofuturecore.presentation.client.OptionWidgets;
+import com.canoestudio.retrofuturecore.settings.RetroFutureSettings;
+import com.canoestudio.retrofuturecore.settings.BiomeWeightsPage;
+import com.canoestudio.retrofuturecore.worldgen.BiomeWeights;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiButton;
+import net.minecraft.client.gui.GuiCreateWorld;
+import net.minecraft.client.gui.GuiScreen;
+import net.minecraft.client.resources.I18n;
+import net.minecraftforge.client.event.GuiScreenEvent;
+import net.minecraftforge.fml.common.eventhandler.EventPriority;
+import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
+import net.minecraftforge.fml.relauncher.Side;
+import net.minecraftforge.fml.relauncher.SideOnly;
+
+import java.util.List;
+
+@SideOnly(Side.CLIENT)
+public final class CreateWorldBiomeWeights {
+
+    public static boolean available() {
+        return RetroFutureSettings.page(BiomeWeightsPage.ID) != null && !BiomeWeights.registered().isEmpty();
+    }
+
+    @SubscribeEvent(priority = EventPriority.LOW)
+    public void onInit(GuiScreenEvent.InitGuiEvent.Post event) {
+        if (!(event.getGui() instanceof GuiCreateWorld) || !available()) {
+            return;
+        }
+        final GuiScreen gui = event.getGui();
+        boolean tabs = CreateWorldTabs.applies(gui);
+        BiomeWeightsButton button = new BiomeWeightsButton(gui.width / 2 - 155, 187, tabs ? 210 : 150,
+                () -> Minecraft.getMinecraft().displayGuiScreen(new SettingsScreen(gui, BiomeWeightsPage.ID)));
+        // The tabbed screen lays it out on the More tab; 1.12.2's shows it on More World Options only.
+        event.getButtonList().add(button);
+        if (!tabs) {
+            arrange(gui, event.getButtonList());
+        }
+    }
+
+    @SubscribeEvent
+    public void onDraw(GuiScreenEvent.DrawScreenEvent.Pre event) {
+        if (!(event.getGui() instanceof GuiCreateWorld) || CreateWorldTabs.applies(event.getGui())) {
+            return;
+        }
+        List<GuiButton> buttons = GameRulesClient.buttons(event.getGui());
+        if (buttons != null) {
+            arrange(event.getGui(), buttons);
+        }
+    }
+
+    private static void arrange(GuiScreen gui, List<GuiButton> buttons) {
+        boolean more = !GameRulesClient.mainPage(buttons);
+        boolean rules = false;
+        GuiButton done = null;
+        for (GuiButton b : buttons) {
+            if (b instanceof BiomeWeightsButton) {
+                b.visible = more;
+            }
+            rules |= b instanceof GameRulesClient.GameRulesButton;
+            if (b.id == 3) {
+                done = b;
+            }
+        }
+        // More World Options' Done (the page switch) moves right of the button, as Game Rules moves it on the main
+        // page; without Game Rules it goes back to the middle there.
+        if (done != null) {
+            int w = gui.width;
+            done.x = more || rules ? w / 2 + 5 : w / 2 - 75;
+            done.width = 150;
+        }
+    }
+
+    public static final class BiomeWeightsButton extends OptionWidgets.Action {
+        BiomeWeightsButton(int x, int y, int width, Runnable action) {
+            super(x, y, width, I18n.format("retrofuturecore.settings.biomes.page"), action);
+        }
+    }
+}

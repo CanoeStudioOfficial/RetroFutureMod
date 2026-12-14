@@ -1,0 +1,6 @@
+{
+  "parent": "retrofuturelushcave:block/pointed_dripstone",
+  "textures": {
+    "cross": "retrofuturelushcave:block/pointed_dripstone_down_base"
+  }
+}

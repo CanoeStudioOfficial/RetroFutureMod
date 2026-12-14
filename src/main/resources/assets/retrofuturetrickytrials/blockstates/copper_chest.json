@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "facing=south": {
+      "model": "retrofuturetrickytrials:copper_chest"
+    },
+    "facing=west": {
+      "model": "retrofuturetrickytrials:copper_chest"
+    },
+    "facing=north": {
+      "model": "retrofuturetrickytrials:copper_chest"
+    },
+    "facing=east": {
+      "model": "retrofuturetrickytrials:copper_chest"
+    }
+  }
+}

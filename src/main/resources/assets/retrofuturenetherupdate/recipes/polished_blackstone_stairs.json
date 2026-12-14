@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "#  ",
+    "## ",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "retrofuturenetherupdate:polished_blackstone"
+    }
+  },
+  "result": {
+    "item": "retrofuturenetherupdate:polished_blackstone_stairs",
+    "count": 4
+  },
+  "conditions": [
+    {
+      "type": "retrofuturenetherupdate:items",
+      "items": [
+        "retrofuturenetherupdate:polished_blackstone",
+        "retrofuturenetherupdate:polished_blackstone_stairs"
+      ]
+    }
+  ]
+}

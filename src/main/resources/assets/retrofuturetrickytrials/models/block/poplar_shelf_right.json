@@ -1,0 +1,7 @@
+{
+  "parent": "retrofuturetrickytrials:block/template_shelf_right",
+  "textures": {
+    "all": "retrofuturetrickytrials:block/poplar_shelf",
+    "particle": "retrofuturetrickytrials:block/stripped_poplar_log"
+  }
+}
