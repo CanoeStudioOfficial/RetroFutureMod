@@ -87,6 +87,7 @@ config.retrofuturetrickytrials.mounts.enabled.tooltip=骆驼尸壳、焦骸和�
 config.retrofuturetrickytrials.mounts.zombieHorses.tooltip=与 1.21.11 中一样的僵尸马：25 点生命值，通过骑乘驯服，红色蘑菇能吸引并治疗它们，可以装备鞍和马铠，没有马铠时会在阳光下燃烧，未驯服时会消失。
 config.retrofuturetrickytrials.mounts.zombieHorseSpawn.tooltip=僵尸马会在黑暗中的平原和热带草原生成，每匹都由一只僵尸骑乘（存在矛时，僵尸手持铁矛）。
 config.retrofuturetrickytrials.mounts.parchedSpawn.tooltip=与 1.21.11 中一样，焦骸会在露天的沙漠中生成，占据那里 100 次骷髅生成中的 50 次。
+config.retrofuturetrickytrials.mounts.camelHuskSpawn.tooltip=与 1.21.11 中一样，自然生成的尸壳每十只中有一只手持铁矛骑着骆驼尸壳，身后坐着一只焦骸。需要添加骆驼的 Trails & Tales Backport。
 config.retrofuturetrickytrials.mounts.netheriteHorseArmor.tooltip=下界合金马铠：19 点盔甲值、3 点盔甲韧性、击退抗性；安装了下界合金模组时，可在锻造台上由钻石马铠升级而成。
 config.retrofuturetrickytrials.mounts.floatWhileRidden.tooltip=马、驴、骡和骆驼在被骑乘时会在深水中上浮而不是下沉（1.21.11）。
 config.retrofuturetrickytrials.mounts.mountedReach.tooltip=与当前版本一样，骑乘坐骑的僵尸的攻击距离与坐骑的宽度相同。
@@ -778,7 +779,7 @@ config.retrofuturetrickytrials.tweaks.wolfFood=狼吃鱼
 config.retrofuturetrickytrials.tweaks.xpOrbsBounce=经验球会弹跳
 subtitles.retrofuturetrickytrials.item.horse_armor.unequip=马铠：滑落
 subtitles.retrofuturetrickytrials.item.lead.break=拴绳：断开
-subtitles.retrofuturetrickytrials.item.lead.tied=拴绳：系上
+subtitles.retrofuturetrickytrials.item.lead.tied=拴绳：被系上
 subtitles.retrofuturetrickytrials.item.llama_carpet.unequip=地毯：滑落
 subtitles.retrofuturetrickytrials.item.saddle.unequip=鞍：滑落
 subtitles.retrofuturetrickytrials.item.shears.snip=剪刀：剪断
@@ -952,19 +953,6 @@ subtitles.retrofuturetrickytrials.item.spear.use=持矛冲锋
 subtitles.retrofuturetrickytrials.item.spear_wood.attack=矛：戳刺
 subtitles.retrofuturetrickytrials.item.spear_wood.hit=矛：击中
 subtitles.retrofuturetrickytrials.item.spear_wood.use=持矛冲锋
-# --- mounts ---
-config.retrofuturetrickytrials.mounts.floatWhileRidden=坐骑骑乘时上浮
-config.retrofuturetrickytrials.mounts.mountedReach=骑乘生物的攻击距离
-config.retrofuturetrickytrials.mounts.netheriteHorseArmor=下界合金马铠
-config.retrofuturetrickytrials.mounts.parchedSpawn=在沙漠中生成焦骸
-config.retrofuturetrickytrials.mounts.zombieHorseSpawn=野外的僵尸马
-config.retrofuturetrickytrials.mounts.zombieHorses=僵尸马改动
-entity.retrofuturetrickytrials.parched.name=焦骸
-item.retrofuturetrickytrials.netherite_horse_armor.name=下界合金马铠
-subtitles.retrofuturetrickytrials.entity.parched.ambient=焦骸：咯咯声
-subtitles.retrofuturetrickytrials.entity.parched.death=焦骸：死亡
-subtitles.retrofuturetrickytrials.entity.parched.hurt=焦骸：受伤
-
 # --- nautilus ---
 config.retrofuturetrickytrials.nautilus.chestLoot=海洋箱子中的鹦鹉螺铠
 config.retrofuturetrickytrials.nautilus.drownedRiders=溺尸骑乘僵尸鹦鹉螺
@@ -1014,3 +1002,31 @@ subtitles.retrofuturetrickytrials.item.armor.equip_nautilus=鹦鹉螺铠：被�
 subtitles.retrofuturetrickytrials.item.armor.unequip_nautilus=鹦鹉螺铠：被卸下
 subtitles.retrofuturetrickytrials.item.nautilus_saddle_equip=鞍：被装备
 subtitles.retrofuturetrickytrials.item.nautilus_saddle_underwater_equip=鞍：被装备
+
+# --- mounts ---
+config.retrofuturetrickytrials.mounts.camelHuskSpawn=野外的骆驼尸壳
+config.retrofuturetrickytrials.mounts.floatWhileRidden=坐骑骑乘时上浮
+config.retrofuturetrickytrials.mounts.mountedReach=骑乘生物的攻击距离
+config.retrofuturetrickytrials.mounts.netheriteHorseArmor=下界合金马铠
+config.retrofuturetrickytrials.mounts.parchedSpawn=在沙漠中生成焦骸
+config.retrofuturetrickytrials.mounts.zombieHorseSpawn=野外的僵尸马
+config.retrofuturetrickytrials.mounts.zombieHorses=僵尸马改动
+entity.retrofuturetrickytrials.camel_husk.name=骆驼尸壳
+entity.retrofuturetrickytrials.parched.name=焦骸
+item.retrofuturetrickytrials.netherite_horse_armor.name=下界合金马铠
+subtitles.retrofuturetrickytrials.entity.camel_husk.ambient=骆驼尸壳：咕哝
+subtitles.retrofuturetrickytrials.entity.camel_husk.dash=骆驼尸壳：冲刺
+subtitles.retrofuturetrickytrials.entity.camel_husk.dash_ready=骆驼尸壳：恢复体力
+subtitles.retrofuturetrickytrials.entity.camel_husk.death=骆驼尸壳：死亡
+subtitles.retrofuturetrickytrials.entity.camel_husk.eat=骆驼尸壳：进食
+subtitles.retrofuturetrickytrials.entity.camel_husk.hurt=骆驼尸壳：受伤
+subtitles.retrofuturetrickytrials.entity.camel_husk.saddle=鞍：被装备
+subtitles.retrofuturetrickytrials.entity.camel_husk.sit=骆驼尸壳：坐下
+subtitles.retrofuturetrickytrials.entity.camel_husk.stand=骆驼尸壳：站起
+subtitles.retrofuturetrickytrials.entity.parched.ambient=焦骸：咯咯声
+subtitles.retrofuturetrickytrials.entity.parched.death=焦骸：死亡
+subtitles.retrofuturetrickytrials.entity.parched.hurt=焦骸：受伤
+
+# --- sounds ---
+subtitles.retrofuturetrickytrials.entity.zombie_horse.angry=僵尸马：嘶鸣
+subtitles.retrofuturetrickytrials.item.lead.untied=拴绳：被解开

@@ -113,6 +113,9 @@ filled_map.explorer_jungle=Dschungel-Entdeckerkarte
 filled_map.trial_chambers=Prüfungs-Entdeckerkarte
 subtitles.retrofuturevillageandpillage.entity.ravager.attack=Verwüster beißt
 subtitles.retrofuturevillageandpillage.entity.ravager.celebrate=Verwüster jubelt
+subtitles.retrofuturevillageandpillage.entity.evoker.celebrate=Magier jubelt
+subtitles.retrofuturevillageandpillage.entity.vindicator.celebrate=Diener jubelt
+subtitles.retrofuturevillageandpillage.entity.witch.celebrate=Hexe jubelt
 subtitles.retrofuturevillageandpillage.entity.ravager.death=Verwüster stirbt
 subtitles.retrofuturevillageandpillage.entity.ravager.hurt=Verwüster nimmt Schaden
 subtitles.retrofuturevillageandpillage.entity.ravager.roar=Verwüster brüllt
@@ -222,6 +225,7 @@ subtitles.retrofuturevillageandpillage.entity.mooshroom.suspicious_milk=Mooshroo
 # --- bamboo ---
 tile.retrofuturevillageandpillage.bamboo.name=Bambus
 tile.retrofuturevillageandpillage.bamboo_sapling.name=Bambussprössling
+tile.retrofuturevillageandpillage.potted_bamboo.name=Eingetopfter Bambus
 tile.retrofuturevillageandpillage.scaffolding.name=Gerüst
 entity.retrofuturevillageandpillage.panda.name=Panda
 subtitles.retrofuturevillageandpillage.entity.panda.ambient=Panda hechelt

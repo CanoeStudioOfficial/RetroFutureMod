@@ -87,6 +87,7 @@ config.retrofuturetrickytrials.mounts.enabled.tooltip=De dromedarismummie, de zo
 config.retrofuturetrickytrials.mounts.zombieHorses.tooltip=Zombiepaarden zoals in 1.21.11: 25 gezondheid, getemd door erop te rijden, rode paddenstoelen lokken en genezen ze, ze dragen een zadel en paardenharnas, verbranden zonder harnas in daglicht en despawnen zolang ze ongetemd zijn.
 config.retrofuturetrickytrials.mounts.zombieHorseSpawn.tooltip=Zombiepaarden spawnen in het donker in velden en savannes, elk bereden door een zombie (met een ijzeren speer als er speren zijn).
 config.retrofuturetrickytrials.mounts.parchedSpawn.tooltip=Zoren spawnen in woestijnen onder de open hemel en nemen daar 50 van de 100 skeletspawns over, zoals in 1.21.11.
+config.retrofuturetrickytrials.mounts.camelHuskSpawn.tooltip=Een op de tien mummies die in het wild spawnen, rijdt met een ijzeren speer op een dromedarismummie, met een zoor achterop, zoals in 1.21.11. Vereist Trails & Tales Backport, dat dromedarissen toevoegt.
 config.retrofuturetrickytrials.mounts.netheriteHorseArmor.tooltip=Netherieten paardenharnas: 19 harnas, 3 harnashardheid, terugslagweerstand; gemaakt van diamanten paardenharnas aan een smeedstafel als er een netheriet-mod geïnstalleerd is.
 config.retrofuturetrickytrials.mounts.floatWhileRidden.tooltip=Paarden, ezels, muilezels en dromedarissen drijven in diep water omhoog terwijl ze bereden worden, in plaats van te zinken (1.21.11).
 config.retrofuturetrickytrials.mounts.mountedReach.tooltip=Een zombie op een rijdier reikt zo ver als zijn rijdier breed is, zoals in huidige versies.
@@ -320,7 +321,7 @@ subtitles.retrofuturetrickytrials.block.copper_bulb.turn_on=Koperen lamp gaat aa
 subtitles.retrofuturetrickytrials.block.trapdoor.close=Valluik sluit
 subtitles.retrofuturetrickytrials.block.trapdoor.open=Valluik opent
 subtitles.retrofuturetrickytrials.item.axe.scrape=Bijl schraapt
-subtitles.retrofuturetrickytrials.item.axe.wax_off=Inwassen wordt ongedaan gemaakt
+subtitles.retrofuturetrickytrials.item.axe.wax_off=Was wordt weggeschraapt
 subtitles.retrofuturetrickytrials.item.honeycomb.wax_on=Blok wordt ingewassen
 config.retrofuturetrickytrials.copper.oxidation=Oxidatie
 config.retrofuturetrickytrials.copper.waxItems=Inwasvoorwerpen
@@ -952,19 +953,6 @@ subtitles.retrofuturetrickytrials.item.spear.use=Charge met speer
 subtitles.retrofuturetrickytrials.item.spear_wood.attack=Speer steekt
 subtitles.retrofuturetrickytrials.item.spear_wood.hit=Speer raakt
 subtitles.retrofuturetrickytrials.item.spear_wood.use=Charge met speer
-# --- mounts ---
-config.retrofuturetrickytrials.mounts.floatWhileRidden=Rijdieren drijven tijdens het rijden
-config.retrofuturetrickytrials.mounts.mountedReach=Bereik van berijdende wezens
-config.retrofuturetrickytrials.mounts.netheriteHorseArmor=Netherieten paardenharnas
-config.retrofuturetrickytrials.mounts.parchedSpawn=Zoren in woestijnen
-config.retrofuturetrickytrials.mounts.zombieHorseSpawn=Zombiepaarden in het wild
-config.retrofuturetrickytrials.mounts.zombieHorses=Wijzigingen aan zombiepaarden
-entity.retrofuturetrickytrials.parched.name=Zoor
-item.retrofuturetrickytrials.netherite_horse_armor.name=Netherieten paardenharnas
-subtitles.retrofuturetrickytrials.entity.parched.ambient=Zoor knispert
-subtitles.retrofuturetrickytrials.entity.parched.death=Zoor sterft
-subtitles.retrofuturetrickytrials.entity.parched.hurt=Zoor raakt gewond
-
 # --- nautilus ---
 config.retrofuturetrickytrials.nautilus.chestLoot=Nautilusharnas in oceaankisten
 config.retrofuturetrickytrials.nautilus.drownedRiders=Drenkelingen rijden op zombienautilussen
@@ -1014,3 +1002,31 @@ subtitles.retrofuturetrickytrials.item.armor.equip_nautilus=Nautilusharnas wordt
 subtitles.retrofuturetrickytrials.item.armor.unequip_nautilus=Nautilusharnas wordt uitgedaan
 subtitles.retrofuturetrickytrials.item.nautilus_saddle_equip=Zadel wordt opgelegd
 subtitles.retrofuturetrickytrials.item.nautilus_saddle_underwater_equip=Zadel wordt opgelegd
+
+# --- mounts ---
+config.retrofuturetrickytrials.mounts.camelHuskSpawn=Dromedarismummies in het wild
+config.retrofuturetrickytrials.mounts.floatWhileRidden=Rijdieren drijven tijdens het rijden
+config.retrofuturetrickytrials.mounts.mountedReach=Bereik van berijdende wezens
+config.retrofuturetrickytrials.mounts.netheriteHorseArmor=Netherieten paardenharnas
+config.retrofuturetrickytrials.mounts.parchedSpawn=Zoren in woestijnen
+config.retrofuturetrickytrials.mounts.zombieHorseSpawn=Zombiepaarden in het wild
+config.retrofuturetrickytrials.mounts.zombieHorses=Wijzigingen aan zombiepaarden
+entity.retrofuturetrickytrials.camel_husk.name=Dromedarismummie
+entity.retrofuturetrickytrials.parched.name=Zoor
+item.retrofuturetrickytrials.netherite_horse_armor.name=Netherieten paardenharnas
+subtitles.retrofuturetrickytrials.entity.camel_husk.ambient=Dromedarismummie gromt
+subtitles.retrofuturetrickytrials.entity.camel_husk.dash=Dromedarismummie sprint
+subtitles.retrofuturetrickytrials.entity.camel_husk.dash_ready=Dromedarismummie herstelt
+subtitles.retrofuturetrickytrials.entity.camel_husk.death=Dromedarismummie sterft
+subtitles.retrofuturetrickytrials.entity.camel_husk.eat=Dromedarismummie eet
+subtitles.retrofuturetrickytrials.entity.camel_husk.hurt=Dromedarismummie raakt gewond
+subtitles.retrofuturetrickytrials.entity.camel_husk.saddle=Zadel wordt opgelegd
+subtitles.retrofuturetrickytrials.entity.camel_husk.sit=Dromedarismummie zit
+subtitles.retrofuturetrickytrials.entity.camel_husk.stand=Dromedarismummie staat op
+subtitles.retrofuturetrickytrials.entity.parched.ambient=Zoor knispert
+subtitles.retrofuturetrickytrials.entity.parched.death=Zoor sterft
+subtitles.retrofuturetrickytrials.entity.parched.hurt=Zoor raakt gewond
+
+# --- sounds ---
+subtitles.retrofuturetrickytrials.entity.zombie_horse.angry=Zombiepaard hinnikt
+subtitles.retrofuturetrickytrials.item.lead.untied=Leidtouw wordt losgemaakt

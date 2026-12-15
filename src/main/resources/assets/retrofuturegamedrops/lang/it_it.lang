@@ -20,7 +20,7 @@ config.retrofuturegamedrops.softBlocks.tooltip=Scale e lastre di lana e calcestr
 config.retrofuturegamedrops.softBlocks.enabled.tooltip=Se disattivato, non viene registrato nulla, e un mondo che li contiene già li perde.
 config.retrofuturegamedrops.camps.tooltip=Accampamenti abbandonati e mappe da esploratore.
 config.retrofuturegamedrops.camps.enabled.tooltip=Gli accampamenti abbandonati si generano nei chunk appena generati.
-config.retrofuturegamedrops.lookAndFeel.tooltip=I menu e le schermate di 26.x. La pagina Look & Feel di Backport Core ha gli stessi interruttori.
+config.retrofuturegamedrops.lookAndFeel.tooltip=I menu e le schermate di 26.x. La pagina Look & Feel di RetroFutureCore ha gli stessi interruttori.
 config.retrofuturegamedrops.lookAndFeel.enabled.tooltip=Disattivato, questa mod non aggiunge nessuno dei menu e delle schermate di 26.x, e restano quelli di un backport più vecchio.
 config.retrofuturegamedrops.lookAndFeel.panorama.tooltip=Il panorama della schermata del titolo di 26.3: la foresta screziata con un accampamento abbandonato.
 config.retrofuturegamedrops.lookAndFeel.splashes.tooltip=Le modifiche alle frasi del titolo da 26.1 a 26.3.
@@ -573,3 +573,6 @@ config.retrofuturegamedrops.changes.frostedIceVibrations=Vibrazioni del gelo
 config.retrofuturegamedrops.changes.snowballKnockback=Contraccolpo delle palle di neve
 config.retrofuturegamedrops.changes.steeringBoost=Spinta in sella
 config.retrofuturegamedrops.changes.dragonPerchThrown=Il drago appollaiato ignora i lanci
+
+# --- sounds ---
+subtitles.retrofuturegamedrops.item.dye.use=Colorante tinge

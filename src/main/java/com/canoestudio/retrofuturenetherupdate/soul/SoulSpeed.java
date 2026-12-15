@@ -1,7 +1,6 @@
 package com.canoestudio.retrofuturenetherupdate.soul;
 
 import com.canoestudio.retrofuturenetherupdate.RetroFutureNetherUpdate;
-import com.canoestudio.retrofuturenetherupdate.common.Sounds;
 
 import net.minecraft.block.Block;
 import net.minecraft.enchantment.Enchantment;
@@ -16,7 +15,6 @@ import net.minecraft.init.Blocks;
 import net.minecraft.inventory.EntityEquipmentSlot;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.SoundCategory;
-import net.minecraft.util.SoundEvent;
 import net.minecraft.util.math.AxisAlignedBB;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
@@ -32,7 +30,6 @@ import java.util.WeakHashMap;
 public final class SoulSpeed extends Enchantment {
 
     static final UUID MODIFIER = UUID.fromString("87f46a96-686f-4796-b035-22e16ee9e038");
-    static final SoundEvent SOUL_ESCAPE = Sounds.event("particle.soul_escape");
 
     private static final Map<EntityLivingBase, BlockPos> LAST = new WeakHashMap<EntityLivingBase, BlockPos>();
 
@@ -99,7 +96,7 @@ public final class SoulSpeed extends Enchantment {
                     mob.posX + (mob.getRNG().nextDouble() - 0.5) * mob.width, mob.posY + 0.1,
                     mob.posZ + (mob.getRNG().nextDouble() - 0.5) * mob.width, mob.motionX * -0.2, 0.1, mob.motionZ * -0.2);
             float volume = mob.getRNG().nextFloat() * 0.4F + mob.getRNG().nextFloat() > 0.9F ? 0.6F : 0.0F;
-            mob.world.playSound(mob.posX, mob.posY, mob.posZ, SOUL_ESCAPE, SoundCategory.PLAYERS, volume,
+            mob.world.playSound(mob.posX, mob.posY, mob.posZ, SoulContent.SOUL_ESCAPE, SoundCategory.PLAYERS, volume,
                     0.6F + mob.getRNG().nextFloat() * 0.4F, false);
         }
     }

@@ -113,6 +113,9 @@ filled_map.explorer_jungle=Yağmur Ormanı Kâşif Haritası
 filled_map.trial_chambers=Sınama Kâşif Haritası
 subtitles.retrofuturevillageandpillage.entity.ravager.attack=Yıkıcı ısırdı
 subtitles.retrofuturevillageandpillage.entity.ravager.celebrate=Yıkıcı tezahürat yapıyor
+subtitles.retrofuturevillageandpillage.entity.evoker.celebrate=Uyandırıcı tezahürat yapıyor
+subtitles.retrofuturevillageandpillage.entity.vindicator.celebrate=İntikamcı tezahürat yapıyor
+subtitles.retrofuturevillageandpillage.entity.witch.celebrate=Cadı tezahürat yapıyor
 subtitles.retrofuturevillageandpillage.entity.ravager.death=Yıkıcı öldü
 subtitles.retrofuturevillageandpillage.entity.ravager.hurt=Yıkıcı hasar alıyor
 subtitles.retrofuturevillageandpillage.entity.ravager.roar=Yıkıcı kükrüyor
@@ -222,6 +225,7 @@ subtitles.retrofuturevillageandpillage.entity.mooshroom.suspicious_milk=Mooshroo
 # --- bamboo ---
 tile.retrofuturevillageandpillage.bamboo.name=Bambu
 tile.retrofuturevillageandpillage.bamboo_sapling.name=Bambu Filizi
+tile.retrofuturevillageandpillage.potted_bamboo.name=Bambu Saksısı
 tile.retrofuturevillageandpillage.scaffolding.name=İskele
 entity.retrofuturevillageandpillage.panda.name=Panda
 subtitles.retrofuturevillageandpillage.entity.panda.ambient=Panda nefes alıyor

@@ -845,7 +845,7 @@ retrofuturecore.general.structure.exportmodern.tooltip=ストラクチャーブ�
 # --- end config tooltips ---
 chat.copy.click=クリックしてクリップボードにコピー
 item.minecraft.smithing_template.upgrade=強化：
-# 1.4.7: 1.13 pieces moved from RetroFuture Update Aquatic
+# 1.4.7: 1.13 pieces moved from Update Aquatic Backport
 debug.copy_location.help=F3 + C = /tpコマンドとして座標をコピー、10秒間長押しでゲームをクラッシュ
 debug.copy_location.message=クリップボードに座標をコピーしました
 options.biomeBlendRadius=バイオームの重なり度合
@@ -1664,11 +1664,11 @@ subtitles.retrofuturecore.entity.goat.ram_impact=ヤギがぶつかる
 subtitles.retrofuturecore.entity.goat.screaming.ambient=ヤギが鳴く
 config.retrofuturecore.biomes.weights.tooltip=各 Backport のバイオームの生成頻度を 'modid:biome=数値' で指定します：1 が既定、2 で 2 倍、0.5 で半分、0 でオフ。これから生成されるチャンクのみ変わり、生成済みのチャンクはバイオームを保ちます。インストールされていない Mod の行は何もせず、行がなければ 1 です。Caves & Cliffs の繁茂した洞窟と鍾乳洞は、デフォルトなど 1.12 のワールドタイプでのみ有効です。Caves & Cliffs のワールド（1.18 の地形）では各バイオームがそのバージョンの気候で配置され、Game Drops の硫黄の洞窟と氷の洞窟には 0 のみが影響します。RetroFutureCore 1.6.0 までは各 Backport が独自のリストを持っていました。Core はそれらを一度だけこのリストに移しました。Nether Update のネザーのバイオーム：1 はシードに対する 1.16 のマップで、大きくすると広がり、小さくすると狭まり、0 で消えます。
 
-# 1.6.0: 1.13 swimming as a shared rule (pose.Swimming), moved from RetroFuture Update Aquatic.
+# 1.6.0: 1.13 swimming as a shared rule (pose.Swimming), moved from Update Aquatic Backport.
 config.retrofuturecore.movement=移動
 retrofuturecore.general.movement.swimming=水泳
 config.retrofuturecore.movement.tooltip=プレイヤーの移動を後のバージョンと同じにします。独自の設定を持つバックポートがない場合に使われます。
-retrofuturecore.general.movement.swimming.tooltip=1.13の水泳：頭が水中にある状態でダッシュすると泳ぎます。高さ0.6ブロックの姿勢で横になり、速く移動し、視線の方向へ進み、1ブロックの隙間を通れます。RetroFuture Update Aquaticが入っている場合は、そのswimming.enabledが優先されます。サーバーではサーバーの設定が優先されます。
+retrofuturecore.general.movement.swimming.tooltip=1.13の水泳：頭が水中にある状態でダッシュすると泳ぎます。高さ0.6ブロックの姿勢で横になり、速く移動し、視線の方向へ進み、1ブロックの隙間を通れます。Update Aquatic Backportが入っている場合は、そのswimming.enabledが優先されます。サーバーではサーバーの設定が優先されます。
 tile.retrofuturecore.sea_pickle.name=シーピクルス
 tile.retrofuturecore.test_block.name=テストブロック
 tile.retrofuturecore.test_instance_block.name=テストインスタンスブロック

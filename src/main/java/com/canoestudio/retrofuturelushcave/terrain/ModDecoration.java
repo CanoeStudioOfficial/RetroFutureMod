@@ -53,6 +53,7 @@ final class ModDecoration {
             MinecraftForge.ORE_GEN_BUS.post(new OreGenEvent.Pre(world, rand, pos));
             TerrainGen.generateOre(world, rand, DIRT, pos, OreGenEvent.GenerateMinable.EventType.DIRT);
             MinecraftForge.ORE_GEN_BUS.post(new OreGenEvent.Post(world, rand, pos));
+            botaniaFlowers(world, x, z, chunk);
             DecorateBiomeEvent.Post post = new DecorateBiomeEvent.Post(world, rand, chunk);
             if (modern != null) {
                 // Tricky Trials' 1.12.2 plants step aside: its 1.21.5 ones are placed in the terrain's own steps.
@@ -66,6 +67,39 @@ final class ModDecoration {
             }
         }
     }
+
+    private static void botaniaFlowers(World world, int x, int z, ChunkPos chunk) {
+        if (botaniaState == 0) {
+            botaniaState = -1;
+            if (Loader.isModLoaded("botania")) {
+                try {
+                    botaniaHandler = Class.forName("vazkii.botania.common.core.handler.BiomeDecorationHandler")
+                            .getMethod("onWorldDecoration", DecorateBiomeEvent.Decorate.class);
+                    botaniaState = 1;
+                    RetroFutureLushCave.LOGGER.info("Botania's mystical flowers and mushrooms generate in the 1.18 terrain.");
+                } catch (ReflectiveOperationException | LinkageError e) {
+                    RetroFutureLushCave.LOGGER.warn("Could not find Botania's flower generation; its mystical flowers "
+                            + "do not generate in the 1.18 terrain's vanilla biomes.", e);
+                }
+            }
+        }
+        if (botaniaState != 1) {
+            return;
+        }
+        Random rand = new Random(world.getSeed() ^ ((long) x * 341873128712L + (long) z * 132897987541L) ^ 0x426F74616EL);
+        try {
+            botaniaHandler.invoke(null, new DecorateBiomeEvent.Decorate(world, rand, chunk, null,
+                    DecorateBiomeEvent.Decorate.EventType.FLOWERS));
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            botaniaState = -1;
+            RetroFutureLushCave.LOGGER.warn("Botania's flower generation failed in the 1.18 terrain; it is skipped "
+                    + "from now on.", e);
+        }
+    }
+
+    private static int botaniaState;
+    @Nullable
+    private static Method botaniaHandler;
 
     private static void decorateModded(World world, Random rand, BlockPos pos, Biome biome) {
         if (!registered) {

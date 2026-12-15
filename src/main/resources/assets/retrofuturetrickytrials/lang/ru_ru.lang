@@ -87,6 +87,7 @@ config.retrofuturetrickytrials.mounts.enabled.tooltip=Верблюд-кадав�
 config.retrofuturetrickytrials.mounts.zombieHorses.tooltip=Лошади-зомби как в 1.21.11: 25 единиц здоровья, приручаются ездой, красные грибы приманивают и лечат их, на них можно надеть седло и конскую броню, без брони они горят на солнце, а неприручённые исчезают.
 config.retrofuturetrickytrials.mounts.zombieHorseSpawn.tooltip=Лошади-зомби появляются в темноте на равнинах и в саваннах, и на каждой едет зомби (с железным копьём, если копья есть).
 config.retrofuturetrickytrials.mounts.parchedSpawn.tooltip=Пустынники появляются в пустынях под открытым небом и занимают там 50 из 100 появлений скелетов, как в 1.21.11.
+config.retrofuturetrickytrials.mounts.camelHuskSpawn.tooltip=Каждый десятый кадавр, появившийся естественным путём, едет на верблюде-кадавре с железным копьём, а позади него сидит пустынник, как в 1.21.11. Нужен Trails & Tales Backport, который добавляет верблюдов.
 config.retrofuturetrickytrials.mounts.netheriteHorseArmor.tooltip=Незеритовая конская броня: 19 брони, 3 твёрдости, сопротивление к отбрасыванию; делается из алмазной конской брони на столе кузнеца, если установлен мод с незеритом.
 config.retrofuturetrickytrials.mounts.floatWhileRidden.tooltip=Лошади, ослы, мулы и верблюды под всадником всплывают в глубокой воде, а не тонут (1.21.11).
 config.retrofuturetrickytrials.mounts.mountedReach.tooltip=Зомби верхом достаёт так далеко, насколько широк его скакун, как в современных версиях.
@@ -162,7 +163,7 @@ tile.retrofuturetrickytrials.tuff_double_slab.name=Туфовая плита
 tile.retrofuturetrickytrials.tuff_slab.name=Туфовая плита
 tile.retrofuturetrickytrials.tuff_stairs.name=Туфовые ступеньки
 tile.retrofuturetrickytrials.tuff_wall.name=Туфовая ограда
-subtitles.retrofuturetrickytrials.block.generic.fall=Что-то упало на блок
+subtitles.retrofuturetrickytrials.block.generic.fall=Падение на блок
 config.retrofuturetrickytrials.tuff.generate=Генерация туфа
 
 # --- bogged ---
@@ -952,19 +953,6 @@ subtitles.retrofuturetrickytrials.item.spear.use=Выставление копь
 subtitles.retrofuturetrickytrials.item.spear_wood.attack=Тычок копьём
 subtitles.retrofuturetrickytrials.item.spear_wood.hit=Удар копьём
 subtitles.retrofuturetrickytrials.item.spear_wood.use=Выставление копья
-# --- mounts ---
-config.retrofuturetrickytrials.mounts.floatWhileRidden=Скакуны всплывают под всадником
-config.retrofuturetrickytrials.mounts.mountedReach=Досягаемость мобов верхом
-config.retrofuturetrickytrials.mounts.netheriteHorseArmor=Незеритовая конская броня
-config.retrofuturetrickytrials.mounts.parchedSpawn=Пустынники в пустынях
-config.retrofuturetrickytrials.mounts.zombieHorseSpawn=Лошади-зомби в дикой природе
-config.retrofuturetrickytrials.mounts.zombieHorses=Изменения лошадей-зомби
-entity.retrofuturetrickytrials.parched.name=Пустынник
-item.retrofuturetrickytrials.netherite_horse_armor.name=Незеритовая конская броня
-subtitles.retrofuturetrickytrials.entity.parched.ambient=Пустынник стучит костями
-subtitles.retrofuturetrickytrials.entity.parched.death=Пустынник погибает
-subtitles.retrofuturetrickytrials.entity.parched.hurt=Пустынник ранен
-
 # --- nautilus ---
 config.retrofuturetrickytrials.nautilus.chestLoot=Броня наутилуса в океанских сундуках
 config.retrofuturetrickytrials.nautilus.drownedRiders=Утопленники на наутилусах-зомби
@@ -1014,3 +1002,31 @@ subtitles.retrofuturetrickytrials.item.armor.equip_nautilus=Броня наут�
 subtitles.retrofuturetrickytrials.item.armor.unequip_nautilus=Броня наутилуса снята
 subtitles.retrofuturetrickytrials.item.nautilus_saddle_equip=Наутилус осёдлан
 subtitles.retrofuturetrickytrials.item.nautilus_saddle_underwater_equip=Наутилус осёдлан
+
+# --- mounts ---
+config.retrofuturetrickytrials.mounts.camelHuskSpawn=Верблюды-кадавры в дикой природе
+config.retrofuturetrickytrials.mounts.floatWhileRidden=Скакуны всплывают под всадником
+config.retrofuturetrickytrials.mounts.mountedReach=Досягаемость мобов верхом
+config.retrofuturetrickytrials.mounts.netheriteHorseArmor=Незеритовая конская броня
+config.retrofuturetrickytrials.mounts.parchedSpawn=Пустынники в пустынях
+config.retrofuturetrickytrials.mounts.zombieHorseSpawn=Лошади-зомби в дикой природе
+config.retrofuturetrickytrials.mounts.zombieHorses=Изменения лошадей-зомби
+entity.retrofuturetrickytrials.camel_husk.name=Верблюд-кадавр
+entity.retrofuturetrickytrials.parched.name=Пустынник
+item.retrofuturetrickytrials.netherite_horse_armor.name=Незеритовая конская броня
+subtitles.retrofuturetrickytrials.entity.camel_husk.ambient=Верблюд-кадавр хрипит
+subtitles.retrofuturetrickytrials.entity.camel_husk.dash=Рывок верблюда-кадавра
+subtitles.retrofuturetrickytrials.entity.camel_husk.dash_ready=Верблюд-кадавр отдохнул
+subtitles.retrofuturetrickytrials.entity.camel_husk.death=Верблюд-кадавр погибает
+subtitles.retrofuturetrickytrials.entity.camel_husk.eat=Верблюд-кадавр ест
+subtitles.retrofuturetrickytrials.entity.camel_husk.hurt=Верблюд-кадавр ранен
+subtitles.retrofuturetrickytrials.entity.camel_husk.saddle=Верблюд-кадавр осёдлан
+subtitles.retrofuturetrickytrials.entity.camel_husk.sit=Верблюд-кадавр садится
+subtitles.retrofuturetrickytrials.entity.camel_husk.stand=Верблюд-кадавр встаёт
+subtitles.retrofuturetrickytrials.entity.parched.ambient=Пустынник стучит костями
+subtitles.retrofuturetrickytrials.entity.parched.death=Пустынник погибает
+subtitles.retrofuturetrickytrials.entity.parched.hurt=Пустынник ранен
+
+# --- sounds ---
+subtitles.retrofuturetrickytrials.entity.zombie_horse.angry=Лошадь-зомби ржёт
+subtitles.retrofuturetrickytrials.item.lead.untied=Поводок развязан

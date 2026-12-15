@@ -1,0 +1,93 @@
+{
+ "pillager_outpost/features": {
+  "elements": [
+   {
+    "element": {
+     "location": "pillager_outpost/feature_cage1",
+     "processors": [],
+     "projection": "rigid",
+     "type": "single"
+    },
+    "weight": 1
+   },
+   {
+    "element": {
+     "location": "pillager_outpost/feature_cage2",
+     "processors": [],
+     "projection": "rigid",
+     "type": "single"
+    },
+    "weight": 1
+   },
+   {
+    "added": true,
+    "element": {
+     "location": "pillager_outpost/feature_cage_with_allays",
+     "processors": [],
+     "projection": "rigid",
+     "type": "single"
+    },
+    "weight": 1
+   },
+   {
+    "element": {
+     "location": "pillager_outpost/feature_logs",
+     "processors": [],
+     "projection": "rigid",
+     "type": "single"
+    },
+    "weight": 1
+   },
+   {
+    "element": {
+     "location": "pillager_outpost/feature_tent1",
+     "processors": [],
+     "projection": "rigid",
+     "type": "single"
+    },
+    "weight": 1
+   },
+   {
+    "element": {
+     "location": "pillager_outpost/feature_tent2",
+     "processors": [],
+     "projection": "rigid",
+     "type": "single"
+    },
+    "weight": 1
+   },
+   {
+    "element": {
+     "location": "pillager_outpost/feature_targets",
+     "processors": [],
+     "projection": "rigid",
+     "type": "single"
+    },
+    "weight": 1
+   },
+   {
+    "element": {
+     "type": "empty"
+    },
+    "weight": 6
+   }
+  ],
+  "fallback": "empty",
+  "projection": "rigid"
+ },
+ "village/desert/camel": {
+  "elements": [
+   {
+    "element": {
+     "location": "village/desert/camel_spawn",
+     "processors": [],
+     "projection": "rigid",
+     "type": "single"
+    },
+    "weight": 1
+   }
+  ],
+  "fallback": "empty",
+  "projection": "rigid"
+ }
+}

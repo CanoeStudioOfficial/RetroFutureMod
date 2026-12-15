@@ -30,7 +30,7 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 import javax.annotation.Nullable;
 import java.util.Random;
 
-public class BlockResinClump extends Block {
+public class BlockResinClump extends Block implements com.canoestudio.retrofuturecore.waterlog.Waterloggable {
 
     public static final PropertyBool NORTH = PropertyBool.create("north");
     public static final PropertyBool SOUTH = PropertyBool.create("south");
@@ -190,7 +190,7 @@ public class BlockResinClump extends Block {
     public static boolean canAdd(IBlockAccess world, BlockPos pos, EnumFacing face) {
         IBlockState s = world.getBlockState(pos);
         boolean open = s.getBlock() instanceof BlockResinClump || s.getBlock().isAir(s, world, pos)
-                || s.getBlock().isReplaceable(world, pos) && !s.getMaterial().isLiquid();
+                || s.getBlock().isReplaceable(world, pos) && s.getMaterial() != Material.LAVA;
         return open && !has(faces(s), face) && supported(world, pos, face);
     }
 
@@ -256,7 +256,7 @@ public class BlockResinClump extends Block {
     @Override
     public boolean canPlaceBlockAt(World world, BlockPos pos) {
         IBlockState s = world.getBlockState(pos);
-        if (!s.getBlock().isReplaceable(world, pos) || s.getMaterial().isLiquid()) {
+        if (!s.getBlock().isReplaceable(world, pos) || s.getMaterial() == Material.LAVA) {
             return false;
         }
         for (EnumFacing f : EnumFacing.values()) {
@@ -287,7 +287,7 @@ public class BlockResinClump extends Block {
         if (keep == 0) {
             world.destroyBlock(pos, true);
         } else {
-            world.setBlockState(pos, of(keep), 3);
+            com.canoestudio.retrofuturecore.waterlog.Waterlogging.placeKeepingWater(world, pos, of(keep), 3);
         }
     }
 

@@ -3,6 +3,7 @@ package com.canoestudio.retrofuturenetherupdate.structure;
 import com.canoestudio.retrofuturecore.structure.JigsawElement;
 import com.canoestudio.retrofuturecore.structure.JigsawPiece;
 import com.canoestudio.retrofuturecore.structure.JigsawPools;
+import com.canoestudio.retrofuturecore.structure.ModernJigsaw;
 import com.canoestudio.retrofuturecore.structure.ModernTemplate;
 import com.canoestudio.retrofuturecore.structure.TemplatePlacement;
 import com.canoestudio.retrofuturenetherupdate.RetroFutureNetherUpdate;
@@ -27,7 +28,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Random;
 
-public class BastionPiece extends JigsawPiece {
+public class BastionPiece extends JigsawPiece implements ModernJigsaw.Joined {
 
     private static final String MOBS = "bastion/mobs/";
     private static final Map<ResourceLocation, List<Mob>> MOB_ENTITIES = new HashMap<ResourceLocation, List<Mob>>();
@@ -39,6 +40,10 @@ public class BastionPiece extends JigsawPiece {
 
     public BastionPiece(JigsawElement element, BlockPos position, int groundLevelDelta, Rotation rotation, StructureBoundingBox box) {
         super(element, position, groundLevelDelta, rotation, box);
+    }
+
+    @Override
+    public void addJunction(int x, int groundY, int z) {
     }
 
     @Nullable

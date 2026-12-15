@@ -595,6 +595,11 @@ public final class ModConfig {
         @Config.LangKey("config.retrofuturetrickytrials.mounts.parchedSpawn")
         public boolean parchedSpawn = true;
 
+        @Config.Comment({"One in ten husks that spawn in the wild rides a camel husk with an iron spear, a parched behind it, as in 1.21.11.",
+                "Needs Trails & Tales Backport, which adds camels."})
+        @Config.LangKey("config.retrofuturetrickytrials.mounts.camelHuskSpawn")
+        public boolean camelHuskSpawn = true;
+
         @Config.RequiresMcRestart
         @Config.Comment({"Netherite horse armor: 19 armor, 3 toughness, knockback resistance; made from diamond horse armor at a",
                 "smithing table when a netherite mod is installed."})

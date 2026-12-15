@@ -129,6 +129,9 @@ public class TileEntityVault extends TileEntity implements ITickable {
         }
         WorldServer world = (WorldServer) this.world;
         IBlockState state = world.getBlockState(this.pos);
+        if (!(state.getBlock() instanceof BlockVault)) {
+            return;
+        }
         VaultPhase phase = state.getValue(BlockVault.STATE);
         if (world.getTotalWorldTime() % 20L == 0L && phase == VaultPhase.ACTIVE) {
             cycleDisplayItemFromLootTable(world, phase);
@@ -182,6 +185,9 @@ public class TileEntityVault extends TileEntity implements ITickable {
     }
 
     private void setVaultState(WorldServer world, IBlockState from, IBlockState to) {
+        if (!(from.getBlock() instanceof BlockVault) || !(to.getBlock() instanceof BlockVault)) {
+            return;
+        }
         VaultPhase old = from.getValue(BlockVault.STATE);
         VaultPhase now = to.getValue(BlockVault.STATE);
         world.setBlockState(this.pos, to, 3);

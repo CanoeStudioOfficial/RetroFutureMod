@@ -20,7 +20,7 @@ config.retrofuturegamedrops.softBlocks.tooltip=Yün ve beton merdivenler ve basa
 config.retrofuturegamedrops.softBlocks.enabled.tooltip=Kapalıyken hiçbir şey kaydedilmez ve bunları içeren bir dünya onları kaybeder.
 config.retrofuturegamedrops.camps.tooltip=Terkedilmiş kamplar ve kâşif haritaları.
 config.retrofuturegamedrops.camps.enabled.tooltip=Terkedilmiş kamplar yeni oluşturulan yığınlarda oluşur.
-config.retrofuturegamedrops.lookAndFeel.tooltip=26.x'in menüleri ve ekranları. Backport Core'un Look & Feel sayfasında aynı anahtarlar var.
+config.retrofuturegamedrops.lookAndFeel.tooltip=26.x'in menüleri ve ekranları. RetroFutureCore'un Look & Feel sayfasında aynı anahtarlar var.
 config.retrofuturegamedrops.lookAndFeel.enabled.tooltip=Kapalıyken bu mod 26.x'in menülerinden ve ekranlarından hiçbirini eklemez ve daha eski bir backport'unkiler kalır.
 config.retrofuturegamedrops.lookAndFeel.panorama.tooltip=26.3'ün başlık ekranı panoraması: terk edilmiş bir kampla benekli orman.
 config.retrofuturegamedrops.lookAndFeel.splashes.tooltip=26.1'den 26.3'e karşılama yazılarındaki değişiklikler.
@@ -573,3 +573,6 @@ config.retrofuturegamedrops.changes.frostedIceVibrations=Kırağı Titreşimleri
 config.retrofuturegamedrops.changes.snowballKnockback=Kar Topu Geri Tepmesi
 config.retrofuturegamedrops.changes.steeringBoost=Binek Hızlandırması
 config.retrofuturegamedrops.changes.dragonPerchThrown=Konan Ejderha Atılanları Yok Sayar
+
+# --- sounds ---
+subtitles.retrofuturegamedrops.item.dye.use=Boya lekeledi

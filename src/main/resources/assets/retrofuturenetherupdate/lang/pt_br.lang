@@ -94,6 +94,10 @@ tile.retrofuturenetherupdate.warped_nylium.name=Nicélio Distorcido
 tile.retrofuturenetherupdate.warped_planks.name=Tábuas Distorcidas
 tile.retrofuturenetherupdate.warped_pressure_plate.name=Placa de Pressão Distorcida
 tile.retrofuturenetherupdate.warped_roots.name=Raízes Distorcidas
+tile.retrofuturenetherupdate.potted_crimson_fungus.name=Fungo Carmesim Envasado
+tile.retrofuturenetherupdate.potted_crimson_roots.name=Raízes Carmesim Envasadas
+tile.retrofuturenetherupdate.potted_warped_fungus.name=Fungo Distorcido Envasado
+tile.retrofuturenetherupdate.potted_warped_roots.name=Raízes Distorcidas Envasadas
 tile.retrofuturenetherupdate.warped_sign.name=Placa Distorcida
 tile.retrofuturenetherupdate.warped_slab.name=Laje Distorcida
 tile.retrofuturenetherupdate.warped_stairs.name=Escadas Distorcidas
@@ -135,6 +139,8 @@ item.retrofuturenetherupdate.netherite_sword.name=Espada de Netherita
 subtitles.retrofuturenetherupdate.item.armor.equip_netherite=Armadura de Netherita tine
 tile.retrofuturenetherupdate.ancient_debris.name=Detritos Ancestrais
 tile.retrofuturenetherupdate.netherite_block.name=Bloco de Netherita
+entity.retrofuturenetherupdate.netherite_golem.name=Golem de Netherita
+entitytip.retrofuturenetherupdate.fireproof=À prova de fogo
 
 # --- hoglin ---
 entity.retrofuturenetherupdate.hoglin.name=Hoglin
@@ -433,7 +439,3 @@ config.retrofuturenetherupdate.compat.duplicates=Blocos duplicados
 config.retrofuturenetherupdate.compat.duplicates.tooltip=Quando outro mod instalado adiciona os mesmos blocos e itens da 1.16: OURS oculta os do outro mod, THEIRS oculta os nossos e BOTH não oculta nada. Somente os detritos ancestrais visíveis são gerados.
 config.retrofuturenetherupdate.compat.convertRemoved=Converter ao remover
 config.retrofuturenetherupdate.compat.convertRemoved.tooltip=Converte blocos e itens deixados para trás por outro mod que os adicionava, quando esse mod é removido de um mundo.
-entity.retrofuturenetherupdate.netherite_golem.name=Golem de Netherita
-entitytip.retrofuturenetherupdate.fireproof=�� prova de fogo
-entity.retrofuturenetherupdate.netherite_golem.name=Golem de Netherita
-entitytip.retrofuturenetherupdate.fireproof=À prova de fogo

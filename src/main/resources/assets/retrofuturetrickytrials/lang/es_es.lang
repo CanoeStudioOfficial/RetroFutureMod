@@ -87,6 +87,7 @@ config.retrofuturetrickytrials.mounts.enabled.tooltip=El camello disecado, el mo
 config.retrofuturetrickytrials.mounts.zombieHorses.tooltip=Caballos zombi como en la 1.21.11: 25 de salud, se doman montándolos, los champiñones rojos los atraen y los curan, aceptan montura y armadura para caballo, arden a la luz del día sin armadura y desaparecen mientras no están domados.
 config.retrofuturetrickytrials.mounts.zombieHorseSpawn.tooltip=Los caballos zombi aparecen en llanuras y sabanas en la oscuridad, cada uno montado por un zombi (con una lanza de hierro si existen las lanzas).
 config.retrofuturetrickytrials.mounts.parchedSpawn.tooltip=Los momificados aparecen en los desiertos a cielo abierto y ocupan 50 de cada 100 apariciones de esqueletos allí, como en la 1.21.11.
+config.retrofuturetrickytrials.mounts.camelHuskSpawn.tooltip=Uno de cada diez disecados que aparecen en la naturaleza monta un camello disecado con una lanza de hierro y un momificado detrás, como en la 1.21.11. Necesita Trails & Tales Backport, que añade los camellos.
 config.retrofuturetrickytrials.mounts.netheriteHorseArmor.tooltip=Armadura de netherita para caballo: 19 de armadura, 3 de dureza y resistencia al empuje; se fabrica a partir de la armadura de diamante para caballo en una mesa de herrería si hay un mod de netherita instalado.
 config.retrofuturetrickytrials.mounts.floatWhileRidden.tooltip=Los caballos, burros, mulas y camellos flotan hacia arriba en aguas profundas cuando se montan en lugar de hundirse (1.21.11).
 config.retrofuturetrickytrials.mounts.mountedReach.tooltip=Un zombi montado alcanza tan lejos como ancho es el animal que monta, como en las versiones actuales.
@@ -320,8 +321,8 @@ subtitles.retrofuturetrickytrials.block.copper_bulb.turn_on=Lámpara de cobre se
 subtitles.retrofuturetrickytrials.block.trapdoor.close=Trampilla se cierra
 subtitles.retrofuturetrickytrials.block.trapdoor.open=Trampilla se abre
 subtitles.retrofuturetrickytrials.item.axe.scrape=Hacha raspa
-subtitles.retrofuturetrickytrials.item.axe.wax_off=Desencerado
-subtitles.retrofuturetrickytrials.item.honeycomb.wax_on=Encerado
+subtitles.retrofuturetrickytrials.item.axe.wax_off=Cera quitada
+subtitles.retrofuturetrickytrials.item.honeycomb.wax_on=Cera aplicada
 config.retrofuturetrickytrials.copper.oxidation=Oxidación
 config.retrofuturetrickytrials.copper.waxItems=Objetos para encerar
 config.retrofuturetrickytrials.copper.generate=Generar mena de cobre
@@ -952,19 +953,6 @@ subtitles.retrofuturetrickytrials.item.spear.use=Carga con lanza
 subtitles.retrofuturetrickytrials.item.spear_wood.attack=Lanza ataca
 subtitles.retrofuturetrickytrials.item.spear_wood.hit=Lanza impacta
 subtitles.retrofuturetrickytrials.item.spear_wood.use=Carga con lanza
-# --- mounts ---
-config.retrofuturetrickytrials.mounts.floatWhileRidden=Los animales de monta flotan con jinete
-config.retrofuturetrickytrials.mounts.mountedReach=Alcance de criaturas montadas
-config.retrofuturetrickytrials.mounts.netheriteHorseArmor=Armadura de netherita para caballo
-config.retrofuturetrickytrials.mounts.parchedSpawn=Momificados en desiertos
-config.retrofuturetrickytrials.mounts.zombieHorseSpawn=Caballos zombi salvajes
-config.retrofuturetrickytrials.mounts.zombieHorses=Cambios en caballos zombi
-entity.retrofuturetrickytrials.parched.name=Momificado
-item.retrofuturetrickytrials.netherite_horse_armor.name=Armadura de netherita para caballo
-subtitles.retrofuturetrickytrials.entity.parched.ambient=Momificado traquetea
-subtitles.retrofuturetrickytrials.entity.parched.death=Momificado muere
-subtitles.retrofuturetrickytrials.entity.parched.hurt=Momificado herido
-
 # --- nautilus ---
 config.retrofuturetrickytrials.nautilus.chestLoot=Armadura para nautilo en cofres oceánicos
 config.retrofuturetrickytrials.nautilus.drownedRiders=Ahogados montados en nautilos zombi
@@ -1014,3 +1002,31 @@ subtitles.retrofuturetrickytrials.item.armor.equip_nautilus=Armadura para nautil
 subtitles.retrofuturetrickytrials.item.armor.unequip_nautilus=Armadura para nautilo desequipada
 subtitles.retrofuturetrickytrials.item.nautilus_saddle_equip=Montura equipada
 subtitles.retrofuturetrickytrials.item.nautilus_saddle_underwater_equip=Montura equipada
+
+# --- mounts ---
+config.retrofuturetrickytrials.mounts.camelHuskSpawn=Camellos disecados en la naturaleza
+config.retrofuturetrickytrials.mounts.floatWhileRidden=Los animales de monta flotan con jinete
+config.retrofuturetrickytrials.mounts.mountedReach=Alcance de criaturas montadas
+config.retrofuturetrickytrials.mounts.netheriteHorseArmor=Armadura de netherita para caballo
+config.retrofuturetrickytrials.mounts.parchedSpawn=Momificados en desiertos
+config.retrofuturetrickytrials.mounts.zombieHorseSpawn=Caballos zombi salvajes
+config.retrofuturetrickytrials.mounts.zombieHorses=Cambios en caballos zombi
+entity.retrofuturetrickytrials.camel_husk.name=Camello disecado
+entity.retrofuturetrickytrials.parched.name=Momificado
+item.retrofuturetrickytrials.netherite_horse_armor.name=Armadura de netherita para caballo
+subtitles.retrofuturetrickytrials.entity.camel_husk.ambient=Camello disecado gruñe
+subtitles.retrofuturetrickytrials.entity.camel_husk.dash=Camello disecado se lanza
+subtitles.retrofuturetrickytrials.entity.camel_husk.dash_ready=Camello disecado se recupera
+subtitles.retrofuturetrickytrials.entity.camel_husk.death=Camello disecado muere
+subtitles.retrofuturetrickytrials.entity.camel_husk.eat=Camello disecado come
+subtitles.retrofuturetrickytrials.entity.camel_husk.hurt=Camello disecado herido
+subtitles.retrofuturetrickytrials.entity.camel_husk.saddle=Montura equipada
+subtitles.retrofuturetrickytrials.entity.camel_husk.sit=Camello disecado se sienta
+subtitles.retrofuturetrickytrials.entity.camel_husk.stand=Camello disecado se levanta
+subtitles.retrofuturetrickytrials.entity.parched.ambient=Momificado traquetea
+subtitles.retrofuturetrickytrials.entity.parched.death=Momificado muere
+subtitles.retrofuturetrickytrials.entity.parched.hurt=Momificado herido
+
+# --- sounds ---
+subtitles.retrofuturetrickytrials.entity.zombie_horse.angry=Caballo zombi relincha
+subtitles.retrofuturetrickytrials.item.lead.untied=Rienda desatada

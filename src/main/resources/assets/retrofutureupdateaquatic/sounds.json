@@ -1446,5 +1446,13 @@
       "retrofutureupdateaquatic:block/beacon/power3"
     ],
     "subtitle": "subtitles.retrofutureupdateaquatic.block.beacon.power_select"
+  },
+  "entity.player.splash.high_speed": {
+    "sounds": [
+      {
+        "name": "retrofutureupdateaquatic:liquid/heavy_splash"
+      }
+    ],
+    "subtitle": "subtitles.retrofutureupdateaquatic.entity.generic.splash"
   }
 }

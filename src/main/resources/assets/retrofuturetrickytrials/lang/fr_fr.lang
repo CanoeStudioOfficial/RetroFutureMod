@@ -87,6 +87,7 @@ config.retrofuturetrickytrials.mounts.enabled.tooltip=Le dromadaire momifié, le
 config.retrofuturetrickytrials.mounts.zombieHorses.tooltip=Les chevaux-zombies comme en 1.21.11 : 25 points de vie, apprivoisés en les montant, attirés et soignés par les champignons rouges, ils acceptent une selle et une armure pour cheval, brûlent au soleil sans armure et disparaissent tant qu'ils ne sont pas apprivoisés.
 config.retrofuturetrickytrials.mounts.zombieHorseSpawn.tooltip=Les chevaux-zombies apparaissent dans l'obscurité dans les plaines et les savanes, chacun monté par un zombie (avec une lance en fer si les lances existent).
 config.retrofuturetrickytrials.mounts.parchedSpawn.tooltip=Les desséchés apparaissent dans les déserts à ciel ouvert, et y prennent 50 des 100 apparitions de squelettes, comme en 1.21.11.
+config.retrofuturetrickytrials.mounts.camelHuskSpawn.tooltip=Un momifié sur dix apparaissant dans la nature monte un dromadaire momifié avec une lance en fer, un desséché derrière lui, comme en 1.21.11. Nécessite Trails & Tales Backport, qui ajoute les dromadaires.
 config.retrofuturetrickytrials.mounts.netheriteHorseArmor.tooltip=Armure en netherite pour cheval : 19 d'armure, 3 de robustesse, résistance au recul ; fabriquée à partir de l'armure en diamant pour cheval sur une table de forge quand un mod de netherite est installé.
 config.retrofuturetrickytrials.mounts.floatWhileRidden.tooltip=Les chevaux, ânes, mules et dromadaires remontent à la surface en eau profonde lorsqu'ils sont montés au lieu de couler (1.21.11).
 config.retrofuturetrickytrials.mounts.mountedReach.tooltip=Un zombie sur une monture atteint aussi loin que sa monture est large, comme dans les versions actuelles.
@@ -629,11 +630,11 @@ item.retrofuturetrickytrials.flow_pottery_sherd.name=Tesson de poterie de tourbi
 item.retrofuturetrickytrials.guster_banner_pattern.desc=Rafaleur
 item.retrofuturetrickytrials.guster_banner_pattern.name=Motif de bannière
 item.retrofuturetrickytrials.guster_pottery_sherd.name=Tesson de poterie de rafaleur
-item.retrofuturetrickytrials.music_disc_creator.name=Disque
-item.retrofuturetrickytrials.music_disc_creator_music_box.name=Disque
-item.retrofuturetrickytrials.music_disc_lava_chicken.name=Disque
-item.retrofuturetrickytrials.music_disc_precipice.name=Disque
-item.retrofuturetrickytrials.music_disc_tears.name=Disque
+item.retrofuturetrickytrials.music_disc_creator.name=Disque de musique
+item.retrofuturetrickytrials.music_disc_creator_music_box.name=Disque de musique
+item.retrofuturetrickytrials.music_disc_lava_chicken.name=Disque de musique
+item.retrofuturetrickytrials.music_disc_precipice.name=Disque de musique
+item.retrofuturetrickytrials.music_disc_tears.name=Disque de musique
 item.retrofuturetrickytrials.scrape_pottery_sherd.name=Tesson de poterie de hache
 item.retrofuturetrickytrials.smithing_template.applies_to=S'applique à :
 item.retrofuturetrickytrials.smithing_template.armor_trim.applies_to=Armure
@@ -952,19 +953,6 @@ subtitles.retrofuturetrickytrials.item.spear.use=Charge avec une lance
 subtitles.retrofuturetrickytrials.item.spear_wood.attack=Coup de lance
 subtitles.retrofuturetrickytrials.item.spear_wood.hit=Impact de lance
 subtitles.retrofuturetrickytrials.item.spear_wood.use=Charge avec une lance
-# --- mounts ---
-config.retrofuturetrickytrials.mounts.floatWhileRidden=Les montures flottent quand on les monte
-config.retrofuturetrickytrials.mounts.mountedReach=Portée des créatures montées
-config.retrofuturetrickytrials.mounts.netheriteHorseArmor=Armure en netherite pour cheval
-config.retrofuturetrickytrials.mounts.parchedSpawn=Apparition des desséchés dans les déserts
-config.retrofuturetrickytrials.mounts.zombieHorseSpawn=Chevaux-zombies à l'état sauvage
-config.retrofuturetrickytrials.mounts.zombieHorses=Changements des chevaux-zombies
-entity.retrofuturetrickytrials.parched.name=Desséché
-item.retrofuturetrickytrials.netherite_horse_armor.name=Armure en netherite pour cheval
-subtitles.retrofuturetrickytrials.entity.parched.ambient=Craquement de desséché
-subtitles.retrofuturetrickytrials.entity.parched.death=Desséché qui meurt
-subtitles.retrofuturetrickytrials.entity.parched.hurt=Desséché blessé
-
 # --- nautilus ---
 config.retrofuturetrickytrials.nautilus.chestLoot=Armure pour nautile dans les coffres océaniques
 config.retrofuturetrickytrials.nautilus.drownedRiders=Noyés sur des nautiles-zombies
@@ -1014,3 +1002,31 @@ subtitles.retrofuturetrickytrials.item.armor.equip_nautilus=Armure pour nautile 
 subtitles.retrofuturetrickytrials.item.armor.unequip_nautilus=Armure pour nautile retirée
 subtitles.retrofuturetrickytrials.item.nautilus_saddle_equip=Selle équipée
 subtitles.retrofuturetrickytrials.item.nautilus_saddle_underwater_equip=Selle équipée
+
+# --- mounts ---
+config.retrofuturetrickytrials.mounts.camelHuskSpawn=Dromadaires momifiés dans la nature
+config.retrofuturetrickytrials.mounts.floatWhileRidden=Les montures flottent quand on les monte
+config.retrofuturetrickytrials.mounts.mountedReach=Portée des créatures montées
+config.retrofuturetrickytrials.mounts.netheriteHorseArmor=Armure en netherite pour cheval
+config.retrofuturetrickytrials.mounts.parchedSpawn=Apparition des desséchés dans les déserts
+config.retrofuturetrickytrials.mounts.zombieHorseSpawn=Chevaux-zombies à l'état sauvage
+config.retrofuturetrickytrials.mounts.zombieHorses=Changements des chevaux-zombies
+entity.retrofuturetrickytrials.camel_husk.name=Dromadaire momifié
+entity.retrofuturetrickytrials.parched.name=Desséché
+item.retrofuturetrickytrials.netherite_horse_armor.name=Armure en netherite pour cheval
+subtitles.retrofuturetrickytrials.entity.camel_husk.ambient=Grognement de dromadaire momifié
+subtitles.retrofuturetrickytrials.entity.camel_husk.dash=Dromadaire momifié qui fonce
+subtitles.retrofuturetrickytrials.entity.camel_husk.dash_ready=Dromadaire momifié qui récupère
+subtitles.retrofuturetrickytrials.entity.camel_husk.death=Dromadaire momifié qui meurt
+subtitles.retrofuturetrickytrials.entity.camel_husk.eat=Dromadaire momifié qui mange
+subtitles.retrofuturetrickytrials.entity.camel_husk.hurt=Dromadaire momifié blessé
+subtitles.retrofuturetrickytrials.entity.camel_husk.saddle=Selle équipée
+subtitles.retrofuturetrickytrials.entity.camel_husk.sit=Dromadaire momifié qui s'assoit
+subtitles.retrofuturetrickytrials.entity.camel_husk.stand=Dromadaire momifié qui se lève
+subtitles.retrofuturetrickytrials.entity.parched.ambient=Craquement de desséché
+subtitles.retrofuturetrickytrials.entity.parched.death=Desséché qui meurt
+subtitles.retrofuturetrickytrials.entity.parched.hurt=Desséché blessé
+
+# --- sounds ---
+subtitles.retrofuturetrickytrials.entity.zombie_horse.angry=Hennissement de cheval-zombie
+subtitles.retrofuturetrickytrials.item.lead.untied=Laisse détachée

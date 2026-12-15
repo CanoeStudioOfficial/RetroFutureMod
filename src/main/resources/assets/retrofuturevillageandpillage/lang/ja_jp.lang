@@ -113,6 +113,9 @@ filled_map.explorer_jungle=ジャングル探検家の地図
 filled_map.trial_chambers=試練の間の地図
 subtitles.retrofuturevillageandpillage.entity.ravager.attack=ラヴェジャーが噛みつく
 subtitles.retrofuturevillageandpillage.entity.ravager.celebrate=ラヴェジャーが喜ぶ
+subtitles.retrofuturevillageandpillage.entity.evoker.celebrate=エヴォーカーが喜ぶ
+subtitles.retrofuturevillageandpillage.entity.vindicator.celebrate=ヴィンディケーターが喜ぶ
+subtitles.retrofuturevillageandpillage.entity.witch.celebrate=ウィッチが喜ぶ
 subtitles.retrofuturevillageandpillage.entity.ravager.death=ラヴェジャーが死ぬ
 subtitles.retrofuturevillageandpillage.entity.ravager.hurt=ラヴェジャーがダメージを受ける
 subtitles.retrofuturevillageandpillage.entity.ravager.roar=ラヴェジャーが唸る
@@ -222,6 +225,7 @@ subtitles.retrofuturevillageandpillage.entity.mooshroom.suspicious_milk=ムー�
 # --- bamboo ---
 tile.retrofuturevillageandpillage.bamboo.name=竹
 tile.retrofuturevillageandpillage.bamboo_sapling.name=タケノコ
+tile.retrofuturevillageandpillage.potted_bamboo.name=竹入り植木鉢
 tile.retrofuturevillageandpillage.scaffolding.name=足場
 entity.retrofuturevillageandpillage.panda.name=パンダ
 subtitles.retrofuturevillageandpillage.entity.panda.ambient=パンダが息切れする

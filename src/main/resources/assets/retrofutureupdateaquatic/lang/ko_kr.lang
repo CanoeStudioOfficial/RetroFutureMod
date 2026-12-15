@@ -461,3 +461,6 @@ potion.potency.5=VI
 commands.give.success.single=%3$s에게 %2$s을(를) %1$s개 지급했습니다
 commands.give.success.multiple=플레이어 %3$s명에게 %2$s을(를) %1$s개 지급했습니다
 commands.give.failed.toomanyitems=%2$s을(를) %1$s개보다 많이 지급할 수 없습니다
+
+# --- sounds ---
+subtitles.retrofutureupdateaquatic.entity.generic.splash=무언가가 첨벙거림

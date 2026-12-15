@@ -33,7 +33,7 @@ import java.util.Map;
 public final class VanillaAdvancements {
 
     public static final ResourceLocation ALL_POTIONS = new ResourceLocation("nether/all_potions");
-    static final String[] MOBS = {"bogged", "breeze", "creaking", "parched", "zombie_nautilus"};
+    static final String[] MOBS = {"bogged", "breeze", "creaking", "camel_husk", "parched", "zombie_nautilus"};
     static final String[] ALL_EFFECTS = {"wind_charged", "weaving", "oozing", "infested", "trial_omen", "breath_of_the_nautilus"};
     static final String[] ALL_POTION_EFFECTS = {"wind_charged", "weaving", "oozing", "infested"};
 

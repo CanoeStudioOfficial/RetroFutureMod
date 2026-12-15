@@ -20,7 +20,7 @@ config.retrofuturegamedrops.softBlocks.tooltip=양털과 콘크리트 계단과 
 config.retrofuturegamedrops.softBlocks.enabled.tooltip=끄면 아무것도 등록되지 않으며, 이것들이 있는 세계에서는 사라집니다.
 config.retrofuturegamedrops.camps.tooltip=버려진 야영지와 탐험가 지도.
 config.retrofuturegamedrops.camps.enabled.tooltip=버려진 야영지가 새로 생성되는 청크에 생성됩니다.
-config.retrofuturegamedrops.lookAndFeel.tooltip=26.x의 메뉴와 화면입니다. Backport Core의 Look & Feel 페이지에도 같은 스위치가 있습니다.
+config.retrofuturegamedrops.lookAndFeel.tooltip=26.x의 메뉴와 화면입니다. RetroFutureCore의 Look & Feel 페이지에도 같은 스위치가 있습니다.
 config.retrofuturegamedrops.lookAndFeel.enabled.tooltip=끄면 이 모드는 26.x의 메뉴와 화면을 추가하지 않고, 이전 백포트의 것이 남습니다.
 config.retrofuturegamedrops.lookAndFeel.panorama.tooltip=26.3의 타이틀 화면 파노라마: 버려진 캠프가 있는 얼룩 숲.
 config.retrofuturegamedrops.lookAndFeel.splashes.tooltip=26.1부터 26.3까지의 스플래시 텍스트 변경.
@@ -540,7 +540,7 @@ splash_potion.effect.retrofuturegamedrops.freezing=투척용 빙결의 물약
 lingering_potion.effect.retrofuturegamedrops.freezing=잔류형 빙결의 물약
 tipped_arrow.effect.retrofuturegamedrops.freezing=빙결의 화살
 advancements.retrofuturegamedrops.adventure.what_goes_around_comes_around.title=인과응보
-advancements.retrofuturegamedrops.adventure.what_goes_around_comes_around.description=얼음덩이를 던져 프로스트바이트를 죽이세요
+advancements.retrofuturegamedrops.adventure.what_goes_around_comes_around.description=얼음덩이로 프로스트바이트를 죽이세요
 config.retrofuturegamedrops.frostbite=프로스트바이트
 config.retrofuturegamedrops.frostbite.enabled=활성화
 subtitles.retrofuturegamedrops.entity.drowned.converted_to_zombie=드라운드가 좀비로 변함
@@ -573,3 +573,6 @@ config.retrofuturegamedrops.changes.frostedIceVibrations=살얼음 진동
 config.retrofuturegamedrops.changes.snowballKnockback=눈덩이 밀치기
 config.retrofuturegamedrops.changes.steeringBoost=탑승 가속
 config.retrofuturegamedrops.changes.dragonPerchThrown=앉은 드래곤은 던진 것을 무시
+
+# --- sounds ---
+subtitles.retrofuturegamedrops.item.dye.use=염료를 묻힘

@@ -25,6 +25,16 @@ public enum FrogVariant {
         return index >= 0 && index < BY_ID.length ? BY_ID[index] : TEMPERATE;
     }
 
+    @javax.annotation.Nullable
+    public static FrogVariant byIdOrNull(String id) {
+        for (FrogVariant v : BY_ID) {
+            if (v.id.equals(id) || v.id.equals("minecraft:" + id)) {
+                return v;
+            }
+        }
+        return null;
+    }
+
     public static FrogVariant byId(String id) {
         for (FrogVariant v : BY_ID) {
             if (v.id.equals(id) || v.id.equals("minecraft:" + id)) {

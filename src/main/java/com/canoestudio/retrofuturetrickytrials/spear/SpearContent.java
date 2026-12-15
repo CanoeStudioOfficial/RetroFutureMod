@@ -36,7 +36,7 @@ import java.util.function.Supplier;
 @Mod.EventBusSubscriber(modid = RetroFutureTrickyTrials.MOD_ID)
 public final class SpearContent {
 
-    public static final EnumEnchantmentType SPEAR = EnumHelper.addEnchantmentType("RETROFUTURETRICKYTRIALS_SPEAR",
+    public static final EnumEnchantmentType SPEAR = EnumHelper.addEnchantmentType("TRICKYTRIALSBACKPORT_SPEAR",
             item -> item instanceof ItemSpear);
 
     public static final ValueTrigger MOB_KABOB = new ValueTrigger(Content.id("spear_mobs"), "count");
@@ -135,8 +135,17 @@ public final class SpearContent {
         recipe(event, SpearTier.IRON, "ingotIron");
         recipe(event, SpearTier.GOLD, "ingotGold");
         recipe(event, SpearTier.DIAMOND, "gemDiamond");
+        nugget(SPEARS.get(SpearTier.COPPER), com.canoestudio.retrofuturetrickytrials.coppergear.CopperGearContent.nugget);
+        nugget(SPEARS.get(SpearTier.IRON), Items.IRON_NUGGET);
+        nugget(SPEARS.get(SpearTier.GOLD), Items.GOLD_NUGGET);
         // 1.21.11's netherite_spear_smithing; Core's table finds it when a netherite mod and a smithing table exist.
         SmithingUpgrades.add(SPEARS.get(SpearTier.DIAMOND), null, new ItemStack(SPEARS.get(SpearTier.NETHERITE)), RetroFutureTrickyTrials.MOD_ID);
+    }
+
+    public static void nugget(Item gear, Item nugget) {
+        if (gear != null && nugget != null) {
+            net.minecraftforge.fml.common.registry.GameRegistry.addSmelting(gear, new ItemStack(nugget), 0.1F);
+        }
     }
 
     private static void recipe(RegistryEvent.Register<IRecipe> event, SpearTier tier, Object material) {

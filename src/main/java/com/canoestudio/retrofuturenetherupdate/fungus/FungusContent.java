@@ -115,6 +115,15 @@ public final class FungusContent {
         return item != null ? item : net.minecraft.init.Items.AIR;
     }
 
+    public static List<String> pottedNames() {
+        List<String> names = new ArrayList<String>();
+        for (NetherWood w : NetherWood.values()) {
+            names.add("potted_" + w.name + "_fungus");
+            names.add("potted_" + w.name + "_roots");
+        }
+        return names;
+    }
+
     public static List<String> names() {
         List<String> names = new ArrayList<String>();
         for (NetherWood w : NetherWood.values()) {
@@ -136,6 +145,7 @@ public final class FungusContent {
     @SubscribeEvent
     public static void registerBlocks(RegistryEvent.Register<Block> event) {
         BlockOwnership.declare(RetroFutureNetherUpdate.MOD_ID, names().toArray(new String[0]));
+        BlockOwnership.declare(RetroFutureNetherUpdate.MOD_ID, pottedNames().toArray(new String[0]));
         if (!enabled()) {
             return;
         }
@@ -151,6 +161,10 @@ public final class FungusContent {
             add(r, n + "_nylium", new BlockNylium(w, nylium), "pickaxe", true);
             add(r, n + "_fungus", new BlockNetherPlant.Fungus(w, w.plant, fungus), null, true);
             add(r, n + "_roots", new BlockNetherPlant.Roots(w.plant, roots), null, true);
+            for (String plant : new String[] {n + "_fungus", n + "_roots"}) {
+                // No item: 1.16's potted plants have none. Placed by right-clicking a pot with the plant.
+                add(r, "potted_" + plant, new BlockPottedPlant(() -> Item.getItemFromBlock(BLOCKS.get(plant))), null, false);
+            }
 
             Block stemBlock = add(r, n + "_stem", new Shapes.Pillar(Material.WOOD, w.stem, 2.0F, 2.0F, stem), "axe", true);
             Block strippedStem = add(r, "stripped_" + n + "_stem", new Shapes.Pillar(Material.WOOD, w.stem, 2.0F, 2.0F, stem), "axe", true);
@@ -226,6 +240,14 @@ public final class FungusContent {
         }
         registerOres();
         compost();
+        for (String name : pottedNames()) {
+            ((BlockPottedPlant) BLOCKS.get(name)).link();
+        }
+    }
+
+    @SubscribeEvent
+    public static void pot(PlayerInteractEvent.RightClickBlock event) {
+        BlockPottedPlant.fill(event);
     }
 
     private static void registerOres() {

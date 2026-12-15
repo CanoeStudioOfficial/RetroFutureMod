@@ -461,3 +461,6 @@ potion.potency.5=VI
 commands.give.success.single=%3$sに%2$sを%1$s個与えました
 commands.give.success.multiple=%3$s人のプレイヤーに%2$sを%1$s個与えました
 commands.give.failed.toomanyitems=%2$sを%1$s個以上与えることは出来ません
+
+# --- sounds ---
+subtitles.retrofutureupdateaquatic.entity.generic.splash=何かが水しぶきを立てる

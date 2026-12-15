@@ -87,6 +87,7 @@ config.retrofuturetrickytrials.mounts.enabled.tooltip=Kalıntı Deve, Kavruk ve 
 config.retrofuturetrickytrials.mounts.zombieHorses.tooltip=1.21.11'deki gibi Zombi Atlar: 25 sağlık, binilerek evcilleştirilir, Kırmızı Mantarlar onları cezbeder ve iyileştirir, Eyer ve At Zırhı takılabilir, zırhsızken gün ışığında yanar ve evcil değilken kaybolur.
 config.retrofuturetrickytrials.mounts.zombieHorseSpawn.tooltip=Zombi Atlar Ovalarda ve Savanlarda karanlıkta doğar; her birine bir Zombi biner (Mızraklar varsa elinde Demir Mızrakla).
 config.retrofuturetrickytrials.mounts.parchedSpawn.tooltip=Kavruklar, 1.21.11'deki gibi Çöllerde açık gökyüzü altında doğar ve oradaki 100 İskelet doğuşunun 50'sini alır.
+config.retrofuturetrickytrials.mounts.camelHuskSpawn.tooltip=1.21.11'deki gibi, doğada doğan her on Kalıntıdan biri elinde Demir Mızrakla bir Kalıntı Deveye biner ve arkasında bir Kavruk oturur. Develeri ekleyen Trails & Tales Backport gerekir.
 config.retrofuturetrickytrials.mounts.netheriteHorseArmor.tooltip=Netherit At Zırhı: 19 zırh, 3 sertlik, savrulma direnci; bir netherit modu yüklüyse Demirci Masasında Elmas At Zırhından yapılır.
 config.retrofuturetrickytrials.mounts.floatWhileRidden.tooltip=Atlar, Eşekler, Katırlar ve Develer sürülürken derin suda batmak yerine yukarı yüzer (1.21.11).
 config.retrofuturetrickytrials.mounts.mountedReach.tooltip=Güncel sürümlerdeki gibi bir bineğe binmiş Zombinin erişimi, bineğinin genişliği kadardır.
@@ -952,19 +953,6 @@ subtitles.retrofuturetrickytrials.item.spear.use=Mızrak ile hücum ediyor
 subtitles.retrofuturetrickytrials.item.spear_wood.attack=Mızrak sapladı
 subtitles.retrofuturetrickytrials.item.spear_wood.hit=Mızrak isabet etti
 subtitles.retrofuturetrickytrials.item.spear_wood.use=Mızrak ile hücum ediyor
-# --- mounts ---
-config.retrofuturetrickytrials.mounts.floatWhileRidden=Binekler Sürülürken Yüzer
-config.retrofuturetrickytrials.mounts.mountedReach=Binekli Canlı Erişimi
-config.retrofuturetrickytrials.mounts.netheriteHorseArmor=Netherit At Zırhı
-config.retrofuturetrickytrials.mounts.parchedSpawn=Çöllerde Kavruk Doğsun
-config.retrofuturetrickytrials.mounts.zombieHorseSpawn=Doğada Zombi Atlar
-config.retrofuturetrickytrials.mounts.zombieHorses=Zombi At Değişiklikleri
-entity.retrofuturetrickytrials.parched.name=Kavruk
-item.retrofuturetrickytrials.netherite_horse_armor.name=Netherit At Zırhı
-subtitles.retrofuturetrickytrials.entity.parched.ambient=Kavruk çatırdıyor
-subtitles.retrofuturetrickytrials.entity.parched.death=Kavruk öldü
-subtitles.retrofuturetrickytrials.entity.parched.hurt=Kavruk hasar aldı
-
 # --- nautilus ---
 config.retrofuturetrickytrials.nautilus.chestLoot=Okyanus Sandıklarında Notilus Zırhı
 config.retrofuturetrickytrials.nautilus.drownedRiders=Boğuklar Zombi Notilusa Biner
@@ -1014,3 +1002,31 @@ subtitles.retrofuturetrickytrials.item.armor.equip_nautilus=Notilus Zırhı kuş
 subtitles.retrofuturetrickytrials.item.armor.unequip_nautilus=Notilus Zırhı çıkarıldı
 subtitles.retrofuturetrickytrials.item.nautilus_saddle_equip=Eyer kuşanıldı
 subtitles.retrofuturetrickytrials.item.nautilus_saddle_underwater_equip=Eyer kuşanıldı
+
+# --- mounts ---
+config.retrofuturetrickytrials.mounts.camelHuskSpawn=Doğada Kalıntı Develer
+config.retrofuturetrickytrials.mounts.floatWhileRidden=Binekler Sürülürken Yüzer
+config.retrofuturetrickytrials.mounts.mountedReach=Binekli Canlı Erişimi
+config.retrofuturetrickytrials.mounts.netheriteHorseArmor=Netherit At Zırhı
+config.retrofuturetrickytrials.mounts.parchedSpawn=Çöllerde Kavruk Doğsun
+config.retrofuturetrickytrials.mounts.zombieHorseSpawn=Doğada Zombi Atlar
+config.retrofuturetrickytrials.mounts.zombieHorses=Zombi At Değişiklikleri
+entity.retrofuturetrickytrials.camel_husk.name=Kalıntı Deve
+entity.retrofuturetrickytrials.parched.name=Kavruk
+item.retrofuturetrickytrials.netherite_horse_armor.name=Netherit At Zırhı
+subtitles.retrofuturetrickytrials.entity.camel_husk.ambient=Kalıntı Deve homurdanıyor
+subtitles.retrofuturetrickytrials.entity.camel_husk.dash=Kalıntı Deve ileriye sıçradı
+subtitles.retrofuturetrickytrials.entity.camel_husk.dash_ready=Kalıntı Deve toparlandı
+subtitles.retrofuturetrickytrials.entity.camel_husk.death=Kalıntı Deve öldü
+subtitles.retrofuturetrickytrials.entity.camel_husk.eat=Kalıntı Deve yiyor
+subtitles.retrofuturetrickytrials.entity.camel_husk.hurt=Kalıntı Deve hasar aldı
+subtitles.retrofuturetrickytrials.entity.camel_husk.saddle=Eyer kuşanıldı
+subtitles.retrofuturetrickytrials.entity.camel_husk.sit=Kalıntı Deve oturuyor
+subtitles.retrofuturetrickytrials.entity.camel_husk.stand=Kalıntı Deve ayağa kalktı
+subtitles.retrofuturetrickytrials.entity.parched.ambient=Kavruk çatırdıyor
+subtitles.retrofuturetrickytrials.entity.parched.death=Kavruk öldü
+subtitles.retrofuturetrickytrials.entity.parched.hurt=Kavruk hasar aldı
+
+# --- sounds ---
+subtitles.retrofuturetrickytrials.entity.zombie_horse.angry=Zombi At kişniyor
+subtitles.retrofuturetrickytrials.item.lead.untied=Kayış çözüldü

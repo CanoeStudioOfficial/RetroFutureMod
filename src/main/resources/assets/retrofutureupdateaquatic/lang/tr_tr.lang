@@ -461,3 +461,6 @@ potion.potency.5=VI
 commands.give.success.single=%3$s oyuncusuna %1$s %2$s verildi
 commands.give.success.multiple=%3$s oyuncuya %1$s %2$s verildi
 commands.give.failed.toomanyitems=%2$s ögesi %1$s taneden fazla verilemez
+
+# --- sounds ---
+subtitles.retrofutureupdateaquatic.entity.generic.splash=Bir şey su sıçrattı

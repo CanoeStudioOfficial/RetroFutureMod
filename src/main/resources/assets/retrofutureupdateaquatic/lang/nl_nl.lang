@@ -461,3 +461,6 @@ potion.potency.5=VI
 commands.give.success.single=%2$s (×%1$s) gegeven aan %3$s
 commands.give.success.multiple=%2$s (×%1$s) gegeven aan %3$s spelers
 commands.give.failed.toomanyitems=Kan niet meer dan %s van %s geven
+
+# --- sounds ---
+subtitles.retrofutureupdateaquatic.entity.generic.splash=Iets spettert

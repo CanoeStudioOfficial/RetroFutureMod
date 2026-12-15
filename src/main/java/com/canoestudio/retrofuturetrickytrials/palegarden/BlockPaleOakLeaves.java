@@ -30,7 +30,7 @@ import java.util.List;
 import java.util.Random;
 import java.util.Set;
 
-public class BlockPaleOakLeaves extends BlockLeaves {
+public class BlockPaleOakLeaves extends BlockLeaves implements com.canoestudio.retrofuturecore.waterlog.Waterloggable {
 
     private static final float[] SAPLING = {0.05F, 0.0625F, 0.083333336F, 0.1F};
     private static final float[] STICKS = {0.02F, 0.022222223F, 0.025F, 0.033333335F, 0.1F};
@@ -196,5 +196,10 @@ public class BlockPaleOakLeaves extends BlockLeaves {
                 com.canoestudio.retrofuturetrickytrials.palegarden.client.PaleGardenClient.leaf(world, pos, rand);
             }
         }
+    }
+
+    @Override
+    public Boolean waterFlowsThrough(IBlockState state, IBlockAccess world, BlockPos pos, EnumFacing side) {
+        return false;
     }
 }

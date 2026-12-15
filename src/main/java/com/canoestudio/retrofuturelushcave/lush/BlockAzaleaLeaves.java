@@ -19,7 +19,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Random;
 
-public class BlockAzaleaLeaves extends BlockLeaves {
+public class BlockAzaleaLeaves extends BlockLeaves implements com.canoestudio.retrofuturecore.waterlog.Waterloggable {
 
     private final boolean flowering;
 
@@ -107,5 +107,10 @@ public class BlockAzaleaLeaves extends BlockLeaves {
     @Override
     public List<ItemStack> onSheared(ItemStack item, IBlockAccess world, BlockPos pos, int fortune) {
         return Collections.singletonList(new ItemStack(this));
+    }
+
+    @Override
+    public Boolean waterFlowsThrough(IBlockState state, IBlockAccess world, BlockPos pos, EnumFacing side) {
+        return false;
     }
 }

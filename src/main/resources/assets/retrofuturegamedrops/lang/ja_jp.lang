@@ -20,7 +20,7 @@ config.retrofuturegamedrops.softBlocks.tooltip=羊毛とコンクリートの階
 config.retrofuturegamedrops.softBlocks.enabled.tooltip=オフにすると何も登録されず、これらがあるワールドからは失われます。
 config.retrofuturegamedrops.camps.tooltip=放棄されたキャンプと探検家の地図。
 config.retrofuturegamedrops.camps.enabled.tooltip=放棄されたキャンプは新しく生成されたチャンクに生成されます。
-config.retrofuturegamedrops.lookAndFeel.tooltip=26.x のメニューと画面。Backport Core の Look & Feel ページにも同じスイッチがあります。
+config.retrofuturegamedrops.lookAndFeel.tooltip=26.x のメニューと画面。RetroFutureCore の Look & Feel ページにも同じスイッチがあります。
 config.retrofuturegamedrops.lookAndFeel.enabled.tooltip=オフにすると、このMODは 26.x のメニューと画面を追加せず、古いバックポートのものが残ります。
 config.retrofuturegamedrops.lookAndFeel.panorama.tooltip=26.3 のタイトル画面のパノラマ：廃キャンプのあるまだらの森。
 config.retrofuturegamedrops.lookAndFeel.splashes.tooltip=26.1 から 26.3 までのスプラッシュテキストの変更。
@@ -558,7 +558,7 @@ subtitles.retrofuturegamedrops.event.mob_effect.freezing=凍え始める
 
 # --- jukebox ---
 item.retrofuturegamedrops.music_disc_flurry.name=レコード
-item.record.flurry.desc=Hyper Potions - flurry
+item.record.flurry.desc=Hyper Potions - Flurry
 config.retrofuturegamedrops.jukebox=ジュークボックス
 config.retrofuturegamedrops.jukebox.enabled=有効
 
@@ -573,3 +573,6 @@ config.retrofuturegamedrops.changes.frostedIceVibrations=薄氷の振動
 config.retrofuturegamedrops.changes.snowballKnockback=雪玉のノックバック
 config.retrofuturegamedrops.changes.steeringBoost=騎乗ブースト
 config.retrofuturegamedrops.changes.dragonPerchThrown=止まっているドラゴンは投げ物を無視
+
+# --- sounds ---
+subtitles.retrofuturegamedrops.item.dye.use=染料で染色する

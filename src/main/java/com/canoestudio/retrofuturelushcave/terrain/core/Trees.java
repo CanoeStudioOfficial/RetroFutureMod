@@ -10,24 +10,6 @@ import java.util.List;
 import static com.canoestudio.retrofuturelushcave.terrain.core.BlockCodes.*;
 import static com.canoestudio.retrofuturelushcave.terrain.core.Decorator.*;
 
-/**
- * Trees as 1.18.2 places them (TreeFeature, its trunk and foliage placers, feature sizes and decorators; the tree
- * placements of VegetationPlacements / TreePlacements): every overworld tree. Straight, fancy, forking, dark oak,
- * giant, mega jungle and bending trunks; blob, spruce, pine, fancy, acacia, dark oak, mega jungle, mega pine, bush
- * and random spread foliage; two- and three-layer feature sizes; the beehive, cocoa, trunk vine, leave vine and
- * alter ground decorators; huge red and brown mushrooms (dark forests, mushroom fields) and the azalea tree's root
- * system (rooted_azalea_tree).
- *
- * <p>TreeFeature keeps three HashSet&lt;BlockPos&gt; (trunk, foliage, decorations) and the decorators read the trunk
- * and foliage sets as lists sorted by y, ties in HashSet order: LushCaves.Pos hashes as Vec3i does, so a
- * java.util.HashSet filled in vanilla's order iterates in vanilla's order. After the decorators, updateLeaves gives
- * leaves near the trunk their distance (BFS 1..6, the rest stay 7) and StructureTemplate.updateShapeAtEdge lets the
- * blocks on both sides of the changed shape's faces update their shape (snowy grass under new leaves loses its snow).
- *
- * <p>BeehiveDecorator shuffles its candidate positions with Collections.shuffle(list) without the feature's random,
- * so vanilla's hive position is not reproducible; this picks with a java.util.Random seeded from the position. Every
- * draw from the feature's random (the chance, the bees) is vanilla's.
- */
 final class Trees {
     private Trees() {
     }
@@ -39,14 +21,10 @@ final class Trees {
     static final int JUNGLE = 3;
     static final int ACACIA = 4;
     static final int DARK_OAK = 5;
-    /** 1.20 (Editions.CHERRY) and 1.19 (Editions.WILD). */
     static final int CHERRY = 6;
     static final int MANGROVE = 7;
-    /** 26.3's poplar (Editions.GAME_DROPS). */
     static final int POPLAR = 8;
-    /** log[wood][axis x, y, z]. */
     static final int[][] LOG = new int[WOODS.length][3];
-    /** The leaves: the woods, then azalea and flowering azalea. */
     static final String[] LEAF_TYPES = {"oak", "spruce", "birch", "jungle", "acacia", "dark_oak", "azalea", "flowering_azalea",
         "cherry", "mangrove", "red_poplar", "orange_poplar", "yellow_poplar"};
     static final int AZALEA_LEAVES = 6;
@@ -56,7 +34,6 @@ final class Trees {
     static final int RED_POPLAR_LEAVES = 10;
     static final int ORANGE_POPLAR_LEAVES = 11;
     static final int YELLOW_POPLAR_LEAVES = 12;
-    /** shelf_mushroom[age 0-1][facing as Direction ordinal 2..5]. */
     static final int[][] SHELF_MUSHROOM = new int[2][6];
 
     static {
@@ -67,12 +44,9 @@ final class Trees {
             }
         }
     }
-    /** leaves[type][distance 1..7] (persistent=false). */
     static final int[][] LEAVES = new int[LEAF_TYPES.length][8];
-    /** 1.19's waterlogged leaves[type][distance 1..7] (every leaves block got the property in 1.19). */
     static final int[][] LEAVES_WET = new int[LEAF_TYPES.length][8];
     static final int BEE_NEST = register("bee_nest[facing=south,honey_level=0]");
-    /** 1.19's mangrove roots (dry, waterlogged), muddy mangrove roots, hanging propagules by age. */
     static final int MANGROVE_ROOTS = register("mangrove_roots[waterlogged=false]");
     static final int MANGROVE_ROOTS_WET = register("mangrove_roots[waterlogged=true]");
     static final int MUDDY_MANGROVE_ROOTS = register("muddy_mangrove_roots[axis=y]");
@@ -85,13 +59,10 @@ final class Trees {
     }
     static final int ROOTED_DIRT = register("rooted_dirt");
     static final int HANGING_ROOTS = register("hanging_roots[waterlogged=false]");
-    /** cocoa[age][facing as Direction ordinal 2..5]. */
     static final int[][] COCOA = new int[3][6];
-    /** Huge mushroom blocks by face mask (bit = Direction ordinal: down, up, north, south, west, east). */
     static final int[] BROWN_MUSHROOM_BLOCK = new int[64];
     static final int[] RED_MUSHROOM_BLOCK = new int[64];
     static final int MUSHROOM_STEM;
-    /** Per code: the leaf distance (1..7) or 0; and the code with another distance. */
     private static int[] leafDistance;
     private static int[] leafWood;
     private static boolean[] leafWet;
@@ -309,14 +280,6 @@ final class Trees {
                 CUSTOM, 0).mods(sapling));
     }
 
-    /**
-     * 1.19.2's TreeFeatures.MANGROVE and TALL_MANGROVE: UpwardsBranchingTrunkPlacer(2, 1, 4 / 4, 1, 9, extra branch
-     * steps 1-4 / 1-6, 0.5, extra branch length 0-1, mangrove_logs_can_grow_through), RandomSpreadFoliagePlacer(3, 0,
-     * 2, 70), MangroveRootPlacer(trunk offset 1-3 / 3-7, mangrove roots, moss carpet above 0.5, mangrove root placement
-     * (mangrove_roots_can_grow_through, muddy roots in mud and muddy roots, width 8, length 15, skew 0.2)),
-     * TwoLayersFeatureSize(2 / 3, 0, 2); decorators LeaveVineDecorator(0.125), AttachedToLeavesDecorator(0.14, 1, 0,
-     * hanging propagule of age 0-4, 2, down), BeehiveDecorator(0.01); ignoring vines.
-     */
     private static Tree mangrove(boolean tall) {
         Tree t = new Tree(LOG[MANGROVE][1], LEAVES[MANGROVE_LEAVES][7], true, 0.01F, UPWARDS_BRANCHING, tall ? 4 : 2, 1,
             tall ? 9 : 4, RANDOM_SPREAD_FOLIAGE, c(3), c(0), 0, c(2), tall ? 3 : 2, 0, 2);
@@ -331,17 +294,11 @@ final class Trees {
         return t;
     }
 
-    /** BlockPredicate.wouldSurvive(mangrove propagule): BushBlock.mayPlaceOn (dirt tag, farmland) or clay below. */
     static boolean propaguleSurvives(Region level, int x, int y, int z) {
         int below = level.get(x, y - 1, z);
         return LushCaves.dirt(below) || name(below).equals("farmland") || below == CLAY;
     }
 
-    /** mangrove_checked / tall_mangrove_checked: wouldSurvive(propagule), then the tree. */
-    /**
-     * A tree another mod grows its own version of: the decorator's gate is asked first ({@link Decorator.TreeGate#hand})
-     * and, when it takes the tree, the 1.18 one is not placed (its own draws are not made).
-     */
     static final class Handed implements Feature {
         private final String species;
         private final Feature own;
@@ -375,11 +332,6 @@ final class Trees {
         }
     }
 
-    /**
-     * 1.20.1's TreeFeatures.cherry(): CherryTrunkPlacer(7, 1, 0, branch count 1-3 by weight, branch length 2-4, branch
-     * start -4 to -3 from the top, branch end -1 to 0), CherryFoliagePlacer(4, 0, 5, 0.25, 0.5, 1/6, 1/3),
-     * TwoLayersFeatureSize(1, 0, 2), ignoring vines; with a BeehiveDecorator of {@code bees} (negative: none).
-     */
     private static Tree cherry(float bees) {
         Tree t = new Tree(LOG[CHERRY][1], LEAVES[CHERRY_LEAVES][7], true, bees, CHERRY_TRUNK, 7, 1, 0, CHERRY_FOLIAGE, c(4), c(0), 0,
             c(5), 1, 0, 2);
@@ -387,7 +339,6 @@ final class Trees {
         return t;
     }
 
-    /** 26.3's *_poplar_leaf_litter: the poplar placers, two layers (upper 2), leaf litter then shelf mushrooms (0.4). */
     private static Tree poplar(int leaves) {
         Tree t = new Tree(LOG[POPLAR][1], LEAVES[leaves][7], true, -1.0F, POPLAR_TRUNK, 7, 4, 0, POPLAR_FOLIAGE, c(0), c(0), 0,
             u(5, 6), 1, 0, 2);
@@ -405,24 +356,20 @@ final class Trees {
         return new Tree(LOG[OAK][1], LEAVES[OAK][7], true, bees, STRAIGHT, 4, 2, 0, BLOB, c(2), c(0), 3, null, 1, 0, 1);
     }
 
-    /** createFancyOak: FancyTrunkPlacer(3, 11, 0), FancyFoliagePlacer(2, 4, 4), TwoLayers(0, 0, 0, min clipped 4). */
     private static Tree fancyOak(float bees) {
         return new Tree(LOG[OAK][1], LEAVES[OAK][7], true, bees, FANCY, 3, 11, 0, FANCY_FOLIAGE, c(2), c(4), 4, null, 0, 0, 0)
             .minClipped(4);
     }
 
-    /** PlacementUtils.inlinePlaced: no modifiers, then the feature (ensureCanWrite first). */
     private static Feature inline(Feature f) {
         return (level, random, x, y, z) -> LushCaves.placeInline(f, level, random, x, y, z);
     }
 
-    /** BlockPredicate.wouldSurvive(sapling): BushBlock.mayPlaceOn the block below (dirt tag or farmland). */
     static boolean saplingSurvives(Region level, int x, int y, int z) {
         int below = level.get(x, y - 1, z);
         return LushCaves.dirt(below) || name(below).equals("farmland");
     }
 
-    /** A *_checked placed tree: BlockPredicateFilter(wouldSurvive(sapling)), then the tree (ensureCanWrite first). */
     static final class Checked implements Feature {
         final Feature tree;
 
@@ -436,10 +383,6 @@ final class Trees {
         }
     }
 
-    /**
-     * TreePlacements' SNOW_TREE_FILTER_DECORATOR: EnvironmentScanPlacement up (at most 8) to a block that is not powder
-     * snow, then snow block or powder snow below.
-     */
     static final class OnSnow implements Feature {
         final Feature tree;
 
@@ -479,11 +422,6 @@ final class Trees {
         }
     }
 
-    /**
-     * A tree feature with a newer selector's entries ({@link Decorator#modernTrees}): 1.18.2's entries where the newer
-     * one keeps them (same order and chances), fallen trees as requests, and the trees wrapped for their leaf litter.
-     * Null when the newer entries do not match 1.18.2's.
-     */
     static Feature modern(Feature feature, Decorator.ModernTrees spec) {
         Feature[] own;
         float[] ownChances;
@@ -519,10 +457,6 @@ final class Trees {
         return new Selector(spec.chances.clone(), entries, spec.litter ? Litter.of(fallback) : fallback);
     }
 
-    /**
-     * A fallen tree's placed feature, filtered by its sapling's survival as the trees are: a {@link Marks#FALLEN}
-     * request at the position, for the backport that places it in the world. Draws nothing.
-     */
     static final class FallenRequest implements Feature {
         final int index;
 
@@ -540,7 +474,6 @@ final class Trees {
         }
     }
 
-    /** A checked tree whose decorators drop leaf litter: a {@link Marks#LITTER} request at its foot once it stands. */
     static final class Litter implements Feature {
         final Feature tree;
         final int kind;
@@ -550,7 +483,6 @@ final class Trees {
             this.kind = kind;
         }
 
-        /** The tree, wrapped if it is a checked tree (huge mushrooms are not). */
         static Feature of(Feature f) {
             if (f instanceof Checked && ((Checked) f).tree instanceof Tree) {
                 Tree tree = (Tree) ((Checked) f).tree;
@@ -569,7 +501,6 @@ final class Trees {
         }
     }
 
-    /** The newer feature where the world's rules are at least {@code min}, else the older one. */
     static final class ByRules implements Feature {
         final int min;
         final Feature newer;
@@ -587,17 +518,10 @@ final class Trees {
         }
     }
 
-    /**
-     * 1.21.5's FallenTreeFeature: the stump (its decorators: trunk vines for oak and jungle), a random horizontal
-     * direction, a log of length - 2 starting 2-3 blocks away on the ground found from one above (down at most 6), placed
-     * when every block is valid and no gap under it is longer than 2; then its decorators: red (2) or brown (1)
-     * mushrooms on top by 0.1 each.
-     */
     static final class Fallen implements Feature {
         final int wood;
         final IntP length;
         final boolean stumpVines;
-        /** fallen_poplar_tree: brown mushrooms only, then shelf mushrooms (0.8). */
         boolean poplar;
 
         Fallen(int wood, int min, int max, boolean stumpVines) {
@@ -697,7 +621,6 @@ final class Trees {
         void set(int x, int y, int z, int state);
     }
 
-    /** TreeDecorator.Context.isReplaceable and not isWaterOrWaterNearby (water at it or a horizontal neighbor). */
     private static boolean shelfSpot(Region level, int x, int y, int z) {
         return replaceable(level.get(x, y, z)) && !sameBlock(level.get(x, y, z), WATER) && !sameBlock(level.get(x + 1, y, z), WATER)
             && !sameBlock(level.get(x - 1, y, z), WATER) && !sameBlock(level.get(x, y, z - 1), WATER)
@@ -713,11 +636,6 @@ final class Trees {
         return name(code).equals("shelf_mushroom");
     }
 
-    /**
-     * 26.3's ShelfMushroomDecorator over logs sorted by y: by the probability; a fallen log (first and last on one
-     * level) gets them on both sides across it by 1/4 a log and side, a standing tree on two perpendicular sides of its
-     * logs 1-4 above the lowest, one a log, by 1/4 each; each with age nextInt(2).
-     */
     static void shelfMushrooms(Region level, XoroRandom random, List<LushCaves.Pos> logs, float p, Setter setter) {
         if (random.nextFloat() >= p || logs.isEmpty()) {
             return;
@@ -764,7 +682,6 @@ final class Trees {
         }
     }
 
-    /** WeightedRandomSelectorFeature: nextInt(total weight), then that entry. */
     static final class Weighted implements Feature {
         final int[] weights;
         final Feature[] features;
@@ -793,7 +710,6 @@ final class Trees {
         }
     }
 
-    /** RandomFeatureConfiguration (Feature.RANDOM_SELECTOR): the first entry whose chance passes, else the default. */
     static final class Selector implements Feature {
         final float[] chances;
         final Feature[] features;
@@ -844,13 +760,11 @@ final class Trees {
 
     // ---- block tests ----
 
-    /** TreeFeature.validTreePos: air, leaves, Material.REPLACEABLE_PLANT, or water. */
     static boolean validTreePos(int code) {
         int f = flags(code);
         return (f & F_NOT_AIR) == 0 || (f & (F_LEAVES | F_REPLACEABLE_PLANT)) != 0 || sameBlock(code, WATER);
     }
 
-    /** 1.19's TreeFeature.validTreePos: also Material.REPLACEABLE_WATER_PLANT (seagrass). */
     static boolean validTreePos119(int code) {
         if (validTreePos(code)) {
             return true;
@@ -859,7 +773,6 @@ final class Trees {
         return n.equals("seagrass") || n.equals("tall_seagrass");
     }
 
-    /** BlockTags.MANGROVE_LOGS_CAN_GROW_THROUGH (1.19.2). */
     static boolean mangroveLogsGrowThrough(int code) {
         switch (name(code)) {
             case "mud": case "muddy_mangrove_roots": case "mangrove_roots": case "mangrove_leaves": case "mangrove_log":
@@ -870,7 +783,6 @@ final class Trees {
         }
     }
 
-    /** BlockTags.MANGROVE_ROOTS_CAN_GROW_THROUGH (1.19.2). */
     static boolean mangroveRootsGrowThrough(int code) {
         switch (name(code)) {
             case "mud": case "muddy_mangrove_roots": case "mangrove_roots": case "moss_carpet": case "vine":
@@ -881,23 +793,16 @@ final class Trees {
         }
     }
 
-    /** TreeFeature.isFree: validTreePos or BlockTags.LOGS. */
     static boolean isFree(int code) {
         return validTreePos(code) || isLog(code);
     }
 
-    /** BlockTags.LOGS (the nether stems, not the huge mushroom's). */
     static boolean isLog(int code) {
         String n = name(code);
         return n.endsWith("_log") || n.endsWith("_wood") || n.endsWith("_stem") && !n.equals("mushroom_stem")
             || n.endsWith("_hyphae");
     }
 
-    /**
-     * 1.21.11's validTreePos: air or #replaceable_by_trees, which since 1.21.5 also holds the small flowers and
-     * 1.21's new plants. (1.20.1's tag holds exactly 1.19.2's REPLACEABLE_PLANT blocks, water, seagrass and leaves:
-     * {@link #validTreePos119}.)
-     */
     static boolean validTreePos121(int code) {
         if (validTreePos119(code)) {
             return true;
@@ -916,7 +821,6 @@ final class Trees {
         }
     }
 
-    /** TrunkPlacer.isDirt: the dirt tag but not grass or mycelium. */
     static boolean dirtNotGrass(int code) {
         return LushCaves.dirt(code) && !sameBlock(code, GRASS_BLOCK) && !sameBlock(code, MYCELIUM);
     }
@@ -940,12 +844,9 @@ final class Trees {
     static final int GIANT = 4;
     static final int MEGA_JUNGLE_TRUNK = 5;
     static final int BENDING = 6;
-    /** 1.20's CherryTrunkPlacer and CherryFoliagePlacer. */
     static final int CHERRY_TRUNK = 7;
-    /** 1.19's UpwardsBranchingTrunkPlacer (the mangroves'). */
     static final int UPWARDS_BRANCHING = 8;
     static final int CHERRY_FOLIAGE = 10;
-    /** 26.3's PoplarTrunkPlacer(7, 4, 0, above branches 4, branches 1-4) and PoplarFoliagePlacer. */
     static final int POPLAR_TRUNK = 9;
     static final int POPLAR_FOLIAGE = 11;
 
@@ -954,20 +855,11 @@ final class Trees {
     static final int D_TRUNK_VINE = 2;
     static final int D_LEAVE_VINE = 3;
     static final int D_ALTER_GROUND = 4;
-    /** 1.19's LeaveVineDecorator (nextFloat against its probability; 1.18's draws nextInt(4)). */
     static final int D_LEAVE_VINE_119 = 5;
-    /** 1.19's AttachedToLeavesDecorator with the mangroves' hanging propagules. */
     static final int D_PROPAGULE = 6;
-    /** The beehive at this place in the list (else it runs first: every 1.18 tree with one has no other). */
     static final int D_BEEHIVE = 7;
-    /**
-     * 1.21.5's leaf litter: PlaceOnGroundDecorator(96 tries, radius 4, height 2, 1-3 segments) then (150 tries, radius
-     * 2, height 2, 1-4 segments), every facing.
-     */
     static final int D_LEAF_LITTER = 8;
-    /** 26.3's ShelfMushroomDecorator (Tree.shelf: its probability). */
     static final int D_SHELF = 9;
-    /** leaf_litter by (segments - 1) * 4 + facing (north, east, south, west): WeightedStateProvider's entry order. */
     static final int[] LEAF_LITTER = new int[16];
 
     static {
@@ -977,18 +869,15 @@ final class Trees {
         }
     }
 
-    /** VineBlock.EAST, WEST, SOUTH, NORTH (Direction ordinals). */
     private static final int EAST = 5;
     private static final int WEST = 4;
     private static final int SOUTH = 3;
     private static final int NORTH = 2;
 
-    /** TreeFeature.isAirOrLeaves. */
     static boolean airOrLeaves(int code) {
         return isAir(code) || (flags(code) & F_LEAVES) != 0;
     }
 
-    /** Per y-axis log code: the wood's x, y, z axis codes. */
     static final java.util.Map<Integer, int[]> LOG_BY_STATE = new java.util.HashMap<>();
 
     static {
@@ -1001,7 +890,6 @@ final class Trees {
         final int log;
         final int leaves;
         final boolean ignoreVines;
-        /** BeehiveDecorator probability, or negative for none. */
         final float beehive;
         final int trunkType;
         final int baseHeight;
@@ -1010,14 +898,11 @@ final class Trees {
         final int foliageType;
         final IntP radius;
         final IntP offset;
-        /** BlobFoliagePlacer height. */
         final int blobHeight;
-        /** Spruce: trunk height; pine: height. */
         final IntP foliageInt;
         final int sizeLimit;
         final int sizeLower;
         final int sizeUpper;
-        /** FeatureSize.minClippedHeight, or -1. */
         int minClipped = -1;
 
         Tree minClipped(int h) {
@@ -1025,29 +910,20 @@ final class Trees {
             return this;
         }
 
-        /** ThreeLayersFeatureSize(limit, upperLimit, lowerSize, middleSize, upperSize), or null for two layers. */
         int[] three;
         int[] decorators = new int[0];
         float cocoa;
         int dirt = DIRT;
         boolean forceDirt;
-        /** azalea_tree's leaves: WeightedStateProvider(azalea leaves 3, flowering azalea leaves 1). */
         boolean azaleaLeaves;
-        /** The oldest version whose TreeFeature this tree runs (Rules): the mangroves 1.19's, the cherries 1.20's. */
         int minRules = Rules.V118;
-        /** While placing: the rules it runs, the newer of the world's and its own. */
         private int r;
-        /** RandomSpreadFoliagePlacer's leaf placement attempts. */
         int spreadAttempts = 50;
-        /** UpwardsBranchingTrunkPlacer: extra branch steps, branch per log chance, extra branch length. */
         IntP branchSteps;
         float branchChance;
         IntP branchLength;
-        /** MangroveRootPlacer's trunk offset, or null for no root placer. */
         IntP rootOffset;
-        /** LeaveVineDecorator's probability (1.19's D_LEAVE_VINE_119). */
         float leaveVineChance;
-        /** ShelfMushroomDecorator's probability (D_SHELF). */
         float shelf;
 
         Tree three(int limit, int upperLimit, int lower, int middle, int upper) {
@@ -1065,7 +941,6 @@ final class Trees {
             return this;
         }
 
-        /** azalea_tree: rooted dirt, forced, and the weighted azalea leaves. */
         Tree azalea() {
             dirt = ROOTED_DIRT;
             forceDirt = true;
@@ -1073,7 +948,6 @@ final class Trees {
             return this;
         }
 
-        /** FeatureSize.getSizeAtHeight. */
         private int sizeAt(int h, int y) {
             if (three != null) {
                 if (y < three[0]) {
@@ -1084,7 +958,6 @@ final class Trees {
             return y < sizeLimit ? sizeLower : sizeUpper;
         }
 
-        /** The foliage provider's state (draws only for the weighted azalea leaves). */
         private int leafState(XoroRandom random) {
             if (azaleaLeaves) {
                 return random.nextInt(4) < 3 ? LEAVES[AZALEA_LEAVES][7] : LEAVES[FLOWERING_AZALEA_LEAVES][7];
@@ -1123,21 +996,14 @@ final class Trees {
             level.set(x, y, z, state);
         }
 
-        /** TreeFeature.validTreePos by the rules the tree runs. */
         private boolean valid(int code) {
             return r >= Rules.V121 ? validTreePos121(code) : r >= Rules.V119 ? validTreePos119(code) : validTreePos(code);
         }
 
-        /** TrunkPlacer.isFree (1.18.2's TreeFeature.isFree): validTreePos or BlockTags.LOGS. */
         private boolean free(int code) {
             return valid(code) || isLog(code);
         }
 
-        /**
-         * FoliagePlacer.tryPlaceLeaf: at a valid position the foliage provider's state; from 1.19 on waterlogged where
-         * the position holds source water (every leaves block has the property since 1.19). 1.21 also leaves
-         * persistent leaves alone; the generator never has any.
-         */
         private boolean leaf(XoroRandom random, int x, int y, int z) {
             int s = level.get(x, y, z);
             if (!valid(s)) {
@@ -1516,12 +1382,10 @@ final class Trees {
             }
         }
 
-        /** MangroveRootPlacer.canPlaceRoot: TreeFeature.validTreePos or mangrove_roots_can_grow_through. */
         private boolean canPlaceRoot(int code) {
             return valid(code) || mangroveRootsGrowThrough(code);
         }
 
-        /** MangroveRootPlacer.placeRoots, from the feature's position x, y, z to the trunk origin y oy. */
         private boolean mangroveRoots(XoroRandom random, int x, int y, int z, int oy) {
             for (int yy = y; yy < oy; ++yy) {
                 if (!canPlaceRoot(level.get(x, yy, z))) {
@@ -1585,7 +1449,6 @@ final class Trees {
             level.set(x, y, z, state);
         }
 
-        /** MangroveRootPlacer.placeRoot: muddy roots in mud, else RootPlacer.placeRoot (roots, moss carpet above 0.5). */
         private void placeRoot(XoroRandom random, int x, int y, int z) {
             int s = level.get(x, y, z);
             String n = name(s);
@@ -1602,7 +1465,6 @@ final class Trees {
             }
         }
 
-        /** LeaveVineDecorator (1.19): nextFloat against the probability, each side of each leaf. */
         private void leaveVines119(XoroRandom random, List<LushCaves.Pos> leafList) {
             for (LushCaves.Pos p : leafList) {
                 if (random.nextFloat() < leaveVineChance && isAir(level.get(p.x - 1, p.y, p.z))) {
@@ -1620,10 +1482,6 @@ final class Trees {
             }
         }
 
-        /**
-         * AttachedToLeavesDecorator(0.14, 1, 0, propagule, 2, [down]): the leaves in Util.shuffledCopy's order; a leaf
-         * with two air blocks below gets a hanging propagule under it, keeping 1 block around it free of others.
-         */
         private void hangingPropagules(XoroRandom random, List<LushCaves.Pos> leafList) {
             List<LushCaves.Pos> shuffled = new ArrayList<>(leafList);
             for (int i = shuffled.size(); i > 1; --i) {
@@ -1767,11 +1625,9 @@ final class Trees {
 
         // ---- ForkingTrunkPlacer ----
 
-        /** Direction.Plane.HORIZONTAL (north, east, south, west) steps. */
         private static final int[] HX = {0, 1, 0, -1};
         private static final int[] HZ = {-1, 0, 1, 0};
 
-        /** Attachments as {x, y, z, radius offset}. */
         private List<int[]> forkingTrunk(XoroRandom random, int h, int ox, int oy, int oz) {
             setDirtAt(ox, oy - 1, oz);
             List<int[]> list = new ArrayList<>();
@@ -1830,7 +1686,6 @@ final class Trees {
 
         // ---- FancyTrunkPlacer ----
 
-        /** Attachments as {x, y, z, branch base}. */
         private List<int[]> fancyTrunk(XoroRandom random, int h, int ox, int oy, int oz) {
             int j = h + 2;
             int k = McMath.floor((double) j * 0.618D);
@@ -2069,10 +1924,6 @@ final class Trees {
 
         // ---- PoplarTrunkPlacer, PoplarFoliagePlacer (26.3) ----
 
-        /**
-         * The trunk (dirt below first), each log followed by a shuffle of the six directions; at the log below the
-         * branch height (4 below the top) 1-4 sideways logs toward the shuffle's first horizontal directions.
-         */
         private List<int[]> poplarTrunk(XoroRandom random, int h, int x, int y, int z) {
             setDirtAt(x, y - 1, z);
             int branchAt = h - 4;
@@ -2138,7 +1989,6 @@ final class Trees {
             }
         }
 
-        /** replaceLeavesWithLog: along the axes, 4 or more inside the radius, a fresh leaf becomes a sideways log. */
         private void poplarLogs(int ax, int ay, int az, int r, int dy, int fh, boolean flip) {
             boolean partial = fh - 1 == dy || fh - 2 == dy;
             int[] axes = LOG_BY_STATE.get(log);
@@ -2205,10 +2055,8 @@ final class Trees {
             return dx == r && dz == r && r > 0;
         }
 
-        /** Direction.Plane.HORIZONTAL's clockwise turn: north east, east south, south west, west north. */
         private static final int[] CLOCKWISE = {1, 2, 3, 0};
 
-        /** FoliagePlacer.placeLeavesRowWithHangingLeavesBelow (1.20.1). */
         private void hangingLeavesRow(XoroRandom random, int ax, int ay, int az, int r, int dy, boolean doubleTrunk,
                                       float chance, float extensionChance) {
             leavesRow(random, ax, ay, az, r, dy, doubleTrunk);
@@ -2234,7 +2082,6 @@ final class Trees {
             }
         }
 
-        /** FoliagePlacer.tryPlaceExtension: within 7 (Manhattan) of the row's centre below, by chance, a leaf. */
         private boolean hangingExtension(XoroRandom random, float chance, int bx, int by, int bz, int x, int y, int z) {
             if (Math.abs(x - bx) + Math.abs(y - by) + Math.abs(z - bz) >= 7) {
                 return false;
@@ -2274,7 +2121,6 @@ final class Trees {
 
         // ---- decorators ----
 
-        /** BeehiveDecorator: worldgen facing south, spawn directions east, south, west. */
         private void beehive(XoroRandom random, List<LushCaves.Pos> logs, List<LushCaves.Pos> leafList) {
             if (r >= Rules.V121 && logs.isEmpty()) {
                 return;
@@ -2321,11 +2167,6 @@ final class Trees {
             }
         }
 
-        /**
-         * PlaceOnGroundDecorator (1.21.5) with leaf litter (WeightedStateProvider over the first {@code entries} states):
-         * tries positions in the box of the lowest log layer grown by radius and 2 up and down; where the block is a
-         * full solid render, the one above air or vine and the MOTION_BLOCKING_NO_LEAVES height not above it.
-         */
         private void placeOnGround(XoroRandom random, List<LushCaves.Pos> logs, int tries, int radius, int entries) {
             if (logs.isEmpty()) {
                 return;
@@ -2360,7 +2201,6 @@ final class Trees {
             }
         }
 
-        /** CocoaDecorator: the lowest three log layers, each side by 1/4, facing the log. */
         private void cocoa(XoroRandom random, List<LushCaves.Pos> logs) {
             if (random.nextFloat() >= cocoa) {
                 return;
@@ -2382,7 +2222,6 @@ final class Trees {
             }
         }
 
-        /** TrunkVineDecorator: per log, west, east, north, south by 2/3 each. */
         private void trunkVines(XoroRandom random, List<LushCaves.Pos> logs) {
             for (LushCaves.Pos p : logs) {
                 if (random.nextInt(3) > 0 && isAir(level.get(p.x - 1, p.y, p.z))) {
@@ -2400,7 +2239,6 @@ final class Trees {
             }
         }
 
-        /** LeaveVineDecorator: per leaf, west, east, north, south by 1/4 each, hanging down up to 4 more. */
         private void leaveVines(XoroRandom random, List<LushCaves.Pos> leafList) {
             for (LushCaves.Pos p : leafList) {
                 if (random.nextInt(4) == 0 && isAir(level.get(p.x - 1, p.y, p.z))) {
@@ -2428,7 +2266,6 @@ final class Trees {
             }
         }
 
-        /** AlterGroundDecorator(podzol) around the lowest log layer. */
         private void alterGround(XoroRandom random, List<LushCaves.Pos> logs) {
             if (logs.isEmpty()) {
                 return;
@@ -2477,7 +2314,6 @@ final class Trees {
         }
     }
 
-    /** Direction.Plane.HORIZONTAL: north, east, south, west, as Direction ordinals. */
     private static final int[] HORIZONTAL = {2, 5, 3, 4};
 
     // ---- HugeRedMushroomFeature, HugeBrownMushroomFeature (cap radius 2 / 3) ----
@@ -2533,10 +2369,6 @@ final class Trees {
             return true;
         }
 
-        /**
-         * Where a huge mushroom puts a block: 1.21.11's AbstractHugeMushroomFeature.placeMushroomBlock, air or
-         * #replaceable_by_mushrooms; before, anything that is not a full occluding cube.
-         */
         private static boolean mushroomReplaces(Region level, int code) {
             if (level.rules < Rules.V121) {
                 return !solidRender(code);
@@ -2693,7 +2525,6 @@ final class Trees {
 
     // ---- TreeFeature.updateLeaves and StructureTemplate.updateShapeAtEdge ----
 
-    /** A DiscreteVoxelShape over a bounding box. */
     static final class Shape {
         final int minX;
         final int minY;
@@ -2725,7 +2556,6 @@ final class Trees {
             return full[(x * sy + y) * sz + z];
         }
 
-        /** DiscreteVoxelShape.forAllFaces with updateShapeAtEdge's consumer: z faces, then y, then x. */
         void updateShapeAtEdge(Region level) {
             for (int x = 0; x < sx; ++x) {
                 for (int y = 0; y < sy; ++y) {
@@ -2794,11 +2624,15 @@ final class Trees {
         }
     }
 
-    /** Block.updateShape(state, direction, neighbor) for the blocks trees can border (others keep their state). */
     static int updateShape(Region level, int state, int dir, int neighbor, int x, int y, int z) {
         int pale = PaleGarden.updateShape(level, state, dir, neighbor, x, y, z);
         if (pale >= 0) {
             return pale;
+        }
+        if (dir == 1 && (flags(neighbor) & F_SOLID) != 0 && isDirtPath(state)) {
+            // PathBlock: a solid block over it schedules the tick that makes it dirt, once the chunk is in the world.
+            level.mark(x, y, z, Marks.POST);
+            return state;
         }
         if (dir == 1) {
             // SnowyDirtBlock: snowy follows the block above.
@@ -2893,7 +2727,6 @@ final class Trees {
         return n.equals("jungle_log") || n.equals("jungle_wood") || n.equals("stripped_jungle_log") || n.equals("stripped_jungle_wood");
     }
 
-    /** VineBlock.getUpdatedState as a face mask. */
     private static int vineUpdated(Region level, int mask, int x, int y, int z) {
         int above = level.get(x, y + 1, z);
         if ((mask & 2) != 0 && !faceFull(above, 1)) {
@@ -2915,7 +2748,6 @@ final class Trees {
         return mask;
     }
 
-    /** SnowLayerBlock.canSurvive (snow below must be 8 layers; freeze_top_layer makes single layers only). */
     private static boolean snowSurvives(int below) {
         String n = name(below);
         if (n.equals("ice") || n.equals("packed_ice") || n.equals("barrier")) {
@@ -2935,18 +2767,10 @@ final class Trees {
         return (leafWet[code] ? LEAVES_WET : LEAVES)[leafWood[code]][d];
     }
 
-    /** A leaves code (any distance) waterlogged. */
     static int wetLeaves(int code) {
         return LEAVES_WET[leafWood[code]][leafDistance[code]];
     }
 
-    /**
-     * 1.20's TreeFeature.updateLeaves: from the logs (level 0) outwards, only inside the box, every leaves block or
-     * log it reaches queued at min(its distance, level + 1) (LeavesBlock.getOptionalDistanceAt: logs 0). A leaves
-     * block can be queued at two levels before it is reached (by a neighbor of its own level met first); it then
-     * takes the higher one, the last it is popped at. So the result follows HashSet&lt;BlockPos&gt;'s iteration
-     * order, which java.util.HashSet over Pos (BlockPos's hash) reproduces.
-     */
     static Shape updateLeaves120(Region level, int[] box, HashSet<LushCaves.Pos> logs, HashSet<LushCaves.Pos> decorations) {
         Shape shape = new Shape(box);
         List<HashSet<LushCaves.Pos>> sets = new ArrayList<>();
@@ -2997,7 +2821,6 @@ final class Trees {
         }
     }
 
-    /** TreeFeature.updateLeaves. */
     static Shape updateLeaves(Region level, int[] box, HashSet<LushCaves.Pos> logs, HashSet<LushCaves.Pos> decorations) {
         List<HashSet<LushCaves.Pos>> list = new ArrayList<>();
         Shape shape = new Shape(box);

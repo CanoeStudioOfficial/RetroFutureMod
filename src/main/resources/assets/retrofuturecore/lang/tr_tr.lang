@@ -845,7 +845,7 @@ retrofuturecore.general.structure.exportmodern.tooltip=Yapı bloğu bir yapıyı
 # --- end config tooltips ---
 chat.copy.click=Panoya kopyalamak için tıkla
 item.minecraft.smithing_template.upgrade=Yükseltme: 
-# 1.4.7: 1.13 pieces moved from RetroFuture Update Aquatic
+# 1.4.7: 1.13 pieces moved from Update Aquatic Backport
 debug.copy_location.help=F3 + C = Konumu /tp komutu olarak kopyala, ya da 10 saniye basılı tutarak oyunu çökert
 debug.copy_location.message=Konum panoya kopyalandı
 options.biomeBlendRadius=Biyom Karışımı
@@ -1662,11 +1662,11 @@ subtitles.retrofuturecore.entity.goat.ram_impact=Keçi tosladı
 subtitles.retrofuturecore.entity.goat.screaming.ambient=Keçi bağırdı
 config.retrofuturecore.biomes.weights.tooltip=Backport'ların her biyomunun ne sıklıkla oluştuğu, 'modid:biome=sayı' biçiminde: 1 varsayılandır, 2 iki katına çıkarır, 0.5 yarıya indirir, 0 kapatır. Yalnızca bundan sonra oluşturulan chunk'lar değişir; önceden oluşturulmuş chunk'lar biyomlarını korur. Yüklü olmayan bir modun satırı hiçbir şey yapmaz; eksik bir satır 1'dir. Caves & Cliffs'in gür mağaraları ve damlataş mağaraları yalnızca Varsayılan ve diğer 1.12 dünya türlerinde geçerlidir: Caves & Cliffs dünyaları (1.18 arazisi) her biyomu kendi sürümünün iklimine göre yerleştirir; orada Game Drops'un kükürt ve buz mağaralarını yalnızca 0 değiştirir. RetroFutureCore 1.6.0'a kadar her backport'un kendi listesi vardı; Core onları bir kez bu listeye aktardı. Nether Update'in Nether biyomları: 1, tohum için 1.16'nın haritasıdır; fazlası biyomu büyütür, azı küçültür, 0 kaldırır.
 
-# 1.6.0: 1.13 swimming as a shared rule (pose.Swimming), moved from RetroFuture Update Aquatic.
+# 1.6.0: 1.13 swimming as a shared rule (pose.Swimming), moved from Update Aquatic Backport.
 config.retrofuturecore.movement=Hareket
 retrofuturecore.general.movement.swimming=Yüzme
 config.retrofuturecore.movement.tooltip=Oyuncuların sonraki sürümlerdeki gibi hareket etmesi; kendi ayarı olan bir backport bulunmayan oyunlar için.
-retrofuturecore.general.movement.swimming.tooltip=1.13 yüzmesi: yüzmek için başınız su altındayken koşun. 0.6 blok yüksekliğinde bir şekilde yatarsınız, daha hızlı gidersiniz, baktığınız yöne ilerlersiniz ve bir blokluk boşluklardan geçebilirsiniz. RetroFuture Update Aquatic yüklüyse onun swimming.enabled ayarı karar verir. Sunucuda sunucunun ayarı geçerlidir.
+retrofuturecore.general.movement.swimming.tooltip=1.13 yüzmesi: yüzmek için başınız su altındayken koşun. 0.6 blok yüksekliğinde bir şekilde yatarsınız, daha hızlı gidersiniz, baktığınız yöne ilerlersiniz ve bir blokluk boşluklardan geçebilirsiniz. Update Aquatic Backport yüklüyse onun swimming.enabled ayarı karar verir. Sunucuda sunucunun ayarı geçerlidir.
 tile.retrofuturecore.sea_pickle.name=Pirozom
 tile.retrofuturecore.test_block.name=Test Bloğu
 tile.retrofuturecore.test_instance_block.name=Test Birim Bloğu

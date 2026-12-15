@@ -94,6 +94,10 @@ tile.retrofuturenetherupdate.warped_nylium.name=诡异菌岩
 tile.retrofuturenetherupdate.warped_planks.name=诡异木板
 tile.retrofuturenetherupdate.warped_pressure_plate.name=诡异木压力板
 tile.retrofuturenetherupdate.warped_roots.name=诡异菌索
+tile.retrofuturenetherupdate.potted_crimson_fungus.name=绯红菌盆栽
+tile.retrofuturenetherupdate.potted_crimson_roots.name=绯红菌索盆栽
+tile.retrofuturenetherupdate.potted_warped_fungus.name=诡异菌盆栽
+tile.retrofuturenetherupdate.potted_warped_roots.name=诡异菌索盆栽
 tile.retrofuturenetherupdate.warped_sign.name=诡异木告示牌
 tile.retrofuturenetherupdate.warped_slab.name=诡异木台阶
 tile.retrofuturenetherupdate.warped_stairs.name=诡异木楼梯
@@ -135,6 +139,8 @@ item.retrofuturenetherupdate.netherite_sword.name=下界合金剑
 subtitles.retrofuturenetherupdate.item.armor.equip_netherite=下界合金盔甲：铿锵
 tile.retrofuturenetherupdate.ancient_debris.name=远古残骸
 tile.retrofuturenetherupdate.netherite_block.name=下界合金块
+entity.retrofuturenetherupdate.netherite_golem.name=下界合金傀儡
+entitytip.retrofuturenetherupdate.fireproof=防火
 
 # --- hoglin ---
 entity.retrofuturenetherupdate.hoglin.name=疣猪兽
@@ -433,7 +439,3 @@ config.retrofuturenetherupdate.compat.duplicates=重复方块
 config.retrofuturenetherupdate.compat.duplicates.tooltip=当另一个已安装的模组添加了相同的1.16方块和物品时：OURS隐藏那个模组的，THEIRS隐藏我们的，BOTH不隐藏任何内容。只有可见的远古残骸会生成。
 config.retrofuturenetherupdate.compat.convertRemoved=移除时转换
 config.retrofuturenetherupdate.compat.convertRemoved.tooltip=当另一个添加了这些方块和物品的模组从世界中移除后，转换它遗留下来的方块和物品。
-entity.retrofuturenetherupdate.netherite_golem.name=�½�Ͻ����
-entitytip.retrofuturenetherupdate.fireproof=����
-entity.retrofuturenetherupdate.netherite_golem.name=下界合金傀儡
-entitytip.retrofuturenetherupdate.fireproof=防火

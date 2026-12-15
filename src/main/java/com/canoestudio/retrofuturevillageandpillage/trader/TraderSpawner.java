@@ -51,6 +51,9 @@ public final class TraderSpawner {
         GameRules rules = event.getWorld().getGameRules();
         if (!rules.hasRule(GAME_RULE)) {
             rules.addGameRule(GAME_RULE, "true", GameRules.ValueType.BOOLEAN_VALUE);
+        } else if (!rules.areSameType(GAME_RULE, GameRules.ValueType.BOOLEAN_VALUE)) {
+            // A reopened world reads its rules back without types: make it a true/false rule again, keeping its value.
+            rules.addGameRule(GAME_RULE, rules.getString(GAME_RULE), GameRules.ValueType.BOOLEAN_VALUE);
         }
     }
 

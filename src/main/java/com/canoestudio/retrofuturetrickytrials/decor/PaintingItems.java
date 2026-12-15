@@ -52,30 +52,39 @@ public final class PaintingItems {
         public ItemStack stack() {
             ItemStack stack = new ItemStack(Items.PAINTING);
             NBTTagCompound entity = new NBTTagCompound();
-            entity.setString("variant", "minecraft:" + this.name);
+            entity.setString("variant", this.name.indexOf(':') < 0 ? "minecraft:" + this.name : this.name);
             stack.setTagInfo("EntityTag", entity);
             return stack;
         }
     }
 
-    private static final List<Entry> ALL = new ArrayList<Entry>();
+    private static List<Entry> all = Collections.emptyList();
+    @Nullable
+    private static List<Paintings.Variant> builtFrom;
 
-    static {
-        for (EntityPainting.EnumArt art : EntityPainting.EnumArt.values()) {
-            ALL.add(new Entry(artName(art), art.sizeX / 16, art.sizeY / 16, art, null));
+    private static synchronized List<Entry> list() {
+        List<Paintings.Variant> variants = Paintings.all();
+        if (variants != builtFrom) {
+            builtFrom = variants;
+            List<Entry> out = new ArrayList<Entry>();
+            for (EntityPainting.EnumArt art : EntityPainting.EnumArt.values()) {
+                out.add(new Entry(artName(art), art.sizeX / 16, art.sizeY / 16, art, null));
+            }
+            for (Paintings.Variant v : variants) {
+                out.add(new Entry(v.name, v.width, v.height, null, v));
+            }
+            // List.sort is stable: equal sizes keep the placeable tag's order, 1.12.2's paintings first.
+            Collections.sort(out, Comparator.<Entry>comparingInt(e -> e.height).thenComparingInt(e -> e.width));
+            all = Collections.unmodifiableList(out);
         }
-        for (Paintings.Variant v : Paintings.all()) {
-            ALL.add(new Entry(v.name, v.width, v.height, null, v));
-        }
-        // List.sort is stable: equal sizes keep the placeable tag's order, 1.12.2's paintings first.
-        Collections.sort(ALL, Comparator.<Entry>comparingInt(e -> e.height).thenComparingInt(e -> e.width));
+        return all;
     }
 
     private PaintingItems() {
     }
 
     public static List<Entry> all() {
-        return Collections.unmodifiableList(ALL);
+        return list();
     }
 
     public static String artName(EntityPainting.EnumArt art) {
@@ -89,7 +98,7 @@ public final class PaintingItems {
     @Nullable
     public static Entry byName(String id) {
         String name = bare(id);
-        for (Entry e : ALL) {
+        for (Entry e : list()) {
             if (e.name.equals(name)) {
                 return e;
             }
@@ -110,7 +119,7 @@ public final class PaintingItems {
         if (item != Items.PAINTING || !DecorContent.enabled() || !inTab(item, tab)) {
             return;
         }
-        for (Entry e : ALL) {
+        for (Entry e : list()) {
             items.add(e.stack());
         }
     }

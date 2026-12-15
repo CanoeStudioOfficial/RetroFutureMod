@@ -143,7 +143,7 @@ public final class ZombifiedPiglins {
         UUID id = anger.target;
         if ((target == null || target.getHealth() <= 0.0F) && id != null
                 && ((WorldServer) pigman.world).getEntityFromUuid(id) instanceof EntityLiving) {
-            stopBeingAngry(pigman, anger);
+            calmDown(pigman, anger);
             return;
         }
         if (target != null && !Objects.equals(id, target.getUniqueID())) {
@@ -152,13 +152,21 @@ public final class ZombifiedPiglins {
         }
         if (anger.remaining > 0 && !(target instanceof EntityPlayer)) {
             if (--anger.remaining == 0) {
-                stopBeingAngry(pigman, anger);
+                calmDown(pigman, anger);
             }
         }
     }
 
     static void startAngerTimer(EntityPigZombie pigman, Anger anger) {
         anger.remaining = range(pigman.getRNG(), 400, 780);
+    }
+
+    private static void calmDown(EntityPigZombie pigman, Anger anger) {
+        EntityLivingBase hit = NeutralMobs.freshHit(pigman);
+        stopBeingAngry(pigman, anger);
+        if (hit != null) {
+            pigman.setRevengeTarget(hit);
+        }
     }
 
     static void stopBeingAngry(EntityPigZombie pigman, Anger anger) {

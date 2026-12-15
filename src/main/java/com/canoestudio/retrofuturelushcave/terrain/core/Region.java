@@ -254,6 +254,10 @@ public final class Region {
         }
     }
 
+    public boolean canRead(int x, int z) {
+        return Math.abs((x >> 4) - centerX) <= READ && Math.abs((z >> 4) - centerZ) <= READ;
+    }
+
     public boolean canWrite(int x, int z) {
         return Math.abs((x >> 4) - centerX) <= 1 && Math.abs((z >> 4) - centerZ) <= 1;
     }

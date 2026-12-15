@@ -113,6 +113,9 @@ filled_map.explorer_jungle=Mapa badacza dżungli
 filled_map.trial_chambers=Mapa do komnat prób
 subtitles.retrofuturevillageandpillage.entity.ravager.attack=Dewastator gryzie
 subtitles.retrofuturevillageandpillage.entity.ravager.celebrate=Dewastator wiwatuje
+subtitles.retrofuturevillageandpillage.entity.evoker.celebrate=Przywoływacz wiwatuje
+subtitles.retrofuturevillageandpillage.entity.vindicator.celebrate=Obrońca wiwatuje
+subtitles.retrofuturevillageandpillage.entity.witch.celebrate=Wiedźma wiwatuje
 subtitles.retrofuturevillageandpillage.entity.ravager.death=Dewastator ginie
 subtitles.retrofuturevillageandpillage.entity.ravager.hurt=Dewastator cierpi
 subtitles.retrofuturevillageandpillage.entity.ravager.roar=Dewastator ryczy
@@ -222,6 +225,7 @@ subtitles.retrofuturevillageandpillage.entity.mooshroom.suspicious_milk=Podejrza
 # --- bamboo ---
 tile.retrofuturevillageandpillage.bamboo.name=Bambus
 tile.retrofuturevillageandpillage.bamboo_sapling.name=Pęd bambusa
+tile.retrofuturevillageandpillage.potted_bamboo.name=Bambus w doniczce
 tile.retrofuturevillageandpillage.scaffolding.name=Rusztowanie
 entity.retrofuturevillageandpillage.panda.name=Panda
 subtitles.retrofuturevillageandpillage.entity.panda.ambient=Panda dyszy

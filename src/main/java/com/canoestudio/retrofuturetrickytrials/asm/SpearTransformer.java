@@ -18,6 +18,7 @@ public final class SpearTransformer implements IClassTransformer {
     private static final String HELD_DESC = "(Lnet/minecraft/entity/EntityLivingBase;Lnet/minecraft/item/ItemStack;"
             + "Lnet/minecraft/client/renderer/block/model/ItemCameraTransforms$TransformType;Lnet/minecraft/util/EnumHandSide;)V";
     private static final String MODEL_HOOKS = "com/canoestudio/retrofuturetrickytrials/spear/client/SpearModelHooks";
+    private static final String MO_BENDS_HELD_ITEM = "goblinbob.mobends.standard.client.renderer.entity.layers.LayerCustomHeldItem";
 
     public static volatile boolean zombie;
     public static volatile boolean pigZombie;
@@ -35,7 +36,8 @@ public final class SpearTransformer implements IClassTransformer {
         if ("net.minecraft.client.model.ModelBiped".equals(transformedName)) {
             return model(transformedName, basicClass);
         }
-        if ("net.minecraft.client.renderer.entity.layers.LayerHeldItem".equals(transformedName)) {
+        if ("net.minecraft.client.renderer.entity.layers.LayerHeldItem".equals(transformedName)
+                || MO_BENDS_HELD_ITEM.equals(transformedName)) {
             return heldItem(transformedName, basicClass);
         }
         if ("net.minecraft.client.model.ModelZombie".equals(transformedName)
@@ -117,7 +119,9 @@ public final class SpearTransformer implements IClassTransformer {
                         "(Lnet/minecraft/entity/EntityLivingBase;Lnet/minecraft/item/ItemStack;"
                                 + "Lnet/minecraft/client/renderer/block/model/ItemCameraTransforms$TransformType;)V", false));
                 m.instructions.insertBefore(insn, call);
-                heldItem = true;
+                if (!MO_BENDS_HELD_ITEM.equals(target)) {
+                    heldItem = true;
+                }
                 RetroFutureTrickyTrialsPlugin.LOG.info("P21 spear held item: patched {}.", target);
                 return AsmUtil.write(node);
             }

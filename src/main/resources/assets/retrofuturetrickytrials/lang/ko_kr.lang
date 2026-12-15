@@ -87,6 +87,7 @@ config.retrofuturetrickytrials.mounts.enabled.tooltip=낙타 허스크, 파치�
 config.retrofuturetrickytrials.mounts.zombieHorses.tooltip=1.21.11의 좀비 말: 체력 25, 타서 길들이며, 빨간색 버섯으로 유인하고 치유할 수 있고, 안장과 말 갑옷을 착용하며, 갑옷 없이는 햇빛에 타고, 길들이지 않으면 사라집니다.
 config.retrofuturetrickytrials.mounts.zombieHorseSpawn.tooltip=좀비 말이 어두운 평원과 사바나에서 생성되며, 각각 좀비가 타고 있습니다(창이 있으면 철 창을 듭니다).
 config.retrofuturetrickytrials.mounts.parchedSpawn.tooltip=1.21.11처럼 파치트가 하늘이 트인 사막에서 생성되며, 그곳의 스켈레톤 생성 100번 중 50번을 차지합니다.
+config.retrofuturetrickytrials.mounts.camelHuskSpawn.tooltip=1.21.11처럼 자연적으로 생성되는 허스크 열 마리 중 하나가 철 창을 들고 낙타 허스크를 타며, 뒤에는 파치트가 탑니다. 낙타를 추가하는 Trails & Tales Backport가 필요합니다.
 config.retrofuturetrickytrials.mounts.netheriteHorseArmor.tooltip=네더라이트 말 갑옷: 방어력 19, 방어 강도 3, 밀침 저항. 네더라이트 모드가 설치되어 있으면 대장장이 작업대에서 다이아몬드 말 갑옷으로 만듭니다.
 config.retrofuturetrickytrials.mounts.floatWhileRidden.tooltip=말, 당나귀, 노새, 낙타를 타고 있으면 깊은 물에서 가라앉지 않고 떠오릅니다(1.21.11).
 config.retrofuturetrickytrials.mounts.mountedReach.tooltip=탈것을 탄 좀비의 공격이 현재 버전처럼 탈것의 너비만큼 멀리 닿습니다.
@@ -321,7 +322,7 @@ subtitles.retrofuturetrickytrials.block.trapdoor.close=다락문이 닫힘
 subtitles.retrofuturetrickytrials.block.trapdoor.open=다락문이 열림
 subtitles.retrofuturetrickytrials.item.axe.scrape=도끼로 긁어냄
 subtitles.retrofuturetrickytrials.item.axe.wax_off=밀랍칠을 벗김
-subtitles.retrofuturetrickytrials.item.honeycomb.wax_on=밀랍칠함
+subtitles.retrofuturetrickytrials.item.honeycomb.wax_on=밀랍칠됨
 config.retrofuturetrickytrials.copper.oxidation=산화
 config.retrofuturetrickytrials.copper.waxItems=밀랍칠 아이템
 config.retrofuturetrickytrials.copper.generate=구리 광석 생성
@@ -458,7 +459,7 @@ item.retrofuturetrickytrials.white_bundle.name=하얀색 꾸러미
 item.retrofuturetrickytrials.yellow_bundle.name=노란색 꾸러미
 subtitles.retrofuturetrickytrials.item.bundle.drop_contents=꾸러미를 비움
 subtitles.retrofuturetrickytrials.item.bundle.insert=아이템을 넣음
-subtitles.retrofuturetrickytrials.item.bundle.insert_fail=꾸러미가 아이템을 담지 못함
+subtitles.retrofuturetrickytrials.item.bundle.insert_fail=꾸러미에 아이템을 넣지 못함
 subtitles.retrofuturetrickytrials.item.bundle.remove_one=아이템을 꺼냄
 
 # --- effects ---
@@ -952,19 +953,6 @@ subtitles.retrofuturetrickytrials.item.spear.use=창을 겨눔
 subtitles.retrofuturetrickytrials.item.spear_wood.attack=창으로 찌름
 subtitles.retrofuturetrickytrials.item.spear_wood.hit=창이 적중함
 subtitles.retrofuturetrickytrials.item.spear_wood.use=창을 겨눔
-# --- mounts ---
-config.retrofuturetrickytrials.mounts.floatWhileRidden=탑승 중 물에 뜨기
-config.retrofuturetrickytrials.mounts.mountedReach=탈것에 탄 몹의 공격 범위
-config.retrofuturetrickytrials.mounts.netheriteHorseArmor=네더라이트 말 갑옷
-config.retrofuturetrickytrials.mounts.parchedSpawn=사막에서 파치트 생성
-config.retrofuturetrickytrials.mounts.zombieHorseSpawn=야생 좀비 말
-config.retrofuturetrickytrials.mounts.zombieHorses=좀비 말 변경
-entity.retrofuturetrickytrials.parched.name=파치트
-item.retrofuturetrickytrials.netherite_horse_armor.name=네더라이트 말 갑옷
-subtitles.retrofuturetrickytrials.entity.parched.ambient=파치트가 달그락거림
-subtitles.retrofuturetrickytrials.entity.parched.death=파치트가 죽음
-subtitles.retrofuturetrickytrials.entity.parched.hurt=파치트가 상처를 입음
-
 # --- nautilus ---
 config.retrofuturetrickytrials.nautilus.chestLoot=바다 상자의 앵무조개 갑옷
 config.retrofuturetrickytrials.nautilus.drownedRiders=좀비 앵무조개를 타는 드라운드
@@ -1014,3 +1002,31 @@ subtitles.retrofuturetrickytrials.item.armor.equip_nautilus=앵무조개 갑옷�
 subtitles.retrofuturetrickytrials.item.armor.unequip_nautilus=앵무조개 갑옷을 벗김
 subtitles.retrofuturetrickytrials.item.nautilus_saddle_equip=안장을 장착함
 subtitles.retrofuturetrickytrials.item.nautilus_saddle_underwater_equip=안장을 장착함
+
+# --- mounts ---
+config.retrofuturetrickytrials.mounts.camelHuskSpawn=야생 낙타 허스크
+config.retrofuturetrickytrials.mounts.floatWhileRidden=탑승 중 물에 뜨기
+config.retrofuturetrickytrials.mounts.mountedReach=탈것에 탄 몹의 공격 범위
+config.retrofuturetrickytrials.mounts.netheriteHorseArmor=네더라이트 말 갑옷
+config.retrofuturetrickytrials.mounts.parchedSpawn=사막에서 파치트 생성
+config.retrofuturetrickytrials.mounts.zombieHorseSpawn=야생 좀비 말
+config.retrofuturetrickytrials.mounts.zombieHorses=좀비 말 변경
+entity.retrofuturetrickytrials.camel_husk.name=낙타 허스크
+entity.retrofuturetrickytrials.parched.name=파치트
+item.retrofuturetrickytrials.netherite_horse_armor.name=네더라이트 말 갑옷
+subtitles.retrofuturetrickytrials.entity.camel_husk.ambient=낙타 허스크가 으르렁거림
+subtitles.retrofuturetrickytrials.entity.camel_husk.dash=낙타 허스크가 돌진함
+subtitles.retrofuturetrickytrials.entity.camel_husk.dash_ready=낙타 허스크가 회복함
+subtitles.retrofuturetrickytrials.entity.camel_husk.death=낙타 허스크가 죽음
+subtitles.retrofuturetrickytrials.entity.camel_husk.eat=낙타 허스크가 먹음
+subtitles.retrofuturetrickytrials.entity.camel_husk.hurt=낙타 허스크가 상처를 입음
+subtitles.retrofuturetrickytrials.entity.camel_husk.saddle=안장을 장착함
+subtitles.retrofuturetrickytrials.entity.camel_husk.sit=낙타 허스크가 앉음
+subtitles.retrofuturetrickytrials.entity.camel_husk.stand=낙타 허스크가 일어섬
+subtitles.retrofuturetrickytrials.entity.parched.ambient=파치트가 달그락거림
+subtitles.retrofuturetrickytrials.entity.parched.death=파치트가 죽음
+subtitles.retrofuturetrickytrials.entity.parched.hurt=파치트가 상처를 입음
+
+# --- sounds ---
+subtitles.retrofuturetrickytrials.entity.zombie_horse.angry=좀비 말이 히이잉거림
+subtitles.retrofuturetrickytrials.item.lead.untied=끈을 풂

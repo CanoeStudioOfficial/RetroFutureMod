@@ -94,6 +94,10 @@ tile.retrofuturenetherupdate.warped_nylium.name=歪んだナイリウム
 tile.retrofuturenetherupdate.warped_planks.name=歪んだ板材
 tile.retrofuturenetherupdate.warped_pressure_plate.name=歪んだ感圧板
 tile.retrofuturenetherupdate.warped_roots.name=歪んだ根
+tile.retrofuturenetherupdate.potted_crimson_fungus.name=真紅のキノコ入り植木鉢
+tile.retrofuturenetherupdate.potted_crimson_roots.name=真紅の根入り植木鉢
+tile.retrofuturenetherupdate.potted_warped_fungus.name=歪んだキノコ入り植木鉢
+tile.retrofuturenetherupdate.potted_warped_roots.name=歪んだ根入り植木鉢
 tile.retrofuturenetherupdate.warped_sign.name=歪んだ看板
 tile.retrofuturenetherupdate.warped_slab.name=歪んだハーフブロック
 tile.retrofuturenetherupdate.warped_stairs.name=歪んだ階段
@@ -135,6 +139,8 @@ item.retrofuturenetherupdate.netherite_sword.name=ネザライトの剣
 subtitles.retrofuturenetherupdate.item.armor.equip_netherite=ネザライトの防具が装着される
 tile.retrofuturenetherupdate.ancient_debris.name=古代の残骸
 tile.retrofuturenetherupdate.netherite_block.name=ネザライトブロック
+entity.retrofuturenetherupdate.netherite_golem.name=ネザライトゴーレム
+entitytip.retrofuturenetherupdate.fireproof=耐火性
 
 # --- hoglin ---
 entity.retrofuturenetherupdate.hoglin.name=ホグリン
@@ -433,7 +439,3 @@ config.retrofuturenetherupdate.compat.duplicates=重複ブロック
 config.retrofuturenetherupdate.compat.duplicates.tooltip=インストールされている別のModが同じ1.16のブロックやアイテムを追加する場合の扱いです。OURSは相手側を、THEIRSはこちら側を非表示にし、BOTHは何も非表示にしません。生成されるのは表示されている方の古代の残骸だけです。
 config.retrofuturenetherupdate.compat.convertRemoved=削除時に変換
 config.retrofuturenetherupdate.compat.convertRemoved.tooltip=同じものを追加していた別のModがワールドから削除されたとき、そのModが残したブロックとアイテムを変換します。
-entity.retrofuturenetherupdate.netherite_golem.name=�ͥ��饤�ȥ��`���
-entitytip.retrofuturenetherupdate.fireproof=�ͻ���
-entity.retrofuturenetherupdate.netherite_golem.name=ネザライトゴーレム
-entitytip.retrofuturenetherupdate.fireproof=耐火性

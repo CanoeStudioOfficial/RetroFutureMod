@@ -94,6 +94,10 @@ tile.retrofuturenetherupdate.warped_nylium.name=Spookachtig nylium
 tile.retrofuturenetherupdate.warped_planks.name=Spookachtige houten planken
 tile.retrofuturenetherupdate.warped_pressure_plate.name=Spookachtige houten drukplaat
 tile.retrofuturenetherupdate.warped_roots.name=Spookachtige wortels
+tile.retrofuturenetherupdate.potted_crimson_fungus.name=Opgepotte helrode zwam
+tile.retrofuturenetherupdate.potted_crimson_roots.name=Opgepotte helrode wortels
+tile.retrofuturenetherupdate.potted_warped_fungus.name=Opgepotte spookachtige zwam
+tile.retrofuturenetherupdate.potted_warped_roots.name=Opgepotte spookachtige wortels
 tile.retrofuturenetherupdate.warped_sign.name=Spookachtig houten bord
 tile.retrofuturenetherupdate.warped_slab.name=Spookachtige houten plaat
 tile.retrofuturenetherupdate.warped_stairs.name=Spookachtige houten trap
@@ -135,6 +139,8 @@ item.retrofuturenetherupdate.netherite_sword.name=Netherieten zwaard
 subtitles.retrofuturenetherupdate.item.armor.equip_netherite=Netherieten harnas klettert
 tile.retrofuturenetherupdate.ancient_debris.name=Oud puin
 tile.retrofuturenetherupdate.netherite_block.name=Netherietblok
+entity.retrofuturenetherupdate.netherite_golem.name=Netherietgolem
+entitytip.retrofuturenetherupdate.fireproof=Vuurbestendig
 
 # --- hoglin ---
 entity.retrofuturenetherupdate.hoglin.name=Hoglin
@@ -433,7 +439,3 @@ config.retrofuturenetherupdate.compat.duplicates=Dubbele blokken
 config.retrofuturenetherupdate.compat.duplicates.tooltip=Als een andere geïnstalleerde mod dezelfde blokken en voorwerpen uit 1.16 toevoegt: OURS verbergt die van de andere mod, THEIRS verbergt die van ons, BOTH verbergt niets. Alleen het zichtbare oude puin genereert.
 config.retrofuturenetherupdate.compat.convertRemoved=Omzetten bij verwijderen
 config.retrofuturenetherupdate.compat.convertRemoved.tooltip=Zet blokken en voorwerpen om die zijn achtergelaten door een andere mod die ze toevoegde, wanneer die mod uit een wereld wordt verwijderd.
-entity.retrofuturenetherupdate.netherite_golem.name=Netherietgolem
-entitytip.retrofuturenetherupdate.fireproof=Vuurbestendig
-entity.retrofuturenetherupdate.netherite_golem.name=Netherietgolem
-entitytip.retrofuturenetherupdate.fireproof=Vuurbestendig

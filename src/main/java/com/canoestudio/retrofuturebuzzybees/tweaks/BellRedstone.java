@@ -53,22 +53,24 @@ public final class BellRedstone {
         }
     }
 
-    /**
-     * The block at a position next to a change: read from the changed block's chunk when it is in it (no second
-     * chunk lookup; the same state {@code World.getBlockState} gives after its height check).
-     */
     private static net.minecraft.block.state.IBlockState near(World world, net.minecraft.world.chunk.Chunk chunk,
             BlockPos pos) {
         if (pos.getX() >> 4 == chunk.x && pos.getZ() >> 4 == chunk.z && !world.isOutsideBuildHeight(pos)) {
             return chunk.getBlockState(pos);
         }
+        if (world instanceof net.minecraft.world.WorldServer) {
+            net.minecraft.world.gen.ChunkProviderServer provider = ((net.minecraft.world.WorldServer) world).getChunkProvider();
+            int cx = pos.getX() >> 4;
+            int cz = pos.getZ() >> 4;
+            if (provider.getLoadedChunk(cx, cz) == null && !provider.isChunkGeneratedAt(cx, cz)) {
+                // A chunk never generated holds no bell; reading it would generate it on the spot (a structure placed
+                // with updates during worldgen dragged neighbor chunks in this way).
+                return net.minecraft.init.Blocks.AIR.getDefaultState();
+            }
+        }
         return world.getBlockState(pos);
     }
 
-    /**
-     * The bell block, found once the registries are done (every block change asks; comparing registry names each
-     * time cost), or null when no mod registers it.
-     */
     private static Block bell() {
         if (!bellLooked) {
             Block b = net.minecraftforge.fml.common.registry.ForgeRegistries.BLOCKS.getValue(BELL);

@@ -177,6 +177,9 @@ public final class NautilusContent {
             Entity e = world.getEntityByID(pos.getX());
             return e instanceof EntityAbstractNautilus ? new ContainerNautilus(player.inventory, (EntityAbstractNautilus) e) : null;
         });
+        com.canoestudio.retrofuturetrickytrials.spear.SpearContent.nugget(ARMOR.get(NautilusArmorTier.COPPER), com.canoestudio.retrofuturetrickytrials.coppergear.CopperGearContent.nugget);
+        com.canoestudio.retrofuturetrickytrials.spear.SpearContent.nugget(ARMOR.get(NautilusArmorTier.IRON), net.minecraft.init.Items.IRON_NUGGET);
+        com.canoestudio.retrofuturetrickytrials.spear.SpearContent.nugget(ARMOR.get(NautilusArmorTier.GOLDEN), net.minecraft.init.Items.GOLD_NUGGET);
     }
 
     public static void postInit() {

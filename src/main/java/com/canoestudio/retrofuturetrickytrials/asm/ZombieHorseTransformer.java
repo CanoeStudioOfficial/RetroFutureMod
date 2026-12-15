@@ -74,6 +74,7 @@ public final class ZombieHorseTransformer implements IClassTransformer {
         node.methods.add(simple(Opcodes.ACC_PROTECTED, dev ? "canDespawn" : "func_70692_ba", "()Z",
                 "zombieHorseCanDespawn", "(L" + SELF + ";)Z", 0));
         node.methods.add(initialSpawn(dev));
+        node.methods.add(angrySound(dev));
         applied = true;
         RetroFutureTrickyTrialsPlugin.LOG.info("P24a zombie horse: patched {}.", TARGET);
         return AsmUtil.write(node);
@@ -97,6 +98,19 @@ public final class ZombieHorseTransformer implements IClassTransformer {
         i.add(new MethodInsnNode(Opcodes.INVOKESTATIC, HOOKS, "zombieHorseInitialSpawn",
                 "(L" + SELF + ";ILnet/minecraft/entity/IEntityLivingData;)Lnet/minecraft/entity/IEntityLivingData;", false));
         i.add(new InsnNode(Opcodes.ARETURN));
+        return m;
+    }
+
+    private static MethodNode angrySound(boolean dev) {
+        String name = dev ? "getAngrySound" : "func_184785_dv";
+        String desc = "()Lnet/minecraft/util/SoundEvent;";
+        MethodNode m = new MethodNode(Opcodes.ACC_PROTECTED, name, desc, null, null);
+        m.instructions.add(new VarInsnNode(Opcodes.ALOAD, 0));
+        m.instructions.add(new MethodInsnNode(Opcodes.INVOKESPECIAL, "net/minecraft/entity/passive/AbstractHorse", name, desc, false));
+        m.instructions.add(new InsnNode(Opcodes.POP));
+        m.instructions.add(new MethodInsnNode(Opcodes.INVOKESTATIC, "com/canoestudio/retrofuturetrickytrials/tweaks/VanillaSounds", "zombieHorseAngry",
+                desc, false));
+        m.instructions.add(new InsnNode(Opcodes.ARETURN));
         return m;
     }
 

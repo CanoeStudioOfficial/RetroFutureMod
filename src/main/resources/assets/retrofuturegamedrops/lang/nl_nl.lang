@@ -20,7 +20,7 @@ config.retrofuturegamedrops.softBlocks.tooltip=Trappen en platen van wol en beto
 config.retrofuturegamedrops.softBlocks.enabled.tooltip=Uit wordt er niets geregistreerd, en een wereld die ze heeft, raakt ze kwijt.
 config.retrofuturegamedrops.camps.tooltip=Verlaten kampen en ontdekkingskaarten.
 config.retrofuturegamedrops.camps.enabled.tooltip=Verlaten kampen ontstaan in nieuw gegenereerde chunks.
-config.retrofuturegamedrops.lookAndFeel.tooltip=De menu's en schermen van 26.x. De Look & Feel-pagina van Backport Core heeft dezelfde schakelaars.
+config.retrofuturegamedrops.lookAndFeel.tooltip=De menu's en schermen van 26.x. De Look & Feel-pagina van RetroFutureCore heeft dezelfde schakelaars.
 config.retrofuturegamedrops.lookAndFeel.enabled.tooltip=Uit: deze mod voegt geen van de menu's en schermen van 26.x toe, en die van een oudere backport blijven.
 config.retrofuturegamedrops.lookAndFeel.panorama.tooltip=Het panorama van het titelscherm van 26.3: het gevlekte bos met een verlaten kamp.
 config.retrofuturegamedrops.lookAndFeel.splashes.tooltip=De wijzigingen in de splashteksten van 26.1 tot en met 26.3.
@@ -573,3 +573,6 @@ config.retrofuturegamedrops.changes.frostedIceVibrations=Trillingen van gerijpt 
 config.retrofuturegamedrops.changes.snowballKnockback=Terugslag van sneeuwballen
 config.retrofuturegamedrops.changes.steeringBoost=Rijversnelling
 config.retrofuturegamedrops.changes.dragonPerchThrown=Zittende draak negeert gegooide dingen
+
+# --- sounds ---
+subtitles.retrofuturegamedrops.item.dye.use=Kleurstof verft

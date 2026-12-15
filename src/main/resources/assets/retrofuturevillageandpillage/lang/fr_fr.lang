@@ -113,6 +113,9 @@ filled_map.explorer_jungle=Carte d'exploration des jungles
 filled_map.trial_chambers=Carte de chambres des épreuves
 subtitles.retrofuturevillageandpillage.entity.ravager.attack=Ravageur qui mord
 subtitles.retrofuturevillageandpillage.entity.ravager.celebrate=Ravageur qui célèbre
+subtitles.retrofuturevillageandpillage.entity.evoker.celebrate=Évocateur qui célèbre
+subtitles.retrofuturevillageandpillage.entity.vindicator.celebrate=Vindicateur qui célèbre
+subtitles.retrofuturevillageandpillage.entity.witch.celebrate=Sorcière qui célèbre
 subtitles.retrofuturevillageandpillage.entity.ravager.death=Ravageur qui meurt
 subtitles.retrofuturevillageandpillage.entity.ravager.hurt=Ravageur blessé
 subtitles.retrofuturevillageandpillage.entity.ravager.roar=Rugissement de ravageur
@@ -222,6 +225,7 @@ subtitles.retrofuturevillageandpillage.entity.mooshroom.suspicious_milk=Traite s
 # --- bamboo ---
 tile.retrofuturevillageandpillage.bamboo.name=Bambou
 tile.retrofuturevillageandpillage.bamboo_sapling.name=Pousse de bambou
+tile.retrofuturevillageandpillage.potted_bamboo.name=Bambou en pot
 tile.retrofuturevillageandpillage.scaffolding.name=Échafaudage
 entity.retrofuturevillageandpillage.panda.name=Panda
 subtitles.retrofuturevillageandpillage.entity.panda.ambient=Halètement de panda

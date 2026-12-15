@@ -470,7 +470,7 @@ config.retrofuturetrailsandtales.mechanics.barrierParticles.tooltip=1.20.2: 방�
 config.retrofuturetrailsandtales.mechanics.witherColor.tooltip=1.20: 시듦의 입자가 1.20의 더 밝은 회갈색이 됩니다.
 config.retrofuturetrailsandtales.mechanics.bugFixes.tooltip=1.20.x 버그 수정: 떨어지는 모루가 아이템과 경험 구슬을 부수지 않습니다. 길들인 늑대는 주인이 때린 갑옷 거치대를 공격하지 않습니다. 갑옷 거치대는 물속에서 거품을 내지 않습니다. 슬라임 생성기는 슬라임 청크 밖에서도 작동합니다. 후렴과 소리는 착지한 곳에서 납니다. 셜커 상자는 열리고 닫힐 때 관측기를 작동시킵니다. 손에 든 방벽의 입자는 입자 설정이 최소여도 보입니다. 젖은 늑대는 빛 때문에 더 어둡게 그려지지 않습니다. 화살, 던진 아이템, 화염구는 차원문을 지나도 주인을 유지합니다.
 config.retrofuturetrailsandtales.lookAndFeel.tooltip=1.20의 외관: 벚나무 숲 파노라마, 타이틀 로고, 스플래시 문구, 메뉴 음악 등.
-config.retrofuturetrailsandtales.lookAndFeel.enabled.tooltip=Backport Core를 통한 1.20의 타이틀 화면, 스플래시 문구, 메뉴 음악, 설정, 로딩 화면.
+config.retrofuturetrailsandtales.lookAndFeel.enabled.tooltip=RetroFutureCore를 통한 1.20의 타이틀 화면, 스플래시 문구, 메뉴 음악, 설정, 로딩 화면.
 config.retrofuturetrailsandtales.lookAndFeel.gameMusic.tooltip=1.20에서는 모든 오버월드 생물 군계에서 재생되는 음악에 A Familiar Room이 추가됩니다.
 config.retrofuturetrailsandtales.lookAndFeel.biomeMusic.tooltip=1.20의 생물 군계 음악: 정글, 사막, 악지, 숲, 원시 타이가, 벚나무 숲에서 Bromeliad, Crescent Dunes, Echo in the Wind와 기존 곡들이 재생되며, Caves & Cliffs의 1.18 생물 군계에서는 1.20의 곡 목록이 사용됩니다.
 # --- end config tooltips ---

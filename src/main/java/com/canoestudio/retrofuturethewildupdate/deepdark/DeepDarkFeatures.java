@@ -194,7 +194,7 @@ public final class DeepDarkFeatures implements IWorldGenerator {
         public void worldTick(net.minecraftforge.fml.common.gameevent.TickEvent.WorldTickEvent event) {
             World world = event.world;
             if (event.phase != net.minecraftforge.fml.common.gameevent.TickEvent.Phase.END || world.isRemote
-                    || world.provider.getDimension() != 0 || !DeepDarkContent.enabled()) {
+                    || !DeepDarkContent.enabled()) {
                 return;
             }
             DeepDarkPending.of(world).tick(world, DeepDarkFeatures::decorate);

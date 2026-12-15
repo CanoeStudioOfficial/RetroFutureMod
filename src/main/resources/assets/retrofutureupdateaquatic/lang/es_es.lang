@@ -461,3 +461,6 @@ potion.potency.5=VI
 commands.give.success.single=%3$s ha recibido %1$s de %2$s
 commands.give.success.multiple=%3$s jugadores han recibido %1$s de %2$s
 commands.give.failed.toomanyitems=No se puede dar más de %s de %s
+
+# --- sounds ---
+subtitles.retrofutureupdateaquatic.entity.generic.splash=Algo salpica

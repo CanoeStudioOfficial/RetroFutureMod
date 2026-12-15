@@ -461,3 +461,6 @@ potion.potency.5=VI
 commands.give.success.single=Don de %s %s à %s
 commands.give.success.multiple=Don de %s %s à %s joueurs
 commands.give.failed.toomanyitems=Impossible de donner plus de %s %s
+
+# --- sounds ---
+subtitles.retrofutureupdateaquatic.entity.generic.splash=Éclaboussures

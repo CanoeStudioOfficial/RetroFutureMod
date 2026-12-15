@@ -44,6 +44,8 @@ public final class SoulContent {
     private SoulContent() {
     }
 
+    static final net.minecraft.util.SoundEvent SOUL_ESCAPE = Sounds.event("particle.soul_escape");
+
     public static boolean enabled() {
         return ModConfig.soul.enabled;
     }

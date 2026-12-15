@@ -3745,39 +3745,6 @@
     ],
     "subtitle": "subtitles.retrofuturetrickytrials.item.spear_wood.use"
   },
-  "entity.parched.ambient": {
-    "sounds": [
-      "retrofuturetrickytrials:mob/parched/ambient1",
-      "retrofuturetrickytrials:mob/parched/ambient2",
-      "retrofuturetrickytrials:mob/parched/ambient3",
-      "retrofuturetrickytrials:mob/parched/ambient4"
-    ],
-    "subtitle": "subtitles.retrofuturetrickytrials.entity.parched.ambient"
-  },
-  "entity.parched.death": {
-    "sounds": [
-      "retrofuturetrickytrials:mob/parched/death"
-    ],
-    "subtitle": "subtitles.retrofuturetrickytrials.entity.parched.death"
-  },
-  "entity.parched.hurt": {
-    "sounds": [
-      "retrofuturetrickytrials:mob/parched/hurt1",
-      "retrofuturetrickytrials:mob/parched/hurt2",
-      "retrofuturetrickytrials:mob/parched/hurt3",
-      "retrofuturetrickytrials:mob/parched/hurt4"
-    ],
-    "subtitle": "subtitles.retrofuturetrickytrials.entity.parched.hurt"
-  },
-  "entity.parched.step": {
-    "sounds": [
-      "retrofuturetrickytrials:mob/parched/step1",
-      "retrofuturetrickytrials:mob/parched/step2",
-      "retrofuturetrickytrials:mob/parched/step3",
-      "retrofuturetrickytrials:mob/parched/step4"
-    ],
-    "subtitle": "subtitles.block.generic.footsteps"
-  },
   "entity.nautilus.ambient": {
     "sounds": [
       "retrofuturetrickytrials:mob/nautilus/ambient1",
@@ -4097,5 +4064,199 @@
       "retrofuturetrickytrials:mob/nautilus/nautilus_saddle_underwater_equip"
     ],
     "subtitle": "subtitles.retrofuturetrickytrials.item.nautilus_saddle_underwater_equip"
+  },
+  "entity.parched.ambient": {
+    "sounds": [
+      "retrofuturetrickytrials:mob/parched/ambient1",
+      "retrofuturetrickytrials:mob/parched/ambient2",
+      "retrofuturetrickytrials:mob/parched/ambient3",
+      "retrofuturetrickytrials:mob/parched/ambient4"
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.entity.parched.ambient"
+  },
+  "entity.parched.death": {
+    "sounds": [
+      "retrofuturetrickytrials:mob/parched/death"
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.entity.parched.death"
+  },
+  "entity.parched.hurt": {
+    "sounds": [
+      "retrofuturetrickytrials:mob/parched/hurt1",
+      "retrofuturetrickytrials:mob/parched/hurt2",
+      "retrofuturetrickytrials:mob/parched/hurt3",
+      "retrofuturetrickytrials:mob/parched/hurt4"
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.entity.parched.hurt"
+  },
+  "entity.parched.step": {
+    "sounds": [
+      "retrofuturetrickytrials:mob/parched/step1",
+      "retrofuturetrickytrials:mob/parched/step2",
+      "retrofuturetrickytrials:mob/parched/step3",
+      "retrofuturetrickytrials:mob/parched/step4"
+    ],
+    "subtitle": "subtitles.block.generic.footsteps"
+  },
+  "entity.camel_husk.ambient": {
+    "sounds": [
+      "retrofuturetrickytrials:mob/camel_husk/ambient1",
+      "retrofuturetrickytrials:mob/camel_husk/ambient2",
+      "retrofuturetrickytrials:mob/camel_husk/ambient3",
+      "retrofuturetrickytrials:mob/camel_husk/ambient4",
+      "retrofuturetrickytrials:mob/camel_husk/ambient5",
+      "retrofuturetrickytrials:mob/camel_husk/ambient6",
+      "retrofuturetrickytrials:mob/camel_husk/ambient7",
+      "retrofuturetrickytrials:mob/camel_husk/ambient8"
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.entity.camel_husk.ambient"
+  },
+  "entity.camel_husk.dash": {
+    "sounds": [
+      "retrofuturetrickytrials:mob/camel_husk/dash1",
+      "retrofuturetrickytrials:mob/camel_husk/dash2",
+      "retrofuturetrickytrials:mob/camel_husk/dash3",
+      "retrofuturetrickytrials:mob/camel_husk/dash4",
+      "retrofuturetrickytrials:mob/camel_husk/dash5",
+      "retrofuturetrickytrials:mob/camel_husk/dash6"
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.entity.camel_husk.dash"
+  },
+  "entity.camel_husk.dash_ready": {
+    "sounds": [
+      "retrofuturetrickytrials:mob/camel_husk/dash_ready"
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.entity.camel_husk.dash_ready"
+  },
+  "entity.camel_husk.death": {
+    "sounds": [
+      "retrofuturetrickytrials:mob/camel_husk/death1",
+      "retrofuturetrickytrials:mob/camel_husk/death2"
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.entity.camel_husk.death"
+  },
+  "entity.camel_husk.eat": {
+    "sounds": [
+      "retrofuturetrickytrials:mob/camel_husk/eat1",
+      "retrofuturetrickytrials:mob/camel_husk/eat2",
+      "retrofuturetrickytrials:mob/camel_husk/eat3",
+      "retrofuturetrickytrials:mob/camel_husk/eat4",
+      "retrofuturetrickytrials:mob/camel_husk/eat5"
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.entity.camel_husk.eat"
+  },
+  "entity.camel_husk.hurt": {
+    "sounds": [
+      "retrofuturetrickytrials:mob/camel_husk/hurt1",
+      "retrofuturetrickytrials:mob/camel_husk/hurt2",
+      "retrofuturetrickytrials:mob/camel_husk/hurt3",
+      "retrofuturetrickytrials:mob/camel_husk/hurt4"
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.entity.camel_husk.hurt"
+  },
+  "entity.camel_husk.saddle": {
+    "sounds": [
+      "retrofuturetrickytrials:mob/horse/leather"
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.entity.camel_husk.saddle"
+  },
+  "entity.camel_husk.sit": {
+    "sounds": [
+      "retrofuturetrickytrials:mob/camel_husk/sit1",
+      "retrofuturetrickytrials:mob/camel_husk/sit2",
+      "retrofuturetrickytrials:mob/camel_husk/sit3",
+      "retrofuturetrickytrials:mob/camel_husk/sit4"
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.entity.camel_husk.sit"
+  },
+  "entity.camel_husk.stand": {
+    "sounds": [
+      "retrofuturetrickytrials:mob/camel_husk/stand1",
+      "retrofuturetrickytrials:mob/camel_husk/stand2",
+      "retrofuturetrickytrials:mob/camel_husk/stand3",
+      "retrofuturetrickytrials:mob/camel_husk/stand4",
+      "retrofuturetrickytrials:mob/camel_husk/stand5"
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.entity.camel_husk.stand"
+  },
+  "entity.camel_husk.step": {
+    "sounds": [
+      {
+        "name": "retrofuturetrickytrials:mob/camel_husk/step1",
+        "volume": 0.3
+      },
+      {
+        "name": "retrofuturetrickytrials:mob/camel_husk/step2",
+        "volume": 0.3
+      },
+      {
+        "name": "retrofuturetrickytrials:mob/camel_husk/step3",
+        "volume": 0.3
+      },
+      {
+        "name": "retrofuturetrickytrials:mob/camel_husk/step4",
+        "volume": 0.3
+      },
+      {
+        "name": "retrofuturetrickytrials:mob/camel_husk/step5",
+        "volume": 0.3
+      },
+      {
+        "name": "retrofuturetrickytrials:mob/camel_husk/step6",
+        "volume": 0.3
+      }
+    ],
+    "subtitle": "subtitles.block.generic.footsteps"
+  },
+  "entity.camel_husk.step_sand": {
+    "sounds": [
+      {
+        "name": "retrofuturetrickytrials:mob/camel_husk/step_sand1",
+        "volume": 0.3
+      },
+      {
+        "name": "retrofuturetrickytrials:mob/camel_husk/step_sand2",
+        "volume": 0.3
+      },
+      {
+        "name": "retrofuturetrickytrials:mob/camel_husk/step_sand3",
+        "volume": 0.3
+      },
+      {
+        "name": "retrofuturetrickytrials:mob/camel_husk/step_sand4",
+        "volume": 0.3
+      },
+      {
+        "name": "retrofuturetrickytrials:mob/camel_husk/step_sand5",
+        "volume": 0.3
+      },
+      {
+        "name": "retrofuturetrickytrials:mob/camel_husk/step_sand6",
+        "volume": 0.3
+      }
+    ],
+    "subtitle": "subtitles.block.generic.footsteps"
+  },
+  "item.lead.untied": {
+    "sounds": [
+      {
+        "name": "retrofuturetrickytrials:entity/leashknot/unleash1"
+      },
+      {
+        "name": "retrofuturetrickytrials:entity/leashknot/unleash2"
+      },
+      {
+        "name": "retrofuturetrickytrials:entity/leashknot/unleash3"
+      }
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.item.lead.untied"
+  },
+  "entity.zombie_horse.angry": {
+    "sounds": [
+      {
+        "name": "retrofuturetrickytrials:mob/horse/zombie/angry"
+      }
+    ],
+    "subtitle": "subtitles.retrofuturetrickytrials.entity.zombie_horse.angry"
   }
 }

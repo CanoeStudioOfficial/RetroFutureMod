@@ -32,12 +32,14 @@ public final class ClientSetup {
         // `-Pselftest=clientbabies`: 26.1's babies photographed in a flat world instead.
         // `-Pselftest=clientfletching`: the fletching table screen photographed on both tabs.
         // `-Pselftest=clientstonecutterjei`: JEI's stonecutter tabs checked and photographed (JEI or HEI installed).
+        // `-Pselftest=clientlegacyhouses`: the workstations in 1.12.2's own village houses checked and photographed.
         // `-Pselftest=clientvillagenames`: every job's trade screen opened by a click (Village Names installed).
         if (selftest != null && selftest.contains("client")) {
             try {
                 Class.forName("com.canoestudio.retrofuturevillageandpillage.selftest."
                         + (selftest.equals("clientbabies") ? "ClientBabiesTest" : selftest.equals("clientfletching") ? "ClientFletchingTest"
                         : selftest.equals("clientstonecutterjei") ? "ClientStonecutterJeiTest"
+                        : selftest.equals("clientlegacyhouses") ? "ClientLegacyHousesTest"
                         : selftest.equals("clientvillagenames") ? "ClientVillageNamesTest" : "ClientLookFeelTest")).getMethod("register").invoke(null);
             } catch (ReflectiveOperationException e) {
                 com.canoestudio.retrofuturevillageandpillage.RetroFutureVillageAndPillage.LOGGER.error("CLIENT SELFTEST DONE pass=0 fail=1: the test classes are not in this build", e);

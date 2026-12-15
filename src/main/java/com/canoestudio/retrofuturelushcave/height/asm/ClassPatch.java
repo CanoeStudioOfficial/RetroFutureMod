@@ -30,6 +30,10 @@ public abstract class ClassPatch {
         return false;
     }
 
+    protected boolean heightIndependent() {
+        return false;
+    }
+
     public final byte[] transform(byte[] bytes) {
         ClassNode node = AsmUtil.read(bytes);
         this.complete = true;

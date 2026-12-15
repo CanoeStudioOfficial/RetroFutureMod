@@ -1,11 +1,16 @@
 package com.canoestudio.retrofuturegamedrops.softblocks;
 
 import com.canoestudio.retrofuturecore.creative.CreativePlacement;
+import com.canoestudio.retrofuturecore.structure.ModernItems;
+import com.canoestudio.retrofuturecore.structure.ModernPalette;
+import com.canoestudio.retrofuturecore.util.BlockStates;
 import com.canoestudio.retrofuturegamedrops.RetroFutureGameDrops;
 import com.canoestudio.retrofuturegamedrops.ModConfig;
 
 import net.minecraft.block.Block;
+import net.minecraft.block.BlockSlab;
 import net.minecraft.block.SoundType;
+import net.minecraft.block.state.IBlockState;
 import net.minecraft.creativetab.CreativeTabs;
 import net.minecraft.entity.item.EntityItem;
 import net.minecraft.init.Blocks;
@@ -45,7 +50,6 @@ public final class SoftBlocks {
     public static final SoundEvent cushionGetUp = sound("entity.cushion.get_up");
     public static final SoundEvent strawBedBreakLeave = sound("block.straw_bed.break_leave");
     public static final SoundEvent strawBedBreak = sound("block.straw_bed.break");
-    /** 26.4 Release Candidate 1: the sound set's break sound is break again ({@code block_sound_set/straw_bed.json}). */
     public static final SoundType STRAW_BED = new SoundType(1.0F, 1.0F, strawBedBreak,
             sound("block.straw_bed.step"), sound("block.straw_bed.place"), sound("block.straw_bed.hit"),
             sound("block.straw_bed.fall"));
@@ -129,6 +133,7 @@ public final class SoftBlocks {
             SLABS.put(mat, new BlockSoftSlab.Half[]{a, b});
             DOUBLE_SLABS.put(mat, full);
         }
+        modernNames();
         strawBed = block(r, "straw_bed", new BlockStrawBed());
 
         // FireBlock.bootStrap (26.3): wool shapes and the straw bed burn like wool.
@@ -136,6 +141,36 @@ public final class SoftBlocks {
             if (block.getDefaultState().getMaterial() == net.minecraft.block.material.Material.CLOTH) {
                 Blocks.FIRE.setFireInfo(block, 30, 60);
             }
+        }
+    }
+
+    private static void modernNames() {
+        for (String mat : MATERIALS) {
+            for (EnumDyeColor c : EnumDyeColor.values()) {
+                String n = "minecraft:" + SoftColors.modern(c) + "_" + mat;
+                ModernPalette.map(n + "_stairs", props -> {
+                    IBlockState state = stairs(mat, c).withColor(c);
+                    for (String p : new String[]{"facing", "half", "shape"}) {
+                        if (props.containsKey(p)) {
+                            state = BlockStates.withOrSame(state, p, props.get(p));
+                        }
+                    }
+                    return state;
+                });
+                ModernPalette.map(n + "_slab", props -> {
+                    String type = props.get("type");
+                    if ("double".equals(type)) {
+                        return DOUBLE_SLABS.get(mat).withColor(c);
+                    }
+                    return slab(mat, c).withColor(c).withProperty(BlockSlab.HALF,
+                            "top".equals(type) ? BlockSlab.EnumBlockHalf.TOP : BlockSlab.EnumBlockHalf.BOTTOM);
+                });
+                ModernItems.map(n + "_stairs", () -> new ItemStack(stairs(mat, c), 1, c.getMetadata()));
+                ModernItems.map(n + "_slab", () -> new ItemStack(slab(mat, c), 1, c.getMetadata()));
+            }
+        }
+        for (EnumDyeColor c : EnumDyeColor.values()) {
+            ModernItems.map("minecraft:" + SoftColors.modern(c) + "_cushion", () -> new ItemStack(cushion, 1, c.getMetadata()));
         }
     }
 
@@ -270,7 +305,7 @@ public final class SoftBlocks {
                 RetroFutureGameDrops.LOGGER.warn("Could not add the straw bed to the composter.", e);
             }
         }
-        // #dampens_vibrations: wool stairs and slabs (26.3), through Backport Core 1.4.4's GameEventTags.
+        // #dampens_vibrations: wool stairs and slabs (26.3), through RetroFutureCore 1.4.4's GameEventTags.
         for (Block block : BLOCKS) {
             if (block.getDefaultState().getMaterial() == net.minecraft.block.material.Material.CLOTH && block != strawBed) {
                 com.canoestudio.retrofuturecore.gameevent.GameEventTags.addDampener(block);

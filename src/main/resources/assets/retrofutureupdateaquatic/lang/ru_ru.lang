@@ -461,3 +461,6 @@ potion.potency.5=VI
 commands.give.success.single=Выдано %s %s игроку %s
 commands.give.success.multiple=Выдано %s %s %s игрокам
 commands.give.failed.toomanyitems=Невозможно выдать больше «%2$s», чем %1$s
+
+# --- sounds ---
+subtitles.retrofutureupdateaquatic.entity.generic.splash=Всплеск

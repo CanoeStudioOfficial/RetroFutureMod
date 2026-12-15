@@ -3001,5 +3001,25 @@
       }
     ],
     "subtitle": "subtitles.retrofuturegamedrops.block.ice.ambient"
+  },
+  "item.dye.use": {
+    "sounds": [
+      {
+        "name": "retrofuturegamedrops:item/dye/dye"
+      },
+      {
+        "name": "retrofuturegamedrops:item/dye/dye",
+        "pitch": 0.9
+      },
+      {
+        "name": "retrofuturegamedrops:item/dye/dye",
+        "pitch": 0.95
+      },
+      {
+        "name": "retrofuturegamedrops:item/dye/dye",
+        "pitch": 1.1
+      }
+    ],
+    "subtitle": "subtitles.retrofuturegamedrops.item.dye.use"
   }
 }

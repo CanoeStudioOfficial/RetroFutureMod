@@ -6,7 +6,10 @@ import org.objectweb.asm.tree.AbstractInsnNode;
 import org.objectweb.asm.tree.ClassNode;
 import org.objectweb.asm.tree.FieldInsnNode;
 import org.objectweb.asm.tree.FieldNode;
+import org.objectweb.asm.tree.FrameNode;
 import org.objectweb.asm.tree.IincInsnNode;
+import org.objectweb.asm.tree.InsnList;
+import org.objectweb.asm.tree.InsnNode;
 import org.objectweb.asm.tree.LdcInsnNode;
 import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
@@ -15,13 +18,6 @@ import org.objectweb.asm.tree.VarInsnNode;
 
 import static com.canoestudio.retrofuturelushcave.height.asm.Asm.*;
 
-/**
- * Other mods' own code that assumes y 0-255 (plan {@code docs/streams/moddedores.md}, O3): BuildCraft 8.0.0 (and
- * 7.99.24.8, same classes), KAGIC X11p13 and Scape and Run: Parasites 1.9.21. One class per target. Every site calls {@code height.compat}'s
- * {@code BuildCraftHooks} or {@code KagicHooks}, which answer the mod's own value in a world of 0-255, so only a
- * Caves &amp; Cliffs world sees a change. The patched sites push only the mod's own locals and fields: no Minecraft
- * member name is emitted. A miss leaves that class as its mod wrote it ({@link ClassPatch#modCompat}).
- */
 final class ModCompatPatches {
 
     static final String BC_HOOKS = "com/canoestudio/retrofuturelushcave/height/compat/BuildCraftHooks";
@@ -62,7 +58,6 @@ final class ModCompatPatches {
         return null;
     }
 
-    /** The base of every mod-compat patch. */
     abstract static class ModPatch extends ClassPatch {
         ModPatch(String target, String label) {
             super(target, label);
@@ -74,10 +69,6 @@ final class ModCompatPatches {
         }
     }
 
-    /**
-     * {@code buildcraft.builders.tile.TileQuarry}: the mining box bottom BuildCraft clamps to a hard-coded 0 becomes the
-     * world's bottom (B1), and a saved box whose bottom is 0 only because of that clamp is lowered at load (B2).
-     */
     static final class QuarryPatch extends ModPatch {
         QuarryPatch() {
             super("buildcraft.builders.tile.TileQuarry", "BuildCraftQuarry");
@@ -160,11 +151,6 @@ final class ModCompatPatches {
         }
     }
 
-    /**
-     * {@code buildcraft.core.gen.SpringPopulate}: water springs look for bedrock in layers 0-4 of the world (B3).
-     * {@code for (i = 0; i < 5; i++) { pos = new BlockPos(x, i, z); ... y = i > 0 ? i : i - 1; ... }}: both the
-     * searched y and the spring's y are offset by the world's bottom.
-     */
     static final class SpringPopulatePatch extends ModPatch {
         SpringPopulatePatch() {
             super("buildcraft.core.gen.SpringPopulate", "BuildCraftSpringPopulate");
@@ -195,10 +181,6 @@ final class ModCompatPatches {
         }
     }
 
-    /**
-     * {@code mod.akrivus.kagic.blocks.BlockInjector}: the y-5 floor in its three methods becomes the world's bottom + 5
-     * (K1), and the "a seed is already there" 256 becomes 1024 (K2), which a taller world needs to land below the floor.
-     */
     static final class InjectorPatch extends ModPatch {
         InjectorPatch() {
             super("mod.akrivus.kagic.blocks.BlockInjector", "KagicInjector");
@@ -251,10 +233,6 @@ final class ModCompatPatches {
         }
     }
 
-    /**
-     * {@code mod.akrivus.kagic.util.injector.InjectorResult.create}: the depth bonus is {@code min(1, depth / y)}; y
-     * counts as at least 6 (KAGIC's lowest seed in a 0-255 world), so it never divides by 0 or a negative y (K3).
-     */
     static final class InjectorResultPatch extends ModPatch {
         InjectorResultPatch() {
             super("mod.akrivus.kagic.util.injector.InjectorResult", "KagicInjectorResult");
@@ -272,7 +250,6 @@ final class ModCompatPatches {
         }
     }
 
-    /** {@code mod.akrivus.kagic.init.ModEvents.onWorldTick}: meteor rubies fall from the world's top, not 256 (K4). */
     static final class MeteorRubyTickPatch extends ModPatch {
         MeteorRubyTickPatch() {
             super("mod.akrivus.kagic.init.ModEvents", "KagicMeteorRubyTick");
@@ -291,7 +268,6 @@ final class ModCompatPatches {
         }
     }
 
-    /** {@code mod.akrivus.kagic.command.CommandMeteorRuby}: {@code /meteorruby} drops it from the world's top (K4). */
     static final class MeteorRubyCommandPatch extends ModPatch {
         MeteorRubyCommandPatch() {
             super("mod.akrivus.kagic.command.CommandMeteorRuby", "KagicMeteorRubyCommand");
@@ -327,19 +303,6 @@ final class ModCompatPatches {
         }
     }
 
-    /**
-     * Not another mod's code, but patched the same soft way: {@code MapGenStructure.recursiveGenerate} hands each new
-     * structure start to {@code upgrade.StructureGuard}, which empties a start that would lie in or reach into an old
-     * chunk of an upgraded world (1.18 starts no structure in an old chunk). A miss only means no world can be
-     * upgraded this session ({@code /cavesandcliffs upgradeworld} says so).
-     */
-    /**
-     * Open Terrain Generator 1.12 (v9) {@code com.pg85.otg.forge.world.ForgeWorld.getMaterial}: it answers null for y
-     * 256 and up, which its snow and ice pass does not expect (anything built above 255 beside a chunk OTG populates
-     * crashed the server). At the method's start, y &gt;= 256 now returns {@code OtgHooks.above}: the block there as
-     * OTG's material, air where it is not loaded. A 0-255 world never builds there, so nothing changes for it. The
-     * inserted code reads only the method's own parameters and {@code this}.
-     */
     static final class OtgMaterialPatch extends ModPatch {
         static final String OTG_HOOKS = "com/canoestudio/retrofuturelushcave/height/compat/OtgHooks";
 
@@ -405,21 +368,8 @@ final class ModCompatPatches {
         }
     }
 
-    /**
-     * {@code com.dhanantry.scapeandrunparasites.world.SRPWorldEntitySpawner} (Scape and Run: Parasites 1.9.21): SRP's
-     * own spawner, on by default ("Evolution Custom Spawner"), picks each attempt's height in
-     * {@code getRandomChunkPosition}, a copy of vanilla's that draws from 0, so parasites never spawned below y 0. The
-     * draw becomes {@code ParasitesHooks.spawnY}, the same change as vanilla's spawner gets (S1).
-     */
     static final String GC_HOOKS = "micdoodle8/mods/galacticraft/core/TransformerHooks";
 
-    /**
-     * Galacticraft Legacy 4.0.x: its coremod swaps {@code Chunk.populate}'s {@code GameRegistry.generateWorld} for
-     * {@code TransformerHooks.otherModGenerate} (same arguments), which skips space stations and logs a failing
-     * generator, then calls {@code GameRegistry.generateWorld} itself. That inner call goes to {@code OreHeights}, as
-     * {@code Chunk.populate}'s own does without Galacticraft ({@code ChunkPatch.oreHeights}). A miss leaves other mods'
-     * ores in y 0-255 only.
-     */
     static final class GalacticraftGeneratePatch extends ModPatch {
         GalacticraftGeneratePatch() {
             super("micdoodle8.mods.galacticraft.core.TransformerHooks", "GalacticraftOtherModGenerate");
@@ -463,10 +413,6 @@ final class ModCompatPatches {
             }
         }
 
-        /**
-         * SRP 1.10's {@code SRPWorldEntitySpawner}: the draw is {@code 1 + nextInt(max(2, height - 2) - 1 + 1)} and the
-         * ground and water searches start at y 1. Each constant 1 becomes {@code ParasitesHooks.floor(1, world)}.
-         */
         private void applyFloors(ClassNode node) {
             MethodNode draw = method(node, "getRandomChunkPosition", "getRandomChunkPosition",
                     "(" + WORLD_DESC + "II)" + POS);
@@ -502,11 +448,6 @@ final class ModCompatPatches {
         }
     }
 
-    /**
-     * {@code com.dhanantry.scapeandrunparasites.world.SRPWorldParasiteSpawner} (SRP 1.10): the spawner SRP 1.10's world
-     * tick runs. Its {@code getRandomChunkPosition} is the same copy of vanilla's as 1.9.21's old spawner, so it gets
-     * the same {@code ParasitesHooks.spawnY} draw.
-     */
     static final class ParasitesSpawner110Patch extends ParasitesSpawnerPatch {
         ParasitesSpawner110Patch() {
             super("com.dhanantry.scapeandrunparasites.world.SRPWorldParasiteSpawner", "ParasitesSpawner110");
@@ -515,20 +456,8 @@ final class ModCompatPatches {
 
     static final String MOWZIE_HOOKS = "com/canoestudio/retrofuturelushcave/height/compat/MowzieHooks";
 
-    /**
-     * {@code com.bobmowzie.mowziesmobs.server.world.MowzieWorldGenerator} (Mowzie's Mobs 1.5.x): the ground search the
-     * Frostmaw and the Barakoa villages are placed by, {@code findGenHeight}, becomes {@code MowzieHooks.findGenHeight}
-     * (same arguments), which is Mowzie's own search outside a world with 1.18's terrain. The old body stays behind a
-     * frame as unreachable code.
-     */
     static final String RLTWEAKER_HOOKS = "com/canoestudio/retrofuturelushcave/height/compat/RLTweakerHooks";
 
-    /**
-     * RLTweaker 0.7.x {@code com.charles445.rltweaker.util.WorldRadiusUtil} ({@code reducedSearchSize},
-     * {@code lessCollisions}): its two chunk walks pick an entity list by {@code y >> 4} and skip a search below y 0 or
-     * above the lists' count times 16. Each index is lowered by the world's lowest section and both bounds by its bottom
-     * ({@code height.compat.RLTweakerHooks}), so items and players are found again in a world from y -64.
-     */
     static final class RLTweakerRadiusPatch extends ModPatch {
         RLTweakerRadiusPatch() {
             super("com.charles445.rltweaker.util.WorldRadiusUtil", "RLTweakerRadius");
@@ -569,14 +498,6 @@ final class ModCompatPatches {
         }
     }
 
-    /**
-     * RLTweaker 0.7.x {@code com.charles445.rltweaker.hook.HookWorld.getCollisionBoxes} ({@code
-     * patchFasterBlockCollision}, in place of {@code World.getCollisionBoxes}): it reads blocks between y 0 and 255 only
-     * and takes a block's section from the chunk's array at {@code y >> 4}. In a world from y -64 to 319 nothing below
-     * y 0 or above 255 collided: players and mobs walked through blocks and fell through floors there. Its height
-     * bounds become the world's and each section y goes to its slot (the sections below 0 sit at the end of the array);
-     * unchanged in a world of 0-255.
-     */
     static final class RLTweakerCollisionPatch extends ModPatch {
         RLTweakerCollisionPatch() {
             super("com.charles445.rltweaker.hook.HookWorld", "RLTweakerCollision");
@@ -633,12 +554,6 @@ final class ModCompatPatches {
         }
     }
 
-    /**
-     * OTG's {@code ServerTickHandler.tryTeleportPlayer}: a preset's {@code DimensionBelowHeight} and
-     * {@code DimensionAboveHeight} (RLCraft Dregora: below y 0 into the Underneath) count from the world's own bottom
-     * and top, so in a world from y -64 to 319 the player falls through below y -64, not below 0. Unchanged in a world
-     * of 0-255.
-     */
     static final class OtgTeleportPatch extends ModPatch {
         OtgTeleportPatch() {
             super("com.pg85.otg.forge.events.server.ServerTickHandler", "OtgTeleport");
@@ -666,17 +581,10 @@ final class ModCompatPatches {
         return new MethodInsnNode(Opcodes.INVOKESTATIC, LYCANITES_HOOKS, name, desc, false);
     }
 
-    /** Pushes world local {@code var}, then calls a {@code (World)I} method of LycanitesHooks. */
     static org.objectweb.asm.tree.InsnList lycWorld(int var, String hook) {
         return list(new VarInsnNode(Opcodes.ALOAD, var), lycanites(hook, "(" + WORLD_DESC + ")I"));
     }
 
-    /**
-     * {@code com.lycanitesmobs.core.spawner.location.RandomSpawnLocation} (Lycanites Mobs 2.0.8.x), the location most
-     * spawners use ("random"): the height search starts at {@code max(origin - range, 0)} and -1 means no height was
-     * found, so nothing spawned below y 0 (L1). The floor becomes the world's bottom and the "none" value one below it,
-     * in {@code getRandomYCoord} and in {@code getRandomPosition}'s {@code y > -1} test.
-     */
     static final class LycanitesRandomLocationPatch extends ModPatch {
         LycanitesRandomLocationPatch() {
             super("com.lycanitesmobs.core.spawner.location.RandomSpawnLocation", "LycanitesRandomLocation");
@@ -704,11 +612,6 @@ final class ModCompatPatches {
         }
     }
 
-    /**
-     * {@code com.lycanitesmobs.core.spawner.location.BlockSpawnLocation} (Lycanites 2.0.8.x; also the base of the
-     * material location): the block search clamps its lowest y to 0 when no {@code yMin} is set (L2). The 0 becomes
-     * the world's bottom.
-     */
     static final class LycanitesBlockLocationPatch extends ModPatch {
         LycanitesBlockLocationPatch() {
             super("com.lycanitesmobs.core.spawner.location.BlockSpawnLocation", "LycanitesBlockLocation");
@@ -726,12 +629,6 @@ final class ModCompatPatches {
         }
     }
 
-    /**
-     * {@code com.lycanitesmobs.core.entity.BaseCreatureEntity} (Lycanites 2.0.8.x): {@code testLightLevel} answers 0
-     * (dark) for any y below 0, so lit bases below 0 still got Lycanites spawns; {@code getGroundY} and
-     * {@code getWaterSurfaceY} answer 0 for any y at or below 0, which flyers' height above ground reads (L3). Each 0
-     * becomes the world's bottom.
-     */
     static final class LycanitesCreaturePatch extends ModPatch {
         LycanitesCreaturePatch() {
             super("com.lycanitesmobs.core.entity.BaseCreatureEntity", "LycanitesCreature");
@@ -776,11 +673,6 @@ final class ModCompatPatches {
         }
     }
 
-    /**
-     * {@code lumien.bloodmoon.server.BloodmoonSpawner} (Bloodmoon 1.5.x): the extra spawning of a blood moon runs a
-     * copy of vanilla's spawner whose {@code getRandomChunkPosition} draws a height from 0, so blood moon spawns never
-     * reached below y 0. The draw becomes the patched vanilla spawner's ({@code SmallPatches.SpawnerPatch}).
-     */
     static final class BloodmoonSpawnerPatch extends ModPatch {
         BloodmoonSpawnerPatch() {
             super("lumien.bloodmoon.server.BloodmoonSpawner", "BloodmoonSpawner");
@@ -794,6 +686,401 @@ final class ModCompatPatches {
                     invoke(Opcodes.INVOKEVIRTUAL, "nextInt", "nextInt", "(I)I"), istore(-1))) {
                 replace(m, n, list(new VarInsnNode(Opcodes.ALOAD, 0),
                         lycanites("spawnY", "(Ljava/util/Random;I" + WORLD_DESC + ")I")));
+            }
+        }
+    }
+
+    static final String RC_HOOKS = "com/canoestudio/retrofuturelushcave/height/compat/RecurrentComplexHooks";
+    private static final String RC_RAYS = "ivorius/reccomplex/world/gen/feature/structure/generic/placement/";
+    private static final String WORLD_CACHE = "ivorius/ivtoolkit/world/WorldCache";
+    private static final String BOX = "Lnet/minecraft/world/gen/structure/StructureBoundingBox;";
+    private static final String RAY_CAST = "(L" + WORLD_CACHE + ";L" + RC_RAYS + "StructurePlaceContext;"
+            + "Livorius/ivtoolkit/blocks/IvBlockCollection;Ljava/util/Set;I)Ljava/util/OptionalInt;";
+
+    static org.objectweb.asm.tree.InsnList rayWorld(String heightsMethod) {
+        return worldInt(list(new VarInsnNode(Opcodes.ALOAD, 1),
+                new FieldInsnNode(Opcodes.GETFIELD, WORLD_CACHE, "world", WORLD_DESC)), heightsMethod);
+    }
+
+    static final class RecurrentComplexBedrockPatch extends ModPatch {
+        RecurrentComplexBedrockPatch() {
+            super("ivorius.reccomplex.world.gen.feature.structure.generic.placement.rays.RayDynamicPosition",
+                    "RecurrentComplexBedrock");
+        }
+
+        @Override
+        protected void apply(ClassNode node) {
+            MethodNode m = method(node, "cast", "cast", RAY_CAST);
+            for (AbstractInsnNode n : expect("cast.bedrock", m, 1, icst(0),
+                    n -> n.getOpcode() == Opcodes.INVOKESTATIC && ((MethodInsnNode) n).name.equals("of"))) {
+                replace(m, n, rayWorld("minY"));
+            }
+        }
+    }
+
+    static final class RecurrentComplexMovePatch extends ModPatch {
+        RecurrentComplexMovePatch() {
+            super("ivorius.reccomplex.world.gen.feature.structure.generic.placement.rays.RayMove",
+                    "RecurrentComplexMove");
+        }
+
+        @Override
+        protected void apply(ClassNode node) {
+            MethodNode m = method(node, "cast", "cast", RAY_CAST);
+            for (AbstractInsnNode n : expect("cast.floor", m, 1, iload(5), op(Opcodes.IFLT))) {
+                compareWith(m, next(n), rayWorld("minY"));
+            }
+        }
+    }
+
+    static final class RecurrentComplexPlacerPatch extends ModPatch {
+        RecurrentComplexPlacerPatch() {
+            super("ivorius.reccomplex.world.gen.feature.structure.generic.placement.GenericPlacer",
+                    "RecurrentComplexPlacer");
+        }
+
+        @Override
+        protected void apply(ClassNode node) {
+            MethodNode m = method(node, "place", "place", "(L" + RC_RAYS + "StructurePlaceContext;"
+                    + "Livorius/ivtoolkit/blocks/IvBlockCollection;Ljava/util/Set;)I");
+            for (AbstractInsnNode n : expect("place.range", m, 1, icst(0), aload(4),
+                    invoke(Opcodes.INVOKEVIRTUAL, "getHeight", "func_72800_K", "()I"))) {
+                replace(m, n, worldInt(list(new VarInsnNode(Opcodes.ALOAD, 4)), "minY"));
+            }
+        }
+    }
+
+    static final class RecurrentComplexGeneratorPatch extends ModPatch {
+        RecurrentComplexGeneratorPatch() {
+            super("ivorius.reccomplex.world.gen.feature.StructureGenerator", "RecurrentComplexGenerator");
+        }
+
+        @Override
+        protected void apply(ClassNode node) {
+            MethodNode m = method(node, "generate", "generate",
+                    "()Livorius/reccomplex/world/gen/feature/StructureGenerator$GenerationResult;");
+            for (AbstractInsnNode n : expect("generate.bottom", m, 1,
+                    Asm.field(Opcodes.GETFIELD, "minY", "field_78895_b"), icst(1), op(Opcodes.IF_ICMPLT),
+                    aload(-1), Asm.field(Opcodes.GETFIELD, "maxY", "field_78894_e"), aload(7))) {
+                replace(m, next(n), worldInt(list(new VarInsnNode(Opcodes.ALOAD, 7)), "aboveBottom"));
+            }
+            // boundingBox(boolean): the placer's height counts only if it is 0 or more (-1 is its "no place"); a height below 0
+            // counts too (RC7).
+            MethodNode s = method(node, "boundingBox", "boundingBox", "(Z)Ljava/util/Optional;");
+            for (AbstractInsnNode n : expect("boundingBox.placed", s, 1, istore(4), x -> x.getOpcode() == Opcodes.INVOKESTATIC
+                    && ((MethodInsnNode) x).name.equals("stop"), iload(4), op(Opcodes.IFGE))) {
+                AbstractInsnNode jump = at(n, 3);
+                s.instructions.insertBefore(jump, list(new MethodInsnNode(Opcodes.INVOKESTATIC, RC_HOOKS, "placed",
+                        "(I)Z", false)));
+                ((org.objectweb.asm.tree.JumpInsnNode) jump).setOpcode(Opcodes.IFNE);
+            }
+        }
+    }
+
+    static final class RecurrentComplexChunkBoxPatch extends ModPatch {
+        RecurrentComplexChunkBoxPatch() {
+            super("ivorius.reccomplex.world.gen.feature.structure.Structures", "RecurrentComplexChunkBox");
+        }
+
+        @Override
+        protected void apply(ClassNode node) {
+            MethodNode m = method(node, "chunkBoundingBox", "chunkBoundingBox",
+                    "(Lnet/minecraft/util/math/ChunkPos;Z)" + BOX);
+            for (AbstractInsnNode n : expect("chunkBoundingBox.return", m, 1, op(Opcodes.ARETURN))) {
+                m.instructions.insertBefore(n, list(new MethodInsnNode(Opcodes.INVOKESTATIC, RC_HOOKS, "chunkBox",
+                        "(" + BOX + ")" + BOX, false)));
+            }
+        }
+    }
+
+    static final class IvToolkitWholeHeightPatch extends ModPatch {
+        IvToolkitWholeHeightPatch() {
+            super("ivorius.ivtoolkit.world.chunk.gen.StructureBoundingBoxes", "IvToolkitWholeHeight");
+        }
+
+        @Override
+        protected void apply(ClassNode node) {
+            MethodNode m = method(node, "wholeHeightBoundingBox", "wholeHeightBoundingBox",
+                    "(Lnet/minecraft/world/WorldServer;" + BOX + ")" + BOX);
+            for (AbstractInsnNode n : expect("wholeHeightBoundingBox.bottom", m, 1, aload(2), icst(1),
+                    Asm.field(Opcodes.PUTFIELD, "minY", "field_78895_b"))) {
+                replace(m, next(n), worldInt(list(new VarInsnNode(Opcodes.ALOAD, 0)), "aboveBottom"));
+            }
+        }
+    }
+
+    static final String PULSAR_HOOKS = "com/canoestudio/retrofuturelushcave/height/compat/PulsarHooks";
+    static final String PULSAR_CONTEXT = "com/sumirelabs/pulsar/util/WorldHeightContext";
+
+    static final class PulsarHeightPatch extends ModPatch {
+        PulsarHeightPatch() {
+            super("com.sumirelabs.pulsar.util.WorldUtil", "PulsarWorldUtil");
+        }
+
+        @Override
+        protected void apply(ClassNode node) {
+            MethodNode m = method(node, "getHeightContext", "getHeightContext", "(" + WORLD_DESC + ")L" + PULSAR_CONTEXT + ";");
+            for (AbstractInsnNode n : expect("getHeightContext.return", m, 2, op(Opcodes.ARETURN))) {
+                m.instructions.insertBefore(n, list(new VarInsnNode(Opcodes.ALOAD, 0),
+                        new MethodInsnNode(Opcodes.INVOKESTATIC, PULSAR_HOOKS, "heightContext",
+                                "(Ljava/lang/Object;" + WORLD_DESC + ")Ljava/lang/Object;", false),
+                        new TypeInsnNode(Opcodes.CHECKCAST, PULSAR_CONTEXT)));
+            }
+        }
+    }
+
+    static final class PulsarChunkPatch extends ModPatch {
+        PulsarChunkPatch() {
+            super("com.sumirelabs.pulsar.mixin.MixinChunk", "PulsarMixinChunk");
+        }
+
+        @Override
+        protected void apply(ClassNode node) {
+            if (Asm.method(node, "func_177413_a", "func_177413_a", "(Lnet/minecraft/world/EnumSkyBlock;" + POS + ")I") == null
+                    && Asm.method(node, "func_177443_a", "func_177443_a", "(" + POS + "I)I") == null) {
+                // Pulsar 0.7.5 only injects into the vanilla methods, which ChunkPatch already patched: nothing to do.
+                return;
+            }
+            MethodNode get = method(node, "func_177413_a", "func_177413_a",
+                    "(Lnet/minecraft/world/EnumSkyBlock;" + POS + ")I");
+            MethodNode sub = method(node, "func_177443_a", "func_177443_a", "(" + POS + "I)I");
+            P storage = Asm.field(Opcodes.GETFIELD, "field_76652_q", "field_76652_q");
+            for (AbstractInsnNode n : expect("getLightFor.slot", get, 1, storage, iload(-1), icst(4), op(Opcodes.ISHR),
+                    op(Opcodes.AALOAD))) {
+                shiftToSlot(get, at(n, 2));
+            }
+            for (AbstractInsnNode n : expect("getLightSubtracted.slot", sub, 1, storage, iload(-1), icst(4),
+                    op(Opcodes.ISHR), op(Opcodes.AALOAD))) {
+                shiftToSlot(sub, at(n, 2));
+            }
+        }
+    }
+
+    // ------------------------------------------------------------------------------------------
+    // Shader mods without OptiFine (hooks: ShaderModHooks).
+    // ------------------------------------------------------------------------------------------
+
+    static final String SHADER_HOOKS = "com/canoestudio/retrofuturelushcave/height/compat/ShaderModHooks";
+
+    static MethodInsnNode shader(String name, String desc) {
+        return new MethodInsnNode(Opcodes.INVOKESTATIC, SHADER_HOOKS, name, desc, false);
+    }
+
+    static final class ActiniumHeightPatch extends ModPatch {
+        ActiniumHeightPatch() {
+            super("com.dhj.actinium.compat.depthsupdate.DepthsUpdateCompat", "ActiniumDepthsUpdateCompat");
+        }
+
+        @Override
+        protected void apply(ClassNode node) {
+            String w = "(" + WORLD_DESC + ")I";
+            String wi = "(" + WORLD_DESC + "I)I";
+            answer(node, "getMinSection", w, heights("minSection", w));
+            answer(node, "getMaxSection", w, heights("maxSection", w));
+            answer(node, "getSectionCount", w, shader("sectionCount", w));
+            answer(node, "getMinBuildHeight", w, heights("minY", w));
+            answer(node, "toStorageIndex", wi, shader("storageIndex", wi));
+        }
+
+        private void answer(ClassNode node, String name, String desc, MethodInsnNode call) {
+            MethodNode m = Asm.method(node, name, name, desc);
+            if (site(name, m != null)) {
+                InsnList head = list(new VarInsnNode(Opcodes.ALOAD, 0));
+                if (desc.endsWith("I)I")) {
+                    head.add(new VarInsnNode(Opcodes.ILOAD, 1));
+                }
+                head.add(call);
+                head.add(new InsnNode(Opcodes.IRETURN));
+                // The original body follows unreachable; the verifier needs a frame on its first instruction.
+                head.add(new FrameNode(Opcodes.F_SAME, 0, null, 0, null));
+                m.instructions.insert(head);
+            }
+        }
+    }
+
+    static final String AUSM_REFLECT = "com/luna/ausm/impl/util/MinecraftReflectionCompat";
+    static final String RENDER_CHUNK = "Lnet/minecraft/client/renderer/chunk/RenderChunk;";
+
+    static final class AusmIndexedSchedulePatch extends ModPatch {
+        AusmIndexedSchedulePatch() {
+            super("com.luna.ausm.impl.pipeline.PipelineDeferredPassOrchestration3", "AusmScheduleIndexed");
+        }
+
+        @Override
+        protected void apply(ClassNode node) {
+            MethodNode m = method(node, "scheduleLoadedClientChunkRenderChunksIndexed",
+                    "scheduleLoadedClientChunkRenderChunksIndexed",
+                    "(Lcom/luna/ausm/impl/mixin/pipeline/ViewFrustumAccessor;[" + RENDER_CHUNK + "Ljava/util/Set;"
+                            + WORLD_DESC + "Lnet/minecraft/world/chunk/Chunk;IIIII)"
+                            + "Lcom/luna/ausm/impl/pipeline/ClientChunkRenderScheduleResult;");
+            // (z * countY + slot) * countX + x
+            for (AbstractInsnNode n : expect("index.slot", m, 1, op(Opcodes.IMUL), iload(-1), op(Opcodes.IADD),
+                    iload(-1), op(Opcodes.IMUL), iload(-1), op(Opcodes.IADD), op(Opcodes.ISTORE))) {
+                AbstractInsnNode slot = next(n);
+                m.instructions.insertBefore(slot, new VarInsnNode(Opcodes.ALOAD, 4));
+                m.instructions.insert(slot, shader("frustumIndex", "(" + WORLD_DESC + "I)I"));
+            }
+        }
+    }
+
+    static final class AusmSectionPatch extends ModPatch {
+        AusmSectionPatch() {
+            super("com.luna.ausm.impl.pipeline.PipelineDeferredPassOrchestration4", "AusmSections");
+        }
+
+        @Override
+        protected void apply(ClassNode node) {
+            P posY = invoke(Opcodes.INVOKESTATIC, "blockPosY", "blockPosY", "(Lnet/minecraft/util/math/BlockPos;)I");
+            MethodNode find = method(node, "findRenderChunkForSection", "findRenderChunkForSection",
+                    "([" + RENDER_CHUNK + "III)" + RENDER_CHUNK);
+            for (AbstractInsnNode n : expect("findRenderChunkForSection.y", find, 1, posY, icst(4), op(Opcodes.ISHR),
+                    iload(4), op(Opcodes.IF_ICMPNE))) {
+                find.instructions.insert(at(n, 3), shader("slotSectionY", "(I)I"));
+            }
+            MethodNode should = method(node, "shouldScheduleLoadedClientRenderChunk",
+                    "shouldScheduleLoadedClientRenderChunk",
+                    "(" + RENDER_CHUNK + "Lnet/minecraft/world/chunk/Chunk;Lnet/minecraft/util/math/BlockPos;)Z");
+            for (AbstractInsnNode n : expect("shouldSchedule.slot", should, 1, posY, icst(4), op(Opcodes.ISHR),
+                    op(Opcodes.ISTORE))) {
+                shiftToSlot(should, at(n, 1));
+            }
+        }
+    }
+
+    static final class AusmNothiriumShadowPatch extends ModPatch {
+        AusmNothiriumShadowPatch() {
+            super("com.luna.ausm.impl.pipeline.compat.NothiriumShadowCoverage", "AusmNothiriumShadow");
+        }
+
+        @Override
+        protected void apply(ClassNode node) {
+            MethodNode m = method(node, "requiredDraws", "requiredDraws",
+                    "(Lcom/luna/ausm/impl/pipeline/compat/NothiriumShadowRenderer;I)I");
+            for (AbstractInsnNode n : expect("requiredDraws.slot", m, 1, own(Opcodes.GETFIELD, "y"), icst(4),
+                    op(Opcodes.ISHR), op(Opcodes.ISTORE))) {
+                shiftToSlot(m, at(n, 1));
+            }
+        }
+    }
+
+    // ------------------------------------------------------------------------------------------
+    // Botania r1.10-364: y -1 means "not bound", and some checks take every y below 0 for it. Each check becomes
+    // "y == -1" (what Botania writes for "not bound"), so a binding anywhere from y -64 to -2 works; y -1 itself stays
+    // Botania's "not bound". Unchanged in a world of 0-255. No hook class: the sites compare with -1 or with the
+    // world's own bottom and top.
+    // ------------------------------------------------------------------------------------------
+
+    static void belowZeroToUnset(MethodNode m, AbstractInsnNode ifge) {
+        m.instructions.insertBefore(ifge, new InsnNode(Opcodes.ICONST_M1));
+        ((org.objectweb.asm.tree.JumpInsnNode) ifge).setOpcode(Opcodes.IF_ICMPNE);
+    }
+
+    static final class BotaniaSubTilePatch extends ModPatch {
+        BotaniaSubTilePatch(String simpleName) {
+            super("vazkii.botania.api.subtile." + simpleName, "Botania" + simpleName);
+        }
+
+        @Override
+        protected void apply(ClassNode node) {
+            MethodNode m = method(node, "readFromPacketNBT", "readFromPacketNBT", "(Lnet/minecraft/nbt/NBTTagCompound;)V");
+            for (AbstractInsnNode n : expect("readFromPacketNBT.unset", m, 1, iload(3), op(Opcodes.IFGE),
+                    op(Opcodes.ACONST_NULL))) {
+                belowZeroToUnset(m, at(n, 1));
+            }
+        }
+    }
+
+    static final class BotaniaFlugelEyePatch extends ModPatch {
+        BotaniaFlugelEyePatch() {
+            super("vazkii.botania.common.item.relic.ItemFlugelEye", "BotaniaFlugelEye");
+        }
+
+        @Override
+        protected void apply(ClassNode node) {
+            MethodNode m = method(node, "onItemUseFinish", "func_77654_b", "(Lnet/minecraft/item/ItemStack;"
+                    + WORLD_DESC + "Lnet/minecraft/entity/EntityLivingBase;)Lnet/minecraft/item/ItemStack;");
+            for (AbstractInsnNode n : expect("onItemUseFinish.bound", m, 1, iload(-1), icst(-1),
+                    op(Opcodes.IF_ICMPLE))) {
+                ((org.objectweb.asm.tree.JumpInsnNode) at(n, 2)).setOpcode(Opcodes.IF_ICMPEQ);
+            }
+        }
+    }
+
+    static final class BotaniaLightRelayPatch extends ModPatch {
+        BotaniaLightRelayPatch() {
+            super("vazkii.botania.common.block.tile.TileLightRelay", "BotaniaLightRelay");
+        }
+
+        @Override
+        protected void apply(ClassNode node) {
+            MethodNode m = method(node, "update", "func_73660_a", "()V");
+            for (AbstractInsnNode n : expect("update.bound", m, 1, getY(), icst(-1), op(Opcodes.IF_ICMPLE))) {
+                ((org.objectweb.asm.tree.JumpInsnNode) at(n, 2)).setOpcode(Opcodes.IF_ICMPEQ);
+            }
+        }
+    }
+
+    static final class BotaniaLensMinePatch extends ModPatch {
+        BotaniaLensMinePatch() {
+            super("vazkii.botania.common.item.lens.LensMine", "BotaniaLensMine");
+        }
+
+        @Override
+        protected void apply(ClassNode node) {
+            MethodNode m = method(node, "collideBurst", "collideBurst", "(Lvazkii/botania/api/internal/IManaBurst;"
+                    + "Lnet/minecraft/entity/projectile/EntityThrowable;Lnet/minecraft/util/math/RayTraceResult;ZZ"
+                    + "Lnet/minecraft/item/ItemStack;)Z");
+            for (AbstractInsnNode n : expect("collideBurst.source", m, 1, getY(), op(Opcodes.IFGE), icst(1))) {
+                belowZeroToUnset(m, at(n, 1));
+            }
+        }
+    }
+
+    static final class BotaniaMushroomPatch extends ModPatch {
+        BotaniaMushroomPatch() {
+            super("vazkii.botania.common.block.decor.BlockModMushroom", "BotaniaMushroom");
+        }
+
+        @Override
+        protected void apply(ClassNode node) {
+            MethodNode m = method(node, "canBlockStay", "func_180671_f", "(" + WORLD_DESC + POS
+                    + "Lnet/minecraft/block/state/IBlockState;)Z");
+            range(m, "canBlockStay", 1, 1, () -> list(new VarInsnNode(Opcodes.ALOAD, 1)));
+        }
+    }
+
+    static final String BOTANIA_HOOKS = "com/canoestudio/retrofuturelushcave/height/compat/BotaniaHooks";
+
+    static final class BotaniaOrechidPatch extends ModPatch {
+        BotaniaOrechidPatch() {
+            super("vazkii.botania.common.block.subtile.functional.SubTileOrechid", "BotaniaOrechid");
+        }
+
+        @Override
+        protected boolean heightIndependent() {
+            return true;
+        }
+
+        @Override
+        protected void apply(ClassNode node) {
+            MethodNode coords = method(node, "getCoordsToPut", "getCoordsToPut", "()" + POS);
+            for (AbstractInsnNode n : expect("getCoordsToPut.match", coords, 1, invoke(Opcodes.INVOKEVIRTUAL,
+                    "isReplaceableOreGen", "isReplaceableOreGen", null), op(Opcodes.IFEQ))) {
+                coords.instructions.insert(n, list(new VarInsnNode(Opcodes.ALOAD, 0), new VarInsnNode(Opcodes.ALOAD, 4),
+                        new MethodInsnNode(Opcodes.INVOKESTATIC, BOTANIA_HOOKS, "orechidMatch",
+                                "(ZLjava/lang/Object;Lnet/minecraft/block/state/IBlockState;)Z", false)));
+            }
+            MethodNode update = method(node, "onUpdate", "onUpdate", "()V");
+            for (AbstractInsnNode n : expect("onUpdate.ore", update, 1, aload(0), invoke(Opcodes.INVOKEVIRTUAL,
+                    "getOreToPut", "getOreToPut", "()Lnet/minecraft/item/ItemStack;"), op(Opcodes.ASTORE))) {
+                update.instructions.insert(at(n, 1), list(new VarInsnNode(Opcodes.ALOAD, 0),
+                        new VarInsnNode(Opcodes.ALOAD, 0),
+                        new MethodInsnNode(Opcodes.INVOKEVIRTUAL, "vazkii/botania/api/subtile/SubTileEntity", "getWorld",
+                                "()" + WORLD_DESC, false),
+                        new VarInsnNode(Opcodes.ALOAD, 2),
+                        new MethodInsnNode(Opcodes.INVOKESTATIC, BOTANIA_HOOKS, "orechidOre",
+                                "(Lnet/minecraft/item/ItemStack;Ljava/lang/Object;" + WORLD_DESC + POS
+                                        + ")Lnet/minecraft/item/ItemStack;", false)));
             }
         }
     }

@@ -10,7 +10,7 @@ public final class EnchantmentLunge extends Enchantment {
 
     EnchantmentLunge(EnumEnchantmentType type) {
         super(Rarity.UNCOMMON, type, new EntityEquipmentSlot[] {EntityEquipmentSlot.MAINHAND});
-        setRegistryName(Content.id("lunge"));
+        setRegistryName(new net.minecraft.util.ResourceLocation("minecraft", "lunge"));
         setName(Content.MOD_ID + ".lunge");
     }
 

@@ -7,22 +7,6 @@ import net.minecraftforge.fml.client.event.ConfigChangedEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 
-/**
- * Configuration: one category per stream, each with an {@code enabled} switch.
- *
- * <h2>Rules for streams</h2>
- * <ul>
- *   <li>A stream edits only inside its own category class.</li>
- *   <li>Category classes extend {@code Object} directly. Forge 1.12 crashes at startup ("Unknown type")
- *       on a category class that extends another one.</li>
- *   <li>{@code enabled} is read once, during registration, and needs a restart: switching a stream off
- *       means its blocks and items are never registered, so a world that has them loses them.</li>
- *   <li>A changed default never reaches an installed game (Forge keeps the value in the file), so a
- *       default that must change gets a new key.</li>
- *   <li>Every field has an explicit {@code @Config.LangKey}, with a name line and a {@code .tooltip} line
- *       in {@code en_us.lang}.</li>
- * </ul>
- */
 @Config(modid = RetroFutureLushCave.MOD_ID, name = RetroFutureLushCave.MOD_ID)
 public final class ModConfig {
     @Setting.Feature(icon = "retrofuturelushcave:deepslate")
@@ -187,7 +171,7 @@ public final class ModConfig {
                 "Mod IDs here turn that off while the mod is installed: by default Mekanism (its Oredictionificator would turn raw ores into ore blocks)",
                 "and mods that place blocks by ore name. Ore names (oreTin) turn it off for that ore only; * turns it off. Raw ores keep raw<Name> either way."})
         @Config.LangKey("config.retrofuturelushcave.deepslate.rawOreOreNames")
-        public String[] rawOreOreNames = {"mekanism", "botania", "astralsorcery", "customoregen", "orestages"};
+        public String[] rawOreOreNames = {"mekanism", "astralsorcery", "customoregen", "orestages"};
 
         @Config.Comment({"What ore-processing machines make from a raw ore. REDUCED: two thirds of what the ore gives, as current Mekanism does",
                 "(3 raw ores make 4 dust; Fortune gives more raw ores to make up for it). FULL: the same as the ore.",
@@ -197,7 +181,6 @@ public final class ModConfig {
         public RawOreYield rawOreMachineYield = RawOreYield.REDUCED;
     }
 
-    /** {@link Deepslate#rawOreMachineYield}. */
     public enum RawOreYield {
         REDUCED, FULL
     }
@@ -708,8 +691,8 @@ public final class ModConfig {
     public static final class Height {
         @Config.RequiresMcRestart
         @Config.Comment({"The Caves & Cliffs world type: an overworld from y -64 to 319, as in 1.18. Other world types and",
-                "dimensions join it through height.otherWorldTypes and height.dimensions; every world created before keeps",
-                "y 0 to 255 for good.",
+                "dimensions join it through height.otherWorldTypes and height.dimensions; older Default worlds are",
+                "upgraded to it as they open, unless height.upgradeOldWorlds is off.",
                 "The range itself is fixed at y -64 to 319: a chunk keeps vanilla's 16 sections for y 0 to 255 where every",
                 "1.12 mod expects them, and adds 4 above and 4 below in a 24-section layout that the save, the network, the",
                 "lighting and the renderers (and their patches for Alfheim, Phosphor, Celeritas, Nothirium, OptiFine) are",
@@ -723,7 +706,8 @@ public final class ModConfig {
         public boolean enabled = true;
 
         @Config.Comment({"Create World starts on the Caves & Cliffs world type, and a new server with no level-type in",
-                "server.properties creates its world with it. Default stays in the list as the 1.12 terrain."})
+                "server.properties creates its world with it. Default stays in the list: it starts with the 1.12",
+                "terrain, and is upgraded the next time the world opens unless height.upgradeOldWorlds is off."})
         @Config.LangKey("config.retrofuturelushcave.height.defaultWorldType")
         public boolean defaultWorldType = true;
 
@@ -740,7 +724,8 @@ public final class ModConfig {
                 "BIOMESOP, or vanilla's largeBiomes and amplified) whose new worlds also run from y -64 to 319.",
                 "Their own terrain stays from y 0 up; below it each chunk gets 1.18's deepslate, caves, aquifers, ores,",
                 "lush caves, dripstone caves and the deep dark, as 1.18 gave old worlds. Remove a name to keep its new",
-                "worlds at y 0 to 255. Existing worlds change only with /cavesandcliffs upgradeworld."})
+                "worlds at y 0 to 255. Existing worlds of these types are upgraded as they open (height.upgradeOldWorlds)",
+                "or with /cavesandcliffs upgradeworld."})
         @Config.LangKey("config.retrofuturelushcave.height.otherWorldTypes")
         public String[] otherWorldTypes = {"RTG", "OTG", "BIOMESOP"};
 
@@ -938,7 +923,6 @@ public final class ModConfig {
 
     // ------------------------------------------------------------------------------------------
 
-    /** Saves edits made in the in-game config screen. */
     @Mod.EventBusSubscriber(modid = RetroFutureLushCave.MOD_ID)
     public static final class EventHandler {
         private EventHandler() {

@@ -113,6 +113,9 @@ filled_map.explorer_jungle=Oerwoudverkennerskaart
 filled_map.trial_chambers=Beproevingskamerkaart
 subtitles.retrofuturevillageandpillage.entity.ravager.attack=Verwoester bijt
 subtitles.retrofuturevillageandpillage.entity.ravager.celebrate=Verwoester juicht
+subtitles.retrofuturevillageandpillage.entity.evoker.celebrate=Oproeper juicht
+subtitles.retrofuturevillageandpillage.entity.vindicator.celebrate=Verdediger juicht
+subtitles.retrofuturevillageandpillage.entity.witch.celebrate=Heks juicht
 subtitles.retrofuturevillageandpillage.entity.ravager.death=Verwoester sterft
 subtitles.retrofuturevillageandpillage.entity.ravager.hurt=Verwoester raakt gewond
 subtitles.retrofuturevillageandpillage.entity.ravager.roar=Verwoester brult
@@ -222,6 +225,7 @@ subtitles.retrofuturevillageandpillage.entity.mooshroom.suspicious_milk=Mooshroo
 # --- bamboo ---
 tile.retrofuturevillageandpillage.bamboo.name=Bamboe
 tile.retrofuturevillageandpillage.bamboo_sapling.name=Bamboescheut
+tile.retrofuturevillageandpillage.potted_bamboo.name=Opgepotte bamboe
 tile.retrofuturevillageandpillage.scaffolding.name=Steiger
 entity.retrofuturevillageandpillage.panda.name=Panda
 subtitles.retrofuturevillageandpillage.entity.panda.ambient=Panda hijgt

@@ -31,7 +31,6 @@ import net.minecraftforge.fml.common.registry.ForgeRegistries;
 
 import javax.annotation.Nullable;
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 import java.util.Random;
 
@@ -72,7 +71,10 @@ public final class AncientCityLoot {
         Enchantment swiftSneak = ItemsContent.swiftSneak();
         if (swiftSneak != null) {
             // The enchantment is held as an object and the book made when the chest fills, so its id is the world's.
-            add(e, Items.BOOK, 3, 0, new EnchantRandomly(NONE, Collections.singletonList(swiftSneak)));
+            // A list that can change: So Many Enchantments edits it in place (its blacklist), and the table failed to load.
+            List<Enchantment> only = new ArrayList<Enchantment>();
+            only.add(swiftSneak);
+            add(e, Items.BOOK, 3, 0, new EnchantRandomly(NONE, only));
         } else {
             e.add(new LootEntryEmpty(3, 0, NONE, "swift_sneak_book"));
         }

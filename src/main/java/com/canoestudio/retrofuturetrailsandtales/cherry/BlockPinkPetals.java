@@ -139,6 +139,11 @@ public class BlockPinkPetals extends BlockBush implements IGrowable {
         }
     }
 
+    @Override
+    public void updateTick(World world, BlockPos pos, IBlockState state, Random rand) {
+        // nothing
+    }
+
     public static boolean canAddTo(IBlockState state) {
         return state.getBlock() instanceof BlockPinkPetals && state.getValue(AMOUNT) < 4;
     }

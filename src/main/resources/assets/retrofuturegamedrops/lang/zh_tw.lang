@@ -20,7 +20,7 @@ config.retrofuturegamedrops.softBlocks.tooltip=羊毛與混凝土樓梯和半磚
 config.retrofuturegamedrops.softBlocks.enabled.tooltip=停用時不會註冊任何內容，已有這些內容的世界會失去它們。
 config.retrofuturegamedrops.camps.tooltip=廢棄營地和探險家地圖。
 config.retrofuturegamedrops.camps.enabled.tooltip=廢棄營地會在新生成的區塊中生成。
-config.retrofuturegamedrops.lookAndFeel.tooltip=26.x 的選單與畫面。Backport Core 的 Look & Feel 頁面有相同的開關。
+config.retrofuturegamedrops.lookAndFeel.tooltip=26.x 的選單與畫面。RetroFutureCore 的 Look & Feel 頁面有相同的開關。
 config.retrofuturegamedrops.lookAndFeel.enabled.tooltip=關閉時，本模組不加入 26.x 的選單與畫面，保留較舊移植模組的。
 config.retrofuturegamedrops.lookAndFeel.panorama.tooltip=26.3 標題畫面的全景圖：有廢棄營地的斑駁森林。
 config.retrofuturegamedrops.lookAndFeel.splashes.tooltip=26.1 至 26.3 的閃爍標語變更。
@@ -573,3 +573,6 @@ config.retrofuturegamedrops.changes.frostedIceVibrations=霜冰震動
 config.retrofuturegamedrops.changes.snowballKnockback=雪球擊退
 config.retrofuturegamedrops.changes.steeringBoost=騎乘加速
 config.retrofuturegamedrops.changes.dragonPerchThrown=棲息的龍無視投擲物
+
+# --- sounds ---
+subtitles.retrofuturegamedrops.item.dye.use=染色

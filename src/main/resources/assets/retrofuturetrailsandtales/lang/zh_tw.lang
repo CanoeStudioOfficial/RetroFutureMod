@@ -470,7 +470,7 @@ config.retrofuturetrailsandtales.mechanics.barrierParticles.tooltip=1.20.2：落
 config.retrofuturetrailsandtales.mechanics.witherColor.tooltip=1.20：凋零的粒子變為 1.20 中更淺的灰褐色。
 config.retrofuturetrailsandtales.mechanics.bugFixes.tooltip=1.20.x 的錯誤修正：掉落的鐵砧不再摧毀物品和經驗球；被馴服的狼不會攻擊主人打的盔甲座；盔甲座在水下不冒泡泡；史萊姆生怪磚在史萊姆區塊外也能運作；歌萊果的聲音在落地處播放；界伏盒開關時會觸發偵測器；手持屏障的粒子在粒子效果為「最少」時也會顯示；濕掉的狼不會因光照而額外變暗。箭、投擲物和火球穿過傳送門後仍保留其主人。
 config.retrofuturetrailsandtales.lookAndFeel.tooltip=1.20 的外觀：櫻花樹林全景圖、標題標誌、閃爍標語、選單音樂等。
-config.retrofuturetrailsandtales.lookAndFeel.enabled.tooltip=透過 Backport Core 提供 1.20 的標題畫面、閃爍標語、選單音樂、選項與載入畫面。
+config.retrofuturetrailsandtales.lookAndFeel.enabled.tooltip=透過 RetroFutureCore 提供 1.20 的標題畫面、閃爍標語、選單音樂、選項與載入畫面。
 config.retrofuturetrailsandtales.lookAndFeel.gameMusic.tooltip=1.20 在所有主世界生態域播放的音樂中加入了 A Familiar Room。
 config.retrofuturetrailsandtales.lookAndFeel.biomeMusic.tooltip=1.20 的生態域音樂：叢林、沙漠、惡地、森林、原生針葉林與櫻花樹林會播放 Bromeliad、Crescent Dunes、Echo in the Wind 以及舊曲目，Caves & Cliffs 的 1.18 生態域則使用 1.20 的曲目清單。
 # --- end config tooltips ---

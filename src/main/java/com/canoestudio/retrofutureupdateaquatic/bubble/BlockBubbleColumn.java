@@ -8,6 +8,11 @@ import net.minecraft.block.properties.PropertyBool;
 import net.minecraft.block.state.BlockStateContainer;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.IProjectile;
+import net.minecraft.entity.item.EntityEnderPearl;
+import net.minecraft.entity.projectile.EntityFireball;
+import net.minecraft.entity.projectile.EntityFishHook;
+import com.canoestudio.retrofuturecore.waterlog.Waterlogging;
 import net.minecraft.entity.item.EntityBoat;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.init.Blocks;
@@ -71,8 +76,11 @@ public class BlockBubbleColumn extends BlockUnderwater {
     @Override
     public void onEntityCollision(World world, BlockPos pos, IBlockState state, Entity entity) {
         boolean drag = state.getValue(DRAG);
-        if (world.isAirBlock(pos.up())) {
-            if (entity instanceof EntityBoat) {
+        boolean projectile = isUnclampedProjectile(entity);
+        if (nothingAbove(world, pos.up())) {
+            if (projectile) {
+                entity.motionY += drag ? -0.03 : 0.1;
+            } else if (entity instanceof EntityBoat) {
                 BoatRocking.touch((EntityBoat) entity, drag);
                 if (world.isRemote) {
                     Random rand = world.rand;
@@ -96,9 +104,24 @@ public class BlockBubbleColumn extends BlockUnderwater {
                 }
             }
         } else {
-            entity.motionY = drag ? Math.max(-0.3, entity.motionY - 0.03) : Math.min(0.7, entity.motionY + 0.06);
+            if (projectile) {
+                entity.motionY += drag ? -0.03 : 0.06;
+            } else {
+                entity.motionY = drag ? Math.max(-0.3, entity.motionY - 0.03) : Math.min(0.7, entity.motionY + 0.06);
+            }
             entity.fallDistance = 0.0F;
         }
+    }
+
+    static boolean nothingAbove(World world, BlockPos above) {
+        IBlockState state = world.getBlockState(above);
+        return state.getCollisionBoundingBox(world, above) == Block.NULL_AABB && !state.getMaterial().isLiquid()
+                && !Waterlogging.hasWater(world, above);
+    }
+
+    static boolean isUnclampedProjectile(Entity entity) {
+        return (entity instanceof IProjectile || entity instanceof EntityFishHook || entity instanceof EntityFireball)
+                && !(entity instanceof EntityEnderPearl);
     }
 
     // ------------------------------------------------------------------------------------------

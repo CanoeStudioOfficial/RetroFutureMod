@@ -94,6 +94,10 @@ tile.retrofuturenetherupdate.warped_nylium.name=Spaczone nylium
 tile.retrofuturenetherupdate.warped_planks.name=Spaczone deski
 tile.retrofuturenetherupdate.warped_pressure_plate.name=Spaczona płytka naciskowa
 tile.retrofuturenetherupdate.warped_roots.name=Spaczone korzenie
+tile.retrofuturenetherupdate.potted_crimson_fungus.name=Szkarłatny grzyb w doniczce
+tile.retrofuturenetherupdate.potted_crimson_roots.name=Szkarłatne korzenie w doniczce
+tile.retrofuturenetherupdate.potted_warped_fungus.name=Spaczony grzyb w doniczce
+tile.retrofuturenetherupdate.potted_warped_roots.name=Spaczone korzenie w doniczce
 tile.retrofuturenetherupdate.warped_sign.name=Spaczona tabliczka
 tile.retrofuturenetherupdate.warped_slab.name=Spaczona płyta
 tile.retrofuturenetherupdate.warped_stairs.name=Spaczone schody
@@ -135,6 +139,8 @@ item.retrofuturenetherupdate.netherite_sword.name=Netherytowy miecz
 subtitles.retrofuturenetherupdate.item.armor.equip_netherite=Netherytowa zbroja brzęczy
 tile.retrofuturenetherupdate.ancient_debris.name=Pradawne zgliszcza
 tile.retrofuturenetherupdate.netherite_block.name=Blok netherytu
+entity.retrofuturenetherupdate.netherite_golem.name=Netherytowy golem
+entitytip.retrofuturenetherupdate.fireproof=Ognioodporny
 
 # --- hoglin ---
 entity.retrofuturenetherupdate.hoglin.name=Hoglin
@@ -433,7 +439,3 @@ config.retrofuturenetherupdate.compat.duplicates=Zduplikowane bloki
 config.retrofuturenetherupdate.compat.duplicates.tooltip=Gdy inny zainstalowany mod dodaje te same bloki i przedmioty z wersji 1.16: OURS ukrywa te z innego moda, THEIRS ukrywa nasze, BOTH niczego nie ukrywa. Generują się tylko widoczne pradawne zgliszcza.
 config.retrofuturenetherupdate.compat.convertRemoved=Konwertuj po usunięciu
 config.retrofuturenetherupdate.compat.convertRemoved.tooltip=Konwertuje bloki i przedmioty pozostawione przez inny mod, który je dodawał, gdy ten mod zostanie usunięty ze świata.
-entity.retrofuturenetherupdate.netherite_golem.name=Netherytowy golem
-entitytip.retrofuturenetherupdate.fireproof=Ognioodporny
-entity.retrofuturenetherupdate.netherite_golem.name=Netherytowy golem
-entitytip.retrofuturenetherupdate.fireproof=Ognioodporny

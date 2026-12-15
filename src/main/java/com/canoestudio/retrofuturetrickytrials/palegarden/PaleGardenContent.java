@@ -81,6 +81,11 @@ public final class PaleGardenContent {
                     PaleGardenFeatures.tree(world, random, pos, PaleGardenFeatures.TreeKind.PALE_OAK);
                 }
             });
+            // The configured trees by name, which data packs' pools and /place feature use: no sapling check, as today.
+            JigsawPools.feature("minecraft:pale_oak", (world, pos, random, feature) ->
+                    PaleGardenFeatures.tree(world, random, pos, PaleGardenFeatures.TreeKind.PALE_OAK));
+            JigsawPools.feature("minecraft:pale_oak_creaking", (world, pos, random, feature) ->
+                    PaleGardenFeatures.tree(world, random, pos, PaleGardenFeatures.TreeKind.CREAKING));
         }
     }
 
@@ -121,7 +126,7 @@ public final class PaleGardenContent {
         if (!enabled()) {
             return;
         }
-        set = WoodSet.tree(PALE_OAK).sign(SignTile.class, SignTile::new).build(Content.WOOD);
+        set = WoodSet.tree(PALE_OAK).waterloggable().sign(SignTile.class, SignTile::new).build(Content.WOOD);
         set.registerBlocks(event.getRegistry());
         leaves = Content.block(event.getRegistry(), "pale_oak_leaves", new BlockPaleOakLeaves(), "hoe");
         Content.ignoreProperties(leaves, BlockPaleOakLeaves.CHECK_DECAY, BlockPaleOakLeaves.DECAYABLE);
@@ -236,7 +241,7 @@ public final class PaleGardenContent {
             Class.forName("com.canoestudio.retrofuturecore.terrain.RtgBiomes").getMethod("register", Biome.class, String.class)
                     .invoke(null, biome, template);
         } catch (ReflectiveOperationException | LinkageError e) {
-            // A Backport Core without RtgBiomes.
+            // A RetroFutureCore without RtgBiomes.
         }
     }
 }

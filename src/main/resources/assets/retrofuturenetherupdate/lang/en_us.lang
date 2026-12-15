@@ -93,6 +93,10 @@ tile.retrofuturenetherupdate.warped_nylium.name=Warped Nylium
 tile.retrofuturenetherupdate.warped_planks.name=Warped Planks
 tile.retrofuturenetherupdate.warped_pressure_plate.name=Warped Pressure Plate
 tile.retrofuturenetherupdate.warped_roots.name=Warped Roots
+tile.retrofuturenetherupdate.potted_crimson_fungus.name=Potted Crimson Fungus
+tile.retrofuturenetherupdate.potted_crimson_roots.name=Potted Crimson Roots
+tile.retrofuturenetherupdate.potted_warped_fungus.name=Potted Warped Fungus
+tile.retrofuturenetherupdate.potted_warped_roots.name=Potted Warped Roots
 tile.retrofuturenetherupdate.warped_sign.name=Warped Sign
 tile.retrofuturenetherupdate.warped_slab.name=Warped Slab
 tile.retrofuturenetherupdate.warped_stairs.name=Warped Stairs
@@ -134,6 +138,8 @@ item.retrofuturenetherupdate.netherite_sword.name=Netherite Sword
 subtitles.retrofuturenetherupdate.item.armor.equip_netherite=Netherite armor clanks
 tile.retrofuturenetherupdate.ancient_debris.name=Ancient Debris
 tile.retrofuturenetherupdate.netherite_block.name=Block of Netherite
+entity.retrofuturenetherupdate.netherite_golem.name=Netherite Golem
+entitytip.retrofuturenetherupdate.fireproof=Fireproof
 
 # --- hoglin ---
 entity.retrofuturenetherupdate.hoglin.name=Hoglin
@@ -432,7 +438,3 @@ config.retrofuturenetherupdate.compat.duplicates=Duplicate Blocks
 config.retrofuturenetherupdate.compat.duplicates.tooltip=When another installed mod adds the same 1.16 blocks and items: OURS hides the other mod's, THEIRS hides ours, BOTH hides nothing. Only the visible ancient debris generates.
 config.retrofuturenetherupdate.compat.convertRemoved=Convert when removed
 config.retrofuturenetherupdate.compat.convertRemoved.tooltip=Convert blocks and items left behind by another mod that added them, when that mod is removed from a world.
-entity.retrofuturenetherupdate.netherite_golem.name=Netherite Golem
-entitytip.retrofuturenetherupdate.fireproof=Fireproof
-entity.retrofuturenetherupdate.netherite_golem.name=Netherite Golem
-entitytip.retrofuturenetherupdate.fireproof=Fireproof

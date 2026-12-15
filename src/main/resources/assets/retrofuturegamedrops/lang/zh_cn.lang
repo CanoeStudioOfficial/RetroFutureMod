@@ -20,7 +20,7 @@ config.retrofuturegamedrops.softBlocks.tooltip=羊毛与混凝土楼梯和台阶
 config.retrofuturegamedrops.softBlocks.enabled.tooltip=关闭时不注册任何内容，已有这些内容的世界会失去它们。
 config.retrofuturegamedrops.camps.tooltip=废弃营地和探险家地图。
 config.retrofuturegamedrops.camps.enabled.tooltip=废弃营地会在新生成的区块中生成。
-config.retrofuturegamedrops.lookAndFeel.tooltip=26.x 的菜单和界面。Backport Core 的 Look & Feel 页面有相同的开关。
+config.retrofuturegamedrops.lookAndFeel.tooltip=26.x 的菜单和界面。RetroFutureCore 的 Look & Feel 页面有相同的开关。
 config.retrofuturegamedrops.lookAndFeel.enabled.tooltip=关闭时，本模组不添加 26.x 的菜单和界面，保留较旧移植模组的。
 config.retrofuturegamedrops.lookAndFeel.panorama.tooltip=26.3 标题界面的全景图：带有废弃营地的斑驳森林。
 config.retrofuturegamedrops.lookAndFeel.splashes.tooltip=26.1 至 26.3 的闪烁标语变化。
@@ -573,3 +573,6 @@ config.retrofuturegamedrops.changes.frostedIceVibrations=霜冰振动
 config.retrofuturegamedrops.changes.snowballKnockback=雪球击退
 config.retrofuturegamedrops.changes.steeringBoost=骑乘加速
 config.retrofuturegamedrops.changes.dragonPerchThrown=栖息的龙无视投掷物
+
+# --- sounds ---
+subtitles.retrofuturegamedrops.item.dye.use=染料：染色

@@ -113,6 +113,9 @@ filled_map.explorer_jungle=Mappa per piramide della giungla
 filled_map.trial_chambers=Mappa per camera della sfida
 subtitles.retrofuturevillageandpillage.entity.ravager.attack=Devastatore morde
 subtitles.retrofuturevillageandpillage.entity.ravager.celebrate=Devastatore esulta
+subtitles.retrofuturevillageandpillage.entity.evoker.celebrate=Evocatore esulta
+subtitles.retrofuturevillageandpillage.entity.vindicator.celebrate=Vendicatore esulta
+subtitles.retrofuturevillageandpillage.entity.witch.celebrate=Strega esulta
 subtitles.retrofuturevillageandpillage.entity.ravager.death=Devastatore muore
 subtitles.retrofuturevillageandpillage.entity.ravager.hurt=Devastatore ferito
 subtitles.retrofuturevillageandpillage.entity.ravager.roar=Devastatore ruggisce
@@ -222,6 +225,7 @@ subtitles.retrofuturevillageandpillage.entity.mooshroom.suspicious_milk=Mooshroo
 # --- bamboo ---
 tile.retrofuturevillageandpillage.bamboo.name=Bambù
 tile.retrofuturevillageandpillage.bamboo_sapling.name=Germoglio di bambù
+tile.retrofuturevillageandpillage.potted_bamboo.name=Vaso con bambù
 tile.retrofuturevillageandpillage.scaffolding.name=Impalcatura
 entity.retrofuturevillageandpillage.panda.name=Panda
 subtitles.retrofuturevillageandpillage.entity.panda.ambient=Panda ansima

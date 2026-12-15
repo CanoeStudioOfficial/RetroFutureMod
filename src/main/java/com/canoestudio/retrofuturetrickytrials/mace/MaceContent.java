@@ -22,7 +22,7 @@ import net.minecraftforge.oredict.ShapedOreRecipe;
 @Mod.EventBusSubscriber(modid = RetroFutureTrickyTrials.MOD_ID)
 public final class MaceContent {
 
-    public static final EnumEnchantmentType MACE = EnumHelper.addEnchantmentType("RETROFUTURETRICKYTRIALS_MACE",
+    public static final EnumEnchantmentType MACE = EnumHelper.addEnchantmentType("TRICKYTRIALSBACKPORT_MACE",
             item -> item instanceof ItemMace);
 
     static final String[] SOUNDS = {"block.heavy_core.break", "block.heavy_core.fall", "block.heavy_core.hit", "block.heavy_core.place",
@@ -70,7 +70,7 @@ public final class MaceContent {
 
     @SubscribeEvent
     public static void remapEnchantments(RegistryEvent.MissingMappings<Enchantment> event) {
-        java.util.List<String> names = java.util.Arrays.asList("density", "breach", "wind_burst");
+        java.util.List<String> names = java.util.Arrays.asList("density", "breach", "wind_burst", "lunge");
         for (RegistryEvent.MissingMappings.Mapping<Enchantment> m : event.getAllMappings()) {
             if (m.key.getNamespace().equals(RetroFutureTrickyTrials.MOD_ID) && names.contains(m.key.getPath())) {
                 Enchantment e = net.minecraftforge.fml.common.registry.ForgeRegistries.ENCHANTMENTS

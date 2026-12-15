@@ -113,6 +113,9 @@ filled_map.explorer_jungle=정글 탐험가 지도
 filled_map.trial_chambers=시련 탐험가 지도
 subtitles.retrofuturevillageandpillage.entity.ravager.attack=파괴수가 물어뜯음
 subtitles.retrofuturevillageandpillage.entity.ravager.celebrate=파괴수가 환호함
+subtitles.retrofuturevillageandpillage.entity.evoker.celebrate=소환사가 환호함
+subtitles.retrofuturevillageandpillage.entity.vindicator.celebrate=변명자가 환호함
+subtitles.retrofuturevillageandpillage.entity.witch.celebrate=마녀가 환호함
 subtitles.retrofuturevillageandpillage.entity.ravager.death=파괴수가 죽음
 subtitles.retrofuturevillageandpillage.entity.ravager.hurt=파괴수가 상처를 입음
 subtitles.retrofuturevillageandpillage.entity.ravager.roar=파괴수가 포효함
@@ -222,6 +225,7 @@ subtitles.retrofuturevillageandpillage.entity.mooshroom.suspicious_milk=무시�
 # --- bamboo ---
 tile.retrofuturevillageandpillage.bamboo.name=대나무
 tile.retrofuturevillageandpillage.bamboo_sapling.name=죽순
+tile.retrofuturevillageandpillage.potted_bamboo.name=화분에 심은 대나무
 tile.retrofuturevillageandpillage.scaffolding.name=비계
 entity.retrofuturevillageandpillage.panda.name=판다
 subtitles.retrofuturevillageandpillage.entity.panda.ambient=판다가 헐떡임

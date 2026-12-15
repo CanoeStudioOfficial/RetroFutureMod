@@ -16,6 +16,10 @@ public final class SpawnerConfig {
 
     public static final SpawnerConfig DEFAULT = new SpawnerConfig(new JsonObject(), null);
 
+    static SpawnerConfig missing(String id) {
+        return new SpawnerConfig(new JsonObject(), id);
+    }
+
     @Nullable
     final String id;
     final JsonObject json;

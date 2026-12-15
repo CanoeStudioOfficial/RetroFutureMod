@@ -20,7 +20,7 @@ config.retrofuturegamedrops.softBlocks.tooltip=Сходи та плити з в�
 config.retrofuturegamedrops.softBlocks.enabled.tooltip=Коли налаштування вимкнене, нічого не реєструється, а світ, у якому вони є, їх утрачає.
 config.retrofuturegamedrops.camps.tooltip=Покинуті табори та мапи дослідника.
 config.retrofuturegamedrops.camps.enabled.tooltip=Покинуті табори з'являються в нових чанках.
-config.retrofuturegamedrops.lookAndFeel.tooltip=Меню та екрани 26.x. На сторінці Look & Feel у Backport Core ті самі перемикачі.
+config.retrofuturegamedrops.lookAndFeel.tooltip=Меню та екрани 26.x. На сторінці Look & Feel у RetroFutureCore ті самі перемикачі.
 config.retrofuturegamedrops.lookAndFeel.enabled.tooltip=Вимкнено: мод не додає меню та екранів 26.x, і лишаються ті, що зі старішого бекпорту.
 config.retrofuturegamedrops.lookAndFeel.panorama.tooltip=Панорама титульного екрана 26.3: плямистий ліс із покинутим табором.
 config.retrofuturegamedrops.lookAndFeel.splashes.tooltip=Зміни текстів заставки з 26.1 до 26.3.
@@ -573,3 +573,6 @@ config.retrofuturegamedrops.changes.frostedIceVibrations=Вібрації тал
 config.retrofuturegamedrops.changes.snowballKnockback=Відкидання сніжками
 config.retrofuturegamedrops.changes.steeringBoost=Прискорення верхи
 config.retrofuturegamedrops.changes.dragonPerchThrown=Дракон, що сидить, не зважає на кинуте
+
+# --- sounds ---
+subtitles.retrofuturegamedrops.item.dye.use=Барвник фарбує

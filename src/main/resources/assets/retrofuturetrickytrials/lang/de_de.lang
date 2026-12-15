@@ -87,6 +87,7 @@ config.retrofuturetrickytrials.mounts.enabled.tooltip=Das Zombiedromedar, der Ve
 config.retrofuturetrickytrials.mounts.zombieHorses.tooltip=Zombiepferde wie in 1.21.11: 25 Lebenspunkte, durch Reiten gezähmt, rote Pilze locken und heilen sie, sie tragen Sattel und Rossharnisch, verbrennen ohne Rüstung im Tageslicht und verschwinden, solange sie ungezähmt sind.
 config.retrofuturetrickytrials.mounts.zombieHorseSpawn.tooltip=Zombiepferde erscheinen im Dunkeln in Ebenen und Savannen, jeweils von einem Zombie geritten (mit Eisenspeer, wenn es Speere gibt).
 config.retrofuturetrickytrials.mounts.parchedSpawn.tooltip=Vertrocknete erscheinen wie in 1.21.11 in Wüsten unter freiem Himmel und übernehmen dort 50 der 100 Skelett-Spawns.
+config.retrofuturetrickytrials.mounts.camelHuskSpawn.tooltip=Einer von zehn Wüstenzombies, die in der Wildnis erscheinen, reitet wie in 1.21.11 ein Zombiedromedar und trägt einen Eisenspeer, mit einem Vertrockneten hinter sich. Benötigt Trails & Tales Backport, das Dromedare hinzufügt.
 config.retrofuturetrickytrials.mounts.netheriteHorseArmor.tooltip=Netheritener Rossharnisch: 19 Rüstung, 3 Rüstungshärte, Standfestigkeit; wird am Schmiedetisch aus diamantenem Rossharnisch hergestellt, wenn eine Netherit-Mod installiert ist.
 config.retrofuturetrickytrials.mounts.floatWhileRidden.tooltip=Pferde, Esel, Maultiere und Dromedare treiben beim Reiten in tiefem Wasser nach oben, statt zu sinken (1.21.11).
 config.retrofuturetrickytrials.mounts.mountedReach.tooltip=Ein Zombie auf einem Reittier reicht so weit, wie sein Reittier breit ist, wie in aktuellen Versionen.
@@ -952,19 +953,6 @@ subtitles.retrofuturetrickytrials.item.spear.use=Anlauf mit Speer
 subtitles.retrofuturetrickytrials.item.spear_wood.attack=Speer sticht
 subtitles.retrofuturetrickytrials.item.spear_wood.hit=Speer trifft
 subtitles.retrofuturetrickytrials.item.spear_wood.use=Anlauf mit Speer
-# --- mounts ---
-config.retrofuturetrickytrials.mounts.floatWhileRidden=Reittiere treiben beim Reiten auf
-config.retrofuturetrickytrials.mounts.mountedReach=Reichweite berittener Kreaturen
-config.retrofuturetrickytrials.mounts.netheriteHorseArmor=Netheritener Rossharnisch
-config.retrofuturetrickytrials.mounts.parchedSpawn=Vertrocknete in Wüsten
-config.retrofuturetrickytrials.mounts.zombieHorseSpawn=Zombiepferde in freier Wildbahn
-config.retrofuturetrickytrials.mounts.zombieHorses=Zombiepferd-Änderungen
-entity.retrofuturetrickytrials.parched.name=Vertrockneter
-item.retrofuturetrickytrials.netherite_horse_armor.name=Netheritener Rossharnisch
-subtitles.retrofuturetrickytrials.entity.parched.ambient=Vertrockneter knistert
-subtitles.retrofuturetrickytrials.entity.parched.death=Vertrockneter stirbt
-subtitles.retrofuturetrickytrials.entity.parched.hurt=Vertrockneter nimmt Schaden
-
 # --- nautilus ---
 config.retrofuturetrickytrials.nautilus.chestLoot=Nautiluspanzer in Ozeantruhen
 config.retrofuturetrickytrials.nautilus.drownedRiders=Ertrunkene reiten Zombienautilusse
@@ -1014,3 +1002,31 @@ subtitles.retrofuturetrickytrials.item.armor.equip_nautilus=Nautiluspanzer wird 
 subtitles.retrofuturetrickytrials.item.armor.unequip_nautilus=Nautiluspanzer wird abgenommen
 subtitles.retrofuturetrickytrials.item.nautilus_saddle_equip=Nautilus wird gesattelt
 subtitles.retrofuturetrickytrials.item.nautilus_saddle_underwater_equip=Nautilus wird unter Wasser gesattelt
+
+# --- mounts ---
+config.retrofuturetrickytrials.mounts.camelHuskSpawn=Zombiedromedare in der Wildnis
+config.retrofuturetrickytrials.mounts.floatWhileRidden=Reittiere treiben beim Reiten auf
+config.retrofuturetrickytrials.mounts.mountedReach=Reichweite berittener Kreaturen
+config.retrofuturetrickytrials.mounts.netheriteHorseArmor=Netheritener Rossharnisch
+config.retrofuturetrickytrials.mounts.parchedSpawn=Vertrocknete in Wüsten
+config.retrofuturetrickytrials.mounts.zombieHorseSpawn=Zombiepferde in freier Wildbahn
+config.retrofuturetrickytrials.mounts.zombieHorses=Zombiepferd-Änderungen
+entity.retrofuturetrickytrials.camel_husk.name=Zombiedromedar
+entity.retrofuturetrickytrials.parched.name=Vertrockneter
+item.retrofuturetrickytrials.netherite_horse_armor.name=Netheritener Rossharnisch
+subtitles.retrofuturetrickytrials.entity.camel_husk.ambient=Zombiedromedar grummelt
+subtitles.retrofuturetrickytrials.entity.camel_husk.dash=Zombiedromedar prescht
+subtitles.retrofuturetrickytrials.entity.camel_husk.dash_ready=Zombiedromedar erholt sich
+subtitles.retrofuturetrickytrials.entity.camel_husk.death=Zombiedromedar stirbt
+subtitles.retrofuturetrickytrials.entity.camel_husk.eat=Zombiedromedar frisst
+subtitles.retrofuturetrickytrials.entity.camel_husk.hurt=Zombiedromedar nimmt Schaden
+subtitles.retrofuturetrickytrials.entity.camel_husk.saddle=Zombiedromedar wird gesattelt
+subtitles.retrofuturetrickytrials.entity.camel_husk.sit=Zombiedromedar legt sich hin
+subtitles.retrofuturetrickytrials.entity.camel_husk.stand=Zombiedromedar erhebt sich
+subtitles.retrofuturetrickytrials.entity.parched.ambient=Vertrockneter knistert
+subtitles.retrofuturetrickytrials.entity.parched.death=Vertrockneter stirbt
+subtitles.retrofuturetrickytrials.entity.parched.hurt=Vertrockneter nimmt Schaden
+
+# --- sounds ---
+subtitles.retrofuturetrickytrials.entity.zombie_horse.angry=Zombiepferd wiehert
+subtitles.retrofuturetrickytrials.item.lead.untied=Leine wird gelöst

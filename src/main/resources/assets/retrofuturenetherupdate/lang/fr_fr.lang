@@ -94,6 +94,10 @@ tile.retrofuturenetherupdate.warped_nylium.name=Nylium biscornu
 tile.retrofuturenetherupdate.warped_planks.name=Planches biscornues
 tile.retrofuturenetherupdate.warped_pressure_plate.name=Plaque de pression biscornue
 tile.retrofuturenetherupdate.warped_roots.name=Racines biscornues
+tile.retrofuturenetherupdate.potted_crimson_fungus.name=Champignon carmin en pot
+tile.retrofuturenetherupdate.potted_crimson_roots.name=Racines carmin en pot
+tile.retrofuturenetherupdate.potted_warped_fungus.name=Champignon biscornu en pot
+tile.retrofuturenetherupdate.potted_warped_roots.name=Racines biscornues en pot
 tile.retrofuturenetherupdate.warped_sign.name=Pancarte biscornue
 tile.retrofuturenetherupdate.warped_slab.name=Dalle biscornue
 tile.retrofuturenetherupdate.warped_stairs.name=Escalier biscornu
@@ -135,6 +139,8 @@ item.retrofuturenetherupdate.netherite_sword.name=Épée en netherite
 subtitles.retrofuturenetherupdate.item.armor.equip_netherite=Tintement d'armure en netherite
 tile.retrofuturenetherupdate.ancient_debris.name=Débris antiques
 tile.retrofuturenetherupdate.netherite_block.name=Bloc de netherite
+entity.retrofuturenetherupdate.netherite_golem.name=Golem de Netherite
+entitytip.retrofuturenetherupdate.fireproof=Ignifugé
 
 # --- hoglin ---
 entity.retrofuturenetherupdate.hoglin.name=Hoglin
@@ -433,7 +439,3 @@ config.retrofuturenetherupdate.compat.duplicates=Blocs en double
 config.retrofuturenetherupdate.compat.duplicates.tooltip=Quand un autre mod installé ajoute les mêmes blocs et objets de la 1.16 : OURS masque ceux de l'autre mod, THEIRS masque les nôtres, BOTH ne masque rien. Seuls les débris antiques visibles se génèrent.
 config.retrofuturenetherupdate.compat.convertRemoved=Convertir au retrait
 config.retrofuturenetherupdate.compat.convertRemoved.tooltip=Convertit les blocs et objets laissés par un autre mod qui les ajoutait, quand ce mod est retiré d'un monde.
-entity.retrofuturenetherupdate.netherite_golem.name=Golem de Netherite
-entitytip.retrofuturenetherupdate.fireproof=Ignifug��
-entity.retrofuturenetherupdate.netherite_golem.name=Golem de Netherite
-entitytip.retrofuturenetherupdate.fireproof=Ignifugé

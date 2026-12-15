@@ -110,7 +110,7 @@ public final class NeutralMobs {
         UUID id = anger.target;
         if ((target == null || target.getHealth() <= 0.0F) && id != null
                 && ((WorldServer) mob.world).getEntityFromUuid(id) instanceof EntityLiving) {
-            stopBeingAngry(mob, anger);
+            calmDown(mob, anger);
             return;
         }
         if (target != null && !Objects.equals(id, target.getUniqueID())) {
@@ -119,9 +119,22 @@ public final class NeutralMobs {
         }
         if (anger.remaining > 0 && !(target instanceof EntityPlayer)) {
             if (--anger.remaining == 0) {
-                stopBeingAngry(mob, anger);
+                calmDown(mob, anger);
             }
         }
+    }
+
+    private static void calmDown(EntityLiving mob, Anger anger) {
+        EntityLivingBase hit = freshHit(mob);
+        stopBeingAngry(mob, anger);
+        if (hit != null) {
+            mob.setRevengeTarget(hit);
+        }
+    }
+
+    static EntityLivingBase freshHit(EntityLiving mob) {
+        EntityLivingBase by = mob.getRevengeTarget();
+        return by != null && by.isEntityAlive() && mob.getRevengeTimer() >= mob.ticksExisted - 1 ? by : null;
     }
 
     static void stopBeingAngry(EntityLiving mob, Anger anger) {

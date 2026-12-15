@@ -87,6 +87,7 @@ config.retrofuturetrickytrials.mounts.enabled.tooltip=ラクダハスク、パ�
 config.retrofuturetrickytrials.mounts.zombieHorses.tooltip=1.21.11 と同じゾンビホース：体力 25、乗ることで飼いならせ、赤色のキノコで誘引・回復でき、鞍と馬鎧を装備でき、防具なしでは日光で燃え、飼いならされていないと消滅します。
 config.retrofuturetrickytrials.mounts.zombieHorseSpawn.tooltip=ゾンビホースは暗い平原とサバンナにスポーンし、それぞれにゾンビが乗っています（槍がある場合は鉄の槍を持ちます）。
 config.retrofuturetrickytrials.mounts.parchedSpawn.tooltip=1.21.11 と同じく、パーチドは空が見える砂漠にスポーンし、そこでのスケルトンのスポーン 100 回のうち 50 回を占めます。
+config.retrofuturetrickytrials.mounts.camelHuskSpawn.tooltip=1.21.11 と同じく、自然にスポーンするハスクの 10 体に 1 体が鉄の槍を持ってラクダハスクに乗り、後ろにパーチドを乗せています。ラクダを追加する Trails & Tales Backport が必要です。
 config.retrofuturetrickytrials.mounts.netheriteHorseArmor.tooltip=ネザライトの馬鎧：防御力 19、防具強度 3、ノックバック耐性。ネザライトのModが導入されている場合、鍛冶台でダイヤモンドの馬鎧から作れます。
 config.retrofuturetrickytrials.mounts.floatWhileRidden.tooltip=ウマ、ロバ、ラバ、ラクダは乗られている間、深い水の中で沈まずに浮き上がります（1.21.11）。
 config.retrofuturetrickytrials.mounts.mountedReach.tooltip=乗り物に乗ったゾンビの攻撃が、現在のバージョンと同じく乗り物の幅の分だけ遠くまで届きます。
@@ -952,19 +953,6 @@ subtitles.retrofuturetrickytrials.item.spear.use=槍を構える
 subtitles.retrofuturetrickytrials.item.spear_wood.attack=槍で突く
 subtitles.retrofuturetrickytrials.item.spear_wood.hit=槍が当たる
 subtitles.retrofuturetrickytrials.item.spear_wood.use=槍を構える
-# --- mounts ---
-config.retrofuturetrickytrials.mounts.floatWhileRidden=騎乗中に浮く
-config.retrofuturetrickytrials.mounts.mountedReach=騎乗Mobの攻撃範囲
-config.retrofuturetrickytrials.mounts.netheriteHorseArmor=ネザライトの馬鎧
-config.retrofuturetrickytrials.mounts.parchedSpawn=砂漠でパーチドをスポーン
-config.retrofuturetrickytrials.mounts.zombieHorseSpawn=野生のゾンビホース
-config.retrofuturetrickytrials.mounts.zombieHorses=ゾンビホースの変更
-entity.retrofuturetrickytrials.parched.name=パーチド
-item.retrofuturetrickytrials.netherite_horse_armor.name=ネザライトの馬鎧
-subtitles.retrofuturetrickytrials.entity.parched.ambient=パーチドが骨を鳴らす
-subtitles.retrofuturetrickytrials.entity.parched.death=パーチドが死ぬ
-subtitles.retrofuturetrickytrials.entity.parched.hurt=パーチドがダメージを受ける
-
 # --- nautilus ---
 config.retrofuturetrickytrials.nautilus.chestLoot=海のチェストのオウムガイの鎧
 config.retrofuturetrickytrials.nautilus.drownedRiders=ゾンビオウムガイに乗るドラウンド
@@ -1014,3 +1002,31 @@ subtitles.retrofuturetrickytrials.item.armor.equip_nautilus=オウムガイの�
 subtitles.retrofuturetrickytrials.item.armor.unequip_nautilus=オウムガイの鎧が取り外される
 subtitles.retrofuturetrickytrials.item.nautilus_saddle_equip=鞍が装着される
 subtitles.retrofuturetrickytrials.item.nautilus_saddle_underwater_equip=鞍が装着される
+
+# --- mounts ---
+config.retrofuturetrickytrials.mounts.camelHuskSpawn=自然にスポーンするラクダハスク
+config.retrofuturetrickytrials.mounts.floatWhileRidden=騎乗中に浮く
+config.retrofuturetrickytrials.mounts.mountedReach=騎乗Mobの攻撃範囲
+config.retrofuturetrickytrials.mounts.netheriteHorseArmor=ネザライトの馬鎧
+config.retrofuturetrickytrials.mounts.parchedSpawn=砂漠でパーチドをスポーン
+config.retrofuturetrickytrials.mounts.zombieHorseSpawn=野生のゾンビホース
+config.retrofuturetrickytrials.mounts.zombieHorses=ゾンビホースの変更
+entity.retrofuturetrickytrials.camel_husk.name=ラクダハスク
+entity.retrofuturetrickytrials.parched.name=パーチド
+item.retrofuturetrickytrials.netherite_horse_armor.name=ネザライトの馬鎧
+subtitles.retrofuturetrickytrials.entity.camel_husk.ambient=ラクダハスクが唸る
+subtitles.retrofuturetrickytrials.entity.camel_husk.dash=ラクダハスクが跳躍する
+subtitles.retrofuturetrickytrials.entity.camel_husk.dash_ready=ラクダハスクの脚力が回復する
+subtitles.retrofuturetrickytrials.entity.camel_husk.death=ラクダハスクが死ぬ
+subtitles.retrofuturetrickytrials.entity.camel_husk.eat=ラクダハスクが食べる
+subtitles.retrofuturetrickytrials.entity.camel_husk.hurt=ラクダハスクがダメージを受ける
+subtitles.retrofuturetrickytrials.entity.camel_husk.saddle=鞍が装着される
+subtitles.retrofuturetrickytrials.entity.camel_husk.sit=ラクダハスクが座り込む
+subtitles.retrofuturetrickytrials.entity.camel_husk.stand=ラクダハスクが立ち上がる
+subtitles.retrofuturetrickytrials.entity.parched.ambient=パーチドが骨を鳴らす
+subtitles.retrofuturetrickytrials.entity.parched.death=パーチドが死ぬ
+subtitles.retrofuturetrickytrials.entity.parched.hurt=パーチドがダメージを受ける
+
+# --- sounds ---
+subtitles.retrofuturetrickytrials.entity.zombie_horse.angry=ゾンビホースがいななく
+subtitles.retrofuturetrickytrials.item.lead.untied=リードが解かれる

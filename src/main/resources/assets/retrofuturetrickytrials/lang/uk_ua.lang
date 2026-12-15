@@ -87,6 +87,7 @@ config.retrofuturetrickytrials.mounts.enabled.tooltip=Верблюд-висуш�
 config.retrofuturetrickytrials.mounts.zombieHorses.tooltip=Зомбоконі як у 1.21.11: 25 одиниць здоров'я, приручаються їздою, червоні гриби приманюють і лікують їх, на них можна вдягти сідло та кінські обладунки, без обладунків вони горять на сонці, а неприручені зникають.
 config.retrofuturetrickytrials.mounts.zombieHorseSpawn.tooltip=Зомбоконі з'являються в темряві на рівнинах і в саванах, і на кожному їде зомбі (із залізним списом, якщо списи є).
 config.retrofuturetrickytrials.mounts.parchedSpawn.tooltip=Засушні з'являються в пустелях під відкритим небом і займають там 50 зі 100 появ скелетів, як у 1.21.11.
+config.retrofuturetrickytrials.mounts.camelHuskSpawn.tooltip=Кожен десятий висушень, що з'явився природно, їде на верблюді-висушні із залізним списом, а позаду нього сидить засушень, як у 1.21.11. Потрібен Trails & Tales Backport, який додає верблюдів.
 config.retrofuturetrickytrials.mounts.netheriteHorseArmor.tooltip=Незеритові кінські обладунки: 19 обладунків, 3 міцності, стійкість до відкидання; виготовляються з діамантових кінських обладунків на ковальському столі, якщо встановлено мод із незеритом.
 config.retrofuturetrickytrials.mounts.floatWhileRidden.tooltip=Коні, віслюки, мули та верблюди з вершником спливають у глибокій воді, а не тонуть (1.21.11).
 config.retrofuturetrickytrials.mounts.mountedReach.tooltip=Зомбі верхи дістає так далеко, наскільки широкий його скакун, як у сучасних версіях.
@@ -952,19 +953,6 @@ subtitles.retrofuturetrickytrials.item.spear.use=Таран списом
 subtitles.retrofuturetrickytrials.item.spear_wood.attack=Спис ударяє
 subtitles.retrofuturetrickytrials.item.spear_wood.hit=Спис влучає
 subtitles.retrofuturetrickytrials.item.spear_wood.use=Підготування списа
-# --- mounts ---
-config.retrofuturetrickytrials.mounts.floatWhileRidden=Скакуни спливають із вершником
-config.retrofuturetrickytrials.mounts.mountedReach=Досяжність мобів верхи
-config.retrofuturetrickytrials.mounts.netheriteHorseArmor=Незеритові кінські обладунки
-config.retrofuturetrickytrials.mounts.parchedSpawn=Засушні в пустелях
-config.retrofuturetrickytrials.mounts.zombieHorseSpawn=Зомбоконі в дикій природі
-config.retrofuturetrickytrials.mounts.zombieHorses=Зміни зомбоконей
-entity.retrofuturetrickytrials.parched.name=Засушень
-item.retrofuturetrickytrials.netherite_horse_armor.name=Незеритові кінські обладунки
-subtitles.retrofuturetrickytrials.entity.parched.ambient=Засушень брязкає кістками
-subtitles.retrofuturetrickytrials.entity.parched.death=Засушень гине
-subtitles.retrofuturetrickytrials.entity.parched.hurt=Засушня поранено
-
 # --- nautilus ---
 config.retrofuturetrickytrials.nautilus.chestLoot=Обладунки навтилуса в океанських скринях
 config.retrofuturetrickytrials.nautilus.drownedRiders=Потопельники на зомбонавтилусах
@@ -1014,3 +1002,31 @@ subtitles.retrofuturetrickytrials.item.armor.equip_nautilus=Навтилус с�
 subtitles.retrofuturetrickytrials.item.armor.unequip_nautilus=Обладунки навтилуса знімаються
 subtitles.retrofuturetrickytrials.item.nautilus_saddle_equip=Сідло споряджається
 subtitles.retrofuturetrickytrials.item.nautilus_saddle_underwater_equip=Сідло споряджається
+
+# --- mounts ---
+config.retrofuturetrickytrials.mounts.camelHuskSpawn=Верблюди-висушні в дикій природі
+config.retrofuturetrickytrials.mounts.floatWhileRidden=Скакуни спливають із вершником
+config.retrofuturetrickytrials.mounts.mountedReach=Досяжність мобів верхи
+config.retrofuturetrickytrials.mounts.netheriteHorseArmor=Незеритові кінські обладунки
+config.retrofuturetrickytrials.mounts.parchedSpawn=Засушні в пустелях
+config.retrofuturetrickytrials.mounts.zombieHorseSpawn=Зомбоконі в дикій природі
+config.retrofuturetrickytrials.mounts.zombieHorses=Зміни зомбоконей
+entity.retrofuturetrickytrials.camel_husk.name=Верблюд-висушень
+entity.retrofuturetrickytrials.parched.name=Засушень
+item.retrofuturetrickytrials.netherite_horse_armor.name=Незеритові кінські обладунки
+subtitles.retrofuturetrickytrials.entity.camel_husk.ambient=Верблюд-висушень бурчить
+subtitles.retrofuturetrickytrials.entity.camel_husk.dash=Верблюд-висушень перестрибує
+subtitles.retrofuturetrickytrials.entity.camel_husk.dash_ready=Верблюд-висушень відновлюється
+subtitles.retrofuturetrickytrials.entity.camel_husk.death=Верблюд-висушень гине
+subtitles.retrofuturetrickytrials.entity.camel_husk.eat=Верблюд-висушень їсть
+subtitles.retrofuturetrickytrials.entity.camel_husk.hurt=Верблюда-висушня поранено
+subtitles.retrofuturetrickytrials.entity.camel_husk.saddle=Сідло споряджається
+subtitles.retrofuturetrickytrials.entity.camel_husk.sit=Верблюд-висушень сідає
+subtitles.retrofuturetrickytrials.entity.camel_husk.stand=Верблюд-висушень встає
+subtitles.retrofuturetrickytrials.entity.parched.ambient=Засушень брязкає кістками
+subtitles.retrofuturetrickytrials.entity.parched.death=Засушень гине
+subtitles.retrofuturetrickytrials.entity.parched.hurt=Засушня поранено
+
+# --- sounds ---
+subtitles.retrofuturetrickytrials.entity.zombie_horse.angry=Зомбокінь ірже
+subtitles.retrofuturetrickytrials.item.lead.untied=Повідець відв’язано

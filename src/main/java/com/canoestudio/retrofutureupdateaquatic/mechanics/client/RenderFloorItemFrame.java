@@ -51,13 +51,13 @@ public class RenderFloorItemFrame extends RenderItemFrame {
             GlStateManager.enableColorMaterial();
             GlStateManager.enableOutlineMode(this.getTeamColor(entity));
         }
-        blocks.getBlockModelRenderer().renderModelBrightnessColor(model, 1.0F, 1.0F, 1.0F, 1.0F);
+        if (!entity.isInvisible()) blocks.getBlockModelRenderer().renderModelBrightnessColor(model, 1.0F, 1.0F, 1.0F, 1.0F);
         if (this.renderOutlines) {
             GlStateManager.disableOutlineMode();
             GlStateManager.disableColorMaterial();
         }
         GlStateManager.popMatrix();
-        GlStateManager.translate(0.0F, 0.0F, 0.4375F);
+        GlStateManager.translate(0.0F, 0.0F, entity.isInvisible() ? 0.5F : 0.4375F);
         this.renderContents(entity);
         GlStateManager.popMatrix();
         this.renderName(entity, x + entity.facingDirection.getXOffset() * 0.3F,

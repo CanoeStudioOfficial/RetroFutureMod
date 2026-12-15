@@ -87,6 +87,7 @@ config.retrofuturetrickytrials.mounts.enabled.tooltip=Il mummifario, l'ossecco e
 config.retrofuturetrickytrials.mounts.zombieHorses.tooltip=Cavalli zombi come nella 1.21.11: 25 di salute, si addomesticano cavalcandoli, i funghi rossi li attirano e li curano, accettano sella e bardatura, bruciano alla luce del sole senza bardatura e scompaiono finché non sono addomesticati.
 config.retrofuturetrickytrials.mounts.zombieHorseSpawn.tooltip=I cavalli zombi si generano al buio nelle pianure e nelle savane, ognuno cavalcato da uno zombi (con una lancia di ferro se le lance esistono).
 config.retrofuturetrickytrials.mounts.parchedSpawn.tooltip=Gli ossecchi si generano nei deserti a cielo aperto, prendendo 50 delle 100 generazioni di scheletri, come nella 1.21.11.
+config.retrofuturetrickytrials.mounts.camelHuskSpawn.tooltip=Un mummificato su dieci tra quelli generati in natura cavalca un mummifario con una lancia di ferro e un ossecco alle spalle, come nella 1.21.11. Richiede Trails & Tales Backport, che aggiunge i dromedari.
 config.retrofuturetrickytrials.mounts.netheriteHorseArmor.tooltip=Bardatura di netherite: 19 di armatura, 3 di solidità, resistenza al contraccolpo; si ottiene dalla bardatura di diamante al banco da forgiatura quando è installata una mod di netherite.
 config.retrofuturetrickytrials.mounts.floatWhileRidden.tooltip=Cavalli, asini, muli e dromedari risalgono in superficie in acque profonde mentre sono cavalcati invece di affondare (1.21.11).
 config.retrofuturetrickytrials.mounts.mountedReach.tooltip=Uno zombi in sella a una cavalcatura arriva lontano quanto è larga la sua cavalcatura, come nelle versioni attuali.
@@ -320,8 +321,8 @@ subtitles.retrofuturetrickytrials.block.copper_bulb.turn_on=Lampada di rame si a
 subtitles.retrofuturetrickytrials.block.trapdoor.close=Botola si chiude
 subtitles.retrofuturetrickytrials.block.trapdoor.open=Botola si apre
 subtitles.retrofuturetrickytrials.item.axe.scrape=Ascia raschia
-subtitles.retrofuturetrickytrials.item.axe.wax_off=Cera tolta
-subtitles.retrofuturetrickytrials.item.honeycomb.wax_on=Cera data
+subtitles.retrofuturetrickytrials.item.axe.wax_off=Cera raschiata
+subtitles.retrofuturetrickytrials.item.honeycomb.wax_on=Cera stesa
 config.retrofuturetrickytrials.copper.oxidation=Ossidazione
 config.retrofuturetrickytrials.copper.waxItems=Oggetti per la ceratura
 config.retrofuturetrickytrials.copper.generate=Genera minerale di rame
@@ -952,19 +953,6 @@ subtitles.retrofuturetrickytrials.item.spear.use=Lancia caricata
 subtitles.retrofuturetrickytrials.item.spear_wood.attack=Lancia infilza
 subtitles.retrofuturetrickytrials.item.spear_wood.hit=Lancia colpisce
 subtitles.retrofuturetrickytrials.item.spear_wood.use=Lancia caricata
-# --- mounts ---
-config.retrofuturetrickytrials.mounts.floatWhileRidden=Le cavalcature galleggiano se cavalcate
-config.retrofuturetrickytrials.mounts.mountedReach=Portata delle creature in sella
-config.retrofuturetrickytrials.mounts.netheriteHorseArmor=Bardatura di netherite
-config.retrofuturetrickytrials.mounts.parchedSpawn=Genera ossecchi nei deserti
-config.retrofuturetrickytrials.mounts.zombieHorseSpawn=Cavalli zombi allo stato selvatico
-config.retrofuturetrickytrials.mounts.zombieHorses=Modifiche ai cavalli zombi
-entity.retrofuturetrickytrials.parched.name=Ossecco
-item.retrofuturetrickytrials.netherite_horse_armor.name=Bardatura di netherite
-subtitles.retrofuturetrickytrials.entity.parched.ambient=Ossecco scricchiola
-subtitles.retrofuturetrickytrials.entity.parched.death=Ossecco muore
-subtitles.retrofuturetrickytrials.entity.parched.hurt=Ossecco ferito
-
 # --- nautilus ---
 config.retrofuturetrickytrials.nautilus.chestLoot=Armature per nautili nei bauli oceanici
 config.retrofuturetrickytrials.nautilus.drownedRiders=Annegati in sella ai nautili zombi
@@ -1014,3 +1002,31 @@ subtitles.retrofuturetrickytrials.item.armor.equip_nautilus=Armatura per nautili
 subtitles.retrofuturetrickytrials.item.armor.unequip_nautilus=Armatura per nautili slacciata
 subtitles.retrofuturetrickytrials.item.nautilus_saddle_equip=Sella allacciata
 subtitles.retrofuturetrickytrials.item.nautilus_saddle_underwater_equip=Sella allacciata
+
+# --- mounts ---
+config.retrofuturetrickytrials.mounts.camelHuskSpawn=Mummifari in natura
+config.retrofuturetrickytrials.mounts.floatWhileRidden=Le cavalcature galleggiano se cavalcate
+config.retrofuturetrickytrials.mounts.mountedReach=Portata delle creature in sella
+config.retrofuturetrickytrials.mounts.netheriteHorseArmor=Bardatura di netherite
+config.retrofuturetrickytrials.mounts.parchedSpawn=Genera ossecchi nei deserti
+config.retrofuturetrickytrials.mounts.zombieHorseSpawn=Cavalli zombi allo stato selvatico
+config.retrofuturetrickytrials.mounts.zombieHorses=Modifiche ai cavalli zombi
+entity.retrofuturetrickytrials.camel_husk.name=Mummifario
+entity.retrofuturetrickytrials.parched.name=Ossecco
+item.retrofuturetrickytrials.netherite_horse_armor.name=Bardatura di netherite
+subtitles.retrofuturetrickytrials.entity.camel_husk.ambient=Mummifario grugnisce
+subtitles.retrofuturetrickytrials.entity.camel_husk.dash=Mummifario scatta
+subtitles.retrofuturetrickytrials.entity.camel_husk.dash_ready=Mummifario si riprende
+subtitles.retrofuturetrickytrials.entity.camel_husk.death=Mummifario muore
+subtitles.retrofuturetrickytrials.entity.camel_husk.eat=Mummifario mangia
+subtitles.retrofuturetrickytrials.entity.camel_husk.hurt=Mummifario ferito
+subtitles.retrofuturetrickytrials.entity.camel_husk.saddle=Sella allacciata
+subtitles.retrofuturetrickytrials.entity.camel_husk.sit=Mummifario si siede
+subtitles.retrofuturetrickytrials.entity.camel_husk.stand=Mummifario si alza
+subtitles.retrofuturetrickytrials.entity.parched.ambient=Ossecco scricchiola
+subtitles.retrofuturetrickytrials.entity.parched.death=Ossecco muore
+subtitles.retrofuturetrickytrials.entity.parched.hurt=Ossecco ferito
+
+# --- sounds ---
+subtitles.retrofuturetrickytrials.entity.zombie_horse.angry=Cavallo zombi sbuffa
+subtitles.retrofuturetrickytrials.item.lead.untied=Guinzaglio slegato

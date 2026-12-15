@@ -211,7 +211,7 @@ public class EntityCamel extends AbstractHorse {
         if (this.dashCooldown > 0) {
             this.dashCooldown--;
             if (this.dashCooldown == 0) {
-                this.world.playSound(null, new BlockPos(this), CamelContent.DASH_READY, SoundCategory.NEUTRAL, 1.0F, 1.0F);
+                this.world.playSound(null, new BlockPos(this), getDashReadySound(), SoundCategory.NEUTRAL, 1.0F, 1.0F);
             }
         }
         if (this.world.isRemote) {
@@ -524,7 +524,7 @@ public class EntityCamel extends AbstractHorse {
         if (this.dashCooldown > 0) {
             return;
         }
-        playSound(CamelContent.DASH, getSoundVolume(), getSoundPitch());
+        playSound(getDashingSound(), getSoundVolume(), getSoundPitch());
         Vibrations.entity(this, GameEvent.ENTITY_ACTION);
         setDashing(true);
     }
@@ -565,7 +565,7 @@ public class EntityCamel extends AbstractHorse {
 
     public void sitDown() {
         if (!isCamelSitting()) {
-            playSound(CamelContent.SIT, getSoundVolume(), getSoundPitch());
+            playSound(getSitDownSound(), getSoundVolume(), getSoundPitch());
             Vibrations.entity(this, GameEvent.ENTITY_ACTION);
             resetLastPoseChangeTick(-this.world.getTotalWorldTime());
         }
@@ -573,7 +573,7 @@ public class EntityCamel extends AbstractHorse {
 
     public void standUp() {
         if (isCamelSitting()) {
-            playSound(CamelContent.STAND, getSoundVolume(), getSoundPitch());
+            playSound(getStandUpSound(), getSoundVolume(), getSoundPitch());
             Vibrations.entity(this, GameEvent.ENTITY_ACTION);
             resetLastPoseChangeTick(this.world.getTotalWorldTime());
         }
@@ -616,6 +616,10 @@ public class EntityCamel extends AbstractHorse {
     protected void damageEntity(DamageSource source, float amount) {
         standUpInstantly();
         super.damageEntity(source, amount);
+    }
+
+    public boolean isMobControlled() {
+        return false;
     }
 
     public boolean isPanicking() {
@@ -688,7 +692,7 @@ public class EntityCamel extends AbstractHorse {
         if (heal) {
             heal(2.0F);
         }
-        boolean love = isTame() && getGrowingAge() == 0 && !isInLove();
+        boolean love = isTame() && getGrowingAge() == 0 && canFallInLove();
         if (love) {
             setInLove(player);
         }
@@ -705,11 +709,15 @@ public class EntityCamel extends AbstractHorse {
             return false;
         }
         if (!isSilent()) {
-            this.world.playSound(null, this.posX, this.posY, this.posZ, CamelContent.EAT, getSoundCategory(), 1.0F,
+            this.world.playSound(null, this.posX, this.posY, this.posZ, getEatingSound(), getSoundCategory(), 1.0F,
                     1.0F + (this.rand.nextFloat() - this.rand.nextFloat()) * 0.2F);
         }
         Vibrations.entity(this, GameEvent.EAT);
         return true;
+    }
+
+    protected boolean canFallInLove() {
+        return !isInLove();
     }
 
     @Override
@@ -717,7 +725,7 @@ public class EntityCamel extends AbstractHorse {
         boolean wasSaddled = isHorseSaddled();
         updateHorseSlots();
         if (this.ticksExisted > 20 && !wasSaddled && isHorseSaddled()) {
-            playSound(CamelContent.SADDLE, 0.5F, 1.0F);
+            playSound(getSaddleSound(), 0.5F, 1.0F);
         }
     }
 
@@ -788,6 +796,32 @@ public class EntityCamel extends AbstractHorse {
         return CamelContent.HURT;
     }
 
+    // The rest of 1.21.11's camel sounds, each its own method so that another camel can have its own.
+
+    protected SoundEvent getDashingSound() {
+        return CamelContent.DASH;
+    }
+
+    protected SoundEvent getDashReadySound() {
+        return CamelContent.DASH_READY;
+    }
+
+    protected SoundEvent getEatingSound() {
+        return CamelContent.EAT;
+    }
+
+    protected SoundEvent getSitDownSound() {
+        return CamelContent.SIT;
+    }
+
+    protected SoundEvent getStandUpSound() {
+        return CamelContent.STAND;
+    }
+
+    protected SoundEvent getSaddleSound() {
+        return CamelContent.SADDLE;
+    }
+
     @Nullable
     @Override
     protected SoundEvent getAngrySound() {
@@ -799,7 +833,7 @@ public class EntityCamel extends AbstractHorse {
         playSound(isSandStep(block) ? CamelContent.STEP_SAND : CamelContent.STEP, 1.0F, 1.0F);
     }
 
-    static boolean isSandStep(Block block) {
+    protected static boolean isSandStep(Block block) {
         if (block instanceof BlockSand || block instanceof BlockConcretePowder) {
             return true;
         }

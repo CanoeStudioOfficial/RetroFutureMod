@@ -1,19 +1,4 @@
 {
- "block.campfire.crackle": {
-  "category": "block",
-  "sounds": [
-   "retrofuturecore:block/campfire/crackle1",
-   "retrofuturecore:block/campfire/crackle2",
-   "retrofuturecore:block/campfire/crackle3",
-   "retrofuturecore:block/campfire/crackle4",
-   "retrofuturecore:block/campfire/crackle5",
-   "retrofuturecore:block/campfire/crackle6"
-  ]
- },
- "intentionally_empty": {
-  "category": "player",
-  "sounds": []
- },
  "ui.hud.bubble_pop": {
   "sounds": [
    "retrofuturecore:ui/hud/hud_bubble"

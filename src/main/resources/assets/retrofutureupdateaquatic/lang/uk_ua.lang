@@ -461,3 +461,6 @@ potion.potency.5=VI
 commands.give.success.single=Видано %s %s гравцю %s
 commands.give.success.multiple=Видано %s %s %s гравцям
 commands.give.failed.toomanyitems=Не можна давати більше ніж %s одиниць %s
+
+# --- sounds ---
+subtitles.retrofutureupdateaquatic.entity.generic.splash=Плюскання

@@ -1,5 +1,6 @@
 package com.canoestudio.retrofuturethewildupdate.allay;
 
+import com.canoestudio.retrofuturecore.structure.Structures;
 import com.canoestudio.retrofuturecore.worldgen.FlatWorlds;
 import com.canoestudio.retrofuturethewildupdate.RetroFutureWildUpdate;
 import com.canoestudio.retrofuturethewildupdate.common.Owners;
@@ -233,8 +234,8 @@ public final class AllayStructures {
         }
 
         private void allays(int chunkX, int chunkZ, World world) {
-            // Superflat has no outposts and spawns no mobs at generation.
-            if (cageIndex < 0 || world.isRemote || FlatWorlds.isFlat(world)) {
+            // In superflat, only where the preset lists outposts.
+            if (cageIndex < 0 || world.isRemote || !FlatWorlds.structure(world, Structures.PILLAGER_OUTPOST)) {
                 return;
             }
             MapGenStructure outposts = this.outposts(world);

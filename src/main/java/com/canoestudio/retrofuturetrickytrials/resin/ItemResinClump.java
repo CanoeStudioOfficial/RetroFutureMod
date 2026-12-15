@@ -90,7 +90,7 @@ public class ItemResinClump extends ItemBlock {
         IBlockState there = world.getBlockState(at);
         IBlockState state = BlockResinClump.of(BlockResinClump.faces(there) | (1 << face.getIndex()));
         if (!world.isRemote) {
-            world.setBlockState(at, state, 3);
+            com.canoestudio.retrofuturecore.waterlog.Waterlogging.placeKeepingWater(world, at, state, 3);
             if (player instanceof EntityPlayerMP) {
                 CriteriaTriggers.PLACED_BLOCK.trigger((EntityPlayerMP) player, at, stack);
             }

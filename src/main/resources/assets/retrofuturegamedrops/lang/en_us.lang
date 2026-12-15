@@ -19,7 +19,7 @@ config.retrofuturegamedrops.softBlocks.tooltip=Wool and concrete stairs and slab
 config.retrofuturegamedrops.softBlocks.enabled.tooltip=Off, nothing is registered, and a world that has them loses them.
 config.retrofuturegamedrops.camps.tooltip=Abandoned camps and explorer maps.
 config.retrofuturegamedrops.camps.enabled.tooltip=Abandoned camps generate in newly generated chunks.
-config.retrofuturegamedrops.lookAndFeel.tooltip=26.x's menus and screens. Backport Core's Look & Feel page has the same switches.
+config.retrofuturegamedrops.lookAndFeel.tooltip=26.x's menus and screens. RetroFutureCore's Look & Feel page has the same switches.
 config.retrofuturegamedrops.lookAndFeel.enabled.tooltip=Off, this mod adds none of 26.x's menus and screens, and an older backport's stay.
 config.retrofuturegamedrops.lookAndFeel.panorama.tooltip=26.3's title screen panorama: the dappled forest with an abandoned camp.
 config.retrofuturegamedrops.lookAndFeel.splashes.tooltip=26.1 to 26.3's splash text changes.
@@ -572,3 +572,6 @@ config.retrofuturegamedrops.changes.frostedIceVibrations=Frosted Ice Vibrations
 config.retrofuturegamedrops.changes.snowballKnockback=Snowball Knockback
 config.retrofuturegamedrops.changes.steeringBoost=Steering Boost
 config.retrofuturegamedrops.changes.dragonPerchThrown=Perching Dragon Ignores Thrown Things
+
+# --- sounds ---
+subtitles.retrofuturegamedrops.item.dye.use=Dye stains

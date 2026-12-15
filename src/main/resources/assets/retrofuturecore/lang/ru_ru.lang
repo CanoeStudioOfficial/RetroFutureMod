@@ -845,7 +845,7 @@ retrofuturecore.general.structure.exportmodern.tooltip=Когда структу
 # --- end config tooltips ---
 chat.copy.click=Нажмите, чтобы скопировать в буфер обмена
 item.minecraft.smithing_template.upgrade=Улучшение: 
-# 1.4.7: 1.13 pieces moved from RetroFuture Update Aquatic
+# 1.4.7: 1.13 pieces moved from Update Aquatic Backport
 debug.copy_location.help=F3 + C = Скопировать координаты как команду /tp; удерживайте 10 секунд, чтобы вызвать сбой игры
 debug.copy_location.message=Координаты скопированы в буфер обмена
 options.biomeBlendRadius=Граница биомов
@@ -1664,11 +1664,11 @@ subtitles.retrofuturecore.entity.goat.ram_impact=Коза бодает
 subtitles.retrofuturecore.entity.goat.screaming.ambient=Коза орёт
 config.retrofuturecore.biomes.weights.tooltip=Как часто появляется каждый биом бэкпортов, в виде 'modid:biome=число': 1 — по умолчанию, 2 — вдвое чаще, 0.5 — вдвое реже, 0 — выключен. Меняются только чанки, созданные с этого момента; уже созданные чанки сохраняют свои биомы. Строка для неустановленного мода ничего не делает; отсутствующая строка равна 1. Пышные пещеры и карстовые пещеры Caves & Cliffs учитываются только в типе мира «Обычный» и других типах 1.12: миры Caves & Cliffs (рельеф 1.18) размещают каждый биом по климату его версии, где на серные и ледяные пещеры Game Drops влияет только 0. До RetroFutureCore 1.6.0 у каждого бэкпорта был свой список; Core однократно перенёс их в этот. Биомы Незера из Nether Update: 1 — карта 1.16 для зерна, больше — биом растёт, меньше — сжимается, 0 — убирает его.
 
-# 1.6.0: 1.13 swimming as a shared rule (pose.Swimming), moved from RetroFuture Update Aquatic.
+# 1.6.0: 1.13 swimming as a shared rule (pose.Swimming), moved from Update Aquatic Backport.
 config.retrofuturecore.movement=Движение
 retrofuturecore.general.movement.swimming=Плавание
 config.retrofuturecore.movement.tooltip=Как двигаются игроки, как в более поздних версиях, в играх без бэкпорта со своей настройкой.
-retrofuturecore.general.movement.swimming.tooltip=Плавание из 1.13: бегите, опустив голову под воду, чтобы плыть. Вы ложитесь горизонтально в фигуру высотой 0.6 блока, двигаетесь быстрее, плывёте туда, куда смотрите, и пролезаете в проёмы высотой в один блок. Если установлен RetroFuture Update Aquatic, решает его swimming.enabled. На сервере действует настройка сервера.
+retrofuturecore.general.movement.swimming.tooltip=Плавание из 1.13: бегите, опустив голову под воду, чтобы плыть. Вы ложитесь горизонтально в фигуру высотой 0.6 блока, двигаетесь быстрее, плывёте туда, куда смотрите, и пролезаете в проёмы высотой в один блок. Если установлен Update Aquatic Backport, решает его swimming.enabled. На сервере действует настройка сервера.
 tile.retrofuturecore.sea_pickle.name=Морской огурец
 tile.retrofuturecore.test_block.name=Блок-тестер
 tile.retrofuturecore.test_instance_block.name=Блок-тестер экземпляра

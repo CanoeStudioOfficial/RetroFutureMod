@@ -461,3 +461,6 @@ potion.potency.5=VI
 commands.give.success.single=%3$s ha ricevuto %2$s × %1$s
 commands.give.success.multiple=%3$s giocatori hanno ricevuto %2$s × %1$s
 commands.give.failed.toomanyitems=Non puoi ricevere più di %s %s alla volta
+
+# --- sounds ---
+subtitles.retrofutureupdateaquatic.entity.generic.splash=Schizzi d'acqua

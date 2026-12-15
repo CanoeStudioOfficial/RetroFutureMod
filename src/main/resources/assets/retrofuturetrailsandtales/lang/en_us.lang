@@ -469,7 +469,7 @@ config.retrofuturetrailsandtales.mechanics.barrierParticles.tooltip=1.20.2: land
 config.retrofuturetrailsandtales.mechanics.witherColor.tooltip=1.20: Wither's particles are the lighter gray-brown of 1.20.
 config.retrofuturetrailsandtales.mechanics.bugFixes.tooltip=1.20.x's fixes to old behavior: falling anvils spare items and experience orbs; tamed wolves leave armor stands alone; armor stands make no bubbles underwater; slime spawners work outside slime chunks; chorus fruit's sound plays where you land; shulker boxes update observers as they open and close; a held barrier's particles show at Minimal particles; wet wolves are not drawn darker by the light; arrows, thrown items and fireballs keep their owner through portals.
 config.retrofuturetrailsandtales.lookAndFeel.tooltip=1.20's look: the cherry grove panorama, the title logo, splashes, menu music and the rest.
-config.retrofuturetrailsandtales.lookAndFeel.enabled.tooltip=1.20's title screen, splashes, menu music, options and loading screen through Backport Core.
+config.retrofuturetrailsandtales.lookAndFeel.enabled.tooltip=1.20's title screen, splashes, menu music, options and loading screen through RetroFutureCore.
 config.retrofuturetrailsandtales.lookAndFeel.gameMusic.tooltip=1.20 adds A Familiar Room to the music that plays in every overworld biome.
 config.retrofuturetrailsandtales.lookAndFeel.biomeMusic.tooltip=1.20's biome music: Bromeliad, Crescent Dunes, Echo in the Wind and the older tracks in jungles, deserts, badlands, forests, old growth taigas and the cherry grove, and 1.20's lists in Caves & Cliffs' 1.18 biomes.
 # --- end config tooltips ---

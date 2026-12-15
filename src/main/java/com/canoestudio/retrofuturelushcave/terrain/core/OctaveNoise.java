@@ -106,6 +106,10 @@ public final class OctaveNoise {
         return sum;
     }
 
+    ImprovedNoise level(int i) {
+        return levels[i];
+    }
+
     public ImprovedNoise octave(int fromTop) {
         return levels[levels.length - 1 - fromTop];
     }

@@ -107,7 +107,7 @@ final class CamelBrain {
             if (c.getDistanceSq(e) <= 256.0D && !(e instanceof EntityPlayer && ((EntityPlayer) e).isSpectator())
                     && c.canEntityBeSeen(e)) {
                 seen.add(e);
-                if (adult == null && e instanceof EntityCamel && !e.isChild()) {
+                if (adult == null && e.getClass() == c.getClass() && !e.isChild()) {
                     adult = (EntityCamel) e;
                 }
             }
@@ -390,7 +390,9 @@ final class CamelBrain {
 
         @Override
         boolean extra() {
-            return CamelBrain.this.camel.getRevengeTarget() != null || CamelBrain.this.camel.isBurning();
+            // 1.21.11's CamelPanic: not while a mob steers it.
+            return (CamelBrain.this.camel.getRevengeTarget() != null || CamelBrain.this.camel.isBurning())
+                    && !CamelBrain.this.camel.isMobControlled();
         }
 
         @Override

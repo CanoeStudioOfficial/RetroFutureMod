@@ -34,12 +34,18 @@ public final class LegacyHouseWorkstations {
         final int y;
         final int z;
         final String block;
+        final boolean inward;
 
         Spot(int x, int y, int z, String block) {
+            this(x, y, z, block, false);
+        }
+
+        Spot(int x, int y, int z, String block, boolean inward) {
             this.x = x;
             this.y = y;
             this.z = z;
             this.block = block;
+            this.inward = inward;
         }
     }
 
@@ -47,15 +53,17 @@ public final class LegacyHouseWorkstations {
 
     private static Spot[] spotsFor(StructureComponent piece) {
         if (piece instanceof StructureVillagePieces.House1) {
-            return new Spot[]{new Spot(3, 1, 1, "retrofuturevillageandpillage:lectern")};
+            // Beside the crafting table (7, 1, 1), its back to the front wall.
+            return new Spot[]{new Spot(6, 1, 1, "retrofuturevillageandpillage:lectern", true)};
         }
         if (piece instanceof StructureVillagePieces.House2) {
             return new Spot[]{new Spot(7, 1, 3, "retrofuturevillageandpillage:blast_furnace"),
                     new Spot(8, 1, 3, "retrofuturevillageandpillage:smithing_table"),
-                    new Spot(9, 1, 2, "retrofuturevillageandpillage:grindstone")};
+                    new Spot(9, 1, 3, "retrofuturevillageandpillage:grindstone")};
         }
         if (piece instanceof StructureVillagePieces.Hall) {
-            return new Spot[]{new Spot(7, 1, 3, "retrofuturevillageandpillage:smoker")};
+            // Against the back wall: one block nearer the front closes off the space behind the counter.
+            return new Spot[]{new Spot(7, 1, 4, "retrofuturevillageandpillage:smoker")};
         }
         if (piece instanceof StructureVillagePieces.Church) {
             return new Spot[]{new Spot(1, 1, 2, "minecraft:brewing_stand")};
@@ -67,15 +75,21 @@ public final class LegacyHouseWorkstations {
             return new Spot[]{new Spot(0, 12, 0, "retrofuturevillageandpillage:bell")};
         }
         if (piece instanceof StructureVillagePieces.House3) {
-            return new Spot[]{new Spot(6, 1, 8, RANDOM)};
+            return new Spot[]{new Spot(5, 1, 9, RANDOM)};
         }
         if (piece instanceof StructureVillagePieces.House4Garden) {
-            return new Spot[]{new Spot(3, 1, 3, RANDOM)};
+            // The other back corner holds the ladder in the houses with a roof terrace.
+            return new Spot[]{new Spot(1, 1, 3, RANDOM)};
         }
         if (piece instanceof StructureVillagePieces.WoodHut) {
-            return new Spot[]{new Spot(2, 1, 1, RANDOM)};
+            // Against the back wall, on the side the table is not.
+            return new Spot[]{new Spot(tablePosition(piece) == 2 ? 1 : 2, 1, 3, RANDOM)};
         }
         return null;
+    }
+
+    private static int tablePosition(StructureComponent hut) {
+        return hut.createStructureBaseNBT().getInteger("T");
     }
 
     public static void furnish(World world, StructureStart start, StructureBoundingBox area) {
@@ -127,7 +141,7 @@ public final class LegacyHouseWorkstations {
 
         IBlockState state = block.getDefaultState();
         EnumFacing front = piece.getCoordBaseMode() == null ? EnumFacing.NORTH : piece.getCoordBaseMode().getOpposite();
-        state = face(state, front);
+        state = face(state, spot.inward ? front.getOpposite() : front);
         world.setBlockState(at, state, 2);
     }
 

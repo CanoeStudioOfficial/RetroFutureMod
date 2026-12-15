@@ -163,12 +163,8 @@ public final class EnderPearlChunks {
 
     @SubscribeEvent
     public static void onUnload(WorldEvent.Unload event) {
-        Map<EntityEnderPearl, Loader> map = LOADERS.remove(event.getWorld());
-        if (map != null) {
-            for (Loader l : map.values()) {
-                ForgeChunkManager.releaseTicket(l.ticket);
-            }
-        }
+        // Forge drops the world's tickets itself, and has by now: releasing one here throws.
+        LOADERS.remove(event.getWorld());
     }
 
     // ------------------------------------------------------------------------------------------

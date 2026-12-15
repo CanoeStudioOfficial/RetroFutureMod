@@ -461,3 +461,6 @@ potion.potency.5=VI
 commands.give.success.single=Dodano %s razy %s graczowi %s
 commands.give.success.multiple=Dodano %s razy %s %s graczom
 commands.give.failed.toomanyitems=Nie można dać więcej przedmiotu %2$s, niż %1$s
+
+# --- sounds ---
+subtitles.retrofutureupdateaquatic.entity.generic.splash=Coś pluska

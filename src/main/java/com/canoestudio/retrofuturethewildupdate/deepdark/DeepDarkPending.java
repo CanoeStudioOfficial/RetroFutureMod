@@ -21,7 +21,7 @@ public final class DeepDarkPending extends WorldSavedData {
     private static final int LOOK = 3;
 
     private final Map<Long, Entry> entries = new LinkedHashMap<Long, Entry>();
-    private boolean running;
+    private final ThreadLocal<Boolean> running = new ThreadLocal<Boolean>();
 
     static final class Entry {
         boolean features;
@@ -52,21 +52,29 @@ public final class DeepDarkPending extends WorldSavedData {
 
     public void cityPatch(BlockPos pos) {
         ChunkPos c = populateChunk(pos);
-        entry(c.x, c.z).patches.add(pos.toImmutable());
+        synchronized (this.entries) {
+            entry(c.x, c.z).patches.add(pos.toImmutable());
+        }
         markDirty();
     }
 
     void features(int chunkX, int chunkZ) {
-        entry(chunkX, chunkZ).features = true;
+        synchronized (this.entries) {
+            entry(chunkX, chunkZ).features = true;
+        }
         markDirty();
     }
 
     public boolean isWaiting(int chunkX, int chunkZ) {
-        return this.entries.containsKey(ChunkPos.asLong(chunkX, chunkZ));
+        synchronized (this.entries) {
+            return this.entries.containsKey(ChunkPos.asLong(chunkX, chunkZ));
+        }
     }
 
     public int waiting() {
-        return this.entries.size();
+        synchronized (this.entries) {
+            return this.entries.size();
+        }
     }
 
     private Entry entry(int x, int z) {
@@ -80,22 +88,19 @@ public final class DeepDarkPending extends WorldSavedData {
     }
 
     void runReady(World world, int chunkX, int chunkZ, Decorator decorator) {
-        if (this.running) {
+        if (this.running.get() != null) {
             // A chunk loaded by a decoration populated a neighbor; the loop below looks again.
             return;
         }
-        this.running = true;
+        this.running.set(Boolean.TRUE);
         try {
             boolean again = true;
             while (again) {
                 again = false;
                 for (int x = chunkX - LOOK; x <= chunkX + LOOK; x++) {
                     for (int z = chunkZ - LOOK; z <= chunkZ + LOOK; z++) {
-                        long k = ChunkPos.asLong(x, z);
-                        Entry e = this.entries.get(k);
-                        if (e != null && ready(world, x, z)) {
-                            this.entries.remove(k);
-                            markDirty();
+                        Entry e = claim(world, x, z);
+                        if (e != null) {
                             decorator.decorate(world, x, z, e);
                             again = true;
                         }
@@ -103,31 +108,56 @@ public final class DeepDarkPending extends WorldSavedData {
                 }
             }
         } finally {
-            this.running = false;
+            this.running.remove();
         }
     }
 
     static final int TICK_INTERVAL = 20;
 
     void tick(World world, Decorator decorator) {
-        if (this.running || this.entries.isEmpty() || world.getTotalWorldTime() % TICK_INTERVAL != 0) {
+        if (this.running.get() != null || world.getTotalWorldTime() % TICK_INTERVAL != 0) {
             return;
         }
-        this.running = true;
+        List<Long> keys;
+        synchronized (this.entries) {
+            if (this.entries.isEmpty()) {
+                return;
+            }
+            keys = new ArrayList<Long>(this.entries.keySet());
+        }
+        this.running.set(Boolean.TRUE);
         try {
-            for (Long k : new ArrayList<Long>(this.entries.keySet())) {
+            for (Long k : keys) {
                 int x = (int) (long) k;
                 int z = (int) (k >> 32);
-                Entry e = this.entries.get(k);
-                if (e != null && ready(world, x, z)) {
-                    this.entries.remove(k);
-                    markDirty();
+                Entry e = claim(world, x, z);
+                if (e != null) {
                     decorator.decorate(world, x, z, e);
                 }
             }
         } finally {
-            this.running = false;
+            this.running.remove();
         }
+    }
+
+    private Entry claim(World world, int x, int z) {
+        long k = ChunkPos.asLong(x, z);
+        synchronized (this.entries) {
+            if (!this.entries.containsKey(k)) {
+                return null;
+            }
+        }
+        if (!ready(world, x, z)) {
+            return null;
+        }
+        Entry e;
+        synchronized (this.entries) {
+            e = this.entries.remove(k);
+        }
+        if (e != null) {
+            markDirty();
+        }
+        return e;
     }
 
     static boolean ready(World world, int chunkX, int chunkZ) {
@@ -144,6 +174,12 @@ public final class DeepDarkPending extends WorldSavedData {
 
     @Override
     public void readFromNBT(NBTTagCompound tag) {
+        synchronized (this.entries) {
+            read(tag);
+        }
+    }
+
+    private void read(NBTTagCompound tag) {
         this.entries.clear();
         NBTTagList list = tag.getTagList("chunks", 10);
         for (int i = 0; i < list.tagCount(); i++) {
@@ -159,6 +195,12 @@ public final class DeepDarkPending extends WorldSavedData {
 
     @Override
     public NBTTagCompound writeToNBT(NBTTagCompound tag) {
+        synchronized (this.entries) {
+            return write(tag);
+        }
+    }
+
+    private NBTTagCompound write(NBTTagCompound tag) {
         NBTTagList list = new NBTTagList();
         for (Map.Entry<Long, Entry> m : this.entries.entrySet()) {
             NBTTagCompound c = new NBTTagCompound();

@@ -160,4 +160,9 @@ public class BlockVegetation extends BlockBush {
         }
         return list;
     }
+
+    @Override
+    public void updateTick(World world, BlockPos pos, IBlockState state, Random rand) {
+        // nothing
+    }
 }

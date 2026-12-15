@@ -470,7 +470,7 @@ config.retrofuturetrailsandtales.mechanics.barrierParticles.tooltip=1.20.2: пр
 config.retrofuturetrailsandtales.mechanics.witherColor.tooltip=1.20: частицы эффекта «Иссушение» более светлого серо-коричневого цвета из 1.20.
 config.retrofuturetrailsandtales.mechanics.bugFixes.tooltip=Исправления ошибок из 1.20.x: падающие наковальни не уничтожают предметы и сферы опыта; приручённые волки не трогают стойки для брони; стойки для брони не пускают пузыри под водой; рассадники слизней работают вне чанков слизней; звук плода хоруса раздаётся там, где вы приземлились; шалкеровые ящики активируют наблюдатели при открытии и закрытии; частицы барьера в руке видны и при минимуме частиц; мокрые волки не затемняются светом дополнительно. Стрелы, брошенные предметы и огненные шары сохраняют владельца, пролетая через портал.
 config.retrofuturetrailsandtales.lookAndFeel.tooltip=Облик 1.20: панорама вишнёвой рощи, логотип главного меню, сплэши, музыка меню и остальное.
-config.retrofuturetrailsandtales.lookAndFeel.enabled.tooltip=Главное меню, сплэши, музыка меню, настройки и экран загрузки из 1.20 через Backport Core.
+config.retrofuturetrailsandtales.lookAndFeel.enabled.tooltip=Главное меню, сплэши, музыка меню, настройки и экран загрузки из 1.20 через RetroFutureCore.
 config.retrofuturetrailsandtales.lookAndFeel.gameMusic.tooltip=В 1.20 трек A Familiar Room добавлен в музыку, которая играет во всех биомах обычного мира.
 config.retrofuturetrailsandtales.lookAndFeel.biomeMusic.tooltip=Музыка биомов из 1.20: Bromeliad, Crescent Dunes, Echo in the Wind и более старые треки в джунглях, пустынях, бесплодных землях, лесах, реликтовых тайгах и вишнёвой роще, а также подборки 1.20 в биомах 1.18 из Caves & Cliffs.
 # --- end config tooltips ---

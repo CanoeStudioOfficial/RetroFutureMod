@@ -461,3 +461,6 @@ potion.potency.5=VI
 commands.give.success.single=已將 %s 個 %s 給予 %s
 commands.give.success.multiple=已將 %s 個 %s 給予 %s 個玩家
 commands.give.failed.toomanyitems=無法給予超過 %s 個 %s
+
+# --- sounds ---
+subtitles.retrofutureupdateaquatic.entity.generic.splash=物體濺起水花

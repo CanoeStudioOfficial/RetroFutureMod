@@ -13,95 +13,32 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicLong;
 
-/**
- * The whole 1.18 overworld for a chunk generator that asks for one finished chunk at a time (1.12's), with no
- * Minecraft classes: fill, biomes, surface and carvers on a pool of worker threads, ahead of need; decoration on the
- * asking thread, in the order chunks are asked for.
- *
- * <p>Decoration of a chunk writes into the 3x3 chunks around it and reads the 5x5 ({@link Region}). So a chunk is
- * finished (no later decoration can change it) once the 3x3 around it is decorated, which needs the 7x7 around it
- * filled. {@link #finish} does exactly that and hands back the chunk; each chunk is filled once and decorated once.
- * Vanilla 1.18 decorates in whatever order its chunk system reaches chunks, so features that cross a chunk border
- * depend on that order there too; here it is the order 1.12 asks for chunks.
- *
- * <p>Held chunks ({@link Proto}) are dropped once nothing can read them again (finished, and every chunk within two
- * decorated: "settled"); a settled chunk is never decorated again. Beyond a memory cap the least recently used ones
- * go first: with a {@link Store} a dropped chunk that decoration has written into is kept there and comes back as it
- * was, so the cap changes nothing; without one it is filled again when asked for (what decoration had written into
- * it is lost). {@link #saveHeld} writes every such chunk still held to the store, so a world stopped and started
- * again decorates the chunks beyond its explored area exactly as one that never stopped.
- *
- * <p>A crash between two world saves: with a {@link Log}, every {@link #finish} that decorated or finished a chunk
- * hands a record of it (each decoration's writes and marks, in order) to the journal before handing the chunk back,
- * and the game writes no chunk before the journal has every record so far ({@link Journal#await}), so the game can
- * never have a chunk on disk whose neighbors' share of its features is not on disk too. Each held chunk
- * keeps the number of the last record that changed it ({@code lsn}, saved with it); {@link #replay} applies, after a
- * crash, every record newer than a chunk's to the chunk as the store has it (or as the noise gives it), which puts
- * back every held chunk as it was at the last record. The store forgets a chunk that settled only once the game has
- * it on disk ({@link Store#released}).
- *
- * <p>Structure terrain adaptation: a {@link BeardSource} gives each chunk's beardifier (the structure pieces near
- * it) when the chunk is first asked for, on the asking thread, before its fill is queued.
- *
- * <p>{@link #finish}, {@link #prefetch} and {@link #saveHeld} are for one thread (1.12's server thread); the pool is
- * internal.
- */
 public final class Pipeline {
     public static final int MIN_Y = OverworldNoise.MIN_Y;
     public static final int HEIGHT = OverworldNoise.HEIGHT;
     public static final int VOLUME = 16 * 16 * HEIGHT;
-    /** BiomeSource.fillChunk's layout: 4 x 4 quart columns of 96 quarts. */
     public static final int QUARTS = 16 * BiomeSource.QUARTS_Y;
 
-    /** One chunk on its way: blocks (ChunkFiller's layout), the worldgen and live heightmaps, the column biomes. */
     public static final class Proto {
         public final int cx;
         public final int cz;
-        /**
-         * The blocks, or null while the chunk is packed ({@link Packed}: held, filled and not used for a while). A
-         * chunk {@link #finish} hands back is unpacked; the array is never reused, so a copy of the reference stays
-         * valid (packing drops the Proto's reference only).
-         */
         public char[] blocks;
-        /** The blocks per section while packed, else null. */
         Packed packed;
-        /** {@code sequence} when this chunk's blocks were last used. */
         long lastUse;
-        /** Region.worldgenHeights: OCEAN_FLOOR_WG, then WORLD_SURFACE_WG (512). */
         public final int[] worldgen;
-        /** Region.primeHeightmaps, kept live by decoration (Region.HEIGHTMAPS * 256). */
         public final int[] heights;
-        /** The biome id at each column's top block after carving (x * 16 + z). */
         public final byte[] surfaceBiomes;
-        /** The chunk's stored (3D, quart) biomes, BiomeSource.fillChunk's layout. */
         public final byte[] quarts;
-        /** Ticks and post-processing marks decoration left in this chunk ({@link Marks}). */
         final Marks marks = new Marks();
-        /**
-         * Once finished: every position 1.18.2 updates when the chunk starts ticking ({@link Marks} entries), the
-         * decoration's marks and the aquifer fluids' ({@link FluidMarks}).
-         */
         public int[] updates = new int[0];
         boolean decorated;
         boolean finished;
-        /**
-         * The {@link LateCarver} has had its turn (or this chunk is one it never gets: restored from the store, which
-         * only ever holds chunks that went through {@link #filled}, or an old chunk of an upgraded world).
-         */
         boolean lateCarved;
-        /**
-         * With {@link #setWorkerCarvers}' check on: the blocks before a worker's late carve, for the server thread to
-         * carve again and compare ({@link #filled}); null otherwise.
-         */
         char[] preCarve;
-        /** Bumped by every decoration that writes into this chunk; {@code saved} is its value at the last store write. */
         int changes;
         int saved;
-        /** The number of the last journal record that changed this chunk ({@link Log}); 0 for none. */
         long lsn;
-        /** The structure pieces' terrain adaptation for the fill, or null. */
         Beardifier beard;
-        /** In an upgraded world: how this chunk is an old one or next to old ones ({@link Upgrade}), or null. */
         public Upgrade upgrade;
         final Task task;
 
@@ -116,7 +53,6 @@ public final class Pipeline {
             this.task = new Task(this, owner);
         }
 
-        /** The code at chunk-local x, z and block y. */
         public int get(int x, int y, int z) {
             int i = (x * 16 + z) * HEIGHT + y - MIN_Y;
             char[] b = blocks;
@@ -124,16 +60,9 @@ public final class Pipeline {
         }
     }
 
-    /**
-     * A chunk's blocks packed per 16-high section, as 1.18's paletted containers keep them: one code for a section of
-     * one block (most of them: the air above the surface, the deepslate below the caves), else the section's palette
-     * and an index of ceil(log2 n) bits per block, entries not straddling longs. 14 to 19 KB a chunk against the
-     * array's 192 KB. Lossless: unpacking gives back the same array.
-     */
     static final class Packed {
         static final int SECTIONS = HEIGHT / 16;
         final char[][] palettes = new char[SECTIONS][];
-        /** Per section: null for one code, else the indexes (entry i = column * 16 + y within the section). */
         final long[][] data = new long[SECTIONS][];
         final byte[] bits = new byte[SECTIONS];
 
@@ -152,9 +81,6 @@ public final class Pipeline {
             return palette[(int) (d[e / per] >>> (e % per * b) & ((1L << b) - 1))];
         }
 
-        /**
-         * Packs blocks. slots: a scratch table of 65536 zeros (left zeroed), the asking thread's.
-         */
         static Packed pack(char[] blocks, int[] slots, char[] scratch) {
             Packed p = new Packed();
             for (int s = 0; s < SECTIONS; s++) {
@@ -226,62 +152,28 @@ public final class Pipeline {
         }
     }
 
-    /** The structure pieces near a chunk, as a beardifier for its fill. */
     public interface BeardSource {
-        /** Beardifier.forChunk for chunk cx, cz, or null for none. Called on the asking thread. */
         Beardifier forChunk(int cx, int cz);
     }
 
-    /**
-     * Where held chunks go when they are dropped or the world is saved, so that nothing decoration wrote is lost.
-     * Called on the asking thread; {@link #save} may hand the bytes to a writer thread, as long as a later
-     * {@link #load} of the same chunk sees them.
-     */
     public interface Store {
-        /** What {@link #save} kept for this chunk ({@link Pipeline#decode} reads it), or null. */
         byte[] load(int cx, int cz);
 
         void save(int cx, int cz, byte[] data);
 
-        /**
-         * The chunk settled and is dropped: nothing reads it again once the game has it on disk. hasEntry: this store
-         * holds an entry for it (to forget once the game has the chunk); unsaved: decoration changed it since that
-         * entry (or it has none), so until the game has the chunk on disk only the journal records since the last
-         * world save can give it back.
-         */
         void released(int cx, int cz, boolean hasEntry, boolean unsaved);
 
-        /**
-         * Whether the world already holds this chunk as finished (a chunk the generator made in an earlier run): it
-         * was decorated then, and is never decorated again.
-         */
         boolean finished(int cx, int cz);
     }
 
-    /**
-     * Where the journal records go ({@link Journal}). Called on the asking thread, inside {@link #finish}, before the
-     * chunk is handed back; the record may be written later, as long as nothing that depends on it (the game's
-     * write of the chunk, a store entry carrying its number) reaches the disk first.
-     */
     public interface Log {
-        /** The record's first size ints; they may be changed once this returns. */
         void append(int[] record, int size);
     }
 
-    /**
-     * An upgraded world (a 0-255 world given y -64..319, as 1.18 upgraded old worlds): which chunks are old ones and
-     * which are near them. Called on the asking thread, when a chunk is first held.
-     */
     public interface Upgrades {
-        /**
-         * The chunk's {@link Upgrade}, or null for a chunk that is neither old (still to upgrade) nor within 7 chunks
-         * of an old one. blocks: false for a chunk restored from the store (filled already), which needs only to know
-         * whether it is upgrading.
-         */
         Upgrade forChunk(int cx, int cz, boolean blocks);
     }
 
-    /** The fill of one Proto, queued on the pool or run by the asking thread if no worker has started it. */
     static final class Task implements Runnable, Comparable<Task> {
         static final int QUEUED = 0;
         static final int RUNNING = 1;
@@ -323,7 +215,6 @@ public final class Pipeline {
         }
     }
 
-    /** One thread's terrain objects (every core class but OverworldNoise and Climate keeps per-thread caches). */
     final class Kit {
         final ColumnCache columns = new ColumnCache(noise);
         final BiomeSource biomes = new BiomeSource(noise, columns, climate);
@@ -361,15 +252,9 @@ public final class Pipeline {
             filled.incrementAndGet();
         }
 
-        /** This worker's {@link LateCarver} (from {@link #setWorkerCarvers}), or null once there was none to take. */
         private LateCarver workerCarver;
         private boolean noWorkerCarver;
 
-        /**
-         * The {@link LateCarver}'s turn on a worker, right after the fill, as {@link #filled} would give it on the
-         * server thread: the same blocks, the same carver (this worker's own copy). A carver that throws leaves the
-         * blocks as they were and the chunk to the server thread.
-         */
         private void workerCarve(Proto p) {
             if (workerCarver == null) {
                 if (noWorkerCarver) {
@@ -401,7 +286,6 @@ public final class Pipeline {
             workerCarveNanos.addAndGet(System.nanoTime() - w);
         }
 
-        /** The heightmaps and surface biomes from the chunk's blocks as they are now (after carving, before features). */
         void heights(Proto p) {
             Region.worldgenHeights(p.blocks, p.worldgen);
             Region.primeHeightmaps(p.blocks, p.heights);
@@ -413,12 +297,6 @@ public final class Pipeline {
             }
         }
 
-        /**
-         * produce in an upgraded world, in 1.18's status order: the biomes (blended, and for an old chunk the
-         * retrogen's: its old biome but for lush and dripstone caves below 0), then the noise (blended), then for an
-         * old chunk its old blocks from y 0 up and the bedrock rules, then the surface and the carvers (an old
-         * chunk's only below y 0). Every column value is the blended one meanwhile.
-         */
         void produceUpgrade(Proto p, Upgrade up) {
             long t = System.nanoTime();
             if (up.upgrading || up.old != null) {
@@ -473,13 +351,10 @@ public final class Pipeline {
         }
     }
 
-    /** The upgraded world's chunks, or null for any other world. */
     private Upgrades upgrades;
-    /** Per chunk, the stored biomes of the held chunks that have an {@link Upgrade} (read by every BiomeSource). */
     private volatile java.util.Map<Long, byte[]> biomeOverrides;
     private final BiomeSource decoratorBiomes;
 
-    /** Marks the world as an upgraded one ({@link Upgrades}); before the first chunk is asked for. */
     public synchronized void setUpgrades(Upgrades upgrades) {
         this.upgrades = upgrades;
         java.util.Map<Long, byte[]> map = new java.util.concurrent.ConcurrentHashMap<>();
@@ -488,12 +363,10 @@ public final class Pipeline {
         this.decoratorBiomes.overrides = map;
     }
 
-    /** Whether this world is an upgraded one. */
     public synchronized boolean upgraded() {
         return upgrades != null;
     }
 
-    /** A held chunk is dropped: its biomes stop overriding. */
     private void forget(long k) {
         java.util.Map<Long, byte[]> overrides = biomeOverrides;
         if (overrides != null) {
@@ -513,47 +386,30 @@ public final class Pipeline {
     private final int[][] h25 = new int[Region.CHUNKS][];
     private final Marks[] m25 = new Marks[Region.CHUNKS];
     private final FluidMarks fluidMarks;
-    /** Held chunks, least recently used first. */
     private final LinkedHashMap<Long, Proto> held = new LinkedHashMap<>(1024, 0.75F, true);
     private final int cap;
-    /**
-     * Held chunks whose blocks went unused for {@code idle} steps of {@code sequence} (one per finish and per
-     * prefetch) are packed ({@link Packed}): the frontier around the explored area, which waits until the player
-     * comes that way. The chunks decoration keeps coming back to stay unpacked. How soon that is depends on the view
-     * distance (one lap of the spawn square's spiral, one row as the player walks), so the window learns it: a chunk
-     * unpacked again within 8 windows of its last use widens it to that gap and a quarter, and it narrows by an
-     * eighth every 128 steps, never below IDLE_MIN (the spawn square's laps widen it to a lap; walking brings it back
-     * to about one row within a few rows).
-     */
     static final long IDLE_MIN = 64;
     static final long IDLE_MAX = 1 << 14;
     private long idle = IDLE_MIN;
     private long nextNarrow = 128;
-    /** {@link #packIdle} runs every this many steps of {@code sequence}. */
     private static final long PACK_EVERY = 16;
     private long nextPack = PACK_EVERY;
     private final int[] packSlots = new int[65536];
     private final char[] packScratch = new char[4096];
-    /** Chunks packed and unpacked, for the benchmark and the log. */
     public long packs;
     public long unpacks;
     public long packNanos;
-    /** Chunks dropped once settled: finished and decorated, as is everything within two of them. */
     private final LongSet gone = new LongSet();
     private long sequence;
     private BeardSource beards;
     private Store store;
     private Log log;
-    /** The number of the last journal record written. */
     private long lsn;
-    /** The record being built by {@link #finish}: ints, see {@link #journal}; the header first. */
     private int[] record = new int[4096];
     private int recordSize;
     private int recordDecorations;
-    /** The chunks the record being built changes. */
     private final List<Proto> touched = new ArrayList<>();
 
-    /** Counters for the benchmark and the log. */
     public final AtomicLong fillNanos = new AtomicLong();
     public final AtomicLong filled = new AtomicLong();
     public long decorateNanos;
@@ -563,35 +419,29 @@ public final class Pipeline {
     public long beardNanos;
     public long restored;
     public long stored;
-    /** Time spent handing journal records over ({@link Log}) on the asking thread, and how many. */
     public long journalNanos;
     public long journaled;
 
-    /**
-     * @param seed the world seed
-     * @param threads worker threads (0: fill on the asking thread only)
-     * @param cap how many chunks to hold at most (each about 200 KB)
-     */
     public Pipeline(long seed, int threads, int cap) {
         this(new OverworldNoise(seed), new Climate(), threads, cap);
     }
 
-    /** Which chunks get their surface trees ({@link Decorator.TreeGate}); asked on the thread that calls {@link #finish}. */
-    /** The feature rules' version ({@link Decorator#rules}); before the first chunk is asked for. */
     public void rules(int version) {
         decorator.rules(version);
+    }
+
+    public void structures(Decorator.StructureStep structures) {
+        decorator.structures(structures);
     }
 
     public void treeGate(Decorator.TreeGate gate) {
         decorator.treeGate(gate);
     }
 
-    /** A newer version's tree selectors ({@link Decorator#modernTrees}); before the first chunk is asked for. */
     public List<String> modernTrees(Map<String, Decorator.ModernTrees> selectors) {
         return decorator.modernTrees(selectors);
     }
 
-    /** Over a world's noise and climate, shared with its biome provider (both are read only). */
     public Pipeline(OverworldNoise noise, Climate climate, int threads, int cap) {
         this.noise = noise;
         this.climate = climate;
@@ -630,30 +480,18 @@ public final class Pipeline {
         return climate;
     }
 
-    /** The structure pieces' terrain adaptation for every chunk asked for from now on. */
     public synchronized void setBeards(BeardSource beards) {
         this.beards = beards;
     }
 
-    /**
-     * A carver from outside the core (another mod's, with Minecraft classes) that cuts a chunk after the core's own
-     * carvers and before any feature: 1.18's (and 1.12's) order, so no plant, tree or ore is placed over a hole it
-     * makes later. Runs on the asking thread, once per chunk, the first time the chunk is needed after its fill.
-     */
     public interface LateCarver {
-        /** Carves the chunk's blocks ({@link Proto#get}'s layout) in place; true if any block changed. */
         boolean carve(int cx, int cz, char[] blocks);
     }
 
     private LateCarver lateCarver;
     public long lateCarveNanos;
 
-    /**
-     * Copies of the {@link LateCarver} for the workers (Multi-Core's P4, experimental): each worker takes one, once,
-     * and carves its chunks right after their fill instead of the server thread carving them when first needed.
-     */
     public interface WorkerCarvers {
-        /** A carver for the calling worker alone, or null if there is none left (that worker leaves carving alone). */
         LateCarver forWorker();
     }
 
@@ -665,45 +503,34 @@ public final class Pipeline {
     public long verifiedCarves;
     public long carveMismatches;
 
-    /** Sets the workers' carvers; with {@code verify} the server thread carves each such chunk again and compares. */
     public synchronized void setWorkerCarvers(WorkerCarvers carvers, boolean verify) {
         this.verifyWorkerCarvers = verify;
         this.workerCarvers = carvers;
     }
 
-    /** Where the carve check's lines go (the mod's log, set with {@link #setWorkerCarvers}' caller). */
     public static volatile java.util.function.Consumer<String> carveReport = System.out::println;
 
-    /** The number of worker threads (0: everything on the asking thread). */
     public int workerThreads() {
         return pool == null ? 0 : pool.getMaximumPoolSize();
     }
 
-    /** Sets the {@link LateCarver}; before the first chunk is asked for (and before {@link #setStore}). */
     public synchronized void setLateCarver(LateCarver carver) {
         this.lateCarver = carver;
     }
 
-    /** Where dropped and saved chunks go (see the class comment). */
     public synchronized void setStore(Store store) {
         this.store = store;
     }
 
-    /**
-     * Journal every finish from now on ({@link Log}), numbering records after {@code last} (the highest record
-     * number a held chunk in the store or a journal record may carry).
-     */
     public synchronized void setLog(Log log, long last) {
         this.log = log;
         this.lsn = Math.max(this.lsn, last);
     }
 
-    /** The number of the last journal record written or replayed. */
     public synchronized long lsn() {
         return lsn;
     }
 
-    /** Stops the workers; queued fills are dropped. Call {@link #saveHeld} first to keep what decoration wrote. */
     public void shutdown() {
         if (pool != null) {
             pool.shutdownNow();
@@ -720,7 +547,6 @@ public final class Pipeline {
         return (long) cx << 32 | (cz & 0xFFFFFFFFL);
     }
 
-    /** The held chunk, queuing its fill (at this priority: lower first) if it is new. */
     private Proto proto(int cx, int cz, long priority) {
         long k = key(cx, cz);
         Proto p = held.get(k);
@@ -764,7 +590,6 @@ public final class Pipeline {
         return p;
     }
 
-    /** Waits for a chunk's fill, running it here if no worker has started it. */
     private Proto filled(Proto p) {
         Task t = p.task;
         if (t.state.get() != Task.DONE) {
@@ -812,7 +637,6 @@ public final class Pipeline {
         return p;
     }
 
-    /** A worker's late carve checked: the server thread's own carve of the same blocks must give the same blocks. */
     private void verifyCarve(Proto p) {
         char[] mine = p.preCarve;
         p.preCarve = null;
@@ -843,7 +667,6 @@ public final class Pipeline {
         }
     }
 
-    /** A filled chunk about to have its blocks read or written: unpacked, and marked used now. */
     private Proto use(Proto p) {
         long gap = sequence - p.lastUse;
         p.lastUse = sequence;
@@ -860,17 +683,10 @@ public final class Pipeline {
         return p;
     }
 
-    /** Game ticks without a chunk asked for after which every filled held chunk is packed. */
     static final int QUIET_TICKS = 100;
     private long tickSequence = -1;
     private int quietTicks;
 
-    /**
-     * Once per game tick (the server thread). The idle window counts chunks asked for, so with nothing generated
-     * (players standing still after the spawn area loaded) it never moves: after {@link #QUIET_TICKS} ticks without a
-     * chunk asked for, and every as many after, every filled held chunk is packed. Decoration unpacks the few it
-     * needs when generation resumes.
-     */
     public synchronized void tick() {
         if (sequence != tickSequence) {
             tickSequence = sequence;
@@ -882,7 +698,6 @@ public final class Pipeline {
         }
     }
 
-    /** Packs the filled held chunks whose blocks went unused for {@code idle} steps. */
     private void packIdle() {
         if (sequence < nextPack) {
             return;
@@ -895,7 +710,6 @@ public final class Pipeline {
         pack(sequence - idle);
     }
 
-    /** Packs the filled held chunks last used before that step. */
     private void pack(long before) {
         long t = System.nanoTime();
         for (Proto p : held.values()) {
@@ -908,10 +722,6 @@ public final class Pipeline {
         packNanos += System.nanoTime() - t;
     }
 
-    /**
-     * Queues the fills of the chunks within radius of cx, cz that are not held yet, nearest first, behind every
-     * fill already asked for by {@link #finish}.
-     */
     public synchronized void prefetch(int cx, int cz, int radius) {
         if (pool == null) {
             return;
@@ -929,9 +739,6 @@ public final class Pipeline {
         trim();
     }
 
-    /**
-     * The finished chunk cx, cz: the 3x3 around it decorated. The returned blocks stay valid until the next call.
-     */
     public synchronized Proto finish(int cx, int cz) {
         long base = (++sequence) << 16;
         recordSize = Journal.HEADER;
@@ -983,12 +790,10 @@ public final class Pipeline {
         return c;
     }
 
-    /** The aquifer's fluid-update flag (the openings 1.12's population makes are checked against it). */
     public FluidMarks fluidMarks() {
         return fluidMarks;
     }
 
-    /** The finished chunk's updates: decoration's marks, then the aquifer fluids' that can move. */
     private int[] updates(Proto c) {
         return fluidMarks.finish(c.blocks, blocksOf(c.cx, c.cz - 1), blocksOf(c.cx, c.cz + 1), blocksOf(c.cx - 1, c.cz),
                 blocksOf(c.cx + 1, c.cz), c.cx, c.cz, c.marks);
@@ -999,10 +804,6 @@ public final class Pipeline {
         return p != null && p.task.state.get() == Task.DONE && p.task.failure == null ? use(p).blocks : null;
     }
 
-    /**
-     * A chunk that is not held and settled already (dropped this run, or finished by an earlier run): it is never
-     * decorated or read again, so it need not be filled.
-     */
     private boolean settledAway(int cx, int cz) {
         long k = key(cx, cz);
         if (held.containsKey(k)) {
@@ -1079,12 +880,6 @@ public final class Pipeline {
         }
     }
 
-    /**
-     * Hands the record of this finish to the journal ({@link Log}; {@link Journal} packs and writes it): its number
-     * (two ints), the chunk finished, 1 if this finish finished it, glow lichen's direction order after it (six 3-bit
-     * directions), the number of decorations, then each decoration's center x, z, op count and ops
-     * ({@link Region#ops}). The chunks it changed carry its number.
-     */
     private void journal(Proto c, boolean newly) {
         long t = System.nanoTime();
         long n = ++lsn;
@@ -1109,15 +904,6 @@ public final class Pipeline {
         journaled++;
     }
 
-    /**
-     * After a crash: puts back the held chunks as the journal's records (oldest first, as {@link Journal#read}
-     * gives them) left them. Each record is applied to every chunk whose {@code lsn} (the store's entry, or 0 for a
-     * chunk the noise gives) is older, as {@link #finish} made it: its writes and marks in order through the same
-     * code, then the decorated and finished flags. Call before the first {@link #finish}; the chunks stay held (and
-     * changed) for the next {@link #saveHeld}.
-     *
-     * @return how many records changed at least one chunk
-     */
     public synchronized int replay(List<byte[]> records) {
         int applied = 0;
         int ahead = 0;
@@ -1197,7 +983,6 @@ public final class Pipeline {
         return applied;
     }
 
-    /** A chunk record n changes, filled; marked changed (and touched) if the record is newer than it. */
     private Proto replayed(int cx, int cz, long n, long base) {
         Proto p = filled(proto(cx, cz, base));
         if (p.lsn < n && !touched.contains(p)) {
@@ -1207,12 +992,6 @@ public final class Pipeline {
         return p;
     }
 
-    /**
-     * Drops the held chunks that settled and that the game has on disk ({@code durable}): after a {@link #replay},
-     * the chunks the records brought back that nothing reads again.
-     *
-     * @return how many were dropped
-     */
     public synchronized int dropSettled(java.util.function.BiPredicate<Integer, Integer> durable) {
         List<Proto> drop = new ArrayList<>();
         // A copy: settled() reads the held map, which is in access order.
@@ -1232,7 +1011,6 @@ public final class Pipeline {
         return drop.size();
     }
 
-    /** Drops the held chunks around cx, cz that nothing can read again. */
     private void release(int cx, int cz) {
         int r = Region.READ + 1;
         List<Long> drop = new ArrayList<>();
@@ -1254,7 +1032,6 @@ public final class Pipeline {
         }
     }
 
-    /** Whether every chunk within decoration's read distance of cx, cz is decorated (so none reads it again). */
     private boolean settled(int cx, int cz) {
         int r = Region.READ;
         for (int dx = -r; dx <= r; dx++) {
@@ -1269,7 +1046,6 @@ public final class Pipeline {
         return true;
     }
 
-    /** Above the cap, drops the least recently used chunks that no fill is running for (into the store, if any). */
     private void trim() {
         packIdle();
         if (held.size() <= cap) {
@@ -1294,12 +1070,6 @@ public final class Pipeline {
         }
     }
 
-    /**
-     * Writes every held chunk that decoration wrote into since it was last written to the store (chunks only
-     * filled come back the same from the noise). Call when the world is saved.
-     *
-     * @return how many chunks were written
-     */
     public synchronized int saveHeld() {
         if (store == null) {
             return 0;
@@ -1316,7 +1086,6 @@ public final class Pipeline {
         return n;
     }
 
-    /** How many chunks are held. */
     public synchronized int held() {
         return held.size();
     }
@@ -1324,14 +1093,9 @@ public final class Pipeline {
     // ---------------------------------------------------------------------------------------------
     // Saved chunks
 
-    /**
-     * 3: the number of the last journal record that changed the chunk (a long) follows the flags; 2: the decoration
-     * marks follow (a count, then the entries); 1: without them. All three are read.
-     */
     private static final int FORMAT = 3;
     private static final int FIXED = 4 * 4 + 1 + VOLUME * 2 + (512 + Region.HEIGHTMAPS * 256) * 4 + 256 + QUARTS;
 
-    /** A held chunk as bytes, for a {@link Store}. */
     public static byte[] encode(Proto p) {
         ByteBuffer b = ByteBuffer.allocate(FIXED + 8 + 4 + p.marks.size() * 4);
         b.putInt(FORMAT).putInt(p.cx).putInt(p.cz).putInt(Math.max(1, p.changes));
@@ -1349,7 +1113,6 @@ public final class Pipeline {
         return b.array();
     }
 
-    /** A chunk {@link #encode} wrote, filled and ready (null for bytes of another format). */
     public Proto decode(byte[] data) {
         ByteBuffer b = ByteBuffer.wrap(data);
         if (data.length < FIXED) {
@@ -1388,17 +1151,12 @@ public final class Pipeline {
         return p;
     }
 
-    /**
-     * The order MultifaceBlock.DIRECTIONS is in: the one piece of decoration state that is not a chunk's (every
-     * glow lichen spread in the JVM shuffles it). Saved beside the held chunks.
-     */
     public static int[] lichenOrder() {
         synchronized (LushCaves.DIRECTIONS) {
             return LushCaves.DIRECTIONS.clone();
         }
     }
 
-    /** Puts back an order {@link #lichenOrder} gave (a permutation of 0..5; anything else is ignored). */
     public static void setLichenOrder(int[] order) {
         if (order == null || order.length != 6) {
             return;

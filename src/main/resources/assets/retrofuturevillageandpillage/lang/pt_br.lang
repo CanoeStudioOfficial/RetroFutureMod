@@ -113,6 +113,9 @@ filled_map.explorer_jungle=Mapa de Exploração da Selva
 filled_map.trial_chambers=Mapa de Exploração do Desafio
 subtitles.retrofuturevillageandpillage.entity.ravager.attack=Devastador morde
 subtitles.retrofuturevillageandpillage.entity.ravager.celebrate=Devastador celebra
+subtitles.retrofuturevillageandpillage.entity.evoker.celebrate=Invocador celebra
+subtitles.retrofuturevillageandpillage.entity.vindicator.celebrate=Vindicador celebra
+subtitles.retrofuturevillageandpillage.entity.witch.celebrate=Bruxa celebra
 subtitles.retrofuturevillageandpillage.entity.ravager.death=Devastador morre
 subtitles.retrofuturevillageandpillage.entity.ravager.hurt=Devastador ferido
 subtitles.retrofuturevillageandpillage.entity.ravager.roar=Devastador ruge
@@ -222,6 +225,7 @@ subtitles.retrofuturevillageandpillage.entity.mooshroom.suspicious_milk=Mooshroo
 # --- bamboo ---
 tile.retrofuturevillageandpillage.bamboo.name=Bambu
 tile.retrofuturevillageandpillage.bamboo_sapling.name=Muda de Bambu
+tile.retrofuturevillageandpillage.potted_bamboo.name=Bambu Envasado
 tile.retrofuturevillageandpillage.scaffolding.name=Andaime
 entity.retrofuturevillageandpillage.panda.name=Panda
 subtitles.retrofuturevillageandpillage.entity.panda.ambient=Panda ofega

@@ -86,6 +86,7 @@ config.retrofuturetrickytrials.mounts.enabled.tooltip=The camel husk, the parche
 config.retrofuturetrickytrials.mounts.zombieHorses.tooltip=Zombie horses as in 1.21.11: 25 health, tamed by riding, red mushrooms tempt and heal them, they take a saddle and horse armor, burn in daylight without armor, and despawn while untamed.
 config.retrofuturetrickytrials.mounts.zombieHorseSpawn.tooltip=Zombie horses spawn in plains and savannas in the dark, each ridden by a zombie (with an iron spear when spears exist).
 config.retrofuturetrickytrials.mounts.parchedSpawn.tooltip=Parched spawn in deserts under the open sky, taking 50 of the 100 skeleton spawns there, as in 1.21.11.
+config.retrofuturetrickytrials.mounts.camelHuskSpawn.tooltip=One in ten husks that spawn in the wild rides a camel husk with an iron spear, a parched behind it, as in 1.21.11. Needs Trails & Tales Backport, which adds camels.
 config.retrofuturetrickytrials.mounts.netheriteHorseArmor.tooltip=Netherite horse armor: 19 armor, 3 toughness, knockback resistance; made from diamond horse armor at a smithing table when a netherite mod is installed.
 config.retrofuturetrickytrials.mounts.floatWhileRidden.tooltip=Horses, donkeys, mules and camels float up in deep water while ridden instead of sinking (1.21.11).
 config.retrofuturetrickytrials.mounts.mountedReach.tooltip=A zombie riding a mount reaches as far as its mount is wide, as in current versions.
@@ -951,19 +952,6 @@ subtitles.retrofuturetrickytrials.item.spear.use=Charges with Spear
 subtitles.retrofuturetrickytrials.item.spear_wood.attack=Spear jabs
 subtitles.retrofuturetrickytrials.item.spear_wood.hit=Spear hits
 subtitles.retrofuturetrickytrials.item.spear_wood.use=Charges with Spear
-# --- mounts ---
-config.retrofuturetrickytrials.mounts.floatWhileRidden=Mounts Float While Ridden
-config.retrofuturetrickytrials.mounts.mountedReach=Mounted Mob Reach
-config.retrofuturetrickytrials.mounts.netheriteHorseArmor=Netherite Horse Armor
-config.retrofuturetrickytrials.mounts.parchedSpawn=Spawn Parched in Deserts
-config.retrofuturetrickytrials.mounts.zombieHorseSpawn=Zombie Horses in the Wild
-config.retrofuturetrickytrials.mounts.zombieHorses=Zombie Horse Changes
-entity.retrofuturetrickytrials.parched.name=Parched
-item.retrofuturetrickytrials.netherite_horse_armor.name=Netherite Horse Armor
-subtitles.retrofuturetrickytrials.entity.parched.ambient=Parched crackles
-subtitles.retrofuturetrickytrials.entity.parched.death=Parched dies
-subtitles.retrofuturetrickytrials.entity.parched.hurt=Parched hurts
-
 # --- nautilus ---
 config.retrofuturetrickytrials.nautilus.chestLoot=Nautilus Armor in Ocean Chests
 config.retrofuturetrickytrials.nautilus.drownedRiders=Drowned Ride Zombie Nautiluses
@@ -1013,3 +1001,31 @@ subtitles.retrofuturetrickytrials.item.armor.equip_nautilus=Nautilus Armor equip
 subtitles.retrofuturetrickytrials.item.armor.unequip_nautilus=Nautilus Armor unequips
 subtitles.retrofuturetrickytrials.item.nautilus_saddle_equip=Saddle equips
 subtitles.retrofuturetrickytrials.item.nautilus_saddle_underwater_equip=Saddle equips
+
+# --- mounts ---
+config.retrofuturetrickytrials.mounts.camelHuskSpawn=Camel Husks in the Wild
+config.retrofuturetrickytrials.mounts.floatWhileRidden=Mounts Float While Ridden
+config.retrofuturetrickytrials.mounts.mountedReach=Mounted Mob Reach
+config.retrofuturetrickytrials.mounts.netheriteHorseArmor=Netherite Horse Armor
+config.retrofuturetrickytrials.mounts.parchedSpawn=Spawn Parched in Deserts
+config.retrofuturetrickytrials.mounts.zombieHorseSpawn=Zombie Horses in the Wild
+config.retrofuturetrickytrials.mounts.zombieHorses=Zombie Horse Changes
+entity.retrofuturetrickytrials.camel_husk.name=Camel Husk
+entity.retrofuturetrickytrials.parched.name=Parched
+item.retrofuturetrickytrials.netherite_horse_armor.name=Netherite Horse Armor
+subtitles.retrofuturetrickytrials.entity.camel_husk.ambient=Camel Husk grumphs
+subtitles.retrofuturetrickytrials.entity.camel_husk.dash=Camel Husk yeets
+subtitles.retrofuturetrickytrials.entity.camel_husk.dash_ready=Camel Husk recovers
+subtitles.retrofuturetrickytrials.entity.camel_husk.death=Camel Husk dies
+subtitles.retrofuturetrickytrials.entity.camel_husk.eat=Camel Husk eats
+subtitles.retrofuturetrickytrials.entity.camel_husk.hurt=Camel Husk hurts
+subtitles.retrofuturetrickytrials.entity.camel_husk.saddle=Saddle equips
+subtitles.retrofuturetrickytrials.entity.camel_husk.sit=Camel Husk sits down
+subtitles.retrofuturetrickytrials.entity.camel_husk.stand=Camel Husk stands up
+subtitles.retrofuturetrickytrials.entity.parched.ambient=Parched crackles
+subtitles.retrofuturetrickytrials.entity.parched.death=Parched dies
+subtitles.retrofuturetrickytrials.entity.parched.hurt=Parched hurts
+
+# --- sounds ---
+subtitles.retrofuturetrickytrials.entity.zombie_horse.angry=Zombie Horse neighs
+subtitles.retrofuturetrickytrials.item.lead.untied=Lead untied

@@ -845,7 +845,7 @@ retrofuturecore.general.structure.exportmodern.tooltip=结构方块保存结构�
 # --- end config tooltips ---
 chat.copy.click=单击复制到剪贴板
 item.minecraft.smithing_template.upgrade=已有升级：
-# 1.4.7: 1.13 pieces moved from RetroFuture Update Aquatic
+# 1.4.7: 1.13 pieces moved from Update Aquatic Backport
 debug.copy_location.help=F3 + C = 将位置复制为/tp命令，或长按10秒使游戏崩溃
 debug.copy_location.message=坐标已复制到剪贴板
 options.biomeBlendRadius=生物群系过渡距离
@@ -1664,11 +1664,11 @@ subtitles.retrofuturecore.entity.goat.ram_impact=山羊：冲撞
 subtitles.retrofuturecore.entity.goat.screaming.ambient=山羊：喊叫
 config.retrofuturecore.biomes.weights.tooltip=各 Backport 每个生物群系的生成频率，格式为 'modid:biome=数值'：1 为默认，2 加倍，0.5 减半，0 关闭。只有从现在起生成的区块会改变；已生成的区块保留原有生物群系。未安装模组的行不起作用；缺少的行为 1。Caves & Cliffs 的繁茂洞穴和溶洞只在默认及其他 1.12 世界类型中生效：Caves & Cliffs 世界（1.18 地形）按各自版本的气候放置每个生物群系，在那里只有 0 会改变 Game Drops 的硫磺洞穴和冰封洞穴。在 RetroFutureCore 1.6.0 之前，每个 Backport 都有自己的列表；Core 已将它们一次性并入此列表。Nether Update 的下界生物群系：1 与 1.16 中该种子的地图相同，更大会扩大，更小会缩小，0 会移除。
 
-# 1.6.0: 1.13 swimming as a shared rule (pose.Swimming), moved from RetroFuture Update Aquatic.
+# 1.6.0: 1.13 swimming as a shared rule (pose.Swimming), moved from Update Aquatic Backport.
 config.retrofuturecore.movement=移动
 retrofuturecore.general.movement.swimming=游泳
 config.retrofuturecore.movement.tooltip=玩家的移动方式与后续版本相同，用于没有自带此设置的移植模组的游戏。
-retrofuturecore.general.movement.swimming.tooltip=1.13的游泳：头部在水下时疾跑即可游泳。你会以0.6格高的姿态平躺，移动更快，朝视线方向前进，并能穿过一格高的空隙。安装了RetroFuture Update Aquatic时，改由它的swimming.enabled决定。在服务器上以服务器的设置为准。
+retrofuturecore.general.movement.swimming.tooltip=1.13的游泳：头部在水下时疾跑即可游泳。你会以0.6格高的姿态平躺，移动更快，朝视线方向前进，并能穿过一格高的空隙。安装了Update Aquatic Backport时，改由它的swimming.enabled决定。在服务器上以服务器的设置为准。
 tile.retrofuturecore.sea_pickle.name=海泡菜
 tile.retrofuturecore.test_block.name=测试方块
 tile.retrofuturecore.test_instance_block.name=测试实例方块

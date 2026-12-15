@@ -94,6 +94,10 @@ tile.retrofuturenetherupdate.warped_nylium.name=Химерний нілій
 tile.retrofuturenetherupdate.warped_planks.name=Химерні дошки
 tile.retrofuturenetherupdate.warped_pressure_plate.name=Химерна натискна плита
 tile.retrofuturenetherupdate.warped_roots.name=Химерне коріння
+tile.retrofuturenetherupdate.potted_crimson_fungus.name=Багряний гриб у горщику
+tile.retrofuturenetherupdate.potted_crimson_roots.name=Багряне коріння в горщику
+tile.retrofuturenetherupdate.potted_warped_fungus.name=Химерний гриб у горщику
+tile.retrofuturenetherupdate.potted_warped_roots.name=Химерне коріння в горщику
 tile.retrofuturenetherupdate.warped_sign.name=Химерна табличка
 tile.retrofuturenetherupdate.warped_slab.name=Химерна плита
 tile.retrofuturenetherupdate.warped_stairs.name=Химерні сходи
@@ -135,6 +139,8 @@ item.retrofuturenetherupdate.netherite_sword.name=Незеритовий меч
 subtitles.retrofuturenetherupdate.item.armor.equip_netherite=Незеритові обладунки бряжчать
 tile.retrofuturenetherupdate.ancient_debris.name=Стародавні залишки
 tile.retrofuturenetherupdate.netherite_block.name=Блок незериту
+entity.retrofuturenetherupdate.netherite_golem.name=Незеритовий голем
+entitytip.retrofuturenetherupdate.fireproof=Вогнестійкий
 
 # --- hoglin ---
 entity.retrofuturenetherupdate.hoglin.name=Гоґлін
@@ -433,7 +439,3 @@ config.retrofuturenetherupdate.compat.duplicates=Дублікати блоків
 config.retrofuturenetherupdate.compat.duplicates.tooltip=Коли інший установлений мод додає ті самі блоки й предмети з 1.16: OURS приховує блоки й предмети іншого мода, THEIRS приховує наші, BOTH нічого не приховує. Генеруються лише видимі стародавні залишки.
 config.retrofuturenetherupdate.compat.convertRemoved=Перетворювати після видалення
 config.retrofuturenetherupdate.compat.convertRemoved.tooltip=Перетворює блоки та предмети, що залишилися від іншого мода, який їх додавав, коли цей мод видалено зі світу.
-entity.retrofuturenetherupdate.netherite_golem.name=���֧٧֧�ڧ��ӧڧ� �ԧ�ݧ֧�
-entitytip.retrofuturenetherupdate.fireproof=����ԧߧ֧��?�ۧܧڧ�
-entity.retrofuturenetherupdate.netherite_golem.name=Незеритовий голем
-entitytip.retrofuturenetherupdate.fireproof=Вогнестійкий

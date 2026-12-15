@@ -1,6 +1,7 @@
 package com.canoestudio.retrofuturetrickytrials.mace.client;
 
 import com.canoestudio.retrofuturetrickytrials.RetroFutureTrickyTrials;
+import com.canoestudio.retrofuturetrickytrials.client.PackOverrides;
 import com.canoestudio.retrofuturetrickytrials.mace.MaceContent;
 
 import net.minecraft.block.state.IBlockState;
@@ -39,6 +40,9 @@ public final class MaceClient {
     public void bakeModels(ModelBakeEvent event) {
         ModelResourceLocation key = new ModelResourceLocation(RetroFutureTrickyTrials.MOD_ID + ":mace", "inventory");
         IBakedModel mace = event.getModelRegistry().getObject(key);
+        if (PackOverrides.replaced("models/item/mace.json") || PackOverrides.replaced("models/item/handheld_mace.json")) {
+            return;
+        }
         if (mace != null) {
             event.getModelRegistry().putObject(key, new AsTool(mace));
         }

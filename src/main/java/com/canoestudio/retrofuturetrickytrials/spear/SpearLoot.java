@@ -101,8 +101,15 @@ public final class SpearLoot {
     private static LootPool poolWith(LootTable table, String entry) {
         for (String name : POOLS) {
             LootPool pool = table.getPool(name);
-            if (pool != null && pool.getEntry(entry) != null) {
+            // An entry is named by its item, with or without "minecraft:" (Nether Update's bastion writes it bare).
+            if (pool != null && (pool.getEntry(entry) != null || pool.getEntry(entry.substring(entry.indexOf(':') + 1)) != null)) {
                 return pool;
+            }
+            // Village & Pillage numbers its entries: "minecraft:iron_sword#6".
+            for (int i = 0; pool != null && i < 64; i++) {
+                if (pool.getEntry(entry + "#" + i) != null) {
+                    return pool;
+                }
             }
         }
         return null;

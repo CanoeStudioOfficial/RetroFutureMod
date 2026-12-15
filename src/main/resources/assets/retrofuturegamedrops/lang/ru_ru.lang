@@ -20,7 +20,7 @@ config.retrofuturegamedrops.softBlocks.tooltip=Ступени и плиты из
 config.retrofuturegamedrops.softBlocks.enabled.tooltip=При выключенной настройке ничего не регистрируется, а мир, в котором они есть, их теряет.
 config.retrofuturegamedrops.camps.tooltip=Заброшенные лагеря и карты исследователя.
 config.retrofuturegamedrops.camps.enabled.tooltip=Заброшенные лагеря появляются в новых чанках.
-config.retrofuturegamedrops.lookAndFeel.tooltip=Меню и экраны 26.x. На странице Look & Feel в Backport Core те же переключатели.
+config.retrofuturegamedrops.lookAndFeel.tooltip=Меню и экраны 26.x. На странице Look & Feel в RetroFutureCore те же переключатели.
 config.retrofuturegamedrops.lookAndFeel.enabled.tooltip=Выключено: мод не добавляет меню и экраны 26.x, и остаются те, что из более старого бэкпорта.
 config.retrofuturegamedrops.lookAndFeel.panorama.tooltip=Панорама титульного экрана 26.3: пятнистый лес с заброшенным лагерем.
 config.retrofuturegamedrops.lookAndFeel.splashes.tooltip=Изменения текстов заставки с 26.1 по 26.3.
@@ -573,3 +573,6 @@ config.retrofuturegamedrops.changes.frostedIceVibrations=Вибрации тал
 config.retrofuturegamedrops.changes.snowballKnockback=Отбрасывание снежками
 config.retrofuturegamedrops.changes.steeringBoost=Ускорение верхом
 config.retrofuturegamedrops.changes.dragonPerchThrown=Сидящий дракон не замечает брошенного
+
+# --- sounds ---
+subtitles.retrofuturegamedrops.item.dye.use=Краситель нанесён

@@ -7,9 +7,15 @@ public final class DoubleNoise {
     private final OctaveNoise second;
     private final double valueFactor;
     private final double maxValue;
+    FloatNoise floats;
 
     public DoubleNoise(Xoroshiro random, int firstOctave, double... amplitudes) {
         this(OctaveNoise.create(random, firstOctave, amplitudes), OctaveNoise.create(random, firstOctave, amplitudes), amplitudes);
+    }
+
+    DoubleNoise withFloats(int firstOctave, double[] amplitudes) {
+        floats = FloatNoise.normal(first, second, firstOctave, amplitudes);
+        return this;
     }
 
     public DoubleNoise(LegacyRandom random, int firstOctave, double... amplitudes) {

@@ -1,0 +1,6 @@
+{
+  "parent": "retrofuturenetherupdate:block/flower_pot_cross",
+  "textures": {
+    "plant": "retrofuturenetherupdate:block/warped_fungus"
+  }
+}

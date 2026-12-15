@@ -470,7 +470,7 @@ config.retrofuturetrailsandtales.mechanics.barrierParticles.tooltip=1.20.2: バ�
 config.retrofuturetrailsandtales.mechanics.witherColor.tooltip=1.20: 衰弱のパーティクルが1.20のより明るい灰褐色になります。
 config.retrofuturetrailsandtales.mechanics.bugFixes.tooltip=1.20.xのバグ修正: 落下する金床がアイテムや経験値オーブを壊さなくなります。飼いならされたオオカミは飼い主が叩いた防具立てを攻撃しません。防具立ては水中で泡を出しません。スライムのスポナーはスライムチャンクの外でも機能します。コーラスフルーツの音は着地した場所で鳴ります。シュルカーボックスは開閉時にオブザーバーを反応させます。手に持ったバリアブロックのパーティクルはパーティクル「最少」でも表示されます。濡れたオオカミは光でさらに暗く描かれません。矢、投げたアイテム、火の玉はポータルを通っても持ち主を保ちます。
 config.retrofuturetrailsandtales.lookAndFeel.tooltip=1.20 の見た目：サクラの林のパノラマ、タイトルロゴ、スプラッシュテキスト、メニューの音楽など。
-config.retrofuturetrailsandtales.lookAndFeel.enabled.tooltip=Backport Core による 1.20 のタイトル画面、スプラッシュテキスト、メニューの音楽、設定、ロード画面。
+config.retrofuturetrailsandtales.lookAndFeel.enabled.tooltip=RetroFutureCore による 1.20 のタイトル画面、スプラッシュテキスト、メニューの音楽、設定、ロード画面。
 config.retrofuturetrailsandtales.lookAndFeel.gameMusic.tooltip=1.20 では、すべてのオーバーワールドのバイオームで流れる音楽に A Familiar Room が加わります。
 config.retrofuturetrailsandtales.lookAndFeel.biomeMusic.tooltip=1.20 のバイオームの音楽：ジャングル、砂漠、荒野、森林、マツとトウヒの原生林、サクラの林で Bromeliad、Crescent Dunes、Echo in the Wind と従来の曲が流れ、Caves & Cliffs の 1.18 バイオームでは 1.20 の曲のリストが使われます。
 # --- end config tooltips ---

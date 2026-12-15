@@ -845,7 +845,7 @@ retrofuturecore.general.structure.exportmodern.tooltip=Gdy blok struktury zapisu
 # --- end config tooltips ---
 chat.copy.click=Kliknij, aby skopiować do schowka
 item.minecraft.smithing_template.upgrade=Ulepszenie: 
-# 1.4.7: 1.13 pieces moved from RetroFuture Update Aquatic
+# 1.4.7: 1.13 pieces moved from Update Aquatic Backport
 debug.copy_location.help=F3 + C = Kopiowanie lokalizacji jako polecenia /tp; lub przytrzymaj F3 + C przez 10 sekund, aby spowodować awarię gry
 debug.copy_location.message=Skopiowano położenie do schowka
 options.biomeBlendRadius=Przenikanie biomów
@@ -1664,11 +1664,11 @@ subtitles.retrofuturecore.entity.goat.ram_impact=Koza bodzie
 subtitles.retrofuturecore.entity.goat.screaming.ambient=Koza ryczy
 config.retrofuturecore.biomes.weights.tooltip=Jak często generuje się każdy biom backportów, jako 'modid:biome=liczba': 1 to domyślnie, 2 podwaja, 0.5 zmniejsza o połowę, 0 wyłącza. Zmieniają się tylko chunki generowane od teraz; już wygenerowane chunki zachowują swoje biomy. Wiersz dla niezainstalowanego moda nic nie robi; brakujący wiersz to 1. Bujne jaskinie i jaskinie naciekowe z Caves & Cliffs liczą się tylko w typie świata Domyślny i innych typach z 1.12: światy Caves & Cliffs (teren z 1.18) umieszczają każdy biom według klimatu jego wersji, gdzie tylko 0 zmienia jaskinie siarkowe i lodowe z Game Drops. Do RetroFutureCore 1.6.0 każdy backport miał własną listę; Core jednorazowo przeniósł je do tej. Biomy Netheru z Nether Update: 1 to mapa z 1.16 dla ziarna, więcej powiększa biom, mniej go zmniejsza, 0 go usuwa.
 
-# 1.6.0: 1.13 swimming as a shared rule (pose.Swimming), moved from RetroFuture Update Aquatic.
+# 1.6.0: 1.13 swimming as a shared rule (pose.Swimming), moved from Update Aquatic Backport.
 config.retrofuturecore.movement=Ruch
 retrofuturecore.general.movement.swimming=Pływanie
 config.retrofuturecore.movement.tooltip=Jak poruszają się gracze, tak jak w późniejszych wersjach, w grach bez backportu z własnym ustawieniem.
-retrofuturecore.general.movement.swimming.tooltip=Pływanie z 1.13: biegnij z głową pod wodą, aby płynąć. Kładziesz się płasko w kształcie o wysokości 0.6 bloku, poruszasz się szybciej, płyniesz tam, gdzie patrzysz, i mieścisz się w szczelinach o wysokości jednego bloku. Gdy zainstalowany jest RetroFuture Update Aquatic, decyduje jego swimming.enabled. Na serwerze liczy się ustawienie serwera.
+retrofuturecore.general.movement.swimming.tooltip=Pływanie z 1.13: biegnij z głową pod wodą, aby płynąć. Kładziesz się płasko w kształcie o wysokości 0.6 bloku, poruszasz się szybciej, płyniesz tam, gdzie patrzysz, i mieścisz się w szczelinach o wysokości jednego bloku. Gdy zainstalowany jest Update Aquatic Backport, decyduje jego swimming.enabled. Na serwerze liczy się ustawienie serwera.
 tile.retrofuturecore.sea_pickle.name=Iskrzyłuda
 tile.retrofuturecore.test_block.name=Blok testowy
 tile.retrofuturecore.test_instance_block.name=Blok instancji testowej

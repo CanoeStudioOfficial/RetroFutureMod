@@ -73,7 +73,7 @@ public final class BiomeSource {
         out[Climate.HUMIDITY] = climates[at + 1];
         out[Climate.CONTINENTALNESS] = climates[at + 2];
         out[Climate.EROSION] = climates[at + 3];
-        out[Climate.DEPTH] = Climate.quantize((float) OverworldNoise.depth(qy << 2, offsets[slot]));
+        out[Climate.DEPTH] = Climate.quantize((float) noise.depthAt(qy << 2, offsets[slot]));
         out[Climate.WEIRDNESS] = climates[at + 4];
         out[Climate.OFFSET] = 0L;
     }
@@ -86,7 +86,7 @@ public final class BiomeSource {
             }
         }
         int slot = slot(qx, qz);
-        long depth = Climate.quantize((float) OverworldNoise.depth(qy << 2, offsets[slot]));
+        long depth = Climate.quantize((float) noise.depthAt(qy << 2, offsets[slot]));
         return climate.biome(cached[slot], depth);
     }
 
@@ -110,7 +110,7 @@ public final class BiomeSource {
         int at = slot * QUARTS_Y + y;
         int b = stored[at];
         if (b < 0) {
-            long depth = Climate.quantize((float) OverworldNoise.depth((y + MIN_QUART_Y) << 2, offsets[slot]));
+            long depth = Climate.quantize((float) noise.depthAt((y + MIN_QUART_Y) << 2, offsets[slot]));
             b = climate.biome(cached[slot], depth);
             stored[at] = (byte) b;
         }
@@ -135,7 +135,7 @@ public final class BiomeSource {
                 for (int qy = 0; qy < QUARTS_Y; qy++) {
                     int b = stored[from + qy];
                     if (b < 0) {
-                        long depth = Climate.quantize((float) OverworldNoise.depth((qy + MIN_QUART_Y) << 2, offset));
+                        long depth = Climate.quantize((float) noise.depthAt((qy + MIN_QUART_Y) << 2, offset));
                         b = climate.biome(col, depth);
                         stored[from + qy] = (byte) b;
                     }

@@ -7,7 +7,10 @@ import org.apache.logging.log4j.Logger;
 import org.objectweb.asm.Opcodes;
 import org.objectweb.asm.tree.AbstractInsnNode;
 import org.objectweb.asm.tree.ClassNode;
+import org.objectweb.asm.tree.FrameNode;
 import org.objectweb.asm.tree.InsnList;
+import org.objectweb.asm.tree.JumpInsnNode;
+import org.objectweb.asm.tree.LabelNode;
 import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
 import org.objectweb.asm.tree.VarInsnNode;
@@ -22,22 +25,25 @@ import static com.canoestudio.retrofuturelushcave.height.asm.Asm.*;
 
 public final class ChangesTransformer implements IClassTransformer {
 
-    static final Logger LOG = LogManager.getLogger("Caves & Cliffs Backport Core");
+    static final Logger LOG = LogManager.getLogger("Caves & Cliffs RetroFutureCore");
 
     static final String HOOKS = "com/canoestudio/retrofuturelushcave/changes/ChangesHooks";
     static final String CLIENT_HOOKS = "com/canoestudio/retrofuturelushcave/changes/client/ChangesClientHooks";
+
+    static final String LAVA_CHAIN = "com/canoestudio/retrofuturelushcave/changes/LavaChain";
 
     static final String CART = "net.minecraft.entity.item.EntityMinecart";
     static final String ITEM = "net.minecraft.entity.item.EntityItem";
     static final String MYCELIUM = "net.minecraft.block.BlockMycelium";
     static final String NET = "net.minecraft.network.NetHandlerPlayServer";
     static final String LIVING = "net.minecraft.entity.EntityLiving";
+    static final String LIQUID = "net.minecraft.block.BlockLiquid";
     static final String GUI = "net.minecraftforge.client.GuiIngameForge";
     static final String PLAYER_SP = "net.minecraft.client.entity.EntityPlayerSP";
     static final String BIPED = "net.minecraft.client.model.ModelBiped";
     static final String SPYGLASS_POSE = "com/canoestudio/retrofuturelushcave/amethyst/client/SpyglassPose";
 
-    public static final String[] COMMON = {CART, ITEM, MYCELIUM, NET, LIVING};
+    public static final String[] COMMON = {CART, ITEM, MYCELIUM, NET, LIVING, LIQUID};
     public static final String[] CLIENT = {GUI, PLAYER_SP, BIPED};
 
     public static final Map<String, Boolean> APPLIED = new ConcurrentHashMap<String, Boolean>();
@@ -78,6 +84,9 @@ public final class ChangesTransformer implements IClassTransformer {
         }
         if (LIVING.equals(target)) {
             return living(bytes);
+        }
+        if (LIQUID.equals(target)) {
+            return liquid(bytes);
         }
         if (GUI.equals(target)) {
             return gui(bytes);
@@ -198,6 +207,28 @@ public final class ChangesTransformer implements IClassTransformer {
         }
         m.instructions.insert(equip.get(0), list(new VarInsnNode(Opcodes.ALOAD, 0), new VarInsnNode(Opcodes.ALOAD, 1),
                 hook("mayPickUp", "(ZLnet/minecraft/entity/EntityLiving;Lnet/minecraft/entity/item/EntityItem;)Z")));
+        return AsmUtil.write(node);
+    }
+
+    private static byte[] liquid(byte[] bytes) {
+        ClassNode node = AsmUtil.read(bytes);
+        String args = "Lnet/minecraft/world/World;Lnet/minecraft/util/math/BlockPos;Lnet/minecraft/block/state/IBlockState;)";
+        MethodNode m = method(node, "checkForMixing", "func_176365_e", "(" + args + "Z");
+        boolean ok = m != null;
+        for (AbstractInsnNode n = ok ? m.instructions.getFirst() : null; n != null && n.getOpcode() < 0; n = n.getNext()) {
+            ok &= !(n instanceof FrameNode);
+        }
+        if (!ok) {
+            LOG.warn("Other Changes: BlockLiquid.checkForMixing is not of the expected shape; patch skipped, 1.12.2's behavior kept.");
+            return null;
+        }
+        LabelNode body = new LabelNode();
+        m.instructions.insert(list(new VarInsnNode(Opcodes.ALOAD, 0), new VarInsnNode(Opcodes.ALOAD, 1),
+                new VarInsnNode(Opcodes.ALOAD, 2), new VarInsnNode(Opcodes.ALOAD, 3),
+                new MethodInsnNode(Opcodes.INVOKESTATIC, LAVA_CHAIN, "step", "(Lnet/minecraft/block/BlockLiquid;" + args + "I", false),
+                insn(Opcodes.DUP), new JumpInsnNode(Opcodes.IFLT, body), insn(Opcodes.IRETURN),
+                body, new FrameNode(Opcodes.F_SAME1, 0, null, 1, new Object[] {Opcodes.INTEGER}), insn(Opcodes.POP)));
+        m.maxStack = Math.max(m.maxStack, 4);
         return AsmUtil.write(node);
     }
 

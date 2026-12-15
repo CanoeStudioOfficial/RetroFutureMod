@@ -113,6 +113,9 @@ filled_map.explorer_jungle=叢林探險家地圖
 filled_map.trial_chambers=試煉探險家地圖
 subtitles.retrofuturevillageandpillage.entity.ravager.attack=劫毀獸啃咬
 subtitles.retrofuturevillageandpillage.entity.ravager.celebrate=劫毀獸歡呼
+subtitles.retrofuturevillageandpillage.entity.evoker.celebrate=喚魔者歡呼
+subtitles.retrofuturevillageandpillage.entity.vindicator.celebrate=衛道士歡呼
+subtitles.retrofuturevillageandpillage.entity.witch.celebrate=女巫歡呼
 subtitles.retrofuturevillageandpillage.entity.ravager.death=劫毀獸死亡
 subtitles.retrofuturevillageandpillage.entity.ravager.hurt=劫毀獸受傷
 subtitles.retrofuturevillageandpillage.entity.ravager.roar=劫毀獸咆哮聲
@@ -222,6 +225,7 @@ subtitles.retrofuturevillageandpillage.entity.mooshroom.suspicious_milk=哞菇�
 # --- bamboo ---
 tile.retrofuturevillageandpillage.bamboo.name=竹子
 tile.retrofuturevillageandpillage.bamboo_sapling.name=竹筍
+tile.retrofuturevillageandpillage.potted_bamboo.name=竹子盆栽
 tile.retrofuturevillageandpillage.scaffolding.name=鷹架
 entity.retrofuturevillageandpillage.panda.name=貓熊
 subtitles.retrofuturevillageandpillage.entity.panda.ambient=貓熊喘氣

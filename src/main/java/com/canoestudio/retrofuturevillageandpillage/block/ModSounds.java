@@ -106,6 +106,10 @@ public final class ModSounds {
 
     public static SoundEvent netherWartBreak;
 
+    public static SoundEvent evokerCelebrate;
+    public static SoundEvent vindicatorCelebrate;
+    public static SoundEvent witchCelebrate;
+
     private ModSounds() {
     }
 
@@ -133,6 +137,9 @@ public final class ModSounds {
         ravagerRoar = create(event, "entity.ravager.roar");
         ravagerStunned = create(event, "entity.ravager.stunned");
         ravagerCelebrate = create(event, "entity.ravager.celebrate");
+        evokerCelebrate = create(event, "entity.evoker.celebrate");
+        vindicatorCelebrate = create(event, "entity.vindicator.celebrate");
+        witchCelebrate = create(event, "entity.witch.celebrate");
         crossbowShoot = create(event, "item.crossbow.shoot");
         barrelOpen = create(event, "block.barrel.open");
         barrelClose = create(event, "block.barrel.close");

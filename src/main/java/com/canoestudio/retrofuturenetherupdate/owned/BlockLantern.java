@@ -17,7 +17,7 @@ import net.minecraft.world.World;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
-public class BlockLantern extends Block {
+public class BlockLantern extends Block implements com.canoestudio.retrofuturecore.waterlog.Waterloggable {
 
     public static final PropertyBool HANGING = PropertyBool.create("hanging");
 

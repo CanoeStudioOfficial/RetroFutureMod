@@ -67,7 +67,7 @@ public final class CopperGearBlocks {
     // ---------------------------------------------------------------------------------------------
     // Bars
 
-    public static final class Bars extends BlockPane {
+    public static final class Bars extends BlockPane implements com.canoestudio.retrofuturecore.waterlog.Waterloggable {
         public Bars(SoundType sound, boolean ages) {
             super(Material.IRON, true);
             setHardness(5.0F);
@@ -94,7 +94,7 @@ public final class CopperGearBlocks {
     // ---------------------------------------------------------------------------------------------
     // Chain
 
-    public static final class Chain extends Block {
+    public static final class Chain extends Block implements com.canoestudio.retrofuturecore.waterlog.Waterloggable {
         public static final PropertyEnum<EnumFacing.Axis> AXIS = PropertyEnum.create("axis", EnumFacing.Axis.class);
         private static final AxisAlignedBB Y = new AxisAlignedBB(6.5D / 16, 0.0D, 6.5D / 16, 9.5D / 16, 1.0D, 9.5D / 16);
         private static final AxisAlignedBB Z = new AxisAlignedBB(6.5D / 16, 6.5D / 16, 0.0D, 9.5D / 16, 9.5D / 16, 1.0D);
@@ -185,7 +185,7 @@ public final class CopperGearBlocks {
     // ---------------------------------------------------------------------------------------------
     // Lantern
 
-    public static final class Lantern extends Block {
+    public static final class Lantern extends Block implements com.canoestudio.retrofuturecore.waterlog.Waterloggable {
         public static final PropertyBool HANGING = PropertyBool.create("hanging");
         private static final AxisAlignedBB STANDING = new AxisAlignedBB(5.0D / 16, 0.0D, 5.0D / 16, 11.0D / 16, 9.0D / 16, 11.0D / 16);
         private static final AxisAlignedBB HUNG = new AxisAlignedBB(5.0D / 16, 1.0D / 16, 5.0D / 16, 11.0D / 16, 10.0D / 16, 11.0D / 16);

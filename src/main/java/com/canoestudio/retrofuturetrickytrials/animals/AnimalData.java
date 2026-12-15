@@ -21,6 +21,9 @@ public final class AnimalData {
     public static Capability<AnimalData> CAP = null;
 
     FarmVariant variant = FarmVariant.TEMPERATE;
+    @Nullable
+    String packId;
+    String missing;
     WolfVoice voice = WolfVoice.CLASSIC;
 
     static void register() {

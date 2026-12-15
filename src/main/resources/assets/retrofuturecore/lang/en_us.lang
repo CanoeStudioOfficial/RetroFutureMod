@@ -802,7 +802,7 @@ jigsaw_block.levels=Levels: %s
 jigsaw_block.keep_jigsaws=Keep Jigsaws
 jigsaw_block.generate=Generate
 
-# 1.13: the debug stick (item.DebugStick, Core 1.5.1; RetroFuture Update Aquatic before).
+# 1.13: the debug stick (item.DebugStick, Core 1.5.1; Update Aquatic Backport before).
 item.retrofuturecore.debug_stick.name=Debug Stick
 item.retrofuturecore.debug_stick.empty=%s has no properties
 item.retrofuturecore.debug_stick.select=selected "%s" (%s)
@@ -816,7 +816,7 @@ death.attack.freeze.player=%1$s was frozen to death by %2$s
 # 1.6.0: today's tags (tag.Tags).
 config.retrofuturecore.tags=Tags
 retrofuturecore.general.tags.oredictionarytags=Ore Dictionary Tags
-# 1.6.0: 1.13 swimming as a shared rule (pose.Swimming), moved from RetroFuture Update Aquatic; Core decides without it.
+# 1.6.0: 1.13 swimming as a shared rule (pose.Swimming), moved from Update Aquatic Backport; Core decides without it.
 config.retrofuturecore.movement=Movement
 retrofuturecore.general.movement.swimming=Swimming
 retrofuturecore.general.movement.crawling=Crawling
@@ -979,8 +979,8 @@ retrofuturecore.general.freezing.freezeimmunewearables.tooltip=Armor items that 
 config.retrofuturecore.tags.tooltip=Today's tags (data/<namespace>/tags), read from mod jars and config/retrofuturecore/structures.
 retrofuturecore.general.tags.oredictionarytags.tooltip=Make tags from the Ore Dictionary: #ore:<name> for each name as it is (#ore:ingotiron), and today's #forge: and #c: tags for the names that have one (ingotIron is #forge:ingots/iron and #c:ingots/iron). A tag file with "replace": true takes their place. Off: only tag files count.
 config.retrofuturecore.movement.tooltip=How players move, as later versions have it, for games without a backport that brings its own setting.
-retrofuturecore.general.movement.swimming.tooltip=1.13's swimming: sprint with your head under water to swim, lying flat in a 0.6-block-tall shape, moving faster and following where you look, through one-block gaps. With RetroFuture Update Aquatic installed, its swimming.enabled decides instead. On a server, the server's setting counts.
-retrofuturecore.general.movement.crawling.tooltip=1.14's crawling: with no room to stand or crouch, such as under a trapdoor, you lie flat and crawl. With Village & Pillage Backport or RetroFuture Update Aquatic installed, their Crawling setting decides instead. On a server, the server's setting counts, for players with RetroFutureCore 1.6.1 or later.
+retrofuturecore.general.movement.swimming.tooltip=1.13's swimming: sprint with your head under water to swim, lying flat in a 0.6-block-tall shape, moving faster and following where you look, through one-block gaps. With Update Aquatic Backport installed, its swimming.enabled decides instead. On a server, the server's setting counts.
+retrofuturecore.general.movement.crawling.tooltip=1.14's crawling: with no room to stand or crouch, such as under a trapdoor, you lie flat and crawl. With Village & Pillage Backport or Update Aquatic Backport installed, their Crawling setting decides instead. On a server, the server's setting counts, for players with RetroFutureCore 1.6.1 or later.
 retrofuturecore.general.movement.shortcrouch.tooltip=1.14's shorter crouch: crouching makes you 1.5 blocks tall, so you fit through 1.5-block gaps. With Village & Pillage Backport installed, its Short Crouch setting decides instead. On a server, the server's setting counts, for players with RetroFutureCore 1.6.1 or later.
 retrofuturecore.general.movement.crawlkeytoggle.tooltip=How the Crawl key works (Options > Controls > RetroFutureCore; unbound by default): on, a press starts crawling and the next press stops it; off, you crawl while you hold it. It works where crawling is on, on land, and on a server only if the server has RetroFutureCore 1.8.0 or later.\n\nClient only; a server ignores it. Not shown with Aqua Acrobatics installed, which has its own.
 retrofuturecore.general.movement.smoothcameraheight.tooltip=1.14's smooth camera height (MC-48401): when your eye height changes, as when you crouch, swim, crawl or glide, the camera glides to it over a few ticks instead of jumping. Works with swimming, crawling and the shorter crouch off.\n\nClient only; a server ignores it. Off by itself with Aqua Acrobatics or RandomPatches installed, which have their own.
@@ -999,7 +999,7 @@ retrofuturecore.general.simulation.forceonservers.tooltip=Dedicated servers: use
 # --- end config tooltips ---
 chat.copy.click=Click to Copy to Clipboard
 item.minecraft.smithing_template.upgrade=Upgrade: 
-# 1.4.7: 1.13 pieces moved from RetroFuture Update Aquatic
+# 1.4.7: 1.13 pieces moved from Update Aquatic Backport
 debug.copy_location.help=F3 + C = Copy location as /tp command, hold F3 + C to crash the game
 debug.copy_location.message=Copied location to clipboard
 options.biomeBlendRadius=Biome Blend

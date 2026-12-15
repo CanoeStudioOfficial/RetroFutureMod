@@ -20,7 +20,7 @@ config.retrofuturegamedrops.softBlocks.tooltip=Treppen und Stufen aus Wolle und 
 config.retrofuturegamedrops.softBlocks.enabled.tooltip=Ausgeschaltet wird nichts registriert, und eine Welt, die sie enthält, verliert sie.
 config.retrofuturegamedrops.camps.tooltip=Verlassene Lager und Entdeckerkarten.
 config.retrofuturegamedrops.camps.enabled.tooltip=Verlassene Lager entstehen in neu generierten Chunks.
-config.retrofuturegamedrops.lookAndFeel.tooltip=Die Menüs und Bildschirme von 26.x. Die Look-&-Feel-Seite von Backport Core hat dieselben Schalter.
+config.retrofuturegamedrops.lookAndFeel.tooltip=Die Menüs und Bildschirme von 26.x. Die Look-&-Feel-Seite von RetroFutureCore hat dieselben Schalter.
 config.retrofuturegamedrops.lookAndFeel.enabled.tooltip=Aus: Diese Mod fügt keines der Menüs und Bildschirme von 26.x hinzu, und die eines älteren Backports bleiben.
 config.retrofuturegamedrops.lookAndFeel.panorama.tooltip=Das Titelbild-Panorama von 26.3: der gefleckte Wald mit einem verlassenen Lager.
 config.retrofuturegamedrops.lookAndFeel.splashes.tooltip=Die Änderungen der Splash-Texte von 26.1 bis 26.3.
@@ -502,7 +502,7 @@ tile.retrofuturegamedrops.packed_ice_brick_slab.name=Packeisziegelstufe
 tile.retrofuturegamedrops.packed_ice_brick_stairs.name=Packeisziegeltreppe
 tile.retrofuturegamedrops.packed_ice_brick_wall.name=Packeisziegelmauer
 tile.retrofuturegamedrops.packed_ice_bricks.name=Packeisziegel
-tile.retrofuturegamedrops.polished_calcite.name=Polierter Calcit
+tile.retrofuturegamedrops.polished_calcite.name=Polierter Kalzit
 tile.retrofuturegamedrops.polished_calcite_brick_double_slab.name=Polierte Kalzitziegelstufe
 tile.retrofuturegamedrops.polished_calcite_brick_slab.name=Polierte Kalzitziegelstufe
 tile.retrofuturegamedrops.polished_calcite_brick_stairs.name=Polierte Kalzitziegeltreppe
@@ -551,14 +551,14 @@ subtitles.retrofuturegamedrops.entity.frostbite.hurt=Erfrorener nimmt Schaden
 subtitles.retrofuturegamedrops.entity.frostbite.throw=Erfrorener wirft
 subtitles.retrofuturegamedrops.entity.husk.converted_to_zombie=Wüstenzombie wird zu Zombie
 subtitles.retrofuturegamedrops.entity.ice_ball.break=Eiskugel trifft
-subtitles.retrofuturegamedrops.entity.ice_ball.throw=Eiskugel wird geworfen
+subtitles.retrofuturegamedrops.entity.ice_ball.throw=Eisklumpen wird geworfen
 subtitles.retrofuturegamedrops.entity.parrot.imitate.frostbite=Papagei stöhnt
 subtitles.retrofuturegamedrops.entity.zombie.converted_to_frostbite=Zombie wird zu Erfrorenem
 subtitles.retrofuturegamedrops.event.mob_effect.freezing=Beginnt zu erfrieren
 
 # --- jukebox ---
 item.retrofuturegamedrops.music_disc_flurry.name=Schallplatte
-item.record.flurry.desc=Hyper Potions – Flurry
+item.record.flurry.desc=Hyper Potions - Flurry
 config.retrofuturegamedrops.jukebox=Plattenspieler
 config.retrofuturegamedrops.jukebox.enabled=Aktiviert
 
@@ -573,3 +573,6 @@ config.retrofuturegamedrops.changes.frostedIceVibrations=Frosteis-Vibrationen
 config.retrofuturegamedrops.changes.snowballKnockback=Schneeball-Rückstoß
 config.retrofuturegamedrops.changes.steeringBoost=Reit-Schub
 config.retrofuturegamedrops.changes.dragonPerchThrown=Sitzender Drache ignoriert Geworfenes
+
+# --- sounds ---
+subtitles.retrofuturegamedrops.item.dye.use=Farbstoff färbt

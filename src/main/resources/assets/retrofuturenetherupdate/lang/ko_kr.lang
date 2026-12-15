@@ -94,6 +94,10 @@ tile.retrofuturenetherupdate.warped_nylium.name=뒤틀린 네사체
 tile.retrofuturenetherupdate.warped_planks.name=뒤틀린 판자
 tile.retrofuturenetherupdate.warped_pressure_plate.name=뒤틀린 압력판
 tile.retrofuturenetherupdate.warped_roots.name=뒤틀린 뿌리
+tile.retrofuturenetherupdate.potted_crimson_fungus.name=화분에 심은 진홍빛 균
+tile.retrofuturenetherupdate.potted_crimson_roots.name=화분에 심은 진홍빛 뿌리
+tile.retrofuturenetherupdate.potted_warped_fungus.name=화분에 심은 뒤틀린 균
+tile.retrofuturenetherupdate.potted_warped_roots.name=화분에 심은 뒤틀린 뿌리
 tile.retrofuturenetherupdate.warped_sign.name=뒤틀린 표지판
 tile.retrofuturenetherupdate.warped_slab.name=뒤틀린 반 블록
 tile.retrofuturenetherupdate.warped_stairs.name=뒤틀린 계단
@@ -135,6 +139,8 @@ item.retrofuturenetherupdate.netherite_sword.name=네더라이트 검
 subtitles.retrofuturenetherupdate.item.armor.equip_netherite=네더라이트 갑옷이 철커덕거림
 tile.retrofuturenetherupdate.ancient_debris.name=고대 잔해
 tile.retrofuturenetherupdate.netherite_block.name=네더라이트 블록
+entity.retrofuturenetherupdate.netherite_golem.name=네더라이트 골렘
+entitytip.retrofuturenetherupdate.fireproof=내화성
 
 # --- hoglin ---
 entity.retrofuturenetherupdate.hoglin.name=호글린
@@ -433,7 +439,3 @@ config.retrofuturenetherupdate.compat.duplicates=중복 블록
 config.retrofuturenetherupdate.compat.duplicates.tooltip=설치된 다른 모드가 같은 1.16 블록과 아이템을 추가할 때의 처리입니다. OURS는 상대 쪽을, THEIRS는 이 모드 쪽을 숨기고, BOTH는 아무것도 숨기지 않습니다. 보이는 쪽의 고대 잔해만 생성됩니다.
 config.retrofuturenetherupdate.compat.convertRemoved=제거 시 변환
 config.retrofuturenetherupdate.compat.convertRemoved.tooltip=같은 것을 추가하던 다른 모드가 세계에서 제거되면, 그 모드가 남긴 블록과 아이템을 변환합니다.
-entity.retrofuturenetherupdate.netherite_golem.name=????? ??
-entitytip.retrofuturenetherupdate.fireproof=???
-entity.retrofuturenetherupdate.netherite_golem.name=네더라이트 골렘
-entitytip.retrofuturenetherupdate.fireproof=내화성

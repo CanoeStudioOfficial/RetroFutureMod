@@ -834,6 +834,56 @@
     ],
     "subtitle": "subtitles.retrofuturevillageandpillage.entity.ravager.celebrate"
   },
+  "entity.evoker.celebrate": {
+    "category": "hostile",
+    "sounds": [
+      {
+        "name": "retrofuturevillageandpillage:mob/evocation_illager/celebrate",
+        "stream": false
+      },
+      {
+        "name": "minecraft:mob/evocation_illager/idle1",
+        "stream": false
+      },
+      {
+        "name": "minecraft:mob/evocation_illager/idle2",
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.retrofuturevillageandpillage.entity.evoker.celebrate"
+  },
+  "entity.vindicator.celebrate": {
+    "category": "hostile",
+    "sounds": [
+      {
+        "name": "retrofuturevillageandpillage:mob/vindication_illager/celebrate1",
+        "stream": false
+      },
+      {
+        "name": "retrofuturevillageandpillage:mob/vindication_illager/celebrate2",
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.retrofuturevillageandpillage.entity.vindicator.celebrate"
+  },
+  "entity.witch.celebrate": {
+    "category": "hostile",
+    "sounds": [
+      {
+        "name": "minecraft:entity/witch/ambient1",
+        "stream": false
+      },
+      {
+        "name": "minecraft:entity/witch/ambient4",
+        "stream": false
+      },
+      {
+        "name": "retrofuturevillageandpillage:entity/witch/celebrate",
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.retrofuturevillageandpillage.entity.witch.celebrate"
+  },
   "entity.ravager.death": {
     "category": "hostile",
     "sounds": [

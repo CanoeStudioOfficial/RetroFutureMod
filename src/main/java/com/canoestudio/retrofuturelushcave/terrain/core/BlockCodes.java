@@ -3,13 +3,6 @@ package com.canoestudio.retrofuturelushcave.terrain.core;
 import java.util.HashMap;
 import java.util.Map;
 
-/**
- * The block codes of the terrain core's chunk arrays (one char, 16 bits, per block), each one 1.18.2 block state.
- * 0-9 come out of ChunkFiller (the noise fill), 10-33 out of SurfaceBuilder, 34 on out of the features. The older
- * oracle dumps (fill, surface, carvers) use VanillaWorld's byte codes, the same numbers 0-33; the feature dumps
- * name every state (STATES: the block's path, then its properties sorted by name, as VanillaFeatureDump writes
- * them) and the checks map names to codes. Keep this list and docs/TERRAIN_CORE.md in step.
- */
 public final class BlockCodes {
     private BlockCodes() {
     }
@@ -70,7 +63,6 @@ public final class BlockCodes {
     public static final int CLAY = 52;
     // Springs, disks, underwater magma.
     public static final int MAGMA_BLOCK = 53;
-    /** The fixed codes above; features add theirs with {@link #register} (in class initializers) from here on. */
     public static final int FIXED = 54;
 
     private static final String[] STATES = {"air", "stone", "water[level=0]", "lava[level=0]", "copper_ore",
@@ -87,53 +79,30 @@ public final class BlockCodes {
     private static final Map<String, Integer> BY_STATE = new HashMap<>();
     private static String[] states = new String[256];
     private static int count;
-    /** Per code: the F_* bits (Material properties, fluid, leaves). */
-    private static short[] flags = new short[256];
-    /** Per code: its block's index (states of one block share it). */
-    private static int[] blockOf = new int[256];
+    private static final short[] flags = new short[1 << 16];
+    private static final int[] blockOf = new int[1 << 16];
     private static final Map<String, Integer> BLOCKS = new HashMap<>();
 
     public static final int F_NOT_AIR = 1;
-    /** Material.blocksMotion. */
     public static final int F_BLOCKS_MOTION = 2;
-    /** A non-empty fluid state (water, lava, waterlogged, water plants). */
     public static final int F_FLUID = 4;
-    /** LeavesBlock. */
     public static final int F_LEAVES = 8;
-    /** Material.isSolid. */
     public static final int F_SOLID = 16;
-    /** Material.isLiquid. */
     public static final int F_LIQUID = 32;
-    /** Material.isReplaceable. */
     public static final int F_REPLACEABLE = 64;
-    /** A water fluid state (FluidTags.WATER): water, waterlogged, water plants. */
     public static final int F_WATER = 128;
-    /** BlockState.isSolidRender: a full cube that occludes (rock-like blocks that are not in NOT_OCCLUDING). */
     public static final int F_SOLID_RENDER = 256;
-    /** Every face full (isFaceSturdy, Block.isFaceFull of the collision shape, canSupportCenter): full collision cubes. */
     public static final int F_STURDY = 512;
-    /** The UP face full though the block is not (azalea: its canopy box reaches the top). */
     public static final int F_TOP_FULL = 1024;
-    /** The DOWN face full though the block is not (carpets, dirt path, farmland, end portal frame). */
     public static final int F_BOTTOM_FULL = 2048;
 
-    /** Material.REPLACEABLE_PLANT (grass, ferns, dead bush, vines, glow lichen, hanging roots, the tall plants). */
     public static final int F_REPLACEABLE_PLANT = 4096;
-    /**
-     * BlockBehaviour.Properties.hasPostProcess: WorldGenRegion.setBlock marks the position for post-processing
-     * (the two small mushrooms and the magma block in 1.18.2's Blocks).
-     */
     public static final int F_POST = 8192;
 
-    /** How many codes exist so far. */
     public static int count() {
         return count;
     }
 
-    /**
-     * The code of a vanilla state named as state() names it (block path, properties sorted), registering it if new.
-     * Call from class initializers only (not thread safe).
-     */
     public static synchronized int register(String state) {
         Integer c = BY_STATE.get(state);
         if (c != null) {
@@ -141,21 +110,32 @@ public final class BlockCodes {
         }
         if (count == states.length) {
             states = java.util.Arrays.copyOf(states, count * 2);
-            flags = java.util.Arrays.copyOf(flags, count * 2);
-            blockOf = java.util.Arrays.copyOf(blockOf, count * 2);
         }
         states[count] = state;
         flags[count] = (short) materialFlags(state);
         int bi = state.indexOf('[');
-        String block = bi < 0 ? state : state.substring(0, bi);
-        Integer b = BLOCKS.get(block);
-        if (b == null) {
-            b = BLOCKS.size();
-            BLOCKS.put(block, b);
-        }
-        blockOf[count] = b;
+        blockOf[count] = block(bi < 0 ? state : state.substring(0, bi));
         BY_STATE.put(state, count);
         return count++;
+    }
+
+    private static int block(String name) {
+        Integer b = BLOCKS.get(name);
+        if (b == null) {
+            b = BLOCKS.size();
+            BLOCKS.put(name, b);
+        }
+        return b;
+    }
+
+    public static final int RESERVED = 0x4000;
+    public static final int MAX_RESERVED = 0xFFFF - RESERVED;
+    private static final String[] RESERVED_NAMES = new String[MAX_RESERVED];
+
+    public static synchronized void reserve(int code, String name, int bits) {
+        RESERVED_NAMES[code - RESERVED] = name;
+        flags[code] = (short) bits;
+        blockOf[code] = block(name);
     }
 
     // Material of the blocks that are not like stone (solid, blocks motion, not replaceable, not liquid).
@@ -193,13 +173,11 @@ public final class BlockCodes {
         material("fire", "fire");
     }
 
-    /** Solid, motion-blocking blocks that are no full occluding cube. */
     private static final java.util.Set<String> NOT_OCCLUDING = new java.util.HashSet<>(java.util.Arrays.asList(
         "ice", "spawner", "chest", "glass", "amethyst_cluster", "large_amethyst_bud", "medium_amethyst_bud",
         "small_amethyst_bud", "pointed_dripstone", "cactus", "bamboo", "dirt_path", "farmland", "lantern",
         "big_dripleaf", "cobweb", "bamboo_sapling", "end_portal_frame", "snow", "mangrove_roots", "shelf_mushroom"));
 
-    /** Motion-blocking blocks without a full collision cube. */
     private static final java.util.Set<String> NOT_STURDY = new java.util.HashSet<>(java.util.Arrays.asList(
         "pointed_dripstone", "amethyst_cluster", "large_amethyst_bud", "medium_amethyst_bud", "small_amethyst_bud",
         "chest", "cactus", "bamboo", "dirt_path", "farmland", "lantern", "end_portal_frame", "cobweb", "bamboo_sapling",
@@ -270,51 +248,45 @@ public final class BlockCodes {
         return f;
     }
 
-    /** The code's heightmap flags (F_*). */
     public static int flags(int code) {
         return flags[code];
     }
 
-    /** The code's state: block path, then properties sorted by name ("grass_block[snowy=false]"). */
     public static String state(int code) {
+        if (code >= RESERVED && code - RESERVED < MAX_RESERVED && RESERVED_NAMES[code - RESERVED] != null) {
+            return RESERVED_NAMES[code - RESERVED];
+        }
         return code >= 0 && code < count ? states[code] : "code " + code;
     }
 
-    /** The code of a state named as state() names it, or -1. */
     public static int byState(String state) {
         Integer c = BY_STATE.get(state);
         return c == null ? -1 : c;
     }
 
-    /** The code's block (state() without properties). */
+    public static boolean isDirtPath(int code) {
+        // No 1.18 feature makes a path: a structure's is a reserved code, named for 1.12.2's block.
+        return code >= RESERVED && "pack/grass_path".equals(name(code)) || "dirt_path".equals(name(code));
+    }
+
     public static String name(int code) {
         String s = state(code);
         int i = s.indexOf('[');
         return i < 0 ? s : s.substring(0, i);
     }
 
-    /** BlockState.is(other.getBlock()): the same block, any properties. */
     public static boolean sameBlock(int a, int b) {
         return blockOf[a] == blockOf[b];
     }
 
-    /** isFaceSturdy on every side (the support shape): full collision cubes but leaves, whose support shape is empty. */
     public static boolean sturdy(int code) {
         return (flags[code] & (F_STURDY | F_LEAVES)) == F_STURDY;
     }
 
-    /**
-     * BlockState.isFaceSturdy(face) / Block.canSupportCenter: the support shape, which is the collision shape except
-     * for leaves (empty). {@link #faceFull} is the collision shape's face (vines, glow lichen, snow layers).
-     */
     public static boolean sturdyFace(int code, int face) {
         return faceFull(code, face) && (flags[code] & F_LEAVES) == 0;
     }
 
-    /**
-     * Block.isFaceFull(collision shape, face) / isFaceSturdy(face): face as a Direction ordinal (down, up, north,
-     * south, west, east).
-     */
     public static boolean faceFull(int code, int face) {
         int f = flags[code];
         return (f & F_STURDY) != 0 || face == 1 && (f & F_TOP_FULL) != 0 || face == 0 && (f & F_BOTTOM_FULL) != 0;
@@ -336,12 +308,10 @@ public final class BlockCodes {
         return (flags[code] & F_REPLACEABLE) != 0;
     }
 
-    /** Material.isAir. */
     public static boolean isAir(int code) {
         return (flags[code] & F_NOT_AIR) == 0;
     }
 
-    /** Material.blocksMotion: what OCEAN_FLOOR_WG and MOTION_BLOCKING count (neither air, fluid nor powder snow). */
     public static boolean blocksMotion(int code) {
         return (flags[code] & F_BLOCKS_MOTION) != 0;
     }
@@ -356,6 +326,5 @@ public final class BlockCodes {
         }
     }
 
-    /** Registered after the fixed codes (the class initializer above must run first). */
     public static final int CAVE_AIR = register("cave_air");
 }

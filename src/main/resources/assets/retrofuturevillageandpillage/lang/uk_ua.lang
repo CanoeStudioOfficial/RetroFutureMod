@@ -113,6 +113,9 @@ filled_map.explorer_jungle=Мапа дослідника джунглів
 filled_map.trial_chambers=Мапа дослідника випробувань
 subtitles.retrofuturevillageandpillage.entity.ravager.attack=Спустошувач кусає
 subtitles.retrofuturevillageandpillage.entity.ravager.celebrate=Спустошувач тріумфує
+subtitles.retrofuturevillageandpillage.entity.evoker.celebrate=Заклинач тріумфує
+subtitles.retrofuturevillageandpillage.entity.vindicator.celebrate=Поборник тріумфує
+subtitles.retrofuturevillageandpillage.entity.witch.celebrate=Відьма тріумфує
 subtitles.retrofuturevillageandpillage.entity.ravager.death=Спустошувач гине
 subtitles.retrofuturevillageandpillage.entity.ravager.hurt=Спустошувача поранено
 subtitles.retrofuturevillageandpillage.entity.ravager.roar=Спустошувач ричить
@@ -222,6 +225,7 @@ subtitles.retrofuturevillageandpillage.entity.mooshroom.suspicious_milk=Мушр
 # --- bamboo ---
 tile.retrofuturevillageandpillage.bamboo.name=Бамбук
 tile.retrofuturevillageandpillage.bamboo_sapling.name=Саджанець бамбука
+tile.retrofuturevillageandpillage.potted_bamboo.name=Бамбук у горщику
 tile.retrofuturevillageandpillage.scaffolding.name=Риштування
 entity.retrofuturevillageandpillage.panda.name=Панда
 subtitles.retrofuturevillageandpillage.entity.panda.ambient=Панда пихтить

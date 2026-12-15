@@ -94,6 +94,10 @@ tile.retrofuturenetherupdate.warped_nylium.name=Wirr-Nezel
 tile.retrofuturenetherupdate.warped_planks.name=Wirrbretter
 tile.retrofuturenetherupdate.warped_pressure_plate.name=Wirrdruckplatte
 tile.retrofuturenetherupdate.warped_roots.name=Wirrwurzeln
+tile.retrofuturenetherupdate.potted_crimson_fungus.name=Eingetopfter Karmesinpilz
+tile.retrofuturenetherupdate.potted_crimson_roots.name=Eingetopfte Karmesinwurzeln
+tile.retrofuturenetherupdate.potted_warped_fungus.name=Eingetopfter Wirrpilz
+tile.retrofuturenetherupdate.potted_warped_roots.name=Eingetopfte Wirrwurzeln
 tile.retrofuturenetherupdate.warped_sign.name=Wirrschild
 tile.retrofuturenetherupdate.warped_slab.name=Wirrstufe
 tile.retrofuturenetherupdate.warped_stairs.name=Wirrtreppe
@@ -135,6 +139,8 @@ item.retrofuturenetherupdate.netherite_sword.name=Netheritschwert
 subtitles.retrofuturenetherupdate.item.armor.equip_netherite=Netheritrüstung scheppert
 tile.retrofuturenetherupdate.ancient_debris.name=Antiker Schrott
 tile.retrofuturenetherupdate.netherite_block.name=Netheritblock
+entity.retrofuturenetherupdate.netherite_golem.name=Netheritgolem
+entitytip.retrofuturenetherupdate.fireproof=Feuerfest
 
 # --- hoglin ---
 entity.retrofuturenetherupdate.hoglin.name=Hoglin
@@ -433,7 +439,3 @@ config.retrofuturenetherupdate.compat.duplicates=Doppelte Blöcke
 config.retrofuturenetherupdate.compat.duplicates.tooltip=Wenn ein anderer installierter Mod dieselben Blöcke und Gegenstände aus 1.16 hinzufügt: OURS blendet die des anderen Mods aus, THEIRS blendet unsere aus, BOTH blendet nichts aus. Nur der sichtbare antike Schrott wird generiert.
 config.retrofuturenetherupdate.compat.convertRemoved=Beim Entfernen umwandeln
 config.retrofuturenetherupdate.compat.convertRemoved.tooltip=Wandelt Blöcke und Gegenstände um, die ein anderer Mod hinterlassen hat, der sie hinzugefügt hat, wenn dieser Mod aus einer Welt entfernt wird.
-entity.retrofuturenetherupdate.netherite_golem.name=Netheritgolem
-entitytip.retrofuturenetherupdate.fireproof=Feuerfest
-entity.retrofuturenetherupdate.netherite_golem.name=Netheritgolem
-entitytip.retrofuturenetherupdate.fireproof=Feuerfest

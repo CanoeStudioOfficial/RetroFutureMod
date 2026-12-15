@@ -112,6 +112,9 @@ filled_map.explorer_jungle=Jungle Explorer Map
 filled_map.trial_chambers=Trial Explorer Map
 subtitles.retrofuturevillageandpillage.entity.ravager.attack=Ravager bites
 subtitles.retrofuturevillageandpillage.entity.ravager.celebrate=Ravager cheers
+subtitles.retrofuturevillageandpillage.entity.evoker.celebrate=Evoker cheers
+subtitles.retrofuturevillageandpillage.entity.vindicator.celebrate=Vindicator cheers
+subtitles.retrofuturevillageandpillage.entity.witch.celebrate=Witch cheers
 subtitles.retrofuturevillageandpillage.entity.ravager.death=Ravager dies
 subtitles.retrofuturevillageandpillage.entity.ravager.hurt=Ravager hurts
 subtitles.retrofuturevillageandpillage.entity.ravager.roar=Ravager roars
@@ -221,6 +224,7 @@ subtitles.retrofuturevillageandpillage.entity.mooshroom.suspicious_milk=Mooshroo
 # --- bamboo ---
 tile.retrofuturevillageandpillage.bamboo.name=Bamboo
 tile.retrofuturevillageandpillage.bamboo_sapling.name=Bamboo Sapling
+tile.retrofuturevillageandpillage.potted_bamboo.name=Potted Bamboo
 tile.retrofuturevillageandpillage.scaffolding.name=Scaffolding
 entity.retrofuturevillageandpillage.panda.name=Panda
 subtitles.retrofuturevillageandpillage.entity.panda.ambient=Panda pants

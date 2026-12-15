@@ -461,3 +461,6 @@ potion.potency.5=VI
 commands.give.success.single=%s %s an %s gegeben
 commands.give.success.multiple=%s %s an %s Spieler gegeben
 commands.give.failed.toomanyitems=Kann nicht mehr als %s %s geben
+
+# --- sounds ---
+subtitles.retrofutureupdateaquatic.entity.generic.splash=Etwas platscht

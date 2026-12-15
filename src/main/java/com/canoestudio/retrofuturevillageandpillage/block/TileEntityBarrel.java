@@ -125,6 +125,10 @@ public class TileEntityBarrel extends TileEntityLockableLoot {
     public void readFromNBT(NBTTagCompound compound) {
         super.readFromNBT(compound);
         this.contents = NonNullList.withSize(SIZE, ItemStack.EMPTY);
+        // TileEntityLockableLoot keeps the name in a field but leaves saving it to each block, as the chest does.
+        if (compound.hasKey("CustomName", 8)) {
+            this.customName = compound.getString("CustomName");
+        }
 
         if (!checkLootAndRead(compound)) {
             ItemStackHelper.loadAllItems(compound, this.contents);
@@ -134,6 +138,9 @@ public class TileEntityBarrel extends TileEntityLockableLoot {
     @Override
     public NBTTagCompound writeToNBT(NBTTagCompound compound) {
         super.writeToNBT(compound);
+        if (hasCustomName()) {
+            compound.setString("CustomName", this.customName);
+        }
 
         if (!checkLootAndWrite(compound)) {
             ItemStackHelper.saveAllItems(compound, this.contents);

@@ -48,6 +48,8 @@ public final class BambooContent {
     @Nullable
     public static BlockScaffolding scaffolding;
     @Nullable
+    public static BlockPottedPlant pottedBamboo;
+    @Nullable
     public static Item bambooItem;
     @Nullable
     public static Item scaffoldingItem;
@@ -92,7 +94,8 @@ public final class BambooContent {
         bamboo = named(new BlockBamboo(), "bamboo");
         bambooSapling = named(new BlockBambooSapling(), "bamboo_sapling");
         scaffolding = named(new BlockScaffolding(), "scaffolding");
-        event.getRegistry().registerAll(bamboo, bambooSapling, scaffolding);
+        pottedBamboo = named(new BlockPottedPlant(() -> bambooItem), "potted_bamboo");
+        event.getRegistry().registerAll(bamboo, bambooSapling, scaffolding, pottedBamboo);
     }
 
     private static <T extends Block> T named(T block, String name) {
@@ -110,7 +113,7 @@ public final class BambooContent {
         // BlockBamboo.getStateForPlacement), and the shoot and stalk both drop it.
         bambooItem = new ItemBlock(bamboo);
         bambooItem.setRegistryName(bamboo.getRegistryName());
-        // Vanilla's tabs, by the vanilla block of the same name (Backport Core's creative placement).
+        // Vanilla's tabs, by the vanilla block of the same name (RetroFutureCore's creative placement).
         CreativePlacement.place(bamboo);
 
         scaffoldingItem = new ItemScaffolding(scaffolding);
@@ -118,6 +121,7 @@ public final class BambooContent {
         CreativePlacement.place(scaffolding);
 
         event.getRegistry().registerAll(bambooItem, scaffoldingItem);
+        pottedBamboo.link();
 
         // 1.14's fire spread: both catch and burn like leaves.
         Blocks.FIRE.setFireInfo(bamboo, 60, 60);
@@ -231,6 +235,13 @@ public final class BambooContent {
     }
 
     @SubscribeEvent
+    public static void pot(net.minecraftforge.event.entity.player.PlayerInteractEvent.RightClickBlock event) {
+        if (pottedBamboo != null) {
+            BlockPottedPlant.fill(event);
+        }
+    }
+
+    @SubscribeEvent
     public static void onFuel(FurnaceFuelBurnTimeEvent event) {
         ItemStack stack = event.getItemStack();
         if (!stack.isEmpty() && stack.getItem() != null
@@ -260,7 +271,7 @@ public final class BambooContent {
             Class.forName("com.canoestudio.retrofuturecore.terrain.RtgBiomes").getMethod("register", Biome.class, String.class)
                     .invoke(null, biome, template);
         } catch (ReflectiveOperationException | LinkageError e) {
-            // A Backport Core without RtgBiomes.
+            // A RetroFutureCore without RtgBiomes.
         }
     }
 }

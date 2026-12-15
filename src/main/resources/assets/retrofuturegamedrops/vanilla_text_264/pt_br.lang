@@ -1,7 +1,7 @@
 advancements.husbandry.uh_oh.title=Eita...
 advancements.nether.distract_piglin.title=Meu precioso!
-argument.anchor.invalid=Posição de âncora da entidade inválida: %s
-argument.swing_animation.invalid=Tipo de animação de balanço desconhecido: %s
+argument.anchor.invalid=Posição de âncora da entidade inválida: "%s"
+argument.swing_animation.invalid=Tipo de animação de balanço desconhecido: "%s"
 chat.copy.click=Clique para copiar para a área de transferência
 disconnect.loginFailedInfo.invalidSession=Sessão inválida (tente reiniciar o jogo e o launcher)
 gamerule.doMobLoot.description=Define os itens largados por criaturas, incluindo Orbes de Experiência.

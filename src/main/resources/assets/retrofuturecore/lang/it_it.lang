@@ -845,7 +845,7 @@ retrofuturecore.general.structure.exportmodern.tooltip=Quando il blocco struttur
 # --- end config tooltips ---
 chat.copy.click=Clicca per copiare negli appunti.
 item.minecraft.smithing_template.upgrade=Miglioramento: 
-# 1.4.7: 1.13 pieces moved from RetroFuture Update Aquatic
+# 1.4.7: 1.13 pieces moved from Update Aquatic Backport
 debug.copy_location.help=F3 + C = Copia la posizione come comando «/tp» o tienili premuti per 10 secondi per arrestare il gioco
 debug.copy_location.message=Posizione copiata negli appunti
 options.biomeBlendRadius=Sfumatura tra biomi
@@ -1664,11 +1664,11 @@ subtitles.retrofuturecore.entity.goat.ram_impact=Capra carica
 subtitles.retrofuturecore.entity.goat.screaming.ambient=Capra urla
 config.retrofuturecore.biomes.weights.tooltip=Quanto spesso si genera ogni bioma dei backport, come 'modid:bioma=numero': 1 è il valore predefinito, 2 lo raddoppia, 0.5 lo dimezza, 0 lo disattiva. Cambiano solo i chunk generati da ora in poi; quelli già generati mantengono i loro biomi. Una riga per una mod non installata non fa nulla; una riga mancante vale 1. Le grotte lussureggianti e di speleotemi di Caves & Cliffs contano solo nel tipo di mondo Predefinito e negli altri tipi di 1.12: i mondi di Caves & Cliffs (terreno di 1.18) collocano ogni bioma secondo il clima della sua versione, dove solo 0 cambia le grotte di zolfo e di ghiaccio di Game Drops. Fino a RetroFutureCore 1.6.0 ogni backport aveva la sua lista; Core le ha riportate in questa una volta. I biomi del Nether di Nether Update: 1 è la mappa di 1.16 per il seme, di più fa crescere un bioma, di meno lo riduce, 0 lo rimuove.
 
-# 1.6.0: 1.13 swimming as a shared rule (pose.Swimming), moved from RetroFuture Update Aquatic.
+# 1.6.0: 1.13 swimming as a shared rule (pose.Swimming), moved from Update Aquatic Backport.
 config.retrofuturecore.movement=Movimento
 retrofuturecore.general.movement.swimming=Nuoto
 config.retrofuturecore.movement.tooltip=Come si muovono i giocatori, come nelle versioni successive, per le partite senza un backport con una propria impostazione.
-retrofuturecore.general.movement.swimming.tooltip=Il nuoto della 1.13: corri con la testa sott'acqua per nuotare. Ti distendi in una forma alta 0.6 blocchi, vai più veloce, segui la direzione dello sguardo e passi per aperture di un blocco. Con RetroFuture Update Aquatic installato decide il suo swimming.enabled. Su un server vale l'impostazione del server.
+retrofuturecore.general.movement.swimming.tooltip=Il nuoto della 1.13: corri con la testa sott'acqua per nuotare. Ti distendi in una forma alta 0.6 blocchi, vai più veloce, segui la direzione dello sguardo e passi per aperture di un blocco. Con Update Aquatic Backport installato decide il suo swimming.enabled. Su un server vale l'impostazione del server.
 tile.retrofuturecore.sea_pickle.name=Cetriolo di mare
 tile.retrofuturecore.test_block.name=Blocco di collaudo
 tile.retrofuturecore.test_instance_block.name=Blocco istanza di collaudo

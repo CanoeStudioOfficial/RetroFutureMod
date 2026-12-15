@@ -39,6 +39,7 @@ public final class Raids {
             "illusioner", "illusion_illager"));
 
     private static final ResourceLocation[] HERO_EFFECTS = {
+            new ResourceLocation("minecraft", "hero_of_the_village"),
             new ResourceLocation(RetroFutureVillageAndPillage.MOD_ID, "hero_of_the_village"),
             new ResourceLocation(RaidsBackportRaids.MOD_ID, "hero_of_the_village")
     };

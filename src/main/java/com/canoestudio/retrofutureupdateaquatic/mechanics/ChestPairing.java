@@ -118,13 +118,12 @@ public final class ChestPairing {
         if (pick != null && legacyPick(world, pos.offset(pick), block) != pick.getOpposite()) {
             pick = null;
         }
-        if (world instanceof World && !((World) world).isRemote && ((World) world).isAreaLoaded(pos, 2)) {
+        // A chest with nothing to pair with stays unstored: while a structure is built, its other half may be next.
+        if (pick != null && world instanceof World && !((World) world).isRemote && ((World) world).isAreaLoaded(pos, 2)) {
             store(chest, pick);
-            if (pick != null) {
-                TileEntityChest other = chestAt(world, pos.offset(pick), block);
-                if (other != null) {
-                    store(other, pick.getOpposite());
-                }
+            TileEntityChest other = chestAt(world, pos.offset(pick), block);
+            if (other != null) {
+                store(other, pick.getOpposite());
             }
         }
         return pick;
