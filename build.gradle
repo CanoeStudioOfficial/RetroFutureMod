@@ -111,6 +111,20 @@ repositories {
         name 'CleanroomMC Maven'
         url 'https://maven.cleanroommc.com'
     }
+    // RetroFuturaGradle 2.0.3 declares the Scala modules under the wrong group (org.scala-lang)
+    mavenCentral {
+        content {
+            includeGroup 'org.scala-lang.modules'
+        }
+    }
+}
+
+configurations.configureEach {
+    resolutionStrategy.dependencySubstitution {
+        substitute module('org.scala-lang:scala-parser-combinators_2.11') using module('org.scala-lang.modules:scala-parser-combinators_2.11:1.0.1')
+        substitute module('org.scala-lang:scala-swing_2.11') using module('org.scala-lang.modules:scala-swing_2.11:1.0.1')
+        substitute module('org.scala-lang:scala-xml_2.11') using module('org.scala-lang.modules:scala-xml_2.11:1.0.2')
+    }
 }
 
 dependencies {
