@@ -102,6 +102,12 @@ public final class HeightHooks {
             }
             return;
         }
+        if (!world.isRemote) {
+            File saveDir = worldDirectory(world.getSaveHandler());
+            if (saveDir != null) {
+                restoreWorldType(info, saveDir);
+            }
+        }
         boolean ours = info.getTerrainType() == HeightContent.worldType();
         if (world.isRemote) {
             // The server's overworld of another mod's type, extended: it said so when the connection started.
@@ -164,6 +170,27 @@ public final class HeightHooks {
             RetroFutureLushCave.LOGGER.warn("Extended height: {} says y {}..{} but the world type is {}; the world keeps y 0-255.",
                     file, min, max - 1, info.getTerrainType().getName());
         }
+    }
+
+    /**
+     * A world saved at y -64 to 319 whose {@code level.dat} says {@code default}: it was loaded once by a build where
+     * extended height was off, which saved the type it fell back to. Its own height marker still says extended, and the
+     * clients decide from the world type, so the type goes back before anything reads it.
+     */
+    private static void restoreWorldType(WorldInfo info, File dir) {
+        WorldType ours = HeightContent.worldType();
+        if (ours == null || info.getTerrainType() != WorldType.DEFAULT) {
+            return;
+        }
+        NBTTagCompound saved = read(new File(new File(dir, "data"), DATA_FILE));
+        if (saved == null || !saved.hasKey("MinY") || !saved.hasKey("MaxY")
+                || saved.getInteger("MinY") != HeightLayout.EXTENDED_MIN_Y
+                || saved.getInteger("MaxY") != HeightLayout.EXTENDED_MAX_Y) {
+            return;
+        }
+        info.setTerrainType(ours);
+        RetroFutureLushCave.LOGGER.info("Extended height: this world's saved height is y -64 to 319, so its world type "
+                + "'default' in level.dat is put back to '{}'.", ours.getName());
     }
 
     /**

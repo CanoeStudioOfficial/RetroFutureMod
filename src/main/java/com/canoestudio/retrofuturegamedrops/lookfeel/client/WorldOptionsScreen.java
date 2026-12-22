@@ -538,7 +538,7 @@ public final class WorldOptionsScreen extends GuiScreen {
             }
         }
         String tip = tooltipAt(mouseX, mouseY);
-        if (tip != null) {
+        if (tip != null && this.mc.player != null) {
             List<String> lines = new ArrayList<String>();
             for (String part : I18n.format(tip).split("\\\\n")) {
                 lines.addAll(this.fontRenderer.listFormattedStringToWidth(part, 170));

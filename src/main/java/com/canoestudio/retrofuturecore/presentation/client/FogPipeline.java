@@ -301,7 +301,34 @@ public final class FogPipeline {
             event.setRed(c.red);
             event.setGreen(c.green);
             event.setBlue(c.blue);
+            last = finite(c.red) && finite(c.green) && finite(c.blue) ? new float[] {c.red, c.green, c.blue} : null;
         }
+
+        /**
+         * A mod's own fog color can come out NaN (a division by zero in its blend). Vanilla hands it straight to
+         * {@code glFog}, and every shaded fragment that mixes with it turns NaN, so the whole screen goes black.
+         * When the color left at the end of the event is not a number, the pipeline's own color stands in for it.
+         */
+        @SubscribeEvent(priority = EventPriority.LOWEST, receiveCanceled = true)
+        public void onColorsLast(EntityViewRenderEvent.FogColors event) {
+            if (finite(event.getRed()) && finite(event.getGreen()) && finite(event.getBlue())) {
+                return;
+            }
+            float[] c = last;
+            if (c == null) {
+                return;
+            }
+            event.setRed(c[0]);
+            event.setGreen(c[1]);
+            event.setBlue(c[2]);
+        }
+
+        private static boolean finite(float f) {
+            return !Float.isNaN(f) && !Float.isInfinite(f);
+        }
+
+        /** The color this pipeline last produced, for {@link #onColorsLast}; null when it was not a number either. */
+        private static volatile float[] last;
 
         @SubscribeEvent(priority = EventPriority.HIGH)
         public void onDensity(EntityViewRenderEvent.FogDensity event) {

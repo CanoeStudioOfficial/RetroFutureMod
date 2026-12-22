@@ -511,11 +511,11 @@ public final class DataPackScreen extends GuiScreen {
             }
         }
         super.drawScreen(mouseX, mouseY, partialTicks);
-        if (!this.noteFiles.isEmpty() && mouseY >= 16 && mouseY < 17 + lines.size() * 10) {
+        if (!this.noteFiles.isEmpty() && this.mc.player != null && mouseY >= 16 && mouseY < 17 + lines.size() * 10) {
             drawHoveringText(fileLines(), mouseX, mouseY);
         }
         for (GuiButton b : this.buttonList) {
-            if (b.id == OPEN && b.isMouseOver()) {
+            if (b.id == OPEN && b.isMouseOver() && this.mc.player != null) {
                 drawHoveringText(I18n.format("pack.folderInfo"), mouseX, mouseY);
             }
         }

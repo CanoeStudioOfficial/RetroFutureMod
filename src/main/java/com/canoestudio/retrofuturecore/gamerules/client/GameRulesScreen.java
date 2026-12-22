@@ -442,7 +442,9 @@ public final class GameRulesScreen extends GuiScreen {
         }
         super.drawScreen(mouseX, mouseY, partialTicks);
         List<String> tooltip = tooltipAt(mouseX, mouseY);
-        if (tooltip != null) {
+        // No tooltip before a world is joined: Forge's tooltip drawing fires ItemTooltipEvent with a null stack, and
+        // AppleCore's food tooltip (Spice of Life's, through LemonSkin) throws on the null player.
+        if (tooltip != null && this.mc.player != null) {
             drawHoveringText(tooltip, mouseX, mouseY);
         }
     }

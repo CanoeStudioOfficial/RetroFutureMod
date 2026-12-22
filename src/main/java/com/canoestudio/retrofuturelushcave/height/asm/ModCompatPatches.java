@@ -16,6 +16,9 @@ import org.objectweb.asm.tree.MethodNode;
 import org.objectweb.asm.tree.TypeInsnNode;
 import org.objectweb.asm.tree.VarInsnNode;
 
+import java.util.Collections;
+import java.util.List;
+
 import static com.canoestudio.retrofuturelushcave.height.asm.Asm.*;
 
 /**
@@ -985,7 +988,13 @@ final class ModCompatPatches {
         @Override
         protected void apply(ClassNode node) {
             MethodNode m = method(node, "getHeightContext", "getHeightContext", "(" + WORLD_DESC + ")L" + PULSAR_CONTEXT + ";");
-            for (AbstractInsnNode n : expect("getHeightContext.return", m, 2, op(Opcodes.ARETURN))) {
+            // Pulsar 0.6.2 answers through its Depths Update bridge alone (one return); 0.7.x has a fallback after it.
+            List<AbstractInsnNode> returns = m == null ? Collections.<AbstractInsnNode>emptyList()
+                    : Asm.find(m, op(Opcodes.ARETURN));
+            if (!site("getHeightContext.return", !returns.isEmpty())) {
+                return;
+            }
+            for (AbstractInsnNode n : returns) {
                 m.instructions.insertBefore(n, list(new VarInsnNode(Opcodes.ALOAD, 0),
                         new MethodInsnNode(Opcodes.INVOKESTATIC, PULSAR_HOOKS, "heightContext",
                                 "(Ljava/lang/Object;" + WORLD_DESC + ")Ljava/lang/Object;", false),

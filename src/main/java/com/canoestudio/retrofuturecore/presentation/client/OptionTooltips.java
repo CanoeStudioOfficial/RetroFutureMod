@@ -34,7 +34,7 @@ public final class OptionTooltips {
     public void onDraw(GuiScreenEvent.DrawScreenEvent.Post event) {
         GuiScreen gui = event.getGui();
         GuiButton hovered = hovered(gui);
-        if (hovered == null) {
+        if (hovered == null || Minecraft.getMinecraft().player == null) {
             return;
         }
         PresentationOption option = ((OptionWidgets.OptionButton) hovered).option();

@@ -478,7 +478,7 @@ public class SettingsScreen extends GuiScreen {
 
         super.drawScreen(mouseX, mouseY, partialTicks);
 
-        if (isShiftKeyDown() && !this.hoverFull.isEmpty()) {
+        if (isShiftKeyDown() && !this.hoverFull.isEmpty() && this.mc.player != null) {
             drawHoveringText(this.fontRenderer.listFormattedStringToWidth(this.hoverFull, Math.min(320, this.width - 40)), mouseX, mouseY);
         }
     }

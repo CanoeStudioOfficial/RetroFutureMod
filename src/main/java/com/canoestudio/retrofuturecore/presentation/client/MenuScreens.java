@@ -387,7 +387,7 @@ public final class MenuScreens {
             return;
         }
         for (IconAction b : ICONS) {
-            if (b.visible && b.isMouseOver() && b.tooltip != null) {
+            if (b.visible && b.isMouseOver() && b.tooltip != null && Minecraft.getMinecraft().player != null) {
                 event.getGui().drawHoveringText(b.tooltip, event.getMouseX(), event.getMouseY());
             }
         }

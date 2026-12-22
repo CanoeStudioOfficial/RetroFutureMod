@@ -210,7 +210,7 @@ public class RecoverWorldDataScreen extends GuiScreen implements GuiYesNoCallbac
             this.drawString(this.fontRenderer, line, x, y, 0xFFFFFF);
             y += Screens1206.LINE;
         }
-        if (!this.canRestore && this.restore != null && mouseX >= this.restore.x && mouseY >= this.restore.y
+        if (!this.canRestore && this.restore != null && this.mc.player != null && mouseX >= this.restore.x && mouseY >= this.restore.y
                 && mouseX < this.restore.x + this.restore.width && mouseY < this.restore.y + this.restore.height) {
             List<String> tip = new ArrayList<String>(this.fontRenderer.listFormattedStringToWidth(I18n.format("recover_world.no_fallback"), 170));
             this.drawHoveringText(tip, mouseX, mouseY);

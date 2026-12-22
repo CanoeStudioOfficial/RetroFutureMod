@@ -62,7 +62,7 @@ public class PlayerOptionsScreen extends GuiScreen {
         drawCenteredString(this.fontRenderer, I18n.format("gui.player_options.title"), this.width / 2, 20, 0xFFFFFF);
         drawCenteredString(this.fontRenderer, this.profile.getName(), this.width / 2, this.height / 2 - 30, 0xFFFFFF);
         super.drawScreen(mouseX, mouseY, partialTicks);
-        if (this.mute.isMouseOver()) {
+        if (this.mute.isMouseOver() && this.mc.player != null) {
             drawHoveringText(Collections.singletonList(I18n.format(muted() ? "gui.player_options.unmute.tooltip" : "gui.player_options.mute.tooltip")),
                     mouseX, mouseY);
         }

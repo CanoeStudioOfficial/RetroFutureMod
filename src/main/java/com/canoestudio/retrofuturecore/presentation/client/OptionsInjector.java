@@ -329,6 +329,7 @@ public final class OptionsInjector {
     public void onDrawOptions(GuiScreenEvent.DrawScreenEvent.Post event) {
         GuiButton t = telemetry;
         if (event.getGui().getClass() != GuiOptions.class || t == null || !t.visible || !t.isMouseOver()
+                || Minecraft.getMinecraft().player == null
                 || !VanillaRevisions.telemetryDisabledTooltip(Presentation.newest(com.canoestudio.retrofuturecore.presentation.LookArea.OPTIONS))) {
             return;
         }

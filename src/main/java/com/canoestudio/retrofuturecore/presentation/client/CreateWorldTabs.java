@@ -505,7 +505,7 @@ public final class CreateWorldTabs {
         }
 
         String tooltip = tooltip(gui, st, mouseX, mouseY);
-        if (tooltip != null) {
+        if (tooltip != null && Minecraft.getMinecraft().player != null) {
             List<String> lines = new ArrayList<String>();
             for (String part : tooltip.split("\n")) {
                 lines.addAll(font.listFormattedStringToWidth(part, 170));

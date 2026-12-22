@@ -164,7 +164,7 @@ public final class TitleScreenExtras {
             return;
         }
         for (MenuScreens.IconAction b : TITLE_ICONS) {
-            if (b.visible && b.isMouseOver() && b.tooltip != null) {
+            if (b.visible && b.isMouseOver() && b.tooltip != null && Minecraft.getMinecraft().player != null) {
                 event.getGui().drawHoveringText(b.tooltip, event.getMouseX(), event.getMouseY());
             }
         }

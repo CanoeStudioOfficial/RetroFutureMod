@@ -200,7 +200,7 @@ public class DebugOptionsScreen extends GuiScreen {
             y += this.fontRenderer.FONT_HEIGHT;
         }
         super.drawScreen(mouseX, mouseY, partialTicks);
-        if (this.scaleSlider != null && this.scaleSlider.isMouseOver()) {
+        if (this.scaleSlider != null && this.mc.player != null && this.scaleSlider.isMouseOver()) {
             drawHoveringText(this.fontRenderer.listFormattedStringToWidth(I18n.format("options.debugGuiScale.tooltip"), 200), mouseX, mouseY);
         }
     }
@@ -395,7 +395,7 @@ public class DebugOptionsScreen extends GuiScreen {
                 b.drawButton(mc, mouseX, mouseY, partialTicks);
                 bx += 60;
             }
-            if (!allowed && mouseX >= x && mouseX < x + listWidth - 180 && mouseY >= y && mouseY < y + slotHeight) {
+            if (!allowed && mc.player != null && mouseX >= x && mouseX < x + listWidth - 180 && mouseY >= y && mouseY < y + slotHeight) {
                 drawHoveringText(fontRenderer.listFormattedStringToWidth(I18n.format("debug.options.notAllowed.tooltip"), 200), mouseX, mouseY);
             }
         }
