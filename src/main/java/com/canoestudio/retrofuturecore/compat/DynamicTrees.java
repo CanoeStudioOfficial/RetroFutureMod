@@ -267,4 +267,90 @@ public final class DynamicTrees {
         }
         return 4 + random.nextInt(3);
     }
+
+    // ------------------------------------------------------------------
+    // Hydration (1..7) and outer leaves, for add-ons that port 1.20 leaves onto Dynamic Trees 1.12.
+    //
+    // Dynamic Trees 1.12 stores hydration in a 2 bit property, so the block only knows 1..4, while the 1.20 leaves
+    // (and the add-ons modeled on them) work with 1..7. The signal means the same thing in both: leaves close to a
+    // branch are well hydrated, leaves on the outside are not. These methods widen it to the 1.20 scale by also
+    // measuring the distance to the nearest branch, so an add-on's hydration thresholds can be carried over as-is.
+    // ------------------------------------------------------------------
+
+    /** The widest hydration the 1.20 leaves know; the canopy radius of a species decides which levels are the outside. */
+    public static final int MAX_HYDRATION = 7;
+
+    /**
+     * Registers a block as the outer leaves (the "fur" grown around Better End trees).
+     *
+     * @param block  the outer leaves block
+     * @param states gives the state of that block for a side; {@code null} leaves the side bare
+     */
+    public static void outerLeaves(net.minecraft.block.Block block,
+                                   java.util.function.Function<net.minecraft.util.EnumFacing, net.minecraft.block.state.IBlockState> states) {
+        if (!linked || block == null || states == null) {
+            return;
+        }
+        try {
+            DynamicTreesLink.registerOuterLeaves(block, states);
+        } catch (LinkageError | RuntimeException e) {
+            RetroFutureCore.LOGGER.warn("Could not register {} as outer leaves.", block.getRegistryName(), e);
+        }
+    }
+
+    public static boolean isOuterLeaves(net.minecraft.block.state.IBlockState state) {
+        if (!linked || state == null) {
+            return false;
+        }
+        try {
+            return DynamicTreesLink.isOuterLeaves(state);
+        } catch (LinkageError | RuntimeException e) {
+            return false;
+        }
+    }
+
+    /**
+     * @return the hydration of the dynamic leaves at this position on the 1.20 scale (1..7),
+     * or 0 when the position does not hold dynamic leaves
+     */
+    public static int hydration(World world, BlockPos pos) {
+        if (!linked || world == null || world.isRemote || pos == null) {
+            return 0;
+        }
+        try {
+            return DynamicTreesLink.hydration(world, pos);
+        } catch (LinkageError | RuntimeException e) {
+            return 0;
+        }
+    }
+
+    /** Widens a Dynamic Trees 1.12 hydration value (1..4) onto the 1.20 scale (1..7). */
+    public static int hydration(int stored) {
+        int clamped = stored < 1 ? 1 : (stored > 4 ? 4 : stored);
+        return clamped * 2 - 1;
+    }
+
+    /** @return the hydration at or below which the leaves are the outer ones, for a leaves' smother value */
+    public static int outerHydration(int smotherLeavesMax) {
+        int radius = smotherLeavesMax < 1 ? 1 : (smotherLeavesMax > MAX_HYDRATION ? MAX_HYDRATION : smotherLeavesMax);
+        return MAX_HYDRATION + 1 - radius;
+    }
+
+    /**
+     * Grows the outer leaves around a leaf according to its hydration, the 1.20 behaviour: only the leaves on the
+     * outside of the canopy carry them.
+     *
+     * @param smotherLeavesMax the leaves' smother value, which is also their canopy radius in the 1.20 model
+     * @return 0 when nothing happened, 1 when outer leaves were placed
+     */
+    public static int updateOuterLeaves(World world, BlockPos pos, int smotherLeavesMax) {
+        if (!linked || world == null || world.isRemote || pos == null) {
+            return 0;
+        }
+        try {
+            return DynamicTreesLink.updateOuterLeaves(world, pos, smotherLeavesMax);
+        } catch (LinkageError | RuntimeException e) {
+            return 0;
+        }
+    }
 }
