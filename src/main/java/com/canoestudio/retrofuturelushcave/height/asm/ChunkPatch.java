@@ -13,6 +13,11 @@ import java.util.List;
 
 import static com.canoestudio.retrofuturelushcave.height.asm.Asm.*;
 
+/**
+ * {@code net.minecraft.world.chunk.Chunk}: 24 sections in an extended world; every {@code storageArrays[y >> 4]}
+ * becomes {@code storageArrays[HeightLayout.slot(y)]}; top-down loops stop at the world's bottom instead of 0; the
+ * height map keeps full ints; the relight round robin covers every section.
+ */
 final class ChunkPatch extends ClassPatch {
 
     private static final String CHUNK = "net/minecraft/world/chunk/Chunk";
@@ -22,9 +27,11 @@ final class ChunkPatch extends ClassPatch {
     private static final String STORAGE_SRG = "field_76652_q";
     private static final String QUEUED_MCP = "queuedLightChecks";
     private static final String QUEUED_SRG = "field_76649_t";
+    /** Forge's own static field (not obfuscated): the chunk being populated, else null. */
     private static final String POPULATING = "populating";
     private static final String POS_DESC = "Lnet/minecraft/util/math/ChunkPos;";
     static final String GAME_REGISTRY = "net/minecraftforge/fml/common/registry/GameRegistry";
+    /** {@code GameRegistry.generateWorld(int, int, World, IChunkGenerator, IChunkProvider)}. */
     static final String GENERATE_WORLD_DESC = "(IILnet/minecraft/world/World;Lnet/minecraft/world/gen/IChunkGenerator;"
             + "Lnet/minecraft/world/chunk/IChunkProvider;)V";
 
@@ -222,6 +229,13 @@ final class ChunkPatch extends ClassPatch {
         return invoke(Opcodes.INVOKESTATIC, "floor", "func_76128_c", "(D)I");
     }
 
+    /**
+     * Stream O2: {@code Chunk.populate} runs other mods' world generators through {@code ores.OreHeights.generateWorld}
+     * (same arguments), which calls Forge's own {@code GameRegistry.generateWorld} outside a Caves &amp; Cliffs world.
+     * Galacticraft's coremod has already swapped that call for its own {@code TransformerHooks.otherModGenerate}
+     * (same arguments): that call stays, and {@link ModCompatPatches.GalacticraftGeneratePatch} points the
+     * {@code GameRegistry.generateWorld} inside it at {@code OreHeights} instead.
+     */
     private void oreHeights(ClassNode node) {
         int found = 0;
         for (MethodNode m : node.methods) {
@@ -245,11 +259,13 @@ final class ChunkPatch extends ClassPatch {
         return worldInt(self(worldField()), "minSection");
     }
 
+    /** The list, then {@code isub}. */
     private static InsnList minus(InsnList value) {
         value.add(insn(Opcodes.ISUB));
         return value;
     }
 
+    /** Every {@code storageArrays[v >> 4]} of the method (exactly {@code count}) indexes by slot instead. */
     private void slots(MethodNode m, String id, int count) {
         for (AbstractInsnNode n : expect(id + ".slot", m, count, storage(), iload(-1), icst(4), op(Opcodes.ISHR))) {
             shiftToSlot(m, at(n, 2));
@@ -280,6 +296,7 @@ final class ChunkPatch extends ClassPatch {
         return worldInt(self(worldField()), "minY");
     }
 
+    /** {@code Heights.<name>(this)}, a {@code (Chunk)I} method. */
     private static InsnList chunkInt(String name) {
         return list(new VarInsnNode(Opcodes.ALOAD, 0), heights(name, "(L" + CHUNK + ";)I"));
     }

@@ -14,37 +14,65 @@ import org.lwjgl.opengl.DisplayMode;
 
 import java.lang.reflect.Field;
 
+/**
+ * 26.1's Exclusive Fullscreen turned off (26.3's default): Fullscreen is a window without a frame, the size of the
+ * monitor, at its top left corner, instead of 1.12.2's change of the monitor's mode. Patch P42 starts
+ * {@code Minecraft.toggleFullscreen} with {@code if (BorderlessFullscreen.borderlessToggle(this)) return;}.
+ *
+ * <p>LWJGL 2 makes a window undecorated only when it makes one ({@code org.lwjgl.opengl.Window.undecorated}, read by
+ * each platform's {@code createWindow}). {@code Display.setDisplayMode} with another size destroys the native window and
+ * makes a new one, keeping the GL context, so Core sets the property and the monitor's size together, and puts both
+ * back on the way out. Nothing changes the monitor's own mode, so leaving is instant and other windows keep their
+ * places. Where Cleanroom's LWJGL 3 draws the window, the same window comes from lwjglx's own
+ * {@code Display.setBorderless} (GLFW's windowed mode over the monitor: no mode change, so no black flash, no windows
+ * moved to other monitors, and the game stays up when another window takes focus); an lwjglx without it leaves the
+ * option hidden and the toggle 1.12.2's.
+ */
 @SideOnly(Side.CLIENT)
 public final class BorderlessFullscreen {
 
+    /** The patch's id. */
     public static final String PATCH = "P42";
     static final String UNDECORATED = "org.lwjgl.opengl.Window.undecorated";
 
     private static Field fullscreen;
     private static Field tempWidth;
     private static Field tempHeight;
+    /** True while the game is in Core's borderless window (leaving it is then Core's too). */
     private static boolean active;
     private static int windowX = -1;
     private static int windowY = -1;
+    /** For the self-test: borderless windows entered and left. */
     public static volatile int entered;
     public static volatile int left;
 
     private BorderlessFullscreen() {
     }
 
+    /** @return true while Fullscreen is to be borderless: from 26.1 with Exclusive Fullscreen off, where Core can do it */
     public static boolean wanted() {
         return VanillaRevisions.exclusiveFullscreenOption() && Presentation.EXCLUSIVE_FULLSCREEN.isShown()
                 && !Presentation.EXCLUSIVE_FULLSCREEN.get() && "applied".equals(Asm.state(PATCH));
     }
 
+    /** @return true while the game is in Core's borderless window */
     public static boolean active() {
         return active;
     }
 
+    /**
+     * P42: the head of {@code Minecraft.toggleFullscreen}. Going fullscreen when {@link #wanted()}, or leaving Core's
+     * borderless window, is done here and true is returned; anything else (1.12.2's exclusive fullscreen, in and
+     * out) returns false and vanilla's method runs.
+     */
     public static boolean borderlessToggle(Minecraft mc) {
         return toggle(mc, wanted());
     }
 
+    /**
+     * Toggles fullscreen the borderless way when {@code borderless} (or when leaving Core's borderless window), and
+     * returns true; otherwise returns false and leaves the toggle to vanilla's {@code toggleFullscreen}.
+     */
     public static boolean toggle(Minecraft mc, boolean borderless) {
         try {
             if (!mc.isFullScreen()) {
@@ -73,6 +101,10 @@ public final class BorderlessFullscreen {
         }
     }
 
+    /**
+     * Exclusive Fullscreen changed while the game is fullscreen: out with the old kind and in with the new, as 26.1's
+     * option does at once.
+     */
     public static void optionChanged(Minecraft mc) {
         if (mc.isFullScreen()) {
             mc.toggleFullscreen();
@@ -143,6 +175,12 @@ public final class BorderlessFullscreen {
         RetroFutureCore.LOGGER.info("Fullscreen: back to a {}x{} window", w, h);
     }
 
+    /**
+     * OptiFine's {@code Config.checkDisplayMode} runs each frame and, the first frame the game is fullscreen, makes it
+     * exclusive fullscreen at its own Fullscreen Mode ({@code Display.setDisplayMode}, {@code Display.setFullscreen(true)}),
+     * which replaced the borderless window (and an exclusive window minimizes when another window takes focus). Its
+     * check is marked done here, as it marks it itself; leaving fullscreen resets it as before.
+     */
     private static void optifineFullscreenChecked() {
         if (!net.minecraftforge.fml.client.FMLClientHandler.instance().hasOptifine()) {
             return;
@@ -160,6 +198,11 @@ public final class BorderlessFullscreen {
         }
     }
 
+    /**
+     * Cleanroom (lwjglx over GLFW): every frame the game's size follows the window's real framebuffer. GLFW resizes a
+     * window through the system's messages, so the size a toggle reads can still be the old one; 1.12.2's own
+     * {@code checkWindowResize} only looks while not fullscreen.
+     */
     public static final class Events {
         private int frames;
         private boolean syncFailed;
@@ -195,6 +238,12 @@ public final class BorderlessFullscreen {
         }
     }
 
+    /**
+     * 26.3's borderless window on GLFW (its SDL3 desktop fullscreen): the window without its frame, no monitor attached
+     * (so nothing changes the monitor's mode and nothing minimizes on focus loss), over the monitor it is on, one pixel
+     * taller on Windows (Cleanroom's own fix: some drivers treat a window exactly the monitor's size as exclusive
+     * fullscreen, which flickers when it loses focus). Reflection, since Core compiles against LWJGL 2.
+     */
     static final class Glfw {
         private static final int DECORATED = 0x00020005, DONT_CARE = -1;
         private static int[] saved;
@@ -214,6 +263,7 @@ public final class BorderlessFullscreen {
             return window;
         }
 
+        /** @return x, y, width, height of the monitor the window is on (lwjglx's choice for fullscreen) */
         static int[] monitorRect() throws ReflectiveOperationException {
             // Display.class, not the name: Cleanroom redirects this reference to the lwjglx class the game uses, where
             // a lookup by name can load a second, empty copy (window 0).
@@ -227,6 +277,7 @@ public final class BorderlessFullscreen {
             return new int[] {x, y, Math.max(1, w), Math.max(1, h)};
         }
 
+        /** The window's place while borderless: x, y, width, height (height one more on Windows). */
         private static int[] placed;
 
         static void enterBorderless(int[] monitor) throws ReflectiveOperationException {
@@ -247,6 +298,13 @@ public final class BorderlessFullscreen {
                     .invoke(null, window, 0L, placed[0], placed[1], placed[2], placed[3], DONT_CARE);
         }
 
+        /**
+         * A game started fullscreen toggles while its window is still being made; the launch then shows and places the
+         * window, giving back its frame. Checked while borderless: framed again, or moved or resized, it is placed
+         * again (what a second F11 did by hand).
+         *
+         * @return true if the window had to be placed again
+         */
         static boolean keepPlaced() throws ReflectiveOperationException {
             if (placed == null) {
                 return false;
@@ -278,6 +336,12 @@ public final class BorderlessFullscreen {
         private static java.lang.reflect.Field fbWidth, fbHeight;
         private static boolean loggedStale;
 
+        /**
+         * lwjglx's mouse turns GLFW's cursor into 1.12.2's bottom-up Y with {@code Display.getHeight()}, its stored
+         * framebuffer height ({@code displayFramebufferHeight}, set by its framebuffer-size callback). A game started
+         * fullscreen goes borderless while its window is still being made, and that stored size kept the first window's,
+         * so the mouse sat far below the cursor until a second F11. Kept equal to GLFW's framebuffer every frame.
+         */
         static void syncLwjglxSize(int[] fb) throws ReflectiveOperationException {
             if (fbWidth == null) {
                 fbWidth = Display.class.getDeclaredField("displayFramebufferWidth");
@@ -305,6 +369,10 @@ public final class BorderlessFullscreen {
         }
     }
 
+    /**
+     * Sets the window to {@code w} by {@code h}, making a new native window: LWJGL makes one only when the size (or
+     * fullscreen) changes, so a window already that size is first made one pixel shorter.
+     */
     private static void remake(int w, int h) throws Exception {
         DisplayMode target = new DisplayMode(w, h);
         if (target.equals(Display.getDisplayMode())) {
@@ -313,6 +381,7 @@ public final class BorderlessFullscreen {
         Display.setDisplayMode(target);
     }
 
+    /** What vanilla's {@code toggleFullscreen} does after the mode: the game's size, the screen, VSync, a frame. */
     static void finish(Minecraft mc, int w, int h) {
         mc.resize(w, h);
         Display.setVSyncEnabled(mc.gameSettings.enableVsync);

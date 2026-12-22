@@ -27,10 +27,17 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * Stream H: hanging signs for every wood in the game, and the chain they hang from when no mod adds one.
+ *
+ * <p>Recipe (1.20): 2 chains over 6 stripped logs make 6 hanging signs, each wood its own; see
+ * {@link HangingWood#log()} for which stripped log each wood takes.
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureTrailsAndTales.MOD_ID)
 public final class HangingSignContent {
 
     private static final List<SoundEvent> SOUNDS = new ArrayList<SoundEvent>();
+    /** One sound type per 1.20 sound set, made eagerly (blocks take it in their constructors). */
     private static final Map<String, SoundType> SOUND_TYPES = new LinkedHashMap<String, SoundType>();
     static final SoundType CHAIN_SOUND = WoodKind.soundType(RetroFutureTrailsAndTales.MOD_ID, SOUNDS, "block.chain", 1.0F, 1.0F);
 
@@ -46,6 +53,7 @@ public final class HangingSignContent {
     public static final Map<HangingWood, BlockHangingSign.Wall> WALL = new EnumMap<HangingWood, BlockHangingSign.Wall>(HangingWood.class);
     public static final Map<HangingWood, Item> ITEMS = new EnumMap<HangingWood, Item>(HangingWood.class);
 
+    /** Our chain, or null when another mod provides chains (or the stream is off). */
     public static BlockChain chain;
 
     private HangingSignContent() {
@@ -104,6 +112,7 @@ public final class HangingSignContent {
         }
     }
 
+    /** @return the chain item the recipe takes: the owner's, or ours */
     public static Item chainItem() {
         Item theirs = Owners.theirs(Owners.NETHER_UPDATE, "chain");
         if (theirs != null) {
@@ -112,6 +121,7 @@ public final class HangingSignContent {
         return chain == null ? null : Item.getItemFromBlock(chain);
     }
 
+    /** Low priority: other mods' stripped logs and chains are registered by then. */
     @SubscribeEvent(priority = EventPriority.LOW)
     public static void registerRecipes(RegistryEvent.Register<IRecipe> event) {
         if (!enabled()) {

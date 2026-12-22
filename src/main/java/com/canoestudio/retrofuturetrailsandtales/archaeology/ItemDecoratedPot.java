@@ -14,12 +14,17 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 import javax.annotation.Nullable;
 import java.util.List;
 
+/**
+ * The decorated pot's item: its faces are under {@code BlockEntityTag.sherds}. The tooltip lists them as
+ * 1.20 does (front, left, right, back), after a blank line, unless all four are bricks.
+ */
 public class ItemDecoratedPot extends ItemBlock {
 
     public ItemDecoratedPot(Block block) {
         super(block);
     }
 
+    /** @return back, left, right, front of a pot stack */
     public static Item[] sherds(ItemStack stack) {
         NBTTagCompound be = stack.getSubCompound("BlockEntityTag");
         return TileDecoratedPot.readSherds(be != null ? be : new NBTTagCompound());

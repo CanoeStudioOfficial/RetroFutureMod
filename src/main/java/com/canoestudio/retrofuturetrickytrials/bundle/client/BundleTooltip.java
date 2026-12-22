@@ -19,6 +19,13 @@ import org.apache.commons.lang3.math.Fraction;
 
 import java.util.List;
 
+/**
+ * The bundle's tooltip image: 1.21.11's {@code ClientBundleTooltip}, every size and position its own.
+ *
+ * <p>1.12.2's tooltips are text lines only, so the bundle's tooltip gets blank placeholder lines right after
+ * its name (where vanilla puts the image), as many as the image is tall, each wide enough for the 96-pixel
+ * grid; when the tooltip is drawn the image is drawn over them ({@link BundleTooltipLines}).
+ */
 final class BundleTooltip {
 
     private static final int SLOT_SIZE = 24;
@@ -46,6 +53,7 @@ final class BundleTooltip {
         return "item." + RetroFutureTrickyTrials.MOD_ID + ".bundle." + suffix;
     }
 
+    /** Adds the placeholder lines after the name. */
     static void addPlaceholders(ItemStack bundle, List<String> lines, FontRenderer font) {
         int height = height(BundleContents.items(bundle), font);
         int count = (height + TEXT_LINE - 1) / TEXT_LINE;
@@ -55,6 +63,7 @@ final class BundleTooltip {
         }
     }
 
+    /** Vanilla's {@code getHeight}. */
     static int height(List<ItemStack> items, FontRenderer font) {
         if (items.isEmpty()) {
             return descriptionLines(font).size() * 9 + PROGRESSBAR_HEIGHT + 8;
@@ -70,6 +79,12 @@ final class BundleTooltip {
         return (Math.min(12, size) + 3) / 4;
     }
 
+    /**
+     * Draws the image over its placeholder lines.
+     *
+     * @param left the tooltip's text left, {@param top} the first placeholder line's top, {@param width} the
+     *             tooltip's text width
+     */
     static void render(ItemStack bundle, int left, int top, int width, FontRenderer font) {
         List<ItemStack> items = BundleContents.items(bundle);
         Fraction weight = BundleContents.weight(bundle);
@@ -135,6 +150,7 @@ final class BundleTooltip {
         }
     }
 
+    /** The picked stack's name in its own small tooltip, centered above (vanilla's {@code drawSelectedItemTooltip}). */
     private static void drawSelectedItemName(ItemStack bundle, List<ItemStack> items, int selected, int left, int top, int width,
                                              FontRenderer font) {
         if (selected < 0 || selected >= items.size()) {
@@ -188,6 +204,7 @@ final class BundleTooltip {
         Gui.drawModalRectWithCustomSizedTexture(x, y, 0, 0, w, h, w, h);
     }
 
+    /** A square sprite drawn as 1.21's {@code nine_slice} scaling does, corners kept, edges and middle stretched. */
     private static void nineSlice(ResourceLocation texture, int size, int border, int x, int y, int w, int h) {
         if (w <= 0 || h <= 0) {
             return;

@@ -19,8 +19,25 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.IBlockAccess;
 import net.minecraft.world.World;
 
+/**
+ * A grindstone: takes the enchantments off an item and hands back some experience.
+ *
+ * <p>The block does almost nothing itself - it opens a screen, and the container does the work. It
+ * has no tile entity because it holds nothing between uses: whatever is in it when the screen closes
+ * goes back to the player, exactly as a crafting table or anvil behaves.
+ *
+ * <h2>Floor, wall and ceiling</h2>
+ * As 1.14's {@code GrindstoneBlock}, a {@code HorizontalFaceBlock}: it stands on the floor, hangs
+ * from the ceiling or sticks out of a wall, by the way you are looking as you place it - mostly down
+ * for the floor, mostly up for the ceiling, otherwise on the wall in front of you. Like 1.14's it
+ * needs nothing to hold it up.
+ *
+ * <p>Metadata keeps the facing in its low two bits, as it was before the grindstone had a face, so
+ * every grindstone already in a world is a floor one, as it was.
+ */
 public class BlockGrindstone extends BlockWorkstationShaped {
 
+    /** 1.14's {@code AttachFace}. */
     public enum Face implements IStringSerializable {
         FLOOR("floor"),
         WALL("wall"),
@@ -55,6 +72,7 @@ public class BlockGrindstone extends BlockWorkstationShaped {
         return new BlockStateContainer(this, FACING, FACE);
     }
 
+    /** 1.14's nearest looking direction: whichever axis the player's look leans along most. */
     @Override
     public IBlockState getStateForPlacement(World world, BlockPos pos, EnumFacing facing,
                                             float hitX, float hitY, float hitZ, int meta,

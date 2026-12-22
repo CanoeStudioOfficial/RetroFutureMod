@@ -100,7 +100,6 @@ gui.retrofuturelushcave.loadwarning.backup=The whole world is copied first, to %
 gui.retrofuturelushcave.loadwarning.backupdone=The world from before was copied to %s
 gui.retrofuturelushcave.loadwarning.continue=Continue
 gui.retrofuturelushcave.loadwarning.dontshow=Don't show this again for this world
-
 # --- copper ---
 advancements.retrofuturelushcave.lightning_rod_with_villager_no_fire.description=Protect a villager from an undesired shock without starting a fire
 advancements.retrofuturelushcave.lightning_rod_with_villager_no_fire.title=Surge Protector
@@ -164,7 +163,6 @@ tile.retrofuturelushcave.weathered_cut_copper_stairs.name=Weathered Cut Copper S
 subtitles.retrofuturelushcave.item.axe.scrape=Axe scrapes
 subtitles.retrofuturelushcave.item.axe.wax_off=Wax off
 subtitles.retrofuturelushcave.item.honeycomb.wax_on=Wax on
-
 # --- amethyst ---
 advancements.retrofuturelushcave.spyglass_at_dragon.description=Look at the Ender Dragon through a spyglass
 advancements.retrofuturelushcave.spyglass_at_dragon.title=Is It a Plane?
@@ -186,7 +184,6 @@ subtitles.retrofuturelushcave.item.spyglass.stop_using=Spyglass retracts
 subtitles.retrofuturelushcave.item.spyglass.use=Spyglass expands
 key.retrofuturelushcave.spyglassZoom=Zoom with Spyglass
 key.categories.retrofuturelushcave=Caves & Cliffs Backport
-
 # --- dripstone ---
 entity.retrofuturelushcave.falling_stalactite.name=Pointed Dripstone
 tile.retrofuturelushcave.dripstone_block.name=Dripstone Block
@@ -243,7 +240,6 @@ subtitles.retrofuturelushcave.item.bucket.fill_axolotl=Axolotl scooped
 # --- music ---
 item.retrofuturelushcave.music_disc_otherside.name=Music Disc
 item.record.retrofuturelushcave.otherside.desc=Lena Raine - otherside
-
 # --- powdersnow ---
 advancements.retrofuturelushcave.walk_on_powder_snow_with_leather_boots.description=Walk on powder snow...without sinking in it
 advancements.retrofuturelushcave.walk_on_powder_snow_with_leather_boots.title=Light as a Rabbit
@@ -291,7 +287,6 @@ tile.retrofuturelushcave.yellow_candle.name=Yellow Candle
 tile.retrofuturelushcave.yellow_candle_cake.name=Cake with Yellow Candle
 subtitles.retrofuturelushcave.block.cake.add_candle=Cake squishes
 subtitles.retrofuturelushcave.block.candle.crackle=Candle crackles
-
 # --- glowsquid ---
 advancements.retrofuturelushcave.make_a_sign_glow.description=Make the text of a sign glow
 advancements.retrofuturelushcave.make_a_sign_glow.title=Glow and Behold!
@@ -321,7 +316,6 @@ advancements.retrofuturelushcave.play_jukebox_in_meadows.title=Sound of Music
 advancements.retrofuturelushcave.trade_at_world_height.description=Trade with a villager at the build height limit
 advancements.retrofuturelushcave.trade_at_world_height.title=Star Trader
 tile.retrofuturelushcave.light.name=Light
-
 # --- height ---
 generator.cavesandcliffs=Caves & Cliffs
 retrofuturelushcave.customize.title=Customize World: Caves & Cliffs
@@ -360,7 +354,6 @@ retrofuturelushcave.customize.weights=Biome Weights
 retrofuturelushcave.customize.weights.sub=How often each backport's biomes generate, for every world.
 retrofuturelushcave.customize.weights.open=Biome Weights...
 retrofuturelushcave.customize.weights.info=Opens RetroFutureCore's Biome Weights page. These weights are the family's one list and apply to every world.
-
 # --- common ---
 config.retrofuturelushcave.deepslate=Deepslate and Stone
 config.retrofuturelushcave.deepslate.tooltip=Deepslate and its sets, calcite, tuff, smooth basalt, deepslate ores and raw ores.
@@ -684,7 +677,6 @@ config.retrofuturelushcave.changes.experienceOrbs=Experience orb merging
 config.retrofuturelushcave.changes.experienceOrbs.tooltip=Experience orbs of the same size merge into one (1.17), which gives its experience one orb at a time, and orbs stop following players who have died.
 config.retrofuturelushcave.changes.snowSpawns=Rabbits and wolves on snow
 config.retrofuturelushcave.changes.snowSpawns.tooltip=Rabbits spawn on grass blocks, snow, snow blocks and sand, wolves on grass blocks, snow and snow blocks (1.18).
-
 # --- sounds ---
 subtitles.retrofuturelushcave.item.bone_meal.use=Bone Meal crinkles
 subtitles.retrofuturelushcave.item.dye.use=Dye stains

@@ -17,6 +17,14 @@ import java.util.Collections;
 import java.util.Map;
 import java.util.WeakHashMap;
 
+/**
+ * Which lightning bolts a Channeling trident called down, and by whom: 1.14's bolt "caster", which 1.12.2's
+ * lightning has no field for.
+ *
+ * <p>Used for <i>Very Very Frightening</i>: a villager struck by a player's channeled bolt grants it.
+ * 1.12.2 has no {@code channeled_lightning} trigger, so the advancement's one criterion is
+ * {@code minecraft:impossible} and is granted here.
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureUpdateAquatic.MOD_ID)
 public final class Channeling {
 
@@ -35,6 +43,7 @@ public final class Channeling {
         }
     }
 
+    /** @return the player whose Channeling trident called this bolt, or null */
     @Nullable
     public static EntityPlayerMP caster(Entity bolt) {
         return bolt instanceof EntityLightningBolt ? CASTERS.get(bolt) : null;
@@ -48,6 +57,7 @@ public final class Channeling {
         }
     }
 
+    /** Grants one criterion of one of this mod's advancements, if the advancement is loaded. */
     public static void grant(EntityPlayerMP player, String advancement, String criterion) {
         if (player.getServer() == null) {
             return;

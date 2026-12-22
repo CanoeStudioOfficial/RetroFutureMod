@@ -8,10 +8,17 @@ import com.canoestudio.retrofuturecore.RetroFutureCore;
 import net.minecraft.world.World;
 import net.minecraftforge.common.DimensionManager;
 
+/**
+ * RLCraft Dregora's quests that ask the player to stand in one of its OTG biomes (Abyssal Rift and the three city
+ * ruins), pointed at the biomes {@link DregoraBiomes} adds when the overworld is another world type: OTG's biome ids
+ * never turn up there. Changed in the loaded quest database only (Better Questing's location task's biome), each time
+ * the server starts, so an OTG world and the pack's default quests stay as they are.
+ */
 final class DregoraQuests {
     private DregoraQuests() {
     }
 
+    /** From server start, once the overworld is loaded. */
     static void retarget() {
         World overworld = DimensionManager.getWorld(0);
         if (overworld == null || !DregoraWorlds.otherWorldType(overworld) || DregoraBiomes.all().length == 0) {

@@ -24,24 +24,40 @@ import net.minecraft.util.text.TextFormatting;
 import java.awt.Color;
 import java.util.UUID;
 
+/**
+ * 1.21.6's waypoint rules as plain functions ({@code WaypointTransmitter}, {@code Waypoint}, {@code LivingEntity}'s
+ * waypoint methods and {@code ServerPlayer}'s crouch modifier), shared by the server code and the self-test.
+ */
 public final class Waypoints {
 
+    /** {@code Waypoint.MAX_RANGE}. */
     public static final double MAX_RANGE = 6.0E7D;
+    /** {@code WaypointTransmitter.REALLY_FAR_DISTANCE}: beyond this a waypoint is only a direction. */
     public static final float REALLY_FAR_DISTANCE = 332.0F;
+    /** {@code EntityAzimuthConnection.update}: half a degree, in radians. */
     public static final float AZIMUTH_STEP = 0.008726646F;
 
+    /**
+     * {@code Attributes.WAYPOINT_TRANSMIT_RANGE}: how far an entity shows on others' locator bars. 0 by default,
+     * 6e7 for players ({@code Player.createAttributes}). Its tooltip key is vanilla's.
+     */
     public static final IAttribute TRANSMIT_RANGE = new RangedAttribute(null, "waypoint_transmit_range", 0.0D, 0.0D, MAX_RANGE)
             .setDescription("Waypoint Transmit Range");
+    /** {@code Attributes.WAYPOINT_RECEIVE_RANGE}: how far a player sees others on its locator bar. */
     public static final IAttribute RECEIVE_RANGE = new RangedAttribute(null, "waypoint_receive_range", 0.0D, 0.0D, MAX_RANGE)
             .setDescription("Waypoint Receive Range");
 
+    /** {@code Waypoint.WAYPOINT_TRANSMIT_RANGE_HIDE_MODIFIER}: -1, multiply total (1.12.2's operation 2). */
     public static final UUID HIDE_ID = UUID.fromString("b9f5f3a6-6a0e-4c8b-9a71-2f0f3c1d6e01");
+    /** {@code ServerPlayer.WAYPOINT_TRANSMIT_RANGE_CROUCH_MODIFIER}. */
     public static final UUID CROUCH_ID = UUID.fromString("b9f5f3a6-6a0e-4c8b-9a71-2f0f3c1d6e02");
+    /** The invisibility effect's modifier ({@code MobEffects.INVISIBILITY}, {@code effect.waypoint_transmit_range_hide}). */
     public static final UUID INVISIBILITY_ID = UUID.fromString("b9f5f3a6-6a0e-4c8b-9a71-2f0f3c1d6e03");
 
     static final AttributeModifier HIDE = new AttributeModifier(HIDE_ID, "waypoint_transmit_range_hide", -1.0D, 2).setSaved(false);
     static final AttributeModifier CROUCH = new AttributeModifier(CROUCH_ID, "waypoint_transmit_range_crouch", -1.0D, 2).setSaved(false);
 
+    /** The four kinds of {@code TrackedWaypoint}, in vanilla's order. */
     public static final byte EMPTY = 0;
     public static final byte BLOCK = 1;
     public static final byte CHUNK = 2;
@@ -50,6 +66,7 @@ public final class Waypoints {
     private Waypoints() {
     }
 
+    /** Gives a player the two attributes with {@code Player.createAttributes}' values (once per entity). */
     public static void addAttributes(EntityPlayer player) {
         if (player.getAttributeMap().getAttributeInstanceByName(TRANSMIT_RANGE.getName()) == null) {
             player.getAttributeMap().registerAttribute(TRANSMIT_RANGE).setBaseValue(MAX_RANGE);
@@ -64,14 +81,20 @@ public final class Waypoints {
         return instance == null ? 0.0D : instance.getAttributeValue();
     }
 
+    /** {@code LivingEntity.isTransmittingWaypoint}. */
     public static boolean transmits(EntityLivingBase entity) {
         return value(entity, TRANSMIT_RANGE) > 0.0D;
     }
 
+    /** {@code ServerPlayer.isReceivingWaypoints}. */
     public static boolean receives(EntityPlayer player) {
         return value(player, RECEIVE_RANGE) > 0.0D;
     }
 
+    /**
+     * 1.21.6's {@code Waypoint.addHideAttribute} items worn on the head: the carved pumpkin (1.12.2's pumpkin) and every
+     * mob head (1.12.2's skull item, and another mod's {@code carved_pumpkin} or {@code piglin_head}).
+     */
     public static boolean hidesWearer(ItemStack head) {
         if (head.isEmpty()) {
             return false;
@@ -88,10 +111,15 @@ public final class Waypoints {
         return name != null && ("carved_pumpkin".equals(name.getPath()) || "piglin_head".equals(name.getPath()));
     }
 
+    /** {@code Entity.isCrouching}: 1.12.2's sneak, except while flying, gliding or sleeping (no crouching pose then). */
     public static boolean crouching(EntityPlayer player) {
         return player.isSneaking() && !player.capabilities.isFlying && !player.isElytraFlying() && !player.isPlayerSleeping();
     }
 
+    /**
+     * Applies the transient hide modifiers vanilla applies: the crouch one ({@code ServerPlayer.updatePlayerAttributes})
+     * and the head item's ({@code ItemAttributeModifiers} on the head slot). Invisibility's comes from the effect.
+     */
     public static void updateModifiers(EntityPlayer player) {
         IAttributeInstance range = player.getAttributeMap().getAttributeInstanceByName(TRANSMIT_RANGE.getName());
         if (range == null) {
@@ -120,6 +148,10 @@ public final class Waypoints {
         }
     }
 
+    /**
+     * {@code WaypointTransmitter.doesSourceIgnoreReceiver}: a spectator receiver sees everyone; a spectator source, a
+     * source carrying the receiver, or one at least {@code min(transmit, receive)} away is not shown.
+     */
     public static boolean ignores(EntityLivingBase source, EntityPlayerMP receiver) {
         if (receiver.isSpectator()) {
             return false;
@@ -132,14 +164,24 @@ public final class Waypoints {
         return source.getDistance(receiver) >= range;
     }
 
+    /** {@code WaypointTransmitter.isReallyFar}. */
     public static boolean reallyFar(EntityLivingBase source, EntityPlayerMP receiver) {
         return source.getDistance(receiver) > REALLY_FAR_DISTANCE;
     }
 
+    /**
+     * {@code WaypointTransmitter.isChunkVisible}: the chunk is within the receiver's view distance (1.12.2 sends a
+     * square of chunks around the player's chunk).
+     */
     public static boolean chunkVisible(int chunkX, int chunkZ, EntityPlayerMP receiver, int viewDistance) {
         return Math.abs(chunkX - receiver.chunkCoordX) <= viewDistance && Math.abs(chunkZ - receiver.chunkCoordZ) <= viewDistance;
     }
 
+    /**
+     * {@code LivingEntity.makeWaypointConnectionWith}'s choice.
+     *
+     * @return {@link #AZIMUTH}, {@link #CHUNK} or {@link #BLOCK}, or -1 for no connection
+     */
     public static int connectionType(EntityLivingBase source, EntityPlayerMP receiver, int viewDistance) {
         if (source == receiver || source.ticksExisted == 0 || ignores(source, receiver)) {
             return -1;
@@ -150,6 +192,7 @@ public final class Waypoints {
         return chunkVisible(MathHelper.floor(source.posX) >> 4, MathHelper.floor(source.posZ) >> 4, receiver, viewDistance) ? BLOCK : CHUNK;
     }
 
+    /** {@code EntityAzimuthConnection}'s angle, in radians: receiver minus source, turned 90 degrees clockwise. */
     public static float azimuth(EntityLivingBase source, EntityPlayerMP receiver) {
         double dx = receiver.posX - source.posX;
         double dz = receiver.posZ - source.posZ;
@@ -157,6 +200,12 @@ public final class Waypoints {
         return (float) MathHelper.atan2(dx, -dz);
     }
 
+    /**
+     * {@code Waypoint.Icon.cloneAndAssignStyle}'s color: the team's color, black shown as dark gray, none without a
+     * team or a team with no color.
+     *
+     * @return the RGB color, or -1 for none
+     */
     public static int teamColor(EntityLivingBase source) {
         Team team = source.getTeam();
         if (!(team instanceof ScorePlayerTeam)) {
@@ -170,6 +219,7 @@ public final class Waypoints {
         return rgb == 0 ? 0x303030 : rgb;
     }
 
+    /** {@code ChatFormatting}'s colors, the same table 1.12.2's font renderer builds; -1 for a non-color. */
     public static int rgb(TextFormatting color) {
         if (color == null || !color.isColor()) {
             return -1;
@@ -185,6 +235,7 @@ public final class Waypoints {
         return r << 16 | g << 8 | b;
     }
 
+    /** The color a waypoint without one is drawn in: {@code ARGB.setBrightness(ARGB.color(255, uuid.hashCode()), 0.9F)}. */
     public static int idColor(UUID id) {
         int rgb = id.hashCode() & 0xFFFFFF;
         float[] hsb = Color.RGBtoHSB(rgb >> 16 & 255, rgb >> 8 & 255, rgb & 255, null);

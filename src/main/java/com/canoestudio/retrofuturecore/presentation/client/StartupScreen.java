@@ -18,6 +18,22 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GL14;
 
+/**
+ * Vanilla's startup (Mojang) screen at the newest installed version, as its {@code LoadingOverlay} draws it when a
+ * resource load ends ({@link VanillaRevisions.Startup}): 1.14's white screen with the 256 by 256 {@code mojang.png}
+ * and its bar, 1.16's red one with the Mojang Studios logo in two halves and a white bar, or black with 1.17's
+ * Monochrome Logo. For one second it covers the screen with the bar full, then fades away over the next second
+ * while the screen beneath (the title screen at startup) draws.
+ *
+ * <p>It runs at the end of every resource load after Core's init: the last one of the game's start (so the game
+ * fades from it into the title screen, as 1.14's does) and every later one (F3+T, the resource packs screen).
+ * 1.12.2 loads resources in one blocking call and Forge shows its own loading screen during the start, so the
+ * screen appears as the load finishes, with the bar full, not during the load.
+ *
+ * <p>Its two seconds count from the first frame drawn after the load, not from the load's end: at the game's start
+ * the other mods' load-complete work (JEI's start, often many seconds in a big pack) runs after Core's, behind
+ * Forge's screen, and used up both seconds before the first frame (Core 1.6.0).
+ */
 @SideOnly(Side.CLIENT)
 public final class StartupScreen implements IResourceManagerReloadListener {
 
@@ -25,7 +41,9 @@ public final class StartupScreen implements IResourceManagerReloadListener {
     private static final int BRAND_RED = 0xEF323D;
 
     private static long fadeOutStart = -1L;
+    /** A load ended: the fade starts on the next frame. */
     private static volatile boolean pending;
+    /** For the client self-test: frames drawn, and the revision last drawn. */
     public static volatile int frames;
     public static volatile VanillaRevisions.Startup lastDrawn;
 
@@ -39,14 +57,17 @@ public final class StartupScreen implements IResourceManagerReloadListener {
         }
     }
 
+    /** @return true while it covers the screen completely (its first second, or waiting for its first frame) */
     public static boolean opaque() {
         return pending || fadeOutStart >= 0 && Minecraft.getSystemTime() - fadeOutStart < 1000L;
     }
 
+    /** @return true while it is drawn at all, or waits for its first frame */
     public static boolean showing() {
         return pending || fadeOutStart >= 0;
     }
 
+    /** @return the background color of the revision, 1.17's Monochrome Logo applied */
     static int background(VanillaRevisions.Startup rev) {
         if (rev == VanillaRevisions.Startup.STUDIOS_1_16) {
             boolean mono = Presentation.MONOCHROME_LOGO.isShown() && Presentation.MONOCHROME_LOGO.get();
@@ -55,6 +76,7 @@ public final class StartupScreen implements IResourceManagerReloadListener {
         return 0xFFFFFF;
     }
 
+    /** Drawn over everything, after the frame. */
     public static final class Events {
         @SubscribeEvent
         public void onRender(TickEvent.RenderTickEvent event) {
@@ -143,6 +165,7 @@ public final class StartupScreen implements IResourceManagerReloadListener {
         lastDrawn = rev;
     }
 
+    /** 1.14.4's {@code drawProgressBar}, at full progress. */
     private static void bar114(int x1, int y1, int x2, int y2, float alpha) {
         int fill = MathHelper.ceil((x2 - x1 - 2) * 1.0F);
         int border = Math.round((1.0F - alpha) * 255.0F);
@@ -155,6 +178,7 @@ public final class StartupScreen implements IResourceManagerReloadListener {
         Gui.drawRect(x1 + 1, y1 + 1, x1 + fill, y2 - 1, 0xFF000000 | r << 16 | g << 8 | b);
     }
 
+    /** 1.16.5's {@code drawProgressBar}, at full progress: a white outline and bar. */
     private static void bar116(int x1, int y1, int x2, int y2, float alpha) {
         int fill = MathHelper.ceil((x2 - x1 - 2) * 1.0F);
         int a = Math.round(alpha * 255.0F);
@@ -166,10 +190,12 @@ public final class StartupScreen implements IResourceManagerReloadListener {
         Gui.drawRect(x1 + 2, y1 + 2, x1 + fill, y2 - 2, color);
     }
 
+    /** For the self-test: starts the fade as a resource load's end would (on the next frame). */
     public static void startForTest() {
         pending = true;
     }
 
+    /** For the self-test: whether the fade waits for its first frame, and when it started (-1 when not). */
     public static boolean pendingForTest() {
         return pending;
     }
@@ -178,6 +204,7 @@ public final class StartupScreen implements IResourceManagerReloadListener {
         return fadeOutStart;
     }
 
+    /** For the self-test: takes it off the screen. */
     public static void stopForTest() {
         pending = false;
         fadeOutStart = -1L;

@@ -8,6 +8,13 @@ import net.minecraftforge.event.RegistryEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 
+/**
+ * The trident's and the drowned's sounds, under 1.13's event names in this mod's namespace.
+ *
+ * <p>Built eagerly so the entity and item classes can hold them in static fields; registered in the
+ * sound event only when the stream is on (a sound nobody plays costs nothing, but an unregistered event
+ * would be played as silence, so the classes never play them with the stream off).
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureUpdateAquatic.MOD_ID)
 public final class TridentSounds {
 
@@ -57,6 +64,7 @@ public final class TridentSounds {
         }
     }
 
+    /** @return every sound of this stream, for the self-test */
     public static SoundEvent[] all() {
         return ALL.clone();
     }

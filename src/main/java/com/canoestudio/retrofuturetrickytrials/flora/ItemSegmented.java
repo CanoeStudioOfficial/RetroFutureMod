@@ -16,6 +16,12 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 
 import javax.annotation.Nullable;
 
+/**
+ * The wildflowers and leaf litter items. Used on a block of the same kind that is not yet full, while not sneaking
+ * (the clicked block, or the block the click would place into), they add one piece instead of placing a new block
+ * ({@code SegmentableBlock.canBeReplaced}). A full block, or a sneaking click, places on the next block out, as
+ * vanilla's same-item rule keeps even replaceable leaf litter from being replaced by its own item.
+ */
 public class ItemSegmented extends ItemBlock {
 
     public ItemSegmented(BlockSegmented block) {
@@ -51,6 +57,11 @@ public class ItemSegmented extends ItemBlock {
         return super.onItemUse(player, world, pos, hand, facing, hitX, hitY, hitZ);
     }
 
+    /**
+     * The block a click adds one piece to: the clicked block, or the block the click would place into, while it is
+     * this item's block, not yet full, and the player is not sneaking; null when the click places a new block (or
+     * nothing).
+     */
     @Nullable
     public BlockPos addTarget(World world, BlockPos pos, EnumFacing facing, @Nullable EntityPlayer player) {
         if (player != null && player.isSneaking()) {
@@ -63,6 +74,11 @@ public class ItemSegmented extends ItemBlock {
         return BlockSegmented.canAddTo(world.getBlockState(next), this) ? next : null;
     }
 
+    /**
+     * The client asks this before it sends a click to the server (as it does for slabs): without it, a click on
+     * wildflowers is refused on the client because wildflowers cannot stand on wildflowers, and adding one never
+     * happens in a real game.
+     */
     @Override
     @SideOnly(Side.CLIENT)
     public boolean canPlaceBlockOnSide(World world, BlockPos pos, EnumFacing side, EntityPlayer player, ItemStack stack) {

@@ -7,6 +7,10 @@ import net.minecraft.client.renderer.entity.Render;
 import net.minecraft.client.renderer.entity.RenderManager;
 import net.minecraft.util.ResourceLocation;
 
+/**
+ * 1.14.4's {@code TridentRenderer}: the trident model along its flight, and while a Loyalty trident flies
+ * back, the shimmering line to its thrower. Enchanted tridents glint (as current Java).
+ */
 final class RenderTrident extends Render<EntityTrident> {
 
     private final ModelTrident model = new ModelTrident();

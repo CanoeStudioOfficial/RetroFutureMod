@@ -10,12 +10,22 @@ import org.objectweb.asm.tree.MethodNode;
 
 import java.util.List;
 
+/**
+ * Patch P2 (docs/PATCHES.md): at a crafting table, shift-clicking a stack in the player's inventory moves it
+ * into the crafting grid first, as 1.15's {@code WorkbenchContainer.transferStackInSlot}.
+ *
+ * <p>{@code ContainerWorkbench.transferStackInSlot} has four {@code mergeItemStack} calls; the second
+ * (inventory to hotbar, slots 37-46) and the third (hotbar to inventory, slots 10-37) become
+ * {@code tweaks.CraftingShift.merge(this, stack, start, end, reverse)}, which tries the grid (slots 1-10)
+ * before doing what the call did. The other two calls (taking the result, emptying the grid) stay.
+ */
 public final class WorkbenchShiftTransformer implements IClassTransformer {
 
     private static final String TARGET = "net.minecraft.inventory.ContainerWorkbench";
     private static final String MERGE_DESC = "(Lnet/minecraft/item/ItemStack;IIZ)Z";
     private static final String HOOKS = "com/canoestudio/retrofuturebuzzybees/tweaks/CraftingShift";
 
+    /** Set once the class has been patched; the self-test reads it. */
     public static volatile boolean applied;
 
     @Override
@@ -44,6 +54,7 @@ public final class WorkbenchShiftTransformer implements IClassTransformer {
         return AsmUtil.write(node);
     }
 
+    /** The call's arguments end with the constants start, end, false. */
     private static boolean range(AbstractInsnNode call, int start, int end) {
         AbstractInsnNode reverse = AsmUtil.previous(call);
         AbstractInsnNode to = AsmUtil.previous(reverse);

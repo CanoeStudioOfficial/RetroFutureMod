@@ -22,6 +22,19 @@ import javax.annotation.Nullable;
 import java.util.Locale;
 import java.util.Random;
 
+/**
+ * Today's {@code exploration_map} loot function, for structures found through Backport Core's
+ * {@link Structures}: turns the item into a filled map centered on the nearest structure of a kind, with
+ * the unexplored land drawn in, a decoration on the structure and today's name
+ * ({@code filled_map.<kind>}). As today's loot table filters it out, nothing is given when there is no
+ * such structure within the search radius.
+ *
+ * <pre>{"function": "retrofutureupdateaquatic:exploration_map", "destination": "buried_treasure",
+ *  "decoration": "red_x", "zoom": 1, "search_radius": 50, "skip_existing_chunks": false}</pre>
+ *
+ * <p>Today's game searches from the chest; 1.12.2's loot context has no position, so the search starts
+ * where the player who opened it stands (or the entity the loot comes from). With neither, no map.
+ */
 public final class LootExplorationMap extends LootFunction {
 
     private final String destination;
@@ -54,6 +67,7 @@ public final class LootExplorationMap extends LootFunction {
         return create(world, target, this.destination, decorationType(this.decoration), this.zoom);
     }
 
+    /** Today's {@code MapItem.create} (tracking on, unlimited), biome preview, the target decoration and the name. */
     static ItemStack create(WorldServer world, BlockPos target, String kind, MapDecoration.Type type, byte zoom) {
         ItemStack map = ItemMap.setupNewMap(world, target.getX(), target.getZ(), zoom, true, true);
         ItemMap.renderBiomePreviewMap(world, map);

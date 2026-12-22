@@ -28,6 +28,16 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 
 import java.util.Random;
 
+/**
+ * The respawn anchor: charged with glowstone (up to 4), it sets the player's respawn point in the nether;
+ * used anywhere else, it explodes.
+ *
+ * <p>1.16.5's {@code RespawnAnchorBlock.use}, in order: glowstone in the hand charges it (glowstone in the off
+ * hand while the main hand holds something else charges it too); an empty anchor does nothing; outside the
+ * nether a charged one explodes (power 5, with fire; with water beside it or above it the blast breaks no
+ * blocks, as 1.16's water-resistance trick works out to); in the nether it sets the respawn point
+ * ({@link RespawnAnchors}). Light 0, 3, 7, 11, 15 and comparator output the same, by charge.
+ */
 public final class BlockRespawnAnchor extends Shapes.Plain {
 
     public static final int MAX = 4;
@@ -38,12 +48,14 @@ public final class BlockRespawnAnchor extends Shapes.Plain {
         setDefaultState(this.blockState.getBaseState().withProperty(CHARGE, 0));
     }
 
+    /** Pistons cannot move it, as obsidian (1.16's {@code PushReaction.BLOCK}). */
     @Override
     @SuppressWarnings("deprecation")
     public EnumPushReaction getPushReaction(IBlockState state) {
         return EnumPushReaction.BLOCK;
     }
 
+    /** 1.16's {@code getScaledChargeLevel(state, 15)}. */
     public static int scaled(int charge) {
         return (int) Math.floor((charge / (float) MAX) * 15.0F);
     }
@@ -114,7 +126,7 @@ public final class BlockRespawnAnchor extends Shapes.Plain {
         if (charge == 0) {
             return false;
         }
-        if (!canSetSpawn(world)) {
+        if (!canSetSpawn(world, pos)) {
             if (!world.isRemote) {
                 explode(world, pos);
             }
@@ -129,8 +141,10 @@ public final class BlockRespawnAnchor extends Shapes.Plain {
         return true;
     }
 
-    public static boolean canSetSpawn(World world) {
-        return world.provider.getDimensionType() == DimensionType.NETHER;
+    /** @return true in a world where an anchor sets the spawn point (the nether, as 1.16's dimension types) */
+    public static boolean canSetSpawn(World world, BlockPos pos) {
+        return com.canoestudio.retrofuturecore.worldgen.pack.host.PackWorlds.allows(world, pos, "gameplay/respawn_anchor_works", "respawn_anchor_works",
+                world.provider.getDimensionType() == DimensionType.NETHER);
     }
 
     public static void charge(World world, BlockPos pos, IBlockState state) {
@@ -139,6 +153,7 @@ public final class BlockRespawnAnchor extends Shapes.Plain {
                 SoundCategory.BLOCKS, 1.0F, 1.0F);
     }
 
+    /** 1.16's explosion: the anchor goes, then a power-5 fiery blast, harmless to blocks beside water. */
     static void explode(World world, BlockPos pos) {
         world.setBlockToAir(pos);
         boolean water = world.getBlockState(pos.up()).getMaterial() == Material.WATER;
@@ -148,6 +163,7 @@ public final class BlockRespawnAnchor extends Shapes.Plain {
         world.newExplosion(null, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, 5.0F, !water, !water);
     }
 
+    /** 1.16's {@code isWaterThatWouldFlow}: a water source, or flowing water of level 2+ with no water under it. */
     private static boolean wouldFlow(World world, BlockPos pos) {
         IBlockState state = world.getBlockState(pos);
         if (state.getMaterial() != Material.WATER) {

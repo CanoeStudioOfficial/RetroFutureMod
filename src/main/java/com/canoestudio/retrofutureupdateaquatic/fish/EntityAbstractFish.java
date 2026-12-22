@@ -33,10 +33,28 @@ import net.minecraftforge.fml.common.eventhandler.Event;
 
 import javax.annotation.Nullable;
 
+/**
+ * 1.13's {@code AbstractFishEntity}: a small water mob that swims about at random, flees players, panics
+ * when hurt, flops and suffocates on land, and goes into a bucket.
+ *
+ * <h2>Why not {@code EntityWaterMob}</h2>
+ * 1.12.2's water mob extends {@code EntityLiving}, and every AI task fish need (wandering, avoiding,
+ * panicking) takes an {@code EntityCreature} - 1.13 moved water mobs under it for the same reason. So
+ * this is a creature with everything {@code EntityWaterMob} has copied in: breathing only in water,
+ * {@code isNotColliding}, the talk interval, 1-3 experience, not pushed by water.
+ *
+ * <h2>Spawning and despawning</h2>
+ * Fish are current Java's "water ambient" mobs: their own creature type with a cap of 20
+ * ({@link FishContent#waterAmbient()}), spawning only between 13 blocks under sea level and sea level, in
+ * water with water above and below, and despawning at once beyond 64 blocks from every player (at random
+ * beyond 32). A fish from a bucket, or with a name, never despawns and does not count toward the cap.
+ * A natural spawn brings its whole group with it ({@link FishSpawning}).
+ */
 public abstract class EntityAbstractFish extends EntityCreature implements IAnimals {
 
     private static final DataParameter<Boolean> FROM_BUCKET = EntityDataManager.createKey(EntityAbstractFish.class, DataSerializers.BOOLEAN);
 
+    /** Set by {@link FishSpawning} when the natural spawner is about to spawn this fish; read once. */
     boolean naturalSpawn;
 
     protected EntityAbstractFish(World world) {
@@ -100,6 +118,7 @@ public abstract class EntityAbstractFish extends EntityCreature implements IAnim
         return 1 + this.world.rand.nextInt(3);
     }
 
+    /** Out of water a fish loses air for 16 seconds, then 1 health a second (2 damage). */
     @Override
     public void onEntityUpdate() {
         int air = this.getAir();
@@ -115,6 +134,7 @@ public abstract class EntityAbstractFish extends EntityCreature implements IAnim
         }
     }
 
+    /** Flops: a fish on land, on the ground, jumps 0.4 up and a little sideways and plays its flop sound. */
     @Override
     public void onLivingUpdate() {
         if (!this.isInWater() && this.onGround && this.collidedVertically) {
@@ -128,6 +148,7 @@ public abstract class EntityAbstractFish extends EntityCreature implements IAnim
         super.onLivingUpdate();
     }
 
+    /** 1.13's swimming: a slow push along the heading, 0.9 drag, and a slight sink when not chasing. */
     @Override
     public void travel(float strafe, float vertical, float forward) {
         if (this.isServerWorld() && this.isInWater()) {
@@ -146,11 +167,17 @@ public abstract class EntityAbstractFish extends EntityCreature implements IAnim
 
     // --- spawning ----------------------------------------------------------------------------------
 
+    /** Current Java: from 13 below sea level to sea level, water below and above. */
     @Override
     public boolean getCanSpawnHere() {
         return canSpawnAt(this.world, new BlockPos(this));
     }
 
+    /**
+     * Current Java's water animal spawn rule ({@code WaterAnimal.checkSurfaceWaterAnimalSpawnRules}): between 13
+     * below sea level and sea level, in water with water above and below. Also asked before a natural spawn builds the
+     * fish (Backport Core's {@code SpawnPrechecks}).
+     */
     static boolean canSpawnAt(World world, BlockPos pos) {
         int sea = world.getSeaLevel();
         return pos.getY() >= sea - 13 && pos.getY() <= sea
@@ -164,19 +191,27 @@ public abstract class EntityAbstractFish extends EntityCreature implements IAnim
         return this.world.checkNoEntityCollision(this.getEntityBoundingBox(), this);
     }
 
+    /** The natural spawner spawns one fish per round; that fish brings its group ({@link FishSpawning}). */
     @Override
     public int getMaxSpawnedInChunk() {
         return 1;
     }
 
+    /** @return the smallest group a natural spawn brings (current Java's spawn entries) */
     public abstract int minGroup();
 
+    /** @return the largest group a natural spawn brings */
     public abstract int maxGroup();
 
+    /** @return true if this fish, spawned first, brings no group (1.13's {@code isMaxGroupSizeReached}) */
     public boolean spawnsAlone() {
         return false;
     }
 
+    /**
+     * Counts as a water ambient mob for the spawn cap, except when it never despawns (from a bucket or
+     * named), as current Java leaves persistent mobs out of the count.
+     */
     @Override
     public boolean isCreatureType(EnumCreatureType type, boolean forSpawnCount) {
         if (forSpawnCount && (this.isFromBucket() || this.isNoDespawnRequired())) {
@@ -185,6 +220,10 @@ public abstract class EntityAbstractFish extends EntityCreature implements IAnim
         return type != null && type == FishContent.waterAmbient();
     }
 
+    /**
+     * Final so a natural spawn's group is made only once this fish is fully set up (a tropical fish's
+     * look is part of the group data); kinds override {@link #prepareSpawn} instead.
+     */
     @Override
     @Nullable
     public final IEntityLivingData onInitialSpawn(DifficultyInstance difficulty, @Nullable IEntityLivingData data) {
@@ -196,6 +235,7 @@ public abstract class EntityAbstractFish extends EntityCreature implements IAnim
         return out;
     }
 
+    /** What {@code onInitialSpawn} does for this kind. */
     @Nullable
     protected IEntityLivingData prepareSpawn(DifficultyInstance difficulty, @Nullable IEntityLivingData data) {
         return super.onInitialSpawn(difficulty, data);
@@ -206,6 +246,7 @@ public abstract class EntityAbstractFish extends EntityCreature implements IAnim
         return !this.isFromBucket() && !this.hasCustomName();
     }
 
+    /** Current Java's water ambient distances: at once beyond 64 blocks, at random beyond 32. */
     @Override
     protected void despawnEntity() {
         if (this.isNoDespawnRequired()) {
@@ -245,8 +286,10 @@ public abstract class EntityAbstractFish extends EntityCreature implements IAnim
         this.dataManager.set(FROM_BUCKET, fromBucket);
     }
 
+    /** @return this kind's bucket, empty of data */
     protected abstract ItemStack bucket();
 
+    /** A water bucket on a living fish scoops it up into its bucket, which keeps its name, health and look. */
     @Override
     protected boolean processInteract(EntityPlayer player, EnumHand hand) {
         ItemStack held = player.getHeldItem(hand);
@@ -267,6 +310,7 @@ public abstract class EntityAbstractFish extends EntityCreature implements IAnim
         this.writeBucketData(filled);
         if (player instanceof EntityPlayerMP && !(player instanceof FakePlayer)) {
             FishTriggers.FILLED_BUCKET.trigger((EntityPlayerMP) player, filled);
+            com.canoestudio.retrofuturecore.advancement.ModernTriggers.filledBucket((EntityPlayerMP) player, filled);
         }
         if (player.capabilities.isCreativeMode) {
             // Current Java (ItemUtils.createFilledResult without duplicate prevention): creative keeps the
@@ -287,6 +331,7 @@ public abstract class EntityAbstractFish extends EntityCreature implements IAnim
         return true;
     }
 
+    /** Current Java's bucket data: the name, health and the few flags a command can set. */
     protected void writeBucketData(ItemStack bucket) {
         if (this.hasCustomName()) {
             bucket.setStackDisplayName(this.getCustomNameTag());
@@ -314,6 +359,7 @@ public abstract class EntityAbstractFish extends EntityCreature implements IAnim
         tag.setFloat("Health", this.getHealth());
     }
 
+    /** Reads what {@link #writeBucketData} wrote; the fish is not yet in the world. */
     protected void readBucketData(NBTTagCompound tag) {
         if (tag.hasKey("NoAI")) {
             this.setNoAI(tag.getBoolean("NoAI"));
@@ -335,6 +381,10 @@ public abstract class EntityAbstractFish extends EntityCreature implements IAnim
         }
     }
 
+    /**
+     * Sets up a fish just let out of a bucket: as a new spawn, then whatever the bucket kept.
+     * Called before the fish is added to the world.
+     */
     void releasedFrom(ItemStack bucket) {
         NBTTagCompound tag = bucket.getTagCompound();
         this.onInitialSpawn(this.world.getDifficultyForLocation(new BlockPos(this)), null);
@@ -370,6 +420,7 @@ public abstract class EntityAbstractFish extends EntityCreature implements IAnim
         return FishContent.FISH_SWIM;
     }
 
+    /** True when the random swim may run; a schooling fish that has a leader follows it instead. */
     protected boolean canRandomSwim() {
         return true;
     }

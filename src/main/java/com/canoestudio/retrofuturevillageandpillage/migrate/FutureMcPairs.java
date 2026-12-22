@@ -11,15 +11,26 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.nbt.NBTTagList;
 
+/**
+ * This mod's part of Backport Core's Future MC table: which of this mod's blocks and items stand in
+ * for Future MC's, where the names alone don't say.
+ *
+ * <p>Core does the converting - {@code /futuremc}, and worlds Future MC has been taken out of (its
+ * {@code migrate} package). A Future MC block becomes this mod's block of the same name unless it is
+ * renamed here; what each metadata value meant is in {@code migration/futuremc_states.json}, written by
+ * {@code /futuremc dump} on a server with Future MC 0.2.21 installed.
+ */
 public final class FutureMcPairs {
 
     private static final String VB = RetroFutureVillageAndPillage.MOD_ID + ":";
 
+    /** Future MC's one dye item, meta 0 to 3, to this mod's four. */
     private static final String[] DYES = {"white_dye", "blue_dye", "brown_dye", "black_dye"};
 
     private FutureMcPairs() {
     }
 
+    /** From pre-init. */
     public static void register() {
         FutureMcTable.Contributor table = FutureMcTable.contributor(RetroFutureVillageAndPillage.MOD_ID,
                 () -> ModConfig.compat.convertRemovedFutureMc);
@@ -93,6 +104,10 @@ public final class FutureMcPairs {
         });
     }
 
+    /**
+     * Future MC keeps a stew's effect as a potion does ({@code CustomPotionEffects}); this mod keeps it
+     * as 1.14 does ({@code Effects}).
+     */
     private static void stew(NBTTagCompound tag) {
         NBTTagList potions = tag.getTagList("CustomPotionEffects", 10);
         if (potions.isEmpty()) {

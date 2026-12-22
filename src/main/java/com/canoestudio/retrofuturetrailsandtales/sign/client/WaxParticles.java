@@ -16,10 +16,19 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 
 import java.util.Random;
 
+/**
+ * Level event 3003's particles (1.20.6 {@code LevelRenderer.levelEvent}: {@code ParticleUtils.spawnParticlesOnBlockFaces(
+ * level, pos, ParticleTypes.WAX_ON, UniformInt.of(3, 5))}): three to five on each of the six faces, 0.55 from the
+ * block's center, spread over the face, their speed along the face random in -0.5..0.5. The particle is
+ * {@code GlowParticle.WaxOnProvider}: color (0.91, 0.55, 0.08), speed times 0.005 sideways and 0.01 up, 10 to 39
+ * ticks, on the {@code glow} sprite, three quarters size, drag 0.96, no collision, brightening to full block light
+ * over its life.
+ */
 @SideOnly(Side.CLIENT)
 public final class WaxParticles {
 
     static TextureAtlasSprite glow;
+    /** For the client self-test. */
     public static volatile int spawned;
 
     @SubscribeEvent
@@ -27,6 +36,7 @@ public final class WaxParticles {
         glow = event.getMap().registerSprite(new ResourceLocation(RetroFutureTrailsAndTales.MOD_ID, "particle/glow"));
     }
 
+    /** From the packet: on the client thread. */
     public static void receive(final BlockPos pos) {
         final Minecraft mc = Minecraft.getMinecraft();
         mc.addScheduledTask(() -> {
@@ -57,6 +67,7 @@ public final class WaxParticles {
         }
     }
 
+    /** 1.20.6's {@code GlowParticle} as {@code WaxOnProvider} makes it. */
     static final class WaxOn extends Particle {
         WaxOn(World world, double x, double y, double z, double xd, double yd, double zd) {
             super(world, x, y, z);

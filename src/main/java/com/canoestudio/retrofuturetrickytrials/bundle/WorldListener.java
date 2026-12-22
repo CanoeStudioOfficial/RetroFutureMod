@@ -11,6 +11,7 @@ import net.minecraft.world.World;
 
 import javax.annotation.Nullable;
 
+/** A world event listener that does nothing; subclasses pick the events they want. */
 abstract class WorldListener implements IWorldEventListener {
 
     @Override

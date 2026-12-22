@@ -20,6 +20,20 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.Predicate;
 
+/**
+ * Which blocks hold water with the built-in waterlogging: the same rules Backport Core gives Fluidlogged API
+ * ({@code fluidlogged.WaterRules}), without it.
+ *
+ * <ul>
+ *   <li>A {@link Waterloggable} block: by its own answers (a water source only, unless it accepts flowing water).</li>
+ *   <li>Another block of the backports' family: never (their dry blocks are dry on purpose).</li>
+ *   <li>Vanilla's classes current Java waterlogs, other mods' subclasses included: stairs, slabs (not double),
+ *       walls, fences, panes and bars, trapdoors, signs, chests, ender chests, ladders, rails and leaves. With the
+ *       setting {@code waterlogging.vanillaBlocks} ALWAYS, also the classes Fluidlogged API's list adds (doors, fence
+ *       gates, buttons, pressure plates and the rest).</li>
+ *   <li>Anything a mod adds with {@link #allow}.</li>
+ * </ul>
+ */
 public final class Holders {
 
     static final Class<?>[] VANILLA_WET = {
@@ -44,15 +58,18 @@ public final class Holders {
     private Holders() {
     }
 
+    /** Lets more blocks hold a water source (a mod's own rule). Call in pre-init or init. */
     public static void allow(Predicate<Block> rule) {
         EXTRA.add(rule);
         CACHE.clear();
     }
 
+    /** Forgets every answer, after the setting changed. */
     public static void reset() {
         CACHE.clear();
     }
 
+    /** @return whether any state of this block may hold water (fast: asked for every block drawn) */
     public static boolean holds(Block block) {
         int generation = com.canoestudio.retrofuturecore.tag.Tags.generation();
         if (generation != cacheGeneration) {
@@ -67,7 +84,9 @@ public final class Holders {
         return known;
     }
 
+    /** Tags data packs and mods fill (modern tag files, {@code data/<ns>/tags/block/}): blocks that hold water. */
     public static final String TAG = "retrofuturecore:waterloggable";
+    /** Blocks that never hold water, whatever else says so (not a {@link Waterloggable} block's own answer). */
     public static final String NEVER_TAG = "retrofuturecore:never_waterloggable";
 
     private static volatile int cacheGeneration = -1;
@@ -107,6 +126,7 @@ public final class Holders {
         return CoreConfig.waterlogging.vanillaBlocks == CoreConfig.WaterloggingMode.ALWAYS && isAny(block, VANILLA_DRY);
     }
 
+    /** @return whether this state may hold a water source at the position */
     public static boolean canHold(IBlockState state, IBlockAccess world, BlockPos pos) {
         Block block = state.getBlock();
         if (!holds(block)) {
@@ -122,20 +142,34 @@ public final class Holders {
         return !(block instanceof BlockSlab && ((BlockSlab) block).isDouble());
     }
 
+    /** @return whether flowing water (not only a source) may run into this state */
     public static boolean acceptsFlowing(IBlockState state) {
         Block block = state.getBlock();
         return block instanceof Waterloggable && ((Waterloggable) block).acceptsFlowingWater(state);
     }
 
+    /**
+     * Other mods' small ground rocks, which current Java's look-alikes (pointed dripstone, small amethyst buds) hold
+     * water like: No Tree Punching's loose rocks ({@code notreepunching:loose_rock/*}), which RLCraft Dregora scatters
+     * on ocean floors, where they left an air hole in the water. Water sources only. Only matches when No Tree
+     * Punching is installed (by registry name, no class of it is loaded).
+     */
     public static boolean isGroundRock(Block block) {
         ResourceLocation name = block == null ? null : block.getRegistryName();
         return name != null && "notreepunching".equals(name.getNamespace()) && name.getPath().startsWith("loose_rock");
     }
 
+    /**
+     * @return whether world generation's placement of this block keeps or takes water: our own blocks (seagrass, kelp,
+     * dripstone and lichen in flooded caves, which their features place wet) and ground rocks (No Tree Punching puts
+     * its rocks in place of seagrass). Other blocks a generator places into water are dry, as a 26.3 feature or
+     * structure sets them without {@code waterlogged=true}.
+     */
     public static boolean wetInWorldGen(Block block) {
         return block instanceof Waterloggable || isGroundRock(block);
     }
 
+    /** @return whether a block of this state needs water to exist */
     public static boolean required(IBlockState state) {
         Block block = state.getBlock();
         return block instanceof Waterloggable && ((Waterloggable) block).waterNeed(state) == Waterloggable.Need.REQUIRED;
@@ -150,6 +184,7 @@ public final class Holders {
         return false;
     }
 
+    /** @return true for a block registered by Backport Core or by a mod that requires it */
     static boolean isFamily(Block block) {
         ResourceLocation name = block.getRegistryName();
         if (name == null) {

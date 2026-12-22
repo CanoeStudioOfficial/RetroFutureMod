@@ -16,6 +16,21 @@ import net.minecraft.world.World;
 import net.minecraftforge.event.entity.player.PlayerInteractEvent;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 
+/**
+ * 1.16's redstone dot and cross (20w18a, 20w21a).
+ *
+ * <p>In 1.16 an unconnected redstone wire is a cross, which powers all four sides (1.12.2's lone dot does
+ * the same); using it makes a dot, which powers only the block below; using the dot makes a cross again. Any
+ * redstone wire powers a side exactly when it points into it ({@code getSignal}: the side's connection, with
+ * a lone connection drawn as a line through), so corners and T-junctions now power the blocks they point into.
+ *
+ * <p>1.12.2's wire keeps all 16 metadata values for power, so the dot is this block: a
+ * {@code BlockRedstoneWire} of its own, which exists only while unconnected. It turns back into vanilla's wire
+ * when it is used, when anything connects to it, or when the setting is off. Vanilla's wire stays
+ * {@code minecraft:redstone_wire}, so no world, contraption or mod sees anything but power changes.
+ *
+ * <p>The sides rule and the cross drawing are patch P11 ({@code ChangeHooks.weakPower}, {@code actualState}).
+ */
 public final class RedstoneDot extends BlockRedstoneWire {
 
     static RedstoneDot dot;
@@ -43,6 +58,13 @@ public final class RedstoneDot extends BlockRedstoneWire {
 
     // ---- 1.16's getSignal ------------------------------------------------------------------------------------
 
+    /**
+     * 1.16.5's {@code RedstoneWireBlock.getSignal}: up and the block below as before, the block above never, and
+     * a side only when the wire points into it. A dot points nowhere.
+     *
+     * <p>No wire gives power while any wire works out its own: vanilla's wire switches off its single instance
+     * for that, so the dot's instance is asked too, or power would pass wire, block, wire between the two.
+     */
     public static int weakPower(BlockRedstoneWire wire, IBlockState state, IBlockAccess world, BlockPos pos, EnumFacing side) {
         if (!wire.canProvidePower(state) || !Blocks.REDSTONE_WIRE.canProvidePower(state) || dot != null && !dot.canProvidePower(state)) {
             return 0;
@@ -61,6 +83,7 @@ public final class RedstoneDot extends BlockRedstoneWire {
         return (c & bit(side.getOpposite())) != 0 ? power : 0;
     }
 
+    /** @return the horizontal sides a wire here connects to, 1.12.2's {@code isPowerSourceAt}, as bits */
     public static int connected(IBlockAccess world, BlockPos pos) {
         int bits = 0;
         for (EnumFacing f : EnumFacing.Plane.HORIZONTAL) {
@@ -71,6 +94,10 @@ public final class RedstoneDot extends BlockRedstoneWire {
         return bits;
     }
 
+    /**
+     * 1.16.5's {@code getConnectionState}: with no north-south connection both east and west are added, with no
+     * east-west one both north and south. A lone connection becomes a line; none, a cross.
+     */
     static int expand(int bits) {
         int ns = bit(EnumFacing.NORTH) | bit(EnumFacing.SOUTH);
         int ew = bit(EnumFacing.EAST) | bit(EnumFacing.WEST);
@@ -88,6 +115,7 @@ public final class RedstoneDot extends BlockRedstoneWire {
         return 1 << f.getHorizontalIndex();
     }
 
+    /** 1.12.2's private {@code BlockRedstoneWire.isPowerSourceAt}, unchanged. */
     private static boolean isPowerSourceAt(IBlockAccess world, BlockPos pos, EnumFacing side) {
         BlockPos at = pos.offset(side);
         IBlockState state = world.getBlockState(at);
@@ -105,6 +133,7 @@ public final class RedstoneDot extends BlockRedstoneWire {
         return !solid && canConnectUpwardsTo(world, at.down());
     }
 
+    /** An unconnected wire's actual state gets every side "side": the cross, as 1.16 draws (and boxes) it. */
     static IBlockState crossIfLone(IBlockState state) {
         if (state.getBlock() instanceof RedstoneDot
                 || !"none".equals(name(state, NORTH)) || !"none".equals(name(state, EAST))
@@ -130,6 +159,11 @@ public final class RedstoneDot extends BlockRedstoneWire {
 
     // ---- using it --------------------------------------------------------------------------------------------
 
+    /**
+     * 1.16.5's {@code RedstoneWireBlock.use}: a player who may build turns an unconnected cross into a dot and a
+     * dot into a cross. Block use comes before the held item, as for any block, unless the player sneaks with
+     * something in hand.
+     */
     public static final class Use {
         @SubscribeEvent
         public void use(PlayerInteractEvent.RightClickBlock event) {
@@ -160,6 +194,7 @@ public final class RedstoneDot extends BlockRedstoneWire {
         event.setCancellationResult(EnumActionResult.SUCCESS);
     }
 
+    /** Cross to dot or dot to cross, keeping the power; the blocks the cross pointed into hear of it. */
     public static void toggle(World world, BlockPos pos, IBlockState state) {
         Block to = state.getBlock() == dot ? Blocks.REDSTONE_WIRE : dot;
         world.setBlockState(pos, to.getDefaultState().withProperty(POWER, state.getValue(POWER)), 3);

@@ -11,6 +11,13 @@ import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.relauncher.Side;
 
+/**
+ * The trader's client side, in a class only a client loads.
+ *
+ * <p>Renderers are registered from {@link ModelRegistryEvent}, which a client fires during
+ * pre-initialization, while {@code RenderingRegistry} still takes factories - so the mod class and
+ * {@code ClientSetup} need no changes, and a dedicated server never sees a client type.
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureVillageAndPillage.MOD_ID, value = Side.CLIENT)
 public final class TraderClient {
 

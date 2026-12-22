@@ -39,10 +39,33 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+/**
+ * The client side of bundles, all through Forge events (no patching).
+ *
+ * <ul>
+ *   <li><b>Clicks</b> (vanilla's {@code AbstractContainerMenu.tryItemClickBehaviourOverride}): a left or right
+ *       press on a slot that {@link BundleClicks#decide} calls a bundle click never reaches the screen, nor
+ *       its release; the click is played out here and sent to the server. In the creative screen it is
+ *       played out here alone, on the player's own inventory slots only, and the inventory sends its
+ *       changed slots as every creative click does.</li>
+ *   <li><b>Right-button drags</b>, with Mouse Tweaks only: a right press with a bundle on the cursor is
+ *       taken from Mouse Tweaks (which would put the bundle down in the first empty slot), and each stack
+ *       the mouse passes over while the button is held is packed, as a left click on it would pack it. The
+ *       first slot gets the ordinary right click if it is empty. Without Mouse Tweaks a right press is
+ *       untouched, as before.</li>
+ *   <li><b>The wheel</b> over a bundle picks a stack (vanilla's {@code BundleMouseActions} and
+ *       {@code ScrollWheelHandler}); moving off the bundle, shift-clicking it, a hotbar key over it, a plain
+ *       click on it and closing the screen clear the pick.</li>
+ *   <li><b>The tooltip</b>: {@link BundleTooltip}, also shown while carrying something, as vanilla does.</li>
+ *   <li><b>The open look</b>: {@link BundleModels}.</li>
+ * </ul>
+ */
 public final class BundleClient {
 
+    /** Releases to swallow, per button, after a press played out as a bundle click. */
     private final boolean[] swallowRelease = new boolean[2];
     private double accumulatedScroll;
+    /** A right-button drag with a bundle on the cursor, taken from Mouse Tweaks: the slots already passed. */
     private final Set<Slot> dragged = Collections.newSetFromMap(new IdentityHashMap<>());
     private boolean dragging;
     private GuiContainer lastGui;
@@ -149,6 +172,7 @@ public final class BundleClient {
         }
     }
 
+    /** Plays a bundle click out here and sends it to the server. */
     private void play(GuiContainer gui, Slot slot, boolean primary, EntityPlayerSP player) {
         BundleClicks.click(slot, primary, player);
         if (gui instanceof GuiContainerCreative) {
@@ -158,6 +182,7 @@ public final class BundleClient {
         }
     }
 
+    /** Each frame of a right-button drag: packs the stack under the mouse, once per slot. */
     private void drag(GuiContainer gui, Slot slot) {
         Minecraft mc = Minecraft.getMinecraft();
         EntityPlayerSP player = mc.player;
@@ -182,6 +207,7 @@ public final class BundleClient {
         this.dragged.clear();
     }
 
+    /** Every slot of a server-backed screen; in the creative screen, only the player's own inventory. */
     private static boolean takesBundleClicks(GuiContainer gui, Slot slot) {
         return !(gui instanceof GuiContainerCreative) || slot.inventory instanceof InventoryPlayer;
     }
@@ -206,6 +232,7 @@ public final class BundleClient {
         }
     }
 
+    /** Vanilla's {@code BundleMouseActions.onMouseScrolled}. @return whether the wheel was the bundle's */
     private boolean scroll(GuiContainer gui, int wheel) {
         Slot slot = gui.getSlotUnderMouse();
         if (slot == null || !slot.getHasStack() || !BundleContents.isBundle(slot.getStack())) {
@@ -229,6 +256,7 @@ public final class BundleClient {
         return true;
     }
 
+    /** Vanilla's {@code ScrollWheelHandler.onMouseScroll}, vertical only. */
     private int onMouseScroll(double amount) {
         if (this.accumulatedScroll != 0.0D && Math.signum(amount) != Math.signum(this.accumulatedScroll)) {
             this.accumulatedScroll = 0.0D;
@@ -239,6 +267,7 @@ public final class BundleClient {
         return whole;
     }
 
+    /** Vanilla's {@code toggleSelectedBundleItem}: picks here and tells the server. */
     private void select(GuiContainer gui, Slot slot, int index) {
         ItemStack bundle = slot.getStack();
         if (index >= BundleContents.numberOfItemsToShow(BundleContents.items(bundle).size())) {
@@ -248,6 +277,7 @@ public final class BundleClient {
         this.sendPick(gui, slot, index);
     }
 
+    /** Clears a pick, if there is one. */
     private void unselect(GuiContainer gui, Slot slot) {
         ItemStack bundle = slot.getStack();
         if (BundleContents.isBundle(bundle) && BundleContents.selectedItem(bundle) >= 0) {

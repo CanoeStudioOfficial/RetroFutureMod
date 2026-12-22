@@ -17,13 +17,29 @@ import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import javax.annotation.Nullable;
 import java.lang.reflect.Method;
 
+/**
+ * 1.19's biome music (22w16a): the swamp and the mangrove swamp play {@code music.overworld.swamp} (<i>Aerie</i>,
+ * <i>Firebugs</i>, <i>Labyrinthine</i>), the deep dark {@code music.overworld.deep_dark} (<i>Ancestry</i>), each
+ * as 1.19's {@code Musics.createGameMusic}: 10 to 20 minutes apart, never cutting off another track. The tracks and
+ * volumes are 1.19.4's {@code sounds.json} (0.4 for the swamp's three, since 1.19.3; 1.0 for <i>Ancestry</i>).
+ *
+ * <p>The choosing rule alone lives here, in common code, so the server-side self-test checks it; the client hands
+ * it to Backport Core's music ticker as the step "1.19 biome music" ({@code music.client.BiomeMusicClient}).
+ *
+ * <p>Where: 1.19 reads the biome at the camera's block. In a world with Caves &amp; Cliffs' 1.18 terrain that is its
+ * client copy of the 3D biomes ({@code terrain.ClientBiomes}, by reflection), which is the only place the deep
+ * dark exists; anywhere else the column's biome (Backport Core's {@code UndergroundBiomes.biomeAt}): 1.12.2's
+ * swamp and swamp hills, which 1.18 folded into the swamp, and the mangrove swamp.
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureWildUpdate.MOD_ID)
 public final class BiomeMusic {
 
+    /** 1.19's music biomes. */
     public enum Region {
         NONE, SWAMP, DEEP_DARK
     }
 
+    /** 1.19's {@code Music}, as Core's ticker takes it. */
     public static final class Choice {
         public final SoundEvent event;
         public final int minDelay;
@@ -60,10 +76,12 @@ public final class BiomeMusic {
         event.getRegistry().registerAll(SWAMP, DEEP_DARK);
     }
 
+    /** 1.19's {@code Musics.createGameMusic}. */
     public static Choice game(SoundEvent event) {
         return new Choice(event, 12000, 24000, false);
     }
 
+    /** @return the region's track, or null for none */
     @Nullable
     public static Choice track(Region region) {
         switch (region) {
@@ -76,6 +94,18 @@ public final class BiomeMusic {
         }
     }
 
+    /**
+     * 1.19's change to the choice made so far (the last line of {@code Minecraft.getSituationalMusic},
+     * {@code biome.getBackgroundMusic().orElse(Musics.GAME)}).
+     *
+     * @param gameMusic    true where 1.12.2 would play its game music: not creative flying, the nether, the End or a
+     *                     dimension's own music, which all come before the biome's in 1.19
+     * @param chosen       the track the earlier versions chose (1.13's underwater music stays)
+     * @param underWater   1.13's underwater music event, or null
+     * @param region       the music biome at the player
+     * @param ourPlaying   true while one of these biomes' tracks is playing
+     * @return the track to play instead, or null to leave the choice alone
+     */
     @Nullable
     public static Choice choose(boolean gameMusic, SoundEvent chosen, boolean chosenReplaces, @Nullable SoundEvent underWater,
                                 Region region, boolean ourPlaying) {
@@ -90,6 +120,7 @@ public final class BiomeMusic {
         return ourPlaying && chosenReplaces ? new Choice(chosen, 12000, 24000, false) : null;
     }
 
+    /** @return the region of a 1.12.2 column biome */
     public static Region of(@Nullable Biome biome) {
         if (biome == null) {
             return Region.NONE;
@@ -107,6 +138,7 @@ public final class BiomeMusic {
     private static Method ccActive, ccBiome;
     private static int ccSwamp = -2, ccMangrove = -2, ccDeepDark = -2;
 
+    /** @return the music biome at a block of the client's world (cheap: asked every client tick) */
     public static Region at(World world, BlockPos pos) {
         lookUp();
         if (ccActive != null) {
@@ -121,6 +153,7 @@ public final class BiomeMusic {
         return of(com.canoestudio.retrofuturecore.worldgen.UndergroundBiomes.biomeAt(world, pos));
     }
 
+    /** @return the region of a Caves &amp; Cliffs 1.18 terrain biome id */
     public static Region ofModern(int id) {
         lookUp();
         if (id < 0) {
@@ -154,6 +187,7 @@ public final class BiomeMusic {
         }
     }
 
+    /** For the tests: whether the 1.18 terrain's biome ids were found. */
     public static boolean modernIds() {
         lookUp();
         return ccActive != null;

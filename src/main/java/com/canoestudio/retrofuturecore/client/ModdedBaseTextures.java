@@ -32,27 +32,48 @@ import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
+/**
+ * Block textures drawn on a netherrack other than the one in use, redrawn on the one in use, so they sit with the
+ * netherrack around them. Both ways: with the modern textures on ({@link ModernTextures}), other mods' blocks drawn on
+ * 1.12.2's netherrack (nether ores, Biomes O' Plenty's overgrown and mycelial netherrack sides) take 1.14's; with
+ * 1.12.2's netherrack in use (the modern textures off, or a Programmer Art style resource pack), the family's own
+ * blocks drawn on 1.14's (crimson and warped nylium sides, nether gold ore) take 1.12.2's. Which way is decided by the
+ * netherrack the resource manager serves at each load, so a picked resource pack decides it. The same approach as
+ * Caves &amp; Cliffs Backport's modded deepslate ores; the image work is {@link BasePainter}.
+ *
+ * <p>An in-memory pack at the top of the default packs, so above every mod's own and below every resource pack the
+ * player picks. For a block texture of any mod but vanilla, it reads the file the packs below it would serve, and
+ * serves the repainted copy (and that file's {@code .mcmeta}, so animations keep theirs) when the texture is drawn on
+ * a netherrack not in use; otherwise it has no such file. Each texture is looked at once per resource load (the block
+ * atlas's stitch starts a new one).
+ */
 @SideOnly(Side.CLIENT)
 public final class ModdedBaseTextures {
 
+    /** The vanilla textures mods drew their blocks on whose look changed: 1.12.2's and each texture layer's. */
     private static final ResourceLocation[] BASES = {new ResourceLocation("minecraft", "textures/blocks/netherrack.png")};
 
+    /** No repaint for this file. */
     private static final byte[] NONE = new byte[0];
 
     private static Pack pack;
+    /** Pairs for this load: a look of a base not in use, and the base in use; empty when nothing is repainted. */
     private static volatile BufferedImage[][] bases = new BufferedImage[0][];
     private static final Map<ResourceLocation, byte[]> DONE = new ConcurrentHashMap<ResourceLocation, byte[]>();
+    /** The self-tests' before shot: nothing repainted from the next resource load on. */
     public static volatile boolean disabledForTest;
 
     private ModdedBaseTextures() {
     }
 
+    /** From {@link ModernTextures#install()}, at construction: every mod's own pack is listed by then. */
     static void install(List<IResourcePack> defaults) {
         pack = new Pack(defaults);
         defaults.add(pack);
         MinecraftForge.EVENT_BUS.register(new ModdedBaseTextures());
     }
 
+    /** @return the files repainted at this load so far, for the log and the self-tests */
     public static Set<ResourceLocation> repainted() {
         Set<ResourceLocation> out = new LinkedHashSet<ResourceLocation>();
         for (Map.Entry<ResourceLocation, byte[]> e : DONE.entrySet()) {
@@ -102,6 +123,7 @@ public final class ModdedBaseTextures {
         RetroFutureCore.LOGGER.info("Modded textures: {} block texture(s) redrawn on the netherrack in use {}", repainted().size(), byMod);
     }
 
+    /** @return every look of a vanilla texture: 1.12.2's, then each texture layer's that has it */
     private static List<BufferedImage> looks(Minecraft mc, ResourceLocation base) {
         List<BufferedImage> out = new java.util.ArrayList<BufferedImage>();
         try (InputStream in = mc.getResourcePackRepository().rprDefaultResourcePack.getInputStream(base)) {
@@ -138,6 +160,7 @@ public final class ModdedBaseTextures {
         return true;
     }
 
+    /** @return whether this pack ever answers for the file: a mod's block texture */
     static boolean candidate(ResourceLocation loc) {
         String p = loc.getPath();
         return !"minecraft".equals(loc.getNamespace()) && (p.startsWith("textures/blocks/") || p.startsWith("textures/block/"))
@@ -152,6 +175,7 @@ public final class ModdedBaseTextures {
             this.defaults = defaults;
         }
 
+        /** The file the packs below this one serve, or null. */
         @Nullable
         private IResourcePack below(ResourceLocation loc) {
             int at = defaults.indexOf(this);
@@ -231,6 +255,7 @@ public final class ModdedBaseTextures {
             return candidate(loc) && repaint(loc) != NONE;
         }
 
+        /** Every other default pack's domains but vanilla's: asked at each resource load. */
         @Override
         public Set<String> getResourceDomains() {
             Set<String> out = new LinkedHashSet<String>();

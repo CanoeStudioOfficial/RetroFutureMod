@@ -18,6 +18,10 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 
 import javax.annotation.Nullable;
 
+/**
+ * The turtle egg item: placed like a block, or added to a block of fewer than four eggs it is aimed at, as
+ * 1.13's egg block lets itself be replaced by its own item.
+ */
 public class ItemTurtleEgg extends ItemBlock {
 
     private final BlockTurtleEgg egg;
@@ -27,6 +31,7 @@ public class ItemTurtleEgg extends ItemBlock {
         this.egg = egg;
     }
 
+    /** @return the egg block this use adds an egg to (the one clicked, or the one beside the clicked face), or null */
     @Nullable
     public BlockPos addTarget(World world, BlockPos pos, EnumFacing facing) {
         IBlockState clicked = world.getBlockState(pos);
@@ -66,6 +71,7 @@ public class ItemTurtleEgg extends ItemBlock {
         return EnumActionResult.SUCCESS;
     }
 
+    /** The client asks this before sending the click; adding to a cluster is always allowed. */
     @Override
     @SideOnly(Side.CLIENT)
     public boolean canPlaceBlockOnSide(World world, BlockPos pos, EnumFacing side, EntityPlayer player, ItemStack stack) {

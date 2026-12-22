@@ -11,6 +11,10 @@ import net.minecraftforge.event.entity.living.LivingDropsEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 
+/**
+ * 1.17: drowned killed by a player drop a copper ingot 11% of the time, 2% more per Looting level.
+ * The drowned are Update Aquatic Backport's (Rule 2), found by registry name.
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureLushCave.MOD_ID)
 public final class DrownedCopper {
 

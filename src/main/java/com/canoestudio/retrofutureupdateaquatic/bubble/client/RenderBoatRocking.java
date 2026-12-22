@@ -14,6 +14,15 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 
 import javax.annotation.Nullable;
 
+/**
+ * Draws a boat rocking over a bubble column, as 1.14.4's {@code BoatRenderer} does, around whatever boat
+ * renderer was installed before it.
+ *
+ * <p>1.14.4 tilts the boat by the rocking angle about the (1, 0, 1) axis after turning it to its yaw.
+ * Here the tilt is put in front of the inner renderer, in the boat's own frame (turned to its yaw about the
+ * same point the inner renderer turns about), so the inner renderer's own translation, yaw and hit wobble
+ * come after it unchanged. A boat not rocking is drawn exactly as before.
+ */
 @SideOnly(Side.CLIENT)
 public final class RenderBoatRocking extends Render<EntityBoat> {
 
@@ -79,6 +88,7 @@ public final class RenderBoatRocking extends Render<EntityBoat> {
         this.inner.setRenderOutlines(outlines);
     }
 
+    /** Never used: the inner renderer binds its own texture. */
     @Override
     @Nullable
     protected ResourceLocation getEntityTexture(EntityBoat boat) {

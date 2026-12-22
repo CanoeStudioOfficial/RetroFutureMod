@@ -10,6 +10,11 @@ import net.minecraft.util.EnumFacing;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
+/**
+ * 1.17: a dispenser with flint and steel lights the unlit candle or candle cake in front of it (not a waterlogged
+ * candle), using one durability, as 1.18.2's flint-and-steel dispense behavior. Anything else goes to the behavior
+ * that was registered before (vanilla's fire and TNT, or another mod's), so this only adds to it.
+ */
 public final class CandleDispense implements IBehaviorDispenseItem {
 
     private final IBehaviorDispenseItem previous;
@@ -18,6 +23,7 @@ public final class CandleDispense implements IBehaviorDispenseItem {
         this.previous = previous;
     }
 
+    /** From the mod's init, after vanilla's behaviors exist. */
     public static void register() {
         IBehaviorDispenseItem before = BlockDispenser.DISPENSE_BEHAVIOR_REGISTRY.getObject(Items.FLINT_AND_STEEL);
         if (!(before instanceof CandleDispense)) {

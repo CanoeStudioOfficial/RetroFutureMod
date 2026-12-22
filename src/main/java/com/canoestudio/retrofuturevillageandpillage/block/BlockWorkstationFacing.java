@@ -11,6 +11,13 @@ import net.minecraft.util.Rotation;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
+/**
+ * A workstation that remembers which way it was placed.
+ *
+ * <p>{@link #createBlockState()} is overridden rather than branching on a field, because it is
+ * called from {@link net.minecraft.block.Block}'s constructor - see the note on
+ * {@link BlockWorkstation} for what happened when it was a field.
+ */
 public class BlockWorkstationFacing extends BlockWorkstation {
 
     public BlockWorkstationFacing(Material material, SoundType sound, float hardness) {
@@ -27,6 +34,7 @@ public class BlockWorkstationFacing extends BlockWorkstation {
         return new BlockStateContainer(this, FACING);
     }
 
+    /** Placed facing the player, as every directional workstation does in 1.14. */
     @Override
     public IBlockState getStateForPlacement(World world, BlockPos pos, EnumFacing facing,
                                             float hitX, float hitY, float hitZ, int meta,
@@ -34,6 +42,10 @@ public class BlockWorkstationFacing extends BlockWorkstation {
         return getDefaultState().withProperty(FACING, placer.getHorizontalFacing().getOpposite());
     }
 
+    /**
+     * Horizontal index rather than the full one: these only ever face sideways, so four values are
+     * enough and there is no vertical case to guard against.
+     */
     @Override
     public IBlockState getStateFromMeta(int meta) {
         return getDefaultState().withProperty(FACING, EnumFacing.byHorizontalIndex(meta));

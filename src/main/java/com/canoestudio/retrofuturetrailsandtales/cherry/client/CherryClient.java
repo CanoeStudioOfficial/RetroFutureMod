@@ -18,6 +18,12 @@ import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 
 import java.util.Random;
 
+/**
+ * Client parts of the cherry stream: 1.20's falling cherry petal particle ({@code cherry_leaves}).
+ *
+ * <p>The twelve petal sprites ({@code particle/cherry_0..11}) are stitched into the block atlas, which is
+ * the atlas 1.12.2's particle layer 1 draws from.
+ */
 public final class CherryClient {
 
     private static final TextureAtlasSprite[] SPRITES = new TextureAtlasSprite[12];
@@ -29,6 +35,7 @@ public final class CherryClient {
         MinecraftForge.EVENT_BUS.register(new CherryClient.Events());
     }
 
+    /** Called from the leaves' random display tick: one petal just under the block. */
     public static void petal(World world, BlockPos pos, Random rand) {
         if (SPRITES[0] == null) {
             return;
@@ -38,6 +45,7 @@ public final class CherryClient {
     }
 
     public static final class Events {
+        /** Pink petals' stems (tint index 1) take the biome's grass color, as 1.20's FlowerBed does. */
         @SubscribeEvent
         public void colors(ColorHandlerEvent.Block event) {
             if (CherryContent.petals == null) {
@@ -61,6 +69,10 @@ public final class CherryClient {
         }
     }
 
+    /**
+     * 1.20's {@code CherryParticle}: lives 300 ticks, falls very slowly (gravity 0.00075), drifts sideways
+     * more and more in one direction, spins, and is gone when it lands or stops against something.
+     */
     static final class Petal extends Particle {
         private final float drift;
         private float spin;

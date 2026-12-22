@@ -15,6 +15,7 @@ import net.minecraftforge.client.event.TextureStitchEvent;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 
+/** The copper torch's green flame (1.21.9's {@code copper_fire_flame}: a flame particle with its own sprite). */
 public final class CopperGearClient {
 
     private static TextureAtlasSprite flame;
@@ -28,6 +29,7 @@ public final class CopperGearClient {
         }
     }
 
+    /** Spawns one copper flame, as the torch spawns its flame. */
     public static void flame(World world, double x, double y, double z) {
         if (flame != null) {
             Minecraft.getMinecraft().effectRenderer.addEffect(new CopperFlame(world, x, y, z));
@@ -41,6 +43,12 @@ public final class CopperGearClient {
         }
     }
 
+    /**
+     * 1.12.2's {@code ParticleFlame} (motion, shrinking scale, brightening toward full bright), drawn from the block
+     * atlas with the copper sprite. It extends {@link Particle}, not {@code ParticleFlame}: that constructor calls
+     * {@code setParticleTextureIndex(48)}, which throws on any particle whose {@code getFXLayer()} is not 0, and a
+     * subclass's layer override already applies inside the super constructor.
+     */
     static final class CopperFlame extends Particle {
         private final float flameScale;
 

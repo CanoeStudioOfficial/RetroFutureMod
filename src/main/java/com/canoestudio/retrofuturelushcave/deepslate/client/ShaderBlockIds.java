@@ -22,17 +22,36 @@ import java.util.List;
 import java.util.Map;
 import java.util.Properties;
 
+/**
+ * Shader block ids (OptiFine's shaders) for our blocks: each gets the id a shader pack gives the vanilla block it is,
+ * and each deepslate form of another mod's ore the id its original ore gets.
+ *
+ * <p>Shaders tell blocks apart by the ids a pack gives them in {@code shaders/block.properties} (Complementary's
+ * glowing ores, for one). A modern pack names our blocks by their vanilla names ({@code deepslate_iron_ore}), which
+ * 1.12 has no blocks for, and no pack names a deepslate form. Besides the pack's file, OptiFine reads
+ * {@code <modid>:shaders/block.properties} from every mod's resources each time it loads the ids (a shader pack or
+ * option change, a resource reload). A pack that sets an id aside for modded ores (Complementary's 10024) also gets
+ * every other mod's ore it doesn't name, and those ores' deepslate forms, under that id, so they glow too.
+ * Ours is made at that moment and served by a pack below every resource pack: the
+ * shader pack's own file (and other mods' files) read with OptiFine's own macro processor and block parser; every
+ * entry naming a vanilla block 1.12 lacks is repeated for our block of that name, and every form whose original an
+ * entry matches is listed under that entry's id - the first one, as OptiFine takes the first match. Without OptiFine,
+ * or with no shader pack, nothing asks for the file and nothing here runs.
+ */
 public final class ShaderBlockIds {
 
     static final ResourceLocation FILE = new ResourceLocation(RetroFutureLushCave.MOD_ID, "shaders/block.properties");
     private static final String PACK_FILE = "/shaders/block.properties";
 
+    /** What the last build listed, for the client self-test and the log: form registry name -> shader block id. */
     static final Map<String, Integer> LAST = new LinkedHashMap<String, Integer>();
+    /** Our blocks' entries (by their vanilla names) in the last build. */
     static final java.util.Set<String> NAMED = new java.util.LinkedHashSet<String>();
 
     private ShaderBlockIds() {
     }
 
+    /** Adds the pack that serves the file. */
     public static void init() {
         Minecraft mc = Minecraft.getMinecraft();
         try {
@@ -48,6 +67,7 @@ public final class ShaderBlockIds {
         }
     }
 
+    /** Serves {@link #FILE}, made when it is asked for. */
     static final class Pack implements net.minecraft.client.resources.IResourcePack {
         @Override
         public InputStream getInputStream(ResourceLocation location) throws java.io.IOException {
@@ -85,6 +105,7 @@ public final class ShaderBlockIds {
         }
     }
 
+    /** @return the file's text: possibly empty, never null */
     public static String build() {
         LAST.clear();
         NAMED.clear();
@@ -223,6 +244,10 @@ public final class ShaderBlockIds {
         }
     }
 
+    /**
+     * A pack's entry for a vanilla block 1.12 doesn't have ({@code deepslate_iron_ore}, {@code minecraft:tuff}) as the
+     * entry for our block of that name, its properties kept where our block has them; null when it is no such entry.
+     */
     @Nullable
     static String ours(String token) {
         if (token.isEmpty() || Character.isDigit(token.charAt(0))) {
@@ -263,6 +288,10 @@ public final class ShaderBlockIds {
     private static final java.util.regex.Pattern MODDED_ORES = java.util.regex.Pattern.compile(
             "^\\s*#\\s*block\\.(\\d+)\\s*:\\s*modded ores\\b", java.util.regex.Pattern.CASE_INSENSITIVE | java.util.regex.Pattern.MULTILINE);
 
+    /**
+     * @return the id a pack's block.properties sets aside for modded ores, by its comment (Complementary:
+     * {@code # block.10024: Modded Ores (...)}); -1 when it has none
+     */
     static int moddedOresId(@Nullable InputStream in) throws java.io.IOException {
         if (in == null) {
             return -1;
@@ -282,6 +311,10 @@ public final class ShaderBlockIds {
         }
     }
 
+    /**
+     * @return other mods' ores (ore dictionary {@code ore*} names) that no entry of the pack or other mods' files
+     * matches, as OptiFine block names with their metadata; never vanilla's or ours
+     */
     private static List<String> unnamedOres(List<Object[]> entries, Method matches, Method parse, Object parser) throws Exception {
         java.util.Set<String> tokens = new java.util.LinkedHashSet<String>();
         for (String ore : net.minecraftforge.oredict.OreDictionary.getOreNames()) {
@@ -331,6 +364,10 @@ public final class ShaderBlockIds {
         return false;
     }
 
+    /**
+     * Reads a block.properties as OptiFine does: macros and {@code #if}s first, then keys in file order (OptiFine's
+     * ordered properties), as the first matching entry wins.
+     */
     private static void addIfPresent(List<Properties> files, @Nullable InputStream in, String path) throws Exception {
         if (in == null) {
             return;

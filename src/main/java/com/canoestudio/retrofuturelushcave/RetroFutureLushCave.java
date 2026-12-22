@@ -12,23 +12,40 @@ import net.minecraftforge.fml.common.event.FMLServerStartingEvent;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
+/**
+ * Caves & Cliffs Backport: Minecraft 1.17's and 1.18's blocks, items, mobs and caves for 1.12.2.
+ *
+ * <h2>Layout</h2>
+ * One package per stream of content (see {@code docs/PLAN.md}): each registers its own blocks, items,
+ * entities and sounds from its own {@code @Mod.EventBusSubscriber} class, behind its own config
+ * category's {@code enabled} switch. {@code common} holds what several streams share. This class only
+ * calls each stream's lifecycle hooks, one line per stream.
+ *
+ * <h2>Behavior source</h2>
+ * Current Java Edition as minecraft.wiki describes it. Where today's game differs from 1.17 or 1.18,
+ * today's wins.
+ */
 @Mod(
         modid = RetroFutureLushCave.MOD_ID,
         name = RetroFutureLushCave.MOD_NAME,
         version = RetroFutureLushCave.VERSION,
         acceptedMinecraftVersions = "[1.12.2]",
         // Loads before the later updates of the family, so this mod's ownership declarations come first.
-        // Newer releases, read by Forge's update check and Backport Core's settings screen.
-        dependencies = "required-after:retrofuturecore@[1.8.0,);before:retrofuturethewildupdate;before:retrofuturetrailsandtales;before:retrofuturetrickytrials"
+        dependencies = "required-after:retrofuturecore@[1.9.1,);before:retrofuturethewildupdate;before:retrofuturetrailsandtales;before:retrofuturetrickytrials"
 )
 public final class RetroFutureLushCave {
 
     public static final String MOD_ID = "retrofuturelushcave";
     public static final String MOD_NAME = "RetroFuture Lush Caves";
-    public static final String VERSION = "1.4.0";
+    public static final String VERSION = "1.5.1";
 
     public static final Logger LOGGER = LogManager.getLogger(MOD_NAME);
 
+    /**
+     * How often lush and dripstone caves generate in Default and the other 1.12 world types: this mod's lines in Backport
+     * Core's one {@code biomes.weights} list (Core 1.6.0), set on Core's Biome Weights page. Core read this mod's own
+     * list, from before, across once. Caves &amp; Cliffs worlds (1.18 terrain) don't use them.
+     */
     public static final BiomeWeights BIOME_WEIGHTS = BiomeWeights.of(MOD_ID)
             .register("lush_caves", 1.0D, "retrofuturelushcave:moss_block")
             .register("dripstone_caves", 1.0D, "retrofuturelushcave:pointed_dripstone");
@@ -36,6 +53,7 @@ public final class RetroFutureLushCave {
     @Mod.Instance(MOD_ID)
     public static RetroFutureLushCave instance;
 
+    /** Before any mod's pre-init: what must exist before the first spawn list is read. */
     public RetroFutureLushCave() {
         // Changed defaults into an installed config, before Forge reads it into ModConfig.
         ConfigMigration.run();
@@ -48,6 +66,7 @@ public final class RetroFutureLushCave {
         // placement).
         com.canoestudio.retrofuturecore.creative.CreativePlacement.placeSpawnEggs(MOD_ID);
         NetworkHandler.init();
+        com.canoestudio.retrofuturelushcave.changes.VanillaSounds.preInit();
         // CraftTweaker's mods.retrofuture.CopperWax and RawOreMachines (Core's docs/CRAFTTWEAKER.md).
         com.canoestudio.retrofuturecore.tweak.RecipeTweaks.register(com.canoestudio.retrofuturecore.tweak.RecipeTweaks.COPPER_WAX,
                 MOD_ID, null);
@@ -116,6 +135,11 @@ public final class RetroFutureLushCave {
         event.registerServerCommand(new com.canoestudio.retrofuturelushcave.upgrade.UpgradeCommand());
     }
 
+    /**
+     * Starts the headless self-test when a test build asks for one ({@code -Pselftest=<stream>}).
+     *
+     * <p>Reached by name, so a release jar - which has no test classes - never links against them.
+     */
     @Mod.EventHandler
     public void serverStarted(FMLServerStartedEvent event) {
         PatchCheck.runIfAsked();

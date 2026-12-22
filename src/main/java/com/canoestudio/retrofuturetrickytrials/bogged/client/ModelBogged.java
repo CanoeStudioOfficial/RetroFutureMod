@@ -6,6 +6,10 @@ import net.minecraft.client.model.ModelRenderer;
 import net.minecraft.client.model.ModelSkeleton;
 import net.minecraft.entity.Entity;
 
+/**
+ * The bogged: vanilla's skeleton with 1.21's six mushroom planes on its head (64x32 texture), hidden
+ * once it has been sheared.
+ */
 public final class ModelBogged extends ModelSkeleton {
 
     private final ModelRenderer mushrooms;
@@ -25,6 +29,7 @@ public final class ModelBogged extends ModelSkeleton {
         this.bipedHead.addChild(this.mushrooms);
     }
 
+    /** One 6x4 flat mushroom: a box with no depth, placed and turned. */
     private ModelRenderer plane(int u, int v, float top, float x, float y, float z, float rx, float ry, float rz) {
         ModelRenderer part = new ModelRenderer(this, u, v);
         part.setRotationPoint(x, y, z);

@@ -21,10 +21,25 @@ import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Video Settings when OptiFine has rewritten {@code GuiVideoSettings}: OptiFine's own screen (this extends it, so its
+ * constructor, buttons, actions and submenus are OptiFine's), laid out as Core lays out vanilla's. OptiFine's screen is
+ * a fixed grid of twelve settings and six submenu buttons with no scrolling list, so after OptiFine's {@code initGui}
+ * its buttons move into a scrolling list as vanilla's {@code GuiOptionsRowList}: its settings with the backports'
+ * options among them ({@link OptionsInjector#videoRows}, 1.21.11's sections when that is the newest version), then
+ * OptiFine's Shaders, Quality, Details, Performance, Animations and Other, under the header "OptiFine". Pressing one
+ * runs OptiFine's own action, so its submenus open with this screen as their parent and come back to it.
+ *
+ * <p>{@link OptionsInjector} opens this instead of OptiFine's screen when {@link #optiFineShape} holds: the class has
+ * no list field, which is what OptiFine's rewrite looks like whatever its version calls things. If OptiFine's
+ * {@code initGui} does not give the buttons expected (no Done, or a submenu missing), the screen stays as OptiFine
+ * laid it out and Core adds nothing.
+ */
 @SideOnly(Side.CLIENT)
 public class OptiFineVideoScreen extends GuiVideoSettings {
 
     static final int DONE = 200;
+    /** OptiFine's submenu buttons, in its order: Shaders, Quality, Details, Performance, Animations, Other. */
     public static final int[] SUBMENUS = {231, 202, 201, 212, 211, 222};
 
     private static Boolean shape;
@@ -45,6 +60,7 @@ public class OptiFineVideoScreen extends GuiVideoSettings {
         this.settings = settings;
     }
 
+    /** @return true when the loaded {@code GuiVideoSettings} is OptiFine's shape: no list of rows among its fields */
     static boolean optiFineShape() {
         if (shape == null) {
             boolean list = false;
@@ -58,6 +74,7 @@ public class OptiFineVideoScreen extends GuiVideoSettings {
         return shape;
     }
 
+    /** @return the screen a {@code GuiVideoSettings} goes back to (its one {@code GuiScreen} field), or null */
     @Nullable
     static GuiScreen parentOf(GuiVideoSettings gui) {
         try {
@@ -76,14 +93,17 @@ public class OptiFineVideoScreen extends GuiVideoSettings {
         }
     }
 
+    /** @return true when this screen holds the list (false: OptiFine's own layout, nothing added) */
     public boolean laidOut() {
         return this.list != null;
     }
 
+    /** @return every button in the list's rows (the settings, the options and OptiFine's submenu buttons) */
     public List<GuiButton> rowButtons() {
         return this.rowButtons;
     }
 
+    /** @return OptiFine's submenu buttons, in {@link #SUBMENUS}' order (empty while not laid out) */
     public List<GuiButton> optiFineButtons() {
         return this.optiFineButtons;
     }
@@ -167,12 +187,14 @@ public class OptiFineVideoScreen extends GuiVideoSettings {
         return -1;
     }
 
+    /** Scrolls the list to {@code amount} pixels (for the client self-test). */
     public void scrollTo(float amount) {
         if (this.list != null) {
             this.list.scrollTo(amount);
         }
     }
 
+    /** Runs OptiFine's own action for one of its buttons (a submenu opens with this screen as its parent). */
     public void optiFineAction(GuiButton button) {
         try {
             actionPerformed(button);
@@ -209,6 +231,7 @@ public class OptiFineVideoScreen extends GuiVideoSettings {
         rescaleIfChanged(scale);
     }
 
+    /** As vanilla's Video Settings: a new GUI Scale lays the screen out again at the new size. */
     private void rescaleIfChanged(int before) {
         if (this.list != null && this.settings.guiScale != before && this.mc.currentScreen == this) {
             ScaledResolution sr = new ScaledResolution(this.mc);
@@ -239,6 +262,10 @@ public class OptiFineVideoScreen extends GuiVideoSettings {
         optiFineTooltips(mouseX, mouseY);
     }
 
+    /**
+     * OptiFine's own tooltips for its settings ({@code TooltipManager.drawTooltips}, over the rows' buttons now in
+     * view). Skipped, once and for good, if OptiFine's manager is not where expected.
+     */
     private void optiFineTooltips(int mouseX, int mouseY) {
         if (tooltipsBroken || mouseY < this.list.top || mouseY >= this.list.bottom) {
             return;
@@ -274,6 +301,7 @@ public class OptiFineVideoScreen extends GuiVideoSettings {
         }
     }
 
+    /** A row of OptiFine's submenu buttons: pressing one runs OptiFine's action for it. */
     static final class ActionRow extends GuiOptionsRowList.Row {
         private final OptiFineVideoScreen screen;
         private final GuiButton[] buttons;

@@ -27,6 +27,17 @@ import net.minecraft.world.World;
 
 import java.util.Random;
 
+/**
+ * Cave vines: a hanging vine of plant blocks ending in a growing tip, either of which may carry glow berries
+ * (light 14). Using a vine with berries picks them; bone meal grows berries; shears on the tip stop it growing.
+ * Climbable.
+ *
+ * <h2>The tip's age</h2>
+ * Current Java gives the tip an age of 0-25: each growth adds one, 25 stops, and a planted vine starts at a
+ * random age, so vines end at different lengths. 1.12 has 16 metadata values and the tip also needs its
+ * berries bit, so the age here has 8 steps (0-7) and a growth advances it 7 times in 25: the same expected
+ * 25 growths from 0, and the same random start.
+ */
 public abstract class BlockCaveVines extends BlockLushPlant implements IGrowable {
 
     public static final PropertyBool BERRIES = PropertyBool.create("berries");
@@ -109,6 +120,7 @@ public abstract class BlockCaveVines extends BlockLushPlant implements IGrowable
         world.setBlockState(pos, state.withProperty(BERRIES, true), 2);
     }
 
+    /** The tip: grows downward on random ticks. */
     public static class Head extends BlockCaveVines {
 
         public Head(SoundType sound) {
@@ -132,10 +144,15 @@ public abstract class BlockCaveVines extends BlockLushPlant implements IGrowable
             return state.getValue(AGE) | (state.getValue(BERRIES) ? 8 : 0);
         }
 
+        /**
+         * A generated tip: 1.18.2's cave_vine feature gives it age 23-25 of 25, so it grows a few times at most; here
+         * 5-7 of 7, as the 1.18 terrain maps it.
+         */
         public IBlockState generated(Random rand) {
             return getDefaultState().withProperty(AGE, MAX_AGE - rand.nextInt(3));
         }
 
+        /** A newly planted tip: a random age short of the last, as current Java. */
         public IBlockState planted(Random rand) {
             return getDefaultState().withProperty(AGE, rand.nextInt(MAX_AGE));
         }
@@ -180,6 +197,7 @@ public abstract class BlockCaveVines extends BlockLushPlant implements IGrowable
         }
     }
 
+    /** Every vine block above the tip. */
     public static class Body extends BlockCaveVines {
 
         public Body(SoundType sound) {

@@ -30,6 +30,12 @@ import java.util.List;
 import java.util.Map;
 import java.util.Random;
 
+/**
+ * Plays the title-screen track from the installed versions' pool ({@link MenuMusic}). When vanilla's music
+ * ticker starts its {@code music.menu} sound, the pick is swapped for one from the pool (Forge's sound event,
+ * no patch) and the ticker is told it is playing the swapped sound, so it waits for that one to end and keeps
+ * vanilla's delays between tracks. Nothing changes until an installed version adds or removes a menu track.
+ */
 @SideOnly(Side.CLIENT)
 public final class MenuMusicPlayer {
 
@@ -39,6 +45,7 @@ public final class MenuMusicPlayer {
     private static Field currentMusic;
     private static Field accessorList;
 
+    /** For the client self-test: the last track picked. */
     public static volatile String lastPick;
 
     @SubscribeEvent(priority = EventPriority.LOW)
@@ -64,7 +71,10 @@ public final class MenuMusicPlayer {
             }
             Map<String, Sound> vanilla = new HashMap<String, Sound>();
             List<MenuMusic.Track> base = baseTracks(mc.getSoundHandler(), vanilla);
-            MenuMusic.Track pick = MenuMusic.pick(MenuMusic.pool(base, installed), RANDOM);
+            List<MenuMusic.Track> pool = new ArrayList<MenuMusic.Track>(MenuMusic.pool(base, installed));
+            // A track whose file isn't here (not fetched from Mojang yet) is left out of the pick.
+            pool.removeIf(t -> !vanilla.containsKey(t.soundName) && !fileExists(mc, t.soundName));
+            MenuMusic.Track pick = MenuMusic.pick(pool, RANDOM);
             if (pick == null) {
                 return;
             }
@@ -85,6 +95,17 @@ public final class MenuMusicPlayer {
         }
     }
 
+    private static boolean fileExists(Minecraft mc, String soundName) {
+        ResourceLocation rl = new ResourceLocation(soundName);
+        try (net.minecraft.client.resources.IResource r = mc.getResourceManager().getResource(
+                new ResourceLocation(rl.getNamespace(), "sounds/" + rl.getPath() + ".ogg"))) {
+            return r != null;
+        } catch (java.io.IOException | RuntimeException e) {
+            return false;
+        }
+    }
+
+    /** 1.12.2's {@code music.menu} tracks as the resource packs leave them. */
     @SuppressWarnings("unchecked")
     private static List<MenuMusic.Track> baseTracks(SoundHandler handler, Map<String, Sound> vanilla) throws IllegalAccessException {
         List<MenuMusic.Track> out = new ArrayList<MenuMusic.Track>();
@@ -103,6 +124,7 @@ public final class MenuMusicPlayer {
         return out;
     }
 
+    /** A menu track, played as vanilla plays music: streamed, at full volume, not positioned. */
     static final class Track extends PositionedSound {
         private final Sound chosen;
 

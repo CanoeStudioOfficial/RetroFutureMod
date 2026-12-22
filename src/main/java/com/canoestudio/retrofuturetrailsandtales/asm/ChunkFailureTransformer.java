@@ -9,6 +9,14 @@ import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
 import org.objectweb.asm.tree.VarInsnNode;
 
+/**
+ * P4, 1.20.5's chunk toasts: the first line of {@code ChunkProviderServer.saveChunkData(chunk)} calls {@code
+ * ChunkFailures.saving(chunk)}, and the first line of {@code loadChunkFromFile(x, z)} calls {@code
+ * ChunkFailures.loading(x, z)}, so the log lines those methods' catch blocks write ("Failed to save chunk", "Couldn't
+ * save chunk", "Couldn't load chunk", none naming the chunk) can be matched to their chunk. The hooks only remember
+ * the position; nothing else changes. {@code ChunkProviderServer} is one of the classes Forge replaces, so its frames
+ * are javac's; the inserted code reads only parameters, before anything else runs.
+ */
 public final class ChunkFailureTransformer implements IClassTransformer {
 
     static final String PATCH = "P4";

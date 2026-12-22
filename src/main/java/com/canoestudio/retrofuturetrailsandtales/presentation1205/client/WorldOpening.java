@@ -12,6 +12,15 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 
 import java.io.File;
 
+/**
+ * 1.20.6's {@code WorldOpenFlows.openWorld} for a world of the list, the parts 1.12.2 lacks, in 1.20.6's order:
+ * <ol>
+ *   <li>{@code openWorldLoadLevelData}: level.dat must read, or the Failed to Load World screen shows; after a
+ *       successful restore, Continue opens the world again from the start;</li>
+ *   <li>{@code openWorldCheckDiskSpace}: under 64 MB free, "Warning! Low disk space!" with Continue and Back;</li>
+ * </ol>
+ * then 1.12.2's own opening (its version question, Forge's checks). Back returns to a reloaded world list.
+ */
 @SideOnly(Side.CLIENT)
 public final class WorldOpening {
 
@@ -53,6 +62,7 @@ public final class WorldOpening {
         Minecraft.getMinecraft().displayGuiScreen(entry.screen());
     }
 
+    /** After a restore: the world as 1.12.2 now reads it, opened from the start. */
     private static void reopen(WorldEntry entry) {
         Minecraft mc = Minecraft.getMinecraft();
         WorldSummary found = null;

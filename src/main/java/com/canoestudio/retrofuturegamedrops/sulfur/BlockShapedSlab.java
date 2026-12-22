@@ -16,8 +16,25 @@ import net.minecraft.world.World;
 
 import java.util.Random;
 
+/**
+ * A modern slab in 1.12.2's two-block form, the family's layout (Village &amp; Pillage's slabs are the same).
+ *
+ * <h2>Two blocks per slab</h2>
+ * 1.12.2 has no {@code type=double} state: a slab ({@code <name>_slab}) and the full block two of them make
+ * ({@code <name>_double_slab}) are separate blocks, and {@link net.minecraft.item.ItemSlab} swaps one for
+ * the other when a second slab is placed on the first. The double has no item and drops two halves.
+ *
+ * <h2>The one-value variant</h2>
+ * {@link BlockSlab} insists on a variant property, which {@code ItemSlab} compares before joining two
+ * slabs. These slabs are one block each, so it has one value; the client's state mapper hides it
+ * ({@code Reg.ignoreProperties}).
+ *
+ * <p>{@link #isDouble()} is answered by the subclass rather than read from a field, because
+ * {@code BlockSlab}'s constructor calls it before any field of this class is assigned.
+ */
 public abstract class BlockShapedSlab extends BlockSlab implements Waterloggable {
 
+    /** 1.13+: a slab holds water, a double slab does not (Backport Core's adapter, with Fluidlogged API). */
     @Override
     public boolean canHoldWater(IBlockState state, net.minecraft.world.IBlockAccess world, net.minecraft.util.math.BlockPos pos) {
         return !isDouble();
@@ -26,6 +43,7 @@ public abstract class BlockShapedSlab extends BlockSlab implements Waterloggable
 
     public static final PropertyEnum<Variant> VARIANT = PropertyEnum.create("variant", Variant.class);
 
+    /** The only variant there is. */
     public enum Variant implements IStringSerializable {
         DEFAULT;
 
@@ -35,6 +53,7 @@ public abstract class BlockShapedSlab extends BlockSlab implements Waterloggable
         }
     }
 
+    /** The half slab every one of these drops and is picked as; set once both halves exist. */
     Block half;
 
     BlockShapedSlab(Block base, IBlockState baseState) {
@@ -107,10 +126,12 @@ public abstract class BlockShapedSlab extends BlockSlab implements Waterloggable
         return new ItemStack(this.half);
     }
 
+    /** @return the half slab (itself, or the double's half) */
     public Block half() {
         return this.half;
     }
 
+    /** The slab itself. */
     public static class Half extends BlockShapedSlab {
         public Half(Block base, IBlockState baseState) {
             super(base, baseState);
@@ -123,6 +144,7 @@ public abstract class BlockShapedSlab extends BlockSlab implements Waterloggable
         }
     }
 
+    /** Two slabs stacked into one block space. */
     public static class Double extends BlockShapedSlab {
         public Double(Block base, IBlockState baseState, Half half) {
             super(base, baseState);

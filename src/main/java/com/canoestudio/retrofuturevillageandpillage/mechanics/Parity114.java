@@ -69,11 +69,31 @@ import java.util.List;
 import java.util.Map;
 import java.util.WeakHashMap;
 
+/**
+ * Smaller 1.14 changes to vanilla mobs and blocks, each from the matching 1.14 (or 1.15.2) code:
+ *
+ * <ul>
+ *   <li>Wolves hunt foxes, as they hunt sheep and rabbits ({@code WolfEntity.TARGET_ENTITIES}).</li>
+ *   <li>A blaze needs to see its target to throw fireballs or strike (1.14.3, {@code BlazeAttackGoal}).</li>
+ *   <li>Villagers sweat during a raid: one tick in a hundred, splash drops about them ({@code VillagerEntity},
+ *       entity event 42).</li>
+ *   <li>A skeleton or zombie horse spawn egg used on one makes a foal (19w08a; 1.12.2's undead horses have no
+ *       child to make).</li>
+ *   <li>A dispenser shears the sheep in front of it (18w43a, {@code ShearsDispenseBehavior}).</li>
+ *   <li>An arrow rings a bell it hits on a proper side ({@code BellBlock.onProjectileHit}).</li>
+ *   <li>A flaming arrow a shield blocks does not set the holder on fire (1.14.3; {@code AbstractArrowEntity}
+ *       puts the fire back when the hit fails).</li>
+ *   <li>A banner with more than six patterns cannot be copied in the crafting grid, the Ominous Banner among them
+ *       (19w12a, {@code BannerDuplicateRecipe}).</li>
+ * </ul>
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureVillageAndPillage.MOD_ID)
 public final class Parity114 {
 
+    /** {@code Entity.fire}, private: the fire ticks left. */
     private static final String FIRE = "field_190534_ay";
 
+    /** Fire ticks of each living thing an arrow is about to hit, before the arrow's own fire is put on it. */
     private static final Map<Entity, Integer> FIRE_BEFORE = new WeakHashMap<Entity, Integer>();
 
     private Parity114() {
@@ -94,6 +114,7 @@ public final class Parity114 {
         }
     }
 
+    /** 1.14's wolf: foxes are prey too, at the sheep-and-rabbit task's priority, while it is untamed. */
     static void huntFoxes(EntityWolf wolf) {
         int priority = 4;
         for (EntityAITasks.EntityAITaskEntry entry : wolf.targetTasks.taskEntries) {
@@ -107,12 +128,14 @@ public final class Parity114 {
         wolf.targetTasks.addTask(priority, new HuntFox(wolf));
     }
 
+    /** The wolf's fox task, its own class so it is recognized and added once. */
     public static final class HuntFox extends EntityAITargetNonTamed<EntityFox> {
         HuntFox(EntityWolf wolf) {
             super(wolf, EntityFox.class, false, null);
         }
     }
 
+    /** Swaps 1.12.2's fireball attack for 1.14.3's, which needs line of sight. */
     static void seeToAttack(EntityBlaze blaze) {
         for (EntityAITasks.EntityAITaskEntry entry : new ArrayList<EntityAITasks.EntityAITaskEntry>(blaze.tasks.taskEntries)) {
             if (entry.action instanceof BlazeAttack) {
@@ -127,6 +150,7 @@ public final class Parity114 {
         }
     }
 
+    /** 1.14.3's {@code BlazeAttackGoal}: 1.12.2's, but it strikes and throws only at a target it can see. */
     public static final class BlazeAttack extends EntityAIBase {
         private final EntityBlaze blaze;
         private int attackStep;
@@ -224,6 +248,7 @@ public final class Parity114 {
         }
     }
 
+    /** @return true if an active raid that is not over is going on around the villager */
     public static boolean inRaid(EntityVillager villager) {
         if (!Raids.usingOwnRaids() || !(villager.world instanceof WorldServer)) {
             return false;
@@ -232,6 +257,7 @@ public final class Parity114 {
         return raid != null && raid.isActive() && !raid.isOver();
     }
 
+    /** 1.14's {@code addParticlesAroundSelf(SPLASH)}: five drops about the body. */
     static void sweat(WorldServer world, EntityLivingBase entity) {
         for (int i = 0; i < 5; i++) {
             double x = entity.posX + (entity.getRNG().nextDouble() * 2.0D - 1.0D) * entity.width;
@@ -264,6 +290,7 @@ public final class Parity114 {
         event.setCancellationResult(net.minecraft.util.EnumActionResult.SUCCESS);
     }
 
+    /** 1.14's {@code AgeableEntity.processInteract} with a spawn egg: a foal of the same kind, beside it. */
     @Nullable
     public static EntityAgeable foal(AbstractHorse parent, ItemStack egg, @Nullable EntityPlayer player) {
         Entity made = EntityList.newEntity(parent.getClass(), parent.world);
@@ -285,6 +312,7 @@ public final class Parity114 {
 
     // --- dispensers shear sheep ------------------------------------------------------------------
 
+    /** Wraps whatever shears do in a dispenser now (Buzzy Bees' hives, say): sheep first, as 1.14. */
     public static void registerShearing() {
         final IBehaviorDispenseItem before = BlockDispenser.DISPENSE_BEHAVIOR_REGISTRY.getObject(Items.SHEARS);
         BlockDispenser.DISPENSE_BEHAVIOR_REGISTRY.putObject(Items.SHEARS, new IBehaviorDispenseItem() {
@@ -301,6 +329,7 @@ public final class Parity114 {
         });
     }
 
+    /** 1.14's {@code ShearsDispenseBehavior}: the first shearable adult sheep in the block, wool dropped, shears worn. */
     public static boolean shearSheep(World world, BlockPos front, ItemStack shears) {
         for (EntitySheep sheep : world.getEntitiesWithinAABB(EntitySheep.class, new AxisAlignedBB(front))) {
             if (!sheep.isEntityAlive() || !sheep.isShearable(shears, world, front)) {
@@ -346,6 +375,7 @@ public final class Parity114 {
         }
     }
 
+    /** The arrow's hit, before the shield: a blocked flaming arrow leaves its target's fire as it was. */
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void onAttack(LivingAttackEvent event) {
         EntityLivingBase target = event.getEntityLiving();
@@ -358,6 +388,7 @@ public final class Parity114 {
         }
     }
 
+    /** 1.12.2's {@code EntityLivingBase.canBlockDamageSource}, private: a raised shield facing the hit. */
     public static boolean shieldBlocks(EntityLivingBase target, DamageSource source) {
         if (source.isUnblockable() || !target.isActiveItemStackBlocking()) {
             return false;
@@ -396,6 +427,7 @@ public final class Parity114 {
         ModernRecipes.register(registry);
     }
 
+    /** 1.14's {@code BannerDuplicateRecipe}: 1.12.2's, but a banner with more than six patterns is not copied. */
     public static final class BannerCopy extends RecipesBanners.RecipeDuplicatePattern {
         @Override
         public boolean matches(InventoryCrafting inv, World world) {
@@ -411,6 +443,7 @@ public final class Parity114 {
 
     // --- init ------------------------------------------------------------------------------------
 
+    /** From init: what needs the registries filled. */
     public static void init() {
         registerShearing();
         // 1.14's sweet berry bush burns: 60 to catch, 100 to burn away.
@@ -420,10 +453,12 @@ public final class Parity114 {
         }
     }
 
+    /** For the tests: the shears behavior now registered. */
     public static IBehaviorDispenseItem shearsBehavior() {
         return BlockDispenser.DISPENSE_BEHAVIOR_REGISTRY.getObject(Items.SHEARS);
     }
 
+    /** For the tests. */
     public static List<EntityAITasks.EntityAITaskEntry> tasks(EntityLiving mob, boolean target) {
         return new ArrayList<EntityAITasks.EntityAITaskEntry>((target ? mob.targetTasks : mob.tasks).taskEntries);
     }

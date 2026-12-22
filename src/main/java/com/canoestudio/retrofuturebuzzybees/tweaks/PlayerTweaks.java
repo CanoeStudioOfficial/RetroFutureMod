@@ -45,6 +45,10 @@ import java.util.UUID;
 
 import javax.annotation.Nullable;
 
+/**
+ * 1.15's player-side changes: beds setting the respawn point when used, eating in Creative, and the five
+ * game rules 1.15 added.
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureBuzzyBees.MOD_ID)
 public final class PlayerTweaks {
 
@@ -54,6 +58,7 @@ public final class PlayerTweaks {
     public static final String IMMEDIATE_RESPAWN = "doImmediateRespawn";
     public static final String INSOMNIA = "doInsomnia";
 
+    /** Players to respawn next tick (doImmediateRespawn). */
     private static final List<UUID> RESPAWN = new ArrayList<UUID>();
 
     private PlayerTweaks() {
@@ -61,6 +66,10 @@ public final class PlayerTweaks {
 
     // ---- beds ----
 
+    /**
+     * 1.15's {@code trySleep}: in the Overworld, with the bed in reach, the respawn point is set (and said)
+     * before it checks the time of day and for monsters, so trying to sleep by day still sets it.
+     */
     @SubscribeEvent
     public static void sleep(PlayerSleepInBedEvent event) {
         EntityPlayer player = event.getEntityPlayer();
@@ -77,6 +86,7 @@ public final class PlayerTweaks {
         setSpawn(player, bed);
     }
 
+    /** Within 3 blocks across and 2 up or down of a bed block, from its middle when on (1.15.2), else its corner. */
     private static boolean inReach(EntityPlayer player, BlockPos pos) {
         double middle = Tweaks.on() ? 0.5D : 0.0D;
         return Math.abs(player.posX - (pos.getX() + middle)) <= 3.0D && Math.abs(player.posY - pos.getY()) <= 2.0D
@@ -85,16 +95,29 @@ public final class PlayerTweaks {
 
     // ---- bed reach from the middle of the bed (P10) ----
 
+    /**
+     * Replaces {@code EntityPlayer.bedInRange} in {@code trySleep}: either half of the bed, measured from the middle of
+     * the block, as 1.15.2's {@code ServerPlayerEntity}; 1.12.2 measures from the block's corner.
+     */
     public static boolean bedInRange(EntityPlayer player, BlockPos bed, @Nullable EnumFacing facing) {
         return inReach(player, bed) || facing != null && inReach(player, bed.offset(facing.getOpposite()));
     }
 
+    /**
+     * Replaces {@code trySleep}'s monster search: 1.12.2 builds the box 8 across and 5 up from the bed block's corner;
+     * 1.15.2 from its middle, so the box moves half a block on x and z.
+     */
     public static <T extends Entity> List<T> monstersNearBed(World world, Class<? extends T> type, AxisAlignedBB box,
             @Nullable Predicate<? super T> filter) {
         AxisAlignedBB around = Tweaks.on() ? box.offset(0.5D, 0.0D, 0.5D) : box;
         return world.getEntitiesWithinAABB(type, around, filter);
     }
 
+    /**
+     * Sets the bed as the respawn point; "Respawn point set" only when it changed. A bed that never sets a spawn
+     * (Game Drops' straw bed, whose {@code PlayerSetSpawnEvent} is canceled) says nothing, as 26.4's
+     * {@code can_set_spawn: never}.
+     */
     static void setSpawn(EntityPlayer player, BlockPos bed) {
         BlockPos old = player.getBedLocation(player.dimension);
         if (bed.equals(old) && !player.isSpawnForced(player.dimension)) {
@@ -108,8 +131,13 @@ public final class PlayerTweaks {
 
     // ---- items thrown out of the Creative inventory ----
 
+    /**
+     * New items (age 0) that joined a world this tick: the ones 1.12.2 may then age to despawn in a minute. Forge's
+     * toss path drops them without a thrower, so nothing else marks them; the list is emptied every tick.
+     */
     private static final List<EntityItem> THROWN = new ArrayList<EntityItem>();
 
+    /** 1.12.2's {@code setAgeToCreativeDespawnTime}: 6000 - 1200, one minute left. */
     static final int CREATIVE_AGE = 4800;
 
     @SubscribeEvent
@@ -120,6 +148,11 @@ public final class PlayerTweaks {
         }
     }
 
+    /**
+     * 19w44a: items thrown out of the Creative inventory last 5 minutes, as any other. 1.12.2's
+     * {@code processCreativeInventoryAction} drops the item and then ages it to 4800 of 6000 ticks; that comes after
+     * the item joins the world, so this puts the age back at the end of the same tick.
+     */
     @SubscribeEvent
     public static void creativeThrown(TickEvent.ServerTickEvent event) {
         if (event.phase != TickEvent.Phase.END || THROWN.isEmpty()) {
@@ -131,6 +164,10 @@ public final class PlayerTweaks {
         THROWN.clear();
     }
 
+    /**
+     * Only a new item (age 0 when it joined) that was then aged to 4800 in the same tick is put back; in vanilla only
+     * {@code setAgeToCreativeDespawnTime} does that, and only the Creative drop calls it.
+     */
     static void resetCreativeAge(EntityItem item) {
         if (age(item) == CREATIVE_AGE) {
             try {
@@ -211,6 +248,7 @@ public final class PlayerTweaks {
         return !rules.hasRule(rule) || rules.getBoolean(rule);
     }
 
+    /** The damage rules apply to players, as 1.15's. */
     @SubscribeEvent
     public static void attacked(LivingAttackEvent event) {
         if (!Tweaks.on() || !ModConfig.tweaks.gameRules || !(event.getEntityLiving() instanceof EntityPlayer)) {
@@ -236,6 +274,7 @@ public final class PlayerTweaks {
         }
     }
 
+    /** doImmediateRespawn: the server respawns the player as if they had pressed Respawn. */
     @SubscribeEvent
     public static void tick(TickEvent.ServerTickEvent event) {
         if (event.phase != TickEvent.Phase.END) {
@@ -259,6 +298,7 @@ public final class PlayerTweaks {
 
     private static final ResourceLocation PHANTOM = new ResourceLocation("retrofutureupdateaquatic", "phantom");
 
+    /** doInsomnia off: no phantoms (Update Aquatic's, when its spawner goes through Forge's spawn check). */
     @SubscribeEvent
     public static void spawn(LivingSpawnEvent.CheckSpawn event) {
         if (Tweaks.on() && ModConfig.tweaks.gameRules && PHANTOM.equals(net.minecraft.entity.EntityList.getKey(event.getEntity()))

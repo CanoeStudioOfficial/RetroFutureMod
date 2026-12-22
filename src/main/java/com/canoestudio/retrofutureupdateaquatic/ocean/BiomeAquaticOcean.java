@@ -15,6 +15,26 @@ import net.minecraft.world.chunk.ChunkPrimer;
 
 import java.util.Random;
 
+/**
+ * One of 1.13's temperature oceans: warm, lukewarm, cold and their deep forms. Frozen ones are
+ * {@link BiomeFrozenOcean}.
+ *
+ * <h2>Floors</h2>
+ * 1.14.4's surface builder configurations, as three blocks: the top and filler of shallow floors near the
+ * surface, and the one block laid on deep floors (vanilla 1.12.2 always uses gravel there):
+ * <table>
+ *   <tr><th></th><th>top, filler</th><th>deep floor</th></tr>
+ *   <tr><td>warm</td><td>sand, sand</td><td>sand</td></tr>
+ *   <tr><td>lukewarm (and deep)</td><td>grass, dirt</td><td>sand</td></tr>
+ *   <tr><td>cold (and deep), frozen (and deep)</td><td>grass, dirt</td><td>gravel</td></tr>
+ * </table>
+ * Clay, sand and gravel disks come from vanilla's decorator, which places the same three kinds as 1.13.
+ *
+ * <h2>Numbers</h2>
+ * 1.14.4's biome classes: depth -1.0 or -1.8 (deep), scale 0.1, temperature 0.5, downfall 0.5, and their
+ * squid and polar bear spawns. Fish, dolphins and drowned are the other streams' to add; they find these
+ * biomes through {@link OceanKind}.
+ */
 public class BiomeAquaticOcean extends BiomeOcean {
 
     private final OceanKind kind;
@@ -44,6 +64,7 @@ public class BiomeAquaticOcean extends BiomeOcean {
         return this.deep;
     }
 
+    /** @return the block laid on floors more than a few blocks under the surface */
     public IBlockState deepFloor() {
         return this.deepFloor;
     }
@@ -58,6 +79,13 @@ public class BiomeAquaticOcean extends BiomeOcean {
         }
     }
 
+    /**
+     * Vanilla 1.12.2's {@code generateBiomeTerrain} with the deep floor block as a parameter, as 1.13's
+     * default surface builder has it.
+     *
+     * <p>The primer is written at {@code (z & 15, y, x & 15)}, exactly as vanilla does, so this biome's
+     * columns line up with the vanilla biomes next to it.
+     */
     final void surface(World world, Random rand, ChunkPrimer primer, int x, int z, double noise, IBlockState floor) {
         int sea = world.getSeaLevel();
         IBlockState top = this.topBlock;
@@ -109,8 +137,10 @@ public class BiomeAquaticOcean extends BiomeOcean {
         }
     }
 
+    /** Biomes with temperature below this freeze water and hold snow, as in vanilla. */
     static final float FREEZING = 0.15F;
 
+    /** @return true where a water source at this position would freeze at this temperature (vanilla's rule) */
     static boolean freezes(World world, BlockPos pos, float temperature) {
         if (temperature >= FREEZING || pos.getY() < 0 || pos.getY() >= 256
                 || world.getLightFor(net.minecraft.world.EnumSkyBlock.BLOCK, pos) >= 10) {
@@ -121,6 +151,7 @@ public class BiomeAquaticOcean extends BiomeOcean {
                 && state.getValue(net.minecraft.block.BlockLiquid.LEVEL) == 0;
     }
 
+    /** @return true where snow would settle at this temperature (vanilla's rule) */
     static boolean snows(World world, BlockPos pos, float temperature) {
         if (temperature >= FREEZING || pos.getY() < 0 || pos.getY() >= 256
                 || world.getLightFor(net.minecraft.world.EnumSkyBlock.BLOCK, pos) >= 10) {

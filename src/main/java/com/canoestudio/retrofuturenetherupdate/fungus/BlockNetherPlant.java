@@ -22,8 +22,17 @@ import net.minecraft.world.World;
 
 import java.util.Random;
 
+/**
+ * The small nether plants: crimson and warped fungi, crimson and warped roots, nether sprouts.
+ *
+ * <p>All grow on nylium, soul soil, mycelium and 1.12.2's dirt blocks (1.16's {@code mayPlaceOn}). Roots and
+ * sprouts are replaceable like grass and fireproof (1.16's {@code REPLACEABLE_FIREPROOF_PLANT}); sprouts drop
+ * only with shears. A fungus grows into a huge fungus with bone meal, 40% of the time, but only on its own
+ * nylium ({@link HugeFungus}).
+ */
 public class BlockNetherPlant extends BlockBush {
 
+    /** 1.16's {@code REPLACEABLE_FIREPROOF_PLANT}: not solid, replaceable, never burns. */
     public static final Material FIREPROOF_PLANT = new MaterialLogic(MapColor.FOLIAGE) {
         {
             setReplaceable();
@@ -69,6 +78,7 @@ public class BlockNetherPlant extends BlockBush {
         return canSustainBush(world.getBlockState(pos.down()));
     }
 
+    /** Roots: like grass, a block placed in their space replaces them; they drop themselves. */
     public static final class Roots extends BlockNetherPlant {
         Roots(MapColor color, SoundType sound) {
             super(FIREPROOF_PLANT, color, sound, new AxisAlignedBB(2 / 16.0, 0, 2 / 16.0, 14 / 16.0, 13 / 16.0, 14 / 16.0));
@@ -80,6 +90,7 @@ public class BlockNetherPlant extends BlockBush {
         }
     }
 
+    /** Nether sprouts: replaceable, dropped only with shears. */
     public static final class Sprouts extends BlockNetherPlant {
         Sprouts(MapColor color, SoundType sound) {
             super(FIREPROOF_PLANT, color, sound, new AxisAlignedBB(2 / 16.0, 0, 2 / 16.0, 14 / 16.0, 3 / 16.0, 14 / 16.0));
@@ -104,6 +115,7 @@ public class BlockNetherPlant extends BlockBush {
         }
     }
 
+    /** A fungus: grows into a huge fungus on its own nylium. */
     public static final class Fungus extends BlockNetherPlant implements IGrowable {
         final NetherWood wood;
 

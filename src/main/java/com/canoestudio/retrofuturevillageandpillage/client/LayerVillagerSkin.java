@@ -11,6 +11,27 @@ import net.minecraft.util.ResourceLocation;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
+/**
+ * Draws a villager in 1.14's appearance: body, biome outfit, profession outfit and rank badge.
+ *
+ * <h2>One pass, not four</h2>
+ * 1.14 stacks four textures by rendering the model once per texture. Doing that here meant four
+ * passes over identical geometry, which fight for the same depth values - flickering without a depth
+ * bias, and showing seams along every box silhouette with one.
+ *
+ * <p>{@link VillagerSkinComposer} flattens the four into a single image instead, so this is one
+ * ordinary render pass with one ordinary texture. There is nothing left to fight, and the model is
+ * rendered a quarter as often.
+ *
+ * <h2>Why this still cannot be the renderer's own texture</h2>
+ * {@code RenderVillager.getEntityTexture} returns {@code profession.getSkin()}, which holds one
+ * texture per profession - and a 1.12.2 profession covers up to four 1.14 outfits, so it cannot tell
+ * a fisherman from a fletcher. It also knows nothing of biome or rank. Overriding the method means
+ * replacing the renderer, which would discard MoBends, iChunUtil and Classy Hats.
+ *
+ * <p>So the composed texture is drawn as a layer, and {@link VanillaSkinSuppressor} stops the
+ * renderer drawing its own underneath.
+ */
 @SideOnly(Side.CLIENT)
 public class LayerVillagerSkin implements LayerRenderer<EntityVillager> {
 
@@ -69,6 +90,13 @@ public class LayerVillagerSkin implements LayerRenderer<EntityVillager> {
         }
     }
 
+    /**
+     * Another mod's villager in its own texture, with 1.14's rank badge drawn on.
+     *
+     * <p>Its texture is a whole 1.12.2 villager, clothes and all, so it is kept as it is; a pack can
+     * dress it in a 1.14 outfit instead with {@code display.modOutfits}. Null for a profession that
+     * has no texture this mod could read, which is then drawn by its renderer as before.
+     */
     @javax.annotation.Nullable
     private ResourceLocation modSkinFor(EntityVillager villager) {
         ResourceLocation own = VanillaSkinSuppressor.original(villager.getProfessionForge());
@@ -85,6 +113,9 @@ public class LayerVillagerSkin implements LayerRenderer<EntityVillager> {
         return composed != null ? composed : own;
     }
 
+    /**
+     * @return the composed 1.14 texture for this villager, or null if it could not be built
+     */
     private ResourceLocation skinFor(EntityVillager villager) {
         // A villager that has not picked a career yet - which is every villager until its trade list
         // is first built - has no profession outfit. 1.14 dresses an unemployed villager in plain
@@ -118,6 +149,10 @@ public class LayerVillagerSkin implements LayerRenderer<EntityVillager> {
                 VillagerSkin.BASE, type, profession, badge);
     }
 
+    /**
+     * @return true, so the skin takes the hurt flash and death tint as the model under it does (1.14's profession
+     *         layers draw with the entity's overlay). The texture itself is still drawn as composed.
+     */
     @Override
     public boolean shouldCombineTextures() {
         return true;

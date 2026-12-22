@@ -15,16 +15,32 @@ import java.util.List;
 import java.util.Map;
 import java.util.Random;
 
+/**
+ * 1.21.11's jigsaw assembly ({@code JigsawPlacement.addPieces} and its {@code Placer}) for trial chambers, draw for
+ * draw: the start height, the start piece's rotation and element, then the children, each jigsaw in shuffled order
+ * sorted by {@code selection_priority}, the pieces they open queued by {@code placement_priority}
+ * ({@code SequencedPriorityIterator}), the pools looked up through the structure's {@code pool_aliases}, all inside a
+ * box {@code max_distance_from_center} out from the start and kept {@code dimension_padding} off the world's floor and
+ * roof (Backport Core's {@link ModernJigsaw}). Every chamber piece is rigid, so the ground is never asked.
+ *
+ * <p>The layout is always worked out in 1.21's own heights (y -64 to 319), so it is vanilla's piece for piece;
+ * {@link TrialChambersStructure} then moves it to the world's start height. The stub is ours; the placer, pools,
+ * elements, templates and pool aliases are Core's.
+ */
 public final class ChamberLayout {
 
+    /** 1.21's overworld: {@code getMinY()} and {@code getMaxY()} (inclusive). */
     public static final int MIN_Y = -64;
     public static final int MAX_Y = 319;
 
     private ChamberLayout() {
     }
 
+    /** The {@code GenerationStub}: where the biome is checked, and the start piece. */
     public static final class Stub {
+        /** 1.21's stub position: the start piece's middle at the start height, in 1.21's heights. */
         public final BlockPos position;
+        /** The sampled start height, in 1.21's heights. */
         public final int startY;
         final ChamberPiece start;
         final Map<String, String> aliases;
@@ -37,6 +53,13 @@ public final class ChamberLayout {
         }
     }
 
+    /**
+     * {@code JigsawStructure.findGenerationPoint} up to the stub: the start height from the start random, the aliases,
+     * the start piece. Draws from {@code random} exactly as 1.21 does.
+     *
+     * @param random {@code StructureRandoms.start(seed, chunkX, chunkZ)}, 1.21's {@code makeRandom}
+     * @return null where 1.21 gives no start (an empty start element, the padding)
+     */
     @Nullable
     public static Stub stub(long seed, int chunkX, int chunkZ, Random random) {
         ChamberSettings s = ChamberSettings.get();
@@ -74,6 +97,9 @@ public final class ChamberLayout {
         return to == null ? full : to;
     }
 
+    /**
+     * The whole structure in 1.21's heights: {@link #stub}, then its children. Empty when there is no start.
+     */
     public static List<ChamberPiece> assemble(long seed, int chunkX, int chunkZ, Random random) {
         List<ChamberPiece> pieces = new ArrayList<ChamberPiece>();
         Stub stub = stub(seed, chunkX, chunkZ, random);
@@ -83,6 +109,10 @@ public final class ChamberLayout {
         return assemble(stub, random);
     }
 
+    /**
+     * The children of a stub already made from {@code random}: Backport Core's {@link ModernJigsaw} with 1.21's rules
+     * (priorities, the stub's pool aliases, no expansion hack), kept {@code dimension_padding} off the floor and roof.
+     */
     public static List<ChamberPiece> assemble(Stub stub, Random random) {
         ChamberSettings s = ChamberSettings.get();
         BlockPos c = stub.position;

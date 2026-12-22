@@ -23,6 +23,16 @@ import java.util.Set;
 import java.util.WeakHashMap;
 import java.util.concurrent.ConcurrentHashMap;
 
+/**
+ * 1.15's experience drop timing: a dying mob or player drops its experience at once, with its loot
+ * ({@code LivingEntity.spawnDrops} calls {@code dropExperience}), not 20 ticks later at the end of the death
+ * animation as 1.12.2's {@code onDeathUpdate} does.
+ *
+ * <p>At death (Forge's death event, last, when nobody cancelled it) the experience is worked out with
+ * 1.12.2's own rule and amount, through Forge's experience event so other mods still change it, and the
+ * orbs are spawned where the entity died; the later drop is then cancelled. Mobs whose class has its own
+ * death animation code (the ender dragon, other mods' bosses) are left alone.
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureBuzzyBees.MOD_ID)
 public final class ExperienceDrops {
 
@@ -33,6 +43,7 @@ public final class ExperienceDrops {
     private static final Method CAN_DROP_LOOT = ReflectionHelper.findMethod(EntityLivingBase.class, "canDropLoot", "func_146066_aG");
     private static final Method IS_PLAYER = ReflectionHelper.findMethod(EntityLivingBase.class, "isPlayer", "func_70684_aJ");
 
+    /** Entities whose experience was dropped at death; their end-of-animation drop is cancelled. */
     private static final Set<EntityLivingBase> DROPPED = Collections.synchronizedSet(
             Collections.newSetFromMap(new WeakHashMap<EntityLivingBase, Boolean>()));
     private static final Map<Class<?>, Boolean> VANILLA_DEATH = new ConcurrentHashMap<Class<?>, Boolean>();
@@ -66,6 +77,7 @@ public final class ExperienceDrops {
         }
     }
 
+    /** The end-of-animation drop of an entity that already dropped its experience at death. */
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public static void later(LivingExperienceDropEvent event) {
         if (DROPPED.contains(event.getEntityLiving())) {
@@ -73,6 +85,7 @@ public final class ExperienceDrops {
         }
     }
 
+    /** @return true if no class between this one and {@code EntityLivingBase} has its own death animation code */
     static boolean vanillaDeath(Class<?> type) {
         Boolean known = VANILLA_DEATH.get(type);
         if (known != null) {

@@ -21,6 +21,15 @@ import java.util.Collections;
 import java.util.Set;
 import java.util.WeakHashMap;
 
+/**
+ * The spyglass's third-person pose, 1.17's {@code ArmPose.SPYGLASS}: the arm holding it comes up to the face and
+ * follows the head, and the spyglass is drawn at the eye with its {@code head} transform, as 1.17's
+ * {@code PlayerItemInHandLayer.renderArmWithSpyglass} does (the one in the hand is hidden meanwhile).
+ *
+ * <p>{@code ModelBiped.setRotationAngles} calls {@link #pre} at its head and {@link #post} before it returns
+ * ({@code ChangesTransformer}). Armor models are {@code ModelBiped}s posed from the same entity, so they follow; the
+ * player's sleeves copy the arm after this returns.</p>
+ */
 public final class SpyglassPose {
 
     private static final float ARM_DOWN = 1.9198622F;
@@ -29,6 +38,7 @@ public final class SpyglassPose {
 
     private static ModelBiped stashedModel;
     private static Entity stashedEntity;
+    /** The eye layer is drawing the spyglass, so it is shown, not hidden. */
     static boolean atEye;
 
     private final Set<RenderPlayer> layered = Collections.newSetFromMap(new WeakHashMap<RenderPlayer, Boolean>());
@@ -38,6 +48,7 @@ public final class SpyglassPose {
         stashedEntity = entity;
     }
 
+    /** Takes only the model: Mojang's frames may mark the entity unusable by the method's end; it comes from {@link #pre}. */
     public static void post(ModelBiped model) {
         Entity entity = stashedModel == model ? stashedEntity : null;
         stashedModel = null;
@@ -71,6 +82,7 @@ public final class SpyglassPose {
         }
     }
 
+    /** Draws the spyglass at the eye while it is held up, as 1.17's {@code renderArmWithSpyglass}. */
     static final class AtEye implements LayerRenderer<EntityLivingBase> {
         private final RenderLivingBase<?> renderer;
 

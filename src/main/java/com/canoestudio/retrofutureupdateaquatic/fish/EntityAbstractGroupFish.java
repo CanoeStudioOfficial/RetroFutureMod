@@ -10,6 +10,11 @@ import net.minecraft.world.World;
 import javax.annotation.Nullable;
 import java.util.List;
 
+/**
+ * 1.13's schooling fish (cod, salmon, tropical fish): a fish without a leader looks for one of its own
+ * kind nearby every 10-11 seconds; a leader takes followers up to its school size; followers swim after
+ * the leader while within 11 blocks. A natural group spawns as one school.
+ */
 public abstract class EntityAbstractGroupFish extends EntityAbstractFish {
 
     @Nullable
@@ -26,6 +31,7 @@ public abstract class EntityAbstractGroupFish extends EntityAbstractFish {
         this.tasks.addTask(5, new EntityAIFollowSchoolLeader(this));
     }
 
+    /** @return how many fish a school of this kind can hold, the leader included (1.13: 8) */
     public int getMaxSchoolSize() {
         return 8;
     }
@@ -44,6 +50,7 @@ public abstract class EntityAbstractGroupFish extends EntityAbstractFish {
         return this.leader;
     }
 
+    /** Joins a leader's school. */
     public EntityAbstractGroupFish follow(EntityAbstractGroupFish newLeader) {
         this.leader = newLeader;
         newLeader.schoolSize++;
@@ -73,6 +80,11 @@ public abstract class EntityAbstractGroupFish extends EntityAbstractFish {
         return this.leader != null && this.getDistanceSq(this.leader) <= 121.0D;
     }
 
+    /**
+     * 1.13's {@code pathToLeader}: a path to the leader with reach range 1, so it ends at the first block
+     * within 1 (Manhattan) of the leader's block, and a follower already that close stays put. 1.12.2's
+     * {@code tryMoveToEntityLiving} paths into the leader's own block, which piled whole schools into one spot.
+     */
     public void moveToLeader() {
         if (!this.hasLeader()) {
             return;
@@ -101,6 +113,7 @@ public abstract class EntityAbstractGroupFish extends EntityAbstractFish {
         return Math.abs(a.getX() - b.getX()) + Math.abs(a.getY() - b.getY()) + Math.abs(a.getZ() - b.getZ());
     }
 
+    /** Makes followers of the leaderless fish in this list, up to the school size. */
     void gather(List<EntityAbstractGroupFish> candidates) {
         int room = this.getMaxSchoolSize() - this.schoolSize;
         for (EntityAbstractGroupFish other : candidates) {
@@ -114,6 +127,7 @@ public abstract class EntityAbstractGroupFish extends EntityAbstractFish {
         }
     }
 
+    /** A leader that finds itself alone (1 in 200 ticks) is a leader no more. */
     @Override
     public void onUpdate() {
         super.onUpdate();
@@ -137,6 +151,7 @@ public abstract class EntityAbstractGroupFish extends EntityAbstractFish {
         return super.prepareSpawn(difficulty, data);
     }
 
+    /** Spawn data shared by a group: its leader. */
     public static class GroupData implements IEntityLivingData {
         public final EntityAbstractGroupFish leader;
 

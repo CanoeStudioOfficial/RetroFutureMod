@@ -22,6 +22,15 @@ import net.minecraftforge.fml.common.network.simpleimpl.MessageContext;
 import javax.annotation.Nullable;
 import java.util.function.Consumer;
 
+/**
+ * 1.19's per-player last death location ({@code Player.lastDeathLocation}), which the recovery compass points to.
+ *
+ * <p>Set where the player dies (their block position, in their dimension), copied to the respawned player as
+ * 1.19's {@code restoreFrom} copies it, saved with the player (in Forge's player data as
+ * {@code LastDeathLocation: {dimension, pos: [x, y, z]}}, 1.19's tag with 1.12.2's numeric dimension), and sent to
+ * the player's own client on login, respawn and dimension change, as 1.19's login and respawn packets carry it.
+ * Other players' locations never reach a client, as in 1.19.
+ */
 public final class LastDeathLocation {
 
     public static final String TAG = "LastDeathLocation";
@@ -79,6 +88,7 @@ public final class LastDeathLocation {
 
     public static final class Events {
 
+        /** 1.19 sets the location in {@code die}, after the death is certain: a cancelled death leaves it. */
         @SubscribeEvent(priority = EventPriority.LOWEST)
         public void death(LivingDeathEvent event) {
             if (event.isCanceled() || !(event.getEntityLiving() instanceof EntityPlayerMP) || event.getEntityLiving() instanceof FakePlayer) {
@@ -88,6 +98,7 @@ public final class LastDeathLocation {
             set(player, new LastDeathLocation(player.dimension, new BlockPos(player)));
         }
 
+        /** 1.19's {@code restoreFrom}: kept through death and through the End's exit portal alike. */
         @SubscribeEvent
         public void clone(PlayerEvent.Clone event) {
             set(event.getEntityPlayer(), get(event.getOriginal()));
@@ -117,6 +128,7 @@ public final class LastDeathLocation {
 
     // --- packet 45 ----------------------------------------------------------------------------
 
+    /** Server to client (packet 45): the player's own last death location, or none. */
     public static class Packet implements IMessage {
 
         @Nullable
@@ -144,6 +156,7 @@ public final class LastDeathLocation {
         }
     }
 
+    /** Hands the location to the client, which sets {@link #client} in its pre-init; names no client type. */
     public static class Handler implements IMessageHandler<Packet, IMessage> {
         public static Consumer<LastDeathLocation> client = where -> {
         };

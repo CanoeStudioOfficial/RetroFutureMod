@@ -18,11 +18,17 @@ import net.minecraft.world.WorldServer;
 import javax.annotation.Nullable;
 import java.util.List;
 
+/**
+ * 1.21's {@code SpawnData}: the entity to spawn (its NBT, 1.21 ids allowed), optional light limits, and
+ * optional equipment from a loot table, with the chance each slot drops its item.
+ */
 public final class SpawnData {
 
+    /** The entity's NBT, as written (its {@code id} may be a 1.21 name). */
     final NBTTagCompound entity;
     @Nullable
     final String equipmentTable;
+    /** Per slot (EntityEquipmentSlot ordinal), the drop chance of equipment put there. */
     final float[] dropChances;
     final int[] blockLight;
     final int[] skyLight;
@@ -36,6 +42,7 @@ public final class SpawnData {
         this.skyLight = skyLight;
     }
 
+    /** An empty spawn: nothing to spawn. */
     static SpawnData empty() {
         return new SpawnData(new NBTTagCompound(), null, null, null, null);
     }
@@ -145,6 +152,7 @@ public final class SpawnData {
         return fromJson(Json.toJson(tag).getAsJsonObject());
     }
 
+    /** @return the entity's id in this game, or null when it has none or this game lacks the mob */
     @Nullable
     ResourceLocation entityId() {
         String id = this.entity.getString("id");
@@ -155,19 +163,45 @@ public final class SpawnData {
         return !this.entity.getString("id").isEmpty();
     }
 
+    /** As 1.21: "only an id" means the mob is finalized like a natural spawn (its random gear). */
     boolean onlyId() {
         return this.entity.getSize() == 1 && hasId();
     }
 
+    /** @return the entity, made but not yet in the world, or null when this game can't make it */
     @Nullable
     Entity create(World world) {
         ResourceLocation id = entityId();
         if (id == null) {
             return null;
         }
-        NBTTagCompound tag = this.entity.copy();
+        // Today's NBT in a data pack's config: items, equipment, attributes, riders.
+        NBTTagCompound tag = com.canoestudio.retrofuturecore.mcfunction.nbt.EntityNbt.toLegacy(this.entity);
         tag.setString("id", id.toString());
         return EntityList.createEntityFromNBT(tag, world);
+    }
+
+    /** The entity's {@code Passengers}, and theirs, on the mob once it is in the world. The spawner doesn't count them. */
+    void spawnRiders(Entity mount) {
+        if (this.entity.hasKey("Passengers", 9)) {
+            ride(mount, com.canoestudio.retrofuturecore.mcfunction.nbt.EntityNbt.toLegacy(this.entity));
+        }
+    }
+
+    private static void ride(Entity mount, NBTTagCompound legacy) {
+        net.minecraft.nbt.NBTTagList riders = legacy.getTagList("Passengers", 10);
+        for (int i = 0; i < riders.tagCount(); i++) {
+            NBTTagCompound tag = riders.getCompoundTagAt(i);
+            Entity rider = EntityList.createEntityFromNBT(tag, mount.world);
+            if (rider == null) {
+                continue;
+            }
+            rider.setLocationAndAngles(mount.posX, mount.posY, mount.posZ, mount.rotationYaw, 0.0F);
+            if (mount.world.spawnEntity(rider)) {
+                rider.startRiding(mount, true);
+                ride(rider, tag);
+            }
+        }
     }
 
     boolean lightAllows(World world, BlockPos pos) {
@@ -184,6 +218,7 @@ public final class SpawnData {
         return true;
     }
 
+    /** 1.21's {@code Mob.equip(EquipmentTable)}: each item into the slot it belongs in. */
     void equip(EntityLiving mob) {
         if (this.equipmentTable == null || !(mob.world instanceof WorldServer)) {
             return;

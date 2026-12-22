@@ -6,8 +6,13 @@ import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.common.gameevent.PlayerEvent;
 import net.minecraftforge.fml.common.gameevent.TickEvent;
 
+/**
+ * {@code /tick}'s server side: the manager exists while a server with the command on runs, ticks at the start of
+ * every server tick (26.3's {@code tickServer}), and is sent to each player as 26.3's {@code sendLevelInfo} does.
+ */
 public final class TickEvents {
 
+    /** Server start, with {@code commands.tick} on. */
     public static void serverStarting(FMLServerStartingEvent event) {
         TickCommand command = new TickCommand();
         Ticks.setServer(new ServerTickRateManager(event.getServer(), command));

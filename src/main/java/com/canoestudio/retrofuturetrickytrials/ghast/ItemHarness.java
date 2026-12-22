@@ -15,6 +15,10 @@ import net.minecraft.util.math.BlockPos;
 
 import java.util.List;
 
+/**
+ * A harness (1.21.6), one item per dye color, stacking to 1: put on an adult happy ghast that has none by using it on
+ * the ghast or dispensing it at one (1.21's equippable {@code equip_on_interact}, {@code can_be_sheared}).
+ */
 public class ItemHarness extends Item {
 
     private final EnumDyeColor color;
@@ -34,6 +38,7 @@ public class ItemHarness extends Item {
         return equip(stack, target);
     }
 
+    /** 1.21's {@code Equippable.equipOnTarget}: an adult, living happy ghast with no harness takes one off the stack. */
     static boolean equip(ItemStack stack, EntityLivingBase target) {
         if (!(target instanceof EntityHappyGhast)) {
             return false;
@@ -48,6 +53,7 @@ public class ItemHarness extends Item {
         return true;
     }
 
+    /** 1.21's {@code EquipmentDispenseItemBehavior}: onto a happy ghast in front, else dispensed as an item. */
     static final BehaviorDefaultDispenseItem DISPENSE = new BehaviorDefaultDispenseItem() {
         @Override
         protected ItemStack dispenseStack(IBlockSource source, ItemStack stack) {

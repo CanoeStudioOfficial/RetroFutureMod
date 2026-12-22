@@ -20,9 +20,23 @@ import java.util.List;
 import java.util.Map;
 import java.util.WeakHashMap;
 
+/**
+ * 1.13 and later form a water source in a dry waterloggable block between two sources, as they do in open
+ * space (1.16.5's {@code FlowingFluid.getNewLiquid}: at least two horizontal neighbors are water sources whose
+ * shared face has a hole, and the block below is solid or a water source). Fluidlogged API asks a waterloggable
+ * block about the flowing water first, which Backport Core's rules ({@code fluidlogged.WaterRules}) refuse as vanilla does, so the source would never
+ * form without this.
+ *
+ * <p>When a block tells its neighbors it changed, every dry {@link Waterloggable} block at that position or beside
+ * it is checked again five ticks later (water's tick rate, as vanilla's spread is scheduled); one that meets the
+ * rule gets a water source through {@link Waterlogging#setWater}, so Fluidlogged API's config still has its say.
+ * Server worlds only; water that vaporizes (the Nether) never forms. Without Fluidlogged API nothing holds water, and
+ * nothing is checked.
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureCore.MOD_ID)
 public final class SourceForming {
 
+    /** Water's tick rate (1.16.5's {@code WaterFluid.getTickDelay}). */
     static final int DELAY = 5;
 
     private static final Map<World, Map<BlockPos, Long>> PENDING = new WeakHashMap<World, Map<BlockPos, Long>>();
@@ -109,6 +123,10 @@ public final class SourceForming {
         }
     }
 
+    /**
+     * @return true when the dry waterloggable block at {@code pos} would take a source by 1.16.5's rule: two or
+     * more horizontal water sources reach it through faces neither block closes, and below is solid or a source
+     */
     public static boolean formsSource(World world, BlockPos pos) {
         IBlockState state = world.getBlockState(pos);
         if (!(state.getBlock() instanceof Waterloggable) || world.provider.doesWaterVaporize()

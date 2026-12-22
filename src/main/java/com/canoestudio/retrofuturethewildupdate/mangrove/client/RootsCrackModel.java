@@ -23,6 +23,11 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
+/**
+ * Mangrove roots' block model, with the crack's quads for {@link RootsCrack}: for a state carrying a
+ * {@link RootsCrack.View} (the crack pass only), every quad the block draws from that view, quartered, farthest
+ * first, all unculled, with 1.19's crack coordinates. Any other state gets the model as it is.
+ */
 public final class RootsCrackModel implements IBakedModel {
 
     private final IBakedModel model;
@@ -31,6 +36,7 @@ public final class RootsCrackModel implements IBakedModel {
         this.model = model;
     }
 
+    /** The client's {@link RootsCrack.Viewer}: the camera of this frame, and the sides the block would draw. */
     public static final RootsCrack.Viewer VIEWER = new RootsCrack.Viewer() {
         @Override
         public RootsCrack.View view(IBlockState state, IBlockAccess world, BlockPos pos) {
@@ -107,6 +113,7 @@ public final class RootsCrackModel implements IBakedModel {
         return c;
     }
 
+    /** A quarter of {@code q}: its corners, and its crack coordinates in {@code q}'s own sprite. */
     private static BakedQuad quad(BakedQuad q, float[] c) {
         VertexFormat format = q.getFormat();
         int stride = format.getIntegerSize();

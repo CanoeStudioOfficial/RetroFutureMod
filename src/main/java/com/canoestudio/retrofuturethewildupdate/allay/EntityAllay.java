@@ -50,15 +50,28 @@ import javax.annotation.Nullable;
 import java.util.Set;
 import java.util.UUID;
 
+/**
+ * The allay: 1.19's {@code Allay}, current Java's rules.
+ *
+ * <p>It flies; given an item it keeps one in its hand and collects matching items (up to a stack, in a
+ * one-slot inventory), and delivers them to the player who gave it the item, or to a note block it heard
+ * played in the last 30 seconds. It dances while a jukebox within 10 blocks plays, and a dancing allay
+ * given an amethyst shard duplicates (6000-tick cooldown). It heals 1 health every 10 ticks, never
+ * despawns, takes no fall damage and cannot be hurt by the player it likes.
+ *
+ * <p>Its AI is 1.19's brain in small: {@link AllayBrain}.
+ */
 public class EntityAllay extends EntityCreature {
 
     public static final int DUPLICATION_COOLDOWN = 6000;
     public static final int LISTENER_RADIUS = 16;
+    /** 1.19's {@code GameEvent.JUKEBOX_PLAY.getNotificationRadius()}. */
     public static final int JUKEBOX_RADIUS = 10;
     static final float DANCING_LOOP = 55.0F;
     static final float SPINNING_DURATION = 15.0F;
     static final float HOLDING_DURATION = 5.0F;
 
+    /** 1.19's {@code Allay.THROW_SOUND_PITCHES}. */
     static final float[] THROW_SOUND_PITCHES = {0.5625F, 0.625F, 0.75F, 0.9375F, 1.0F, 1.0F, 1.125F, 1.25F, 1.5F,
             1.875F, 2.0F, 2.25F, 2.5F, 3.0F, 3.75F, 4.0F};
 
@@ -127,6 +140,7 @@ public class EntityAllay extends EntityCreature {
         this.dataManager.register(CAN_DUPLICATE, true);
     }
 
+    /** 1.19's {@code Allay.travel}: flying drag 0.91, water 0.8, lava 0.5. */
     @Override
     public void travel(float strafe, float vertical, float forward) {
         if (this.isServerWorld() || this.canPassengerSteer()) {
@@ -184,6 +198,7 @@ public class EntityAllay extends EntityCreature {
         return false;
     }
 
+    /** 1.19's {@code isFlapping}: the wings flap whenever it is off the ground. */
     public boolean isFlapping() {
         return !this.onGround;
     }
@@ -322,6 +337,7 @@ public class EntityAllay extends EntityCreature {
         return super.attackEntityFrom(source, amount);
     }
 
+    /** Current Java: the liked player counts as an ally. */
     @Override
     public boolean isOnSameTeam(Entity other) {
         return this.isLikedPlayer(other) || super.isOnSameTeam(other);
@@ -332,6 +348,7 @@ public class EntityAllay extends EntityCreature {
         return entity instanceof EntityPlayer && liked != null && liked.equals(entity.getUniqueID());
     }
 
+    /** 1.19's {@code dropEquipment}: the inventory always drops (whatever {@code doMobLoot} says). */
     @Override
     public void onDeath(DamageSource cause) {
         if (!this.world.isRemote && !this.dead) {
@@ -358,26 +375,34 @@ public class EntityAllay extends EntityCreature {
         return this.inventory;
     }
 
+    /** 1.19's {@code canPickUpLoot}: holding an item and not just after throwing one. */
     public boolean canCollect() {
         return this.brain.pickupCooldown() <= 0 && !this.getHeldItemMainhand().isEmpty();
     }
 
+    /** The allay takes no armor or weapons the vanilla way. */
     @Override
     public boolean canPickUpLoot() {
         return false;
     }
 
+    /** 1.19's {@code wantsToPickUp}, with current Java's potion rule. */
     public boolean wantsToPickUp(ItemStack stack) {
         ItemStack held = this.getHeldItemMainhand();
         return !held.isEmpty() && ForgeEventFactory.getMobGriefingEvent(this.world, this) && this.canAdd(stack)
                 && considersEqual(held, stack);
     }
 
+    /**
+     * Current Java's {@code allayConsidersItemEqual}: the same item (and, in 1.12.2, the same subtype, since
+     * 1.19's wool colors and the like are items of their own), damage ignored, and the same potion.
+     */
     static boolean considersEqual(ItemStack held, ItemStack other) {
         return ItemStack.areItemsEqualIgnoreDurability(held, other)
                 && PotionUtils.getPotionFromItem(held) == PotionUtils.getPotionFromItem(other);
     }
 
+    /** 1.19's {@code SimpleContainer.canAddItem}. */
     boolean canAdd(ItemStack stack) {
         for (int i = 0; i < this.inventory.getSizeInventory(); i++) {
             ItemStack in = this.inventory.getStackInSlot(i);
@@ -389,6 +414,7 @@ public class EntityAllay extends EntityCreature {
         return false;
     }
 
+    /** 1.19's {@code InventoryCarrier.pickUpItem}. */
     void pickUp(EntityItem entity) {
         ItemStack stack = entity.getItem();
         if (!this.canAdd(stack)) {
@@ -401,6 +427,16 @@ public class EntityAllay extends EntityCreature {
             return;
         }
         this.onItemPickup(entity, taken);
+        String thrower = entity.getThrower();
+        if (thrower != null && this.world.getMinecraftServer() != null) {
+            // Today's LivingEntity.onItemPickup: the player who threw it.
+            net.minecraft.entity.player.EntityPlayerMP by = this.world.getMinecraftServer().getPlayerList().getPlayerByUsername(thrower);
+            if (by != null) {
+                ItemStack picked = stack.copy();
+                picked.setCount(taken);
+                com.canoestudio.retrofuturecore.advancement.ModernTriggers.thrownItemPickedUpByEntity(by, picked, this);
+            }
+        }
         if (left.isEmpty()) {
             entity.setDead();
         } else {
@@ -463,6 +499,11 @@ public class EntityAllay extends EntityCreature {
         }
     }
 
+    /**
+     * 1.19's {@code BehaviorUtils.throwItem}: from just under the eyes, toward a target, with the given
+     * speed on each axis and the default pickup delay. Marks the item as the allay's, for
+     * <i>You've Got a Friend in Me</i>.
+     */
     EntityItem throwItem(ItemStack stack, Vec3d target, float vx, float vy, float yOffset) {
         double y = this.posY + this.getEyeHeight() - yOffset;
         EntityItem item = new EntityItem(this.world, this.posX, y, this.posZ, stack);
@@ -523,6 +564,7 @@ public class EntityAllay extends EntityCreature {
         return state.getBlock() == Blocks.JUKEBOX && state.getValue(BlockJukebox.HAS_RECORD);
     }
 
+    /** @return the nearest jukebox holding a disc within 10 blocks, from the loaded chunks' tile entities */
     @Nullable
     private BlockPos findPlayingJukebox() {
         BlockPos best = null;
@@ -575,6 +617,7 @@ public class EntityAllay extends EntityCreature {
         }
     }
 
+    /** 1.19.1's duplication: a new persistent allay in the same spot, both on cooldown. */
     @Nullable
     EntityAllay duplicate() {
         EntityAllay copy = new EntityAllay(this.world);
@@ -586,6 +629,7 @@ public class EntityAllay extends EntityCreature {
         return copy;
     }
 
+    /** Current Java's renderer draws the allay at full block light. */
     @Override
     @SideOnly(Side.CLIENT)
     public int getBrightnessForRender() {
@@ -669,8 +713,10 @@ public class EntityAllay extends EntityCreature {
     // Hearing
     // ---------------------------------------------------------------------------------------------
 
+    /** 1.19's {@code AllayVibrationListenerConfig}: note blocks only, and only the liked one once it has one. */
     private final class NoteBlockEars implements VibrationListener.Config {
 
+    /** Wild Update's own vibrations setting, also while another backport keeps game events running. */
     @Override
     public boolean active() {
         return com.canoestudio.retrofuturethewildupdate.ModConfig.vibrations.enabled;
@@ -700,6 +746,7 @@ public class EntityAllay extends EntityCreature {
         }
     }
 
+    /** 1.19's {@code Allay.JukeboxListener}. */
     private final class JukeboxEars implements GameEventListener {
         private final PositionSource position;
 
@@ -731,6 +778,7 @@ public class EntityAllay extends EntityCreature {
         }
     }
 
+    /** @return the liked player if they can be delivered to: alive, not a spectator, within 64 blocks */
     @Nullable
     EntityPlayerMP likedPlayerInReach() {
         UUID id = this.brain.likedPlayer();

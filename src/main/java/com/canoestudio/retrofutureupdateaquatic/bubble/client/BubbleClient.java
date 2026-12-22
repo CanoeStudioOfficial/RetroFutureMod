@@ -22,6 +22,16 @@ import net.minecraftforge.fml.relauncher.Side;
 
 import javax.annotation.Nullable;
 
+/**
+ * The client's side of bubble columns, registered by Forge on the client only:
+ * <ul>
+ *   <li>1.14.4's {@code BubbleColumnAmbientSoundHandler}: the "woosh" or "zoom" when the player enters a
+ *       column (not on the first tick in a world, nor in spectator mode);</li>
+ *   <li>the client's count of rocking boats ({@link BoatRocking#tickClient});</li>
+ *   <li>{@link RenderBoatRocking} put in front of the boat renderer, once, on the first client tick (every
+ *       renderer exists by then, other mods' included).</li>
+ * </ul>
+ */
 @Mod.EventBusSubscriber(value = Side.CLIENT, modid = RetroFutureUpdateAquatic.MOD_ID)
 public final class BubbleClient {
 

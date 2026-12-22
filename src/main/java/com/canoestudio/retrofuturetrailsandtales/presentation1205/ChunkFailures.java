@@ -23,6 +23,28 @@ import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+/**
+ * 1.20.5's chunk toasts, the part that finds the failures: 1.20.6's {@code ChunkMap} calls {@code
+ * MinecraftServer.reportChunkLoadFailure / reportChunkSaveFailure} (which only the integrated server answers, with
+ * the toast) wherever it catches a chunk that cannot be read or written. 1.12.2 catches the same failures and only
+ * logs them, so an appender on the loggers of those catch blocks hears every one, as it happens, on the thread that
+ * caught it:
+ *
+ * <table>
+ *   <tr><th>logger</th><th>line</th><th>where 1.12.2 writes it</th><th>chunk</th></tr>
+ *   <tr><td>FML</td><td>"Unhandled exception loading chunk:", then the {@code QueuedChunk}'s text</td>
+ *       <td>Forge's chunk loading threads, for every chunk read from disk while playing</td><td>the QueuedChunk</td></tr>
+ *   <tr><td>AnvilChunkLoader</td><td>"Failed to save chunk"</td><td>the file IO thread (writing a region file) or
+ *       the server thread (turning a chunk into NBT)</td><td>{@code chunksBeingSaved}, or patch P4's</td></tr>
+ *   <tr><td>ChunkProviderServer</td><td>"Couldn't load chunk" / "Couldn't save chunk ..."</td><td>the server thread
+ *       </td><td>patch P4's</td></tr>
+ * </table>
+ * Patch P4 hands this class the chunk {@code ChunkProviderServer.saveChunkData} and {@code loadChunkFromFile} are
+ * working on, on their first line, since those log lines name no chunk. Failures that are an {@link Error} are not
+ * reported, as 1.20.6 crashes on those instead.
+ *
+ * <p>The appender is installed only on a client (1.20.6's dedicated server reports nothing), and by the self-tests.
+ */
 public final class ChunkFailures {
 
     public static final String APPENDER = "RetroFutureTrailsAndTales-ChunkFailures";
@@ -31,7 +53,9 @@ public final class ChunkFailures {
     static final String FML = "FML";
     static final String QUEUED_CHUNK = "net.minecraftforge.common.chunkio.QueuedChunk";
 
+    /** Who shows the toast (the client). */
     public interface Listener {
+        /** Called on the thread that caught the failure. */
         void chunkFailure(boolean load, ChunkPos pos);
     }
 
@@ -47,6 +71,7 @@ public final class ChunkFailures {
     private static Field beingSaved;
     private static final Pattern QUEUED = Pattern.compile("QueuedChunk \\{\\s*x: (-?\\d+)\\s*z: (-?\\d+)");
 
+    /** For the self-tests: the reports so far, and the last one ("load [x, z]" / "save [x, z]"). */
     public static volatile int reports;
     @Nullable
     public static volatile String lastReport;
@@ -60,12 +85,14 @@ public final class ChunkFailures {
 
     // ---- Patch P4's hooks (first line of the method; the server thread) ----
 
+    /** {@code ChunkProviderServer.saveChunkData(chunk)} starts. */
     public static void saving(Chunk chunk) {
         if (active && chunk != null) {
             remember(SAVING, chunk.x, chunk.z);
         }
     }
 
+    /** {@code ChunkProviderServer.loadChunkFromFile(x, z)} starts. */
     public static void loading(int x, int z) {
         if (active) {
             remember(LOADING, x, z);
@@ -90,6 +117,11 @@ public final class ChunkFailures {
 
     // ---- The appender ----
 
+    /**
+     * Adds the appender to the three loggers (again, if a log4j reconfiguration dropped it). Safe to call often.
+     *
+     * @return true when it is in place
+     */
     public static synchronized boolean install() {
         try {
             if (appender == null) {
@@ -161,6 +193,7 @@ public final class ChunkFailures {
         return server != null && server.isCallingFromMinecraftThread();
     }
 
+    /** The chunk the file IO thread is writing: the one entry of a loader's {@code chunksBeingSaved}. */
     @Nullable
     private static ChunkPos beingSaved() {
         MinecraftServer server = FMLCommonHandler.instance().getMinecraftServerInstance();
@@ -192,6 +225,10 @@ public final class ChunkFailures {
         return found;
     }
 
+    /** QueuedChunk.toString: {@code "net.minecraftforge.common.chunkio.QueuedChunk {
+ x: 1
+ z: 2
+ world: ..."}. */
     @Nullable
     static ChunkPos queuedPos(String text) {
         Matcher m = QUEUED.matcher(text);

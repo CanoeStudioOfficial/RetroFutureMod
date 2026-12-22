@@ -12,6 +12,24 @@ import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
 import org.objectweb.asm.tree.VarInsnNode;
 
+/**
+ * The changes stream's patches (docs/PATCHES.md, P1-P5). Each one calls {@code changes.ChangeHooks}, which keeps 1.12.2's
+ * behavior while its setting is off. Inserted code loads method parameters only at a method's head (the ProGuard
+ * frames rule); the rest replace one instruction with a static call of the same stack shape.
+ *
+ * <ul>
+ *   <li><b>P1</b> {@code BlockBed.onLanded}: the bounce constant 0.66 becomes {@code ChangeHooks.bedBounce()}.</li>
+ *   <li><b>P2</b> {@code EntityEnderman.attackEntityFrom}: at the head, {@code if (endermanTakesProjectile(this, source))
+ *       return super.attackEntityFrom(source, amount);}.</li>
+ *   <li><b>P3</b> {@code EntityLiving.despawnEntity}: at the head, {@code if (persistentDespawn(this)) return;}.</li>
+ *   <li><b>P4</b> {@code EntityWitch.attackEntityWithRangedAttack}: its {@code EntityPotion.shoot} becomes
+ *       {@code ChangeHooks.witchShoot}.</li>
+ *   <li><b>P5</b> {@code EntityZombie.onLivingUpdate}, {@code AbstractSkeleton.onLivingUpdate}: the helmet's
+ *       {@code setItemDamage} becomes {@code ChangeHooks.sunDamage}.</li>
+ *   <li><b>P7</b> {@code NetHandlerPlayServer.processChatMessage}: at the head, {@code SpamCounters.chatPacket(this,
+ *       packet)} (never returns); the spam limit 200 becomes {@code SpamCounters.spamLimit(this)}.</li>
+ * </ul>
+ */
 public final class ChangesTransformer implements IClassTransformer {
 
     static final String HOOKS = "com/canoestudio/retrofuturegamedrops/changes/ChangeHooks";
@@ -25,8 +43,10 @@ public final class ChangesTransformer implements IClassTransformer {
     static final String NET_PLAY = "net.minecraft.network.NetHandlerPlayServer";
     static final String SPAM = "com/canoestudio/retrofuturegamedrops/changes/SpamCounters";
 
+    /** For PatchCheck: every class patched here (all on both sides). */
     static final String[] TARGETS = {BED, ENDERMAN, LIVING, WITCH, ZOMBIE, SKELETON, NET_PLAY};
 
+    /** Set once each patch is applied; the self-test reads them. */
     public static volatile boolean appliedP1;
     public static volatile boolean appliedP2;
     public static volatile boolean appliedP3;

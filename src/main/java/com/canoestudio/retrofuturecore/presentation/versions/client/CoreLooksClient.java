@@ -1,5 +1,6 @@
 package com.canoestudio.retrofuturecore.presentation.versions.client;
 
+/** The client side of {@code versions.CoreLooks}: from Backport Core's client pre-init (PresentationClient.init). */
 public final class CoreLooksClient {
 
     private static boolean registered;

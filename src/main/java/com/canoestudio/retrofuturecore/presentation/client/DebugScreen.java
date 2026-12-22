@@ -25,6 +25,11 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * 1.21.9's F3 screen on 1.12.2's ({@link DebugEntries}): the text shows only the parts that are on, the Always parts
+ * show with F3 hidden too, the 3D crosshair and the renderers follow their entries, F3 + F6 opens Debug Options, F3 +
+ * B and F3 + G switch their entries, and F3's combinations work with a menu open (not while typing).
+ */
 @SideOnly(Side.CLIENT)
 public final class DebugScreen {
 
@@ -32,11 +37,13 @@ public final class DebugScreen {
     private static Field actionKeyF3;
     private static final Map<Class<?>, List<Field>> TEXT_FIELDS = new HashMap<Class<?>, List<Field>>();
 
+    /** For the client self-test: F3 combinations handled with a menu open. */
     public static volatile int menuCombos;
 
     private DebugScreen() {
     }
 
+    /** From Core's client init: Core's own combinations of 1.21.9. */
     static void init() {
         DebugKeys.coreKey("1.21.9", new DebugKeys.Key(DebugBindings.OPTIONS, "debug.options.help", DebugScreen::toggleOptions));
         DebugKeys.coreKey("1.21.9", new DebugKeys.Key(Keyboard.KEY_B, "debug.show_hitboxes.help",
@@ -45,6 +52,7 @@ public final class DebugScreen {
                 () -> toggle(DebugEntries.CHUNK_BORDERS, "debug.chunk_boundaries.on", "debug.chunk_boundaries.off")));
     }
 
+    /** F3 + F6: Debug Options, or closes it when it is open. */
     static boolean toggleOptions() {
         Minecraft mc = Minecraft.getMinecraft();
         if (mc.currentScreen instanceof DebugOptionsScreen) {
@@ -70,8 +78,10 @@ public final class DebugScreen {
         return true;
     }
 
+    /** True while the last frame's text had Always parts with F3 hidden (the overlay's own scale applies to them). */
     static boolean alwaysShown;
 
+    /** From {@link DebugText.Events}, after the versions' steps: the parts that are on. */
     static void text(RenderGameOverlayEvent.Text event) {
         Minecraft mc = Minecraft.getMinecraft();
         alwaysShown = false;
@@ -103,10 +113,12 @@ public final class DebugScreen {
         return false;
     }
 
+    /** Forge event handlers; public for the event bus. */
     public static final class Events {
         private boolean savedShow;
         private boolean swapped;
 
+        /** The 3D crosshair (1.12.2 draws it while F3 shows) follows its entry. */
         @SubscribeEvent(priority = EventPriority.LOWEST)
         public void onCrosshairPre(RenderGameOverlayEvent.Pre event) {
             if (event.getType() != RenderGameOverlayEvent.ElementType.CROSSHAIRS || !DebugEntries.active()) {
@@ -139,6 +151,7 @@ public final class DebugScreen {
             }
         }
 
+        /** 1.21.9: F3's combinations with a menu open, unless the menu is being typed in. */
         @SubscribeEvent
         public void onKey(GuiScreenEvent.KeyboardInputEvent.Pre event) {
             if (!DebugEntries.active() || !Keyboard.getEventKeyState() || Keyboard.isRepeatEvent()) {
@@ -167,6 +180,7 @@ public final class DebugScreen {
         }
     }
 
+    /** Tells 1.12.2 an F3 combination ran, so letting go of F3 does not also toggle the debug screen. */
     private static void markF3Used(Minecraft mc) {
         try {
             if (actionKeyF3 == null) {
@@ -178,6 +192,7 @@ public final class DebugScreen {
         }
     }
 
+    /** @return true when the screen is chat or has a text field with the focus (a combination's key is then typed) */
     static boolean typing(GuiScreen screen) {
         if (screen instanceof GuiChat) {
             return true;

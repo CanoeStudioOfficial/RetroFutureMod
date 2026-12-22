@@ -14,8 +14,30 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
+/**
+ * A campfire's four cooking spots, ported from 1.14's {@code CampfireTileEntity}.
+ *
+ * <h2>Cooking</h2>
+ * Right-clicking with something {@link SoulCampfireRecipes} accepts puts one of it in the first empty spot,
+ * each with its own timer (600 ticks, {@code campfire.cookTime}). Only a lit campfire cooks. When a
+ * timer runs out the cooked item pops off into the world, as 1.14's does - there is no taking it back
+ * by hand, and a hopper cannot reach the spots: 1.14 deliberately gave the campfire no inventory, so
+ * this is not an {@code IInventory} either. A hopper underneath still collects what pops off.
+ *
+ * <h2>Going out</h2>
+ * Put out, 1.16 throws the food off (20w22a; setting {@code changes.campfireDropsFood}). With that off, or with
+ * Caves &amp; Cliffs Backport installed (1.17's 20w46a keeps it), the food stays where it is and its timer runs
+ * backwards at twice the speed it ran forward, never below zero; relit, it picks up from wherever that left it.
+ *
+ * <h2>The client</h2>
+ * The four items are sent with the block's update packet, for the renderer to draw lying on the logs.
+ * Timers stay on the server: the client has no use for them. The smoke is spawned from the client's
+ * tick, as 1.14 spawns it. The call into {@code client.SoulCampfireParticles} takes only common types,
+ * so a dedicated server verifying this class never has to load it (see {@code ClientSetup}).
+ */
 public class TileEntitySoulCampfire extends TileEntity implements ITickable {
 
+    /** 1.14 has four spots, one per side of the fire. */
     public static final int SLOTS = 4;
 
     private final NonNullList<ItemStack> items = NonNullList.withSize(SLOTS, ItemStack.EMPTY);
@@ -26,6 +48,7 @@ public class TileEntitySoulCampfire extends TileEntity implements ITickable {
         return this.items;
     }
 
+    /** @return the cooking progress in one spot, in ticks; for tests */
     public int cookingTime(int slot) {
         return this.cookingTimes[slot];
     }
@@ -51,6 +74,7 @@ public class TileEntitySoulCampfire extends TileEntity implements ITickable {
         }
     }
 
+    /** 1.14's {@code cook}: one tick for every occupied spot, and anything done pops off. */
     private void cook() {
         boolean cooking = false;
         for (int i = 0; i < SLOTS; i++) {
@@ -75,6 +99,12 @@ public class TileEntitySoulCampfire extends TileEntity implements ITickable {
         }
     }
 
+    /**
+     * 1.14's {@code placeFood}: one of the stack into the first empty spot.
+     *
+     * @param stack the player's stack, shrunk by one on success (pass a copy for creative)
+     * @return false if all four spots are full
+     */
     public boolean placeFood(ItemStack stack, int cookTime) {
         for (int i = 0; i < SLOTS; i++) {
             if (this.items.get(i).isEmpty()) {
@@ -88,6 +118,10 @@ public class TileEntitySoulCampfire extends TileEntity implements ITickable {
         return false;
     }
 
+    /**
+     * Put out: 1.16.5's {@code CampfireTileEntity.dowse} throws the food off ({@code dropContents}), and the client is
+     * told. With Caves &amp; Cliffs Backport installed the food stays, as from 1.17 (see the class notes).
+     */
     public void dowse() {
         if (this.world != null && !this.world.isRemote && dropsFood()) {
             for (int i = 0; i < SLOTS; i++) {
@@ -102,6 +136,7 @@ public class TileEntitySoulCampfire extends TileEntity implements ITickable {
         markUpdated();
     }
 
+    /** 1.16 (20w22a to 1.16.5) throws the food off; 1.17 (20w46a, Caves &amp; Cliffs Backport's) keeps it. */
     public static boolean dropsFood() {
         return com.canoestudio.retrofuturenetherupdate.ModConfig.changes.enabled
                 && com.canoestudio.retrofuturenetherupdate.ModConfig.changes.campfireDropsFood
@@ -116,10 +151,15 @@ public class TileEntitySoulCampfire extends TileEntity implements ITickable {
         }
     }
 
+    /** @return which way spot {@code slot} faces: 1.14 counts round from the block's own facing */
     public static EnumFacing slotDirection(EnumFacing facing, int slot) {
         return EnumFacing.byHorizontalIndex(Math.floorMod(slot + facing.getHorizontalIndex(), 4));
     }
 
+    /**
+     * The block's state changing (lit, out, hay underneath) must not throw away the tile entity and
+     * the food on it; only a different block may.
+     */
     @Override
     public boolean shouldRefresh(World world, BlockPos pos, IBlockState oldState, IBlockState newState) {
         return oldState.getBlock() != newState.getBlock();

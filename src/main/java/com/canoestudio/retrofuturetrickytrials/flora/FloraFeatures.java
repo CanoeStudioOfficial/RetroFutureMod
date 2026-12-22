@@ -13,15 +13,42 @@ import net.minecraft.world.gen.NoiseGeneratorPerlin;
 
 import java.util.Random;
 
+/**
+ * Every placed feature of this stream, as 1.21.11 places it (1.21.5's numbers are the same, except that 1.21.11's
+ * leaf litter patch also wants grass below), with no dependence on how the world's terrain or biomes were made or on
+ * its height. 1.12.2's decoration ({@link FloraGen}) and any other terrain (Caves &amp; Cliffs' 1.18 generator) call
+ * the same code:
+ *
+ * <ul>
+ *   <li>{@link #vegetation(World, Random, BlockPos, String)}: every patch the biome has, in vanilla's order.</li>
+ *   <li>{@link #place}: one placed feature by its vanilla name.</li>
+ *   <li>{@link FallenTrees}: fallen trees and the leaf litter under trees, for a terrain's own tree selectors.</li>
+ * </ul>
+ *
+ * <p>Random draws follow vanilla's placement chain step for step (count, rarity, {@code in_square}, heightmap, biome
+ * filter, then the feature's own draws), so the same random gives the same plants.
+ */
 public final class FloraFeatures {
 
+    /** Worldgen block flags: send to clients, no neighbor updates (vanilla's 2). */
     static final int FLAGS = 2;
 
+    /** {@code Biome.BIOME_INFO_NOISE}: one octave of simplex noise seeded 2345 (1.12.2's grass color noise). */
     private static final NoiseGeneratorPerlin INFO_NOISE = new NoiseGeneratorPerlin(new Random(2345L), 1);
 
     private FloraFeatures() {
     }
 
+    /**
+     * Places every patch of this stream that the biome has, in 1.21.5's order. Tree features (fallen trees, leaf
+     * litter under trees) are left to {@link FallenTrees}, since they belong to the terrain's own tree selectors, and
+     * the cactus patches to {@link #place}: 1.21.5's {@code patch_cactus_desert} and {@code patch_cactus_decorated} are
+     * the older cactus patches with flowers added, so a terrain that places its own calls {@code place} instead.
+     *
+     * @param origin the north-west corner of the 16x16 square positions are drawn in (1.12.2's decoration: the chunk
+     *               corner + 8; a modern generator: the chunk corner); y is ignored
+     * @param biome  the biome's 1.21.5 name ({@link FloraBiomes#modernName})
+     */
     public static void vegetation(World world, Random rand, BlockPos origin, String biome) {
         if (!FloraContent.enabled() || FloraContent.bush == null) {
             return;
@@ -33,6 +60,14 @@ public final class FloraFeatures {
         }
     }
 
+    /**
+     * Places one of this stream's placed features by its 1.21.5 name ({@code patch_bush},
+     * {@code patch_firefly_bush_near_water}, {@code patch_firefly_bush_swamp}, {@code patch_firefly_bush_near_water_swamp},
+     * {@code patch_dry_grass_desert}, {@code patch_dry_grass_badlands}, {@code wildflowers_birch_forest},
+     * {@code wildflowers_meadow}, {@code patch_leaf_litter}, {@code patch_cactus_desert}, {@code patch_cactus_decorated}).
+     *
+     * @return false for a name this stream does not place
+     */
     public static boolean place(World world, Random rand, BlockPos origin, String feature) {
         if (FloraContent.bush == null) {
             return false;
@@ -113,6 +148,10 @@ public final class FloraFeatures {
         }
     }
 
+    /**
+     * {@code patch_firefly_bush_near_water(_swamp)}: count, {@code in_square}, the heightmap, the biome, then only where
+     * a firefly bush could stand in air with water beside the block under it.
+     */
     private static void fireflyNearWater(World world, Random rand, BlockPos origin, String feature, int count, boolean noLeaves) {
         for (int i = 0; i < count; i++) {
             BlockPos p = filtered(world, motionBlocking(world, square(rand, origin), noLeaves), feature);
@@ -131,6 +170,7 @@ public final class FloraFeatures {
         BUSH, FIREFLY_BUSH, DRY_GRASS, WILDFLOWERS, LEAF_LITTER, CACTUS
     }
 
+    /** {@code RandomPatchFeature}: tries at a triangular spread around the origin, each through the inner filter. */
     public static void patch(World world, Random rand, BlockPos origin, int tries, int xz, int y, Kind kind) {
         for (int i = 0; i < tries; i++) {
             BlockPos p = origin.add(rand.nextInt(xz + 1) - rand.nextInt(xz + 1), rand.nextInt(y + 1) - rand.nextInt(y + 1),
@@ -168,11 +208,13 @@ public final class FloraFeatures {
         }
     }
 
+    /** The weighted list's entry: north, east, south, west at one, then the same at two, ... */
     static IBlockState segmented(BlockSegmented block, int index) {
         EnumFacing[] order = {EnumFacing.NORTH, EnumFacing.EAST, EnumFacing.SOUTH, EnumFacing.WEST};
         return block.getDefaultState().withProperty(BlockSegmented.FACING, order[index & 3]).withProperty(block.amount(), 1 + (index >> 2));
     }
 
+    /** {@code SimpleBlockFeature}: the state, where it can stand. */
     static boolean simple(World world, BlockPos pos, IBlockState state) {
         Block b = state.getBlock();
         boolean survives = b instanceof BlockVegetation ? ((BlockVegetation) b).canBlockStay(world, pos, state) : b.canPlaceBlockAt(world, pos);
@@ -183,6 +225,10 @@ public final class FloraFeatures {
         return true;
     }
 
+    /**
+     * {@code patch_cactus}'s {@code block_column}: 1-3 cacti (biased to the bottom) and, one time in four, a cactus
+     * flower on top; the column is cut from the top where the block above a layer is not air (the flower first).
+     */
     static void cactusColumn(World world, Random rand, BlockPos origin) {
         int cacti = 1 + rand.nextInt(rand.nextInt(3) + 1);
         int flowers = rand.nextInt(4) < 3 ? 0 : 1;
@@ -211,16 +257,19 @@ public final class FloraFeatures {
     // Placement modifiers and heightmaps
     // ===========================================================================================
 
+    /** {@code rarity_filter}: one time in {@code chance}. */
     static boolean rarity(Random rand, int chance) {
         return rand.nextFloat() < 1.0F / chance;
     }
 
+    /** {@code in_square}. */
     static BlockPos square(Random rand, BlockPos origin) {
         int x = rand.nextInt(16) + origin.getX();
         int z = rand.nextInt(16) + origin.getZ();
         return new BlockPos(x, origin.getY(), z);
     }
 
+    /** The {@code biome} filter: the position, if its biome has the feature. */
     static BlockPos filtered(World world, BlockPos pos, String feature) {
         return FloraBiomes.has(world.getBiome(pos), feature) ? pos : null;
     }
@@ -234,6 +283,7 @@ public final class FloraFeatures {
         return Math.min(top, WorldHeights.maxYExclusive(world) - 1);
     }
 
+    /** MOTION_BLOCKING (or MOTION_BLOCKING_NO_LEAVES): above the highest block that blocks motion or holds a fluid. */
     static BlockPos motionBlocking(World world, BlockPos column, boolean noLeaves) {
         int min = WorldHeights.minY(world);
         BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
@@ -248,6 +298,7 @@ public final class FloraFeatures {
         return new BlockPos(column.getX(), min, column.getZ());
     }
 
+    /** OCEAN_FLOOR: above the highest block that blocks motion (leaves count). */
     static BlockPos oceanFloor(World world, BlockPos column) {
         int min = WorldHeights.minY(world);
         BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
@@ -260,6 +311,7 @@ public final class FloraFeatures {
         return new BlockPos(column.getX(), min, column.getZ());
     }
 
+    /** WORLD_SURFACE(_WG): above the highest block that is not air. */
     static BlockPos worldSurface(World world, BlockPos column) {
         int min = WorldHeights.minY(world);
         BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
@@ -272,6 +324,7 @@ public final class FloraFeatures {
         return new BlockPos(column.getX(), min, column.getZ());
     }
 
+    /** {@code matching_fluids water} at one of the four sides of this block. */
     static boolean waterBeside(World world, BlockPos pos) {
         for (EnumFacing face : EnumFacing.HORIZONTALS) {
             if (world.getBlockState(pos.offset(face)).getMaterial() == Material.WATER) {

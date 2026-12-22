@@ -7,11 +7,18 @@ import net.minecraft.client.renderer.entity.layers.LayerRenderer;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.util.ResourceLocation;
 
+/**
+ * A copy of the body model drawn again with another texture, optionally tinted: 26.3's sheep wool, wolf collar,
+ * horse markings and villager type layers ({@code coloredCutoutModelCopyLayerRender}). Skipped when invisible.
+ */
 public final class OverlayLayer<T extends EntityLivingBase> implements LayerRenderer<T> {
 
+    /** The overlay's texture and tint for an entity, or null for none. */
     public interface Overlay<T> {
+        /** @return the texture, or null to draw nothing */
         ResourceLocation texture(T entity);
 
+        /** @return red, green, blue */
         float[] color(T entity, float partialTicks);
     }
 
@@ -29,6 +36,7 @@ public final class OverlayLayer<T extends EntityLivingBase> implements LayerRend
         this.translucent = translucent;
     }
 
+    /** An untinted overlay. */
     public static <T extends EntityLivingBase> Overlay<T> plain(final ResourceLocation texture) {
         return new Overlay<T>() {
             @Override

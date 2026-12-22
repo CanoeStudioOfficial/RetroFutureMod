@@ -15,6 +15,11 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Random;
 
+/**
+ * The red shrub: 26.3's {@code BushBlock}. A plant 13 pixels high on dirt, grass, podzol, farmland or any of the
+ * dirt family; replaceable, no collision, breaks at once. Bone meal spreads it to one empty side (north, east,
+ * south or west, in a random order) where it can stand, every time, as long as such a side exists.
+ */
 public class BlockRedShrub extends BlockBush implements IGrowable {
 
     private static final AxisAlignedBB AABB = new AxisAlignedBB(0.0D, 0.0D, 0.0D, 1.0D, 13.0D / 16.0D, 1.0D);
@@ -25,6 +30,7 @@ public class BlockRedShrub extends BlockBush implements IGrowable {
         setHardness(0.0F);
     }
 
+    /** 26.3: {@code MapColor.CRIMSON_NYLIUM}, which 1.12.2 lacks; its nearest is red. */
     @Override
     @SuppressWarnings("deprecation")
     public MapColor getMapColor(IBlockState state, IBlockAccess world, BlockPos pos) {
@@ -57,6 +63,7 @@ public class BlockRedShrub extends BlockBush implements IGrowable {
         return true;
     }
 
+    /** {@code BonemealableBlock.findSpreadableNeighbourPos}: the four sides shuffled, the first that is free. */
     @Override
     public void grow(World world, Random rand, BlockPos pos, IBlockState state) {
         List<EnumFacing> sides = new ArrayList<EnumFacing>();

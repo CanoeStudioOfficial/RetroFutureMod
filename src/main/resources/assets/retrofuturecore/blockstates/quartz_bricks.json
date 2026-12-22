@@ -2,9 +2,6 @@
  "variants": {
   "normal": {
    "model": "retrofuturecore:modern/quartz_bricks"
-  },
-  "inventory": {
-   "model": "retrofuturecore:modern/quartz_bricks"
   }
  }
 }

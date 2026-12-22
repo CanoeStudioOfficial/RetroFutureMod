@@ -8,6 +8,12 @@ import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
 import org.objectweb.asm.tree.VarInsnNode;
 
+/**
+ * Patch P35 (docs/PATCHES.md): 1.14.3's torches on glass panes and iron bars. {@code BlockPane} inherits Forge's
+ * {@code Block.canPlaceTorchOnTop}, which turns panes away (their top is {@code CENTER_SMALL}). The patch gives
+ * {@code BlockPane} its own override, {@code return BlockRules.torchOnPane(this, state, world, pos)}, which answers as
+ * the inherited method does until a backport switches the change on ({@code mechanics.BlockRules}).
+ */
 public final class PaneTorchTransformer implements IClassTransformer {
 
     static final String PATCH = "P35";

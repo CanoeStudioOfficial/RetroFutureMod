@@ -11,6 +11,10 @@ import com.canoestudio.retrofuturecore.client.model.PartPose;
 
 import net.minecraft.entity.passive.AbstractHorse;
 
+/**
+ * 26.3's {@code BabyHorseModel} (horse, skeleton and zombie horse) and {@code BabyDonkeyModel} (donkey and mule)
+ * with {@code AbstractEquineModel.setupAnim}: grazing, rearing, mouth, tail swish and walk.
+ */
 public final class BabyEquineModel extends BabyModel<AbstractHorse> {
 
     private final boolean donkey;

@@ -2,9 +2,27 @@ package com.canoestudio.retrofuturecore.locate;
 
 import com.canoestudio.retrofuturecore.structure.NetherStructureSlots;
 import com.canoestudio.retrofuturecore.structure.VanillaPlacements;
+import com.canoestudio.retrofuturecore.worldgen.FlatWorlds;
 import com.canoestudio.retrofuturecore.worldgen.ModernTemples;
 import com.canoestudio.retrofuturecore.worldgen.StructurePlacements;
 
+import net.minecraft.util.math.BlockPos;
+
+/**
+ * The structures 1.12.2 already has, under today's ids, so {@code /locate structure minecraft:stronghold} works
+ * beside {@code /locate Stronghold}. Registered by Core in init.
+ *
+ * <ul>
+ *   <li>Strongholds, monuments, mansions, end cities and mineshafts: 1.12.2's own search, whichever generator the
+ *       world has.</li>
+ *   <li>Fortresses: on 1.16.5's shared nether grid when a backport turned it on ({@link NetherStructureSlots}),
+ *       else 1.12.2's search.</li>
+ *   <li>Desert pyramids, jungle temples, swamp huts and igloos: only when the world's temples are Core's
+ *       {@link ModernTemples} (a 1.13 or later backport installed), each on its own grid. 1.12.2's temples share
+ *       one grid and are found with {@code /locate Temple}.</li>
+ *   <li>{@code #minecraft:village}: 1.12.2's village search until a backport registers today's village types.</li>
+ * </ul>
+ */
 public final class VanillaLocate {
 
     private VanillaLocate() {
@@ -16,6 +34,7 @@ public final class VanillaLocate {
         legacy("minecraft:mansion", "Mansion");
         legacy("minecraft:end_city", "EndCity");
         legacy("minecraft:mineshaft", "Mineshaft");
+        StructureLocate.tag("minecraft:mineshaft", "minecraft:mineshaft");
         legacy("#minecraft:village", "Village");
 
         StructureLocate.placement("minecraft:nether_complexes/fortress", world -> {
@@ -30,6 +49,7 @@ public final class VanillaLocate {
 
         if (StructurePlacements.isAtLeast("1.13")) {
             String[] ids = ModernTemples.ids();
+            StructureLocate.inside(ModernTemples::idInside, ids);
             for (int i = 0; i < ids.length; i++) {
                 final int kind = i;
                 final String id = ids[i];
@@ -43,6 +63,10 @@ public final class VanillaLocate {
     }
 
     private static void legacy(String idOrTag, final String name) {
-        StructureLocate.finder(idOrTag, (world, from) -> world.findNearestStructure(name, from, false));
+        StructureLocate.finder(idOrTag, (world, from) -> {
+            BlockPos found = world.findNearestStructure(name, from, false);
+            // Today's answer is the start chunk's lowest corner, 1.12.2's the chunk's middle.
+            return found == null || !FlatWorlds.modern(world) ? found : new BlockPos(found.getX() & ~15, found.getY(), found.getZ() & ~15);
+        });
     }
 }

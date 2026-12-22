@@ -9,6 +9,11 @@ import javax.annotation.Nullable;
 import java.util.LinkedHashSet;
 import java.util.Set;
 
+/**
+ * {@code deepslate.rawOreOreNames}: whether raw ores also get their ores' {@code ore*} names. The ore dictionary is one
+ * list for every mod, so a mod ID in the setting (a mod that treats every {@code ore*} entry as a block) turns the names
+ * off for the whole game while that mod is installed; an ore name turns off that one; {@code *} turns them all off.
+ */
 public final class RawOreNames {
 
     @Nullable
@@ -51,16 +56,19 @@ public final class RawOreNames {
         }
     }
 
+    /** @return whether raw ores get ore* names at all in this game */
     public static boolean allowed() {
         read();
         return allowed;
     }
 
+    /** @return whether a raw ore may be listed under this ore name */
     public static boolean allowed(String oreName) {
         read();
         return allowed && !names.contains(oreName);
     }
 
+    /** @return the setting entries that turned the names off, or null */
     @Nullable
     public static String why() {
         read();

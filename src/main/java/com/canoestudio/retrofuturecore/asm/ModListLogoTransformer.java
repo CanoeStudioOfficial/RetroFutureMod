@@ -6,6 +6,12 @@ import org.objectweb.asm.tree.ClassNode;
 import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
 
+/**
+ * Patch P45 (docs/PATCHES.md): Forge's mod list draws a mod's logo in color in a world too. {@code GuiModList.Info}'s
+ * {@code drawHeader} draws the logo with no color of its own, right after {@code GuiScrollingList} drew the in-world
+ * gradient, whose vertex colors leave OpenGL's current color near black while {@code GlStateManager} believes it
+ * white. {@code drawHeader} now starts with {@code PresentationHooks.modListHeader()}, which sets white for real.
+ */
 public final class ModListLogoTransformer implements IClassTransformer {
 
     static final String PATCH = "P45";

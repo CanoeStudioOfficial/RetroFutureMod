@@ -24,6 +24,13 @@ import net.minecraft.entity.EntitySpawnPlacementRegistry;
 import java.util.HashSet;
 import java.util.Set;
 
+/**
+ * Stream R: striders and the warped fungus on a stick. Entity id 20; spawn egg in 1.16's colors.
+ *
+ * <p>Striders are the one 1.16 mob that never needed a new biome: they spawn on lava across the nether (1.16: weight
+ * 60, groups of 1-2, as creatures). 1.12.2 has no "in lava" spawn placement, so one is added through Forge
+ * ({@code EnumHelper.addSpawnPlacementType}): a lava block, the strider then floats up to its surface.
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureNetherUpdate.MOD_ID)
 public final class StriderContent {
 
@@ -46,6 +53,7 @@ public final class StriderContent {
         return ModConfig.striders.enabled;
     }
 
+    /** Warped fungus (stream F's, by name) and the warped fungus on a stick tempt striders. */
     static Set<Item> temptItems() {
         Set<Item> items = new HashSet<Item>();
         if (stick != null) {
@@ -75,11 +83,12 @@ public final class StriderContent {
         LootTableList.register(EntityStrider.LOOT);
     }
 
+    /** Called from post-init: striders on the nether's lava. */
     public static void postInit() {
         if (!enabled() || !ModConfig.striders.spawn) {
             return;
         }
-        EntityLiving.SpawnPlacementType inLava = EnumHelper.addSpawnPlacementType("RETROFUTURENETHERUPDATE_IN_LAVA",
+        EntityLiving.SpawnPlacementType inLava = EnumHelper.addSpawnPlacementType("NETHERUPDATEBACKPORT_IN_LAVA",
                 (world, pos) -> world.getBlockState(pos).getMaterial() == Material.LAVA);
         EntitySpawnPlacementRegistry.setPlacementType(EntityStrider.class, inLava);
         EntityRegistry.addSpawn(EntityStrider.class, 60, 1, 2, EnumCreatureType.CREATURE, net.minecraft.init.Biomes.HELL);

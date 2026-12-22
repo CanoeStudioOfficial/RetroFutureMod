@@ -19,9 +19,21 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 
 import javax.annotation.Nullable;
 
+/**
+ * 1.21.9's world-loading screen ({@code LevelLoadingScreen}), Backport Core's {@code SPAWN_VIEW_1_21_9} revision:
+ * the blurred panorama with 1.20.5's dark menu tile over it, "Loading terrain...", a 200 by 2 progress bar under it (black,
+ * filled green), and the chunks being prepared as a 35 by 35 grid of 2 by 2 cells below, in 1.21.9's status colors.
+ *
+ * <p>With spawn chunks, 1.12.2 prepares the area around the world spawn before the player joins, so the grid is centered
+ * there (Core's {@code SpawnProgress}) and the progress is 1.12.2's own count of that area. With none (1.21.9's rule),
+ * the screen stays up through the join (Core's {@code JoinLoadingScreen}) and the grid follows the chunks loading
+ * around the joining player, the progress 1.21.9's {@code LevelLoadProgressTracker}. Either is eased as 1.21.9 eases it
+ * (a fifth of the way each tick). The panorama is blurred as 1.20.5's menus blur it (Core's {@code renderBlurred}, radius 5).
+ */
 @SideOnly(Side.CLIENT)
 public final class LoadingScreen1219 implements LoadingScreens.Drawer {
 
+    /** For a look in game: frames drawn. */
     public static volatile int frames;
 
     private float smoothed;
@@ -59,6 +71,7 @@ public final class LoadingScreen1219 implements LoadingScreens.Drawer {
         frames++;
     }
 
+    /** {@code LevelLoadingScreen.renderChunks} with scale 2 and spacing 0. */
     private static void drawGrid(int centerX, int centerY) {
         int radius = Rules.LOADING_VIEW_RADIUS;
         int side = radius * 2 + 1;
@@ -87,6 +100,10 @@ public final class LoadingScreen1219 implements LoadingScreens.Drawer {
         GlStateManager.enableTexture2D();
     }
 
+    /**
+     * 1.21.9's {@code LevelLoadingScreen.COLORS} for Core's statuses. 1.12.2's chunk steps map to generated (1.21's
+     * carvers color), populated (features), ready to light (light) and full; a chunk not yet loaded is black.
+     */
     static int color(@Nullable LoadingStatus status) {
         if (status == null) {
             return 0x000000;

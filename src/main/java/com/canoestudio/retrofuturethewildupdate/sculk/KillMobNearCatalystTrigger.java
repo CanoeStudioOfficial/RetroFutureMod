@@ -18,6 +18,11 @@ import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 
+/**
+ * 1.19's {@code minecraft:kill_mob_near_sculk_catalyst} trigger, under our name
+ * ({@code retrofuturethewildupdate:kill_mob_near_sculk_catalyst}): a mob the player last hurt gave its experience to a
+ * catalyst. <i>It Spreads</i> uses it, with no conditions, as vanilla's does.
+ */
 public final class KillMobNearCatalystTrigger implements ICriterionTrigger<KillMobNearCatalystTrigger.Instance> {
 
     public static final ResourceLocation ID = new ResourceLocation(RetroFutureWildUpdate.MOD_ID, "kill_mob_near_sculk_catalyst");
@@ -28,6 +33,7 @@ public final class KillMobNearCatalystTrigger implements ICriterionTrigger<KillM
     private KillMobNearCatalystTrigger() {
     }
 
+    /** Adds the trigger to vanilla's list ({@code CriteriaTriggers.register} is private). */
     public static void register() {
         try {
             Method m = ObfuscationReflectionHelper.findMethod(CriteriaTriggers.class, "func_192118_a", ICriterionTrigger.class,

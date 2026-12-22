@@ -9,6 +9,12 @@ import net.minecraftforge.fml.relauncher.ReflectionHelper;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 
+/**
+ * Called from the patched {@code ContainerWorkbench.transferStackInSlot} (patch P2,
+ * {@code asm/WorkbenchShiftTransformer}) in place of its two inventory-to-inventory {@code mergeItemStack}
+ * calls: 1.15 first tries the crafting grid (slots 1-9) and only moves the stack to the other part of the
+ * inventory when nothing went into the grid.
+ */
 public final class CraftingShift {
 
     private static final Method MERGE = ReflectionHelper.findMethod(Container.class, "mergeItemStack", "func_75135_a",

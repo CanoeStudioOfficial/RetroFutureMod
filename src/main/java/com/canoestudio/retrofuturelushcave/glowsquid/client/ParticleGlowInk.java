@@ -5,6 +5,10 @@ import net.minecraft.client.particle.Particle;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
+/**
+ * 1.17's glow squid ink: a large full-bright teal puff that runs through the eight generic particle pictures,
+ * fades over the second half of its life and sinks once it is out of the water.
+ */
 public class ParticleGlowInk extends Particle {
 
     ParticleGlowInk(World world, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed) {

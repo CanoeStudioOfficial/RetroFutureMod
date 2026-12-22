@@ -26,6 +26,10 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 
+/**
+ * The only class that links against Dynamic Trees (0.9.x for 1.12.2); loaded by {@link DynamicTrees} only when it is
+ * installed.
+ */
 final class DynamicTreesLink {
 
     private static List<ResourceLocation> biomeData;
@@ -40,6 +44,7 @@ final class DynamicTreesLink {
         MinecraftForge.TERRAIN_GEN_BUS.register(handler);
     }
 
+    /** The world's biome database, or null where Dynamic Trees leaves the dimension alone. */
     @Nullable
     private static BiomeDataBase database(World world) {
         if (!ModConfigs.worldGen) {
@@ -53,6 +58,7 @@ final class DynamicTreesLink {
         return db;
     }
 
+    /** Whether Dynamic Trees generates trees in this world's dimension at all. */
     static boolean active(World world) {
         return database(world) != null;
     }
@@ -66,6 +72,11 @@ final class DynamicTreesLink {
         return db != null && db.getEntry(biome).shouldCancelVanillaTreeGen();
     }
 
+    /**
+     * After Dynamic Trees' own handler: the TREE, BIG_SHROOM and CACTUS decorations follow the biome that decorates
+     * the chunk (corner + 16, as {@code ChunkGeneratorOverworld.populate} picks it), not the corner's. A DENY is lifted
+     * only where Dynamic Trees' rule for the corner's biome explains it.
+     */
     @SubscribeEvent(priority = EventPriority.LOWEST, receiveCanceled = true)
     public void decorate(DecorateBiomeEvent.Decorate event) {
         DecorateBiomeEvent.Decorate.EventType type = event.getType();
@@ -91,6 +102,7 @@ final class DynamicTreesLink {
                 db.getEntry(decorating).shouldCancelVanillaTreeGen(), event.getResult()));
     }
 
+    /** The backports' worldgen JSONs, before the pack's {@code worldgen.json} (Dynamic Trees registers that last). */
     @SubscribeEvent
     public void populators(WorldGenRegistry.BiomeDataBasePopulatorRegistryEvent event) {
         List<ResourceLocation> data;
@@ -106,6 +118,7 @@ final class DynamicTreesLink {
         }
     }
 
+    /** Dynamic Trees' species by Core's name: {@code modid:name}, or a bare name of its own; null where it has none. */
     @Nullable
     private static Species find(String name) {
         Species species = TreeRegistry.findSpecies(name.indexOf(':') >= 0 ? new ResourceLocation(name)
@@ -113,6 +126,7 @@ final class DynamicTreesLink {
         return species == null || !species.isValid() ? null : species;
     }
 
+    /** Whether Dynamic Trees has this species, registered and valid. */
     static boolean has(String name) {
         return find(name) != null;
     }

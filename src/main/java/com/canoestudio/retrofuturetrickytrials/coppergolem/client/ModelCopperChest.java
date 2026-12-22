@@ -3,6 +3,11 @@ package com.canoestudio.retrofuturetrickytrials.coppergolem.client;
 import net.minecraft.client.model.ModelBase;
 import net.minecraft.client.model.ModelRenderer;
 
+/**
+ * 1.21.11's {@code ChestModel} (64x64 per half, the 1.15+ texture layout): bottom, lid and lock, single or one half of
+ * a double chest. Drawn in block space with y up and no flip, as 1.21's chest renderer draws it, so 1.21's copper
+ * chest textures fit as they are.
+ */
 public final class ModelCopperChest extends ModelBase {
 
     public enum Kind {
@@ -42,6 +47,7 @@ public final class ModelCopperChest extends ModelBase {
         }
     }
 
+    /** @param open the eased openness, 0 shut to 1 open */
     void render(float open, float scale) {
         this.lid.rotateAngleX = -(open * (float) (Math.PI / 2.0D));
         this.lock.rotateAngleX = this.lid.rotateAngleX;

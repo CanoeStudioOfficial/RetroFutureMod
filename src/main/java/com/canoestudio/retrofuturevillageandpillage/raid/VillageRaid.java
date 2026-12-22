@@ -47,6 +47,13 @@ import java.util.Random;
 import java.util.Set;
 import java.util.UUID;
 
+/**
+ * One raid on one village: 1.14's {@code Raid}, ported.
+ *
+ * <p>The timings, the wave table, the spawn rings, the boss bar and the outcome rules are 1.14's.
+ * What changes is who the raiders are: any mob can be one (see {@link RaiderData}), and the wave
+ * table names its members by registry name, so a pillager is whichever mod's pillager is installed.
+ */
 public final class VillageRaid implements RaidView.Raid {
 
     enum Status {
@@ -62,6 +69,7 @@ public final class VillageRaid implements RaidView.Raid {
         }
     }
 
+    /** 1.14's {@code WaveMember}: how many of each, by wave, with index 0 unused. */
     enum Member {
         VINDICATOR(new int[]{0, 0, 2, 0, 1, 4, 2, 5}),
         EVOKER(new int[]{0, 0, 0, 0, 0, 1, 1, 2}),
@@ -80,6 +88,7 @@ public final class VillageRaid implements RaidView.Raid {
     private static final int PRE_RAID_TICKS = 300;
     private static final long TIMEOUT = 48000L;
 
+    /** Raiders this far (112 blocks) from the centre have wandered off and leave the raid. */
     private static final double LEAVE_DISTANCE_SQ = 12544.0D;
 
     private final WorldServer world;
@@ -228,6 +237,7 @@ public final class VillageRaid implements RaidView.Raid {
         return isVictory() || isLoss();
     }
 
+    /** 1.14's {@code isBetweenWaves}: a wave beaten, the next not yet here. */
     public boolean isBetweenWaves() {
         return hasFirstWaveSpawned() && getRaiderCount() == 0 && this.preRaidTicks > 0;
     }
@@ -238,10 +248,16 @@ public final class VillageRaid implements RaidView.Raid {
 
     // --- level --------------------------------------------------------------------------------
 
+    /**
+     * Adds an omen to the raid: its levels go on top of the raid's own, up to five.
+     *
+     * @param omenLevel the omen's amplifier plus one
+     */
     void absorbOmen(int omenLevel) {
         this.badOmenLevel = MathHelper.clamp(this.badOmenLevel + omenLevel, 0, MAX_LEVEL);
     }
 
+    /** 1.14's chance of enchanted gear, by raid level. */
     float enchantOdds() {
         switch (this.badOmenLevel) {
             case 2:
@@ -385,12 +401,14 @@ public final class VillageRaid implements RaidView.Raid {
                 if (entity instanceof EntityPlayerMP) {
                     com.canoestudio.retrofuturevillageandpillage.block.ModStats.award((EntityPlayerMP) entity,
                             com.canoestudio.retrofuturevillageandpillage.block.ModStats.raidWin);
+                    com.canoestudio.retrofuturecore.advancement.ModernTriggers.player((EntityPlayerMP) entity, "minecraft:hero_of_the_village");
                 }
             }
         }
         RetroFutureVillageAndPillage.LOGGER.info("Raid {} at {} was won by {} hero(es).", this.id, this.center, this.heroes.size());
     }
 
+    /** Victory or defeat stays on the bar for 30 seconds, then the raid is forgotten. */
     private void tickOutcome() {
         if (++this.celebrationTicks >= 600) {
             stop();
@@ -408,6 +426,7 @@ public final class VillageRaid implements RaidView.Raid {
         }
     }
 
+    /** The village moved, or its centre emptied: find the nearest village section within two. */
     private void moveCenterToVillage() {
         int sx = this.center.getX() >> 4;
         int sy = this.center.getY() >> 4;
@@ -438,6 +457,7 @@ public final class VillageRaid implements RaidView.Raid {
         return this.badOmenLevel > 1;
     }
 
+    /** 1.14's {@code shouldSpawnGroup}: waves remain, counting the bonus one. */
     private boolean hasMoreWaves() {
         return hasBonusWave() ? this.groupsSpawned <= this.numGroups : this.groupsSpawned < this.numGroups;
     }
@@ -465,6 +485,11 @@ public final class VillageRaid implements RaidView.Raid {
         return count;
     }
 
+    /**
+     * Adds a raider to this raid, or puts a reloaded one back in its place.
+     *
+     * @param countHealth whether its health counts towards the bar - not for one being reloaded
+     */
     void joinRaid(int wave, EntityLiving raider, boolean countHealth) {
         Set<EntityLiving> members = this.raiders.get(wave);
         if (members == null) {
@@ -514,11 +539,13 @@ public final class VillageRaid implements RaidView.Raid {
         this.leaders.remove(wave);
     }
 
+    /** @return the wave's captain, or null */
     @Nullable
     EntityLiving leaderOf(int wave) {
         return this.leaders.get(wave);
     }
 
+    /** 1.14's {@code Raider.pickUpItem}: a raider who picked up the ominous banner is its wave's captain. */
     void takeBanner(int wave, EntityLiving raider) {
         setLeader(wave, raider);
         if (raider instanceof com.canoestudio.retrofuturevillageandpillage.illager.EntityPillager) {
@@ -527,11 +554,22 @@ public final class VillageRaid implements RaidView.Raid {
         RaidManager.get(this.world).markDirty();
     }
 
+    /** 1.14's {@code canBeLeader}: every raider but witches and ravagers. */
     static boolean canLead(EntityLiving raider) {
         String path = pathOf(raider);
         return !path.contains("witch") && !path.contains("ravager");
     }
 
+    /**
+     * 1.14's clean-up of raiders that are no longer really in it: unloaded for good, wandered more
+     * than 112 blocks off, gone to another dimension, or idle outside the village - no player within
+     * 32 blocks for two minutes - for thirty seconds more.
+     *
+     * <p>One change from 1.14: a raider with something to fight is never idle. 1.14's idle clock only
+     * measures how long since a player was near, so pillagers busy at the far end of a village from
+     * the player were dropped while still shooting villagers, and the bar counted them as gone. Each
+     * drop is logged with its reason.
+     */
     private void dropStrays() {
         Map<EntityLiving, String> gone = new HashMap<EntityLiving, String>();
         for (Set<EntityLiving> wave : this.raiders.values()) {
@@ -575,6 +613,7 @@ public final class VillageRaid implements RaidView.Raid {
         this.bossInfo.setPercent(this.totalHealth <= 0.0F ? 0.0F : MathHelper.clamp(health / this.totalHealth, 0.0F, 1.0F));
     }
 
+    /** The bar is shown to every living player this raid covers. */
     private void updateBossInfoVisibility() {
         Set<EntityPlayerMP> showing = new HashSet<EntityPlayerMP>(this.bossInfo.getPlayers());
         List<EntityPlayerMP> covered = new ArrayList<EntityPlayerMP>();
@@ -662,6 +701,10 @@ public final class VillageRaid implements RaidView.Raid {
         joinRaid(wave, raider, true);
     }
 
+    /**
+     * 1.14's per-wave gear: the vindicator's axe, sharper on the later waves of a strong raid, and
+     * this mod's pillager's multishot crossbow.
+     */
     private void applyWaveBonus(EntityLiving raider, int wave) {
         if (raider instanceof com.canoestudio.retrofuturevillageandpillage.illager.EntityPillager) {
             ((com.canoestudio.retrofuturevillageandpillage.illager.EntityPillager) raider).applyRaidBonus(wave,
@@ -687,6 +730,7 @@ public final class VillageRaid implements RaidView.Raid {
         raider.setDropChance(EntityEquipmentSlot.HEAD, 2.0F);
     }
 
+    /** 1.14's {@code getPotentialBonusSpawns}: a few more on normal and hard, ravagers on bonus waves. */
     private int extraCount(Member member, int wave, DifficultyInstance difficulty, boolean bonus) {
         EnumDifficulty level = this.world.getDifficulty();
         boolean easy = level == EnumDifficulty.EASY;
@@ -716,6 +760,7 @@ public final class VillageRaid implements RaidView.Raid {
         return member != Member.WITCH && member != Member.RAVAGER;
     }
 
+    /** @return a new raider of this kind, from the first installed mob the config names, or null */
     @Nullable
     private EntityLiving create(Member member) {
         for (String name : entitiesFor(member)) {
@@ -751,6 +796,10 @@ public final class VillageRaid implements RaidView.Raid {
         return name == null ? "" : name.getPath();
     }
 
+    /**
+     * 1.14's spawn ring: 64 blocks out at first, 32 if that fails, then anywhere near the centre;
+     * outside the village for the first two, on loaded ground a mob can stand on.
+     */
     @Nullable
     private BlockPos findSpawnSpot(int proximity, int tries) {
         int ring = proximity == 0 ? 2 : 2 - proximity;
@@ -773,6 +822,7 @@ public final class VillageRaid implements RaidView.Raid {
         return null;
     }
 
+    /** The horn, sent to each player from 13 blocks away in the wave's direction, as 1.14 does. */
     private void playHorn(BlockPos at) {
         for (net.minecraft.entity.player.EntityPlayer player : this.world.playerEntities) {
             if (!(player instanceof EntityPlayerMP)) {
@@ -793,6 +843,7 @@ public final class VillageRaid implements RaidView.Raid {
         }
     }
 
+    /** 1.14's wave counts: three, five or seven. */
     static int wavesFor(EnumDifficulty difficulty) {
         switch (difficulty) {
             case EASY:
@@ -806,6 +857,7 @@ public final class VillageRaid implements RaidView.Raid {
         }
     }
 
+    /** Every raider currently counted, for commands and the bell. */
     List<EntityLiving> allRaiders() {
         List<EntityLiving> all = new ArrayList<EntityLiving>();
         for (Set<EntityLiving> wave : this.raiders.values()) {

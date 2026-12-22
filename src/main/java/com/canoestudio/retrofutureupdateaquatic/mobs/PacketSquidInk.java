@@ -7,6 +7,11 @@ import net.minecraftforge.fml.common.network.simpleimpl.IMessage;
 import net.minecraftforge.fml.common.network.simpleimpl.IMessageHandler;
 import net.minecraftforge.fml.common.network.simpleimpl.MessageContext;
 
+/**
+ * Server to client (packet id 65): a squid squirted ink. Carries what current Java's {@code spawnInk} uses
+ * to aim its 30 particles - the squid's position and its body's pitch and yaw - so the client makes them
+ * (1.12.2 has no squid ink particle to send).
+ */
 public final class PacketSquidInk implements IMessage {
 
     double x;

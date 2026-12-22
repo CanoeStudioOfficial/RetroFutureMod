@@ -17,6 +17,18 @@ import net.minecraftforge.fml.common.eventhandler.Event;
 import net.minecraftforge.fml.common.eventhandler.EventPriority;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 
+/**
+ * Changes to vanilla's fish items and fishing.
+ *
+ * <ul>
+ *   <li>Eating a pufferfish gives current Java's effects: Poison II for 60 seconds (1.12.2: IV) and
+ *       Nausea I for 15 seconds (1.12.2: II); Hunger III for 15 seconds is unchanged. The item's own code
+ *       adds 1.12.2's; while a pufferfish is being eaten, those two are swapped for today's as they are
+ *       applied.</li>
+ *   <li>Every item reeled in fires the {@code fishing_rod_hooked} trigger (<i>Fishy Business</i>).</li>
+ * </ul>
+ * The raw fish names (Raw Cod, Cooked Cod, Tropical Fish) are only language lines.
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureUpdateAquatic.MOD_ID)
 public final class FishEvents {
 

@@ -15,8 +15,22 @@ import net.minecraftforge.fml.common.ObfuscationReflectionHelper;
 
 import javax.annotation.Nullable;
 
+/**
+ * What a fox hunts and what its food does to it, as 1.14 has it.
+ *
+ * <ul>
+ *   <li>Fish: cod, salmon and tropical fish ({@code AbstractSchoolingFish}), whoever's mod adds them - Update
+ *       Aquatic Backport's, say. Pufferfish are left alone.</li>
+ *   <li>Baby turtles out of the water ({@code Turtle.BABY_ON_LAND_SELECTOR}).</li>
+ *   <li>Food effects: 1.14's {@code LivingEntity.eat} gives any eater the food's effects. 1.12.2's foods give theirs
+ *       to players only, so they are given here: each food's own effect at its own odds (rotten flesh, raw chicken,
+ *       spider eyes, poisonous potatoes), golden apples' and pufferfish's at current Java's strengths. A chorus fruit
+ *       already teleports the fox in 1.12.2.</li>
+ * </ul>
+ */
 public final class FoxPrey {
 
+    /** {@code ItemFood.potionId} and {@code potionEffectProbability}, private. */
     private static final String POTION = "field_77851_ca";
     private static final String CHANCE = "field_77858_cd";
 
@@ -42,6 +56,7 @@ public final class FoxPrey {
         return name == null ? null : name.getPath();
     }
 
+    /** Gives a non-player eater what the food gives a player. */
     public static void foodEffects(EntityLivingBase eater, ItemStack eaten) {
         if (eater.world.isRemote || eaten.isEmpty()) {
             return;

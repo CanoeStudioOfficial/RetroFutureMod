@@ -14,13 +14,35 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * The deep dark's decoration of populated chunks, waiting until it can run without generating a chunk.
+ *
+ * <p>1.19 decorates a chunk with the 3 x 3 chunks around it in hand, and a sculk vein's search (20 blocks) or a patch's
+ * charges reach into them. 1.12.2 populates a half chunk in, with only the 2 x 2 chunks under the area sure to exist;
+ * reaching further generates chunks in the middle of populating (cascading generation), and leaving those tries out
+ * loses half the sculk. So each populated chunk's deep dark decoration (the city's sculk patches in its area, then the
+ * two features) waits here until the 4 x 4 chunks its reach can touch ({@link #REACH_BEFORE}, {@link #REACH_AFTER})
+ * are loaded, and runs then, whole, from the chunk's own random: on the chunk's populate if they are, else on a later
+ * populate nearby, else on a server tick once they are ({@link #tick}). Loaded, not just generated: reading a saved
+ * chunk loads it, and a chunk's load populates the unpopulated neighbors it completes, which is cascading generation
+ * all the same (a pregenerator, which unloads as it goes, showed it). Kept with the world, so a chunk left waiting at
+ * the edge of the explored area is decorated when exploring resumes.
+ */
 public final class DeepDarkPending extends WorldSavedData {
 
     static final String NAME = "retrofuturethewildupdate_deepdark_pending";
+    /** Chunks a populate area's decoration can touch: one before it to two after, each way. */
     static final int REACH_BEFORE = 1, REACH_AFTER = 2;
+    /** How far from a populated chunk to look for decoration that may have become ready. */
     private static final int LOOK = 3;
 
+    /**
+     * By populate chunk: whether to run the features, and the city's sculk patches in its area. Locked on itself:
+     * population can run off the server thread (Multi-Core's worldgen thread) while the world tick reads it. Nothing
+     * touches the world or decorates while holding the lock.
+     */
     private final Map<Long, Entry> entries = new LinkedHashMap<Long, Entry>();
+    /** Per thread: a chunk loaded by a decoration populated a neighbor (the running loop looks again). */
     private final ThreadLocal<Boolean> running = new ThreadLocal<Boolean>();
 
     static final class Entry {
@@ -28,6 +50,7 @@ public final class DeepDarkPending extends WorldSavedData {
         final List<BlockPos> patches = new ArrayList<BlockPos>();
     }
 
+    /** What runs a ready chunk's decoration. */
     interface Decorator {
         void decorate(World world, int chunkX, int chunkZ, Entry entry);
     }
@@ -46,10 +69,12 @@ public final class DeepDarkPending extends WorldSavedData {
         return d;
     }
 
+    /** @return the chunk whose populate area (a half chunk in) holds this block */
     static ChunkPos populateChunk(BlockPos p) {
         return new ChunkPos((p.getX() - 8) >> 4, (p.getZ() - 8) >> 4);
     }
 
+    /** A city sculk patch to place with its populate chunk's decoration. */
     public void cityPatch(BlockPos pos) {
         ChunkPos c = populateChunk(pos);
         synchronized (this.entries) {
@@ -58,6 +83,7 @@ public final class DeepDarkPending extends WorldSavedData {
         markDirty();
     }
 
+    /** The chunk's deep dark features, to place with its decoration. */
     void features(int chunkX, int chunkZ) {
         synchronized (this.entries) {
             entry(chunkX, chunkZ).features = true;
@@ -65,18 +91,21 @@ public final class DeepDarkPending extends WorldSavedData {
         markDirty();
     }
 
+    /** @return true if the populate chunk's decoration is waiting */
     public boolean isWaiting(int chunkX, int chunkZ) {
         synchronized (this.entries) {
             return this.entries.containsKey(ChunkPos.asLong(chunkX, chunkZ));
         }
     }
 
+    /** @return the number of populate chunks waiting */
     public int waiting() {
         synchronized (this.entries) {
             return this.entries.size();
         }
     }
 
+    /** Under the lock. */
     private Entry entry(int x, int z) {
         long k = ChunkPos.asLong(x, z);
         Entry e = this.entries.get(k);
@@ -87,6 +116,7 @@ public final class DeepDarkPending extends WorldSavedData {
         return e;
     }
 
+    /** Runs every waiting decoration near chunk (chunkX, chunkZ) whose chunks are all generated. */
     void runReady(World world, int chunkX, int chunkZ, Decorator decorator) {
         if (this.running.get() != null) {
             // A chunk loaded by a decoration populated a neighbor; the loop below looks again.
@@ -112,8 +142,13 @@ public final class DeepDarkPending extends WorldSavedData {
         }
     }
 
+    /** How often, in ticks, {@link #tick} looks for decoration whose chunks have come to be loaded together. */
     static final int TICK_INTERVAL = 20;
 
+    /**
+     * Runs every waiting decoration whose chunks are all loaded: for those left waiting once populating stops nearby
+     * (a pregenerator unloads chunks as it goes, so their 4 x 4 may only come together when a player comes by).
+     */
     void tick(World world, Decorator decorator) {
         if (this.running.get() != null || world.getTotalWorldTime() % TICK_INTERVAL != 0) {
             return;
@@ -140,6 +175,10 @@ public final class DeepDarkPending extends WorldSavedData {
         }
     }
 
+    /**
+     * Takes the chunk's waiting decoration if its chunks are all loaded (one thread gets it).
+     * @return the entry to decorate, or null
+     */
     private Entry claim(World world, int x, int z) {
         long k = ChunkPos.asLong(x, z);
         synchronized (this.entries) {
@@ -160,6 +199,7 @@ public final class DeepDarkPending extends WorldSavedData {
         return e;
     }
 
+    /** @return true when every chunk a populate area's decoration can touch is loaded */
     static boolean ready(World world, int chunkX, int chunkZ) {
         IChunkProvider provider = world.getChunkProvider();
         for (int x = chunkX - REACH_BEFORE; x <= chunkX + REACH_AFTER; x++) {
@@ -200,6 +240,7 @@ public final class DeepDarkPending extends WorldSavedData {
         }
     }
 
+    /** Under the lock (patch lists change under it too). */
     private NBTTagCompound write(NBTTagCompound tag) {
         NBTTagList list = new NBTTagList();
         for (Map.Entry<Long, Entry> m : this.entries.entrySet()) {

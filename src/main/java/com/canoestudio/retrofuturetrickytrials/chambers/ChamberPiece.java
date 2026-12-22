@@ -26,15 +26,26 @@ import java.util.HashSet;
 import java.util.Random;
 import java.util.Set;
 
+/**
+ * A piece of a trial chamber: Backport Core's jigsaw piece, placed as 1.21's {@code SinglePoolElement} places it
+ * ({@code getSettings}): the element's processor list, then the list's {@code protected_blocks}
+ * ({@code #features_cannot_replace}), which Core does not read; {@code ignore_waterlogging}, so a block placed in an
+ * aquifer stays dry; no air skipped. As 1.21's {@code PoolElementStructurePiece} it tells the terrain how it meets
+ * the ground ({@link TerrainAdaptation.AdaptingPiece}).
+ */
 public class ChamberPiece extends JigsawPiece implements TerrainAdaptation.AdaptingPiece, ModernJigsaw.Joined {
 
+    /** 1.21's {@code #minecraft:features_cannot_replace}, by today's name; looked up as blocks when first needed. */
     static final String[] CANNOT_REPLACE = {"minecraft:bedrock", "minecraft:mob_spawner", "minecraft:chest", "minecraft:end_portal_frame",
             "minecraft:reinforced_deepslate", "retrofuturetrickytrials:trial_spawner", "retrofuturetrickytrials:vault"};
     private static Set<Block> cannotReplace;
+    /** The one chamber processor list, whose last processor is {@code protected_blocks}. */
     static final String PROTECTING_LIST = "minecraft:trial_chambers_copper_bulb_degradation";
 
+    /** 1.21's {@code JigsawJunction}s: source x, source ground y, source z, three ints each, in the order added. */
     private int[] junctions = new int[0];
 
+    /** For loading. */
     public ChamberPiece() {
     }
 
@@ -42,6 +53,7 @@ public class ChamberPiece extends JigsawPiece implements TerrainAdaptation.Adapt
         super(element, position, groundLevelDelta, rotation, box);
     }
 
+    /** {@code PoolElementStructurePiece.addJunction}. */
     @Override
     public void addJunction(int x, int groundY, int z) {
         int n = this.junctions.length;
@@ -85,6 +97,7 @@ public class ChamberPiece extends JigsawPiece implements TerrainAdaptation.Adapt
         this.junctions = j.length % 3 == 0 ? j : new int[0];
     }
 
+    /** @return the template's name as the pool gives it, or null for an element without one */
     public ResourceLocation template() {
         return this.element == null ? null : this.element.template();
     }
@@ -109,10 +122,12 @@ public class ChamberPiece extends JigsawPiece implements TerrainAdaptation.Adapt
         return true;
     }
 
+    /** 1.21's {@code protected_blocks} processor: what stands in the world there is never replaced. */
     static TemplateBlock protectedBlocks(World world, BlockPos pos, TemplateBlock block, Random random) {
         return world.isBlockLoaded(pos) && cannotReplace().contains(world.getBlockState(pos).getBlock()) ? null : block;
     }
 
+    /** @return true for an element whose processor list is the one that ends in {@code protected_blocks} */
     private boolean protects() {
         JsonElement p = this.element.json() == null ? null : this.element.json().get("processors");
         return p != null && p.isJsonPrimitive() && PROTECTING_LIST.equals(ChamberSettings.full(p.getAsString()));

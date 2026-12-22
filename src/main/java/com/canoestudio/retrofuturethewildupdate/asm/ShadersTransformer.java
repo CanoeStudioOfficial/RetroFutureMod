@@ -17,6 +17,28 @@ import org.objectweb.asm.tree.MethodNode;
 import org.objectweb.asm.tree.TypeInsnNode;
 import org.objectweb.asm.tree.VarInsnNode;
 
+/**
+ * Patches P10 and P11 ({@code docs/PATCHES.md}), stream W: Darkness for OptiFine shader packs. Modern OptiFine (1.19+)
+ * gives shader packs two uniforms, {@code darknessFactor} and {@code darknessLightFactor}, also usable as variables in
+ * {@code shaders.properties} custom uniforms. OptiFine 1.12.2 HD U G5 has neither: a pack that reads them gets 0 and
+ * OptiFine logs "Model variable not found: darknessFactor". These two patches define them as 1.19's OptiFine does, next
+ * to {@code blindness}:
+ *
+ * <ul>
+ *   <li>P10, {@code net.optifine.shaders.Shaders}: two {@code ShaderUniform1f} fields made in its static init
+ *   ({@code shaderUniforms.make1f("darknessFactor")}, after {@code blindness}'s), two {@code float} fields set at the
+ *   start of {@code beginRender} from {@code DarknessShaders} (once a frame), and {@code useProgram} sets both uniforms
+ *   on every program after {@code blindness}.</li>
+ *   <li>P11, {@code net.optifine.shaders.uniform.ShaderParameterFloat}: two enum constants, {@code DARKNESS_FACTOR}
+ *   and {@code DARKNESS_LIGHT_FACTOR}, made as {@code BLINDNESS} is (on the uniform, so {@code eval} reads its value),
+ *   appended to {@code $VALUES}. {@code ShaderExpressionResolver} registers every constant by name, so custom uniforms
+ *   find them. Only applied once P10 is.</li>
+ * </ul>
+ *
+ * Each site is matched strictly (exactly one hit); a class of another shape (another OptiFine build) is left alone with
+ * a log line. Nothing here jumps or adds a local; the code inserted at {@code beginRender}'s head reads its float
+ * parameter before any frame.
+ */
 public final class ShadersTransformer implements IClassTransformer {
 
     static final String SHADERS = "net.optifine.shaders.Shaders";
@@ -28,11 +50,13 @@ public final class ShadersTransformer implements IClassTransformer {
     private static final String UNIFORM1F_D = "L" + UNIFORM1F + ";";
     private static final String HOOKS = "com/canoestudio/retrofuturethewildupdate/warden/client/DarknessShaders";
 
+    /** 1.19 OptiFine's names: uniform field, value field, uniform name, enum constant. */
     private static final String[][] NAMES = {
             {"uniform_darknessFactor", "darknessFactor", "darknessFactor", "DARKNESS_FACTOR", "factor"},
             {"uniform_darknessLightFactor", "darknessLightFactor", "darknessLightFactor", "DARKNESS_LIGHT_FACTOR", "lightFactor"},
     };
 
+    /** Set once the class has been patched; P11 and the tests read them. */
     public static volatile boolean appliedP10;
     public static volatile boolean appliedP11;
 
@@ -58,6 +82,7 @@ public final class ShadersTransformer implements IClassTransformer {
         return basicClass;
     }
 
+    /** Public for the offline check. @return the patched class, or the same array if not patched */
     public static byte[] shaders(byte[] bytes) {
         ClassNode node = AsmUtil.read(bytes);
         String why = shadersWhy(node);
@@ -70,6 +95,7 @@ public final class ShadersTransformer implements IClassTransformer {
         return AsmUtil.write(node);
     }
 
+    /** Public for the offline check. @return the patched class, or the same array if not patched */
     public static byte[] parameters(byte[] bytes) {
         ClassNode node = AsmUtil.read(bytes);
         String why = parametersWhy(node);
@@ -84,6 +110,7 @@ public final class ShadersTransformer implements IClassTransformer {
 
     // --- P10 ---------------------------------------------------------------------------------------------------------
 
+    /** Patches node in place. @return null when patched, else why not (node then unchanged) */
     private static String shadersWhy(ClassNode node) {
         for (String[] n : NAMES) {
             if (field(node, n[0]) != null || field(node, n[1]) != null) {

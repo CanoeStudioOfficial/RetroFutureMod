@@ -28,6 +28,13 @@ import javax.annotation.Nullable;
 import java.util.List;
 import java.util.Random;
 
+/**
+ * A cauldron full of lava (1.17 made each filling its own block; 1.12's cauldron only knows water levels).
+ *
+ * <p>It is vanilla's cauldron in every way but its contents: the same shape, hardness and item. An empty
+ * bucket takes the lava and leaves vanilla's empty cauldron; a bucket of water or lava replaces what is in
+ * it. Light 15, comparator 3, and whatever stands in the lava burns as in lava.
+ */
 public class BlockLavaCauldron extends Block {
 
     private static final AxisAlignedBB LEGS = new AxisAlignedBB(0, 0, 0, 1, 0.3125, 1);
@@ -68,6 +75,7 @@ public class BlockLavaCauldron extends Block {
         return face == EnumFacing.UP ? BlockFaceShape.BOWL : face == EnumFacing.DOWN ? BlockFaceShape.UNDEFINED : BlockFaceShape.SOLID;
     }
 
+    /** Current Java: in the lava when the feet are under its surface and the head is above the cauldron's floor. */
     @Override
     public void onEntityCollision(World world, BlockPos pos, IBlockState state, Entity entity) {
         if (world.isRemote || entity.posY >= pos.getY() + 0.9375 || entity.getEntityBoundingBox().maxY <= pos.getY() + 0.25) {

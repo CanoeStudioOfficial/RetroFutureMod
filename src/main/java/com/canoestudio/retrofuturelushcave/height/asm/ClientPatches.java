@@ -17,6 +17,11 @@ import java.util.List;
 
 import static com.canoestudio.retrofuturelushcave.height.asm.Asm.*;
 
+/**
+ * The client's patches, one class each: receiving chunks, the render frustum (24 render chunks high from the world's
+ * bottom), and the fog colour near the bottom. Only names classes as strings, so a dedicated server never loads a
+ * client class through here.
+ */
 final class ClientPatches {
 
     private static final String WORLD_CLIENT_DESC = "Lnet/minecraft/client/multiplayer/WorldClient;";
@@ -24,6 +29,7 @@ final class ClientPatches {
     private ClientPatches() {
     }
 
+    /** {@code NetHandlerPlayClient.handleChunkData}: re-renders the chunk's whole height, not 0-256. */
     static final class NetHandlerPlayClientPatch extends ClassPatch {
         NetHandlerPlayClientPatch() {
             super("net.minecraft.client.network.NetHandlerPlayClient");
@@ -47,6 +53,7 @@ final class ClientPatches {
         }
     }
 
+    /** {@code WorldClient.doPreChunk}: an unloaded chunk re-renders its whole height. */
     static final class WorldClientPatch extends ClassPatch {
         WorldClientPatch() {
             super("net.minecraft.client.multiplayer.WorldClient");
@@ -64,6 +71,10 @@ final class ClientPatches {
         }
     }
 
+    /**
+     * {@code ViewFrustum}: as many render chunks high as the world has sections, render chunk {@code i} (from the
+     * bottom) at y {@code minY + 16 i}.
+     */
     static final class ViewFrustumPatch extends ClassPatch {
         private static final String VF = "net/minecraft/client/renderer/ViewFrustum";
 
@@ -128,6 +139,10 @@ final class ClientPatches {
         }
     }
 
+    /**
+     * {@code RenderGlobal}: the neighbour walk stays inside the world's height, and a camera above or below the world
+     * starts from its top or bottom render chunks.
+     */
     static final class RenderGlobalPatch extends ClassPatch {
         RenderGlobalPatch() {
             super("net.minecraft.client.renderer.RenderGlobal");
@@ -208,8 +223,10 @@ final class ClientPatches {
         }
     }
 
+    /** The matches of whichever of a site's two variants a class has. */
     static final class Variant {
         final List<AbstractInsnNode> found;
+        /** True when the second (OptiFine's) variant was found. */
         final boolean optifine;
 
         Variant(List<AbstractInsnNode> found, boolean optifine) {
@@ -218,6 +235,11 @@ final class ClientPatches {
         }
     }
 
+    /**
+     * A site with a vanilla and an OptiFine variant: found when exactly one of them has its exact count of matches
+     * and the other none; the report names the variant ({@code id (OptiFine)}). No OptiFine detection by class
+     * name: the bytecode decides.
+     */
     static Variant variant(ClassPatch patch, String id, MethodNode m, int vanillaCount, P[] vanilla, int optifineCount, P[] optifine) {
         List<AbstractInsnNode> v = Asm.find(m, vanilla);
         List<AbstractInsnNode> o = Asm.find(m, optifine);
@@ -230,11 +252,17 @@ final class ClientPatches {
             return new Variant(o, true);
         }
         patch.site(id, false);
-        RetroFutureLushCavePlugin.LOG.error("Extended height: {}: expected {} vanilla or {} OptiFine match(es){}, found {} and {}.",
+        HeightCorePlugin.LOG.error("Extended height: {}: expected {} vanilla or {} OptiFine match(es){}, found {} and {}.",
                 id, vanillaCount, optifineCount, m == null ? " (method not found)" : " in " + m.name + m.desc, v.size(), o.size());
         return new Variant(Collections.<AbstractInsnNode>emptyList(), false);
     }
 
+    /**
+     * OptiFine (O6): {@code ChunkVisibility.getMaxChunkY(world, entity, renderDistance)}, which lowers setupTerrain's
+     * maxChunkY to the highest non-empty section around the player, reads section slots as heights (slots 20-23,
+     * our y -64..-1, are always stone). In an extended world it answers the world's top (nothing culled: OptiFine's
+     * "chunk visibility" saving is given up there); in any other world its own body runs.
+     */
     static final class OptiFineChunkVisibilityPatch extends ClassPatch {
         OptiFineChunkVisibilityPatch() {
             super("net.optifine.render.ChunkVisibility");
@@ -256,6 +284,11 @@ final class ClientPatches {
         }
     }
 
+    /**
+     * OptiFine (O7): {@code RenderChunkUtils.getCountBlocks(renderChunk)}, which sizes Render Regions' buffers, reads
+     * {@code chunk.getBlockStorageArray()[y >> 4]}, which throws for a render chunk below 0: it reads our slot instead
+     * ({@code HeightHooks.sectionAt(sections, sectionY)}, null outside the array, as an empty section).
+     */
     static final class OptiFineRenderChunkUtilsPatch extends ClassPatch {
         OptiFineRenderChunkUtilsPatch() {
             super("net.optifine.util.RenderChunkUtils");
@@ -278,6 +311,14 @@ final class ClientPatches {
         }
     }
 
+    /**
+     * {@code RenderChunk.preRenderBlocks}: with OptiFine's Render Regions on, a render chunk's vertices are written
+     * relative to its region's corner {@code (x >> 8 << 8, y >> 8 << 8, z >> 8 << 8)}, but the region is drawn from
+     * y 0. The y term is 0 for y 0-255 only: below 0 it is -256, which drew every section from y -64 to -1 256 blocks
+     * up (caves floating over the mountains), and above 255 it drew y 256-319 inside the ground. The y term becomes
+     * {@code HeightLayout.renderRegionY}, 0. Vanilla's method has no regions (its {@code setTranslation(-x, -y, -z)}
+     * is right at every height): nothing to patch then.
+     */
     static final class RenderChunkPatch extends ClassPatch {
         RenderChunkPatch() {
             super("net.minecraft.client.renderer.chunk.RenderChunk");
@@ -308,6 +349,7 @@ final class ClientPatches {
         }
     }
 
+    /** Whether a frame already stands before the method's first instruction (a jump back to it). */
     private static boolean frameAtHead(MethodNode m) {
         for (AbstractInsnNode i = m.instructions.getFirst(); i != null && i.getOpcode() < 0; i = i.getNext()) {
             if (i instanceof FrameNode) {
@@ -317,6 +359,10 @@ final class ClientPatches {
         return false;
     }
 
+    /**
+     * {@code EntityRenderer.updateFogColor}: the fog darkens toward black near the bottom of the world, measured from
+     * the world's bottom as in 1.18 ({@code (y - minY) * voidFogFactor}) instead of from y 0.
+     */
     static final class EntityRendererPatch extends ClassPatch {
         EntityRendererPatch() {
             super("net.minecraft.client.renderer.EntityRenderer");
@@ -336,6 +382,7 @@ final class ClientPatches {
         }
     }
 
+    /** Celeritas: its render section manager covers the world's sections, not 0-16. */
     static final class CeleritasManagerPatch extends ClassPatch {
         CeleritasManagerPatch() {
             super("org.taumc.celeritas.impl.render.terrain.VintageRenderSectionManager");
@@ -367,6 +414,7 @@ final class ClientPatches {
         }
     }
 
+    /** Celeritas: {@code WorldSlice.prepare} reads {@code chunk.getBlockStorageArray()[sectionY]}: by our slots. */
     static final class CeleritasSlicePatch extends ClassPatch {
         CeleritasSlicePatch() {
             super("org.taumc.celeritas.impl.world.WorldSlice");
@@ -391,6 +439,7 @@ final class ClientPatches {
         }
     }
 
+    /** Celeritas: {@code ClonedChunkSection.getChunkSection(chunk, sectionY)} reads our slots (negative y: 20-23). */
     static final class CeleritasSectionPatch extends ClassPatch {
         CeleritasSectionPatch() {
             super("org.taumc.celeritas.impl.world.cloned.ClonedChunkSection");
@@ -408,6 +457,120 @@ final class ClientPatches {
                 // The original body follows unreachable; the verifier needs a frame on its first instruction.
                 head.add(new FrameNode(Opcodes.F_SAME, 0, null, 0, null));
                 m.instructions.insert(head);
+            }
+        }
+    }
+
+    /**
+     * Entity Culling (meldexun; RLCraft): its ray tracer's {@code CachedBlockAccess.getChunkSection(x, sectionY, z)}
+     * reads {@code chunk.getBlockStorageArray()[sectionY]}, which throws for a section below 0 once the world's
+     * build height lets the ray get there; it reads our slot instead (null outside the world, as an empty section).
+     */
+    static final class EntityCullingAccessPatch extends ClassPatch {
+        EntityCullingAccessPatch() {
+            super("meldexun.entityculling.util.CachedBlockAccess");
+        }
+
+        @Override
+        protected void apply(ClassNode node) {
+            String ebs = "Lnet/minecraft/world/chunk/storage/ExtendedBlockStorage;";
+            MethodNode m = Asm.method(node, "getChunkSection", "getChunkSection", "(III)" + ebs);
+            P[] read = {invoke(Opcodes.INVOKEVIRTUAL, "getBlockStorageArray", "func_76587_i", "()[" + ebs), iload(2),
+                    op(Opcodes.AALOAD)};
+            if (m != null && Asm.find(m, read).isEmpty()) {
+                // 6.5.0 (Dregora) reads sections through a lambda that answers null outside 0-15 itself: rays pass
+                // through the sections outside it as through air, which never throws.
+                site("EntityCulling.getChunkSection (no unchecked read)", true);
+                return;
+            }
+            for (AbstractInsnNode n : expect("EntityCulling.getChunkSection", m, 1, read)) {
+                AbstractInsnNode load = next(n);
+                AbstractInsnNode aaload = next(load);
+                m.instructions.remove(n);
+                m.instructions.set(aaload, hooks("sectionAt", "(Lnet/minecraft/world/chunk/Chunk;I)" + ebs));
+            }
+        }
+    }
+
+    // ------------------------------------------------------------------------------------------
+    // Nothirium (meldexun): its own chunk renderer, camera-centred in y, with three 0-16 section limits.
+    // ------------------------------------------------------------------------------------------
+
+    private static final String NOTH_WORLD = "meldexun/nothirium/mc/util/WorldUtil";
+
+    /** {@code getSectionY()} on a render chunk, through the class or the interface. */
+    private static P sectionY() {
+        return n -> (n.getOpcode() == Opcodes.INVOKEVIRTUAL || n.getOpcode() == Opcodes.INVOKEINTERFACE)
+                && "getSectionY".equals(((org.objectweb.asm.tree.MethodInsnNode) n).name);
+    }
+
+    /** {@code Heights.<name>(WorldUtil.getWorld())}: the client world's section range. */
+    private static InsnList nothiriumWorldInt(String name) {
+        return list(new org.objectweb.asm.tree.MethodInsnNode(Opcodes.INVOKESTATIC, NOTH_WORLD, "getWorld",
+                "()" + WORLD_DESC, false), heights(name, "(" + WORLD_DESC + ")I"));
+    }
+
+    /** {@code WorldUtil.getSection(world, x, sectionY, z)}: by our slots (the original allows 0-15 only). */
+    static final class NothiriumWorldUtilPatch extends ClassPatch {
+        NothiriumWorldUtilPatch() {
+            super("meldexun.nothirium.mc.util.WorldUtil");
+        }
+
+        @Override
+        protected void apply(ClassNode node) {
+            String ebs = "Lnet/minecraft/world/chunk/storage/ExtendedBlockStorage;";
+            MethodNode m = Asm.method(node, "getSection", "getSection", "(" + WORLD_DESC + "III)" + ebs);
+            if (site("getSection", m != null && Asm.find(m, iload(2), op(Opcodes.IFLT)).size() == 1
+                    && Asm.find(m, iload(2), icst(16), op(Opcodes.IF_ICMPLT)).size() == 1)) {
+                InsnList head = list(new VarInsnNode(Opcodes.ALOAD, 0), new VarInsnNode(Opcodes.ILOAD, 1),
+                        new VarInsnNode(Opcodes.ILOAD, 2), new VarInsnNode(Opcodes.ILOAD, 3),
+                        hooks("sectionAt", "(" + WORLD_DESC + "III)" + ebs), insn(Opcodes.ARETURN));
+                // The original body follows unreachable; the verifier needs a frame on its first instruction.
+                head.add(new FrameNode(Opcodes.F_SAME, 0, null, 0, null));
+                m.instructions.insert(head);
+            }
+        }
+    }
+
+    /** {@code RenderChunk.markDirty}: a render chunk outside the world height is all visible (not outside 0-15). */
+    static final class NothiriumRenderChunkPatch extends ClassPatch {
+        NothiriumRenderChunkPatch() {
+            super("meldexun.nothirium.mc.renderer.chunk.RenderChunk");
+        }
+
+        @Override
+        protected void apply(ClassNode node) {
+            MethodNode m = Asm.method(node, "markDirty", "markDirty", "()V");
+            for (AbstractInsnNode n : expect("markDirty.bottom", m, 1, sectionY(), op(Opcodes.IFLT))) {
+                compareWith(m, next(n), nothiriumWorldInt("minSection"));
+            }
+            for (AbstractInsnNode n : expect("markDirty.top", m, 1, sectionY(), icst(16), op(Opcodes.IF_ICMPLT))) {
+                replace(m, next(n), nothiriumWorldInt("maxSection"));
+            }
+        }
+    }
+
+    /** {@code Direction.UP/DOWN.isFaceCulled}: the faces at the world top and bottom section, not 15 and 0. */
+    static final class NothiriumDirectionPatch extends ClassPatch {
+        private final boolean up;
+
+        NothiriumDirectionPatch(boolean up) {
+            super(up ? "meldexun.nothirium.util.Direction$1" : "meldexun.nothirium.util.Direction$2");
+            this.up = up;
+        }
+
+        @Override
+        protected void apply(ClassNode node) {
+            MethodNode m = Asm.method(node, "isFaceCulled", "isFaceCulled",
+                    "(Lmeldexun/nothirium/api/renderer/chunk/IRenderChunk;DDD)Z");
+            if (this.up) {
+                for (AbstractInsnNode n : expect("isFaceCulled.top", m, 1, sectionY(), icst(16), op(Opcodes.IF_ICMPLT))) {
+                    replace(m, next(n), nothiriumWorldInt("maxSection"));
+                }
+            } else {
+                for (AbstractInsnNode n : expect("isFaceCulled.bottom", m, 1, sectionY(), op(Opcodes.IFGE))) {
+                    compareWith(m, next(n), nothiriumWorldInt("minSection"));
+                }
             }
         }
     }
@@ -447,110 +610,6 @@ final class ClientPatches {
                 InsnList head = list(new VarInsnNode(Opcodes.ALOAD, 0), heights(hook, desc), insn(Opcodes.IRETURN));
                 head.add(new FrameNode(Opcodes.F_SAME, 0, null, 0, null));
                 m.instructions.insert(head);
-            }
-        }
-    }
-
-    static final class EntityCullingAccessPatch extends ClassPatch {
-        EntityCullingAccessPatch() {
-            super("meldexun.entityculling.util.CachedBlockAccess");
-        }
-
-        @Override
-        protected void apply(ClassNode node) {
-            String ebs = "Lnet/minecraft/world/chunk/storage/ExtendedBlockStorage;";
-            MethodNode m = Asm.method(node, "getChunkSection", "getChunkSection", "(III)" + ebs);
-            P[] read = {invoke(Opcodes.INVOKEVIRTUAL, "getBlockStorageArray", "func_76587_i", "()[" + ebs), iload(2),
-                    op(Opcodes.AALOAD)};
-            if (m != null && Asm.find(m, read).isEmpty()) {
-                // 6.5.0 (Dregora) reads sections through a lambda that answers null outside 0-15 itself: rays pass
-                // through the sections outside it as through air, which never throws.
-                site("EntityCulling.getChunkSection (no unchecked read)", true);
-                return;
-            }
-            for (AbstractInsnNode n : expect("EntityCulling.getChunkSection", m, 1, read)) {
-                AbstractInsnNode load = next(n);
-                AbstractInsnNode aaload = next(load);
-                m.instructions.remove(n);
-                m.instructions.set(aaload, hooks("sectionAt", "(Lnet/minecraft/world/chunk/Chunk;I)" + ebs));
-            }
-        }
-    }
-
-    // ------------------------------------------------------------------------------------------
-    // Nothirium (meldexun): its own chunk renderer, camera-centred in y, with three 0-16 section limits.
-    // ------------------------------------------------------------------------------------------
-
-    private static final String NOTH_WORLD = "meldexun/nothirium/mc/util/WorldUtil";
-
-    private static P sectionY() {
-        return n -> (n.getOpcode() == Opcodes.INVOKEVIRTUAL || n.getOpcode() == Opcodes.INVOKEINTERFACE)
-                && "getSectionY".equals(((org.objectweb.asm.tree.MethodInsnNode) n).name);
-    }
-
-    private static InsnList nothiriumWorldInt(String name) {
-        return list(new org.objectweb.asm.tree.MethodInsnNode(Opcodes.INVOKESTATIC, NOTH_WORLD, "getWorld",
-                "()" + WORLD_DESC, false), heights(name, "(" + WORLD_DESC + ")I"));
-    }
-
-    static final class NothiriumWorldUtilPatch extends ClassPatch {
-        NothiriumWorldUtilPatch() {
-            super("meldexun.nothirium.mc.util.WorldUtil");
-        }
-
-        @Override
-        protected void apply(ClassNode node) {
-            String ebs = "Lnet/minecraft/world/chunk/storage/ExtendedBlockStorage;";
-            MethodNode m = Asm.method(node, "getSection", "getSection", "(" + WORLD_DESC + "III)" + ebs);
-            if (site("getSection", m != null && Asm.find(m, iload(2), op(Opcodes.IFLT)).size() == 1
-                    && Asm.find(m, iload(2), icst(16), op(Opcodes.IF_ICMPLT)).size() == 1)) {
-                InsnList head = list(new VarInsnNode(Opcodes.ALOAD, 0), new VarInsnNode(Opcodes.ILOAD, 1),
-                        new VarInsnNode(Opcodes.ILOAD, 2), new VarInsnNode(Opcodes.ILOAD, 3),
-                        hooks("sectionAt", "(" + WORLD_DESC + "III)" + ebs), insn(Opcodes.ARETURN));
-                // The original body follows unreachable; the verifier needs a frame on its first instruction.
-                head.add(new FrameNode(Opcodes.F_SAME, 0, null, 0, null));
-                m.instructions.insert(head);
-            }
-        }
-    }
-
-    static final class NothiriumRenderChunkPatch extends ClassPatch {
-        NothiriumRenderChunkPatch() {
-            super("meldexun.nothirium.mc.renderer.chunk.RenderChunk");
-        }
-
-        @Override
-        protected void apply(ClassNode node) {
-            MethodNode m = Asm.method(node, "markDirty", "markDirty", "()V");
-            for (AbstractInsnNode n : expect("markDirty.bottom", m, 1, sectionY(), op(Opcodes.IFLT))) {
-                compareWith(m, next(n), nothiriumWorldInt("minSection"));
-            }
-            for (AbstractInsnNode n : expect("markDirty.top", m, 1, sectionY(), icst(16), op(Opcodes.IF_ICMPLT))) {
-                replace(m, next(n), nothiriumWorldInt("maxSection"));
-            }
-        }
-    }
-
-    static final class NothiriumDirectionPatch extends ClassPatch {
-        private final boolean up;
-
-        NothiriumDirectionPatch(boolean up) {
-            super(up ? "meldexun.nothirium.util.Direction$1" : "meldexun.nothirium.util.Direction$2");
-            this.up = up;
-        }
-
-        @Override
-        protected void apply(ClassNode node) {
-            MethodNode m = Asm.method(node, "isFaceCulled", "isFaceCulled",
-                    "(Lmeldexun/nothirium/api/renderer/chunk/IRenderChunk;DDD)Z");
-            if (this.up) {
-                for (AbstractInsnNode n : expect("isFaceCulled.top", m, 1, sectionY(), icst(16), op(Opcodes.IF_ICMPLT))) {
-                    replace(m, next(n), nothiriumWorldInt("maxSection"));
-                }
-            } else {
-                for (AbstractInsnNode n : expect("isFaceCulled.bottom", m, 1, sectionY(), op(Opcodes.IFGE))) {
-                    compareWith(m, next(n), nothiriumWorldInt("minSection"));
-                }
             }
         }
     }

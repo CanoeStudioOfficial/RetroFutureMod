@@ -35,6 +35,16 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 import javax.annotation.Nullable;
 import java.util.Random;
 
+/**
+ * The turtle egg: one to four eggs in a block, cracking in three stages on sand until they hatch.
+ *
+ * <p>From 1.14.4's {@code TurtleEggBlock}, with today's trampling rule: turtles and bats never break eggs,
+ * nor does anything that is not alive; sneaking over them is safe, landing on them is not. A random tick
+ * between 0.65 and 0.69 of the day's turn (about 3 to 4 am) always cracks an egg, any other one in 500.
+ * Eggs need no support and drop only with Silk Touch, one egg per break.
+ *
+ * <p>Metadata: {@code eggs - 1} in bits 0-1, {@code hatch} in bits 2-3.
+ */
 public class BlockTurtleEgg extends Block {
 
     public static final PropertyInteger HATCH = PropertyInteger.create("hatch", 0, 2);
@@ -97,6 +107,7 @@ public class BlockTurtleEgg extends Block {
         }
     }
 
+    /** Today's rule: never turtles or bats or anything not alive; players always; other mobs if mob griefing allows. */
     public static boolean canTrample(World world, Entity entity) {
         if (entity instanceof EntityTurtle || entity instanceof EntityBat || !(entity instanceof EntityLivingBase)) {
             return false;
@@ -104,20 +115,22 @@ public class BlockTurtleEgg extends Block {
         return entity instanceof EntityPlayer || ForgeEventFactory.getMobGriefingEvent(world, entity);
     }
 
+    /** Breaks one egg: the last one takes the block with it. */
     public void removeOneEgg(World world, BlockPos pos, IBlockState state) {
         world.playSound(null, pos, TurtleSounds.EGG_BREAK, SoundCategory.BLOCKS, 0.7F, 0.9F + world.rand.nextFloat() * 0.2F);
         int eggs = state.getValue(EGGS);
         if (eggs <= 1) {
-            // RetroFutureCore 1.5.0's patch of World.destroyBlock emits block_destroy, as today's destroyBlock does.
+            // Backport Core 1.5.0's patch of World.destroyBlock emits block_destroy, as today's destroyBlock does.
             world.destroyBlock(pos, false);
         } else {
             world.setBlockState(pos, state.withProperty(EGGS, eggs - 1), 2);
             world.playEvent(2001, pos, Block.getStateId(state));
-            // Current Java's game event (vibrations), through RetroFutureCore: one egg of several broken.
+            // Current Java's game event (vibrations), through Backport Core: one egg of several broken.
             gameEvent(world, GameEvent.BLOCK_DESTROY, pos, state);
         }
     }
 
+    /** Server only; Backport Core's dispatcher does nothing until a backport with listeners turns it on. */
     static void gameEvent(World world, GameEvent event, BlockPos pos, IBlockState state) {
         if (!world.isRemote) {
             GameEvents.emit(world, event, pos, GameEventContext.of(state));
@@ -141,6 +154,7 @@ public class BlockTurtleEgg extends Block {
         }
     }
 
+    /** The eggs hatch: one baby turtle each, at home where they hatched, facing south. */
     public void hatch(World world, BlockPos pos, IBlockState state, Random random) {
         world.playSound(null, pos, TurtleSounds.EGG_HATCH, SoundCategory.BLOCKS, 0.7F, 0.9F + random.nextFloat() * 0.2F);
         world.setBlockToAir(pos);
@@ -158,15 +172,18 @@ public class BlockTurtleEgg extends Block {
         }
     }
 
+    /** Scheduled ticks do nothing; random ticks crack and hatch. */
     @Override
     public void updateTick(World world, BlockPos pos, IBlockState state, Random rand) {
     }
 
+    /** 1.14.4: about 3 to 4 am every tick counts, otherwise one in 500. */
     public static boolean canGrow(World world) {
         float angle = world.getCelestialAngle(1.0F);
         return angle < 0.69 && angle > 0.65 || world.rand.nextInt(500) == 0;
     }
 
+    /** Sand or red sand underneath (1.12.2's sand block is both). */
     public static boolean onSand(IBlockAccess world, BlockPos pos) {
         return world.getBlockState(pos.down()).getBlock() == Blocks.SAND;
     }

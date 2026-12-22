@@ -6,9 +6,11 @@ import com.canoestudio.retrofuturecore.tweak.TweakLoomPattern;
 import com.canoestudio.retrofuturevillageandpillage.RetroFutureVillageAndPillage;
 import com.canoestudio.retrofuturevillageandpillage.item.ItemBannerPattern;
 
+import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.crafting.Ingredient;
 import net.minecraft.tileentity.BannerPattern;
+import net.minecraftforge.fml.common.registry.ForgeRegistries;
 
 import javax.annotation.Nullable;
 import java.util.ArrayList;
@@ -69,6 +71,11 @@ public final class BannerPatterns {
     private static Ingredient[] items;
     private static int freeCount;
     private static int builtAt = -1;
+    /** Backport Core's banner pattern registry when the list was built: a world's packs change it. */
+    private static int packsAt = -1;
+    /** The name Core gives every constant it adds for a data pack's pattern. */
+    private static final String PACK_CONSTANT = "BACKPORTCORE_";
+    private static final String ITEM_SUFFIX = "_banner_pattern";
 
     /** The last index a player may pick from the list. Everything above it needs a pattern item. */
     public static int freeCount() {
@@ -82,7 +89,8 @@ public final class BannerPatterns {
      */
     private static synchronized void build() {
         TweakList<TweakLoomPattern> tweaks = RecipeTweaks.LOOM_PATTERNS;
-        if (builtAt == tweaks.changes() && order != null) {
+        int packs = com.canoestudio.retrofuturecore.datapack.registry.BannerPatterns.REGISTRY.generation();
+        if (builtAt == tweaks.changes() && packsAt == packs && order != null) {
             return;
         }
         List<BannerPattern> special = new ArrayList<BannerPattern>();
@@ -97,7 +105,8 @@ public final class BannerPatterns {
 
         List<TweakLoomPattern> own = new ArrayList<TweakLoomPattern>();
         for (BannerPattern pattern : BannerPattern.values()) {
-            if (pattern != BannerPattern.BASE && !special.contains(pattern)) {
+            // A data pack's pattern stays in the enum when its world closes: its tags say where it goes, below.
+            if (pattern != BannerPattern.BASE && !special.contains(pattern) && !pattern.name().startsWith(PACK_CONSTANT)) {
                 own.add(entry(pattern, null));
             }
         }
@@ -126,6 +135,12 @@ public final class BannerPatterns {
                 needs.add(null);
             }
         }
+        for (BannerPattern pattern : packPatterns("minecraft:no_item_required")) {
+            if (!chosen.containsKey(pattern)) {
+                list.add(pattern);
+                needs.add(null);
+            }
+        }
         freeCount = list.size() - 1;
         for (Map.Entry<BannerPattern, Ingredient> e : chosen.entrySet()) {
             if (e.getValue() != null) {
@@ -133,9 +148,64 @@ public final class BannerPatterns {
                 needs.add(e.getValue());
             }
         }
+        for (Item item : patternItems()) {
+            String path = item.getRegistryName().getPath();
+            for (BannerPattern pattern : packPatterns("minecraft:pattern_item/" + path.substring(0, path.length() - ITEM_SUFFIX.length()))) {
+                list.add(pattern);
+                needs.add(Ingredient.fromItem(item));
+            }
+        }
         order = list.toArray(new BannerPattern[list.size()]);
         items = needs.toArray(new Ingredient[needs.size()]);
         builtAt = tweaks.changes();
+        packsAt = packs;
+    }
+
+    /** @return the data packs' patterns a banner pattern tag lists, in its order (the same on the client and the server) */
+    private static List<BannerPattern> packPatterns(String tag) {
+        List<BannerPattern> out = new ArrayList<BannerPattern>();
+        for (BannerPattern pattern : com.canoestudio.retrofuturecore.datapack.registry.BannerPatterns.tag(tag)) {
+            if (pattern.name().startsWith(PACK_CONSTANT) && !out.contains(pattern)
+                    && com.canoestudio.retrofuturecore.datapack.registry.BannerPatterns.REGISTRY.contains(pattern.getHashname())) {
+                out.add(pattern);
+            }
+        }
+        return out;
+    }
+
+    /** @return every {@code <name>_banner_pattern} item (other backports' too), by name: the item of {@code #pattern_item/<name>} */
+    private static List<Item> patternItems() {
+        List<Item> out = new ArrayList<Item>();
+        for (Item item : ForgeRegistries.ITEMS) {
+            if (item.getRegistryName() != null && item.getRegistryName().getPath().endsWith(ITEM_SUFFIX)) {
+                out.add(item);
+            }
+        }
+        out.sort(java.util.Comparator.comparing(item -> item.getRegistryName().toString()));
+        return out;
+    }
+
+    /**
+     * What the loom offers for the item in its pattern slot: today's {@code LoomMenu.getSelectablePatterns}.
+     *
+     * @return positions: every free pattern with no item, else the ones the item has (a data pack can give it several)
+     */
+    public static int[] selectable(ItemStack patternItem) {
+        build();
+        int[] out = new int[order.length];
+        int n = 0;
+        if (patternItem.isEmpty()) {
+            for (int i = 1; i <= freeCount; i++) {
+                out[n++] = i;
+            }
+        } else {
+            for (int i = freeCount + 1; i < order.length; i++) {
+                if (items[i] != null && items[i].apply(patternItem)) {
+                    out[n++] = i;
+                }
+            }
+        }
+        return Arrays.copyOf(out, n);
     }
 
     private static TweakLoomPattern entry(BannerPattern pattern, @Nullable Ingredient item) {

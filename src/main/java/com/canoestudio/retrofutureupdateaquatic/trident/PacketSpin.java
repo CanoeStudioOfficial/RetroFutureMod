@@ -6,6 +6,11 @@ import net.minecraftforge.fml.common.network.simpleimpl.IMessage;
 import net.minecraftforge.fml.common.network.simpleimpl.IMessageHandler;
 import net.minecraftforge.fml.common.network.simpleimpl.MessageContext;
 
+/**
+ * Server to client (packet id 36): an entity's Riptide spin started (ticks left) or ended (0).
+ *
+ * <p>The handler names no client type; the client work is reached through a no-argument-type call.
+ */
 public final class PacketSpin implements IMessage {
 
     int entityId;

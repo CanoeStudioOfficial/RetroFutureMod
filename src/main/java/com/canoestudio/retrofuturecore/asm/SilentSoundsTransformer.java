@@ -9,6 +9,12 @@ import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
 import org.objectweb.asm.tree.VarInsnNode;
 
+/**
+ * Patch P77 (docs/PATCHES.md): 26.4 Pre-Release 1's silent mob fixes in vanilla code. Each method stores its mob (or
+ * packet) in {@code mechanics.SilentSounds} / {@code mechanics.client.SilentSoundsClient} at its head, and its sound
+ * calls become static calls of a hook with the same arguments, the world first: the stack is the same, no local is
+ * read after the head, so the frames stay valid. The hooks call the world themselves unless the mob is silent.
+ */
 public final class SilentSoundsTransformer implements IClassTransformer {
 
     static final String PATCH = "P77";
@@ -55,6 +61,7 @@ public final class SilentSoundsTransformer implements IClassTransformer {
         }
     }
 
+    /** Whether Trails & Tales' P24 already turned the chorus sounds into its BugFixes.chorusStart/chorusEnd calls. */
     private static boolean chorusTakenByTrailsAndTales(byte[] bytes) {
         ClassNode node = Asm.read(bytes);
         for (MethodNode m : node.methods) {
@@ -75,6 +82,7 @@ public final class SilentSoundsTransformer implements IClassTransformer {
         return l;
     }
 
+    /** {@code SilentSounds.door(this.entity)}, with the field as the method itself reads it (MCP or SRG name). */
     private static java.util.function.Function<MethodNode, InsnList> doorHead() {
         return m -> {
             for (org.objectweb.asm.tree.AbstractInsnNode n : m.instructions.toArray()) {

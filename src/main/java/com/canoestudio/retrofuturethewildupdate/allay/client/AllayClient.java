@@ -18,6 +18,7 @@ import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 import org.lwjgl.opengl.GL11;
 
+/** The allay's renderer: translucent, full block light, shadow 0.4, its held item between its hands. */
 @SideOnly(Side.CLIENT)
 public final class AllayClient {
 
@@ -26,6 +27,7 @@ public final class AllayClient {
     private AllayClient() {
     }
 
+    /** From the client's pre-init. */
     public static void init() {
         if (AllayContent.enabled()) {
             RenderingRegistry.registerEntityRenderingHandler(EntityAllay.class, RenderAllay::new);
@@ -55,6 +57,7 @@ public final class AllayClient {
         }
     }
 
+    /** Current Java's {@code ItemInHandLayer} with the allay model's hand. */
     static final class HeldItem implements LayerRenderer<EntityAllay> {
         private final RenderAllay renderer;
 

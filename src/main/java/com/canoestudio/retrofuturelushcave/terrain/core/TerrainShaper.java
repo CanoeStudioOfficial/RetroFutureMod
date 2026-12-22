@@ -5,6 +5,11 @@ import static com.canoestudio.retrofuturelushcave.terrain.core.Spline.EROSION;
 import static com.canoestudio.retrofuturelushcave.terrain.core.Spline.RIDGES;
 import static com.canoestudio.retrofuturelushcave.terrain.core.Spline.WEIRDNESS;
 
+/**
+ * 1.18.2's TerrainShaper.overworld(amplified): the offset, factor and jaggedness splines. Amplified passes value
+ * transformers down to every builder, which apply them to constant values only (Spline.transform), exactly where
+ * Mojang's code does: the factor's outer spline and its 6.25 branch keep NO_TRANSFORM.
+ */
 public final class TerrainShaper {
     private static final float GLOBAL_OFFSET = -0.50375F;
 
@@ -41,6 +46,7 @@ public final class TerrainShaper {
         return offsetSampler.apply(point) + GLOBAL_OFFSET;
     }
 
+    /** The offset spline alone (1.19 adds the global offset in double: NoiseRouterData's add(constant, spline)). */
     public float offsetSpline(float[] point) {
         return offsetSampler.apply(point);
     }

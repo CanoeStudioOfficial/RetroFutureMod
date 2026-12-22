@@ -8,9 +8,19 @@ import org.objectweb.asm.tree.MethodNode;
 
 import java.util.List;
 
+/**
+ * Patch P128 (docs/PATCHES.md): a command's tab completion can't crash the game.
+ *
+ * <p>{@code CommandHandler.getTabCompletions} hands the arguments to the command's
+ * {@code ICommand.getTabCompletions}, and {@code MinecraftServer.getTabCompletions} reads the answer without a null
+ * check. A command that answers null, or throws on a half-typed argument, crashed the server only when Tab was pressed
+ * in 1.12.2; Cleanroom 0.7's chat suggestions ask on every keystroke, so the same command crashes a world while the
+ * player types. The one call becomes {@code command.TabCompleteGuard.complete(command, server, sender, args, pos)}
+ * (same stack), which answers an empty list for null or an exception and logs the command once.
+ */
 public final class TabCompleteTransformer implements IClassTransformer {
 
-    static final String PATCH = "P123";
+    static final String PATCH = "P128";
     private static final String WHAT = "safe tab completion (CommandHandler.getTabCompletions)";
     private static final String TARGET = "net.minecraft.command.CommandHandler";
     private static final String DESC = "(Lnet/minecraft/server/MinecraftServer;Lnet/minecraft/command/ICommandSender;[Ljava/lang/String;"

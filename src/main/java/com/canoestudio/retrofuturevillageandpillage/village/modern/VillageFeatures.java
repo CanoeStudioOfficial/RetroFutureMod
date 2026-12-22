@@ -22,6 +22,13 @@ import net.minecraftforge.fml.common.registry.ForgeRegistries;
 
 import java.util.Random;
 
+/**
+ * The features 1.14's village decoration pools place: trees, crop piles, flowers.
+ *
+ * <p>Trees use 1.12.2's own generators for the same trees, or Dynamic Trees' where it grows its own in the biome
+ * (Backport Core's {@code DynamicTrees.grow}). The piles are 1.14's
+ * {@code BlockPileFeature}, which 1.12.2 has no equivalent of.
+ */
 final class VillageFeatures {
 
     private VillageFeatures() {
@@ -88,6 +95,7 @@ final class VillageFeatures {
         }
     }
 
+    /** 1.14's {@code BlockPileFeature}. */
     private static void pile(World world, Random random, BlockPos pos, Pile pile) {
         if (pos.getY() < 5) {
             return;
@@ -118,6 +126,7 @@ final class VillageFeatures {
         }
     }
 
+    /** 1.14's flower patch: up to 64 tries in a 15 by 7 by 15 area around the spot. */
     private static void flowers(World world, Random random, BlockPos pos) {
         for (int i = 0; i < 64; i++) {
             BlockPos at = pos.add(random.nextInt(8) - random.nextInt(8), random.nextInt(4) - random.nextInt(4),
@@ -134,6 +143,7 @@ final class VillageFeatures {
         }
     }
 
+    /** This mod's sweet berry bushes, or Future MC's when that copy is kept (see FoxContent). */
     private static void berries(World world, Random random, BlockPos pos) {
         Block bush = com.canoestudio.retrofuturevillageandpillage.fox.FoxContent.berryBush();
         if (bush == null || bush == Blocks.AIR) {

@@ -1,5 +1,4 @@
 # Generated: each block below is written by tools/<section>/generate.py through tools/assets.py.
-
 # --- cherry ---
 item.retrofuturetrailsandtales.cherry_door.name=Cherry Door
 item.retrofuturetrailsandtales.cherry_sign.name=Cherry Sign
@@ -23,7 +22,6 @@ tile.retrofuturetrailsandtales.pink_petals.name=Pink Petals
 tile.retrofuturetrailsandtales.potted_cherry_sapling.name=Potted Cherry Sapling
 tile.retrofuturetrailsandtales.stripped_cherry_log.name=Stripped Cherry Log
 tile.retrofuturetrailsandtales.stripped_cherry_wood.name=Stripped Cherry Wood
-
 # --- bamboo ---
 item.retrofuturetrailsandtales.bamboo_door.name=Bamboo Door
 item.retrofuturetrailsandtales.bamboo_sign.name=Bamboo Sign
@@ -45,7 +43,6 @@ tile.retrofuturetrailsandtales.bamboo_stairs.name=Bamboo Stairs
 tile.retrofuturetrailsandtales.bamboo_trapdoor.name=Bamboo Trapdoor
 tile.retrofuturetrailsandtales.bamboo_wall_sign.name=Bamboo Wall Sign
 tile.retrofuturetrailsandtales.stripped_bamboo_block.name=Block of Stripped Bamboo
-
 # --- bookshelf ---
 tile.retrofuturetrailsandtales.chiseled_bookshelf.name=Chiseled Bookshelf
 advancements.retrofuturetrailsandtales.adventure.read_power_from_chiseled_bookshelf.title=The Power of Books
@@ -54,7 +51,6 @@ subtitles.retrofuturetrailsandtales.chiseled_bookshelf.insert=Book placed
 subtitles.retrofuturetrailsandtales.chiseled_bookshelf.insert_enchanted=Enchanted Book placed
 subtitles.retrofuturetrailsandtales.chiseled_bookshelf.take=Book taken
 subtitles.retrofuturetrailsandtales.chiseled_bookshelf.take_enchanted=Enchanted Book taken
-
 # --- hangingsign ---
 item.retrofuturetrailsandtales.acacia_hanging_sign.name=Acacia Hanging Sign
 item.retrofuturetrailsandtales.bamboo_hanging_sign.name=Bamboo Hanging Sign
@@ -90,18 +86,15 @@ tile.retrofuturetrailsandtales.spruce_hanging_sign.name=Spruce Hanging Sign
 tile.retrofuturetrailsandtales.spruce_wall_hanging_sign.name=Spruce Wall Hanging Sign
 tile.retrofuturetrailsandtales.warped_hanging_sign.name=Warped Hanging Sign
 tile.retrofuturetrailsandtales.warped_wall_hanging_sign.name=Warped Wall Hanging Sign
-
 # --- boat ---
 item.retrofuturetrailsandtales.bamboo_chest_raft.name=Bamboo Raft with Chest
 item.retrofuturetrailsandtales.bamboo_raft.name=Bamboo Raft
 item.retrofuturetrailsandtales.cherry_boat.name=Cherry Boat
 item.retrofuturetrailsandtales.cherry_chest_boat.name=Cherry Boat with Chest
-
 # --- bambooplant ---
 tile.retrofuturetrailsandtales.bamboo.name=Bamboo
 tile.retrofuturetrailsandtales.bamboo_sapling.name=Bamboo Shoot
 item.retrofuturetrailsandtales.bamboo.name=Bamboo
-
 # --- config ---
 config.retrofuturetrailsandtales.cherry=Cherry Wood
 config.retrofuturetrailsandtales.bamboo=Bamboo Wood
@@ -167,10 +160,8 @@ config.retrofuturetrailsandtales.mechanics.gameRules=1.20 Game Rules
 config.retrofuturetrailsandtales.mechanics.barrierParticles=No Barrier Landing Particles
 config.retrofuturetrailsandtales.mechanics.witherColor=1.20 Wither Color
 config.retrofuturetrailsandtales.mechanics.bugFixes=1.20.x Bug Fixes
-
 # --- common ---
 subtitles.retrofuturetrailsandtales.item.axe.strip=Axe strips
-
 # --- archaeology ---
 advancements.retrofuturetrailsandtales.adventure.craft_decorated_pot_using_only_sherds.description=Make a Decorated Pot out of 4 Pottery Sherds
 advancements.retrofuturetrailsandtales.adventure.craft_decorated_pot_using_only_sherds.title=Careful Restoration
@@ -208,7 +199,6 @@ subtitles.retrofuturetrailsandtales.item.brush.brushing.gravel.complete=Brushing
 subtitles.retrofuturetrailsandtales.item.brush.brushing.gravel=Brushing Gravel
 subtitles.retrofuturetrailsandtales.item.brush.brushing.sand.complete=Brushing Sand completed
 subtitles.retrofuturetrailsandtales.item.brush.brushing.sand=Brushing Sand
-
 # --- sniffer ---
 advancements.retrofuturetrailsandtales.husbandry.feed_snifflet.description=Feed a Snifflet
 advancements.retrofuturetrailsandtales.husbandry.feed_snifflet.title=Little Sniffs
@@ -239,7 +229,6 @@ subtitles.retrofuturetrailsandtales.entity.sniffer.idle=Sniffer grunts
 subtitles.retrofuturetrailsandtales.entity.sniffer.scenting=Sniffer scents
 subtitles.retrofuturetrailsandtales.entity.sniffer.searching=Sniffer searches
 subtitles.retrofuturetrailsandtales.entity.sniffer.sniffing=Sniffer sniffs
-
 # --- armadillo ---
 advancements.retrofuturetrailsandtales.adventure.brush_armadillo.description=Get Armadillo Scutes from an Armadillo using a Brush
 advancements.retrofuturetrailsandtales.adventure.brush_armadillo.title=Isn't It Scute?
@@ -257,7 +246,6 @@ subtitles.retrofuturetrailsandtales.entity.armadillo.roll=Armadillo rolls up
 subtitles.retrofuturetrailsandtales.entity.armadillo.scute_drop=Armadillo sheds scute
 subtitles.retrofuturetrailsandtales.entity.armadillo.unroll_finish=Armadillo unrolls
 subtitles.retrofuturetrailsandtales.entity.armadillo.unroll_start=Armadillo peeks
-
 # --- camel ---
 entity.retrofuturetrailsandtales.camel.name=Camel
 subtitles.retrofuturetrailsandtales.entity.camel.ambient=Camel grunts
@@ -269,13 +257,11 @@ subtitles.retrofuturetrailsandtales.entity.camel.hurt=Camel hurts
 subtitles.retrofuturetrailsandtales.entity.camel.saddle=Saddle equips
 subtitles.retrofuturetrailsandtales.entity.camel.sit=Camel sits down
 subtitles.retrofuturetrailsandtales.entity.camel.stand=Camel stands up
-
 # --- lookfeel ---
 config.retrofuturetrailsandtales.lookAndFeel=Look and Feel
 config.retrofuturetrailsandtales.lookAndFeel.enabled=Enabled
 config.retrofuturetrailsandtales.lookAndFeel.gameMusic=A Familiar Room in the Game Music
 config.retrofuturetrailsandtales.lookAndFeel.biomeMusic=Biome Music
-
 # --- wolf ---
 advancements.retrofuturetrailsandtales.husbandry.remove_wolf_armor.description=Remove Wolf Armor from a Wolf using Shears
 advancements.retrofuturetrailsandtales.husbandry.remove_wolf_armor.title=Shear Brilliance
@@ -290,11 +276,9 @@ subtitles.retrofuturetrailsandtales.item.wolf_armor.break=Wolf Armor breaks
 subtitles.retrofuturetrailsandtales.item.wolf_armor.crack=Wolf Armor cracks
 subtitles.retrofuturetrailsandtales.item.wolf_armor.damage=Wolf Armor takes damage
 subtitles.retrofuturetrailsandtales.item.wolf_armor.repair=Wolf Armor is repaired
-
 # --- heads ---
 tile.retrofuturetrailsandtales.piglin_head.name=Piglin Head
 subtitles.retrofuturetrailsandtales.entity.piglin.ambient=Piglin snorts
-
 # --- sign ---
 gui.retrofuturetrailsandtales.sign.edit=Edit Sign Message
 gui.retrofuturetrailsandtales.hanging_sign.edit=Edit Hanging Sign Message
@@ -303,7 +287,6 @@ subtitles.retrofuturetrailsandtales.item.dye.use=Dye stains
 subtitles.retrofuturetrailsandtales.item.glow_ink_sac.use=Glow Ink Sac splotches
 subtitles.retrofuturetrailsandtales.item.honeycomb.wax_on=Wax on
 subtitles.retrofuturetrailsandtales.item.ink_sac.use=Ink Sac splotches
-
 # --- smithing ---
 advancements.retrofuturetrailsandtales.adventure.trim_with_all_exclusive_armor_patterns.description=Apply these smithing templates at least once: Spire, Snout, Rib, Ward, Silence, Vex, Tide, Wayfinder
 advancements.retrofuturetrailsandtales.adventure.trim_with_all_exclusive_armor_patterns.title=Smithing with Style
@@ -396,7 +379,6 @@ config.retrofuturetrailsandtales.presentation1205.viossa=Viossa in the Language 
 # --- structures ---
 item.record.relic.desc=Aaron Cherof - Relic
 item.record.name=Music Disc
-
 # --- config tooltips ---
 # Generated by tools/lang/build_langs.py config from the @Config comments; rerun it, don't edit.
 config.retrofuturetrailsandtales.cherry.tooltip=The cherry wood set, cherry leaves and saplings, and pink petals.
@@ -473,11 +455,9 @@ config.retrofuturetrailsandtales.lookAndFeel.enabled.tooltip=1.20's title screen
 config.retrofuturetrailsandtales.lookAndFeel.gameMusic.tooltip=1.20 adds A Familiar Room to the music that plays in every overworld biome.
 config.retrofuturetrailsandtales.lookAndFeel.biomeMusic.tooltip=1.20's biome music: Bromeliad, Crescent Dunes, Echo in the Wind and the older tracks in jungles, deserts, badlands, forests, old growth taigas and the cherry grove, and 1.20's lists in Caves & Cliffs' 1.18 biomes.
 # --- end config tooltips ---
-
 # --- mechanics ---
 subtitles.retrofuturetrailsandtales.block.sponge.absorb=Sponge sucks
 subtitles.retrofuturetrailsandtales.entity.player.teleport=Player teleports
-
 # --- hangingsign-poplar ---
 item.retrofuturetrailsandtales.poplar_hanging_sign.name=Poplar Hanging Sign
 tile.retrofuturetrailsandtales.poplar_hanging_sign.name=Poplar Hanging Sign

@@ -16,10 +16,32 @@ import java.util.List;
 import java.util.Map;
 import java.util.Random;
 
+/**
+ * The nether's biome source: 1.16.5's {@code NetherBiomeProvider} with its {@code NETHER} preset, bit for bit, so a
+ * seed gives the same nether biomes as vanilla 1.16 (and as seed maps show it).
+ *
+ * <ul>
+ *   <li><b>Noise biomes</b> ({@link #noiseKind}): one biome per 4x4x4 cell ("quart" coordinates), the parameter
+ *       point nearest to four noises at the cell (temperature, humidity, altitude, weirdness; y is ignored, as
+ *       vanilla's {@code useY} is false). Each noise is a {@code MaxMinNoiseMixer} with first octave -7 and two
+ *       octaves of amplitude 1, seeded from the world seed plus 0, 1, 2 and 3.</li>
+ *   <li><b>Block biomes</b> ({@link #getBiome}): 1.16's {@code FuzzedBiomeMagnifier} over those cells, with the
+ *       SHA-256-hashed world seed, as {@code World.getBiome} reads them. 1.12.2 stores one biome per column, so a
+ *       column takes the biome at {@link #COLUMN_Y}.</li>
+ * </ul>
+ * With {@code biomes.weights} left at 1, nothing differs from vanilla. A weight scales a point's distance (a
+ * larger weight grows its biome); 0 removes it.
+ *
+ * <p>With other mods' nether biomes ({@link OtherNethers}), each quart column is also in a TerraBlender region
+ * ({@link RegionLayer}); outside vanilla's region the noise biome is the region's biome for the point chosen, where
+ * it names one ({@link #noiseBiome}). Without them, nothing changes.
+ */
 public final class NetherBiomeSource extends BiomeProvider {
 
+    /** The y whose fuzzed biome a 1.12.2 column stores: the middle of the nether's 128 blocks. */
     public static final int COLUMN_Y = 64;
 
+    /** One parameter point of the preset, as {@code Biome.Attributes}. */
     static final class Point {
         final NetherBiomes.Kind kind;
         final float temperature;
@@ -39,6 +61,7 @@ public final class NetherBiomeSource extends BiomeProvider {
             this.weight = weight;
         }
 
+        /** {@code Biome.Attributes.fitness}, in float as vanilla computes it; the sampled offset is always 0. */
         float fitness(float t, float h, float a, float w) {
             float f = (this.temperature - t) * (this.temperature - t) + (this.humidity - h) * (this.humidity - h)
                     + (this.altitude - a) * (this.altitude - a) + (this.weirdness - w) * (this.weirdness - w)
@@ -47,6 +70,7 @@ public final class NetherBiomeSource extends BiomeProvider {
         }
     }
 
+    /** {@code NetherBiomeProvider.Preset.NETHER}'s points, in vanilla's order (the first wins a tie). */
     static List<Point> points(Map<NetherBiomes.Kind, Float> weights, boolean registeredOnly) {
         List<Point> all = Arrays.asList(
                 new Point(NetherBiomes.Kind.NETHER_WASTES, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, weight(weights, NetherBiomes.Kind.NETHER_WASTES)),
@@ -77,10 +101,12 @@ public final class NetherBiomeSource extends BiomeProvider {
     private final Noise.MaxMin altitude;
     private final Noise.MaxMin weirdness;
     private final List<Point> points;
+    /** Other mods' regions (region 1 first), or empty. */
     private final List<OtherNethers.Region> regions;
     @Nullable
     private final ThreadLocal<RegionLayer> layers;
 
+    /** chunk (as a long) -> its 256 column biomes, most recently used last */
     private final Map<Long, Biome[]> columns = new LinkedHashMap<Long, Biome[]>(256, 0.75F, true) {
         @Override
         protected boolean removeEldestEntry(Map.Entry<Long, Biome[]> eldest) {
@@ -92,10 +118,12 @@ public final class NetherBiomeSource extends BiomeProvider {
         this(seed, weights, true, OtherNethers.regions());
     }
 
+    /** @param registeredOnly leave out biomes that are not registered (false: always vanilla's five, for dumps) */
     public NetherBiomeSource(long seed, Map<NetherBiomes.Kind, Float> weights, boolean registeredOnly) {
         this(seed, weights, registeredOnly, Collections.<OtherNethers.Region>emptyList());
     }
 
+    /** @param regions other mods' regions, region 1 first (empty: 1.16's nether alone) */
     public NetherBiomeSource(final long seed, Map<NetherBiomes.Kind, Float> weights, boolean registeredOnly, List<OtherNethers.Region> regions) {
         this.seed = seed;
         this.zoomSeed = Hashing.sha256().hashLong(seed).asLong();
@@ -124,10 +152,15 @@ public final class NetherBiomeSource extends BiomeProvider {
         }
     }
 
+    /** @return the TerraBlender region of a quart column: 0 is vanilla's, n is {@code regions().get(n - 1)} */
     public int region(int qx, int qz) {
         return this.layers == null ? 0 : this.layers.get().region(qx, qz);
     }
 
+    /**
+     * The noise biome of a quart column: 1.16's point ({@link #noiseKind}), as the column's region names it - another
+     * mod's biome in that slot, or 1.16's own.
+     */
     public Biome noiseBiome(int qx, int qz) {
         NetherBiomes.Kind kind = noiseKind(qx, 0, qz);
         int r = region(qx, qz);
@@ -144,6 +177,7 @@ public final class NetherBiomeSource extends BiomeProvider {
         return this.seed;
     }
 
+    /** {@code NetherBiomeProvider.getNoiseBiome} at quart coordinates (block coordinates divided by 4). */
     public NetherBiomes.Kind noiseKind(int qx, int qy, int qz) {
         float t = (float) this.temperature.getValue(qx, 0.0D, qz);
         float h = (float) this.humidity.getValue(qx, 0.0D, qz);
@@ -161,6 +195,7 @@ public final class NetherBiomeSource extends BiomeProvider {
         return best == null ? NetherBiomes.Kind.NETHER_WASTES : best.kind;
     }
 
+    /** The biome at a block, through 1.16's {@code FuzzedBiomeMagnifier}. */
     public NetherBiomes.Kind blockKind(int x, int y, int z) {
         int i = x - 2;
         int j = y - 2;
@@ -220,6 +255,7 @@ public final class NetherBiomeSource extends BiomeProvider {
     // 1.12.2's BiomeProvider: one biome per column.
     // ------------------------------------------------------------------------------------------
 
+    /** @return the 256 column biomes of a chunk, indexed {@code z << 4 | x} as 1.12.2's biome arrays are */
     public Biome[] chunk(int cx, int cz) {
         Long key = (long) cx & 0xFFFFFFFFL | ((long) cz & 0xFFFFFFFFL) << 32;
         synchronized (this.columns) {
@@ -244,6 +280,7 @@ public final class NetherBiomeSource extends BiomeProvider {
         return out;
     }
 
+    /** The biome at a block ({@link #blockKind}'s cell, then {@link #noiseBiome}), cells memoized over a chunk. */
     private Biome blockBiomeCached(Biome[] cells, int qx0, int qz0, int x, int y, int z) {
         int i = x - 2;
         int j = y - 2;
@@ -281,6 +318,10 @@ public final class NetherBiomeSource extends BiomeProvider {
         return biome;
     }
 
+    /**
+     * Writes the noise biomes of an n x n area at 4-block resolution (quart x from qx0, z from qz0; y is ignored) as
+     * 1.16.5's numeric biome ids, one row per z, for comparison with seed tools at scale 4.
+     */
     public static void dump(long seed, int qx0, int qz0, int n, java.io.PrintWriter out) {
         NetherBiomeSource source = new NetherBiomeSource(seed, java.util.Collections.<NetherBiomes.Kind, Float>emptyMap(), false);
         out.println("# nether noise biomes, Minecraft 1.16.5 ids: seed=" + seed + " qx0=" + qx0 + " qz0=" + qz0 + " n=" + n + " scale=4 y=0");

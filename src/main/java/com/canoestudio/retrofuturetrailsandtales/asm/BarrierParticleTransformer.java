@@ -8,6 +8,12 @@ import org.objectweb.asm.tree.ClassNode;
 import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
 
+/**
+ * P23, barrier particles at every Particles setting (1.20.3, client): {@code WorldClient.showBarrierParticles}'s one
+ * {@code this.spawnParticle(type, x, y, z, dx, dy, dz, args)} becomes
+ * {@code BugFixes.barrierParticle(this, type, x, y, z, dx, dy, dz, args)} (same stack), which spawns it as 1.20.3's
+ * {@code block_marker} is spawned: past the Particles setting.
+ */
 public final class BarrierParticleTransformer implements IClassTransformer {
 
     static final String PATCH = "P23";

@@ -12,8 +12,14 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * Which mod a class, a class name or a file in a jar comes from, written for the log: "mod quark, Quark r1.6-180,
+ * Quark-r1.6-180.jar". A class name is looked up as a resource, so nothing is loaded (a mixin class cannot be). A jar
+ * with no mod of its own (a coremod alone) is named by its file. Never throws.
+ */
 public final class ModOwner {
 
+    /** Class name prefixes of Minecraft, Forge, Java and the libraries they ship: never a mod's own code. */
     private static final String[] PLATFORM = {
             "java.", "javax.", "sun.", "jdk.", "com.sun.", "net.minecraft.", "net.minecraftforge.", "cpw.mods.",
             "com.google.", "org.apache.", "io.netty.", "it.unimi.", "org.lwjgl.", "paulscode.", "com.mojang.",
@@ -30,6 +36,7 @@ public final class ModOwner {
     private ModOwner() {
     }
 
+    /** @return true for Minecraft, Forge, Java and library classes */
     public static boolean isPlatform(String className) {
         for (String p : PLATFORM) {
             if (className.startsWith(p)) {
@@ -39,6 +46,7 @@ public final class ModOwner {
         return false;
     }
 
+    /** @return true for a mod id that is Minecraft or Forge itself */
     public static boolean isPlatformMod(@Nullable ModContainer mod) {
         if (mod == null) {
             return false;
@@ -51,6 +59,7 @@ public final class ModOwner {
         return false;
     }
 
+    /** @return true for Backport Core and the backports (any mod in com.canoestudio) */
     public static boolean isFamily(@Nullable ModContainer mod) {
         if (mod == null) {
             return false;
@@ -66,31 +75,37 @@ public final class ModOwner {
                 || "dtbackport".equals(mod.getModId());
     }
 
+    /** "mod id, Name version, jar". */
     public static String describe(ModContainer mod) {
         File f = mod.getSource();
         return "mod " + mod.getModId() + ", " + mod.getName() + " " + mod.getVersion() + (f == null ? "" : ", " + f.getName());
     }
 
+    /** The mod (id, name, version, jar) by its id, or the bare id when it is not installed. */
     public static String ofMod(String modid) {
         ModContainer mod = Loader.instance().getIndexedModList().get(modid);
         return mod == null ? "mod " + modid : describe(mod);
     }
 
+    /** The mod (id, name, version) whose jar or folder a class was loaded from, or that jar's name. */
     public static String ofClass(Class<?> c) {
         File source = sourceOf(c);
         return source == null ? ofClassName(c.getName()) : ofFile(source, c.getName());
     }
 
+    /** The same for a class by its name, without loading it. */
     public static String ofClassName(String className) {
         File source = sourceOfResource(className.replace('.', '/') + ".class");
         return source == null ? "unknown jar" : ofFile(source, className);
     }
 
+    /** The same for any file in a jar (a mixin config, say), by its path in the jar. */
     public static String ofResource(String path) {
         File source = sourceOfResource(path);
         return source == null ? "unknown jar" : ofFile(source, null);
     }
 
+    /** The mod a class comes from, or null for a jar with no mod (or an unknown one). */
     @Nullable
     public static ModContainer containerOfClassName(String className) {
         File source = sourceOfResource(className.replace('.', '/') + ".class");
@@ -102,6 +117,7 @@ public final class ModOwner {
         return mod == null ? source.getName() : describe(mod);
     }
 
+    /** A jar can hold several mods; the one owning the class's package wins, else the first. */
     @Nullable
     private static synchronized ModContainer container(File source, @Nullable String className) {
         List<ModContainer> mods = Loader.instance().getModList();
@@ -169,6 +185,7 @@ public final class ModOwner {
         }
     }
 
+    /** The jar of a jar URL, or for a plain file the folder it is under (resource path removed). */
     @Nullable
     private static File fileOf(URL url, @Nullable String resource) throws Exception {
         String path = url.toString();

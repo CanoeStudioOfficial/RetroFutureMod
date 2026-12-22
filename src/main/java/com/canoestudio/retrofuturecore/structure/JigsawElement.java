@@ -14,13 +14,19 @@ import net.minecraft.world.gen.structure.StructureBoundingBox;
 import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.Comparator;
 import java.util.List;
 import java.util.Random;
 import java.util.function.IntBinaryOperator;
 
+/**
+ * One entry of a template pool: today's {@code StructurePoolElement}. Read from Mojang's pool files by
+ * {@link JigsawPools}; kinds are {@code single_pool_element}, {@code legacy_single_pool_element}
+ * (air left out), {@code list_pool_element}, {@code feature_pool_element} (placed by a
+ * {@link JigsawPools#feature registered placer}) and {@code empty_pool_element}.
+ */
 public abstract class JigsawElement {
 
+    /** The element as the pool file wrote it: saved with each piece, read back on load. */
     final JsonObject json;
     final String projection;
 
@@ -29,6 +35,7 @@ public abstract class JigsawElement {
         this.projection = projection;
     }
 
+    /** @return {@code rigid} or {@code terrain_matching} */
     public String projection() {
         return this.projection;
     }
@@ -37,39 +44,52 @@ public abstract class JigsawElement {
         return !"terrain_matching".equals(this.projection);
     }
 
+    /** @return the template a single (or legacy single) element places, as its pool file names it; else null */
     @Nullable
     public ResourceLocation template() {
         return this instanceof Single ? ((Single) this).location : null;
     }
 
+    /** @return the element's processor list, or an empty one */
     public ModernProcessors.ProcessorList processors() {
         return this instanceof Single ? ((Single) this).processors : ModernProcessors.EMPTY;
     }
 
+    /** @return the elements of a {@code list_pool_element}, else just this one */
     public List<JigsawElement> parts() {
         return this instanceof ListElement ? Collections.unmodifiableList(((ListElement) this).elements) : Collections.singletonList(this);
     }
 
+    /** @return true for {@code empty_pool_element}, which ends a pool's list in today's assembly */
     public boolean isEmpty() {
         return false;
     }
 
+    /** Today's {@code getGroundLevelDelta}. */
     public int groundLevelDelta() {
         return 1;
     }
 
+    /**
+     * The element's jigsaw blocks in the world at this position and rotation, in today's order (by
+     * height, then x, then z in the file), before any shuffle.
+     */
     public abstract List<Connector> connectors(BlockPos pos, Rotation rotation);
 
+    /** @return the box the element fills at this position and rotation */
     public abstract StructureBoundingBox box(BlockPos pos, Rotation rotation);
 
+    /** Places the part of the element inside {@code clip}. */
     abstract void place(World world, BlockPos pos, Rotation rotation, StructureBoundingBox clip, Random random, BlockPos pivot,
                         IntBinaryOperator surface, JigsawPiece piece);
 
+    /** @return the tallest box of the element, for the expansion hack */
     int ySpan() {
         StructureBoundingBox b = box(BlockPos.ORIGIN, Rotation.NONE);
         return b.getYSize();
     }
 
+    /** @return the element as its pool file wrote it */
     public JsonObject json() {
         return new com.google.gson.JsonParser().parse(this.json.toString()).getAsJsonObject();
     }
@@ -79,6 +99,7 @@ public abstract class JigsawElement {
         return this.json.toString();
     }
 
+    /** A jigsaw block of an element, placed: where it is, which way it faces, what it joins. */
     public static final class Connector {
         public final BlockPos pos;
         public final EnumFacing front;
@@ -87,6 +108,11 @@ public abstract class JigsawElement {
         public final String target;
         public final String pool;
         public final String joint;
+        /**
+         * 1.20.3+'s {@code placement_priority} (the order the pieces it opens are worked through) and
+         * {@code selection_priority} (the order the piece's jigsaws are tried); 0 for older files and features.
+         * {@link ModernJigsaw} reads them; {@link Jigsaw} (1.16.5) has none.
+         */
         public final int placementPriority;
         public final int selectionPriority;
 
@@ -107,6 +133,7 @@ public abstract class JigsawElement {
             this.selectionPriority = selectionPriority;
         }
 
+        /** Today's {@code JigsawBlock.canAttach}: this one (the parent's) takes {@code other} (the child's). */
         public boolean canAttach(Connector other) {
             boolean rollable = "rollable".equals(this.joint);
             return this.front == other.front.getOpposite() && (rollable || this.top == other.top) && this.target.equals(other.name);
@@ -118,6 +145,7 @@ public abstract class JigsawElement {
         }
     }
 
+    /** A Y-axis turn of a facing, as today's {@code Rotation.rotate}: up and down stay. */
     static EnumFacing rotate(EnumFacing facing, Rotation rotation) {
         if (facing.getAxis() == EnumFacing.Axis.Y) {
             return facing;
@@ -136,38 +164,41 @@ public abstract class JigsawElement {
 
     // ---- kinds
 
+    private static volatile boolean cornersReported;
+
     static final class Single extends JigsawElement {
         final ResourceLocation location;
         final ModernProcessors.ProcessorList processors;
         final boolean legacy;
-        @Nullable
-        private List<ModernTemplate.Jigsaw> sorted;
 
         Single(JsonObject json, String projection, ResourceLocation location, ModernProcessors.ProcessorList processors, boolean legacy) {
             super(json, projection);
             this.location = location;
             this.processors = processors;
             this.legacy = legacy;
+            if (json.has("corner_constraint") && !cornersReported) {
+                cornersReported = true;
+                com.canoestudio.retrofuturecore.RetroFutureCore.LOGGER.warn("A structure piece ({}) has a corner_constraint (26.4), which "
+                        + "asks the terrain's density functions: not supported, the piece is placed anywhere.", location);
+            }
         }
 
         ModernTemplate loadTemplate() {
             return ModernTemplate.load(JigsawPools.templateId(this.location));
         }
 
+        private ModernTemplate.Frame frame() {
+            return ModernTemplate.frame(JigsawPools.templateId(this.location));
+        }
+
+        /** @return the template's name as the pool file gives it */
         ResourceLocation location() {
             return this.location;
         }
 
         @Override
         public List<Connector> connectors(BlockPos pos, Rotation rotation) {
-            List<ModernTemplate.Jigsaw> jigsaws = this.sorted;
-            if (jigsaws == null) {
-                // Today's StructureTemplate keeps blocks with data sorted by y, then x, then z.
-                jigsaws = new ArrayList<ModernTemplate.Jigsaw>(loadTemplate().jigsaws());
-                jigsaws.sort(Comparator.<ModernTemplate.Jigsaw>comparingInt(j -> j.pos.getY())
-                        .thenComparingInt(j -> j.pos.getX()).thenComparingInt(j -> j.pos.getZ()));
-                this.sorted = jigsaws;
-            }
+            List<ModernTemplate.Jigsaw> jigsaws = frame().jigsaws;
             TemplatePlacement placement = TemplatePlacement.of(rotation, Mirror.NONE);
             List<Connector> out = new ArrayList<Connector>(jigsaws.size());
             for (ModernTemplate.Jigsaw j : jigsaws) {
@@ -179,13 +210,17 @@ public abstract class JigsawElement {
 
         @Override
         public StructureBoundingBox box(BlockPos pos, Rotation rotation) {
-            return loadTemplate().boundingBox(pos, TemplatePlacement.of(rotation, Mirror.NONE));
+            return frame().box(pos, TemplatePlacement.of(rotation, Mirror.NONE));
         }
 
         @Override
         void place(World world, BlockPos pos, Rotation rotation, StructureBoundingBox clip, Random random, BlockPos pivot,
                    IntBinaryOperator surface, JigsawPiece piece) {
             ModernTemplate template = loadTemplate();
+            if (piece instanceof DataStructures.Piece) {
+                placePacks(template, world, pos, rotation, clip, pivot, surface, piece);
+                return;
+            }
             TemplatePlacement placement = TemplatePlacement.of(rotation, Mirror.NONE).clip(clip).finalizeEntities(true)
                     .keepWater(piece == null || piece.applyWaterlogging())
                     .keepJigsaws(piece != null && piece.keepJigsaws());
@@ -209,6 +244,28 @@ public abstract class JigsawElement {
                     piece.handleDataMarker(marker.metadata, at, world, random, clip);
                 }
             }
+        }
+
+        /** A data pack's piece, as 26.4's {@code SinglePoolElement.place}. */
+        private void placePacks(ModernTemplate template, World world, BlockPos pos, Rotation rotation, StructureBoundingBox clip,
+                                BlockPos pivot, IntBinaryOperator surface, JigsawPiece piece) {
+            boolean waterlog = piece.applyWaterlogging();
+            if (this.json.has("override_liquid_settings")) {
+                waterlog = !this.json.get("override_liquid_settings").getAsString().endsWith("ignore_waterlogging");
+            }
+            TemplatePlacement placement = TemplatePlacement.of(rotation, Mirror.NONE).clip(clip).finalizeEntities(true)
+                    .keepWater(waterlog).keepJigsaws(piece.keepJigsaws()).flags(2 | 16)
+                    .entities(!(world instanceof DecorationRegion));
+            placement.lootSeeds = !(world instanceof DecorationRegion);
+            placement.noBlocks = StructureSteps.entitiesOnly();
+            List<ModernProcessors.Step> steps = this.processors.steps(pivot);
+            if (!rigid()) {
+                steps.add(ModernProcessors.gravity(surface, -1));
+            }
+            if (this.legacy) {
+                steps.add((w, b) -> !"minecraft:air".equals(b.block.name()));
+            }
+            template.placeElement(world, pos, placement, steps);
         }
 
         @Override
@@ -275,13 +332,10 @@ public abstract class JigsawElement {
         @Override
         void place(World world, BlockPos pos, Rotation rotation, StructureBoundingBox clip, Random random, BlockPos pivot,
                    IntBinaryOperator surface, JigsawPiece piece) {
-            if (!clip.isVecInside(pos)) {
+            if (!clip.isVecInside(pos) || StructureSteps.entitiesOnly()) {
                 return;
             }
-            JigsawPools.FeaturePlacer placer = JigsawPools.featurePlacer(this.feature);
-            if (placer != null) {
-                placer.place(world, pos, random, this.feature);
-            }
+            TreePaths.during(world, pos, () -> JigsawPools.placeFeature(world, pos, random, this.feature));
         }
     }
 

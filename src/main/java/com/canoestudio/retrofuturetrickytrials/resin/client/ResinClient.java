@@ -26,6 +26,13 @@ import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * Resin clumps drawn flat on set-in bark ({@link com.canoestudio.retrofuturetrickytrials.resin.ResinBark}): each face of
+ * a clump is moved its inset ({@link BlockResinClump#INSETS}) back toward the wood it rests on, so a clump on a thick
+ * Dynamic Trees trunk lies on the bark, not out at the block's edge. A clump on a full face (every vanilla one) has no
+ * inset and is drawn as before. Only the four clump blocks' own model locations are wrapped (VintageFix bakes each one
+ * it is asked for).
+ */
 public final class ResinClient {
 
     private ResinClient() {
@@ -65,6 +72,7 @@ public final class ResinClient {
         RetroFutureTrickyTrials.LOGGER.debug("Resin clumps drawn on set-in bark: {} model locations, {} models", keys, wrapped.size());
     }
 
+    /** The clump's model with each face moved onto its bark. */
     static final class OnBark implements IBakedModel {
         private final IBakedModel model;
 
@@ -104,6 +112,7 @@ public final class ResinClient {
             return out;
         }
 
+        /** The face of the block a quad lies on (its plane within half a pixel of that edge), or null. */
         @Nullable
         private static EnumFacing faceOf(BakedQuad q) {
             VertexFormat format = q.getFormat();

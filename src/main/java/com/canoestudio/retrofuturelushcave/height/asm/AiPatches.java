@@ -9,6 +9,23 @@ import org.objectweb.asm.tree.VarInsnNode;
 
 import static com.canoestudio.retrofuturelushcave.height.asm.Asm.*;
 
+/**
+ * Mob movement and AI that stop at y 0 or 1. Below y 0 of an extended world:
+ * <ul>
+ *   <li>{@code WalkNodeProcessor.getPathNodeType} only looks at the floor from y 1 up, so every node below y 1 is
+ *       OPEN, never WALKABLE. {@code EntityMoveHelper}'s strafe then cancels each strafe and walks forward: skeletons
+ *       and other strafing mobs rush in. {@code FlyingNodeProcessor} has the same check.</li>
+ *   <li>{@code WalkNodeProcessor.getStart} (a mob off the ground) and {@code getSafePoint} (stepping down) stop
+ *       walking down at y 0, so paths start and end in the air there.</li>
+ *   <li>{@code PathNavigateGround.getPathToPos} looks for the ground under a target only above y 0.</li>
+ *   <li>{@code EntityBat.updateAITasks} drops a target below y 1 every tick and picks a new one: bats twitch, turn
+ *       and end up inside blocks.</li>
+ *   <li>{@code EntityLivingBase.attemptTeleport} (endermen, chorus fruit) finds no ground below y 0.</li>
+ * </ul>
+ * Each becomes the world's bottom (the same 0 or 1 in a 0-255 world). A miss leaves that class as vanilla's without
+ * turning extended height off, since a mob AI quirk is not worth losing the world's height over. The sites go to the
+ * mod-compat report ({@code PatchReport.compatLines}).
+ */
 final class AiPatches {
 
     private static final String IBLOCKACCESS = "Lnet/minecraft/world/IBlockAccess;";
@@ -32,10 +49,12 @@ final class AiPatches {
         }
     }
 
+    /** {@code Heights.aboveBottomOf(access)}, the access being local {@code var}. */
     private static InsnList aboveBottomOf(int var) {
         return list(new VarInsnNode(Opcodes.ALOAD, var), heights("aboveBottomOf", "(" + IBLOCKACCESS + ")I"));
     }
 
+    /** {@code Heights.minYOf(this.blockaccess)} in a node processor. */
     private static InsnList minYOfBlockaccess() {
         InsnList l = selfField("net/minecraft/pathfinding/NodeProcessor", n("blockaccess", "field_176169_a"), IBLOCKACCESS);
         l.add(heights("minYOf", "(" + IBLOCKACCESS + ")I"));
@@ -46,6 +65,7 @@ final class AiPatches {
         return selfField("net/minecraft/entity/Entity", n("world", "field_70170_p"), WORLD_DESC);
     }
 
+    /** {@code getPathNodeType(access, x, y, z)}: {@code y >= 1} (y is local 3) becomes one above the bottom. */
     private static void floorCheck(ClassPatch patch, MethodNode m) {
         for (AbstractInsnNode n : patch.expect("getPathNodeType.floor", m, 1, iload(3), icst(1), op(Opcodes.IF_ICMPLT))) {
             replace(m, next(n), aboveBottomOf(1));

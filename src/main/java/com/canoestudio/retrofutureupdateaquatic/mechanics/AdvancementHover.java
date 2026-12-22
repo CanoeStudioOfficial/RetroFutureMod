@@ -14,6 +14,15 @@ import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.common.gameevent.TickEvent;
 
+/**
+ * The text shown when hovering an advancement's name in chat ("has made the advancement [...]") is all in the
+ * advancement's color, its description included: green, or dark purple for a challenge (1.13-pre7; 1.14.4's
+ * {@code Advancement} constructor applies the frame's color to the title and appends the description to it, where
+ * 1.12.2 colored the title only).
+ *
+ * <p>Each loaded advancement's name keeps its hover event object's place; its text is replaced. Advancements load
+ * again on {@code /reload}, so each server tick checks whether the root of the story tab is still the one edited.
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureUpdateAquatic.MOD_ID)
 public final class AdvancementHover {
 
@@ -43,6 +52,7 @@ public final class AdvancementHover {
         }
     }
 
+    /** @return the 1.13 hover text of an advancement with a display, or null */
     public static ITextComponent hover(DisplayInfo display) {
         ITextComponent text = display.getTitle().createCopy();
         text.getStyle().setColor(display.getFrame().getFormat());
@@ -59,6 +69,7 @@ public final class AdvancementHover {
         set(advancement.getDisplayText(), display);
     }
 
+    /** Walks the parts themselves (a text component's iterator gives copies). */
     private static boolean set(ITextComponent part, DisplayInfo display) {
         HoverEvent hover = part.getStyle().getHoverEvent();
         if (hover != null && hover.getAction() == HoverEvent.Action.SHOW_TEXT) {

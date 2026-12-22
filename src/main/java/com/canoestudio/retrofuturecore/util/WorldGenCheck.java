@@ -6,6 +6,12 @@ import net.minecraftforge.common.DimensionManager;
 import net.minecraftforge.fml.common.Loader;
 import org.apache.logging.log4j.Level;
 
+/**
+ * Who generates the overworld, the nether and the end: the dimension's provider, its biome source and its terrain
+ * generator, each with its mod when it is not vanilla's. A backport's biomes or structures missing in a dimension
+ * is most often another mod generating it (Biomes O' Plenty's nether, OTG, RTG). Logged when a server has started,
+ * one line per dimension, again only when it changes.
+ */
 public final class WorldGenCheck {
 
     private static final int[] DIMENSIONS = {0, -1, 1};
@@ -41,8 +47,7 @@ public final class WorldGenCheck {
                     if (ModOwner.isPlatform(c.getName())) {
                         line.append("vanilla ").append(c.getSimpleName());
                     } else {
-                        foreign |= !c.getName().startsWith("com.canoestudio.")
-                                && !c.getName().startsWith("com.canoestudio.retrofuturecore.");
+                        foreign |= !c.getName().startsWith("com.canoestudio.");
                         line.append(c.getName()).append(" (").append(ModOwner.ofClass(c)).append(')');
                     }
                 }

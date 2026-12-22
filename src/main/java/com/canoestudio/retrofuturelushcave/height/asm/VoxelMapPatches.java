@@ -8,6 +8,10 @@ import org.objectweb.asm.tree.MethodNode;
 import static com.canoestudio.retrofuturelushcave.height.asm.Asm.*;
 import static com.canoestudio.retrofuturelushcave.height.asm.ModCompatPatches.own;
 
+/**
+ * VoxelMap 1.9.27 to 1.17.1. 1.9 takes the world to be 256 high and keeps the world map's heights in a byte; 1.17 asks
+ * the world, but still looks no deeper than y 0.
+ */
 final class VoxelMapPatches {
 
     private static final String MOD = "com.mamiyaotaru.voxelmap.";
@@ -15,6 +19,7 @@ final class VoxelMapPatches {
     private VoxelMapPatches() {
     }
 
+    /** {@code Map}: the minimap. */
     static final class MinimapPatch extends MapPatch {
         MinimapPatch() {
             super(MOD + "Map", "VoxelMapMinimap");
@@ -68,6 +73,7 @@ final class VoxelMapPatches {
             }
         }
 
+        /** A walk down: {@code while (y > 0)}. */
         private void walk(MethodNode m, String id) {
             for (AbstractInsnNode n : expect(id + ".bottom", m, 1, iload(-1), op(Opcodes.IFLE))) {
                 compareWith(m, next(n), list(mapClient("bottom", "()I")));
@@ -75,6 +81,7 @@ final class VoxelMapPatches {
         }
     }
 
+    /** {@code PersistentMap}: the world map's columns, read and drawn. */
     static final class WorldMapPatch extends MapPatch {
         WorldMapPatch() {
             super(MOD + "persistent.PersistentMap", "VoxelMapWorldMap");
@@ -113,6 +120,7 @@ final class VoxelMapPatches {
         }
     }
 
+    /** {@code CompressibleMapData} of 1.9: its one-byte heights (1.17 keeps two bytes). */
     static final class MapDataPatch extends MapPatch {
         MapDataPatch() {
             super(MOD + "persistent.CompressibleMapData", "VoxelMapData");
@@ -131,6 +139,7 @@ final class VoxelMapPatches {
         }
     }
 
+    /** {@code CachedRegion.getHeightAt} of 1.9: the y of a waypoint set on the world map. */
     static final class RegionPatch extends MapPatch {
         RegionPatch() {
             super(MOD + "persistent.CachedRegion", "VoxelMapRegion");
@@ -145,6 +154,7 @@ final class VoxelMapPatches {
         }
     }
 
+    /** {@code LevelChunkColumnSource} of 1.17: the columns its cave view and 3D map are made of. */
     static final class ColumnsPatch extends MapPatch {
         ColumnsPatch() {
             super(MOD + "persistent.columns.LevelChunkColumnSource", "VoxelMapColumns");
@@ -164,6 +174,7 @@ final class VoxelMapPatches {
         }
     }
 
+    /** {@code GuiPersistentMap} of 1.17: the cave view's slider and keys, and the way to a waypoint below y 0. */
     static final class ScreenPatch extends MapPatch {
         ScreenPatch() {
             super(MOD + "persistent.GuiPersistentMap", "VoxelMapScreen");
@@ -199,6 +210,7 @@ final class VoxelMapPatches {
             site("waypointTeleport", waypoints == 1);
         }
 
+        /** 1.9's screen has no cave view. */
         private static MethodNode method(ClassNode node) {
             for (MethodNode m : node.methods) {
                 if (m.name.equals("setCaveY")) {
@@ -209,6 +221,7 @@ final class VoxelMapPatches {
         }
     }
 
+    /** {@code CommandUtils.teleport} of 1.17: to a waypoint by name; one below y 0 went to the top of the world. */
     static final class TeleportPatch extends MapPatch {
         TeleportPatch() {
             super(MOD + "util.CommandUtils", "VoxelMapTeleport");

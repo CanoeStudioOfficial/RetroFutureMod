@@ -31,10 +31,26 @@ import net.minecraftforge.fml.common.registry.ForgeRegistries;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Stream Ar: the armadillo and the armadillo scute.
+ *
+ * <ul>
+ *   <li>Entity {@code armadillo}, id 15 of this stream's block 15-19, with its spawn egg (1.20.5's colors).</li>
+ *   <li>Item {@code armadillo_scute}: shed by armadillos and brushed off them. Wolf armor (the wolves stream)
+ *       is made from it; that stream finds it by name ({@code Owners.ours("armadillo_scute")}).</li>
+ *   <li>Brushing: the brush is the archaeology stream's ({@code retrofuturetrailsandtales:brush}). This stream
+ *       never links against it - it recognizes the item by its registry name ({@link #isBrush}), so brushing
+ *       works whenever both streams are in the game, and a dispenser holding the brush brushes an armadillo in
+ *       front of it, as 1.20.5's does.</li>
+ *   <li>Spiders and cave spiders keep 6 blocks from an armadillo that is not rolled up (1.20.5's avoid goal).</li>
+ *   <li>Spawns in savannas and badlands ({@link ArmadilloSpawns}).</li>
+ * </ul>
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureTrailsAndTales.MOD_ID)
 public final class ArmadilloContent {
 
     public static final int ARMADILLO_ID = 15;
+    /** The archaeology stream's brush. */
     public static final ResourceLocation BRUSH_ID = Content.id("brush");
 
     private static final List<SoundEvent> SOUNDS = new ArrayList<SoundEvent>();
@@ -52,6 +68,7 @@ public final class ArmadilloContent {
     public static final SoundEvent UNROLL_FINISH = sound("entity.armadillo.unroll_finish");
     public static final SoundEvent UNROLL_START = sound("entity.armadillo.unroll_start");
 
+    /** Null when the stream is off. */
     public static Item scute;
 
     private ArmadilloContent() {
@@ -67,10 +84,12 @@ public final class ArmadilloContent {
         return e;
     }
 
+    /** @return true for the brush (the archaeology stream's item, recognized by name) */
     public static boolean isBrush(ItemStack stack) {
         return !stack.isEmpty() && BRUSH_ID.equals(stack.getItem().getRegistryName());
     }
 
+    /** Pre-init: the loot tables. */
     public static void preInit() {
         if (enabled()) {
             LootTableList.register(EntityArmadillo.SHED_LOOT);
@@ -78,6 +97,7 @@ public final class ArmadilloContent {
         }
     }
 
+    /** Init: spawns and the dispenser's brush, which need every biome and item registered. */
     public static void init() {
         if (!enabled()) {
             return;
@@ -117,6 +137,7 @@ public final class ArmadilloContent {
 
     // ------------------------------------------------------------------ world events
 
+    /** 1.20.5: spiders (and so cave spiders) avoid an armadillo that is not rolled up, priority 2. */
     @SubscribeEvent
     public static void spiderJoins(EntityJoinWorldEvent event) {
         if (!enabled() || event.getWorld().isRemote || !(event.getEntity() instanceof EntitySpider)) {
@@ -127,6 +148,10 @@ public final class ArmadilloContent {
                 a -> a != null && !a.isScared(), 6.0F, 1.0D, 1.2D));
     }
 
+    /**
+     * 1.20.5's spawn rules hold for chunk-generation spawns too, which 1.12.2 places without asking the mob:
+     * an armadillo that would not spawn there naturally is turned away.
+     */
     @SubscribeEvent
     public static void checkSpawn(LivingSpawnEvent.CheckSpawn event) {
         if (!(event.getEntity() instanceof EntityArmadillo) || event.getSpawner() != null || event.getResult() != Event.Result.DEFAULT) {
@@ -145,6 +170,11 @@ public final class ArmadilloContent {
 
     // ------------------------------------------------------------------ the dispenser's brush
 
+    /**
+     * 1.20.5's brush in a dispenser: brushes the first adult armadillo in the block in front (16 durability, the
+     * brush breaking when used up); with none it fails (click) and keeps the brush. When another behavior was
+     * already registered for the brush, that one runs when there is no armadillo.
+     */
     private static void registerBrushDispensing() {
         Item brush = ForgeRegistries.ITEMS.getValue(BRUSH_ID);
         if (brush == null || !BRUSH_ID.equals(brush.getRegistryName())) {
@@ -156,6 +186,7 @@ public final class ArmadilloContent {
         BlockDispenser.DISPENSE_BEHAVIOR_REGISTRY.putObject(brush, new BrushDispenseBehavior(hasPrevious ? previous : null));
     }
 
+    /** Chooses between brushing an armadillo and the brush's earlier behavior (1.12.2's {@code dispense} is final). */
     static final class BrushDispenseBehavior implements IBehaviorDispenseItem {
         private final IBehaviorDispenseItem previous;
         private final Brushing brushing = new Brushing();
@@ -180,6 +211,7 @@ public final class ArmadilloContent {
                 e -> e != null && e.isEntityAlive());
     }
 
+    /** 1.20.5's optional dispense behavior: the click of a failed dispense when nothing was brushed. */
     static final class Brushing extends Bootstrap.BehaviorDispenseOptional {
         @Override
         protected ItemStack dispenseStack(IBlockSource source, ItemStack stack) {

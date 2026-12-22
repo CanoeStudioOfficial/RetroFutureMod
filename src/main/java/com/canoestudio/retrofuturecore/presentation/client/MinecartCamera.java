@@ -11,6 +11,13 @@ import net.minecraftforge.fml.common.gameevent.TickEvent;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
+/**
+ * 1.21.3's Rotate With Minecarts ({@link Presentation#ROTATE_WITH_MINECART}): while riding a minecart, the camera turns as
+ * far as the cart turned since the last tick ({@code NewMinecartBehavior}: the passenger's yaw plus the cart's yaw
+ * change). Only in a world with Minecart Improvements ({@link Presentation#minecartImprovements()}), as in vanilla, so
+ * never in a plain 1.12.2 world. 1.12.2's cart flips its yaw by 180 degrees when it reverses; a change over 90 degrees
+ * is such a flip, not a turn, and is skipped.
+ */
 @SideOnly(Side.CLIENT)
 public final class MinecartCamera {
 

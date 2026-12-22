@@ -21,6 +21,15 @@ import net.minecraft.util.ResourceLocation;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
+/**
+ * A resource pack that lives inside this library's jar, under {@code retrofuturecore_packs/<name>/}.
+ *
+ * <p>Forge only serves a mod's {@code assets/} folder, and serves all of it all the time. These packs
+ * sit outside it so they can be switched on and off. Each one carries an {@code index.txt} listing its
+ * files, written by {@code tools/modern-textures/generate.py}. The game asks every pack about every
+ * texture, model and sound it loads, and answering from a set is much cheaper than asking the class
+ * loader, which would search every mod jar in the pack for each miss.
+ */
 @SideOnly(Side.CLIENT)
 final class BuiltInPack implements IResourcePack {
 
@@ -85,6 +94,7 @@ final class BuiltInPack implements IResourcePack {
         return domains;
     }
 
+    /** The default packs are never listed or described anywhere, so there is no pack.mcmeta to read. */
     @Nullable
     @Override
     public <T extends IMetadataSection> T getPackMetadata(MetadataSerializer serializer, String section) {

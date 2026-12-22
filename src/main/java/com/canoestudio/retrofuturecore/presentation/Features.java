@@ -11,6 +11,13 @@ import java.util.EnumMap;
 import java.util.Map;
 import java.util.function.BooleanSupplier;
 
+/**
+ * Single newer features, à la carte: each {@link Feature} follows the look version unless Core's {@code features}
+ * setting for it is ON or OFF, or a mod asked for it ({@link #request}). The feature's own code asks
+ * {@link #on(Feature, BooleanSupplier)} with its look gate; an option-gated feature asks through its option
+ * ({@link com.canoestudio.retrofuturecore.presentation.option.PresentationOption#feature}), whose {@code isShown()} then
+ * follows the override. A dedicated server never overrides: every feature is client only. Since Core 1.5.0.
+ */
 public final class Features {
 
     private static final Map<Feature, Boolean> REQUESTED = new EnumMap<Feature, Boolean>(Feature.class);
@@ -20,6 +27,10 @@ public final class Features {
     private Features() {
     }
 
+    /**
+     * For mod and modpack authors: turns one feature on (or off) whatever the look, as the player's own setting does. The
+     * player's ON or OFF still wins. Call it from pre-init or init; a dedicated server ignores it.
+     */
     public static synchronized void request(Feature feature, boolean on) {
         REQUESTED.put(feature, on);
         ModContainer mod = Loader.instance().activeModContainer();
@@ -27,6 +38,7 @@ public final class Features {
                 mod == null ? "unknown" : mod.getModId());
     }
 
+    /** @return the feature's setting: the player's, else a mod's {@link #request}, else DEFAULT */
     public static synchronized CoreConfig.FeatureSetting setting(Feature feature) {
         CoreConfig.FeatureSetting s = testSettings != null && testSettings.containsKey(feature) ? testSettings.get(feature) : feature.setting();
         if (s == CoreConfig.FeatureSetting.DEFAULT) {
@@ -38,6 +50,7 @@ public final class Features {
         return s;
     }
 
+    /** @return true or false when the feature is forced on or off, or null when it follows the look */
     @Nullable
     public static Boolean override(Feature feature) {
         if (FMLCommonHandler.instance().getSide().isServer()) {
@@ -46,6 +59,7 @@ public final class Features {
         return resolve(setting(feature));
     }
 
+    /** @return true or false for ON or OFF, null for DEFAULT */
     @Nullable
     public static Boolean resolve(CoreConfig.FeatureSetting s) {
         switch (s) {
@@ -58,22 +72,27 @@ public final class Features {
         }
     }
 
+    /** @return true while the feature is on: its override, else {@code byLook} (the feature's gate at the look) */
     public static boolean on(Feature feature, BooleanSupplier byLook) {
         return on(override(feature), byLook);
     }
 
+    /** @return {@code override} when set, else {@code byLook} */
     public static boolean on(@Nullable Boolean override, BooleanSupplier byLook) {
         return override != null ? override : byLook.getAsBoolean();
     }
 
+    /** @return true while the feature is on, with the look gate "the look is at its version or later" */
     public static boolean on(Feature feature) {
         return on(feature, () -> Presentation.isAtLeast(feature.since().toString()));
     }
 
+    /** @return true while the feature is on, with the look gate "{@code area} is at its version or later" */
     public static boolean on(Feature feature, LookArea area) {
         return on(feature, () -> Presentation.isAtLeast(area, feature.since().toString()));
     }
 
+    /** For the self-tests: a setting in place of the config's, or null to clear them all. */
     public static synchronized void setForTests(@Nullable Feature feature, @Nullable CoreConfig.FeatureSetting s) {
         if (feature == null) {
             testSettings = null;

@@ -31,6 +31,10 @@ import net.minecraftforge.event.ForgeEventFactory;
 
 import javax.annotation.Nullable;
 
+/**
+ * The bucket of axolotl. Emptying it places water as a water bucket does and lets the axolotl out with what
+ * the bucket kept: its color, age, health and name. That axolotl never despawns. Dispensers empty it too.
+ */
 public class ItemAxolotlBucket extends Item {
 
     public ItemAxolotlBucket() {
@@ -64,6 +68,14 @@ public class ItemAxolotlBucket extends Item {
         return new ActionResult<ItemStack>(EnumActionResult.SUCCESS, player.capabilities.isCreativeMode ? stack : new ItemStack(Items.BUCKET));
     }
 
+    /**
+     * Places water at a position, as a water bucket would, and lets the axolotl out there.
+     *
+     * <p>A block that can hold water (a slab, a stair) is filled if it is dry; one that already holds water just
+     * takes the axolotl. In the Nether the water boils away and the axolotl is left on dry ground.
+     *
+     * @return false if water cannot go there; then nothing happened
+     */
     public boolean empty(@Nullable EntityPlayer player, World world, BlockPos pos, ItemStack stack) {
         IBlockState state = world.getBlockState(pos);
         Block block = state.getBlock();
@@ -99,6 +111,7 @@ public class ItemAxolotlBucket extends Item {
         return true;
     }
 
+    /** @return the axolotl let out, already in the world, or null */
     @Nullable
     public EntityAxolotl release(World world, BlockPos pos, ItemStack stack, @Nullable EntityPlayer player) {
         EntityAxolotl entity = new EntityAxolotl(world);
@@ -110,6 +123,7 @@ public class ItemAxolotlBucket extends Item {
         return world.spawnEntity(entity) ? entity : null;
     }
 
+    /** Dispensers empty the bucket in front of them, or drop it if water cannot go there. */
     static final class Dispense extends BehaviorDefaultDispenseItem {
         private final BehaviorDefaultDispenseItem drop = new BehaviorDefaultDispenseItem();
 

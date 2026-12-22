@@ -20,17 +20,32 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 import java.util.EnumMap;
 import java.util.Map;
 
+/**
+ * Draws the world-loading screen of the revision the newest installed version picks
+ * ({@link Presentation#loadingRevision()}). Core draws 1.13's text, 1.14's chunk grid and 1.16's "Reading
+ * world data..." then the grid; a backport of 1.20.5, 1.21 or 1.21.9 registers a {@link Drawer} for its
+ * revision with {@link #register}, and until one does, Core draws the newest revision it has.
+ */
 @SideOnly(Side.CLIENT)
 public final class LoadingScreens {
 
+    /** Draws one frame of the world-loading screen; the projection is the GUI's scaled one, as in a screen. */
     public interface Drawer {
         void draw(Minecraft mc, int width, int height, Frame frame);
     }
 
+    /** What the frame shows. */
     public static final class Frame {
+        /** The title 1.12.2 shows ("Loading world"). */
         public final String title;
+        /** The server's current step ("Building terrain"), translated. */
         public final String message;
+        /**
+         * True once the grid shows: from the moment the server has made the overworld (black until the spawn is set,
+         * as 1.14 on show it while the server creates its levels) until the loading screen closes.
+         */
         public final boolean preparingSpawn;
+        /** The share of the spawn area loaded, 0 to 100. */
         public final int percent;
 
         Frame(String title, String message, boolean preparingSpawn, int percent) {
@@ -52,10 +67,12 @@ public final class LoadingScreens {
     private LoadingScreens() {
     }
 
+    /** Registers (or replaces) the drawer of a revision. */
     public static synchronized void register(LoadingRevision revision, Drawer drawer) {
         DRAWERS.put(revision, drawer);
     }
 
+    /** @return the drawer for a revision: its own, or the newest older one there is */
     static synchronized Drawer drawer(LoadingRevision revision) {
         for (int i = revision.ordinal(); i > 0; i--) {
             Drawer d = DRAWERS.get(LoadingRevision.values()[i]);
@@ -66,12 +83,14 @@ public final class LoadingScreens {
         return null;
     }
 
+    /** @return the frame as it stands now */
     static Frame frame(String title, String message) {
         return new Frame(title, message, SpawnProgress.showsGrid(), SpawnProgress.percent());
     }
 
     // ---- 1.13 ----
 
+    /** 1.13: 1.12.2's text screen, with "Preparing spawn area: N%" while the spawn area is prepared. */
     static void drawText113(Minecraft mc, int width, int height, Frame frame) {
         drawDirt(width, height);
         String message = frame.preparingSpawn ? I18n.format("menu.preparingSpawn", MathHelper.clamp(frame.percent, 0, 100)) : frame.message;
@@ -85,6 +104,10 @@ public final class LoadingScreens {
 
     // ---- 1.14 ----
 
+    /**
+     * 1.14.4's {@code WorldLoadProgressScreen.render}: the dirt background, the percentage 30 above the middle,
+     * and the 43 by 43 grid of 2 by 2 pixel cells centered 30 below it, with no spacing (so no border lines).
+     */
     static void drawGrid114(Minecraft mc, int width, int height, Frame frame) {
         drawDirt(width, height);
         String percent = MathHelper.clamp(frame.percent, 0, 100) + "%";
@@ -95,6 +118,7 @@ public final class LoadingScreens {
         WorldLoadingScreen.gridFrames++;
     }
 
+    /** 1.14.4's {@code WorldLoadProgressScreen.func_213466_a}: every cell of the grid, colored by status. */
     public static void drawGrid(int centerX, int centerY, int scale, int spacing) {
         int cell = scale + spacing;
         int side = SpawnProgress.GRID_RADIUS * 2 + 1;
@@ -129,6 +153,10 @@ public final class LoadingScreens {
 
     // ---- 1.16 ----
 
+    /**
+     * 1.16: while the save is read (before the server starts on the spawn area), a dirt screen with
+     * "Reading world data..." at y 70, as 1.16's {@code DirtMessageScreen}; then 1.14's grid.
+     */
     static void drawData116(Minecraft mc, int width, int height, Frame frame) {
         if (frame.preparingSpawn) {
             drawGrid114(mc, width, height, frame);
@@ -140,6 +168,7 @@ public final class LoadingScreens {
         WorldLoadingScreen.dataFrames++;
     }
 
+    /** The options background tinted to 64, 64, 64, as both 1.12.2's loading screen and later dirt screens draw it. */
     public static void drawDirt(int width, int height) {
         Tessellator tessellator = Tessellator.getInstance();
         BufferBuilder buffer = tessellator.getBuffer();

@@ -9,6 +9,13 @@ import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
 import org.objectweb.asm.tree.VarInsnNode;
 
+/**
+ * Patch P21 (docs/PATCHES.md): the backports' candles influence Quark's matrix enchanting. At the start of
+ * {@code vazkii.quark.oddities.tile.TileMatrixEnchanter.getEnchantPowerAt(World, BlockPos)}, a call to {@code
+ * compat.QuarkCandles.influence(this.influences, world, pos)}, which adds a dyed candle's influences the way Quark
+ * adds its own candle's. Quark only knows its own candle block (it compares the block by identity), and Backport
+ * Core hides that block beside the backports' candles, so without this the feature is lost.
+ */
 public final class QuarkCandlesTransformer implements IClassTransformer {
 
     static final String PATCH = "P21";

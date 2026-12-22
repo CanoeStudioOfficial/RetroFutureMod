@@ -1,5 +1,6 @@
 package com.canoestudio.retrofuturenetherupdate.structure;
 
+import com.canoestudio.retrofuturecore.structure.DecorationRegion;
 import com.canoestudio.retrofuturecore.structure.ModernProcessors;
 import com.canoestudio.retrofuturecore.structure.ModernTemplate;
 import com.canoestudio.retrofuturecore.structure.TemplateBlock;
@@ -25,12 +26,24 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Random;
 
+/**
+ * What 1.16.5's {@code RuinedPortalPiece.postProcess} does after the template: {@code spreadNetherrack},
+ * {@code addNetherrackDripColumnsBelowPortal}, then vines and leaves over the piece's box, in 1.16's order and drawing
+ * from 1.16's random: the start chunk's decoration seed with the ruined portal's feature index (5 in
+ * {@code SURFACE_STRUCTURES}), after the template's chest took its loot seed from it.
+ *
+ * <p>1.16 reads the world as it stands when the start chunk is decorated. Here that is worked out ahead, without
+ * loading a chunk: the terrain as it will generate (Core's {@link NetherHeights#forWorld}) under the portal's own blocks
+ * (the template run through the piece's processors), then each write the extras make. Each chunk writes its share.
+ */
 final class PortalExtras {
 
+    /** {@code GenerationStage.Decoration.SURFACE_STRUCTURES} and ruined portals' place in it (outposts, mansions, jungle temples, desert temples, igloos first). */
     static final int STEP = 4;
     static final int INDEX = 5;
 
     private static final float[] SPREAD = {1.0F, 1.0F, 1.0F, 1.0F, 1.0F, 1.0F, 1.0F, 0.9F, 0.9F, 0.8F, 0.7F, 0.6F, 0.4F, 0.2F};
+    /** {@code Direction.Plane.HORIZONTAL}'s order. */
     private static final EnumFacing[] HORIZONTAL = {EnumFacing.NORTH, EnumFacing.EAST, EnumFacing.SOUTH, EnumFacing.WEST};
 
     final Map<BlockPos, String> writes = new LinkedHashMap<BlockPos, String>();
@@ -45,6 +58,32 @@ final class PortalExtras {
     private final RuinedPortalPiece piece;
     private final Random random;
 
+    /** The chunk being decorated, where today's game builds the portal from; null where the world is worked out ahead. */
+    @Nullable
+    private DecorationRegion live;
+
+    private PortalExtras(World world, RuinedPortalPiece piece, Random random) {
+        this.piece = piece;
+        this.nether = piece.verticalPlacement == RuinedPortals.Placement.IN_NETHER;
+        this.terrain = null;
+        this.seaLevel = world.getSeaLevel();
+        this.random = random;
+    }
+
+    /**
+     * Today's {@code postProcess}, after the template is in: straight into the chunk being decorated and the ones beside
+     * it, from that chunk's own random. {@link #lootSeeds} has what the chests drew first.
+     */
+    static PortalExtras build(DecorationRegion region, RuinedPortalPiece piece, Random random) {
+        PortalExtras out = new PortalExtras(region, piece, random);
+        out.template();
+        out.overlay.clear();
+        out.overlayTop.clear();
+        out.live = region;
+        out.steps();
+        return out;
+    }
+
     private PortalExtras(World world, RuinedPortalPiece piece) {
         this.piece = piece;
         this.nether = piece.verticalPlacement == RuinedPortals.Placement.IN_NETHER;
@@ -54,6 +93,7 @@ final class PortalExtras {
         this.random = new Random(featureSeed(decorationSeed(world.getSeed(), at.getX() >> 4 << 4, at.getZ() >> 4 << 4), INDEX, STEP));
     }
 
+    /** 1.16's {@code WorldgenRandom.setDecorationSeed}. */
     static long decorationSeed(long worldSeed, int blockX, int blockZ) {
         Random r = new Random(worldSeed);
         long a = r.nextLong() | 1L;
@@ -61,6 +101,7 @@ final class PortalExtras {
         return (long) blockX * a + (long) blockZ * b ^ worldSeed;
     }
 
+    /** 1.16's {@code WorldgenRandom.setFeatureSeed}. */
     static long featureSeed(long decorationSeed, int index, int step) {
         return decorationSeed + (long) index + (long) (10000 * step);
     }
@@ -68,8 +109,14 @@ final class PortalExtras {
     static PortalExtras plan(World world, RuinedPortalPiece piece) {
         PortalExtras out = new PortalExtras(world, piece);
         out.template();
-        out.spreadNetherrack();
-        out.dripColumnsBelowPortal();
+        out.steps();
+        return out;
+    }
+
+    private void steps() {
+        RuinedPortalPiece piece = this.piece;
+        this.spreadNetherrack();
+        this.dripColumnsBelowPortal();
         if (piece.vines || piece.overgrown) {
             StructureBoundingBox b = piece.templateBox();
             for (int z = b.minZ; z <= b.maxZ; z++) {
@@ -77,16 +124,15 @@ final class PortalExtras {
                     for (int x = b.minX; x <= b.maxX; x++) {
                         BlockPos pos = new BlockPos(x, y, z);
                         if (piece.vines) {
-                            out.maybeAddVines(pos);
+                            this.maybeAddVines(pos);
                         }
                         if (piece.overgrown) {
-                            out.maybeAddLeavesAbove(pos);
+                            this.maybeAddLeavesAbove(pos);
                         }
                     }
                 }
             }
         }
-        return out;
     }
 
     // ---- the template, through the piece's processors
@@ -127,6 +173,7 @@ final class PortalExtras {
         }
     }
 
+    /** The piece's rule processor, the way 1.16's draws: one random per position, first matching rule wins. */
     private TemplateBlock rules(BlockPos pos, TemplateBlock block) {
         Random r = new Random(positionSeed(pos));
         if (block.is("minecraft:gold_block") && r.nextFloat() < 0.3F) {
@@ -149,6 +196,7 @@ final class PortalExtras {
         return block;
     }
 
+    /** {@code MathHelper.getSeed}: the processors' per-position random. */
     static long positionSeed(BlockPos pos) {
         long l = (long) (pos.getX() * 3129871) ^ (long) pos.getZ() * 116129781L ^ (long) pos.getY();
         l = l * l * 42317861L + l * 11L;
@@ -211,11 +259,15 @@ final class PortalExtras {
 
     private boolean canBeReplacedByNetherrackOrMagma(BlockPos pos) {
         Cell c = cell(pos);
-        return !c.is("minecraft:air") && !c.is("minecraft:obsidian") && !c.is("minecraft:chest")
+        return !c.is("minecraft:air") && !c.is("minecraft:obsidian") && !c.is("minecraft:chest") && !c.is("minecraft:bedrock") && !c.is("minecraft:mob_spawner")
                 && (this.piece.verticalPlacement == RuinedPortals.Placement.IN_NETHER || !c.is("minecraft:lava"));
     }
 
     private void placeNetherrackOrMagma(BlockPos pos) {
+        if (this.live != null && !canBeReplacedByNetherrackOrMagma(pos)) {
+            // Today's looks first and draws nothing; 1.16's drew and placed always.
+            return;
+        }
         if (!this.piece.cold && this.random.nextFloat() < 0.07F) {
             write(pos, "minecraft:magma_block");
         } else {
@@ -243,6 +295,13 @@ final class PortalExtras {
     // ---- the world as 1.16 would see it
 
     private void write(BlockPos pos, String state) {
+        if (this.live != null) {
+            IBlockState s = com.canoestudio.retrofuturecore.structure.ModernPalette.resolve(state).state;
+            if (s != null) {
+                this.live.place(pos, s, false);
+            }
+            return;
+        }
         this.writes.put(pos, state);
         set(pos, new Cell(state.indexOf('[') > 0 ? state.substring(0, state.indexOf('[')) : state, null));
     }
@@ -257,6 +316,11 @@ final class PortalExtras {
     }
 
     private Cell cell(BlockPos pos) {
+        if (this.live != null) {
+            IBlockState s = this.live.getBlockState(pos);
+            net.minecraft.block.Block b = s.getBlock();
+            return new Cell(b == Blocks.AIR ? this.live.caveAir(pos) ? "minecraft:cave_air" : "minecraft:air" : b == Blocks.FLOWING_LAVA ? "minecraft:lava" : String.valueOf(b.getRegistryName()), s);
+        }
         Cell c = this.overlay.get(pos);
         return c != null ? c : terrainCell(pos.getX(), pos.getY(), pos.getZ());
     }
@@ -281,8 +345,12 @@ final class PortalExtras {
         return Cell.PLANT;
     }
 
+    /** {@code getHeight(WORLD_SURFACE_WG, x, z)}, or {@code OCEAN_FLOOR_WG} for an ocean floor portal. */
     private int height(int x, int z) {
         boolean floor = this.piece.verticalPlacement == RuinedPortals.Placement.ON_OCEAN_FLOOR;
+        if (this.live != null) {
+            return this.live.ground(floor ? "OCEAN_FLOOR_WG" : "WORLD_SURFACE_WG", x, z);
+        }
         int top = this.terrain == null ? NetherHeights.UNKNOWN : floor ? this.terrain.floor(x, z) : this.terrain.height(x, z);
         if (top == NetherHeights.UNKNOWN) {
             top = this.seaLevel + 1;
@@ -298,6 +366,7 @@ final class PortalExtras {
         return 0;
     }
 
+    /** A block as the extras test it: its 1.16 name, and the 1.12.2 state where one is known. */
     private static final class Cell {
         static final Cell AIR = new Cell("minecraft:air", Blocks.AIR.getDefaultState());
         static final Cell LAVA = new Cell("minecraft:lava", Blocks.LAVA.getDefaultState());
@@ -340,6 +409,7 @@ final class PortalExtras {
             return com.canoestudio.retrofuturecore.structure.ModernPalette.resolve(this.name).state;
         }
 
+        /** {@code Block.isFaceFull(state.getCollisionShape(...), direction)}. */
         boolean fullFace(EnumFacing direction) {
             IBlockState s = state();
             if (s == null) {
@@ -353,6 +423,7 @@ final class PortalExtras {
         }
     }
 
+    /** A world of air, for asking a lone block about its faces. */
     private static final IBlockAccess EMPTY = new IBlockAccess() {
         @Nullable
         @Override

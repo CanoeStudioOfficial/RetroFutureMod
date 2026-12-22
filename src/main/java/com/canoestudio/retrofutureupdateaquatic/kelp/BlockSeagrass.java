@@ -28,6 +28,23 @@ import net.minecraft.world.World;
 import javax.annotation.Nullable;
 import java.util.Random;
 
+/**
+ * Seagrass and tall seagrass, from 1.14.4's SeaGrassBlock and TallSeaGrassBlock.
+ *
+ * <ul>
+ *   <li>Placed only into full water (a source, or falling water, which becomes a source) on a block with a
+ *       solid top, not magma. Always waterlogged ({@link Need#REQUIRED}): drained, it goes, with no drop; an
+ *       empty bucket takes nothing from it.</li>
+ *   <li>Replaceable, like grass: placing a block into it takes its place.</li>
+ *   <li>Drops nothing unless cut with shears: one seagrass, or two from tall seagrass.</li>
+ *   <li>Bone meal turns seagrass into tall seagrass when the water above is a still source.</li>
+ *   <li>Tall seagrass is two blocks, {@link #HALF} lower and upper; either half going takes the other.</li>
+ * </ul>
+ *
+ * <p>Shears are handled in {@link #harvestBlock}, not through Forge's {@code IShearable}: Forge's shears
+ * set an {@code IShearable} block to air directly, which takes its water with it, and seagrass has to leave
+ * its water.
+ */
 public class BlockSeagrass extends BlockUnderwater implements IGrowable {
 
     public enum Half implements IStringSerializable {
@@ -44,8 +61,10 @@ public class BlockSeagrass extends BlockUnderwater implements IGrowable {
     private static final AxisAlignedBB SHORT_BOX = new AxisAlignedBB(2 / 16.0, 0, 2 / 16.0, 14 / 16.0, 12 / 16.0, 14 / 16.0);
     private static final AxisAlignedBB TALL_BOX = new AxisAlignedBB(2 / 16.0, 0, 2 / 16.0, 14 / 16.0, 1, 14 / 16.0);
 
+    /** True for {@code tall_seagrass}. */
     public final boolean tall;
 
+    /** The short seagrass, for the tall one's drops and bone meal; set by {@link KelpContent}. */
     BlockSeagrass shortForm;
     BlockSeagrass tallForm;
 
@@ -78,6 +97,7 @@ public class BlockSeagrass extends BlockUnderwater implements IGrowable {
         return this.tall && state.getValue(HALF) == Half.UPPER ? 1 : 0;
     }
 
+    /** Like grass: placing a block here takes its place. */
     @Override
     public boolean isReplaceable(IBlockAccess world, BlockPos pos) {
         return true;
@@ -87,11 +107,13 @@ public class BlockSeagrass extends BlockUnderwater implements IGrowable {
     // Where it can be
     // ------------------------------------------------------------------------------------------
 
+    /** @return true if the block below has a solid top and is not magma */
     static boolean solidGround(IBlockAccess world, BlockPos ground) {
         IBlockState state = world.getBlockState(ground);
         return state.getBlock() != Blocks.MAGMA && state.getBlockFaceShape(world, ground, EnumFacing.UP) == BlockFaceShape.SOLID;
     }
 
+    /** @return true if this state may stay where it is */
     public boolean canStay(World world, BlockPos pos, IBlockState state) {
         if (this.tall && state.getValue(HALF) == Half.UPPER) {
             IBlockState below = world.getBlockState(pos.down());
@@ -117,6 +139,7 @@ public class BlockSeagrass extends BlockUnderwater implements IGrowable {
         return !this.tall || fullWater(world, pos.up());
     }
 
+    /** Tall seagrass placed by hand or by a command gets its upper half too. */
     @Override
     public void onBlockPlacedBy(World world, BlockPos pos, IBlockState state, net.minecraft.entity.EntityLivingBase placer, ItemStack stack) {
         if (this.tall) {
@@ -156,6 +179,7 @@ public class BlockSeagrass extends BlockUnderwater implements IGrowable {
         growTall(world, pos);
     }
 
+    /** Short seagrass to tall, if the water above is a still source. @return true if it grew */
     boolean growTall(World world, BlockPos pos) {
         if (this.tall || this.tallForm == null || !BlockKelp.isVanillaWaterSource(world, pos.up())) {
             return false;

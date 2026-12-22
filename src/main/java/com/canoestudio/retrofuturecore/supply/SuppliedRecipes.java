@@ -1,9 +1,17 @@
 package com.canoestudio.retrofuturecore.supply;
 
 import com.canoestudio.retrofuturecore.RetroFutureCore;
+import com.canoestudio.retrofuturecore.datapack.PackFormat;
+import com.canoestudio.retrofuturecore.recipe.PackRecipes;
 import com.canoestudio.retrofuturecore.recipe.RecipeUnlocks;
+import com.canoestudio.retrofuturecore.tag.ItemTag;
 import com.canoestudio.retrofuturecore.settings.Family;
 import com.canoestudio.retrofuturecore.structure.ModernItems;
+
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonPrimitive;
 
 import net.minecraft.block.Block;
 import net.minecraft.entity.player.EntityPlayer;
@@ -15,10 +23,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.crafting.FurnaceRecipes;
 import net.minecraft.item.crafting.IRecipe;
 import net.minecraft.item.crafting.Ingredient;
-import net.minecraft.util.NonNullList;
 import net.minecraft.util.ResourceLocation;
-import net.minecraftforge.common.crafting.CompoundIngredient;
-import net.minecraftforge.common.crafting.CraftingHelper;
 import net.minecraftforge.event.RegistryEvent;
 import net.minecraftforge.fml.common.Loader;
 import net.minecraftforge.fml.common.Mod;
@@ -27,9 +32,6 @@ import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.common.registry.ForgeRegistries;
 import net.minecraftforge.fml.common.registry.GameRegistry;
 import net.minecraftforge.oredict.OreDictionary;
-import net.minecraftforge.oredict.OreIngredient;
-import net.minecraftforge.oredict.ShapedOreRecipe;
-import net.minecraftforge.oredict.ShapelessOreRecipe;
 
 import javax.annotation.Nullable;
 import java.io.BufferedReader;
@@ -48,11 +50,34 @@ import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
 
+/**
+ * Vanilla's recipes for Core's supplied blocks ({@link SuppliedBlocks}): {@code assets/retrofuturecore/supplied/recipes.txt},
+ * today's crafting and smelting recipes of every table row, written by {@code tools/supplied-blocks/recipes.py}.
+ *
+ * <p>A recipe is added only for a copy Core registered in this game (a row whose owner is installed has the owner's
+ * block and the owner's recipe; one whose owner has the feature switched off gets none), and only when every
+ * ingredient is in the game. An ingredient is today's item name,
+ * resolved as:
+ * <ol>
+ * <li>another supplied row: Core's copy, or its owner's block when the owner has it;</li>
+ * <li>{@link ModernItems}: 1.12.2's item, renamed or not;</li>
+ * <li>a family mod's item of the same name ({@code retrofuturelushcave:copper_ingot});</li>
+ * <li>a tag: every item of it that resolves, and the ore name 1.12.2 mods use for it ({@code planks} is
+ * {@code plankWood}).</li>
+ * </ol>
+ * A recipe whose grid another recipe already takes (1.12.2's trapdoor takes any six planks) is left out: it would
+ * never be the one crafted. Copies with none of their recipes stay decorative. Since 1.9.0 each row is built as
+ * today's recipe JSON by the data pack reader ({@link PackRecipes}), with this table's names. Village &amp; Pillage Backport's
+ * stonecutter derives its cuts from crafting recipes, so it cuts the stairs, slabs and walls these give.
+ *
+ * @since 1.5.1
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureCore.MOD_ID)
 public final class SuppliedRecipes {
 
     private static final String TABLE = "/assets/retrofuturecore/supplied/recipes.txt";
 
+    /** Today's tags and the ore names 1.12.2 mods register the same things under. */
     private static final Map<String, String> ORE_NAMES = new HashMap<String, String>();
 
     static {
@@ -61,7 +86,9 @@ public final class SuppliedRecipes {
         ORE_NAMES.put("wooden_slabs", "slabWood");
     }
 
+    /** Added this game: recipe name to the copy it makes. For the self-tests. */
     private static final Map<String, String> ADDED = new LinkedHashMap<String, String>();
+    /** Today's ids an ingredient named that nothing in this game gives, and how many recipes wanted each. */
     private static final Map<String, Integer> MISSING = new TreeMap<String, Integer>();
 
     public static volatile int added;
@@ -71,26 +98,70 @@ public final class SuppliedRecipes {
     private SuppliedRecipes() {
     }
 
+    /** @return the recipes added this game, recipe name to the copy's path */
     public static synchronized Map<String, String> added() {
         return Collections.unmodifiableMap(new LinkedHashMap<String, String>(ADDED));
     }
 
+    /** @return today's ids that kept a recipe out, with how many recipes each kept out */
     public static synchronized Map<String, Integer> missing() {
         return Collections.unmodifiableMap(new TreeMap<String, Integer>(MISSING));
     }
 
+    /** Late, so every other mod's recipes are in when Core checks a grid is free. */
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static synchronized void registerRecipes(RegistryEvent.Register<IRecipe> event) {
         Map<String, Block> copies = SuppliedBlocks.blocks();
         if (copies.isEmpty()) {
             return;
         }
-        long start = System.nanoTime();
         ADDED.clear();
         MISSING.clear();
+        make(copies, new Sink() {
+            @Override
+            public void craft(ResourceLocation id, IRecipe recipe, JsonObject json) {
+                recipe.setRegistryName(id);
+                event.getRegistry().register(recipe);
+            }
+
+            @Override
+            public void smelt(ItemStack in, ItemStack out, float xp) {
+                GameRegistry.addSmelting(in, out, xp);
+            }
+        });
+    }
+
+    /** Where {@link #make} puts what it makes. Since 1.9.0. */
+    public interface Sink {
+        void craft(ResourceLocation id, IRecipe recipe, JsonObject json);
+
+        void smelt(ItemStack in, ItemStack out, float xp);
+    }
+
+    /** The recipes of the open world's own copies ({@link SuppliedBlocks#forWorld}). Since 1.9.0. */
+    public static synchronized void makeForWorld(Sink sink) {
+        Map<String, Block> copies = SuppliedBlocks.blocks();
+        copies = new LinkedHashMap<String, Block>(copies);
+        copies.keySet().retainAll(SuppliedBlocks.forWorld());
+        if (!copies.isEmpty()) {
+            make(copies, sink);
+        }
+    }
+
+    /** A client's copy of a world's recipe ({@link Sink#craft}'s JSON), or null. Since 1.9.0. */
+    @Nullable
+    public static IRecipe read(JsonObject json) {
+        Map<String, Set<String>> tags = new HashMap<String, Set<String>>();
+        read(tags, new ArrayList<String[]>());
+        return PackRecipes.crafting(json, null, new TableNames(tags));
+    }
+
+    private static void make(Map<String, Block> copies, Sink sink) {
+        long start = System.nanoTime();
         Map<String, Set<String>> tags = new HashMap<String, Set<String>>();
         List<String[]> recipes = new ArrayList<String[]>();
         read(tags, recipes);
+        PackRecipes.Resolver names = new TableNames(tags);
 
         Set<String> crafted = new LinkedHashSet<String>();
         Set<String> wanted = new LinkedHashSet<String>();
@@ -101,7 +172,7 @@ public final class SuppliedRecipes {
         for (String[] r : recipes) {
             String result = r[2];
             Block copy = copies.get(result);
-            if (copy == null || SuppliedBlocks.row(copy) == null) {
+            if (copy == null || SuppliedBlocks.row(copy) == null || SuppliedBlocks.switchedOff(SuppliedBlocks.row(copy))) {
                 continue;
             }
             wanted.add(result);
@@ -112,9 +183,11 @@ public final class SuppliedRecipes {
             ItemStack out = new ItemStack(item, Integer.parseInt(r[3]));
             Set<String> missing = new LinkedHashSet<String>();
             try {
+                JsonObject json = json(r);
                 if ("smelting".equals(r[0])) {
-                    Ingredient in = ingredient(r[5], tags, missing);
-                    if (!missing.isEmpty()) {
+                    Ingredient in = PackRecipes.ingredient(json.get("ingredient"), null, names);
+                    if (in == null || in.getMatchingStacks().length == 0) {
+                        missing.add(r[5]);
                         miss(missing);
                         continue;
                     }
@@ -126,12 +199,13 @@ public final class SuppliedRecipes {
                         continue;
                     }
                     for (ItemStack s : in.getMatchingStacks()) {
-                        GameRegistry.addSmelting(s.copy(), out, Float.parseFloat(r[4]));
+                        sink.smelt(s.copy(), out, Float.parseFloat(r[4]));
                     }
                     smelted++;
                 } else {
-                    IRecipe recipe = "shaped".equals(r[0]) ? shaped(r, out, tags, missing) : shapeless(r, out, tags, missing);
+                    IRecipe recipe = PackRecipes.crafting(json, null, names);
                     if (recipe == null) {
+                        missing(r, json, names, missing);
                         miss(missing);
                         continue;
                     }
@@ -141,8 +215,7 @@ public final class SuppliedRecipes {
                         takenNames.add(r[1]);
                         continue;
                     }
-                    recipe.setRegistryName(new ResourceLocation(RetroFutureCore.MOD_ID, "supplied/" + r[1]));
-                    event.getRegistry().register(recipe);
+                    sink.craft(new ResourceLocation(RetroFutureCore.MOD_ID, "supplied/" + r[1]), recipe, json);
                 }
                 ADDED.put(r[1], result);
                 crafted.add(result);
@@ -182,94 +255,121 @@ public final class SuppliedRecipes {
         }
     }
 
-    @Nullable
-    private static IRecipe shaped(String[] r, ItemStack out, Map<String, Set<String>> tags, Set<String> missing) {
-        String[] rows = r[5].split("\\|");
-        Map<Character, Ingredient> keys = new HashMap<Character, Ingredient>();
-        for (int i = 6; i < r.length; i++) {
-            keys.put(r[i].charAt(0), ingredient(r[i].substring(2), tags, missing));
+    /**
+     * A table row as today's recipe JSON, built by the data pack reader ({@link PackRecipes#crafting}) with this
+     * table's names. Since 1.9.0.
+     */
+    static JsonObject json(String[] r) {
+        JsonObject json = new JsonObject();
+        if (!"-".equals(r[4])) {
+            json.addProperty("group", r[4]);
         }
-        if (!missing.isEmpty()) {
-            return null;
-        }
-        CraftingHelper.ShapedPrimer primer = new CraftingHelper.ShapedPrimer();
-        primer.width = rows[0].length();
-        primer.height = rows.length;
-        primer.mirrored = true;
-        primer.input = NonNullList.withSize(primer.width * primer.height, Ingredient.EMPTY);
-        for (int y = 0; y < rows.length; y++) {
-            for (int x = 0; x < primer.width; x++) {
-                char c = rows[y].charAt(x);
-                if (c != '_') {
-                    primer.input.set(y * primer.width + x, keys.get(c));
-                }
+        JsonObject result = new JsonObject();
+        result.addProperty("id", "minecraft:" + r[2]);
+        result.addProperty("count", Integer.parseInt(r[3]));
+        json.add("result", result);
+        if ("smelting".equals(r[0])) {
+            json.addProperty("type", "minecraft:smelting");
+            json.add("ingredient", cell(r[5]));
+            json.addProperty("experience", Float.parseFloat(r[4]));
+            json.remove("group");
+        } else if ("shaped".equals(r[0])) {
+            json.addProperty("type", "minecraft:crafting_shaped");
+            JsonArray pattern = new JsonArray();
+            for (String row : r[5].split("\\|")) {
+                pattern.add(row.replace('_', ' '));
             }
+            json.add("pattern", pattern);
+            JsonObject key = new JsonObject();
+            for (int i = 6; i < r.length; i++) {
+                key.add(r[i].substring(0, 1), cell(r[i].substring(2)));
+            }
+            json.add("key", key);
+        } else {
+            json.addProperty("type", "minecraft:crafting_shapeless");
+            JsonArray in = new JsonArray();
+            for (int i = 5; i < r.length; i++) {
+                in.add(cell(r[i]));
+            }
+            json.add("ingredients", in);
         }
-        return new ShapedOreRecipe(group(r[4]), out, primer);
+        return json;
     }
 
-    @Nullable
-    private static IRecipe shapeless(String[] r, ItemStack out, Map<String, Set<String>> tags, Set<String> missing) {
-        NonNullList<Ingredient> in = NonNullList.create();
-        for (int i = 5; i < r.length; i++) {
-            in.add(ingredient(r[i], tags, missing));
+    /** One cell ({@code a,b,#tag}) as today's ingredient: an id, a {@code #tag}, or a list of them. */
+    private static JsonElement cell(String spec) {
+        String[] parts = spec.split(",");
+        if (parts.length == 1) {
+            return new JsonPrimitive(name(parts[0]));
         }
-        return missing.isEmpty() ? new ShapelessOreRecipe(group(r[4]), in, out) : null;
+        JsonArray list = new JsonArray();
+        for (String part : parts) {
+            list.add(name(part));
+        }
+        return list;
     }
 
-    @Nullable
-    private static ResourceLocation group(String group) {
-        return "-".equals(group) ? null : new ResourceLocation(RetroFutureCore.MOD_ID, group);
+    private static String name(String part) {
+        return part.startsWith("#") ? "#minecraft:" + part.substring(1) : "minecraft:" + part;
     }
 
-    // ---- ingredients
+    /** This table's names: {@link #stack}, and its own tags with the ore names 1.12.2 mods use for them. */
+    private static final class TableNames implements PackRecipes.Resolver {
+        private final Map<String, Set<String>> tags;
 
-    private static Ingredient ingredient(String spec, Map<String, Set<String>> tags, Set<String> missing) {
-        List<ItemStack> stacks = new ArrayList<ItemStack>();
-        String ore = null;
-        for (String part : spec.split(",")) {
-            if (part.startsWith("#")) {
-                String tag = part.substring(1);
-                Set<String> items = tags.get(tag);
-                if (items != null) {
-                    for (String id : items) {
-                        ItemStack s = stack(id);
-                        if (!s.isEmpty()) {
-                            stacks.add(s);
-                        }
+        TableNames(Map<String, Set<String>> tags) {
+            this.tags = tags;
+        }
+
+        @Override
+        public ItemStack item(String id, @Nullable PackFormat format) {
+            return stack(id.substring(id.indexOf(':') + 1));
+        }
+
+        @Override
+        public void tag(String tag, List<ItemStack> items, List<ItemTag> itemTags, List<String> ores) {
+            String path = tag.substring(tag.indexOf(':') + 1);
+            Set<String> members = this.tags.get(path);
+            if (members != null) {
+                for (String id : members) {
+                    ItemStack s = stack(id);
+                    if (!s.isEmpty()) {
+                        items.add(s);
                     }
                 }
-                String name = ORE_NAMES.get(tag);
-                if (name != null && !OreDictionary.getOres(name, false).isEmpty()) {
-                    ore = name;
-                }
-            } else {
-                ItemStack s = stack(part);
-                if (!s.isEmpty()) {
-                    stacks.add(s);
-                }
+            }
+            String ore = ORE_NAMES.get(path);
+            if (ore != null && !OreDictionary.getOres(ore, false).isEmpty()) {
+                ores.add(ore);
             }
         }
-        if (stacks.isEmpty() && ore == null) {
-            missing.add(spec);
-            return Ingredient.EMPTY;
-        }
-        Ingredient items = Ingredient.fromStacks(stacks.toArray(new ItemStack[0]));
-        if (ore == null) {
-            return items;
-        }
-        if (stacks.isEmpty()) {
-            return new OreIngredient(ore);
-        }
-        return new Compound(Arrays.asList(new OreIngredient(ore), items));
-    }
 
-    private static final class Compound extends CompoundIngredient {
-        Compound(List<Ingredient> children) {
-            super(children);
+        @Override
+        public boolean oresFirst() {
+            return true;
         }
     }
 
+    /** Adds to {@code missing} each cell of the row that names nothing in this game. */
+    private static void missing(String[] r, JsonObject json, PackRecipes.Resolver names, Set<String> missing) {
+        List<String> cells = new ArrayList<String>();
+        if ("shaped".equals(r[0])) {
+            for (int i = 6; i < r.length; i++) {
+                cells.add(r[i].substring(2));
+            }
+        } else {
+            for (int i = 5; i < r.length; i++) {
+                cells.add(r[i]);
+            }
+        }
+        for (String c : cells) {
+            if (PackRecipes.ingredient(cell(c), null, names) == null) {
+                missing.add(c);
+            }
+        }
+    }
+
+    /** @return this game's stack for today's item id (no namespace), or EMPTY */
     static ItemStack stack(String id) {
         if (com.canoestudio.retrofuturecore.shared.SharedBlocks.registers(id)) {
             // Core's own real block (shared/SharedBlocks), never a supplied copy.
@@ -325,6 +425,7 @@ public final class SuppliedRecipes {
         }
     }
 
+    /** @return true when a recipe already in the registry matches this one's grid, filled with each cell's first item */
     private static boolean takenBy(IRecipe mine, @Nullable String[] pattern) {
         InventoryCrafting grid = new InventoryCrafting(new Bench(), 3, 3);
         List<Ingredient> in = mine.getIngredients();

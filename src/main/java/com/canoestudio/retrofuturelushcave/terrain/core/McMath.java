@@ -1,5 +1,6 @@
 package com.canoestudio.retrofuturelushcave.terrain.core;
 
+/** The parts of 1.18.2's Mth the carvers and features use, bit for bit (sin and cos from its 65,536-entry table). */
 public final class McMath {
     private McMath() {
     }
@@ -20,22 +21,27 @@ public final class McMath {
         return SIN[(int) (v * 10430.378F + 16384.0F) & 65535];
     }
 
+    /** 1.21.11's Mth.sin(double): the same table, indexed from the double with a double factor. */
     public static float sin121(double v) {
         return SIN[(int) ((long) (v * 10430.378350470453D) & 65535L)];
     }
 
+    /** 1.21.11's Mth.cos(double). */
     public static float cos121(double v) {
         return SIN[(int) ((long) (v * 10430.378350470453D + 16384.0D) & 65535L)];
     }
 
+    /** Mth.sin of a float by the feature rules: 1.21 has only Mth.sin(double), which a float widens to. */
     static float sin(int rules, float v) {
         return rules >= Rules.V121 ? sin121(v) : sin(v);
     }
 
+    /** Mth.cos of a float by the feature rules. */
     static float cos(int rules, float v) {
         return rules >= Rules.V121 ? cos121(v) : cos(v);
     }
 
+    /** A hash of the table, to compare with vanilla's (the oracle writes the same hash of Mth.SIN). */
     public static long sinTableHash() {
         long h = 1L;
         for (float f : SIN) {
@@ -90,6 +96,7 @@ public final class McMath {
         return clampedLerp(toA, toB, (v - fromA) / (fromB - fromA));
     }
 
+    /** Mth.clamp(float). */
     public static float clamp(float v, float min, float max) {
         if (v < min) {
             return min;
@@ -97,6 +104,7 @@ public final class McMath {
         return v > max ? max : v;
     }
 
+    /** Mth.clampedLerp(float). */
     public static float clampedLerp(float a, float b, float t) {
         if (t < 0.0F) {
             return a;
@@ -104,10 +112,12 @@ public final class McMath {
         return t > 1.0F ? b : lerp(t, a, b);
     }
 
+    /** Mth.clampedMap(float). */
     public static float clampedMap(float v, float fromA, float fromB, float toA, float toB) {
         return clampedLerp(toA, toB, (v - fromA) / (fromB - fromA));
     }
 
+    /** Mth.sqrt(float). */
     public static float sqrt(float v) {
         return (float) Math.sqrt((double) v);
     }

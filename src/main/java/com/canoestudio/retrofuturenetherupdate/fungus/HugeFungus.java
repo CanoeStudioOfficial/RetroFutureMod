@@ -10,11 +10,28 @@ import net.minecraft.world.World;
 
 import java.util.Random;
 
+/**
+ * Huge crimson and warped fungi: 1.16.5's {@code HugeFungusFeature}, step for step.
+ *
+ * <p>A stem 4-13 tall (doubled one time in twelve), a hat of wart blocks with shroomlights in it, and for
+ * crimson, weeping vines hanging from the hat. "Planted" fungi (grown with bone meal) push through plants
+ * and break what is in the way; generated ones (stream V's forests) can be thick (3x3 stems, 6%) and never
+ * grow past the top of the world.
+ */
 public final class HugeFungus {
 
     private HugeFungus() {
     }
 
+    /**
+     * A huge fungus here: Dynamic Trees' where Dynamic Trees - Backport grows it (through Backport Core's
+     * {@code DynamicTrees.grow}: {@code dtbackport:crimson}, {@code dtbackport:warped}), otherwise the static one.
+     * Dynamic Trees - Backport draws from {@code rand} exactly as {@link #place} would and refuses only before its first
+     * draw, so a forest holds the same fungi in the same places either way. A planted (bone-mealed) fungus grows with
+     * the world's own random, which is how Dynamic Trees - Backport tells it from a generated one.
+     *
+     * @return true if a fungus was grown; the base below pos must be the wood's nylium
+     */
     public static boolean grow(World world, Random rand, BlockPos pos, NetherWood wood, boolean planted) {
         if (onNylium(world, pos.down(), wood)
                 && com.canoestudio.retrofuturecore.compat.DynamicTrees.grow(world, pos, rand, "dtbackport:" + wood.name)) {
@@ -23,6 +40,11 @@ public final class HugeFungus {
         return place(world, rand, pos, wood, planted);
     }
 
+    /**
+     * The wood's nylium, or a block standing in for it: Dynamic Trees - Backport's rooty nylium under a dynamic fungus
+     * (its pick block is the nylium). A forest's placement can pick a fungus's own spot again, and vanilla then grows a
+     * second fungus over the first, its nylium still there; so must the dynamic one.
+     */
     private static boolean onNylium(World world, BlockPos base, NetherWood wood) {
         IBlockState s = world.getBlockState(base);
         Block nylium = FungusContent.nylium(wood);
@@ -39,6 +61,7 @@ public final class HugeFungus {
         }
     }
 
+    /** The static fungus. @return true if a fungus was grown; the base below pos must be the wood's nylium */
     public static boolean place(World world, Random rand, BlockPos pos, NetherWood wood, boolean planted) {
         IBlockState stem = FungusContent.stem(wood).getDefaultState();
         IBlockState hat = wood == NetherWood.CRIMSON ? Blocks.NETHER_WART_BLOCK.getDefaultState() : FungusContent.warpedWartBlock.getDefaultState();

@@ -17,6 +17,10 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
+/**
+ * Places both halves of a straw bed, foot where the player clicks and head beyond it, as 26.3's bed items do: on
+ * any face, with nothing needed underneath (a 26.x bed floats). Stacks to 16.
+ */
 public class ItemStrawBed extends ItemBlock {
 
     ItemStrawBed(BlockStrawBed block) {

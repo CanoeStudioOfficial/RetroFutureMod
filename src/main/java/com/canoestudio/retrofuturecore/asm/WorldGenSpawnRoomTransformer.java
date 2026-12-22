@@ -10,6 +10,16 @@ import org.objectweb.asm.tree.VarInsnNode;
 
 import java.util.List;
 
+/**
+ * Patch P124 (docs/PATCHES.md): 1.13's room check for mobs placed at chunk generation.
+ *
+ * <p>{@code WorldEntitySpawner.performWorldGenSpawning} asks only that the two blocks at the spot are empty, then places
+ * the mob in the middle of that block. A horse is 1.4 blocks wide, so it overlapped the blocks beside the spot: a hill
+ * step or a tree trunk at head height and it suffocated. Current Java's {@code spawnMobsForChunkGeneration} also asks
+ * {@code noCollision} for the mob's box, and a spot that fails moves on like one that fails the block check. So the one
+ * {@code canCreatureTypeSpawnAtLocation} call becomes {@code GroundSpawnHooks.worldGenSpot}, with the spawn list entry
+ * loaded as a fourth argument (the local {@code SpawnListEntry.newInstance} is called on).
+ */
 public final class WorldGenSpawnRoomTransformer implements IClassTransformer {
 
     static final String PATCH = "P124";
@@ -56,6 +66,7 @@ public final class WorldGenSpawnRoomTransformer implements IClassTransformer {
         return Asm.write(node);
     }
 
+    /** @return this instruction or the nearest real one before it (not a label, line number or frame) */
     private static AbstractInsnNode real(AbstractInsnNode insn) {
         while (insn != null && insn.getOpcode() < 0) {
             insn = insn.getPrevious();

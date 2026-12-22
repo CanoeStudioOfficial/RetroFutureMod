@@ -11,6 +11,7 @@ import net.minecraftforge.fml.common.gameevent.TickEvent;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
+/** The client side of the presentation module: Core's pre-init calls {@link #init()} on a client only. */
 @SideOnly(Side.CLIENT)
 public final class PresentationClient {
 
@@ -36,10 +37,10 @@ public final class PresentationClient {
         MinecraftForge.EVENT_BUS.register(new MessageScreens());
         MinecraftForge.EVENT_BUS.register(new Credits());
         MinecraftForge.EVENT_BUS.register(new SystemToasts());
-        MinecraftForge.EVENT_BUS.register(new DarkTitleBar());
         MinecraftForge.EVENT_BUS.register(new DropSwing());
         MinecraftForge.EVENT_BUS.register(new BorderlessFullscreen.Events());
         MinecraftForge.EVENT_BUS.register(new CreativeOrder());
+        MinecraftForge.EVENT_BUS.register(new com.canoestudio.retrofuturecore.creative.client.SearchTab());
         MinecraftForge.EVENT_BUS.register(new DebugText.Events());
         MinecraftForge.EVENT_BUS.register(new GameMusic.Events());
         MinecraftForge.EVENT_BUS.register(new MusicClient());
@@ -54,6 +55,8 @@ public final class PresentationClient {
         MinecraftForge.EVENT_BUS.register(new WorldBackups());
         MinecraftForge.EVENT_BUS.register(new com.canoestudio.retrofuturecore.gamerules.client.GameRulesClient());
         MinecraftForge.EVENT_BUS.register(new CreateWorldTabs());
+        MinecraftForge.EVENT_BUS.register(new com.canoestudio.retrofuturecore.datapack.client.NewWorldPacksClient());
+        MinecraftForge.EVENT_BUS.register(new com.canoestudio.retrofuturecore.worldgen.pack.host.client.PresetsClient());
         MinecraftForge.EVENT_BUS.register(new com.canoestudio.retrofuturecore.settings.client.CreateWorldBiomeWeights());
         com.canoestudio.retrofuturecore.compat.client.OtgReplacedBiomeColors.init();
         com.canoestudio.retrofuturecore.compat.client.OtgWorldTypeChoice.init();
@@ -63,6 +66,7 @@ public final class PresentationClient {
         MinecraftForge.EVENT_BUS.register(new SoundDistances.Events());
         MinecraftForge.EVENT_BUS.register(new com.canoestudio.retrofuturecore.render.client.ImprovedTransparency());
         MinecraftForge.EVENT_BUS.register(new CopyClick());
+        com.canoestudio.retrofuturecore.datapack.client.PackResourcesClient.register();
         MinecraftForge.EVENT_BUS.register(new MenuBackground.Events());
         MinecraftForge.EVENT_BUS.register(new HeaderFooterLayout.Events());
         MinecraftForge.EVENT_BUS.register(new CreditsAndAttributionScreen.Events());
@@ -78,12 +82,12 @@ public final class PresentationClient {
         MinecraftForge.EVENT_BUS.register(new RecipeBookLook.Events());
         DebugScreen.init();
         RenderOptions.init();
-        // Celeritas's own Video Settings gets a RetroFutureCore page; by name, as a build without its jar leaves the class out.
+        // Celeritas's own Video Settings gets a Backport Core page; by name, as a build without its jar leaves the class out.
         if (net.minecraftforge.fml.common.Loader.isModLoaded("celeritas")) {
             try {
                 Class.forName("com.canoestudio.retrofuturecore.compat.client.CeleritasVideoPage").getMethod("register").invoke(null);
             } catch (ReflectiveOperationException | LinkageError e) {
-                com.canoestudio.retrofuturecore.RetroFutureCore.LOGGER.warn("Celeritas: no RetroFutureCore video page: {}", e.toString());
+                com.canoestudio.retrofuturecore.RetroFutureCore.LOGGER.warn("Celeritas: no Backport Core video page: {}", e.toString());
             }
         }
         com.canoestudio.retrofuturecore.presentation.Presentation.EXCLUSIVE_FULLSCREEN.onChange(on -> BorderlessFullscreen.optionChanged(Minecraft.getMinecraft()));
@@ -92,9 +96,11 @@ public final class PresentationClient {
         net.minecraftforge.client.ClientCommandHandler.instance.registerCommand(new PanoramaCapture.Command());
     }
 
+    /** From Core's load-complete event: the backports' vanilla text and assets take effect. */
     public static void loadComplete() {
         Minecraft mc = Minecraft.getMinecraft();
         VanillaAssetPack.afterLoading(mc);
+        com.canoestudio.retrofuturecore.sound.client.SoundLevels.refresh();
         com.canoestudio.retrofuturecore.client.ModernTextures.afterLoading(mc);
         if (HighContrastPack.active()) {
             HighContrastPack.reloadTextures();
@@ -103,6 +109,10 @@ public final class PresentationClient {
         StartupScreen.INSTANCE.onResourceManagerReload(mc.getResourceManager());
     }
 
+    /**
+     * From Core's init: the startup screen listens for the end of every resource load from here on (F3+T, the
+     * resource packs screen).
+     */
     public static void initLate() {
         net.minecraft.client.resources.IResourceManager rm = Minecraft.getMinecraft().getResourceManager();
         if (rm instanceof net.minecraft.client.resources.IReloadableResourceManager) {
@@ -120,8 +130,10 @@ public final class PresentationClient {
         VideoOptions.applyForced(Minecraft.getMinecraft());
         SoundChannels.initLate(Minecraft.getMinecraft());
         SoundDistances.register(Minecraft.getMinecraft());
+        com.canoestudio.retrofuturecore.sound.client.SoundLevels.register(Minecraft.getMinecraft());
     }
 
+    /** Forge event handlers; public for the event bus. */
     public static final class Events {
 
         @SubscribeEvent

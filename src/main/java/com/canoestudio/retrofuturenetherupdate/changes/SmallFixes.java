@@ -28,6 +28,10 @@ import org.apache.commons.lang3.StringUtils;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 
+/**
+ * 1.16's small fixes to 1.12.2 things that events reach: Levitation and the elytra, sneaking and mounting,
+ * throwables and plants, blackstone on the anvil, and mushrooms on maps.
+ */
 public final class SmallFixes {
 
     private static final Field MAP_COLOR = ReflectionHelper.findField(Block.class, "blockMapColor", "field_181083_K");
@@ -37,6 +41,7 @@ public final class SmallFixes {
         return ModConfig.changes.enabled;
     }
 
+    /** From init. */
     static void init() {
         if (ModConfig.changes.mushroomMapColors) {
             mushroomMapColors();
@@ -45,6 +50,7 @@ public final class SmallFixes {
 
     // Mushrooms on maps --------------------------------------------------------------------------------------------
 
+    /** 20w07a: 1.16.5's mushrooms are {@code COLOR_BROWN} and {@code COLOR_RED}, not the plant green. */
     static void mushroomMapColors() {
         try {
             MAP_COLOR.set(Blocks.BROWN_MUSHROOM, MapColor.BROWN);
@@ -56,6 +62,7 @@ public final class SmallFixes {
 
     // Levitation and the elytra ------------------------------------------------------------------------------------
 
+    /** 20w19a: 1.16.5's {@code updateFallFlying} stops gliding under Levitation, and gliding cannot start. */
     @SubscribeEvent
     public void levitation(LivingEvent.LivingUpdateEvent event) {
         if (!(event.getEntityLiving() instanceof EntityPlayerMP) || !on() || !ModConfig.changes.levitationElytra) {
@@ -69,6 +76,7 @@ public final class SmallFixes {
 
     // Sneaking and mounting ----------------------------------------------------------------------------------------
 
+    /** 20w22a: 1.16.5's {@code Entity.canRide} is {@code !isShiftKeyDown()}, so a sneaking player mounts nothing. */
     @SubscribeEvent
     public void mount(EntityMountEvent event) {
         if (event.isMounting() && event.getEntityMounting() instanceof EntityPlayer && event.getEntityMounting().isSneaking() && on()
@@ -79,6 +87,11 @@ public final class SmallFixes {
 
     // Throwables and plants ----------------------------------------------------------------------------------------
 
+    /**
+     * 1.16.2: projectiles collide only with blocks that have a collision box, so snowballs, eggs, ender pearls and
+     * potions fly through grass, flowers, string, cobwebs and open gates (arrows already do). The impact is moved to
+     * the first solid block behind on the same path.
+     */
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public void throwable(ProjectileImpactEvent.Throwable event) {
         EntityThrowable thrown = event.getThrowable();
@@ -105,6 +118,10 @@ public final class SmallFixes {
 
     // Blackstone on the anvil --------------------------------------------------------------------------------------
 
+    /**
+     * 20w22a: 1.16's stone tools are repaired by {@code #stone_tool_materials}, cobblestone and blackstone. 1.12.2's
+     * anvil repair with the material, as {@code ContainerRepair.updateRepairOutput} does it for cobblestone.
+     */
     @SubscribeEvent
     public void anvil(AnvilUpdateEvent event) {
         ItemStack left = event.getLeft();
@@ -124,6 +141,10 @@ public final class SmallFixes {
         event.setCost(costs[1]);
     }
 
+    /**
+     * @param costs gets the material used and the level cost
+     * @return the repaired copy of {@code left} using up to {@code count} material, or empty when nothing is repaired
+     */
     public static ItemStack repair(ItemStack left, int count, String name, int baseCost, int[] costs) {
         ItemStack out = left.copy();
         int steps = 0;

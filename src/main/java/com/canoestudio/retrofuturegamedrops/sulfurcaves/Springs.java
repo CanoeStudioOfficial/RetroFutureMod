@@ -19,6 +19,17 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * Sulfur springs: 26.3's {@code rooted_sulfur_spring}, a {@code root_system} whose tree is {@code sulfur_spring}.
+ *
+ * <p>From a sulfur cave ceiling the column is followed up, at most 184 blocks and never above the surface, to the
+ * first air with 5 more air above, whose ground is solid (not lava) and level (8 blocks out each way, the ground is
+ * within 2 of it). There a spring is placed (by weight: one of four small 200, three medium 90, two large 20, the extra
+ * large 5): first tuff on solid ground around it (64, 80, 96 or 128 tries within 7, 8, 9 or 10 blocks, triangular),
+ * then the spring's template, centered, 7 blocks down, at a random rotation. Then sulfur roots run from the ceiling up
+ * to it (20 tries a layer within 2 blocks, replacing stone, dirt, sand, gravel, clay, terracotta and snow) and one
+ * hanging sulfur under the ceiling.
+ */
 final class Springs {
 
     static final String[] SMALL = {"small_1", "small_2", "small_3", "small_4"};
@@ -34,6 +45,7 @@ final class Springs {
         this.f = f;
     }
 
+    /** 26.3's {@code RootSystemFeature.place}. */
     boolean rootSystem(BlockPos origin) {
         if (!f.air(origin)) {
             return false;
@@ -62,6 +74,7 @@ final class Springs {
         return false;
     }
 
+    /** {@code WORLD_SURFACE}: one above the highest block that is not air. */
     private int surface(BlockPos p) {
         return f.world.getHeight(p.getX(), p.getZ());
     }
@@ -108,6 +121,7 @@ final class Springs {
         }
     }
 
+    /** {@code #azalea_root_replaceable}: overworld stone, substrate (dirt, mud, moss, grass), terracotta, sands, ... */
     private static boolean rootReplaceable(IBlockState s) {
         Block b = s.getBlock();
         if (b == Blocks.STONE || b == Blocks.DIRT || b == Blocks.GRASS || b == Blocks.MYCELIUM || b == Blocks.HARDENED_CLAY
@@ -122,6 +136,7 @@ final class Springs {
 
     // ------------------------------------------------------------------------------------------------ sulfur_spring
 
+    /** The weighted spring: tuff, then the template. */
     boolean spring(BlockPos at) {
         int roll = f.rand.nextInt(315);
         String[] names;
@@ -169,6 +184,10 @@ final class Springs {
         return true;
     }
 
+    /**
+     * @return true if a tree's leaves or logs stand within {@code r} blocks of {@code at} (the spring's template box)
+     *     from the ground up four blocks, where the template's rim, spikes and air go
+     */
     private boolean treesInReach(BlockPos at, int r) {
         BlockPos.MutableBlockPos m = new BlockPos.MutableBlockPos();
         for (int dx = -r; dx <= r; dx++) {
@@ -184,6 +203,7 @@ final class Springs {
         return false;
     }
 
+    /** {@code trapezoid} from -r to r with no plateau: a triangle. */
     private int trapezoid(int r) {
         int range = 2 * r, start = range / 2, end = range - start;
         return -r + f.rand.nextInt(range - end + 1) + f.rand.nextInt(end + 1);
@@ -196,6 +216,7 @@ final class Springs {
         return TEMPLATES.get(name);
     }
 
+    /** A 26.3 structure file: its size, palette (by 26.3 name) and blocks. */
     static final class Template {
         final int sx, sy, sz;
         final List<int[]> blocks = new ArrayList<int[]>();
@@ -234,6 +255,10 @@ final class Springs {
             }
         }
 
+        /**
+         * {@code TemplateFeature.place}: rotation 0-3 clockwise quarter turns; the corner moves so the template's
+         * middle is at {@code origin}.
+         */
         void place(Features f, BlockPos origin, int rotation) {
             int ox, oz;
             switch (rotation) {
@@ -313,6 +338,11 @@ final class Springs {
             }
         }
 
+        /**
+         * The templates save every spike as a lone tip. 26.3 fixes their shapes after a template is placed (each segment
+         * works its thickness out from its neighbors), and so must this: a spike two or more tall is a base, middles and a
+         * frustum with the tip on top, never tips stacked on tips. Tip end first, so each segment sees the one before it.
+         */
         private static void thickenSpikes(Features f, final List<BlockPos> spikes, List<Boolean> wet) {
             for (int pass = 0; pass < 2; pass++) {
                 EnumFacing dir = pass == 0 ? EnumFacing.UP : EnumFacing.DOWN;
@@ -354,6 +384,7 @@ final class Springs {
             return entry.hasKey("Properties", 10) ? entry.getCompoundTag("Properties") : null;
         }
 
+        /** 26.3's names in 1.12.2's blocks and ours. */
         private static IBlockState state(Features f, NBTTagCompound entry) {
             String id = entry.hasKey("id") ? entry.getString("id") : entry.getString("Name");
             NBTTagCompound props = properties(entry);

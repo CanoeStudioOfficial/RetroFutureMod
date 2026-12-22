@@ -12,6 +12,10 @@ import net.minecraft.util.ResourceLocation;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
+/**
+ * Draws a fox: red or snow, with its eyes shut while asleep, tipped forward through a pounce, and
+ * holding whatever is in its mouth.
+ */
 @SideOnly(Side.CLIENT)
 public class RenderFox extends RenderLiving<EntityFox> {
 
@@ -37,6 +41,7 @@ public class RenderFox extends RenderLiving<EntityFox> {
         return new ResourceLocation(RetroFutureVillageAndPillage.MOD_ID, "textures/entity/fox/" + name + ".png");
     }
 
+    /** @return true when this fox draws 26.1's baby model */
     static boolean newBaby(EntityFox fox) {
         return fox.isChild() && BabyModels.active();
     }

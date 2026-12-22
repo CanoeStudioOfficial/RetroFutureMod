@@ -2,9 +2,6 @@
  "variants": {
   "normal": {
    "model": "retrofuturecore:modern/moss_carpet"
-  },
-  "inventory": {
-   "model": "retrofuturecore:modern/moss_carpet"
   }
  }
 }

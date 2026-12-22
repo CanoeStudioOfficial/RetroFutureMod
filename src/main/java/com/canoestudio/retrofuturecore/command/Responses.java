@@ -13,6 +13,11 @@ import javax.annotation.Nullable;
 import java.util.Collection;
 import java.util.function.Function;
 
+/**
+ * 26.3's {@code CommandResponseTracker}: counts what a command did to each target, then answers with the single-target
+ * message (naming the one target that changed) or the multiple-target one (with the number of targets that changed),
+ * or fails when none changed. The command's result is the total.
+ */
 public final class Responses<T> {
 
     private int total;
@@ -41,15 +46,24 @@ public final class Responses<T> {
         return total;
     }
 
+    /** The targets counted: every one ({@code any}), or those that changed. */
     public int count(boolean any) {
         return any ? count : nonZero;
     }
 
+    /** The one target counted, or null when there were more or none. */
     @Nullable
     public T single(boolean any) {
         return any ? only : onlyNonZero;
     }
 
+    /**
+     * {@code sendFeedback} over the targets that changed.
+     *
+     * @param onZero the error when none changed, or null to answer anyway
+     * @param args   the message's arguments, given the one target's name (single) or the number of targets (multiple)
+     * @return the total, also set as the command's result
+     */
     public int send(ICommandSender sender, ICommand command, @Nullable CommandException onZero, boolean broadcast,
                     String singleKey, String multipleKey, Function<Object, Object[]> args) throws CommandException {
         return send(sender, command, onZero, broadcast, false, singleKey, multipleKey, args);
@@ -70,6 +84,7 @@ public final class Responses<T> {
         return total;
     }
 
+    /** {@code sendSuccess}: to operators too when {@code broadcast}, as {@code notifyCommandListener} does. */
     public static void say(ICommandSender sender, ICommand command, boolean broadcast, String key, Object... args) {
         if (broadcast) {
             CommandBase.notifyCommandListener(sender, command, key, args);
@@ -78,10 +93,12 @@ public final class Responses<T> {
         }
     }
 
+    /** 26.3's command result: what {@code /execute store result} would read. */
     public static void result(ICommandSender sender, int value) {
         sender.setCommandStat(CommandResultStats.Type.QUERY_RESULT, value);
     }
 
+    /** An element's name in a message: an entity's display name, or the text of anything else. */
     public static ITextComponent name(Object element) {
         if (element instanceof Entity) {
             return ((Entity) element).getDisplayName();
@@ -92,6 +109,7 @@ public final class Responses<T> {
         return new TextComponentString(String.valueOf(element));
     }
 
+    /** 26.3's {@code ComponentUtils.formatList}: the items joined by ", ". */
     public static ITextComponent list(Collection<?> items) {
         ITextComponent out = new TextComponentString("");
         boolean first = true;

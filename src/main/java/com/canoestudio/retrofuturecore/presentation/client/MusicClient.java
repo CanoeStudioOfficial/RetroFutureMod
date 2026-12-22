@@ -32,9 +32,25 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Random;
 
+/**
+ * 1.21.6's music changes, once a backport of 1.21.6 or later is installed (their options are Core's:
+ * {@link Presentation#MUSIC_FREQUENCY}, {@link Presentation#MUSIC_TOAST}, {@link Presentation#UI_VOLUME}):
+ *
+ * <ul>
+ *   <li>Music Frequency: the wait between tracks ({@link #delay}, used by {@code GameMusic.CoreTicker}).</li>
+ *   <li>Music keeps playing while the game is paused: 1.12.2 pauses every sound; the music channels are let go on.</li>
+ *   <li>Music Toast: the playing track's name at the top left ({@code NowPlayingToast}), for five seconds when a
+ *       track starts and/or the whole time the pause menu is open. Drawn with 1.21.6's sprites when a backport
+ *       supplies them ({@code textures/gui/sprites/toast/now_playing.png}, {@code icon/music_notes.png}); names
+ *       are vanilla's {@code music.<path>} lang keys, 1.12.2's own tracks by their 1.20.5 names.</li>
+ *   <li>UI volume: button clicks play at that volume (1.12.2 plays them on the master channel).</li>
+ *   <li>1.21.9: dragging a volume slider outside a world plays a short sound of that kind when let go.</li>
+ * </ul>
+ */
 @SideOnly(Side.CLIENT)
 public final class MusicClient {
 
+    /** 1.12.2's music files by path, to their names in later versions' lang ({@code music.<new path>}). */
     static final Map<String, String> OLD_TRACKS = new HashMap<String, String>();
 
     static {
@@ -58,10 +74,12 @@ public final class MusicClient {
 
     private static final ResourceLocation TOAST = new ResourceLocation("textures/gui/sprites/toast/now_playing.png");
     private static final ResourceLocation NOTES = new ResourceLocation("textures/gui/sprites/icon/music_notes.png");
+    /** {@code DyeColor.LIGHT_GRAY.getTextColor()}. */
     private static final int TEXT_COLOR = 0x9D9D97;
     private static final long TOAST_MS = 5000L;
     private static final long SLIDE_MS = 600L;
 
+    /** For the client self-test. */
     public static volatile int toastFrames;
     public static volatile int resumedChannels;
     public static volatile int previews;
@@ -73,10 +91,15 @@ public final class MusicClient {
 
     // ---- Music Frequency ----
 
+    /** @return true once a version with 1.21.6's music options is installed */
     public static boolean active() {
         return Presentation.MUSIC_FREQUENCY.isShown();
     }
 
+    /**
+     * 1.21.6's {@code MusicFrequency.getNextSongDelay}: Default waits at most 20 minutes, Frequent 10, Constant 5
+     * seconds, within the track's own wait.
+     */
     public static int delay(int minDelay, int maxDelay, Random random) {
         return com.canoestudio.retrofuturecore.presentation.MenuMusic.frequencyDelay(Presentation.MUSIC_FREQUENCY.get(), minDelay, maxDelay, random);
     }
@@ -136,6 +159,7 @@ public final class MusicClient {
         }
     }
 
+    /** A button click at the UI volume. */
     static final class UiSound extends net.minecraft.client.audio.PositionedSound {
         UiSound(float volume) {
             super(SoundEvents.UI_BUTTON_CLICK, SoundCategory.MASTER);
@@ -162,6 +186,7 @@ public final class MusicClient {
         }
     }
 
+    /** 1.21.9's {@code SoundPreviewHandler}: a short sound of the kind whose slider was let go (outside a world). */
     private static void preview(Minecraft mc) {
         SoundCategory category = hoveredCategory(mc);
         if (category == null || category == SoundCategory.MUSIC || category == SoundCategory.MASTER) {
@@ -203,6 +228,7 @@ public final class MusicClient {
 
     // ---- Music Toast ----
 
+    /** @return the lang key of a playing track's name: {@code music.<path>}, 1.12.2's tracks by their later names */
     @Nullable
     static String trackKey(@Nullable ISound sound) {
         if (sound == null || sound.getSound() == null) {
@@ -241,6 +267,7 @@ public final class MusicClient {
         draw(mc, I18n.format(key), shown);
     }
 
+    /** {@code NowPlayingToast.renderToast} at the top left, slid in by {@code shown} (0 to 1). */
     private static void draw(Minecraft mc, String name, float shown) {
         FontRenderer font = mc.fontRenderer;
         int width = 30 + font.getStringWidth(name) + 7;
@@ -266,6 +293,7 @@ public final class MusicClient {
         toastFrames++;
     }
 
+    /** A nine-slice sprite of {@code tw} by {@code th} with a {@code border}-pixel edge, stretched to w by h. */
     private static void nineSlice(int x, int y, int w, int h, int tw, int th, int border) {
         int[] xs = {0, border, w - border, w};
         int[] us = {0, border, tw - border, tw};

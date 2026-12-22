@@ -11,15 +11,28 @@ import java.util.List;
 
 import static com.canoestudio.retrofuturelushcave.height.asm.Asm.*;
 
+/**
+ * Nether portals at every height, as in 1.18: a frame lights anywhere from the world's bottom to its top, a portal
+ * below 0 spawns zombie pigmen like any other, and the overworld's portal search and portal building cover the whole
+ * height. Each site is one of 1.12's {@code y > 0} / {@code y >= 0} floors, which becomes the world's bottom
+ * ({@code Heights.minY}, 0 in any world that is not extended); the tops already come from
+ * {@code WorldProvider.getActualHeight} (patched). The fallback height for a portal built where no space was found
+ * stays clamped to 70 and up, as 1.18's {@code max(minY + 1, 70)} is.
+ */
 final class PortalPatches {
 
     private PortalPatches() {
     }
 
+    /** A zero-compare jump on a height ({@code y > 0}, {@code y >= 0}) becomes a compare with the world's bottom. */
     private static void floor(MethodNode m, AbstractInsnNode jump, InsnList pushWorld) {
         compareWith(m, jump, worldInt(pushWorld, "minY"));
     }
 
+    /**
+     * {@code BlockPortal.updateTick}: zombie pigmen come out of a portal. Vanilla walks down from the portal block to
+     * the ground while {@code y > 0}, and spawns only from a portal above 0.
+     */
     static final class BlockPortalPatch extends ClassPatch {
         BlockPortalPatch() {
             super("net.minecraft.block.BlockPortal");
@@ -42,6 +55,10 @@ final class PortalPatches {
         }
     }
 
+    /**
+     * {@code BlockPortal.Size}: lighting a frame from above its bottom row walks down to that row while
+     * {@code y > 0}; below 0 it never reached the frame's bottom and the portal did not light.
+     */
     static final class BlockPortalSizePatch extends ClassPatch {
         private static final String SIZE = "net/minecraft/block/BlockPortal$Size";
 
@@ -60,6 +77,11 @@ final class PortalPatches {
         }
     }
 
+    /**
+     * {@code Teleporter}: an arriving entity's search for a portal (within 128 blocks) and the column search for where
+     * to build one both run from the top ({@code getActualHeight() - 1}) down to y 0; they run down to the world's
+     * bottom.
+     */
     static final class TeleporterPatch extends ClassPatch {
         private static final String TP = "net/minecraft/world/Teleporter";
 

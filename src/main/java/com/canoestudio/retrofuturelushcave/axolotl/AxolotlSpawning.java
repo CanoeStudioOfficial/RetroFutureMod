@@ -18,8 +18,27 @@ import net.minecraftforge.fml.common.eventhandler.Event;
 import java.util.List;
 import java.util.Random;
 
+/**
+ * Natural axolotl spawning: 1.17's own mob category ("axolotls", at most 5 around a player) as a small spawner
+ * of our own.
+ *
+ * <h2>Why not the biome spawn lists</h2>
+ * 1.12.2 spawns by biome, and a biome is a whole column: there is no "this cave, but not the hill above it".
+ * Lush caves here are regions inside the ground, so the spawner asks {@link #habitat} about each place instead.
+ * It otherwise works as the vanilla spawner does: every tick, one random block in every chunk within 7 chunks
+ * of a player; if that block is water, a group is tried around it.
+ *
+ * <h2>The group (1.17's numbers)</h2>
+ * Up to three walks of 4-6 steps from the first block, each step up to 5 blocks sideways; each step spawns an
+ * axolotl if the place allows it (water, clay right below, the habitat, 24 blocks from players and the world
+ * spawn, nothing in the way), up to four. A group shares two colors, and its third and fourth are babies.
+ */
 public final class AxolotlSpawning {
 
+    /**
+     * Where axolotls may spawn. The stand-in is dark underground water; the integrator replaces it with the
+     * lush regions of {@code common/CaveRegions} (see {@code docs/streams/axolotl.md}).
+     */
     public static AxolotlHabitat habitat = new AxolotlHabitat.LushCaves();
 
     private static final int CHUNK_RANGE = 8;
@@ -28,6 +47,7 @@ public final class AxolotlSpawning {
     private AxolotlSpawning() {
     }
 
+    /** One spawning round for a world; called every tick. */
     static void tick(WorldServer world) {
         if (!ModConfig.axolotls.spawning || ModConfig.axolotls.spawnCap <= 0 || world.playerEntities.isEmpty()
                 || !world.getGameRules().getBoolean("doMobSpawning")) {
@@ -86,6 +106,7 @@ public final class AxolotlSpawning {
         }
     }
 
+    /** @return how many chunks of this player's 17x17 no earlier player in the list already covers */
     private static int countOwnChunks(List<EntityPlayer> players, int index) {
         if (index == 0) {
             return 289;
@@ -115,6 +136,11 @@ public final class AxolotlSpawning {
         return false;
     }
 
+    /**
+     * Tries a group around a block.
+     *
+     * @return how many axolotls spawned
+     */
     public static int spawnGroup(WorldServer world, BlockPos start) {
         Random rand = world.rand;
         BlockPos spawnPoint = world.getSpawnPoint();

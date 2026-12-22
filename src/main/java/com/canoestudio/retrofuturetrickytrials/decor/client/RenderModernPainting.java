@@ -18,16 +18,14 @@ import net.minecraft.util.math.MathHelper;
 
 import javax.annotation.Nullable;
 
+/**
+ * Draws a painting of ours as 1.12.2's {@code RenderPainting} draws one, block by block with each block's light,
+ * but from 1.21's textures: the picture from {@code textures/painting/<name>.png}, the back and the edges from
+ * {@code textures/painting/back.png}.
+ */
 public class RenderModernPainting extends Render<EntityModernPainting> {
 
     static final ResourceLocation BACK = new ResourceLocation(RetroFutureTrickyTrials.MOD_ID, "textures/painting/back.png");
-    private static final ResourceLocation[] FRONTS = new ResourceLocation[Paintings.all().size()];
-
-    static {
-        for (Paintings.Variant v : Paintings.all()) {
-            FRONTS[v.index] = new ResourceLocation(RetroFutureTrickyTrials.MOD_ID, "textures/painting/" + v.name + ".png");
-        }
-    }
 
     public RenderModernPainting(RenderManager manager) {
         super(manager);
@@ -47,7 +45,7 @@ public class RenderModernPainting extends Render<EntityModernPainting> {
         Paintings.Variant v = entity.getVariant();
         int width = v.width * 16;
         int height = v.height * 16;
-        this.bindTexture(FRONTS[v.index]);
+        this.bindTexture(v.texture);
         draw(entity, width, height, true);
         this.bindTexture(BACK);
         draw(entity, width, height, false);
@@ -63,9 +61,10 @@ public class RenderModernPainting extends Render<EntityModernPainting> {
     @Nullable
     @Override
     protected ResourceLocation getEntityTexture(EntityModernPainting entity) {
-        return FRONTS[entity.getVariant().index];
+        return entity.getVariant().texture;
     }
 
+    /** The picture (front) or the back and four edges, one block-sized cell at a time. */
     private void draw(EntityModernPainting painting, int width, int height, boolean front) {
         float left = -width / 2.0F;
         float bottom = -height / 2.0F;
@@ -117,6 +116,7 @@ public class RenderModernPainting extends Render<EntityModernPainting> {
         }
     }
 
+    /** 1.12.2's {@code RenderPainting.setLightmap}: the light of the block behind this cell. */
     private void setLightmap(EntityModernPainting painting, float cx, float cy) {
         int i = MathHelper.floor(painting.posX);
         int j = MathHelper.floor(painting.posY + cy / 16.0F);

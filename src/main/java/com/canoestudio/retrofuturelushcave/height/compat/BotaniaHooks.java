@@ -14,6 +14,12 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 
+/**
+ * Botania r1.10-364's Orechid in deepslate, as Botania does from 1.18: deepslate becomes deepslate ores, with Botania's
+ * own deepslate weights (iron 250, gold 125, lapis 175, redstone 150, diamond 100, copper 75, coal 75, emerald 50).
+ * Called from the patched {@code SubTileOrechid} ({@code height.asm.ModCompatPatches.BotaniaOrechidPatch}). The Orechid
+ * Ignem (a subclass) is left as it is: the hooks only act for the Orechid itself.
+ */
 public final class BotaniaHooks {
 
     private static final String ORECHID = "vazkii.botania.common.block.subtile.functional.SubTileOrechid";
@@ -58,6 +64,7 @@ public final class BotaniaHooks {
         return host != null && state.getBlock() == host;
     }
 
+    /** {@code getCoordsToPut}: the Orechid also takes deepslate, while there are deepslate ores to make. */
     public static boolean orechidMatch(boolean matched, Object subTile, IBlockState state) {
         if (matched || !isOrechid(subTile) || !isDeepslate(state)) {
             return matched;
@@ -66,6 +73,7 @@ public final class BotaniaHooks {
         return total > 0;
     }
 
+    /** {@code onUpdate}: the ore to put at {@code pos}: a deepslate ore where the block there is deepslate. */
     public static ItemStack orechidOre(ItemStack chosen, Object subTile, World world, BlockPos pos) {
         if (!isOrechid(subTile) || world == null || !isDeepslate(world.getBlockState(pos))) {
             return chosen;

@@ -5,6 +5,13 @@ import net.minecraftforge.fml.common.network.simpleimpl.IMessage;
 import net.minecraftforge.fml.common.network.simpleimpl.IMessageHandler;
 import net.minecraftforge.fml.common.network.simpleimpl.MessageContext;
 
+/**
+ * Tells a client whether a mooshroom is brown. Packet 19 on this mod's channel.
+ *
+ * <p>The type lives in the mooshroom's Forge data on the server (see {@link Mooshrooms}), which is
+ * saved with it but never sent anywhere; the client needs it only to pick a texture. Sent to a player
+ * when they start tracking a mooshroom, and to everyone tracking it when it changes.
+ */
 public class PacketMooshroomType implements IMessage {
 
     private int entityId;

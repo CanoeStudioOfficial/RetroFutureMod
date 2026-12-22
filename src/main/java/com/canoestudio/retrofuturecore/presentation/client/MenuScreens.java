@@ -20,6 +20,23 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 import java.net.URI;
 import java.util.List;
 
+/**
+ * The one owner of the pause menu and the death screen: each as vanilla's at the newest installed version
+ * ({@link VanillaRevisions}), on Forge's GUI events. Their wording (1.16.2's "You Died!") is the backports' vanilla
+ * text.
+ * <ul>
+ *   <li>Pause, 1.14 (18w43a): 1.14.4's {@code PauseScreen} grid, 204 wide (Back to Game; Advancements, Statistics;
+ *       Give Feedback, Report Bugs; Options..., Open to LAN; Save and Quit to Title). Forge 1.12.2's Mod Options
+ *       button goes where Forge itself puts its pause-menu Mods button since it re-added one (1.19.2 to 1.20.x,
+ *       NeoForge 1.20 and 1.21, "Re-add in-game mod menu", #9655): a full-width "Mods" row under Options... and Open
+ *       to LAN, with Save and Quit one row lower. Forge 1.13 to 1.18 had no pause-menu button at all. Report Bugs opens
+ *       {@code presentation.reportBugsLink} (the backports' Discord by default), since bugs in a backport are not
+ *       Mojang's.</li>
+ *   <li>Death, 1.15 (19w35a): a hardcore death screen's second button is "Title screen" instead of Delete World or
+ *       Leave Server, and it leaves the world for the title screen, saving it (1.15's {@code exitToTitleScreen};
+ *       1.12.2's only showed the title screen over a world still running).</li>
+ * </ul>
+ */
 @SideOnly(Side.CLIENT)
 public final class MenuScreens {
 
@@ -51,11 +68,15 @@ public final class MenuScreens {
         }
     }
 
+    /** For the client self-test. */
     public static volatile int hardcoreExits;
 
+    /** The vanilla and Forge pause-menu buttons Core lays out (Back to Game, Advancements, Statistics, Options, LAN, Quit, Mods). */
     private static final java.util.Set<Integer> LAID_OUT_IDS = new java.util.HashSet<Integer>(java.util.Arrays.asList(4, 5, 6, 0, 7, 1, MOD_OPTIONS));
+    /** The pause menu Core last laid out, and the buttons of it that are Core's layout. */
     private static GuiScreen laidOut;
     private static final java.util.Set<GuiButton> OURS = java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<GuiButton, Boolean>());
+    /** For the client self-test: how many other mods' buttons the last pause menu moved below Core's layout. */
     public static volatile int movedForeign;
 
     private static void remember(GuiScreen gui, List<GuiButton> before, List<GuiButton> after) {
@@ -70,6 +91,12 @@ public final class MenuScreens {
         }
     }
 
+    /**
+     * Other mods' pause-menu buttons, placed for 1.12.2's layout. Its free row (a quarter down, between Statistics and
+     * Options) is where Core's icon row or Give Feedback row goes, so a button there (a "Cheats" toggle, say) was drawn
+     * under them. Any other button that overlaps Core's layout moves down below it, the moved ones keeping their places
+     * relative to each other. Lowest priority, so buttons added after Core's layout are moved too.
+     */
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public void onInitLast(GuiScreenEvent.InitGuiEvent.Post event) {
         if (event.getGui() != laidOut) {
@@ -111,8 +138,14 @@ public final class MenuScreens {
         return clash.size();
     }
 
+    /** 1.12.2's id of Select World's and Play Multiplayer's Cancel. */
     static final int CANCEL_BUTTON = 0;
 
+    /**
+     * 1.20.2 (1.20.1's {@code SelectWorldScreen} and {@code JoinMultiplayerScreen} still said Cancel): their way back
+     * to the title screen reads Back ({@code CommonComponents.GUI_BACK}, 1.12.2's own {@code gui.back}). The other
+     * words those screens changed are the same keys reworded, which the backports' vanilla text carries.
+     */
     static void backForCancel(GuiScreen gui, List<GuiButton> buttons) {
         if (!Presentation.isAtLeast(com.canoestudio.retrofuturecore.presentation.LookArea.WORDING, "1.20.2")) {
             return;
@@ -181,14 +214,30 @@ public final class MenuScreens {
     static final String FEEDBACK_SPRITE = "textures/gui/sprites/pause_menu/social_interactions.png";
     static final String FRIENDS_SPRITE = "textures/gui/sprites/friends/friends.png";
     static final String PLAYER_REPORTING_SPRITE = "textures/gui/sprites/pause_menu/player_reporting.png";
+    /** 26.4's Other Players icon (16 by 16), supplied by the backport that brings 26.4. */
     static final String OTHER_PLAYERS_SPRITE = "textures/gui/sprites/pause_menu/other_players.png";
+    /** The message of a pause-menu button whose online service 1.12.2 does not have. */
     public static final String UNAVAILABLE_KEY = "retrofuturecore.pauseMenu.unavailable";
 
+    /** @return whether a backport supplies 26.2's Report Bugs and Give Feedback sprites (else the 1.14 text row stays) */
     static boolean iconSprites() {
         return com.canoestudio.retrofuturecore.presentation.Presentation.asset(BUG_SPRITE) != null
                 && com.canoestudio.retrofuturecore.presentation.Presentation.asset(FEEDBACK_SPRITE) != null;
     }
 
+    /**
+     * 26.2's {@code PauseScreen.createPauseMenu}: a two-column grid (cells padded 4, the first row 50 from the top),
+     * aligned at a quarter of the free height: Back to Game; Advancements, Statistics; the icon row; Options..., Open
+     * to LAN (World Options... from 26.3, the newest backport's); Forge's Mods row; Save and Quit.
+     * <p>
+     * The icon row (26.2's and 26.3's {@code LinearLayout.horizontal().spacing(4)}, centered): Report Bugs, Give
+     * Feedback, Friends, Player Reporting, each 20 by 20 with a 15 by 15 sprite and its name as tooltip. Friends
+     * ({@code CommonButtons.friends}) is inactive without a tooltip in a demo. Player Reporting is inactive in a world of
+     * this client's own (singleplayer or LAN host) with no other player in it, its tooltip then "There are no players to
+     * report in this world". Friends and Player Reporting are Mojang's online services, which 1.12.2 does not have:
+     * clicking either shows a system toast, its name over "Not available in this version". Each of the two is left out
+     * when no backport supplies its sprite; Report Bugs is left out without a link ({@code reportBugsLink}).
+     */
     static void pause262(GuiScreen gui, List<GuiButton> buttons) {
         int w = gui.width;
         boolean mods = find(buttons, MOD_OPTIONS) != null;
@@ -281,6 +330,7 @@ public final class MenuScreens {
         buttons.addAll(ICONS);
     }
 
+    /** {@code getSeenPlayers()} without the player: whether the tab list has anyone else. */
     private static boolean otherPlayers(Minecraft mc) {
         if (mc.player.connection == null) {
             return false;
@@ -294,12 +344,18 @@ public final class MenuScreens {
         return false;
     }
 
+    /** A button whose service 1.12.2 lacks: 26.3's system toast, the button's name over "Not available in this version". */
     static void unavailable(String name) {
         SystemToasts.addOrUpdate(name, I18n.format(UNAVAILABLE_KEY));
     }
 
+    /** The open pause menu's icon buttons (for their tooltips and the client self-test). */
     public static final List<IconAction> ICONS = new java.util.ArrayList<IconAction>();
 
+    /**
+     * 26.2's {@code SpriteIconButton.CenteredIcon}: a blank 20 by 20 button with a 15 by 15 sprite (one sprite for every
+     * state, so drawn whole on an inactive button too), its tooltip (null for none).
+     */
     public static final class IconAction extends OptionWidgets.Action {
         public final String sprite;
         public String tooltip;
@@ -337,11 +393,13 @@ public final class MenuScreens {
         }
     }
 
+    /** The configured Give Feedback link, or Mojang's feedback site when it is empty. */
     static String feedbackLink() {
         String link = com.canoestudio.retrofuturecore.CoreConfig.presentation.giveFeedbackLink;
         return link == null || link.trim().isEmpty() ? FEEDBACK_URL : link.trim();
     }
 
+    /** The configured Report Bugs link, or empty to leave the button out. */
     static String reportBugsLink() {
         String link = com.canoestudio.retrofuturecore.CoreConfig.presentation.reportBugsLink;
         return link == null ? "" : link.trim();
@@ -353,6 +411,7 @@ public final class MenuScreens {
         b.width = width;
     }
 
+    /** 1.14's {@code ConfirmLinkScreen} (trusted): open the link or not, then back to {@code back}. */
     public static void confirmLink(GuiScreen back, String url) {
         Minecraft mc = Minecraft.getMinecraft();
         mc.displayGuiScreen(new GuiConfirmOpenLink((result, id) -> {

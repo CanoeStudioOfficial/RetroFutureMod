@@ -7,10 +7,12 @@ import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.math.RayTraceResult;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
+import net.minecraftforge.fml.common.registry.IThrowableEntity;
 
 import javax.annotation.Nullable;
 
-public class EntityCrossbowSpectralArrow extends EntitySpectralArrow implements Piercing.Arrow {
+/** A spectral arrow from a crossbow: vanilla's, able to pierce. See {@link Piercing}. */
+public class EntityCrossbowSpectralArrow extends EntitySpectralArrow implements Piercing.Arrow, IThrowableEntity {
 
     private final Piercing piercing = new Piercing(this);
 
@@ -20,6 +22,21 @@ public class EntityCrossbowSpectralArrow extends EntitySpectralArrow implements 
 
     public EntityCrossbowSpectralArrow(World world, EntityLivingBase shooter) {
         super(world, shooter);
+    }
+
+    /**
+     * Forge's spawn packet only tells the client who shot a mod's arrow through these two. Without them
+     * the client's arrow hits the shooter it starts inside of, and drops at their feet until the
+     * server's next position update.
+     */
+    @Override
+    public Entity getThrower() {
+        return this.shootingEntity;
+    }
+
+    @Override
+    public void setThrower(Entity entity) {
+        this.shootingEntity = entity;
     }
 
     @Override

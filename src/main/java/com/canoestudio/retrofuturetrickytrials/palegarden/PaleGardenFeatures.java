@@ -28,16 +28,36 @@ import java.util.List;
 import java.util.Random;
 import java.util.Set;
 
+/**
+ * Everything the pale garden places in the world, in one place: the pale oak tree, the pale moss patch, the
+ * biome's whole vegetation step. Other terrain (Caves &amp; Cliffs' 1.18 worlds) calls {@link #vegetation}
+ * for a pale garden chunk, or {@link #tree} and {@link #mossPatch} on their own; nothing here depends on
+ * how the biome was placed or on the world's height range.
+ *
+ * <h2>Source</h2>
+ * 1.21.11's data and code: {@code configured_feature/pale_oak}, {@code pale_oak_creaking},
+ * {@code pale_oak_bonemeal}, {@code pale_moss_patch(_bonemeal)}, {@code pale_moss_vegetation},
+ * {@code pale_forest_flowers}, {@code flower_pale_garden} and the pale garden biome's vegetal step, with
+ * {@code TreeFeature}, {@code DarkOakTrunkPlacer}, {@code DarkOakFoliagePlacer},
+ * {@code ThreeLayersFeatureSize}, {@code PaleMossDecorator}, {@code CreakingHeartDecorator} and
+ * {@code VegetationPatchFeature}, followed step by step and in the same order of random draws.
+ */
 public final class PaleGardenFeatures {
 
+    /** The three pale oak configured features. */
     public enum TreeKind {
+        /** {@code pale_oak}: with the pale moss decorator (worldgen). */
         PALE_OAK,
+        /** {@code pale_oak_creaking}: also a creaking heart in the trunk. */
         CREAKING,
+        /** {@code pale_oak_bonemeal}: a sapling's tree, no decorators. */
         BONEMEAL
     }
 
+    /** Modern {@code Plane.HORIZONTAL}'s order, which a random direction is drawn from. */
     private static final EnumFacing[] HORIZONTAL = {EnumFacing.NORTH, EnumFacing.EAST, EnumFacing.SOUTH, EnumFacing.WEST};
 
+    /** Block-update flags for worldgen: send to clients, no neighbor updates (vanilla's 19 minus observers). */
     private static final int FLAGS = 2;
 
     private PaleGardenFeatures() {
@@ -47,6 +67,10 @@ public final class PaleGardenFeatures {
     // The tree
     // ===========================================================================================
 
+    /**
+     * Places a pale oak whose 2x2 trunk has its north-west column at {@code origin} (the block above the
+     * ground). @return false, changing nothing, where there is no room; true once anything is placed
+     */
     public static boolean tree(World world, Random rand, BlockPos origin, TreeKind kind) {
         if (PaleGardenContent.set == null) {
             return false;
@@ -106,6 +130,7 @@ public final class PaleGardenFeatures {
         return list;
     }
 
+    /** {@code TreeFeature.getMaxFreeTreeHeight} with {@code three_layers_feature_size(1, 1, 0, 1, 2)}. */
     private static int maxFreeHeight(World world, int height, BlockPos origin) {
         for (int y = 0; y <= height + 1; y++) {
             int size = y < 1 ? 0 : (y >= height - 1 ? 2 : 1);
@@ -120,6 +145,7 @@ public final class PaleGardenFeatures {
         return height;
     }
 
+    /** {@code DarkOakTrunkPlacer.placeTrunk}. @return the foliage attachments: {pos, double trunk} */
     private static List<Object[]> trunk(World world, Random rand, int height, BlockPos origin, Set<BlockPos> logs) {
         BlockPos below = origin.down();
         setDirt(world, below);
@@ -165,6 +191,7 @@ public final class PaleGardenFeatures {
         return attachments;
     }
 
+    /** {@code DarkOakFoliagePlacer.createFoliage} at radius 0. */
     private static void foliage(World world, Random rand, BlockPos pos, boolean doubleTrunk, Set<BlockPos> leaves) {
         if (doubleTrunk) {
             leavesRow(world, pos, 2, -1, true, leaves);
@@ -190,6 +217,7 @@ public final class PaleGardenFeatures {
         }
     }
 
+    /** {@code DarkOakFoliagePlacer.shouldSkipLocationSigned} and {@code shouldSkipLocation}. */
     static boolean skipLeaf(int dx, int dy, int dz, int range, boolean doubleTrunk) {
         if (dy == 0 && doubleTrunk && (dx == -range || dx >= range) && (dz == -range || dz >= range)) {
             return true;
@@ -210,6 +238,7 @@ public final class PaleGardenFeatures {
         }
     }
 
+    /** {@code FoliagePlacer.tryPlaceLeaf}: never over persistent leaves. */
     private static void leaf(World world, BlockPos pos, Set<BlockPos> leaves) {
         IBlockState state = world.getBlockState(pos);
         if (state.getBlock() instanceof BlockLeaves && state.getPropertyKeys().contains(BlockLeaves.DECAYABLE)
@@ -223,6 +252,7 @@ public final class PaleGardenFeatures {
         }
     }
 
+    /** {@code TrunkPlacer.setDirtAt}: dirt unless it already is dirt (grass and mycelium count as not). */
     private static void setDirt(World world, BlockPos pos) {
         IBlockState state = world.getBlockState(pos);
         Block b = state.getBlock();
@@ -235,6 +265,7 @@ public final class PaleGardenFeatures {
     // Decorators
     // ===========================================================================================
 
+    /** {@code PaleMossDecorator(ground 0.8, trunk 0.4, leaves 0.15)}. */
     private static void paleMoss(World world, Random rand, List<BlockPos> logs, List<BlockPos> leaves) {
         List<BlockPos> shuffled = new ArrayList<BlockPos>(logs);
         shuffle(shuffled, rand);
@@ -262,6 +293,7 @@ public final class PaleGardenFeatures {
         }
     }
 
+    /** {@code PaleMossDecorator.addMossHanger}: a strand that stops at each block with chance one half. */
     private static void hanger(World world, Random rand, BlockPos pos) {
         IBlockState moss = PaleGardenContent.hangingMoss.getDefaultState();
         while (world.isAirBlock(pos.down()) && !(rand.nextFloat() < 0.5F)) {
@@ -271,6 +303,7 @@ public final class PaleGardenFeatures {
         world.setBlockState(pos, moss, FLAGS);
     }
 
+    /** {@code CreakingHeartDecorator(1.0)}: the first log, in a shuffled order, with a log on all six sides. */
     private static void creakingHeart(World world, Random rand, List<BlockPos> logs) {
         if (logs.isEmpty() || rand.nextFloat() >= 1.0F) {
             return;
@@ -297,6 +330,7 @@ public final class PaleGardenFeatures {
         }
     }
 
+    /** Modern {@code Util.shuffle}. */
     private static <T> void shuffle(List<T> list, Random rand) {
         for (int i = list.size(); i > 1; i--) {
             int j = rand.nextInt(i);
@@ -308,6 +342,13 @@ public final class PaleGardenFeatures {
     // Pale moss patch (VegetationPatchFeature)
     // ===========================================================================================
 
+    /**
+     * {@code pale_moss_patch} (radius 2-4, vegetation 30%) or, for bone meal, {@code pale_moss_patch_bonemeal}
+     * (radius 1-2, 60%): pale moss replaces the ground in a rounded square around {@code origin}, then
+     * pale moss carpets, short grass and tall grass grow on some of it.
+     *
+     * @return true if any ground was turned to pale moss
+     */
     public static boolean mossPatch(World world, Random rand, BlockPos origin, boolean bonemeal) {
         if (PaleGardenContent.mossBlock == null) {
             return false;
@@ -348,6 +389,7 @@ public final class PaleGardenFeatures {
         return !ground.isEmpty();
     }
 
+    /** {@code VegetationPatchFeature.placeGround} at depth 1. */
     private static boolean placeMossGround(World world, BlockPos pos) {
         IBlockState state = world.getBlockState(pos);
         if (state.getBlock() == PaleGardenContent.mossBlock) {
@@ -360,6 +402,7 @@ public final class PaleGardenFeatures {
         return true;
     }
 
+    /** {@code pale_moss_vegetation}: pale moss carpet 25, short grass 25, tall grass 10. */
     private static void mossVegetation(World world, Random rand, BlockPos pos) {
         int pick = rand.nextInt(60);
         if (pick < 25) {
@@ -386,6 +429,14 @@ public final class PaleGardenFeatures {
     // The biome's vegetation step
     // ===========================================================================================
 
+    /**
+     * The pale garden's vegetal decoration for one 1.12.2 population area: 16 tree tries (one in ten a
+     * creaking tree), a pale moss patch, closed eyeblossom patches (1 in 8), a single eyeblossom (1 in 32),
+     * two short grass patches, pumpkins (1 in 300) and sugar cane (1 in 6). Positions are drawn in the 16x16
+     * square at {@code corner} + 8, as 1.12.2's decorators do, so nothing reaches into an ungenerated chunk.
+     *
+     * @param corner the chunk's north-west corner (block coordinates, y ignored)
+     */
     public static void vegetation(World world, Random rand, BlockPos corner, Biome biome) {
         if (PaleGardenContent.set == null) {
             return;
@@ -473,6 +524,7 @@ public final class PaleGardenFeatures {
         }
     }
 
+    /** {@code pale_forest_flowers}' block: a closed eyeblossom on air where it can stay, ticked once soon. */
     private static void eyeblossom(World world, BlockPos pos) {
         BlockEyeblossom closed = PaleGardenContent.closedEyeblossom;
         if (world.isAirBlock(pos) && closed.canBlockStay(world, pos, closed.getDefaultState())) {
@@ -481,6 +533,7 @@ public final class PaleGardenFeatures {
         }
     }
 
+    /** {@code RandomPatchFeature}'s offset: a triangular spread of xz and y. */
     private static BlockPos offset(Random rand, BlockPos pos, int xz, int y) {
         return pos.add(rand.nextInt(xz + 1) - rand.nextInt(xz + 1), rand.nextInt(y + 1) - rand.nextInt(y + 1),
                 rand.nextInt(xz + 1) - rand.nextInt(xz + 1));
@@ -499,6 +552,7 @@ public final class PaleGardenFeatures {
     // Heightmaps (modern names; 1.12.2's getHeight and getTopSolidOrLiquidBlock answer different things)
     // ===========================================================================================
 
+    /** OCEAN_FLOOR: above the highest block that blocks motion (leaves count). */
     static BlockPos oceanFloor(World world, BlockPos column) {
         for (int y = world.getActualHeight() - 1; y >= 0; y--) {
             BlockPos p = new BlockPos(column.getX(), y, column.getZ());
@@ -509,10 +563,12 @@ public final class PaleGardenFeatures {
         return null;
     }
 
+    /** MOTION_BLOCKING: above the highest block that blocks motion or holds a fluid. */
     static BlockPos motionBlocking(World world, BlockPos column) {
         return scan(world, column, false);
     }
 
+    /** MOTION_BLOCKING_NO_LEAVES: as {@link #motionBlocking}, leaves left out. */
     static BlockPos motionBlockingNoLeaves(World world, BlockPos column) {
         return scan(world, column, true);
     }
@@ -529,10 +585,12 @@ public final class PaleGardenFeatures {
         return new BlockPos(column.getX(), 0, column.getZ());
     }
 
+    /** WORLD_SURFACE: above the highest block that is not air. */
     static BlockPos worldSurface(World world, BlockPos column) {
         return world.getHeight(column);
     }
 
+    /** {@code SurfaceWaterDepthFilter}: WORLD_SURFACE minus OCEAN_FLOOR at this column. */
     private static int waterDepth(World world, BlockPos floor) {
         return worldSurface(world, floor).getY() - floor.getY();
     }
@@ -548,6 +606,7 @@ public final class PaleGardenFeatures {
     // Block tags, as 1.12.2 blocks
     // ===========================================================================================
 
+    /** {@code TreeFeature.validTreePos}: air, or a block in {@code #replaceable_by_trees}. */
     static boolean validTreePos(World world, BlockPos pos) {
         IBlockState state = world.getBlockState(pos);
         Block b = state.getBlock();
@@ -562,6 +621,7 @@ public final class PaleGardenFeatures {
                 "nether_sprouts");
     }
 
+    /** {@code TrunkPlacer.isFree}: a valid tree position or a log. */
     private static boolean isFree(World world, BlockPos pos) {
         return validTreePos(world, pos) || isLog(world, pos);
     }
@@ -571,18 +631,21 @@ public final class PaleGardenFeatures {
         return s.getBlock().isAir(s, world, pos) || s.getBlock().isLeaves(s, world, pos);
     }
 
+    /** {@code #logs}: vanilla's and every mod's logs, wood and stripped forms. */
     static boolean isLog(World world, BlockPos pos) {
         IBlockState s = world.getBlockState(pos);
         Block b = s.getBlock();
         return b instanceof BlockLog || b.isWood(world, pos) || b.canSustainLeaves(s, world, pos);
     }
 
+    /** {@code #dirt}: dirt (and coarse dirt, podzol), grass, mycelium, moss and pale moss, rooted dirt, mud. */
     static boolean isDirtTag(IBlockState state) {
         Block b = state.getBlock();
         return b == Blocks.DIRT || b == Blocks.GRASS || b == Blocks.MYCELIUM || b == PaleGardenContent.mossBlock
                 || named(b, "moss_block", "rooted_dirt", "mud", "muddy_mangrove_roots");
     }
 
+    /** {@code #moss_replaceable}: {@code #base_stone_overworld}, {@code #cave_vines} and {@code #dirt}. */
     static boolean isMossReplaceable(IBlockState state) {
         Block b = state.getBlock();
         if (b == Blocks.STONE) {
@@ -594,6 +657,7 @@ public final class PaleGardenFeatures {
                 "cave_vines_head");
     }
 
+    /** A block of any mod whose registry path is one of these (the owners' blocks this mod does not link against). */
     private static boolean named(Block b, String... paths) {
         if (b.getRegistryName() == null) {
             return false;
@@ -607,6 +671,7 @@ public final class PaleGardenFeatures {
         return false;
     }
 
+    /** {@code isFaceSturdy(UP)}. */
     static boolean sturdyTop(World world, BlockPos pos) {
         IBlockState s = world.getBlockState(pos);
         return s.getBlockFaceShape(world, pos, EnumFacing.UP) == BlockFaceShape.SOLID;

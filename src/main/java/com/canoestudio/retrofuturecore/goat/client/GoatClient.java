@@ -11,6 +11,10 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 import javax.annotation.Nullable;
 import java.util.function.BiFunction;
 
+/**
+ * The goat's client half: its renderer, 1.17's model and texture. A backport may wrap it (Caves &amp; Cliffs draws its
+ * 26.1 kids through {@link #setWrapper}), from its client pre-init; the renderer is made after every pre-init.
+ */
 @SideOnly(Side.CLIENT)
 public final class GoatClient {
 
@@ -20,6 +24,7 @@ public final class GoatClient {
     private GoatClient() {
     }
 
+    /** From Core's client pre-init. A renderer for an entity that is never registered costs nothing. */
     public static void preInit() {
         RenderingRegistry.registerEntityRenderingHandler(EntityGoat.class, manager -> {
             Render<EntityGoat> adult = new RenderGoat(manager);
@@ -27,6 +32,7 @@ public final class GoatClient {
         });
     }
 
+    /** Wraps the goat's renderer, for a backport that draws more (kids); the last one set is used. */
     public static void setWrapper(@Nullable BiFunction<RenderManager, Render<EntityGoat>, Render<EntityGoat>> wrap) {
         wrapper = wrap;
     }

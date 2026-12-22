@@ -6,11 +6,17 @@ import java.util.List;
 import java.util.Map;
 import java.util.TreeSet;
 
+/**
+ * Which versions change each {@link LookArea}, for the Look &amp; Feel page: Core's own changes at those versions
+ * ({@link LookArea#coreVersions()}), and what the installed backports contributed to it. Only versions at or before the
+ * newest version the look can reach count ({@link Presentation#lookTop()}: installed or Look Version), and the newest look's cap.
+ */
 public final class LookVersions {
 
     private LookVersions() {
     }
 
+    /** @return the versions that change {@code area} with what is installed now, oldest first */
     public static List<GameVersion> of(LookArea area) {
         GameVersion top = Presentation.resolveLook(Presentation.lookTop(), true,
                 com.canoestudio.retrofuturecore.CoreConfig.lookAndFeel.newestLook);
@@ -65,10 +71,12 @@ public final class LookVersions {
         }
     }
 
+    /** @return true when this contribution has a title-screen panorama */
     public static boolean hasPanorama(Contribution c) {
         return c.panorama != null;
     }
 
+    /** @return the versions as the page shows them: "1.13", "1.13 to 1.21.9", or empty when none is installed */
     public static String range(List<GameVersion> versions) {
         if (versions.isEmpty()) {
             return "";

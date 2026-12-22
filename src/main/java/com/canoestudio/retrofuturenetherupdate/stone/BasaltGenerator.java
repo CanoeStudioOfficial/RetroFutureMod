@@ -24,11 +24,28 @@ import java.util.LinkedHashSet;
 import java.util.Map;
 import java.util.Set;
 
+/**
+ * The basalt generator: lava over soul soil, touching blue ice, turns to basalt (1.16).
+ *
+ * <p>1.16's rule, from {@code FlowingFluidBlock.shouldSpreadLiquid}: a lava block (source or flowing)
+ * whose block below is soul soil and which has blue ice above it or on any side becomes basalt, with
+ * lava's fizz. Vanilla checks it when the lava is placed and when a neighbor changes; here the same two
+ * moments come from Forge's neighbor-notify event (fired for the changed block, so the lava itself
+ * and every block beside it are checked) without touching vanilla's liquid code.
+ *
+ * <p>Positions are collected during the tick and converted at its end, never inside the event: that
+ * event fires from inside another block change, and replacing the block that is busy notifying would
+ * hand vanilla a stale state.
+ *
+ * <p>Needs soul soil (stream L, looked up by name) and blue ice (whichever mod provides it; see
+ * {@link Owners#BLUE_ICE}). Without either it does nothing.
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureNetherUpdate.MOD_ID)
 public final class BasaltGenerator {
 
     private static final Map<World, Set<BlockPos>> PENDING = new HashMap<World, Set<BlockPos>>();
 
+    /** The sides blue ice may be on: the opposites of 1.16's flow directions (up and the four horizontals). */
     private static final EnumFacing[] SIDES = {EnumFacing.UP, EnumFacing.NORTH, EnumFacing.SOUTH, EnumFacing.EAST, EnumFacing.WEST};
 
     private static Block soulSoil;
@@ -99,6 +116,7 @@ public final class BasaltGenerator {
         }
     }
 
+    /** @return true if the block at pos is lava that 1.16 would turn to basalt */
     static boolean converts(World world, BlockPos pos) {
         if (!lookUp() || world.getBlockState(pos).getMaterial() != Material.LAVA
                 || world.getBlockState(pos.down()).getBlock() != soulSoil) {
@@ -121,6 +139,7 @@ public final class BasaltGenerator {
         return soulSoil != null && blueIce != null;
     }
 
+    /** Vanilla's lava fizz: the sound and eight large smoke particles. */
     private static void fizz(World world, BlockPos pos) {
         world.playSound(null, pos, SoundEvents.BLOCK_LAVA_EXTINGUISH, SoundCategory.BLOCKS, 0.5F,
                 2.6F + (world.rand.nextFloat() - world.rand.nextFloat()) * 0.8F);

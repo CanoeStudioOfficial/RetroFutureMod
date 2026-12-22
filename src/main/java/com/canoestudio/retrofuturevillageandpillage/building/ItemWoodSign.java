@@ -18,6 +18,16 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
+/**
+ * A spruce, birch, jungle, acacia or dark oak sign, as held.
+ *
+ * <p>Vanilla's {@link ItemSign} with its two block names swapped: placing on top of a block stands the
+ * sign up facing the player, placing on a side hangs it there, and either way the editing screen opens
+ * straight after. It stays an {@code ItemSign} so anything that recognizes signs by their item - a
+ * sorting mod, a recipe that takes "any sign" - recognizes these.
+ *
+ * <p>Stacks to 16, as vanilla's does.
+ */
 public final class ItemWoodSign extends ItemSign {
 
     final SignWood wood;

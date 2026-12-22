@@ -24,6 +24,25 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Random;
 
+/**
+ * 26.4's icicle ({@code IcicleBlock}): a speleothem of packed ice, on Backport Core's {@link BlockSpeleothem}.
+ *
+ * <h2>Numbers (26.4 Pre-Release 1)</h2>
+ * <ul>
+ *   <li>Grows on packed ice, down only, never merging tips, to the length {@code MAX_GROWING_LENGTH = 4} lets
+ *       {@code findTip} reach (5 segments), with the shared chance 0.011377778 a random tick.</li>
+ *   <li>{@code wouldMelt}: water evaporates here (the Nether), block light (not sky light) above 4, or magma one or two
+ *       blocks below ({@code #melts_icicle_above}). A melting icicle neither grows nor stays: a random tick on any
+ *       segment but the one at its root drops it as a falling stalactite from there down, or, for a stalagmite or a
+ *       tip over something, breaks it with drops.</li>
+ *   <li>Hardness 0.5, resistance 0.5, light blue on maps, the chime, no sideways offset, any tool; its landing sound
+ *       is {@code block.icicle.land} (level event 1055: volume 2, pitch 0.9-1.0).</li>
+ *   <li>A free-hanging tip shows falling snow dust (snow's) with chance 0.02 an animate tick.</li>
+ * </ul>
+ * {@code attached} picks the base models. 26.4 sets it when a segment is placed or generated against something that
+ * is not an icicle and never changes it; 1.12.2 has no metadata left for it, so it is read from the neighbor
+ * ({@link #getActualState}), which gives the same answer except for a column whose support was replaced later.
+ */
 public class BlockIcicle extends BlockSpeleothem {
 
     public static final PropertyBool ATTACHED = PropertyBool.create("attached");
@@ -82,11 +101,13 @@ public class BlockIcicle extends BlockSpeleothem {
         return super.canGrow(world, pos) && !wouldMelt(world, pos) && isStalactite(world.getBlockState(pos));
     }
 
+    /** {@code wouldMelt}. */
     public static boolean wouldMelt(World world, BlockPos pos) {
         return world.provider.doesWaterVaporize() || world.getLightFor(EnumSkyBlock.BLOCK, pos) > BREAKS_IF_ABOVE_LIGHT_LEVEL
                 || meltsAbove(world.getBlockState(pos.down())) || meltsAbove(world.getBlockState(pos.down(2)));
     }
 
+    /** {@code #melts_icicle_above}: magma. */
     static boolean meltsAbove(IBlockState state) {
         return state.getBlock() == Blocks.MAGMA;
     }

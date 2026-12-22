@@ -24,6 +24,18 @@ import net.minecraft.world.World;
 
 import java.util.Random;
 
+/**
+ * The lightning rod: a thin copper rod pointing any of six ways. Lightning that would strike within 128
+ * blocks goes to the nearest rod with open sky instead ({@link Lightning}); a struck rod gives a full
+ * redstone signal for 8 ticks (strong into the block it stands on, weak to every side), and the copper
+ * block it stands on is cleaned of oxidation.
+ *
+ * <p>1.21.9: eight rods, four oxidation stages waxed and not, aging, waxing and scraping like the other copper
+ * blocks ({@link Weathering}). A struck unwaxed rod goes back to unaffected ({@link Lightning}).
+ *
+ * <p>Its tile entity holds nothing; it only lets the strike code find rods among the loaded tile entities
+ * without scanning chunks (1.12 has no points of interest).
+ */
 public class BlockLightningRod extends Block implements ITileEntityProvider, Waterloggable {
 
     public static final PropertyBool POWERED = PropertyBool.create("powered");
@@ -32,8 +44,10 @@ public class BlockLightningRod extends Block implements ITileEntityProvider, Wat
     private static final AxisAlignedBB X = new AxisAlignedBB(0, 6 / 16.0, 6 / 16.0, 1, 10 / 16.0, 10 / 16.0);
     private static final AxisAlignedBB Z = new AxisAlignedBB(6 / 16.0, 6 / 16.0, 0, 10 / 16.0, 10 / 16.0, 1);
 
+    /** How long a struck rod stays powered. */
     public static final int POWER_TICKS = 8;
 
+    /** A rod at an oxidation stage (1.21.9); {@code ages} for the unwaxed ones that are not yet fully oxidized. */
     public BlockLightningRod(SoundType sound, CopperStage stage, boolean ages) {
         super(Material.IRON, stage.color);
         setTickRandomly(ages);
@@ -68,6 +82,7 @@ public class BlockLightningRod extends Block implements ITileEntityProvider, Wat
         return state.withProperty(BlockDirectional.FACING, mirror.mirror(state.getValue(BlockDirectional.FACING)));
     }
 
+    /** Points away from the face clicked; placed against a rod pointing the same way, it continues the other way. */
     @Override
     public IBlockState getStateForPlacement(World world, BlockPos pos, EnumFacing facing, float hitX, float hitY, float hitZ,
                                             int meta, EntityLivingBase placer) {
@@ -109,17 +124,23 @@ public class BlockLightningRod extends Block implements ITileEntityProvider, Wat
     // ---------------------------------------------------------------------------------------------
     // Redstone
 
+    /** Called by {@link Lightning} when a bolt strikes this rod. */
     public void onStruck(World world, BlockPos pos, IBlockState state) {
         world.setBlockState(pos, state.withProperty(POWERED, true), 3);
         notifyAround(world, pos, state);
         world.scheduleUpdate(pos, this, POWER_TICKS);
     }
 
+    /** Oxidation (1.21.9), never the unpowering {@link #updateTick} that 1.12's default random tick would run. */
     @Override
     public void randomTick(World world, BlockPos pos, IBlockState state, Random rand) {
         Weathering.randomTick(world, pos, state, rand);
     }
 
+    /**
+     * A powered rod that became another block (it oxidized, was waxed or scraped while lit) takes over the pending
+     * unpowering tick, which 1.12 keeps per block, as 1.21.9's {@code onPlace}.
+     */
     @Override
     public void onBlockAdded(World world, BlockPos pos, IBlockState state) {
         if (!world.isRemote && state.getValue(POWERED) && !world.isUpdateScheduled(pos, this)) {
@@ -150,6 +171,7 @@ public class BlockLightningRod extends Block implements ITileEntityProvider, Wat
         return state.getValue(POWERED) ? 15 : 0;
     }
 
+    /** Strong power into the block the rod stands on (the side the rod points away from). */
     @Override
     public int getStrongPower(IBlockState state, IBlockAccess world, BlockPos pos, EnumFacing side) {
         return state.getValue(POWERED) && state.getValue(BlockDirectional.FACING) == side ? 15 : 0;
@@ -171,6 +193,7 @@ public class BlockLightningRod extends Block implements ITileEntityProvider, Wat
         return new TileEntityLightningRod();
     }
 
+    /** Marker tile entity: no data, no ticking. Keeps the tile entity when only {@code powered} changes. */
     public static class TileEntityLightningRod extends TileEntity {
         @Override
         public boolean shouldRefresh(World world, BlockPos pos, IBlockState oldState, IBlockState newState) {

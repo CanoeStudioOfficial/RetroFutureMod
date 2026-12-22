@@ -19,6 +19,22 @@ import net.minecraft.util.SoundCategory;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
+/**
+ * 1.13's wood ({@code oak_wood} and the rest): the bark-on-every-side log, as an item.
+ *
+ * <h2>1.12.2 already has the block</h2>
+ * Vanilla's logs have a hidden {@code axis=none} state, bark on all six faces, drawn by vanilla's own
+ * {@code oak_bark} models and reachable only by commands. That state is 1.13's wood, so this item places
+ * it rather than adding a block: worlds keep vanilla's block, other mods see a vanilla log, and stripping
+ * it already gives stripped wood.
+ *
+ * <h2>Not an ItemBlock</h2>
+ * An {@code ItemBlock} for vanilla's log would replace the log's own item in the block-to-item map, so this
+ * is a plain item that places the state the way {@code ItemBlock.onItemUse} does (same checks, sound,
+ * advancement trigger). Breaking the block gives this item back ({@link BlocksEvents#harvestDrops}), and
+ * picking it with the middle button gives this item too ({@link BlocksHooks#pickBlock}, patched into
+ * {@code BlockLog}).
+ */
 public final class ItemWood extends Item {
 
     final BlockPlanks.EnumType type;
@@ -27,6 +43,7 @@ public final class ItemWood extends Item {
         this.type = type;
     }
 
+    /** @return vanilla's bark log state for this wood */
     public IBlockState state() {
         return state(this.type);
     }
@@ -38,6 +55,7 @@ public final class ItemWood extends Item {
         return log.withProperty(BlockLog.LOG_AXIS, BlockLog.EnumAxis.NONE);
     }
 
+    /** @return the log item (metadata included) the crafting recipe takes for this wood */
     static ItemStack log(BlockPlanks.EnumType type, int count) {
         return type.getMetadata() < 4 ? new ItemStack(Blocks.LOG, count, type.getMetadata())
                 : new ItemStack(Blocks.LOG2, count, type.getMetadata() - 4);

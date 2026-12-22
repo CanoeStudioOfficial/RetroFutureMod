@@ -11,6 +11,15 @@ import net.minecraft.world.World;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Whether a block holds up the middle of one of its faces, as current Java's {@code canSupportCenter} asks
+ * for candles and lanterns: the block's shape has to reach that face over the middle two pixels.
+ *
+ * <p>1.12.2's face shapes answer that for vanilla blocks, but furniture mods (MrCrayfish's tables among
+ * them) answer UNDEFINED for every face of a table with a full top. So a block whose face shape says no is
+ * asked for its collision boxes: one has to reach the face and cover its middle. Forge's {@code isSideSolid}
+ * is not asked, since it says yes for a hopper's open top.
+ */
 public final class CenterSupport {
 
     private static final double LO = 7 / 16.0;
@@ -20,6 +29,7 @@ public final class CenterSupport {
     private CenterSupport() {
     }
 
+    /** @return true if the block at {@code at} holds up the middle of its {@code face} by its shape alone */
     public static boolean byShape(IBlockAccess world, BlockPos at, EnumFacing face) {
         if (face.getAxis() != EnumFacing.Axis.Y) {
             return false;

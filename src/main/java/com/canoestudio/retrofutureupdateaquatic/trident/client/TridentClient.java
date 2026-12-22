@@ -42,10 +42,23 @@ import java.util.Deque;
 import java.util.Set;
 import java.util.WeakHashMap;
 
+/**
+ * The stream's client hooks. FML loads this class only on a client.
+ *
+ * <ul>
+ *   <li>Renderers for the thrown trident and the drowned; the trident item drawn flat in inventories and
+ *       3D in hand ({@link TridentBakedModel}, {@link TridentItemRenderer}).</li>
+ *   <li>First person: 1.14.4's raised-spear view while a trident is being thrown, and the Riptide spin view.</li>
+ *   <li>Third person, through the living render event (no patches): a spinning player turned along their
+ *       look and rotating, with the riptide rings added as a layer of the player renderers; a converting
+ *       zombie or husk shaking.</li>
+ * </ul>
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureUpdateAquatic.MOD_ID, value = Side.CLIENT)
 public final class TridentClient {
 
     private static final Set<RenderLivingBase<?>> LAYERED = Collections.newSetFromMap(new WeakHashMap<RenderLivingBase<?>, Boolean>());
+    /** Whether each living render's Pre pushed a matrix its Post must pop. */
     private static final Deque<Boolean> PUSHED = new ArrayDeque<Boolean>();
 
     private TridentClient() {
@@ -138,6 +151,7 @@ public final class TridentClient {
         return prev + MathHelper.wrapDegrees(now - prev) * partial;
     }
 
+    /** 1.14.4's first-person trident: raised and drawn back while being thrown; held out during a spin. */
     @SubscribeEvent
     public static void renderHand(RenderSpecificHandEvent event) {
         Minecraft mc = Minecraft.getMinecraft();

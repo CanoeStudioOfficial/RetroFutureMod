@@ -39,9 +39,20 @@ import net.minecraftforge.fml.common.ObfuscationReflectionHelper;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
+/**
+ * Mobs a later version remodeled, drawn with the later model while a modern pack serves the later texture.
+ *
+ * <p>A modern pack's 1.21.5 cow has a muzzle of its own, its 26.1 rabbit and 1.20.3 bat are new models, its zombified
+ * piglin is a piglin: no 1.12.2 layout fits them. For each such texture Core has the later model, and while vanilla's
+ * renderer of the mob is in place (no other mod draws it) it <em>claims</em> the texture: a modern view then serves the
+ * pack's later file as it is ({@link ModernPack}), and at every resource load the mob is drawn with the later model
+ * exactly when a modern view is what serves that texture. Otherwise the older look shows, as before. The vex is
+ * {@code vex.client.VexLook}'s, which asks {@link #servedLater}.
+ */
 @SideOnly(Side.CLIENT)
 public final class ModernModels {
 
+    /** A 1.12.2 texture's later files: the first the pack has, at or after its format, is the later look. */
     static final class Later {
         final String[] names;
         final int[] formats;
@@ -56,6 +67,7 @@ public final class ModernModels {
         }
     }
 
+    /** 1.12.2 texture -> its later files; formats: 1.19.3 12, 1.20.3 22, 1.21.5 55, 26.1 76 (0: the name says it). */
     private static final Map<String, Later> LATER = new LinkedHashMap<>();
     private static final String[] RABBITS = {"brown", "white", "black", "white_splotched", "gold", "salt", "caerbannog", "toast"};
 
@@ -82,7 +94,9 @@ public final class ModernModels {
         }
     }
 
+    /** Textures Core draws with the later model: what the views serve as the later file. */
     private static final Map<String, Boolean> CLAIMED = new ConcurrentHashMap<>();
+    /** Textures a modern view serves as the later file, as of the last resource load. */
     private static volatile Map<String, Boolean> later = Collections.emptyMap();
     private static final List<Runnable> SWITCHES = new ArrayList<>();
     private static boolean installed;
@@ -90,29 +104,35 @@ public final class ModernModels {
     private ModernModels() {
     }
 
+    /** @return the later files of 1.12.2 texture {@code name} while Core claims it, else null */
     @Nullable
     static Later claimed(String name) {
         return CLAIMED.containsKey(name) ? LATER.get(name) : null;
     }
 
+    /** Claims {@code name} for a later model Core draws (the vex's look calls this when it draws vexes). */
     public static void claim(String name) {
         if (LATER.containsKey(name)) {
             CLAIMED.put(name, Boolean.TRUE);
         }
     }
 
+    /** Gives up {@code name}: another mod draws the mob with 1.12.2's model, so the views serve 1.12.2's file again. */
     public static void release(String name) {
         CLAIMED.remove(name);
     }
 
+    /** @return whether {@code pack} (a pack in the game's list) is a modern view serving 1.12.2 texture {@code name} as its later file */
     public static boolean servesLater(net.minecraft.client.resources.IResourcePack pack, String name) {
         return pack instanceof ModernPack && ((ModernPack) pack).later(name) != null;
     }
 
+    /** @return whether a modern view serves 1.12.2 texture {@code name} (as {@code entity/bat}) as its later file */
     public static boolean servedLater(String name) {
         return later.containsKey(name);
     }
 
+    /** @return whether the pack {@code manager} reads 1.12.2 texture {@code name} from is a modern view serving its later file */
     public static boolean servedLater(IResourceManager manager, String name) {
         try (IResource r = manager.getResource(new ResourceLocation("textures/" + name + ".png"))) {
             ModernPack view = ModernPacks.viewNamed(r.getResourcePackName());
@@ -122,6 +142,7 @@ public final class ModernModels {
         }
     }
 
+    /** Load complete, every mod's renderers in the map: claims the mobs vanilla's renderer still draws. */
     public static void install() {
         if (installed || !ModernPacks.enabled()) {
             return;
@@ -144,6 +165,7 @@ public final class ModernModels {
 
     private static final String RABBITS_PREFIX = "entity/rabbit/";
 
+    /** A renderer whose main model is swapped: the later model while the texture is served later. */
     private static void swapModel(Map<Class<? extends Entity>, Render<? extends Entity>> map, Class<? extends Entity> entity,
             Class<?> vanilla, ModelBase model, String texture) {
         Render<?> r = map.get(entity);
@@ -159,6 +181,7 @@ public final class ModernModels {
                 servedLater(texture) ? model : old, "field_77045_g"));
     }
 
+    /** A renderer put behind a wrapper that draws the later model for each mob whose texture is served later. */
     @SuppressWarnings({"unchecked", "rawtypes"})
     private static void wrap(Map<Class<? extends Entity>, Render<? extends Entity>> map, RenderManager rm,
             Class<? extends Entity> entity, Class<?> vanilla, ModelBase model, float shadow, String texture) {

@@ -12,6 +12,11 @@ import stanhebben.zenscript.annotations.ZenMethod;
 
 import java.util.function.Predicate;
 
+/**
+ * {@code mods.retrofuture.FletchingArrows}: Village &amp; Pillage Backport's fletching table, Arrows tab. A recipe is a
+ * tip, a shaft and an optional feather; an ingredient's amount ({@code <minecraft:arrow> * 4}) is how many it takes.
+ * Tipped arrows are one rule for every potion: {@code remove(<minecraft:tipped_arrow>)} turns it off.
+ */
 @ZenRegister
 @ZenClass("mods.retrofuture.FletchingArrows")
 public final class CtFletchingArrows {
@@ -37,6 +42,7 @@ public final class CtFletchingArrows {
                 () -> RecipeTweaks.FLETCHING_ARROW_RECIPES.add(recipe));
     }
 
+    /** Removes every recipe making {@code output}, or only those with this tip. */
     @ZenMethod
     public static void remove(final IIngredient output, @Optional final IIngredient tip) {
         if (output == null) {
@@ -49,6 +55,7 @@ public final class CtFletchingArrows {
                 () -> RecipeTweaks.FLETCHING_ARROW_RECIPES.remove(filter));
     }
 
+    /** Removes every recipe, the tipped arrow rule too; recipes added after this stay. */
     @ZenMethod
     public static void removeAll() {
         Ct.late(SYSTEM, "remove all", RecipeTweaks.FLETCHING_ARROW_RECIPES::removeAll);

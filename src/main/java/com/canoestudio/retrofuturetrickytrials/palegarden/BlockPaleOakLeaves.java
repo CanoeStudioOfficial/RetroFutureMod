@@ -30,6 +30,20 @@ import java.util.List;
 import java.util.Random;
 import java.util.Set;
 
+/**
+ * Pale oak leaves.
+ *
+ * <h2>1.21.4's rules where 1.12.2's differ</h2>
+ * <ul>
+ *   <li><b>Decay distance 7.</b> 1.12.2's leaves decay unless a log is within 4; these decay only when no
+ *       log is reachable through leaves within 6 steps (modern {@code distance=7}). A pale oak's canopy
+ *       reaches 4 from its branches, so either rule keeps it; the modern one is kept for player builds.</li>
+ *   <li><b>Drops</b> ({@code blocks/pale_oak_leaves}): a sapling at 5% (6.25%, 8.33%, 10% with Fortune),
+ *       1-2 sticks at 2% (2.2%, 2.5%, 3.3%, 10%), no apples; itself with shears or Silk Touch.</li>
+ *   <li><b>Falling pale leaves</b> (client), untinted: leaves are never colored by the biome.</li>
+ * </ul>
+ * Fancy and fast graphics follow vanilla's own leaves, which the game switches with the option.
+ */
 public class BlockPaleOakLeaves extends BlockLeaves implements com.canoestudio.retrofuturecore.waterlog.Waterloggable {
 
     private static final float[] SAPLING = {0.05F, 0.0625F, 0.083333336F, 0.1F};
@@ -46,6 +60,7 @@ public class BlockPaleOakLeaves extends BlockLeaves implements com.canoestudio.r
         this.sapling = sapling;
     }
 
+    /** 1.21.4: {@code MapColor.METAL}, 1.12.2's iron. */
     @Override
     @SuppressWarnings("deprecation")
     public net.minecraft.block.material.MapColor getMapColor(IBlockState state, IBlockAccess world, BlockPos pos) {
@@ -75,6 +90,7 @@ public class BlockPaleOakLeaves extends BlockLeaves implements com.canoestudio.r
         return meta;
     }
 
+    /** Placed by a player: never decays (1.20's {@code persistent=true}). */
     @Override
     @SuppressWarnings("deprecation")
     public IBlockState getStateForPlacement(World world, BlockPos pos, EnumFacing facing, float hitX, float hitY, float hitZ,
@@ -129,6 +145,7 @@ public class BlockPaleOakLeaves extends BlockLeaves implements com.canoestudio.r
         }
     }
 
+    /** @return true if a log is reachable from here through leaves in at most 6 steps (1.20's distance < 7) */
     static boolean reachesLog(World world, BlockPos start) {
         Set<BlockPos> seen = new HashSet<BlockPos>();
         Deque<BlockPos> frontier = new ArrayDeque<BlockPos>();
@@ -185,6 +202,10 @@ public class BlockPaleOakLeaves extends BlockLeaves implements com.canoestudio.r
         return super.shouldSideBeRendered(state, world, pos, side);
     }
 
+    /**
+     * 1.21.4's {@code UntintedParticleLeavesBlock(0.02F, PALE_OAK_LEAVES)}: vanilla's drips, then a pale leaf
+     * one time in fifty when nothing under the block has a full top face.
+     */
     @Override
     @SideOnly(Side.CLIENT)
     public void randomDisplayTick(IBlockState state, World world, BlockPos pos, Random rand) {
@@ -198,6 +219,7 @@ public class BlockPaleOakLeaves extends BlockLeaves implements com.canoestudio.r
         }
     }
 
+    /** A full collision box: water neither runs out of waterlogged leaves nor in (26.3's canPassThroughWall). */
     @Override
     public Boolean waterFlowsThrough(IBlockState state, IBlockAccess world, BlockPos pos, EnumFacing side) {
         return false;

@@ -9,6 +9,7 @@ import com.canoestudio.retrofuturecore.client.model.PartDefinition;
 import com.canoestudio.retrofuturecore.client.model.PartPose;
 import com.canoestudio.retrofuturevillageandpillage.cat.EntityCat;
 
+/** 26.3's {@code BabyCatModel}: {@code BabyFelineModel}'s layer and {@code setupAnim}. */
 public final class BabyCatModel extends BabyModel<EntityCat> {
 
     private final ModelPart leftHindLeg;
@@ -144,6 +145,7 @@ public final class BabyCatModel extends BabyModel<EntityCat> {
         }
     }
 
+    /** {@code Mth.rotLerp}, which wraps in degrees: 26.3's cat hands it radians, so it is a plain lerp in practice. */
     static float rotLerp(float delta, float from, float to) {
         return from + delta * net.minecraft.util.math.MathHelper.wrapDegrees(to - from);
     }

@@ -9,6 +9,15 @@ import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
 import org.objectweb.asm.tree.VarInsnNode;
 
+/**
+ * Patch P34 (docs/PATCHES.md): map decorations newer than 1.12.2 drawn from their own sprites
+ * ({@code map.MapIcons}). Forge's {@code MapDecoration.render(int)}, which the map renderer asks first for every
+ * decoration and which always answers false, becomes {@code return MapIcons.render(this, index)}: false (vanilla
+ * draws from its sheet) for every type but the ones added through {@code MapIcons}.
+ *
+ * <p>The method is client only; on a dedicated server Forge's side check may already have removed it, and the
+ * class is left alone.
+ */
 public final class MapIconTransformer implements IClassTransformer {
 
     static final String PATCH = "P34";

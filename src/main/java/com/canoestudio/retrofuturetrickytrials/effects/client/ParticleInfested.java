@@ -4,6 +4,11 @@ import net.minecraft.client.particle.Particle;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.world.World;
 
+/**
+ * 1.21's {@code infested} particle ({@code SpellParticle.Provider} with its own texture): spawned with 1.21's
+ * effect-particle speed of (1, 1, 1), it drifts sideways and rises (gravity -0.1, friction 0.96), three
+ * quarters of a particle's usual size, for 8-40 ticks, through blocks.
+ */
 final class ParticleInfested extends Particle {
 
     ParticleInfested(World world, double x, double y, double z, TextureAtlasSprite sprite) {

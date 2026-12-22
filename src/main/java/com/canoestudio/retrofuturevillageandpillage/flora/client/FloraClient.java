@@ -32,6 +32,24 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 import java.lang.reflect.Field;
 import java.util.List;
 
+/**
+ * Stream F's client side: item models, the leather horse armor's tint, the dyed sign renderer, the
+ * brown mooshroom's look, and the layer that draws leather horse armor on horses.
+ *
+ * <p>A class of its own under {@code client/}, subscribed only on a client, so a dedicated server
+ * never loads any of the client types it names.
+ *
+ * <h2>Brown mooshrooms</h2>
+ * Whatever renderer draws mooshrooms - vanilla's, or one another mod registered - keeps drawing the
+ * red ones. A brown one is drawn by {@link RenderBrownMooshroom} instead: the event that would start
+ * the usual renderer is cancelled and this one is run in its place, with the same position, so
+ * nothing about red mooshrooms or other mods' renderers is replaced.
+ *
+ * <h2>Leather horse armor</h2>
+ * Its layer is appended to the live horse renderer on the first horse drawn, the way this mod's
+ * villager layers are (see {@code client.LayerInstaller}): whatever renderer is in use by then is
+ * the real one.
+ */
 @SideOnly(Side.CLIENT)
 @Mod.EventBusSubscriber(modid = RetroFutureVillageAndPillage.MOD_ID, value = Side.CLIENT)
 public final class FloraClient {
@@ -119,6 +137,7 @@ public final class FloraClient {
         }
     }
 
+    /** Called with what the server says about a mooshroom's color. */
     public static void acceptMooshroom(int entityId, boolean brown) {
         if (Minecraft.getMinecraft().world == null) {
             return;

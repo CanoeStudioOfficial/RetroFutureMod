@@ -9,6 +9,11 @@ import net.minecraft.util.math.Vec3d;
 import javax.annotation.Nullable;
 import java.util.Random;
 
+/**
+ * 1.14.4's {@code RandomPositionGenerator}, the parts turtles use. 1.12.2's has no "towards, within an
+ * angle" search, which the turtle's travel and homing goals are built on, and picks its candidates in a
+ * square rather than 1.14's disc.
+ */
 final class RandomPositions {
 
     private static final double HALF_PI = Math.PI / 2;
@@ -26,6 +31,7 @@ final class RandomPositions {
         return generate(creature, xz, y, target.subtract(creature.posX, creature.posY, creature.posZ), HALF_PI);
     }
 
+    /** Towards a target, within an angle either side of the straight line to it. */
     @Nullable
     static Vec3d findRandomTargetTowardsScaled(EntityCreature creature, int xz, int y, Vec3d target, double angle) {
         return generate(creature, xz, y, target.subtract(creature.posX, creature.posY, creature.posZ), angle);

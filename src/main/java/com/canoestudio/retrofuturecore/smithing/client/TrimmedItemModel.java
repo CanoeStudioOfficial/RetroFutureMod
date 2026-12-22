@@ -30,14 +30,22 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
+/**
+ * An armor item's model that takes trims: untrimmed it is the item's own; trimmed, 1.20's {@code <item>_<material>_trim}
+ * model, which is the same layers with the trim's item overlay above them ({@code layer1}, or {@code layer2} on
+ * leather), untinted.
+ */
 @SideOnly(Side.CLIENT)
 final class TrimmedItemModel implements IBakedModel {
 
     private final IBakedModel base;
     private final EntityEquipmentSlot slot;
+    /** Another mod's armor in vanilla's shape ({@link IconShapes}): its trim shows only with Trims on Modded Armor. */
     private final boolean modded;
+    /** The overlay fitted to this icon ({@link TrimIcons}), or null for the slot's own. */
     @Nullable
     private final String fitted;
+    /** The overlay pixels kept on another mod's icon with no fitted overlay ({@link IconShapes#clip}), or null for all. */
     @Nullable
     private final boolean[] clip;
     private final Overrides overrides;
@@ -55,6 +63,7 @@ final class TrimmedItemModel implements IBakedModel {
         this.overrides = new Overrides();
     }
 
+    /** The item's own model this one wraps. */
     IBakedModel base() {
         return this.base;
     }
@@ -101,8 +110,10 @@ final class TrimmedItemModel implements IBakedModel {
         return this.overrides;
     }
 
+    /** Picks the base's own override first (as vanilla would), then adds the trim to whatever it picked. */
     private final class Overrides extends ItemOverrideList {
 
+        /** (picked model, palette) to the trimmed model; few combinations, built on first use. */
         private final Map<Pair<IBakedModel, ResourceLocation>, IBakedModel> cache = new HashMap<Pair<IBakedModel, ResourceLocation>, IBakedModel>();
 
         Overrides() {
@@ -120,18 +131,69 @@ final class TrimmedItemModel implements IBakedModel {
             Pair<IBakedModel, ResourceLocation> key = Pair.of(picked, palette);
             IBakedModel out = this.cache.get(key);
             if (out == null) {
-                String fitted = TrimmedItemModel.this.fitted;
-                TextureAtlasSprite sprite = ArmorTrimsClient.sprite(fitted != null ? TrimIcons.sprite(fitted, palette)
-                        : ArmorTrimsClient.iconSprite(TrimmedItemModel.this.slot, palette));
-                boolean[] clip = TrimmedItemModel.this.clip;
-                out = new Layered(picked, clip != null ? pixelQuads(sprite, clip)
-                        : ItemLayerModel.getQuadsForSprite(-1, sprite, DefaultVertexFormats.ITEM, Optional.<TRSRTransformation>empty()));
+                out = new Layered(picked, overlay(palette, trim.material.color));
                 this.cache.put(key, out);
             }
             return out;
         }
     }
 
+    /**
+     * The trim overlay in this palette. A palette the item atlas did not stitch (a material known only after the
+     * stitch) is never the missing texture: the white overlay, drawn in the material's color by vertex color.
+     */
+    List<BakedQuad> overlay(ResourceLocation palette, int color) {
+        TextureAtlasSprite sprite = ArmorTrimsClient.stitched(spriteName(palette));
+        int argb = -1;
+        if (sprite == null) {
+            sprite = ArmorTrimsClient.stitched(spriteName(Palettes.WHITE));
+            argb = 0xFF000000 | color;
+        }
+        if (sprite == null) {
+            return java.util.Collections.emptyList();
+        }
+        List<BakedQuad> quads = this.clip != null ? pixelQuads(sprite, this.clip)
+                : ItemLayerModel.getQuadsForSprite(-1, sprite, DefaultVertexFormats.ITEM, Optional.<TRSRTransformation>empty());
+        return argb == -1 ? quads : colored(quads, argb);
+    }
+
+    private ResourceLocation spriteName(ResourceLocation palette) {
+        return this.fitted != null ? TrimIcons.sprite(this.fitted, palette) : ArmorTrimsClient.iconSprite(this.slot, palette);
+    }
+
+    /** Copies of the quads with every vertex in this color (Forge's item renderer multiplies it by the tint, white here). */
+    static List<BakedQuad> colored(List<BakedQuad> quads, int argb) {
+        List<BakedQuad> out = new ArrayList<BakedQuad>(quads.size());
+        for (BakedQuad q : quads) {
+            net.minecraft.client.renderer.vertex.VertexFormat f = q.getFormat();
+            int color = -1;
+            for (int e = 0; e < f.getElementCount(); e++) {
+                if (f.getElement(e).getUsage() == net.minecraft.client.renderer.vertex.VertexFormatElement.EnumUsage.COLOR) {
+                    color = e;
+                    break;
+                }
+            }
+            if (color < 0 || f.getElement(color).getType() != net.minecraft.client.renderer.vertex.VertexFormatElement.EnumType.UBYTE) {
+                out.add(q);
+                continue;
+            }
+            int[] data = q.getVertexData().clone();
+            int stride = f.getIntegerSize();
+            int offset = f.getOffset(color) / 4;
+            // RGBA bytes in memory order: little-endian ints hold them as ABGR.
+            int abgr = (argb >>> 24) << 24 | (argb & 0xFF) << 16 | (argb >> 8 & 0xFF) << 8 | (argb >> 16 & 0xFF);
+            for (int v = 0; v < 4; v++) {
+                data[v * stride + offset] = abgr;
+            }
+            out.add(new BakedQuad(data, q.getTintIndex(), q.getFace(), q.getSprite(), q.shouldApplyDiffuseLighting(), f));
+        }
+        return out;
+    }
+
+    /**
+     * The overlay as one front and one back square per kept pixel, at the item layer's own depths (Forge's
+     * {@code ItemLayerModel}: 7.5 and 8.5 sixteenths), each showing that pixel of the sprite.
+     */
     static List<BakedQuad> pixelQuads(TextureAtlasSprite sprite, boolean[] keep) {
         List<BakedQuad> out = new ArrayList<BakedQuad>();
         for (int y = 0; y < 16; y++) {
@@ -195,6 +257,7 @@ final class TrimmedItemModel implements IBakedModel {
         }
     }
 
+    /** A model with more quads drawn after its own. */
     private static final class Layered implements IBakedModel {
 
         private final IBakedModel base;

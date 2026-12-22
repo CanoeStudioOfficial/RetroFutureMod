@@ -21,12 +21,35 @@ import net.minecraft.world.World;
 
 import java.util.Random;
 
+/**
+ * The mangrove propagule: 1.19's sapling for mangroves, standing on the ground or hanging from leaves.
+ *
+ * <h2>States</h2>
+ * {@code hanging}, {@code age} 0-4 and {@code stage} 0-1, as 1.19 (the blockstate file names hanging and
+ * age; stage is left out, as vanilla leaves a sapling's out). A standing propagule is always age 4 - that is
+ * what 1.19 places - and grows in two stages like any sapling. A hanging one grows from age 0 to 4 under
+ * mangrove leaves, one age per random tick, and drops itself only when fully grown.
+ *
+ * <p>Metadata: standing {@code 0 + stage}; hanging {@code 8 + age}.
+ *
+ * <h2>Growing</h2>
+ * Standing: 1 in 7 random ticks advances it, with no light check (1.19 overrides the sapling's); bone meal
+ * advances it 45% of the time; the second advance grows a mangrove (85% the tall kind). Hanging: random
+ * ticks and bone meal add an age until 4; a hanging propagule never grows a tree.
+ *
+ * <h2>Where it stands</h2>
+ * 1.19's {@code dirt} tag plus farmland and clay: grass, dirt, coarse dirt, podzol, mycelium, farmland, clay,
+ * and by name our mud and muddy mangrove roots and Caves &amp; Cliffs' rooted dirt and moss. It can be placed
+ * in water, and keeps a water source ({@link Waterloggable}, with Fluidlogged API), standing or hanging, as 1.19's.
+ * Grown into a tree, it leaves its water where it stood, as 1.19's sapling growth does.
+ */
 public class BlockPropagule extends BlockBush implements IGrowable, Waterloggable {
 
     public static final PropertyInteger AGE = PropertyInteger.create("age", 0, 4);
     public static final PropertyBool HANGING = PropertyBool.create("hanging");
     public static final PropertyInteger STAGE = PropertyInteger.create("stage", 0, 1);
 
+    /** 1.19's shapes by age (hanging); a standing propagule uses the last. Pixels: x/z 7-9, from y to 16. */
     private static final AxisAlignedBB[] SHAPE = {
             box(13), box(10), box(7), box(3), box(0)
     };
@@ -45,6 +68,7 @@ public class BlockPropagule extends BlockBush implements IGrowable, Waterloggabl
         return new AxisAlignedBB(7 / 16.0, fromY / 16.0, 7 / 16.0, 9 / 16.0, 1.0, 9 / 16.0);
     }
 
+    /** @return a new hanging propagule of this age */
     public IBlockState hanging(int age) {
         return this.getDefaultState().withProperty(HANGING, true).withProperty(AGE, Math.max(0, Math.min(4, age)));
     }
@@ -151,6 +175,7 @@ public class BlockPropagule extends BlockBush implements IGrowable, Waterloggabl
         }
     }
 
+    /** A sapling's two steps: stage 0 to 1, then a tree. */
     private void advance(World world, BlockPos pos, IBlockState state, Random random) {
         if (state.getValue(STAGE) == 0) {
             world.setBlockState(pos, state.withProperty(STAGE, 1), 4);

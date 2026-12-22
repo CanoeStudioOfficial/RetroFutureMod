@@ -7,6 +7,10 @@ import net.minecraftforge.fml.common.network.IGuiHandler;
 
 import javax.annotation.Nullable;
 
+/**
+ * This mod's GUI handler (the only one: Forge keeps one per mod). Id 0 is the smithing table; another stream that
+ * needs a screen adds its own id here.
+ */
 public final class SmithingGui implements IGuiHandler {
 
     public static final int SMITHING = 0;

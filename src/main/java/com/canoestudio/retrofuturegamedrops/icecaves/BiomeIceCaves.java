@@ -21,6 +21,11 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * 26.4's ice caves as a 1.12.2 biome ({@code worldgen/biome/ice_caves.json}): temperature 0, downfall 0, snow, water
+ * and its fog {@code #14559b}, sky {@code #7fa1ff}, the sulfur caves' music. Never in a 1.12.2 biome map; a superflat
+ * preset may use it, and its spawn lists are the ones the ice caves use ({@link IceCavesEvents}).
+ */
 public class BiomeIceCaves extends Biome {
 
     public static final int WATER = 0x14559B, FOG = 0x14559B, SKY = 0x7FA1FF;
@@ -35,6 +40,7 @@ public class BiomeIceCaves extends Biome {
         this.spawnableMonsterList.addAll(monsters());
     }
 
+    /** 26.4's monster list in order; the frostbite once stream 2 registers it, Caves &amp; Cliffs' glow squid is water's. */
     @SuppressWarnings("unchecked")
     static List<SpawnListEntry> monsters() {
         List<SpawnListEntry> list = new ArrayList<SpawnListEntry>();

@@ -19,6 +19,18 @@ import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
+/**
+ * The campfire's client setup: its models, the renderer for the food on it, and the smoke textures.
+ *
+ * <p>Subscribed for the client side only, so a dedicated server never loads it. Everything is done
+ * from the model event rather than from {@code ClientSetup}, which keeps this stream's client code in
+ * its own package.
+ *
+ * <h2>Smoke textures</h2>
+ * 1.14's twelve {@code big_smoke} frames are stitched into the block atlas, which is the one texture
+ * sheet 1.12.2's particle manager will draw a mod's particle from (layer 1). Each plume picks one frame
+ * at random and keeps it, as 1.14's {@code pickSprite} does.
+ */
 @SideOnly(Side.CLIENT)
 @Mod.EventBusSubscriber(modid = RetroFutureNetherUpdate.MOD_ID, value = Side.CLIENT)
 public final class SoulCampfireClient {

@@ -8,6 +8,10 @@ import net.minecraft.init.Enchantments;
 import net.minecraft.inventory.EntityEquipmentSlot;
 import net.minecraft.util.ResourceLocation;
 
+/**
+ * Density, Breach and Wind Burst: mace-only enchantments with 1.21.11's levels, weights (as rarities),
+ * enchanting costs and exclusive set. Their effects are in {@link MaceEvents} and {@link ItemMace}.
+ */
 public final class EnchantmentMace extends Enchantment {
 
     private final int maxLevel;
@@ -16,6 +20,7 @@ public final class EnchantmentMace extends Enchantment {
     private final int maxBase;
     private final int maxPerLevel;
     private final boolean treasure;
+    /** In 1.21's {@code exclusive_set/damage}: not with Sharpness, Smite, Bane, Impaling or each other. */
     private final boolean damageSet;
 
     EnchantmentMace(String name, Rarity rarity, EnumEnchantmentType type, int maxLevel, int minBase, int minPerLevel, int maxBase,
@@ -60,6 +65,7 @@ public final class EnchantmentMace extends Enchantment {
         return super.canApplyTogether(other);
     }
 
+    /** 1.21's damage set: Sharpness, Smite, Bane of Arthropods, Impaling (any mod's, by name), Density, Breach. */
     static boolean inDamageSet(Enchantment e) {
         if (e == Enchantments.SHARPNESS || e == Enchantments.SMITE || e == Enchantments.BANE_OF_ARTHROPODS) {
             return true;

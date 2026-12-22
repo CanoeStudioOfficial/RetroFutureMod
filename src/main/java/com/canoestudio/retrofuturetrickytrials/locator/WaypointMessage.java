@@ -8,6 +8,13 @@ import net.minecraftforge.fml.common.network.simpleimpl.MessageContext;
 
 import java.util.UUID;
 
+/**
+ * Server to client, packet id 90 (the locator bar's block): 1.21.6's {@code ClientboundTrackedWaypointPacket}, one
+ * waypoint's track, untrack or update. The waypoint is a player's UUID, its color (or none) and one of
+ * {@code TrackedWaypoint}'s kinds: a block position, a chunk, or an angle for players more than 332 blocks away.
+ *
+ * <p>The handler names no client type: it hands plain values to {@code locator.client.ClientWaypoints}.
+ */
 public final class WaypointMessage implements IMessage {
 
     public static final int ID = 90;
@@ -18,11 +25,15 @@ public final class WaypointMessage implements IMessage {
 
     public byte operation;
     public UUID id;
+    /** RGB, or -1 for none (the client then colors it by the UUID). */
     public int color = -1;
+    /** {@link Waypoints#EMPTY}, {@link Waypoints#BLOCK}, {@link Waypoints#CHUNK} or {@link Waypoints#AZIMUTH}. */
     public byte type;
+    /** BLOCK: x, y, z; CHUNK: chunk x, z. */
     public int x;
     public int y;
     public int z;
+    /** AZIMUTH: radians. */
     public float angle;
 
     public WaypointMessage() {
@@ -58,6 +69,7 @@ public final class WaypointMessage implements IMessage {
         return m;
     }
 
+    /** {@code removeWaypoint}: an untrack with an empty waypoint. */
     static WaypointMessage remove(UUID id) {
         return of(UNTRACK, id, -1, Waypoints.EMPTY);
     }

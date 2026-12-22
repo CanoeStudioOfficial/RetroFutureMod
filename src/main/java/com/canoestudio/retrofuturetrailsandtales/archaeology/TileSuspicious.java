@@ -24,6 +24,22 @@ import javax.annotation.Nullable;
 import java.util.List;
 import java.util.Random;
 
+/**
+ * The buried item of a suspicious block and how far it has been brushed: 1.20's {@code BrushableBlockEntity}.
+ *
+ * <h2>Brushing (vanilla's numbers)</h2>
+ * A brush brushes every 10 ticks while it is held on the block. Each brush pushes the reset back to 40
+ * ticks away; one counts only after a 10-tick cooldown. The first brush rolls the loot table (so the
+ * item is decided by whoever brushes first, with their luck). 10 brushes finish it: the item drops on the
+ * brushed face and the block turns into sand or gravel. The {@code dusted} state is 1 from one brush, 2
+ * from three, 3 from six. Left alone, it loses 2 brushes every 4 ticks once the 40 ticks are up.
+ *
+ * <h2>NBT (1.20's names, for structures and other mods)</h2>
+ * {@code LootTable} (string) and {@code LootTableSeed} (long, 0 = random) until it is first brushed, then
+ * {@code item} (an item stack); {@code hit_direction} (the brushed face, 0-5) while brushing. A structure
+ * places the block and writes {@code LootTable}/{@code LootTableSeed} into its tile entity; see
+ * {@code docs/streams/archaeology.md}.
+ */
 public class TileSuspicious extends TileEntity {
 
     private static final int BRUSH_COOLDOWN_TICKS = 10;
@@ -40,6 +56,11 @@ public class TileSuspicious extends TileEntity {
     private ResourceLocation lootTable;
     private long lootTableSeed;
 
+    /**
+     * One brush stroke at game time {@code time}.
+     *
+     * @return true if this stroke finished the block (the brush then loses one durability)
+     */
     public boolean brush(long time, EntityPlayer player, EnumFacing face) {
         if (this.hitDirection == null) {
             this.hitDirection = face;
@@ -64,6 +85,7 @@ public class TileSuspicious extends TileEntity {
         return false;
     }
 
+    /** Rolls the loot table, once. */
     void unpackLootTable(@Nullable EntityPlayer player) {
         if (this.lootTable == null || !(this.world instanceof WorldServer)) {
             return;
@@ -73,6 +95,7 @@ public class TileSuspicious extends TileEntity {
         LootTable table = world.getLootTableManager().getLootTableFromLocation(name);
         if (player instanceof EntityPlayerMP) {
             ArchaeologyContent.lootGenerated((EntityPlayerMP) player, name);
+            com.canoestudio.retrofuturecore.advancement.ModernTriggers.containerLoot((EntityPlayerMP) player, name.toString());
         }
         LootContext.Builder context = new LootContext.Builder(world);
         if (player != null) {
@@ -120,6 +143,7 @@ public class TileSuspicious extends TileEntity {
         this.item = ItemStack.EMPTY;
     }
 
+    /** From the block's scheduled tick: winds the brushing back once it is left alone. */
     public void checkReset() {
         long now = this.world.getTotalWorldTime();
         if (this.brushCount != 0 && now >= this.brushCountResetsAtTick) {
@@ -177,6 +201,7 @@ public class TileSuspicious extends TileEntity {
         return this.brushCount;
     }
 
+    /** Sets the buried item directly (creative, tests); clears any loot table. */
     public void setItem(ItemStack stack) {
         this.item = stack;
         this.lootTable = null;
@@ -221,6 +246,7 @@ public class TileSuspicious extends TileEntity {
         return tag;
     }
 
+    /** The client draws the item poking out of the brushed face: it needs the item and the face. */
     @Override
     public NBTTagCompound getUpdateTag() {
         NBTTagCompound tag = super.writeToNBT(new NBTTagCompound());

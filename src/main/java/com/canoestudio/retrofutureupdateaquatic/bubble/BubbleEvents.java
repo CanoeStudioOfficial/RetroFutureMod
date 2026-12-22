@@ -15,14 +15,23 @@ import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.common.gameevent.TickEvent;
 
+/**
+ * The parts of bubble columns that happen outside the block: soul sand and magma starting a column, the
+ * world tick that runs their wait and the boats' rocking, and air refilling inside a column.
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureUpdateAquatic.MOD_ID)
 public final class BubbleEvents {
 
+    /** 1.14.4's {@code determineNextAir}: air comes back 4 a tick, as out of water. */
     static final int AIR_REFILL = 4;
 
     private BubbleEvents() {
     }
 
+    /**
+     * 1.13's soul sand and magma block: placed, or with water appearing above them, they start a column
+     * 20 ticks later.
+     */
     @SubscribeEvent
     public static void onNeighborNotify(BlockEvent.NeighborNotifyEvent event) {
         World world = event.getWorld();
@@ -47,6 +56,13 @@ public final class BubbleEvents {
         BoatRocking.tickServer(event.world);
     }
 
+    /**
+     * 1.13: a mob or player whose eyes are in a bubble column gets its air back instead of losing it.
+     *
+     * <p>Runs at the start of the entity's tick; vanilla's air rule comes after it in the same tick and
+     * still takes its one point, so that point is added here first. The result is +4 a tick to full (seen
+     * as 299 at the top, which draws as ten full bubbles), the rate of 1.14.4's {@code determineNextAir}.
+     */
     @SubscribeEvent
     public static void onLivingUpdate(LivingEvent.LivingUpdateEvent event) {
         BlockBubbleColumn column = BubbleContent.column();

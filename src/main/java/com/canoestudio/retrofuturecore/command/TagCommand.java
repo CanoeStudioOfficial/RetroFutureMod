@@ -16,6 +16,11 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
 
+/**
+ * 1.13's {@code /tag <targets> add|remove <name>} and {@code /tag <targets> list} as 26.3 has them (setting
+ * {@code commands.modernSyntax}; permission level 2). The same tags as 1.12.2's {@code /scoreboard players tag}, which
+ * keeps working.
+ */
 public final class TagCommand extends CommandBase {
 
     @Override

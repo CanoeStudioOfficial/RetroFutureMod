@@ -10,6 +10,10 @@ import net.minecraft.item.Item;
 import java.util.Random;
 import java.util.function.Supplier;
 
+/**
+ * Our copy of Caves &amp; Cliffs' copper ore (registered only without it): hardness 3, blast resistance 3,
+ * a stone pickaxe, 2-5 raw copper with Fortune's multiplying rule, no experience.
+ */
 public final class BlockCopperOre extends Block {
 
     private final Supplier<Item> drop;

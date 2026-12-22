@@ -10,12 +10,20 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 
 import java.util.Random;
 
+/**
+ * 1.14's {@code ComposterBlock.handleFill} particles: ten glints over the compost each time an item goes in, whether
+ * or not the level rose. 1.14's {@code composter} particle is the happy villager's sparkle, white and gone in 3 to 7
+ * ticks, so this is 1.12.2's happy villager particle with that lifetime.
+ *
+ * <p>Takes only common types, so the block can call it on the client without a dedicated server loading this class.
+ */
 @SideOnly(Side.CLIENT)
 public final class ComposterParticles {
 
     private ComposterParticles() {
     }
 
+    /** @param surface the compost's height in the block, 0 to 1 */
     public static void fill(World world, BlockPos pos, double surface) {
         Minecraft mc = Minecraft.getMinecraft();
         if (mc.gameSettings.particleSetting == 2) {

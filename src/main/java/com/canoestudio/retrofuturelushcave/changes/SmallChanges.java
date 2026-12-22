@@ -34,15 +34,31 @@ import java.util.IdentityHashMap;
 import java.util.Map;
 import java.util.Set;
 
+/**
+ * The event-driven changes of the "Other Changes" page:
+ * <ul>
+ *   <li><b>Sleeping and the weather</b> (1.18, 21w44a, MC-63340): {@code ServerLevel.tick} resets the weather cycle
+ *       after a night slept through only {@code if (... RULE_WEATHER_CYCLE && this.isRaining())}. 1.12.2's {@code
+ *       WorldServer.wakeAllPlayers} always does; on a clear night the weather timers it reset are put back at the end
+ *       of the same tick.</li>
+ *   <li><b>Horses and llamas tempted</b> (1.18): {@code AbstractHorse.addBehaviourGoals}' {@code TemptGoal(1.25,
+ *       golden carrot, golden apple, enchanted golden apple)} for horses, donkeys and mules (priority 3), and {@code
+ *       Llama}'s {@code TemptGoal(1.25, hay block)} (priority 4); skeleton and zombie horses have none.</li>
+ *   <li><b>Enchanting table light</b> (1.18, 21w37a): light level 7.</li>
+ * </ul>
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureLushCave.MOD_ID)
 public final class SmallChanges {
 
+    /** 1.18.2's AbstractHorse temptation items. */
     public static final Set<Item> HORSE_FOOD = ImmutableSet.of(Items.GOLDEN_CARROT, Items.GOLDEN_APPLE);
     public static final Set<Item> LLAMA_FOOD = ImmutableSet.of(Item.getItemFromBlock(Blocks.HAY_BLOCK));
 
     private static final Field LIGHT = ObfuscationReflectionHelper.findField(Block.class, "field_149784_t");
+    /** 1.12.2's enchanting table light (none). */
     private static int vanillaTableLight = -1;
 
+    /** The weather of worlds whose players woke up this tick, to put back at its end. */
     private static final Map<World, int[]> WEATHER = new IdentityHashMap<World, int[]>();
 
     private SmallChanges() {
@@ -77,6 +93,10 @@ public final class SmallChanges {
     // ------------------------------------------------------------------------------------------
     // Sleeping and the weather.
 
+    /**
+     * wakeAllPlayers wakes each player with {@code wakeUpPlayer(false, false, true)}, before it resets the weather; a
+     * player leaving the bed or pushed out wakes otherwise.
+     */
     @SubscribeEvent
     public static void wakeUp(PlayerWakeUpEvent event) {
         EntityPlayer player = event.getEntityPlayer();
@@ -100,6 +120,7 @@ public final class SmallChanges {
         }
     }
 
+    /** Puts back the weather saved when the players woke, unless sleeping changed nothing. */
     static void restore(World world, int[] w) {
         WorldInfo info = world.getWorldInfo();
         if (info.getRainTime() == 0 && !info.isRaining() && info.getThunderTime() == 0 && !info.isThundering()) {
@@ -110,6 +131,7 @@ public final class SmallChanges {
         }
     }
 
+    /** For the self-test: the weather as a night slept through leaves it in a world, 1.12.2's reset and all. */
     public static void sleptThrough(WorldServer world) {
         int[] saved = null;
         if (ModConfig.changes.sleepWeather && !world.isRaining()) {

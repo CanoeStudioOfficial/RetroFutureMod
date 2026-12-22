@@ -6,6 +6,32 @@ import org.objectweb.asm.Opcodes;
 import org.objectweb.asm.tree.ClassNode;
 import org.objectweb.asm.tree.MethodNode;
 
+/**
+ * Patches P12 to P16 (docs/PATCHES.md): the presentation module's owner swaps on the client's screens and sky.
+ * Every one only changes who answers an existing call or constant (an instance call becomes a static call with the
+ * same arguments; a constant passes through a static call of the same type), so no local is read and the method's
+ * stack map frames stay as Mojang's or javac's wrote them. Each hook answers exactly what vanilla 1.12.2 does until
+ * an installed version changes that piece.
+ * <ul>
+ *   <li>P12 {@code GuiButton.drawButton} and Forge's {@code GuiButtonExt.drawButton}: the label colors
+ *       {@code 14737632} (normal) and {@code 16777120} (hovered) pass through {@code buttonTextColor} (1.15: white).</li>
+ *   <li>P13 {@code GuiIngame.renderGameOverlay} and Forge's {@code GuiIngameForge.renderChat}: the chat's
+ *       {@code drawChat(updateCounter)} call becomes {@code PresentationHooks.drawChat(chat, updateCounter)}.</li>
+ *   <li>P14 {@code GuiChat}: both {@code getChatComponent(x, y)} calls (click and hover) go through the hook, and the
+ *       input box's color ({@code Integer.MIN_VALUE} in {@code drawScreen}) through {@code chatBoxColor}.</li>
+ *   <li>P15 {@code RenderGlobal}: {@code renderSky}'s {@code world.getSkyColor(entity, partialTicks)} and the cloud
+ *       passes' two {@code provider.getCloudHeight()} calls go through the fog pipeline's sky and cloud steps.</li>
+ *   <li>P16 {@code EntityRenderer}: {@code updateFogColor}'s {@code getSkyColor} call and {@code renderWorldPass}'s two
+ *       {@code 128.0D} cloud-layer comparisons (whether the camera is above the clouds) follow the same steps.</li>
+ *   <li>P61 {@code GuiTextField.drawTextBox}: the frame's color ({@code -6250336}) passes through
+ *       {@code textFieldFrame(field, color)} (1.16: white while focused).</li>
+ *   <li>P62 the sliders' {@code mouseDragged} ({@code GuiOptionSlider}, {@code GuiSlider}, the sound screen's
+ *       {@code GuiScreenOptionsSounds$Button}, Forge's {@code GuiSlider}): the handle's texture row ({@code 66}) passes
+ *       through {@code sliderHandleRow(button, row)} (1.14: the hovered button's row, 86, under the mouse).</li>
+ * </ul>
+ * P61 and P62 load {@code this} before the constant for their hook; that adds a stack slot, never a local.
+ * A class whose shape is not exactly the expected one is left unchanged (logged), never half-patched.
+ */
 public final class ScreenPatchesTransformer implements IClassTransformer {
 
     private static final String GUI_NEW_CHAT = "net/minecraft/client/gui/GuiNewChat";
@@ -240,6 +266,7 @@ public final class ScreenPatchesTransformer implements IClassTransformer {
         return Asm.write(node);
     }
 
+    /** {@code this} before the int constant, the hook after it: the constant becomes {@code hook(this, constant)}. */
     private static void withThis(MethodNode m, org.objectweb.asm.tree.AbstractInsnNode constant, String hook, String desc) {
         m.instructions.insertBefore(constant, new org.objectweb.asm.tree.VarInsnNode(Opcodes.ALOAD, 0));
         m.instructions.insert(constant, new org.objectweb.asm.tree.MethodInsnNode(Opcodes.INVOKESTATIC, Asm.PRESENTATION_HOOKS, hook, desc, false));

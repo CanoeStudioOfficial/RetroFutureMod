@@ -17,10 +17,20 @@ import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * The spyglass's in-hand model without seams.
+ *
+ * <p>1.12.2 bakes each box face to end exactly where its neighbor starts, and samples its UVs right up to the edge of
+ * the texture's 2-pixel column, so held close to the camera a thin gap shows along the edges where the transparent
+ * texels next to the column are hit. Every face here is pushed out by {@link #EPS} in its own plane, so neighbors
+ * overlap, and its UVs are pulled in by {@link #UV_SHRINK} of a texel toward the face's center, as 1.14+ does.</p>
+ */
 final class SeamlessSpyglassModel implements IBakedModel {
 
+    /** Model units (a block is 1, a texture pixel 1/16): about a thirtieth of a pixel. */
     static final float EPS = 0.002F;
 
+    /** Texels each UV moves toward the face's center. */
     static final float UV_SHRINK = 0.02F;
 
     private final IBakedModel inner;
@@ -43,6 +53,7 @@ final class SeamlessSpyglassModel implements IBakedModel {
         return out;
     }
 
+    /** Pushes a face's corners away from its center along the two axes in its plane. */
     static BakedQuad widen(BakedQuad quad) {
         EnumFacing face = quad.getFace();
         if (face == null) {

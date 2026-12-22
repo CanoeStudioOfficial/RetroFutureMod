@@ -6,6 +6,10 @@ import net.minecraftforge.fml.common.network.simpleimpl.IMessage;
 import net.minecraftforge.fml.common.network.simpleimpl.IMessageHandler;
 import net.minecraftforge.fml.common.network.simpleimpl.MessageContext;
 
+/**
+ * Server to client (packet id 35): a zombie or husk started (true) or stopped (false) converting underwater,
+ * so the client shakes it as 1.13 does. 1.12.2's zombie has no data parameter for it.
+ */
 public final class PacketDrowning implements IMessage {
 
     int entityId;

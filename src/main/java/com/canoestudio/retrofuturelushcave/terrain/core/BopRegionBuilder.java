@@ -1,10 +1,28 @@
 package com.canoestudio.retrofuturelushcave.terrain.core;
 
+/**
+ * Biomes O' Plenty 1.18.2's overworld regions (its "common" and "rare" TerraBlender regions): 1.18's
+ * OverworldBiomeBuilder slots (the same temperature, humidity, continentalness, erosion and weirdness cells) with
+ * Biomes O' Plenty's biome tables in vanilla's places. A Biomes O' Plenty biome that is not there falls back the
+ * way Biomes O' Plenty's own BiomeUtil.biomeOrFallback does, to the next biome named for that slot and in the end to
+ * vanilla's.
+ *
+ * <p>Biomes O' Plenty biomes are named by their 1.18 names and resolved through {@link Resolver}; vanilla ones are
+ * 1.18 ids ({@link Biomes}). The rare region is the common one with its middle biomes replaced by the rare table's
+ * (muskeg, ominous woods, mystic grove, fungal jungle) where it names one. Underground biomes (spider nest, glowing
+ * grotto) are left out: 1.12 has none.
+ */
 public final class BopRegionBuilder {
 
+    /** No biome for a name: {@link Resolver#resolve} answers this, and the slot falls back. */
     public static final int MISSING = Integer.MIN_VALUE;
 
+    /** Resolves a Biomes O' Plenty 1.18 name to a region value (a modded biome), or {@link #MISSING}. */
     public interface Resolver {
+        /**
+         * @param name  the 1.18 name, without namespace
+         * @param home  the 1.18 biome the slot falls back to in the end without it (where a stand-in should fit)
+         */
         int resolve(String name, int home);
     }
 
@@ -18,6 +36,7 @@ public final class BopRegionBuilder {
         this.out = out;
     }
 
+    /** Adds a region's leaves to out. */
     public static void build(Resolver resolver, boolean rare, RegionTree.Builder out) {
         new BopRegionBuilder(resolver, rare, out).addBiomes();
     }
@@ -147,6 +166,10 @@ public final class BopRegionBuilder {
         {X, X, X, "fungal_jungle", X},
         {X, X, X, X, X}};
 
+    /**
+     * The first of the names there is, else the fallback (BiomeUtil.biomeOrFallback); home is the 1.18 biome the
+     * chain ends at, which a stand-in for a missing name should fit.
+     */
     private int or(String a, String b, int fallback, int home) {
         int v = a == null ? MISSING : resolver.resolve(a, home);
         if (v == MISSING && b != null) {
@@ -159,6 +182,7 @@ public final class BopRegionBuilder {
         return or(a, null, fallback, home);
     }
 
+    /** A chain ending at a 1.18 biome, its own home. */
     private int or(String a, int vanilla) {
         return or(a, null, vanilla, vanilla);
     }
@@ -361,6 +385,7 @@ public final class BopRegionBuilder {
 
     // ---- picks ----
 
+    /** The rare region's pick in place of a middle pick: its rare table, else that middle pick. */
     private int rareOr(int i, int j, P w, int common) {
         if (!rare) {
             return common;
@@ -369,6 +394,7 @@ public final class BopRegionBuilder {
         return or(RARE_BOP[i][j], middleBop(i, j, w), middleVanilla(i, j, w));
     }
 
+    /** The cold wet slot (temperature 0, highest erosion): the middle biome, or in the rare region muskeg first. */
     private int coldWet(int middle, int j) {
         return rare ? or("muskeg", middle, MIDDLE[0][j]) : middle;
     }
@@ -453,6 +479,7 @@ public final class BopRegionBuilder {
         return steep(i, j, plateauBop(i, j, w), PLATEAU[i][j]);
     }
 
+    /** pickPeakBiomeBOP's and pickSlopeBiomeBOP's shared part. */
     private int steep(int i, int j, int fallback, int home) {
         if (i == 1) {
             return or("crag", fallback, home);

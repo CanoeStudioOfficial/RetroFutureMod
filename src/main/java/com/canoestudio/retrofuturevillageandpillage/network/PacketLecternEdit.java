@@ -18,8 +18,23 @@ import net.minecraftforge.fml.common.network.simpleimpl.IMessage;
 import net.minecraftforge.fml.common.network.simpleimpl.IMessageHandler;
 import net.minecraftforge.fml.common.network.simpleimpl.MessageContext;
 
+/**
+ * The text of a draft book being written on a lectern.
+ *
+ * <h2>Why this needs a message of its own</h2>
+ * Vanilla already has one - {@code MC|BEdit} - and it cannot be used here, because it writes to
+ * whatever the player is holding. A book on a lectern is not held by anyone, which is the whole point
+ * of it being on a lectern, so the target has to be named explicitly.
+ *
+ * <p>This is the only message in this mod that travels client to server, so it is the only one whose
+ * contents a modified client controls. It is treated accordingly: the block has to be a lectern, the
+ * player has to have it open, they have to be close enough and allowed to build, and the book has to
+ * still be a draft. The size limits are vanilla's own for the same reason vanilla has them - a page
+ * list is otherwise a way to make the server store an arbitrary amount of text.
+ */
 public class PacketLecternEdit implements IMessage {
 
+    /** Vanilla's ceilings for a book, applied here for the same reasons. */
     private static final int MAX_PAGES = 100;
     private static final int MAX_PAGE_LENGTH = 32767;
 
@@ -102,6 +117,7 @@ public class PacketLecternEdit implements IMessage {
             lectern.setBook(edited, lectern.getPage());
         }
 
+        /** @return the pages, or null if they are past what a book may hold */
         private static NBTTagList sanitise(NBTTagList pages) {
             if (pages.tagCount() > MAX_PAGES) {
                 return null;

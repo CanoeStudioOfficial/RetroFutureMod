@@ -18,10 +18,22 @@ import net.minecraftforge.event.world.WorldEvent;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.common.gameevent.TickEvent;
 
+/**
+ * The client side of {@code versions.Look118}: 1.17 and 1.18's look and feel that Backport Core owns since 1.4.7
+ * (moved out of Caves &amp; Cliffs Backport): the clouds at 192 and Hide Lightning Flashes (1.18), the fog farther out
+ * (1.18.1) and the F3 Block and Chunk rows (1.18.2), each one step of Core's pipelines (which run a step only once the
+ * newest installed version is its version or later, and leave out an older jar's step of the same version and name),
+ * and 1.18's autosave indicator.
+ *
+ * <p>The autosave indicator's handlers stay off while an older Caves &amp; Cliffs Backport jar runs its own copy
+ * ({@link LegacyCopies}: its {@code lookfeel.client.LookAndFeelClient}).
+ */
 public final class Look118Client {
 
+    /** Caves &amp; Cliffs Backport's own copy, in its releases before 1.1.6. */
     static final String LEGACY = "com.canoestudio.retrofuturelushcave.lookfeel.client.LookAndFeelClient";
 
+    /** For the client self-tests: frames that drew the indicator, sky colors undone, F3 frames edited. */
     public static volatile int indicatorFrames;
     public static volatile int flashesHidden;
     public static volatile int debugEdits;
@@ -29,6 +41,7 @@ public final class Look118Client {
     private Look118Client() {
     }
 
+    /** From Backport Core's client pre-init, before any backport's client code. */
     static void init() {
         // Core's ModernClouds draws at FogPipeline.cloudHeight too, so the clouds move there as well.
         FogPipeline.add("1.18", "clouds at 192, lightning flashes", new FogPipeline.Step() {
@@ -73,6 +86,7 @@ public final class Look118Client {
                 || mc.ingameGUI.getBossOverlay().shouldCreateFog();
     }
 
+    /** 1.18.2's {@code DebugScreenOverlay}: "Block: x y z [x y z in chunk]", "Chunk: x y z [x z in r.X.Z.mca]". */
     static void debugText(DebugText.Lines lines) {
         Entity e = lines.mc.getRenderViewEntity();
         if (e == null) {
@@ -90,14 +104,17 @@ public final class Look118Client {
         debugEdits++;
     }
 
+    /** 1.18's autosave indicator, registered only while no older Caves &amp; Cliffs Backport jar runs its own. */
     public static final class AutosaveIndicator {
 
+        /** True while the integrated server is inside a save; {@link #saves} counts the saves begun. */
         private static volatile boolean saving;
         private static volatile int saves;
         private int seenSaves;
         private float indicator;
         private float lastIndicator;
 
+        /** Every save of a world on the integrated server (the autosave, pausing, /save-all), on the server thread. */
         @SubscribeEvent
         public void onSave(WorldEvent.Save event) {
             World world = event.getWorld();
@@ -107,6 +124,7 @@ public final class Look118Client {
             }
         }
 
+        /** The save ran inside this server tick ({@code MinecraftServer.isCurrentlySaving} goes false after it). */
         @SubscribeEvent
         public void onServerTick(TickEvent.ServerTickEvent event) {
             if (event.phase == TickEvent.Phase.END) {
@@ -114,6 +132,10 @@ public final class Look118Client {
             }
         }
 
+        /**
+         * 1.18's {@code Gui.tickAutosaveIndicator}. A save is shorter than a client tick, so a save begun since the
+         * last client tick counts as one in progress, as 1.18's would have been seen by a tick that overlapped it.
+         */
         @SubscribeEvent
         public void onClientTick(TickEvent.ClientTickEvent event) {
             if (event.phase != TickEvent.Phase.END) {
@@ -128,6 +150,7 @@ public final class Look118Client {
             this.indicator = Look118.autosaveStep(this.indicator, flag);
         }
 
+        /** 1.18's {@code Gui.renderSavingIndicator}: "Saving world", white, fading, 10 from the right and 15 from the bottom. */
         @SubscribeEvent
         public void onOverlay(RenderGameOverlayEvent.Post event) {
             if (event.getType() != RenderGameOverlayEvent.ElementType.ALL) {

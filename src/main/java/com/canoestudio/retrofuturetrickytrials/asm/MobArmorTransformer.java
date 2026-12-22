@@ -9,12 +9,20 @@ import org.objectweb.asm.tree.InsnNode;
 import org.objectweb.asm.tree.MethodNode;
 import org.objectweb.asm.tree.VarInsnNode;
 
+/**
+ * Patch P16 (docs/PATCHES.md): mobs' spawn armor as 1.21.9 rolls it, with copper.
+ *
+ * <p>Head of {@code EntityLiving.setEquipmentBasedOnDifficulty}:
+ * {@code if (CopperGearHooks.equipArmor(this, difficulty)) return;}. The hook answers false while the copper gear
+ * stream or its {@code mobArmor} switch is off, and 1.12.2's roll runs as before.
+ */
 public final class MobArmorTransformer implements IClassTransformer {
 
     private static final String TARGET = "net.minecraft.entity.EntityLiving";
     private static final String DESC = "(Lnet/minecraft/world/DifficultyInstance;)V";
     private static final String HOOKS = "com/canoestudio/retrofuturetrickytrials/coppergear/CopperGearHooks";
 
+    /** Set once the class has been patched; the self-test reads it. */
     public static volatile boolean applied;
 
     @Override

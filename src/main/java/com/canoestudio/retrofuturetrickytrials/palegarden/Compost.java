@@ -10,6 +10,11 @@ import java.lang.reflect.Method;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
+/**
+ * The composter is Village &amp; Pillage's 1.14 block (Rule 2). With it installed, the pale garden's items
+ * compost at 1.21.4's chances ({@code ComposterBlock}): leaves, sapling, carpet and hanging moss 30%,
+ * eyeblossoms and the pale moss block 65%. Reached by name at init; without it, nothing composts.
+ */
 public final class Compost {
 
     private static final Map<Item, Float> CHANCES = new LinkedHashMap<Item, Float>();
@@ -25,6 +30,7 @@ public final class Compost {
         }
     }
 
+    /** Init: hands the chances to Village &amp; Pillage's composter, if it is installed. */
     public static void init() {
         if (!Loader.isModLoaded(Owners.VILLAGE_AND_PILLAGE) || CHANCES.isEmpty()) {
             return;

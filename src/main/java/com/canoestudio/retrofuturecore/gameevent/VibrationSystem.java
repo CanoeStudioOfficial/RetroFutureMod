@@ -15,26 +15,51 @@ import javax.annotation.Nullable;
 import java.util.Set;
 import java.util.UUID;
 
+/**
+ * 1.20.6's vibration system ({@code VibrationSystem} with its {@code Data}, {@code Listener}, {@code Ticker},
+ * {@code User}, {@code VibrationInfo} and {@code VibrationSelector}), for 1.20 backports' sensors.
+ * {@link VibrationListener} keeps 1.19.2's rules for Wild Update Backport.
+ *
+ * <p>How 1.20 hears:
+ * <ul>
+ *   <li>The dispatcher hands an event to the {@link Listener} at once, closest listener first. A listener
+ *       already receiving a vibration hears nothing; then the event must be in the user's
+ *       {@linkplain User#listenableEvents listenable set} and {@linkplain User#isValidVibration valid}
+ *       (spectators, sneaking through {@code #ignore_vibrations_sneaking}, wool), the user must
+ *       {@linkplain User#canReceiveVibration accept it}, and the six lines to it must not all pass through wool.</li>
+ *   <li>An accepted event is a <i>candidate</i> ({@link Data}'s selector): within one game tick the closest
+ *       candidate wins, and at equal distance the higher frequency. On a later tick the owner's
+ *       {@link #tick} takes it: the vibration particle leaves, and after {@code floor(distance)} ticks
+ *       {@link User#onReceiveVibration} runs (only once the 3x3 chunks around the listener are loaded, for users
+ *       that {@linkplain User#requiresAdjacentChunksToBeTicking ask}).</li>
+ *   <li>Everything in flight and the selector's candidate are saved ({@link Data#write}), as 1.20's
+ *       {@code listener} tag.</li>
+ * </ul>
+ */
 public final class VibrationSystem {
 
     private VibrationSystem() {
     }
 
+    /** {@code VibrationSystem.getGameEventFrequency}. */
     public static int frequency(GameEvent event) {
         return event.frequency();
     }
 
+    /** {@code getRedstoneStrengthForDistance}: 15 at the listener, down to 1 at the edge of its radius. */
     public static int redstoneStrengthForDistance(float distance, int radius) {
         double step = 15.0D / (double) radius;
         return Math.max(1, 15 - MathHelper.floor(step * (double) distance));
     }
 
+    /** {@code Listener.distanceBetweenInBlocks}. */
     public static float distanceBetweenInBlocks(BlockPos a, BlockPos b) {
         return (float) Math.sqrt(a.distanceSq(b));
     }
 
     // --- the user -------------------------------------------------------------------------------
 
+    /** What owns a vibration listener: 1.20's {@code VibrationSystem.User}. */
     public interface User {
 
         int listenerRadius();
@@ -50,6 +75,7 @@ public final class VibrationSystem {
             return GameEventTags.vibrations();
         }
 
+        /** True for sensors: sneaking past them earns <i>Sneak 100</i>. */
         default boolean canTriggerAvoidVibration() {
             return false;
         }
@@ -85,9 +111,11 @@ public final class VibrationSystem {
             return context.state == null || !GameEventTags.dampens(context.state);
         }
 
+        /** The owner should save: something it keeps changed. */
         default void onDataChanged() {
         }
 
+        /** False while the owner's listening is switched off ({@link GameEventListener#active}). */
         default boolean active() {
             return true;
         }
@@ -95,6 +123,7 @@ public final class VibrationSystem {
 
     // --- one vibration ------------------------------------------------------------------------------
 
+    /** 1.20's {@code VibrationInfo}: the event, how far it was, where, and who made it. */
     public static final class Info {
         public final GameEvent event;
         public final float distance;
@@ -170,6 +199,7 @@ public final class VibrationSystem {
 
     // --- what a listener keeps ------------------------------------------------------------------------
 
+    /** 1.20's {@code VibrationSystem.Data} with its {@code VibrationSelector}. */
     public static final class Data {
         @Nullable
         Info current;
@@ -188,6 +218,7 @@ public final class VibrationSystem {
             return this.travelTicks;
         }
 
+        /** {@code VibrationSelector.addCandidate}: closer wins within a tick, then the higher frequency. */
         void addCandidate(Info info, long tick) {
             if (this.candidate == null) {
                 this.candidate = info;
@@ -204,6 +235,7 @@ public final class VibrationSystem {
             }
         }
 
+        /** The {@code listener} tag: {@code event}, {@code selector} ({@code event}, {@code tick}), {@code event_delay}. */
         public NBTTagCompound write() {
             NBTTagCompound tag = new NBTTagCompound();
             if (this.current != null) {
@@ -232,6 +264,7 @@ public final class VibrationSystem {
 
     // --- the listener ---------------------------------------------------------------------------
 
+    /** 1.20's {@code VibrationSystem.Listener}: registered with {@link GameEvents#add}. */
     public static final class Listener implements GameEventListener {
         private final User user;
         private final Data data;
@@ -272,6 +305,7 @@ public final class VibrationSystem {
             return true;
         }
 
+        /** {@code forceScheduleVibration}: a candidate without the checks (a sensor stepped on). */
         public void forceSchedule(WorldServer world, GameEvent event, GameEventContext context, Vec3d origin) {
             Vec3d here = this.user.positionSource().position(world);
             if (here != null) {
@@ -286,6 +320,7 @@ public final class VibrationSystem {
 
     // --- the ticker ------------------------------------------------------------------------------
 
+    /** 1.20's {@code VibrationSystem.Ticker.tick}: from the owner's own tick, server side. */
     public static void tick(World world, Data data, User user) {
         if (!(world instanceof WorldServer)) {
             return;
@@ -358,6 +393,7 @@ public final class VibrationSystem {
         return true;
     }
 
+    /** 1.20's {@code areAdjacentChunksTicking}: on 1.12.2, the 3x3 chunks around are loaded. */
     private static boolean adjacentChunksLoaded(WorldServer world, BlockPos pos) {
         int cx = pos.getX() >> 4;
         int cz = pos.getZ() >> 4;

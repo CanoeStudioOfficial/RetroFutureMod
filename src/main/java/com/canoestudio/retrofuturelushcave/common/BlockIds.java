@@ -8,8 +8,15 @@ import net.minecraftforge.registries.IForgeRegistry;
 import java.lang.reflect.Field;
 import java.util.BitSet;
 
+/**
+ * Free ids in a registry, for blocks made per installed mod (deepslate forms of modded ores, raw ore blocks). 1.12.2
+ * has 4096 block ids; a big pack can use nearly all of them, and one block past the limit crashes the game at startup
+ * ("Invalid id 4096 - maximum id range exceeded"). JustEnoughIDs and RoughlyEnoughIDs raise the limit, which this
+ * reads from the registry itself.
+ */
 public final class BlockIds {
 
+    /** Ids left for mods that register after this mod. */
     public static final int RESERVE = 32;
 
     private static Field availability;
@@ -21,6 +28,7 @@ public final class BlockIds {
     private BlockIds() {
     }
 
+    /** @return how many more entries the registry takes, or {@link Integer#MAX_VALUE} when it can't be read */
     public static int free(IForgeRegistry<?> registry) {
         if (!(registry instanceof ForgeRegistry)) {
             return Integer.MAX_VALUE;
@@ -47,6 +55,7 @@ public final class BlockIds {
         }
     }
 
+    /** @return whether one more block of this kind fits while leaving {@link #RESERVE} ids for other mods */
     public static boolean room(IForgeRegistry<?> registry, String what) {
         if (free(registry) > RESERVE) {
             return true;

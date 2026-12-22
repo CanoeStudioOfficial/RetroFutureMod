@@ -12,6 +12,10 @@ import net.minecraft.util.EnumHand;
 import net.minecraft.util.SoundCategory;
 import net.minecraft.world.World;
 
+/**
+ * 1.21.5's blue and brown eggs: 1.12.2's egg (16 to a stack, thrown at 1.5) whose thrown egg hatches chicks of its
+ * variant ({@link EntityColoredEgg}).
+ */
 public final class ItemColoredEgg extends Item {
 
     public final FarmVariant variant;

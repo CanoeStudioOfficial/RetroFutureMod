@@ -4,6 +4,10 @@ import net.minecraft.client.model.ModelRenderer;
 import net.minecraft.client.model.ModelWolf;
 import net.minecraftforge.fml.relauncher.ReflectionHelper;
 
+/**
+ * 1.20.5's {@code ModelLayers.WOLF_ARMOR}: the wolf model with every cube inflated by 0.2. It is 1.12.2's wolf
+ * model (the one the wolf under it is drawn with, so the two move as one) with its cubes rebuilt inflated.
+ */
 public class ModelWolfArmor extends ModelWolf {
 
     private static final float INFLATE = 0.2F;

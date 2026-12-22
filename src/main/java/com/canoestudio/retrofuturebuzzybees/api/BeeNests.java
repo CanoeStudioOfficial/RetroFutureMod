@@ -14,6 +14,13 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.Predicate;
 
+/**
+ * Where bee nests grow: which logs make a nest tree, and each biome's chance per tree.
+ *
+ * <p>1.15.2's table for 1.12.2's biomes: plains and sunflower plains 5%, flower forest 2%, forest, birch
+ * forest and the tall birch forests 0.2%. Later updates' trees (mangrove, cherry) and biomes (meadow) are
+ * added by their own backports through {@link #addTree} and {@link #setBiomeChance}.
+ */
 public final class BeeNests {
 
     private static final List<Predicate<IBlockState>> TREES = new ArrayList<Predicate<IBlockState>>();
@@ -23,14 +30,17 @@ public final class BeeNests {
     private BeeNests() {
     }
 
+    /** A log that can carry a bee nest, as oak and birch do. */
     public static void addTree(Predicate<IBlockState> log) {
         TREES.add(log);
     }
 
+    /** Sets a biome's chance per tree (0 to 1), replacing vanilla's or the dictionary's. */
     public static void setBiomeChance(Biome biome, float chance) {
         CHANCES.put(biome, chance);
     }
 
+    /** @return true for an oak or birch log (any axis), or a log another mod added */
     public static boolean isNestTree(IBlockState state) {
         if (state.getBlock() == Blocks.LOG) {
             BlockPlanks.EnumType type = state.getValue(BlockOldLog.VARIANT);
@@ -44,6 +54,7 @@ public final class BeeNests {
         return false;
     }
 
+    /** @return the chance a tree generated in this biome gets a nest */
     public static float chance(Biome biome, boolean moddedBiomes) {
         fillDefaults();
         Float set = CHANCES.get(biome);

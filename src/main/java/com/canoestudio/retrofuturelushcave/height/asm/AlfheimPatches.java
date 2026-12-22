@@ -16,6 +16,17 @@ import java.util.List;
 
 import static com.canoestudio.retrofuturelushcave.height.asm.Asm.*;
 
+/**
+ * Alfheim 1.6 (a Phosphor descendant; plan {@code docs/streams/optifine-alfheim.md}, section 2): its lighting engine's
+ * position key gets room for y -64..319, its chunk code reads sections by our slots, its boundary flags cover two
+ * sections per bit in an extended world, and its overwrites of {@code Chunk.relightBlock} get our sites back.
+ *
+ * <p>The mixin classes are patched as Mixin reads them through the transformer chain, before it applies them (as
+ * VintageFix's {@code ChunkMixin}, {@code SmallPatches}). Every site calls {@code height.AlfheimHooks},
+ * {@code Heights} or {@code HeightLayout}; each computes Alfheim's own value unless extended height is on (the key
+ * layout) or the world is extended (sections, flags, bottoms). Patterns are Alfheim 1.6's exactly; the coremod refuses
+ * any other Alfheim version before this runs.
+ */
 final class AlfheimPatches {
 
     static final String HOOKS = "com/canoestudio/retrofuturelushcave/height/AlfheimHooks";
@@ -47,6 +58,7 @@ final class AlfheimPatches {
                 && (desc == null || desc.equals(((MethodInsnNode) n).desc));
     }
 
+    /** {@code getfield} of one of the class's own fields (by either name), as the class declares it; null if none. */
     static FieldInsnNode own(ClassNode node, String mcp, String srg) {
         for (FieldNode f : node.fields) {
             if (is(f.name, mcp, srg)) {
@@ -56,6 +68,10 @@ final class AlfheimPatches {
         return null;
     }
 
+    /**
+     * Puts {@code head} (which ends in a return) in front of the method's body, which stays as unreachable code behind
+     * a frame. Only when the body does not open with a frame of its own (two frames on one offset are invalid).
+     */
     static boolean headRedirect(MethodNode m, InsnList head) {
         for (AbstractInsnNode i = m.instructions.getFirst(); i != null && i.getOpcode() < 0; i = i.getNext()) {
             if (i instanceof FrameNode) {
@@ -67,6 +83,7 @@ final class AlfheimPatches {
         return true;
     }
 
+    /** {@code dev.redstudio.alfheim.lighting.LightingEngine}: A1-A7. */
     static final class LightingEnginePatch extends ClassPatch {
         private static final String MASK_CHUNK_ID = "M_CHUNK";
 
@@ -147,6 +164,7 @@ final class AlfheimPatches {
         }
     }
 
+    /** {@code dev.redstudio.alfheim.mixin.ChunkMixin}: A8-A13, A15. */
     static final class ChunkMixinPatch extends ClassPatch {
         ChunkMixinPatch() {
             super("dev.redstudio.alfheim.mixin.ChunkMixin", "AlfheimChunkMixin");
@@ -250,6 +268,7 @@ final class AlfheimPatches {
                     call("getYLocation", "func_76662_d", "()I"), op(Opcodes.IF_ICMPLE));
         }
 
+        /** {@code iconst_1; iload var; ishl} becomes {@code AlfheimHooks.flagMask(var, world)}. */
         private void flagMask(MethodNode m, String id, int var) {
             List<AbstractInsnNode> found = expect(id, m, 1, icst(1), iload(var), op(Opcodes.ISHL));
             for (AbstractInsnNode n : found) {
@@ -263,6 +282,11 @@ final class AlfheimPatches {
         }
     }
 
+    /**
+     * {@code dev.redstudio.alfheim.mixin.ChunkCacheMixin} (A14): its {@code getLightForExt} overwrite reads the state
+     * and asks it for the light through patched {@code ChunkCache}/{@code World} methods; no height of its own. Checked,
+     * not changed: any other body is a miss.
+     */
     static final class ChunkCacheMixinPatch extends ClassPatch {
         private final boolean client;
 

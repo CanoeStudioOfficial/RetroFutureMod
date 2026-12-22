@@ -9,11 +9,17 @@ import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
 import org.objectweb.asm.tree.VarInsnNode;
 
+/**
+ * Patch P29 (docs/PATCHES.md): {@code BlockStoneSlab} gets Forge's {@code getSoundType(IBlockState, World, BlockPos,
+ * Entity)} as {@code return BlockSounds.slabSound(this, state)}, so its nether brick kind can sound as nether bricks
+ * (1.16). Skipped if the class already has the method.
+ */
 public final class StoneSlabTransformer implements IClassTransformer {
 
     private static final String DESC = "(Lnet/minecraft/block/state/IBlockState;Lnet/minecraft/world/World;"
             + "Lnet/minecraft/util/math/BlockPos;Lnet/minecraft/entity/Entity;)Lnet/minecraft/block/SoundType;";
 
+    /** Set once the class has been patched; the self-test reads it. */
     public static volatile boolean applied;
 
     @Override

@@ -30,8 +30,19 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 
 import javax.annotation.Nullable;
 
+/**
+ * The trident: 9 attack damage at 1.1 attack speed, 250 durability, thrown by holding and releasing use.
+ *
+ * <p>Ported from 1.14.4's {@code TridentItem}. Held for at least 10 ticks and released it is thrown (an
+ * {@link EntityTrident}, which deals 8), or, with Riptide, launches its holder while they are in water or
+ * rain. As current Java, a trident one use from breaking cannot be used at all.
+ *
+ * <p>The use animation is {@link EnumAction#NONE} to vanilla code, so nothing that switches on the
+ * action ever meets an unknown value; the raised-spear first-person view is drawn by the client hook.
+ */
 public final class ItemTrident extends Item {
 
+    /** 1.14.4: a throw needs the use key held this long. */
     public static final int MIN_USE_TICKS = 10;
 
     public ItemTrident() {
@@ -46,6 +57,7 @@ public final class ItemTrident extends Item {
         });
     }
 
+    /** @return true when one more use would break it (current Java refuses to use it then) */
     public static boolean tooDamagedToUse(ItemStack stack) {
         return stack.getItemDamage() >= stack.getMaxDamage() - 1;
     }
@@ -121,6 +133,7 @@ public final class ItemTrident extends Item {
         }
     }
 
+    /** Riptide: 1.14.4's push along the look direction, a 20-tick spin attack and its sound. */
     static void launch(EntityPlayer player, int riptide) {
         float yaw = player.rotationYaw;
         float pitch = player.rotationPitch;

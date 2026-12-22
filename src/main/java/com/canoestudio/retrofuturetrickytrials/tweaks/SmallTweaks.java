@@ -45,12 +45,18 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
+/**
+ * Stream 25's smaller changes that need no patch: axe and shield (1.21), panic (1.21, 1.21.11), no spawn
+ * invulnerability and Water Breathing refilling air (1.21.4), elytra and climbables (1.21.5, 1.21.11), tool-free drops
+ * (1.21.4), head names (1.21.9), and the splash point P12 reads.
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureTrickyTrials.MOD_ID)
 public final class SmallTweaks {
 
     private static final Field RESPAWN_INVULNERABILITY = Tweaks.field(EntityPlayerMP.class, "respawnInvulnerabilityTicks", "field_147101_bU");
     private static final Field PANIC_SPEED = Tweaks.field(EntityAIPanic.class, "speed", "field_75265_b");
 
+    /** Forge tile data key for a placed head's custom name. */
     static final String HEAD_NAME = RetroFutureTrickyTrials.MOD_ID + ":custom_name";
 
     private SmallTweaks() {
@@ -60,6 +66,11 @@ public final class SmallTweaks {
     // Axe and shield (1.21)
     // ------------------------------------------------------------------------------------------
 
+    /**
+     * 1.21's {@code AxeItem.useOn} passes when the off hand holds a shield and the player is not sneaking, so the use
+     * raises the shield. 1.12.2's axe has no use of its own; stripping and scraping are the family's events (Update
+     * Aquatic's logs, Caves &amp; Cliffs' and this mod's copper, this mod's pale oak), all after this one.
+     */
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public static void onRightClickBlock(PlayerInteractEvent.RightClickBlock event) {
         if (event.getHand() != EnumHand.MAIN_HAND || !Tweaks.on(ModConfig.tweaks.axeShield)) {
@@ -81,18 +92,22 @@ public final class SmallTweaks {
     // Panic (1.21, 1.21.11)
     // ------------------------------------------------------------------------------------------
 
+    /** 1.21's {@code #panic_environmental_causes}, as 1.12.2's (and the family's) damage type names. */
     static final Set<String> ENVIRONMENTAL = new HashSet<String>(Arrays.asList(
             "cactus", "freeze", "hotFloor", "inFire", "lava", "lightningBolt", "onFire"));
+    /** The rest of 1.21's {@code #panic_causes}. */
     static final Set<String> CAUSES = new HashSet<String>(Arrays.asList(
             "arrow", "dragonBreath", "explosion", "explosion.player", "fireball", "fireworks", "indirectMagic", "magic",
             "mob", "player", "sonic_boom", "sonicBoom", "sting", "thrown", "trident", "windCharge", "wind_charge",
             "wither", "witherSkull", "mobProjectile"));
 
+    /** @return whether a damage source makes an animal panic under 1.21's tags */
     public static boolean panicCause(DamageSource source, boolean environmentalOnly) {
         String type = source.getDamageType();
         return ENVIRONMENTAL.contains(type) || !environmentalOnly && CAUSES.contains(type);
     }
 
+    /** Swaps 1.12.2's panic goals for {@link Panic}; it behaves as 1.12.2's while the setting is off. */
     @SubscribeEvent
     public static void onJoin(EntityJoinWorldEvent event) {
         if (event.getWorld().isRemote) {
@@ -119,6 +134,11 @@ public final class SmallTweaks {
         }
     }
 
+    /**
+     * 1.21's {@code PanicGoal}: panics while the last damage (kept 2 seconds, 1.12.2's {@code getLastDamageSource} too)
+     * is one of the panic causes, environmental ones only for an adult polar bear; never while a mob rides and steers
+     * a mount (1.21.11). 1.12.2's panicked for as long as it had a revenge target, from anything with an attacker.
+     */
     public static final class Panic extends EntityAIPanic {
         private final EntityAIBase old;
 
@@ -147,6 +167,7 @@ public final class SmallTweaks {
             return this.findRandomPosition();
         }
 
+        /** 1.21's {@code PanicGoal.shouldPanic}, with 1.21.11's mob-steered mounts. */
         public boolean shouldPanic() {
             if (this.creature instanceof AbstractHorse && this.creature.getControllingPassenger() instanceof EntityLiving) {
                 return false;
@@ -156,6 +177,7 @@ public final class SmallTweaks {
             return last != null && panicCause(last, environmentalOnly);
         }
 
+        /** 1.12.2's (private) {@code EntityAIPanic.getRandPos}: the nearest water within the range. */
         private static BlockPos water(EntityCreature e, int range, int vertical) {
             BlockPos at = new BlockPos(e);
             double best = range * range * vertical * 2;
@@ -210,13 +232,11 @@ public final class SmallTweaks {
             if (conduitPower == null) {
                 conduitPower = Potion.REGISTRY.getObject(new ResourceLocation("retrofutureupdateaquatic", "conduit_power"));
             }
-            if (conduitPower == null) {
-                conduitPower = Potion.REGISTRY.getObject(new ResourceLocation("updateaquaticbackport", "conduit_power"));
-            }
         }
         return conduitPower;
     }
 
+    /** 1.21.11's {@code #can_glide_through}: vines, twisting and weeping vines, cave vines. */
     static boolean glidesThrough(EntityLivingBase living) {
         BlockPos pos = new BlockPos(MathHelper.floor(living.posX), MathHelper.floor(living.getEntityBoundingBox().minY), MathHelper.floor(living.posZ));
         ResourceLocation id = living.world.getBlockState(pos).getBlock().getRegistryName();
@@ -227,6 +247,7 @@ public final class SmallTweaks {
     // Tool-free drops (1.21.4)
     // ------------------------------------------------------------------------------------------
 
+    /** Other mods' blocks of the 1.21.4 list, by registry path. */
     static final Set<String> TOOL_FREE_PATHS = new HashSet<String>(Arrays.asList(
             "bell", "lantern", "soul_lantern", "polished_blackstone_pressure_plate", "copper_door", "exposed_copper_door",
             "weathered_copper_door", "oxidized_copper_door", "waxed_copper_door", "waxed_exposed_copper_door",

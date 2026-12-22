@@ -26,8 +26,25 @@ import java.util.Map;
 import java.util.Random;
 import java.util.Set;
 
+/**
+ * 1.21.5's fallen trees ({@code FallenTreeFeature}) and the leaf litter that trees drop
+ * ({@code PlaceOnGroundDecorator}), with the tree selectors that hold them.
+ *
+ * <p>1.21.5 put the fallen trees inside the biomes' tree selectors, at chances of 1 in 80 to 1 in 400 per tree, and
+ * gave the forest's and dark forest's trees leaf litter around their foot. The trees themselves are the terrain's
+ * (1.12.2's own, or another generator's), so:
+ *
+ * <ul>
+ *   <li>{@link #place(World, Random, BlockPos, Fallen)} and {@link #leafLitter(World, Random, Collection)} are the two
+ *       pieces a terrain with its own copy of 1.21.5's selectors calls;</li>
+ *   <li>{@link #fallenTreeAttempts} runs one selector's draws as extra tree attempts, placing only the fallen trees
+ *       (1.12.2's decoration: the trees it already placed stay as they are);</li>
+ *   <li>{@link #litterUnderTrees} finds the trees standing in a decorated square and gives each its leaf litter.</li>
+ * </ul>
+ */
 public final class FallenTrees {
 
+    /** The four fallen trees of 1.21.5 ({@code TreeFeatures.FALLEN_*}): trunk, length, and whether the stump gets vines. */
     public enum Fallen {
         OAK(BlockPlanks.EnumType.OAK, 4, 7, true),
         BIRCH(BlockPlanks.EnumType.BIRCH, 5, 8, false),
@@ -55,12 +72,14 @@ public final class FallenTrees {
         }
     }
 
+    /** One tree selector of 1.21.5: its count, and its entries in order (a null kind is a tree of the terrain's). */
     static final class Selector {
         final int count;
         final int extraWeight;
         final float[] chances;
         final Fallen[] kinds;
 
+        /** Count {@code count} nine times in ten and {@code count + 1} one time in ten, or exactly {@code count}. */
         Selector(int count, boolean weighted, Object... entries) {
             this.count = count;
             this.extraWeight = weighted ? 1 : 0;
@@ -72,6 +91,7 @@ public final class FallenTrees {
             }
         }
 
+        /** The count, as {@code weighted_list}: {@code data: count, weight: w0; data: count+1, weight: 1}. */
         int count(Random rand, int bigWeight) {
             if (this.extraWeight == 0) {
                 return this.count;
@@ -80,6 +100,7 @@ public final class FallenTrees {
         }
     }
 
+    /** Selector name -> its count weights (nine in ten, or nineteen in twenty for plains) and entries. */
     static final Map<String, Selector> SELECTORS = new HashMap<String, Selector>();
     private static final Map<String, Integer> BIG_WEIGHT = new HashMap<String, Integer>();
 
@@ -111,6 +132,7 @@ public final class FallenTrees {
         BIG_WEIGHT.put(name, bigWeight);
     }
 
+    /** The selectors whose trees (all but the fallen ones) drop leaf litter: the forest's and the dark forest's. */
     static boolean dropsLitter(String selector) {
         return "trees_birch_and_oak_leaf_litter".equals(selector) || "dark_forest_vegetation".equals(selector);
     }
@@ -122,6 +144,11 @@ public final class FallenTrees {
     // 1.12.2's decoration: extra attempts that place only the fallen trees
     // ===========================================================================================
 
+    /**
+     * Runs a selector's placement and draws as 1.21.5 does ({@code count}, {@code in_square}, water depth 0,
+     * OCEAN_FLOOR, the biome), but places only the attempts that pick a fallen tree: the other entries are the
+     * terrain's trees, which it has placed itself.
+     */
     static void fallenTreeAttempts(World world, Random rand, BlockPos origin, String selectorName, String biomeFeature) {
         Selector selector = SELECTORS.get(selectorName);
         if (selector == null) {
@@ -152,6 +179,7 @@ public final class FallenTrees {
         }
     }
 
+    /** {@code would_survive <sapling>}: every fallen tree's sapling stands on {@code #dirt} or farmland. */
     static boolean saplingSurvives(World world, BlockPos pos) {
         IBlockState ground = world.getBlockState(pos.down());
         return BlockVegetation.isDirtTag(ground) || ground.getBlock() == Blocks.FARMLAND;
@@ -161,6 +189,12 @@ public final class FallenTrees {
     // FallenTreeFeature
     // ===========================================================================================
 
+    /**
+     * {@code FallenTreeFeature.place}: an upright one-block stump at {@code origin} (vines on its sides for oak and
+     * jungle), and, two or three blocks away in a random direction, a log lying on the ground, its length minus two
+     * blocks long, if it fits along valid tree positions with no more than two blocks of it over a gap; mushrooms on
+     * one log in ten (red two times in three).
+     */
     public static void place(World world, Random rand, BlockPos origin, Fallen kind) {
         // placeStump, with its decorators.
         world.setBlockState(origin, kind.log(BlockLog.EnumAxis.Y), FloraFeatures.FLAGS);
@@ -220,6 +254,7 @@ public final class FallenTrees {
         }
     }
 
+    /** {@code TrunkVineDecorator} on one log: each side two times in three, a vine hanging up to four more down. */
     private static void trunkVines(World world, Random rand, BlockPos log) {
         if (rand.nextInt(3) > 0) {
             vine(world, log.west(), BlockVine.EAST);
@@ -235,6 +270,7 @@ public final class FallenTrees {
         }
     }
 
+    /** {@code TreeDecorator.Context.placeVine}. */
     private static void vine(World world, BlockPos pos, PropertyBool side) {
         if (!world.isAirBlock(pos)) {
             return;
@@ -252,6 +288,7 @@ public final class FallenTrees {
         return BlockVegetation.sturdyTop(world, pos.down());
     }
 
+    /** {@code TreeFeature.validTreePos}: air, or a block in {@code #replaceable_by_trees}. */
     static boolean validTreePos(World world, BlockPos pos) {
         IBlockState state = world.getBlockState(pos);
         Block b = state.getBlock();
@@ -270,6 +307,13 @@ public final class FallenTrees {
     // PlaceOnGroundDecorator: leaf litter around a tree
     // ===========================================================================================
 
+    /**
+     * The two {@code place_on_ground} decorators of 1.21.5's leaf-litter trees, around the lowest logs of one tree:
+     * 96 tries within 4 blocks across and 2 up or down of one to three pieces, then 150 tries within 2 and 2 of one
+     * to four. A piece lands on top of a full opaque block, in air or vines, with nothing but leaves above.
+     *
+     * @param trunk the tree's lowest logs (one for most trees, four for a dark oak)
+     */
     public static void leafLitter(World world, Random rand, Collection<BlockPos> trunk) {
         if (trunk.isEmpty() || FloraContent.leafLitter == null) {
             return;
@@ -322,6 +366,11 @@ public final class FallenTrees {
         }
     }
 
+    /**
+     * 1.12.2's decoration: every tree standing in the decorated square (a log on {@code #dirt}, the lowest of its
+     * column) gets its leaf litter, a dark oak's four trunk logs as one tree. Runs before the fallen trees of the same
+     * chunk, which 1.21.5 does not give litter.
+     */
     public static void litterUnderTrees(World world, Random rand, BlockPos origin) {
         List<BlockPos> bases = new ArrayList<BlockPos>();
         for (int dx = 0; dx < 16; dx++) {

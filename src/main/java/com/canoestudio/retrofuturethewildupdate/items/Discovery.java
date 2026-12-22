@@ -30,6 +30,20 @@ import java.util.List;
 import java.util.Random;
 import java.util.Set;
 
+/**
+ * 1.19's {@code isDiscoverable} and {@code isTradeable} for enchantments 1.12.2 has no flag for: Swift Sneak.
+ *
+ * <ul>
+ *   <li><b>{@code enchant_randomly} without a list</b> (mineshaft, temple, mansion books...) picks any
+ *       enchantment in 1.12.2. Every such function in every loot table is swapped, as the table loads, for one
+ *       that does the same but skips hidden enchantments, as 1.19's skips undiscoverable ones. A function that
+ *       names its enchantments (the ancient city's Swift Sneak book) is left alone.</li>
+ *   <li><b>Trades</b>: 1.12.2's librarian (and Village &amp; Pillage's, which uses the same trade) picks any
+ *       enchantment. Before a merchant's trades are shown, a book offering a hidden enchantment is re-rolled in
+ *       place with 1.12.2's own book formula over the tradeable ones, so the offer the player sees never names
+ *       it. The trade objects are left as they are.</li>
+ * </ul>
+ */
 public final class Discovery {
 
     private static final Set<Enchantment> HIDDEN = new LinkedHashSet<Enchantment>();
@@ -38,6 +52,7 @@ public final class Discovery {
     private Discovery() {
     }
 
+    /** Marks an enchantment as 1.19's undiscoverable and untradeable. */
     public static void hide(Enchantment enchantment) {
         HIDDEN.add(enchantment);
     }
@@ -48,6 +63,7 @@ public final class Discovery {
 
     // --- loot ---------------------------------------------------------------------------------
 
+    /** Swaps every list-less {@code enchant_randomly} in a table; called from the table's load event. */
     public static int swapRandomEnchants(LootTable table) {
         int swapped = 0;
         try {
@@ -82,6 +98,7 @@ public final class Discovery {
         return list == null || list.isEmpty();
     }
 
+    /** 1.12.2's {@code EnchantRandomly} with an empty list, minus hidden enchantments. */
     static final class DiscoverableEnchantRandomly extends LootFunction {
 
         DiscoverableEnchantRandomly(LootCondition[] conditions) {
@@ -113,6 +130,7 @@ public final class Discovery {
 
     // --- trades -------------------------------------------------------------------------------
 
+    /** @return how many offers were re-rolled */
     public static int rerollTrades(IMerchant merchant, MerchantRecipeList recipes, Random random) {
         int changed = 0;
         if (recipes == null) {
@@ -139,6 +157,7 @@ public final class Discovery {
         return false;
     }
 
+    /** 1.12.2's {@code ListEnchantedBookForEmeralds}, over the tradeable enchantments, written into the offer. */
     private static void reroll(ItemStack book, ItemStack price, Random random) {
         List<Enchantment> tradeable = new ArrayList<Enchantment>();
         for (Enchantment e : Enchantment.REGISTRY) {

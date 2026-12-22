@@ -7,6 +7,7 @@ import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.client.renderer.tileentity.TileEntitySpecialRenderer;
 import net.minecraft.entity.Entity;
 
+/** The mob spinning inside a trial spawner: 1.21's {@code TrialSpawnerRenderer}, as the mob spawner draws it. */
 final class RenderTrialSpawner extends TileEntitySpecialRenderer<TileEntityTrialSpawner> {
 
     @Override

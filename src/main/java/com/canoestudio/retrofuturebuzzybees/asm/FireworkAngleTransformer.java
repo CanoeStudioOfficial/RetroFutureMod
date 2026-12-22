@@ -15,11 +15,21 @@ import org.objectweb.asm.tree.VarInsnNode;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Patch P4 (docs/PATCHES.md): a firework rocket "shot at an angle" (1.15's {@code shotAtAngle}, here: fired
+ * from a dispenser) flies straight at its speed instead of speeding up sideways and rising.
+ *
+ * <p>{@code EntityFireworkRocket.onUpdate}, when the rocket boosts no one, runs
+ * {@code motionX *= 1.15; motionZ *= 1.15; motionY += 0.04;} and then {@code move(SELF, motion)}. Those three
+ * statements become {@code tweaks.DispensedFireworks.accelerate(this)}, which does exactly the same for
+ * every other rocket and nothing for one shot at an angle (1.15's {@code if (!isShotAtAngle())}).
+ */
 public final class FireworkAngleTransformer implements IClassTransformer {
 
     private static final String TARGET = "net.minecraft.entity.item.EntityFireworkRocket";
     private static final String HOOKS = "com/canoestudio/retrofuturebuzzybees/tweaks/DispensedFireworks";
 
+    /** Set once the class has been patched; the self-test and the dispenser behavior read it. */
     public static volatile boolean applied;
 
     @Override
@@ -95,6 +105,7 @@ public final class FireworkAngleTransformer implements IClassTransformer {
         return false;
     }
 
+    /** No jumps, frames or jump targets inside the range, so removing it cannot break control flow. */
     private static boolean straight(AbstractInsnNode from, AbstractInsnNode to) {
         for (AbstractInsnNode insn = from; insn != null && insn != to; insn = insn.getNext()) {
             int type = insn.getType();

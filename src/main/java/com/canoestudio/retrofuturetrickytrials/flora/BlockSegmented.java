@@ -23,12 +23,28 @@ import net.minecraft.world.World;
 
 import java.util.Random;
 
+/**
+ * 1.21.5's {@code SegmentableBlock}s on the ground: wildflowers ({@code FlowerBedBlock}, like pink petals) and leaf
+ * litter ({@code LeafLitterBlock}). One to four pieces, laid down facing away from the player who placed the first;
+ * more placed on the block add one each ({@link ItemSegmented}). They drop as many as they hold.
+ *
+ * <ul>
+ *   <li>Wildflowers: {@code flower_amount}, 3 high, on {@code #dirt} or farmland; bone meal adds one, and on a full
+ *       block drops one; the stems take the grass color.</li>
+ *   <li>Leaf litter: {@code segment_amount}, 1 high, on any sturdy top face; replaceable; no bone meal; tinted by
+ *       the dry foliage color.</li>
+ * </ul>
+ *
+ * <p>The outline covers the quarters the pieces fill, in the models' order: the facing's quarter (north-west for
+ * north), then each next one counterclockwise ({@code SegmentableBlock.getShapeCalculator}).
+ */
 public class BlockSegmented extends BlockVegetation implements IGrowable {
 
     public static final PropertyDirection FACING = BlockHorizontal.FACING;
     public static final PropertyInteger FLOWER_AMOUNT = PropertyInteger.create("flower_amount", 1, 4);
     public static final PropertyInteger SEGMENT_AMOUNT = PropertyInteger.create("segment_amount", 1, 4);
 
+    /** Set by the constructor before createBlockState runs: which amount property this instance uses. */
     private static PropertyInteger building;
 
     private final PropertyInteger amount;
@@ -108,6 +124,7 @@ public class BlockSegmented extends BlockVegetation implements IGrowable {
         return state.withRotation(mirror.toRotation(state.getValue(FACING)));
     }
 
+    /** {@code SegmentableBlock.getStateForPlacement}: the first piece faces away from the placer. */
     @Override
     @SuppressWarnings("deprecation")
     public IBlockState getStateForPlacement(World world, BlockPos pos, EnumFacing facing, float hitX, float hitY, float hitZ,
@@ -121,6 +138,7 @@ public class BlockSegmented extends BlockVegetation implements IGrowable {
         return this.boxes[state.getValue(FACING).getHorizontalIndex()][state.getValue(this.amount) - 1];
     }
 
+    /** Leaf litter stands on any sturdy top face ({@code LeafLitterBlock.canSurvive}). */
     @Override
     public boolean canBlockStay(World world, BlockPos pos, IBlockState state) {
         if (this.flowers) {
@@ -157,6 +175,7 @@ public class BlockSegmented extends BlockVegetation implements IGrowable {
         return this.flowers;
     }
 
+    /** {@code FlowerBedBlock.performBonemeal}. */
     @Override
     public void grow(World world, Random rand, BlockPos pos, IBlockState state) {
         int n = state.getValue(this.amount);
@@ -167,6 +186,7 @@ public class BlockSegmented extends BlockVegetation implements IGrowable {
         }
     }
 
+    /** @return true if one more piece can be added to this state */
     public static boolean canAddTo(IBlockState state, Item held) {
         if (!(state.getBlock() instanceof BlockSegmented)) {
             return false;

@@ -18,6 +18,14 @@ import net.minecraft.world.World;
 
 import java.util.List;
 
+/**
+ * A boat, raft or boat with chest of a {@link BoatWood}, as held. The wood's owner registers it under its own name
+ * ({@code retrofuturetrailsandtales:cherry_boat}) and hands it to the wood.
+ *
+ * <p>Placed as vanilla's {@code ItemBoat} places: where the player looks, within 5 blocks, on a block or on water (a
+ * little lower on water), facing the player's way, unless an entity is in the way or the boat would not fit. Stacks
+ * to 1; burns 1200 ticks, as vanilla's boats.
+ */
 public class ItemWoodBoat extends Item {
 
     public static final int BURN_TIME = 1200;
@@ -44,6 +52,7 @@ public class ItemWoodBoat extends Item {
         return BURN_TIME;
     }
 
+    /** @return a new boat of this item's kind at a position, facing a way (not yet spawned) */
     public EntityWoodBoat create(World world, double x, double y, double z, float yaw) {
         EntityWoodBoat boat = this.chest ? new EntityWoodChestBoat(world, x, y, z, this.wood) : new EntityWoodBoat(world, x, y, z, this.wood);
         boat.rotationYaw = yaw;

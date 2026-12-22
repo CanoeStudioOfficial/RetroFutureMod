@@ -25,6 +25,14 @@ import net.minecraft.world.World;
 
 import java.util.Random;
 
+/**
+ * The crafter (1.21): a 3x3 grid that crafts once per redstone pulse and ejects the result from its front.
+ *
+ * <p>Stored: {@link #ORIENTATION} (metadata 0-11). Shown: {@link #TRIGGERED} and {@link #CRAFTING}, read from
+ * the tile entity, which tells clients when they change. 1.21.11's numbers: hardness 1.5, blast resistance
+ * 3.5, pickaxe, a craft 4 ticks after the pulse. No tool is required (1.21.11 sets no
+ * {@code requiresCorrectToolForDrops}): it drops by hand, at hand speed, and a pickaxe is only quicker.
+ */
 public final class BlockCrafter extends BlockContainer {
 
     public static final PropertyEnum<CrafterOrientation> ORIENTATION = PropertyEnum.create("orientation", CrafterOrientation.class);
@@ -33,6 +41,7 @@ public final class BlockCrafter extends BlockContainer {
 
     static final int DELAY = 4;
 
+    /** Stone, but mined by anything: 1.12's {@code ROCK} needs a pickaxe to drop and slows bare hands to a third. */
     static final Material MATERIAL = new Material(MapColor.STONE);
 
     public BlockCrafter() {
@@ -115,6 +124,7 @@ public final class BlockCrafter extends BlockContainer {
         return true;
     }
 
+    /** A rising redstone edge triggers a craft 4 ticks later; a falling one clears the trigger. */
     @Override
     @SuppressWarnings("deprecation")
     public void neighborChanged(IBlockState state, World world, BlockPos pos, Block block, BlockPos from) {

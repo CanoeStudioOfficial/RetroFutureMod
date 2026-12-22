@@ -12,11 +12,30 @@ import net.minecraft.world.World;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.entity.living.BabyEntitySpawnEvent;
 
+/**
+ * Two villagers having a baby, the way the game does it.
+ *
+ * <h2>Who</h2>
+ * Two grown villagers near each other, both with a bed of their own and the food to be willing -
+ * see {@link VillagerFood} - and neither on its five-minute cooldown. Employed villagers do not breed during work hours;
+ * nitwits and the unemployed can, at any time they are up and about.
+ *
+ * <h2>How</h2>
+ * They spend about fourteen to sixteen seconds together, hearts showing now and then. Then both eat
+ * the food breeding costs, whatever happens next. A baby needs a free bed within 48 blocks that the
+ * parent can find a path to and that has two empty blocks above it; with one, the baby is born and
+ * given that bed. Without one, both parents show angry particles and no baby comes.
+ *
+ * <p>This replaces 1.12.2's own mating goal, which counts doors and gives up with no village, so a
+ * breeder built of beds and food without doors never bred at all.
+ */
 public final class EntityAIBreedOnBeds extends EntityAIBase {
 
+    /** The game's courtship: 275 ticks, plus up to 50 more. */
     private static final int COURTSHIP = 275;
     private static final int COURTSHIP_SPREAD = 50;
 
+    /** How close the pair has to stand, as the game has it: within the square root of 5. */
     private static final double CLOSE_ENOUGH_SQ = 5.0D;
 
     private static final double SEARCH_RANGE = 8.0D;
@@ -61,6 +80,7 @@ public final class EntityAIBreedOnBeds extends EntityAIBase {
         return false;
     }
 
+    /** Grown, off cooldown, fed, awake, not at work, and with a bed of its own. */
     private static boolean ready(EntityVillager villager) {
         return villager.isEntityAlive()
                 && villager.getGrowingAge() == 0
@@ -73,6 +93,7 @@ public final class EntityAIBreedOnBeds extends EntityAIBase {
                 && VillagerFood.isWilling(villager);
     }
 
+    /** Employed villagers keep their work hours for work. */
     private static boolean atWork(EntityVillager villager) {
         return !Employment.isUnemployed(villager) && !Employment.isNitwit(villager)
                 && RestockRules.isWorkingHours(villager.world);

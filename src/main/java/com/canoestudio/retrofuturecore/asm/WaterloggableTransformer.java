@@ -10,6 +10,16 @@ import org.objectweb.asm.Opcodes;
 import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
 
+/**
+ * Patch P19 (docs/PATCHES.md): with Fluidlogged API installed, every class that lists {@code waterlog.Waterloggable}
+ * among its interfaces also gets {@code waterlog.fluidlogged.FluidloggedWaterloggable}, Fluidlogged API's {@code
+ * IFluidloggable} answered from the block's own choices. A family block names no Fluidlogged API type, so it loads
+ * without Fluidlogged API; with it, it is an {@code IFluidloggable} exactly as if it had said so.
+ *
+ * <p>Only the interface list changes: no method, no frame. Whether Fluidlogged API is installed is read once, on the
+ * first class that needs the answer, from the class loader (its coremod jar is on the class path by then). Without
+ * it, nothing is changed.
+ */
 public final class WaterloggableTransformer implements IClassTransformer {
 
     static final String PATCH = "P19";
@@ -20,6 +30,7 @@ public final class WaterloggableTransformer implements IClassTransformer {
 
     private static final byte[] NEEDLE = WATERLOGGABLE.getBytes(StandardCharsets.UTF_8);
 
+    /** null until first asked. */
     private static Boolean fluidlogged;
 
     @Override

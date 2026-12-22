@@ -12,6 +12,11 @@ import net.minecraftforge.fml.common.ObfuscationReflectionHelper;
 
 import java.lang.reflect.Field;
 
+/**
+ * Whether a section can hold a column's base, from its palette: a 1.12.2 section lists every state it was given
+ * (never fewer than it holds), so a palette without soul sand or magma means no block of the section is one. A
+ * palette this does not know (the global one, or another mod's) answers yes, and the section is read block by block.
+ */
 final class SectionPalettes {
 
     private static final Field PALETTE = field(BlockStateContainer.class, "field_186022_c");
@@ -32,6 +37,7 @@ final class SectionPalettes {
         }
     }
 
+    /** @return false only if no block of the section can be soul sand or magma */
     static boolean mayHoldBase(ExtendedBlockStorage section) {
         if (PALETTE == null) {
             return true;

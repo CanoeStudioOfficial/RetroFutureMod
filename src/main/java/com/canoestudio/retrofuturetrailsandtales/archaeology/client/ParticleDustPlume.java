@@ -6,6 +6,11 @@ import net.minecraft.entity.Entity;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
+/**
+ * 1.20.3's {@code dust_plume} particle (a pot taking an item): an ash-smoke puff colored {@code #BAB1C2}
+ * less up to 0.2, rising 0.15 a tick with half gravity, its gravity and drag easing off each tick, on the
+ * generic smoke sprites 7 down to 0, growing to full size over its first thirty-second.
+ */
 public class ParticleDustPlume extends Particle {
 
     private static final int COLOR = 12235202;

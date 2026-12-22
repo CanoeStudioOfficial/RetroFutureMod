@@ -5,6 +5,11 @@ import net.minecraft.entity.SharedMonsterAttributes;
 import net.minecraft.entity.ai.EntityMoveHelper;
 import net.minecraft.util.math.MathHelper;
 
+/**
+ * 1.13's fish movement controller: turns toward the next path point (at most 90 degrees a tick), eases
+ * the swim speed toward the wanted one, climbs or dives along the path, and floats up a little while
+ * its eyes are under water.
+ */
 final class FishMoveHelper extends EntityMoveHelper {
 
     private final EntityAbstractFish fish;

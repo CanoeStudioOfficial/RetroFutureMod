@@ -21,6 +21,23 @@ import net.minecraftforge.fml.common.eventhandler.Event;
 import net.minecraftforge.fml.common.eventhandler.EventPriority;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 
+/**
+ * 1.13's smaller placement rules.
+ *
+ * <ul>
+ *   <li><b>Pumpkins, jack o'lanterns and fence gates need no support</b> (1.13 dropped the rule): placed
+ *       over air or anything else, where 1.12.2 asks for a solid block below.</li>
+ *   <li><b>Doors place on a side face</b>: 1.12.2's door item works only on a block's top; 1.13's door is
+ *       placed like any block, against any face, and still stands only on a solid top. A click on a side is
+ *       handed to the door item as the click on the top of the block under the door's place.</li>
+ * </ul>
+ * Both follow {@code blocks.placementRules}. (That a plain pumpkin builds no golem is a patch,
+ * {@code asm.PumpkinGolemPatch}, since it holds for every way of placing one.) Everything is done at
+ * {@link EventPriority#LOW}, so another mod's handler that took the click first wins, and only where
+ * vanilla would refuse; every other click is vanilla's.
+ * Both sides run the same checks: the client cancels the same clicks, so it draws no block the server
+ * did not place.
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureUpdateAquatic.MOD_ID)
 public final class PlacementRules {
 

@@ -18,6 +18,25 @@ import net.minecraftforge.oredict.OreDictionary;
 
 import javax.annotation.Nullable;
 
+/**
+ * Future MC items, in a world Future MC has been removed from, that can't simply be renamed.
+ *
+ * <p>Forge can point an old item name at one new item, keeping its damage value. That's wrong for
+ * two kinds of Future MC item:
+ * <ul>
+ *   <li>its one dye item, white, blue, brown and black by damage, where this mod has four items;</li>
+ *   <li>its six bark woods, each its own item, which are 1.12.2's logs, one item with the wood in
+ *   the damage value.</li>
+ * </ul>
+ * Each of those names points at a stand-in here instead. A stand-in looks and is named like what it
+ * stands for, works in recipes as that (the dyes as dyes, the woods as logs), and turns into it the
+ * moment it's in a player's inventory; {@code /futuremc} and the chunk conversion turn the ones in
+ * containers straight into the real thing. None is in a creative tab or has a recipe: nothing makes
+ * one except loading such a world.
+ *
+ * <p>The behaviour is Backport Core's {@link StandInItem}; what each one stands for is this mod's. The
+ * registry names ({@code retrofuturevillageandpillage:future_mc_*}) are in worlds already: never rename them.
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureVillageAndPillage.MOD_ID)
 public class ItemFutureMcStandIn extends StandInItem {
 
@@ -27,6 +46,7 @@ public class ItemFutureMcStandIn extends StandInItem {
         super("futuremc", futureMcName);
     }
 
+    /** After the default priority, so this mod's dyes are registered first. */
     @SubscribeEvent(priority = EventPriority.LOW)
     public static void register(RegistryEvent.Register<Item> event) {
         if (FloraContent.whiteDye != null) {
@@ -49,6 +69,7 @@ public class ItemFutureMcStandIn extends StandInItem {
         return item;
     }
 
+    /** @return this mod's dye for a Future MC dye damage value: white, blue, brown, black */
     @Nullable
     private static ItemModernDye dye(int meta) {
         switch (meta) {
@@ -65,6 +86,10 @@ public class ItemFutureMcStandIn extends StandInItem {
         }
     }
 
+    /**
+     * @param futureMcName Future MC's item name, without its namespace
+     * @return what one of that item with this damage really is, or empty if nothing
+     */
     public static ItemStack real(String futureMcName, int meta, int count) {
         if ("dye".equals(futureMcName)) {
             ItemModernDye dye = dye(meta);

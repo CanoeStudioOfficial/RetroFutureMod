@@ -19,6 +19,26 @@ import net.minecraft.world.World;
 
 import java.util.Map;
 
+/**
+ * Strips enchantments off an item and hands back some of the experience.
+ *
+ * <h2>What it does</h2>
+ * Two inputs and one output. Put in a single enchanted item and it comes back plain, with experience
+ * orbs for what was removed. Put in two of the same item and they are combined - durability added
+ * together plus a five percent bonus - and the result comes out unenchanted too.
+ *
+ * <p>Curses are never removed. That is the point of a curse, and it is what keeps the grindstone from
+ * being a way out of Binding or Vanishing.
+ *
+ * <h2>How much experience</h2>
+ * 1.14's formula, kept exactly: each non-cursed enchantment is worth its
+ * {@code getMinEnchantability} at the level it sits at - so a level-four enchantment returns far more
+ * than a level-one - and the total is then halved and randomised as
+ * {@code ceil(total / 2) + random(ceil(total / 2))}.
+ *
+ * <p>That means disenchanting is deliberately lossy and variable. It is a way to recover something
+ * from an item you do not want, not a way to move enchantments between items.
+ */
 public class ContainerGrindstone extends Container {
 
     public static final int SLOT_TOP = 0;
@@ -30,6 +50,7 @@ public class ContainerGrindstone extends Container {
 
     private final IInventory result = new InventoryCraftResult();
 
+    /** The two inputs. Recomputing on change is what keeps the result slot honest. */
     private final IInventory inputs = new InventoryBasic("Grindstone", true, 2) {
         @Override
         public void markDirty() {
@@ -70,6 +91,13 @@ public class ContainerGrindstone extends Container {
         }
     }
 
+    /**
+     * Works out what the two inputs produce, if anything.
+     *
+     * <p>Follows 1.14 step for step, including its refusals: stacks of more than one are rejected
+     * outright, as are two items that are not the same thing, and a lone plain item with nothing to
+     * strip produces nothing rather than a pointless copy of itself.
+     */
     private void updateResult() {
         ItemStack top = this.inputs.getStackInSlot(SLOT_TOP);
         ItemStack bottom = this.inputs.getStackInSlot(SLOT_BOTTOM);
@@ -129,12 +157,19 @@ public class ContainerGrindstone extends Container {
         setResult(strip(base, damage, count));
     }
 
+    /** @return true if the stack is a damageable item carrying nothing worth removing. */
     private static boolean isPlain(ItemStack stack) {
         return !stack.isEmpty()
                 && stack.getItem() != Items.ENCHANTED_BOOK
                 && !stack.isItemEnchanted();
     }
 
+    /**
+     * @return a copy of the first stack carrying the second's non-cursed enchantments as well
+     *
+     * <p>Only used to work out what is being destroyed, so the experience can be paid for both
+     * items - the enchantments are stripped from the result immediately afterwards.
+     */
     private static ItemStack mergeEnchantments(ItemStack first, ItemStack second) {
         ItemStack merged = first.copy();
         Map<Enchantment, Integer> existing = EnchantmentHelper.getEnchantments(merged);
@@ -154,6 +189,9 @@ public class ContainerGrindstone extends Container {
         return merged;
     }
 
+    /**
+     * @return the stack with its enchantments removed, curses excepted
+     */
     private static ItemStack strip(ItemStack stack, int damage, int count) {
         ItemStack stripped = stack.copy();
         stripped.setItemDamage(damage);
@@ -207,6 +245,12 @@ public class ContainerGrindstone extends Container {
         detectAndSendChanges();
     }
 
+    /**
+     * @return experience owed for what was destroyed
+     *
+     * <p>Each non-cursed enchantment is worth what it would cost to apply at that level, halved and
+     * randomised. Curses pay nothing, since they are not being removed.
+     */
     private int experienceFor() {
         int total = enchantmentValue(this.inputs.getStackInSlot(SLOT_TOP))
                 + enchantmentValue(this.inputs.getStackInSlot(SLOT_BOTTOM));
@@ -238,6 +282,7 @@ public class ContainerGrindstone extends Container {
                         this.pos.getZ() + 0.5D) <= 64.0D;
     }
 
+    /** Inputs go back to the player rather than being lost when the screen closes. */
     @Override
     public void onContainerClosed(EntityPlayer player) {
         super.onContainerClosed(player);
@@ -292,6 +337,7 @@ public class ContainerGrindstone extends Container {
         return original;
     }
 
+    /** Only things that can actually be ground down. */
     private static class InputSlot extends Slot {
 
         InputSlot(IInventory inventory, int index, int x, int y) {
@@ -306,6 +352,7 @@ public class ContainerGrindstone extends Container {
         }
     }
 
+    /** Taking the result consumes both inputs and pays out the experience. */
     private class ResultSlot extends Slot {
 
         ResultSlot(IInventory inventory, int index, int x, int y) {

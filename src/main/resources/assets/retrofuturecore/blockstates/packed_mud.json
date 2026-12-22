@@ -2,9 +2,6 @@
  "variants": {
   "normal": {
    "model": "retrofuturecore:modern/packed_mud"
-  },
-  "inventory": {
-   "model": "retrofuturecore:modern/packed_mud"
   }
  }
 }

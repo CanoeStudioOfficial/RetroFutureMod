@@ -7,6 +7,22 @@ import net.minecraftforge.fml.client.event.ConfigChangedEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 
+/**
+ * Configuration: one category per stream, each with an {@code enabled} switch.
+ *
+ * <h2>Rules for streams</h2>
+ * <ul>
+ *   <li>A stream edits only inside its own category class.</li>
+ *   <li>Category classes extend {@code Object} directly. Forge 1.12 crashes at startup ("Unknown type")
+ *       on a category class that extends another one.</li>
+ *   <li>{@code enabled} is read once, during registration, and needs a restart: switching a stream off
+ *       means its blocks and items are never registered, so a world that has them loses them.</li>
+ *   <li>A changed default never reaches an installed game (Forge keeps the value in the file), so a
+ *       default that must change gets a new key.</li>
+ *   <li>Every field has an explicit {@code @Config.LangKey}; its English name and {@code .tooltip} line are
+ *       written into {@code en_us.lang} by the stream's generator.</li>
+ * </ul>
+ */
 @Config(modid = RetroFutureWildUpdate.MOD_ID, name = RetroFutureWildUpdate.MOD_ID)
 public final class ModConfig {
     @Setting.Feature(icon = "retrofuturethewildupdate:sculk_sensor")
@@ -257,6 +273,7 @@ public final class ModConfig {
         public boolean enabled = true;
     }
 
+    /** Caves & Cliffs' goat settings, copied with its goat: used only when Caves & Cliffs is not installed. */
     public static final class Goats {
         @Config.RequiresMcRestart
         @Config.Comment("Goats, when Caves & Cliffs is not installed (with it, its goats are used). Off, nothing is registered.")
@@ -283,6 +300,7 @@ public final class ModConfig {
 
     // ------------------------------------------------------------------------------------------
 
+    /** Saves edits made in the in-game config screen. */
     @Mod.EventBusSubscriber(modid = RetroFutureWildUpdate.MOD_ID)
     public static final class EventHandler {
         private EventHandler() {

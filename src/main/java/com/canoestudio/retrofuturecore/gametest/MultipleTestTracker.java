@@ -6,6 +6,7 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.function.Consumer;
 
+/** 1.21.5's {@code MultipleTestTracker}: counts what a set of tests did. Since Core 1.8.0. */
 public final class MultipleTestTracker {
 
     private final Collection<GameTestInfo> tests = new ArrayList<GameTestInfo>();

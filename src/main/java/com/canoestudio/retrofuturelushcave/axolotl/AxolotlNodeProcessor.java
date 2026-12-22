@@ -15,8 +15,18 @@ import net.minecraft.world.IBlockAccess;
 
 import javax.annotation.Nullable;
 
+/**
+ * 1.17's {@code AmphibiousNodeEvaluator} for 1.12.2: paths that walk on land and swim through water in all
+ * three dimensions, preferring water (cost 0) to land (cost 6), and water beside a solid block least of all
+ * among water (cost 4). 1.12.2 has walking paths that float on the surface and swimming paths that never
+ * leave the water, nothing between.
+ *
+ * <p>1.12.2 has no {@code WATER_BORDER} node type, so the border cost is added here, where later versions look
+ * it up as the type's priority. Doors and leaves are never passed through.
+ */
 public class AxolotlNodeProcessor extends WalkNodeProcessor {
 
+    /** The priorities for land and for water touching a solid block. */
     private static final float WALKABLE_COST = 6.0F, WATER_BORDER_COST = 4.0F;
 
     private float savedWalkable;
@@ -41,6 +51,11 @@ public class AxolotlNodeProcessor extends WalkNodeProcessor {
         return this.openPoint(MathHelper.floor(box.minX), MathHelper.floor(box.minY + 0.5D), MathHelper.floor(box.minZ));
     }
 
+    /**
+     * The target's node. Later versions ask with a block's own coordinates and take {@code floor(y + 0.5)}; 1.12.2's path
+     * finder already adds 0.5 to a target block (and passes an entity's feet as they are), so the extra half here
+     * would aim one block above every target - over the water, never into it.
+     */
     @Override
     public PathPoint getPathPointToCoords(double x, double y, double z) {
         return this.openPoint(MathHelper.floor(x), MathHelper.floor(y), MathHelper.floor(z));
@@ -93,10 +108,12 @@ public class AxolotlNodeProcessor extends WalkNodeProcessor {
         return p != null && !p.visited && p.distanceTo(target) < maxDistance;
     }
 
+    /** A diagonal is tried past a side that is open, costs something, or is missing. */
     private static boolean open(@Nullable PathPoint p) {
         return p == null || p.nodeType == PathNodeType.OPEN || p.costMalus != 0.0F;
     }
 
+    /** Where the mob would stand in a block: the top of what is under it on land, mid-block in water. */
     private double groundHeight(BlockPos pos) {
         if (!this.entity.isInWater()) {
             BlockPos below = pos.down();
@@ -170,6 +187,7 @@ public class AxolotlNodeProcessor extends WalkNodeProcessor {
         return point;
     }
 
+    /** The type over the mob's whole size, doors closed to it. */
     private PathNodeType nodeType(int x, int y, int z) {
         return this.getPathNodeType(this.blockaccess, x, y, z, this.entity, this.entitySizeX, this.entitySizeY, this.entitySizeZ, false, false);
     }
@@ -184,6 +202,7 @@ public class AxolotlNodeProcessor extends WalkNodeProcessor {
         return false;
     }
 
+    /** The single-block type: open air over water counts as walkable (the surface), doors are walls. */
     @Override
     public PathNodeType getPathNodeType(IBlockAccess access, int x, int y, int z) {
         PathNodeType type = this.getPathNodeTypeRaw(access, x, y, z);

@@ -101,7 +101,6 @@ gui.retrofuturelushcave.loadwarning.backup=Eerst wordt de hele wereld gekopieerd
 gui.retrofuturelushcave.loadwarning.backupdone=De wereld van ervoor is gekopieerd naar %s
 gui.retrofuturelushcave.loadwarning.continue=Doorgaan
 gui.retrofuturelushcave.loadwarning.dontshow=Niet meer tonen voor deze wereld
-
 # --- copper ---
 advancements.retrofuturelushcave.lightning_rod_with_villager_no_fire.description=Bescherm een dorpeling tegen een ongewenste schok zonder een brand te starten
 advancements.retrofuturelushcave.lightning_rod_with_villager_no_fire.title=Schokbeschermer
@@ -165,7 +164,6 @@ tile.retrofuturelushcave.weathered_cut_copper_stairs.name=Verweerde gesneden kop
 subtitles.retrofuturelushcave.item.axe.scrape=Bijl schraapt
 subtitles.retrofuturelushcave.item.axe.wax_off=Inwassen wordt ongedaan gemaakt
 subtitles.retrofuturelushcave.item.honeycomb.wax_on=Blok wordt ingewassen
-
 # --- amethyst ---
 advancements.retrofuturelushcave.spyglass_at_dragon.description=Kijk door een verrekijker naar de Enderdraak
 advancements.retrofuturelushcave.spyglass_at_dragon.title=Is het een vliegtuig?
@@ -187,7 +185,6 @@ subtitles.retrofuturelushcave.item.spyglass.stop_using=Verrekijker schuift in
 subtitles.retrofuturelushcave.item.spyglass.use=Verrekijker schuift uit
 key.retrofuturelushcave.spyglassZoom=Inzoomen met verrekijker
 key.categories.retrofuturelushcave=Caves & Cliffs Backport
-
 # --- dripstone ---
 entity.retrofuturelushcave.falling_stalactite.name=Puntige druipsteen
 tile.retrofuturelushcave.dripstone_block.name=Druipsteenblok
@@ -244,7 +241,6 @@ subtitles.retrofuturelushcave.item.bucket.fill_axolotl=Axolotl wordt opgeschept
 # --- music ---
 item.retrofuturelushcave.music_disc_otherside.name=Muziekplaat
 item.record.retrofuturelushcave.otherside.desc=Lena Raine - otherside
-
 # --- powdersnow ---
 advancements.retrofuturelushcave.walk_on_powder_snow_with_leather_boots.description=Loop op poedersneeuw... zonder erin te zakken
 advancements.retrofuturelushcave.walk_on_powder_snow_with_leather_boots.title=Zo licht als een veertje
@@ -292,7 +288,6 @@ tile.retrofuturelushcave.yellow_candle.name=Gele kaars
 tile.retrofuturelushcave.yellow_candle_cake.name=Taart met gele kaars
 subtitles.retrofuturelushcave.block.cake.add_candle=Kaars wordt in taart gezet
 subtitles.retrofuturelushcave.block.candle.crackle=Kaars knettert
-
 # --- glowsquid ---
 advancements.retrofuturelushcave.make_a_sign_glow.description=Laat de tekst op een bord gloeien
 advancements.retrofuturelushcave.make_a_sign_glow.title=Kijk dat eens schitteren!
@@ -322,7 +317,6 @@ advancements.retrofuturelushcave.play_jukebox_in_meadows.title=De bergen zingen
 advancements.retrofuturelushcave.trade_at_world_height.description=Handel met een dorpsbewoner op de bouwlimiet
 advancements.retrofuturelushcave.trade_at_world_height.title=Sterrenhandelaar
 tile.retrofuturelushcave.light.name=Licht
-
 # --- height ---
 generator.cavesandcliffs=Caves & Cliffs
 retrofuturelushcave.customize.title=Wereld aanpassen: Caves & Cliffs
@@ -361,7 +355,6 @@ retrofuturelushcave.customize.weights=Biomenfrequentie
 retrofuturelushcave.customize.weights.sub=Hoe vaak de biomen van elke backport worden gegenereerd, voor elke wereld.
 retrofuturelushcave.customize.weights.open=Biomenfrequentie...
 retrofuturelushcave.customize.weights.info=Opent de pagina „Biomenfrequentie” van RetroFutureCore. Deze gewichten zijn de ene lijst van de familie en gelden voor elke wereld.
-
 # --- common ---
 config.retrofuturelushcave.deepslate=Wrevelsteen en steen
 config.retrofuturelushcave.deepslate.tooltip=Wrevelsteen en de bijbehorende blokken, calciet, tufsteen, glad basalt, wrevelsteenertsen en ruwe ertsen.
@@ -685,7 +678,6 @@ config.retrofuturelushcave.changes.experienceOrbs=Ervaringsbollen samenvoegen
 config.retrofuturelushcave.changes.experienceOrbs.tooltip=Ervaringsbollen van dezelfde grootte smelten samen tot één (1.17), die zijn ervaring bol voor bol afgeeft, en bollen volgen geen gestorven spelers meer.
 config.retrofuturelushcave.changes.snowSpawns=Konijnen en wolven op sneeuw
 config.retrofuturelushcave.changes.snowSpawns.tooltip=Konijnen verschijnen op grasblokken, sneeuw, sneeuwblokken en zand, wolven op grasblokken, sneeuw en sneeuwblokken (1.18).
-
 # --- sounds ---
 subtitles.retrofuturelushcave.item.bone_meal.use=Beendermeel kreukelt
 subtitles.retrofuturelushcave.item.dye.use=Kleurstof verft

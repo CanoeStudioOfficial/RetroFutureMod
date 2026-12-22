@@ -16,11 +16,26 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
+/**
+ * What a bundle holds: 1.21.11's {@code BundleContents}, kept in the bundle's NBT.
+ *
+ * <h2>NBT</h2>
+ * {@code BundleContents}: the stacks, newest first (a list of ordinary item stack compounds). {@code
+ * SelectedItem}: the index the scroll wheel picked, absent when nothing is picked. Vanilla keeps the
+ * selection out of saves and the network; here it is a tag that is only present while a player hovers the
+ * bundle in a screen, and every way out of that (moving off it, clicking it, closing the screen) clears it.
+ *
+ * <h2>Weight</h2>
+ * Exactly vanilla's, as fractions of a full bundle: one item weighs 1/(its stack size), a bundle weighs
+ * 1/16 plus what it holds, a beehive or bee nest with bees weighs a whole bundle. A bundle takes as much of
+ * a stack as fits under 1.
+ */
 public final class BundleContents {
 
     public static final String ITEMS = "BundleContents";
     public static final String SELECTED = "SelectedItem";
 
+    /** Vanilla's {@code BUNDLE_IN_BUNDLE_WEIGHT}: 4/64. */
     static final Fraction BUNDLE_IN_BUNDLE_WEIGHT = Fraction.getFraction(1, 16);
 
     private BundleContents() {
@@ -30,6 +45,7 @@ public final class BundleContents {
         return !stack.isEmpty() && stack.getItem() instanceof ItemBundle;
     }
 
+    /** @return a copy of the stacks a bundle holds, newest first */
     public static List<ItemStack> items(ItemStack bundle) {
         NBTTagCompound tag = bundle.getTagCompound();
         if (tag == null || !tag.hasKey(ITEMS, Constants.NBT.TAG_LIST)) {
@@ -58,6 +74,7 @@ public final class BundleContents {
         return weight;
     }
 
+    /** Vanilla's {@code getWeight}: what one item of this stack weighs. */
     public static Fraction weightOfOne(ItemStack stack) {
         if (isBundle(stack)) {
             return BUNDLE_IN_BUNDLE_WEIGHT.add(weight(stack));
@@ -65,11 +82,13 @@ public final class BundleContents {
         return hasBees(stack) ? Fraction.ONE : Fraction.getFraction(1, stack.getMaxStackSize());
     }
 
+    /** A beehive or bee nest item with bees in it (1.15's {@code BlockEntityTag.Bees}, any mod's). */
     private static boolean hasBees(ItemStack stack) {
         NBTTagCompound tag = stack.getSubCompound("BlockEntityTag");
         return tag != null && tag.getTagList("Bees", Constants.NBT.TAG_COMPOUND).tagCount() > 0;
     }
 
+    /** Vanilla's {@code canFitInsideContainerItems}: everything but shulker boxes. */
     public static boolean canItemBeInBundle(ItemStack stack) {
         return !stack.isEmpty() && !(stack.getItem() instanceof ItemBlock
                 && ((ItemBlock) stack.getItem()).getBlock() instanceof BlockShulkerBox);
@@ -80,6 +99,7 @@ public final class BundleContents {
         return tag != null && tag.hasKey(SELECTED, Constants.NBT.TAG_INT) ? tag.getInteger(SELECTED) : -1;
     }
 
+    /** @return the stack the scroll wheel picked, or empty */
     public static ItemStack selectedStack(ItemStack bundle) {
         int selected = selectedItem(bundle);
         if (selected < 0) {
@@ -89,6 +109,7 @@ public final class BundleContents {
         return selected < items.size() ? items.get(selected) : ItemStack.EMPTY;
     }
 
+    /** Vanilla's {@code BundleItem.toggleSelectedItem}: picks this index, or clears the pick (-1, or the same). */
     public static void toggleSelectedItem(ItemStack bundle, int index) {
         if (!isBundle(bundle)) {
             return;
@@ -98,6 +119,7 @@ public final class BundleContents {
         m.save(bundle);
     }
 
+    /** Vanilla's {@code getNumberOfItemsToShow}: how many stacks the tooltip grid shows. */
     public static int numberOfItemsToShow(int size) {
         int max = size > 12 ? 11 : 12;
         int remainder = size % 4;
@@ -105,6 +127,7 @@ public final class BundleContents {
         return Math.min(size, max - pad);
     }
 
+    /** Vanilla's {@code ScrollWheelHandler.getNextScrollWheelSelection}: wheel up picks the stack before. */
     public static int nextScrollWheelSelection(double amount, int current, int count) {
         int next = current - (int) Math.signum(amount);
         next = Math.max(-1, next);
@@ -117,10 +140,12 @@ public final class BundleContents {
         return next;
     }
 
+    /** Vanilla's {@code Mth.mulAndTruncate}. */
     public static int mulAndTruncate(Fraction fraction, int factor) {
         return (int) ((long) fraction.getNumerator() * factor / fraction.getDenominator());
     }
 
+    /** Vanilla's {@code BundleContents.Mutable}, read from and saved back to a bundle's NBT. */
     public static final class Mutable {
         final List<ItemStack> items;
         Fraction weight;
@@ -157,6 +182,7 @@ public final class BundleContents {
             return Math.max(room.divideBy(weightOfOne(stack)).intValue(), 0);
         }
 
+        /** Takes as much of the stack as fits (shrinking it). @return how many went in */
         public int tryInsert(ItemStack stack) {
             if (!canItemBeInBundle(stack)) {
                 return 0;
@@ -179,6 +205,7 @@ public final class BundleContents {
             return amount;
         }
 
+        /** Takes what fits out of a slot, as the slot allows. @return how many went in */
         public int tryTransfer(Slot slot, EntityPlayer player) {
             ItemStack stack = slot.getStack();
             int max = this.getMaxAmountToAdd(stack);
@@ -193,6 +220,7 @@ public final class BundleContents {
             return index < 0 || index >= this.items.size();
         }
 
+        /** Takes out the picked stack, or the newest. @return it, or null when empty */
         @Nullable
         public ItemStack removeOne() {
             if (this.items.isEmpty()) {

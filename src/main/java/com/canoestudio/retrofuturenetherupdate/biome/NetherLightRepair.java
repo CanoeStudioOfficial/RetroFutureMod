@@ -24,11 +24,31 @@ import java.util.LinkedHashSet;
 import java.util.Map;
 import java.util.Set;
 
+/**
+ * Lights what nether decoration placed, as current Java's lighting does.
+ *
+ * <h2>The bug this fixes</h2>
+ * 1.12.2 has no block-light pass for chunks in a world without sky light: {@code Chunk.checkLight} does nothing in
+ * the nether. A light source placed during decoration is lit only by the placement's own light update, which
+ * {@code World.checkLightFor} skips when the 17 blocks around it are not all loaded. Decoration writes into the
+ * chunk's neighbors (its 2x2 area at +8), so lava, fire and glowstone placed near an unloaded edge stay unlit for
+ * good: dark patches over the lava sea, in the shape of whatever feature placed them (1.16's deltas, springs, fire
+ * patches; vanilla 1.12.2's own lava springs leave a few too). Current Java lights every generated chunk.
+ *
+ * <h2>How</h2>
+ * After each nether chunk is populated, the four chunks its decoration can write into are queued. At the end of a
+ * tick, every queued chunk whose surroundings are loaded is scanned for light sources whose stored block light is
+ * below their own light value; each is relit ({@code checkLightFor}, which spreads to its neighbors). A chunk that had
+ * anything relit and was already sent to players is sent again, so they see the light. A chunk whose surroundings
+ * are not loaded yet waits; one that unloads is dropped. Nether chunks loaded from a save are queued as well, so
+ * worlds generated before this fix are repaired as they are visited.
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureNetherUpdate.MOD_ID)
 public final class NetherLightRepair {
 
     private static final Map<World, Set<ChunkPos>> QUEUE = new HashMap<World, Set<ChunkPos>>();
 
+    /** At most this many queued chunks are scanned per tick per world, so a burst of generation is spread out. */
     static final int PER_TICK = 16;
 
     private NetherLightRepair() {
@@ -47,6 +67,7 @@ public final class NetherLightRepair {
         }
     }
 
+    /** A nether chunk loaded from a save is checked too, so chunks generated before this fix are repaired. */
     @SubscribeEvent
     public static void loaded(net.minecraftforge.event.world.ChunkEvent.Load event) {
         World world = event.getWorld();
@@ -93,6 +114,7 @@ public final class NetherLightRepair {
         }
     }
 
+    /** @return how many light sources were relit in the chunk */
     public static int repair(World world, Chunk chunk) {
         int fixed = 0;
         for (ExtendedBlockStorage section : chunk.getBlockStorageArray()) {
@@ -143,6 +165,7 @@ public final class NetherLightRepair {
         QUEUE.remove(event.getWorld());
     }
 
+    /** @return how many chunks are waiting, for the self-test */
     public static int queued(World world) {
         Set<ChunkPos> set = QUEUE.get(world);
         return set == null ? 0 : set.size();

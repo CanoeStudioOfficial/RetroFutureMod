@@ -7,6 +7,11 @@ import org.spongepowered.asm.mixin.extensibility.IMixinInfo;
 import java.util.List;
 import java.util.Set;
 
+/**
+ * The plugin of {@code mixins.retrofuturelushcave.stellarcore.json}, added only when StellarCore is installed
+ * ({@link StellarCoreCompat}). Mixin calls {@link #postApply} after every mixin on {@code World} is applied, StellarCore's
+ * {@code @Overwrite} included; that is where its build-height check is pointed at the world's height.
+ */
 public final class StellarCoreMixinPlugin implements IMixinConfigPlugin {
 
     @Override

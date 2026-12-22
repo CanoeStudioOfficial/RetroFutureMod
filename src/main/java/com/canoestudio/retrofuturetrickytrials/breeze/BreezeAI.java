@@ -23,12 +23,28 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Random;
 
+/**
+ * The breeze's fight, as 1.21.11's {@code BreezeAi} runs it: one goal standing in for the brain's FIGHT activity
+ * ({@code Shoot}, {@code LongJump}, {@code Slide}, tried in that order each tick) and the IDLE activity's
+ * {@code SlideToTargetSink}. The brain's memories are the breeze's own timers ({@link EntityBreeze}), counted down
+ * every tick:
+ *
+ * <ul>
+ *   <li>{@code BREEZE_SHOOT} ({@code shootWindow}): 100 ticks on landing, 60 when a slide ends. Shooting needs it;
+ *       jumping and sliding need it gone. A shot ends it, and so does a target 16 blocks or more away.</li>
+ *   <li>{@code BREEZE_JUMP_COOLDOWN}: 10 ticks after landing, 2 when hurt in the last 40 ticks.</li>
+ *   <li>{@code BREEZE_SHOOT_COOLDOWN}: 10 ticks after a shot. {@code BREEZE_JUMP_INHALING}: 10 ticks before a jump.</li>
+ * </ul>
+ * So a breeze with a target 4 to 16 blocks away and room above jumps behind it, lands, shoots once, and jumps again.
+ */
 public final class BreezeAI {
 
+    /** {@code Shoot}: 15 ticks charging, the shot, 4 ticks recovering (its maximum duration); 10 ticks of cooldown. */
     public static final int SHOOT_CHARGE_TICKS = 15;
     public static final int SHOOT_RECOVER_TICKS = 4;
     public static final int SHOOT_DURATION_TICKS = SHOOT_CHARGE_TICKS + 1 + SHOOT_RECOVER_TICKS;
     public static final int SHOOT_COOLDOWN_TICKS = 10;
+    /** {@code LongJump}. */
     public static final int JUMP_INHALE_TICKS = 10;
     public static final int JUMP_COOLDOWN_TICKS = 10;
     public static final int JUMP_COOLDOWN_WHEN_HURT_TICKS = 2;
@@ -36,20 +52,30 @@ public final class BreezeAI {
     public static final int REQUIRED_AIR_BLOCKS_ABOVE = 4;
     public static final float MAX_JUMP_VELOCITY_MULTIPLIER = 0.058333334F;
     public static final List<Integer> ALLOWED_ANGLES = Collections.unmodifiableList(Arrays.asList(40, 55, 60, 75, 80));
+    /** {@code BREEZE_SHOOT} after landing and after a slide. */
     public static final int SHOOT_WINDOW_AFTER_JUMP = 100;
     public static final int SHOOT_WINDOW_AFTER_SLIDE = 60;
+    /** {@code Shoot.isTargetWithinRange}: under 16 blocks. */
     public static final double SHOOT_RANGE_SQ = 256.0;
+    /** Living entities' gravity, {@code LivingEntity.getGravity}. */
     public static final double GRAVITY = 0.08;
 
     private BreezeAI() {
     }
 
+    /**
+     * A timer for a memory set with this expiry: {@code Brain.forgetOutdatedMemories} erases an expired memory before it
+     * counts the others down, so one set for n ticks is still there n ticks later. The breeze counts down first, so
+     * one more.
+     */
     static int ttl(int ticks) {
         return ticks + 1;
     }
 
+    /** The FIGHT activity. Runs while the breeze has a target (and until a jump lands), holding movement and looking. */
     static final class Fight extends EntityAIBase {
         private final EntityBreeze breeze;
+        /** Ticks the running behavior has run, for {@code Behavior}'s maximum durations; -1 when not running. */
         private int shootTicks = -1;
         private int jumpTicks = -1;
         private boolean sliding;
@@ -265,6 +291,7 @@ public final class BreezeAI {
 
     // ---- vanilla's helpers
 
+    /** {@code LongJump.canRun}; sets the jump target when it says yes. */
     static boolean canJump(EntityBreeze b) {
         if (!b.onGround && !b.isInWater()) {
             return false;
@@ -299,6 +326,7 @@ public final class BreezeAI {
         return true;
     }
 
+    /** Four blocks of air (or water) above the breeze's block. */
     static boolean canJumpFromCurrentPosition(EntityBreeze b) {
         BlockPos at = new BlockPos(b);
         for (int i = 1; i <= REQUIRED_AIR_BLOCKS_ABOVE; i++) {
@@ -310,17 +338,20 @@ public final class BreezeAI {
         return true;
     }
 
+    /** {@code EntityType.isBlockDangerous} for a mob that fire hurts. */
     static boolean isDangerous(IBlockState state) {
         Block b = state.getBlock();
         return b == Blocks.MAGMA || b == Blocks.FIRE || b == Blocks.LAVA || b == Blocks.FLOWING_LAVA || b == Blocks.CACTUS;
     }
 
+    /** {@code BreezeUtil.randomPointBehindTarget}: 4-8 blocks behind where the target's head faces. */
     static Vec3d randomPointBehindTarget(EntityLivingBase target, Random random) {
         float yaw = target.rotationYawHead + 180.0F + (float) random.nextGaussian() * 90.0F / 2.0F;
         float dist = 4.0F + random.nextFloat() * (8.0F - 4.0F);
         return target.getPositionVector().add(Vec3d.fromPitchYaw(0.0F, yaw).scale(dist));
     }
 
+    /** {@code Slide.randomPointInMiddleCircle}. */
     static Vec3d randomPointInMiddleCircle(EntityBreeze b, EntityLivingBase target) {
         Vec3d to = target.getPositionVector().subtract(b.getPositionVector());
         double len = to.length() - (8.0 + b.getRNG().nextDouble() * (4.0 - 8.0));
@@ -328,6 +359,7 @@ public final class BreezeAI {
         return b.getPositionVector().add(n.x * len, n.y * len, n.z * len);
     }
 
+    /** {@code BreezeUtil.hasLineOfSight}: from the breeze's feet, within 50 blocks. */
     static boolean hasLineOfSight(EntityBreeze b, Vec3d to) {
         Vec3d from = b.getPositionVector();
         if (to.distanceTo(from) > Math.max(50.0, b.getEntityAttribute(SharedMonsterAttributes.FOLLOW_RANGE).getAttributeValue())) {
@@ -337,6 +369,7 @@ public final class BreezeAI {
         return hit == null || hit.typeOfHit == RayTraceResult.Type.MISS;
     }
 
+    /** {@code LongJump.snapToSurface}: down 10 blocks to a surface, else up 10; the block above where it hits. */
     @Nullable
     static BlockPos snapToSurface(EntityBreeze b, Vec3d p) {
         RayTraceResult down = b.world.rayTraceBlocks(p, p.add(0, -10, 0), false, true, false);
@@ -347,6 +380,7 @@ public final class BreezeAI {
         return up != null && up.typeOfHit == RayTraceResult.Type.BLOCK ? new BlockPos(up.hitVec).up() : null;
     }
 
+    /** {@code LongJump.calculateOptimalJumpVector}: the first of the shuffled angles that reaches the spot. */
     @Nullable
     static Vec3d optimalJumpVector(EntityBreeze b, Random random, Vec3d to) {
         List<Integer> angles = new ArrayList<Integer>(ALLOWED_ANGLES);
@@ -365,6 +399,7 @@ public final class BreezeAI {
         return null;
     }
 
+    /** {@code LongJumpUtil.calculateJumpVectorForAngle} without the path check (the breeze does not ask for one). */
     @Nullable
     public static Vec3d jumpVectorForAngle(Vec3d from, Vec3d to, float maxVelocity, int angleDegrees) {
         Vec3d flat = new Vec3d(to.x - from.x, 0.0, to.z - from.z).normalize().scale(0.5);

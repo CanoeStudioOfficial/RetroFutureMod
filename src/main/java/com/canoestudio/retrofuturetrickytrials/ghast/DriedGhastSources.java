@@ -33,13 +33,27 @@ import net.minecraftforge.fml.relauncher.ReflectionHelper;
 import java.util.ArrayList;
 import java.util.Random;
 
+/**
+ * Where a dried ghast is found (1.21.6). Both need Nether Update Backport, which owns the piglins and the soul sand
+ * valley's nether fossils, and neither needs its classes:
+ * <ul>
+ * <li><b>Bartering</b>: one dried ghast at weight 10 in {@code retrofuturenetherupdate:gameplay/piglin_bartering}, as in
+ * 1.21.6's {@code gameplay/piglin_bartering} (10 in 469 there).</li>
+ * <li><b>Nether fossils</b>: 1.21.6's {@code NetherFossilPiece.placeDriedGhast}. Half of all fossils get one, on the
+ * fossil's lowest layer at a random column of its box, facing a random way, where that spot is air once the fossil is
+ * built. The fossils are Nether Update's structure through Core's {@link ScatteredStructure}; this generator runs
+ * after Core's, so the bones are in place, and asks for the same chunk area Core builds.</li>
+ * </ul>
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureTrickyTrials.MOD_ID)
 public final class DriedGhastSources implements IWorldGenerator {
 
     public static final ResourceLocation BARTERING = new ResourceLocation(Owners.NETHER_UPDATE, "gameplay/piglin_bartering");
     public static final int BARTER_WEIGHT = 10;
+    /** After Core's structure driver (weight 0). */
     static final int GENERATOR_WEIGHT = 1000;
 
+    /** The fossils that got one, for the self-test. */
     public static int placed;
 
     private DriedGhastSources() {
@@ -94,6 +108,12 @@ public final class DriedGhastSources implements IWorldGenerator {
         }
     }
 
+    /**
+     * 1.21.6's {@code placeDriedGhast} for one fossil's box: the spot is the same whichever chunk asks, so only the one
+     * holding it ({@code area}) places.
+     *
+     * @return true if it placed one
+     */
     public static boolean place(World world, StructureBoundingBox box, StructureBoundingBox area) {
         BlockPos center = new BlockPos(box.minX + (box.maxX - box.minX + 1) / 2, box.minY + (box.maxY - box.minY + 1) / 2,
                 box.minZ + (box.maxZ - box.minZ + 1) / 2);

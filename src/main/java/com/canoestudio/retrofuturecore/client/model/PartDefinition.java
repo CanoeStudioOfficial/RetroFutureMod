@@ -9,6 +9,7 @@ import java.util.Set;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
+/** 26.3's {@code PartDefinition}: a part's boxes, pose and named children, before baking. */
 @SideOnly(Side.CLIENT)
 public final class PartDefinition {
 
@@ -52,6 +53,7 @@ public final class PartDefinition {
         return addOrReplaceChild(name, CubeListBuilder.create(), child.pose);
     }
 
+    /** Keeps the listed parts with their children; empties the rest. */
     public void retainPartsAndChildren(Set<String> parts) {
         for (Map.Entry<String, PartDefinition> entry : new ArrayList<Map.Entry<String, PartDefinition>>(children.entrySet())) {
             if (!parts.contains(entry.getKey())) {
@@ -60,6 +62,7 @@ public final class PartDefinition {
         }
     }
 
+    /** Keeps only the listed parts' own boxes; empties everything else. */
     public void retainExactParts(Set<String> parts) {
         for (Map.Entry<String, PartDefinition> entry : new ArrayList<Map.Entry<String, PartDefinition>>(children.entrySet())) {
             if (parts.contains(entry.getKey())) {

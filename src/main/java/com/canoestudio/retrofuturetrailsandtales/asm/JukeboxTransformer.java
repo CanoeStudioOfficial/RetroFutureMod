@@ -8,6 +8,15 @@ import org.objectweb.asm.tree.ClassNode;
 import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
 
+/**
+ * P7, Relic's comparator signal (stream St): every {@code IRETURN} of {@code BlockJukebox.getComparatorInputOverride}
+ * first passes its value through {@code JukeboxHooks.signal(I)I}.
+ *
+ * <p>1.12.2 counts the signal from the disc's item id ({@code id + 1 - id(record_13)}), so the value it returns for
+ * Relic is Relic's id offset; the hook turns exactly that value into 1.20's 14 and hands every other value back. It reads
+ * no local and adds no branch, so no stack-map frame changes, and it stacks with Nether Update's P2 (a head that answers
+ * for its own discs) in either order: P2's own return of 13 for Pigstep passes through unchanged.
+ */
 public final class JukeboxTransformer implements IClassTransformer {
 
     static final String PATCH = "P7";

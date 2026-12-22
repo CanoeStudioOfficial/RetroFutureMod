@@ -26,6 +26,18 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 import javax.annotation.Nullable;
 import java.util.Random;
 
+/**
+ * Frogspawn, as 1.19.2's {@code FrogspawnBlock}.
+ *
+ * <ul>
+ *   <li>Sits on a water source with nothing liquid in its own space; anything else around it and it is
+ *       gone (no drop).</li>
+ *   <li>Hatches 3600 to 11999 ticks after it is placed: it breaks, plays the hatch sound and lets out 2 to 5
+ *       tadpoles into the water below, each facing a random way, kept from despawning.</li>
+ *   <li>A falling block landing in it breaks it; nothing else does (1.19 has no other entity break it).</li>
+ *   <li>Broken instantly, drops nothing even with Silk Touch; no collision, 1.5 pixels high.</li>
+ * </ul>
+ */
 public class BlockFrogspawn extends Block {
 
     public static final int MIN_TADPOLES = 2;
@@ -35,15 +47,18 @@ public class BlockFrogspawn extends Block {
 
     private static final AxisAlignedBB SHAPE = new AxisAlignedBB(0.0D, 0.0D, 0.0D, 1.0D, 1.5D / 16.0D, 1.0D);
 
+    /** 1.19's {@code Material.FROGSPAWN}: no collision, not solid, destroyed when pushed. */
     public static final Material MATERIAL = new MaterialLogic(MapColor.WATER) {
         {
             this.setNoPushMobility();
         }
     };
 
+    /** Hatch delay bounds, changeable by the self-test as 1.19's game tests do. */
     static int minHatchDelay = MIN_HATCH_DELAY;
     static int maxHatchDelay = MAX_HATCH_DELAY;
 
+    /** 1.19's {@code setHatchDelay}, for tests. */
     public static void setHatchDelay(int min, int max) {
         minHatchDelay = min;
         maxHatchDelay = max;
@@ -87,11 +102,16 @@ public class BlockFrogspawn extends Block {
         return BlockRenderLayer.TRANSLUCENT;
     }
 
+    /**
+     * 1.19's {@code mayPlaceOn}: a water source below (1.19's {@code Fluids.WATER}, so also the water a
+     * waterlogged block holds, with Fluidlogged API), and no fluid here.
+     */
     public static boolean mayPlaceAt(IBlockAccess world, BlockPos pos) {
         IBlockState here = world.getBlockState(pos);
         return isWaterSource(world, pos.down()) && !here.getMaterial().isLiquid() && !Waterlogging.hasWater(world, pos);
     }
 
+    /** @return true for still water: a water source block, or the water a waterlogged block holds */
     static boolean isWaterSource(IBlockAccess world, BlockPos pos) {
         return Waterlogging.hasWaterSource(world, pos);
     }
@@ -106,6 +126,7 @@ public class BlockFrogspawn extends Block {
         world.scheduleUpdate(pos, this, hatchDelay(world.rand));
     }
 
+    /** 1.19's {@code nextInt(min, max)}: min inclusive, max exclusive. */
     static int hatchDelay(Random random) {
         return minHatchDelay + random.nextInt(Math.max(1, maxHatchDelay - minHatchDelay));
     }

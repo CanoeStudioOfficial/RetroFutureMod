@@ -11,6 +11,21 @@ import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 
 import java.util.Random;
 
+/**
+ * The thin scattering of bamboo 1.14 adds to ordinary jungles and jungle hills.
+ *
+ * <p>1.14's numbers: sixteen attempts a chunk, each at a random column and a random height between
+ * the bottom of the world and twice the height of the ground there. Only an attempt that happens to
+ * land on open ground grows a stalk, so most chunks get none and a stand turns up every few chunks.
+ * No podzol.
+ *
+ * <p>1.14 places this bamboo before the jungle's trees and grass, which would otherwise take the
+ * ground first, so it runs at the start of decoration ({@link DecorateBiomeEvent.Pre}) rather than
+ * as a world generator afterward. It draws from a random of its own, seeded per chunk, so a jungle's
+ * trees and plants come out where they would without this mod.
+ *
+ * <p>Future MC already puts its own bamboo in jungles, so with it installed this does nothing.
+ */
 final class JungleBamboo {
 
     private static final int ATTEMPTS = 16;

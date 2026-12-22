@@ -22,11 +22,18 @@ import net.minecraftforge.fml.common.registry.ForgeRegistries;
 
 import javax.annotation.Nullable;
 
+/**
+ * Stream Ax: the axolotl (entity id 10 of this stream's 10-14), the bucket of axolotl and their sounds.
+ * Behavior is {@link EntityAxolotl} and {@link AxolotlGoals}; natural spawning {@link AxolotlSpawning}; what
+ * other mobs do about axolotls {@link AxolotlEvents}. Off ({@code axolotls.enabled}), nothing is registered and
+ * every handler does nothing.
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureLushCave.MOD_ID)
 public final class AxolotlContent {
 
     public static final int AXOLOTL_ID = 10;
 
+    /** The bucket of axolotl; null when the stream is off. */
     @Nullable
     public static Item bucket;
 
@@ -78,6 +85,10 @@ public final class AxolotlContent {
 
     // --- what axolotls breed with ----------------------------------------------------------------------
 
+    /**
+     * @return the bucket of tropical fish, a 1.13 item this mod does not have: another mod's when installed
+     * (looked up by name, so nothing links against it), else null
+     */
     @Nullable
     static Item tropicalFishBucket() {
         return Owners.present(Owners.UPDATE_AQUATIC) ? Owners.item(Owners.UPDATE_AQUATIC, "tropical_fish_bucket") : null;
@@ -88,6 +99,10 @@ public final class AxolotlContent {
         return tropical != null && !stack.isEmpty() && stack.getItem() == tropical;
     }
 
+    /**
+     * Current Java: only a bucket of tropical fish. In a game that has no such bucket, the config's
+     * {@code breedingItem} stands in (the tropical fish itself by default).
+     */
     public static boolean isBreedingItem(ItemStack stack) {
         if (stack.isEmpty()) {
             return false;

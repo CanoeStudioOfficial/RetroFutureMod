@@ -5,6 +5,7 @@ import net.minecraft.client.gui.Gui;
 import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.util.ResourceLocation;
 
+/** Draws an 18x18 effect icon of its own, the size 1.14's icons are, where vanilla's sheet would go. */
 public final class EffectIcons {
 
     private EffectIcons() {

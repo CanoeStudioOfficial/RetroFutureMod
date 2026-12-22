@@ -161,7 +161,7 @@ public final class YungCaves {
                 }
             });
         }
-        boolean verify = ExperimentalSwitches.on("retrofuturelushcave.verifyWorkerCarvers");
+        boolean verify = ExperimentalSwitches.on("cavesandcliffs.verifyWorkerCarvers");
         RetroFutureLushCave.LOGGER.info("Worker carving (experimental) is on: Better Caves carves on {} terrain workers{}.",
                 workers, verify ? ", every chunk checked against the server thread's carve" : "");
         return sets::poll;

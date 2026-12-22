@@ -28,18 +28,47 @@ import net.minecraftforge.common.ForgeHooks;
 
 import java.util.Random;
 
+/**
+ * Kelp: {@code kelp}, the growing top, and {@code kelp_plant}, every piece under it.
+ *
+ * <h2>From 1.14.4's KelpTopBlock and KelpBlock, with today's additions</h2>
+ * <ul>
+ *   <li>Placed only into full water (a source, or falling water, which becomes a source), on a block with a
+ *       solid top (not magma) or on kelp.</li>
+ *   <li>Always waterlogged ({@link Need#REQUIRED}): drained, it goes, with no drop; an empty bucket takes nothing
+ *       from it ({@link KelpContent#onBucket}).</li>
+ *   <li>The top grows 14% of random ticks, one block up, while the block above is a water source and it
+ *       is not fully grown. The piece under a new top becomes {@code kelp_plant}; a plant left with no kelp
+ *       above becomes a top again.</li>
+ *   <li>A piece that loses its support breaks a tick later, with its drop, so a column breaks from the
+ *       bottom up one piece per tick, as 1.13's.</li>
+ *   <li>Every piece drops one kelp. Breaking leaves its water.</li>
+ *   <li><b>Today's:</b> bone meal grows the top one block (1.16); shears on the top stop its growth for good
+ *       (1.18).</li>
+ * </ul>
+ *
+ * <h2>Age in sixteen steps</h2>
+ * 1.13's top has 26 ages (0-25); a 1.12.2 block has 16 metadata values. So {@link #AGE} runs 0-15, and a
+ * new top takes the next age only 15 times in 25 (otherwise it keeps its parent's). Starting from a
+ * random age 0-14, the expected height a placed kelp grows to is then the same as 1.13's from its random
+ * 0-24, and age 15 is "fully grown", which is also what shears set.
+ */
 public class BlockKelp extends BlockUnderwater implements IGrowable {
 
     public static final PropertyInteger AGE = PropertyInteger.create("age", 0, 15);
 
+    /** 1.13's growth chance per random tick. */
     static final double GROW_CHANCE = 0.14;
 
+    /** Chance that a new top is one age older: 15 of 1.13's 25 steps fit in 16 ages. */
     static final double AGE_STEP_CHANCE = 15.0 / 25.0;
 
     private static final AxisAlignedBB TOP_BOX = new AxisAlignedBB(0, 0, 0, 1, 9 / 16.0, 1);
 
+    /** True for the top ({@code kelp}), false for {@code kelp_plant}. */
     public final boolean top;
 
+    /** The other half of the pair; set by {@link KelpContent} after both are made. */
     BlockKelp other;
 
     public BlockKelp(boolean top) {
@@ -85,14 +114,25 @@ public class BlockKelp extends BlockUnderwater implements IGrowable {
         return this.top ? state.getValue(AGE) : 0;
     }
 
+    /** @return a top with 1.13's random starting age (0-24), in this block's steps */
     public IBlockState randomTop(Random random) {
         return this.topBlock().getDefaultState().withProperty(AGE, random.nextInt(15));
+    }
+
+    /**
+     * @return a generated top: today's game (since 1.16) gives it age 20-23 of 25, so it grows 2 to 5 more blocks.
+     * 1.13's 0-22 let every kelp of a new ocean grow on to the surface, a chunk redraw for each block. One draw, as
+     * today's, so what else the chunk gets does not move.
+     */
+    public IBlockState generatedTop(Random random) {
+        return this.topBlock().getDefaultState().withProperty(AGE, (int) Math.round((20 + random.nextInt(4)) * AGE_STEP_CHANCE));
     }
 
     // ------------------------------------------------------------------------------------------
     // Where it can be
     // ------------------------------------------------------------------------------------------
 
+    /** @return true if a kelp piece at this position has something to stand on */
     public boolean hasSupport(IBlockAccess world, BlockPos pos) {
         BlockPos below = pos.down();
         IBlockState state = world.getBlockState(below);
@@ -140,6 +180,7 @@ public class BlockKelp extends BlockUnderwater implements IGrowable {
         }
     }
 
+    /** Makes this piece a top or a plant according to what is above it. */
     private void settle(World world, BlockPos pos) {
         IBlockState state = world.getBlockState(pos);
         Block above = world.getBlockState(pos.up()).getBlock();
@@ -175,16 +216,22 @@ public class BlockKelp extends BlockUnderwater implements IGrowable {
         }
     }
 
+    /** Puts a new top above this top. */
     private void growFrom(World world, BlockPos pos, IBlockState state, Random random) {
         int age = state.getValue(AGE);
         int next = random.nextDouble() < AGE_STEP_CHANCE ? Math.min(15, age + 1) : age;
         world.setBlockState(pos.up(), this.topBlock().getDefaultState().withProperty(AGE, next), 3);
     }
 
+    /**
+     * @return true for a plain water source block: still or flowing water at level 0, with nothing in it - the
+     * only thing kelp grows into, as 1.14.4's {@code == Blocks.WATER}
+     */
     static boolean isVanillaWaterSource(IBlockAccess world, BlockPos pos) {
         return plainWaterSource(world, pos);
     }
 
+    /** @return the top of the kelp column this piece belongs to */
     BlockPos findTop(World world, BlockPos pos) {
         BlockPos p = pos;
         while (world.getBlockState(p.up()).getBlock() == this.plantBlock() || world.getBlockState(p.up()).getBlock() == this.topBlock()) {
@@ -203,6 +250,7 @@ public class BlockKelp extends BlockUnderwater implements IGrowable {
         return true;
     }
 
+    /** Today's bone meal: one more block on top, whatever the age. */
     @Override
     public void grow(World world, Random rand, BlockPos pos, IBlockState state) {
         BlockPos top = this.findTop(world, pos);
@@ -212,6 +260,7 @@ public class BlockKelp extends BlockUnderwater implements IGrowable {
         }
     }
 
+    /** Shears on the top: fully grown from now on, as today's game does. */
     @Override
     public boolean onBlockActivated(World world, BlockPos pos, IBlockState state, EntityPlayer player, EnumHand hand,
                                     EnumFacing facing, float hitX, float hitY, float hitZ) {

@@ -24,7 +24,13 @@ import net.minecraft.world.chunk.Chunk;
 import net.minecraft.world.gen.NoiseGeneratorPerlin;
 import net.minecraft.world.gen.feature.WorldGenLakes;
 
+/**
+ * A blight biome's look from its OTG biome config (the preset's .bc file): its surface (SurfaceAndGroundControl,
+ * ReplacedBlocks, StoneBlock) on a freshly generated chunk, and its resources as decoration (Tree, CustomObject,
+ * Plant, Grass, Cactus, Reed, SmallLake, AboveWaterRes) run the way OTG runs them.
+ */
 final class DregoraDecor {
+    /** A config read from the preset. */
     static final class Config {
         final List<String[]> resources = new ArrayList<>();
         @Nullable
@@ -116,6 +122,7 @@ final class DregoraDecor {
         }
     }
 
+    /** A text file (entity data) next to an object. */
     @Nullable
     static String text(String objectPath, String relative) {
         String dir = objectPath.substring(0, objectPath.lastIndexOf('/') + 1);
@@ -152,10 +159,12 @@ final class DregoraDecor {
 
     // ---- heights as OTG reads them
 
+    /** One above the highest block that isn't air (OTG's getHighestBlockAboveYAt). */
     static int aboveAny(World world, int x, int z) {
         return world.getHeight(x, z);
     }
 
+    /** One above the highest solid block, leaves not counted (OTG's getBlockAboveSolidHeight). */
     static int aboveSolid(World world, int x, int z) {
         BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos(x, world.getHeight(x, z), z);
         while (p.getY() > 0) {
@@ -182,6 +191,7 @@ final class DregoraDecor {
         return noise.getValue(x * 0.0625D, z * 0.0625D);
     }
 
+    /** The column's surface variants, stone and replaced blocks, written straight into a fresh chunk. */
     static void surface(World world, Chunk chunk) {
         long seed = world.getSeed();
         int x0 = chunk.x << 4;
@@ -260,6 +270,7 @@ final class DregoraDecor {
 
     // ---- decoration
 
+    /** The biome's resources for the chunk at {@code pos} (its corner), as OTG runs them. */
     static void decorate(World world, Random rand, BlockPos pos, Config c) {
         int x0 = pos.getX() + 8;
         int z0 = pos.getZ() + 8;
@@ -473,6 +484,7 @@ final class DregoraDecor {
         }
     }
 
+    /** OTG's grass height: down through air and leaves from the top, then one up. */
     private static int ground(World world, int x, int z) {
         BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos(x, aboveAny(world, x, z), z);
         while (p.getY() > 0) {
@@ -493,6 +505,7 @@ final class DregoraDecor {
         return from < r.length ? Bo3.Matcher.of(r, from) : Bo3.Matcher.ALL;
     }
 
+    /** A plant as OTG names it: its own names (Tallgrass, DoubleTallgrass, ...) or a block. */
     static final class Plant {
         final IBlockState lower;
         @Nullable

@@ -21,6 +21,11 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * 26.2's sulfur caves as a 1.12.2 biome ({@code worldgen/biome/sulfur_caves.json}): temperature 0.8, downfall 0.4,
+ * rain, grass {@code #aba64f}, foliage {@code #77ab2f}, water {@code #34bf89}. Never placed in a 1.12.2 biome map;
+ * a superflat preset may use it, and its spawn lists are the ones the sulfur caves use ({@link SulfurSpawns}).
+ */
 public class BiomeSulfurCaves extends Biome {
 
     public BiomeSulfurCaves() {
@@ -33,6 +38,7 @@ public class BiomeSulfurCaves extends Biome {
         this.spawnableMonsterList.addAll(monsters());
     }
 
+    /** 26.3's monster spawns in order; the sulfur cube only once it is registered (stream 3). */
     @SuppressWarnings("unchecked")
     static List<SpawnListEntry> monsters() {
         List<SpawnListEntry> list = new ArrayList<SpawnListEntry>();

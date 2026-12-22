@@ -12,7 +12,6 @@ import net.minecraft.item.ItemMonsterPlacer;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.NonNullList;
 import net.minecraft.util.ResourceLocation;
-import net.minecraftforge.fml.common.FMLCommonHandler;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
@@ -30,14 +29,26 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+/**
+ * The client side of {@link CreativePlacement}: replaces each vanilla tab that has a placement with a
+ * {@link VanillaTab}, and moves the placed stacks when a tab is listed.
+ *
+ * <p>Each placed stack goes right after the nearest stack before it in vanilla's order ({@link VanillaOrder}) that
+ * the tab shows: a vanilla item, or a backport item placed before it. A stack with nothing before it in the tab
+ * goes before the nearest one after it. Other mods' items are never moved and are never anchors.
+ */
 @SideOnly(Side.CLIENT)
 public final class CreativeTabsClient {
 
+    /**
+     * Dev check: {@code -Dretrofuturecore.creativeDump=<file>} writes every vanilla tab's list at load complete, to the
+     * file and the log: each placed stack marked, with the stack before it.
+     */
     private static final String DUMP = "retrofuturecore.creativeDump";
-    private static final String DUMP_EXIT = "retrofuturecore.creativeDump.exit";
 
     private static final double NONE = Double.NaN;
 
+    /** 1.12.2's nine item tabs, in the tables' order. */
     static final CreativeTabs[] VANILLA_TABS = {CreativeTabs.BUILDING_BLOCKS, CreativeTabs.DECORATIONS,
             CreativeTabs.REDSTONE, CreativeTabs.TRANSPORTATION, CreativeTabs.MISC, CreativeTabs.FOOD, CreativeTabs.TOOLS,
             CreativeTabs.COMBAT, CreativeTabs.BREWING};
@@ -46,6 +57,7 @@ public final class CreativeTabsClient {
     private static Map<Item, List<Placement>> byItem = new IdentityHashMap<Item, List<Placement>>();
     private static Map<ResourceLocation, Placement> byEgg = new HashMap<ResourceLocation, Placement>();
     private static Set<String> eggMods = new HashSet<String>();
+    /** The mods that place items: the backports. */
     private static Set<String> backportMods = new HashSet<String>();
     private static Map<Placement, Double> keys = new IdentityHashMap<Placement, Double>();
     private static final Map<Item, Map<Integer, Double>> VANILLA = new IdentityHashMap<Item, Map<Integer, Double>>();
@@ -55,6 +67,10 @@ public final class CreativeTabsClient {
     private CreativeTabsClient() {
     }
 
+    /**
+     * From Core's init on a client: every block and item is registered, and no tab has been listed. With a backport of
+     * 26.3 or later installed every vanilla tab is replaced, as each may be read in 26.3's order ({@link ModernOrder}).
+     */
     public static void install() {
         int n = 0;
         List<CreativeTabs> tabs = placedTabs();
@@ -100,6 +116,10 @@ public final class CreativeTabsClient {
         return out;
     }
 
+    /**
+     * Moves the placed stacks among {@code items} from {@code start} on (a tab's list) to their places; from 26.3 on,
+     * then lists the whole tab in 26.3's order ({@link ModernOrder}).
+     */
     static void arrange(CreativeTabs tab, NonNullList<ItemStack> items, int start) {
         arrange(items, start);
         if (ModernOrder.active()) {
@@ -107,6 +127,7 @@ public final class CreativeTabsClient {
         }
     }
 
+    /** Moves the placed stacks among {@code items} from {@code start} on (a tab's list) to their places. */
     static void arrange(NonNullList<ItemStack> items, int start) {
         try {
             rebuild();
@@ -160,6 +181,11 @@ public final class CreativeTabsClient {
         }
     }
 
+    /**
+     * Lists {@code items} from {@code start} on in 26.3's order for {@code tab} (one of 1.12.2's nine): each stack by
+     * the 26.3 item it is (a backport's by its placement, an item placed after another just after that one), the
+     * stacks of one item in the order they were listed, and the stacks 26.3 does not list after the rest, as they were.
+     */
     public static void sortModern(CreativeTabs tab, NonNullList<ItemStack> items, int start) {
         try {
             rebuild();
@@ -183,14 +209,21 @@ public final class CreativeTabsClient {
         }
     }
 
+    /** One table's places for today's item ids: an id's place, or -1 when the table does not list it. */
     interface Ranker {
         int rank(String modernId);
     }
 
+    /** @return a stack's place in 26.3's order for {@code tab}, or NONE when 26.3 does not list it */
     static double modernKey(CreativeTabs tab, ItemStack stack) {
         return modernKey(id -> ModernOrder.rank(tab, id), stack);
     }
 
+    /**
+     * @return a stack's place in a table ({@link ModernTabs}' tabs use this too): by the item it is today (a vanilla
+     * stack through {@code legacy_items.txt}, a backport's by its placement or name, one placed after another just
+     * after that one), or NONE when the table does not list it
+     */
     static double modernKey(Ranker table, ItemStack stack) {
         Placement p = placement(stack);
         if (p == null) {
@@ -225,6 +258,10 @@ public final class CreativeTabsClient {
     private static final String[] DYES = {"white", "orange", "magenta", "light_blue", "yellow", "lime", "pink", "gray",
             "light_gray", "cyan", "purple", "blue", "brown", "green", "red", "black"};
 
+    /**
+     * @return the 26.3 id a backport stack's name gives: {@code minecraft:<path>}, or for an item with subtypes the
+     * dye color of its metadata in place of the color its name starts with (or before the name)
+     */
     @Nullable
     static String namedId(ItemStack stack) {
         ResourceLocation name = stack.getItem().getRegistryName();
@@ -269,6 +306,12 @@ public final class CreativeTabsClient {
         return r < 0 ? NONE : r;
     }
 
+    /**
+     * @return where a stack at {@code key} goes: after the nearest stack before it in vanilla's order, or before
+     * the nearest one after it. A tab lists 1.12.2's items in 1.12.2's order, so the two need not stand together;
+     * the one of the same kind wins (the longer shared name ending: a shulker box goes with the white shulker box,
+     * not the glass pane before it in vanilla), then the nearer in vanilla's order, then the one before.
+     */
     private static int slot(List<Double> keys, List<String> ids, double key, @Nullable String id, boolean before) {
         int after = preceding(keys, key);
         int ahead = following(keys, key);
@@ -294,6 +337,7 @@ public final class CreativeTabsClient {
         return gapAhead + 1e-4 < gapAfter ? ahead : after;
     }
 
+    /** @return how many {@code _}-separated words two ids end with in common ({@code stone_slab}, {@code dye}) */
     static int sharedEnding(@Nullable String a, @Nullable String b) {
         if (a == null || b == null) {
             return 0;
@@ -307,6 +351,7 @@ public final class CreativeTabsClient {
         return n;
     }
 
+    /** @return the index just after the greatest key below {@code key} (the last such), or -1 */
     private static int preceding(List<Double> keys, double key) {
         int at = -1;
         double best = Double.NEGATIVE_INFINITY;
@@ -320,6 +365,7 @@ public final class CreativeTabsClient {
         return at;
     }
 
+    /** @return the index of the least key above {@code key} (the first such), or -1 */
     private static int following(List<Double> keys, double key) {
         int at = -1;
         double best = Double.POSITIVE_INFINITY;
@@ -401,6 +447,7 @@ public final class CreativeTabsClient {
         return any;
     }
 
+    /** @return a placement's spot in vanilla's order: its item's, or just after its anchor's */
     private static double key(Placement p) {
         Double cached = keys.get(p);
         if (cached != null) {
@@ -438,6 +485,7 @@ public final class CreativeTabsClient {
         return NONE;
     }
 
+    /** @return a vanilla stack's spot in vanilla's order, or NONE for another mod's item or one vanilla lost */
     private static double vanillaKey(ItemStack stack) {
         Item item = stack.getItem();
         if (item == Items.SPAWN_EGG) {
@@ -473,6 +521,10 @@ public final class CreativeTabsClient {
         return VanillaOrder.key(id);
     }
 
+    /**
+     * From Core's load-complete on a client: the dev check, when asked for, runs at the first title screen, once every
+     * mod (JEI's ingredient list too) has finished loading.
+     */
     public static void loadComplete() {
         ModernTabs.install();
         String file = System.getProperty(DUMP);
@@ -481,6 +533,7 @@ public final class CreativeTabsClient {
         }
     }
 
+    /** Public for the event bus. */
     public static final class DumpAtTitle {
         private boolean done;
 
@@ -506,9 +559,6 @@ public final class CreativeTabsClient {
             RetroFutureCore.LOGGER.info("Creative tabs: wrote every vanilla tab's list to {}", out.getAbsolutePath());
         } catch (Exception e) {
             RetroFutureCore.LOGGER.error("Creative tabs: could not write {}", out.getAbsolutePath(), e);
-        }
-        if (Boolean.getBoolean(DUMP_EXIT)) {
-            FMLCommonHandler.instance().exitJava(0, false);
         }
     }
 
@@ -574,6 +624,10 @@ public final class CreativeTabsClient {
         searchAndJei(w);
     }
 
+    /**
+     * The other ways a stack is found: the search tab (and every mod that asks an item for its tabs) lists an item
+     * through {@code getSubItems} with vanilla's own tab objects; JEI builds its list the same way.
+     */
     private static void searchAndJei(PrintWriter w) {
         int items = 0;
         int inSearch = 0;

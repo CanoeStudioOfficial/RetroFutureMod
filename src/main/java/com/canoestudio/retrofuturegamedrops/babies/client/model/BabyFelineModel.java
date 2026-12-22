@@ -10,6 +10,10 @@ import com.canoestudio.retrofuturecore.client.model.PartPose;
 
 import net.minecraft.entity.passive.EntityOcelot;
 
+/**
+ * 26.3's {@code BabyFelineModel}, shared by {@code BabyOcelotModel} and {@code BabyCatModel} (one layer for both).
+ * 1.12's cats can't lie down or relax, so those branches of {@code setupAnim} never run.
+ */
 public final class BabyFelineModel extends BabyModel<EntityOcelot> {
 
     private final ModelPart leftHindLeg;

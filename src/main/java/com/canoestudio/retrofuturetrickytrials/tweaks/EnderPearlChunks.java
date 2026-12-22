@@ -28,10 +28,22 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * 1.21.2's ender pearls: a pearl thrown by a player keeps the 3x3 chunks around it loaded and ticking, renewing the
+ * ticket when it moves into another chunk; a chunk it leaves stays loaded 40 ticks more (1.21.2's ticket timeout),
+ * and so do its last chunks after it lands. When its thrower logs out the pearl leaves with them, saved with the
+ * player, and comes back when they log in again.
+ *
+ * <p>1.12.2's chunk tickets are Forge's {@link ForgeChunkManager} ones, one per pearl; Forge keeps an entity ticking in
+ * a forced chunk. Tickets are never kept over a restart: pearls in flight are reloaded with their thrower or their
+ * chunk.
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureTrickyTrials.MOD_ID)
 public final class EnderPearlChunks {
 
+    /** 1.21.2's {@code TicketType.ENDER_PEARL} timeout. */
     static final int TIMEOUT = 40;
+    /** Player data key for the pearls saved with a player who logged out. */
     static final String SAVED = RetroFutureTrickyTrials.MOD_ID + ":ender_pearls";
     static final String DIMENSION = "ender_pearl_dimension";
 
@@ -40,6 +52,7 @@ public final class EnderPearlChunks {
     private EnderPearlChunks() {
     }
 
+    /** Registers the (unused) callback Forge needs before any ticket; tickets left from a crash are released. */
     public static void init() {
         ForgeChunkManager.setForcedChunkLoadingCallback(RetroFutureTrickyTrials.instance, new ForgeChunkManager.LoadingCallback() {
             @Override
@@ -51,6 +64,7 @@ public final class EnderPearlChunks {
         });
     }
 
+    /** One pearl's ticket: its 3x3 around {@link #center}, and chunks it left, each with the tick it is let go. */
     static final class Loader {
         final ForgeChunkManager.Ticket ticket;
         ChunkPos center;
@@ -62,6 +76,7 @@ public final class EnderPearlChunks {
         }
     }
 
+    /** @return the chunks a pearl keeps loaded in this world, for the self-test */
     public static int forcedFor(World world) {
         Map<EntityEnderPearl, Loader> map = LOADERS.get(world);
         int n = 0;

@@ -17,6 +17,19 @@ import org.objectweb.asm.tree.VarInsnNode;
 
 import java.nio.charset.StandardCharsets;
 
+/**
+ * Patch P92 (docs/PATCHES.md): 1.21.9's cursor shapes ({@code presentation.client.CursorShapes}). Each hook is a
+ * static call put at the very start of a draw method, so the method itself runs as before:
+ * <ul>
+ * <li>{@code GuiButton.drawButton(Minecraft, int, int, float)} and every override of it, in any class (mods' buttons
+ * often draw themselves without calling {@code super}): {@code CursorShapes.button(this, mouseX, mouseY)}, which looks
+ * only at a {@code GuiButton}. A method whose first instruction is a jump target is left alone (code before it would
+ * need a stack map frame the method does not have).</li>
+ * <li>{@code GuiTextField.drawTextBox()}: {@code CursorShapes.textField(this, this.isEnabled)}.</li>
+ * <li>{@code GuiSlot.drawScreen(int, int, float)}: {@code CursorShapes.list(this, visible, mouseX, mouseY,
+ * getScrollBarX(), initialClickY, scrollMultiplier)}.</li>
+ * </ul>
+ */
 public final class CursorShapesTransformer implements IClassTransformer {
 
     static final String PATCH = "P92";
@@ -25,6 +38,7 @@ public final class CursorShapesTransformer implements IClassTransformer {
     private static final byte[] DRAW_BUTTON = "drawButton".getBytes(StandardCharsets.US_ASCII);
     private static final byte[] DRAW_BUTTON_SRG = "func_191745_a".getBytes(StandardCharsets.US_ASCII);
 
+    /** For the self-test: how many classes' {@code drawButton} took the hook. */
     public static volatile int buttonClasses;
 
     @Override
@@ -148,6 +162,7 @@ public final class CursorShapesTransformer implements IClassTransformer {
         return Asm.write(node);
     }
 
+    /** True when a jump or switch targets a label before the method's first instruction (a loop at its start). */
     static boolean startsAtJumpTarget(MethodNode m) {
         java.util.Set<LabelNode> leading = new java.util.HashSet<LabelNode>();
         for (AbstractInsnNode i = m.instructions.getFirst(); i != null && i.getOpcode() < 0; i = i.getNext()) {

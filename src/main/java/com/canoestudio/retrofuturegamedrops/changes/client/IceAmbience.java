@@ -17,6 +17,13 @@ import net.minecraftforge.fml.common.gameevent.TickEvent;
 
 import java.util.Random;
 
+/**
+ * 26.4's {@code AmbientIceBlockSoundsPlayer}: ice "resonates" ({@code block.ice.ambient}, ambient, at the block's
+ * corner) with chance 1/10000 an animate tick, when water is under it, air above, and ice in all four directions out to
+ * 8 blocks: the middle of a frozen lake. 1.12.2's ice has no animate tick, so the animate ticks are drawn here as
+ * {@code WorldClient.doVoidFogParticles} draws them: 667 random blocks within 16 and 667 within 32 of the player, each
+ * client tick.
+ */
 public final class IceAmbience {
 
     public static final int CHANCE = 10000;
@@ -52,6 +59,7 @@ public final class IceAmbience {
         }
     }
 
+    /** {@code playAmbientIceSounds}' conditions. */
     public static boolean resonates(World world, BlockPos pos) {
         if (world.getBlockState(pos.down()).getMaterial() != net.minecraft.block.material.Material.WATER || !world.isAirBlock(pos.up())) {
             return false;

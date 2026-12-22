@@ -303,7 +303,7 @@ final class PhosphorPatches {
                     }
                 }
             }
-            RetroFutureLushCavePlugin.LOG.info("Extended height: Phosphor recheckGaps loaded-neighbor guard: {} site(s).", guards);
+            HeightCorePlugin.LOG.info("Extended height: Phosphor recheckGaps loaded-neighbor guard: {} site(s).", guards);
         }
     }
 }

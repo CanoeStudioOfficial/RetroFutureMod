@@ -6,6 +6,7 @@ import com.canoestudio.retrofuturecore.client.model.MeshDefinition;
 import com.canoestudio.retrofuturecore.client.model.PartDefinition;
 import com.canoestudio.retrofuturecore.client.model.PartPose;
 
+/** 26.3's {@code BabyRabbitModel}: {@link RabbitModel} with the baby's mesh and animations. */
 public final class BabyRabbitModel extends RabbitModel {
 
     public BabyRabbitModel() {

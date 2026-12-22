@@ -8,6 +8,11 @@ import net.minecraft.potion.PotionEffect;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
+/**
+ * 1.21.11's Breath of the Nautilus: beneficial, color {@code #00FFEE}. Under water the air bar neither drops nor
+ * refills (1.21.11's {@code MobEffectUtil.hasWaterBreathing} and {@code shouldEffectsRefillAirsupply}); the air is
+ * held by {@link NautilusContent}'s tick handlers. Its icon is 1.21.11's 18x18 texture, drawn by the client.
+ */
 public class PotionBreath extends Potion {
 
     public static final int COLOR = 0x00FFEE;

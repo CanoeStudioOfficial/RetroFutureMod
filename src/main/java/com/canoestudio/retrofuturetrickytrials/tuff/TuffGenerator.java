@@ -13,6 +13,11 @@ import net.minecraftforge.fml.common.IWorldGenerator;
 
 import java.util.Random;
 
+/**
+ * Our tuff copy's generation, only registered when we register the copy: 1.17's {@code ore_tuff}, two
+ * blobs of up to 33 blocks per chunk, evenly between y 0 and 16, replacing stone (and granite, diorite
+ * and andesite, which are stone in 1.12.2), in the Overworld only, and in superflat only with {@code decoration}.
+ */
 final class TuffGenerator implements IWorldGenerator {
 
     static final int SIZE = 33;

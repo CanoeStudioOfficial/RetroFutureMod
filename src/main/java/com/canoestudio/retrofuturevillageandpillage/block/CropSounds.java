@@ -26,14 +26,33 @@ import java.lang.reflect.Field;
 import java.util.IdentityHashMap;
 import java.util.Map;
 
+/**
+ * 1.14's crop sounds: a soft rustle when seeds go in, and a crunch when a crop is broken.
+ *
+ * <p>1.12.2 crops use the generic plant sounds, which are grass, and planting makes no sound at
+ * all - seeds are not block items, so nothing plays the block's place sound. 1.14 gave crops their
+ * own sound type, and its farmers play the planting sound as they replant.
+ *
+ * <h2>Which blocks</h2>
+ * The three sound types are 1.14's {@code SoundType.CROP}, {@code STEM} and {@code NETHER_WART}.
+ * Wheat, carrots, potatoes and beetroot take the crop sounds, as does every other mod's
+ * {@link BlockCrops} still using the plain plant sounds - a mod that chose its own keeps them.
+ * Pumpkin and melon stems already sound like wood in 1.12.2 and only gain the planting sound, as
+ * in 1.14. Nether wart gets its own.
+ *
+ * <p>The sound type is a field on the block, set here once loading is over, on both sides: the
+ * client plays break and step sounds from its own copy of the block.
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureVillageAndPillage.MOD_ID)
 public final class CropSounds {
 
+    /** Blocks given a new sound type, to the type they were given. */
     private static final Map<Block, SoundType> CHANGED = new IdentityHashMap<Block, SoundType>();
 
     private CropSounds() {
     }
 
+    /** Called from postInit, once every mod's crops are registered. */
     public static void apply() {
         if (!ModConfig.sounds.cropSounds) {
             return;
@@ -87,10 +106,18 @@ public final class CropSounds {
         RetroFutureVillageAndPillage.LOGGER.info("Gave {} crop blocks 1.14's crop sounds.", CHANGED.size());
     }
 
+    /** @return true if this block was given one of the crop sound types */
     public static boolean hasCropSound(Block block) {
         return CHANGED.containsKey(block);
     }
 
+    /**
+     * Plays the planting sound when a player plants seeds.
+     *
+     * <p>A block item already plays its block's place sound, so only seeds and the like - items that
+     * place a crop without being its block item - are given one here. Played to everyone nearby,
+     * the planter included, since nothing on the planter's side played it already.
+     */
     @SubscribeEvent
     public static void onPlace(BlockEvent.PlaceEvent event) {
         IBlockState placed = event.getPlacedBlock();
@@ -110,6 +137,10 @@ public final class CropSounds {
                 (type.getVolume() + 1.0F) / 2.0F, type.getPitch() * 0.8F);
     }
 
+    /**
+     * Plays a crop's planting sound as a villager plants it, at full volume and pitch as 1.14's
+     * farmers do.
+     */
     public static void playVillagerPlant(World world, BlockPos pos) {
         SoundType type = CHANGED.get(world.getBlockState(pos).getBlock());
         if (type != null) {

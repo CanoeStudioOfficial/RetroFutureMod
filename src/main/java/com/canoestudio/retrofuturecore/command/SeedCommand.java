@@ -14,8 +14,15 @@ import net.minecraft.util.text.event.ClickEvent;
 import net.minecraft.util.text.event.HoverEvent;
 import net.minecraft.world.World;
 
+/**
+ * {@code /seed} as 1.15 has it, with a 1.15 or newer backport installed: "Seed: [n]", the seed green and a click
+ * away from the clipboard ("Click to Copy to Clipboard"), shift-click inserting it. 1.12.2 has no copy click
+ * action, so the click runs {@link #COPY} with the seed, which Core's client copies instead of sending
+ * ({@code presentation.client.CopyClick}). Older versions keep 1.12.2's plain reply.
+ */
 public final class SeedCommand extends CommandShowSeed {
 
+    /** The chat line a copy click "runs"; Core's client takes it before it is sent. */
     public static final String COPY = "/retrofuturecore:copy ";
 
     @Override
@@ -29,6 +36,7 @@ public final class SeedCommand extends CommandShowSeed {
         sender.sendMessage(new TextComponentTranslation("commands.seed.success", copyable(seed)));
     }
 
+    /** 1.15's {@code ComponentUtils.wrapInSquareBrackets} of the green, copyable text. */
     public static ITextComponent copyable(String text) {
         ITextComponent inner = new TextComponentString(text);
         inner.getStyle()

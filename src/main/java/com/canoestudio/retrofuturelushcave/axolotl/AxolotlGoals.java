@@ -13,6 +13,10 @@ import net.minecraft.util.math.Vec3d;
 import javax.annotation.Nullable;
 import java.util.List;
 
+/**
+ * The axolotl's goals: 1.17's brain activities (play dead, fight, idle) as 1.12.2 goals, in the brain's order
+ * of precedence. Speeds are 1.17's: 0.5 idling in water, 0.6 chasing or following in water, 0.15 on land.
+ */
 final class AxolotlGoals {
 
     private AxolotlGoals() {
@@ -26,6 +30,10 @@ final class AxolotlGoals {
         return axolotl.isInWater() ? 0.6D : 0.15D;
     }
 
+    /**
+     * Playing dead: holds every other goal off for as long as the axolotl's counter runs, and gives it
+     * Regeneration for ten seconds when it starts. The counter itself is the entity's.
+     */
     static final class PlayDead extends EntityAIBase {
         private final EntityAxolotl axolotl;
 
@@ -52,6 +60,7 @@ final class AxolotlGoals {
         }
     }
 
+    /** Follows a player within 10 blocks who holds what axolotls breed with. */
     static final class Tempt extends EntityAIBase {
         private final EntityAxolotl axolotl;
         @Nullable
@@ -101,6 +110,7 @@ final class AxolotlGoals {
         }
     }
 
+    /** A baby keeps near the closest adult. */
     static final class FollowAdult extends EntityAIBase {
         private final EntityAxolotl axolotl;
         @Nullable
@@ -163,6 +173,11 @@ final class AxolotlGoals {
         }
     }
 
+    /**
+     * The fight: chases the target and bites it once a second when in reach. It ends when the target is dead
+     * or gone, out of range, or the axolotl is ready to breed - and every ending goes through
+     * {@link EntityAxolotl#onStopAttacking}.
+     */
     static final class Attack extends EntityAIBase {
         private final EntityAxolotl axolotl;
         @Nullable
@@ -232,6 +247,7 @@ final class AxolotlGoals {
         }
     }
 
+    /** On land, heads for the nearest water within 6 blocks. */
     static final class FindWater extends EntityAIBase {
         private final EntityAxolotl axolotl;
         private int cooldown;
@@ -277,6 +293,10 @@ final class AxolotlGoals {
         }
     }
 
+    /**
+     * Idling: swims to random water within 10 blocks, or strolls on land, with a short rest between legs
+     * (and a longer one after finding nowhere to go, so a walled-in axolotl does not search every tick).
+     */
     static final class Wander extends EntityAIBase {
         private final EntityAxolotl axolotl;
         private int rest;

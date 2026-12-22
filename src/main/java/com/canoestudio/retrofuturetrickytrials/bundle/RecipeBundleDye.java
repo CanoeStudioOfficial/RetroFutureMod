@@ -9,6 +9,13 @@ import net.minecraft.world.World;
 import net.minecraftforge.oredict.OreIngredient;
 import net.minecraftforge.oredict.ShapelessOreRecipe;
 
+/**
+ * Any bundle and one dye make the bundle of that color with the same contents: 1.21.11's
+ * {@code crafting_transmute} recipes (group {@code bundle_dye}). A bundle already of that color makes
+ * nothing, as vanilla's transmute recipe refuses an unchanged result.
+ *
+ * <p>The dye is any {@code dye<Color>} ore-dictionary item, vanilla's dye first among them.
+ */
 public final class RecipeBundleDye extends ShapelessOreRecipe {
 
     private final Item result;

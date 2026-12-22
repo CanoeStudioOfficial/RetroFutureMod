@@ -5,6 +5,11 @@ import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
+/**
+ * 1.21's trial particles, drawn from sprites stitched into the block atlas: the flame kinds (small flame,
+ * soul fire flame), the spawner's detection puffs, Trial Omen's swirl, the ominous spawning streaks and
+ * the vault's connection motes, each with its 1.21 motion, size and lifetime.
+ */
 final class ParticleTrial extends Particle {
 
     enum Kind {
@@ -85,6 +90,7 @@ final class ParticleTrial extends Particle {
         this.baseScale = this.particleScale;
     }
 
+    /** The ominous spawning streak runs from one color to another. */
     ParticleTrial colors(int from, int to) {
         this.startColor = from;
         this.endColor = to;

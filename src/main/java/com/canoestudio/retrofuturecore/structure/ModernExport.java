@@ -49,10 +49,38 @@ import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
 
+/**
+ * Structure files in today's format, from 1.12.2's: what today's Java Edition loads with a structure block. Since 1.6.0.
+ *
+ * <p>When 1.12.2's structure block saves {@code <world>/structures/<path>.nbt} ({@code TemplateManager.writeTemplate},
+ * patch P98), a copy goes to {@code <world>/generated/<namespace>/structure/<path>.nbt}, where today's game keeps a
+ * world's saved structures. The 1.12.2 file is not touched. {@code /retrofuturecore export-structure} converts files saved
+ * before. Off with {@code structure.exportModern} in Core's config.
+ *
+ * <h2>What the copy holds</h2>
+ * <ul>
+ * <li>{@code DataVersion} of the newest release Core's tables are from ({@link ModernIds#dataVersion()}, 26.3's 5023),
+ * so today's game runs no fixer on it;</li>
+ * <li>every block as today's id and properties: Minecraft's Flattening table read forwards (the table
+ * {@link ModernPalette} reads backwards), with the properties 1.12.2 works out from neighbors (stair shapes, fence
+ * sides, the upper half of a door or a tall flower) taken from the template itself, and the blocks 1.13 split out of a
+ * tile entity (bed and banner colors, skull types, flower pot contents, note block notes) named from the tile's data;
+ * every property checked against today's block, missing ones given today's defaults;</li>
+ * <li>blocks of the backports and other mods as the vanilla block they stand for, where Core's reader would make that
+ * block back from it ({@code retrofuturelushcave:deepslate} is {@code minecraft:deepslate}); others keep their id,
+ * logged;</li>
+ * <li>block entities and entities in today's form ({@link ModernNbt}): ids, item stacks with components, sign text,
+ * banner patterns, spawner data, jigsaw fields. Entities today's game does not have are left out, logged.</li>
+ * </ul>
+ * Every block is read back through {@link ModernPalette} as the copy is made; one that would not come back as itself
+ * is logged.
+ */
 public final class ModernExport {
 
+    /** A converted file and what was noticed on the way. */
     public static final class Result {
         public final NBTTagCompound tag;
+        /** Blocks kept under a mod's id, entities left out, blocks that would not come back as themselves. */
         public final List<String> notes;
 
         Result(NBTTagCompound tag, List<String> notes) {
@@ -61,6 +89,7 @@ public final class ModernExport {
         }
     }
 
+    /** One palette entry in today's terms. */
     static final class State {
         final String name;
         final Map<String, String> props;
@@ -83,6 +112,7 @@ public final class ModernExport {
             return b.append(']').toString();
         }
 
+        /** Today's {@code NbtUtils.writeBlockState}: {@code id} and {@code properties} (26.1 renamed {@code Name} and {@code Properties}). */
         NBTTagCompound tag() {
             NBTTagCompound t = new NBTTagCompound();
             t.setString("id", this.name);
@@ -107,6 +137,7 @@ public final class ModernExport {
         }
     }
 
+    /** Notes for one file, each once. */
     static final class Notes {
         private final Set<String> lines = new LinkedHashSet<String>();
 
@@ -126,12 +157,15 @@ public final class ModernExport {
     static final String[] WALL_SKULLS = {"skeleton_wall_skull", "wither_skeleton_wall_skull", "zombie_wall_head",
             "player_wall_head", "creeper_wall_head", "dragon_wall_head"};
 
+    /** 1.12.2 state text ({@code minecraft:oak_stairs[facing=east,half=bottom,shape=straight]}) to its Flattening entry. */
     private static Map<String, Ref> reverse;
+    /** Blocks a backport maps from a vanilla name ({@link ModernPalette#map}), to that name. */
     private static Map<Block, String> mapped;
 
     private static final class Ref {
         final String modern;
         final Flattening.Entry entry;
+        /** The properties whose value differs between the entry's 1.12.2 combinations: worked out from neighbors. */
         final Set<String> varying;
 
         Ref(String modern, Flattening.Entry entry, Set<String> varying) {
@@ -146,16 +180,20 @@ public final class ModernExport {
 
     // ---- files
 
+    /** @return where today's game keeps a world's saved structure: {@code <world>/generated/<namespace>/structure/<path>.nbt} */
     public static File modernFile(File worldRoot, ResourceLocation id) {
         return new File(worldRoot, "generated/" + id.getNamespace() + "/structure/" + id.getPath() + ".nbt");
     }
 
+    /** The running {@code writeTemplate}'s manager, server and id, from P98's head hook to its return hook. */
     private static final ThreadLocal<Object[]> WRITING = new ThreadLocal<Object[]>();
 
+    /** Patch P98's head hook: remembers what {@code TemplateManager.writeTemplate} was asked to save. */
     public static void beforeWriteTemplate(TemplateManager manager, @Nullable MinecraftServer server, ResourceLocation id) {
         WRITING.set(new Object[] {manager, server, id});
     }
 
+    /** Patch P98's return hook: the save's result, for the call {@link #beforeWriteTemplate} saw start. */
     public static void afterWriteTemplate(boolean saved) {
         Object[] call = WRITING.get();
         WRITING.remove();
@@ -164,6 +202,10 @@ public final class ModernExport {
         }
     }
 
+    /**
+     * Runs after 1.12.2's {@code TemplateManager.writeTemplate}. Writes the modern copy of a template the world's own
+     * manager saved (a structure block's Save, Core's tools). Never throws: the 1.12.2 save has happened.
+     */
     static void afterWriteTemplate(boolean saved, TemplateManager manager, @Nullable MinecraftServer server, ResourceLocation id) {
         if (!saved || server == null || !CoreConfig.structure.exportModern) {
             return;
@@ -184,6 +226,11 @@ public final class ModernExport {
         }
     }
 
+    /**
+     * Converts a 1.12.2 template and writes it to {@link #modernFile}. Logs what it noticed.
+     *
+     * @return the result, or null if the file could not be written
+     */
     @Nullable
     public static Result export(File worldRoot, ResourceLocation id, NBTTagCompound legacy) {
         Result result = convert(legacy);
@@ -214,6 +261,14 @@ public final class ModernExport {
         return result;
     }
 
+    /**
+     * Converts every 1.12.2 file in {@code <world>/structures/} whose name matches.
+     *
+     * @param name a path ({@code house}, {@code town/house}), {@code *} for all, or a folder ending in {@code /*}
+     * @param namespace the namespace today's copies go under ({@code minecraft}, as a structure block names them)
+     * @param report one line per file
+     * @return how many files were written
+     */
     public static int exportSaved(File worldRoot, String name, String namespace, List<String> report) {
         File folder = new File(worldRoot, "structures");
         List<String> paths = savedNames(worldRoot);
@@ -246,6 +301,7 @@ public final class ModernExport {
         return written;
     }
 
+    /** @return the paths of every 1.12.2 file in {@code <world>/structures/}, sorted */
     public static List<String> savedNames(File worldRoot) {
         List<String> paths = new ArrayList<String>();
         collect(new File(worldRoot, "structures"), "", paths);
@@ -279,6 +335,7 @@ public final class ModernExport {
 
     // ---- conversion
 
+    /** Converts a template 1.12.2 wrote ({@code Template.writeToNBT}) to today's format. */
     public static Result convert(NBTTagCompound legacy) {
         Notes notes = new Notes();
         NBTTagCompound out = new NBTTagCompound();
@@ -368,6 +425,7 @@ public final class ModernExport {
         return new Result(out, notes.list());
     }
 
+    /** @return a block state as today's commands write it, for a 1.12.2 one written the same way; unchanged if 1.12.2 has no such block */
     public static String stateText(String legacyText) {
         Map<String, String> props = new LinkedHashMap<String, String>();
         String name = Flattening.parse(legacyText.trim(), props);
@@ -382,6 +440,21 @@ public final class ModernExport {
         return state(state, state, null, new Notes()).text();
     }
 
+    /** @return today's block id for a 1.12.2 block state ({@code minecraft:granite} for stone's metadata 1). Since 1.8.0. */
+    public static String modernName(IBlockState state) {
+        return state(state, state, null, new Notes()).name;
+    }
+
+    /**
+     * @param actual the state with its neighbors read ({@code getActualState}), for stairs' shape and the like
+     * @return today's block id and properties for a 1.12.2 block state ({@code minecraft:oak_stairs[facing=east,...]}).
+     *         For the command engine's block predicates. Since 1.9.0.
+     */
+    public static String modernStateText(IBlockState stored, IBlockState actual) {
+        return state(stored, actual, null, new Notes()).text();
+    }
+
+    /** Today's palette entry for a 1.12.2 block. */
     static State state(IBlockState stored, IBlockState actual, @Nullable NBTTagCompound tile, Notes notes) {
         Block block = stored.getBlock();
         ResourceLocation rl = block.getRegistryName();
@@ -412,6 +485,7 @@ public final class ModernExport {
         return new State(rl.toString(), new TreeMap<String, String>(BlockStates.props(stored)));
     }
 
+    /** Blocks 1.13 split or renamed by data the Flattening table does not hold. */
     @Nullable
     private static State special(String path, IBlockState stored, IBlockState actual, @Nullable NBTTagCompound tile) {
         Map<String, String> sp = BlockStates.props(stored);
@@ -484,6 +558,7 @@ public final class ModernExport {
         return facing == null || "up".equals(facing) || "down".equals(facing) ? "north" : facing;
     }
 
+    /** A 1.12.2 block through the Flattening table, properties worked out from neighbors taken from {@code actual}. */
     @Nullable
     private static State flattened(String legacyName, IBlockState stored, IBlockState actual) {
         Map<String, Ref> index = reverse();
@@ -504,6 +579,7 @@ public final class ModernExport {
         return new State(ref.modern, ModernIds.normalize(ref.modern, props));
     }
 
+    /** A mod's block as the vanilla block it stands for, when Core's reader makes this block from that name. */
     @Nullable
     private static State modded(Block block, ResourceLocation rl, IBlockState stored, IBlockState actual) {
         Map<String, String> props = new TreeMap<String, String>(BlockStates.props(actual));
@@ -536,6 +612,7 @@ public final class ModernExport {
         return null;
     }
 
+    /** Logs a block that Core's reader would not make back from its copy. */
     private static void check(IBlockState stored, State state, @Nullable NBTTagCompound tile, Notes notes) {
         if (ModernTemplate.isJigsaw(state.name) || "minecraft:structure_block".equals(state.name)
                 || "minecraft:structure_void".equals(state.name) || !ModernIds.hasBlock(state.name)) {
@@ -548,6 +625,7 @@ public final class ModernExport {
         }
     }
 
+    /** @return null if {@code back} is {@code stored} again (same block, same metadata, same split-out tile data), else what it is */
     @Nullable
     static String roundTrip(IBlockState stored, ModernPalette.Resolved back, @Nullable NBTTagCompound tile) {
         if (back.state == null) {
@@ -581,6 +659,7 @@ public final class ModernExport {
         return null;
     }
 
+    /** {@code 3b}, {@code 3s} and {@code 3} alike. */
     private static String numeric(String nbt) {
         return nbt.matches("-?\\d+[bsL]?") ? nbt.replaceAll("[bsL]$", "") : nbt;
     }
@@ -661,6 +740,7 @@ public final class ModernExport {
         return list;
     }
 
+    /** The template's own blocks, air around them: what 1.12.2's {@code getActualState} sees. */
     private static final class TemplateAccess implements IBlockAccess {
         private final Map<BlockPos, IBlockState> states;
 

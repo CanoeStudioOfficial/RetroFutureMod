@@ -32,6 +32,18 @@ import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 import net.minecraftforge.registries.IRegistryDelegate;
 
+/**
+ * A modern pack's item models, read as 1.12.2's.
+ *
+ * <p>1.12.2 draws an item with {@code models/item/<name>.json}, switching models by its {@code overrides} (a bow's
+ * {@code pull}, a clock's {@code time}, a compass's {@code angle} ...). Since 1.21.4 {@code items/<id>.json} says which
+ * model an item draws, by conditions, ranges and selections. A modern view answers {@code models/item/<name>.json} of
+ * vanilla's items when its pack draws the item its own way (its {@code items/} file, or a model that file reaches), with
+ * a model whose parent is the definition's plain model and whose overrides are what 1.12.2 can tell apart: using
+ * (a bow's {@code pulling}), use time ({@code pull}), time, compass angle, a fishing rod's cast, a broken elytra, damage.
+ * Selections (display context, trim, components, {@code custom_model_data}) take their fallback; special models
+ * (chests, shields, banners, heads) stay 1.12.2's.
+ */
 @SideOnly(Side.CLIENT)
 final class ModernItemModels {
 
@@ -41,10 +53,12 @@ final class ModernItemModels {
     private ModernItemModels() {
     }
 
+    /** @return whether 1.12.2's item model names are known (its item renderer exists) */
     static boolean ready() {
         return index != null || Minecraft.getMinecraft().getRenderItem() != null;
     }
 
+    /** @return today's id ({@code oak_leaves}) of the vanilla item 1.12.2 draws with {@code models/item/<name>.json}, or null */
     @Nullable
     static synchronized String modern(String name) {
         if (index == null) {
@@ -86,6 +100,7 @@ final class ModernItemModels {
         return out;
     }
 
+    /** @return vanilla's newest definition of item {@code id}, or null */
     @Nullable
     static JsonObject vanilla(String id) {
         try (InputStream in = ModernItemModels.class.getResourceAsStream(VANILLA + id + ".json")) {
@@ -95,9 +110,11 @@ final class ModernItemModels {
         }
     }
 
+    /** One model of an item and when 1.12.2 draws it. */
     static final class Case {
         final Map<String, Float> when;
         final String model;
+        /** A composite's models, drawn together ({@link #COMPOSITE}{@code <item>/<n>} is then the model), else null */
         @Nullable
         final List<String> parts;
 
@@ -112,8 +129,10 @@ final class ModernItemModels {
         }
     }
 
+    /** The model a composite draws: its parts merged into one ({@code ModernPack}). */
     static final String COMPOSITE = "retrofuturecore:composite/";
 
+    /** @return the models of the item's {@code n}th composite, in drawing order, or null */
     @Nullable
     static List<String> compositeParts(JsonObject definition, String item, int n) {
         int at = 0;
@@ -125,6 +144,7 @@ final class ModernItemModels {
         return null;
     }
 
+    /** @return the plain models an item definition draws, with 1.12.2's predicates; first the default */
     static List<Case> cases(JsonObject definition, String item) {
         List<Case> out = new ArrayList<>();
         if (definition.has("model")) {
@@ -133,6 +153,7 @@ final class ModernItemModels {
         return out;
     }
 
+    /** @return the models (as {@link ModernBlockModels#ref}) a definition can draw */
     static List<String> models(JsonObject definition, String item) {
         List<String> out = new ArrayList<>();
         for (Case c : cases(definition, item)) {
@@ -223,6 +244,7 @@ final class ModernItemModels {
         return id.startsWith("minecraft:") ? id.substring("minecraft:".length()) : id;
     }
 
+    /** @return 1.12.2's predicate for a condition, or null when 1.12.2 cannot tell it apart (only the false branch) */
     @Nullable
     private static String condition(String property, String item) {
         switch (property) {
@@ -261,6 +283,10 @@ final class ModernItemModels {
         return out;
     }
 
+    /**
+     * @return 1.12.2's item model for a definition: its default model as parent, the rest as overrides (fewer
+     *         predicates and lower values first, as 1.12.2 lets the last match win); null when it draws no plain model
+     */
     @Nullable
     static JsonObject itemModel(JsonObject definition, String item) {
         List<Case> cases = cases(definition, item);

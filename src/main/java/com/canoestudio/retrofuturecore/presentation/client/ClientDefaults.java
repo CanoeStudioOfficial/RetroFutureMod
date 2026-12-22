@@ -19,10 +19,17 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+/**
+ * Applies the installed versions' changed defaults ({@link VersionedDefaults}) once, when the title screen
+ * first shows: by then loading has finished, and 1.12.2 saves options.txt again (it refuses to while the game
+ * loads). Vanilla settings are written into options.txt by their own keys and read back with vanilla's own
+ * {@code GameSettings.loadOptions}, so every setting 1.12.2 knows can be defaulted without a table here.
+ */
 @SideOnly(Side.CLIENT)
 public final class ClientDefaults {
 
     private static boolean done;
+    /** For the client self-test: how many entries were applied this launch. */
     public static int applied = -1;
 
     private ClientDefaults() {

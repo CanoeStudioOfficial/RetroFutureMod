@@ -14,6 +14,14 @@ import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
 import org.objectweb.asm.tree.VarInsnNode;
 
+/**
+ * Patches P26 and P27 (docs/PATCHES.md): painting items that carry their variant (stream 9, decor).
+ *
+ * <p>P26: {@code ItemHangingEntity} gets the {@code getSubItems} it did not override: 1.12.2's body
+ * ({@code super.getSubItems}), then {@code PaintingItems.subItems(this, tab, items)}. P27: the head of Forge's
+ * {@code Entity.getPickedResult} gets {@code ItemStack s = PaintingItems.pickedResult(this); if (s != null) return s;}.
+ * Both hooks do nothing while {@code decor} is off.
+ */
 public final class PaintingItemTransformer implements IClassTransformer {
 
     private static final String ITEM = "net.minecraft.item.ItemHangingEntity";
@@ -25,6 +33,7 @@ public final class PaintingItemTransformer implements IClassTransformer {
             + "Lnet/minecraft/util/EnumActionResult;";
     private static final String STACK = "net/minecraft/item/ItemStack";
 
+    /** Set once each class has been patched; the self-test reads them. */
     public static volatile boolean appliedSubItems;
     public static volatile boolean appliedPick;
 

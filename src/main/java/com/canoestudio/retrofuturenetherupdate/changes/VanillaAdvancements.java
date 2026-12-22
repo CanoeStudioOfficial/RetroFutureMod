@@ -26,6 +26,23 @@ import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
+/**
+ * 1.16's edits to vanilla advancements, made on the loaded advancements as Trails &amp; Tales Backport adds the camel to
+ * Two by Two: 1.12.2 cannot replace another namespace's advancement file, so after each load (the server's start,
+ * {@code /reload}) the loaded advancement objects get the criteria (their two final fields, by reflection), and the
+ * players listen for them ({@link AdvancementListeners}). Criteria other backports add the same way are kept.
+ *
+ * <ul>
+ *   <li><i>Two by Two</i> ({@code husbandry/bred_all_animals}): 1.16's donkey and mule (1.16-pre1), hoglin (20w12a) and
+ *       strider (20w20a), by 1.16's criterion names.</li>
+ *   <li><i>Stone Age</i> ({@code story/mine_stone}): {@code #stone_tool_materials} in 1.16 (20w20a), so blackstone
+ *       counts as cobblestone (one more criterion, either one doing).</li>
+ *   <li><i>Serious Dedication</i>: 1.16 took {@code husbandry/break_diamond_hoe} out for the netherite hoe's
+ *       ({@code retrofuturenetherupdate:husbandry/obtain_netherite_hoe}), so the old one is removed.</li>
+ * </ul>
+ * Monster Hunter and Monsters Hunted are Backport Core's ({@code advancement.MonsterHunter}, Core 1.5.0): this mod
+ * gives it 1.16.5's four new hostile mobs ({@link #monsterHunter}).
+ */
 public final class VanillaAdvancements {
 
     public static final ResourceLocation TWO_BY_TWO = new ResourceLocation("minecraft", "husbandry/bred_all_animals");
@@ -55,6 +72,7 @@ public final class VanillaAdvancements {
         }
     }
 
+    /** Edits the loaded advancements if they are new ones. */
     void check(MinecraftServer server) {
         if (this.failed || !ModConfig.changes.enabled || !ModConfig.changes.advancements || server.worlds.length == 0 || server.worlds[0] == null) {
             return;
@@ -87,6 +105,7 @@ public final class VanillaAdvancements {
         }
     }
 
+    /** 1.12.2's {@code AdvancementList.remove}, which only the client has: the advancement and its children go. */
     @SuppressWarnings("unchecked")
     static void remove(AdvancementList list, Advancement advancement) throws IllegalAccessException {
         for (Advancement child : new java.util.ArrayList<Advancement>((java.util.Set<Advancement>) CHILDREN.get(advancement))) {
@@ -101,8 +120,10 @@ public final class VanillaAdvancements {
         }
     }
 
+    /** 1.16.5's {@code kill_a_mob} and {@code kill_all_mobs} add the hoglin, piglin, piglin brute and zoglin (20w07a). */
     public static final String[] MONSTERS = {"hoglin", "piglin", "piglin_brute", "zoglin"};
 
+    /** From init: the registered ones join Core's Monster Hunter and Monsters Hunted. */
     static void monsterHunter() {
         if (!ModConfig.changes.enabled || !ModConfig.changes.advancements) {
             return;
@@ -120,6 +141,7 @@ public final class VanillaAdvancements {
         return o;
     }
 
+    /** @return true if any criterion was added */
     public static boolean twoByTwo(Advancement advancement) throws IllegalAccessException {
         Map<String, ICriterionInstance> more = new LinkedHashMap<String, ICriterionInstance>();
         JsonObject donkey = new JsonObject();
@@ -138,6 +160,7 @@ public final class VanillaAdvancements {
         return add(advancement, more, null);
     }
 
+    /** @return true if blackstone was added */
     public static boolean stoneAge(Advancement advancement) throws IllegalAccessException {
         if (Owners.ourBlock("blackstone") == null) {
             return false;
@@ -153,6 +176,10 @@ public final class VanillaAdvancements {
         return add(advancement, more, "get_stone");
     }
 
+    /**
+     * Adds criteria not there yet: each as a requirement of its own, or, with {@code orWith}, as an alternative in the
+     * requirement holding that criterion.
+     */
     @SuppressWarnings("unchecked")
     private static boolean add(Advancement advancement, Map<String, ICriterionInstance> more, String orWith) throws IllegalAccessException {
         Map<String, Criterion> criteria = (Map<String, Criterion>) CRITERIA.get(advancement);

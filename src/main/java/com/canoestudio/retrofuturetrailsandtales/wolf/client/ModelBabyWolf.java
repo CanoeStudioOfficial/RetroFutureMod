@@ -8,8 +8,17 @@ import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.passive.EntityWolf;
 import net.minecraft.util.math.MathHelper;
 
+/**
+ * 26.1's {@code BabyWolfModel} (26.3's {@code createBodyLayer}, 32 x 32, for the {@code *_baby} textures) with
+ * {@code WolfModel.setupAnim}: tail wag, sitting, the begging head tilt and shaking dry. Drawn at full size: 1.12.2's
+ * child shrinking is not applied, as 26.3 draws its baby models.
+ *
+ * <p>The tail's raise comes from the renderer's {@code handleRotationFloat} (1.20's tail angle, as for the adult),
+ * the walk from 1.12.2's limb swing, which 1.12.2 already triples for children as 26.3 does.
+ */
 public class ModelBabyWolf extends ModelBase {
 
+    /** 26.3's {@code getAgeScale()} for a baby, which the sitting pose scales by. */
     private static final float AGE_SCALE = 0.5F;
     private static final float RAD = (float) (Math.PI / 180.0D);
 
@@ -78,6 +87,7 @@ public class ModelBabyWolf extends ModelBase {
         }
     }
 
+    /** 26.3's {@code Model.resetPose} then {@code WolfModel.setupAnim} with {@code BabyWolfModel}'s overrides. */
     @Override
     public void setRotationAngles(float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw,
                                   float headPitch, float scale, Entity entity) {
@@ -119,6 +129,7 @@ public class ModelBabyWolf extends ModelBase {
         part.rotateAngleZ = 0.0F;
     }
 
+    /** {@code WolfModel.setSittingPose} at a baby's age scale, then {@code BabyWolfModel}'s one radian less body tilt. */
     private void sit() {
         this.body.rotationPointY += 4.0F * AGE_SCALE;
         this.body.rotationPointZ -= 2.0F * AGE_SCALE;

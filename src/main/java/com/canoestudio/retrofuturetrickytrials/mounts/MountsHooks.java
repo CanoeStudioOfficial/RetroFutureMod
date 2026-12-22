@@ -17,10 +17,18 @@ import net.minecraftforge.fml.relauncher.ReflectionHelper;
 
 import java.lang.reflect.Method;
 
+/**
+ * The calls patch P24a adds to {@code EntityZombieHorse} (docs/PATCHES.md): 1.21.11's zombie horse wears horse armor,
+ * despawns while untamed, and is tamed, fed and equipped as {@code ZombieHorse.mobInteract} does. While
+ * {@code mounts.zombieHorses} (or the stream) is off every hook answers 1.12.2's way.
+ */
 public final class MountsHooks {
 
+    /** {@link #zombieHorseInteract}: run 1.12.2's own {@code processInteract}. */
     public static final int VANILLA = 0;
+    /** {@link #zombieHorseInteract}: return true. */
     public static final int CONSUMED = 1;
+    /** {@link #zombieHorseInteract}: return false. */
     public static final int PASS = 2;
 
     private static final Method EATING = ReflectionHelper.findMethod(AbstractHorse.class, "eatingHorse", "func_110266_cB");
@@ -32,14 +40,22 @@ public final class MountsHooks {
         return MountsContent.enabled() && ModConfig.mounts.zombieHorses;
     }
 
+    /** {@code wearsArmor()}: 1.21.11's zombie horse has a body slot ({@code canUseSlot} is true for every slot). */
     public static boolean zombieHorseWearsArmor() {
         return zombieHorses();
     }
 
+    /** {@code isArmor(stack)}: any horse armor, as a horse's. */
     public static boolean zombieHorseIsArmor(ItemStack stack) {
         return zombieHorses() && HorseArmorType.isHorseArmor(stack);
     }
 
+    /**
+     * {@code onInitialSpawn(difficulty, data)}, after 1.12.2's {@code AbstractHorse.onInitialSpawn} has run: that rolls
+     * a baby one time in five on every first spawn (natural, spawn egg, {@code /summon}). 1.21.11's
+     * {@code AgeableMob.finalizeSpawn} makes a baby only from the second mob of a group on, and a zombie horse spawns
+     * alone (1 x 1), so it never makes one: the age goes back to what it was.
+     */
     public static IEntityLivingData zombieHorseInitialSpawn(EntityZombieHorse horse, int ageBefore, IEntityLivingData data) {
         if (zombieHorses() && horse.getGrowingAge() != ageBefore) {
             horse.setGrowingAge(ageBefore);
@@ -47,14 +63,22 @@ public final class MountsHooks {
         return data;
     }
 
+    /** {@code canDespawn()}: 1.21.11's {@code removeWhenFarAway} is true, and a tamed horse is persistent. */
     public static boolean zombieHorseCanDespawn(EntityZombieHorse horse) {
         return zombieHorses() && !horse.isTame() && !horse.getLeashed();
     }
 
+    /** @return true if this item is 1.21.11's {@code #zombie_horse_food} (a red mushroom) */
     public static boolean isZombieHorseFood(ItemStack stack) {
         return !stack.isEmpty() && stack.getItem() == ZombieHorses.RED_MUSHROOM.get();
     }
 
+    /**
+     * 1.21.11's {@code ZombieHorse.mobInteract} (with {@code Entity.interact} making it persistent, and
+     * {@code AbstractHorse.mobInteract} after it), in 1.12.2's terms.
+     *
+     * @return {@link #VANILLA}, {@link #CONSUMED} or {@link #PASS}
+     */
     public static int zombieHorseInteract(EntityZombieHorse horse, EntityPlayer player, EnumHand hand) {
         if (!zombieHorses()) {
             return VANILLA;
@@ -134,6 +158,7 @@ public final class MountsHooks {
         ZombieHorses.syncArmor(horse);
     }
 
+    /** 1.21.11's {@code AbstractHorse.handleEating} for a red mushroom: 3 health, no growth, 3 temper. Server only. */
     static boolean eat(AbstractHorse horse) {
         boolean ate = false;
         if (horse.getHealth() < horse.getMaxHealth()) {

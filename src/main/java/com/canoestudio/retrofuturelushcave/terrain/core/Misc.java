@@ -6,6 +6,11 @@ import java.util.List;
 import static com.canoestudio.retrofuturelushcave.terrain.core.BlockCodes.*;
 import static com.canoestudio.retrofuturelushcave.terrain.core.Decorator.*;
 
+/**
+ * Springs (MiscOverworldPlacements / Features SPRING_WATER, SPRING_LAVA, SPRING_LAVA_FROZEN), disks (DISK_SAND,
+ * DISK_CLAY, DISK_GRAVEL: Feature.DISK, DiskReplaceFeature over BaseDiskFeature) and underwater magma
+ * (CavePlacements / CaveFeatures UNDERWATER_MAGMA) as 1.18.2 places them.
+ */
 final class Misc {
     private Misc() {
     }
@@ -52,6 +57,7 @@ final class Misc {
         return b;
     }
 
+    /** SpringFeature with requiresBlockBelow, rock count 4, hole count 1. */
     static final class Spring implements Feature {
         final int fluid;
         final boolean[] valid;
@@ -114,8 +120,14 @@ final class Misc {
         }
     }
 
+    /** DiskReplaceFeature: only from water; BaseDiskFeature's columns, sandstone under falling blocks over air. */
     static final int MUD = register("mud");
 
+    /**
+     * 1.19's disk_grass: DiskFeature (1.19.2: every block of the column from halfHeight above to halfHeight below that
+     * matches the target gets the provider's state, top down) on mud, radius 2-6, half height 2; RuleBasedBlockState
+     * provider: grass block where the block above is neither Material.isSolid nor water (Fluids.WATER), else dirt.
+     */
     static final class GrassDisk implements Feature {
         @Override
         public boolean place(Region level, XoroRandom random, int x, int y, int z) {
@@ -182,6 +194,7 @@ final class Misc {
             return columns(level, random, x, y, z);
         }
 
+        /** BaseDiskFeature.place, or from 1.19 on DiskFeature.place. */
         boolean columns(Region level, XoroRandom random, int x, int y, int z) {
             if (level.rules >= Rules.V119) {
                 return columns119(level, random, x, y, z);
@@ -221,6 +234,11 @@ final class Misc {
             return flag;
         }
 
+        /**
+         * 1.19.2's DiskFeature: per column (BlockPos.betweenClosed, x fastest; the columns are independent), top down
+         * from halfHeight above to halfHeight below, each target block gets the RuleBasedBlockStateProvider's state:
+         * disk_sand is sandstone where the block below is air (the air block only), every other disk its block.
+         */
         private boolean columns119(Region level, XoroRandom random, int x, int y, int z) {
             boolean placed = false;
             int top = y + halfHeight;
@@ -256,6 +274,7 @@ final class Misc {
         }
     }
 
+    /** UnderwaterMagmaFeature: the floor under the water column, then a box around it, a draw per position. */
     static final class UnderwaterMagma implements Feature {
         final int floorSearchRange;
         final int radius;

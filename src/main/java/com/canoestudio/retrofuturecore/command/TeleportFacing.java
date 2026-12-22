@@ -22,11 +22,18 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 
+/**
+ * 1.13's {@code facing} on {@code /tp} and {@code /teleport} (setting {@code commands.modernSyntax}):
+ * {@code <targets> <x> <y> <z> facing <x> <y> <z>} and {@code ... facing entity <entity> [eyes|feet]}. Coordinates are
+ * relative to the command's own position, as 26.3's. 26.3's messages ("Teleported %s to %s, %s, %s"). Every line
+ * 1.12.2 reads (none has {@code facing} as its fifth word) runs 1.12.2's command unchanged.
+ */
 public final class TeleportFacing {
 
     private TeleportFacing() {
     }
 
+    /** {@code /tp}: 1.12.2's, plus {@code facing}. */
     public static final class Tp extends CommandTP {
         @Override
         public void execute(MinecraftServer server, ICommandSender sender, String[] args) throws CommandException {
@@ -47,6 +54,7 @@ public final class TeleportFacing {
         }
     }
 
+    /** {@code /teleport}: 1.12.2's, plus {@code facing}. */
     public static final class Teleport extends CommandTeleport {
         @Override
         public void execute(MinecraftServer server, ICommandSender sender, String[] args) throws CommandException {
@@ -71,6 +79,7 @@ public final class TeleportFacing {
         return args.length >= 6 && "facing".equals(args[4]);
     }
 
+    /** @return false when the line is not the {@code facing} form (1.12.2's command runs) */
     static boolean run(ICommand command, MinecraftServer server, ICommandSender sender, String[] args) throws CommandException {
         if (!isFacing(args)) {
             return false;
@@ -120,6 +129,7 @@ public final class TeleportFacing {
         return true;
     }
 
+    /** 1.12.2's {@code teleportEntityToCoordinates} with absolute coordinates, keeping the rotation; same world. */
     private static void teleport(Entity entity, double x, double y, double z) {
         entity.dismountRidingEntity();
         if (entity instanceof EntityPlayerMP) {
@@ -136,10 +146,12 @@ public final class TeleportFacing {
         }
     }
 
+    /** 26.3's {@code formatDouble}: {@code %f}. */
     private static String format(double value) {
         return String.format(Locale.ROOT, "%f", value);
     }
 
+    /** Tab for the {@code facing} words from the 1.13 look on; null leaves it to 1.12.2's. */
     @Nullable
     static List<String> complete(MinecraftServer server, String[] args) {
         if (!Presentation.isAtLeast("1.13")) {

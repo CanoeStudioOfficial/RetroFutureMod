@@ -2,9 +2,6 @@
  "variants": {
   "normal": {
    "model": "retrofuturecore:modern/fire_coral_block"
-  },
-  "inventory": {
-   "model": "retrofuturecore:modern/fire_coral_block"
   }
  }
 }

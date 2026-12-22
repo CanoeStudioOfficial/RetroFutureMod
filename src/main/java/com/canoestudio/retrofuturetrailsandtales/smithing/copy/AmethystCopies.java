@@ -26,11 +26,22 @@ import net.minecraftforge.registries.IForgeRegistry;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Our copy of Caves &amp; Cliffs' amethyst (Rule 1), registered only without it: the amethyst shard for the amethyst
+ * trim and the calibrated sculk sensor, with what makes it obtainable in vanilla - amethyst geodes, whose shell is
+ * calcite and smooth basalt, budding amethyst growing the three buds and the cluster, and the block of amethyst.
+ * The blocks and geodes are the owner's own classes ({@code tools/smithing/copy_from_owner.py}), with its states,
+ * numbers and sounds; tinted glass and the spyglass are not copied (nothing of ours is made from them).
+ *
+ * <p>Registered when the smithing stream or the calibrated sculk sensor is on. When Caves &amp; Cliffs is added to
+ * a world later, Backport Core renames these to its blocks (they belong to it in Core's ownership table).
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureTrailsAndTales.MOD_ID)
 public final class AmethystCopies {
 
     public static BlockAmethyst amethyst;
     public static BlockAmethyst.Budding budding;
+    /** Small, medium, large bud, cluster: the order budding amethyst grows them in. */
     public static BlockAmethystCluster[] stages;
     public static Block calcite;
     public static Block smoothBasalt;
@@ -84,6 +95,7 @@ public final class AmethystCopies {
         RetroFutureTrailsAndTales.LOGGER.info("Smithing: our copy of Caves & Cliffs' amethyst ({} blocks).", ALL.size());
     }
 
+    /** 1.18's bud sound types: their own break and place, the cluster's step, hit and fall. */
     private static SoundType bud(String size, SoundType cluster) {
         return new SoundType(1.0F, 1.0F, CopySounds.event("block." + size + "_amethyst_bud.break"), cluster.getStepSound(),
                 CopySounds.event("block." + size + "_amethyst_bud.place"), cluster.getHitSound(), cluster.getFallSound());

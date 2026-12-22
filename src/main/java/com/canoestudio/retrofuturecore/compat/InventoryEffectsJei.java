@@ -12,6 +12,12 @@ import java.awt.Rectangle;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * JEI's and HEI's item list keeps clear of the active effects where 1.18 and later draw them, right of the inventory
+ * ({@link InventoryEffects#areas}), as modern JEI keeps clear of vanilla's. JEI 1.12 knows only 1.12.2's place, left
+ * of the inventory; its list sits right of it, under the effects. Only JEI (or HEI, same API) loads this class, on the
+ * client.
+ */
 @JEIPlugin
 public final class InventoryEffectsJei implements IModPlugin {
 
@@ -20,6 +26,7 @@ public final class InventoryEffectsJei implements IModPlugin {
         registry.addAdvancedGuiHandlers(new Handler());
     }
 
+    /** For every {@code InventoryEffectRenderer}: the survival and creative inventories, and mods' that extend it. */
     public static final class Handler implements IAdvancedGuiHandler<InventoryEffectRenderer> {
 
         @Override

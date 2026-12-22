@@ -8,10 +8,26 @@ import net.minecraft.world.gen.IChunkGenerator;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 
+/**
+ * Terrain heights in a Farmer's Future Delight Caves &amp; Cliffs world.
+ *
+ * <p>That world's terrain is 1.18's, from its own density functions, so the vanilla noise the rest
+ * of {@link TerrainHeights} copies would put every house at the wrong height. Its generator keeps a
+ * terrain sample per chunk - the density and aquifer data a chunk is built from - and the sample can
+ * say exactly where each column's surface is. Reading that from the live generator gives the height
+ * the chunk will really have, before it exists. The generator's carvers never cut within four blocks
+ * of the surface, so they cannot change the answer.
+ *
+ * <p>Those are private to that mod, so they are reached by reflection. If a later version renames
+ * them, its public {@code estimateModernSurfaceHeight} - 1.18's preliminary surface level, the
+ * estimate modern Minecraft itself plans structures with - is used instead: less exact, never wrong
+ * by much.
+ */
 public final class FfdTerrain implements ColumnTerrain {
 
     static final String GENERATOR = "xy177.farmersfuturedelight.common.world.ChunkGeneratorExtended";
 
+    /** 1.14 counts water as surface; this is how far a column may be flooded before giving up. */
     private static final int MAX_WATER_DEPTH = 96;
 
     private final Object generator;
@@ -55,10 +71,12 @@ public final class FfdTerrain implements ColumnTerrain {
         }
     }
 
+    /** @return true if heights can be had at all */
     boolean usable() {
         return this.exact || this.estimate != null;
     }
 
+    /** The terrain's own surface, under any water: one above it. */
     @Override
     public int floor(int x, int z) {
         if (this.exact) {
@@ -77,6 +95,7 @@ public final class FfdTerrain implements ColumnTerrain {
         }
     }
 
+    /** 1.14's {@code WORLD_SURFACE_WG}: one above the top block of the bare terrain, water included. */
     @Override
     public int height(int x, int z) {
         if (this.exact) {

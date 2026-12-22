@@ -35,6 +35,23 @@ import java.lang.reflect.Field;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Puts the backports' options on 1.12.2's own options screens, through Forge's GUI events (no patch), and
+ * gives those screens the newest installed version's layout as far as that goes without one:
+ * <ul>
+ * <li>Options: from 1.14, "Accessibility Settings..." takes the place of "Snooper Settings..." (1.14
+ * removed the snooper screen). Its options fill the free row above Done.</li>
+ * <li>Video Settings: its options join the scrolling list, after the entry each names or at the end. Where
+ * OptiFine has rewritten the screen (no list), {@link OptiFineVideoScreen} lays OptiFine's screen out the same way,
+ * with OptiFine's submenus as a section of their own, and leaves out the options OptiFine has its own of
+ * ({@link VideoSections#OPTIFINE_HAS}).</li>
+ * <li>Controls: from 1.14, "Mouse Settings..." and Auto-Jump take the first row (Sensitivity, Invert Mouse
+ * and Touchscreen move to Mouse Settings, as in 1.14); its options take the second row.</li>
+ * <li>Chat, Music and Sounds, Skin Customization: its options continue the two-column grid after vanilla's,
+ * and Done moves down when it has to.</li>
+ * </ul>
+ * Vanilla's own entries keep 1.12.2's order and names; a version's renames are its backport's lang file.
+ */
 @SideOnly(Side.CLIENT)
 public final class OptionsInjector {
 
@@ -53,7 +70,9 @@ public final class OptionsInjector {
     private static Field rowA;
     private static Field rowB;
 
+    /** For the client self-test: the screens injected into this session. */
     public static final List<String> INJECTED = new ArrayList<String>();
+    /** For the client self-test: screens Core could not add its options to. */
     public static volatile int failures;
 
     @SubscribeEvent(priority = EventPriority.LOW)
@@ -91,6 +110,10 @@ public final class OptionsInjector {
         }
     }
 
+    /**
+     * OptiFine's Video Settings (a {@code GuiVideoSettings} without a list) opens as {@link OptiFineVideoScreen}: the
+     * same screen of OptiFine's, laid out as Core lays out vanilla's.
+     */
     @SubscribeEvent(priority = EventPriority.LOW)
     public void onOpen(GuiOpenEvent event) {
         GuiScreen gui = event.getGui();
@@ -119,6 +142,7 @@ public final class OptionsInjector {
         }
     }
 
+    /** @return the options on Video Settings, less those OptiFine has its own of when {@code optiFine} */
     static List<PresentationOption> videoOptions(boolean optiFine) {
         List<PresentationOption> out = new ArrayList<PresentationOption>();
         for (PresentationOption o : Presentation.optionsOn(OptionScreen.VIDEO)) {
@@ -129,6 +153,7 @@ public final class OptionsInjector {
         return out;
     }
 
+    /** Core's action buttons (opening its screens) act here, and vanilla's own handler never sees them. */
     @SubscribeEvent
     public void onAction(GuiScreenEvent.ActionPerformedEvent.Pre event) {
         if (event.getButton() instanceof OptionWidgets.Action) {
@@ -137,6 +162,10 @@ public final class OptionsInjector {
         }
     }
 
+    /**
+     * 1.20.5's {@code OptionsSubScreen} for 1.12.2's Chat Settings, Music &amp; Sounds and Skin Customization: the title in
+     * the header, every button but Done a row of the list between the separators, Done (200 wide) in the footer.
+     */
     private static void subScreen(GuiScreen gui, List<GuiButton> buttons, Class<?> owner, String... titleFields) {
         if (!HeaderFooterLayout.active(com.canoestudio.retrofuturecore.presentation.LookArea.OPTIONS)) {
             return;
@@ -159,10 +188,13 @@ public final class OptionsInjector {
         }
     }
 
+    /** 1.12.2's GuiOptions ids: Difficulty, its lock, Skin Customization ... Resource Packs. */
     private static final int DIFFICULTY_BUTTON = 108;
     private static final int LOCK_BUTTON = 109;
+    /** 26.3's Options header: the title and the FOV / Online... row, 8 apart, centered in 61. */
     static final int OPTIONS_HEADER = 61;
 
+    /** For the client self-test: the last Options screen's Telemetry Data button. */
     @Nullable
     public static volatile GuiButton telemetry;
 
@@ -216,6 +248,11 @@ public final class OptionsInjector {
         appendToGrid(gui, buttons, Presentation.optionsOn(OptionScreen.OPTIONS));
     }
 
+    /**
+     * 1.18's "Online..." ({@code OptionsScreen.createOnlineButton}): in Realms Notifications' place beside FOV, which
+     * moves to Online Options. In a world 1.18 to 1.21.11 keep Difficulty there in singleplayer and show Online...
+     * otherwise; 26.1 moved Difficulty to World Options (a backport takes it off the screen), and Online... is there.
+     */
     private static void online(GuiScreen gui, List<GuiButton> buttons) {
         Minecraft mc = Minecraft.getMinecraft();
         int x = gui.width / 2 + 5;
@@ -237,6 +274,12 @@ public final class OptionsInjector {
                 () -> mc.displayGuiScreen(OptionsListScreen.online(gui))));
     }
 
+    /**
+     * 26.3's {@code OptionsScreen.init}: a 61-high header with the title and, 8 below it, FOV and Online...; the grid
+     * of 150-wide buttons (4 apart across, 24 a row) from 30 under the header ({@link HeaderFooterLayout#contentsTop});
+     * Done, 200 wide, in the footer. The grid is 1.12.2's buttons in their order, then Telemetry Data and Credits &amp;
+     * Attribution, then anything another mod added to the grid, then the backports' options.
+     */
     private static void options263(GuiScreen gui, List<GuiButton> buttons, List<GuiButton> added) {
         int headerTop = (OPTIONS_HEADER - (9 + HeaderFooterLayout.SPACING + 20)) / 2;
         int rowY = headerTop + 9 + HeaderFooterLayout.SPACING;
@@ -281,6 +324,7 @@ public final class OptionsInjector {
         }
     }
 
+    /** Each frame of Options: Telemetry Data's tooltip, "Telemetry is disabled." (1.20.5). */
     @SubscribeEvent(priority = EventPriority.LOW)
     public void onDrawOptions(GuiScreenEvent.DrawScreenEvent.Post event) {
         GuiButton t = telemetry;
@@ -291,8 +335,15 @@ public final class OptionsInjector {
         event.getGui().drawHoveringText(OptionTooltips.lines(I18n.format("options.telemetry.disabled")), event.getMouseX(), event.getMouseY());
     }
 
+    /** 1.12.2's Show Subtitles button on Music and Sounds. */
     private static final int SUBTITLES_BUTTON = 201;
 
+    /**
+     * Music and Sounds. Before 1.18 the options continue 1.12.2's grid. From 1.18 the screen is 26.3's
+     * {@code SoundOptionsScreen}: Master, the categories in two columns (the options that are volumes among them), the
+     * Device row across both columns ({@link SoundDevices}), then Show Subtitles, Directional Audio, Music Frequency and
+     * Music Toast in two columns, and Done below.
+     */
     private static void sounds(GuiScreen gui, List<GuiButton> buttons) {
         List<PresentationOption> all = Presentation.optionsOn(OptionScreen.SOUNDS);
         if (!SoundDevices.deviceShown()) {
@@ -346,6 +397,7 @@ public final class OptionsInjector {
         }
     }
 
+    /** 1.18's Device row: "Device: System Default" or the device's name; a press picks the next device (Shift: the one before). */
     static final class DeviceButton extends OptionWidgets.Action {
         DeviceButton(int x, int y) {
             super(x, y, 310, "", null);
@@ -409,6 +461,10 @@ public final class OptionsInjector {
         }
     }
 
+    /**
+     * 1.18's Key Binds (1.12.2's Controls with its top rows gone): the title "Key Binds" and the list from y 20, as
+     * 1.18's {@code KeyBindsList}. Mouse Settings, Auto-Jump and the options are on Core's Controls screen.
+     */
     private static void keyBinds(GuiControls gui, List<GuiButton> buttons) throws Exception {
         for (java.util.Iterator<GuiButton> it = buttons.iterator(); it.hasNext(); ) {
             GuiButton b = it.next();
@@ -442,6 +498,7 @@ public final class OptionsInjector {
         }
     }
 
+    /** Lays a screen out again (its rows show new values), keeping where Video Settings' list was scrolled. */
     static void relayout(GuiScreen screen) {
         Minecraft mc = Minecraft.getMinecraft();
         try {
@@ -477,6 +534,7 @@ public final class OptionsInjector {
         return scrolledField;
     }
 
+    /** @return the field by one of its names, or null (never throws) */
     @Nullable
     static Field field(Class<?> c, String... names) {
         try {
@@ -486,6 +544,7 @@ public final class OptionsInjector {
         }
     }
 
+    /** Finds vanilla's list fields once; false (and one line in the log) when this game's screen has no list. */
     private static boolean videoFields() {
         if (videoList != null) {
             return true;
@@ -512,6 +571,7 @@ public final class OptionsInjector {
         }
     }
 
+    /** @return the buttons in these rows (headers have none) */
     static List<GuiButton> buttonsOf(List<GuiOptionsRowList.Row> rows) throws IllegalAccessException {
         rowFields();
         List<GuiButton> out = new ArrayList<GuiButton>();
@@ -529,6 +589,7 @@ public final class OptionsInjector {
         return out;
     }
 
+    /** Each frame of Video Settings from 1.21.11: the preset turns Custom on a change; Anisotropic Filtering's state. */
     @SubscribeEvent
     public void onDraw(GuiScreenEvent.DrawScreenEvent.Pre event) {
         if (!(event.getGui() instanceof GuiVideoSettings) || !VideoLayout.active()
@@ -545,6 +606,7 @@ public final class OptionsInjector {
         }
     }
 
+    /** @return every button in Video Settings' rows, or null when its list is another mod's */
     @Nullable
     @SuppressWarnings("unchecked")
     static List<GuiButton> rowButtons(GuiScreen gui) throws Exception {
@@ -596,6 +658,11 @@ public final class OptionsInjector {
         rows.addAll(laid);
     }
 
+    /**
+     * Video Settings' rows from the screen's own entries ({@code entries} and {@code keys} in step, edited in
+     * place): vanilla's entries as the newest version had them, the options after their anchors, then 1.21.11's
+     * sections or 1.12.2's two columns. With {@code optiFine}, the options OptiFine has its own of are left out.
+     */
     static List<GuiOptionsRowList.Row> videoRows(GuiScreen gui, List<GuiButton> entries, List<String> keys, boolean optiFine) {
         VideoOptions.edit(gui, entries, keys);
         insertAfterAnchors(entries, keys, videoOptions(optiFine));
@@ -625,6 +692,10 @@ public final class OptionsInjector {
         return rows;
     }
 
+    /**
+     * Puts each option's button after the entry it names ({@link PresentationOption#after}: a key of
+     * {@code keys}, or an option placed before it), or at the end. {@code entries} and {@code keys} run in step.
+     */
     static void insertAfterAnchors(List<GuiButton> entries, List<String> keys, List<PresentationOption> options) {
         for (PresentationOption o : options) {
             GuiButton button = OptionWidgets.create(o, 0, 0);
@@ -639,6 +710,10 @@ public final class OptionsInjector {
         }
     }
 
+    /**
+     * Continues the screen's two-column grid of 150-wide buttons: the right half of a last row with only a left
+     * button, then new rows 24 apart; Done moves down to stay below them.
+     */
     static void appendToGrid(GuiScreen gui, List<GuiButton> buttons, List<PresentationOption> options) {
         if (options.isEmpty()) {
             return;

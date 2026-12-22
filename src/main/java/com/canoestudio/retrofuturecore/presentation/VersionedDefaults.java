@@ -16,14 +16,27 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+/**
+ * Defaults a version changed (Auto-Jump off in 1.19.4, Brightness 50 in 1.18), applied once per instance.
+ *
+ * <p>A changed default never reaches an installed instance by itself: the old value is already saved. So
+ * Core writes each new default once, records it in {@code config/retrofuturecore/applied_defaults.txt}, and never
+ * writes it again; from then on the value is the player's. Entries apply oldest version first, so a later
+ * version's default for the same setting wins.
+ */
 public final class VersionedDefaults {
 
+    /** What kind of setting an entry changes. */
     public enum Kind {
+        /** A vanilla setting in options.txt (client only). */
         GAME_OPTION,
+        /** A backport option ({@link PresentationOption}). */
         OPTION,
+        /** Anything else: a backport's own code. */
         ACTION
     }
 
+    /** One changed default. */
     public static final class Entry {
         public final GameVersion version;
         public final Kind kind;
@@ -56,12 +69,15 @@ public final class VersionedDefaults {
             return new Entry(v, Kind.ACTION, key, null, null, action);
         }
 
+        /** @return the id recorded once this entry is applied */
         public String flag() {
             return this.version + "/" + this.kind.name().toLowerCase(java.util.Locale.ROOT) + "/" + this.key;
         }
     }
 
+    /** Writes vanilla settings into options.txt and reloads them; the client supplies it. */
     public interface GameOptionWriter {
+        /** @return true when the values were written */
         boolean write(Map<String, String> values);
     }
 
@@ -71,6 +87,7 @@ public final class VersionedDefaults {
     private VersionedDefaults() {
     }
 
+    /** @return the record of applied defaults, under the instance's config folder */
     public static synchronized File file() {
         if (file == null) {
             file = new File(new File(Loader.instance().getConfigDir(), "retrofuturecore"), "applied_defaults.txt");
@@ -78,10 +95,12 @@ public final class VersionedDefaults {
         return file;
     }
 
+    /** For the self-tests: keep the record in another file. */
     public static synchronized void useFile(File other) {
         file = other;
     }
 
+    /** @return the entries of every installed version not yet applied in this instance, oldest version first */
     public static List<Entry> pending(List<Contribution> installed) {
         Set<String> done = readFlags();
         List<Entry> out = new ArrayList<Entry>();
@@ -95,6 +114,12 @@ public final class VersionedDefaults {
         return out;
     }
 
+    /**
+     * Applies every pending entry once.
+     *
+     * @param writer writes vanilla settings; null on a dedicated server, which leaves those entries pending
+     * @return how many entries were applied
+     */
     public static synchronized int apply(List<Contribution> installed, @Nullable GameOptionWriter writer) {
         List<Entry> pending = pending(installed);
         if (pending.isEmpty()) {
@@ -158,7 +183,7 @@ public final class VersionedDefaults {
     private static void writeFlags(Set<String> flags) {
         File f = file();
         List<String> lines = new ArrayList<String>();
-        lines.add("# Defaults RetroFutureCore has applied once in this instance (version/kind/setting). Delete a line to apply it again.");
+        lines.add("# Defaults Backport Core has applied once in this instance (version/kind/setting). Delete a line to apply it again.");
         lines.addAll(flags);
         try {
             f.getParentFile().mkdirs();

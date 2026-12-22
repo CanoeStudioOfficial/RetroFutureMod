@@ -12,6 +12,12 @@ import org.objectweb.asm.tree.VarInsnNode;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Patch P43 (docs/PATCHES.md): a player off the map keeps their facing (26.3). {@code MapData.updateDecorations}
+ * starts with {@code MapFacing.enter(world, name, x, z, rotation)} (the parameters, read at the head), and its one
+ * {@code new MapDecoration(type, x, y, rotation)} is passed through {@code MapFacing.facing}, which gives an off-map
+ * or off-limits player marker the rotation an on-map one gets instead of 1.12.2's 0. Same stack shape.
+ */
 public final class MapFacingTransformer implements IClassTransformer {
 
     static final String PATCH = "P43";

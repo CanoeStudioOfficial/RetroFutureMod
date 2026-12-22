@@ -8,6 +8,7 @@ import net.minecraft.world.World;
 
 import javax.annotation.Nullable;
 
+/** Cod: schools of up to 8; drops raw cod (vanilla's raw fish, metadata 0), cooked when burning. */
 public class EntityCod extends EntityAbstractGroupFish {
 
     public EntityCod(World world) {

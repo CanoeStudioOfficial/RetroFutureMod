@@ -8,6 +8,7 @@ import com.canoestudio.retrofuturecore.client.anim.AnimationChannel.Interpolatio
 import com.canoestudio.retrofuturecore.client.anim.AnimationChannel.Targets;
 import com.canoestudio.retrofuturecore.client.anim.AnimationDefinition.Builder;
 
+/** 26.3's {@code FoxBabyAnimation}, transcribed from the jar: the baby fox's walk. */
 public final class FoxBabyAnimation {
 
     private FoxBabyAnimation() {

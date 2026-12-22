@@ -35,6 +35,21 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * Stream 1 (26.1, Tiny Takeover): the golden dandelion and its potted form, name tag recipes and trades, and the
+ * sound events of the adult sound variants, the new baby sounds and the trumpet.
+ *
+ * <ul>
+ *   <li>Golden dandelion: a dandelion in a ring of 8 gold nuggets; yellow dye; a flower pot plant. Flammability
+ *       60/100, as a dandelion.</li>
+ *   <li>Name tag: paper and any metal nugget (iron, gold, or any mod's copper nugget, by ore name).</li>
+ *   <li>Wandering trader (Village &amp; Pillage reads Core's trade registry; without it nothing does): a golden
+ *       dandelion for 2 emeralds, 12 uses, and a name tag for 1 emerald, 5 uses, both in the ordinary pool
+ *       (26.3's {@code wandering_trader/common}).</li>
+ *   <li>Woodland mansion chests no longer hold name tags (26.1).</li>
+ * </ul>
+ * Nothing here is registered while {@code babies.enabled} is off.
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureGameDrops.MOD_ID)
 public final class BabiesContent {
 
@@ -42,8 +57,10 @@ public final class BabiesContent {
     public static BlockPottedGoldenDandelion pottedGoldenDandelion;
     public static Item goldenDandelionItem;
 
+    /** Our sound events, by vanilla event name (such as {@code entity.pig_mini.ambient}). */
     static final Map<String, SoundEvent> SOUNDS = new LinkedHashMap<String, SoundEvent>();
 
+    /** Every sound event this stream adds, in 26.3's names. */
     static final List<String> SOUND_NAMES = Arrays.asList(
             "item.golden_dandelion.use", "item.golden_dandelion.unuse",
             "block.note_block.trumpet", "block.note_block.trumpet_exposed",
@@ -76,6 +93,7 @@ public final class BabiesContent {
         return ModConfig.babies.enabled;
     }
 
+    /** @return our sound event for a 26.3 event name, or null when the stream is off */
     public static SoundEvent sound(String name) {
         return SOUNDS.get(name);
     }
@@ -137,6 +155,7 @@ public final class BabiesContent {
         shaped(event, "name_tag", new ItemStack(Items.NAME_TAG), " X", "# ", '#', Items.PAPER, 'X', metalNuggets());
     }
 
+    /** 26.3's {@code #minecraft:metal_nuggets}: copper, iron and gold nuggets, any mod's, by ore name. */
     private static Ingredient metalNuggets() {
         List<Ingredient> parts = new ArrayList<Ingredient>();
         for (String ore : new String[]{"nuggetCopper", "nuggetIron", "nuggetGold"}) {
@@ -156,6 +175,7 @@ public final class BabiesContent {
         event.getRegistry().register(new ShapelessOreRecipe(id, out, recipe).setRegistryName(id));
     }
 
+    /** 26.1 took the name tag out of the woodland mansion's chests. */
     @SubscribeEvent
     public static void onLootTable(LootTableLoadEvent event) {
         if (!on() || !LootTableList.CHESTS_WOODLAND_MANSION.equals(event.getName())) {
@@ -169,6 +189,11 @@ public final class BabiesContent {
         }
     }
 
+    /** From init: the wandering trader's two trades (read by Village &amp; Pillage, if installed). */
+    /**
+     * Pre-init, both sides: hands Core this stream's switch for 26.1's baby models
+     * ({@code VanillaRevisions.babyModels()}), which the other backports' baby renderers read too.
+     */
     public static void preInit() {
         com.canoestudio.retrofuturecore.presentation.VanillaRevisions.setBabyModelSwitch(
                 () -> ModConfig.babies.enabled && ModConfig.babies.babyModels);

@@ -25,12 +25,24 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Random;
 
+/**
+ * 1.21.5's {@code VegetationBlock}: a plant that stays on the ground it may be placed on and breaks when that goes.
+ *
+ * <p>The ground is 1.21.5's {@code mayPlaceOn}: {@code #dirt} or farmland unless a subclass says otherwise. 1.12.2's
+ * {@code BlockBush} asks the soil through Forge's {@code canSustainPlant}, which comes back to
+ * {@link #canSustainBush}, so another mod's soil that answers for plains plants holds these too.
+ */
 public class BlockVegetation extends BlockBush {
 
     private final AxisAlignedBB box;
     private final boolean replaceable;
     private final boolean shearsOnly;
 
+    /**
+     * @param box        the outline, before any offset
+     * @param replaceable 1.21.5's {@code replaceable()}: placing a block here replaces the plant
+     * @param shearsOnly the loot table drops the plant only to shears or Silk Touch
+     */
     BlockVegetation(Material material, MapColor color, SoundType sound, AxisAlignedBB box, boolean replaceable, boolean shearsOnly) {
         super(material, color);
         setSoundType(sound);
@@ -40,12 +52,14 @@ public class BlockVegetation extends BlockBush {
         this.shearsOnly = shearsOnly;
     }
 
+    /** {@code Block.column(width, minY, maxY)} in sixteenths. */
     static AxisAlignedBB column(double width, double minY, double maxY) {
         double half = width / 2.0D;
         return new AxisAlignedBB((8.0D - half) / 16.0D, minY / 16.0D, (8.0D - half) / 16.0D, (8.0D + half) / 16.0D, maxY / 16.0D,
                 (8.0D + half) / 16.0D);
     }
 
+    /** {@code VegetationBlock.mayPlaceOn}: {@code #dirt} or farmland. */
     @Override
     protected boolean canSustainBush(IBlockState state) {
         return isDirtTag(state) || state.getBlock() == Blocks.FARMLAND;
@@ -67,6 +81,10 @@ public class BlockVegetation extends BlockBush {
         return this.shearsOnly ? net.minecraft.init.Items.AIR : super.getItemDropped(state, rand, fortune);
     }
 
+    /**
+     * The loot table's {@code match_tool shears or silk_touch} for a shears-only plant: 1.12.2's shears break a
+     * non-{@code IShearable} block as any tool would, so the drop is given here, once.
+     */
     @Override
     public void harvestBlock(World world, EntityPlayer player, BlockPos pos, IBlockState state, @Nullable TileEntity te, ItemStack stack) {
         if (!this.shearsOnly) {
@@ -89,26 +107,31 @@ public class BlockVegetation extends BlockBush {
     // Block tags, as 1.12.2 blocks (other mods' blocks by registry name)
     // ===========================================================================================
 
+    /** {@code #dirt}: dirt, coarse dirt and podzol, grass, mycelium, moss and pale moss, rooted dirt, mud. */
     static boolean isDirtTag(IBlockState state) {
         Block b = state.getBlock();
         return b == Blocks.DIRT || b == Blocks.GRASS || b == Blocks.MYCELIUM
                 || named(b, "moss_block", "pale_moss_block", "rooted_dirt", "mud", "muddy_mangrove_roots");
     }
 
+    /** {@code #sand}: sand, red sand, suspicious sand. */
     static boolean isSandTag(IBlockState state) {
         Block b = state.getBlock();
         return b == Blocks.SAND || named(b, "suspicious_sand");
     }
 
+    /** {@code #terracotta}: terracotta and the sixteen colors (1.12.2's hardened clay). */
     static boolean isTerracottaTag(IBlockState state) {
         Block b = state.getBlock();
         return b == Blocks.HARDENED_CLAY || b == Blocks.STAINED_HARDENED_CLAY;
     }
 
+    /** {@code #dry_vegetation_may_place_on}: {@code #sand}, {@code #terracotta}, {@code #dirt}, farmland. */
     static boolean isDryVegetationSoil(IBlockState state) {
         return isSandTag(state) || isTerracottaTag(state) || isDirtTag(state) || state.getBlock() == Blocks.FARMLAND;
     }
 
+    /** 1.12.2's coarse dirt and podzol are dirt variants; every variant is {@code #dirt}. */
     static boolean isPlainDirt(IBlockState state) {
         return state.getBlock() == Blocks.DIRT && state.getValue(BlockDirt.VARIANT) == BlockDirt.DirtType.DIRT;
     }
@@ -126,11 +149,16 @@ public class BlockVegetation extends BlockBush {
         return false;
     }
 
+    /** {@code isFaceSturdy(UP)}. */
     static boolean sturdyTop(IBlockAccess world, BlockPos pos) {
         IBlockState s = world.getBlockState(pos);
         return s.getBlockFaceShape(world, pos, EnumFacing.UP) == net.minecraft.block.state.BlockFaceShape.SOLID;
     }
 
+    /**
+     * {@code BonemealableBlock.getSpreadableNeighbourPos}: the first horizontal neighbor, in this order, that is
+     * empty and where {@code state} could stand; null if none.
+     */
     @Nullable
     static BlockPos spreadable(World world, BlockPos pos, IBlockState state, List<EnumFacing> order) {
         BlockVegetation block = (BlockVegetation) state.getBlock();
@@ -143,6 +171,7 @@ public class BlockVegetation extends BlockBush {
         return null;
     }
 
+    /** {@code Direction.Plane.HORIZONTAL}: north, east, south, west. */
     static List<EnumFacing> horizontal() {
         List<EnumFacing> list = new ArrayList<EnumFacing>(4);
         list.add(EnumFacing.NORTH);
@@ -152,6 +181,7 @@ public class BlockVegetation extends BlockBush {
         return list;
     }
 
+    /** {@code Direction.Plane.HORIZONTAL.shuffledCopy(random)}: {@code Util.shuffle}, from the end. */
     static List<EnumFacing> shuffledHorizontal(Random rand) {
         List<EnumFacing> list = horizontal();
         for (int i = list.size(); i > 1; i--) {
@@ -161,6 +191,10 @@ public class BlockVegetation extends BlockBush {
         return list;
     }
 
+    /**
+     * 1.12.2's plants check the ground under them at random too; today's only when a neighbor changes, so what a
+     * structure put on another block (petals on a village path) stays.
+     */
     @Override
     public void updateTick(World world, BlockPos pos, IBlockState state, Random rand) {
         // nothing

@@ -23,6 +23,11 @@ import net.minecraft.world.World;
 
 import javax.annotation.Nullable;
 
+/**
+ * The spyglass: hold use to look through it (the zoom and the scope are drawn by the client,
+ * {@code amethyst.client.SpyglassClient}). While looking, the server checks every few ticks what the player
+ * looks at within 100 blocks, for <i>Is It a Bird?</i>, <i>Is It a Balloon?</i> and <i>Is It a Plane?</i>.
+ */
 public class ItemSpyglass extends Item {
 
     public static final int USE_TICKS = 1200;
@@ -68,6 +73,7 @@ public class ItemSpyglass extends Item {
         lookedAt((EntityPlayer) entity);
     }
 
+    /** Grants the advancement for what the player is looking at, if any; @return that entity, for tests */
     @Nullable
     public static Entity lookedAt(EntityPlayer player) {
         Entity seen = lookingAt(player);
@@ -81,6 +87,7 @@ public class ItemSpyglass extends Item {
         return seen;
     }
 
+    /** The nearest entity the look ray hits within range, not behind a block. Server-safe (no client ray trace). */
     @Nullable
     static Entity lookingAt(EntityPlayer player) {
         Vec3d eye = new Vec3d(player.posX, player.posY + player.getEyeHeight(), player.posZ);

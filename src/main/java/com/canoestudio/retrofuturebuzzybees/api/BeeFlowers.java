@@ -19,6 +19,16 @@ import java.util.List;
 import java.util.function.Function;
 import java.util.function.Predicate;
 
+/**
+ * What bees count as flowers and what they grow: 1.15's {@code flowers}, {@code tall_flowers} and
+ * {@code bee_growables} tags, which 1.12.2 lacks.
+ *
+ * <p>Other mods - later backports of the family with their own flowers and crops - add to it:
+ * {@code BeeFlowers.addFlower(state -> ...)}, {@code BeeFlowers.addFlowerItem(stack -> ...)} and
+ * {@code BeeFlowers.addGrowable(...)} (raised one {@code age} step) or {@code BeeFlowers.addGrower(...)} (any grown
+ * state, for a crop whose last stage is another block), from pre-init or init. Reach it by reflection or a soft dependency;
+ * it never changes shape.
+ */
 public final class BeeFlowers {
 
     private static final List<Predicate<IBlockState>> FLOWERS = new ArrayList<Predicate<IBlockState>>();
@@ -26,8 +36,10 @@ public final class BeeFlowers {
     private static final List<Predicate<IBlockState>> GROWABLES = new ArrayList<Predicate<IBlockState>>();
     private static final List<Function<IBlockState, IBlockState>> GROWERS = new ArrayList<Function<IBlockState, IBlockState>>();
 
+    /** Village & Pillage's 1.14 flowers, by name: the mod is optional. */
     private static final String[] FAMILY_FLOWERS = {
             "retrofuturevillageandpillage:cornflower", "retrofuturevillageandpillage:lily_of_the_valley", "retrofuturevillageandpillage:wither_rose"};
+    /** Village & Pillage's sweet berry bush, grown by bees as 1.15 does. */
     private static final ResourceLocation SWEET_BERRY_BUSH = new ResourceLocation("retrofuturevillageandpillage", "sweet_berry_bush");
 
     private BeeFlowers() {
@@ -45,10 +57,16 @@ public final class BeeFlowers {
         GROWABLES.add(growable);
     }
 
+    /**
+     * A crop a bee grows to a state of its own choosing: the function answers the state one stage on, or null when
+     * it does not grow this one (not its block, or ripe). For crops like 1.20's torchflower crop, whose
+     * {@code CropBlock.getStateForAge} gives the flower itself at the last stage.
+     */
     public static void addGrower(Function<IBlockState, IBlockState> grower) {
         GROWERS.add(grower);
     }
 
+    /** @return true if a bee pollinates this state: small flowers, and tall flowers except a sunflower's stem */
     public static boolean isFlower(IBlockState state) {
         Block block = state.getBlock();
         if (block instanceof BlockFlower) {
@@ -79,6 +97,10 @@ public final class BeeFlowers {
         return false;
     }
 
+    /**
+     * @return true if this item breeds and tempts bees: any flower item (1.15's {@code flowers} item tag),
+     * wither rose included
+     */
     public static boolean isFlowerItem(ItemStack stack) {
         if (stack.isEmpty()) {
             return false;
@@ -113,6 +135,10 @@ public final class BeeFlowers {
         return false;
     }
 
+    /**
+     * @return the grown-by-one state if a pollinating bee grows this one (1.15's {@code bee_growables}:
+     * crops, melon and pumpkin stems, sweet berry bushes), else null
+     */
     @Nullable
     public static IBlockState grow(IBlockState state) {
         // A grower first: it may answer for a block the built-in rules would also take.

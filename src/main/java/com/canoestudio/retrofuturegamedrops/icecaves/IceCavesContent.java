@@ -18,6 +18,17 @@ import net.minecraftforge.registries.IForgeRegistry;
 
 import java.util.Random;
 
+/**
+ * 26.4 stream 1: the ice caves and their blocks.
+ *
+ * <h2>Registry names (26.4's)</h2>
+ * {@code icicle}, {@code ice_crystal}, {@code brittle_ice}, in this mod's domain. The biome and its generation are
+ * {@link IceCaves} (where) and {@code IceCavesGen} (what).
+ *
+ * <h2>Trades</h2>
+ * Village &amp; Pillage's wandering trader, through Backport Core's {@link TradeRegistry}, common pool: 1 ice crystal
+ * for 2 emeralds and 2 icicles for 1 emerald, 5 uses each, 1 experience.
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureGameDrops.MOD_ID)
 public final class IceCavesContent {
 

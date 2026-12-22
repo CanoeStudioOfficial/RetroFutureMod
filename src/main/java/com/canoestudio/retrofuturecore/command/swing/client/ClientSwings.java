@@ -16,6 +16,14 @@ import java.util.Iterator;
 import java.util.Map;
 import java.util.WeakHashMap;
 
+/**
+ * {@code /swing} on the client: 26.3's client {@code SwingState} for a swing the server sent, drawn with 1.12.2's arm
+ * swing. 1.12.2's swing lasts a fixed {@code getArmSwingAnimationEnd} (6 ticks) and counts in whole ticks; here, after
+ * each client tick, the entity's {@code swingProgress} is set to the swing's own ticks over its own duration (the
+ * previous value kept for the frame in between, as 1.12.2's {@code getSwingProgress} reads them), and its tick counter
+ * held below the end so 1.12.2's own update never ends it early. {@code none} holds the arm still; {@code stab} is
+ * drawn as {@code whack} (1.12.2's arm has no stab pose).
+ */
 public final class ClientSwings {
 
     private static final Map<EntityLivingBase, Swing> ACTIVE = new WeakHashMap<EntityLivingBase, Swing>();
@@ -58,6 +66,7 @@ public final class ClientSwings {
         living.swingProgress = 0.0F;
     }
 
+    /** For the self-test: the swing's state on the entity, or null. {ticks, duration} */
     public static int[] state(EntityLivingBase entity) {
         Swing swing = ACTIVE.get(entity);
         return swing == null ? null : new int[]{swing.ticks, swing.duration};

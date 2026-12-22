@@ -30,22 +30,40 @@ import org.lwjgl.input.Keyboard;
 import java.io.IOException;
 import java.util.List;
 
+/**
+ * 1.19.4's accessibility onboarding ({@code AccessibilityOnboardingScreen}, 26.3's layout): on the very first start the
+ * game opens a welcome screen instead of the title screen, once. Vanilla keeps {@code onboardAccessibility} in
+ * options.txt (true until the screen is left, so a player who updates sees it once too); Core keeps
+ * {@code retrofuturecore:onboard_accessibility} in its own options file.
+ *
+ * <p>26.3's screen: the logo (as the title screen draws it), the text "Welcome to Minecraft! ..." in a black box with a
+ * grey outline (a {@code FocusableTextWidget}, 374 wide at most, padding 4, the box's cell padded 8), then two columns of
+ * 150 wide buttons padded 4: Narrator and Music &amp; Sounds..., Accessibility Settings... and Language...; Continue in
+ * the 33 tall footer. The text and buttons sit centered between a 90 tall header and the footer. The narrator says
+ * "Press enter to enable the narrator" once the window is active, and Enter turns the narrator on (its button has the
+ * focus in 26.3). Leaving the screen any way ends the onboarding; Continue, Escape and the settings screens' Done lead
+ * to the title screen.
+ */
 @SideOnly(Side.CLIENT)
 public final class AccessibilityOnboarding {
 
     public static final String STORE_KEY = "retrofuturecore:onboard_accessibility";
     private boolean checked;
 
+    /** For the client self-test: times the screen was opened. */
     public static volatile int shown;
 
+    /** @return true while the next title screen should be the onboarding (the first start at 1.19.4's look or later) */
     public static boolean pending() {
         return VanillaRevisions.accessibilityOnboarding(Presentation.newest(LookArea.OPTIONS)) && !"false".equals(OptionStore.get(STORE_KEY));
     }
 
+    /** Vanilla's {@code Options.onboardingAccessibilityFinished()}. */
     static void finished() {
         OptionStore.put(STORE_KEY, "false");
     }
 
+    /** The first title screen of the session becomes the onboarding while it is pending. */
     @SubscribeEvent(priority = EventPriority.LOW)
     public void onOpen(GuiOpenEvent event) {
         if (this.checked || !(event.getGui() instanceof GuiMainMenu)) {
@@ -59,6 +77,7 @@ public final class AccessibilityOnboarding {
         }
     }
 
+    /** The screen. */
     public static final class Screen extends GuiScreen {
 
         private static final int TEXT_WIDTH = 374;
@@ -162,6 +181,7 @@ public final class AccessibilityOnboarding {
             }
         }
 
+        /** 26.3's {@code close}: the onboarding ends (saved), the narrator stops, the next screen opens. */
         private void leave(GuiScreen next) {
             if (!this.ended) {
                 this.ended = true;
@@ -197,6 +217,7 @@ public final class AccessibilityOnboarding {
             super.drawScreen(mouseX, mouseY, partialTicks);
         }
 
+        /** The logo as the title screen draws it at this look (26.3's {@code LogoRenderer} at y 30). */
         private void drawLogo() {
             GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
             GlStateManager.enableBlend();
@@ -221,6 +242,11 @@ public final class AccessibilityOnboarding {
         }
     }
 
+    /**
+     * 26.3's {@code SpriteIconButton.TextAndIcon}, 150 wide: the text centered between the left edge plus 2 and the icon
+     * less 4, the icon (a sprite, square) 2 from the right edge, centered up and down. Without the sprite (no backport
+     * has it) the text is centered on the whole button, as a plain button's.
+     */
     static final class IconButton extends GuiButton {
         private final ResourceLocation sprite;
         private final int size;
@@ -272,6 +298,7 @@ public final class AccessibilityOnboarding {
         return ReflectionHelper.findField(NarratorChatListener.class, "narrator", "field_192580_a").get(NarratorChatListener.INSTANCE);
     }
 
+    /** Says a line through the game's narrator (1.12.2's text2speech), whatever the Narrator setting, as 26.3 does here. */
     static void say(String text) {
         if (!NarratorChatListener.INSTANCE.isActive()) {
             return;

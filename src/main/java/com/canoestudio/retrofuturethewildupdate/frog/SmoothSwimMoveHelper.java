@@ -5,6 +5,14 @@ import net.minecraft.entity.SharedMonsterAttributes;
 import net.minecraft.entity.ai.EntityMoveHelper;
 import net.minecraft.util.math.MathHelper;
 
+/**
+ * 1.19's {@code SmoothSwimmingMoveControl}, which frogs and tadpoles use on land and in water.
+ *
+ * <p>While the mob has a path it turns toward the next point (at most {@code maxTurnY} degrees a tick) and
+ * moves at speed x {@code outsideWaterSpeed} on land, or in water at speed x {@code inWaterSpeed}, pitched
+ * toward the point (at most {@code maxTurnX} degrees) so it swims up and down. In water it drifts up by
+ * 0.005 a tick. Unlike 1.12.2's own move helper it never jumps: these mobs step up whole blocks instead.
+ */
 public class SmoothSwimMoveHelper extends EntityMoveHelper {
 
     private final int maxTurnX;
@@ -22,6 +30,7 @@ public class SmoothSwimMoveHelper extends EntityMoveHelper {
         this.applyGravity = applyGravity;
     }
 
+    /** @return true while the mob follows a path (frogs have two navigators, see {@link EntityFrog}) */
     protected boolean navigating() {
         return !this.entity.getNavigator().noPath();
     }
@@ -68,6 +77,7 @@ public class SmoothSwimMoveHelper extends EntityMoveHelper {
         }
     }
 
+    /** Points the mob at a position directly, without a path (frogs' and tadpoles' swimming). */
     public void setAction(Action action) {
         this.action = action;
     }

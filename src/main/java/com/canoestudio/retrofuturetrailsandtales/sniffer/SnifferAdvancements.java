@@ -24,12 +24,30 @@ import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
+/**
+ * The sniffer's advancements.
+ *
+ * <ul>
+ *   <li><i>Smells Interesting</i>, <i>Little Sniffs</i> and <i>Planting the Past</i> are this mod's own files
+ *       under the husbandry tab. 1.12.2 has no trigger for feeding a mob, so <i>Little Sniffs</i> is granted
+ *       when a player feeds a snifflet torchflower seeds.</li>
+ *   <li>1.20 added the sniffer to <i>Two by Two</i> ({@code bred_all_animals}: one more criterion and one more
+ *       requirement, {@code minecraft:sniffer}, the parent being a sniffer) and both seeds to <i>A Seedy
+ *       Place</i> ({@code plant_seed}: two more criteria in its one any-of requirement). 1.12.2 cannot add to
+ *       another namespace's advancement file, so the loaded advancements get the criteria (their two final
+ *       fields, by reflection). The server builds new advancement objects when it loads them (start,
+ *       {@code /reload}); each server tick checks whether the loaded ones are still those changed, changes new
+ *       ones and has players listen for the new criteria ({@link AdvancementListeners}). Criteria another mod
+ *       adds the same way are kept.</li>
+ * </ul>
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureTrailsAndTales.MOD_ID)
 public final class SnifferAdvancements {
 
     public static final ResourceLocation TWO_BY_TWO = new ResourceLocation("minecraft", "husbandry/bred_all_animals");
     public static final ResourceLocation SEEDY_PLACE = new ResourceLocation("minecraft", "husbandry/plant_seed");
     public static final ResourceLocation FEED_SNIFFLET = Content.id("husbandry/feed_snifflet");
+    /** 1.20's criterion names. */
     public static final String SNIFFER_CRITERION = "minecraft:sniffer";
     public static final String TORCHFLOWER_CRITERION = "torchflower";
     public static final String PITCHER_CRITERION = "pitcher_pod";
@@ -62,6 +80,7 @@ public final class SnifferAdvancements {
         }
     }
 
+    /** Changes the loaded vanilla advancements if they are new; public for the self-test. */
     public static void check(MinecraftServer server) {
         if (failed || server.worlds.length == 0 || server.worlds[0] == null) {
             return;
@@ -108,6 +127,10 @@ public final class SnifferAdvancements {
         return CriteriaTriggers.PLACED_BLOCK.deserializeInstance(conditions, null);
     }
 
+    /**
+     * @param anyOf true to add it to the advancement's first requirement (any of), false as a requirement of its own
+     * @return true if added (false if the advancement already had it)
+     */
     @SuppressWarnings("unchecked")
     private static boolean add(Advancement advancement, String name, ICriterionInstance instance, boolean anyOf) throws IllegalAccessException {
         Map<String, Criterion> criteria = (Map<String, Criterion>) CRITERIA.get(advancement);

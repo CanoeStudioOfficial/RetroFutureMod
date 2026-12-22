@@ -26,6 +26,16 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+/**
+ * Monster Hunter ({@code minecraft:adventure/kill_a_mob}) and Monsters Hunted ({@code minecraft:adventure/kill_all_mobs})
+ * with the hostile mobs the backports add (Core 1.5.0; 26.4's frostbite is the first). No patch: as
+ * {@link AdventuringTime}, the loaded advancements are changed in place after each load and the online players'
+ * progress is read again.
+ *
+ * <p>Each added mob gets vanilla's criterion: {@code minecraft:player_killed_entity} with {@code entity.type} its id,
+ * named by the id. Monster Hunter has one requirement that any of its criteria meets, and the mob joins it; Monsters
+ * Hunted needs every criterion, and the mob gets its own requirement.
+ */
 public final class MonsterHunter {
 
     public static final ResourceLocation KILL_A_MOB = new ResourceLocation("adventure/kill_a_mob");
@@ -38,6 +48,7 @@ public final class MonsterHunter {
     private MonsterHunter() {
     }
 
+    /** A backport's hostile mob, by its entity id; from pre-init or init. */
     public static synchronized void add(ResourceLocation entity) {
         MOBS.add(entity);
     }
@@ -103,6 +114,7 @@ public final class MonsterHunter {
         return true;
     }
 
+    /** {@code {"trigger": "minecraft:player_killed_entity", "conditions": {"entity": {"type": id}}}}. */
     private static ICriterionInstance killed(ResourceLocation mob) {
         JsonObject entity = new JsonObject();
         entity.addProperty("type", mob.toString());

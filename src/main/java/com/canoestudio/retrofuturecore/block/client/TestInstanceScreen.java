@@ -25,6 +25,12 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * 1.21.5's {@code TestInstanceBlockEditScreen}, widget for widget and in its places: the Test Instance ID field, the
+ * test's description (asked of the server as the id is typed; the last run's error first), the size fields, Rotation,
+ * Entities, Reset and Load, Save Structure (only with no rotation and a valid id), Load and Run, Done and Cancel.
+ * Export Structure is left out, as outside today's development builds ({@code /test export} does it). Since Core 1.8.0.
+ */
 @SideOnly(Side.CLIENT)
 public class TestInstanceScreen extends GuiScreen {
 
@@ -129,6 +135,7 @@ public class TestInstanceScreen extends GuiScreen {
         this.sizeZEdit.setText(Integer.toString(size.getZ()));
     }
 
+    /** Today's {@code ResourceLocation.tryParse}. */
     @Nullable
     static ResourceLocation parseId(String text) {
         if (!BlockJigsaw.isValidId(text)) {
@@ -160,6 +167,7 @@ public class TestInstanceScreen extends GuiScreen {
         updateSaveState();
     }
 
+    /** The packet an action sends, from the screen's fields. */
     public TestBlocksNetwork.InstanceAction action(TestBlocksNetwork.Action action) {
         BlockPos size = new BlockPos(parseSize(this.sizeXEdit.getText()), parseSize(this.sizeYEdit.getText()), parseSize(this.sizeZEdit.getText()));
         return new TestBlocksNetwork.InstanceAction(this.block.getPos(), action, parseId(this.idEdit.getText()), size, this.rotation,
@@ -171,6 +179,7 @@ public class TestInstanceScreen extends GuiScreen {
         return parseId(this.idEdit.getText()) != null;
     }
 
+    /** 1.21.5's {@code setStatus}: the last run's error (if any), then the description; the structure's size if known. */
     public void setStatus(ITextComponent status, @Nullable BlockPos size) {
         ITextComponent out = new TextComponentString("");
         ITextComponent error = this.block.errorMessage();

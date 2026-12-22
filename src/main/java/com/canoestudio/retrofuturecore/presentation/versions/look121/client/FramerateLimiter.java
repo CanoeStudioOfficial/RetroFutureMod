@@ -12,9 +12,18 @@ import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 import org.lwjgl.opengl.Display;
 
+/**
+ * 1.21.2's "Reduce FPS when" ({@code FramerateLimitTracker}): 10 frames a second while the window is minimized;
+ * with AFK, also 30 after a minute without a key, click or mouse movement and 10 after ten minutes.
+ *
+ * <p>The game's own limit (Max Framerate, through {@code Display.sync}) stays as it is; this waits out the rest of
+ * a frame at the end of each one when the throttle is lower. 1.21.2's 60 for menus without a world is not here:
+ * 1.12.2 holds those at 30 itself.
+ */
 @SideOnly(Side.CLIENT)
 public final class FramerateLimiter {
 
+    /** For the log and a look in game: the limit the last frame was held to (0 when none). */
     public static volatile int lastLimit;
 
     private long lastInput = Minecraft.getSystemTime();

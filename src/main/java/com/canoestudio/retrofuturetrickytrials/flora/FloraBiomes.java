@@ -12,6 +12,13 @@ import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * Which of this stream's placed features each biome has, in 1.21.5's order within the vegetal step (read from the
+ * 1.21.11 jar's {@code worldgen/biome} files; 1.21.5's are the same), and 1.12.2's biomes by their modern names.
+ *
+ * <p>A name in brackets is a tree feature whose random selector holds fallen trees or leaf-litter trees
+ * ({@link FallenTrees#SELECTORS}): the trees themselves are the terrain's, only what 1.21.5 added to them is ours.
+ */
 public final class FloraBiomes {
 
     private static final String FIREFLY = "patch_firefly_bush_near_water";
@@ -118,6 +125,11 @@ public final class FloraBiomes {
         }
     }
 
+    /**
+     * @return the biome's 1.21.5 name: 1.12.2's own biomes by the table above, any other mod's biome by its registry
+     * path when 1.21.5 has a biome of that name (the family's pale garden, Caves &amp; Cliffs' meadow, Wild Update's
+     * mangrove swamp), else null
+     */
     @Nullable
     public static String modernName(@Nullable Biome biome) {
         if (biome == null) {
@@ -134,11 +146,13 @@ public final class FloraBiomes {
         return FEATURES.containsKey(id.getPath()) ? id.getPath() : null;
     }
 
+    /** @return this stream's features in a biome (1.21.5 name), in vanilla's order; empty for none */
     public static List<String> features(@Nullable String biome) {
         List<String> list = biome == null ? null : FEATURES.get(biome);
         return list == null ? Collections.<String>emptyList() : list;
     }
 
+    /** Does the biome's tree selector give its trees leaf litter (the forest, the dark forest)? */
     static boolean hasLitterTrees(@Nullable Biome biome) {
         for (String f : features(modernName(biome))) {
             if (f.startsWith("[") && FallenTrees.dropsLitter(f.substring(1, f.length() - 1))) {
@@ -148,6 +162,7 @@ public final class FloraBiomes {
         return false;
     }
 
+    /** The {@code biome} placement filter: does the biome at a position have this placed feature? */
     static boolean has(@Nullable Biome biome, String feature) {
         return features(modernName(biome)).contains(feature);
     }

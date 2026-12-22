@@ -9,6 +9,12 @@ import net.minecraftforge.fml.common.registry.ForgeRegistries;
 
 import java.util.Set;
 
+/**
+ * A biome tag: {@link DataTags}' members (today's biome ids, from the files and {@link BiomeLocate#tag}) as the
+ * registered biomes that answer to them, by {@link BiomeLocate#id(Biome)} or registry name.
+ *
+ * @since 1.6.0
+ */
 public final class BiomeTag extends Tag<Biome> {
 
     BiomeTag(ResourceLocation id) {

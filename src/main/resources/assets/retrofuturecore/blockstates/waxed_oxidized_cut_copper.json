@@ -2,9 +2,6 @@
  "variants": {
   "normal": {
    "model": "retrofuturecore:modern/oxidized_cut_copper"
-  },
-  "inventory": {
-   "model": "retrofuturecore:modern/oxidized_cut_copper"
   }
  }
 }

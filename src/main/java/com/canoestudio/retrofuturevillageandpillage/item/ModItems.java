@@ -18,6 +18,14 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Items this mod adds that are not the item form of a block.
+ *
+ * <p>Only the four banner patterns so far. Globe is the fifth in 1.14 and is not here: 1.12.2's
+ * {@link BannerPattern} has no globe design to point at, and the only source of one in 1.14 is the
+ * wandering trader - so an item for it would name a pattern that cannot be drawn and could not be
+ * come by in any case. See {@link com.canoestudio.retrofuturevillageandpillage.block.BannerPatterns}.
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureVillageAndPillage.MOD_ID)
 public final class ModItems {
 

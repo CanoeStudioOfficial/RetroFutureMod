@@ -40,6 +40,33 @@ import java.util.Map;
 import java.util.Set;
 import java.util.function.BooleanSupplier;
 
+/**
+ * Blocks more than one backport needs, registered once, here, under {@code retrofuturecore:} names that never change
+ * (docs/SHARED_BLOCKS.md).
+ *
+ * <p>Village &amp; Pillage Backport shipped 1.13's stripped logs and wood, the five woods' trapdoors, buttons and
+ * pressure plates, blue ice and sea pickles first, because 1.14's villages are built from them; Update Aquatic
+ * Backport copied them (and owned the sea pickle from 1.0.0), and Trails &amp; Tales copies the stripped logs for its
+ * hanging signs. Before 1.5.1 each was registered by whichever of them was installed, under that mod's name, so
+ * adding or removing one of those mods renamed every one of these blocks in a world. Now Core registers them, in
+ * every game: they are V&amp;P's and Update Aquatic's classes, unchanged, so the states and metadata are the same and
+ * every older name is a plain rename.
+ *
+ * <h2>Older names</h2>
+ * {@code retrofuturevillageandpillage:}, {@code retrofutureupdateaquatic:} and {@code retrofuturetrailsandtales:} names of these
+ * blocks and their items become Core's as a world loads: Core is their owner in {@link BlockOwnership}, and
+ * {@code ownership.CopyRemapping} renames any family mod's missing copy to its owner's. Core's own decorative copies
+ * of these blocks ({@code supply/}) had the same names and the same metadata, so they simply become the real
+ * blocks.
+ *
+ * <h2>An older backport</h2>
+ * Village &amp; Pillage before 2.8.1 and Update Aquatic before 1.3.1 still register their own. With one of them
+ * installed, Core registers none of that group (so there is never a second stripped oak log), leaves the old owner
+ * in the ownership table, and turns its own names, if a world has them, into that mod's ({@link #missingBlocks}).
+ * The same as the debug stick's move.
+ *
+ * @since 1.5.1
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureCore.MOD_ID)
 public final class SharedBlocks {
 
@@ -47,6 +74,7 @@ public final class SharedBlocks {
     public static final String UPDATE_AQUATIC = "retrofutureupdateaquatic";
     public static final String BUZZY_BEES = "retrofuturebuzzybees";
 
+    /** 1.14's burn time for a wooden button. Trapdoors, plates and logs get 300 from their material. */
     private static final int BUTTON_BURN_TIME = 100;
 
     private static final Map<Wood, BlockStrippedLog> STRIPPED_LOGS = new EnumMap<Wood, BlockStrippedLog>(Wood.class);
@@ -57,12 +85,16 @@ public final class SharedBlocks {
     private static Block blueIce;
     private static Block seaPickle;
 
+    /** Every block registered here, all with an item, in creative-tab order. */
     private static final List<Block> BLOCKS = new ArrayList<Block>();
 
+    /** 1.14's {@code item.axe.strip}, played by {@link AxeStripping}. */
     public static SoundEvent axeStrip;
 
+    /** Whether Core registers the wood blocks and blue ice / the sea pickle in this game; decided in pre-init. */
     private static boolean woodActive = true;
     private static boolean pickleActive = true;
+    /** The older mod Core stepped aside for, per group, or null. */
     @Nullable
     private static String woodLegacy;
     @Nullable
@@ -70,8 +102,10 @@ public final class SharedBlocks {
     @Nullable
     private static String campfireLegacy;
 
+    /** Switches other mods keep for axe stripping ({@link #axeStripping}); any one off turns it off. */
     private static final List<BooleanSupplier> STRIPPING = new ArrayList<BooleanSupplier>();
 
+    /** For the self-test and the log: older names this class pointed back at an older backport's. */
     public static volatile int remapped;
 
     private SharedBlocks() {
@@ -81,6 +115,7 @@ public final class SharedBlocks {
     // Names
     // ------------------------------------------------------------------------------------------
 
+    /** @return the wood group's paths: stripped logs and wood, the five woods' redstone blocks, blue ice */
     public static List<String> woodNames() {
         List<String> out = new ArrayList<String>();
         for (Wood wood : Wood.values()) {
@@ -100,6 +135,7 @@ public final class SharedBlocks {
         return out;
     }
 
+    /** @return every path Core shares, whether or not it registers them in this game */
     public static Set<String> names() {
         Set<String> out = new LinkedHashSet<String>(woodNames());
         out.add("sea_pickle");
@@ -107,6 +143,7 @@ public final class SharedBlocks {
         return out;
     }
 
+    /** @return true if Core registers this path ({@code retrofuturecore:<path>}) in this game */
     public static boolean registers(String path) {
         if ("campfire".equals(path)) {
             return com.canoestudio.retrofuturecore.shared.campfire.CampfireContent.active();
@@ -118,6 +155,10 @@ public final class SharedBlocks {
     // Pre-init: who registers them
     // ------------------------------------------------------------------------------------------
 
+    /**
+     * Decides, from the installed versions, whether Core registers each group, and makes Core their owner in
+     * {@link BlockOwnership}. From pre-init: every backport asks the table from its registry events, later.
+     */
     public static void preInit() {
         boolean vp = Loader.isModLoaded(VILLAGE_AND_PILLAGE);
         boolean ua = Loader.isModLoaded(UPDATE_AQUATIC);
@@ -148,16 +189,16 @@ public final class SharedBlocks {
         // The campfire was V&P's, Buzzy Bees' copy only without it; nothing owned it in Core 1.5.0's table.
         BlockOwnership.reassign(campfireLegacy == null ? RetroFutureCore.MOD_ID : VILLAGE_AND_PILLAGE, "campfire");
         if (woodLegacy != null) {
-            RetroFutureCore.LOGGER.warn("Backport check: {} {} still registers its own stripped logs, wood trapdoors and blue ice;"
-                    + " RetroFutureCore leaves them to it. Update it to use RetroFutureCore's.", woodLegacy, version(woodLegacy));
+            RetroFutureCore.LOGGER.warn("RetroFuture check: {} {} still registers its own stripped logs, wood trapdoors and blue ice;"
+                    + " Backport Core leaves them to it. Update it to use Backport Core's.", woodLegacy, version(woodLegacy));
         }
         if (campfireLegacy != null) {
-            RetroFutureCore.LOGGER.warn("Backport check: {} {} still registers its own campfire; RetroFutureCore leaves it to it."
-                    + " Update it to use RetroFutureCore's.", campfireLegacy, version(campfireLegacy));
+            RetroFutureCore.LOGGER.warn("RetroFuture check: {} {} still registers its own campfire; Backport Core leaves it to it."
+                    + " Update it to use Backport Core's.", campfireLegacy, version(campfireLegacy));
         }
         if (pickleLegacy != null) {
-            RetroFutureCore.LOGGER.warn("Backport check: {} {} still registers its own sea pickle; RetroFutureCore leaves it to it."
-                    + " Update it to use RetroFutureCore's.", pickleLegacy, version(pickleLegacy));
+            RetroFutureCore.LOGGER.warn("RetroFuture check: {} {} still registers its own sea pickle; Backport Core leaves it to it."
+                    + " Update it to use Backport Core's.", pickleLegacy, version(pickleLegacy));
         }
     }
 
@@ -171,6 +212,10 @@ public final class SharedBlocks {
         return mod == null ? "?" : mod.getVersion();
     }
 
+    /**
+     * For a mod with its own axe-stripping switch: Core strips logs unless one of these says no. Call from
+     * pre-init; read at every click, so a config change applies at once.
+     */
     public static synchronized void axeStripping(BooleanSupplier enabled) {
         STRIPPING.add(enabled);
     }
@@ -188,16 +233,19 @@ public final class SharedBlocks {
     // Lookups
     // ------------------------------------------------------------------------------------------
 
+    /** @return the stripped log of a wood, or null when an older backport registers them instead */
     @Nullable
     public static BlockStrippedLog strippedLog(Wood wood) {
         return STRIPPED_LOGS.get(wood);
     }
 
+    /** @return the stripped wood (bark on every side, stripped) of a wood, or null as {@link #strippedLog} */
     @Nullable
     public static BlockStrippedLog strippedWood(Wood wood) {
         return STRIPPED_WOOD.get(wood);
     }
 
+    /** @return the wood's trapdoor, or null for oak (vanilla's) or as {@link #strippedLog} */
     @Nullable
     public static Block trapdoor(Wood wood) {
         return TRAPDOORS.get(wood);
@@ -218,11 +266,13 @@ public final class SharedBlocks {
         return blueIce;
     }
 
+    /** @return the sea pickle, or null before the block registry event or when an older Update Aquatic has it */
     @Nullable
     public static Block seaPickle() {
         return seaPickle;
     }
 
+    /** @return every block registered here, each with an item */
     public static List<Block> blocks() {
         return Collections.unmodifiableList(BLOCKS);
     }
@@ -310,6 +360,7 @@ public final class SharedBlocks {
         event.getRegistry().register(axeStrip);
     }
 
+    /** 1.14's 100-tick wooden button. Vanilla only knows its own oak button by name. */
     @SubscribeEvent
     public static void fuel(FurnaceFuelBurnTimeEvent event) {
         if (!woodActive || event.getItemStack().isEmpty()) {
@@ -325,6 +376,11 @@ public final class SharedBlocks {
     // Older names
     // ------------------------------------------------------------------------------------------
 
+    /**
+     * Core's name for a block of a group an older backport registers in this game (a world saved with Core's, opened
+     * with an older V&amp;P or Update Aquatic): that mod's block. The other way round, older names to Core's, is
+     * {@code ownership.CopyRemapping}'s.
+     */
     @SubscribeEvent
     public static void missingBlocks(RegistryEvent.MissingMappings<Block> event) {
         for (RegistryEvent.MissingMappings.Mapping<Block> m : event.getAllMappings()) {
@@ -349,6 +405,11 @@ public final class SharedBlocks {
         }
     }
 
+    /**
+     * Sound events are saved in a world too: V&amp;P's and Update Aquatic's {@code item.axe.strip}, V&amp;P's and Buzzy Bees'
+     * {@code block.campfire.crackle}, become Core's; beside an older backport that still has the campfire, Core's crackle
+     * becomes its.
+     */
     @SubscribeEvent
     public static void missingSounds(RegistryEvent.MissingMappings<SoundEvent> event) {
         for (RegistryEvent.MissingMappings.Mapping<SoundEvent> m : event.getAllMappings()) {
@@ -392,6 +453,10 @@ public final class SharedBlocks {
     // Recipes
     // ------------------------------------------------------------------------------------------
 
+    /**
+     * The crafting recipes, smelting, and 1.14's three vanilla recipe changes. Normal priority, so it runs before
+     * {@code DuplicateBlocks}' lowest-priority pass that removes recipes for hidden duplicates.
+     */
     @SubscribeEvent
     public static void registerRecipes(RegistryEvent.Register<IRecipe> event) {
         IForgeRegistry<IRecipe> registry = event.getRegistry();
@@ -447,6 +512,13 @@ public final class SharedBlocks {
         registry.register(recipe);
     }
 
+    /**
+     * 1.12.2 makes its one trapdoor, button and pressure plate from any planks, so six spruce planks would match
+     * vanilla's trapdoor recipe first and the spruce trapdoor could never be crafted. As 1.14 did, vanilla's three
+     * are narrowed to oak planks: in place (a shaped recipe's ingredients are a mutable list), so each keeps its name
+     * and its recipe-book unlock. A recipe another mod replaced with something that is not a plain shaped recipe is
+     * left alone and named in the log.
+     */
     private static void narrowToOak(IForgeRegistry<IRecipe> registry) {
         List<String> changed = new ArrayList<String>();
         ItemStack oak = new ItemStack(Blocks.PLANKS, 1, Wood.OAK.planksMeta());

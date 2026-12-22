@@ -17,11 +17,13 @@ import net.minecraftforge.fml.relauncher.Side;
 
 import java.lang.reflect.Field;
 
+/** The client side of the "Other Changes" page: what {@code height.asm.ChangesTransformer}'s client patches call. */
 @Mod.EventBusSubscriber(modid = RetroFutureLushCave.MOD_ID, value = Side.CLIENT)
 public final class ChangesClientHooks {
 
     private static final Field NAME_FIELD = ObfuscationReflectionHelper.findField(GuiRepair.class, "field_147091_w");
 
+    /** The local player's last move: what it meant to do (strafe, forward, yaw) and where it went. */
     private static float lastStrafe;
     private static float lastForward;
     private static float lastYaw;
@@ -34,6 +36,7 @@ public final class ChangesClientHooks {
     // ------------------------------------------------------------------------------------------
     // Absorption hearts (1.17): ChangesHooks.absorptionU.
 
+    /** @param u the texture x Forge's renderHealth computed for an absorption heart (full or half) */
     public static int absorptionU(int u) {
         return ModConfig.changes.absorptionHearts ? ChangesHooks.absorptionU(u) : u;
     }
@@ -42,6 +45,7 @@ public final class ChangesClientHooks {
     // Sprinting (1.18): a horizontal collision stops sprinting only when it is not minor, that is when the way the
     // player went is more than 8 degrees off the way it meant to go (LocalPlayer.aiStep / isHorizontalCollisionMinor).
 
+    /** Replaces {@code collidedHorizontally} in EntityPlayerSP's sprint test. */
     public static boolean sprintBlocked(EntityPlayerSP player) {
         if (!player.collidedHorizontally) {
             return false;
@@ -67,6 +71,7 @@ public final class ChangesClientHooks {
 
     // ------------------------------------------------------------------------------------------
 
+    /** Anvil names of 50 characters (1.17): the text field (the server's limit is patched). */
     @SubscribeEvent
     public static void initGui(GuiScreenEvent.InitGuiEvent.Post event) {
         if (event.getGui() instanceof GuiRepair) {

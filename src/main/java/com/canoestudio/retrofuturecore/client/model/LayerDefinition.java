@@ -3,6 +3,7 @@ package com.canoestudio.retrofuturecore.client.model;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
+/** 26.3's {@code LayerDefinition}: a mesh with its texture size. */
 @SideOnly(Side.CLIENT)
 public final class LayerDefinition {
 

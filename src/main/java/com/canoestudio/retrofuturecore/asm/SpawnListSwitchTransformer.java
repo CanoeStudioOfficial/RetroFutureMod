@@ -11,6 +11,16 @@ import org.objectweb.asm.tree.MethodNode;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Patch P36 (docs/PATCHES.md): {@code Biome.getSpawnableList} survives a creature type added after its switch first ran.
+ *
+ * <p>The method switches on its {@code EnumCreatureType}: {@code Biome$1.$SwitchMap[type.ordinal()]}, a table javac
+ * sizes to the enum's values when the switch first runs. A type that {@code EnumHelper.addCreatureType} adds later has
+ * an ordinal past the table's end, and the lookup throws {@code ArrayIndexOutOfBoundsException} instead of taking the
+ * default branch (Forge's {@code modSpawnableLists}). Which mod adds its type when, and which mod first runs the switch,
+ * changes from pack to pack, so the lookup itself changes: each {@code IALOAD} of such a table becomes
+ * {@code SpawnListHooks.switchIndex(table, ordinal)}, the entry, or 0 (the default branch) past the end.
+ */
 public final class SpawnListSwitchTransformer implements IClassTransformer {
 
     static final String PATCH = "P36";
@@ -43,6 +53,7 @@ public final class SpawnListSwitchTransformer implements IClassTransformer {
         return Asm.write(node);
     }
 
+    /** Every {@code GETSTATIC <int[]>; ...; EnumCreatureType.ordinal(); IALOAD}: the switch's table lookup. */
     static List<AbstractInsnNode> switchLoads(MethodNode method) {
         List<AbstractInsnNode> found = new ArrayList<AbstractInsnNode>();
         for (AbstractInsnNode insn = method.instructions.getFirst(); insn != null; insn = insn.getNext()) {
@@ -63,6 +74,7 @@ public final class SpawnListSwitchTransformer implements IClassTransformer {
         return found;
     }
 
+    /** The real instruction before this one, skipping labels, line numbers and frames. */
     private static AbstractInsnNode previous(AbstractInsnNode insn) {
         AbstractInsnNode p = insn == null ? null : insn.getPrevious();
         while (p != null && p.getOpcode() < 0) {

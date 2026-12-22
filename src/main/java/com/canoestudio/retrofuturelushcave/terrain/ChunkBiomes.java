@@ -22,6 +22,20 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
+/**
+ * 1.18's biomes in three dimensions, for a world with 1.18 terrain: lush caves and dripstone caves lie under other
+ * biomes, and 1.12 keeps one biome per column. Each loaded chunk's stored biomes (1.18's 4x4x4 quarts, y -64 to 319)
+ * are kept here: from the pipeline for a chunk just generated, from the noise for one loaded from disk (they are a
+ * pure function of the seed and the position). {@link #biome} is 1.18's {@code BiomeManager.getBiome} over them, the
+ * biome 1.18's mob spawner reads at a spawn position.
+ *
+ * <p>{@link #spawns} gives the spawn list for a position: 1.18's lists for the two cave biomes (no animals; bats;
+ * glow squid; the common monsters, drowned in dripstone caves; tropical fish where a mod adds a water ambient group),
+ * resolved against the mobs installed, unless a mod registers a 1.12 biome under the cave biome's 1.18 name (then
+ * its lists); any other biome's 1.12 lists.
+ *
+ * <p>Server thread.
+ */
 final class ChunkBiomes implements BiomeZoom.Quarts {
 
     private final World world;
@@ -31,6 +45,7 @@ final class ChunkBiomes implements BiomeZoom.Quarts {
     private final Map<Long, byte[]> chunks = new HashMap<>();
     private long lastKey = Long.MIN_VALUE;
     private byte[] last;
+    /** Per cave biome (0 dripstone, 1 lush), its spawn lists by group; built on first use. */
     private List<Map<EnumCreatureType, List<Biome.SpawnListEntry>>> caves;
 
     ChunkBiomes(World world, ModernTerrain terrain) {
@@ -40,15 +55,22 @@ final class ChunkBiomes implements BiomeZoom.Quarts {
         this.zoom = new BiomeZoom(terrain.noise.seed, this);
     }
 
+    /**
+     * A chunk's map key. The packed position is multiplied by an odd constant (a bijection, so two chunks never share
+     * a key): the packed long's own hash is {@code cx ^ cz}, which every chunk on a diagonal shares, and the map's
+     * buckets turned into trees that every biome lookup searched.
+     */
     private static long key(int cx, int cz) {
         return ((long) cx << 32 | (cz & 0xFFFFFFFFL)) * 0x9E3779B97F4A7C15L;
     }
 
+    /** A generated chunk's stored biomes (BiomeSource.fillChunk's layout); the array is kept. */
     synchronized void put(int cx, int cz, byte[] quarts) {
         chunks.put(key(cx, cz), quarts);
         lastKey = Long.MIN_VALUE;
     }
 
+    /** The stored biomes kept for a chunk (not computed), or null. */
     synchronized byte[] kept(int cx, int cz) {
         return chunks.get(key(cx, cz));
     }
@@ -58,6 +80,10 @@ final class ChunkBiomes implements BiomeZoom.Quarts {
         lastKey = Long.MIN_VALUE;
     }
 
+    /**
+     * A loaded chunk's stored biomes (BiomeSource.fillChunk's layout; the kept array, not to be written), or null for
+     * a chunk not loaded.
+     */
     synchronized byte[] quarts(int cx, int cz) {
         long k = key(cx, cz);
         byte[] q = chunks.get(k);
@@ -101,10 +127,12 @@ final class ChunkBiomes implements BiomeZoom.Quarts {
         return q[((qx & 3) * 4 + (qz & 3)) * BiomeSource.QUARTS_Y + y];
     }
 
+    /** 1.18's biome id at a block (the zoomed biome, as its mob spawner and F3 screen read it). */
     synchronized int biome(int x, int y, int z) {
         return zoom.biome(x, y, z);
     }
 
+    /** The spawn list for a group at a block: its 1.18 biome's (see the class comment). */
     synchronized List<Biome.SpawnListEntry> spawns(EnumCreatureType type, int x, int y, int z) {
         int b = zoom.biome(x, y, z);
         if (b == Biomes.DEEP_DARK && !map.registered(b)) {
@@ -125,6 +153,11 @@ final class ChunkBiomes implements BiomeZoom.Quarts {
 
     // ---- 1.18.2's spawn settings of the cave biomes
 
+    /**
+     * OverworldBiomes.lushCaves / dripstoneCaves: BiomeDefaultFeatures.commonSpawns (caveSpawns and monsters(95, 5,
+     * 100)), lush caves' axolotls and tropical fish, dripstone caves' drowned. Axolotls have their own spawner here
+     * ({@code axolotl.AxolotlSpawning}, which asks this mod's lush caves), so they are not in a list.
+     */
     private static Map<EnumCreatureType, List<Biome.SpawnListEntry>> caveLists(boolean lush) {
         Map<EnumCreatureType, List<Biome.SpawnListEntry>> m = new EnumMap<>(EnumCreatureType.class);
         for (EnumCreatureType t : EnumCreatureType.values()) {
@@ -158,6 +191,7 @@ final class ChunkBiomes implements BiomeZoom.Quarts {
         }
     }
 
+    /** 1.18's MobCategory as a 1.12 group: vanilla's four, or one a mod added under the 1.18 name (any prefix). */
     private static EnumCreatureType group(String category) {
         String upper = category.toUpperCase(Locale.ROOT);
         for (EnumCreatureType t : EnumCreatureType.values()) {
@@ -173,6 +207,7 @@ final class ChunkBiomes implements BiomeZoom.Quarts {
         return null;
     }
 
+    /** A living mob registered under the 1.18 name: vanilla's first, then any mod's (the first by id). */
     @SuppressWarnings("unchecked")
     private static Class<? extends EntityLiving> mob(String name) {
         Class<? extends Entity> best = null;

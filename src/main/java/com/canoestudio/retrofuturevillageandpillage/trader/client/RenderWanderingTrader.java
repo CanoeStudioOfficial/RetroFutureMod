@@ -16,6 +16,10 @@ import net.minecraft.util.ResourceLocation;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
+/**
+ * 1.14's {@code WanderingTraderRenderer}: the villager model with its hat boxes, 1.14's trader
+ * texture, villager scale, and whatever it is drinking held up in front of its folded arms.
+ */
 @SideOnly(Side.CLIENT)
 public final class RenderWanderingTrader extends RenderLiving<EntityWanderingTrader> {
 
@@ -32,11 +36,17 @@ public final class RenderWanderingTrader extends RenderLiving<EntityWanderingTra
         return TEXTURE;
     }
 
+    /** Villagers and the trader are drawn at fifteen sixteenths. */
     @Override
     protected void preRenderCallback(EntityWanderingTrader entity, float partialTicks) {
         GlStateManager.scale(0.9375F, 0.9375F, 0.9375F);
     }
 
+    /**
+     * 1.14's {@code CrossedArmsItemLayer}: the held item forward of the arms, drawn as an item lying
+     * on the ground is, which gives it its size and angle. The trader only ever holds the potion or
+     * the milk it is drinking.
+     */
     private static final class HeldItem implements LayerRenderer<EntityWanderingTrader> {
 
         @Override

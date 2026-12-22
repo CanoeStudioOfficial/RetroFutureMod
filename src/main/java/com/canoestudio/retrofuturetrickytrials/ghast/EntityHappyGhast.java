@@ -41,6 +41,23 @@ import javax.annotation.Nullable;
 import java.lang.reflect.Field;
 import java.util.List;
 
+/**
+ * The happy ghast and its baby, the ghastling (1.21.6; 1.21.11's {@code HappyGhast}), one entity as in vanilla:
+ * 20 health, flying speed 0.05, 4 x 4 (the ghastling 0.2375 of that), no fall damage, no breeding.
+ *
+ * <ul>
+ * <li><b>Ghastling</b>: grows up in 20 minutes like any baby animal, faster with snowballs (each takes off 10% of
+ * what is left); breathes underwater; flies with a flying move control and path navigation
+ * ({@link GhastAi.Baby}).</li>
+ * <li><b>Adult</b>: floats around like a ghast (random spots within 16 blocks, kept near home: 64 blocks, or 32 when
+ * harnessed), never near blocks ({@link GhastAi.MoveHelper}); tempted by snowballs and, without a harness, by
+ * harnesses; heals 1 every 30 seconds, every second in rain or snow or in the clouds.</li>
+ * <li><b>Harness</b>: put on by hand or dispenser, taken off with shears while no one rides; with one, up to four
+ * players ride ({@link #updatePassenger}), the first steering: forward and back by the look (back at half speed),
+ * strafing, jump to climb. A player standing on top stops it (the "still timeout", 10 ticks after they leave),
+ * and then it is solid to stand on.</li>
+ * </ul>
+ */
 public class EntityHappyGhast extends EntityAnimal {
 
     public static final ResourceLocation LOOT = Content.id("entities/happy_ghast");
@@ -49,7 +66,9 @@ public class EntityHappyGhast extends EntityAnimal {
     public static final float WIDTH = 4.0F;
     public static final float EYES = 2.6F;
     public static final int MAX_PASSENGERS = 4;
+    /** 1.21's passenger attachments, front, left, back, right, turned with the body. */
     static final double[][] SEATS = {{0.0D, 4.0D, 1.7D}, {-1.7D, 4.0D, 0.0D}, {0.0D, 4.0D, -1.7D}, {1.7D, 4.0D, 0.0D}};
+    /** A player sits 0.6 below the attachment point (1.21's player vehicle attachment). */
     static final double PLAYER_SEAT_DROP = 0.6D;
     public static final int FAST_HEALING_TICKS = 20;
     public static final int SLOW_HEALING_TICKS = 600;
@@ -57,6 +76,7 @@ public class EntityHappyGhast extends EntityAnimal {
     public static final int LARGE_RESTRICTION_RADIUS = 64;
     private static final int STILL_TIMEOUT_ON_LOAD_GRACE_PERIOD = 60;
     private static final int MAX_STILL_TIMEOUT = 10;
+    /** 1.12.2's overworld clouds are drawn at y 128; 1.21 counts the 4 blocks above that height as "in the clouds". */
     static final double CLOUD_HEIGHT = 128.0D;
     static final double TEMPT_RANGE = 16.0D;
 
@@ -68,7 +88,9 @@ public class EntityHappyGhast extends EntityAnimal {
 
     private int leashHolderTime;
     private int serverStillTimeout;
+    /** The child state the controls were last set up for, so they change only when it does. */
     private Boolean setUpAsChild;
+    /** On a client, the local player who just got off, to be put on top until the server's teleport arrives. */
     private Entity dismounted;
 
     public EntityHappyGhast(World world) {
@@ -121,6 +143,7 @@ public class EntityHappyGhast extends EntityAnimal {
         return this.isChild() ? EYES * BABY_SCALE : EYES;
     }
 
+    /** 1.21's {@code adultGhastSetup}: the ghast's move and look controls and its goals. */
     private void adultSetup() {
         this.moveHelper = new GhastAi.MoveHelper(this);
         setLookHelper(new GhastAi.LookHelper(this));
@@ -128,6 +151,7 @@ public class EntityHappyGhast extends EntityAnimal {
         GhastAi.adultGoals(this);
     }
 
+    /** 1.21's {@code babyGhastSetup}: a flying move control, a flying navigation and the baby's behaviors. */
     private void babySetup() {
         this.moveHelper = new GhastAi.BabyMoveHelper(this);
         setLookHelper(new net.minecraft.entity.ai.EntityLookHelper(this));
@@ -139,6 +163,7 @@ public class EntityHappyGhast extends EntityAnimal {
         GhastAi.babyGoals(this);
     }
 
+    /** 1.12.2's look helper is private, set as the creaking's is. */
     private void setLookHelper(net.minecraft.entity.ai.EntityLookHelper helper) {
         net.minecraftforge.fml.common.ObfuscationReflectionHelper.setPrivateValue(EntityLiving.class, this, helper, "field_70749_g");
     }
@@ -165,6 +190,7 @@ public class EntityHappyGhast extends EntityAnimal {
         return !this.getHarness().isEmpty();
     }
 
+    /** Puts a harness on (or takes it off with an empty stack), with the harness's equip sound. */
     public void setHarness(ItemStack stack) {
         boolean had = this.isWearingHarness();
         this.dataManager.set(BODY, stack.copy());
@@ -178,6 +204,7 @@ public class EntityHappyGhast extends EntityAnimal {
         }
     }
 
+    /** 1.21's {@code canUseSlot(BODY)}: an adult that is alive. */
     public boolean canWearHarness() {
         return this.isEntityAlive() && !this.isChild();
     }
@@ -191,6 +218,10 @@ public class EntityHappyGhast extends EntityAnimal {
         }
     }
 
+    /**
+     * Shears take the harness off, dropped at the middle of the four seats (4 above the feet), with the harness's
+     * unequip sound; not while anyone rides, nor while sneaking (1.21.6's {@code attemptToShearEquipment}).
+     */
     boolean shear(EntityPlayer player, EnumHand hand, ItemStack shears) {
         if (!this.isWearingHarness() || this.isBeingRidden() || player.isSneaking()) {
             return false;
@@ -305,21 +336,31 @@ public class EntityHappyGhast extends EntityAnimal {
         }
     }
 
+    /** 1.21's dismount location: the middle of the ghast's top. */
     public Vec3d dismountLocation() {
         return new Vec3d(this.posX, this.getEntityBoundingBox().maxY, this.posZ);
     }
 
+    /**
+     * 1.12.2's {@code EntityLivingBase.dismountEntity} looks for ground around the rider in this direction; with none it
+     * puts the rider at the vehicle's x and z on its top ({@code minY + height}), which is 1.21's dismount location.
+     */
     @Nullable
     @Override
     public net.minecraft.util.EnumFacing getAdjustedHorizontalFacing() {
         return null;
     }
 
+    /**
+     * 1.12.2's {@code EntityLiving.canPassengerSteer} also asks this: with a controlling player (harness on, not on
+     * its still timeout) the rider's client flies it and the server follows its vehicle-move packets.
+     */
     @Override
     public boolean canBeSteered() {
         return this.controllingPlayer() != null;
     }
 
+    /** The first passenger steers when it is a player, the ghast wears a harness and is not on its still timeout. */
     @Nullable
     @Override
     public Entity getControllingPassenger() {
@@ -345,6 +386,7 @@ public class EntityHappyGhast extends EntityAnimal {
         passenger.setPosition(this.posX + seat.x, this.posY + seat.y - drop, this.posZ + seat.z);
     }
 
+    /** @return seat {@code index}'s offset from the ghast's feet, turned with its body (1.21's attachment points) */
     public Vec3d seat(int index) {
         double[] s = SEATS[index];
         float scale = this.isChild() ? BABY_SCALE : 1.0F;
@@ -362,6 +404,7 @@ public class EntityHappyGhast extends EntityAnimal {
         return this.height;
     }
 
+    /** 1.21's riding offset when the ghast itself rides something. */
     @Override
     public double getYOffset() {
         return -0.5D;
@@ -392,8 +435,14 @@ public class EntityHappyGhast extends EntityAnimal {
         return this.staysStill() || this.serverStillTimeout > 0;
     }
 
+    /**
+     * 1.21 reaches 1.0E-5 below the top: its server sends exact positions while the ghast is still. 1.12.2's player
+     * stands on the client's copy of the ghast, which trails the server's by the tracker's interpolation and rounding,
+     * so a rising ghast would never see the player on it; this reaches half a block below the top instead.
+     */
     static final double STANDING_TOLERANCE = 0.5D;
 
+    /** A player (not riding a happy ghast) standing on top or just above, within a block of its sides. */
     boolean scanPlayerAboveGhast() {
         AxisAlignedBB box = this.getEntityBoundingBox();
         AxisAlignedBB above = new AxisAlignedBB(box.minX - 1.0D, box.maxY - STANDING_TOLERANCE, box.minZ - 1.0D, box.maxX + 1.0D,
@@ -410,6 +459,14 @@ public class EntityHappyGhast extends EntityAnimal {
         return false;
     }
 
+    /**
+     * A player whose feet are within {@link #STANDING_TOLERANCE} below the top of a stopped adult is put on the top. The
+     * player's own side runs this (the client for a real player): 1.12.2's copy of the ghast catches up with the
+     * server's stopping point over a few ticks and can rise into a player standing on it, and 1.12.2's collision ignores a
+     * box the player is already inside, so the player would sink through. 1.21's exact positions do not need this.
+     *
+     * @return whether the player was lifted
+     */
     public static boolean liftOntoTop(EntityPlayer player) {
         if (player.isRiding() || player.isSpectator() || player.capabilities.isFlying || player.motionY > 0.0D || player.noClip) {
             return false;
@@ -432,6 +489,7 @@ public class EntityHappyGhast extends EntityAnimal {
         return false;
     }
 
+    /** 1.21's {@code stopInPlace}. */
     void stopInPlace() {
         this.getNavigator().clearPath();
         this.moveStrafing = 0.0F;
@@ -443,6 +501,10 @@ public class EntityHappyGhast extends EntityAnimal {
         this.motionZ = 0.0D;
     }
 
+    /**
+     * Solid like a boat while it stays still; on a client also to a player at or above its top (so one can land on
+     * it); never as a ghastling or dead (1.21's {@code canBeCollidedWith}).
+     */
     @Nullable
     @Override
     public AxisAlignedBB getCollisionBoundingBox() {
@@ -463,6 +525,7 @@ public class EntityHappyGhast extends EntityAnimal {
         return null;
     }
 
+    /** A ridden ghast bumps into other ghasts that have riders (1.21: {@code isVehicle() && other instanceof HappyGhast}). */
     @Nullable
     @Override
     public AxisAlignedBB getCollisionBox(Entity other) {
@@ -508,6 +571,10 @@ public class EntityHappyGhast extends EntityAnimal {
         }
     }
 
+    /**
+     * 1.21.6's quad leash: a horse (not a llama) leashed to this ghast makes it a leash holder, which shows the ropes
+     * on its harness. 1.12.2 draws one lead from the holder's center.
+     */
     private boolean holdsQuadLeash() {
         List<EntityLiving> near = this.world.getEntitiesWithinAABB(EntityLiving.class, this.getEntityBoundingBox().grow(16.0D),
                 e -> e != null && e.getLeashed() && e.getLeashHolder() == this && e instanceof AbstractHorse && !(e instanceof EntityLlama));
@@ -524,6 +591,10 @@ public class EntityHappyGhast extends EntityAnimal {
         super.updateAITasks();
     }
 
+    /**
+     * 1.21's {@code Mob.updateControlFlags} switches off goals that move, look or jump while a player steers; every goal
+     * of the happy ghast is one, so its goals stand down (1.12.2's control flags only hold while another goal runs).
+     */
     public boolean isPlayerControlled() {
         return this.controllingPlayer() != null;
     }
@@ -538,6 +609,7 @@ public class EntityHappyGhast extends EntityAnimal {
         return !this.isChild() && !this.isWearingHarness() ? LARGE_RESTRICTION_RADIUS : SMALL_RESTRICTION_RADIUS;
     }
 
+    /** 1.21's {@code checkRestriction}: home is where it is, moved when it strays 16 past the radius. */
     void checkRestriction() {
         if (!this.getLeashed() && !this.isBeingRidden()) {
             int radius = this.restrictionRadius();
@@ -549,6 +621,7 @@ public class EntityHappyGhast extends EntityAnimal {
         }
     }
 
+    /** 1 health every 600 ticks, every 20 in rain or snow or in the clouds. */
     void continuousHeal() {
         if (!this.world.isRemote && this.isEntityAlive() && this.deathTime == 0 && this.getMaxHealth() != this.getHealth()) {
             boolean wet = this.isInClouds() || precipitationAt(this.world, new BlockPos(this));
@@ -558,6 +631,7 @@ public class EntityHappyGhast extends EntityAnimal {
         }
     }
 
+    /** 1.21's {@code precipitationAt(pos) != NONE}: raining, open to the sky, and rain or snow falling there. */
     static boolean precipitationAt(World world, BlockPos pos) {
         if (!world.isRaining() || !world.canSeeSky(pos) || world.getPrecipitationHeight(pos).getY() > pos.getY()) {
             return false;
@@ -566,6 +640,7 @@ public class EntityHappyGhast extends EntityAnimal {
         return biome.canRain() || biome.getEnableSnow();
     }
 
+    /** In the overworld's cloud layer (1.21: between the cloud height and 4 above it). */
     public boolean isInClouds() {
         if (!this.world.provider.isSurfaceWorld()) {
             return false;
@@ -627,11 +702,16 @@ public class EntityHappyGhast extends EntityAnimal {
         }
     }
 
+    /** One tick of flight under a rider: 1.21's {@code getRiddenInput} and {@code travel}. */
     public void flyRidden(EntityPlayer rider) {
         Vec3d input = riddenInput(rider.moveStrafing, rider.moveForward, rider.rotationPitch, isJumping(rider), this.flyingSpeed());
         this.travelFlying((float) input.x, (float) input.y, (float) input.z);
     }
 
+    /**
+     * 1.21's {@code getRiddenInput}: strafe as pressed; forward goes where the rider looks (back at half speed,
+     * mirrored), jump adds 0.5 up; all scaled by 3.9 times the flying speed.
+     */
     public static Vec3d riddenInput(float strafe, float forward, float pitch, boolean jumping, double flyingSpeed) {
         float up = 0.0F;
         float ahead = 0.0F;
@@ -652,6 +732,7 @@ public class EntityHappyGhast extends EntityAnimal {
         return new Vec3d(strafe * s, up * s, ahead * s);
     }
 
+    /** 1.21's {@code tickRidden}: turns 8% of the way to the rider's yaw each tick and takes half their pitch. */
     void tickRidden(EntityPlayer rider) {
         float yaw = this.rotationYaw;
         yaw += MathHelper.wrapDegrees(rider.rotationYaw - yaw) * 0.08F;
@@ -672,6 +753,7 @@ public class EntityHappyGhast extends EntityAnimal {
         return this.getEntityAttribute(SharedMonsterAttributes.FLYING_SPEED).getAttributeValue();
     }
 
+    /** 1.21's {@code travelFlying} with the happy ghast's speed (flying speed x 5/3) in water, lava and air alike. */
     void travelFlying(float strafe, float vertical, float forward) {
         float speed = (float) this.flyingSpeed() * 5.0F / 3.0F;
         double friction;

@@ -16,6 +16,20 @@ import net.minecraft.world.World;
 
 import javax.annotation.Nullable;
 
+/**
+ * {@code retrofuturecore:boat}: a boat (or raft) of any {@link BoatWood}, for the woods vanilla's boat cannot be.
+ * Everything a boat does - paddling, floating, ice, carrying, breaking - is vanilla's {@link EntityBoat}; this adds
+ * the wood and what it changes.
+ *
+ * <ul>
+ *   <li>The wood is synced to clients and saved as {@code Wood}, its id. The saved id is kept as read, so a boat of a
+ *       wood whose mod is gone is an oak boat until that mod is back. A bare name (the backports' boats before Core
+ *       1.4.4 saved {@code "cherry"}) becomes the registered wood's id.</li>
+ *   <li>It drops its wood's item when broken and is picked as it; a crash drops the wood's own planks (vanilla's six
+ *       woods also carry vanilla's type, so vanilla's own crash code is right for them).</li>
+ *   <li>A raft seats its rider higher (1.20: 0.25 instead of -0.1).</li>
+ * </ul>
+ */
 public class EntityWoodBoat extends EntityBoat {
 
     private static final DataParameter<String> WOOD = EntityDataManager.createKey(EntityWoodBoat.class, DataSerializers.STRING);
@@ -39,6 +53,7 @@ public class EntityWoodBoat extends EntityBoat {
         return BoatWood.get(this.dataManager.get(WOOD));
     }
 
+    /** @return the wood's id as saved, even when that wood is not in this game */
     public String getWoodId() {
         return this.dataManager.get(WOOD);
     }
@@ -64,6 +79,7 @@ public class EntityWoodBoat extends EntityBoat {
         return getWood().raft ? 0.25D : super.getMountedYOffset();
     }
 
+    /** A crash drops vanilla's planks of the vanilla type; a new wood drops its own instead. */
     @Override
     @Nullable
     public EntityItem entityDropItem(ItemStack stack, float offsetY) {

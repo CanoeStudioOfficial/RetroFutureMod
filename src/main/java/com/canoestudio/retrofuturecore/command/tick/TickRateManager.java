@@ -3,6 +3,11 @@ package com.canoestudio.retrofuturecore.command.tick;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.EntityPlayer;
 
+/**
+ * 1.20.3's {@code TickRateManager}, as 26.3 has it: the target tick rate, whether the game is frozen and how many
+ * frozen ticks a step still runs. The server's copy ({@link ServerTickRateManager}) decides; the client's copy
+ * ({@link Ticks#client()}) follows the server's packets ({@code TickNetwork}).
+ */
 public class TickRateManager {
 
     public static final float MIN_TICKRATE = 1.0F;
@@ -56,6 +61,7 @@ public class TickRateManager {
         return isFrozen;
     }
 
+    /** Once at the start of every game tick (server tick, or unpaused client tick). */
     public void tick() {
         runGameElements = !isFrozen || frozenTicksToRun > 0;
         if (frozenTicksToRun > 0) {
@@ -63,10 +69,12 @@ public class TickRateManager {
         }
     }
 
+    /** Players and whatever carries a player keep ticking while the game is frozen. */
     public boolean isEntityFrozen(Entity entity) {
         return !runsNormally() && !(entity instanceof EntityPlayer) && !hasPlayerPassenger(entity);
     }
 
+    /** {@code Entity.countPlayerPassengers() > 0}: any player among the recursive passengers. */
     static boolean hasPlayerPassenger(Entity entity) {
         if (!entity.isBeingRidden()) {
             return false;
@@ -79,6 +87,7 @@ public class TickRateManager {
         return false;
     }
 
+    /** Back to a new world's state (20 per second, running). */
     public void reset() {
         setTickRate(20.0F);
         frozenTicksToRun = 0;

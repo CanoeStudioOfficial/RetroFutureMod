@@ -21,8 +21,13 @@ import net.minecraftforge.event.furnace.FurnaceFuelBurnTimeEvent;
 import net.minecraftforge.fml.common.eventhandler.Event;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 
+/**
+ * What the lush blocks need from vanilla things: the hoe on rooted dirt, azaleas into flower pots, projectiles
+ * on big dripleaves, and azaleas as furnace fuel. Registered only when the stream is on.
+ */
 public final class LushEvents {
 
+    /** A hoe on rooted dirt: dirt, and the roots come out as hanging roots. */
     @SubscribeEvent
     public void hoe(UseHoeEvent event) {
         World world = event.getWorld();
@@ -38,6 +43,7 @@ public final class LushEvents {
         event.setResult(Event.Result.ALLOW);
     }
 
+    /** An azalea used on an empty flower pot. */
     @SubscribeEvent
     public void pot(PlayerInteractEvent.RightClickBlock event) {
         ItemStack held = event.getItemStack();
@@ -63,6 +69,7 @@ public final class LushEvents {
         event.setCancellationResult(EnumActionResult.SUCCESS);
     }
 
+    /** A projectile that hits a big dripleaf tilts it all the way. */
     @SubscribeEvent
     public void projectile(ProjectileImpactEvent event) {
         RayTraceResult hit = event.getRayTraceResult();
@@ -78,6 +85,7 @@ public final class LushEvents {
         }
     }
 
+    /** Azaleas smelt half an item. */
     @SubscribeEvent
     public void fuel(FurnaceFuelBurnTimeEvent event) {
         Item item = event.getItemStack().getItem();

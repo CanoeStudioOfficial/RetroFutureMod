@@ -12,6 +12,17 @@ import net.minecraft.client.renderer.tileentity.TileEntitySpecialRenderer;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.math.MathHelper;
 
+/**
+ * The conduit's look: 1.14.4's {@code ConduitTileEntityRenderer}, with 1.18's textures.
+ *
+ * <ul>
+ *   <li>Inactive: the closed shell, a 6x6x6 cube.</li>
+ *   <li>Active: the cage (8x8x8) bobbing and turning, the wind round it - one of 22 frames, every 3 ticks,
+ *       in one of three orientations, a new one every 66 ticks - and the eye facing the camera, open with
+ *       a full frame.</li>
+ * </ul>
+ * 1.18 keeps the wind's frames in one 64x704 strip, the same layout 1.14 cut from a 64x1024 sheet.
+ */
 public class RenderConduit extends TileEntitySpecialRenderer<TileEntityConduit> {
 
     private static final ResourceLocation BASE = tex("base");

@@ -24,8 +24,14 @@ import net.minecraftforge.fml.common.gameevent.TickEvent;
 
 import javax.annotation.Nullable;
 
+/**
+ * What a cubic Caves &amp; Cliffs world needs from Cubic Chunks beyond its world type: its height limits, the cubes'
+ * tile entities and water once they exist, and the columns' cubes all generated together. Loaded only with Cubic
+ * Chunks installed (it names its classes everywhere).
+ */
 public final class CubicWorlds {
 
+    /** Cubic Chunks' per-world settings ({@code data/cubicChunksData.dat}): it reads its height limits from them. */
     private static final String DATA = "cubicChunksData";
 
     private CubicWorlds() {
@@ -40,6 +46,7 @@ public final class CubicWorlds {
         return type;
     }
 
+    /** Whether Cubic Chunks makes the overworld cubic (it is unless its config excludes dimension 0). */
     static boolean dimensionCubic(World world) {
         return !CubicChunksConfig.isDimensionExcluded(world.provider.getDimension());
     }
@@ -52,6 +59,7 @@ public final class CubicWorlds {
         return world instanceof ICubicWorld && ((ICubicWorld) world).isCubicWorld() ? ((ICubicWorld) world).getMaxHeight() : 256;
     }
 
+    /** The world's cube generator, when it is ours. */
     @Nullable
     static CubicGenerator generator(World world) {
         if (!(world instanceof ICubicWorldServer) || !((ICubicWorld) world).isCubicWorld()) {
@@ -66,6 +74,11 @@ public final class CubicWorlds {
         return g instanceof CubicGenerator ? (CubicGenerator) g : null;
     }
 
+    /**
+     * {@code FluidUpdates}' "the populations that write into this column ran" in a cubic world: the column's anchor
+     * cube was populated (loaded from disk if it is not loaded; never generated here). Null for a world that is not
+     * ours, where vanilla's flag answers.
+     */
     @Nullable
     private static Boolean populated(WorldServer world, Chunk column) {
         if (generator(world) == null) {
@@ -78,6 +91,11 @@ public final class CubicWorlds {
 
     public static final class Events {
 
+        /**
+         * Before Cubic Chunks sets a new world up (its own handler, at normal priority, reads its settings or makes
+         * them from its config's default limits, which are all of y): the settings of a new cubic Caves &amp; Cliffs
+         * overworld get 1.18.2's limits, -64 to 320. A world that has them already keeps them.
+         */
         @SubscribeEvent(priority = EventPriority.HIGHEST)
         public void onAttachWorld(AttachCapabilitiesEvent<World> event) {
             World world = event.getObject();
@@ -93,6 +111,7 @@ public final class CubicWorlds {
                     CubicSupport.MIN_Y, CubicSupport.MAX_Y - 1);
         }
 
+        /** A cube our generator made is in the world: its tile entities and water. */
         @SubscribeEvent
         public void onCubeLoad(CubeEvent.Load event) {
             ICube cube = event.getCube();
@@ -106,6 +125,7 @@ public final class CubicWorlds {
             }
         }
 
+        /** Every column's cubes are made in the tick its column was: nothing is left to a later, different pipeline. */
         @SubscribeEvent
         public void onWorldTick(TickEvent.WorldTickEvent event) {
             if (event.phase == TickEvent.Phase.END && !event.world.isRemote) {

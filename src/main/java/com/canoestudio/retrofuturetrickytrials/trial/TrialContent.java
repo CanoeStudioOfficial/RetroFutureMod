@@ -18,14 +18,32 @@ import net.minecraftforge.fml.common.registry.EntityEntry;
 import net.minecraftforge.fml.common.registry.EntityEntryBuilder;
 import net.minecraftforge.fml.common.registry.GameRegistry;
 
+/**
+ * Stream 7: trial spawners, vaults, trial keys, Trial Omen and ominous item spawners (1.21).
+ *
+ * <ul>
+ *   <li>{@code trial_spawner} ({@link BlockTrialSpawner}, {@link TileEntityTrialSpawner}) and {@code vault}
+ *       ({@link BlockVault}, {@link TileEntityVault}), with their items;</li>
+ *   <li>{@code trial_key} and {@code ominous_trial_key};</li>
+ *   <li>the effect {@code trial_omen};</li>
+ *   <li>{@code ominous_item_spawner} ({@link EntityOminousItemSpawner}, entity id 15);</li>
+ *   <li>{@code ominous_bottle} (metadata 0-4 = Bad Omen I-V), 1.21's, which this mod owns since 1.0.1
+ *       (Village &amp; Pillage 2.7.4 drops it from captains when it is here, and renames its older bottles to it);</li>
+ *   <li>without Village &amp; Pillage, a copy of its {@code bad_omen} effect, which it remaps when added to the world.</li>
+ * </ul>
+ * Packet id 35 ({@link TrialMessage}). Spawner configs and loot tables are vanilla's own files
+ * ({@link TrialData}).
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureTrickyTrials.MOD_ID)
 public final class TrialContent {
 
     public static final int OMINOUS_ITEM_SPAWNER_ID = 15;
 
+    /** 1.21's Trial Omen and Bad Omen colors. */
     private static final int TRIAL_OMEN_COLOR = 0x16A6A6;
     private static final int BAD_OMEN_COLOR = 0x0B6138;
 
+    /** A key used on an active vault, normal or ominous (1.21's {@code item_used_on_block} there). */
     public static final ItemTrigger VAULT_USED = new ItemTrigger(Content.id("vault_used"));
     public static final ItemTrigger OMINOUS_VAULT_USED = new ItemTrigger(Content.id("ominous_vault_used"));
 
@@ -34,7 +52,9 @@ public final class TrialContent {
     public static Item trialKey;
     public static Item ominousTrialKey;
     public static Potion trialOmen;
+    /** Our copy of Bad Omen, null when Village &amp; Pillage provides it. */
     public static Potion badOmen;
+    /** 1.21's ominous bottle, ours whenever trials are on. */
     public static Item ominousBottle;
 
     private TrialContent() {
@@ -44,6 +64,7 @@ public final class TrialContent {
         return ModConfig.trials.enabled;
     }
 
+    /** A copy of Village &amp; Pillage's Bad Omen, only without it. */
     public static boolean copiesOmens() {
         return !Owners.present(Owners.VILLAGE_AND_PILLAGE);
     }

@@ -38,20 +38,41 @@ import java.util.Map;
 import java.util.Random;
 import java.util.WeakHashMap;
 
+/**
+ * Where allays generate.
+ *
+ * <h2>Woodland mansions (vanilla 1.12.2)</h2>
+ * 1.19 added four "Group of Allays" markers to the mansion room {@code 2x2_a1} (its four cells), each
+ * spawning 1-3 persistent allays. 1.12.2's room is the same room, with air in those four places. After a
+ * chunk is populated, every mansion piece of that room inside it gets the allays at the transformed marker
+ * positions, exactly where 1.19's markers would be: found through the chunk generator's own mansion
+ * generator (any {@code MapGenStructure} named {@code Mansion}), so any generator that builds vanilla's
+ * mansions gets them.
+ *
+ * <h2>Pillager outposts (Village &amp; Pillage)</h2>
+ * 1.19's outpost features pool has a third cage, {@code feature_cage_with_allays} (weight 1, after
+ * {@code feature_cage2}), holding two allays. With Village &amp; Pillage installed its features pool is
+ * given that element (its own template loader reads our converted template), and after its outposts are
+ * built in a chunk, the cages' two allays are spawned. Found by name; if anything is missing the outposts
+ * are left as they are and the log says so.
+ */
 public final class AllayStructures {
 
+    /** 1.19's {@code 2x2_a1} "Group of Allays" markers, template coordinates. */
     static final BlockPos[] MANSION_MARKERS = {new BlockPos(2, 2, 8), new BlockPos(4, 2, 2), new BlockPos(5, 2, 12),
             new BlockPos(12, 2, 12)};
     static final String MANSION_ROOM = "2x2_a1";
 
     static final String OUTPOST_POOL = "pillager_outpost/features";
     static final String OUTPOST_CAGE = "pillager_outpost/feature_cage_with_allays";
+    /** The two allays of 1.19's {@code feature_cage_with_allays}: x, y, z, yaw, pitch; both in block (4, 1, 4). */
     static final double[][] CAGE_ALLAYS = {{4.5355692304166855D, 1.0508262449273857D, 4.5D, 270.0D, -40.0D},
             {4.532911080022236D, 1.9317999950649707D, 4.483273631254721D, 270.0D, 40.0D}};
     static final BlockPos CAGE_ALLAY_BLOCK = new BlockPos(4, 1, 4);
 
     private static final String VP = "com.canoestudio.retrofuturevillageandpillage.village.modern.";
 
+    /** The cage's index in Village &amp; Pillage's pool, or -1 when not added. */
     static int cageIndex = -1;
 
     private static final Map<IChunkGenerator, List<MapGenStructure>> MANSIONS = new WeakHashMap<IChunkGenerator, List<MapGenStructure>>();
@@ -114,6 +135,7 @@ public final class AllayStructures {
         }
     }
 
+    /** 1.19's {@code WoodlandMansionPieces.MansionTemplate.handleDataMarker("Group of Allays")}. */
     static int spawnMansionAllays(World world, StructureComponent piece, StructureBoundingBox box, Random random) {
         NBTTagCompound tag = piece.createStructureBaseNBT();
         if (!MANSION_ROOM.equals(tag.getString("Template")) || !tag.hasKey("TPX")) {
@@ -173,6 +195,7 @@ public final class AllayStructures {
     // Village & Pillage's outposts
     // ---------------------------------------------------------------------------------------------
 
+    /** Adds 1.19's allay cage to Village &amp; Pillage's features pool, after its second cage. */
     @SuppressWarnings("unchecked")
     static void addOutpostCage() {
         try {
@@ -220,6 +243,7 @@ public final class AllayStructures {
         }
     }
 
+    /** After Village &amp; Pillage builds a chunk of an outpost: the allays of each allay cage in it. */
     static final class Outposts implements IWorldGenerator {
         @Nullable
         private Method of;
@@ -271,6 +295,7 @@ public final class AllayStructures {
         }
     }
 
+    /** The cage's two allays, placed as Village &amp; Pillage places a template's entities. */
     static int spawnCageAllays(World world, StructureComponent piece, StructureBoundingBox box) {
         NBTTagCompound tag = piece.createStructureBaseNBT();
         if (!OUTPOST_POOL.equals(tag.getString("Pool")) || tag.getInteger("Element") != cageIndex || !tag.hasKey("PosX")) {
@@ -331,6 +356,7 @@ public final class AllayStructures {
 
     // ---------------------------------------------------------------------------------------------
 
+    /** The box a chunk's population writes into: {@code MapGenStructure.generateStructure}'s. */
     static StructureBoundingBox populationBox(int chunkX, int chunkZ) {
         int x = (chunkX << 4) + 8;
         int z = (chunkZ << 4) + 8;

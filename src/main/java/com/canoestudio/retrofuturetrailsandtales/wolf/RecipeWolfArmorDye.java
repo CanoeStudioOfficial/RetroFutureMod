@@ -12,8 +12,14 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
+/**
+ * 1.20.5's {@code ArmorDyeRecipe} for wolf armor: one wolf armor and at least one dye anywhere in the grid,
+ * nothing else. The color is mixed as 1.20.5's {@code DyedItemColor.applyDyes} mixes it (the item's own color,
+ * if any, counts as one more dye). Dyes are any item the ore dictionary calls a dye.
+ */
 public class RecipeWolfArmorDye extends IForgeRegistryEntry.Impl<IRecipe> implements IRecipe {
 
+    /** 1.20.6's {@code DyeColor} texture colors, by 1.12.2 dye metadata order (white 0 ... black 15). */
     private static final int[] DIFFUSE = {16383998, 16351261, 13061821, 3847130, 16701501, 8439583, 15961002, 4673362,
             10329495, 1481884, 8991416, 3949738, 8606770, 6192150, 11546150, 1908001};
 
@@ -54,6 +60,7 @@ public class RecipeWolfArmorDye extends IForgeRegistryEntry.Impl<IRecipe> implem
         return applyDyes(armor, dyes);
     }
 
+    /** 1.20.5's {@code DyedItemColor.applyDyes}. */
     public static ItemStack applyDyes(ItemStack stack, List<EnumDyeColor> dyes) {
         ItemStack out = stack.copy();
         out.setCount(1);

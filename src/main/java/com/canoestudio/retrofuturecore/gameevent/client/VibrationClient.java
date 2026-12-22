@@ -18,6 +18,11 @@ import net.minecraftforge.fml.relauncher.Side;
 
 import javax.annotation.Nullable;
 
+/**
+ * The vibration particle: 1.19's animated {@code particle/vibration} sprite travelling from where the
+ * vibration happened to the listener, arriving when the vibration does. A moving listener (a warden, an allay)
+ * is followed.
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureCore.MOD_ID, value = Side.CLIENT)
 public final class VibrationClient {
 
@@ -27,6 +32,7 @@ public final class VibrationClient {
     private VibrationClient() {
     }
 
+    /** From the client's pre-init. */
     public static void init() {
         VibrationPacket.Handler.client = packet -> Minecraft.getMinecraft().addScheduledTask(() -> spawn(packet));
     }
@@ -44,6 +50,7 @@ public final class VibrationClient {
         Minecraft.getMinecraft().effectRenderer.addEffect(new Signal(world, packet.from, packet.target, Math.max(1, packet.ticks)));
     }
 
+    /** The travelling signal. */
     static final class Signal extends Particle {
         private final Vec3d from;
         private final NBTTagCompound target;

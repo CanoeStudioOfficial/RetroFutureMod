@@ -15,14 +15,32 @@ import java.util.concurrent.LinkedBlockingQueue;
 import java.util.function.Consumer;
 import java.util.zip.CRC32;
 
+/**
+ * The decoration journal ({@link Pipeline#setLog}): one record per {@link Pipeline#finish} that decorated or
+ * finished a chunk. A crash loses the held chunks' state in memory; the records since the last world save, replayed
+ * onto the held chunks as they were then ({@link Pipeline#replay}), give it back exactly.
+ *
+ * <p>Records are packed ({@link #pack}) and written by a thread of the journal's own, in the order handed over; a
+ * record counts as written once the operating system has it (unbuffered writes: a killed JVM loses nothing written).
+ * What must not reach the disk before a record waits for it ({@link #await}): the game's save of the chunk the record
+ * finished, and the held-chunk store's entries carrying its number. So whatever is on disk after a kill, the journal
+ * holds every record it depends on.
+ *
+ * <p>Files {@code j.<n>.log} in a directory of their own, one segment per world save ({@link #rotate}); a record is
+ * its length, its CRC-32 and its bytes, in one write (a kill leaves at most the last record cut short, which
+ * {@link #read} stops at). Plain Java; {@link #append}, {@link #rotate} and {@link #deleteBelow} from one thread.
+ */
 public final class Journal implements Pipeline.Log {
+    /** Ints before a record's decorations (see {@link Pipeline}'s journal). */
     public static final int HEADER = 7;
 
     private final File dir;
     private final LinkedBlockingQueue<Object> queue = new LinkedBlockingQueue<>();
     private final Consumer<IOException> onError;
     private volatile Thread thread;
+    /** The segment new records go to (the submitting thread's view). */
     private int segment = -1;
+    /** The number of the last record handed over, and of the last one written (or given up on). */
     private volatile long submitted;
     private volatile long written;
     private final Object progress = new Object();
@@ -34,6 +52,7 @@ public final class Journal implements Pipeline.Log {
     private byte[] frame = new byte[1 << 16];
     private boolean failed;
 
+    /** A rotation or deletion, run on the writer thread in order with the records. */
     private static final class Task {
         final int rotateTo;
         final int deleteBelow;
@@ -46,11 +65,13 @@ public final class Journal implements Pipeline.Log {
         }
     }
 
+    /** onError: told once, on the writer thread, if a write fails (records are dropped from then on). */
     public Journal(File dir, Consumer<IOException> onError) {
         this.dir = dir;
         this.onError = onError;
     }
 
+    /** The segments on disk, by number. */
     private TreeMap<Integer, File> segments() {
         TreeMap<Integer, File> m = new TreeMap<>();
         File[] files = dir.listFiles();
@@ -69,10 +90,25 @@ public final class Journal implements Pipeline.Log {
         return m;
     }
 
+    /**
+     * Every whole record on disk ({@link #unpack} reads one), oldest first, up to the first one cut short or
+     * damaged: the journal is a prefix of what was decorated. Call before the first {@link #append}.
+     */
     public List<byte[]> read() throws IOException {
         List<byte[]> records = new ArrayList<>();
+        read(records::add);
+        return records;
+    }
+
+    /** {@link #read()} one record at a time, oldest first, keeping none. */
+    public void read(Consumer<byte[]> each) throws IOException {
+        read(each, Integer.MAX_VALUE);
+    }
+
+    /** {@link #read(Consumer)} of the segments numbered below {@code below} only (those on disk when it opened). */
+    public void read(Consumer<byte[]> each, int below) throws IOException {
         CRC32 sum = new CRC32();
-        for (File f : segments().values()) {
+        for (File f : segments().headMap(below).values()) {
             try (DataInputStream in = new DataInputStream(new BufferedInputStream(new FileInputStream(f), 1 << 16))) {
                 while (true) {
                     int length;
@@ -83,24 +119,24 @@ public final class Journal implements Pipeline.Log {
                     }
                     int expected = in.readInt();
                     if (length < HEADER * 4 || length > (1 << 28)) {
-                        return records;
+                        return;
                     }
                     byte[] b = new byte[length];
                     in.readFully(b);
                     sum.reset();
                     sum.update(b, 0, length);
                     if ((int) sum.getValue() != expected) {
-                        return records;
+                        return;
                     }
-                    records.add(b);
+                    each.accept(b);
                 }
             } catch (EOFException e) {
-                return records;
+                return;
             }
         }
-        return records;
     }
 
+    /** The highest record number in records ({@link #read}), or 0. */
     public static long last(List<byte[]> records) {
         long n = 0;
         for (byte[] r : records) {
@@ -109,6 +145,7 @@ public final class Journal implements Pipeline.Log {
         return n;
     }
 
+    /** The segment records handed over now go to; the first is one past every segment on disk. */
     public int segment() {
         if (segment < 0) {
             TreeMap<Integer, File> m = segments();
@@ -126,6 +163,10 @@ public final class Journal implements Pipeline.Log {
         }
     }
 
+    /**
+     * Hands over a record (Pipeline's ints, the header first; copied). It is written soon after; {@link #await} its
+     * number before anything that depends on it goes to disk.
+     */
     @Override
     public void append(int[] record, int size) {
         start();
@@ -133,10 +174,12 @@ public final class Journal implements Pipeline.Log {
         queue.add(java.util.Arrays.copyOf(record, size));
     }
 
+    /** The number of the last record handed over. */
     public long submitted() {
         return submitted;
     }
 
+    /** Waits until every record up to number n is written (at once if it is; never forever if writing failed). */
     public void await(long n) {
         if (written >= n) {
             return;
@@ -156,6 +199,10 @@ public final class Journal implements Pipeline.Log {
         }
     }
 
+    /**
+     * Closes the segment being written once the records handed over so far are in it, and starts the next; returns
+     * the number of the one closed.
+     */
     public int rotate() {
         start();
         int closed = segment();
@@ -164,11 +211,13 @@ public final class Journal implements Pipeline.Log {
         return closed;
     }
 
+    /** Deletes every segment numbered below first (on the writer thread, after what was handed over before). */
     public void deleteBelow(int first) {
         start();
         queue.add(new Task(-1, first, null));
     }
 
+    /** Waits until everything handed over so far is written or done. */
     public void flush() {
         start();
         final Object done = new Object();
@@ -191,6 +240,7 @@ public final class Journal implements Pipeline.Log {
         }
     }
 
+    /** Writes what is waiting, then closes the file and stops the thread. */
     public void close() {
         if (thread == null) {
             return;
@@ -296,6 +346,13 @@ public final class Journal implements Pipeline.Log {
         return (b[at] & 255) << 24 | (b[at + 1] & 255) << 16 | (b[at + 2] & 255) << 8 | b[at + 3] & 255;
     }
 
+    /**
+     * A record as bytes at b[at...], returning the end: the header ints, then per decoration its three ints and its
+     * ops (pairs from {@link Region#ops}), each op header rearranged so neighboring blocks are close numbers (kind,
+     * chunk, x, z, then y lowest) and written as the zigzag varint of its difference from the previous header,
+     * shifted left one with the low bit set when the value differs from the previous op's; then that value as a
+     * varint. About a third of the ints' size: section writes come in blobs of one block.
+     */
     static int pack(int[] r, byte[] b, int at) {
         for (int i = 0; i < HEADER; i++) {
             at = putInt(b, at, r[i]);
@@ -336,6 +393,7 @@ public final class Journal implements Pipeline.Log {
         return at;
     }
 
+    /** A record's bytes ({@link #pack}, as {@link #read} gives them) back as Pipeline's ints. */
     public static int[] unpack(byte[] b) {
         int decorations = getInt(b, 24);
         int size = HEADER;

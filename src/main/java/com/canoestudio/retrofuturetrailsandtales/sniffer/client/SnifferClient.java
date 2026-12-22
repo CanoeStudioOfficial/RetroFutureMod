@@ -24,6 +24,10 @@ import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 
 import java.util.Random;
 
+/**
+ * Client parts of the sniffer stream: the renderer, the digging sound that follows a sniffer, and the
+ * sparkles of an egg on moss.
+ */
 public final class SnifferClient extends SnifferSide {
 
     static final ResourceLocation TEXTURE = new ResourceLocation(RetroFutureTrailsAndTales.MOD_ID, "textures/entity/sniffer/sniffer.png");
@@ -44,6 +48,10 @@ public final class SnifferClient extends SnifferSide {
         Minecraft.getMinecraft().getSoundHandler().playSound(new DiggingSound(sniffer));
     }
 
+    /**
+     * 1.20's level event 3009 ({@code ParticleUtils.spawnParticlesOnBlockFaces} with the egg-crack particle,
+     * 3 to 6 on each face): the happy-villager particle with 1.20's {@code glint} sprite, white.
+     */
     @Override
     public void eggBoostParticles(World world, BlockPos pos) {
         if (glint == null) {
@@ -68,6 +76,7 @@ public final class SnifferClient extends SnifferSide {
         }
     }
 
+    /** 1.20's {@code SuspendedTownParticle.EggCrackProvider}: white, the glint sprite. */
     static final class EggCrack extends ParticleSuspendedTown {
         EggCrack(World world, double x, double y, double z) {
             super(world, x, y, z, 0.0D, 0.0D, 0.0D);
@@ -81,6 +90,11 @@ public final class SnifferClient extends SnifferSide {
         }
     }
 
+    /**
+     * 1.20's {@code SnifferRenderer}: shadow 1.1, one texture. While Core's {@code VanillaRevisions.babyModels()}
+     * (26.1 installed, as with Game Drops Backport), a snifflet is 26.3's: the {@code sniffer_baby} model and
+     * {@code snifflet.png}.
+     */
     static final class Render extends RenderLiving<EntitySniffer> {
         private final ModelSniffer adult;
         private final ModelSniffer baby = new ModelSniffer(true);
@@ -90,6 +104,7 @@ public final class SnifferClient extends SnifferSide {
             this.adult = (ModelSniffer) this.mainModel;
         }
 
+        /** @return true when this one is drawn as 26.1's baby */
         static boolean modernBaby(EntitySniffer entity) {
             return entity.isChild() && VanillaRevisions.babyModels();
         }
@@ -106,6 +121,10 @@ public final class SnifferClient extends SnifferSide {
         }
     }
 
+    /**
+     * 1.20's {@code SnifferSoundInstance}: the digging sound, linear falloff, played once at the sniffer and
+     * following it, stopped when it is gone, attacking, or neither digging nor searching.
+     */
     static final class DiggingSound extends MovingSound {
         private final EntitySniffer sniffer;
 

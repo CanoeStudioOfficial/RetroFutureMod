@@ -10,14 +10,22 @@ import java.lang.reflect.Field;
 import java.lang.reflect.Modifier;
 import java.util.Map;
 
+/**
+ * 1.15's {@code copy_to_clipboard} click action, added to 1.12.2's {@link ClickEvent.Action} so text components can
+ * carry it: {@code /tellraw @a {"text":"x","clickEvent":{"action":"copy_to_clipboard","value":"..."}}} is read, kept,
+ * sent and shown like any other click. Clicking it in chat copies the value ({@code client.CopyClick}). Both sides add
+ * it at pre-init, before any component is read.
+ */
 public final class CopyToClipboard {
 
+    /** The added action, or null if 1.12.2's enum could not take it (then the JSON is dropped as before). */
     @Nullable
     public static ClickEvent.Action ACTION;
 
     private CopyToClipboard() {
     }
 
+    /** From Core's pre-init, both sides. */
     @SuppressWarnings("unchecked")
     public static void init() {
         if (ACTION != null) {

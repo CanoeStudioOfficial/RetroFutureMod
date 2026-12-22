@@ -18,6 +18,22 @@ import org.objectweb.asm.tree.VarInsnNode;
 
 import java.util.List;
 
+/**
+ * Patch P6 (docs/PATCHES.md): 1.15.2's hidden effects. Two classes:
+ *
+ * <ul>
+ *   <li>{@code PotionEffect} gets a field for the hidden effect and implements {@code tweaks.HiddenEffectHolder}
+ *       (four small methods that read or set its fields). {@code onUpdate} starts with
+ *       {@code int r = HiddenEffects.tick(this, entity); if (r >= 0) return r != 0;} (r is -1 unless there is a
+ *       hidden effect), {@code writeCustomPotionEffectToNBT} returns through {@code HiddenEffects.write} and
+ *       {@code readCustomPotionEffectFromNBT} through {@code HiddenEffects.read} (the {@code HiddenEffect} tag).</li>
+ *   <li>{@code EntityLivingBase.addPotionEffect}'s one {@code existing.combine(added)} becomes
+ *       {@code HiddenEffects.combine(existing, added, this)}.</li>
+ * </ul>
+ * One branch is added, at the head of {@code onUpdate}, with its frame. If any part of {@code PotionEffect} is not
+ * as expected, nothing in it is patched; {@code HiddenEffects.combine} then sees an effect without the holder and
+ * combines as 1.12.2 does (the two classes may load in either order). The self-test reads {@link #applied}.
+ */
 public final class HiddenEffectsTransformer implements IClassTransformer {
 
     private static final String EFFECT = "net/minecraft/potion/PotionEffect";
@@ -28,7 +44,9 @@ public final class HiddenEffectsTransformer implements IClassTransformer {
     private static final String ENTITY = "Lnet/minecraft/entity/EntityLivingBase;";
     private static final String FIELD = "retrofuturebuzzybees$hiddenEffect";
 
+    /** Set once {@code PotionEffect} has been patched; {@code addPotionEffect} is patched only then. */
     public static volatile boolean applied;
+    /** Set once {@code EntityLivingBase.addPotionEffect} has been patched. */
     public static volatile boolean appliedAdd;
 
     @Override

@@ -10,6 +10,7 @@ import net.minecraft.world.World;
 
 import javax.annotation.Nullable;
 
+/** A sculk vein's faces: one bit per {@code EnumFacing.getIndex()}, saved as the byte {@code Faces}. */
 public class TileSculkVein extends TileEntity {
 
     private int faces;

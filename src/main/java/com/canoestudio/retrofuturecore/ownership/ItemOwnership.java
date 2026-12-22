@@ -15,6 +15,19 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.function.BooleanSupplier;
 
+/**
+ * {@link BlockOwnership}'s table for items and effects (Rule 1): which backport owns an item or a status effect
+ * that later backports need, and the lookups for them. Block items are {@link BlockOwnership}'s: their names are
+ * the blocks'.
+ *
+ * <pre>{@code
+ * Item ingot = ItemOwnership.item("copper_ingot", "yourmod");   // the owner's if it provides it, else yours
+ * Potion omen = ItemOwnership.effect("bad_omen", "yourmod");
+ * if (ItemOwnership.shouldRegisterItem("yourmod", "copper_ingot")) { ... }
+ * }</pre>
+ * Ask from the item (or effect) registry event or later. An owner that switches parts off says so with
+ * {@link #provides}; a pseudo-owner {@code "modid:switched_off"} works as in {@link BlockOwnership#declare}.
+ */
 public final class ItemOwnership {
 
     private static final Map<String, String> ITEMS = new LinkedHashMap<String, String>();
@@ -38,10 +51,12 @@ public final class ItemOwnership {
     private ItemOwnership() {
     }
 
+    /** Claims items for {@code ownerModId}; the first claim keeps an item (or its owner's own pseudo-owner). */
     public static synchronized boolean declareItems(String ownerModId, String... names) {
         return declare(ITEMS, ownerModId, names);
     }
 
+    /** Claims effects for {@code ownerModId}, as {@link #declareItems}. */
     public static synchronized boolean declareEffects(String ownerModId, String... names) {
         return declare(EFFECTS, ownerModId, names);
     }
@@ -59,6 +74,7 @@ public final class ItemOwnership {
         return all;
     }
 
+    /** Whether the owner registers these items or effects in this game, read when another mod asks. */
     public static synchronized void provides(BooleanSupplier registering, String... names) {
         for (String name : names) {
             PROVIDES.put(name, registering);
@@ -83,27 +99,36 @@ public final class ItemOwnership {
         return registering == null || registering.getAsBoolean();
     }
 
+    /** @return true if the item's owner is installed and registers it */
     public static boolean itemProvided(String name) {
         return provided(itemOwner(name), name);
     }
 
+    /** @return true if the effect's owner is installed and registers it */
     public static boolean effectProvided(String name) {
         return provided(effectOwner(name), name);
     }
 
+    /** @return true if {@code modId} should register its own copy of this item */
     public static boolean shouldRegisterItem(String modId, String name) {
         return modId.equals(itemOwner(name)) || !itemProvided(name);
     }
 
+    /** @return true if {@code modId} should register its own copy of this effect */
     public static boolean shouldRegisterEffect(String modId, String name) {
         return modId.equals(effectOwner(name)) || !effectProvided(name);
     }
 
+    /** @return the owner's item if it provides it, else {@code fallbackModId}'s; null if neither is registered */
     @Nullable
     public static Item item(String name, String fallbackModId) {
         return lookup(ForgeRegistries.ITEMS, itemProvided(name) ? itemOwner(name) : fallbackModId, name);
     }
 
+    /**
+     * @return the effect under {@code minecraft:} (where the family registers its effects, as current Java), else the
+     *         owner's if it provides it (an older owner jar), else {@code fallbackModId}'s; null if none is registered
+     */
     @Nullable
     public static Potion effect(String name, String fallbackModId) {
         Potion vanilla = lookup(ForgeRegistries.POTIONS, "minecraft", name);
@@ -123,10 +148,12 @@ public final class ItemOwnership {
         return value == null || !id.equals(value.getRegistryName()) ? null : value;
     }
 
+    /** @return every claimed item and its owner */
     public static synchronized Map<String, String> items() {
         return Collections.unmodifiableMap(new LinkedHashMap<String, String>(ITEMS));
     }
 
+    /** @return every claimed effect and its owner */
     public static synchronized Map<String, String> effects() {
         return Collections.unmodifiableMap(new LinkedHashMap<String, String>(EFFECTS));
     }

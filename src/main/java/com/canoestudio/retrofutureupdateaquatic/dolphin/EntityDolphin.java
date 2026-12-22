@@ -45,6 +45,24 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 import javax.annotation.Nullable;
 import java.util.Random;
 
+/**
+ * The dolphin, after 1.14.4's {@code DolphinEntity} and the current Java wiki.
+ *
+ * <ul>
+ *   <li>Breathes air: 4800 ticks under water, refilled at once in air, drowning after that like any mob;
+ *       swims up to breathe below 140 ({@link AIBreatheAir}).</li>
+ *   <li>Dries out on land: 2400 ticks of moistness, kept full in water or rain, then 1 damage a tick;
+ *       flops about while on the ground.</li>
+ *   <li>Plays with items dropped in water, follows moving boats, leaps out of the water, swims with
+ *       players who sprint in water and gives them Dolphin's Grace.</li>
+ *   <li>Neutral: hit by anything but a guardian, it and the dolphins near it fight back. Avoids
+ *       guardians.</li>
+ *   <li>Fed a raw fish, leads to the nearest shipwreck or ocean ruin, through {@link com.canoestudio.retrofuturecore.structure.Structures}.</li>
+ * </ul>
+ *
+ * <p>It extends {@link EntityCreature} (1.12.2's water mob class is not one, and the AI tasks need one)
+ * and counts against the water creature cap through {@link #isCreatureType}.
+ */
 public class EntityDolphin extends EntityCreature implements IAnimals {
 
     private static final DataParameter<BlockPos> TREASURE_POS = EntityDataManager.createKey(EntityDolphin.class, DataSerializers.BLOCK_POS);
@@ -53,11 +71,15 @@ public class EntityDolphin extends EntityCreature implements IAnimals {
 
     public static final int MAX_AIR = 4800;
     public static final int MAX_MOISTNESS = 2400;
+    /** Below this much air the dolphin stops what it does and swims up. */
     public static final int LOW_AIR = 140;
+    /** 1.14.4's entity event for the happy particles of a dolphin that knows the way. */
     public static final byte EVENT_HAPPY = 38;
 
+    /** 1.14.4's {@code DamageSource.DRYOUT}: the death message is vanilla's {@code death.attack.dryout}. */
     public static final DamageSource DRYOUT = new DamageSource("dryout");
 
+    /** Lukewarm and warm oceans: 1.13's weight there is a fifth of the normal ocean's, against squid. */
     public static final float WARM_SPAWN_CHANCE = 0.2F;
 
     public EntityDolphin(World world) {
@@ -200,6 +222,10 @@ public class EntityDolphin extends EntityCreature implements IAnimals {
         return false;
     }
 
+    /**
+     * 1.12.2's living tick resets air to 300 whenever the eyes are out of water; a dolphin's supply is
+     * 4800, refilled at once (1.14.4's {@code determineNextAir}). A bubble column of this mod counts as air.
+     */
     @Override
     public void onEntityUpdate() {
         super.onEntityUpdate();
@@ -265,6 +291,7 @@ public class EntityDolphin extends EntityCreature implements IAnimals {
         return false;
     }
 
+    /** @return true when the navigator's target is within 12 blocks (1.14.4's {@code closeToTarget}) */
     boolean closeToTarget(@Nullable BlockPos target) {
         return target != null && target.distanceSq(this.posX, this.posY, this.posZ) < 144.0D;
     }
@@ -272,6 +299,7 @@ public class EntityDolphin extends EntityCreature implements IAnimals {
     // ---------------------------------------------------------------------------------------------
     // Items
 
+    /** Only what goes in the main hand, and only into an empty one (1.14.4's {@code canPickUpItem}). */
     @Override
     protected void updateEquipmentIfNeeded(EntityItem item) {
         ItemStack stack = item.getItem();
@@ -284,6 +312,7 @@ public class EntityDolphin extends EntityCreature implements IAnimals {
         }
     }
 
+    /** Raw cod, raw salmon, tropical fish and pufferfish: 1.12.2's raw fish in all four kinds. */
     public static boolean isFood(ItemStack stack) {
         return !stack.isEmpty() && stack.getItem() == Items.FISH;
     }
@@ -325,6 +354,7 @@ public class EntityDolphin extends EntityCreature implements IAnimals {
     // ---------------------------------------------------------------------------------------------
     // Spawning, despawning, counting, drops
 
+    /** Counts against the water creature cap, as 1.12.2's squid does, and nothing else. */
     @Override
     public boolean isCreatureType(EnumCreatureType type, boolean forSpawnCount) {
         if (forSpawnCount && this.isNoDespawnRequired()) {
@@ -339,6 +369,11 @@ public class EntityDolphin extends EntityCreature implements IAnimals {
         return canSpawnAt(this.world, new BlockPos(this), kind, this.rand);
     }
 
+    /**
+     * Current Java's surface water animal rule and 1.13's oceans: from 13 below sea level up to it, in
+     * water with water above and below; not in cold or frozen oceans; in lukewarm and warm ones one try
+     * in {@code 1 / WARM_SPAWN_CHANCE} (their dolphin weight is a fifth of the ocean's against squid).
+     */
     public static boolean canSpawnAt(World world, BlockPos pos, OceanKind kind, Random random) {
         int sea = world.getSeaLevel();
         if (pos.getY() < sea - 13 || pos.getY() > sea) {
@@ -358,11 +393,13 @@ public class EntityDolphin extends EntityCreature implements IAnimals {
         }
     }
 
+    /** Spawning in water: only other entities may be in the way (as 1.12.2's water mobs). */
     @Override
     public boolean isNotColliding() {
         return this.world.checkNoEntityCollision(this.getEntityBoundingBox(), this);
     }
 
+    /** Despawns as any water mob, but never while on a lead (current Java). Public for the self-test. */
     @Override
     public boolean canDespawn() {
         return !this.getLeashed();
@@ -373,6 +410,10 @@ public class EntityDolphin extends EntityCreature implements IAnimals {
         return !this.getLeashed();
     }
 
+    /**
+     * 1.13's dolphin group is 1-2. 1.12.2's spawner ignores a spawn entry's group size and spawns up to
+     * this many per chunk per round instead, 4 by default.
+     */
     @Override
     public int getMaxSpawnedInChunk() {
         return DolphinContent.GROUP_MAX;
@@ -383,6 +424,7 @@ public class EntityDolphin extends EntityCreature implements IAnimals {
         return 120;
     }
 
+    /** 1-3 experience. Public for the self-test. */
     @Override
     public int getExperiencePoints(EntityPlayer player) {
         return 1 + this.world.rand.nextInt(3);
@@ -407,6 +449,7 @@ public class EntityDolphin extends EntityCreature implements IAnimals {
         return DolphinContent.DEATH;
     }
 
+    /** Public for the self-test. */
     @Override
     @Nullable
     public SoundEvent getAmbientSound() {

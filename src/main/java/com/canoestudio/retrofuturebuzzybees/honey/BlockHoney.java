@@ -25,9 +25,25 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 
 import javax.annotation.Nullable;
 
+/**
+ * The honey block, from 1.16.5's {@code HoneyBlock} (unchanged since 1.15).
+ *
+ * <ul>
+ *   <li>Its collision box is 1/16 in from every side and 1/16 short of the top, so an entity on it or
+ *       against it is inside the block's space and gets {@link #onEntityCollision} every tick.</li>
+ *   <li>On top: horizontal motion times 0.4 (1.15's speed factor). Jumps at half height:
+ *       {@link HoneyEvents}, which also handles both through a carpet or slab on top.</li>
+ *   <li>Against a side while falling faster than 0.08 a tick: the fall is capped at 0.05 a tick, fall
+ *       distance resets, with sounds and particles - and the <i>Sticky Situation</i> advancement.</li>
+ *   <li>Landing: a fifth of the fall damage.</li>
+ *   <li>Pistons move it and what touches it ({@link #isStickyBlock}).</li>
+ * </ul>
+ */
 public class BlockHoney extends Block {
 
+    /** 1.15's speed factor for an entity standing on honey. */
     public static final double SPEED_FACTOR = 0.4D;
+    /** 1.15's jump factor. */
     public static final double JUMP_FACTOR = 0.5D;
 
     private static final AxisAlignedBB COLLISION = new AxisAlignedBB(1.0D / 16, 0.0D, 1.0D / 16, 15.0D / 16, 15.0D / 16, 15.0D / 16);
@@ -68,6 +84,7 @@ public class BlockHoney extends Block {
         return BlockRenderLayer.TRANSLUCENT;
     }
 
+    /** Like glass and slime: no faces between two honey blocks. */
     @Override
     @SideOnly(Side.CLIENT)
     @SuppressWarnings("deprecation")
@@ -92,6 +109,7 @@ public class BlockHoney extends Block {
         if (isSliding(pos, entity)) {
             if (entity instanceof EntityPlayerMP && world.getTotalWorldTime() % 20L == 0L) {
                 Advancements.grant((EntityPlayerMP) entity, "adventure/honey_block_slide");
+                com.canoestudio.retrofuturecore.advancement.ModernTriggers.slideDownBlock((EntityPlayerMP) entity, state);
             }
             if (entity.motionY < -0.13D) {
                 double scale = -0.05D / entity.motionY;
@@ -115,6 +133,7 @@ public class BlockHoney extends Block {
         super.onEntityCollision(world, pos, state, entity);
     }
 
+    /** 1.15's test: in the air, below the top, falling, and touching a side rather than over the middle. */
     static boolean isSliding(BlockPos pos, Entity entity) {
         if (entity.onGround) {
             return false;
@@ -131,6 +150,7 @@ public class BlockHoney extends Block {
         return dx + 1.0E-7D > edge || dz + 1.0E-7D > edge;
     }
 
+    /** The entity's own block is this one: 1.15 applies the speed factor of the block an entity is in. */
     private static boolean isOnTop(BlockPos pos, Entity entity) {
         return Math.floor(entity.posX) == pos.getX() && Math.floor(entity.posZ) == pos.getZ()
                 && Math.floor(entity.posY) == pos.getY();
@@ -141,6 +161,7 @@ public class BlockHoney extends Block {
                 || entity instanceof EntityTNTPrimed || entity instanceof EntityBoat;
     }
 
+    /** The bits of honey 1.15 shows sliding (5) and landing (10), sent to everyone watching. */
     static void particles(World world, Entity entity, int count) {
         if (world instanceof WorldServer) {
             ((WorldServer) world).spawnParticle(EnumParticleTypes.BLOCK_CRACK, entity.posX, entity.posY, entity.posZ,

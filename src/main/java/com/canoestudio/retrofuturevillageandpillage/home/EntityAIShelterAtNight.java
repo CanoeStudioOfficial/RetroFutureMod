@@ -9,8 +9,20 @@ import net.minecraft.world.World;
 
 import javax.annotation.Nullable;
 
+/**
+ * A villager with no bed waits out the night indoors.
+ *
+ * <p>The game's villager without a bed goes inside a house at night and stays there until morning,
+ * and walks out again only if it notices a free bed - which {@link HomeClaims} keeps looking for, so
+ * the moment one is claimed this gives way to {@link EntityAISleep}.
+ *
+ * <p>"Inside" is read as anywhere the sky cannot be seen: under a roof. A villager already under one
+ * simply stays where it is. One out in the open looks for a roofed spot nearby, goes there and
+ * stays. If there is nowhere roofed in reach it is left to do as it likes.
+ */
 public final class EntityAIShelterAtNight extends EntityAIBase {
 
+    /** How far a villager will look for somewhere roofed. */
     private static final int SEARCH = 16;
     private static final int SEARCH_HEIGHT = 6;
     private static final int TRIES = 40;
@@ -82,6 +94,11 @@ public final class EntityAIShelterAtNight extends EntityAIBase {
         return findRoofed(this.villager);
     }
 
+    /**
+     * @return somewhere roofed within reach that this villager can actually walk to, or null
+     *
+     * <p>Also where a villager without a bed hides from a raid.
+     */
     @Nullable
     public static BlockPos findRoofed(EntityVillager villager) {
         World world = villager.world;
@@ -101,6 +118,7 @@ public final class EntityAIShelterAtNight extends EntityAIBase {
         return null;
     }
 
+    /** A path that actually gets there, not one that stops at the nearest wall. */
     private static boolean reaches(EntityVillager villager, BlockPos target) {
         net.minecraft.pathfinding.Path path = villager.getNavigator().getPathToPos(target);
         net.minecraft.pathfinding.PathPoint end = path == null ? null : path.getFinalPathPoint();

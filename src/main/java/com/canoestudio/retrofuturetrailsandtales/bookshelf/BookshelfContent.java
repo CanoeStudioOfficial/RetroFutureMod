@@ -33,6 +33,13 @@ import net.minecraftforge.oredict.ShapedOreRecipe;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Stream K: the chiseled bookshelf and the advancement <i>The Power of Books</i>.
+ *
+ * <p>The advancement is granted when a player places a comparator that reads a chiseled bookshelf, or a
+ * chiseled bookshelf a comparator already faces (1.20's condition: the shelf with a comparator beside it
+ * facing away from it, which is how a comparator reads a block).
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureTrailsAndTales.MOD_ID)
 public final class BookshelfContent {
 
@@ -45,6 +52,7 @@ public final class BookshelfContent {
     static final SoundEvent PICKUP = event("block.chiseled_bookshelf.pickup");
     static final SoundEvent PICKUP_ENCHANTED = event("block.chiseled_bookshelf.pickup.enchanted");
 
+    /** Null when the stream is off. */
     public static BlockChiseledBookshelf shelf;
 
     private BookshelfContent() {
@@ -134,6 +142,7 @@ public final class BookshelfContent {
         }
     }
 
+    /** @return true if a comparator at {@code comparator} takes its input from {@code from} */
     static boolean reads(World world, BlockPos comparator, BlockPos from) {
         IBlockState state = world.getBlockState(comparator);
         return state.getBlock() instanceof BlockRedstoneComparator

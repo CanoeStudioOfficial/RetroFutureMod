@@ -10,6 +10,11 @@ import net.minecraft.client.renderer.vertex.DefaultVertexFormats;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.world.storage.MapDecoration;
 
+/**
+ * Draws a {@link MapIcons} decoration exactly where and how 1.12.2's {@code MapItemRenderer.Instance.render} draws
+ * one from its sheet, but from the type's own 8 x 8 sprite (the whole texture). Vanilla binds its sheet again
+ * after this returns.
+ */
 public final class MapIconRenderer implements MapIcons.Renderer {
 
     public static void init() {

@@ -35,11 +35,37 @@ import java.util.Map;
 import java.util.Set;
 import java.util.WeakHashMap;
 
+/**
+ * Vanilla's recipe unlocking for the backports' recipes: holding an iron ingot gives the smithing table's
+ * recipe, a stick or coal the campfire's, with 1.12.2's own "New Recipes Unlocked!" toast, and the recipe then
+ * shows in the recipe book.
+ *
+ * <p>Vanilla does this with one advancement per recipe. 1.12.2 has the system, but the backports' recipes had
+ * no such advancements, so none of their items ever reached the recipe book. Core does it for every crafting
+ * recipe of every mod that requires it, from one table of what unlocks each recipe in current Java
+ * ({@code assets/retrofuturecore/recipes/unlocks.txt}, built by {@code tools/recipes/build_unlocks.py}):
+ *
+ * <ol>
+ *   <li>a recipe is matched to vanilla's recipes of the same result (a backport names its items as today's
+ *       game does), and takes their trigger items that are ingredients here (sticks from bamboo unlock with
+ *       bamboo, not with planks);</li>
+ *   <li>the recipe unlocks once the player holds any one of those items, as vanilla's advancement asks;</li>
+ *   <li>a recipe vanilla has no rule for (boats unlock on entering water), does not have at all, or makes from
+ *       other things than 1.12.2 can, unlocks with any one of its ingredients.</li>
+ * </ol>
+ *
+ * <p>Items are compared by today's id: {@code minecraft:coal} at metadata 1 is charcoal
+ * ({@link VanillaOrder#modernId}), a backport's {@code modid:bamboo} is bamboo. A tag also takes any item
+ * under the ore name 1.12.2 mods use for it, so another mod's planks count as planks.
+ *
+ * <p>Server side. The inventory is looked at once a second, and only when it has changed.
+ */
 public final class RecipeUnlocks {
 
     private static final String TABLE = "/assets/retrofuturecore/recipes/unlocks.txt";
     private static final int INTERVAL = 20;
 
+    /** Today's item tags and the ore names 1.12.2 mods register the same things under. */
     private static final Map<String, String> ORE_NAMES = new HashMap<String, String>();
 
     static {
@@ -56,6 +82,7 @@ public final class RecipeUnlocks {
         ORE_NAMES.put("copper_tool_materials", "ingotCopper");
     }
 
+    /** One vanilla recipe's rule: its triggers, each an item path or {@code #tag}. */
     private static final class Rule {
         final String[] triggers;
 
@@ -64,9 +91,12 @@ public final class RecipeUnlocks {
         }
     }
 
+    /** One of the family's recipes and what unlocks it. */
     private static final class Unlock {
         final IRecipe recipe;
+        /** Today's item paths, {@code #tag}s, or with {@code ingredients} set, nothing. */
         final Set<String> triggers;
+        /** The fallback: any one of these. */
         @Nullable
         final List<Ingredient> ingredients;
 
@@ -89,21 +119,39 @@ public final class RecipeUnlocks {
     private RecipeUnlocks() {
     }
 
+    /**
+     * Adds a mod whose recipes unlock this way. Mods that require Backport Core are included already; this is
+     * for one that only uses it when present. Call before the server starts.
+     */
     public static synchronized void addMod(String modId) {
         EXTRA_MODS.add(modId);
         unlocks = null;
     }
 
+    private static final Set<ResourceLocation> EXTRA_RECIPES = new HashSet<ResourceLocation>();
+
+    /** Adds one recipe that unlocks this way, whatever its namespace: a data pack's. Since 1.8.0. */
+    public static synchronized void addRecipe(ResourceLocation recipe) {
+        EXTRA_RECIPES.add(recipe);
+        unlocks = null;
+    }
+
+    /** The recipe list is built again for each server start: recipes can differ between worlds' mods and configs. */
     public static synchronized void serverStarting() {
         unlocks = null;
         SEEN.clear();
         com.canoestudio.retrofuturecore.recipe.book.SmeltingBooks.invalidate();
     }
 
+    /** @return how many of the family's recipes have an unlock rule (the self-test's number) */
     public static synchronized int count() {
         return unlocks().size();
     }
 
+    /**
+     * @return what unlocks a recipe: today's item paths and {@code #tag}s, or {@code "any ingredient"}; null for a
+     * recipe this class leaves alone
+     */
     @Nullable
     public static synchronized Set<String> triggersOf(ResourceLocation recipe) {
         for (Unlock u : unlocks()) {
@@ -133,6 +181,7 @@ public final class RecipeUnlocks {
         }
     }
 
+    /** Gives the player every recipe their inventory now unlocks, the smelting books' included. */
     public static synchronized void check(EntityPlayerMP player) {
         InventoryPlayer inventory = player.inventory;
         // Which items are held, not how many: 1.12.2's own change counter is client-only.
@@ -224,6 +273,10 @@ public final class RecipeUnlocks {
         return false;
     }
 
+    /**
+     * @return today's id of a stack without its namespace: vanilla's by Core's table, a family mod's by its own
+     * name; null for any other mod's item
+     */
     @Nullable
     static String modernPath(ItemStack stack) {
         ResourceLocation name = stack.getItem().getRegistryName();
@@ -246,7 +299,7 @@ public final class RecipeUnlocks {
         int byRule = 0;
         for (IRecipe recipe : ForgeRegistries.RECIPES) {
             ResourceLocation name = recipe.getRegistryName();
-            if (name == null || !isFamily(name.getNamespace()) || recipe.isDynamic()) {
+            if (name == null || !isFamily(name.getNamespace()) && !EXTRA_RECIPES.contains(name) || recipe.isDynamic()) {
                 continue;
             }
             ItemStack result = recipe.getRecipeOutput();
@@ -279,6 +332,12 @@ public final class RecipeUnlocks {
         return out;
     }
 
+    /**
+     * Vanilla's triggers for a recipe with this result, keeping those that mean something for this recipe: an
+     * ingredient of it, or the result itself (vanilla gives the lodestone's recipe to whoever holds a lodestone).
+     * 1.12.2's form of a recipe can differ from today's (the grindstone here takes 1.12.2's stone slab, today's
+     * smooth stone slab), and a trigger for an item this game does not have would never fire.
+     */
     private static Set<String> triggersFor(ItemStack result, List<Ingredient> ingredients) {
         String path = modernPath(result);
         List<Rule> rules = path == null ? null : rulesByResult.get(path);

@@ -8,6 +8,11 @@ import org.objectweb.asm.tree.ClassNode;
 import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
 
+/**
+ * P22, falling blocks spare items and experience orbs (1.20): {@code EntityFallingBlock.fall}'s one
+ * {@code world.getEntitiesWithinAABBExcludingEntity(this, box)} becomes
+ * {@code BugFixes.fallingBlockVictims(world, this, box)} (same stack), which keeps only living entities.
+ */
 public final class FallingBlockTransformer implements IClassTransformer {
 
     static final String PATCH = "P22";
@@ -46,6 +51,7 @@ public final class FallingBlockTransformer implements IClassTransformer {
         return true;
     }
 
+    /** A call by name (MCP or SRG) and descriptor, whatever class it is made on (a subclass of World, say). */
     static boolean named(MethodInsnNode call, String mcp, String srg, String desc) {
         return (mcp.equals(call.name) || srg.equals(call.name)) && desc.equals(call.desc);
     }

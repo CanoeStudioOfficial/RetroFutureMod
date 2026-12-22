@@ -12,6 +12,11 @@ import net.minecraft.world.WorldServer;
 
 import javax.annotation.Nullable;
 
+/**
+ * 1.21.5's {@code ReportGameListener}: tells every player in the world how each test went (green passed, red a
+ * required failure, yellow an optional one), marks the test instance block, and reruns a test that asked for retries
+ * or is flaky. Since Core 1.8.0.
+ */
 final class ReportGameListener implements GameTestListener {
 
     private int attempts;

@@ -24,6 +24,11 @@ import net.minecraftforge.event.RegistryEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 
+/**
+ * 26.4 stream 6: jukebox playlists ({@link Playlists}) and the music disc Flurry ("Hyper Potions - Flurry", 154 s,
+ * comparator 7, uncommon), with a 30% chance in igloo basement chests (a pool of its own, one roll). The jukebox's
+ * 26.4 textures (a bottom of its own) are the look and feel stream's, under 26.4.
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureGameDrops.MOD_ID)
 public final class JukeboxContent {
 
@@ -45,9 +50,11 @@ public final class JukeboxContent {
             return;
         }
         MinecraftForge.EVENT_BUS.register(new Playlists.Events());
+        com.canoestudio.retrofuturecore.mechanics.Jukeboxes.playlists((world, pos) -> Playlists.playlistChest(world, pos) != null);
         MinecraftForge.EVENT_BUS.register(new Loot());
     }
 
+    /** Flurry on 1.12.2's record item; its comparator signal through Core's {@code comparatorSignal()} (P41). */
     public static final class Disc extends ItemRecord {
         public static final int SIGNAL = 7;
 
@@ -84,6 +91,7 @@ public final class JukeboxContent {
         }
     }
 
+    /** {@code chests/igloo_chest}'s 26.4 pool: one roll, 30%, the disc. */
     public static final class Loot {
         @SubscribeEvent
         public void load(LootTableLoadEvent event) {

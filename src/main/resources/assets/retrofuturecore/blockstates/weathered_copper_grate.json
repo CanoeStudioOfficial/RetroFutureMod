@@ -2,9 +2,6 @@
  "variants": {
   "normal": {
    "model": "retrofuturecore:modern/weathered_copper_grate"
-  },
-  "inventory": {
-   "model": "retrofuturecore:modern/weathered_copper_grate"
   }
  }
 }

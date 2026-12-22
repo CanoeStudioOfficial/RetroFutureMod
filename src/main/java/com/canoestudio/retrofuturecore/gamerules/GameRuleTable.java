@@ -10,8 +10,17 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
+/**
+ * What the Game Rules screen knows of each rule 1.12.2 or a backport of the family registers: its category and sort
+ * id as 26.3 has them (26.3's {@code GameRules} and {@code GameRuleRegistryFix}), the lang key of its 26.3 name, its
+ * bounds, and whether 26.3 turned it around ({@code disableElytraMovementCheck} became {@code elytra_movement_check},
+ * {@code disableRaids} became {@code raids}: the screen shows 26.3's name and the opposite value). A rule the table
+ * does not know is shown under Miscellaneous by its own id (or {@code gamerule.<id>} when a lang file names it).
+ * Since Core 1.4.4.
+ */
 public final class GameRuleTable {
 
+    /** 26.3's {@code GameRuleCategory}, in 26.3's order (sorted by id: chat, drops, misc, mobs, player, spawning, updates). */
     public enum Category {
         CHAT("chat"), DROPS("drops"), MISC("misc"), MOBS("mobs"), PLAYER("player"), SPAWNING("spawning"), UPDATES("updates");
 
@@ -21,21 +30,27 @@ public final class GameRuleTable {
             this.id = id;
         }
 
+        /** 26.3's {@code gamerule.category.<id>} (a deprecated key 26.3 still translates). */
         public String langKey() {
             return "gamerule.category." + this.id;
         }
     }
 
+    /** One rule. */
     public static final class Rule {
+        /** 1.12.2's name, what {@code /gamerule} takes. */
         public final String id;
+        /** 26.3's id (snake case), for the order within a category. */
         public final String sortId;
         public final Category category;
         public final boolean numeric;
         public final String defaultValue;
+        /** 26.3's name is the opposite of this rule (on means the 1.12.2 rule is false). */
         public final boolean inverted;
         public final String nameKey;
         public final int min;
         public final int max;
+        /** The mods that add it (null: 1.12.2's own). */
         @Nullable
         public final String[] owners;
 
@@ -53,18 +68,22 @@ public final class GameRuleTable {
             this.owners = owners;
         }
 
+        /** 26.3's {@code <name>.description}. */
         public String descriptionKey() {
             return this.nameKey + ".description";
         }
 
+        /** The value the screen shows, from the rule's own value (turned around for an inverted rule). */
         public String shown(String value) {
             return this.inverted ? String.valueOf(!Boolean.parseBoolean(value)) : value;
         }
 
+        /** The rule's own value, from the value the screen shows. */
         public String stored(String shown) {
             return this.inverted ? String.valueOf(!Boolean.parseBoolean(shown)) : shown;
         }
 
+        /** 26.3's {@code IntegerArgumentType} bounds; booleans take "true" or "false". */
         public boolean valid(String shown) {
             if (!this.numeric) {
                 return "true".equals(shown) || "false".equals(shown);
@@ -173,15 +192,20 @@ public final class GameRuleTable {
         RULES.put(rule.id, rule);
     }
 
+    /** @return the table's rule, or null for one it does not know */
     @Nullable
     public static Rule known(String id) {
         return RULES.get(id);
     }
 
+    /** @return every rule the table knows, 1.12.2's first */
     public static List<Rule> all() {
         return Collections.unmodifiableList(new ArrayList<Rule>(RULES.values()));
     }
 
+    /**
+     * A rule the table does not know, as a server reported it: Miscellaneous, its own id, 1.12.2's bounds for a number.
+     */
     public static Rule unknown(String id, boolean numeric, String value) {
         Rule known = RULES.get(id);
         if (known != null) {
@@ -190,6 +214,10 @@ public final class GameRuleTable {
         return new Rule(id, id.toLowerCase(Locale.ROOT), Category.MISC, numeric, value, false, null, Integer.MIN_VALUE, Integer.MAX_VALUE, null);
     }
 
+    /**
+     * 1.12.2's value type of a rule, as the screen edits it: a boolean, a number, or neither (null: no row). A rule
+     * created by {@code /gamerule} has no type (1.12.2's {@code ANY_VALUE}); its value decides.
+     */
     @Nullable
     public static Boolean numeric(GameRules rules, String id) {
         if (rules.areSameType(id, GameRules.ValueType.BOOLEAN_VALUE)) {

@@ -8,6 +8,10 @@ import org.objectweb.asm.tree.VarInsnNode;
 
 import static com.canoestudio.retrofuturelushcave.height.asm.Asm.*;
 
+/**
+ * {@code SPacketChunkData(Chunk, int)}: "full chunk" ({@code 65535}) becomes all of an extended chunk's 24 sections.
+ * The section mask is already an int and the format is unchanged; the client's {@code Chunk.read} reads by slot.
+ */
 final class SPacketChunkDataPatch extends ClassPatch {
 
     private static final String CHUNK_DESC = "Lnet/minecraft/world/chunk/Chunk;";

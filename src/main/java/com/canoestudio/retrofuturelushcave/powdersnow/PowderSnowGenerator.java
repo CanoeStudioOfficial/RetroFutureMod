@@ -14,6 +14,18 @@ import net.minecraftforge.fml.common.IWorldGenerator;
 
 import java.util.Random;
 
+/**
+ * Patches of powder snow in snowy high ground.
+ *
+ * <p>1.18 puts powder snow in its groves and snowy slopes, as noise-shaped patches of the surface a few
+ * blocks deep, level with the ground. 1.12's terrain has neither biome, so a patch goes wherever the ground
+ * is under snow, cold enough to snow at its height, and at or above {@code patchMinY}: the snowy tops of
+ * mountains and hills, not the flat snowfields.
+ *
+ * <p>A patch is a rough disc 2 to 4 blocks across its radius, three deep in the middle and one at the rim.
+ * It replaces the snow layer and the ground under it, so its top is flush with the ground around it.
+ * It stays inside the four chunks that are loaded while a chunk is populated.
+ */
 public final class PowderSnowGenerator implements IWorldGenerator {
 
     private static final int TRIES = 6;
@@ -40,6 +52,10 @@ public final class PowderSnowGenerator implements IWorldGenerator {
         }
     }
 
+    /**
+     * @param climate false places the patch on any ground at any height (for tests)
+     * @return how many blocks became powder snow
+     */
     public static int patch(World world, Random random, int centerX, int centerZ, int minY, boolean climate) {
         if (climate && surface(world, centerX, centerZ, minY, true) == null) {
             return 0;
@@ -73,6 +89,7 @@ public final class PowderSnowGenerator implements IWorldGenerator {
         return placed;
     }
 
+    /** @return the top ground block of a column if a patch may take it, else null */
     private static BlockPos surface(World world, int x, int z, int minY, boolean climate) {
         // The height map counts only blocks that dim light, so a snow layer sits at that height, on the ground.
         BlockPos top = new BlockPos(x, world.getHeight(x, z) - 1, z);
@@ -88,6 +105,7 @@ public final class PowderSnowGenerator implements IWorldGenerator {
         return top;
     }
 
+    /** What a patch replaces: the natural ground of snowy heights, never ores, ice, water or anything built. */
     private static boolean ground(IBlockState state) {
         Block b = state.getBlock();
         return b == Blocks.GRASS || b == Blocks.DIRT || b == Blocks.STONE || b == Blocks.SNOW || b == Blocks.GRAVEL;

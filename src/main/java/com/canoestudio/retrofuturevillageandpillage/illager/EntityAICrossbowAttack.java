@@ -5,6 +5,13 @@ import com.canoestudio.retrofuturevillageandpillage.block.ModSounds;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.ai.EntityAIBase;
 
+/**
+ * 1.14's {@code RangedCrossbowAttackGoal}: close in, load, hold aim for a moment, fire.
+ *
+ * <p>The same four states and timings. The load is timed here rather than by using the crossbow
+ * item, so another mod's crossbow is only ever held - see {@link Crossbows}. The loading sounds
+ * play where 1.14's crossbow plays them: a fifth of the way in, half way, and at the end.
+ */
 public final class EntityAICrossbowAttack extends EntityAIBase {
 
     private enum State {

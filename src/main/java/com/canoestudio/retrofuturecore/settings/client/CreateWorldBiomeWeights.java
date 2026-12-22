@@ -19,9 +19,18 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 
 import java.util.List;
 
+/**
+ * Create New World's Biome Weights button, for every world type whenever an installed backport registered a biome:
+ * it opens the Family page at Biome Weights. The weights are global, so the button only says where they are.
+ * 1.12.2's screen: on More World Options, at the left of the last row (where Game Rules is on the main page; 150 wide
+ * at y 187, with the page's Done moved to its right), so it clears World Type, Customize and the switches at every GUI scale the
+ * screen's own Done fits. The tabbed screen ({@link CreateWorldTabs}): on the More tab, under Game Rules.
+ * Since Core 1.6.0.
+ */
 @SideOnly(Side.CLIENT)
 public final class CreateWorldBiomeWeights {
 
+    /** @return whether any installed backport registered a biome, so the page has rows */
     public static boolean available() {
         return RetroFutureSettings.page(BiomeWeightsPage.ID) != null && !BiomeWeights.registered().isEmpty();
     }
@@ -53,6 +62,7 @@ public final class CreateWorldBiomeWeights {
         }
     }
 
+    /** 1.12.2's screen: the button on More World Options only, and Done beside it. */
     private static void arrange(GuiScreen gui, List<GuiButton> buttons) {
         boolean more = !GameRulesClient.mainPage(buttons);
         boolean rules = false;

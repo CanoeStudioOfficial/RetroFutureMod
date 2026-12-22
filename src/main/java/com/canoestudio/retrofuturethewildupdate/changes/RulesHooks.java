@@ -29,6 +29,11 @@ import net.minecraftforge.fml.common.ObfuscationReflectionHelper;
 
 import java.lang.reflect.Field;
 
+/**
+ * The static methods patches P12 to P18 put into vanilla code ({@code docs/PATCHES.md}), and the game rules they read.
+ * Each takes vanilla's value and gives it back unchanged while its switch is off, so a disabled change behaves exactly
+ * as 1.12.2.
+ */
 public final class RulesHooks {
 
     // 1.19.3 (22w44a) and 1.19.4 (23w03a, 23w06a) game rules, with their defaults.
@@ -42,6 +47,7 @@ public final class RulesHooks {
     public static final String BLOCK_LIMIT = "commandModificationBlockLimit";
     public static final String VINES = "doVinesSpread";
 
+    /** Every rule with its default, in the order 1.19.4's GameRules lists them. */
     public static final String[][] RULES = {
             {BLOCK_DECAY, "true"}, {MOB_DECAY, "true"}, {TNT_DECAY, "false"}, {SNOW_HEIGHT, "1"}, {WATER_SOURCES, "true"},
             {LAVA_SOURCES, "false"}, {GLOBAL_SOUNDS, "true"}, {BLOCK_LIMIT, "32768"}, {VINES, "true"},
@@ -57,6 +63,7 @@ public final class RulesHooks {
         return ChangesHooks.on(ModConfig.changes.gameRules);
     }
 
+    /** A boolean rule, or its default where the world does not have it (yet). */
     public static boolean bool(World world, String rule, boolean def) {
         GameRules rules = world.getGameRules();
         return rules.hasRule(rule) ? rules.getBoolean(rule) : def;
@@ -72,9 +79,14 @@ public final class RulesHooks {
     // TNT and TNT minecarts, BLOCK for beds, respawn anchors and end crystals (no entity, or a crystal), MOB for
     // everything else (creepers, ghast fireballs, withers, wither skulls). Without decay every block destroyed drops.
 
+    /**
+     * Other backports' entities whose explosions are TNT's ({@code ExplosionInteraction.TNT}), by class name: Game Drops
+     * Backport's TNT cube (26.2, {@code SulfurCube}'s explosion). Another mod may add its own.
+     */
     public static final java.util.Set<String> TNT_EXPLODERS = new java.util.HashSet<String>(java.util.Arrays.asList(
             "com.canoestudio.retrofuturegamedrops.sulfurcube.EntitySulfurCube"));
 
+    /** The rule this explosion's drops follow. */
     public static String decayRule(Explosion explosion) {
         Entity exploder;
         try {
@@ -115,6 +127,7 @@ public final class RulesHooks {
     // P13: snowAccumulationHeight. 1.19.3's ServerLevel.tickChunk: while it snows, an empty spot gets a layer (rule > 0),
     // and a snow layer under the rule's height (at most 8) one more.
 
+    /** In place of {@code world.canSnowAt(pos, checkLight)}: true only where 1.12.2 is to place its one layer. */
     public static boolean snowAt(World world, BlockPos pos, boolean checkLight) {
         if (!rulesOn()) {
             return world.canSnowAt(pos, checkLight);
@@ -134,6 +147,7 @@ public final class RulesHooks {
         return world.canSnowAt(pos, checkLight);
     }
 
+    /** 1.12.2's canSnowAtBody for a position that already holds snow: cold enough, in the world, dark enough. */
     private static boolean snowCould(World world, BlockPos pos) {
         return world.getBiome(pos).getTemperature(pos) < 0.15F && pos.getY() >= 0 && pos.getY() < 256
                 && world.getLightFor(EnumSkyBlock.BLOCK, pos) < 10;
@@ -153,14 +167,17 @@ public final class RulesHooks {
 
     // ------------------------------------------------------------------------------------------
 
+    /** P15: doVinesSpread. A roll that is never 0 is a vine that never spreads (1.19.4's VineBlock.randomTick). */
     public static int vineRoll(int roll, World world) {
         return !rulesOn() || bool(world, VINES, true) ? roll : 1;
     }
 
+    /** P16: commandModificationBlockLimit (1.19.4), for /fill and /clone, on the running server. */
     public static int blockLimit() {
         return blockLimit(FMLCommonHandler.instance().getMinecraftServerInstance());
     }
 
+    /** commandModificationBlockLimit on {@code server}, or 1.12.2's 32768. */
     public static int blockLimit(MinecraftServer server) {
         if (!rulesOn() || server == null || server.worlds.length == 0) {
             return 32768;
@@ -173,6 +190,7 @@ public final class RulesHooks {
     // default"). 1.19.3's BaseSpawner starts with an empty SpawnData, and a spawner with no entity neither spins, nor
     // flames, nor spawns (isNearPlayer is asked only with an entity).
 
+    /** The first spawn data of every spawner: 1.12.2's pig, or nothing. */
     public static WeightedSpawnerEntity newSpawnData(WeightedSpawnerEntity pig) {
         return ChangesHooks.on(ModConfig.changes.emptySpawners) ? new WeightedSpawnerEntity(1, new NBTTagCompound()) : pig;
     }
@@ -190,6 +208,7 @@ public final class RulesHooks {
         return active && !isEmpty(logic);
     }
 
+    /** Client: the mob drawn inside, none for an empty spawner (1.12.2 would log a warning every frame). */
     public static Entity spawnerEntity(NBTTagCompound tag, World world, boolean spawn) {
         return tag.hasKey("id", 8) && !tag.getString("id").isEmpty() ? AnvilChunkLoader.readWorldEntity(tag, world, spawn) : null;
     }

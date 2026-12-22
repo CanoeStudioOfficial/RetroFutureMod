@@ -10,11 +10,22 @@ import org.objectweb.asm.tree.MethodNode;
 
 import java.util.List;
 
+/**
+ * Patch P5 (docs/PATCHES.md): parrots stay on the player's shoulders while the player rides something, as
+ * 1.15's {@code PlayerEntity.livingTick}, whose shoulder-drop test no longer has {@code isPassenger()}.
+ *
+ * <p>{@code EntityPlayer.onLivingUpdate} drops the shoulder parrots when
+ * {@code !world.isRemote && (fallDistance > 0.5F || isInWater() || isRiding()) || capabilities.isFlying}.
+ * That {@code isRiding()} call, the last one before the {@code spawnShoulderEntities()} call, becomes
+ * {@code tweaks.ShoulderParrots.ridingDrops(this)}: false while the switch is on, {@code isRiding()}
+ * otherwise. The method's other {@code isRiding()} calls are untouched.
+ */
 public final class ShoulderRidingTransformer implements IClassTransformer {
 
     private static final String TARGET = "net.minecraft.entity.player.EntityPlayer";
     private static final String HOOKS = "com/canoestudio/retrofuturebuzzybees/tweaks/ShoulderParrots";
 
+    /** Set once the class has been patched; the self-test reads it. */
     public static volatile boolean applied;
 
     @Override

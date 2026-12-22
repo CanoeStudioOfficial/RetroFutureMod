@@ -9,6 +9,16 @@ import net.minecraft.util.math.Vec3d;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * The long jump, as 1.17's {@code LongJumpToRandomPos}.
+ *
+ * <p>When the jump cooldown runs out and the goat is on the ground, it lists every place within 5
+ * blocks (each way, up and down) it could stand on and reach with a jump of at most 1.5 blocks per tick,
+ * taking off at 65 to 80 degrees, with nothing in the way of the arc. For up to 20 ticks it draws one of them,
+ * farther ones more often, and keeps the first it cannot simply walk to. It looks there for two seconds and
+ * jumps; the flight is the goat's own ({@link EntityGoat#startLongJump}). With nowhere to jump to it waits
+ * half a cooldown, as it does when it moved before it chose (a goat that was walking).
+ */
 public class EntityAIGoatLongJump extends EntityAIBase {
 
     public static final int MAX_HEIGHT = 5, MAX_WIDTH = 5;
@@ -134,6 +144,7 @@ public class EntityAIGoatLongJump extends EntityAIBase {
         return null;
     }
 
+    /** @return the slowest of the jumps at 65, 70, 75 and 80 degrees that gets there, or null */
     private Vec3d bestVelocity(Vec3d target) {
         Vec3d best = null;
         for (int angle = 65; angle < 85; angle += 5) {
@@ -145,6 +156,7 @@ public class EntityAIGoatLongJump extends EntityAIBase {
         return best;
     }
 
+    /** 1.17's projectile math, unchanged: the launch speed for an angle, and a walk along the arc for obstacles. */
     private Vec3d velocityForAngle(Vec3d target, int degrees) {
         Vec3d from = this.goat.getPositionVector();
         Vec3d back = new Vec3d(target.x - from.x, 0.0D, target.z - from.z).normalize().scale(0.5D);
@@ -186,6 +198,7 @@ public class EntityAIGoatLongJump extends EntityAIBase {
         return new Vec3d(forward * cosYaw, up, forward * sinYaw).scale((double) 0.95F);
     }
 
+    /** @return whether the goat, at its jumping size, fits everywhere between two points of the arc */
     private boolean clear(Vec3d from, Vec3d to) {
         float scale = this.goat.isChild() ? 0.5F : 1.0F;
         double width = EntityGoat.WIDTH * EntityGoat.JUMP_SCALE * scale;

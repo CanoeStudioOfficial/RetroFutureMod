@@ -12,6 +12,18 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
+/**
+ * 1.14's cat model: 1.12.2's ocelot model, which it is built on, plus the cat's own sitting pose and
+ * the lying-down and settling poses 1.14 added.
+ *
+ * <p>It is a copy rather than a subclass because 1.12.2's ocelot model casts the entity it animates
+ * to an ocelot. The geometry, texture layout and walking, creeping and running animations are that
+ * model's; the sitting pose is 1.14's (front legs at 16.1 rather than 15.8); the lying pose and the
+ * head-lowered "relax" pose are 1.14's {@code CatModel}, blended in by amounts the cat keeps
+ * ({@link EntityCat#getLieDownAmount} and friends).
+ *
+ * <p>{@code inflate} grows every box, for the collar layer drawn just over the body.
+ */
 @SideOnly(Side.CLIENT)
 public class ModelCat extends ModelBase {
 
@@ -24,6 +36,7 @@ public class ModelCat extends ModelBase {
     private final ModelRenderer head;
     private final ModelRenderer body;
 
+    /** 0 creeping, 1 walking, 2 running, 3 sitting - the ocelot model's states. */
     private int state = 1;
 
     private float lieDown;
@@ -236,6 +249,7 @@ public class ModelCat extends ModelBase {
         }
     }
 
+    /** The shortest way round from one angle to another, a fraction of the way. */
     private static float lerpRotation(float from, float to, float amount) {
         float diff = to - from;
         while (diff < -(float) Math.PI) {

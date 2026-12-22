@@ -17,6 +17,7 @@ import net.minecraft.util.EnumHandSide;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.math.MathHelper;
 
+/** 1.14.4's dolphin renderer: its model, 0.7 shadow, and the item it carries in its mouth. */
 final class RenderDolphin extends RenderLiving<EntityDolphin> {
 
     private static final ResourceLocation TEXTURE = Content.id("textures/entity/dolphin.png");
@@ -31,6 +32,7 @@ final class RenderDolphin extends RenderLiving<EntityDolphin> {
         return TEXTURE;
     }
 
+    /** 1.14.4's {@code DolphinCarriedItemLayer}: the held item, at the snout, shifted by the dolphin's pitch. */
     private static final class CarriedItem implements LayerRenderer<EntityDolphin> {
 
         @Override

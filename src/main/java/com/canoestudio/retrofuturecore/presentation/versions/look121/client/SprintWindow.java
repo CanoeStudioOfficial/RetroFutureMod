@@ -13,6 +13,14 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 
 import java.lang.reflect.Field;
 
+/**
+ * 1.21.9's Sprint Window ({@code LocalPlayer.aiStep}: {@code sprintTriggerTime = options.sprintWindow()}): the ticks
+ * in which a second tap of forward starts a sprint. 1.12.2 always gives 7.
+ *
+ * <p>1.12.2's player counts its {@code sprintToggleTimer} down at the start of each update and sets it to 7 on the
+ * first tap. A 7 the countdown from last tick's value cannot give is a tap made this tick; the timer is set to the
+ * option's value then, the same tick, as 1.21.9 sets it. At 0 a double tap never sprints, as in 1.21.9.
+ */
 @SideOnly(Side.CLIENT)
 public final class SprintWindow {
 

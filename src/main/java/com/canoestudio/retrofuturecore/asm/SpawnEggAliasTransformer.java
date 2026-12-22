@@ -10,6 +10,12 @@ import org.objectweb.asm.tree.MethodNode;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Patch P101 (docs/PATCHES.md): a spawn egg naming a renamed entity still works. {@code ItemMonsterPlacer.getNamedIdFrom}
+ * passes the id it read through {@code EntityAliases.eggId} before each return, which turns a name Forge keeps as an
+ * alias (an entity remapped by a missing-mapping handler, such as a goat saved before Core 1.6.0) into the entity's
+ * current name. The egg's tag is not changed. Straight-line, so no frame.
+ */
 public final class SpawnEggAliasTransformer implements IClassTransformer {
 
     static final String PATCH = "P101";

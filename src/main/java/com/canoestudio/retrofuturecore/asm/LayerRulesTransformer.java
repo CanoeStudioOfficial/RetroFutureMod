@@ -8,6 +8,18 @@ import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
 import org.objectweb.asm.tree.VarInsnNode;
 
+/**
+ * Patches P10 and P11 (docs/PATCHES.md): the biome layers' two neighbor tests follow 1.16's rules once a 1.16
+ * backport is installed.
+ *
+ * <ul>
+ *   <li>P10, {@code GenLayer.biomesEqualOrMesaPlateau(II)Z} (static; every hills, edge and shore layer asks it):
+ *       the body becomes {@code return worldgen.WorldgenHooks.similarBiomes(a, b)}.</li>
+ *   <li>P11, {@code GenLayerBiomeEdge.canBiomesBeNeighbors(II)Z} (private; decides mountain edges): the body
+ *       becomes {@code return worldgen.WorldgenHooks.canBeNeighbors(a, b)}.</li>
+ * </ul>
+ * Each hook runs 1.12.2's own code line for line until then. The new bodies are straight-line.
+ */
 public final class LayerRulesTransformer implements IClassTransformer {
 
     static final String SIMILAR = "P10";

@@ -25,6 +25,19 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * Client-only setup. A dedicated server never loads this class: the mod class reaches it through a
+ * no-argument call, which names no client type.
+ *
+ * <ul>
+ *   <li>A model for every item model request in {@link Content#itemModels()} - by exact name, never by
+ *       walking the model registry's keys, which some performance mods bake lazily.</li>
+ *   <li>One model name per multipart block ({@link Content#multipart}). A block that is the water in its space
+ *       ({@link PseudoWater}, without Fluidlogged API) reads its blockstate from {@code blockstates/pseudo_water/},
+ *       the same parts plus a water surface.</li>
+ *   <li>Without Fluidlogged API, biome water color on tint index 1 of those blocks: their water surface.</li>
+ * </ul>
+ */
 public final class ClientSetup {
 
     private ClientSetup() {
@@ -76,6 +89,7 @@ public final class ClientSetup {
         }
     }
 
+    /** Pseudo-water models: the plant cut-out, the water surface translucent (ShaderWater). */
     @SubscribeEvent
     public void pseudoWaterLayers(net.minecraftforge.client.event.ModelBakeEvent event) {
         com.canoestudio.retrofutureupdateaquatic.water.client.ShaderWater.splitLayers(event);

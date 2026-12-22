@@ -20,6 +20,23 @@ import net.minecraftforge.fml.common.network.FMLNetworkEvent;
 
 import java.lang.reflect.Field;
 
+/**
+ * {@link Swimming} on the player's own client, where 1.12.2 moves the player (moved here from Update Aquatic Backport
+ * in 1.6.0).
+ *
+ * <ul>
+ *   <li><b>Input</b> ({@code InputUpdateEvent}, right after vanilla reads the keys): swimming is not slowed by sneak;
+ *       1.14 slows by pose, 1.12.2 by the sneak key. Crawling's sneaking speed is {@code PoseClient}'s.</li>
+ *   <li><b>Sprinting</b> (patch P2, after vanilla's own sprint checks, Fluidlogged API's in-water sprint stop among
+ *       them, and before the player moves): decided again by 1.14.4's {@code ClientPlayerEntity.livingTick}, from the
+ *       state the tick started with. A sprint can start in water with the eyes under, by double tap or the sprint
+ *       key; any forward input keeps a swim going under water; bumping a wall does not end a swim; a swim ends when
+ *       sprinting stops, on leaving the water, or when hunger runs out away from the ground. Double-tapping jump does
+ *       not start or stop creative flight mid-swim. Sneaking in water sinks a little faster.</li>
+ * </ul>
+ * The sprint key's toggle mode (1.15's Sneak and Sprint: Toggle, or a sprint mod that holds the key down) reaches
+ * here as the key being down, which is all these rules read.
+ */
 public final class SwimmingClient {
 
     private static final float SNEAK_SPEED = 0.3F;
@@ -29,6 +46,7 @@ public final class SwimmingClient {
     private static Field flyToggleTimer;
     private static boolean warned;
 
+    /** The tick's state when vanilla's sprint checks began (captured at the input event). */
     private static boolean captured;
     private static boolean sprintingBefore;
     private static int sprintTimerBefore;
@@ -36,6 +54,7 @@ public final class SwimmingClient {
     private static int flyTimerBefore;
     private static float forwardInput;
 
+    /** The input as the last tick left it: what 1.14's sprint checks read as "before" (flag1, flag2). */
     private static float lastForward;
     private static boolean lastSneak;
 
@@ -75,12 +94,14 @@ public final class SwimmingClient {
         com.canoestudio.retrofuturecore.pose.CoreMoves.receivedServerSwitches(null, null);
     }
 
+    /** A server says nothing until it has this library: until then (or ever, on an older one) Core's switch is off. */
     @SubscribeEvent
     public void onConnect(FMLNetworkEvent.ClientConnectedToServerEvent event) {
         Swimming.receivedServerSwitch(Boolean.FALSE);
         com.canoestudio.retrofuturecore.pose.CoreMoves.receivedServerSwitches(Boolean.FALSE, Boolean.FALSE);
     }
 
+    /** Patch P2 (through {@code SwimMovement}): the sprint decided again, the 1.14 way. */
     public static void beforeMove(EntityPlayer p) {
         if (!(p instanceof EntityPlayerSP) || !captured) {
             return;

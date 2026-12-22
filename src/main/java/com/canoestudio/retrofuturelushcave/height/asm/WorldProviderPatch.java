@@ -6,6 +6,10 @@ import org.objectweb.asm.tree.MethodNode;
 
 import static com.canoestudio.retrofuturelushcave.height.asm.Asm.*;
 
+/**
+ * {@code WorldProvider.getHeight()} and {@code getActualHeight()} (Forge's): 256 becomes the world's top, so
+ * {@code world.getHeight()} answers 320 in an extended world (the Nether's 128 stays).
+ */
 final class WorldProviderPatch extends ClassPatch {
 
     WorldProviderPatch() {

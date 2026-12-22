@@ -28,6 +28,24 @@ import net.minecraftforge.event.LootTableLoadEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 
+/**
+ * 1.13's ocean structures: shipwrecks, ocean ruins and buried treasure, their loot, and the buried
+ * treasure map with its red X.
+ *
+ * <ul>
+ *   <li>Placement is 1.13's (spacing, separation and salt of {@code ShipwreckStructure},
+ *       {@code OceanRuinStructure} and {@code BuriedTreasureStructure}), so the same seed puts them where
+ *       1.13 does; driven by Backport Core's {@link ScatteredStructure} from the populate step and laid out
+ *       on its terrain heights, so it works on any terrain Core can predict.</li>
+ *   <li>Biomes are 1.13's, read at the chunk's block (9, 9): sunken shipwrecks in every ocean, beached ones
+ *       and buried treasure on beaches, warm ruins in warm and lukewarm oceans, cold ruins in the rest
+ *       ({@link StructureBiomes}).</li>
+ *   <li>Structure files are Mojang's own, in {@code assets/retrofutureupdateaquatic/structures/}; loot tables
+ *       are today's, under {@code retrofutureupdateaquatic:chests/}, set by the files' data markers.</li>
+ *   <li>Dolphins and treasure maps find them through Core's {@link Structures}.</li>
+ * </ul>
+ * Off ({@code structures.enabled}), nothing generates and no table or map icon is registered.
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureUpdateAquatic.MOD_ID)
 public final class StructureContent {
 
@@ -38,10 +56,12 @@ public final class StructureContent {
     public static final ResourceLocation UNDERWATER_RUIN_SMALL = Content.id("chests/underwater_ruin_small");
     public static final ResourceLocation BURIED_TREASURE = Content.id("chests/buried_treasure");
 
+    /** Save names: permanent once worlds have them. */
     static final String SHIPWRECK_SAVE = "UAB_Shipwreck";
     static final String OCEAN_RUIN_SAVE = "UAB_OceanRuin";
     static final String BURIED_TREASURE_SAVE = "UAB_BuriedTreasure";
 
+    /** The 1.12.2 renderer's slot for the eleventh decoration type, where our map_icons.png has the red X. */
     private static final int RED_X_SLOT = 10;
 
     private static MapDecoration.Type redX;
@@ -53,6 +73,7 @@ public final class StructureContent {
         return ModConfig.structures.enabled;
     }
 
+    /** Pre-init: the template palette source, the red X decoration and the map loot function. */
     public static void preInit() {
         // Structure files naming minecraft:kelp, minecraft:seagrass and the like get ours.
         ModernPalette.source(RetroFutureUpdateAquatic.MOD_ID);
@@ -63,6 +84,7 @@ public final class StructureContent {
         LootFunctionManager.registerFunction(new LootExplorationMap.Serializer());
     }
 
+    /** Init: loot tables, save names and the three structures. */
     public static void init() {
         if (!enabled()) {
             return;
@@ -84,6 +106,11 @@ public final class StructureContent {
         registerLocate();
     }
 
+    /**
+     * Backport Core's {@code /locate structure}, under today's ids and tags: a shipwreck is beached where its start's
+     * biome makes it one, an ocean ruin warm or cold by its ocean, and buried treasure is reported at the chest's
+     * column ((9, 9) in the chunk, today's {@code locate_offset}).
+     */
     static void registerLocate() {
         StructureLocate.scattered("minecraft:shipwrecks", Structures.SHIPWRECK,
                 (world, structure, x, z) -> Boolean.TRUE.equals(MapGenShipwreck.beached(world, x, z))
@@ -99,15 +126,33 @@ public final class StructureContent {
                 "minecraft:buried_treasure");
     }
 
+    /**
+     * Today's ocean structures are the overworld's, only where the world generates structures, and in a
+     * superflat world only with a preset that lists them, as today's Water World ({@link FlatWorlds#structure}).
+     */
     public static boolean generates(World world, String kind) {
-        return world.provider.getDimension() == 0 && world.getWorldInfo().isMapFeaturesEnabled()
+        return (world.provider.getDimension() == 0 || com.canoestudio.retrofuturecore.worldgen.pack.host.PackWorlds.makes(world)) && world.getWorldInfo().isMapFeaturesEnabled()
                 && FlatWorlds.structure(world, kind);
     }
 
+    /**
+     * The random a start is laid out with: 1.12.2's, which has drawn one number more than today's when it comes here, or
+     * in a data pack's world, which is today's block for block, today's.
+     */
+    static java.util.Random random(World world, java.util.Random own, int chunkX, int chunkZ) {
+        return com.canoestudio.retrofuturecore.worldgen.pack.host.PackWorlds.makes(world)
+                ? com.canoestudio.retrofuturecore.structure.StructureRandoms.start(world.getSeed(), chunkX, chunkZ) : own;
+    }
+
+    /** @return the red X map decoration (1.13's buried treasure marker) */
     public static MapDecoration.Type redX() {
         return redX != null ? redX : MapDecoration.Type.TARGET_X;
     }
 
+    /**
+     * 1.12.2 has no red X decoration: one more {@link MapDecoration.Type}, whose icon number is its ordinal.
+     * Added on both sides in pre-init, so a server and its clients number it the same.
+     */
     private static MapDecoration.Type addRedX() {
         for (MapDecoration.Type type : MapDecoration.Type.values()) {
             if ("RED_X".equals(type.name())) {
@@ -125,6 +170,10 @@ public final class StructureContent {
         return type;
     }
 
+    /**
+     * The heart of the sea, today's first pool of buried treasure, belongs to the conduit stream; a loot
+     * file naming it would fail to load whenever that stream is off, so it joins here.
+     */
     @SubscribeEvent
     public static void loot(LootTableLoadEvent event) {
         if (!enabled() || !BURIED_TREASURE.equals(event.getName())) {

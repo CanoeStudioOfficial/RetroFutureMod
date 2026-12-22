@@ -8,6 +8,10 @@ import org.objectweb.asm.tree.InsnNode;
 import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
 
+/**
+ * P16, 1.20.2's barriers: adds Forge's {@code addLandingEffects} to {@code BlockBarrier} as
+ * {@code return SmallTweaks.barrierLanding()} (true: handled, so no dust), skipped if the class already has one.
+ */
 public final class BarrierTransformer implements IClassTransformer {
 
     static final String PATCH = "P16";

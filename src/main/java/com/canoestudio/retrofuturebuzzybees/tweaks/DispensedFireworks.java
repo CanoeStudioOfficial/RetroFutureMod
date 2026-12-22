@@ -18,6 +18,17 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 import net.minecraftforge.fml.relauncher.ReflectionHelper;
 
+/**
+ * 1.15's dispensed firework rockets: shot the way the dispenser faces, at speed 0.5 with inaccuracy 1
+ * ({@code shoot(dx, dy, dz, 0.5F, 1.0F)}), and "shot at an angle", so they fly straight instead of
+ * speeding up and rising (patch P4, which calls {@link #accelerate}). Placed at the dispenser's face as
+ * current Java does.
+ *
+ * <p>1.12.2 has no shot-at-angle flag on the rocket, so it rides in the rocket's firework item, which is
+ * saved with the rocket and sent to clients with it: a {@value #TAG} compound holding the launch motion. The
+ * client takes that motion on the rocket's first tick (the spawn packet carries none for rockets). The
+ * item's {@code Fireworks} tag, its explosions and its flight time are untouched.
+ */
 public final class DispensedFireworks {
 
     public static final String TAG = "BuzzyBeesShotAtAngle";
@@ -28,6 +39,7 @@ public final class DispensedFireworks {
     private DispensedFireworks() {
     }
 
+    /** From the patched {@code onUpdate}: vanilla's speed-up, except for a rocket shot at an angle. */
     public static void accelerate(EntityFireworkRocket rocket) {
         NBTTagCompound shot = shot(rocket);
         if (shot == null) {
@@ -41,6 +53,7 @@ public final class DispensedFireworks {
         }
     }
 
+    /** @return the rocket's launch motion if it was shot at an angle, else null */
     public static NBTTagCompound shot(EntityFireworkRocket rocket) {
         ItemStack item = rocket.getDataManager().get(FIREWORK_ITEM);
         if (item.isEmpty() || !item.hasTagCompound() || !item.getTagCompound().hasKey(TAG, 10)) {
@@ -49,6 +62,7 @@ public final class DispensedFireworks {
         return item.getTagCompound().getCompoundTag(TAG);
     }
 
+    /** Replaces vanilla's dispenser behavior for rockets, unless the patch is missing or another mod replaced it. */
     static void register() {
         // Loading the class runs the transformer, if it has not run yet.
         EntityFireworkRocket.class.getName();
@@ -76,6 +90,7 @@ public final class DispensedFireworks {
         });
     }
 
+    /** 1.15's dispensed rocket, placed as current Java places it; also used by the self-test. */
     public static EntityFireworkRocket fire(IBlockSource source, ItemStack stack) {
         World world = source.getWorld();
         EnumFacing facing = source.getBlockState().getValue(BlockDispenser.FACING);
@@ -97,6 +112,7 @@ public final class DispensedFireworks {
         return rocket;
     }
 
+    /** 1.15's {@code FireworkRocketEntity.shoot}. */
     private static void shoot(EntityFireworkRocket rocket, double x, double y, double z, float velocity, float inaccuracy) {
         Vec3d v = new Vec3d(x, y, z).normalize().add(rocket.world.rand.nextGaussian() * 0.0075F * inaccuracy,
                 rocket.world.rand.nextGaussian() * 0.0075F * inaccuracy, rocket.world.rand.nextGaussian() * 0.0075F * inaccuracy)

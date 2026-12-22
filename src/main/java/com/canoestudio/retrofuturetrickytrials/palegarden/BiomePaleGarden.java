@@ -16,6 +16,21 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 
 import java.util.Random;
 
+/**
+ * The pale garden, 1.21.4 ({@code worldgen/biome/pale_garden} of 1.21.11).
+ *
+ * <ul>
+ *   <li>Temperature 0.7, downfall 0.8, rain; grass {@code #778272}, foliage {@code #878D76}, water
+ *       {@code #76889D}, sky {@code #B9B9B9}; fog {@code #817770} (client, {@code client.PaleGardenClient}).
+ *       The roofed forest's height and variation (0.1, 0.2), so it joins a roofed forest without a seam.</li>
+ *   <li>Spawns: no animals; vanilla's usual monsters (spider, zombie, zombie villager, skeleton, creeper,
+ *       slime, enderman, witch at 1.21's weights, which are 1.12.2's); bats.</li>
+ *   <li>Decoration: ores, sand, clay and gravel disks as any 1.12.2 biome, then 1.21.11's vegetal step
+ *       ({@link PaleGardenFeatures#vegetation}), then springs. No mushrooms, flowers or 1.12.2 grass.</li>
+ * </ul>
+ * Not here: the glow lichen of its caves (Caves &amp; Cliffs' block), the firefly bushes 1.21.5 added by water
+ * (stream 15), the silence (1.21.4's {@code music_volume 0}).
+ */
 public class BiomePaleGarden extends Biome {
 
     public static final int GRASS = 0x778272;
@@ -39,6 +54,10 @@ public class BiomePaleGarden extends Biome {
         BiomeDictionary.addTypes(biome, BiomeDictionary.Type.FOREST, BiomeDictionary.Type.DENSE, BiomeDictionary.Type.SPOOKY);
     }
 
+    /**
+     * Bone meal's flower (1.21.4): the pale garden's one flower feature, {@code flower_pale_garden}, is a closed
+     * eyeblossom with a scheduled tick, so one grown at night opens.
+     */
     @Override
     public void plantFlower(World world, Random rand, BlockPos pos) {
         BlockEyeblossom closed = PaleGardenContent.closedEyeblossom;
@@ -72,6 +91,7 @@ public class BiomePaleGarden extends Biome {
         return getModdedBiomeFoliageColor(FOLIAGE);
     }
 
+    /** 1.12.2's decoration with everything vegetal replaced by 1.21.11's pale garden step. */
     public static class Decorator extends BiomeDecorator {
 
         @Override

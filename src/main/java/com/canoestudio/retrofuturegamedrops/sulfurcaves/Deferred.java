@@ -12,12 +12,27 @@ import net.minecraft.world.WorldServer;
 
 import java.util.Random;
 
+/**
+ * Sulfur cave work past 1.12's population window, through Core's {@link DeferredPlacement}: run once every chunk it
+ * touches is generated and populated (so it reads what 26.3's 3 by 3 feature region would show it), saved with the
+ * world until then.
+ * <ul>
+ *   <li>{@code sulfur_spike}: a spike try whose spot is within 3 columns of the window's edge or past it (26.3 throws
+ *       them up to 10 out from a spot in the chunk). The whole placement after the count and offset: the biome check,
+ *       up or down (its own random, seeded from the world seed and the spot), the scan, the speleothem with its base
+ *       patch (3 columns at most each way).</li>
+ *   <li>{@code sulfur_spring_tuff}: one of a large spring's tuff tries past the window: scan down at most 4 to a solid
+ *       block, tuff there.</li>
+ * </ul>
+ */
 final class Deferred {
 
     static final ResourceLocation SPIKE = new ResourceLocation(RetroFutureGameDrops.MOD_ID, "sulfur_spike");
     static final ResourceLocation TUFF = new ResourceLocation(RetroFutureGameDrops.MOD_ID, "sulfur_spring_tuff");
 
+    /** How far a spike's work reaches sideways from its spot: the base patch, one step and two random ones. */
     static final int SPIKE_REACH = 3;
+    /** And up and down: the scan (12) and a two-block spike with its root. */
     static final int SPIKE_HEIGHT = 15;
 
     private Deferred() {

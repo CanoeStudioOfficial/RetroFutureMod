@@ -26,11 +26,24 @@ import net.minecraftforge.fml.common.eventhandler.Event;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Placing an item block the way vanilla's item would, for the cases where vanilla's item would refuse or
+ * would do too much. Used by {@link PlacementRules}.
+ *
+ * <h2>Same steps as vanilla's</h2>
+ * A right-click this class takes over is first offered to the clicked block, exactly as
+ * {@code PlayerInteractionManager.processRightClickBlock} does (so a chest still opens when clicked with a
+ * pumpkin), and the placement then follows {@code ItemBlock.onItemUse} inside the same block-snapshot
+ * capture as {@code ForgeHooks.onPlaceItemIntoWorld}: the same {@link BlockEvent.PlaceEvent} for
+ * protection mods, the same undo when it is cancelled, the same sound, statistic and advancement trigger.
+ * One thing differs, the reason for using this class: the block's own support rule is not asked.
+ */
 final class Placement {
 
     private Placement() {
     }
 
+    /** @return the hit position inside the clicked block, as the item use methods take it */
     static float[] hit(PlayerInteractEvent.RightClickBlock event) {
         Vec3d vec = event.getHitVec();
         BlockPos pos = event.getPos();
@@ -40,10 +53,17 @@ final class Placement {
         return new float[] {(float) (vec.x - pos.getX()), (float) (vec.y - pos.getY()), (float) (vec.z - pos.getZ())};
     }
 
+    /** @return where an item block used on this face of this block goes: the block itself if replaceable */
     static BlockPos target(World world, BlockPos clicked, EnumFacing face) {
         return world.getBlockState(clicked).getBlock().isReplaceable(world, clicked) ? clicked : clicked.offset(face);
     }
 
+    /**
+     * Vanilla's first step of a right-click on a block: the block may take the click (a chest opens, a
+     * door swings) unless the player sneaks with something in hand.
+     *
+     * @return true if the clicked block used the click, so nothing is placed
+     */
     static boolean blockTakesClick(PlayerInteractEvent.RightClickBlock event, float[] hit) {
         EntityPlayer player = event.getEntityPlayer();
         World world = event.getWorld();
@@ -60,6 +80,10 @@ final class Placement {
         return state.getBlock().onBlockActivated(world, pos, state, player, event.getHand(), event.getFace(), hit[0], hit[1], hit[2]);
     }
 
+    /**
+     * @return true if the block could go at {@code pos} by everything vanilla checks except the block's own
+     * support rule: the space is replaceable, the player may edit it, and no entity is in the way
+     */
     static boolean roomFor(World world, BlockPos pos, Block block, EnumFacing face, EntityPlayer player, ItemStack stack) {
         if (!world.getBlockState(pos).getBlock().isReplaceable(world, pos) || !player.canPlayerEdit(pos, face, stack)
                 || world.isOutsideBuildHeight(pos)) {
@@ -69,6 +93,11 @@ final class Placement {
         return box == Block.NULL_AABB || world.checkNoEntityCollision(box.offset(pos));
     }
 
+    /**
+     * Places the held item block at {@code pos} (server side only).
+     *
+     * @return SUCCESS whether or not a protection mod refused it, as vanilla's item reports
+     */
     static EnumActionResult place(EntityPlayer player, World world, BlockPos pos, EnumFacing face, EnumHand hand, float[] hit) {
         ItemStack stack = player.getHeldItem(hand);
         ItemBlock item = (ItemBlock) stack.getItem();

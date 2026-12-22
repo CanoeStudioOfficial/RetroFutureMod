@@ -21,6 +21,16 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
 
+/**
+ * Water color for the biomes an Open Terrain Generator preset places under another mod's name.
+ *
+ * <p>An OTG biome with {@code ReplaceToBiomeName} (RLCraft Dregora's Dead Forest becomes Biomes O' Plenty's
+ * {@code dead_forest}) is saved and sent to the client as that other biome. OTG's own color listener only colors
+ * biomes in its own namespace, so the preset's {@code WaterColor} is lost there and the water turns plain blue,
+ * right next to a river (an OTG biome) that keeps the preset's color. This gives the replaced biome its preset's
+ * water color while the player is in an OTG world. A biome that two presets color differently is left alone.
+ * Nothing changes without OTG or outside its worlds.
+ */
 @SideOnly(Side.CLIENT)
 public final class OtgReplacedBiomeColors {
 
@@ -33,8 +43,10 @@ public final class OtgReplacedBiomeColors {
     private final Field replaceTo;
     private final Field waterColor;
 
+    /** Biome name to water color for the current client world; empty outside OTG worlds. */
     private volatile Map<String, Integer> water;
     private volatile WorldClient builtFor;
+    /** When an OTG world's map came out empty (OTG's biomes not loaded yet): try again a second later. */
     private volatile long retryAt;
 
     private OtgReplacedBiomeColors(Method allWorlds, Method allBiomes, Method config, Field replaceTo, Field waterColor) {

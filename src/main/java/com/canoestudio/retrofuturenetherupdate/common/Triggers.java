@@ -22,6 +22,21 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+/**
+ * One advancement criterion for everything 1.12.2 has no criterion for.
+ *
+ * <p>1.16's advancements test things 1.12.2's criteria cannot express (charging a respawn anchor,
+ * bartering, riding a strider over lava). Each stream names its moments with a string and calls
+ * {@link #fire(EntityPlayer, String)} when one happens; the advancement JSON asks for it:
+ *
+ * <pre>
+ *   "criteria": {"charged": {"trigger": "retrofuturenetherupdate:event",
+ *                            "conditions": {"event": "charge_respawn_anchor_max"}}}
+ * </pre>
+ *
+ * <p>Registered through vanilla's own trigger table, which is private in 1.12.2, so it is reached by
+ * reflection (never a patch).
+ */
 public final class Triggers {
 
     public static final ResourceLocation ID = Content.id("event");
@@ -31,6 +46,7 @@ public final class Triggers {
     private Triggers() {
     }
 
+    /** Called from pre-init, before any advancement is loaded. */
     public static void init() {
         try {
             Method register = ReflectionHelper.findMethod(CriteriaTriggers.class, "register", "func_192118_a",
@@ -41,6 +57,7 @@ public final class Triggers {
         }
     }
 
+    /** Tells every advancement waiting for this event that it happened, for this player. */
     public static void fire(EntityPlayer player, String event) {
         if (player instanceof EntityPlayerMP && !(player instanceof net.minecraftforge.common.util.FakePlayer)) {
             TRIGGER.fire(((EntityPlayerMP) player).getAdvancements(), event);

@@ -22,6 +22,11 @@ import net.minecraftforge.common.IPlantable;
 
 import java.util.Random;
 
+/**
+ * Moss block. Bone meal spreads moss over the stone and dirt around it and grows plants on it: the moss
+ * patch of 1.17 (a 3x3 to 5x5 square without its corners, each edge column 75% of the time, following the
+ * ground up or down by up to 5; 60% of the new moss gets a plant).
+ */
 public class BlockMoss extends BlockBasic implements IGrowable {
 
     public BlockMoss(SoundType sound) {
@@ -33,6 +38,7 @@ public class BlockMoss extends BlockBasic implements IGrowable {
         return EnumPushReaction.DESTROY;
     }
 
+    /** Moss counts as dirt for everything that grows on dirt. */
     @Override
     public boolean canSustainPlant(IBlockState state, IBlockAccess world, BlockPos pos, EnumFacing direction, IPlantable plantable) {
         EnumPlantType type = plantable.getPlantType(world, pos.offset(direction));
@@ -54,6 +60,12 @@ public class BlockMoss extends BlockBasic implements IGrowable {
         patch(world, rand, pos.up(), 1 + rand.nextInt(2), 1 + rand.nextInt(2), 0.6F, 0.75F);
     }
 
+    /**
+     * The floor vegetation patch of 1.17 with moss as its ground.
+     *
+     * @param origin an air block above the ground
+     * @param rx     and rz the radii before the edge ring
+     */
     public static void patch(World world, Random rand, BlockPos origin, int rx, int rz, float vegetation, float edge) {
         rx++;
         rz++;
@@ -85,6 +97,7 @@ public class BlockMoss extends BlockBasic implements IGrowable {
         }
     }
 
+    /** The moss vegetation of 1.17: grass 50, moss carpet 25, tall grass 10, azalea 7, flowering azalea 4. */
     public static void vegetation(World world, Random rand, BlockPos air) {
         int r = rand.nextInt(96);
         if (r < 4) {
@@ -100,6 +113,7 @@ public class BlockMoss extends BlockBasic implements IGrowable {
         }
     }
 
+    /** Moss carpet: a sixteenth of a block, on anything but air. */
     public static class Carpet extends BlockLushPlant {
 
         private static final AxisAlignedBB BOX = new AxisAlignedBB(0, 0, 0, 1, 0.0625, 1);

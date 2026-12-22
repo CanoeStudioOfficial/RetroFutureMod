@@ -24,6 +24,13 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
+/**
+ * 1.20's {@code SmithingScreen}: its background, "Upgrade Gear" at (44, 15), the red cross at (65, 46) when all
+ * three inputs make nothing, an armor stand at (141, 75), scale 25, wearing (or holding) what is in the result slot,
+ * and the empty input slots' icons cycling every 1.5 seconds with a 4-tick fade (1.20's
+ * {@code CyclingSlotBackground}). Hovering an empty input slot or the cross says what goes there, wrapped at 115
+ * pixels.
+ */
 @SideOnly(Side.CLIENT)
 public class GuiSmithing extends GuiContainer {
 
@@ -47,6 +54,7 @@ public class GuiSmithing extends GuiContainer {
     private final Cycling templateIcon = new Cycling(ContainerSmithing.SLOT_TEMPLATE);
     private final Cycling baseIcon = new Cycling(ContainerSmithing.SLOT_BASE);
     private final Cycling additionIcon = new Cycling(ContainerSmithing.SLOT_ADDITION);
+    /** 1.20's armor stand preview, shared with the recipe viewer's smithing page (Backport Core). */
     private final ArmorStandPreview stand = new ArmorStandPreview();
 
     public GuiSmithing(InventoryPlayer playerInventory, ContainerSmithing container) {
@@ -109,6 +117,7 @@ public class GuiSmithing extends GuiContainer {
         this.stand.draw(this.guiLeft + 141, this.guiTop + 75, 25, ArmorStandPreview.VANILLA_YAW);
     }
 
+    /** 1.20's {@code renderOnboardingTooltips}. */
     private void hints(int mouseX, int mouseY) {
         String text = null;
         Slot hovered = getSlotUnderMouse();
@@ -130,6 +139,7 @@ public class GuiSmithing extends GuiContainer {
         }
     }
 
+    /** 1.20's {@code CyclingSlotBackground}: an empty slot's icons, one every 30 ticks, fading in over 4. */
     private final class Cycling {
 
         private final int slot;

@@ -14,6 +14,10 @@ import net.minecraftforge.common.ForgeHooks;
 
 import java.util.Random;
 
+/**
+ * What the bytecode patches of this stream call ({@code asm}, {@code docs/PATCHES.md} P1-P3). Each one keeps
+ * 1.12.2's own behavior while the stream is off or not yet registered.
+ */
 public final class FloraHooks {
 
     private FloraHooks() {
@@ -27,6 +31,12 @@ public final class FloraHooks {
     // P1: CactusBlock.randomTick (1.21.5)
     // ===========================================================================================
 
+    /**
+     * Called first in {@code BlockCactus.updateTick}; true means it was handled. 1.21.5's random tick: a cactus with
+     * air above ages to 15 whatever its height (1.12.2 stops at three tall); at age 8 a flower may open on top, one
+     * time in ten (one in four on a cactus three or more tall), where a cactus could grow; at 15 a cactus under three
+     * tall grows one taller. Forge's crop events wrap it as they wrap 1.12.2's growth.
+     */
     public static boolean cactusTick(Block cactus, World world, BlockPos pos, IBlockState state, Random rand) {
         if (!on()) {
             return false;
@@ -70,6 +80,11 @@ public final class FloraHooks {
     // P2: the dead bush's ground (1.21.5's DryVegetationBlock.mayPlaceOn)
     // ===========================================================================================
 
+    /**
+     * Called first in {@code BlockDeadBush.canSustainBush}; true means the ground holds a dead bush. 1.21.5 lets it stand
+     * on all of {@code #dry_vegetation_may_place_on}: sand, terracotta, {@code #dirt} (grass and mycelium too) and
+     * farmland. False falls through to 1.12.2's own list.
+     */
     public static boolean deadBushSoil(IBlockState soil) {
         return on() && BlockVegetation.isDryVegetationSoil(soil);
     }
@@ -78,6 +93,12 @@ public final class FloraHooks {
     // P3: desert ambience on the client (1.21.5's AmbientDesertBlockSoundsPlayer)
     // ===========================================================================================
 
+    /**
+     * Replaces the {@code randomDisplayTick} call in {@code WorldClient}'s ambient loop: the block's own display tick,
+     * then 1.21.5's desert sounds for 1.12.2's sand and dead bush, which have no display tick of their own to override,
+     * and 1.21.5's falling leaves ({@code TintedParticleLeavesBlock}) for every leaves block, any mod's, that does not
+     * draw its own ({@link FallingLeaves}).
+     */
     @net.minecraftforge.fml.relauncher.SideOnly(net.minecraftforge.fml.relauncher.Side.CLIENT)
     public static void displayTick(Block block, IBlockState state, World world, BlockPos pos, Random rand) {
         block.randomDisplayTick(state, world, pos, rand);
@@ -96,12 +117,14 @@ public final class FloraHooks {
         }
     }
 
+    /** {@code playAmbientSandSounds}: one time in 2100 under open air, if sand lies around on all four sides. */
     static void sand(World world, BlockPos pos, Random rand) {
         if (world.getBlockState(pos.up()).getBlock() == Blocks.AIR && rand.nextInt(2100) == 0 && sandAround(world, pos)) {
             world.playSound(pos.getX(), pos.getY(), pos.getZ(), FloraContent.SAND_IDLE, SoundCategory.AMBIENT, 1.0F, 1.0F, false);
         }
     }
 
+    /** {@code playAmbientDeadBushSounds}: one time in 130 (a third as often on red sand or terracotta). */
     static void deadBush(World world, BlockPos pos, Random rand) {
         if (rand.nextInt(130) == 0) {
             IBlockState below = world.getBlockState(pos.down());
@@ -114,10 +137,12 @@ public final class FloraHooks {
         }
     }
 
+    /** {@code shouldPlayDesertDryVegetationBlockSounds}: this block and the one under it are sand or terracotta. */
     static boolean dryVegetationSounds(World world, BlockPos pos) {
         return triggersDry(world.getBlockState(pos)) && triggersDry(world.getBlockState(pos.down()));
     }
 
+    /** {@code #triggers_ambient_desert_dry_vegetation_block_sounds}: terracotta, sand, red sand. */
     private static boolean triggersDry(IBlockState state) {
         return state.getBlock() == Blocks.SAND || BlockVegetation.isTerracottaTag(state);
     }
@@ -126,6 +151,7 @@ public final class FloraHooks {
         return state.getBlock() == Blocks.SAND && state.getValue(BlockSand.VARIANT) == BlockSand.EnumType.RED_SAND;
     }
 
+    /** {@code shouldPlayAmbientSandSound}, as vanilla counts it. */
     private static boolean sandAround(World world, BlockPos pos) {
         int found = 0;
         int checked = 0;
@@ -141,6 +167,7 @@ public final class FloraHooks {
         return false;
     }
 
+    /** {@code columnContainsTriggeringBlock}: sand at the surface of this column, near this height. */
     private static boolean columnHasSand(World world, BlockPos pos) {
         int top = FloraFeatures.worldSurface(world, pos).getY() - 1;
         if (Math.abs(top - pos.getY()) > 5) {

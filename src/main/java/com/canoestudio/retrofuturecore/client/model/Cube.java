@@ -6,12 +6,14 @@ import net.minecraft.client.renderer.vertex.DefaultVertexFormats;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
+/** 26.3's {@code ModelPart.Cube}: six faces with float sizes, per-axis growth and 26.3's UV layout. */
 @SideOnly(Side.CLIENT)
 final class Cube {
 
     // Face normals: down, up, west, north, east, south.
     private static final float[][] NORMALS = {{0, -1, 0}, {0, 1, 0}, {-1, 0, 0}, {0, 0, -1}, {1, 0, 0}, {0, 0, 1}};
 
+    /** Per face: 4 vertices of x, y, z, u, v. */
     private final float[][][] faces = new float[6][][];
     private final float[][] normals = new float[6][];
 

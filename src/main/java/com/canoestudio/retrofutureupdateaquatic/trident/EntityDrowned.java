@@ -56,6 +56,22 @@ import net.minecraft.world.World;
 import javax.annotation.Nullable;
 import java.util.Random;
 
+/**
+ * The drowned: an underwater zombie, ported from 1.14.4's {@code DrownedEntity} onto 1.12.2's zombie.
+ *
+ * <ul>
+ *   <li>Swims after targets that are in water, with its own navigator and move helper; walks on land.
+ *       Attacks players at night, or by day when they are in water; also villagers and iron golems.</li>
+ *   <li>By day it heads for water; at night it swims up and walks out onto the shore.</li>
+ *   <li>6.25% spawn with a trident (which they throw: 8 damage, not picked up) and 3.75% with a fishing
+ *       rod; 3% hold a nautilus shell in the off hand, always dropped. Never spawns with armor.</li>
+ *   <li>Breathes underwater, never breaks doors, drops no head; drops 0-2 rotten flesh (current Java's
+ *       loot without the copper ingot of a later update).</li>
+ *   <li>Burns in daylight out of water, like a zombie.</li>
+ * </ul>
+ *
+ * <p>Spawning rules are in {@link DrownedSpawning}; zombies become drowned in {@link DrownedConversion}.
+ */
 public class EntityDrowned extends EntityZombie implements IRangedAttackMob {
 
     private static final DataParameter<Boolean> SWIMMING = EntityDataManager.createKey(EntityDrowned.class, DataSerializers.BOOLEAN);
@@ -66,6 +82,7 @@ public class EntityDrowned extends EntityZombie implements IRangedAttackMob {
     protected final PathNavigateSwimmer waterNavigator;
     protected final PathNavigateGround groundNavigator;
 
+    /** Client: 1.14.4's swim animation, 0 to 1. */
     private float swimAnimation;
     private float prevSwimAnimation;
 
@@ -84,6 +101,7 @@ public class EntityDrowned extends EntityZombie implements IRangedAttackMob {
         this.dataManager.register(SWIMMING, false);
     }
 
+    /** 1.14.4's zombie goals without the swim goal (drowned do not float), and the drowned's own. */
     @Override
     protected void initEntityAI() {
         this.tasks.addTask(8, new EntityAIWatchClosest(this, EntityPlayer.class, 8.0F));
@@ -118,6 +136,7 @@ public class EntityDrowned extends EntityZombie implements IRangedAttackMob {
         return data;
     }
 
+    /** 1.14.4: one in ten get a hand item, 10 in 16 of them a trident, the rest a fishing rod; never armor. */
     @Override
     protected void setEquipmentBasedOnDifficulty(DifficultyInstance difficulty) {
         if (this.rand.nextFloat() > 0.9F) {
@@ -131,6 +150,10 @@ public class EntityDrowned extends EntityZombie implements IRangedAttackMob {
         }
     }
 
+    /**
+     * 1.14.4's equipment preference: a held trident is only swapped for a less damaged one, any trident is
+     * taken over anything else, and the rest is the zombie's rule.
+     */
     @Override
     protected void updateEquipmentIfNeeded(EntityItem itemEntity) {
         ItemStack candidate = itemEntity.getItem();
@@ -157,6 +180,7 @@ public class EntityDrowned extends EntityZombie implements IRangedAttackMob {
         itemEntity.setDead();
     }
 
+    /** Drowned never break doors (and their navigator is not always a ground one). */
     @Override
     public void setBreakDoorsAItask(boolean enabled) {
     }
@@ -166,11 +190,13 @@ public class EntityDrowned extends EntityZombie implements IRangedAttackMob {
         return true;
     }
 
+    /** Spawned in water, so only other entities count as in the way. */
     @Override
     public boolean isNotColliding() {
         return this.world.checkNoEntityCollision(this.getEntityBoundingBox(), this);
     }
 
+    /** Monsters' light rule as current Java: no block light at all, and dark enough by sky and time. */
     @Override
     protected boolean isValidLightLevel() {
         BlockPos pos = new BlockPos(this.posX, this.getEntityBoundingBox().minY, this.posZ);
@@ -186,6 +212,7 @@ public class EntityDrowned extends EntityZombie implements IRangedAttackMob {
         return target != null && (!this.world.isDaytime() || target.isInWater());
     }
 
+    /** 1.14.4: swims when swimming up, or when its target is in the water. */
     public boolean wantsToSwim() {
         if (this.swimmingUp) {
             return true;
@@ -219,6 +246,7 @@ public class EntityDrowned extends EntityZombie implements IRangedAttackMob {
         }
     }
 
+    /** Server: swaps between the water and ground navigators. */
     public void updateSwimming() {
         if (this.isServerWorld() && this.isInWater() && this.wantsToSwim()) {
             this.navigator = this.waterNavigator;
@@ -229,6 +257,7 @@ public class EntityDrowned extends EntityZombie implements IRangedAttackMob {
         }
     }
 
+    /** Client: the swim animation, 0 to 1. */
     public float getSwimAnimation(float partialTicks) {
         return this.prevSwimAnimation + (this.swimAnimation - this.prevSwimAnimation) * partialTicks;
     }
@@ -313,6 +342,10 @@ public class EntityDrowned extends EntityZombie implements IRangedAttackMob {
         return LOOT_TABLE;
     }
 
+    /**
+     * 1.14.4's zombie attribute bonuses for a mob made by conversion: knockback resistance, follow range
+     * and, rarely, the leader bonus. A spawned zombie gets them in {@code onInitialSpawn} instead.
+     */
     public static void applyAttributeBonuses(EntityZombie zombie, float difficulty) {
         Random rand = zombie.getRNG();
         zombie.getEntityAttribute(SharedMonsterAttributes.KNOCKBACK_RESISTANCE)
@@ -335,6 +368,7 @@ public class EntityDrowned extends EntityZombie implements IRangedAttackMob {
     // AI, ported from 1.14.4's inner classes
     // ------------------------------------------------------------------------------------------
 
+    /** Melee only when it should attack at all (night, or the target in water). */
     static final class AIAttack extends EntityAIZombieAttack {
         private final EntityDrowned drowned;
 
@@ -354,6 +388,7 @@ public class EntityDrowned extends EntityZombie implements IRangedAttackMob {
         }
     }
 
+    /** Throws its trident every 40 ticks from within 10 blocks, spear raised. */
     static final class AITridentAttack extends EntityAIAttackRanged {
         private final EntityDrowned drowned;
 
@@ -382,6 +417,7 @@ public class EntityDrowned extends EntityZombie implements IRangedAttackMob {
         }
     }
 
+    /** By night, near the surface: walk out onto a solid block with two air blocks above it. */
     static final class AIGoToBeach extends EntityAIMoveToBlock {
         private final EntityDrowned drowned;
 
@@ -410,6 +446,7 @@ public class EntityDrowned extends EntityZombie implements IRangedAttackMob {
         }
     }
 
+    /** By day, out of water: walk to water within 10 blocks. */
     static final class AIGoToWater extends EntityAIBase {
         private final EntityCreature creature;
         private final double speed;
@@ -462,6 +499,7 @@ public class EntityDrowned extends EntityZombie implements IRangedAttackMob {
         }
     }
 
+    /** At night, deep under: swim up toward the surface. */
     static final class AISwimUp extends EntityAIBase {
         private final EntityDrowned drowned;
         private final double speed;
@@ -510,6 +548,7 @@ public class EntityDrowned extends EntityZombie implements IRangedAttackMob {
         }
     }
 
+    /** Swims toward its path point when swimming; on land, the usual walk with a little extra fall. */
     static final class MoveHelper extends EntityMoveHelper {
         private final EntityDrowned drowned;
 

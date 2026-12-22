@@ -18,6 +18,25 @@ import java.lang.reflect.Method;
 import java.lang.reflect.Proxy;
 import java.util.Random;
 
+/**
+ * Pillar (Vazkii's, and the Pillar Patched fork; modid {@code pillar}): structures from JSON files, placed by an
+ * {@code IWorldGenerator}.
+ *
+ * <h2>The problem</h2>
+ * Pillar tells water from ground by {@code instanceof BlockLiquid}. Its surface rule takes
+ * {@code getTopSolidOrLiquidBlock}, which passes through water to the sea floor, and refuses the spot only if the
+ * block there is a liquid block. In 1.12.2 that block is water; with this mod's sea floors it is as often seagrass,
+ * kelp, coral or a sea pickle, which hold water but are not liquid blocks, so a "surface" structure is built on the
+ * sea floor. Its underwater rule has the mirror problem (it wants a liquid block above the floor and finds
+ * seagrass), and its above-water rule takes the first liquid block from the top, which under a kelp column that
+ * reaches the surface is metres down.
+ *
+ * <h2>The fix</h2>
+ * Each of those three rules is a provider in Pillar's {@code GeneratorType} enum. After every mod has loaded, they
+ * are wrapped (a {@link Proxy} of Pillar's interface, so nothing links against Pillar) with the same rule asking
+ * "does this hold water?" ({@link Waterlogging#hasWater}, a water-material block or one with water kept in it)
+ * where Pillar asks "is this a liquid block?". Structure files, rarity, biome and dimension rules are Pillar's own.
+ */
 public final class PillarCompat {
 
     public static final String MODID = "pillar";
@@ -26,6 +45,7 @@ public final class PillarCompat {
     private PillarCompat() {
     }
 
+    /** Load complete: Pillar's enum exists from its class load, but nothing places structures before a world. */
     public static void loadComplete() {
         if (!Loader.isModLoaded(MODID)) {
             return;
@@ -54,6 +74,7 @@ public final class PillarCompat {
         }
     }
 
+    /** @return true if Pillar should treat this block as water */
     static boolean water(World world, BlockPos pos) {
         IBlockState state = world.getBlockState(pos);
         return state.getBlock() instanceof BlockLiquid || state.getMaterial() == Material.WATER
@@ -129,6 +150,10 @@ public final class PillarCompat {
         }
     }
 
+    /**
+     * Pillar's getTopSolidBlock: down from above the top segment to the first opaque cube that is no leaf or plant;
+     * the position above it.
+     */
     static BlockPos topSolid(World world, BlockPos pos) {
         Chunk chunk = world.getChunk(pos);
         BlockPos at = new BlockPos(pos.getX(), chunk.getTopFilledSegment() + 16, pos.getZ());
@@ -144,6 +169,10 @@ public final class PillarCompat {
         return at;
     }
 
+    /**
+     * Pillar's getTopLiquidBlock, asking "holds water" (or is lava) where it asks "is a liquid block": the position
+     * above the topmost one.
+     */
     static BlockPos topWater(World world, BlockPos pos) {
         Chunk chunk = world.getChunk(pos);
         BlockPos at = new BlockPos(pos.getX(), chunk.getTopFilledSegment() + 16, pos.getZ());

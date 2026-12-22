@@ -36,6 +36,23 @@ import java.util.function.Predicate;
 
 import javax.annotation.Nullable;
 
+/**
+ * LittleMaidMob (LittleMaidReengaged, modid {@code lmreengaged}): maids fight with the mace.
+ *
+ * <ul>
+ *   <li><b>Fencer weapon</b> ({@link #install}): the mace goes into the maids' default fencer triggers, as a sword
+ *       does. FirisPatch 9.x keeps them in {@code ModeTrigger}'s {@code "Fencer:Sword"} map, 8.0.1 in
+ *       {@code TriggerSelect}'s {@code "Sword"} list; a pack's own trigger config still wins.</li>
+ *   <li><b>Smash</b> ({@link #beforeMace}, {@link #afterMace}): a maid's hit lands through her avatar with a mob
+ *       damage source naming the maid, so {@link MaceEvents#onHurt} already smashes when she really falls. Maids
+ *       do not jump, so a hit also smashes at {@code smashChance} percent, as if from {@code smashHeight} blocks.
+ *       The sound, the dust, the knockback around the target and Wind Burst follow, as {@link ItemMace#hitEntity}
+ *       does for a player, except that they never reach her master, other maids or anything she counts a friend.</li>
+ * </ul>
+ *
+ * <p>Reflection and vanilla types only, registered only when LittleMaidReengaged is loaded; nothing here is client
+ * code.
+ */
 public final class LittleMaidMace {
 
     public static final String MOD_ID = "lmreengaged";
@@ -51,17 +68,29 @@ public final class LittleMaidMace {
     @Nullable
     private static Field avatarField;
 
+    /** Maids whose current hit smashes, and whether the fall was made up. */
     private static final Map<EntityLivingBase, Boolean> SMASHING = new WeakHashMap<EntityLivingBase, Boolean>();
 
+    /** The file category; the same keys the earlier {@code @Config} fields wrote, so their values carry over. */
     static final String CATEGORY = "mace" + Configuration.CATEGORY_SPLITTER + "littlemaid";
 
+    /** {@code mace.littlemaid.enabled}: fencer maids take the mace. Read at load complete. */
     public static boolean enabled = true;
+    /** {@code mace.littlemaid.smashChance}: percent of a maid's mace hits that smash. */
     public static int smashChance = 25;
+    /** {@code mace.littlemaid.smashHeight}: the fall, in blocks, a chance smash hits as. */
     public static double smashHeight = 3.0;
 
     private LittleMaidMace() {
     }
 
+    /**
+     * Load complete: reads the settings, then, with LittleMaidReengaged installed, joins the mace to its triggers.
+     *
+     * <p>The settings live in retrofuturetrickytrials.cfg but not in {@code ModConfig}: a compat for one mod that few
+     * packs use stays off Backport Core's settings screen (which lists {@code @Config} fields) and is edited in the
+     * file only. They are kept in Forge's own Configuration for the file, so its saves keep them.
+     */
     public static void install() {
         readConfig();
         if (!Loader.isModLoaded(MOD_ID) || MaceContent.mace == null || !enabled) {
@@ -124,6 +153,7 @@ public final class LittleMaidMace {
         cfg.save();
     }
 
+    /** Forge's own Configuration for this mod's {@code @Config} file (package-private in ConfigManager). */
     @Nullable
     private static Configuration forgeConfiguration() {
         try {
@@ -136,6 +166,7 @@ public final class LittleMaidMace {
         }
     }
 
+    /** @return which trigger list took the mace, or one that already had it */
     @SuppressWarnings({"unchecked", "rawtypes"})
     static String addFencerTrigger(Item item) throws ReflectiveOperationException {
         Class<?> modeTrigger;
@@ -173,6 +204,7 @@ public final class LittleMaidMace {
 
     private static boolean iffFailureLogged;
 
+    /** Her master, other maids, her master's pets, and whatever her own friend-or-foe check calls a friend. */
     static boolean isFriend(EntityLivingBase maid, Entity e) {
         if (e == maid) {
             return false;
@@ -200,8 +232,10 @@ public final class LittleMaidMace {
         return false;
     }
 
+    /** Event handlers, registered only with LittleMaidReengaged loaded. */
     public static final class Events {
 
+        /** Before {@link MaceEvents#onHurt} (HIGH): a chance smash makes up the fall it reads. */
         @SubscribeEvent(priority = EventPriority.HIGHEST)
         public void beforeMace(LivingHurtEvent event) {
             Entity direct = event.getSource().getImmediateSource();
@@ -232,6 +266,7 @@ public final class LittleMaidMace {
             }
         }
 
+        /** After every other handler: the smash's sound, dust, knockback and Wind Burst, and the fall ends. */
         @SubscribeEvent(priority = EventPriority.LOWEST, receiveCanceled = true)
         public void afterMace(LivingHurtEvent event) {
             Entity direct = event.getSource().getImmediateSource();
@@ -272,6 +307,7 @@ public final class LittleMaidMace {
         }
     }
 
+    /** {@link ItemMace#hitEntity}'s effects, for a maid. */
     static void smash(final EntityLivingBase maid, EntityLivingBase target, ItemStack mace, float fall) {
         World world = maid.world;
         SoundEvent sound = target.onGround ? Content.sound(fall > 5.0F ? "item.mace.smash_ground_heavy" : "item.mace.smash_ground")
@@ -299,6 +335,7 @@ public final class LittleMaidMace {
         }
     }
 
+    /** {@link ItemMace#knockback}, sparing the maid's friends. */
     static void knockback(World world, EntityLivingBase maid, EntityLivingBase target, float fall) {
         double reach = ItemMace.SMASH_REACH;
         for (EntityLivingBase e : world.getEntitiesWithinAABB(EntityLivingBase.class, target.getEntityBoundingBox().grow(reach))) {

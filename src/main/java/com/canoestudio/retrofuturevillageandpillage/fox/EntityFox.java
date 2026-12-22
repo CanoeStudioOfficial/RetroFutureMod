@@ -44,6 +44,40 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
+/**
+ * The fox, after current Java's: a small, skittish taiga hunter that sleeps through the day.
+ *
+ * <h2>Day and night</h2>
+ * By day a fox looks for shade - anywhere it cannot see the sky - and sleeps there, curled up, until
+ * something it does not trust comes within 12 blocks (a non-sneaking player, a monster, an untamed
+ * wolf, its prey), night falls, it is hurt, it gets wet or a thunderstorm starts. At night it hunts,
+ * wanders and, near a village, strolls through it. Its ambient sound at night is sometimes a screech,
+ * when no player is within 16 blocks.
+ *
+ * <h2>Hunting</h2>
+ * Red foxes go after chickens and rabbits first; snow foxes put fish first, which 1.12.2 has none of as
+ * mobs, so they hunt the same two. A fox stalks its prey to within 6 blocks, crouches, and once fully
+ * crouched with a clear line pounces - a high leap that bites on landing within 2 blocks. Pouncing
+ * into a snow layer buries its face in the snow for two seconds.
+ *
+ * <h2>The mouth</h2>
+ * A fox carries one item in its mouth: 20% of foxes spawn with one (an emerald, egg, rabbit's foot or
+ * hide, wheat, leather or a feather). It picks up any item it walks over while its mouth is empty, and
+ * swaps what it holds for food - spitting the old item out - if it has not just eaten. Food in its
+ * mouth is eaten after 30 seconds, 2 seconds' worth of crunching first. Whatever it holds drops when
+ * it dies. Foxes walk to ripe sweet berry bushes within 12 blocks and pick them, taking a berry in the
+ * mouth when it is empty and dropping the rest. Picking up items and picking bushes both need
+ * {@code mobGriefing}, as in 1.14.
+ *
+ * <h2>Trust</h2>
+ * Foxes flee non-sneaking players (16 blocks), untamed wolves and polar bears (8 blocks). Two foxes
+ * bred with sweet berries have a cub that trusts the players who fed them - up to two - and it neither
+ * flees those players nor wakes for them, and it attacks whatever hurts them.
+ *
+ * <h2>Sitting, crouching, pouncing...</h2>
+ * The seven states are one byte of synced flags, as in 1.14, so the client's model can show each of
+ * them without packets of its own.
+ */
 public class EntityFox extends EntityAnimal {
 
     private static final DataParameter<Integer> TYPE = EntityDataManager.createKey(EntityFox.class, DataSerializers.VARINT);
@@ -61,8 +95,10 @@ public class EntityFox extends EntityAnimal {
     private static final int FACEPLANTED = 64;
     private static final int DEFENDING = 128;
 
+    /** Entity event: crumbs of the held food, while it is being eaten. */
     static final byte EATING_EVENT = 45;
 
+    /** Red or snow: the color of the coat, and whether fish or land prey comes first. */
     public enum Type {
         RED("red"),
         SNOW("snow");
@@ -92,7 +128,9 @@ public class EntityFox extends EntityAnimal {
     private float crouchAmountO;
     private int ticksSinceEaten;
 
+    /** Hunting chickens and rabbits; added at a priority that depends on the type. */
     private EntityAIBase landTarget;
+    /** 1.14's fish and baby turtle targets ({@code fishTargetGoal}, {@code turtleEggTargetGoal}). */
     private EntityAIBase fishTarget;
     private EntityAIBase turtleTarget;
     private boolean targetGoalsAdded;
@@ -119,6 +157,13 @@ public class EntityFox extends EntityAnimal {
         dataManager.register(FLAGS, (byte) 0);
     }
 
+    /**
+     * 1.14's goals, in 1.14's order. The hunting target goal is added separately (see
+     * {@link #setTargetGoals}) because its priority depends on the type, which is not known yet.
+     *
+     * <p>This runs from the entity constructor, before this class's own fields are initialized, so it
+     * must not depend on any of them.
+     */
     @Override
     protected void initEntityAI() {
         tasks.addTask(0, new FoxGoals.Float(this));
@@ -147,6 +192,11 @@ public class EntityFox extends EntityAnimal {
         targetTasks.addTask(3, new FoxGoals.DefendTrusted(this));
     }
 
+    /**
+     * Adds the hunting goal at the type's priority: before anything else for a red fox, after fish for
+     * a snow fox. Never called from a goal - only from spawning, loading and the entity tick before
+     * any goal runs - since changing the goal list while it is being walked deletes the entity.
+     */
     private void setTargetGoals() {
         if (landTarget == null) {
             landTarget = new net.minecraft.entity.ai.EntityAINearestAttackableTarget<EntityAnimal>(this, EntityAnimal.class,
@@ -204,6 +254,7 @@ public class EntityFox extends EntityAnimal {
         return super.onInitialSpawn(difficulty, data);
     }
 
+    /** A spawned group shares one type, and every fox after the first two is a cub. */
     static final class GroupData implements IEntityLivingData {
         final Type type;
         int members;
@@ -213,6 +264,7 @@ public class EntityFox extends EntityAnimal {
         }
     }
 
+    /** One fox in five spawns holding something. */
     @Override
     protected void setEquipmentBasedOnDifficulty(DifficultyInstance difficulty) {
         if (rand.nextFloat() >= 0.2F) {
@@ -236,6 +288,10 @@ public class EntityFox extends EntityAnimal {
         setItemStackToSlot(EntityEquipmentSlot.MAINHAND, stack);
     }
 
+    /**
+     * Current Java's ground: grass, snow, podzol, coarse dirt (and, since 1.12.2 makes them one block,
+     * plain dirt), in light above 8.
+     */
     @Override
     public boolean getCanSpawnHere() {
         int x = MathHelper.floor(posX);
@@ -351,6 +407,7 @@ public class EntityFox extends EntityAnimal {
 
     // ------------------------------------------------------------------------------ the mouth
 
+    /** Whether this item is worth taking: anything when the mouth is empty, food over non-food otherwise. */
     boolean canHoldItem(ItemStack stack) {
         ItemStack held = getHeldItemMainhand();
         return held.isEmpty()
@@ -375,10 +432,12 @@ public class EntityFox extends EntityAnimal {
         ticksSinceEaten = 0;
     }
 
+    /** Puts a stack from a bush straight into the mouth. */
     void takeInMouth(ItemStack stack) {
         setItemStackToSlot(EntityEquipmentSlot.MAINHAND, stack);
     }
 
+    /** Spits the held item out in front, where it cannot be picked up again for two seconds. */
     private void spitOut(ItemStack stack) {
         if (stack.isEmpty() || world.isRemote) {
             return;
@@ -394,6 +453,7 @@ public class EntityFox extends EntityAnimal {
         world.spawnEntity(new EntityItem(world, posX, posY, posZ, stack));
     }
 
+    /** Whatever is in the mouth always drops on death, however it got there. */
     @Override
     protected void dropEquipment(boolean wasRecentlyHit, int lootingModifier) {
         ItemStack held = getHeldItemMainhand();
@@ -455,6 +515,10 @@ public class EntityFox extends EntityAnimal {
 
     // ------------------------------------------------------------------------------ fighting
 
+    /**
+     * 1.14's {@code MobEntity.attackEntityAsMob}: the held item's Sharpness (and the like), Knockback and Fire Aspect
+     * count, as for any mob holding a weapon.
+     */
     @Override
     public boolean attackEntityAsMob(Entity target) {
         float damage = (float) getEntityAttribute(SharedMonsterAttributes.ATTACK_DAMAGE).getAttributeValue();
@@ -482,6 +546,7 @@ public class EntityFox extends EntityAnimal {
         return hit;
     }
 
+    /** Losing its target ends a fox's defense of its player. */
     @Override
     public void setAttackTarget(@Nullable EntityLivingBase target) {
         if (isDefending() && target == null) {
@@ -490,6 +555,7 @@ public class EntityFox extends EntityAnimal {
         super.setAttackTarget(target);
     }
 
+    /** Foxes take fall damage from 5 blocks rather than 3. */
     @Override
     public void fall(float distance, float damageMultiplier) {
         super.fall(Math.max(0.0F, distance - 2.0F), damageMultiplier);
@@ -510,6 +576,7 @@ public class EntityFox extends EntityAnimal {
         return FoxContent.sound("ambient");
     }
 
+    /** The screech carries: twice the volume of the other sounds. */
     @Override
     public void playLivingSound() {
         SoundEvent sound = getAmbientSound();
@@ -644,6 +711,7 @@ public class EntityFox extends EntityAnimal {
         setSleeping(false);
     }
 
+    /** Back to standing: every state off, as when a goal that used one ends. */
     void clearStates() {
         setInterested(false);
         setCrouching(false);
@@ -653,6 +721,7 @@ public class EntityFox extends EntityAnimal {
         setFaceplanted(false);
     }
 
+    /** A sleeping, sitting or face-planted fox stays where it is. */
     boolean canMove() {
         return !isSleeping() && !isSitting() && !isFaceplanted();
     }
@@ -672,6 +741,7 @@ public class EntityFox extends EntityAnimal {
 
     // -------------------------------------------------------------------------- for the model
 
+    /** The head's tilt while interested, in radians. */
     public float getHeadRollAngle(float partialTicks) {
         return (interestedAngleO + (interestedAngle - interestedAngleO) * partialTicks) * 0.11F * (float) Math.PI;
     }
@@ -682,6 +752,7 @@ public class EntityFox extends EntityAnimal {
 
     // -------------------------------------------------------------------------- helpers
 
+    /** 1.14's look control: none while asleep; a pounce keeps its own pitch. */
     static final class LookHelper extends EntityLookHelper {
         private final EntityFox fox;
 
@@ -703,6 +774,7 @@ public class EntityFox extends EntityAnimal {
         }
     }
 
+    /** 1.14's move control: a fox that cannot move does not. */
     static final class MoveHelper extends EntityMoveHelper {
         private final EntityFox fox;
 
@@ -719,6 +791,10 @@ public class EntityFox extends EntityAnimal {
         }
     }
 
+    /**
+     * Whether nothing solid stands between this fox and its prey, checked at six points along the way
+     * and three blocks up at each - the room a pounce's arc needs.
+     */
     static boolean isPathClear(EntityFox fox, EntityLivingBase target) {
         double dz = target.posZ - fox.posZ;
         double dx = target.posX - fox.posX;

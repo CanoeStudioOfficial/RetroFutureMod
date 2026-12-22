@@ -17,6 +17,15 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 import net.minecraftforge.fml.common.registry.IEntityAdditionalSpawnData;
 
+/**
+ * One falling segment of a {@link BlockSpeleothem} stalactite (26.4's {@code FallingBlockEntity} with
+ * {@code setHurtsEntities}, as {@code SpeleothemBlock.spawnFallingStalactite} makes it).
+ *
+ * <p>Our own entity rather than 1.12's falling block, whose damage is fixed to the anvil's. It falls as a falling
+ * block does; where it lands it stays a block only if a stalactite could hang there, otherwise it breaks with the
+ * block's {@link BlockSpeleothem#landingSound()} ({@code onBrokenAfterFall}) and drops its item. The tip hurts what
+ * it lands on: {@code floor(blocks fallen x perBlock)}, at most {@code max} ({@code falling_stalactite}).
+ */
 public class EntityFallingSpeleothem extends Entity implements IEntityAdditionalSpawnData {
 
     private IBlockState state = Blocks.AIR.getDefaultState();

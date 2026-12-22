@@ -24,8 +24,26 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * The leaves of trees a structure cut, gone with their logs. Since Core 1.4.5.
+ *
+ * <p>A structure built where trees stand clears their logs inside its footprint (its template's air, as today's
+ * {@code SinglePoolElement} places it: only structure blocks are ignored), and the leaves outside stay. Today a leaf
+ * knows how far it is from a log ({@code LeavesBlock.DISTANCE}, through leaves, up to 7); placing the structure updates
+ * the shape of the blocks at its edge, the cut-off leaves count up to 7, and every non-persistent leaf at 7 decays
+ * ({@code LeavesBlock.decaying}). 1.12.2's generated leaves never check: they are placed with {@code check_decay} false
+ * and stay in the air for good. So whoever builds a structure calls {@link #afterBuilding} once its pieces are in, and
+ * every decayable leaf near them that today's rule would decay (no log within 6 steps through leaves) is removed, with
+ * the snow layer on top of it. Any mod's trees: a log is whatever sustains leaves ({@code canSustainLeaves}, as 1.12's
+ * own decay asks) or is a {@code BlockLog} or {@code isWood}; a leaf is whatever {@code isLeaves}, and it is decayable
+ * when its {@code decayable} property is true (or a {@code persistent} property false).
+ *
+ * <p>It reads only chunks already loaded and never loads or generates one; a leaf whose distance it cannot see out to
+ * 6 (an unloaded chunk in the way) is left alone. No random is drawn.
+ */
 public final class CutTrees {
 
+    /** Today's {@code LeavesBlock.DECAY_DISTANCE} is 7: a leaf more than 6 steps from a log decays. */
     private static final int REACH = 6;
 
     private static volatile boolean enabled = true;
@@ -35,15 +53,23 @@ public final class CutTrees {
     private static final byte LEAF = 2;
     private static final byte DECAYABLE_LEAF = 3;
 
+    /** Per state: is it a log, a leaf (and a decayable one), or neither. */
     private static final Map<IBlockState, Byte> KINDS = new ConcurrentHashMap<IBlockState, Byte>();
 
     private CutTrees() {
     }
 
+    /** For tests: off, cut trees keep their leaves (1.12's look). */
     public static void setEnabled(boolean on) {
         enabled = on;
     }
 
+    /**
+     * Removes the cut-off leaves around the starts' pieces in a chunk's population area, after the structure built its
+     * part there ({@code generateStructure(world, random, chunk)}).
+     *
+     * @return how many leaves it removed
+     */
     public static int afterBuilding(World world, Collection<StructureStart> starts, int chunkX, int chunkZ) {
         if (!enabled || world.isRemote) {
             return 0;
@@ -72,6 +98,11 @@ public final class CutTrees {
         return built == null ? 0 : box(world, built);
     }
 
+    /**
+     * Removes every decayable leaf within 6 blocks of the box that has no log within 6 steps through leaves.
+     *
+     * @return how many leaves it removed
+     */
     public static int box(World world, StructureBoundingBox built) {
         if (!enabled || world.isRemote) {
             return 0;

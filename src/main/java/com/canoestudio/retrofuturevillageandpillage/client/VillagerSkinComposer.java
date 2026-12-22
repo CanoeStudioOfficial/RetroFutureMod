@@ -16,6 +16,27 @@ import java.awt.image.BufferedImage;
 import java.util.HashMap;
 import java.util.Map;
 
+/**
+ * Flattens 1.14's stacked villager textures into a single one.
+ *
+ * <h2>Why not just draw them in order</h2>
+ * The obvious way to reproduce a stack of textures is to render the model once per texture, which is
+ * what 1.14 does and what this mod did first. On identical geometry that means several passes
+ * competing for the same depth values, and every remedy for it has its own cost: without a depth
+ * bias the passes flicker, and with one the bias leaks along box silhouettes as visible seams.
+ *
+ * <p>None of that is necessary. The textures are stacked the same way for every villager sharing a
+ * biome, profession and rank, so the stacking can be done once - on the image rather than on the
+ * screen. Compositing produces one ordinary texture and one ordinary render pass, which is not a
+ * special case at all and cannot fight with anything.
+ *
+ * <p>It is also cheaper. Four passes over the model became one, for every villager, every frame.
+ *
+ * <h2>Caching</h2>
+ * Keyed on the combination that produced it, so villagers sharing a look share a texture. The
+ * theoretical maximum is seven biomes times fourteen professions times five ranks, and a real world
+ * uses a handful. Each is a 64x64 image (larger for an HD pack), so even the pathological case is a few megabytes.
+ */
 @SideOnly(Side.CLIENT)
 public final class VillagerSkinComposer {
 
@@ -23,11 +44,21 @@ public final class VillagerSkinComposer {
 
     private static final Map<String, ResourceLocation> CACHE = new HashMap<String, ResourceLocation>();
 
+    /** Skins that could not be built, so they are not attempted again until resources reload. */
     private static final java.util.Set<String> FAILED = new java.util.HashSet<String>();
 
     private VillagerSkinComposer() {
     }
 
+    /**
+     * @return a single texture combining the given layers, or null if it could not be built
+     *
+     * <p>Layers are applied in order and may be null, which skips them - a villager with no career
+     * yet has no profession outfit to wear, and gets the plain biome clothing 1.14 gives an
+     * unemployed villager.
+     *
+     * @param hatless the layer whose hat is hidden under another's, or null for none
+     */
     @Nullable
     public static ResourceLocation compose(String key, @Nullable ResourceLocation hatless,
                                            ResourceLocation... layers) {
@@ -95,17 +126,33 @@ public final class VillagerSkinComposer {
         }
     }
 
+    /** 1.14's {@code VillagerMetadataSection.HatType}: how much of the head a layer's hat covers. */
     public enum Hat {
         NONE, PARTIAL, FULL
     }
 
     private static final Map<ResourceLocation, Hat> HATS = new HashMap<ResourceLocation, Hat>();
 
+    /**
+     * @return true if the biome outfit's hat shows, which is 1.14's rule: unless the profession wears
+     * a full hat, or a partial one over a biome hat that is not full itself
+     *
+     * <p>A snowy farmer wears the straw hat, not the fur hood under it; a snowy butcher keeps the hood
+     * and the butcher's cap is drawn over it.
+     */
     public static boolean typeHatShows(@Nullable ResourceLocation type, @Nullable ResourceLocation profession) {
         Hat professionHat = hatOf(profession);
         return professionHat == Hat.NONE || professionHat == Hat.PARTIAL && hatOf(type) != Hat.FULL;
     }
 
+    /**
+     * @return what a texture's {@code .mcmeta} says of its hat, as 1.14 reads it. No file, or no
+     * entry in it, means no hat.
+     *
+     * <p>Read by hand rather than through a metadata serializer: 1.12.2 has no "villager" section, and
+     * registering one would be global. Resource packs can still change it, since it goes through the
+     * resource manager like the texture does.
+     */
     public static Hat hatOf(@Nullable ResourceLocation texture) {
         if (texture == null) {
             return Hat.NONE;
@@ -143,6 +190,10 @@ public final class VillagerSkinComposer {
         return hat;
     }
 
+    /**
+     * Clears the two hat boxes' areas, as 1.14 does by hiding them for that layer's pass: the hat at
+     * 32,0 (8x10x8) and the brim at 30,47 (16x16x1). Nothing else in the layout reaches either area.
+     */
     private static BufferedImage withoutHat(BufferedImage image, int size) {
         BufferedImage copy = new BufferedImage(size, size, BufferedImage.TYPE_INT_ARGB);
         Graphics2D graphics = copy.createGraphics();
@@ -175,6 +226,13 @@ public final class VillagerSkinComposer {
         }
     }
 
+    /**
+     * Drops every composed texture, for when the resource packs change.
+     *
+     * <p>The sources are reloaded from a different pack set, so anything built from the old ones is
+     * stale. The textures themselves are left registered with the texture manager, which replaces
+     * them by name when they are next composed.
+     */
     public static void clear() {
         CACHE.clear();
         FAILED.clear();

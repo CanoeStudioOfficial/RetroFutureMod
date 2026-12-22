@@ -18,6 +18,12 @@ import org.lwjgl.input.Keyboard;
 
 import javax.annotation.Nullable;
 
+/**
+ * 1.16's game mode switcher ({@code GameModeSwitcherScreen}), opened by F3+F4: four slots, creative, survival,
+ * adventure and spectator; F4 moves to the next, the mouse picks one once it has moved, and letting go of F3
+ * switches to the picked mode with {@code /gamemode} and closes. Laid out from 1.16.5's numbers. Moved out of Nether
+ * Update Backport in Core 1.4.7.
+ */
 @SideOnly(Side.CLIENT)
 public final class GuiGameModeSwitcher extends GuiScreen {
 
@@ -27,6 +33,7 @@ public final class GuiGameModeSwitcher extends GuiScreen {
             "look/1.16/textures/gui/gamemode_adventure.png");
     private static final int ALL_SLOTS_WIDTH = Icon.values().length * 30 - 5;
 
+    /** The modes in slot order, as 1.16.5's {@code GameModeIcon}. */
     enum Icon {
         CREATIVE("gameMode.creative", "/gamemode creative", GameType.CREATIVE),
         SURVIVAL("gameMode.survival", "/gamemode survival", GameType.SURVIVAL),
@@ -83,6 +90,7 @@ public final class GuiGameModeSwitcher extends GuiScreen {
         this.previousHovered = Icon.of(defaultSelected());
     }
 
+    /** 1.16.5: the previous game mode, or survival from creative and creative from anything else. */
     private static GameType defaultSelected() {
         GameType current = currentMode();
         GameType previous = PreviousGameMode.get();
@@ -180,6 +188,7 @@ public final class GuiGameModeSwitcher extends GuiScreen {
         checkToClose();
     }
 
+    /** 1.16.5: once F3 is up, switch to the picked mode and close. */
     private boolean checkToClose() {
         if (!Keyboard.isKeyDown(Keyboard.KEY_F3)) {
             switchToHovered();

@@ -2,9 +2,6 @@
  "variants": {
   "normal": {
    "model": "retrofuturecore:modern/warped_roots"
-  },
-  "inventory": {
-   "model": "retrofuturecore:modern/warped_roots"
   }
  }
 }

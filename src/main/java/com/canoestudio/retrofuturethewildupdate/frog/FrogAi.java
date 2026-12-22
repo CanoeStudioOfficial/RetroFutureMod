@@ -31,15 +31,24 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Random;
 
+/**
+ * Frogs' and tadpoles' behaviors: 1.19.2's {@code FrogAi}, {@code TadpoleAi} and the brain behaviors they
+ * use, as 1.12.2 tasks. Each frog task runs only in its own activities ({@link EntityFrog#activity()}).
+ *
+ * <p>Mutex bits: 1 movement, 2 looking.
+ */
 public final class FrogAi {
 
+    /** {@code TIME_BETWEEN_LONG_JUMPS}: uniform 100 to 140 ticks. */
     public static final int MIN_JUMP_COOLDOWN = 100;
     public static final int MAX_JUMP_COOLDOWN = 140;
     public static final int MAX_LONG_JUMP_HEIGHT = 2;
     public static final int MAX_LONG_JUMP_WIDTH = 4;
     public static final float MAX_JUMP_VELOCITY = 1.5F;
     public static final float PREFERRED_BLOCK_CHANCE = 0.5F;
+    /** {@code FrogAttackablesSensor.TARGET_DETECTION_DISTANCE} */
     public static final double TARGET_DISTANCE = 10.0D;
+    /** {@code ShootTongue.EATING_DISTANCE} */
     public static final float EATING_DISTANCE = 1.75F;
 
     private FrogAi() {
@@ -49,6 +58,7 @@ public final class FrogAi {
         return MIN_JUMP_COOLDOWN + random.nextInt(MAX_JUMP_COOLDOWN - MIN_JUMP_COOLDOWN + 1);
     }
 
+    /** 1.19's {@code #frog_prefer_jump_to}: lily pads and big dripleaf. */
     static boolean preferJumpTo(Block block) {
         return block == Blocks.WATERLILY || block == Owners.block(Owners.CAVES_AND_CLIFFS, "big_dripleaf");
     }
@@ -82,6 +92,7 @@ public final class FrogAi {
         return world.getBlockState(pos).getMaterial() == Material.WATER;
     }
 
+    /** 1.19's {@code BehaviorUtils.getRandomSwimmablePos}: a random water position within reach. */
     @Nullable
     static Vec3d randomSwimPos(EntityCreature mob, int xz, int y) {
         for (int i = 0; i < 10; i++) {
@@ -93,6 +104,7 @@ public final class FrogAi {
         return null;
     }
 
+    /** 1.19's {@code RandomSwim} tiers: keeps going out the same way while the water lasts. */
     @Nullable
     static Vec3d swimTarget(EntityCreature mob) {
         int[][] tiers = {{1, 1}, {3, 3}, {5, 5}, {6, 5}, {7, 7}, {10, 7}};
@@ -118,6 +130,7 @@ public final class FrogAi {
         return mob.getNavigator().noPath() && (!(mob instanceof EntityFrog) || ((EntityFrog) mob).swimNavigator().noPath());
     }
 
+    /** 1.19's {@code NearestVisibleLivingEntitySensor} for frogs: the nearest small slime it can see within 10. */
     @Nullable
     static EntityLivingBase findAttackable(EntityFrog frog) {
         AxisAlignedBB box = frog.getEntityBoundingBox().grow(16.0D, 16.0D, 16.0D);
@@ -138,6 +151,7 @@ public final class FrogAi {
 
     // --- tasks ------------------------------------------------------------------------------------------
 
+    /** 1.19's {@code AnimalPanic}: while hurt in the last 40 ticks, runs to random spots at double speed. */
     static class Panic extends EntityAIBase {
         private final EntityCreature mob;
         private final FrogMemory memory;
@@ -188,6 +202,7 @@ public final class FrogAi {
         }
     }
 
+    /** 1.19's {@code FollowTemptation} at 1.25 times speed, stopping within 2.5 blocks; 100-tick cooldown after. */
     static class Tempt extends EntityAIBase {
         private final EntityCreature mob;
         private final FrogMemory memory;
@@ -242,6 +257,7 @@ public final class FrogAi {
         }
     }
 
+    /** 1.19's {@code ShootTongue}: walks up to a small slime, catches it with its tongue and eats it. */
     static class Tongue extends EntityAIBase {
         private enum State { MOVE_TO_TARGET, CATCH_ANIMATION, EAT_ANIMATION, DONE }
 
@@ -270,6 +286,12 @@ public final class FrogAi {
             return this.frog.getPose() != EntityFrog.Pose.CROAKING && EntityFrog.canEat(target);
         }
 
+        /**
+         * 1.19's {@code canPathfindToTarget}: a path (accuracy 0) whose last node is within 1.75 of the target's
+         * block, from wherever the frog is (in the air too: 1.19's frog navigator always paths). 1.12.2 gives no
+         * path when the frog's own node is already the closest, as next to its prey; that is 1.19's one-node path,
+         * measured from the frog's own node.
+         */
         private boolean canPathTo(EntityLivingBase target) {
             Path path = ((EntityFrog.FrogNavigator) this.frog.getNavigator()).pathAnywhere(target);
             PathPoint end = path == null ? null : path.getFinalPathPoint();
@@ -372,6 +394,7 @@ public final class FrogAi {
         }
     }
 
+    /** 1.19's {@code AnimalMakeLove}: two frogs in love walk together; after 60 to 109 ticks within 3 blocks, one becomes pregnant. */
     static class MakeLove extends EntityAIBase {
         private final EntityFrog frog;
         private long spawnAt;
@@ -454,6 +477,7 @@ public final class FrogAi {
         }
     }
 
+    /** Every position within a Manhattan distance box, nearest first, as {@code BlockPos.withinManhattan}. */
     static List<BlockPos> manhattan(int range) {
         List<BlockPos> list = new ArrayList<BlockPos>();
         for (int x = -range; x <= range; x++) {
@@ -476,11 +500,17 @@ public final class FrogAi {
     private static final List<BlockPos> MANHATTAN_8 = manhattan(8);
     private static final List<BlockPos> MANHATTAN_6 = manhattan(6);
 
+    /** No collision at all at this position (1.19's {@code getCollisionShape(...).isEmpty()}). */
     static boolean noCollision(World world, BlockPos pos) {
         IBlockState s = world.getBlockState(pos);
         return s.getCollisionBoundingBox(world, pos) == null;
     }
 
+    /**
+     * 1.19's {@code TryFindLandNearWater} (range 8, speed 1) and {@code TryLaySpawnOnWaterNearLand}: a pregnant
+     * frog walks to land next to water; on the ground beside open water with air above it, it lays frogspawn
+     * there, with the lay-spawn sound, and is no longer pregnant.
+     */
     static class LaySpawn extends EntityAIBase {
         private final EntityFrog frog;
         private long nextOkStart;
@@ -538,6 +568,7 @@ public final class FrogAi {
             FrogWander.idleWander(this.frog, new int[] {2, 1, 2, 1});
         }
 
+        /** {@code TryLaySpawnOnWaterNearLand.start}. */
         private void tryLay(World world) {
             BlockPos below = new BlockPos(this.frog).down();
             for (EnumFacing f : EnumFacing.Plane.HORIZONTAL) {
@@ -562,6 +593,10 @@ public final class FrogAi {
         }
     }
 
+    /**
+     * 1.19's {@code TryFindLand}: in water, heads for the nearest dry spot with solid ground under it
+     * (range 8 at 1.5 times speed while swimming, 6 at normal speed otherwise), at most every 60 ticks.
+     */
     static class FindLand extends EntityAIBase {
         private final EntityFrog frog;
         private long nextOkStart;
@@ -606,6 +641,12 @@ public final class FrogAi {
         }
     }
 
+    /**
+     * 1.19's {@code LongJumpToPreferredBlock} (and {@code LongJumpToRandomPos}): on land, every 100 to 140
+     * ticks, the frog picks a spot up to 4 blocks across and 2 up or down (half the time looking for a lily pad
+     * or big dripleaf first) that it cannot simply walk to, crouches for 40 ticks and leaps there on a
+     * computed arc (65 to 80 degrees, at most 1.5 blocks a tick, a clear flight).
+     */
     static class LongJump extends EntityAIBase {
         private static final int[] ANGLES = {65, 70, 75, 80};
 
@@ -701,6 +742,7 @@ public final class FrogAi {
             }
         }
 
+        /** Weighted by the squared distance, rounded up, as 1.19's {@code PossibleJump}. */
         @Nullable
         private BlockPos randomCandidate() {
             if (this.candidates.isEmpty()) {
@@ -764,6 +806,7 @@ public final class FrogAi {
             }
         }
 
+        /** {@code createPath(target, 0, 8)} reaches it: a path to the spot that stays within 8 blocks. */
         private boolean walkable(BlockPos target) {
             Path path = this.frog.getNavigator().getPathToPos(target);
             if (path == null || path.getFinalPathPoint() == null) {
@@ -782,6 +825,7 @@ public final class FrogAi {
             return true;
         }
 
+        /** {@code isAcceptableLandingPosition} with {@code willNotLandInFluid}. */
         private boolean acceptable(BlockPos target) {
             BlockPos here = new BlockPos(this.frog);
             if (here.getX() == target.getX() && here.getZ() == target.getZ()) {
@@ -816,6 +860,7 @@ public final class FrogAi {
             return null;
         }
 
+        /** {@code calculateJumpVectorForAngle}: the launch velocity for an arc at this angle, or null. */
         @Nullable
         private Vec3d jumpForAngle(Vec3d target, int angle) {
             Vec3d from = this.frog.getPositionVector();
@@ -858,6 +903,7 @@ public final class FrogAi {
             return new Vec3d(vh * cosYaw, vy, vh * sinYaw).scale(0.95F);
         }
 
+        /** {@code isClearTransition}: the frog's box fits all along this step of the flight. */
         private boolean clear(Vec3d a, Vec3d b) {
             Vec3d d = b.subtract(a);
             double size = Math.min(EntityFrog.WIDTH, EntityFrog.HEIGHT);
@@ -882,6 +928,11 @@ public final class FrogAi {
         }
     }
 
+    /**
+     * The idle and swim activities' wandering: 1.19's {@code RunOne} on land (stroll, walk to what it looks
+     * at, croak, rest 5 to 20 ticks; weights 1, 1, 3, 2) and its {@code GateBehavior} in water (random swim at
+     * 0.75 times speed, else a stroll, then 30 to 60 ticks of drifting).
+     */
     static class FrogWander extends EntityAIBase {
         private final EntityFrog frog;
         private int croakTicks = -1;
@@ -957,6 +1008,13 @@ public final class FrogAi {
             }
         }
 
+        /**
+         * One weighted pick of stroll / walk to look target / croak / rest, falling to the next when one
+         * cannot start, as {@code RunOne} does.
+         *
+         * @param weights stroll, look-walk, croak, rest
+         * @return the index started (2 = croak, the caller runs it), or -1
+         */
         static int idleWander(EntityFrog frog, int[] weights) {
             List<Integer> order = new ArrayList<Integer>();
             List<Integer> pool = new ArrayList<Integer>();
@@ -1005,6 +1063,7 @@ public final class FrogAi {
         }
     }
 
+    /** 1.19's {@code TadpoleAi} idle: random swim at half speed (weight 2), toward what it looks at (3), drift (5). */
     static class TadpoleWander extends EntityAIBase {
         private final EntityTadpole tadpole;
 

@@ -9,11 +9,22 @@ import java.util.Arrays;
 import java.util.HashSet;
 import java.util.Set;
 
+/**
+ * 1.21.5's three farm animal variants ({@code cow_variant}, {@code pig_variant}, {@code chicken_variant}: temperate,
+ * warm and cold, each picked by the same two biome tags), and the biome rule that picks one.
+ *
+ * <p>Vanilla's tags {@code #spawns_warm_variant_farm_animals} and {@code #spawns_cold_variant_farm_animals} name 1.21's
+ * biomes. 1.12.2 calls many of them by older names, and the family's other mods add 1.13-1.19 biomes under their own
+ * namespaces, so a biome is matched by its registry path in any namespace, under both its 1.12.2 and its 1.18 names.
+ * Vanilla's {@code #is_nether} and {@code #is_end} cover every biome of those dimensions; here that is Forge's
+ * {@code NETHER} and {@code END} biome dictionary types. Any other biome is temperate, as in vanilla.
+ */
 public enum FarmVariant {
     TEMPERATE("temperate"),
     WARM("warm"),
     COLD("cold");
 
+    /** As vanilla saves it: {@code minecraft:temperate}. */
     public final ResourceLocation id;
     public final String name;
 
@@ -28,6 +39,7 @@ public enum FarmVariant {
         return i >= 0 && i < VALUES.length ? VALUES[i] : TEMPERATE;
     }
 
+    /** @return the variant a saved id names ({@code minecraft:cold}, or {@code cold}), or null for anything else */
     @Nullable
     public static FarmVariant byId(String id) {
         ResourceLocation key = new ResourceLocation(id);
@@ -39,6 +51,7 @@ public enum FarmVariant {
         return null;
     }
 
+    /** 1.21.11's {@code #spawns_warm_variant_farm_animals}, by path, with 1.12.2's names for the same biomes. */
     static final Set<String> WARM_PATHS = new HashSet<String>(Arrays.asList(
             "desert", "warm_ocean", "mangrove_swamp", "deep_lukewarm_ocean", "lukewarm_ocean",
             // 1.12.2's deserts (desert_hills became desert in 1.18)
@@ -56,6 +69,7 @@ public enum FarmVariant {
             // #is_nether by name, for a Nether biome missing the NETHER type
             "hell", "nether", "nether_wastes", "crimson_forest", "warped_forest", "soul_sand_valley", "basalt_deltas"));
 
+    /** 1.21.11's {@code #spawns_cold_variant_farm_animals}, by path, with 1.12.2's names for the same biomes. */
     static final Set<String> COLD_PATHS = new HashSet<String>(Arrays.asList(
             "snowy_plains", "ice_spikes", "frozen_peaks", "jagged_peaks", "snowy_slopes", "frozen_ocean",
             "deep_frozen_ocean", "grove", "deep_dark", "frozen_river", "snowy_taiga", "snowy_beach", "cold_ocean",
@@ -73,6 +87,7 @@ public enum FarmVariant {
             // #is_end by name
             "sky", "the_end", "small_end_islands", "end_midlands", "end_highlands", "end_barrens"));
 
+    /** @return the variant 1.21.5 spawns in this biome */
     public static FarmVariant forBiome(@Nullable Biome biome) {
         if (biome == null || biome.getRegistryName() == null) {
             return TEMPERATE;

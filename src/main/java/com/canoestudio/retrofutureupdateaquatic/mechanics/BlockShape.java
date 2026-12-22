@@ -16,6 +16,24 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.TreeSet;
 
+/**
+ * A block's 1.13 outline shape as edges, block-relative (0 to 1), for the outline drawn around the block looked at
+ * (1.13, 17w47a: "blocks with a collision box now have matching bounding boxes").
+ *
+ * <p>1.13 outlines a block by its shape ({@code VoxelShape}), and draws the shape's edges: the lines where its
+ * surface turns, not the boxes it was built from. 1.12.2 outlines one box. Here:
+ * <ul>
+ *   <li>a hopper, anvil and cauldron get 1.14.4's shapes (their 1.12.2 collision is a plain box or misses the
+ *       spout);</li>
+ *   <li>any other block whose collision is two or more boxes (stairs, fences, panes, iron bars, brewing stands, end
+ *       portal frames with an eye, piston heads, chorus plants, other mods' blocks) is outlined by those boxes, cut at
+ *       the top of the block (fences and walls collide 1.5 high; their 1.13 outline is 1 high);</li>
+ *   <li>everything else (one box: full blocks, slabs, soul sand, snow) keeps 1.12.2's outline: {@link #edges} gives
+ *       null.</li>
+ * </ul>
+ * Edges come from the shape on the grid of its own box coordinates, as {@code VoxelShape.forEachEdge}: a grid line is
+ * an edge where the four cells around it are not all filled or all empty, and not two side by side.
+ */
 public final class BlockShape {
 
     private final List<AxisAlignedBB> add = new ArrayList<AxisAlignedBB>();
@@ -29,6 +47,9 @@ public final class BlockShape {
         return new AxisAlignedBB(x1 / 16, y1 / 16, z1 / 16, x2 / 16, y2 / 16, z2 / 16);
     }
 
+    /**
+     * @return the outline's edges as {x1, y1, z1, x2, y2, z2} each, block-relative, or null to keep 1.12.2's box
+     */
     @Nullable
     public static List<double[]> edges(World world, BlockPos pos, IBlockState state, @Nullable Entity looker) {
         BlockShape shape = shape(world, pos, state, looker);
@@ -196,6 +217,10 @@ public final class BlockShape {
         return out;
     }
 
+    /**
+     * The four cells around a grid line, as a, b (one row) and c, d (the next): an edge unless all four are the same or
+     * they are two filled side by side (a flat face goes on through the line).
+     */
     private static boolean edge(boolean a, boolean b, boolean c, boolean d) {
         int n = (a ? 1 : 0) + (b ? 1 : 0) + (c ? 1 : 0) + (d ? 1 : 0);
         if (n == 0 || n == 4) {

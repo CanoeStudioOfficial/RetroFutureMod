@@ -18,6 +18,15 @@ import net.minecraft.util.text.ITextComponent;
 
 import java.util.List;
 
+/**
+ * Draws crimson and warped signs with their 1.16 textures.
+ *
+ * <p>Vanilla's sign renderer decides whether a sign is standing by comparing its block to
+ * {@code Blocks.STANDING_SIGN}, so it would draw these as wall signs floating where the post should be. This
+ * is the family's renderer (Village &amp; Pillage's): vanilla's with that comparison made an {@code instanceof}
+ * and the texture read from the block's wood, and the editing screen's own wall rotation undone for a
+ * standing sign.
+ */
 public final class NetherSignRenderer extends TileEntitySpecialRenderer<NetherSigns.Tile> {
 
     private static final ResourceLocation[] TEXTURES = new ResourceLocation[NetherWood.values().length];
@@ -90,6 +99,7 @@ public final class NetherSignRenderer extends TileEntitySpecialRenderer<NetherSi
         }
     }
 
+    /** Vanilla's wall-sign angle for a facing's metadata: north 0, south 180, west 90, east -90. */
     private static float wallAngle(int meta) {
         switch (meta) {
             case 2:
@@ -103,6 +113,7 @@ public final class NetherSignRenderer extends TileEntitySpecialRenderer<NetherSi
         }
     }
 
+    /** @return true when the sign editing screen is drawing this sign (it always draws at this fixed offset) */
     private static boolean inEditScreen(double x, double y, double z) {
         return Minecraft.getMinecraft().currentScreen instanceof GuiEditSign && x == -0.5D && y == -0.75D && z == -0.5D;
     }

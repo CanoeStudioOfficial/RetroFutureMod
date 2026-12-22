@@ -5,6 +5,11 @@ import net.minecraftforge.fml.common.network.simpleimpl.IMessage;
 import net.minecraftforge.fml.common.network.simpleimpl.IMessageHandler;
 import net.minecraftforge.fml.common.network.simpleimpl.MessageContext;
 
+/**
+ * Server to client, packet id 111: a charge hit something (1.21.11's entity event 2 for a kinetic hit, which in
+ * 1.12.2 would flash the wielder red). Each client plays the hit sound at the wielder, and the wielder's own view
+ * jolts the spear. The handler names no client type.
+ */
 public final class SpearHitMessage implements IMessage {
 
     int entityId;

@@ -5,6 +5,11 @@ import net.minecraft.entity.SharedMonsterAttributes;
 import net.minecraft.entity.ai.EntityMoveHelper;
 import net.minecraft.util.math.MathHelper;
 
+/**
+ * 1.19's {@code FlyingMoveControl(mob, 20, true)}: turns up to 90 degrees a tick toward its target, pitches
+ * up to 20, and hovers in place when it has nowhere to go. 1.12.2's {@code EntityFlyHelper} turns more
+ * slowly and lets the mob fall as soon as it stops.
+ */
 final class AllayMoveHelper extends EntityMoveHelper {
 
     private static final float MAX_TURN = 20.0F;

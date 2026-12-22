@@ -28,14 +28,43 @@ import net.minecraftforge.common.ForgeHooks;
 import javax.annotation.Nullable;
 import java.util.Random;
 
+/**
+ * The sweet berry bush: a four-stage plant that is picked rather than broken, and that pricks
+ * anything walking through it.
+ *
+ * <h2>Growing</h2>
+ * Each random tick a bush below its last stage grows one stage with a one-in-five chance, if the
+ * block above it has a light level of 9 or more - 1.14's numbers, and Forge's crop-growth events
+ * fire around it as for any crop, so growth-tweaking mods see it. Bone meal always adds one stage.
+ *
+ * <h2>Picking</h2>
+ * Using a bush at stage 2 (a few berries) gives one or two berries, and at stage 3 (fully ripe) two or
+ * three, and puts it back to stage 1 - the bush stays. Bone meal on an unripe bush is let through to
+ * grow it instead of picking. Breaking a ripe bush drops the same berries (plus Fortune), and an
+ * unripe one nothing; the bush itself is never dropped, and is replanted from its berries.
+ *
+ * <h2>Thorns</h2>
+ * A living thing inside a bush is slowed almost to a crawl, and, once the bush is past its first
+ * stage, takes half a heart each tick it is actually moving. Foxes are the exception: they are never
+ * slowed or hurt, and path straight through bushes while every other mob routes around them.
+ *
+ * <p>1.14 slows by scaling the movement of the tick that entity is in and then dropping its velocity.
+ * 1.12.2 has no such hook, so the velocity is dropped after each move instead: the next tick moves
+ * only by that tick's own push, which is the same crawl with no momentum to carry through.
+ */
 public class BlockSweetBerryBush extends BlockBush implements IGrowable {
 
     public static final int MAX_AGE = 3;
     public static final PropertyInteger AGE = PropertyInteger.create("age", 0, MAX_AGE);
 
+    /** 1.14's shapes: a sprig at stage 0, almost a full block after. */
     private static final AxisAlignedBB SAPLING = new AxisAlignedBB(3 / 16D, 0, 3 / 16D, 13 / 16D, 8 / 16D, 13 / 16D);
     private static final AxisAlignedBB GROWING = new AxisAlignedBB(1 / 16D, 0, 1 / 16D, 15 / 16D, 1, 15 / 16D);
 
+    /**
+     * The damage the thorns deal. Its death message is 1.14's ("was poked to death by a sweet berry
+     * bush"), under {@code death.attack.sweetBerryBush}.
+     */
     public static final DamageSource THORNS = new DamageSource("sweetBerryBush");
 
     public BlockSweetBerryBush() {
@@ -131,6 +160,12 @@ public class BlockSweetBerryBush extends BlockBush implements IGrowable {
         return true;
     }
 
+    /**
+     * Picks a bush the way a fox does: some berries straight to {@code mouth} if it is empty, the rest
+     * on the ground.
+     *
+     * @return what is left for the mouth to take, possibly empty
+     */
     public static ItemStack pickForFox(World world, BlockPos pos, IBlockState state, boolean mouthEmpty) {
         int age = state.getValue(AGE);
         if (age < 2) {
@@ -152,6 +187,7 @@ public class BlockSweetBerryBush extends BlockBush implements IGrowable {
 
     // -------------------------------------------------------------------------------------- drops
 
+    /** 1.14's loot table: 2-3 berries when ripe, 1-2 at stage 2, Fortune adding 0 to its level. */
     @Override
     public void getDrops(NonNullList<ItemStack> drops, IBlockAccess world, BlockPos pos, IBlockState state, int fortune) {
         int age = state.getValue(AGE);
@@ -194,6 +230,10 @@ public class BlockSweetBerryBush extends BlockBush implements IGrowable {
         }
     }
 
+    /**
+     * Every mob but a fox treats a bush as somewhere that hurts (impassable) and the ground next to one
+     * as risky; a fox treats it as open ground.
+     */
     @Nullable
     @Override
     public PathNodeType getAiPathNodeType(IBlockState state, IBlockAccess world, BlockPos pos, @Nullable EntityLiving entity) {
@@ -202,12 +242,14 @@ public class BlockSweetBerryBush extends BlockBush implements IGrowable {
 
     // ---------------------------------------------------------------------------------- placement
 
+    /** The bush grows on grass, dirt, podzol, coarse dirt and farmland, as {@link BlockBush} allows. */
     @Override
     public boolean canPlaceBlockAt(World world, BlockPos pos) {
         IBlockState here = world.getBlockState(pos);
         return here.getBlock().isReplaceable(world, pos) && canSustainBush(world.getBlockState(pos.down()));
     }
 
+    /** @return true if a bush can stand on this block: grass, any dirt, or farmland */
     public boolean canGrowOn(IBlockState ground) {
         return canSustainBush(ground);
     }

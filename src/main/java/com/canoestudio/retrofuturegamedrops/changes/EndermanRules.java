@@ -35,6 +35,21 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 
+/**
+ * 26.3's enderman rules that 1.12.2 lacks, in their own handlers (so other mods' enderman rules, Nether Update's
+ * among them, stack with these):
+ * <ul>
+ * <li>{@code teleportTargets}: no landing on a sign (MC-58061; 26.3's {@code #entities_can_teleport_to} holds
+ * hanging signs but no standing or wall sign, so the search goes on below it, which here moves the target down to the
+ * sign's own block, where 1.12.2's search continues), nor on a waterlogged block (MC-220319, 26.3's
+ * {@code canRandomlyTeleportTo}). Runs before {@link Changes#onEnderTeleport}, which then judges the moved target.</li>
+ * <li>{@code endermenArrows}: an enderman that dodges an arrow lets it fly on (26.3 pre-release 1), where 1.12.2 sends
+ * it back when every try failed and counts it stuck in the enderman when one worked.</li>
+ * <li>{@code endermenPlacing}: 26.3's {@code EndermanLeaveBlockGoal.canPlaceBlock}: never onto bedrock, never where an
+ * entity (an item frame, a mob, a dropped item) is. The goal is 1.12.2's own otherwise, and Forge's place event can
+ * refuse it, as it can a player's placing.</li>
+ * </ul>
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureGameDrops.MOD_ID)
 public final class EndermanRules {
 
@@ -71,6 +86,10 @@ public final class EndermanRules {
         }
     }
 
+    /**
+     * 1.12.2's {@code attemptTeleport} search: the first block below {@code start} that blocks movement, or null when
+     * there is none (or the chunk is not loaded: 1.12.2 does not teleport there either).
+     */
     static BlockPos landing(World world, BlockPos start) {
         if (!world.isBlockLoaded(start)) {
             return null;
@@ -86,6 +105,7 @@ public final class EndermanRules {
         return null;
     }
 
+    /** Standing and wall signs, vanilla's and other mods'; hanging signs stay a place to land, as in 26.3. */
     public static boolean isSign(IBlockState state) {
         Block block = state.getBlock();
         return block instanceof BlockStandingSign || block instanceof BlockWallSign;
@@ -110,6 +130,7 @@ public final class EndermanRules {
         dodge(enderman, arrow);
     }
 
+    /** 26.3's {@code repeatedlyTryToTeleport} for a projectile: 1.12.2's own (an indirect hit), its result unused. */
     public static void dodge(EntityEnderman enderman, EntityArrow arrow) {
         Entity shooter = arrow.shootingEntity == null ? arrow : arrow.shootingEntity;
         enderman.attackEntityFrom(DamageSource.causeArrowDamage(arrow, shooter), 0.0F);
@@ -126,6 +147,7 @@ public final class EndermanRules {
         replacePlaceGoal((EntityEnderman) event.getEntity());
     }
 
+    /** Swaps 1.12.2's place-block goal for {@link PlaceBlock}, at its priority. @return whether it was there */
     public static boolean replacePlaceGoal(EntityEnderman enderman) {
         List<EntityAITasks.EntityAITaskEntry> found = new ArrayList<EntityAITasks.EntityAITaskEntry>();
         for (EntityAITasks.EntityAITaskEntry entry : enderman.tasks.taskEntries) {
@@ -140,6 +162,7 @@ public final class EndermanRules {
         return !found.isEmpty();
     }
 
+    /** 26.3's {@code canPlaceBlock}, with 1.12.2's air, full-cube and can-place checks for its block shapes. */
     public static boolean canPlace(World world, BlockPos pos, IBlockState carried, Entity enderman) {
         IBlockState target = world.getBlockState(pos);
         IBlockState below = world.getBlockState(pos.down());
@@ -151,6 +174,10 @@ public final class EndermanRules {
                 && world.getEntitiesWithinAABBExcludingEntity(enderman, new AxisAlignedBB(pos)).isEmpty();
     }
 
+    /**
+     * 1.12.2's {@code EntityEnderman.AIPlaceBlock} (1 in 2000 each tick while mob griefing allows, a spot within a
+     * block around it), deciding by {@link #canPlace}. Forge's place event refuses it when cancelled.
+     */
     public static final class PlaceBlock extends EntityAIBase {
         private final EntityEnderman enderman;
 
@@ -175,6 +202,7 @@ public final class EndermanRules {
             place(world, new BlockPos(x, y, z));
         }
 
+        /** @return whether the carried block went down at {@code pos} */
         public boolean place(World world, BlockPos pos) {
             IBlockState carried = this.enderman.getHeldBlockState();
             if (carried == null || !canPlace(world, pos, carried, this.enderman)) {

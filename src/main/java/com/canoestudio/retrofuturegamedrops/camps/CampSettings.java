@@ -17,10 +17,18 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
+/**
+ * 26.3's abandoned camp files as this jar holds them ({@code tools/camps/generate.py}): the structure set
+ * {@code abandoned_camp} (its {@code random_spread} grid and its 18 weighted structures) and each structure's start
+ * pool, depth, distance, heightmap projection and biome tag. Nothing here is a number written by hand.
+ */
 public final class CampSettings {
 
+    /** One of the set's structures: {@code minecraft:abandoned_camp_<variant>}. */
     public static final class Variant {
+        /** Today's id, {@code minecraft:abandoned_camp_forest}. */
         public final String id;
+        /** The part after {@code abandoned_camp_}: {@code forest}. */
         public final String name;
         public final int weight;
         public final ResourceLocation startPool;
@@ -29,6 +37,7 @@ public final class CampSettings {
         public final boolean expansionHack;
         public final boolean projectToSurface;
         public final int startHeight;
+        /** Today's biome ids, {@code minecraft:forest}. */
         public final Set<String> biomes;
 
         Variant(String id, int weight, JsonObject s) {
@@ -53,6 +62,7 @@ public final class CampSettings {
     public final int spacing;
     public final int separation;
     public final int salt;
+    /** The set's structures in the file's order (today's selection order). */
     public final List<Variant> variants;
 
     private CampSettings(JsonObject set) {
@@ -86,6 +96,7 @@ public final class CampSettings {
         return instance;
     }
 
+    /** @return the variant of this id ({@code minecraft:} optional), or null */
     @Nullable
     public Variant variant(String id) {
         String full = id.indexOf(':') < 0 ? "minecraft:" + id : id;
@@ -97,6 +108,7 @@ public final class CampSettings {
         return null;
     }
 
+    /** @return the ids of a structure tag ({@code #minecraft:on_abandoned_camp_swamp}), or the id itself */
     public static List<String> structureTag(String idOrTag) {
         if (!idOrTag.startsWith("#")) {
             return Collections.singletonList(idOrTag);
@@ -127,6 +139,7 @@ public final class CampSettings {
         return out;
     }
 
+    /** @return a JSON file under this mod's assets, or null */
     @Nullable
     static JsonObject read(String path) {
         String full = "/assets/" + RetroFutureGameDrops.MOD_ID + "/" + path;

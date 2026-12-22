@@ -14,6 +14,11 @@ import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
 
+/**
+ * A world saved with a mod that is gone (or a mod that renamed its blocks) asks "missing blocks/items" when it loads,
+ * and loading anyway deletes those blocks. This names the mods, with how many of each, in one line per registry.
+ * Listens last: an entry another handler remapped (Core's supplied blocks, a backport's renames) is not missing.
+ */
 public final class MissingModsCheck {
 
     @SubscribeEvent(priority = EventPriority.LOWEST)

@@ -2,9 +2,6 @@
  "variants": {
   "normal": {
    "model": "retrofuturecore:modern/polished_cinnabar"
-  },
-  "inventory": {
-   "model": "retrofuturecore:modern/polished_cinnabar"
   }
  }
 }

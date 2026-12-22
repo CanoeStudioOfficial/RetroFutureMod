@@ -8,6 +8,13 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.World;
 import net.minecraft.world.storage.WorldInfo;
 
+/**
+ * 26.3's {@code /weather clear|rain|thunder [<duration>]} beside 1.12.2's (setting {@code commands.modernSyntax}):
+ * a duration with a unit ({@code 600t}, {@code 30s}, {@code 1d}) is 26.3's time; a bare number stays 1.12.2's seconds
+ * (26.3 reads it as ticks), so old command blocks keep their meaning. No duration: 26.3's random lengths (clear 12000
+ * to 180000 ticks, rain 12000 to 24000, thunder 3600 to 15600). 26.3's messages; the result is the duration typed in
+ * ticks, or -1 when none was.
+ */
 public final class WeatherCommand extends CommandWeather {
 
     @Override
@@ -39,6 +46,7 @@ public final class WeatherCommand extends CommandWeather {
         Responses.result(sender, typed);
     }
 
+    /** 26.3's {@code MinecraftServer.setWeatherParameters}. */
     private static void set(WorldInfo info, int clearTime, int rainTime, boolean raining, boolean thundering) {
         info.setCleanWeatherTime(clearTime);
         info.setRainTime(rainTime);
@@ -47,6 +55,7 @@ public final class WeatherCommand extends CommandWeather {
         info.setThundering(thundering);
     }
 
+    /** {@code UniformInt.of(min, max)}: both ends included. */
     private static int uniform(java.util.Random random, int min, int max) {
         return min + random.nextInt(max - min + 1);
     }

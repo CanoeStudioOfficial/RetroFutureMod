@@ -2,7 +2,7 @@ package com.canoestudio.retrofuturelushcave.height;
 
 import com.canoestudio.retrofuturelushcave.RetroFutureLushCave;
 import com.canoestudio.retrofuturelushcave.ModConfig;
-import com.canoestudio.retrofuturelushcave.height.asm.RetroFutureLushCavePlugin;
+import com.canoestudio.retrofuturelushcave.height.asm.HeightCorePlugin;
 import com.canoestudio.retrofuturelushcave.height.asm.HeightTransformer;
 import com.canoestudio.retrofuturelushcave.height.asm.PatchReport;
 import net.minecraft.world.WorldType;
@@ -22,7 +22,7 @@ import java.util.Map;
  */
 public final class HeightContent {
 
-    /** Mod ids of the mods extended height refuses to run with (see {@code RetroFutureLushCavePlugin.CONFLICTS}). */
+    /** Mod ids of the mods extended height refuses to run with (see {@code HeightCorePlugin.CONFLICTS}). */
     private static final String[][] CONFLICT_MODS = {
             {"cubicchunks", "Cubic Chunks"},
             {"cavesnotcliffs", "Caves Not Cliffs"},
@@ -105,11 +105,11 @@ public final class HeightContent {
         }
         if (lightsWorld(PHOSPHOR)) {
             RetroFutureLushCave.LOGGER.info("Extended height with Phosphor {}: its lighting covers x and z within "
-                    + "16,777,216 of 0 (Phosphor alone: 33,554,432).", RetroFutureLushCavePlugin.phosphorVersion());
+                    + "16,777,216 of 0 (Phosphor alone: 33,554,432).", HeightCorePlugin.phosphorVersion());
         }
         if (lightsWorld("alfheim")) {
             RetroFutureLushCave.LOGGER.info("Extended height with Alfheim {}: its lighting covers x and z within "
-                    + "16,777,216 of 0 (Alfheim alone: 33,554,432).", RetroFutureLushCavePlugin.ALFHEIM_VERSION);
+                    + "16,777,216 of 0 (Alfheim alone: 33,554,432).", HeightCorePlugin.ALFHEIM_VERSION);
         }
         worldType = new WorldTypeCavesAndCliffs();
         RetroFutureLushCave.LOGGER.info("Extended height is on: {} patch sites found; world type '{}' registered.",
@@ -139,8 +139,8 @@ public final class HeightContent {
         if (!ModConfig.height.enabled) {
             return "the config switch height.enabled is off";
         }
-        if (!RetroFutureLushCavePlugin.active()) {
-            String plugin = RetroFutureLushCavePlugin.refusal();
+        if (!HeightCorePlugin.active()) {
+            String plugin = HeightCorePlugin.refusal();
             return plugin != null ? plugin : "the coremod did not run";
         }
         for (String[] mod : CONFLICT_MODS) {
@@ -151,17 +151,17 @@ public final class HeightContent {
         boolean alfheim = lightsWorld("alfheim");
         if (alfheim) {
             String version = Loader.instance().getIndexedModList().get("alfheim").getVersion();
-            if (!RetroFutureLushCavePlugin.ALFHEIM_VERSION.equals(version)) {
+            if (!HeightCorePlugin.ALFHEIM_VERSION.equals(version)) {
                 return "Alfheim " + version + " is installed (extended height is made for Alfheim "
-                        + RetroFutureLushCavePlugin.ALFHEIM_VERSION + " exactly)";
+                        + HeightCorePlugin.ALFHEIM_VERSION + " exactly)";
             }
         }
         boolean phosphor = lightsWorld(PHOSPHOR);
         if (phosphor) {
-            String version = RetroFutureLushCavePlugin.phosphorVersion();
-            if (!RetroFutureLushCavePlugin.PHOSPHOR_VERSIONS.contains(version)) {
+            String version = HeightCorePlugin.phosphorVersion();
+            if (!HeightCorePlugin.PHOSPHOR_VERSIONS.contains(version)) {
                 return "Phosphor " + version + " is installed (extended height is made for "
-                        + RetroFutureLushCavePlugin.PHOSPHOR_NAMES + ")";
+                        + HeightCorePlugin.PHOSPHOR_NAMES + ")";
             }
         }
         // A Backport Core without its terrain API (before 1.3.0; Forge's version check normally stops that first)

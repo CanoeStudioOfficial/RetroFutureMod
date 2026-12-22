@@ -14,11 +14,21 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * 1.13's one "New Recipes Unlocked!" toast for every recipe: crafting recipes (vanilla's {@code RecipeToast.addOrUpdate}
+ * comes here, P94) and every smelting book's (the furnace, 1.14's smoker, blast furnace and campfire). Each recipe
+ * keeps its block, drawn small behind its output as 1.13 and 1.14 draw {@code getToastSymbol()}: the crafting table,
+ * or the book's {@code toastIcon}. Recipes unlocked while it shows join it, and it cycles through them (1.14's
+ * {@code RecipeToast}). Under the toasts' 1.12.2 look it is 1.12.2's toast: the outputs only.
+ */
 @SideOnly(Side.CLIENT)
 public final class RecipeUnlockToast implements IToast {
 
+    /** A crafting recipe's block (1.14's {@code IRecipe.getIcon}). */
     public static final ItemStack CRAFTING_TABLE = new ItemStack(Blocks.CRAFTING_TABLE);
 
+    /** Self-tests: the block and output last drawn (the block empty when the toasts' look draws none), and how many
+     * recipes the toast held. */
     public static ItemStack lastIcon = ItemStack.EMPTY;
     public static ItemStack lastOutput = ItemStack.EMPTY;
     public static int lastCount;
@@ -64,6 +74,7 @@ public final class RecipeUnlockToast implements IToast {
         return delta - this.firstDrawTime >= 5000L ? Visibility.HIDE : Visibility.SHOW;
     }
 
+    /** Adds a recipe to the toast showing or queued, or shows a new one (1.14's {@code RecipeToast.addOrUpdate}). */
     public static void addOrUpdate(GuiToast toasts, ItemStack icon, ItemStack output) {
         RecipeUnlockToast toast = toasts.getToast(RecipeUnlockToast.class, NO_TOKEN);
         if (toast == null) {

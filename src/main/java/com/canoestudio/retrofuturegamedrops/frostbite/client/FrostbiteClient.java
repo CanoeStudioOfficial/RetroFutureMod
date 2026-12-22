@@ -33,11 +33,17 @@ import net.minecraftforge.fml.relauncher.Side;
 
 import java.util.Random;
 
+/**
+ * The frostbite stream's client: the renderers, the ice ball's model, Freezing's icon, and 26.4's {@code freezing}
+ * particle on entities whose only effect is Freezing (1.12.2's client knows an entity's effect color, not its
+ * effects: color 0x9EEEEE is Freezing alone), one in 4 ticks as {@code LivingEntity.tickEffects}, beside 1.12.2's swirl.
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureGameDrops.MOD_ID, value = Side.CLIENT)
 public final class FrostbiteClient {
 
     private static final ResourceLocation ICON = new ResourceLocation(RetroFutureGameDrops.MOD_ID, "textures/mob_effect/freezing.png");
     static final TextureAtlasSprite[] FRAMES = new TextureAtlasSprite[6];
+    /** {@code EntityLivingBase.POTION_EFFECTS}: the synced swirl color. */
     @SuppressWarnings("unchecked")
     private static final net.minecraft.network.datasync.DataParameter<Integer> POTION_COLOR = (net.minecraft.network.datasync.DataParameter<Integer>)
             net.minecraftforge.fml.relauncher.ReflectionHelper.getPrivateValue(EntityLivingBase.class, null, "POTION_EFFECTS", "field_184633_f");
@@ -45,6 +51,7 @@ public final class FrostbiteClient {
     private FrostbiteClient() {
     }
 
+    /** From pre-init on a client. */
     public static void preInit() {
         RenderingRegistry.registerEntityRenderingHandler(EntityFrostbite.class, new IRenderFactory<EntityFrostbite>() {
             @Override
@@ -79,6 +86,7 @@ public final class FrostbiteClient {
         }
     }
 
+    /** Freezing's 18x18 icon at a screen point, then the inventory sheet bound again for vanilla's next cells. */
     public static void drawIcon(int x, int y, float alpha) {
         Minecraft mc = Minecraft.getMinecraft();
         GlStateManager.enableBlend();
@@ -112,6 +120,7 @@ public final class FrostbiteClient {
         }
     }
 
+    /** 26.4's {@code FreezingParticle}. */
     static final class FreezingParticle extends Particle {
         private final float rotSpeed;
 

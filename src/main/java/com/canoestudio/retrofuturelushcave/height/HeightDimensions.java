@@ -16,17 +16,34 @@ import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.Set;
 
+/**
+ * Dimensions other than the overworld with y -64 to 319 ({@code height.dimensions}). Their own generator keeps making
+ * their terrain from y 0 to 255 (a 1.12 {@code ChunkPrimer} holds nothing else); the sections below 0 and above 255
+ * start empty. The overworld goes by its world type ({@link HeightHooks#worldConstructed}).
+ *
+ * <p>As with the overworld, the height is a property of the dimension's save, decided once when it is first made and
+ * kept in its own {@code data/} folder ({@code DIM-1/data/retrofuturelushcave_height.dat}): a dimension that already
+ * had region files keeps y 0 to 255, and one made extended stays extended when its id leaves the list. Deleting the
+ * dimension's folder starts it again.
+ *
+ * <p>The client is told which dimensions are extended ({@link HeightDimensionsPacket}) when its connection starts and
+ * whenever another dimension becomes extended, always before the respawn packet that makes its client world.
+ */
 public final class HeightDimensions {
 
+    /** Server: the dimensions whose loaded world is extended (server thread). */
     private static final Set<Integer> EXTENDED = new HashSet<Integer>();
 
+    /** Client: the dimensions the connected server said are extended. Cleared on connect and disconnect. */
     public static volatile Set<Integer> serverExtended = Collections.emptySet();
 
+    /** What was logged once this session: bad entries of {@code height.dimensions}, each dimension's height line. */
     private static final Set<String> WARNED = new HashSet<String>();
 
     private HeightDimensions() {
     }
 
+    /** The dimension ids in {@code height.dimensions}; bad entries and 0 are logged once and left out. */
     public static Set<Integer> listed() {
         Set<Integer> ids = new LinkedHashSet<Integer>();
         String[] entries = ModConfig.height.dimensions;
@@ -74,6 +91,7 @@ public final class HeightDimensions {
         RetroFutureLushCave.LOGGER.warn(message, args);
     }
 
+    /** Whether the dimension id is in {@code height.dimensions}. */
     public static boolean isListed(int dimension) {
         return dimension != 0 && listed().contains(dimension);
     }
@@ -82,12 +100,18 @@ public final class HeightDimensions {
     // Server
     // ---------------------------------------------------------------------------------------------
 
+    /**
+     * End of a server {@code World}'s constructor for any dimension but the overworld (from
+     * {@link HeightHooks#worldConstructed}), before it has a chunk provider or a chunk: its saved height, or, for a new
+     * listed dimension, y -64 to 319.
+     */
     static void serverWorldConstructed(World world, File saveDir) {
         int dim = world.provider.getDimension();
         File dimDir = dimensionDirectory(world.provider, saveDir);
         File file = new File(new File(dimDir, "data"), HeightHooks.DATA_FILE);
         NBTTagCompound saved = HeightHooks.readData(file);
-        boolean listed = isListed(dim);
+        boolean pack = PackHeights.wants(dim);
+        boolean listed = isListed(dim) || pack;
         String name = name(world.provider);
         boolean extended;
         if (saved != null && saved.hasKey("MinY") && saved.hasKey("MaxY")) {
@@ -111,8 +135,8 @@ public final class HeightDimensions {
             String refusal = refusal(world, dimDir);
             extended = refusal == null;
             if (!extended) {
-                RetroFutureLushCave.LOGGER.warn("Extended height: {} is in height.dimensions but keeps y 0 to 255: {}.",
-                        name, refusal);
+                RetroFutureLushCave.LOGGER.warn("Extended height: {} is in {} but keeps y 0 to 255: {}.",
+                        name, pack ? "a data pack" : "height.dimensions", refusal);
             }
             NBTTagCompound tag = new NBTTagCompound();
             tag.setInteger("MinY", extended ? HeightLayout.EXTENDED_MIN_Y : 0);
@@ -132,11 +156,16 @@ public final class HeightDimensions {
             EXTENDED.add(dim);
         }
         // Once a session: other mods' dimensions unload when empty and load again on every visit.
-        infoOnce("runs " + dim, "Extended height: {} runs from y {} to {} (its own terrain from y 0 to 255, "
-                + "empty below and above).", name, Heights.minY(world), Heights.topY(world));
+        infoOnce("runs " + dim, pack ? "Extended height: {} runs from y {} to {}, for its data pack."
+                : "Extended height: {} runs from y {} to {} (its own terrain from y 0 to 255, empty below and above).",
+                name, Heights.minY(world), Heights.topY(world));
         HeightDimensionsPacket.broadcast();
     }
 
+    /**
+     * Why a new listed dimension cannot be extended, or null. Only what is known before its first chunk: a dimension
+     * that was generated before (region files), which 1.18 never extended either.
+     */
     @Nullable
     private static String refusal(World world, File dimDir) {
         if (HeightHooks.hasRegions(dimDir)) {
@@ -146,6 +175,10 @@ public final class HeightDimensions {
         return null;
     }
 
+    /**
+     * Extends the world, then checks the world itself answers the extended range (a mod's own World subclass or a mixin
+     * that overrides the build-height checks would not): puts it back to 0-255 and returns why, if not.
+     */
     @Nullable
     private static String extendChecked(World world) {
         ((HeightWorld) world).retrofuturelushcave$setHeight(HeightLayout.EXTENDED_MIN_Y, HeightLayout.EXTENDED_MAX_Y);
@@ -175,6 +208,7 @@ public final class HeightDimensions {
         return null;
     }
 
+    /** {@code WorldEvent.Unload} of a dimension: forgotten until it loads again. */
     static void unloaded(World world) {
         if (!world.isRemote) {
             synchronized (EXTENDED) {
@@ -183,13 +217,23 @@ public final class HeightDimensions {
         }
     }
 
+    /**
+     * The dimensions a client of this server must treat as extended: every loaded extended one, and every listed one not
+     * loaded now that will be extended when it loads (its save says so, or it is new). Server thread.
+     */
     public static int[] extendedForClients() {
         Set<Integer> ids = new LinkedHashSet<Integer>();
         synchronized (EXTENDED) {
             ids.addAll(EXTENDED);
         }
         if (HeightContent.allowed()) {
-            for (int dim : listed()) {
+            Set<Integer> maybe = new LinkedHashSet<Integer>(listed());
+            for (int dim : DimensionManager.getStaticDimensionIDs()) {
+                if (dim != 0 && PackHeights.wants(dim)) {
+                    maybe.add(dim);
+                }
+            }
+            for (int dim : maybe) {
                 if (DimensionManager.getWorld(dim) == null && willBeExtended(dim)) {
                     ids.add(dim);
                 }
@@ -203,6 +247,7 @@ public final class HeightDimensions {
         return out;
     }
 
+    /** A listed dimension not loaded now: whether it will be extended when it loads. */
     private static boolean willBeExtended(int dim) {
         WorldServer overworld = DimensionManager.getWorld(0);
         if (overworld == null || !DimensionManager.isDimensionRegistered(dim)) {
@@ -226,6 +271,7 @@ public final class HeightDimensions {
         return !HeightHooks.hasRegions(dimDir);
     }
 
+    /** The dimension's own save folder ({@code DIM-1}), or the world's for a provider with none. */
     static File dimensionDirectory(WorldProvider provider, File saveDir) {
         String folder;
         try {
@@ -250,6 +296,7 @@ public final class HeightDimensions {
     // Client
     // ---------------------------------------------------------------------------------------------
 
+    /** Client: whether the connected server said this dimension is extended. */
     public static boolean clientExtended(int dimension) {
         return dimension != 0 && serverExtended.contains(dimension);
     }

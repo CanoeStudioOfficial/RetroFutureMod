@@ -16,6 +16,11 @@ import net.minecraft.util.ResourceLocation;
 import java.util.HashMap;
 import java.util.Map;
 
+/**
+ * The decorated pot's model, 1.20's {@code DecoratedPotRenderer} layers part for part: the neck, top and
+ * bottom on the 32x32 base texture, and four sides on 16x16 pattern textures, each side a single
+ * outward face.
+ */
 final class PotModel {
 
     private static final float PI = (float) Math.PI;
@@ -26,6 +31,7 @@ final class PotModel {
     final ModelRenderer neck;
     final ModelRenderer top;
     final ModelRenderer bottom;
+    /** Back, left, right, front, as the faces are stored. */
     final ModelRenderer[] sides = new ModelRenderer[4];
 
     PotModel() {
@@ -66,6 +72,7 @@ final class PotModel {
         return r;
     }
 
+    /** Draws the whole pot in block space (0-1) with these faces; the caller has set up the transform. */
     void render(Item[] sherds) {
         float scale = 1.0F / 16.0F;
         Minecraft mc = Minecraft.getMinecraft();
@@ -83,6 +90,11 @@ final class PotModel {
         return new ResourceLocation(RetroFutureTrailsAndTales.MOD_ID, "textures/entity/decorated_pot/" + name + ".png");
     }
 
+    /**
+     * The pattern for a face: a sherd {@code <ns>:<x>_pottery_sherd} draws
+     * {@code <ns>:textures/entity/decorated_pot/<x>_pottery_pattern.png} when that texture exists (so another
+     * mod's sherds bring their own); a brick, or a sherd without one, the plain side.
+     */
     static ResourceLocation pattern(Item item) {
         ResourceLocation cached = PATTERNS.get(item);
         if (cached != null) {
@@ -105,6 +117,7 @@ final class PotModel {
         return out;
     }
 
+    /** A zero-depth box that draws only its north face, as 1.20's {@code EnumSet.of(Direction.NORTH)}. */
     private static final class NorthFace extends ModelBox {
         private final TexturedQuad quad;
 

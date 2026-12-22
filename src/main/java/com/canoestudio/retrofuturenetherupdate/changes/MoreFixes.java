@@ -46,8 +46,13 @@ import java.lang.reflect.Modifier;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
+/**
+ * 1.16's medium fixes to 1.12.2 things, through events and registry entries: parrots imitating the new nether mobs,
+ * snow golem shearing, creative buckets, facing the bed after respawning and curses kept on grid repair.
+ */
 public final class MoreFixes {
 
+    /** 1.16's parrot imitations, by mob: our sound events, played as the mob's ambient at a higher pitch. */
     static final Map<String, SoundEvent> IMITATE = new LinkedHashMap<String, SoundEvent>();
     static SoundEvent snowGolemShear;
 
@@ -55,6 +60,7 @@ public final class MoreFixes {
         return ModConfig.changes.enabled;
     }
 
+    /** From pre-init: the sound events exist before the sound registry event. */
     static void preInit() {
         for (String mob : new String[] {"hoglin", "piglin", "piglin_brute", "zoglin"}) {
             IMITATE.put(mob, Sounds.event("entity.parrot.imitate." + mob));
@@ -62,6 +68,7 @@ public final class MoreFixes {
         snowGolemShear = Sounds.event("entity.snow_golem.shear");
     }
 
+    /** From init: every mod's entities are registered. */
     static void init() {
         if (ModConfig.changes.parrotNetherMobs) {
             parrots();
@@ -84,6 +91,7 @@ public final class MoreFixes {
         throw new IllegalStateException("EntityParrot's mimic sound map not found");
     }
 
+    /** 20w21a: 1.16.5's {@code ParrotEntity.MOB_SOUND_MAP} adds the hoglin, piglin, piglin brute and zoglin. */
     static void parrots() {
         try {
             Map<Class<? extends Entity>, SoundEvent> map = mimicSounds();
@@ -100,6 +108,7 @@ public final class MoreFixes {
 
     // Snow golems ------------------------------------------------------------------------------------------------------
 
+    /** @return the carved pumpkin: Update Aquatic Backport's 1.13 one, else 1.12.2's pumpkin, which has the face */
     static ItemStack carvedPumpkin() {
         Item carved = Loader.isModLoaded("retrofutureupdateaquatic")
                 ? ForgeRegistries.ITEMS.getValue(new ResourceLocation("retrofutureupdateaquatic", "carved_pumpkin")) : null;
@@ -110,6 +119,7 @@ public final class MoreFixes {
         return on() && ModConfig.changes.snowGolemShearing;
     }
 
+    /** 20w07a: 1.16.5's {@code SnowGolemEntity.shear}: the shear sound and the carved pumpkin, 1.7 blocks up. */
     public static void sheared(EntitySnowman golem) {
         golem.world.playSound(null, golem.posX, golem.posY, golem.posZ, snowGolemShear, SoundCategory.PLAYERS, 1.0F, 1.0F);
         golem.entityDropItem(carvedPumpkin(), 1.7F);
@@ -135,6 +145,7 @@ public final class MoreFixes {
 
     // Creative buckets -------------------------------------------------------------------------------------------------
 
+    /** 1.16-pre1: 1.16.5's {@code ItemUtils.createFilledResult} in Creative: the empty bucket stays, the filled one is added if missing. */
     static void giveFilled(EntityPlayer player, Item filled) {
         ItemStack stack = new ItemStack(filled);
         if (!player.inventory.hasItemStack(stack)) {
@@ -183,6 +194,7 @@ public final class MoreFixes {
 
     // Facing the bed ---------------------------------------------------------------------------------------------------
 
+    /** 20w30a: 1.16.5's {@code PlayerList.respawn} turns the player to face the bed. */
     @SubscribeEvent
     public void respawn(PlayerEvent.PlayerRespawnEvent event) {
         if (!(event.player instanceof EntityPlayerMP) || event.isEndConquered() || !on() || !ModConfig.changes.respawnFacing) {
@@ -191,6 +203,7 @@ public final class MoreFixes {
         face((EntityPlayerMP) event.player);
     }
 
+    /** @return true if the player was at their bed and now faces it */
     public static boolean face(EntityPlayerMP player) {
         BlockPos bed = player.getBedLocation(player.dimension);
         if (bed == null || player.getDistanceSqToCenter(bed) > 9.0D) {
@@ -212,6 +225,7 @@ public final class MoreFixes {
         event.getRegistry().register(new CurseRepair().setRegistryName(new ResourceLocation("minecraft", "repairitem")));
     }
 
+    /** 20w06a: 1.16.5's {@code RepairItemRecipe.assemble} keeps both items' curses, at the higher level. */
     public static final class CurseRepair extends RecipeRepairItem {
 
         @Override

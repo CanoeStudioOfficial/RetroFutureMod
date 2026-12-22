@@ -3,6 +3,7 @@ package com.canoestudio.retrofutureupdateaquatic.trident.client;
 import net.minecraft.client.model.ModelBase;
 import net.minecraft.client.model.ModelRenderer;
 
+/** 1.14.4's {@code TridentModel}: a 31-pixel shaft with a three-pronged head, texture 32x32. */
 public final class ModelTrident extends ModelBase {
 
     private final ModelRenderer shaft;

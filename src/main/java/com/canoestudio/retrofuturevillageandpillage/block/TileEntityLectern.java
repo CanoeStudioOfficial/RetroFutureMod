@@ -13,6 +13,18 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
+/**
+ * The book on a lectern, and which page it is open at.
+ *
+ * <h2>Why the page is saved</h2>
+ * Because it is the output. A lectern's whole redstone contribution is a comparator reading how far
+ * through the book the reader has got, so the page is as much part of the block's state as the book
+ * is - a lectern that forgot its page on reload would reset every circuit built on it.
+ *
+ * <p>Both are sent to clients as tile entity data rather than through the open screen, because both
+ * are needed by anyone who has not opened it: the book to draw it sitting on the stand, and the page
+ * so a second reader opens where the first left off.
+ */
 public class TileEntityLectern extends TileEntity {
 
     private ItemStack book = ItemStack.EMPTY;
@@ -23,6 +35,7 @@ public class TileEntityLectern extends TileEntity {
         return this.book;
     }
 
+    /** @return true if what is held is something with pages to turn */
     public boolean hasBook() {
         Item item = this.book.getItem();
         return item == Items.WRITABLE_BOOK || item == Items.WRITTEN_BOOK;
@@ -36,10 +49,23 @@ public class TileEntityLectern extends TileEntity {
         return this.pages;
     }
 
+    /**
+     * Puts a book on the stand.
+     *
+     * <p>Does not touch the block state - {@link BlockLectern#tryPlaceBook} does that, because the
+     * state has to change in the world whether or not a tile entity happens to be loaded.
+     */
     public void setBook(ItemStack stack) {
         setBook(stack, 0);
     }
 
+    /**
+     * As {@link #setBook(ItemStack)}, opened at a chosen page.
+     *
+     * <p>Used when a draft is written on: the text changed but the reader did not turn a page, and
+     * snapping back to the first one after every keystroke would make it impossible to write on any
+     * other.
+     */
     public void setBook(ItemStack stack, int openAt) {
         this.book = stack;
         this.pages = pagesIn(stack);
@@ -47,6 +73,7 @@ public class TileEntityLectern extends TileEntity {
         sync();
     }
 
+    /** @return the book that was on the stand, leaving it empty */
     public ItemStack removeBook() {
         ItemStack taken = this.book;
 
@@ -58,6 +85,12 @@ public class TileEntityLectern extends TileEntity {
         return taken;
     }
 
+    /**
+     * Turns to a page, and tells the world about it.
+     *
+     * <p>The redstone pulse is the point: 1.14 has a lectern emit a brief signal on every page turn,
+     * which is what makes a book on a lectern usable as a button that counts.
+     */
     public void setPage(int wanted) {
         int clamped = MathHelper.clamp(wanted, 0, Math.max(this.pages - 1, 0));
 
@@ -73,11 +106,19 @@ public class TileEntityLectern extends TileEntity {
         }
     }
 
+    /**
+     * @return what a comparator beside the lectern should read
+     *
+     * <p>1.14's formula: the first page reads 1, the last reads 15, and anything between is spread
+     * across the range. A lectern with no book reads nothing at all, which is what distinguishes
+     * "not started" from "empty".
+     */
     public int comparatorLevel() {
         float progress = this.pages > 1 ? this.page / (float) (this.pages - 1) : 1.0F;
         return MathHelper.floor(progress * 14.0F) + (hasBook() ? 1 : 0);
     }
 
+    /** @return how many pages the book has, or 0 if it is not a book */
     private static int pagesIn(ItemStack stack) {
         Item item = stack.getItem();
 
@@ -128,6 +169,7 @@ public class TileEntityLectern extends TileEntity {
         return compound;
     }
 
+    /** Everything here is worth sending, so the update tag is just the save. */
     @Override
     public NBTTagCompound getUpdateTag() {
         return writeToNBT(new NBTTagCompound());
@@ -143,16 +185,23 @@ public class TileEntityLectern extends TileEntity {
         readFromNBT(packet.getNbtCompound());
     }
 
+    /**
+     * Keeps the tile entity when only the block state changed - and here it changes constantly, since
+     * placing a book, taking it, and every page turn all rewrite the state. Without this the book
+     * would be destroyed by the act of turning a page.
+     */
     @Override
     public boolean shouldRefresh(World world, BlockPos pos, IBlockState oldState, IBlockState newState) {
         return oldState.getBlock() != newState.getBlock();
     }
 
+    /** The book lies just above the block, so the renderer has to survive the block being culled. */
     @Override
     public net.minecraft.util.math.AxisAlignedBB getRenderBoundingBox() {
         return new net.minecraft.util.math.AxisAlignedBB(this.pos).grow(1.0D);
     }
 
+    /** Whoever is reading has to still be there, and still be near enough. */
     public boolean isUsableBy(EntityPlayer player) {
         return this.world.getTileEntity(this.pos) == this
                 && hasBook()

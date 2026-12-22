@@ -9,6 +9,16 @@ import net.minecraftforge.fml.common.network.simpleimpl.IMessageHandler;
 import net.minecraftforge.fml.common.network.simpleimpl.MessageContext;
 import net.minecraftforge.fml.relauncher.Side;
 
+/**
+ * A villager's trade list, sent again to the player whose trade screen is open on it: 26.3's
+ * {@code sendMerchantOffers} after {@code updateTrades}, so a level's new trades appear without closing the screen.
+ *
+ * <p>1.12.2 sends the list once, on {@code MC|TrList}, and its client takes it only while the screen is a
+ * {@code GuiMerchant} - this mod's own trade screen is not one. So the list goes on this mod's channel and the client
+ * hands it to whichever merchant screen is open with that window id.
+ *
+ * <p>The list is kept as bytes until the client reads it: {@code MerchantRecipeList.readFromBuf} is client-only.
+ */
 public class PacketTradeList implements IMessage {
 
     private int windowId;
@@ -41,6 +51,7 @@ public class PacketTradeList implements IMessage {
         buf.writeBytes(this.data);
     }
 
+    /** Client-side receiver; client classes only inside the method body, as in {@link PacketVillagerData}. */
     public static class Handler implements IMessageHandler<PacketTradeList, IMessage> {
 
         @Override

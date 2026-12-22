@@ -13,6 +13,12 @@ import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.common.eventhandler.EventPriority;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 
+/**
+ * Hands a trial spawner's tracking over to a copy of its mob. Mods that replace mobs as they spawn (Special Mobs:
+ * cancel the join, add a copy with the same NBT and a new UUID a tick later) would otherwise leave the spawner seeing
+ * a failed spawn, so it spawned again every tick and the copies piled up. The copy keeps the spawner's mark (see
+ * {@link TileEntityTrialSpawner#MOB_TAG}) and tells the spawner its new UUID.
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureTrickyTrials.MOD_ID)
 public final class TrialMobTracker {
 

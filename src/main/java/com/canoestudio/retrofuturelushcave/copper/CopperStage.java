@@ -2,6 +2,7 @@ package com.canoestudio.retrofuturelushcave.copper;
 
 import net.minecraft.block.material.MapColor;
 
+/** The four oxidation stages, in order, with their registry name prefixes and map colors. */
 public enum CopperStage {
     UNAFFECTED("", MapColor.ADOBE),
     EXPOSED("exposed_", MapColor.SILVER_STAINED_HARDENED_CLAY),
@@ -16,6 +17,7 @@ public enum CopperStage {
         this.color = color;
     }
 
+    /** 1.18's name for the full block of a stage: {@code copper_block}, then {@code exposed_copper} and so on. */
     public String blockName() {
         return this == UNAFFECTED ? "copper_block" : this.prefix + "copper";
     }

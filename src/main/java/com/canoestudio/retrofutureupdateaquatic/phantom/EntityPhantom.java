@@ -38,6 +38,29 @@ import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
 
+/**
+ * The phantom: 1.14.4's {@code PhantomEntity}, with current Java's guard against a zero-length steer.
+ *
+ * <h2>How it flies</h2>
+ * It never pathfinds. It steers toward one point, {@link #orbitOffset}, with its own move helper: turning at
+ * most 4 degrees a tick and speeding up while it flies straight. Three goals pick the point:
+ * <ul>
+ *   <li>{@link OrbitPointGoal}: idle, or between swoops, circles {@link #orbitPosition} 5-15 blocks out;</li>
+ *   <li>{@link PickAttackGoal}: with a target, moves the circle 20-40 blocks over it and every 8-12 seconds
+ *       switches to a swoop;</li>
+ *   <li>{@link SweepAttackGoal}: dives at the target, bites on contact, and breaks off after a bite, on hitting
+ *       a wall, on being hurt, or when a cat is within 16 blocks.</li>
+ * </ul>
+ *
+ * <h2>Size</h2>
+ * {@code Size} (0-64, 0 when spawned) widens the hitbox by 0.2 per step, scales the model by 0.15 per step and
+ * adds 1 attack damage per step to the base 6.
+ *
+ * <h2>1.12.2 differences in the plumbing only</h2>
+ * 1.12.2's look helper zeroes the pitch every tick after the move helper has set it, and the look helper cannot be
+ * replaced without reflection, so the move helper's pitch is put back in {@link #travel}. The target goal counts
+ * its own delay in game ticks, because 1.12.2 asks a goal that is not running only every third tick.
+ */
 public class EntityPhantom extends EntityFlying implements IMob {
 
     private static final DataParameter<Integer> SIZE = EntityDataManager.createKey(EntityPhantom.class, DataSerializers.VARINT);
@@ -46,6 +69,7 @@ public class EntityPhantom extends EntityFlying implements IMob {
     public static final float BASE_HEIGHT = 0.5F;
     public static final int MAX_SIZE = 64;
 
+    /** 1.14's cat check distance. */
     public static final double CAT_RANGE = 16.0D;
 
     enum AttackPhase {
@@ -57,6 +81,7 @@ public class EntityPhantom extends EntityFlying implements IMob {
     BlockPos orbitPosition = BlockPos.ORIGIN;
     AttackPhase attackPhase = AttackPhase.CIRCLE;
 
+    /** The pitch the move helper chose this tick, restored after 1.12.2's look helper zeroes it. */
     private float steerPitch;
 
     public EntityPhantom(World world) {
@@ -102,6 +127,7 @@ public class EntityPhantom extends EntityFlying implements IMob {
         return this.dataManager.get(SIZE);
     }
 
+    /** 1.14.4: the hitbox widens 0.2 per size step, in proportion; damage is 6 + size. */
     private void updatePhantomSize() {
         int size = this.getPhantomSize();
         float scale = (BASE_WIDTH + 0.2F * size) / BASE_WIDTH;
@@ -158,6 +184,7 @@ public class EntityPhantom extends EntityFlying implements IMob {
         super.onLivingUpdate();
     }
 
+    /** 1.14.4 {@code MobEntity.isInDaylight}: as a zombie's, from the block at its rounded height. */
     protected boolean isInDaylight() {
         if (this.world.isDaytime() && !this.world.isRemote) {
             float brightness = this.getBrightness();
@@ -201,6 +228,7 @@ public class EntityPhantom extends EntityFlying implements IMob {
         compound.setInteger("Size", this.getPhantomSize());
     }
 
+    /** 1.14.4: drawn at any distance the tracker sends it from. */
     @Override
     @SideOnly(Side.CLIENT)
     public boolean isInRangeToRenderDist(double distance) {
@@ -248,6 +276,7 @@ public class EntityPhantom extends EntityFlying implements IMob {
         return PhantomContent.LOOT_TABLE;
     }
 
+    /** 1.12.2 {@code EntityMob.attackEntityAsMob}: the attack damage attribute, enchantments, knockback, fire. */
     @Override
     public boolean attackEntityAsMob(Entity target) {
         float damage = (float) this.getEntityAttribute(SharedMonsterAttributes.ATTACK_DAMAGE).getAttributeValue();
@@ -273,20 +302,30 @@ public class EntityPhantom extends EntityFlying implements IMob {
         return hit;
     }
 
+    /** 1.14's {@code canTarget} with the default predicate: alive, attackable, not creative or spectating. */
     boolean canTarget(@Nullable EntityLivingBase target) {
         return target != null && EntityAITarget.isSuitableTarget(this, target, false, false);
     }
 
+    /**
+     * The cats within 16 blocks: 1.12.2's tamed ocelots (its cats), and Village &amp; Pillage's cats when that
+     * mod is installed ({@link FamilyCats}).
+     */
     List<EntityLiving> nearbyCats() {
         return FamilyCats.catsIn(this, this.getEntityBoundingBox().grow(CAT_RANGE));
     }
 
+    /**
+     * While true, {@link #getAttackTarget} reads null: set only around other mods' update-event handlers, on
+     * the ticks Village &amp; Pillage's generic phantom fear would act ({@link FamilyCats}).
+     */
     private boolean targetHidden;
 
     void hideTargetFromOthers(boolean hide) {
         this.targetHidden = hide;
     }
 
+    /** The target, whatever other mods are being shown. */
     @Nullable
     EntityLivingBase realAttackTarget() {
         return super.getAttackTarget();
@@ -302,6 +341,7 @@ public class EntityPhantom extends EntityFlying implements IMob {
     // Controllers
     // ------------------------------------------------------------------------------------------
 
+    /** 1.14.4: the head follows the body, the body follows the heading. */
     static final class BodyHelper extends EntityBodyHelper {
         private final EntityLiving phantom;
 
@@ -317,6 +357,7 @@ public class EntityPhantom extends EntityFlying implements IMob {
         }
     }
 
+    /** 1.14.4's {@code MoveHelperController}: steer toward {@link #orbitOffset}. */
     static final class MoveHelper extends EntityMoveHelper {
         private final EntityPhantom phantom;
         private float speedFactor = 0.1F;
@@ -370,11 +411,13 @@ public class EntityPhantom extends EntityFlying implements IMob {
         }
     }
 
+    /** 1.14 {@code MathHelper.approach}. */
     static float approach(float current, float target, float step) {
         step = Math.abs(step);
         return current < target ? MathHelper.clamp(current + step, current, target) : MathHelper.clamp(current - step, target, current);
     }
 
+    /** 1.14 {@code MathHelper.approachDegrees}. */
     static float approachDegrees(float current, float target, float step) {
         return approach(current, current + MathHelper.wrapDegrees(target - current), step);
     }
@@ -383,6 +426,7 @@ public class EntityPhantom extends EntityFlying implements IMob {
     // Goals
     // ------------------------------------------------------------------------------------------
 
+    /** 1.14's {@code MoveGoal}: holds the move flag; "close" is within 2 blocks of the steering point. */
     abstract static class MoveGoal extends EntityAIBase {
         final EntityPhantom phantom;
 
@@ -396,6 +440,7 @@ public class EntityPhantom extends EntityFlying implements IMob {
         }
     }
 
+    /** 1.14.4's {@code OrbitPointGoal}. */
     static final class OrbitPointGoal extends MoveGoal {
         private float angle;
         private float distance;
@@ -460,6 +505,7 @@ public class EntityPhantom extends EntityFlying implements IMob {
         }
     }
 
+    /** 1.14.4's {@code PickAttackGoal}: circle high over the target, then swoop every 8-12 seconds. */
     static final class PickAttackGoal extends EntityAIBase {
         private final EntityPhantom phantom;
         private int tickDelay;
@@ -516,6 +562,7 @@ public class EntityPhantom extends EntityFlying implements IMob {
         }
     }
 
+    /** 1.14.4's {@code SweepAttackGoal}: dive, bite, break off. */
     static final class SweepAttackGoal extends MoveGoal {
         SweepAttackGoal(EntityPhantom phantom) {
             super(phantom);
@@ -578,8 +625,13 @@ public class EntityPhantom extends EntityFlying implements IMob {
         }
     }
 
+    /**
+     * 1.14.4's {@code AttackPlayerGoal}: every 3 seconds, the highest suitable player within 64 blocks (in a box
+     * 16 blocks wide each way and 64 up and down).
+     */
     static final class AttackPlayerGoal extends EntityAIBase {
         private final EntityPhantom phantom;
+        /** Game tick of the next scan; 1.14 waits 20 ticks for the first and 60 between. */
         private int nextScan = 20;
 
         AttackPlayerGoal(EntityPhantom phantom) {
@@ -612,6 +664,7 @@ public class EntityPhantom extends EntityFlying implements IMob {
             return false;
         }
 
+        /** 1.14's 64-block targeting range, shortened for sneaking and invisible players as 1.12.2's mobs do. */
         private static boolean withinRange(EntityPhantom p, EntityPlayer player) {
             double range = 64.0D;
             if (player.isSneaking()) {
@@ -634,6 +687,7 @@ public class EntityPhantom extends EntityFlying implements IMob {
         }
     }
 
+    /** For the self-test: the steering point and the anchor. */
     public Vec3d steeringPoint() {
         return this.orbitOffset;
     }

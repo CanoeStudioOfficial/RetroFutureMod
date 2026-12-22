@@ -15,6 +15,12 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 
 import java.util.Random;
 
+/**
+ * Crying obsidian: obsidian's strength, light level 10, purple tears dripping from its open faces.
+ *
+ * <p>1.16's {@code CryingObsidianBlock.animateTick}: one tick in five, a random face other than the top;
+ * if nothing solid covers it, a tear forms just outside it. The particle is drawn by a client class.
+ */
 public final class BlockCryingObsidian extends Shapes.Plain {
 
     BlockCryingObsidian() {
@@ -22,6 +28,7 @@ public final class BlockCryingObsidian extends Shapes.Plain {
         setLightLevel(10 / 15.0F);
     }
 
+    /** Pistons cannot move it, as obsidian (1.16's {@code PushReaction.BLOCK}). */
     @Override
     @SuppressWarnings("deprecation")
     public EnumPushReaction getPushReaction(IBlockState state) {

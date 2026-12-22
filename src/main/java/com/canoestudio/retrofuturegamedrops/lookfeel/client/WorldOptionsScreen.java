@@ -33,6 +33,20 @@ import java.util.List;
 
 import javax.annotation.Nullable;
 
+/**
+ * 26.3's {@code WorldOptionsScreen}, opened from the pause menu in place of Open to LAN: a header (World Options), a
+ * scrolling content of two two-column grids, and a footer with Apply Changes and Cancel. Changes apply only with
+ * Apply Changes; locking the difficulty asks first.
+ * <ul>
+ *   <li>General (a host): Default Game Mode, Personal Game Mode (308 wide), Allow Commands, Difficulty and its lock,
+ *       then Game Rules... (Backport Core's Game Rules screen, the server's rules; with commands, not in hardcore).
+ *       Not a host: Difficulty, inactive (1.12.2 has no packet to change a server's difficulty), and Game Rules...
+ *       (an operator). 26.3's Restrictions... is left out: 1.12.2 has no chat restrictions.</li>
+ *   <li>Multiplayer (a host): LAN, Port, Command Access, Force Game Mode. Turning LAN off closes the world again
+ *       ({@link Lan#unpublish}); a new port while open closes it and opens it on that port, as 26.3's
+ *       {@code changeMultiplayerScope}.</li>
+ * </ul>
+ */
 @SideOnly(Side.CLIENT)
 public final class WorldOptionsScreen extends GuiScreen {
 
@@ -41,7 +55,9 @@ public final class WorldOptionsScreen extends GuiScreen {
     static final int HEADING = 17;
     static final GameType[] MODES = {GameType.SURVIVAL, GameType.CREATIVE, GameType.ADVENTURE, GameType.SPECTATOR};
 
+    /** The port this mod last opened the world on (1.12.2 keeps none). */
     static int publishedPort = -1;
+    /** For the client self-test. */
     public static volatile int applied;
 
     private final GuiScreen lastScreen;
@@ -194,6 +210,7 @@ public final class WorldOptionsScreen extends GuiScreen {
         return Math.max(0, this.contentHeight - (contentBottom() - HEADER));
     }
 
+    /** Values, labels, tooltips and states, as 26.3's update* methods leave them. */
     void refresh() {
         String on = I18n.format("options.on");
         String off = I18n.format("options.off");
@@ -275,6 +292,7 @@ public final class WorldOptionsScreen extends GuiScreen {
         return changed && portOk;
     }
 
+    /** 26.3's {@code lanPortChanged}: open, kept open, and a port other than the one it is open on (blank: a new one). */
     boolean lanPortChanged() {
         if (!this.host || !this.initialLan || !this.wantedLan || this.port == null) {
             return false;
@@ -404,6 +422,7 @@ public final class WorldOptionsScreen extends GuiScreen {
 
     // ---- apply --------------------------------------------------------------------------------------------------
 
+    /** 26.3's {@code applyChanges}, with 1.12.2's own calls: the client's world info for difficulty (as GuiOptions). */
     void applyChanges() {
         applied++;
         Minecraft mc = this.mc;
@@ -590,6 +609,7 @@ public final class WorldOptionsScreen extends GuiScreen {
 
     // ---- widgets ------------------------------------------------------------------------------------------------
 
+    /** 26.3's {@code CycleButton}: "Name: Value", its tooltip a lang key. */
     final class Cycle extends GuiButton {
         final String nameKey;
         final int baseY;
@@ -609,6 +629,7 @@ public final class WorldOptionsScreen extends GuiScreen {
             this.tooltip = tooltip;
         }
 
+        /** A plain button's label (Game Rules...), not "Name: Value". */
         void label(String text, boolean active, @Nullable String tooltip) {
             this.displayString = text;
             this.enabled = active;

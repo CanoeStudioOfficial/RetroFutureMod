@@ -2,6 +2,12 @@ package com.canoestudio.retrofuturelushcave.terrain.core;
 
 import java.util.Arrays;
 
+/**
+ * 1.18.2's noise fill for one chunk (NoiseBasedChunkGenerator.doFill with NoiseChunk, the aquifer and the ore
+ * veinifier): stone, air, water, lava and ore veins from y -64 to 319, before surface rules, carvers and features.
+ *
+ * One instance per thread; it keeps its scratch arrays between chunks.
+ */
 public final class ChunkFiller {
     public static final char AIR = 0;
     public static final char STONE = 1;
@@ -32,6 +38,7 @@ public final class ChunkFiller {
 
     private final OverworldNoise noise;
     private final ColumnCache columns;
+    /** The preliminary surface levels, for plateaus. */
     private final Beardifier.Surface surface;
     private final Aquifer aquifer;
     private final double[][] corners = new double[FUNCTIONS][CORNERS];
@@ -45,14 +52,18 @@ public final class ChunkFiller {
     private final double[] sloped = new double[CORNERS];
     private final byte[] known = new byte[CORNERS];
     private final byte[] done = new byte[CORNERS];
+    /** Sloped cheese is negative whatever the 3D noise says (far above the ground): not even that is computed. */
     private static final byte SKY = 0;
+    /** Sloped cheese is computed and negative, which makes the main density negative: caves are not computed. */
     private static final byte NEGATIVE = 1;
+    /** Sloped cheese is computed; the main density needs the caves. */
     private static final byte GROUND = 2;
     private static final int DONE_MAIN = 1;
     private static final int DONE_NOODLE_TOGGLE = 2;
     private static final int DONE_NOODLE = 4;
     private static final int DONE_VEIN_TOGGLE = 8;
     private static final int DONE_VEIN = 16;
+    /** The base 3D noise stays inside this: 16 octaves of at most 2 each, weighted to sum under 2. */
     private static final double BASE_3D_BOUND = 2.001D;
     private final double[] columnOffset = new double[25];
     private final double[] columnFactor = new double[25];
@@ -77,16 +88,29 @@ public final class ChunkFiller {
         return (xi * 5 + zi) * CORNERS_Y + yi;
     }
 
+    /**
+     * Fills out (16 * 16 * 384 chars, index (x * 16 + z) * 384 + (y + 64)) with the block codes of chunk cx, cz.
+     */
     public void fill(int cx, int cz, char[] out) {
         fill(cx, cz, out, null);
     }
 
+    /**
+     * fill with structure terrain adaptation: beard (Beardifier.forChunk for this chunk, or null for none) is added
+     * to the final density of every block, as vanilla's NoiseChunk adds the beardifier.
+     */
     public void fill(int cx, int cz, char[] out, Beardifier beard) {
         fill(cx, cz, out, beard, null);
     }
 
+    /** The current fill's Blender (an upgraded world's chunk near old ones), or null. */
     private Blending.Blender blender;
 
+    /**
+     * fill with 1.18's blending: blender (Blending.Blender for this chunk, or null) moves the main density at each
+     * noise corner toward the old chunks' (DensityFunctions.blendDensity, before the interpolation). The column
+     * values come blended from the column cache ({@link ColumnCache#setBlender}).
+     */
     public void fill(int cx, int cz, char[] out, Beardifier beard, Blending.Blender blender) {
         this.caves = CaveSettings.current();
         this.blender = blender;
@@ -116,10 +140,12 @@ public final class ChunkFiller {
         }
     }
 
+    /** Sloped cheese and what is known from it for one column of corners (xi, zi of the chunk's 5 x 5). */
     private void prepareCornerColumn(int xi, int zi) {
         prepareCornerColumn(xi, zi, 0);
     }
 
+    /** Only the corners from index {@code from} up; {@link #deepen} adds the rest, for a column asked from the top. */
     private void prepareCornerColumn(int xi, int zi, int from) {
         int x = baseX + xi * 4;
         int z = baseZ + zi * 4;
@@ -176,6 +202,11 @@ public final class ChunkFiller {
 
     private char[] columnScratch;
 
+    /**
+     * NoiseBasedChunkGenerator.getBaseColumn at block x, z: the column's blocks from the noise fill alone (no
+     * structures, surface or carvers), out[y + 64] for y -64..319. Only the noise cell column holding x, z is
+     * computed (fill's blocks there are the same cell by cell).
+     */
     public void baseColumn(int x, int z, char[] out) {
         int local = startColumn(x, z, 0);
         for (int yi = CELLS_Y - 1; yi >= 0; yi--) {
@@ -184,6 +215,11 @@ public final class ChunkFiller {
         System.arraycopy(columnScratch, local * HEIGHT, out, 0, HEIGHT);
     }
 
+    /**
+     * NoiseBasedChunkGenerator.getBaseHeight at block x, z for WORLD_SURFACE_WG (oceanFloor false: one above the
+     * highest non-air block) or OCEAN_FLOOR_WG (true: one above the highest block that blocks motion, neither air
+     * nor fluid), or -64 if there is none. Fills cells from the top only until the answer is known.
+     */
     public int baseHeight(int x, int z, boolean oceanFloor) {
         int local = startColumn(x, z, TOP_CORNERS);
         char[] b = columnScratch;
@@ -206,6 +242,7 @@ public final class ChunkFiller {
     private int columnXi;
     private int columnZi;
 
+    /** Sets up the cell column holding x, z; returns the column's index in the chunk (local x * 16 + local z). */
     private int startColumn(int x, int z, int from) {
         caves = CaveSettings.current();
         if (columnScratch == null) {
@@ -228,9 +265,12 @@ public final class ChunkFiller {
         return (x & 15) * 16 + (z & 15);
     }
 
+    /** {@link #baseHeight} starts with the corners from y 128 up (nearly all plain sky), then goes down four at a time. */
     private static final int TOP_CORNERS = (128 - MIN_Y) / 8;
+    /** The lowest corner of the column asked for that has its values. */
     private int columnFrom;
 
+    /** Gives the asked column's corners their values down to index {@code yi} and a few under it. */
     private void deepen(int yi) {
         int from = Math.max(0, yi - 3);
         for (int xi = columnXi; xi <= columnXi + 1; xi++) {
@@ -242,6 +282,7 @@ public final class ChunkFiller {
         columnFrom = from;
     }
 
+    /** Makes sure the given function group is computed at the cell's 8 corners and loads it into cell[]. */
     private void need(int bit) {
         OverworldNoise noise = this.noise;
         int[] cc = cellCorner;
@@ -306,9 +347,14 @@ public final class ChunkFiller {
         }
     }
 
+    /** 26.3's float terrain ({@link OverworldNoise#floats}); interpolated holds the cell's values, per function. */
     private final boolean floats;
     private final float[][] interpolated;
 
+    /**
+     * 26.3's InterpolatedFunction over the cell, into interpolated[f] at (dx * 4 + dz) * 8 + dy: Z, then X, then up the
+     * column by adding one step at a time.
+     */
     private void interpolate(int f) {
         double[] c = cell;
         int o = f * 8;
@@ -342,6 +388,7 @@ public final class ChunkFiller {
         }
     }
 
+    /** Everything densityF reads for the cell. */
     private void interpolate(boolean noodles) {
         interpolate(F_MAIN);
         if (noodles) {
@@ -352,6 +399,7 @@ public final class ChunkFiller {
         }
     }
 
+    /** final_density at a block of the cell (at: its index in interpolated), in 26.3's floats. */
     private double densityF(int at, boolean noodles) {
         float noodle = noodles ? FloatTerrain.noodleDensity(interpolated[F_NOODLE][at], interpolated[F_NOODLE_THICKNESS][at],
             interpolated[F_NOODLE_A][at], interpolated[F_NOODLE_B][at]) : 64.0F;
@@ -368,6 +416,7 @@ public final class ChunkFiller {
         }
     }
 
+    /** Mth.lerp3 on the cell's corners of function f (X, then Y, then Z), as the cell cache computes it. */
     private double lerp3(int f, double tx, double ty, double tz) {
         double[] c = cell;
         int o = f * 8;
@@ -380,6 +429,7 @@ public final class ChunkFiller {
         return ab + tz * (de - ab);
     }
 
+    /** The interpolator's running value (Y, then X, then Z), as the ore veinifier reads it. */
     private double lerpYXZ(int f, double tx, double ty, double tz) {
         double[] c = cell;
         int o = f * 8;
@@ -392,6 +442,10 @@ public final class ChunkFiller {
         return z0 + tz * (z1 - z0);
     }
 
+    /**
+     * An interpolated value lies between the smallest and largest of its 8 corners, give or take rounding far
+     * smaller than this. Corners all above it make every block of the cell positive; all below minus it, negative.
+     */
     private static final double SURE = 1.0E-6D;
 
     private static double min8(double[] c, int o) {
@@ -414,6 +468,7 @@ public final class ChunkFiller {
     }
 
     private Beardifier beard;
+    /** The cave settings of the fill or column being made (docs/CAVE_WEIGHTS.md). */
     private CaveSettings caves = CaveSettings.VANILLA;
 
     private void fillCell(int cellX, int cellY, int cellZ, int localX, int localZ, char[] out) {
@@ -549,6 +604,11 @@ public final class ChunkFiller {
 
     private boolean emptyNoodlesPending;
 
+    /**
+     * A cell some structure piece's terrain adaptation reaches: every block the long way, final density plus the
+     * beardifier, as vanilla does it. The functions needed are the same as in fillCell (noodles where their
+     * toggle can reach 0, veins where their toggle can reach 0.4); only the whole-cell answers are left out.
+     */
     private void fillCellBeard(int cellX, int cellY, int cellZ, int localX, int localZ, char[] out) {
         double[] c = cell;
         need(DONE_MAIN);
@@ -623,6 +683,7 @@ public final class ChunkFiller {
         }
     }
 
+    /** final_density at a block of the cell, from the interpolated main density. */
     private double density(double main, boolean noodles, double tx, double ty, double tz) {
         double noodle = noodles
             ? OverworldNoise.noodleDensity(lerp3(F_NOODLE, tx, ty, tz), lerp3(F_NOODLE_THICKNESS, tx, ty, tz),
@@ -631,6 +692,7 @@ public final class ChunkFiller {
         return OverworldNoise.finalDensity(main, noodle);
     }
 
+    /** OreVeinifier: the block of a solid position. */
     private int vein(int x, int y, int z, double tx, double ty, double tz) {
         double toggle = lerpYXZ(F_VEIN, tx, ty, tz);
         boolean copper = toggle > 0.0D;
@@ -662,19 +724,26 @@ public final class ChunkFiller {
         return copper ? GRANITE : TUFF;
     }
 
+    /** NoiseBasedAquifer, for one chunk at a time. */
     static final class Aquifer {
         private static final int WAY_BELOW_MIN_Y = -2032 << 4;
         private static final int VANILLA_LAVA_LEVEL = -54;
         private static final double FLOWING_UPDATE_SIMILARITY = similarity(10 * 10, 12 * 12);
         private static final int[][] SURFACE_SAMPLING_OFFSETS_IN_CHUNKS = {{-2, -1}, {-1, -1}, {0, -1}, {1, -1}, {-3, 0},
             {-2, 0}, {-1, 0}, {0, 0}, {1, 0}, {-2, 1}, {-1, 1}, {0, 1}, {1, 1}};
+        /** 1.20 moved the chunk itself to the front, so its own early return comes first. */
         private static final int[][] SURFACE_SAMPLING_OFFSETS_IN_CHUNKS_120 = {{0, 0}, {-2, -1}, {-1, -1}, {0, -1},
             {1, -1}, {-3, 0}, {-2, 0}, {-1, 0}, {1, 0}, {-2, 1}, {-1, 1}, {0, 1}, {1, 1}};
         private static final int NOT_COMPUTED = Integer.MIN_VALUE;
 
         private final OverworldNoise noise;
         private final ColumnCache columns;
+        /**
+         * The global lava level: 1.18's -54, or 1.12's 10 when the aquifer fills caves carved into 1.12 terrain
+         * (LegacyCaves, docs/CAVE_OVERRIDE.md).
+         */
         int lavaLevel = VANILLA_LAVA_LEVEL;
+        /** The preliminary surface level at x, z in place of the noise's, or null (LegacyCaves: 1.12's heights). */
         java.util.function.IntBinaryOperator surfaceSource;
         private int minGridX;
         private int minGridY;
@@ -683,12 +752,17 @@ public final class ChunkFiller {
         private int gridSizeZ;
         private long[] locations = new long[0];
         private boolean[] located = new boolean[0];
+        /** Fluid status per grid cell: the level, and whether its fluid is lava. */
         private int[] statusLevel = new int[0];
         private boolean[] statusLava = new boolean[0];
 
+        /** 1.19's aquifer ({@link Editions#newerAquifers}). */
         private final boolean newer;
+        /** 26.3's arithmetic ({@link OverworldNoise#floats}). */
         private final boolean floats;
+        /** The neighbors computeFluid reads, in its version's order. */
         private final int[][] sampling;
+        /** The chunk's first quart, for NoiseChunk's flat caches (1.19's deep dark test reads two of them). */
         private int firstQuartX;
         private int firstQuartZ;
         private final double[] deepDarkColumn = new double[OverworldNoise.COL_SIZE];
@@ -756,6 +830,7 @@ public final class ChunkFiller {
             return (int) (v << 26 >> 38);
         }
 
+        /** The global fluid picker: lava below y -54, the sea above. True for lava. */
         private boolean globalLava(int y) {
             return y < lavaLevel;
         }
@@ -773,6 +848,7 @@ public final class ChunkFiller {
         private boolean[] summaryLava = new boolean[0];
         private static final byte SUMMARY_UNIFORM = 1;
         private static final byte SUMMARY_MIXED = 2;
+        /** quick(): the answer needs the full search and the density. */
         static final int UNDECIDED = -2;
 
         private int summary(int gx0, int gy0, int gz0) {
@@ -807,6 +883,7 @@ public final class ChunkFiller {
             return key;
         }
 
+        /** The block of a position whose density is not above 0, when the summaries decide it; else UNDECIDED. */
         int quick(int x, int y, int z) {
             if (y < lavaLevel) {
                 // The global status below -54 is lava up to -54.
@@ -819,6 +896,10 @@ public final class ChunkFiller {
             return y - 6 >= summaryLevel[key] ? AIR : UNDECIDED;
         }
 
+        /**
+         * For a whole cell (4x8x4 from x, y, z) of densities not above 0: AIR, WATER or LAVA when every block in
+         * it is that, else UNDECIDED.
+         */
         int quickCell(int x, int y, int z) {
             if (y + 7 < lavaLevel) {
                 return LAVA;
@@ -878,6 +959,7 @@ public final class ChunkFiller {
             return pos;
         }
 
+        /** Returns the block code, or -1 for solid (the vein check and stone follow). */
         int computeSubstance(int x, int y, int z, double density) {
             if (density > 0.0D) {
                 return -1;
@@ -886,6 +968,7 @@ public final class ChunkFiller {
             return quick != UNDECIDED ? quick : full(x, y, z, density);
         }
 
+        /** The aquifer's full answer for a density not above 0 at y -54 or higher. */
         int full(int x, int y, int z, double density) {
             int gx0 = Math.floorDiv(x - 5, 16);
             int gy0 = Math.floorDiv(y + 1, 12);
@@ -966,6 +1049,12 @@ public final class ChunkFiller {
             return block;
         }
 
+        /**
+         * 1.21.4's shouldScheduleFluidUpdate after a fluid answer at x, y, z (y at least -54; {@link Editions#PALE}):
+         * the four nearest aquifer centers now, and a mark only where two near ones hold different fluid statuses
+         * (1.18.2 to 1.20 mark wherever the two nearest are similar). {@link #begin} must be for the chunk holding
+         * x, z.
+         */
         boolean flagged1214(int x, int y, int z) {
             int gx0 = Math.floorDiv(x - 5, 16);
             int gy0 = Math.floorDiv(y + 1, 12);
@@ -1035,12 +1124,15 @@ public final class ChunkFiller {
                     && !sameStatus(s1, status(pos4));
         }
 
+        /** Aquifer.FluidStatus.equals: the same level and the same fluid. */
         private boolean sameStatus(int a, int b) {
             return statusLevel[a] == statusLevel[b] && statusLava[a] == statusLava[b];
         }
 
+        /** The barrier noise at the block being decided, computed at most once (NaN until then). */
         private double barrier;
 
+        /** calculatePressure between two aquifers' fluid statuses. */
         private double pressure(int x, int y, int z, int levelA, boolean lavaA, int levelB, boolean lavaB) {
             int ba = y < levelA ? (lavaA ? LAVA : WATER) : AIR;
             int bb = y < levelB ? (lavaB ? LAVA : WATER) : AIR;
@@ -1075,6 +1167,7 @@ public final class ChunkFiller {
             return 2.0D * (n + shape);
         }
 
+        /** getAquiferStatus: the index of the grid cell holding this aquifer center, its status computed. */
         private int status(long pos) {
             int x = unpackX(pos);
             int y = unpackY(pos);
@@ -1163,6 +1256,11 @@ public final class ChunkFiller {
             set(index, l3, globalLava);
         }
 
+        /**
+         * OverworldBiomeBuilder.isDeepDarkRegion(erosion, depth) on the NoiseChunk's router: erosion and the offset in
+         * depth are flat-cached, so inside the chunk's 5 x 5 quarts they are the quart corner's values, and exact at
+         * the block outside them.
+         */
         private boolean deepDarkRegion(int x, int y, int z) {
             int qx = (x >> 2) - firstQuartX;
             int qz = (z >> 2) - firstQuartZ;

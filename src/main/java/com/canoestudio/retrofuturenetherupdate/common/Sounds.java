@@ -14,6 +14,18 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * Sound events and block sound types, for every stream.
+ *
+ * <h2>Why events are made early</h2>
+ * Forge fires the block registry event before the sound event one, but a {@link SoundType} needs its
+ * events when the block is built. So {@link #event} makes the event object at once (it is only a name)
+ * and keeps it; every event made is registered when the sound registry event comes. A stream asks for
+ * events from its block registry handler, or from a static field, and never registers them itself.
+ *
+ * <p>The sound files and {@code sounds.json} entries come from the stream's generator
+ * ({@code tools/assets.py copy_sound}), under this mod's id with the vanilla event names.
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureNetherUpdate.MOD_ID)
 public final class Sounds {
 
@@ -23,6 +35,7 @@ public final class Sounds {
     private Sounds() {
     }
 
+    /** @return this mod's sound event with a vanilla event name, such as {@code block.basalt.break} */
     public static synchronized SoundEvent event(String name) {
         SoundEvent event = EVENTS.get(name);
         if (event == null) {
@@ -37,6 +50,10 @@ public final class Sounds {
         return event;
     }
 
+    /**
+     * @return a block sound type from 1.16's five events {@code block.<group>.break/step/place/hit/fall},
+     * volume and pitch 1 as every 1.16 group but a few
+     */
     public static SoundType type(String group) {
         return type(group, 1.0F, 1.0F);
     }
@@ -47,6 +64,7 @@ public final class Sounds {
                 event(p + "hit"), event(p + "fall"));
     }
 
+    /** @return every event made so far, for the self-test */
     public static List<SoundEvent> all() {
         return new ArrayList<SoundEvent>(EVENTS.values());
     }

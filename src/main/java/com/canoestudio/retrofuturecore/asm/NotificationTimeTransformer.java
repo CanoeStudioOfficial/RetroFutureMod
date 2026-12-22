@@ -13,6 +13,18 @@ import org.objectweb.asm.tree.MethodNode;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Patch P50 (docs/PATCHES.md): 1.19.4's Notification Time. Three places pass a time through
+ * {@code presentation.client.NotificationTime}, each a value in and the same type out, so the stack and the frames
+ * stay as they were:
+ * <ul>
+ * <li>{@code GuiToast.ToastInstance.render}: the time handed to {@code IToast.draw(GuiToast, long)}.</li>
+ * <li>{@code GuiSubtitleOverlay.renderSubtitles}: its {@code 3000L} (when a subtitle goes) and {@code 3000.0F} (how it
+ * fades).</li>
+ * <li>{@code GuiIngame.updateTick}: the {@code 40} put into {@code remainingHighlightTicks} (the held item's name).</li>
+ * </ul>
+ * Each class is all or nothing: a class whose shape differs is left as it is, with one line in the log.
+ */
 public final class NotificationTimeTransformer implements IClassTransformer {
 
     static final String PATCH = "P50";

@@ -40,6 +40,11 @@ import javax.annotation.Nullable;
 import java.util.List;
 import java.util.function.Function;
 
+/**
+ * A bucket of cod, salmon, pufferfish or tropical fish. Emptying it places water as a water bucket does
+ * and lets the fish out with what the bucket kept (its name, health, a tropical fish's look); the fish
+ * never despawns. Dispensers empty it too. A bucket of tropical fish names its fish in the tooltip.
+ */
 public class ItemFishBucket extends Item {
 
     private final Function<World, ? extends EntityAbstractFish> fish;
@@ -76,6 +81,16 @@ public class ItemFishBucket extends Item {
         return new ActionResult<ItemStack>(EnumActionResult.SUCCESS, player.capabilities.isCreativeMode ? stack : new ItemStack(Items.BUCKET));
     }
 
+    /**
+     * Places water at a position, as a water bucket would, and lets the fish out there.
+     *
+     * <p>A block that can hold water (a waterloggable one: kelp, coral, a slab) is filled if it is dry, as a
+     * water bucket fills it; one that already holds water, such as kelp, just takes the fish. Without Fluidlogged
+     * API the same goes for the blocks that are the water in their space (kelp, coral, the conduit).
+     * In the Nether the water boils away and the fish is left to flop, as in 1.13.
+     *
+     * @return false if water cannot go there; then nothing happened
+     */
     public boolean empty(@Nullable EntityPlayer player, World world, BlockPos pos, ItemStack stack) {
         IBlockState state = world.getBlockState(pos);
         Block block = state.getBlock();
@@ -122,6 +137,7 @@ public class ItemFishBucket extends Item {
         return true;
     }
 
+    /** @return the fish let out, already in the world, or null */
     @Nullable
     public EntityAbstractFish release(World world, BlockPos pos, ItemStack stack, @Nullable EntityPlayer player) {
         EntityAbstractFish entity = this.fish.apply(world);
@@ -133,6 +149,7 @@ public class ItemFishBucket extends Item {
         return world.spawnEntity(entity) ? entity : null;
     }
 
+    /** 1.13's tooltip: a predefined fish's name, or its type and colors. */
     @Override
     @SideOnly(Side.CLIENT)
     public void addInformation(ItemStack stack, @Nullable World world, List<String> tooltip, ITooltipFlag flag) {
@@ -158,6 +175,7 @@ public class ItemFishBucket extends Item {
         tooltip.add(style + colors);
     }
 
+    /** Dispensers empty a fish bucket in front of them, or drop it if water cannot go there. */
     static final class Dispense extends BehaviorDefaultDispenseItem {
         private final BehaviorDefaultDispenseItem drop = new BehaviorDefaultDispenseItem();
 

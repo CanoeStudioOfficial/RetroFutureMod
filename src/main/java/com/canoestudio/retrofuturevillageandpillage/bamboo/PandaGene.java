@@ -2,6 +2,16 @@ package com.canoestudio.retrofuturevillageandpillage.bamboo;
 
 import java.util.Random;
 
+/**
+ * A panda's genes, and the personality two of them make.
+ *
+ * <p>Every panda carries two genes, a main one and a hidden one. Its personality is its main gene,
+ * unless that gene is recessive - brown or weak - in which case the panda only shows it when the
+ * hidden gene matches, and is otherwise normal. So a brown panda always has two brown genes, and two
+ * normal-looking pandas can have a brown cub.
+ *
+ * <p>Ids, names, which genes are recessive and how often each turns up are 1.14's.
+ */
 public enum PandaGene {
     NORMAL(0, "normal", false),
     LAZY(1, "lazy", false),
@@ -35,6 +45,7 @@ public enum PandaGene {
         return recessive;
     }
 
+    /** @return the personality a panda with these two genes shows */
     public static PandaGene personality(PandaGene main, PandaGene hidden) {
         if (main.isRecessive()) {
             return main == hidden ? main : NORMAL;
@@ -55,6 +66,10 @@ public enum PandaGene {
         return NORMAL;
     }
 
+    /**
+     * A gene for a panda that has no parents, at 1.14's odds: lazy, worried, playful and aggressive
+     * 1 in 16 each, weak 5 in 16, brown 2 in 16, and normal the remaining 5.
+     */
     public static PandaGene random(Random rand) {
         int i = rand.nextInt(16);
         if (i == 0) {

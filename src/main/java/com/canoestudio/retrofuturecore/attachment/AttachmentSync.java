@@ -31,6 +31,11 @@ import java.util.Set;
 
 import javax.annotation.Nullable;
 
+/**
+ * Sends synced attachments to clients on Core's attachment channel: changes once per server tick (several sets of
+ * one value in a tick send it once), and everything a client needs when it logs in, changes dimension, respawns,
+ * starts tracking an entity or starts watching a chunk.
+ */
 public final class AttachmentSync {
 
     public static final String CHANNEL = "retrofuturecore_att";
@@ -52,10 +57,12 @@ public final class AttachmentSync {
         channel.registerMessage(Packet.Handler.class, Packet.class, 0, Side.CLIENT);
     }
 
+    /** Packets sent since start, for tests. */
     public static int sentCount() {
         return sent;
     }
 
+    /** Changes waiting for the end of the tick, for tests. */
     public static int queuedCount() {
         int n = 0;
         for (Set<AttachmentType<?>> s : QUEUE.values()) {
@@ -78,6 +85,7 @@ public final class AttachmentSync {
         types.add(type);
     }
 
+    /** Sends every queued change (the end of each server tick). */
     public static void flush() {
         if (QUEUE.isEmpty()) {
             return;
@@ -150,6 +158,7 @@ public final class AttachmentSync {
 
     // ---- full sends ------------------------------------------------------------------------------------------
 
+    /** The player's own synced values (tracking and owner) and the world's. */
     static void sendOwnAndWorld(EntityPlayerMP player) {
         AttachmentHolder own = Attachments.holder(player);
         if (own != null) {
@@ -246,6 +255,7 @@ public final class AttachmentSync {
         return p;
     }
 
+    /** Server to client: one holder, some of its values (a null value is a removal). */
     public static final class Packet implements IMessage {
 
         public byte kind;
@@ -315,6 +325,7 @@ public final class AttachmentSync {
             }
         }
 
+        /** Names no client type: the work is in the client class, which only a client loads. */
         public static final class Handler implements IMessageHandler<Packet, IMessage> {
             @Override
             public IMessage onMessage(final Packet message, MessageContext ctx) {

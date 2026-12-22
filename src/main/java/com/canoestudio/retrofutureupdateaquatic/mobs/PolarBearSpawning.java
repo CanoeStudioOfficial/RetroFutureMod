@@ -31,9 +31,32 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 
+/**
+ * Polar bears spawn on the ice of frozen oceans (1.13).
+ *
+ * <p>Current Java's rule ({@code PolarBear.checkPolarBearSpawnRules}): in a frozen or deep frozen ocean a
+ * polar bear spawns only on ice, in light above 8; anywhere else, as any animal, on grass. Frozen oceans
+ * also list polar bears (weight 1, groups of 1-2). Here "frozen ocean" is {@link OceanKind#FROZEN}: 1.12.2's
+ * frozen ocean, the oceans stream's frozen oceans, and any other mod's snowy ocean.
+ *
+ * <p>1.12.2 never spawns anything on ice: ice is not solid enough for its spawn placement check, and its
+ * animals need grass. So, with no patch:
+ * <ul>
+ *   <li>the polar bear gets its own placement type, vanilla's on-ground check or standing on ice;</li>
+ *   <li>Forge's spawn check event gives current Java's answer for a polar bear in a frozen ocean (yes on
+ *       ice in light above 8, no anywhere else there), which covers the regular spawning cycle;</li>
+ *   <li>chunk generation, which 1.12.2 runs with the on-ground check written in, gets the polar bears' part
+ *       of it again once the chunk is fully populated - its ice is frozen only at the end - with the ice
+ *       allowed;</li>
+ *   <li>every frozen ocean without a polar bear entry gets one, at post-init.</li>
+ * </ul>
+ * Spawners are left alone, as are polar bears outside frozen oceans. A superflat world spawns nothing at generation
+ * (1.12's {@code ChunkGeneratorFlat}), so neither does this.
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureUpdateAquatic.MOD_ID)
 public final class PolarBearSpawning {
 
+    /** 1.14.4's frozen ocean entry: weight 1, groups of 1 to 2. */
     public static final int WEIGHT = 1, MIN_GROUP = 1, MAX_GROUP = 2;
 
     private static EntityLiving.SpawnPlacementType placement;
@@ -45,9 +68,10 @@ public final class PolarBearSpawning {
         return MobsContent.enabled() && ModConfig.mobs.polarBearsOnIce;
     }
 
+    /** From post-init: the placement type and the frozen oceans' spawn entries. */
     static void register() {
         if (placement == null) {
-            placement = EnumHelper.addSpawnPlacementType("RETROFUTUREUPDATEAQUATIC_ON_GROUND_OR_ICE",
+            placement = EnumHelper.addSpawnPlacementType("UPDATEAQUATICBACKPORT_ON_GROUND_OR_ICE",
                     PolarBearSpawning::canStandAt);
         }
         EntitySpawnPlacementRegistry.setPlacementType(EntityPolarBear.class, placement);
@@ -69,6 +93,7 @@ public final class PolarBearSpawning {
         }
     }
 
+    /** The polar bear's placement: vanilla's on-ground check, or standing on ice. */
     static boolean canStandAt(IBlockAccess access, BlockPos pos) {
         World world = (World) access;
         if (WorldEntitySpawner.canCreatureTypeSpawnBody(EntityLiving.SpawnPlacementType.ON_GROUND, world, pos)) {
@@ -77,6 +102,7 @@ public final class PolarBearSpawning {
         return on() && onIce(world, pos);
     }
 
+    /** @return true if the block below is ice and the two blocks of the body are free */
     static boolean onIce(World world, BlockPos pos) {
         return world.getBlockState(pos.down()).getBlock() == Blocks.ICE
                 && WorldEntitySpawner.isValidEmptySpawnBlock(world.getBlockState(pos))
@@ -87,6 +113,7 @@ public final class PolarBearSpawning {
         return OceanKind.at(world, pos) == OceanKind.FROZEN;
     }
 
+    /** Current Java's rule for a polar bear in a frozen ocean. */
     @SubscribeEvent
     public static void onCheckSpawn(LivingSpawnEvent.CheckSpawn event) {
         if (!(event.getEntityLiving() instanceof EntityPolarBear) || event.isSpawner() || event.getWorld().isRemote || !on()) {
@@ -119,6 +146,13 @@ public final class PolarBearSpawning {
         }
     }
 
+    /**
+     * 1.12.2's {@code WorldEntitySpawner.performWorldGenSpawning} for the polar bear entries of a biome's
+     * creature list, with the ice allowed: the same chance per pass, the same weighted pick (any other pick
+     * is left to vanilla's own pass), the same group walk.
+     *
+     * @return the number of polar bears spawned
+     */
     public static int spawnOnIce(World world, Biome biome, int centerX, int centerZ, int sizeX, int sizeZ, Random random) {
         List<Biome.SpawnListEntry> list = biome.getSpawnableList(EnumCreatureType.CREATURE);
         if (list.isEmpty()) {
@@ -164,6 +198,7 @@ public final class PolarBearSpawning {
         return spawned;
     }
 
+    /** For the self-test: the polar bear entries of a biome's creature list. */
     public static List<Biome.SpawnListEntry> entries(Biome biome) {
         List<Biome.SpawnListEntry> out = new ArrayList<Biome.SpawnListEntry>();
         for (Biome.SpawnListEntry entry : biome.getSpawnableList(EnumCreatureType.CREATURE)) {

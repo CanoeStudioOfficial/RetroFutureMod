@@ -14,6 +14,22 @@ import javax.annotation.Nullable;
 import java.lang.reflect.Field;
 import java.util.Map;
 
+/**
+ * Superflat worlds: the easiest terrain there is, and the one generator Forge's village event never
+ * reaches.
+ *
+ * <p>Every column of a superflat world is the same stack of layers, which the generator keeps as one
+ * block per height ({@code cachedBlockIDs}). The surface is one above the highest of them, wherever
+ * the column is.
+ *
+ * <p>{@code ChunkGeneratorFlat} builds its structure generators with {@code new MapGenVillage(...)} and
+ * the like straight into its own map ({@link #structures}), without the {@code InitMapGenEvent} every
+ * other generator posts. A mod that replaces one of them has to swap it in that map itself, and has
+ * to do it as the spawn search begins ({@code WorldEvent.CreateSpawnPosition}) as well as on load: a
+ * new superflat world generates chunks before Forge says it has loaded, since vanilla looks for grass
+ * at sea level to spawn on and superflat's ground is far below it, so the search wanders up to a
+ * thousand chunks away, saving every structure it passes near under the old generator.
+ */
 public final class FlatTerrain implements ColumnTerrain {
 
     private final int height;
@@ -26,10 +42,12 @@ public final class FlatTerrain implements ColumnTerrain {
         this.wet = wet;
     }
 
+    /** Only vanilla's own flat generator: a subclass may lay its layers out some other way. */
     public static boolean handles(@Nullable IChunkGenerator generator) {
         return generator != null && generator.getClass() == ChunkGeneratorFlat.class;
     }
 
+    /** @return the terrain, or null for a world with no ground at all (the void preset) */
     @Nullable
     public static FlatTerrain of(IChunkGenerator generator) {
         try {
@@ -73,6 +91,7 @@ public final class FlatTerrain implements ColumnTerrain {
         return this.floor;
     }
 
+    /** @return the superflat generator's village generator, or null if it has none */
     @Nullable
     public static Object villageGenerator(IChunkGenerator generator) {
         Map<String, MapGenStructure> structures = structures(generator);

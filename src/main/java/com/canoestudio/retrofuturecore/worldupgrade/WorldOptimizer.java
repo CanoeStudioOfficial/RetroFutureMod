@@ -32,12 +32,23 @@ import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+/**
+ * 1.13's {@code WorldOptimizer} (Edit World's Optimize World) for a 1.12.2 world: every chunk of every dimension's
+ * region files is read, brought up to date by the game's data fixer (Forge's, with each mod's own fixes) and written
+ * back when it was older than the game (its {@code DataVersion} below 1343, or a mod's {@code ForgeDataVersion} below
+ * that mod's); others count as skipped. With Erase Cached Data (1.14) every chunk is written, its cached light dropped
+ * ({@code LightPopulated} false, so the game lights it again) and its height map worked out again from its blocks (1.14
+ * drops {@code Heightmaps} and {@code isLightOn}; 1.12.2 needs a height map in every chunk). Runs on its own thread, a
+ * chunk of each dimension in turn, while the world is closed. Since Core 1.4.4.
+ */
 public final class WorldOptimizer {
 
     private static final Pattern REGION = Pattern.compile("^r\\.(-?[0-9]+)\\.(-?[0-9]+)\\.mca$");
     private static final Pattern DIM = Pattern.compile("^DIM(-?[0-9]+)$");
+    /** 1.12.2's {@code DataVersion}. */
     public static final int GAME_VERSION = 1343;
 
+    /** One dimension's folder and chunks. */
     public static final class Dimension {
         public final int id;
         public final File folder;
@@ -77,6 +88,7 @@ public final class WorldOptimizer {
     private volatile int converted;
     private volatile int skipped;
     private volatile float progress;
+    /** The world's block ids (level.dat's FML registry), for the height map. */
     @Nullable
     private Map<Integer, Block> blockIds;
 
@@ -93,6 +105,7 @@ public final class WorldOptimizer {
         });
     }
 
+    /** Starts the work (1.13 starts it in the constructor; here the caller does, once the screen is up). */
     public WorldOptimizer start() {
         this.thread.start();
         return this;
@@ -107,6 +120,7 @@ public final class WorldOptimizer {
         }
     }
 
+    /** Waits up to {@code millis} for the work to end. @return whether it has */
     public boolean awaitFinished(long millis) {
         try {
             this.thread.join(millis);
@@ -140,10 +154,12 @@ public final class WorldOptimizer {
         return this.progress;
     }
 
+    /** The dimensions in 1.13's order: the overworld, the Nether, the End, then the others by id. */
     public List<Dimension> dimensions() {
         return this.dimensions;
     }
 
+    /** @return each dimension of {@code world}: its id and the folder that holds its {@code region} folder */
     public static List<Dimension> findDimensions(File world) {
         List<Dimension> out = new ArrayList<Dimension>();
         out.add(new Dimension(0, world));
@@ -166,6 +182,7 @@ public final class WorldOptimizer {
         return id == -1 ? 0 : id == 1 ? 1 : 2;
     }
 
+    /** 1.13's {@code getAllChunkPos}: every chunk a region file of {@code folder/region} holds. */
     public static List<ChunkPos> chunks(File folder) {
         List<ChunkPos> out = new ArrayList<ChunkPos>();
         File[] regions = new File(folder, "region").listFiles((dir, name) -> name.endsWith(".mca"));
@@ -273,6 +290,7 @@ public final class WorldOptimizer {
         return r;
     }
 
+    /** One chunk. @return whether it was written */
     boolean upgrade(RegionFile region, ChunkPos pos) throws IOException {
         NBTTagCompound tag;
         try (DataInputStream in = region.getChunkDataInputStream(pos.x & 31, pos.z & 31)) {
@@ -304,6 +322,7 @@ public final class WorldOptimizer {
         return true;
     }
 
+    /** @return whether the chunk was saved by an older game, or before one of its mods' data fixes */
     public static boolean outdated(NBTTagCompound tag, CompoundDataFixer fixer) {
         int version = tag.hasKey("DataVersion", Constants.NBT.TAG_ANY_NUMERIC) ? tag.getInteger("DataVersion") : -1;
         if (version < GAME_VERSION) {
@@ -321,6 +340,10 @@ public final class WorldOptimizer {
         return false;
     }
 
+    /**
+     * 1.12.2's {@code Chunk.generateHeightMap} from a chunk's saved sections: for each column, one above the highest
+     * block that stops light (0 when none does).
+     */
     public static int[] heightMap(NBTTagCompound level, @Nullable Map<Integer, Block> ids) {
         int[] map = new int[256];
         NBTTagList sections = level.getTagList("Sections", Constants.NBT.TAG_COMPOUND);
@@ -390,6 +413,10 @@ public final class WorldOptimizer {
         }
     }
 
+    /**
+     * The world's numeric block ids from its {@code level.dat} (FML's {@code Registries/minecraft:blocks/ids}), named
+     * by this game's blocks; null when the file has none (this game's ids are used).
+     */
     @Nullable
     public static Map<Integer, Block> worldBlockIds(File world) {
         File file = new File(world, "level.dat");

@@ -15,6 +15,13 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
+/**
+ * {@code /retrofuturecore export-structure <name>|*|<folder>/* [<namespace>]}: writes today's copy ({@link ModernExport}) of
+ * structures the structure block saved in this world before, to {@code <world>/generated/<namespace>/structure/}
+ * ({@code minecraft} unless named, as a structure block names them; {@code <namespace>:<name>} works too). Permission
+ * level 2, as the structure block. Since 1.6.0. {@code /retrofuturecore water ...}: waterlogging checks (1.7.0, {@code
+ * waterlog/builtin/WaterCommand}).
+ */
 public final class StructureCommand extends CommandBase {
 
     private static final int SHOWN = 20;

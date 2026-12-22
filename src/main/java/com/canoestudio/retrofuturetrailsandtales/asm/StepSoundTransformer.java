@@ -8,6 +8,14 @@ import org.objectweb.asm.tree.ClassNode;
 import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
 
+/**
+ * P2, 1.20's step sounds for players: {@code Entity.move}'s one call {@code this.playStepSound(blockpos, block)}
+ * becomes {@code StepSounds.playStepSound(this, blockpos, block)} (same arguments on the stack, nothing else moves).
+ * The hook plays 1.20.6's {@code Player.playStepSound} for players and calls the entity's own method for every other
+ * entity, so overrides keep working. In the same method, the swim sound 1.12.2 plays instead of a step in water becomes
+ * {@code StepSounds.swimSound(this, sound, volume, pitch)}: 1.20.6's {@code Player.playStepSound} adds a muffled step
+ * while walking on the bottom.
+ */
 public final class StepSoundTransformer implements IClassTransformer {
 
     static final String PATCH = "P2";
@@ -49,6 +57,11 @@ public final class StepSoundTransformer implements IClassTransformer {
         return true;
     }
 
+    /**
+     * The water branch next to it: the first {@code this.playSound(sound, volume, pitch)} after {@code this.getSwimSound()}
+     * becomes {@code StepSounds.swimSound(this, sound, volume, pitch)} (same stack), which also plays 1.20.6's muffled step
+     * for a player walking on the bottom.
+     */
     static void patchSwim(MethodNode move) {
         boolean afterSwim = false;
         MethodInsnNode play = null;

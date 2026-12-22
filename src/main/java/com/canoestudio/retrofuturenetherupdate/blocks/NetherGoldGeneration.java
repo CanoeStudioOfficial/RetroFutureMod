@@ -14,6 +14,10 @@ import net.minecraftforge.fml.common.IWorldGenerator;
 
 import java.util.Random;
 
+/**
+ * Nether gold ore: 1.16's {@code ore_gold_nether}, 10 veins of up to 10 per chunk at y 10-117, replacing
+ * netherrack, in every nether biome (basalt deltas get twice as many; that is stream V's). Decoration only.
+ */
 final class NetherGoldGeneration implements IWorldGenerator {
 
     @Override

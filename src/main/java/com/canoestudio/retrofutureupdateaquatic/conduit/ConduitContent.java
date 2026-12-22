@@ -32,6 +32,20 @@ import net.minecraftforge.registries.IForgeRegistry;
 
 import javax.annotation.Nullable;
 
+/**
+ * The conduit, Conduit Power, the nautilus shell and the heart of the sea.
+ *
+ * <ul>
+ *   <li>Conduit ({@link BlockConduit}, {@link TileEntityConduit}): 8 nautilus shells round a heart of the
+ *       sea. Its renderer is client-only ({@code conduit.client}).</li>
+ *   <li>Conduit Power ({@link PotionConduitPower}, {@link ConduitPowerEvents}).</li>
+ *   <li>Nautilus shell, also a fishing treasure (weight 1 beside the six of 1.12.2's treasure pool, as
+ *       1.13 added it); the drowned's off-hand shell belongs to the trident stream, which finds it by name.</li>
+ *   <li>Heart of the sea: the structure stream puts it in buried treasure, by name.</li>
+ *   <li>All three items Uncommon, today's rarity (1.21.2 made the conduit and the shell Uncommon).</li>
+ * </ul>
+ * Off ({@code conduit.enabled}), nothing is registered and the events here do nothing.
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureUpdateAquatic.MOD_ID)
 public final class ConduitContent {
 
@@ -41,6 +55,7 @@ public final class ConduitContent {
     public static final SoundEvent ATTACK_TARGET = event("block.conduit.attack.target");
     public static final SoundEvent DEACTIVATE = event("block.conduit.deactivate");
 
+    /** Conduit Power; registered only when the stream is on, but always built so code may name it. */
     public static final Potion CONDUIT_POWER = new PotionConduitPower().setRegistryName(com.canoestudio.retrofutureupdateaquatic.common.VanillaIds.id("conduit_power"));
 
     @Nullable
@@ -141,6 +156,7 @@ public final class ConduitContent {
         event.getRegistry().register(recipe);
     }
 
+    /** The nautilus shell joins the fishing treasure pool with weight 1, as 1.13 added it. */
     @SubscribeEvent
     public static void loot(LootTableLoadEvent event) {
         if (!enabled() || !LootTableList.GAMEPLAY_FISHING_TREASURE.equals(event.getName())) {

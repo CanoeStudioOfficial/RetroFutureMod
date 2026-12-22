@@ -28,6 +28,20 @@ import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
+/**
+ * The spear's server-side rules outside the item.
+ *
+ * <ul>
+ *   <li><b>Speed</b>: every living entity's move is sampled at the start of its update ({@link SpearAttacks#sample}).</li>
+ *   <li><b>A new charge</b> forgets the last one's targets.</li>
+ *   <li><b>Mobs with spears</b> (patch P20, {@link #spawnWeapon}): 1.21.11's zombie rolls an iron sword, an iron spear
+ *       or an iron shovel (1 in 6, 1 in 6, 4 in 6) where 1.12.2 rolls a sword or a shovel (1 in 3, 2 in 3), so half
+ *       of 1.12.2's swords become spears; a zombie pigman holds a golden spear 1 time in 20. Husks and zombie
+ *       villagers roll as zombies. Zombies and zombie pigmen holding a spear charge with it ({@link EntityAISpearUse}).</li>
+ *   <li><b>Anvil</b>: 1.12.2's anvil asks each enchantment's type, and the melee enchantments fit swords only, so a
+ *       spear with a book or a second spear is worked out here by vanilla's rules.</li>
+ * </ul>
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureTrickyTrials.MOD_ID)
 public final class SpearEvents {
 
@@ -42,6 +56,7 @@ public final class SpearEvents {
         }
     }
 
+    /** A spear never mines (1.21.11's {@code Minecraft.continueAttack} skips spears), not even in creative. */
     @SubscribeEvent
     public static void onLeftClickBlock(PlayerInteractEvent.LeftClickBlock event) {
         if (SpearContent.enabled() && event.getItemStack().getItem() instanceof ItemSpear) {
@@ -68,6 +83,10 @@ public final class SpearEvents {
         }
     }
 
+    /**
+     * Patch P20: the end of {@code EntityZombie.setEquipmentBasedOnDifficulty} and
+     * {@code EntityPigZombie.setEquipmentBasedOnDifficulty}.
+     */
     public static void spawnWeapon(EntityLiving mob, DifficultyInstance difficulty) {
         if (!SpearContent.enabled() || !ModConfig.spears.mobSpears) {
             return;
@@ -82,6 +101,11 @@ public final class SpearEvents {
         }
     }
 
+    /**
+     * 1.21.11's {@code Pig.thunderHit} gives the zombified piglin its spawn equipment, so one in 20 holds a golden
+     * spear. 1.12.2's {@code EntityPig.onStruckByLightning} hands it a golden sword: the same conversion here, then
+     * {@link #spawnWeapon}.
+     */
     @SubscribeEvent
     public static void onLightning(EntityStruckByLightningEvent event) {
         if (!(event.getEntity() instanceof EntityPig) || !SpearContent.enabled() || !ModConfig.spears.mobSpears) {
@@ -172,6 +196,7 @@ public final class SpearEvents {
         event.setMaterialCost(1);
     }
 
+    /** 1.12.2's anvil multipliers: common 1, uncommon 2, rare 4, very rare 8. */
     static int rarityCost(Enchantment.Rarity rarity) {
         switch (rarity) {
             case COMMON:

@@ -19,13 +19,29 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 import java.util.Collections;
 import java.util.List;
 
+/**
+ * Cuts one stone block into a chosen shape.
+ *
+ * <p>One input, one output, and a list of everything the input could become - see
+ * {@link StonecutterRecipes} for where that list comes from. Which entry is chosen is the only extra
+ * state, and it is the only thing that needs syncing.
+ *
+ * <h2>How the choice travels</h2>
+ * Clicking an entry goes over vanilla's enchantment-button channel, which is a plain
+ * "button {@code n} of the open window was pressed" message with no enchanting in it - 1.14's
+ * stonecutter uses the same one for the same reason. The chosen index comes back as a window property,
+ * the same mechanism a furnace uses for its burn time. So no packets of this mod's own are involved,
+ * and nothing here depends on the mod being installed server-side beyond the block itself.
+ */
 public class ContainerStonecutter extends Container {
 
     public static final int SLOT_INPUT = 0;
     public static final int SLOT_RESULT = 1;
 
+    /** Window property id for the chosen entry. Numbering is per-container, so 0 is free. */
     private static final int PROPERTY_SELECTED = 0;
 
+    /** Nothing chosen. Held as a short over the wire, so a negative value is fine. */
     private static final int NONE = -1;
 
     private final World world;
@@ -50,12 +66,16 @@ public class ContainerStonecutter extends Container {
     private int selected = NONE;
     private int lastSentSelected = Integer.MIN_VALUE;
 
+    /** What the list was last built for, so it is only rebuilt when the input actually changes. */
     private ItemStack lastInput = ItemStack.EMPTY;
 
+    /** The tick the saw was last heard, so a bulk cut does not play sixty-four of them at once. */
     private long lastCut = -1L;
 
+    /** Lets the screen reset its scroll position when the input changes. Client only. */
     private Runnable listener;
 
+    /** One past the last player inventory slot; slots a subclass adds come after. */
     protected final int playerEnd;
 
     public ContainerStonecutter(InventoryPlayer playerInventory, World world, BlockPos pos,
@@ -82,10 +102,12 @@ public class ContainerStonecutter extends Container {
         this.playerEnd = this.inventorySlots.size();
     }
 
+    /** @return false while another tab of the fletching table is showing: the saw's slots are put away */
     protected boolean sawActive() {
         return true;
     }
 
+    /** Gives the saw's input back to the player, as closing the screen does. Server side. */
     protected void returnSawInput(EntityPlayer player) {
         if (!this.world.isRemote) {
             clearContainer(player, this.world, this.input);
@@ -142,6 +164,12 @@ public class ContainerStonecutter extends Container {
         }
     }
 
+    /**
+     * Handles a click on one of the shapes.
+     *
+     * <p>Named for enchanting because that is what vanilla built the channel for; it carries any
+     * container's button presses.
+     */
     @Override
     public boolean enchantItem(EntityPlayer player, int id) {
         if (sawActive() && id >= 0 && id < this.results.size()) {
@@ -195,6 +223,7 @@ public class ContainerStonecutter extends Container {
                         this.pos.getZ() + 0.5D) <= 64.0D;
     }
 
+    /** Nothing may be merged into the shape list by double-clicking, as 1.14 also refuses. */
     @Override
     public boolean canMergeSlot(ItemStack stack, Slot slot) {
         return false;
@@ -268,6 +297,7 @@ public class ContainerStonecutter extends Container {
         return original;
     }
 
+    /** Only blocks the saw has something to do with. */
     private class InputSlot extends Slot {
 
         InputSlot(IInventory inventory, int index, int x, int y) {
@@ -287,6 +317,12 @@ public class ContainerStonecutter extends Container {
         }
     }
 
+    /**
+     * Taking a result consumes one block and immediately cuts the next.
+     *
+     * <p>Refilling the slot rather than clearing it is what lets a whole stack be cut by holding the
+     * mouse down, and is 1.14's behaviour.
+     */
     private class ResultSlot extends Slot {
 
         ResultSlot(IInventory inventory, int index, int x, int y) {

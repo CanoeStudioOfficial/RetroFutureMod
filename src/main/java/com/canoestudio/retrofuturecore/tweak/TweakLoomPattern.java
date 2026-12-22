@@ -6,9 +6,15 @@ import net.minecraft.item.crafting.Ingredient;
 import javax.annotation.Nullable;
 import java.util.Locale;
 
+/**
+ * One loom pattern: a banner pattern by name, and the item it needs in the loom's pattern slot (none: it is in the
+ * loom's free list).
+ */
 public final class TweakLoomPattern {
 
+    /** The pattern's 1.12.2 enum name or its hash name, lower case: {@code creeper} or {@code cre}. */
     public final String pattern;
+    /** Its other name, when known. */
     @Nullable
     private final String alias;
     @Nullable
@@ -24,6 +30,7 @@ public final class TweakLoomPattern {
         this.item = item;
     }
 
+    /** @return true if either of this pattern's names is {@code name}, ignoring case */
     public boolean named(String name) {
         String n = name.toLowerCase(Locale.ROOT);
         return this.pattern.equals(n) || n.equals(this.alias);

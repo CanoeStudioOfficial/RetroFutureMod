@@ -5,6 +5,12 @@ import com.canoestudio.retrofuturetrickytrials.animals.FarmVariant;
 import net.minecraft.client.model.ModelQuadruped;
 import net.minecraft.client.model.ModelRenderer;
 
+/**
+ * 1.21.5's {@code CowModel}, {@code WarmCowModel} and {@code ColdCowModel} (64x64), part for part, on 1.12.2's
+ * quadruped: {@code leg1}-{@code leg4} are the right hind, left hind, right front and left front legs, which 1.12.2
+ * animates as 1.21.5 does. A calf is drawn as 1.21.5's {@code BABY_TRANSFORMER} draws it (head unscaled, 8 down and 6
+ * forward; the rest at half size).
+ */
 public final class ModelFarmCow extends ModelQuadruped {
 
     public ModelFarmCow(FarmVariant variant) {

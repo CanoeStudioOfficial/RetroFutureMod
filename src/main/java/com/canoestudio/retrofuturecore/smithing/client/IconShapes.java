@@ -19,25 +19,37 @@ import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * Which modded armor icons are drawn in vanilla's shapes, so 1.20's trim overlays fit them: the icon's first layer,
+ * brought to 16 by 16, against vanilla's five armor icons for the same slot (leather, chainmail, iron, gold and
+ * diamond). An icon fits when nearly all of the overlay's pixels land on it ({@link #MIN_COVER}) and its outline is
+ * close to one of vanilla's ({@link #MIN_OVERLAP}). Many mods' armor is vanilla's recolored; an icon of its own shape
+ * keeps no overlay.
+ */
 @SideOnly(Side.CLIENT)
 final class IconShapes {
 
+    /** The share of the overlay's pixels that must land on the icon. */
     static final double MIN_COVER = 0.92;
+    /** Intersection over union of the icon's outline with the closest vanilla icon's. */
     static final double MIN_OVERLAP = 0.75;
 
     private static final String[] MATERIALS = {"leather", "chainmail", "iron", "gold", "diamond"};
 
+    /** Vanilla's outlines and the overlay's pixels per slot, read on first use after each resource reload. */
     private static Map<EntityEquipmentSlot, boolean[][]> vanilla;
     private static Map<EntityEquipmentSlot, boolean[]> overlays;
 
     private IconShapes() {
     }
 
+    /** Forgets the outlines read, for a resource reload. */
     static void reset() {
         vanilla = null;
         overlays = null;
     }
 
+    /** @return the icon's fit, {cover, overlap}, or null when its texture cannot be read */
     @Nullable
     static double[] fit(IBakedModel model, EntityEquipmentSlot slot) {
         boolean[] icon = iconMask(model);
@@ -67,6 +79,7 @@ final class IconShapes {
         return new double[] {total == 0 ? 0 : on / (double) total, best};
     }
 
+    /** @return true when the trim's overlay fits this icon */
     static boolean fits(IBakedModel model, EntityEquipmentSlot slot) {
         double[] f = fit(model, slot);
         return f != null && f[0] >= MIN_COVER && f[1] >= MIN_OVERLAP;
@@ -108,6 +121,14 @@ final class IconShapes {
         overlays = over;
     }
 
+    /**
+     * The fallback fit for another mod's armor icon that no entry in {@link TrimIcons} covers: vanilla's overlay for
+     * the slot, kept only on the armor's own body. The body is the icon's outline without its parts one or two pixels
+     * thick (spikes, horns, claws: a 3 by 3 opening), and, on a colored armor, only pixels of the armor's own color
+     * family (gems, bone and trims of another color drop out; dark shading stays).
+     *
+     * @return the overlay pixels to draw, 256, or null when the icon cannot be read
+     */
     @Nullable
     static boolean[] clip(IBakedModel model, EntityEquipmentSlot slot) {
         int[] px = iconPixels(model);
@@ -164,6 +185,7 @@ final class IconShapes {
         return out;
     }
 
+    /** A 3 by 3 erosion then dilation of a 16 by 16 mask. */
     private static boolean[] opening(boolean[] m) {
         boolean[] er = new boolean[256];
         for (int y = 0; y < 16; y++) {
@@ -194,6 +216,7 @@ final class IconShapes {
         return out;
     }
 
+    /** @return the model's first layer as 256 ARGB pixels at 16 by 16, or null */
     @Nullable
     private static int[] iconPixels(IBakedModel model) {
         List<BakedQuad> quads;
@@ -227,6 +250,7 @@ final class IconShapes {
         }
     }
 
+    /** @return the outline of the model's first layer (its lowest tint index, or the first quad's sprite) */
     @Nullable
     private static boolean[] iconMask(IBakedModel model) {
         List<BakedQuad> quads;
@@ -244,6 +268,7 @@ final class IconShapes {
         return mask(new ResourceLocation(sprite.getNamespace(), "textures/" + sprite.getPath() + ".png"));
     }
 
+    /** @return the texture's opaque pixels at 16 by 16 (its first frame), or null when it cannot be read */
     @Nullable
     static boolean[] mask(ResourceLocation file) {
         try (IResource res = Minecraft.getMinecraft().getResourceManager().getResource(file);

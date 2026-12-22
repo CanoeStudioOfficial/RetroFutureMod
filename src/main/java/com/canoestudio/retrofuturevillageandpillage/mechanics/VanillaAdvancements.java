@@ -26,6 +26,16 @@ import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
+/**
+ * 1.14's additions to two vanilla advancements (19w12a), the family's way (Caves &amp; Cliffs' and the Nether
+ * Update's {@code VanillaAdvancements}): <i>Two by Two</i> ({@code husbandry/bred_all_animals}) also needs a fox, a
+ * cat and a panda bred (criteria {@code minecraft:fox}, {@code minecraft:cat}, {@code minecraft:panda}), and <i>A
+ * Balanced Diet</i> ({@code husbandry/balanced_diet}) sweet berries and suspicious stew eaten. 1.12.2 cannot add to
+ * another namespace's advancement file, so the loaded advancements get the criteria by reflection whenever the
+ * server has loaded new ones (start, {@code /reload}), and players listen for them
+ * ({@link AdvancementListeners}). Each is added only while its animal or food is in the game: this mod's, or Future MC's where that is
+ * the copy kept. Criteria other mods add the same way are kept.
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureVillageAndPillage.MOD_ID)
 public final class VanillaAdvancements {
 
@@ -58,6 +68,7 @@ public final class VanillaAdvancements {
         }
     }
 
+    /** Changes the loaded Two by Two and A Balanced Diet if they are new; public for the self-test. */
     public static void check(MinecraftServer server) {
         if (failed || server.worlds.length == 0 || server.worlds[0] == null) {
             return;
@@ -98,6 +109,10 @@ public final class VanillaAdvancements {
         }
     }
 
+    /**
+     * @return the name of the copy in use: this mod's, or Future MC's when that one is kept or this mod's is off;
+     *         null when neither is registered
+     */
     @Nullable
     public static ResourceLocation kept(IForgeRegistry<?> registry, String path) {
         ResourceLocation ours = new ResourceLocation(RetroFutureVillageAndPillage.MOD_ID, path);
@@ -110,6 +125,7 @@ public final class VanillaAdvancements {
         return oursThere ? ours : null;
     }
 
+    /** One more bred_animals criterion with a child of this type. */
     private static boolean bred(Advancement two, String name, @Nullable ResourceLocation entity) throws IllegalAccessException {
         if (entity == null) {
             return false;
@@ -121,6 +137,7 @@ public final class VanillaAdvancements {
         return add(two, name, CriteriaTriggers.BRED_ANIMALS.deserializeInstance(conditions, null));
     }
 
+    /** One more consume_item criterion for this item. */
     private static boolean ate(Advancement diet, String name, @Nullable ResourceLocation food) throws IllegalAccessException {
         if (food == null) {
             return false;
@@ -132,6 +149,7 @@ public final class VanillaAdvancements {
         return add(diet, name, CriteriaTriggers.CONSUME_ITEM.deserializeInstance(conditions, null));
     }
 
+    /** @return true if the criterion was added (false if the advancement already had it) */
     @SuppressWarnings("unchecked")
     private static boolean add(Advancement advancement, String name, ICriterionInstance instance) throws IllegalAccessException {
         Map<String, Criterion> criteria = (Map<String, Criterion>) CRITERIA.get(advancement);

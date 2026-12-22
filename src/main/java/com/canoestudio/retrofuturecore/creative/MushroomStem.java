@@ -12,14 +12,22 @@ import net.minecraftforge.event.world.BlockEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 
+/**
+ * The mushroom stem (1.13's mushroom_stem, Natural Blocks since 22w42a): 1.12.2 has the block state (a huge mushroom
+ * block's all_stem variant) but no item. Core's creative tabs list it as the brown mushroom block at meta 15; 1.12.2's
+ * huge mushroom item places the all-outside cap whatever its meta, so a meta-15 stack is made a stem here once placed.
+ * Since Core 1.7.0.
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureCore.MOD_ID)
 public final class MushroomStem {
 
+    /** The stem stack's meta: 1.12.2's all_stem. */
     public static final int META = BlockHugeMushroom.EnumType.ALL_STEM.getMetadata();
 
     private MushroomStem() {
     }
 
+    /** @return true for a stem stack: a huge mushroom block at meta 15 */
     public static boolean isStem(ItemStack stack) {
         if (stack.isEmpty() || stack.getMetadata() != META) {
             return false;

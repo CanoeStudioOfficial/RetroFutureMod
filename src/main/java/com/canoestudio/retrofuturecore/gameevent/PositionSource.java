@@ -8,13 +8,17 @@ import net.minecraft.world.World;
 
 import javax.annotation.Nullable;
 
+/** Where a listener is: a block's center or a point on an entity. 1.19's {@code PositionSource}. */
 public interface PositionSource {
 
+    /** @return the position now, or null when it is gone (an unloaded or dead entity) */
     @Nullable
     Vec3d position(World world);
 
+    /** For the vibration particle: written to its packet so the client can follow the target. */
     void write(NBTTagCompound tag);
 
+    /** A block's center. */
     final class Block implements PositionSource {
         public final BlockPos pos;
 
@@ -36,6 +40,7 @@ public interface PositionSource {
         }
     }
 
+    /** A point {@code yOffset} above an entity's feet. */
     final class EntitySource implements PositionSource {
         public final Entity entity;
         public final float yOffset;

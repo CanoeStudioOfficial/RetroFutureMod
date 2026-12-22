@@ -20,11 +20,13 @@ import net.minecraft.world.World;
 import net.minecraftforge.fml.client.registry.IRenderFactory;
 import net.minecraftforge.fml.client.registry.RenderingRegistry;
 
+/** The falling segment's renderer: its block model at the entity, as vanilla draws a falling block. */
 public final class SpeleothemClient {
 
     private SpeleothemClient() {
     }
 
+    /** From Core's pre-init on a client (entity renderers are registered before init). */
     public static void preInit() {
         RenderingRegistry.registerEntityRenderingHandler(EntityFallingSpeleothem.class, new IRenderFactory<EntityFallingSpeleothem>() {
             @Override

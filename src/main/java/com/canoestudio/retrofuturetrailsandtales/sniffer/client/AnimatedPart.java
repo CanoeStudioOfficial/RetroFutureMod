@@ -8,6 +8,11 @@ import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.client.renderer.Tessellator;
 import net.minecraft.client.renderer.BufferBuilder;
 
+/**
+ * A model part as 1.20's {@code ModelPart} has it: a pose it returns to each frame, and a scale, which
+ * 1.12.2's {@link ModelRenderer} lacks. Drawn the same way - moved to its pivot, turned Z then Y then X,
+ * then scaled - with its cubes in one display list and its children inside its transform.
+ */
 public final class AnimatedPart extends ModelRenderer {
 
     public float xScale = 1.0F;
@@ -23,6 +28,7 @@ public final class AnimatedPart extends ModelRenderer {
         super(model, name);
     }
 
+    /** Sets the part's pivot and remembers it as the pose to reset to. */
     public AnimatedPart pose(float x, float y, float z) {
         setRotationPoint(x, y, z);
         this.initialX = x;
@@ -31,6 +37,7 @@ public final class AnimatedPart extends ModelRenderer {
         return this;
     }
 
+    /** 1.20's {@code resetPose}. */
     public void reset() {
         this.rotationPointX = this.initialX;
         this.rotationPointY = this.initialY;

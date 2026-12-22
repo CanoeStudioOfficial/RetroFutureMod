@@ -15,9 +15,16 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 import java.util.ArrayDeque;
 import java.util.Deque;
 
+/**
+ * The client half of the attributes: a scaled mob or player drawn at its scale (about its feet, as today's
+ * {@code LivingEntityRenderer} scales the pose stack), its name tag kept at today's height and size, and the hooks
+ * patches PA9 (entity reach) and PA10 (sneaking speed) call. In an inventory screen's preview a scaled player is
+ * drawn at its usual size, as today's inventory divides by the scale.
+ */
 @SideOnly(Side.CLIENT)
 public final class AttributeClient {
 
+    /** One entry per living entity being drawn: its scale and where, or {@link #NONE}. */
     private static final Deque<double[]> DRAWING = new ArrayDeque<double[]>();
     private static final double[] NONE = new double[0];
 
@@ -56,6 +63,7 @@ public final class AttributeClient {
         }
     }
 
+    /** The name tag: 1.12.2 puts it above the box, which is already scaled, so it is drawn unscaled. */
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public void preName(RenderLivingEvent.Specials.Pre<EntityLivingBase> event) {
         double[] d = DRAWING.peek();
@@ -75,16 +83,22 @@ public final class AttributeClient {
 
     // -- patch hooks ---------------------------------------------------------------------------------------------
 
+    /** PA10: the share of movement kept while sneaking, 1.12.2's 0.3 in {@code MovementInputFromOptions}. */
     public static double sneakingSpeed(double vanilla) {
         Minecraft mc = Minecraft.getMinecraft();
         return mc.player == null ? vanilla : CoreAttributes.value(mc.player, CoreAttributes.SNEAKING_SPEED);
     }
 
+    /** PA9: the player's entity reach in {@code EntityRenderer.getMouseOver} (1.12.2's 3, and 6 in creative). */
     public static double entityReach(double vanilla) {
         Minecraft mc = Minecraft.getMinecraft();
         return mc.player == null ? vanilla : CoreAttributes.value(mc.player, CoreAttributes.ENTITY_INTERACTION_RANGE);
     }
 
+    /**
+     * PA9: {@code getMouseOver}'s "extended reach" (creative's): also when the entity reach is past the block reach,
+     * so entities are looked for that far.
+     */
     public static boolean extendedReach(boolean vanilla) {
         Minecraft mc = Minecraft.getMinecraft();
         if (vanilla || mc.player == null || mc.playerController == null) {

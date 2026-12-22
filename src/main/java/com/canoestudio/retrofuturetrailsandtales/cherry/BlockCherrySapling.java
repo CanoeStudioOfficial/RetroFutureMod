@@ -14,6 +14,10 @@ import net.minecraftforge.event.terraingen.TerrainGen;
 
 import java.util.Random;
 
+/**
+ * The cherry sapling: vanilla's sapling rules (grows in light 9 or more, one random tick in seven, in two
+ * stages; bone meal works 45% of the time) growing a {@link CherryTree}.
+ */
 public class BlockCherrySapling extends BlockBush implements IGrowable {
 
     public static final PropertyInteger STAGE = PropertyInteger.create("stage", 0, 1);

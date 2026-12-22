@@ -20,6 +20,11 @@ import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 
+/**
+ * {@code retrofuturethewildupdate:leashed_frog}: a player put a lead on a frog, optionally of one {@code variant}
+ * ({@code "minecraft:warm"}...). 1.12.2 has no {@code player_interacted_with_entity} trigger, which 1.19's
+ * <i>When the Squad Hops into Town</i> uses with a lead and each variant; this trigger stands in for it.
+ */
 public final class FrogLeashTrigger implements ICriterionTrigger<FrogLeashTrigger.Instance> {
 
     public static final ResourceLocation ID = new ResourceLocation(RetroFutureWildUpdate.MOD_ID, "leashed_frog");
@@ -30,6 +35,7 @@ public final class FrogLeashTrigger implements ICriterionTrigger<FrogLeashTrigge
     private FrogLeashTrigger() {
     }
 
+    /** Adds the trigger to vanilla's list ({@code CriteriaTriggers.register} is private). */
     public static void register() {
         try {
             Method m = ObfuscationReflectionHelper.findMethod(CriteriaTriggers.class, "func_192118_a", ICriterionTrigger.class,

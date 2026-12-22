@@ -13,8 +13,31 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
 
+/**
+ * A village bell: ring it and the raiders in earshot light up, and villagers run home.
+ *
+ * <h2>What it does</h2>
+ * 1.14's bell: nearby <em>raiders</em> glow, so a village under attack can see where the attackers
+ * are, and villagers within 32 blocks go home - see {@link TileEntityBell} and
+ * {@code raid.BellHearing}. Raiders are 1.14's: 1.12.2's own illagers and witches, and any mod's
+ * pillagers and ravagers. With no raider in reach it only rings, as in 1.14.
+ *
+ * <h2>1.14's timing, kept</h2>
+ * The ring is immediate; the resonance and the glow follow a moment later. That gap is what makes a
+ * bell feel like a bell rather than a button, so it is preserved with a scheduled block update -
+ * which also means the block needs no tile entity of its own.
+ *
+ * <h2>How it hangs</h2>
+ * 1.14's four mountings, with its models: on a floor stand, hanging from a ceiling, from one wall,
+ * or between two. Placed like 1.14's - on top of a block it stands, under one it hangs, against a
+ * wall it hangs from that wall, or between two if there is one opposite. 1.14's villages hang about
+ * a third of their bells from beams. Only the frame differs; the bell itself is drawn the same way
+ * whatever holds it, by {@code TileEntityBellRenderer}. Bells placed before this existed are floor
+ * bells, which is what their saved state reads as.
+ */
 public class BlockBell extends BlockWorkstationShaped {
 
+    /** 1.14's {@code BellAttachment}, in its order: the saved metadata's top two bits. */
     public enum Attachment implements net.minecraft.util.IStringSerializable {
         FLOOR("floor"), CEILING("ceiling"), SINGLE_WALL("single_wall"), DOUBLE_WALL("double_wall");
 
@@ -33,6 +56,7 @@ public class BlockBell extends BlockWorkstationShaped {
     public static final net.minecraft.block.properties.PropertyEnum<Attachment> ATTACHMENT =
             net.minecraft.block.properties.PropertyEnum.create("attachment", Attachment.class);
 
+    /** 1.14's outlines, as near as one box each gets: the stand, and the bell with its bar. */
     private static final AxisAlignedBB FLOOR_NS = new AxisAlignedBB(0, 0, 4 / 16D, 1, 1, 12 / 16D);
     private static final AxisAlignedBB FLOOR_EW = new AxisAlignedBB(4 / 16D, 0, 0, 12 / 16D, 1, 1);
     private static final AxisAlignedBB HANGING = new AxisAlignedBB(4 / 16D, 4 / 16D, 4 / 16D, 12 / 16D, 1, 12 / 16D);
@@ -60,6 +84,7 @@ public class BlockBell extends BlockWorkstationShaped {
         return state.getValue(FACING).getHorizontalIndex() | state.getValue(ATTACHMENT).ordinal() << 2;
     }
 
+    /** 1.14's placement: by the face clicked. */
     @Override
     public IBlockState getStateForPlacement(World world, BlockPos pos, EnumFacing clicked, float hitX, float hitY,
                                             float hitZ, int meta, net.minecraft.entity.EntityLivingBase placer) {
@@ -111,6 +136,12 @@ public class BlockBell extends BlockWorkstationShaped {
         return new TileEntityBell();
     }
 
+    /**
+     * Passes block events on to the tile entity, which is what makes the swing reach clients.
+     *
+     * <p>Vanilla routes them this way for chest lids and note blocks too: the server posts an event,
+     * every client watching the block receives it, and each starts the animation locally.
+     */
     @Override
     public boolean eventReceived(IBlockState state, World world, BlockPos pos, int id, int param) {
         super.eventReceived(state, world, pos, id, param);
@@ -129,6 +160,13 @@ public class BlockBell extends BlockWorkstationShaped {
         return true;
     }
 
+    /**
+     * 1.14's {@code BellBlock.onProjectileHit}: an arrow rings the bell when it strikes it as a hand would count -
+     * {@code isProperHit}: on the side the bell swings toward, below its top 3/16, or anywhere on the bottom or top.
+     *
+     * @param shooter the player who loosed it, credited with the ring
+     * @return true if the bell rang
+     */
     public boolean ringFromHit(World world, BlockPos pos, IBlockState state, EnumFacing side, net.minecraft.util.math.Vec3d at,
                                @javax.annotation.Nullable EntityPlayer shooter) {
         if (world.isRemote || !isProperHit(state, side, at.y - pos.getY())) {
@@ -139,6 +177,7 @@ public class BlockBell extends BlockWorkstationShaped {
         return true;
     }
 
+    /** 1.14's {@code isProperHit}. */
     static boolean isProperHit(IBlockState state, EnumFacing side, double y) {
         if (side.getAxis() == EnumFacing.Axis.Y || y > 0.8124F) {
             return false;
@@ -157,12 +196,19 @@ public class BlockBell extends BlockWorkstationShaped {
         }
     }
 
+    /**
+     * A villager rings the bell, as 1.14's {@code RingBellTask} has them do when a raid is coming:
+     * the same as a player striking it, from the north.
+     */
     public void ringByVillager(World world, BlockPos pos) {
         if (!world.isRemote) {
             ring(world, pos, EnumFacing.NORTH);
         }
     }
 
+    /**
+     * @param struck the side the bell was hit on, which decides which way it swings
+     */
     private void ring(World world, BlockPos pos, EnumFacing struck) {
         world.playSound(null, pos, ModSounds.bellUse, SoundCategory.BLOCKS, 2.0F, 1.0F);
 

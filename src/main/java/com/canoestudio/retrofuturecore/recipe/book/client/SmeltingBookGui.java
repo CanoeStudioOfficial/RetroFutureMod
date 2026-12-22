@@ -38,6 +38,20 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
+/**
+ * 1.13's furnace recipe book, drawn by 1.12.2's means: 1.13.2's {@code GuiRecipeBook} with the furnace's
+ * {@code GuiFurnaceRecipeBook} parts (the "Showing Smeltable" filter at the texture's 152, 182, the ghost fuel that
+ * cycles through every fuel, the big ghost output slot), for one {@link SmeltingBook}.
+ *
+ * <p>A screen uses it as 1.12.2's {@code GuiCrafting} uses its book: {@link #init} from {@code initGui},
+ * {@link #updateScreenPosition} for {@code guiLeft}, {@link #render}, {@link #renderGhostRecipe} and
+ * {@link #renderTooltip} from {@code drawScreen}, and {@link #mouseClicked}, {@link #keyPressed},
+ * {@link #slotClicked}, {@link #hasClickedOutside}, {@link #tick} and {@link #removed} from the matching methods;
+ * the screen implements {@link BookScreen}. {@link GuiFurnaceBook} is the vanilla furnace's.
+ *
+ * <p>1.13's smelting recipes have no groups, so every button is one recipe and the right-click overlay of other
+ * recipes never opens. Search matches the results' names (their tooltip lines), and ids when the text has a colon.
+ */
 @SideOnly(Side.CLIENT)
 public class SmeltingBookGui extends Gui {
 
@@ -98,6 +112,7 @@ public class SmeltingBookGui extends Gui {
         return ClientBooks.state(this.book.id);
     }
 
+    /** 1.12.2's {@code func_194303_a}, from the screen's {@code initGui}. */
     public void init(int width, int height, Minecraft mc, boolean narrow, Container container) {
         this.mc = mc;
         this.width = width;
@@ -191,6 +206,7 @@ public class SmeltingBookGui extends Gui {
         }
     }
 
+    /** @return the unlocked recipes of a tab (-1: every tab, the search tab) */
     private List<SmeltingRecipe> unlocked(int tab) {
         ClientBooks.State s = state();
         List<SmeltingRecipe> out = new ArrayList<SmeltingRecipe>();
@@ -223,6 +239,7 @@ public class SmeltingBookGui extends Gui {
         updateLists(list, resetPage);
     }
 
+    /** 1.12.2's recipe search tree: a result's tooltip lines contain the text, or with a colon, its id does. */
     private boolean matchesSearch(SmeltingRecipe r, String s) {
         List<String> lines = this.searchText.get(r.id);
         if (lines == null) {
@@ -374,6 +391,7 @@ public class SmeltingBookGui extends Gui {
         }
     }
 
+    /** The ghost recipe over the slots, and 1.13's ghost fuel cycling through every fuel. */
     public void renderGhostRecipe(int guiLeft, int guiTop, boolean bigOutput, float partialTicks) {
         this.ghostRecipe.render(this.mc, guiLeft, guiTop, bigOutput, partialTicks);
         Slot fuel = this.fuelSlot;
@@ -417,6 +435,7 @@ public class SmeltingBookGui extends Gui {
         return this.fuelItem;
     }
 
+    /** The server's answer to a recipe it could not place: what goes where. */
     public void setupGhostRecipe(SmeltingRecipe recipe, List<Slot> slots) {
         this.ghostRecipe.clear();
         this.ghostRecipe.setRecipe(recipe.asCrafting);
@@ -547,6 +566,7 @@ public class SmeltingBookGui extends Gui {
         return this.xOffset == 86;
     }
 
+    /** New state or unlocks from the server. */
     public void recipesUpdated() {
         if (this.searchBar == null) {
             return;
@@ -562,6 +582,7 @@ public class SmeltingBookGui extends Gui {
 
     // ------------------------------------------------------------------------------------------------- self-test access
 
+    /** @return the recipes on the current page, for the client self-test */
     public List<String> shownForTest() {
         List<String> out = new ArrayList<String>();
         for (SmeltingRecipe r : this.shown) {
@@ -579,6 +600,7 @@ public class SmeltingBookGui extends Gui {
         return this.ghostRecipe.size() + (this.fuelSlot != null ? 1 : 0);
     }
 
+    /** One recipe's button (1.12.2's {@code GuiButtonRecipe}; never more than one recipe). */
     private final class RecipeButton extends GuiButton {
         @Nullable
         SmeltingRecipe recipe;
@@ -609,6 +631,7 @@ public class SmeltingBookGui extends Gui {
         }
     }
 
+    /** A tab (1.12.2's {@code GuiButtonRecipeTab} with 1.13's one or two icons). */
     private static final class TabButton extends GuiButtonToggle {
         final int tab;
         final List<ItemStack> icons;

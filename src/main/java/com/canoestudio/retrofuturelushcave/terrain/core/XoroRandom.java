@@ -1,5 +1,12 @@
 package com.canoestudio.retrofuturelushcave.terrain.core;
 
+/**
+ * 1.18.2's decoration random: a WorldgenRandom over a XoroshiroRandomSource. WorldgenRandom extends
+ * java.util.Random and overrides only next(bits), which for a non-legacy source is the Xoroshiro128++ nextLong
+ * shifted down, so every other method (nextInt(bound), nextFloat, nextDouble, nextLong, nextBoolean) is
+ * java.util.Random's algorithm on top of it. setSeed reseeds the Xoroshiro state as RandomSupport
+ * .upgradeSeedTo128bit does (Xoroshiro.ofSeed).
+ */
 public final class XoroRandom {
     private static final long GOLDEN_RATIO_64 = -7046029254386353131L;
     private static final long SILVER_RATIO_64 = 7640891576956012809L;
@@ -38,6 +45,7 @@ public final class XoroRandom {
         return k;
     }
 
+    /** WorldgenRandom.next. */
     public int next(int bits) {
         return (int) (nextRaw() >>> 64 - bits);
     }
@@ -76,6 +84,12 @@ public final class XoroRandom {
     private double nextNextGaussian;
     private boolean haveNextNextGaussian;
 
+    /**
+     * java.util.Random.nextGaussian (WorldgenRandom does not override it): the polar method with StrictMath, its
+     * second value kept for the next call. WorldgenRandom.setSeed does not call Random.setSeed, so the kept value
+     * survives setFeatureSeed and setDecorationSeed; only a new WorldgenRandom (one per chunk's decoration) starts
+     * without one: {@link #newRandom}.
+     */
     public double nextGaussian() {
         if (haveNextNextGaussian) {
             haveNextNextGaussian = false;
@@ -95,22 +109,27 @@ public final class XoroRandom {
         return v1 * multiplier;
     }
 
+    /** As a freshly constructed WorldgenRandom: no kept Gaussian. */
     public void newRandom() {
         haveNextNextGaussian = false;
     }
 
+    /** Mth.normal. */
     public float normal(float mean, float deviation) {
         return mean + (float) nextGaussian() * deviation;
     }
 
+    /** Mth.randomBetweenInclusive. */
     public int between(int min, int max) {
         return nextInt(max - min + 1) + min;
     }
 
+    /** Mth.randomBetween. */
     public float between(float min, float max) {
         return nextFloat() * (max - min) + min;
     }
 
+    /** WorldgenRandom.setDecorationSeed: returns the seed set. */
     public long setDecorationSeed(long worldSeed, int x, int z) {
         setSeed(worldSeed);
         long i = nextLong() | 1L;
@@ -120,6 +139,7 @@ public final class XoroRandom {
         return k;
     }
 
+    /** WorldgenRandom.setFeatureSeed. */
     public void setFeatureSeed(long decorationSeed, int index, int step) {
         setSeed(decorationSeed + (long) index + (long) (10000 * step));
     }

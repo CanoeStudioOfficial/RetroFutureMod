@@ -34,11 +34,36 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+/**
+ * Foxes and sweet berries: what is registered, and whose copy is in use when Future MC adds them too.
+ *
+ * <h2>Registered whenever {@code foxes.enabled} is on</h2>
+ * The bush, the berries and the fox are always registered with the switch on, Future MC or not, so a
+ * world never loses them because a mod was added or a setting changed. What the duplicate setting
+ * changes is only which copy is <i>live</i>:
+ *
+ * <h2>Living alongside Future MC</h2>
+ * Future MC adds sweet berries and their bush (and, in some versions, a fox) under the same names.
+ * {@code compat.futureMcDuplicates} - the same setting that decides between the two mods' barrels -
+ * picks one:
+ * <ul>
+ * <li><b>KEEP_OURS</b> (default): this mod's bushes generate and its foxes spawn. Future MC's berries
+ * are hidden from JEI and the creative menu, and its fox, if it has one, no longer spawns naturally.
+ * Its own bushes still generate, since that is its world generator; switch them off in Future MC's
+ * config ({@code berry bush > Spawn Rate}) to have only these.</li>
+ * <li><b>KEEP_FUTURE_MC</b>: this mod's bushes stop generating and its foxes stop spawning, and its
+ * berries are hidden. Trades and village fields use Future MC's berries.</li>
+ * <li><b>SHOW_BOTH</b>: both, side by side.</li>
+ * </ul>
+ * Foxes eat, breed on and pick either mod's berries in every mode.
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureVillageAndPillage.MOD_ID)
 public final class FoxContent {
 
+    /** Network id within this mod; the plan in docs/V14_COMPLETION_PLAN.md gives foxes 108. */
     private static final int FOX_ID = 108;
 
+    /** 1.14's spawn egg colors. */
     private static final int EGG_BASE = 14005919;
     private static final int EGG_SPOTS = 13396256;
 
@@ -49,25 +74,36 @@ public final class FoxContent {
 
     private static final Map<String, SoundEvent> SOUNDS = new HashMap<String, SoundEvent>();
 
+    /** Every biome foxes were added to, and whether its foxes are snow foxes. Filled in {@link #init}. */
     private static final Map<Biome, Boolean> FOX_BIOMES = new HashMap<Biome, Boolean>();
 
     private FoxContent() {
     }
 
+    /** @return true if this mod's foxes and berries are registered in this game - fixed for the session */
     public static boolean registered() {
         return ModConfig.foxes.enabled;
     }
 
+    /**
+     * @return true if this mod's copies are the ones in use: its bushes generate, its foxes spawn and
+     * its berries are listed
+     */
     public static boolean live() {
         return registered() && !(ModConfig.compat.futureMcDuplicates == FutureMc.Duplicates.KEEP_FUTURE_MC
                 && futureMcBerries() != null);
     }
 
+    /** @return Future MC's berries, or null when it is not installed or has them switched off */
     @Nullable
     public static Item futureMcBerries() {
         return item(FutureMc.MOD_ID, "sweet_berries");
     }
 
+    /**
+     * @return the sweet berries everything else should use - trades, village fields - or null when no
+     * mod adds any
+     */
     @Nullable
     public static Item berries() {
         if (live()) {
@@ -77,6 +113,7 @@ public final class FoxContent {
         return theirs != null ? theirs : sweetBerries;
     }
 
+    /** @return the bush that goes with {@link #berries()}, or null */
     @Nullable
     public static Block berryBush() {
         if (live()) {
@@ -86,6 +123,7 @@ public final class FoxContent {
         return theirs != null && theirs != Blocks.AIR ? theirs : bush;
     }
 
+    /** @return true for either mod's sweet berries, or anything in the ore dictionary as them */
     public static boolean isBerries(net.minecraft.item.ItemStack stack) {
         if (stack.isEmpty()) {
             return false;
@@ -102,6 +140,7 @@ public final class FoxContent {
         return false;
     }
 
+    /** @return items JEI and the creative menu should not show: the hidden half of each duplicate */
     public static Set<Item> hiddenItems() {
         Item theirs = futureMcBerries();
         if (!registered() || theirs == null) {
@@ -117,6 +156,7 @@ public final class FoxContent {
         }
     }
 
+    /** @return the sound under this short name: fox.ambient as "ambient", the bush's as "bushBreak", ... */
     public static SoundEvent sound(String name) {
         SoundEvent sound = SOUNDS.get(name);
         if (sound == null) {
@@ -187,6 +227,11 @@ public final class FoxContent {
                 .name(RetroFutureVillageAndPillage.MOD_ID + ".fox").egg(EGG_BASE, EGG_SPOTS).tracker(80, 3, true).build());
     }
 
+    /**
+     * Block registration runs before sound registration, but the bush wants its sounds in its
+     * constructor. Creating the events early and registering the same objects later is fine: a
+     * {@link SoundEvent} is only a name until the sound registry holds it.
+     */
     private static void ensureSounds() {
         if (!SOUNDS.isEmpty()) {
             return;
@@ -202,6 +247,7 @@ public final class FoxContent {
 
     // ---------------------------------------------------------------------------------- lifecycle
 
+    /** From the mod's init: ore names, the composter, spawns and world generation. */
     public static void init() {
         if (!registered()) {
             return;
@@ -256,10 +302,17 @@ public final class FoxContent {
         RetroFutureVillageAndPillage.LOGGER.info("Foxes spawn in {} biomes ({} with snow foxes).", FOX_BIOMES.size(), snow.size());
     }
 
+    /** @return true if foxes born in this biome are snow foxes */
     public static boolean isSnowy(Biome biome) {
         return biome.isSnowyBiome() || BiomeDictionary.hasType(biome, BiomeDictionary.Type.SNOWY);
     }
 
+    /**
+     * Stops another mod's fox spawning naturally, when this mod's is the one kept.
+     *
+     * <p>Run at the first world load rather than at init, because Future MC adds its spawns in its own
+     * init, which may come after this mod's.
+     */
     static void removeDuplicateSpawns() {
         if (!live() || ModConfig.compat.futureMcDuplicates != FutureMc.Duplicates.KEEP_OURS) {
             return;

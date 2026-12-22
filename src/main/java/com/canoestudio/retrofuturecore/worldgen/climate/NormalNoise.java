@@ -1,5 +1,6 @@
 package com.canoestudio.retrofuturecore.worldgen.climate;
 
+/** 1.18's NormalNoise: two octave stacks, the second sampled slightly scaled. */
 final class NormalNoise {
     private static final double INPUT_FACTOR = 1.0181268882175227D;
 

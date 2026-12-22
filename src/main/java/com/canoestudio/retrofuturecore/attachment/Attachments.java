@@ -22,11 +22,29 @@ import java.util.function.UnaryOperator;
 
 import javax.annotation.Nullable;
 
+/**
+ * Data attachments, in the spirit of NeoForge's: a mod declares a typed value once and keeps it on entities
+ * (players too), chunks, worlds and tile entities. Core saves it with the holder, copies it to a respawned player
+ * when the type asks, and sends it to clients when the type syncs. Under the hood it is one Forge capability,
+ * {@link #CAPABILITY}, attached to every holder through {@code AttachCapabilitiesEvent}, so other mods can reach it
+ * the usual way.
+ *
+ * <pre>{@code
+ * public static final AttachmentType<Integer> MANA = Attachments.register(
+ *         new ResourceLocation("mymod", "mana"),
+ *         AttachmentType.ofInt(0).copyOnDeath().sync(SyncMode.OWNER));
+ *
+ * int mana = MANA.get(player);
+ * MANA.set(player, mana - 5);
+ * }</pre>
+ */
 public final class Attachments {
 
+    /** Core's capability on every entity, tile entity, chunk and world. */
     @CapabilityInject(AttachmentHolder.class)
     public static Capability<AttachmentHolder> CAPABILITY = null;
 
+    /** The capability's key in each holder's {@code ForgeCaps}. */
     public static final ResourceLocation KEY = new ResourceLocation("retrofuturecore", "attachments");
 
     private static final Map<ResourceLocation, AttachmentType<?>> TYPES = new LinkedHashMap<ResourceLocation, AttachmentType<?>>();
@@ -34,6 +52,10 @@ public final class Attachments {
     private Attachments() {
     }
 
+    /**
+     * Declares a type under {@code id}. Any time is fine (a static field is usual): saved values are read when they
+     * are first asked for. An id can be registered once.
+     */
     public static synchronized <T> AttachmentType<T> register(ResourceLocation id, AttachmentType<T> type) {
         if (id == null || type == null) {
             throw new IllegalArgumentException("attachment id and type must not be null");
@@ -50,6 +72,7 @@ public final class Attachments {
         return register(id, builder.build());
     }
 
+    /** {@code register(new ResourceLocation(id), ...)}, for {@code "mymod:mana"}. */
     public static <T> AttachmentType<T> register(String id, AttachmentType.Builder<T> builder) {
         return register(new ResourceLocation(id), builder.build());
     }
@@ -73,6 +96,10 @@ public final class Attachments {
 
     // ---- holders ---------------------------------------------------------------------------------------------
 
+    /**
+     * The attachments on an entity, tile entity, chunk or world; null for anything else (item stacks have no
+     * attachments) or before Core's pre-init.
+     */
     @Nullable
     public static AttachmentHolder holder(@Nullable ICapabilityProvider provider) {
         if (provider == null || CAPABILITY == null) {
@@ -130,6 +157,7 @@ public final class Attachments {
 
     // ---- setup -----------------------------------------------------------------------------------------------
 
+    /** Core's pre-init: the capability, the events and the channel. */
     public static void init() {
         CapabilityManager.INSTANCE.register(AttachmentHolder.class, new Capability.IStorage<AttachmentHolder>() {
             @Override

@@ -17,6 +17,13 @@ import net.minecraftforge.fml.common.Loader;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 
+/**
+ * Our copy of Village & Pillage's bamboo plant (family Rule 1), registered only when that mod is absent and
+ * no other installed mod provides bamboo: the stalk ({@code bamboo}), the shoot ({@code bamboo_sapling}), the
+ * bamboo item, and bamboo scattered through jungles. The block classes are the owner's, copied by
+ * {@code tools/bamboo/copy_from_owner.py}; this class holds what the owner's {@code BambooContent} held for
+ * them, under the same field names.
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureTrailsAndTales.MOD_ID)
 public final class BambooPlant {
 
@@ -29,11 +36,13 @@ public final class BambooPlant {
     private BambooPlant() {
     }
 
+    /** @return true if this game gets our copy: the bamboo stream is on and nobody else adds bamboo */
     public static boolean registering() {
         return ModConfig.bamboo.enabled && !Loader.isModLoaded(Owners.VILLAGE_AND_PILLAGE)
                 && Owners.shouldRegisterCopy("bamboo");
     }
 
+    /** The owner leaves jungles alone when Future MC puts its own bamboo there; so does the copy. */
     static boolean futureMcBamboo() {
         return Loader.isModLoaded("futuremc");
     }

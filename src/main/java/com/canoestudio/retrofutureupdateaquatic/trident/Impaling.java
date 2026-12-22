@@ -20,16 +20,32 @@ import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import java.util.Map;
 import java.util.WeakHashMap;
 
+/**
+ * Impaling: 2.5 more damage per level against aquatic mobs, as current Java (Bedrock's "anything in
+ * water" rule is not Java's).
+ *
+ * <p>1.12.2 has no aquatic creature attribute, so "aquatic" is: any water mob (squid and every mod's
+ * fish that extend vanilla's water mob), guardians and elder guardians, a mob whose creature attribute
+ * another mod named {@code WATER}, and the entity ids in {@code trident.impalingMobs} (this mod's fish,
+ * dolphins and turtles by default).
+ *
+ * <p>Thrown, the trident adds the bonus itself. In melee the bonus is added to the hit as vanilla adds
+ * Smite's: scaled by the attack cooldown, before armor, with the enchanted-hit particles. The cooldown is
+ * read when the attack starts, because the player's swing resets it before the damage is dealt.
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureUpdateAquatic.MOD_ID)
 public final class Impaling {
 
+    /** 1.14.4: 2.5 per level against aquatic mobs. */
     public static final float PER_LEVEL = 2.5F;
 
+    /** player -> attack strength at the start of their current melee hit */
     private static final Map<EntityPlayer, Float> STRENGTH = new WeakHashMap<EntityPlayer, Float>();
 
     private Impaling() {
     }
 
+    /** @return the extra damage a trident stack deals to this target */
     public static float bonus(ItemStack weapon, EntityLivingBase target) {
         int level = TridentContent.impalingLevel(weapon);
         return level > 0 && isAquatic(target) ? level * PER_LEVEL : 0.0F;

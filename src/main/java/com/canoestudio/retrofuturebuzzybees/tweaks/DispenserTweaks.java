@@ -22,10 +22,22 @@ import net.minecraft.util.math.AxisAlignedBB;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
+/**
+ * 1.15's dispenser changes. Each wraps the behavior that was there before and falls through to it, so
+ * anything it does not handle (and other mods' behaviors registered earlier) still works.
+ * <ul>
+ *   <li>a glass bottle facing water fills with water (after the bee stream's hive check);</li>
+ *   <li>an armor stand is placed in front, facing away from the dispenser;</li>
+ *   <li>a fire charge lights an unlit campfire in front (Village &amp; Pillage's, by name and {@code lit});</li>
+ *   <li>a water or lava bucket facing an end portal block throws the bucket out instead of washing the portal away.</li>
+ * </ul>
+ */
 final class DispenserTweaks {
 
+    /** Backport Core's (its shared blocks, since 1.5.1). */
     private static final ResourceLocation CORE_CAMPFIRE = new ResourceLocation("retrofuturecore", "campfire");
     private static final ResourceLocation CAMPFIRE = new ResourceLocation("retrofuturevillageandpillage", "campfire");
+    /** This mod's identical copy, registered when Village &amp; Pillage is absent. */
     private static final ResourceLocation OUR_CAMPFIRE = new ResourceLocation("retrofuturebuzzybees", "campfire");
 
     private DispenserTweaks() {
@@ -97,6 +109,11 @@ final class DispenserTweaks {
         });
     }
 
+    /**
+     * 19w35a: a water or lava bucket facing an end portal block can't wash it away; the dispenser throws the bucket
+     * out instead, as 1.15's when the liquid can't be placed. Registered once loading is complete: mods such as
+     * Fluidlogged API replace the buckets' behaviors in their own init, and this wraps whatever is there last.
+     */
     static void registerBuckets() {
         for (Item bucket : new Item[] {Items.WATER_BUCKET, Items.LAVA_BUCKET}) {
             final IBehaviorDispenseItem before = BlockDispenser.DISPENSE_BEHAVIOR_REGISTRY.getObject(bucket);
@@ -119,6 +136,7 @@ final class DispenserTweaks {
         return id != null && ("retrofuturebuzzybees:beehive".equals(id.toString()) || "retrofuturebuzzybees:bee_nest".equals(id.toString()));
     }
 
+    /** @return a campfire's {@code lit} property, or null for anything else */
     @SuppressWarnings("unchecked")
     static IProperty<Boolean> litProperty(IBlockState state) {
         if (!CORE_CAMPFIRE.equals(state.getBlock().getRegistryName()) && !CAMPFIRE.equals(state.getBlock().getRegistryName())
@@ -133,6 +151,7 @@ final class DispenserTweaks {
         return null;
     }
 
+    /** 1.15's {@code fillBottle}: a single bottle becomes the filled one; otherwise it goes in the dispenser or out. */
     static ItemStack fill(IBlockSource source, ItemStack empty, ItemStack filled) {
         empty.shrink(1);
         if (empty.isEmpty()) {

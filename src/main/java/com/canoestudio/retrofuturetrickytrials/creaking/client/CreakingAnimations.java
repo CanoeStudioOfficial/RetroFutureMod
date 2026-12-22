@@ -6,6 +6,10 @@ import com.canoestudio.retrofuturecore.client.anim.Keyframe;
 import com.canoestudio.retrofuturecore.client.anim.KeyframeAnimations;
 
 
+/**
+ * 1.21.11's {@code CreakingAnimation}, keyframe for keyframe: walk (1.125 s) and attack (0.7083 s), both looping,
+ * invulnerable (0.2917 s) and death (2.25 s).
+ */
 public final class CreakingAnimations {
 
     private CreakingAnimations() {

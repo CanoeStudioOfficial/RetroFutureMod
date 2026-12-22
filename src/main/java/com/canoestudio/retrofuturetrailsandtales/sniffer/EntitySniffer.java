@@ -41,6 +41,23 @@ import net.minecraft.world.storage.loot.LootTable;
 
 import javax.annotation.Nullable;
 
+/**
+ * 1.20's sniffer.
+ *
+ * <p>14 health, speed 0.1, 1.9 x 1.75 (0.4 lower while digging); eyes at 0.6 of its height. Floats, keeps out
+ * of water unless burning or already in it. Bred and tempted with torchflower seeds; two sniffers in love lay
+ * a sniffer egg (an item) instead of a baby, with the parents' usual cooldown, hearts and experience. A baby
+ * (snifflet) takes 48000 ticks to grow up; feeding it seeds speeds that up as for any animal.
+ *
+ * <p>What it does is its {@link SnifferBrain}: it scents and sniffs, picks a spot of grass, dirt, podzol,
+ * coarse dirt, moss, mud or rooted dirt it has not dug before within 10-18 blocks, walks there searching,
+ * digs for 160-180 ticks dropping a torchflower seed or a pitcher pod (the {@code gameplay/sniffer_digging}
+ * loot table) 120 ticks in, then stands up happy and does not dig again for 9600 ticks. Its state is sent
+ * to the client, which plays the matching animation and sounds.
+ *
+ * <p>For 26.1's age lock ({@link AgeLockable}, Game Drops Backport's golden dandelion), a snifflet starts at -48000
+ * (26.3's {@code Sniffer.getBabyStartAge}), so a locked or unlocked snifflet goes back to -48000, not -24000.
+ */
 public class EntitySniffer extends EntityAnimal implements AgeLockable {
 
     public static final float WIDTH = 1.9F;
@@ -51,6 +68,7 @@ public class EntitySniffer extends EntityAnimal implements AgeLockable {
     public static final int DIGGING_PARTICLES_DURATION_MS = 6000;
     public static final int DIGGING_PARTICLES_AMOUNT = 30;
     public static final int DIGGING_DROP_SEED_OFFSET_TICKS = 120;
+    /** Entity event: digging started (1.20's 63), which starts the digging sound on clients. */
     public static final byte EVENT_DIGGING = 63;
 
     public static final ResourceLocation DIGGING_LOOT = new ResourceLocation(
@@ -129,10 +147,12 @@ public class EntitySniffer extends EntityAnimal implements AgeLockable {
         return !isTempted() && !isPanicking() && !isInWater() && !isInLove() && this.onGround && !isRiding();
     }
 
+    /** @return ticks left before this sniffer sniffs for a new spot (0 when it may) */
     public int sniffCooldown() {
         return this.brain.sniffCooldown;
     }
 
+    /** @return how many dug spots it remembers (up to 21, as 1.20) */
     public int exploredCount() {
         return this.brain.explored.size();
     }
@@ -174,6 +194,7 @@ public class EntitySniffer extends EntityAnimal implements AgeLockable {
         super.notifyDataManagerChange(key);
     }
 
+    /** 1.20's digging dimensions: 0.4 lower while digging (1.12.2 then scales a baby by half). */
     private void refreshSize() {
         setSize(WIDTH, getState() == SnifferState.DIGGING ? HEIGHT - DIGGING_BB_HEIGHT_OFFSET : HEIGHT);
     }
@@ -186,6 +207,7 @@ public class EntitySniffer extends EntityAnimal implements AgeLockable {
         this.scentingAnimation.stop();
     }
 
+    /** 1.20's {@code transitionTo}: a new state, with its sound. */
     public EntitySniffer transitionTo(SnifferState state) {
         switch (state) {
             case SCENTING:
@@ -222,12 +244,14 @@ public class EntitySniffer extends EntityAnimal implements AgeLockable {
         }
     }
 
+    /** 1.20's {@code getOnPos}: the block the sniffer stands on. */
     private BlockPos onPos() {
         return new BlockPos(this.posX, this.posY - 0.2D, this.posZ);
     }
 
     // ------------------------------------------------------------------ digging
 
+    /** 1.20's head position: 2.25 blocks ahead of the sniffer, on its look direction. */
     private Vec3d headPosition() {
         return getPositionVector().add(getLookVec().scale(2.25D));
     }
@@ -237,6 +261,7 @@ public class EntitySniffer extends EntityAnimal implements AgeLockable {
         return new BlockPos(head.x, this.posY + 0.2D, head.z);
     }
 
+    /** 1.20's {@code calculateDigPosition}: five tries 10 to 18 blocks out for a block it may dig. */
     @Nullable
     BlockPos calculateDigPosition() {
         for (int i = 0; i < 5; i++) {
@@ -290,6 +315,7 @@ public class EntitySniffer extends EntityAnimal implements AgeLockable {
         playSound(SnifferContent.DROP_SEED, 1.0F, 1.0F);
     }
 
+    /** 1.20's {@code emitDiggingParticles}: dirt bits and hit sounds from 1.7 s to 6 s into the dig. */
     private void emitDiggingParticles() {
         long time = this.diggingAnimation.isStarted() ? this.diggingAnimation.timeInMillis(this.ticksExisted) : 0L;
         if (this.world.isRemote && time > DIGGING_PARTICLES_DELAY_MS && time < DIGGING_PARTICLES_DURATION_MS) {
@@ -400,6 +426,7 @@ public class EntitySniffer extends EntityAnimal implements AgeLockable {
         return s == SnifferState.IDLING || s == SnifferState.SCENTING || s == SnifferState.FEELING_HAPPY;
     }
 
+    /** 1.20's {@code spawnChildFromBreeding}: a sniffer egg item where the sniffer stands. */
     void spawnEggFromBreeding(EntitySniffer partner) {
         Item egg = SnifferContent.eggItem;
         EntityItem item = new EntityItem(this.world, this.posX, this.posY, this.posZ, new ItemStack(egg));
@@ -409,6 +436,7 @@ public class EntitySniffer extends EntityAnimal implements AgeLockable {
         this.world.spawnEntity(item);
     }
 
+    /** 1.20's {@code finalizeSpawnChildFromBreeding} with no child entity. */
     private void finalizeBreeding(EntitySniffer partner) {
         EntityPlayerMP cause = getLoveCause();
         if (cause == null) {

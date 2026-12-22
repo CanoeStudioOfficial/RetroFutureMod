@@ -10,6 +10,20 @@ import net.minecraftforge.fml.common.registry.ForgeRegistries;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Vanilla's ocean monument, placed by the rule of 1.13 and later ({@code OceanMonumentFeature.isFeatureChunk},
+ * the same in 1.16.5's {@code OceanMonumentStructure}): the 1:4 cells within 16 blocks of the chunk's block
+ * (9, 9) must all be monument biomes, and those within 29 blocks all oceans or rivers. 1.12.2 measures both
+ * squares from (8, 8); for the 29-block square that starts one cell earlier.
+ *
+ * <p>The center biomes are 1.12.2's ({@link StructureOceanMonument#SPAWN_BIOMES}, the deep ocean) and any a
+ * backport registers ({@code structureBiome("ocean_monument", ...)}); the surroundings are every ocean and
+ * river by the biome dictionary, which for vanilla's biomes is 1.12.2's own list. Only used where the
+ * overworld still has vanilla's generator: a backport that brings its own monument rule (1.13's deep oceans by
+ * temperature) keeps it. The grid (32/5, salt 10387313, triangular) is the newest registered one, else
+ * vanilla's. Where the terrain does not follow the biome map (Realistic Terrain Generation), the monument also
+ * needs deep water there ({@link MonumentTerrain}).
+ */
 public final class ModernMonument extends StructureOceanMonument {
 
     private final ScatteredPlacement grid;

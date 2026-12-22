@@ -14,6 +14,11 @@ import rtg.world.biome.realistic.vanilla.RealisticBiomeVanillaOcean;
 
 import java.util.List;
 
+/**
+ * The oceans' realistic biomes. Loaded only from {@link RtgCompat#postInit} with RTG installed: this is the one class
+ * that links against RTG. Compiled against the Unofficial fork; every RTG type and member used here is the same in
+ * RTG 6.1, except the registration call, which is found by reflection.
+ */
 final class RtgOceans {
 
     private RtgOceans() {
@@ -36,6 +41,13 @@ final class RtgOceans {
         return made.length;
     }
 
+    /**
+     * A realistic biome keeps its settings in {@code config/RTG/biomes/<mod>/<biome>.cfg}, the mod looked up by the
+     * biome's namespace in RTG's {@code ModCompat.Mods} enum (by constant name), and the constructor throws for a mod
+     * the enum does not list. So this mod is added to it, as a constant named after its mod id, with Forge's
+     * {@link net.minecraftforge.common.util.EnumHelper}; RTG never switches over the enum, so a new constant is safe.
+     * The enum is {@code rtg.compat.ModCompat$Mods} in the Unofficial fork, {@code rtg.util.ModCompat$Mods} in 6.1.
+     */
     @SuppressWarnings({"unchecked", "rawtypes"})
     private static void knownMod(List<Biome> oceans) throws ClassNotFoundException {
         if (oceans.isEmpty() || oceans.get(0).getRegistryName() == null) {
@@ -56,12 +68,18 @@ final class RtgOceans {
         net.minecraftforge.common.util.EnumHelper.addEnum(mods, modid, new Class<?>[] {String.class}, "RetroFutureUpdateAquatic");
     }
 
+    /**
+     * One of the oceans, built like RTG's own vanilla oceans: its ocean or deep ocean terrain (by the biome's base
+     * height, -1.0 or -1.8), its ocean surface laid with the biome's own top and filler blocks, its ocean decorations,
+     * no rivers or lakes. RTG still runs the biome's own decoration, so icebergs and the like come as usual.
+     */
     static final class Ocean extends RealisticBiomeBase {
 
         Ocean(Biome biome) {
             super(biome);
         }
 
+        /** Called from the super constructor, where {@link #baseBiome()} is already set. */
         private boolean deep() {
             return baseBiome().getBaseHeight() < -1.4F;
         }

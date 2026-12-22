@@ -16,9 +16,23 @@ import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * This stream's system toasts. With Backport Core 1.4.5 or later they go to Core's {@code SystemToasts}, the family's
+ * one drawer (the same toast in Core's slots, with the newest installed version's look); with Core 1.4.4 this class
+ * draws them itself, as below.
+ *
+ * <p>1.20.6's {@code SystemToast} for this stream's toasts: as wide as its text (at least 160), the background drawn in
+ * rows from the 160 by 32 system toast, yellow title (or the title's own color) and white message, shown 5 seconds (10
+ * for low disk space), and {@code addOrUpdate} restarting a shown toast with new text.
+ *
+ * <p>1.12.2's toast list slides every toast in and out by 160 pixels; a wider toast moves itself the rest of the way,
+ * so it slides by its own width as 1.20.6's {@code ToastComponent} does. 1.12.2 has no Notification Time option, so the
+ * time is 1.20.6's default.
+ */
 @SideOnly(Side.CLIENT)
 public final class SystemToast1205 implements IToast, SystemToastView {
 
+    /** 1.20.6's {@code SystemToast.SystemToastId}s this stream shows. */
     public enum Id {
         WORLD_BACKUP(5000L),
         LOW_DISK_SPACE(10000L),
@@ -132,6 +146,7 @@ public final class SystemToast1205 implements IToast, SystemToastView {
         return visibility;
     }
 
+    /** 1.20.6's {@code renderBackgroundRow}: a row of the 160 by 32 sprite at v, stretched to w by 64-wide tiles. */
     private static void row(GuiToast gui, int w, int v, int y, int h) {
         int left = v == 0 ? 20 : 5;
         int right = Math.min(60, w - left);
@@ -153,12 +168,14 @@ public final class SystemToast1205 implements IToast, SystemToastView {
         return this.id;
     }
 
+    /** 1.20.6's {@code SystemToast.add}: Core's drawer when it has one. */
     public static void add(Minecraft mc, Id id, String title, @Nullable String message) {
         if (!CoreDrawer.call("add", id, title, message)) {
             mc.getToastGui().add(new SystemToast1205(id, title, message));
         }
     }
 
+    /** 1.20.6's {@code SystemToast.addOrUpdate}: Core's drawer when it has one. */
     public static void addOrUpdate(GuiToast toasts, Id id, String title, @Nullable String message) {
         if (CoreDrawer.call("addOrUpdate", id, title, message)) {
             return;
@@ -171,21 +188,28 @@ public final class SystemToast1205 implements IToast, SystemToastView {
         }
     }
 
+    /** @return the shown or waiting toast of this id, in Core's drawer or 1.12.2's toast list, or null */
     @Nullable
     public static SystemToastView find(Minecraft mc, Id id) {
         SystemToastView core = CoreDrawer.find(id);
         return core != null ? core : mc.getToastGui().getToast(SystemToast1205.class, id);
     }
 
+    /** Clears every toast, Core's system toasts too. */
     public static void clear(Minecraft mc) {
         mc.getToastGui().clear();
         CoreDrawer.call("clear", null, null, null);
     }
 
+    /** @return true when Backport Core draws the toasts (1.4.5 or later) */
     public static boolean coreDraws() {
         return CoreDrawer.CORE != null;
     }
 
+    /**
+     * Core 1.4.5's {@code presentation.client.SystemToasts}, reached by reflection so this mod still runs on Core 1.4.4,
+     * which has no toast ids. Each of this stream's ids is one of Core's by name.
+     */
     private static final class CoreDrawer {
         static final Class<?> CORE;
         static final Method ADD;
@@ -221,6 +245,7 @@ public final class SystemToast1205 implements IToast, SystemToastView {
             CLEAR = clear;
         }
 
+        /** @return true when Core took the call */
         static boolean call(String what, @Nullable Id id, @Nullable String title, @Nullable String message) {
             if (CORE == null) {
                 return false;

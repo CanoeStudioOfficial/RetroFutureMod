@@ -11,6 +11,13 @@ import net.minecraft.tileentity.TileEntityChest;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
+/**
+ * A tamed cat going to sit on a chest, a lit furnace or the foot of a bed. 1.14's
+ * {@code CatSitOnBlockGoal}.
+ *
+ * <p>A chest only while nobody has it open. A cat sitting on a chest stops it opening
+ * ({@link CatFear#onChestOpen}), as in 1.14.
+ */
 public class EntityAICatSitOnBlock extends EntityAIMoveToBlock {
 
     private final EntityCat cat;

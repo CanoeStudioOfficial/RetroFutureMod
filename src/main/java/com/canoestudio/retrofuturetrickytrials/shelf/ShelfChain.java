@@ -12,6 +12,15 @@ import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * 1.21.9's {@code SideChainPartBlock} for shelves: powered shelves facing the same way join side by side into rows of
+ * up to three, favoring the shelf on the left.
+ *
+ * <p>The part is kept in the shelf's tile entity ({@link TileEntityShelf#chain()}), not in metadata: facing and power
+ * already take 3 of 1.12.2's 4 bits. Vanilla's {@code setBlock} of a neighbor's new part is a tile entity write
+ * here, so vanilla's guard against its own {@code onPlace} re-entry ({@code isBeingUpdatedByNeighbor}) is never
+ * needed: nothing re-enters.
+ */
 final class ShelfChain {
 
     static final int MAX_CHAIN_LENGTH = 3;
@@ -19,6 +28,7 @@ final class ShelfChain {
     private ShelfChain() {
     }
 
+    /** {@code ShelfBlock.isConnectable}: any wooden shelf that is powered. */
     static boolean isConnectable(IBlockState state) {
         return state.getBlock() instanceof BlockShelf && state.getValue(BlockShelf.POWERED);
     }
@@ -35,6 +45,7 @@ final class ShelfChain {
         }
     }
 
+    /** @return the shelves of the row this one is in, left to right; empty when it is not powered */
     static List<BlockPos> allConnectedTo(World world, BlockPos pos) {
         IBlockState state = world.getBlockState(pos);
         if (!isConnectable(state)) {
@@ -97,9 +108,11 @@ final class ShelfChain {
         return count > 0 && length + count <= MAX_CHAIN_LENGTH;
     }
 
+    /** One place beside the shelf: a shelf of the row's kind (powered, facing the same way) or nothing. */
     private static final class Neighbor {
         final World world;
         final BlockPos pos;
+        /** null: not a connectable shelf facing the same way */
         final SideChainPart part;
 
         Neighbor(World world, BlockPos pos, SideChainPart part) {
@@ -145,6 +158,7 @@ final class ShelfChain {
         }
     }
 
+    /** Vanilla's {@code Neighbors}: left is the facing turned clockwise, right counterclockwise. */
     private static final class Neighbors {
         final World world;
         final EnumFacing facing;

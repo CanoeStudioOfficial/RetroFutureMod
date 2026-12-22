@@ -6,6 +6,11 @@ import net.minecraft.util.EnumFacing;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 
+/**
+ * 26.3's {@code speleothem} and {@code speleothem_cluster} features (1.17's pointed dripstone and dripstone cluster,
+ * generalized) with sulfur as the base block, sulfur spikes as the pointed block and {@code
+ * #sulfur_spike_replaceable_blocks} (sulfur, cinnabar) as what they may replace.
+ */
 final class Speleothems {
 
     private final Features f;
@@ -16,6 +21,7 @@ final class Speleothems {
 
     // --------------------------------------------------------------------------- speleothem (sulfur_spike)
 
+    /** Defaults: taller 0.2, directional spread 0.7, spread radius 2 and 3 both 0.5. */
     void single(BlockPos origin) {
         boolean above = isBase(f.get(origin.up())), below = isBase(f.get(origin.down()));
         EnumFacing tip;
@@ -56,6 +62,11 @@ final class Speleothems {
 
     // --------------------------------------------------------------------------- speleothem_cluster
 
+    /**
+     * 26.3's sulfur_spike_cluster: search 12, height 1-4, wetness 0, density 0.3-0.7, radius 2-8 each way, layer
+     * thickness 2-4, height deviation 3, stalagmite and stalactite within 1 of each other, 0.1 at the edge rising over
+     * 3 blocks, height bias over 8.
+     */
     void cluster(BlockPos origin) {
         if (!f.emptyOrWater(origin)) {
             return;
@@ -115,6 +126,7 @@ final class Speleothems {
         }
     }
 
+    /** 26.x's {@code Column.scan} one way: through air or water, at most 11 steps, to a block that is neither. */
     private Integer edge(BlockPos pos, EnumFacing dir) {
         BlockPos p = pos;
         for (int i = 1; i < 12 && f.emptyOrWater(p); i++) {
@@ -176,6 +188,7 @@ final class Speleothems {
         return false;
     }
 
+    /** {@code growSpeleothem}: base, middles, frustum, tip from the root along the tip direction, if rooted in base. */
     private void grow(BlockPos start, EnumFacing tip, int length, boolean merged) {
         if (length <= 0 || !isBase(f.get(start.offset(tip.getOpposite())))) {
             return;

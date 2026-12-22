@@ -19,10 +19,24 @@ import com.google.gson.JsonParser;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
+/**
+ * A modern pack's bitmap font, drawn as 1.12.2's.
+ *
+ * <p>1.12.2 draws 256 characters from {@code font/ascii.png} (accented capitals in its first rows, code page 437 after
+ * {@code ~}) and the rest from {@code font/unicode_page_XX.png}, with widths from {@code font/glyph_sizes.bin}. Since 1.13
+ * {@code font/default.json} lists bitmap providers instead: {@code ascii.png} keeps only ASCII and part of code page
+ * 437, the rest moved to {@code accented.png} (12 pixels tall) and {@code nonlatin_european.png}. This reads the pack's
+ * providers (its {@code font/default.json}, else vanilla's newest, {@code modernpacks/vanilla/font/}), first provider
+ * first, and rebuilds 1.12.2's {@code ascii.png}, the unicode pages that have the pack's glyphs, and the glyph sizes of
+ * those, over what the packs below serve. A character keeps the look of the packs below when this pack draws it with
+ * no provider of its own. A glyph taller than 1.12.2's 8 pixel cell (accented capitals) is pressed into the cell.
+ * Unifont ({@code unihex}) and TrueType providers are not read: 1.12.2's unicode pages are GNU Unifont already.
+ */
 @SideOnly(Side.CLIENT)
 final class ModernFonts {
 
     private static final String VANILLA = "/assets/" + RetroFutureCore.MOD_ID + "/modernpacks/vanilla/";
+    /** 1.12.2's {@code ascii.png}, cell by cell ({@code FontRenderer}). */
     static final String ASCII = "\u00c0\u00c1\u00c2\u00c8\u00ca\u00cb\u00cd\u00d3\u00d4\u00d5\u00da\u00df\u00e3\u00f5\u011f\u0130"
             + "\u0131\u0152\u0153\u015e\u015f\u0174\u0175\u017e\u0207\u0000\u0000\u0000\u0000\u0000\u0000\u0000 !\""
             + "#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~\u0000"
@@ -35,6 +49,7 @@ final class ModernFonts {
             + "\u03b1\u03b2\u0393\u03c0\u03a3\u03c3\u03bc\u03c4\u03a6\u0398\u03a9\u03b4\u221e\u2205\u2208\u2229"
             + "\u2261\u00b1\u2265\u2264\u2320\u2321\u00f7\u2248\u00b0\u2219\u00b7\u221a\u207f\u00b2\u25a0\u0000";
 
+    /** A glyph: its cell in a provider's image, the provider's height and ascent (pixels). */
     static final class Glyph {
         final BufferedImage img;
         final int x;
@@ -43,6 +58,7 @@ final class ModernFonts {
         final int h;
         final int height;
         final int ascent;
+        /** texels per pixel */
         final double s;
         int top = -1;
         int bottom;
@@ -74,6 +90,7 @@ final class ModernFonts {
             return top < 0;
         }
 
+        /** @return the rightmost drawn pixel column */
         int rightPixel() {
             return (int) (right / s);
         }
@@ -86,6 +103,7 @@ final class ModernFonts {
         this.view = view;
     }
 
+    /** @return the pack's glyphs by code point, first provider first; empty when it draws no bitmap font */
     synchronized Map<Integer, Glyph> glyphs() {
         if (glyphs == null) {
             glyphs = new HashMap<>();
@@ -100,6 +118,7 @@ final class ModernFonts {
         return glyphs;
     }
 
+    /** @return whether the pack draws any of 1.12.2's {@code ascii.png} characters */
     boolean drawsAscii() {
         for (int i = 0; i < ASCII.length(); i++) {
             if (ASCII.charAt(i) != 0 && glyphs().containsKey((int) ASCII.charAt(i))) {
@@ -109,6 +128,7 @@ final class ModernFonts {
         return false;
     }
 
+    /** @return whether the pack draws a character of unicode page {@code page} */
     boolean drawsPage(int page) {
         for (Integer cp : glyphs().keySet()) {
             if (cp >> 8 == page) {
@@ -137,6 +157,7 @@ final class ModernFonts {
         }
     }
 
+    /** @return the pack's font {@code ns:path}, else vanilla's newest, or null */
     @Nullable
     private JsonObject font(String id) {
         int colon = id.indexOf(':');
@@ -206,6 +227,7 @@ final class ModernFonts {
 
     // ---- building ----
 
+    /** @return texels per pixel the pack's glyphs are drawn at (its letter A's), at least {@code min} */
     private int density(int min) {
         Glyph a = glyphs().get((int) 'A');
         double s = a != null ? a.s : 0;
@@ -217,6 +239,7 @@ final class ModernFonts {
         return Math.max(min, (int) Math.ceil(s - 1e-6));
     }
 
+    /** 1.12.2's {@code ascii.png}: the pack's glyphs over {@code below}'s (vanilla's when none). */
     BufferedImage ascii(@Nullable BufferedImage below) {
         int k = density(below == null ? 1 : Math.max(1, below.getWidth() / 128));
         BufferedImage out = scaled(below, 128 * k);
@@ -230,6 +253,7 @@ final class ModernFonts {
         return out;
     }
 
+    /** Unicode page {@code page}: the pack's glyphs over {@code below}'s, 8 pixels to a cell as 1.12.2 draws them. */
     BufferedImage page(int page, @Nullable BufferedImage below) {
         int k = density(Math.max(2, below == null ? 2 : below.getWidth() / 128));
         BufferedImage out = scaled(below, 128 * k);
@@ -242,6 +266,7 @@ final class ModernFonts {
         return out;
     }
 
+    /** {@code glyph_sizes.bin}: start 0 and the right edge of each glyph the pack draws on {@code pages}, over {@code below}. */
     byte[] glyphSizes(@Nullable byte[] below, java.util.function.IntPredicate pages) {
         byte[] out = new byte[65536];
         if (below != null) {
@@ -271,6 +296,11 @@ final class ModernFonts {
         return out;
     }
 
+    /**
+     * Draws glyph {@code g} in the 8 pixel cell at {@code ox, oy} ({@code k} texels to a pixel), its baseline on the
+     * cell's (row 7), as later versions place it; a glyph reaching out of the cell is moved in, and pressed in when it
+     * is taller than the cell.
+     */
     static void draw(BufferedImage out, int ox, int oy, int k, Glyph g) {
         int size = 8 * k;
         for (int y = 0; y < size; y++) {

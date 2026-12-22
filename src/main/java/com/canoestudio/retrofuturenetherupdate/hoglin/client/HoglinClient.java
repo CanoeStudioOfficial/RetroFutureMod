@@ -11,6 +11,10 @@ import net.minecraft.entity.EntityLiving;
 import net.minecraft.util.ResourceLocation;
 import net.minecraftforge.fml.client.registry.RenderingRegistry;
 
+/**
+ * Client side of stream H: renderers for hoglins (shaking while they turn into zoglins) and zoglins, their babies
+ * drawn with 26.1's models while {@code NetherBabies} says so.
+ */
 public final class HoglinClient {
 
     static final ResourceLocation HOGLIN = new ResourceLocation(RetroFutureNetherUpdate.MOD_ID, "textures/entity/hoglin/hoglin.png");
@@ -37,6 +41,7 @@ public final class HoglinClient {
             return this.texture;
         }
 
+        /** 1.16's {@code LivingRenderer.isShaking}: a converting hoglin trembles side to side. */
         @Override
         protected void applyRotations(T entity, float ageInTicks, float rotationYaw, float partialTicks) {
             if (entity instanceof EntityHoglin && ((EntityHoglin) entity).isConverting()) {

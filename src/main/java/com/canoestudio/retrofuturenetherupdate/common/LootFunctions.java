@@ -22,6 +22,18 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 
+/**
+ * The loot functions this mod's tables share (piglin bartering, stream P; bastion and ruined portal chests, stream
+ * X). A 1.12.2 table that names an item nobody registers fails as a whole, so an entry names a vanilla stand-in and
+ * these turn it into the real thing when the table is rolled. Registered once, by whichever stream asks first.
+ *
+ * <ul>
+ *   <li>{@code retrofuturenetherupdate:set_item}: the first registered of {@code items} (or the one {@code item}), with
+ *       {@code data}; count and tags kept. None registered: the stack is empty.</li>
+ *   <li>{@code retrofuturenetherupdate:enchant_randomly}: vanilla's {@code enchant_randomly} over the registered ones of
+ *       {@code enchantments}, named by registry name (a book becomes an enchanted book). None registered: unchanged.</li>
+ * </ul>
+ */
 public final class LootFunctions {
 
     private static boolean registered;
@@ -38,6 +50,7 @@ public final class LootFunctions {
         LootFunctionManager.registerFunction(new EnchantByName.Serializer());
     }
 
+    /** @return the first of these items that is registered under that very name, or null */
     @Nullable
     public static Item first(String[] names) {
         for (String name : names) {
@@ -70,6 +83,7 @@ public final class LootFunctions {
         return a;
     }
 
+    /** {@code retrofuturenetherupdate:set_item}. */
     public static final class SetItem extends LootFunction {
         final String[] items;
         final int data;
@@ -112,6 +126,7 @@ public final class LootFunctions {
         }
     }
 
+    /** {@code retrofuturenetherupdate:enchant_randomly}. */
     public static final class EnchantByName extends LootFunction {
         final String[] enchantments;
 

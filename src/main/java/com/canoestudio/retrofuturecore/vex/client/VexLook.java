@@ -39,16 +39,32 @@ import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
+/**
+ * The vex's newer look: 1.19.3's model and textures (22w45a; the same through 26.x, 1.19.4 changed only the charging
+ * arms). Its 32x32 textures are in Core's 1.19 texture layer, which serves from a 1.19 look on with Core's modern
+ * textures on. While the vex textures the game reads are those (Core's modern pack serves both from that layer; the
+ * 1.14 layer's vex is 1.14's, laid out as 1.12.2's), vexes are drawn with
+ * {@link ModernVexModel}, laid out for them; otherwise (textures off, an older look, a resource pack's own vex) vanilla's
+ * renderer draws 1.12.2's model as before. Asked again on every resource load, which a look or textures change brings.
+ *
+ * <p>Vanilla's renderer stays in the render map: its drawing is cancelled at the start ({@link RenderLivingEvent.Pre},
+ * highest priority) and the newer renderer draws instead; vanilla still draws the shadow. A vex another mod draws (its
+ * own renderer in the map, or a layer of its own on vanilla's) is left to that mod with 1.12.2's model, and the 1.19.3
+ * textures are withheld ({@link TextureLayers#withhold}): a "RetroFuture check: vex look" line names the mod.
+ */
 @SideOnly(Side.CLIENT)
 public final class VexLook {
 
+    /** The version that remade the vex (22w45a). */
     public static final String VERSION = "1.19.3";
+    /** The version whose charging arms follow the hands' items (1.19.4). */
     public static final String EMPTY_HANDS_POSE = "1.19.4";
 
     private static final List<String> FILES = Arrays.asList("assets/minecraft/textures/entity/illager/vex.png",
             "assets/minecraft/textures/entity/illager/vex_charging.png");
     private static final ResourceLocation[] TEXTURES = {new ResourceLocation("textures/entity/illager/vex.png"),
             new ResourceLocation("textures/entity/illager/vex_charging.png")};
+    /** Vanilla's own layers on its vex renderer: 1.19.3's draws only the held items (its own layer). */
     private static final Set<String> VANILLA_LAYERS = new HashSet<String>(Arrays.asList(
             "net.minecraft.client.renderer.entity.layers.LayerCustomHead",
             "net.minecraft.client.renderer.entity.layers.LayerElytra",
@@ -58,6 +74,7 @@ public final class VexLook {
     @Nullable
     private static String foreign;
     private static volatile boolean withheld;
+    /** Whether Core's modern pack serves both vex textures, as of the last resource load. */
     private static volatile boolean served;
     private static boolean checked;
     private static int layerCount = -1;
@@ -65,6 +82,7 @@ public final class VexLook {
     private VexLook() {
     }
 
+    /** Client pre-init: the event, the texture hold and the resource-load check. */
     public static void preInit() {
         MinecraftForge.EVENT_BUS.register(new VexLook());
         TextureLayers.withhold(file -> withheld && FILES.contains(file));
@@ -74,6 +92,7 @@ public final class VexLook {
         }
     }
 
+    /** Load complete: every mod has put its renderers in the map. */
     public static void loadComplete() {
         modern = new ModernVexRender(Minecraft.getMinecraft().getRenderManager());
         refresh("at load complete");
@@ -85,6 +104,7 @@ public final class VexLook {
         onReload(Minecraft.getMinecraft().getResourceManager());
     }
 
+    /** @return true while vexes are drawn with 1.19.3's model: Core serves its textures and vanilla's renderer draws */
     public static boolean active() {
         return modern != null && served && foreign == null;
     }
@@ -127,13 +147,14 @@ public final class VexLook {
         withheld = why != null;
         if (why != null) {
             RetroFutureCheck.log(Level.INFO, "vex-look", "vex look: the vex " + why + " (" + when
-                    + "); RetroFutureCore leaves it 1.12.2's model and textures.");
+                    + "); Backport Core leaves it 1.12.2's model and textures.");
         }
         if (was != withheld) {
             reload();
         }
     }
 
+    /** Reads the vex textures again, if they were loaded already, so a hold or its end shows. */
     private static void reload() {
         Minecraft mc = Minecraft.getMinecraft();
         if (mc.getTextureManager() == null) {
@@ -159,6 +180,7 @@ public final class VexLook {
         onReload(mc.getResourceManager());
     }
 
+    /** @return why another mod draws the vex, or null when vanilla's renderer does (and the newer model may) */
     @Nullable
     private static String foreignReason(@Nullable Render<?> current) {
         if (current == null) {
@@ -229,6 +251,7 @@ public final class VexLook {
         }
     }
 
+    /** For the self-test: the textures held back from Core's packs right now. */
     public static Set<String> withheldFiles() {
         return withheld ? new HashSet<String>(FILES) : Collections.<String>emptySet();
     }

@@ -33,10 +33,54 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+/**
+ * What a stonecutter can turn each block into.
+ *
+ * <h2>Why these are derived rather than listed</h2>
+ * 1.14 ships ninety-five stonecutting recipes as data files, naming every block by hand. Copying that
+ * list would have produced a stonecutter that works on vanilla stone and nothing else - and in 1.12.2
+ * not even all of that, since roughly half of 1.14's stone variants (granite stairs, andesite walls,
+ * prismarine slabs) do not exist here to be cut into.
+ *
+ * <p>So the list is worked out from the crafting recipes the game already has. Any recipe that turns
+ * some number of one stone block into stairs, slabs, walls, or another whole block of the same family
+ * describes a shape a stonecutter should be able to cut. Reading those and inverting them produces
+ * 1.12.2's own stone variants, and every modded one alongside them, without this mod knowing which
+ * mods are installed - the same reasoning behind the composter's ore dictionary entries.
+ *
+ * <p>The practical difference: a pack with Chisel, Quark or Rustic gets its blocks in the stonecutter
+ * for free, and gets them right, because each mod has already declared what its own blocks are worth.
+ *
+ * <h2>Counts</h2>
+ * Follow 1.14: one stairs or wall per block, two slabs per block, and whole blocks at whatever ratio
+ * the crafting recipe used. That makes stairs strictly cheaper to cut than to craft - six blocks for
+ * four stairs becomes one for one - which is the entire point of the block in 1.14.
+ *
+ * <h2>What is refused, and why</h2>
+ * Derivation is only safe while it cannot make something out of less than it took. So:
+ *
+ * <ul>
+ *   <li>Inputs must be whole blocks of rock. A recipe taking slabs, stairs or walls is skipped, or
+ *       cutting two slabs into a chiseled block would become one slab into a chiseled block - half the
+ *       stone for the same result.
+ *   <li>Whole-block outputs must divide exactly and never exceed their input. Nine of something into
+ *       one of something else is a compression recipe, and reading it backwards would be a
+ *       nine-for-one duplicator.
+ *   <li>Slabs only double when the crafting recipe already did. A mod that trades one block for one
+ *       slab keeps that rate.
+ * </ul>
+ *
+ * <p>The handful of vanilla shapes this cannot reach - the chiseled variants, whose 1.12.2 recipes
+ * take slabs - are listed explicitly: 1.12.2's as configuration defaults, and the other backports'
+ * (with copper, which is metal) in {@link #VANILLA_CUTS}, at vanilla's own rates. Buttons and pressure
+ * plates craft one for one but are not cut, so they are skipped.
+ */
 public final class StonecutterRecipes {
 
+    /** Matches any metadata, for ore dictionary entries that did not name one. */
     private static final int ANY_META = OreDictionary.WILDCARD_VALUE;
 
+    /** A whole-block recipe producing more than this per input is treated as a mistake. */
     private static final int MAX_BLOCK_YIELD = 4;
 
     private static final Map<CutterKind, StonecutterRecipes> TABLES =
@@ -47,12 +91,14 @@ public final class StonecutterRecipes {
 
     private boolean built;
 
+    /** The scripts' change count ({@link CutterKind#tweaks()}) the table was built at. */
     private int tweaksBuiltAt;
 
     private StonecutterRecipes(CutterKind kind) {
         this.kind = kind;
     }
 
+    /** @return the table for one of the saws, built on first use. */
     public static synchronized StonecutterRecipes of(CutterKind kind) {
         StonecutterRecipes table = TABLES.get(kind);
 
@@ -64,6 +110,12 @@ public final class StonecutterRecipes {
         return table;
     }
 
+    /**
+     * Throws the table away so it is rebuilt on next use.
+     *
+     * <p>Called when a world starts, because the recipe registry a client sees is the server's, sent
+     * during login - a table built against the previous server's recipes would be wrong.
+     */
     public static synchronized void invalidate() {
         for (StonecutterRecipes table : TABLES.values()) {
             table.forget();
@@ -77,6 +129,13 @@ public final class StonecutterRecipes {
         }
     }
 
+    /**
+     * @return everything the given stack can be cut into, in a fixed order
+     *
+     * <p>Order matters more than it looks: the screen sends back which entry was clicked as an index,
+     * so the client and the server have to agree on what is at each position. Sorting by registry name
+     * guarantees that even if the two walked the recipe registry differently.
+     */
     public List<ItemStack> resultsFor(ItemStack input) {
         if (input.isEmpty()) {
             return Collections.emptyList();
@@ -95,6 +154,7 @@ public final class StonecutterRecipes {
         }
     }
 
+    /** @return every cut as {input, output}, for JEI; an input listed for any metadata comes out as metadata 0 */
     public List<ItemStack[]> all() {
         build();
 
@@ -152,6 +212,9 @@ public final class StonecutterRecipes {
                     addVanillaCuts(gathered);
                 }
             }
+            if (this.kind == CutterKind.WOOD && ModConfig.workstations.fletchingWoodCuts) {
+                addFixed(gathered, WoodCuts.cuts());
+            }
 
             addConfigured(gathered);
             removeBlocked(gathered);
@@ -174,6 +237,13 @@ public final class StonecutterRecipes {
         }
     }
 
+    /**
+     * Reads every crafting recipe and keeps the ones that describe cutting a stone block to shape.
+     *
+     * <p>A recipe qualifies when every one of its ingredient slots accepts the same item - which is
+     * what "made entirely out of one block" looks like once a recipe is reduced to its ingredients,
+     * whether it was written as a shape or a shapeless pile.
+     */
     private void deriveFromCrafting(Map<Long, Set<StackKey>> out) {
         int recipes = 0;
 
@@ -195,6 +265,19 @@ public final class StonecutterRecipes {
                 this.kind.name().toLowerCase(java.util.Locale.ROOT), recipes);
     }
 
+    /**
+     * Lets a block be cut straight into whatever its one-for-one cuts can be cut into.
+     *
+     * <p>1.14's stonecutter takes stone to stone brick slabs and andesite to polished andesite
+     * stairs in one step, although no crafting recipe does: crafting goes stone, stone bricks, slab.
+     * Reading the recipes alone only finds the second half of that, so this joins the two halves.
+     *
+     * <p>Only through one-for-one cuts, but as deep as they go: 1.16's blackstone cuts straight to
+     * polished blackstone brick slabs, two one-for-one crafts away. A block that cuts into one of
+     * something passes on exactly what that something is worth, so nothing comes out of thin air;
+     * a cut that yields more than one is left unchained, so a saw that splits a block into four
+     * cannot also be read as splitting it into four slabs' worth of pieces each.
+     */
     private static void chainOneForOne(Map<Long, Set<StackKey>> out) {
         Map<Long, Set<StackKey>> direct = new HashMap<Long, Set<StackKey>>();
         for (Map.Entry<Long, Set<StackKey>> entry : out.entrySet()) {
@@ -234,10 +317,16 @@ public final class StonecutterRecipes {
         }
     }
 
+    /** The mods whose blocks {@link #VANILLA_CUTS} names with {@code *}, in the order they are looked for. */
     private static final String[] FAMILY = {"minecraft", RetroFutureVillageAndPillage.MOD_ID, "retrofuturenetherupdate",
             "retrofuturelushcave", "retrofuturetrickytrials", "retrofuturetrailsandtales", "retrofuturethewildupdate",
             "retrofuturegamedrops", "retrofuturebuzzybees", "retrofutureupdateaquatic"};
 
+    /**
+     * Vanilla's stonecutting recipes that reading crafting recipes cannot reach, for the blocks the
+     * backports add (named by vanilla's paths, which they keep). Chiseled blocks craft from slabs, and
+     * copper is metal, not rock. {@code *} is whichever backport has the block.
+     */
     private static final List<String> VANILLA_CUTS = vanillaCuts();
 
     private static List<String> vanillaCuts() {
@@ -276,7 +365,13 @@ public final class StonecutterRecipes {
         return Collections.unmodifiableList(cuts);
     }
 
+    /**
+     * Adds {@link #VANILLA_CUTS} for whichever of their blocks are installed. Each replaces any other
+     * count of the same result worked out from crafting (four copper blocks craft four grates, but
+     * vanilla cuts four grates from one).
+     */
     private static void addVanillaCuts(Map<Long, Set<StackKey>> out) {
+        List<ItemStack[]> cuts = new ArrayList<ItemStack[]>();
         for (String entry : VANILLA_CUTS) {
             String[] parts = entry.split("=", 2);
             String named = resolve(parts[1]);
@@ -285,21 +380,35 @@ public final class StonecutterRecipes {
                 continue;
             }
             for (ItemStack input : resolveAll(parts[0])) {
-                Set<StackKey> results = out.get(key(input.getItem(), input.getMetadata()));
-                if (results != null) {
-                    java.util.Iterator<StackKey> it = results.iterator();
-                    while (it.hasNext()) {
-                        StackKey old = it.next();
-                        if (old.item == output.getItem() && old.meta == output.getMetadata()) {
-                            it.remove();
-                        }
+                cuts.add(new ItemStack[] {input, output});
+            }
+        }
+        addFixed(out, cuts);
+    }
+
+    /**
+     * Adds fixed {input, output} cuts. Each replaces any other count of the same result worked out from crafting,
+     * so the listed count is the one the saw offers.
+     */
+    private static void addFixed(Map<Long, Set<StackKey>> out, List<ItemStack[]> cuts) {
+        for (ItemStack[] cut : cuts) {
+            ItemStack input = cut[0];
+            ItemStack output = cut[1];
+            Set<StackKey> results = out.get(key(input.getItem(), input.getMetadata()));
+            if (results != null) {
+                java.util.Iterator<StackKey> it = results.iterator();
+                while (it.hasNext()) {
+                    StackKey old = it.next();
+                    if (old.item == output.getItem() && old.meta == output.getMetadata()) {
+                        it.remove();
                     }
                 }
-                add(out, input, output);
             }
+            add(out, input, output);
         }
     }
 
+    /** @return the spec with a {@code *} namespace swapped for the first mod that has the item */
     private static String resolve(String spec) {
         if (!spec.startsWith("*:")) {
             return spec;
@@ -315,6 +424,7 @@ public final class StonecutterRecipes {
         return "";
     }
 
+    /** @return every installed item the input spec names: with {@code *}, each mod's that has it */
     private static List<ItemStack> resolveAll(String spec) {
         List<ItemStack> stacks = new ArrayList<ItemStack>();
         if (!spec.startsWith("*:")) {
@@ -332,10 +442,12 @@ public final class StonecutterRecipes {
         return stacks;
     }
 
+    /** @return the cuts added for vanilla's sake, unresolved; for the self-test */
     public static List<String> vanillaCutSpecs() {
         return VANILLA_CUTS;
     }
 
+    /** @return true if this recipe contributed anything. */
     private boolean readRecipe(IRecipe recipe, Map<Long, Set<StackKey>> out) {
         ItemStack result = recipe.getRecipeOutput();
         if (result.isEmpty() || result.getCount() <= 0) {
@@ -402,6 +514,12 @@ public final class StonecutterRecipes {
         return true;
     }
 
+    /**
+     * @return how many of the product one input block cuts into, or 0 if this is not a shape recipe
+     *
+     * @param made how many the crafting recipe produced
+     * @param from how many blocks it consumed
+     */
     private static int yieldFor(Block product, int made, int from) {
         if (product instanceof BlockSlab) {
             // A double slab is a whole block wearing a slab's class, and is not what anyone means by
@@ -425,6 +543,7 @@ public final class StonecutterRecipes {
         return yield <= MAX_BLOCK_YIELD ? yield : 0;
     }
 
+    /** @return true if this is a whole block of rock, and so something a saw could work on. */
     private boolean isCuttable(ItemStack stack) {
         if (stack.isEmpty()) {
             return false;
@@ -449,6 +568,14 @@ public final class StonecutterRecipes {
         return a.getItem() == b.getItem() && a.getMetadata() == b.getMetadata();
     }
 
+    /**
+     * The extras from configuration, which is also where the shapes derivation cannot see live.
+     *
+     * <p>1.12.2 makes each chiseled block out of slabs, so the rule that inputs must be whole blocks -
+     * the rule that stops the stonecutter halving the cost of everything made from slabs - excludes
+     * them. They ship as configuration defaults rather than as code, since a pack that changes those
+     * recipes should be able to change these to match.
+     */
     private void addConfigured(Map<Long, Set<StackKey>> out) {
         for (String entry : this.kind.extras()) {
             String[] parts = entry.split("=", 2);
@@ -477,6 +604,10 @@ public final class StonecutterRecipes {
         }
     }
 
+    /**
+     * Scripts' changes ({@code mods.retrofuture.Stonecutter} and {@code mods.retrofuture.Fletching}, kept by Backport
+     * Core): removes take cuts out of the derived and configured ones, then the added cuts go in.
+     */
     private void applyTweaks(Map<Long, Set<StackKey>> out) {
         TweakList<TweakRecipe> tweaks = this.kind.tweaks();
         if (tweaks.isEmpty()) {
@@ -507,6 +638,7 @@ public final class StonecutterRecipes {
         }
     }
 
+    /** {@code /backporttweaks stonecutter <item>} (or {@code fletching}): what the item cuts into. */
     public static List<String> probe(CutterKind kind, String[] args) {
         List<String> out = new ArrayList<String>();
         if (args.length == 0) {
@@ -520,6 +652,7 @@ public final class StonecutterRecipes {
         return out;
     }
 
+    /** Parses {@code modid:name[:meta]} with an optional trailing {@code *count}. */
     private static ItemStack parseWithCount(String spec) {
         int star = spec.indexOf('*');
         if (star < 0) {
@@ -583,6 +716,12 @@ public final class StonecutterRecipes {
         return ((long) Item.getIdFromItem(item) << 32) | (meta & 0xFFFFFFFFL);
     }
 
+    /**
+     * A result, reduced to the three things that make it distinct.
+     *
+     * <p>{@link ItemStack} has no equality or hashing of its own, so it cannot be put in a set - and a
+     * set is what is wanted here, since several crafting recipes often describe the same cut.
+     */
     private static final class StackKey {
 
         static final Comparator<StackKey> BY_NAME = new Comparator<StackKey>() {

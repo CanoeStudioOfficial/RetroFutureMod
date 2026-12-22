@@ -26,13 +26,29 @@ import java.util.List;
 import java.util.Map;
 import java.util.WeakHashMap;
 
+/**
+ * 1.12.2's own question and message screens as the newest installed version lays them out ({@link VanillaRevisions}):
+ * the screen object stays 1.12.2's (its callback, ids and button delay are untouched, so every mod's {@code GuiYesNo}
+ * works as before); Core moves its buttons on {@code InitGuiEvent.Post} and draws its text in place of its
+ * {@code drawScreen}. Only these exact classes, never a subclass, which draws its own.
+ * <ul>
+ *   <li>{@code GuiYesNo}: {@link VanillaRevisions.ConfirmLayout}, 1.17's, 1.19.1's or 1.21.6's.</li>
+ *   <li>{@code GuiScreenWorking}: 1.14's second line only once there is a stage and progress.</li>
+ *   <li>{@code GuiDisconnected}: 1.20's and 1.21's centered column, the reason white.</li>
+ *   <li>{@code GuiMemoryErrorScreen}: 1.20.5's header, framed message and footer, worded by the backport's
+ *       {@code outOfMemory.title} and {@code outOfMemory.message} (1.12.2's English when none has them).</li>
+ * </ul>
+ * "Saving world" ({@link VanillaRevisions.MessageScreen}) is drawn by the loading screen, {@link WorldLoadingScreen}.
+ */
 @SideOnly(Side.CLIENT)
 public final class MessageScreens {
 
     static final int LINE = 9;
 
+    /** What Core laid out for a screen at its last init: the message lines. */
     private static final Map<GuiScreen, List<String>> LINES = Collections.synchronizedMap(new WeakHashMap<GuiScreen, List<String>>());
 
+    /** Frames Core drew, by screen, for the client self-test. */
     public static volatile int confirmFrames;
     public static volatile int disconnectedFrames;
     public static volatile int memoryFrames;
@@ -81,6 +97,10 @@ public final class MessageScreens {
         }
     }
 
+    /**
+     * Where a question's pieces go: {@code {titleX, titleY, messageCenterX, messageY, yesX, noX, buttonsY}}. The title
+     * x is its left edge for {@code COLUMN_1_21_6} (a {@code StringWidget}), its center otherwise.
+     */
     public static int[] confirmPositions(VanillaRevisions.ConfirmLayout layout, FontRenderer font, int width, int height,
                                          String title, List<String> lines) {
         int messageHeight = lines.size() * LINE;
@@ -136,6 +156,7 @@ public final class MessageScreens {
         }
     }
 
+    /** {@code {titleY, messageY, buttonY, buttonWidth}} of the disconnected screen. */
     public static int[] disconnectedPositions(VanillaRevisions.DisconnectedLayout layout, int width, int height, int lines) {
         int messageHeight = lines * LINE;
         boolean linear = layout == VanillaRevisions.DisconnectedLayout.LINEAR_1_21;
@@ -272,6 +293,10 @@ public final class MessageScreens {
 
     // ---- "Saving world" and the box both message screens draw
 
+    /**
+     * One {@code GenericMessageScreen} frame's text: {@link VanillaRevisions.MessageScreen#DIRT_1_13} centered at 70
+     * (the caller draws the dirt), the boxes centered on the screen. The background is the caller's.
+     */
     public static void drawMessage(FontRenderer font, String text, int width, int height, VanillaRevisions.MessageScreen revision) {
         int w = font.getStringWidth(text);
         switch (revision) {
@@ -299,6 +324,10 @@ public final class MessageScreens {
         }
     }
 
+    /**
+     * {@code FocusableTextWidget}'s always-framed box: black from one pixel in on the left, then a 1-pixel
+     * {@code 0xA0A0A0} frame ({@code GuiGraphics.renderOutline}) over the whole rectangle.
+     */
     static void box(int x, int y, int w, int h) {
         Gui.drawRect(x + 1, y, x + w, y + h, 0xFF000000);
         int c = 0xFFA0A0A0;
@@ -310,6 +339,7 @@ public final class MessageScreens {
 
     // ---- helpers
 
+    /** The text a {@code MultiLineTextWidget} shows: no line at all for an empty message (1.12.2 wraps "" to one). */
     static List<String> wrap(FontRenderer font, String text, int width) {
         if (text == null || text.isEmpty()) {
             return new ArrayList<String>();
@@ -322,6 +352,7 @@ public final class MessageScreens {
         return t == null ? "" : t;
     }
 
+    /** 26.3's English when no backport words it (1.12.2 draws its English lines without a key). */
     static String memoryMessage() {
         if (I18n.hasKey("outOfMemory.message")) {
             return I18n.format("outOfMemory.message");
@@ -332,6 +363,7 @@ public final class MessageScreens {
                 + "worked.\n\nPlease restart the game if you see this message again.";
     }
 
+    /** Where a layout child of {@code size} starts in {@code space}: {@code (int) lerp(0.5, 0, space - size)}. */
     static int align(int space, int size) {
         return (int) ((space - size) * 0.5F);
     }
@@ -356,6 +388,7 @@ public final class MessageScreens {
         }
     }
 
+    /** {@code GuiScreen.drawScreen}'s part: the buttons and labels. */
     private static void drawWidgets(GuiScreen gui, int mouseX, int mouseY, float partialTicks) {
         List<GuiButton> buttons = ObfuscationReflectionHelper.getPrivateValue(GuiScreen.class, gui, "field_146292_n");
         for (GuiButton b : buttons) {
@@ -367,6 +400,7 @@ public final class MessageScreens {
         }
     }
 
+    /** For the client self-test: the lines Core laid out for a screen, or null when it left the screen alone. */
     public static List<String> lines(GuiScreen gui) {
         return LINES.get(gui);
     }

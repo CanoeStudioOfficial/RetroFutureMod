@@ -14,6 +14,14 @@ import net.minecraft.util.text.TextFormatting;
 
 import java.util.List;
 
+/**
+ * The sign renderer: vanilla's, and for a sign whose text glows a second pass over the text at full
+ * brightness with current Java's outline (the text once more at each of the eight pixels around it, in the
+ * outline color, then the text itself on top).
+ *
+ * <p>1.12 signs have black text only, and current Java outlines glowing black text in pale yellow
+ * ({@code 0xF0EBCC}) and leaves the letters black.
+ */
 public class RenderGlowingSign extends TileEntitySignRenderer {
 
     private static final int OUTLINE = 0xF0EBCC;

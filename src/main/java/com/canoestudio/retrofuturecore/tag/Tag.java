@@ -13,6 +13,14 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+/**
+ * A tag of one registry, as {@link Tags} hands it out: the same object for the same id for the whole game, so it can
+ * be kept in a field. Its contents are worked out on first use and again after every reload; a lookup is one or two
+ * hash lookups.
+ *
+ * @param <T> the registry's type (Block, Item, EntityEntry, Fluid, Biome)
+ * @since 1.6.0
+ */
 public abstract class Tag<T> {
 
     private final TagRegistry registry;
@@ -24,14 +32,21 @@ public abstract class Tag<T> {
         this.id = id;
     }
 
+    /** What one load of a tag holds. */
     protected static final class Contents<T> {
+        /** Members with every metadata. */
         final Set<T> whole = Collections.newSetFromMap(new IdentityHashMap<T, Boolean>());
+        /** Members with some metadata only. */
         final Map<T, BitSet> metas = new IdentityHashMap<T, BitSet>();
         final Set<T> values = new LinkedHashSet<T>();
+        /** Some file, code or the Ore Dictionary bridge has it. */
         boolean defined;
+        /** A required entry is missing: the tag keeps the entries this game has. */
         boolean failed;
+        /** An entity type tag has {@code minecraft:player}, which 1.12.2 has no type for. */
         boolean players;
         final List<String> missing = new ArrayList<String>();
+        /** The {@link Tags#generation()} it was read at. */
         int generation = -1;
 
         void addWhole(T value) {
@@ -73,6 +88,7 @@ public abstract class Tag<T> {
         }
     }
 
+    /** @return {@code namespace:path} */
     public final ResourceLocation id() {
         return this.id;
     }
@@ -81,10 +97,12 @@ public abstract class Tag<T> {
         return this.registry;
     }
 
+    /** @return true if the value is in the tag with any metadata (every value of a registry without metadata) */
     public boolean contains(T value) {
         return value != null && contents().values.contains(value);
     }
 
+    /** @return true if the value with this metadata is in the tag */
     public boolean contains(T value, int meta) {
         if (value == null) {
             return false;
@@ -97,14 +115,17 @@ public abstract class Tag<T> {
         return bits != null && meta >= 0 && bits.get(meta);
     }
 
+    /** @return true if the value is in the tag with every metadata */
     public boolean containsAll(T value) {
         return value != null && contents().whole.contains(value);
     }
 
+    /** @return the tag's values (with any metadata), in file order; unmodifiable */
     public Set<T> values() {
         return Collections.unmodifiableSet(contents().values);
     }
 
+    /** @return the metadata a value is in the tag with: null for every metadata, empty if not in the tag */
     public BitSet metadata(T value) {
         Contents<T> c = contents();
         if (c.whole.contains(value)) {
@@ -118,14 +139,21 @@ public abstract class Tag<T> {
         return contents().values.isEmpty();
     }
 
+    /** @return true if some tag file, code or the Ore Dictionary bridge has this tag */
     public boolean exists() {
         return contents().defined;
     }
 
+    /**
+     * @return true if a required entry is missing (an id 1.12.2 and the installed mods lack, or a tag no one has). The
+     * tag keeps the entries that are there: today's game would leave it empty, but a tag written for a newer game
+     * mostly names blocks 1.12.2 does not have.
+     */
     public boolean failed() {
         return contents().failed;
     }
 
+    /** @return the required entries that were missing at the last load */
     public List<String> missing() {
         return Collections.unmodifiableList(contents().missing);
     }
@@ -140,6 +168,7 @@ public abstract class Tag<T> {
         }
     }
 
+    /** Under {@link Tags#LOCK}. */
     final Contents<T> contents(Set<String> visiting) {
         int gen = Tags.generation();
         Contents<T> c = this.contents;
@@ -164,6 +193,7 @@ public abstract class Tag<T> {
         return c;
     }
 
+    /** Reads the files and resolves every entry. */
     protected Contents<T> build(Set<String> visiting) {
         Contents<T> out = new Contents<T>();
         List<TagEntry> base = Tags.base(this.registry, this.id.toString());
@@ -200,6 +230,11 @@ public abstract class Tag<T> {
         return out;
     }
 
+    /**
+     * Adds one entry (not a tag reference).
+     *
+     * @return false if this game lacks it
+     */
     protected abstract boolean add(TagEntry entry, Contents<T> out);
 
     @Override

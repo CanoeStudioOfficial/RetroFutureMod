@@ -19,6 +19,28 @@ import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
+/**
+ * Vanilla's textures as the newest installed backport's version has them (1.14's Texture Update, 1.17's ores and
+ * so on), and the option to keep 1.12.2's.
+ *
+ * <p>Two packs ship inside the jar; exactly one is active:
+ * <ul>
+ * <li><b>modern</b> ({@link LayeredPack}) - one layer per release line that changed vanilla's textures, saved
+ * under 1.12.2's file names ({@link TextureLayers}): 1.14.4's textures (plus 1.15's enchantment glint) always,
+ * and each later line's changes up to the newest installed backport's version ({@code Presentation.newest()}).
+ * It goes straight above vanilla, so every other mod's deliberate override of a vanilla texture, and every
+ * resource pack the player picks, still wins over it.</li>
+ * <li><b>classic</b> ({@link BuiltInPack}) - 1.12.2's look for the few of the backports' own textures that are 1.14 copies of
+ * something 1.12.2 already had (the three cat skins an ocelot could be tamed into). It goes straight
+ * above the highest of the mods whose textures it covers.</li>
+ * </ul>
+ *
+ * <h2>Why at construction</h2>
+ * FML loads every resource pack once, after mods are constructed and before pre-init, and the texture
+ * atlas is first stitched from that load. A pack added in pre-init would sit unused until the player
+ * reloaded resources. So {@link #install()} runs from the construction event, which is after FML has
+ * listed the mods' own packs and before that load.
+ */
 @SideOnly(Side.CLIENT)
 public final class ModernTextures {
 
@@ -45,6 +67,11 @@ public final class ModernTextures {
                 active ? "modern textures" : "1.12.2 textures", TextureLayers.all().size(), classic.size());
     }
 
+    /**
+     * From Core's load-complete event: the backports registered their versions in pre-init, after the game's first
+     * resource load. The texture atlas was stitched after that and already has every layer that applies; any other
+     * texture the game read before then, and a later layer now serves, is read again.
+     */
     public static void afterLoading(Minecraft mc) {
         if (modern == null) {
             return;
@@ -82,6 +109,7 @@ public final class ModernTextures {
         }
     }
 
+    /** For the self-tests: the layers the modern pack serves from now, oldest first. */
     public static java.util.List<TextureLayers.Layer> activeLayers() {
         return modern == null ? java.util.Collections.<TextureLayers.Layer>emptyList() : modern.active();
     }
@@ -118,6 +146,7 @@ public final class ModernTextures {
         }
     }
 
+    /** Switches packs when the option is changed from the in-game config screen. */
     public static final class Listener {
 
         // Post, not On: the config's own handler copies the screen's values into the fields on the
@@ -134,14 +163,20 @@ public final class ModernTextures {
         }
     }
 
+    /**
+     * @return true while the modern pack is in place, so its 1.14 layer serves (whatever the newest version): for a
+     *         model drawn only with those textures (horse.client.HorseLook). Since Core 1.6.0.
+     */
     public static boolean isActive() {
         return modern != null && active;
     }
 
+    /** @return whether the modern textures should be served: Core's switch, and the newer look on */
     static boolean wanted() {
         return CoreConfig.textures.modernTextures && CoreConfig.lookAndFeel.newerLook;
     }
 
+    /** Puts the right pack in place now (the Look &amp; Feel page's master switch changed). */
     public static void sync() {
         if (modern != null && wanted() != active) {
             active = wanted();

@@ -16,8 +16,21 @@ import net.minecraftforge.event.terraingen.InitMapGenEvent;
 import net.minecraftforge.fml.common.eventhandler.EventPriority;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 
+/**
+ * 1.17's buried strongholds in the Default world type (21w07a, MC-216191): "Strongholds are no longer exposed in
+ * oceans. Instead, they get covered by the seabed." 1.17 did it with the noise (a stronghold piece's {@code
+ * NoiseEffect.BURY} raises the density around its box, so the ground closes over it); Caves & Cliffs worlds do the
+ * same ({@code terrain.core.Beardifier}).
+ *
+ * <p>1.12.2's Default generator has no density to raise, so here the water of the terrain around each stronghold piece
+ * (its box and one block beyond, the faces 1.12.2's {@code isLiquidInStructureBoundingBox} reads) is made stone when
+ * the chunk's terrain is made, after the caves, before anything is built. 1.12.2 then builds the pieces it skipped for
+ * touching water, so the stronghold is whole, sealed in a mound of stone on the sea floor. Air (caves) is left alone,
+ * as 1.17 carves its caves after the noise. Only new chunks; with the setting off the generator is 1.12.2's.
+ */
 public final class StrongholdBurial {
 
+    /** Blocks beyond a piece's box that are buried with it. */
     public static final int MARGIN = 1;
 
     private StrongholdBurial() {
@@ -35,6 +48,7 @@ public final class StrongholdBurial {
         }
     }
 
+    /** 1.12.2's stronghold generator, which buries its pieces in each new chunk's terrain. */
     public static final class Generator extends MapGenStronghold {
         @Override
         public void generate(World world, int chunkX, int chunkZ, ChunkPrimer primer) {
@@ -49,6 +63,7 @@ public final class StrongholdBurial {
         }
     }
 
+    /** Makes the water of one chunk's terrain within {@value #MARGIN} of the start's pieces stone. */
     public static int bury(StructureStart start, int chunkX, int chunkZ, ChunkPrimer primer) {
         int x0 = chunkX << 4;
         int z0 = chunkZ << 4;

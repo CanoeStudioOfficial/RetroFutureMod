@@ -32,6 +32,11 @@ import net.minecraft.util.Rotation;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
+/**
+ * One of RLCraft Dregora's OTG BO3 objects (its trees, plants, city loot and wear, encounters), spawned as OTG's
+ * {@code BO3.spawnAsTree} does: rotation, SpawnHeight, BlockCheck / BlockCheckNot / LightCheck, the source-block rule,
+ * blocks only inside the area being populated, tile data and entities. No extrusion and no BO3 branches.
+ */
 final class Bo3 {
     final String path;
     int frequency = 1;
@@ -302,6 +307,7 @@ final class Bo3 {
         return new int[] {x, z};
     }
 
+    /** OTG's spawnAsTree, for the chunk whose population area starts at block x0, z0 (chunk x * 16 + 8). */
     boolean spawnAsTree(World world, Random random, int x, int z, int x0, int z0) {
         int rot = this.rotateRandomly ? random.nextInt(4) : 0;
         int baseY = 0;
@@ -408,6 +414,7 @@ final class Bo3 {
         return true;
     }
 
+    /** OTG's CustomObject resource: Frequency tries at Rarity, each as a tree in the chunk. */
     void process(World world, Random random, int x0, int z0) {
         for (int i = 0; i < this.frequency; i++) {
             if (this.rarity > random.nextDouble() * 100.0D) {
@@ -458,6 +465,7 @@ final class Bo3 {
 
     // ---- block lists as OTG reads them
 
+    /** A set of materials: names with or without metadata, and OTG's Solid / NonSolid / All. */
     static final class Matcher {
         static final Matcher ALL = new Matcher();
         boolean all;

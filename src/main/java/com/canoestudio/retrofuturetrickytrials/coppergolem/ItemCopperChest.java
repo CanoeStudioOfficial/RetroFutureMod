@@ -13,6 +13,10 @@ import net.minecraft.util.EnumFacing;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
+/**
+ * A copper chest's item. Placed beside a single copper chest of another stage, both halves become the least oxidized
+ * of the two (unwaxed when only one was waxed), as 1.21's {@code CopperChestBlock.getStateForPlacement} does.
+ */
 public class ItemCopperChest extends ItemBlock {
 
     public ItemCopperChest(BlockCopperChest block) {

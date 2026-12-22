@@ -10,6 +10,7 @@ import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.EnumHandSide;
 
+/** 26.3's {@code ItemInHandLayer} for babies: items at the hand with the baby offset (0, 1, -4.5)/16. */
 public final class BabyHeldItemLayer implements LayerRenderer<EntityLivingBase> {
 
     private final BabyHumanoidModel model;

@@ -13,12 +13,27 @@ import javax.annotation.Nullable;
 
 import java.util.Random;
 
+/**
+ * A village building put there to hold a workstation.
+ *
+ * <h2>Why the choice is recorded rather than re-rolled</h2>
+ * A village's layout is decided in one pass and written to disk; the buildings themselves are only
+ * constructed as the chunks under them generate, which can be a different session entirely. So the
+ * workstation is chosen when the piece is laid out and stored in the piece's own NBT, exactly as
+ * vanilla stores whether a small house got a roof terrace.
+ *
+ * <p>It is recorded by registry name, not by index into the pool. An index would quietly come to
+ * mean a different block the moment a pack edited its workstation mapping, and the building would be
+ * rebuilt wrong. A name that no longer resolves simply leaves the building empty, which is the right
+ * failure: a house with a missing workstation, rather than the wrong one.
+ */
 public abstract class VillageWorkstationPiece extends StructureVillagePieces.Village {
 
     private static final String WORKSTATION = "Workstation";
 
     private String workstation = "";
 
+    /** Required by {@code MapGenStructureIO}, which instantiates pieces reflectively when loading. */
     public VillageWorkstationPiece() {
     }
 
@@ -43,11 +58,19 @@ public abstract class VillageWorkstationPiece extends StructureVillagePieces.Vil
         this.workstation = tag.getString(WORKSTATION);
     }
 
+    /** @return the block this building was laid out to hold, or null if it is not installed. */
     @Nullable
     protected Block workstation() {
         return WorkstationPool.byName(this.workstation);
     }
 
+    /**
+     * Puts the workstation down, facing the given way in the building's own coordinates.
+     *
+     * <p>The piece's rotation is applied to the block state by {@code setBlockState}, so a
+     * workstation laid out facing the door faces the door whichever way the building ended up
+     * turned - which is why these are written as if every building faced north.
+     */
     protected boolean placeWorkstation(World world, StructureBoundingBox box, int x, int y, int z,
                                        EnumFacing facing) {
         Block block = workstation();

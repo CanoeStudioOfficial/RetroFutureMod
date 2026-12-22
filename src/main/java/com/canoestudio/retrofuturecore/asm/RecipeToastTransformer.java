@@ -13,6 +13,19 @@ import org.objectweb.asm.tree.VarInsnNode;
 
 import java.util.List;
 
+/**
+ * Patch P66 (docs/PATCHES.md): 1.13's recipe icon on the "New Recipes Unlocked!" toast. {@code RecipeToast.draw}
+ * calls {@code PresentationHooks.recipeToastIcon(GuiToast)} right before it draws the recipe's output, so the crafting
+ * table is drawn small in the corner behind it, as 1.13 draws a crafting recipe's toast. The call takes the toast GUI
+ * from local 1 and leaves the stack as it was. A class whose shape differs is left as it is, with one line in the log.
+ *
+ * <p>Patch P94: 1.13's one toast for every recipe. {@code RecipeToast.addOrUpdate(GuiToast, IRecipe)}, which the
+ * recipe book packet calls for each crafting recipe unlocked, becomes {@code PresentationHooks.recipeUnlocked(toasts,
+ * recipe)}: the recipe joins Core's {@code RecipeUnlockToast} with the crafting table as its block, the toast the
+ * smelting books' recipes join, so a crafting and a cooking recipe unlocked together show one toast, not two stacked.
+ * Only 1.12.2's body (one {@code getToast}, one {@code new RecipeToast}, one {@code addRecipeOutput}) is replaced;
+ * anything else is left as it is, with one line in the log, and vanilla's toast keeps P66's icon.
+ */
 public final class RecipeToastTransformer implements IClassTransformer {
 
     static final String PATCH = "P66";

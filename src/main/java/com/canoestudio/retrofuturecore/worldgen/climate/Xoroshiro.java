@@ -4,6 +4,7 @@ import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 
+/** 1.18's Xoroshiro128++ random source and its positional factory, bit for bit (Caves &amp; Cliffs' terrain core has the same). */
 final class Xoroshiro {
     private static final long GOLDEN_RATIO_64 = -7046029254386353131L;
     private static final long SILVER_RATIO_64 = 7640891576956012809L;
@@ -79,6 +80,7 @@ final class Xoroshiro {
         return new Positional(nextLong(), nextLong());
     }
 
+    /** Mth.getSeed. */
     public static long positionSeed(int x, int y, int z) {
         long i = (long) (x * 3129871) ^ (long) z * 116129781L ^ (long) y;
         i = i * i * 42317861L + i * 11L;

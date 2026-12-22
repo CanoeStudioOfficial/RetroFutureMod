@@ -14,11 +14,19 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
+/**
+ * Working out what a village looks like, for something to draw.
+ *
+ * <p>Reads the same bed index the villagers themselves read, so what gets drawn is what they can
+ * actually see rather than a second opinion assembled for the picture. A debug view that disagrees
+ * with the thing it is debugging is worse than none.
+ */
 public final class VillageOutline {
 
     private VillageOutline() {
     }
 
+    /** @return every bed the index knows about within range of a point. */
     public static List<BlockPos> bedsAround(World world, BlockPos centre, int radius) {
         List<BlockPos> beds = new ArrayList<BlockPos>();
 
@@ -42,6 +50,12 @@ public final class VillageOutline {
         return beds;
     }
 
+    /**
+     * @return every bed position a villager has claimed within range
+     *
+     * <p>Read off the villagers rather than from any register of claims, because the villagers are
+     * the register - see {@link HomeSite}.
+     */
     public static Set<BlockPos> claimedAround(World world, BlockPos centre, int radius) {
         AxisAlignedBB box = new AxisAlignedBB(centre).grow(radius);
         Set<BlockPos> claimed = new HashSet<BlockPos>();
@@ -56,6 +70,13 @@ public final class VillageOutline {
         return claimed;
     }
 
+    /**
+     * @return a box just containing every one of these beds, or null if there are none
+     *
+     * <p>Drawn around the beds rather than around 1.12.2's village radius on purpose. The village
+     * radius is a circle grown from doors and says nothing about where anybody sleeps; the extent of
+     * the beds is the shape that actually decides how far this village can grow.
+     */
     @Nullable
     public static AxisAlignedBB boxOf(List<BlockPos> beds) {
         if (beds.isEmpty()) {

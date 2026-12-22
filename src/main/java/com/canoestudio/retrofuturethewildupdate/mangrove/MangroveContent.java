@@ -48,6 +48,17 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
+/**
+ * The mangrove wood set: logs, wood, stripped forms, planks, stairs, slab, fence, fence gate, door,
+ * trapdoor, button, pressure plate, sign, leaves, propagule (and its potted form), roots and muddy roots.
+ *
+ * <h2>Numbers</h2>
+ * 1.19.2's {@code Blocks}, {@code FireBlock}, furnace fuel table, composter table and loot tables: see
+ * each block's class and {@code docs/streams/mangrove.md}.
+ *
+ * <h2>Switched off</h2>
+ * With {@code mangrove.enabled} off nothing is registered and every lookup here returns null.
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureWildUpdate.MOD_ID)
 public final class MangroveContent {
 
@@ -63,6 +74,7 @@ public final class MangroveContent {
     public static final SoundEvent MUDDY_FALL = sound("block.muddy_mangrove_roots.fall");
     public static final SoundEvent AXE_STRIP = sound("item.axe.strip");
 
+    /** 1.19's {@code SoundType.MANGROVE_ROOTS} and {@code MUDDY_MANGROVE_ROOTS}: volume 1, pitch 1. */
     public static final SoundType ROOTS_SOUND = new SoundType(1.0F, 1.0F, ROOTS_BREAK, ROOTS_STEP, ROOTS_PLACE, ROOTS_HIT, ROOTS_FALL);
     public static final SoundType MUDDY_SOUND = new SoundType(1.0F, 1.0F, MUDDY_BREAK, MUDDY_STEP, MUDDY_PLACE, MUDDY_HIT, MUDDY_FALL);
 
@@ -91,6 +103,7 @@ public final class MangroveContent {
     private static Item doorItem;
     private static Item signItem;
 
+    /** Blocks with an ordinary item, in creative-tab order. */
     private static final List<Block> WITH_ITEMS = new ArrayList<Block>();
 
     private MangroveContent() {
@@ -113,6 +126,7 @@ public final class MangroveContent {
         return log == null ? null : log.getDefaultState();
     }
 
+    /** Leaves as a tree places them: decaying, not yet checked. */
     @Nullable
     public static IBlockState leavesForTree() {
         return leaves == null ? null : leaves.getDefaultState().withProperty(BlockLeaves.DECAYABLE, true)
@@ -269,6 +283,7 @@ public final class MangroveContent {
                 MUDDY_BREAK, MUDDY_STEP, MUDDY_PLACE, MUDDY_HIT, MUDDY_FALL, AXE_STRIP);
     }
 
+    /** Called from the mod's init: the wandering trader's propagule (5 emeralds, 8 uses), through Core. */
     public static void init() {
         if (!enabled()) {
             return;
@@ -338,6 +353,10 @@ public final class MangroveContent {
 
     // --- fuel ---------------------------------------------------------------------------------
 
+    /**
+     * 1.19's burn times where 1.12.2's material rule (300 for any wooden block) differs: the slab 150, door
+     * and sign 200, button and propagule 100.
+     */
     @SubscribeEvent
     public static void fuel(FurnaceFuelBurnTimeEvent event) {
         if (!enabled() || event.getItemStack().isEmpty()) {
@@ -386,10 +405,12 @@ public final class MangroveContent {
         event.setCancellationResult(EnumActionResult.SUCCESS);
     }
 
+    /** @return every block of this stream that has a plain item, for the tests */
     public static List<Block> blocksWithItems() {
         return Collections.unmodifiableList(WITH_ITEMS);
     }
 
+    /** Names for the generator and tests. */
     public static ResourceLocation name(Block block) {
         return block.getRegistryName();
     }

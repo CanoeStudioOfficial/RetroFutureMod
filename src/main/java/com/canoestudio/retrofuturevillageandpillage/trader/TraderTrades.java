@@ -26,8 +26,38 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 
+/**
+ * The wandering trader's trade table, current Java's, in 1.12.2's items.
+ *
+ * <h2>Source</h2>
+ * minecraft.wiki's "Wandering Trader" page for current Java, which reworked the table after 1.14:
+ * every trader now has nine trades, two from a pool of things it <em>buys</em> (hay, water, baked
+ * potatoes, milk), two from a pool of "special" goods (packed and blue ice, logs, podzol, gunpowder, an
+ * invisibility potion, an enchanted iron pickaxe) and five from the long list of ordinary goods -
+ * flowers, seeds, saplings, dyes, coral, sand and the like. Each trade is picked with equal chance
+ * within its pool and no trade is picked twice. 1.14.4 itself had only the last two pools (five
+ * ordinary, one special), which is why its traders never bought anything.
+ *
+ * <p>Stock is the wiki's per-trade figure and never comes back: a trader does not restock, and once
+ * a trade is used up it stays crossed out until the trader leaves.
+ *
+ * <h2>Items 1.12.2 lacks</h2>
+ * The same rule {@code ModernTrades} uses for villagers. An item 1.12.2 has under another name is
+ * used directly (fern is tall grass, podzol is dirt, the tulips are one flower's metadata, white dye is
+ * bone meal unless something adds a real one). An item with no 1.12.2 equivalent - blue ice, kelp,
+ * sea pickles, coral blocks, cornflowers, fish buckets, the nautilus shell - is looked up by name
+ * from the mods that commonly add it, and drops out of its pool when none is installed, so the
+ * trader picks from what is left. Sea pickles are Update Aquatic Backport's, the family mod they fit
+ * best, and are sold only when it is installed. Items later versions added are sold by their owners' names.
+ *
+ * <h2>Versions</h2>
+ * The table is the newest installed backport's ({@link TradeVersion}): 1.14's layout and prices up to 1.20, with
+ * 1.17's cave blocks and 1.20's cherry sapling from those versions; 1.21's rework (the buying pool, two specials,
+ * logs, new prices) from Tricky Trials on; 26.x's additions with Game Drops.
+ */
 public final class TraderTrades {
 
+    /** How many trades each pool contributes, in the order the wiki lists them. */
     private static final int BUYING_PICKS = 2;
     private static final int SPECIAL_PICKS = 2;
     private static final int ORDINARY_PICKS = 5;
@@ -43,26 +73,41 @@ public final class TraderTrades {
     private TraderTrades() {
     }
 
+    /** One entry in a pool. */
     interface Trade {
 
+        /** @return false when the item this trade needs does not exist in this game */
         boolean available();
 
+        /** @return the trade, or null if it cannot be made here */
         @Nullable
         MerchantRecipe offer(Random random);
     }
 
+    /**
+     * A fresh trader's trades: two bought, two special, five ordinary, in that order on screen.
+     *
+     * <p>Picking is 1.14's {@code addTrades}: distinct entries at random from the pool's available
+     * ones, all of them when the pool is no bigger than the count.
+     */
     public static MerchantRecipeList roll(Random random) {
         MerchantRecipeList list = new MerchantRecipeList();
         // 1.14 to 1.20: five ordinary and one special, nothing bought. 1.21 added the buying pool and a second special.
         boolean modern = TradeVersion.current().atLeast(TradeVersion.V1_21);
         if (modern) {
-            pick(list, pool(BUYING, TradeRegistry.TraderPool.BUYING), BUYING_PICKS, random);
+            pick(list, pool(BUYING, TradeRegistry.TraderPool.BUYING), amount(TradeRegistry.TraderPool.BUYING, BUYING_PICKS, random), random);
         }
-        pick(list, pool(SPECIAL, TradeRegistry.TraderPool.SPECIAL), modern ? SPECIAL_PICKS : 1, random);
-        pick(list, pool(ORDINARY, TradeRegistry.TraderPool.ORDINARY), ORDINARY_PICKS, random);
+        pick(list, pool(SPECIAL, TradeRegistry.TraderPool.SPECIAL), amount(TradeRegistry.TraderPool.SPECIAL, modern ? SPECIAL_PICKS : 1, random), random);
+        pick(list, pool(ORDINARY, TradeRegistry.TraderPool.ORDINARY), amount(TradeRegistry.TraderPool.ORDINARY, ORDINARY_PICKS, random), random);
         return list;
     }
 
+    /** @return how many to pick from a pool: a data pack's {@code trade_set} amount (Backport Core 1.9.0), else ours */
+    private static int amount(TradeRegistry.TraderPool pool, int own, Random random) {
+        return com.canoestudio.retrofuturecore.datapack.registry.PackTrades.traderAmount(pool, random, own);
+    }
+
+    /** @return every trade the three pools can produce in this game, one example each - for listings */
     public static List<MerchantRecipe> examples(Random random) {
         List<MerchantRecipe> out = new ArrayList<MerchantRecipe>();
         for (List<Trade> pool : new List[] {pool(BUYING, TradeRegistry.TraderPool.BUYING),
@@ -79,6 +124,10 @@ public final class TraderTrades {
         return out;
     }
 
+    /**
+     * @return this mod's pool, then whatever other mods added to it through Backport Core's TradeRegistry, then
+     * the scripts' changes ({@code mods.retrofuture.WanderingTrader}, Core's {@code TradeTweaks})
+     */
     private static List<Trade> pool(List<Trade> own, TradeRegistry.TraderPool which) {
         List<TradeRegistry.TraderTrade> base = new ArrayList<TradeRegistry.TraderTrade>();
         for (final Trade trade : own) {
@@ -115,6 +164,7 @@ public final class TraderTrades {
         return pool;
     }
 
+    /** {@code /backporttweaks wanderingtrader [pool]}: one example of each trade the pools can offer now. */
     public static List<String> probe(String[] args) {
         List<String> out = new ArrayList<String>();
         Random random = new Random(0L);
@@ -268,10 +318,12 @@ public final class TraderTrades {
         ORDINARY.add(from(v26, optionalSell(1, 2, 5, "retrofuturegamedrops:sulfur_spike")));
     }
 
+    /** The trade, from that version's table on. */
     private static Trade from(TradeVersion since, Trade trade) {
         return between(since, null, trade);
     }
 
+    /** The trade in the tables of {@code since} up to, not including, {@code until} (null: every later one). */
     private static Trade between(final TradeVersion since, @Nullable final TradeVersion until, final Trade trade) {
         return new Trade() {
             @Override
@@ -293,6 +345,7 @@ public final class TraderTrades {
         return PotionUtils.addPotionToItemStack(new ItemStack(Items.POTIONITEM), type);
     }
 
+    /** 1.12.2 keeps oak to jungle on one log block and acacia and dark oak on a second. */
     private static ItemStack log(BlockPlanks.EnumType wood, int count) {
         int meta = wood.getMetadata();
         return meta < 4 ? new ItemStack(Blocks.LOG, count, meta) : new ItemStack(Blocks.LOG2, count, meta - 4);
@@ -326,6 +379,10 @@ public final class TraderTrades {
         };
     }
 
+    /**
+     * An iron pickaxe enchanted at level 5 to 19, for one emerald plus one per level - 1.14's {@code
+     * EnchantedItemForEmeralds} with a base price of 1. One in stock.
+     */
     private static Trade enchantedPickaxe() {
         return new Trade() {
             @Override
@@ -343,6 +400,7 @@ public final class TraderTrades {
         };
     }
 
+    /** The trader pays {@code emeralds} for {@code wanted}. */
     private static Trade buy(final ItemStack wanted, final int emeralds, final int stock) {
         return new Trade() {
             @Override
@@ -357,6 +415,7 @@ public final class TraderTrades {
         };
     }
 
+    /** The trader sells {@code sold} for {@code emeralds}. */
     private static Trade sell(final ItemStack sold, final int emeralds, final int stock) {
         return new Trade() {
             @Override
@@ -371,6 +430,7 @@ public final class TraderTrades {
         };
     }
 
+    /** A sale of an item looked up by name: the first of the candidates that exists, or no trade. */
     private static Trade optionalSell(final int emeralds, final int count, final int stock, final String... candidates) {
         return new Trade() {
             @Override

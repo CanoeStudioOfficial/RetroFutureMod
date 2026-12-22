@@ -7,12 +7,27 @@ import net.minecraft.item.ItemStack;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
+/**
+ * The open lectern: no slots, only a page number and four buttons.
+ *
+ * <h2>A container with nothing in it</h2>
+ * There is nothing here to click on or drag - the book itself is drawn from the lectern's tile
+ * entity, which every nearby client already has, since it is also what draws the book sitting on the
+ * stand. What the container is for is the two channels that come with being one: vanilla's
+ * button-press message carries "previous page", "next page" and "take book" from the screen, and the
+ * window-property message carries the page back. 1.14's lectern works exactly this way, down to the
+ * button numbers.
+ *
+ * <p>So this mod adds no packets of its own for reading a book, and anything that watches containers
+ * sees an ordinary one.
+ */
 public class ContainerLectern extends Container {
 
     public static final int BUTTON_PREVIOUS_PAGE = 1;
     public static final int BUTTON_NEXT_PAGE = 2;
     public static final int BUTTON_TAKE_BOOK = 3;
 
+    /** Buttons at or above this are a jump straight to page {@code id - BUTTON_GOTO_PAGE}. */
     public static final int BUTTON_GOTO_PAGE = 100;
 
     private static final int PROPERTY_PAGE = 0;
@@ -51,6 +66,15 @@ public class ContainerLectern extends Container {
         }
     }
 
+    /**
+     * Turns to a page, on whichever side is asking.
+     *
+     * <p>The client moves without waiting and without checking: a page it has just added by typing
+     * exists on screen before the server has been told about it, so clamping against the server's
+     * idea of how long the book is would refuse to turn to it. The screen knows the real length and
+     * will not offer a page that is not there; the server clamps for real, and its answer arrives as
+     * a window property a moment later.
+     */
     private void turnTo(int wanted) {
         if (this.lectern.getWorld() != null && this.lectern.getWorld().isRemote) {
             this.page = Math.max(wanted, 0);
@@ -62,6 +86,24 @@ public class ContainerLectern extends Container {
         detectAndSendChanges();
     }
 
+    /**
+     * Hands the book to whoever asked, and empties the stand.
+     *
+     * <p>Refused in adventure mode, where a lectern is scenery someone placed on purpose - the same
+     * check that stops blocks being broken.
+     *
+     * <h2>Server only, unlike the page buttons</h2>
+     * The screen applies button presses locally before sending them, so a page turns under the cursor
+     * instead of after a round trip. That is safe for a page and disastrous for this: taking the book
+     * closes the window, and closing it client-side tore down the window <em>before</em> the press was
+     * sent - so the server rejected the message as belonging to a window that was no longer open, and
+     * never took anything.
+     *
+     * <p>The result looked like the book had been taken, because the client had emptied its own copy
+     * of the lectern and handed itself the book. The server disagreed and, having done nothing, had
+     * nothing to correct it with: the stand still held a book that the client believed was in its
+     * hand, and could neither be read nor replaced.
+     */
     private boolean takeBook(EntityPlayer player) {
         if (player.world.isRemote) {
             return true;
@@ -119,6 +161,7 @@ public class ContainerLectern extends Container {
         return this.lectern.getBook();
     }
 
+    /** Which lectern this is, so an edit can name the block it belongs to. */
     @SideOnly(Side.CLIENT)
     public net.minecraft.util.math.BlockPos getLecternPos() {
         return this.lectern.getPos();

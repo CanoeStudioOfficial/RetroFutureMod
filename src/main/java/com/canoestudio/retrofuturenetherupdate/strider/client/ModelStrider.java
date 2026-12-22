@@ -5,6 +5,11 @@ import net.minecraft.client.model.ModelRenderer;
 import net.minecraft.entity.Entity;
 import net.minecraft.util.math.MathHelper;
 
+/**
+ * The strider's model: 1.16.5's {@code StriderModel} (64x128), its boxes, pivots, the six bristles, and its walk:
+ * the body sways and bobs, the legs swing and splay, the bristles wave with the walk and drift with time. The body
+ * turns with the head only when nothing rides it.
+ */
 public final class ModelStrider extends ModelBase {
 
     private final ModelRenderer rightLeg;

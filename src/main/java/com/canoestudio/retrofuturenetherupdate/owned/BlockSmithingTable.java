@@ -14,6 +14,14 @@ import net.minecraft.util.EnumHand;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
+/**
+ * The smithing table, as Village &amp; Pillage registers it: an identical copy for games without that mod
+ * (Rule 1). Same single state (metadata 0), wood, hardness 2.5, resistance as Village &amp; Pillage sets it
+ * ({@code setResistance(hardness * 5)}), wood sounds; right-clicked it opens 1.16's upgrade screen.
+ *
+ * <p>Village &amp; Pillage owns this block; with it installed this copy is never registered and its table
+ * does the upgrades, reading the same Backport Core registry.
+ */
 public final class BlockSmithingTable extends Block {
 
     BlockSmithingTable() {

@@ -11,12 +11,25 @@ import org.objectweb.asm.tree.MethodNode;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Patch P68 (docs/PATCHES.md): 1.13's Biome Blend. {@code BiomeColorHelper.getColorAtPos} (private, client only) walks
+ * {@code getAllInBoxMutable(pos.add(-1, 0, -1), pos.add(1, 0, 1))} and divides each channel's sum by 9. The four
+ * {@code ICONST_M1}/{@code ICONST_1} arguments of the two {@code BlockPos.add(int, int, int)} calls become
+ * {@code BiomeBlend.low()} and {@code BiomeBlend.high()}, and the three {@code BIPUSH 9} before an {@code IDIV} become
+ * {@code BiomeBlend.count()}: the same stack, so the frames stay valid. P44 (underground biome colors) changes the
+ * {@code getBiome} call of the same method, which this one leaves alone.
+ *
+ * <p>Moved from Update Aquatic Backport's {@code asm/BiomeBlendPatch} (its P6) in Core 1.4.7. While an older Update
+ * Aquatic jar that still has that transformer is on the class path, this one changes nothing (the method is patched
+ * once, by the old jar, whose own option copy follows Core's).
+ */
 public final class BiomeBlendTransformer implements IClassTransformer {
 
     static final String PATCH = "P68";
     private static final String WHAT = "Biome Blend (BiomeColorHelper.getColorAtPos)";
     private static final String TARGET = "net.minecraft.world.biome.BiomeColorHelper";
     private static final String HOOKS = "com/canoestudio/retrofuturecore/presentation/versions/BiomeBlend";
+    /** The older Update Aquatic jar's own patch and hook. */
     static final String LEGACY_PATCH = "com/canoestudio/retrofutureupdateaquatic/asm/BiomeBlendPatch.class";
     private static final String LEGACY_HOOKS = "com/canoestudio/retrofutureupdateaquatic/water/BiomeBlend";
     private static final String BLOCK_POS = "net/minecraft/util/math/BlockPos";
@@ -29,7 +42,7 @@ public final class BiomeBlendTransformer implements IClassTransformer {
         }
         ClassLoader loader = BiomeBlendTransformer.class.getClassLoader();
         if (loader != null && loader.getResource(LEGACY_PATCH) != null) {
-            Asm.skipped(PATCH, WHAT, "an older RetroFuture Update Aquatic jar patches it itself");
+            Asm.skipped(PATCH, WHAT, "an older Update Aquatic Backport jar patches it itself");
             return bytes;
         }
         ClassNode node = Asm.read(bytes);
@@ -46,7 +59,7 @@ public final class BiomeBlendTransformer implements IClassTransformer {
         int adds = 0;
         for (AbstractInsnNode insn : method.instructions.toArray()) {
             if (insn.getOpcode() == Opcodes.INVOKESTATIC && ((MethodInsnNode) insn).owner.equals(LEGACY_HOOKS)) {
-                Asm.skipped(PATCH, WHAT, "already patched by an older RetroFuture Update Aquatic jar");
+                Asm.skipped(PATCH, WHAT, "already patched by an older Update Aquatic Backport jar");
                 return bytes;
             }
             if (insn.getOpcode() == Opcodes.INVOKEVIRTUAL) {

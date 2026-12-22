@@ -48,14 +48,32 @@ import java.util.List;
 import java.util.Map;
 import java.util.Random;
 
+/**
+ * Deepslate and its four sets, for ancient cities when Caves &amp; Cliffs is not installed.
+ *
+ * <p>Caves &amp; Cliffs owns deepslate (family rule 1). Without it, this registers copies under this mod's id
+ * with the owner's names, states, metadata, numbers, sounds, recipes, smelting and ore dictionary entries,
+ * so the owner can take them over by name later. With it, nothing here is registered and {@link #get}
+ * answers with the owner's blocks.
+ *
+ * <p>Numbers (current Java): deepslate hardness 3, resistance 6; everything else 3.5 and 6; pickaxe.
+ * Metadata: deepslate is a pillar (axis y=0, x=4, z=8); a half slab is 0 bottom / 8 top; stairs are vanilla's;
+ * the full blocks, double slabs and walls are always 0 (a wall's sides and post are worked out from its
+ * neighbors, with current Java's none/low/tall sides).
+ *
+ * <p>The {@code block.deepslate} sound events are registered whenever the deep dark is on, even with
+ * Caves &amp; Cliffs installed: reinforced deepslate uses {@link #deepslateSound()}.
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureWildUpdate.MOD_ID)
 public final class DeepslateCopies {
 
+    /** The four deepslate kinds that have stairs, slabs and walls. */
     public static final String[] SETS = {"cobbled_deepslate", "polished_deepslate", "deepslate_brick", "deepslate_tile"};
 
     private static final List<SoundEvent> DEEPSLATE_EVENTS = new ArrayList<SoundEvent>();
     private static final List<SoundEvent> SET_EVENTS = new ArrayList<SoundEvent>();
 
+    /** 1.19's {@code SoundType.DEEPSLATE}, {@code POLISHED_DEEPSLATE}, {@code DEEPSLATE_BRICKS}, {@code DEEPSLATE_TILES}. */
     private static final SoundType DEEPSLATE_SOUND = type("deepslate", DEEPSLATE_EVENTS);
     private static final SoundType POLISHED_SOUND = type("polished_deepslate", SET_EVENTS);
     private static final SoundType BRICKS_SOUND = type("deepslate_bricks", SET_EVENTS);
@@ -80,14 +98,21 @@ public final class DeepslateCopies {
         return new SoundType(1.0F, 1.0F, e[0], e[1], e[2], e[3], e[4]);
     }
 
+    /** @return 1.19's deepslate sound type, under this mod's namespace; registered whenever the deep dark is on */
     public static SoundType deepslateSound() {
         return DEEPSLATE_SOUND;
     }
 
+    /** @return true when this mod registers its own deepslate (deep dark on, Caves &amp; Cliffs absent) */
     public static boolean registered() {
         return ModConfig.deepDark.enabled && !Owners.present(Owners.CAVES_AND_CLIFFS);
     }
 
+    /**
+     * @param name a block name such as {@code deepslate_tiles} or {@code cobbled_deepslate_wall}
+     * @return Caves &amp; Cliffs' block of that name when it is installed (after block registration), else ours;
+     * null when neither exists
+     */
     @Nullable
     public static Block get(String name) {
         if (Owners.present(Owners.CAVES_AND_CLIFFS)) {
@@ -96,6 +121,7 @@ public final class DeepslateCopies {
         return BLOCKS.get(name);
     }
 
+    /** Full block name for a set ("deepslate_brick" -> "deepslate_bricks"). */
     public static String full(String set) {
         return set.endsWith("_brick") || set.endsWith("_tile") ? set + "s" : set;
     }
@@ -228,6 +254,7 @@ public final class DeepslateCopies {
 
     // --- blocks -----------------------------------------------------------------------------------
 
+    /** Deepslate: an axis, as logs have; without Silk Touch it drops another block (cobbled deepslate). */
     public static class Pillar extends BlockRotatedPillar {
         @Nullable
         private Block drop;
@@ -259,17 +286,20 @@ public final class DeepslateCopies {
         }
     }
 
+    /** Stairs that hold water, as the owner's do. */
     public static class Stairs extends ModBuilding.Stairs implements Waterloggable {
         public Stairs(IBlockState base) {
             super(base);
         }
     }
 
+    /** A half slab that holds water, as the owner's does. */
     public static class Slab extends ModBuilding.Slab.Half implements Waterloggable {
         public Slab(MapColor color, SoundType sound) {
             super(Material.ROCK, color, 3.5F, 6.0F, sound);
         }
 
+        /** The set this slab belongs to, from its registry name ("deepslate_tile_slab" -> "deepslate_tile"). */
         String set() {
             String n = getRegistryName().getPath();
             return n.substring(0, n.length() - "_slab".length());
@@ -281,6 +311,7 @@ public final class DeepslateCopies {
         }
     }
 
+    /** A double slab: a full block, holding no water. */
     public static class DoubleSlab extends ModBuilding.Slab.Double implements Waterloggable {
         public DoubleSlab(Slab half, MapColor color, SoundType sound) {
             super(half, Material.ROCK, color, 3.5F, 6.0F, sound);
@@ -292,6 +323,16 @@ public final class DeepslateCopies {
         }
     }
 
+    /**
+     * A wall with current Java's sides, the owner's states exactly: {@code up} and each side none, low or tall,
+     * all worked out in {@link #getActualState}; metadata is always 0.
+     *
+     * <ul>
+     *   <li>A side connects to walls (these and 1.12's), fence gates, panes and iron bars, and solid faces.</li>
+     *   <li>A side is tall when the block above has a solid bottom or is a wall connected the same way.</li>
+     *   <li>The post is dropped only on a straight run with matching sides and nothing above that needs it.</li>
+     * </ul>
+     */
     public static class Wall extends Block implements Waterloggable {
 
         public enum Side implements IStringSerializable {
@@ -318,6 +359,7 @@ public final class DeepslateCopies {
         private static final double POST_LO = 4 / 16.0, POST_HI = 12 / 16.0;
         private static final double SIDE_LO = 5 / 16.0, SIDE_HI = 11 / 16.0;
         private static final double LOW_TOP = 14 / 16.0;
+        /** Entities cannot step or jump over a wall: its collision is a block and a half tall. */
         private static final double COLLISION_TOP = 1.5;
 
         @SuppressWarnings("deprecation")
@@ -360,6 +402,7 @@ public final class DeepslateCopies {
             }
         }
 
+        /** @return whether this wall at {@code pos} joins what is on its {@code facing} side */
         protected boolean connects(IBlockAccess world, BlockPos pos, EnumFacing facing) {
             BlockPos other = pos.offset(facing);
             IBlockState state = world.getBlockState(other);
@@ -408,6 +451,7 @@ public final class DeepslateCopies {
             return state.withProperty(UP, post);
         }
 
+        /** @return true for what stands on a wall's post: another post, torches, lanterns, signs, banners, end rods */
         protected boolean needsPost(IBlockState above, IBlockState aboveActual) {
             Block b = above.getBlock();
             if (b instanceof Wall) {

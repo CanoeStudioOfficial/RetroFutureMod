@@ -20,6 +20,12 @@ import net.minecraft.util.math.MathHelper;
 
 import com.google.common.collect.ImmutableSet;
 
+/**
+ * 26.3's baby humanoids on {@code HumanoidModel.setupAnim} with {@code AnimationUtils.animateZombieArms}:
+ * {@code BabyZombieModel} (zombie, husk), {@code BabyZombieVillagerModel}, {@code BabyZombifiedPiglinModel}
+ * (with its ear flap), and the baby armor meshes, which pose themselves the same way.
+ * 1.12 has no swimming, elytra or two-handed poses; arms hold items with the {@code ITEM} pose.
+ */
 public final class BabyHumanoidModel extends BabyModel<EntityZombie> implements HeadedModel {
 
     private static final CubeDeformation BABY_OUTER_ARMOR_DEFORMATION = new CubeDeformation(-0.1F, 0.5F, 0.3F);
@@ -65,6 +71,7 @@ public final class BabyHumanoidModel extends BabyModel<EntityZombie> implements 
         return new BabyHumanoidModel(createPiglinLayer(), true, true);
     }
 
+    /** {@code HumanoidModel.createBabyArmorMeshSet}: the model for one slot, humanoid or piglin. */
     public static BabyHumanoidModel armor(EntityEquipmentSlot slot, boolean piglin) {
         CubeDeformation outer = piglin ? BABY_PIGLIN_ARMOR_DEFORMATION : BABY_OUTER_ARMOR_DEFORMATION;
         CubeDeformation inner = piglin ? BABY_PIGLIN_ARMOR_DEFORMATION : BABY_INNER_ARMOR_DEFORMATION;
@@ -103,6 +110,7 @@ public final class BabyHumanoidModel extends BabyModel<EntityZombie> implements 
         return side == EnumHandSide.LEFT ? leftArm : rightArm;
     }
 
+    /** 26.3's {@code BabyZombieModel.createBodyLayer} (zombie and husk). */
     static LayerDefinition createZombieLayer(CubeDeformation g) {
         MeshDefinition mesh = new MeshDefinition();
         PartDefinition root = mesh.getRoot();
@@ -125,6 +133,7 @@ public final class BabyHumanoidModel extends BabyModel<EntityZombie> implements 
         return LayerDefinition.create(mesh, 64, 64);
     }
 
+    /** 26.3's {@code BabyZombieVillagerModel.createBodyLayer}. */
     static LayerDefinition createZombieVillagerLayer() {
         MeshDefinition mesh = new MeshDefinition();
         PartDefinition root = mesh.getRoot();
@@ -155,6 +164,7 @@ public final class BabyHumanoidModel extends BabyModel<EntityZombie> implements 
         return LayerDefinition.create(mesh, 64, 64);
     }
 
+    /** 26.3's {@code BabyPiglinModel.createBodyLayer}, which {@code BabyZombifiedPiglinModel} uses. */
     static LayerDefinition createPiglinLayer() {
         MeshDefinition mesh = new MeshDefinition();
         PartDefinition root = mesh.getRoot();
@@ -183,6 +193,7 @@ public final class BabyHumanoidModel extends BabyModel<EntityZombie> implements 
         return LayerDefinition.create(mesh, 64, 64);
     }
 
+    /** 26.3's {@code HumanoidModel.createBabyArmorMesh}, part names as the jar has them. */
     private static MeshDefinition createBabyArmorMesh(CubeDeformation g, PartPose armOffset) {
         MeshDefinition mesh = new MeshDefinition();
         PartDefinition root = mesh.getRoot();
@@ -280,6 +291,7 @@ public final class BabyHumanoidModel extends BabyModel<EntityZombie> implements 
         return side == mainArm ? e.getHeldItemMainhand() : e.getHeldItemOffhand();
     }
 
+    /** {@code ArmPose.EMPTY} or {@code ArmPose.ITEM}. */
     private static void poseArm(ModelPart arm, boolean holding) {
         if (holding) {
             arm.xRot = arm.xRot * 0.5F - (float) (Math.PI / 10);
@@ -287,6 +299,7 @@ public final class BabyHumanoidModel extends BabyModel<EntityZombie> implements 
         arm.yRot = 0.0F;
     }
 
+    /** {@code HumanoidModel.setupAttackAnimation} (a plain swing), then {@code AnimationUtils.animateZombieArms}. */
     private void setupAttackAnimation(EntityZombie e, EnumHandSide mainArm) {
         float swing = swingProgress;
         if (swing > 0.0F) {

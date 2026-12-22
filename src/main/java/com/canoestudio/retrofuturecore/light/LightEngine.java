@@ -36,19 +36,57 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Future;
 import java.util.Map;
 
+/**
+ * Core's light engine (P123, docs/PATCHES.md): {@code lighting.engine}, on by default.
+ *
+ * <p>1.12.2's {@code World.checkLightFor} relights one position at once, through a flood fill that stops 17 blocks
+ * out and that does nothing at all unless those 17 blocks are loaded. Light removed farther out stays (the bright
+ * spots under a large platform, MC-117067 and MC-117094), checks made while neighbors were missing are lost (worldgen
+ * glowstone and torches that light nothing, MC-3329), and a burst of block changes floods the same area again and
+ * again. Here, a check only queues its position. The queue is worked when anything needs the light: a light read on
+ * the server thread, a chunk sent, a chunk saved, and the end of the world's tick, the way Alfheim and Phosphor wait.
+ *
+ * <p>The light each block ends with is vanilla's own rule ({@code World.getRawLight}): a block's emission, or 15 for
+ * sky light where it sees the sky, else its brightest neighbor's light less its opacity (at least 1; nothing through
+ * opacity 15, unless the block glows). Darker light spreads out first, in level order, from 15 down, as far as the
+ * light it removes reaches; then brighter light spreads back in from the blocks that kept theirs. No range limit.
+ *
+ * <p>A position is worked only once its chunk and the eight around it are loaded, so the fill never reaches a missing
+ * chunk from a checked position. Until then it waits, kept by chunk, and goes back on the queue when one of those
+ * chunks loads (this takes {@link LateLight}'s place while the engine runs). A fill that still meets a missing chunk
+ * leaves the block it could not reach waiting the same way, so light carries over the border once that chunk loads.
+ *
+ * <p>Light is read and written in the chunk's own sections, at the slot {@link WorldHeights} gives each height, so
+ * Caves &amp; Cliffs' extended height (y -64 to 319) works. Each change goes to the world's listeners ({@code
+ * notifyLightSet}), as {@code World.setLightFor} does: {@link LightUpdates} sends it to players. Opacity is {@link
+ * WaterHooks#lightOpacity}, as the patched vanilla checks have it.
+ *
+ * <p>Server worlds work on the server thread. The client's world has an engine of its own on the client thread ({@code
+ * lighting.client}, {@code light.client.LightEngineClient}), worked a few milliseconds a frame; its reads never wait.
+ * New chunks get their sky gaps and light sources worked at once ({@code lighting.worldgenSky}, {@code
+ * worldgenSources}), which 1.12.2 leaves until a player is near.
+ *
+ * <p>With Alfheim, Phosphor or Hesperus installed, their mixins are switched off before they apply ({@code
+ * asm.LightTakeover}, P127) and this engine runs; if that fails it steps aside for them, with a warning. It steps aside
+ * for Cubic Chunks and for Pulsar (a whole engine of its own). Any other thread: a read sees the light as it is, a check runs vanilla's.
+ */
 public final class LightEngine {
 
+    /** Positions as {@code BlockPos.toLong} packs them: x 26 bits, y 12, z 26. */
     private static final int Y_BITS = 12;
     private static final int Z_BITS = 26;
     private static final int X_SHIFT = Y_BITS + Z_BITS;
     private static final long Y_MASK = (1L << Y_BITS) - 1;
     private static final long Z_MASK = (1L << Z_BITS) - 1;
     private static final int MAX_WAITING = 1 << 20;
+    /** Tests: after each batch, every block it changed is checked against the rule; mismatches are logged. */
     private static final boolean VERIFY = Boolean.getBoolean("retrofuturecore.lightVerify");
     private final it.unimi.dsi.fastutil.longs.LongArrayList touched = new it.unimi.dsi.fastutil.longs.LongArrayList();
     long verifyBad;
+    /** Tests: "x,y,z" of one block whose checks and writes are logged. */
     private static final LongOpenHashSet TRACED = traceKeys(System.getProperty("retrofuturecore.lightTrace"));
     private static final long TRACE = TRACED.isEmpty() ? Long.MIN_VALUE : 0;
+    /** Light trace on: call sites build their message only then. */
     private static final boolean TRACING = !TRACED.isEmpty();
 
     private static LongOpenHashSet traceKeys(String s) {
@@ -76,18 +114,26 @@ public final class LightEngine {
     private static final Map<World, LightEngine> ENGINES = new IdentityHashMap<World, LightEngine>();
     private static boolean active;
     private static String off = "not set up";
+    /** Queued checks over the server's engines: a light read does nothing more while this is 0. Server thread. */
     private static int queuedTotal;
 
+    /**
+     * Multi-Core's light thread ({@link #useThread}): server worlds' batches run there, and reads do not wait (Mode B).
+     * Null: batches run on the server thread, and light reads wait for them (Mode A, as Alfheim).
+     */
     private static volatile ExecutorService executor;
+    /** The client's engine, for {@link #clientWorld}, and the client thread (set by {@code client/LightEngineClient}). */
     private static LightEngine client;
     private static World clientWorld;
     private static Thread clientThread;
+    /** Per thread side (0 server, 1 client): the chunk whose relightBlock runs, and the sky map kept around generateSkylightMap. */
     private static final Chunk[] RELIGHTING = new Chunk[2];
     private static final Chunk[] MAP_CHUNK = new Chunk[2];
     private static final LightEngine[] MAP_ENGINE = new LightEngine[2];
     private static final int[][] MAP_BEFORE = new int[2][];
     private static final byte[][][] MAP_KEPT = new byte[2][][];
 
+    /** Client thread: the client's world now ({@code null} when it leaves one). */
     public static void clientWorld(World world) {
         clientThread = Thread.currentThread();
         clientWorld = world;
@@ -97,6 +143,7 @@ public final class LightEngine {
         return Thread.currentThread() == clientThread ? 1 : 0;
     }
 
+    /** One more queued check (the server's count; the client's engine keeps its own). */
     private void added() {
         if (!this.remote && executor == null) {
             queuedTotal++;
@@ -104,18 +151,25 @@ public final class LightEngine {
     }
 
     private final World world;
+    /** The client's world (its engine never adds to {@link #queuedTotal}, which is the server thread's). */
     private final boolean remote;
     private final Thread thread;
     private final boolean sky;
     private final int minY;
     private final int maxY;
+    /** Section slot by (section y - minY >> 4), or -1. */
     private final int[] slots;
     private final LongLinkedOpenHashSet[] queued = {new LongLinkedOpenHashSet(), new LongLinkedOpenHashSet()};
+    /** Checks waiting for their chunks, by chunk key; per light type. */
     @SuppressWarnings("unchecked")
     private final Long2ObjectOpenHashMap<LongOpenHashSet>[] waiting = new Long2ObjectOpenHashMap[] {
             new Long2ObjectOpenHashMap<LongOpenHashSet>(), new Long2ObjectOpenHashMap<LongOpenHashSet>()};
     private int waitingCount;
     private boolean warnedFull;
+    /**
+     * Chunks whose waiting checks were let go (the chunk unloaded with them, or the waiting list was full): relit from
+     * their columns and sources once the chunks around them are loaded. A chunk key each, where a check is a long.
+     */
     private final LongOpenHashSet relight = new LongOpenHashSet();
     long relit;
     private boolean working;
@@ -125,16 +179,23 @@ public final class LightEngine {
     // Mode B (light thread). The server thread adds checks to incoming while a batch runs on the thread; the thread
     // owns queued, waiting, chunks and the light it writes until the batch is joined.
     private final LongLinkedOpenHashSet[] incoming = {new LongLinkedOpenHashSet(), new LongLinkedOpenHashSet()};
+    /** Mode B: the chunks incoming's checks are in, so a chunk send far from them needn't work the queue. */
     private final LongOpenHashSet incomingChunks = new LongOpenHashSet();
+    /** Mode B: incoming's checks by chunk, so a chunk send takes those around it without walking all of incoming. */
     @SuppressWarnings("unchecked")
     private final Long2ObjectOpenHashMap<LongArrayList>[] incomingBy = new Long2ObjectOpenHashMap[] {
             new Long2ObjectOpenHashMap<LongArrayList>(), new Long2ObjectOpenHashMap<LongArrayList>()};
     private final long[] lastByKey = new long[2];
     private final LongArrayList[] lastByList = new LongArrayList[2];
+    /** Checks the thread could not do (a block that reads the world, a new section, a chunk it was not given). */
     private final LongLinkedOpenHashSet[] deferred = {new LongLinkedOpenHashSet(), new LongLinkedOpenHashSet()};
+    /** Light changes made on the thread, told to the world's listeners on the server thread. */
     private final it.unimi.dsi.fastutil.longs.LongArrayList lit = new it.unimi.dsi.fastutil.longs.LongArrayList();
+    /** Chunks loaded while a batch ran: their waiting checks go back once it is joined. */
     private final it.unimi.dsi.fastutil.longs.LongArrayList loadedLater = new it.unimi.dsi.fastutil.longs.LongArrayList();
+    /** The chunks the thread was given (present in chunks, or known to be absent). */
     private final LongOpenHashSet known = new LongOpenHashSet();
+    /** Given chunks that hold built-in water (its opacity is read from the world). */
     private final LongOpenHashSet waterChunks = new LongOpenHashSet();
     private final long[][] batchTodo = new long[2][];
     private Future<?> pending;
@@ -172,12 +233,17 @@ public final class LightEngine {
     // Setup
     // ---------------------------------------------------------------------------------------------
 
+    /** Once, at init: whether the engine runs this game. */
     public static void init() {
         String other = otherEngine();
         if (!CoreConfig.lighting.engine) {
             off = "lighting.engine is off";
         } else if (Loader.isModLoaded("cubicchunks")) {
             off = "Cubic Chunks lights its own worlds";
+        } else if (Loader.isModLoaded("pulsar")) {
+            // Pulsar (Cleanroom) is a whole light engine of its own, RGB light and all, hooked where this one is
+            // (World.checkLightFor, Chunk.getLightFor, chunk sends): it is left to light the world.
+            off = "Pulsar lights the world";
         } else if (other != null) {
             // P127 could not switch its mixins off (they were read first, or this mixin version has no way to).
             off = other + " lights the world (its mixins were already loaded)";
@@ -202,6 +268,7 @@ public final class LightEngine {
         }
     }
 
+    /** The light engine mod whose mixins changed {@code World}, if any (their interfaces are on it). */
     private static String otherEngine() {
         for (Class<?> i : World.class.getInterfaces()) {
             String n = i.getName();
@@ -255,6 +322,7 @@ public final class LightEngine {
     // Hooks (P123)
     // ---------------------------------------------------------------------------------------------
 
+    /** HEAD of {@code World.checkLightFor}: true to return true at once, the check queued. */
     public static boolean check(World world, EnumSkyBlock type, BlockPos pos) {
         LightEngine e = of(world);
         if (e == null || Thread.currentThread() != e.thread) {
@@ -287,9 +355,12 @@ public final class LightEngine {
         return true;
     }
 
+    /** Client checks worked at once each frame; past this a burst (an explosion, a fill) waits for the frame budget. */
     private static final int CLIENT_IMMEDIATE = 64;
+    /** Client checks worked at once this frame. */
     private int immediate;
 
+    /** HEAD of {@code Chunk.relightBlock}. */
     public static void relightStart(Chunk chunk, int x, int y, int z) {
         RELIGHTING[side()] = chunk;
         LightEngine e = !active ? null : of(chunk.getWorld());
@@ -298,6 +369,11 @@ public final class LightEngine {
         }
     }
 
+    /**
+     * In place of each {@code ExtendedBlockStorage.setSkyLight} call in {@code Chunk.relightBlock}: with the engine
+     * running for the chunk's world, the block is checked instead (1.12.2 writes the column straight down, and the
+     * light that spread sideways from the old values would stay); otherwise the write, as vanilla.
+     */
     public static void relightSky(ExtendedBlockStorage storage, int x, int y, int z, int value) {
         Chunk chunk = RELIGHTING[side()];
         LightEngine e = chunk == null || !active ? null : of(chunk.getWorld());
@@ -314,6 +390,12 @@ public final class LightEngine {
         }
     }
 
+    /**
+     * Around {@code generateSkylightMap()} in {@code Chunk.setBlockState} and {@code Chunk.setLightFor} (a new
+     * section), which stays in place so other mods' redirects of it still apply: before it the heights and the sky
+     * light of the sections that are there are kept; after it ({@link #skyMapAfter}) that light is put back, and the
+     * blocks whose column height changed, and the new section's blocks below full light, are checked.
+     */
     public static void skyMapBefore(Chunk chunk) {
         int side = side();
         MAP_CHUNK[side] = null;
@@ -349,6 +431,7 @@ public final class LightEngine {
         MAP_KEPT[side] = kept;
     }
 
+    /** After {@code generateSkylightMap()}: see {@link #skyMapBefore}. */
     public static void skyMapAfter(Chunk chunk) {
         int side = side();
         if (MAP_CHUNK[side] != chunk) {
@@ -406,6 +489,12 @@ public final class LightEngine {
         }
     }
 
+    /**
+     * In {@code Chunk.setBlockState}, a new section made for a block, before it goes into the chunk: its sky light as the
+     * absent section read (15 from each column's height up). 1.12.2 leaves it at 0 unless the block is at or above its
+     * column's height (then the sky map fills it): a block placed under a tree or a structure's upper part left the whole
+     * section dark, lit only by what crept in from its sides, and the shadow stayed once what stood above was gone.
+     */
     public static void newSection(Chunk chunk, ExtendedBlockStorage s) {
         if (!active || s == null || s.getSkyLight() == null) {
             return;
@@ -425,6 +514,12 @@ public final class LightEngine {
         }
     }
 
+    /**
+     * A saved chunk loaded: a block in the open (at or above its column's height, nothing at all above it) with sky light
+     * below 15 is checked, and the light spreads on from there: a section left dark by {@link #newSection}'s bug before
+     * it was fixed, whose cover was cut away later. Blocks under something the height map leaves out (Dynamic Trees'
+     * crowns) are left as they are.
+     */
     private void darkAboveGround(Chunk c) {
         ExtendedBlockStorage[] array = c.getBlockStorageArray();
         int bx = c.x << 4;
@@ -480,6 +575,7 @@ public final class LightEngine {
         }
     }
 
+    /** A check from the server thread: on the queue, or (Mode B) on incoming, which the light thread never touches. */
     private void enqueue(int type, long p) {
         if (executor != null && !this.remote) {
             if (this.incoming[type].add(p)) {
@@ -505,6 +601,18 @@ public final class LightEngine {
         }
     }
 
+    /**
+     * HEAD of {@code Chunk.checkLight()} (light population, from the chunk's first ticks): true to return at once.
+     * 1.12.2 checks every open block below each column's first opaque one and every emitter, thousands of checks a
+     * chunk, and does it all again every tick while a neighbor is missing. The engine queues the chunk's sky gaps
+     * (against the neighbors there, both ways) and its emitters once; checks whose neighbors are missing wait for them.
+     * The chunk is marked light-populated when vanilla marks it: once the chunks around it are loaded (in a world with
+     * sky); until then each tick asks again and only that is tested. Light-populated is half of
+     * {@code Chunk.isPopulated}, which lets the chunk be sent: with the chunks around it loaded, every population that
+     * writes into it has run. Marked earlier, the chunk went to players before its neighbors' population wrote into
+     * it, and worldgen that writes without telling clients (Quark's stone, structure pieces) left blocks the client
+     * never got.
+     */
     public static boolean chunkLight(Chunk chunk) {
         World w = chunk.getWorld();
         if (w == null || w.isRemote) {
@@ -537,8 +645,10 @@ public final class LightEngine {
     }
 
     long lightPopulations;
+    /** Chunks whose light population is queued and that wait for the chunks around them (server thread only). */
     private final java.util.Set<Chunk> lightQueued = java.util.Collections.newSetFromMap(new java.util.WeakHashMap<Chunk, Boolean>());
 
+    /** HEAD of {@code Chunk.getLightFor} and {@code Chunk.getLightSubtracted}. */
     public static void read(Chunk chunk) {
         // Mode B: reads see the light as it is (at most a tick and a batch behind); queuedTotal stays 0.
         if (queuedTotal != 0) {
@@ -546,6 +656,12 @@ public final class LightEngine {
         }
     }
 
+    /**
+     * HEAD of {@code PlayerChunkMapEntry.sendToPlayers}, Mode B: true holds the chunk's first send (the entry tries
+     * again next tick) while light checks in it or the eight around it wait for the light thread, so the thread does
+     * them instead of the send's sync on the server thread. A chunk is held {@link #HOLD_TICKS} times at most; then
+     * it is sent and its 3 x 3 synced here, as before.
+     */
     public static boolean holdSend(net.minecraft.server.management.PlayerChunkMapEntry entry) {
         if (executor == null || entry.isSentToPlayers()) {
             return false;
@@ -587,11 +703,13 @@ public final class LightEngine {
         return true;
     }
 
+    /** Ticks a chunk's first send waits for the light thread at most. */
     static final int HOLD_TICKS = 3;
     private final it.unimi.dsi.fastutil.longs.Long2IntOpenHashMap held = new it.unimi.dsi.fastutil.longs.Long2IntOpenHashMap();
     long sendsHeld;
     long sendsHeldOut;
 
+    /** HEAD of {@code SPacketChunkData(Chunk, int)}. */
     public static void send(Chunk chunk) {
         if (executor != null) {
             LightEngine e = ENGINES.get(chunk.getWorld());
@@ -645,6 +763,7 @@ public final class LightEngine {
         }
     }
 
+    /** HEAD of {@code AnvilChunkLoader.saveChunk}. */
     public static void save(World world) {
         if (executor != null) {
             sync(world);
@@ -653,12 +772,17 @@ public final class LightEngine {
         }
     }
 
+    /** HEAD of {@code Chunk.populate(IChunkGenerator)}: decoration reads light (snow, ice, leaves), so it is final. */
     public static void populate(Chunk chunk) {
         if (executor != null) {
             sync(chunk.getWorld());
         }
     }
 
+    /**
+     * Mode B, server thread, batch joined: works the incoming and deferred checks in chunks x0..x1, z0..z1 (light reaches
+     * 15 blocks, so checks farther out can't change the light there); the rest stay for the light thread.
+     */
     private void syncAround(int x0, int z0, int x1, int z1) {
         boolean deferredAny = !this.deferred[0].isEmpty() || !this.deferred[1].isEmpty();
         if (!deferredAny && this.allIncomingWithin(x0, z0, x1, z1)) {
@@ -715,6 +839,7 @@ public final class LightEngine {
         return true;
     }
 
+    /** Moves the checks of {@code from} in chunks x0..x1, z0..z1 to {@code to}, in order. */
     private int take(LongLinkedOpenHashSet from, LongLinkedOpenHashSet to, int x0, int z0, int x1, int z1) {
         int n = 0;
         for (LongIterator it = from.iterator(); it.hasNext(); ) {
@@ -735,6 +860,7 @@ public final class LightEngine {
     long partialChecks;
     long partialScanned;
 
+    /** HEAD of {@code Chunk.setLightFor}: a mod writing light itself waits for the light thread's batch. */
     public static void direct(Chunk chunk) {
         if (executor != null && chunk.getWorld() != null && !chunk.getWorld().isRemote) {
             LightEngine e = ENGINES.get(chunk.getWorld());
@@ -744,12 +870,17 @@ public final class LightEngine {
         }
     }
 
+    /**
+     * Multi-Core: run server worlds' light batches on this executor (one thread), Mode B. Called once, before worlds
+     * load; null goes back to Mode A.
+     */
     public static void useThread(ExecutorService thread) {
         executor = thread;
         RetroFutureCore.LOGGER.info(thread == null ? "Light engine: batches on the server thread."
                 : "Light engine: batches on Multi-Core's light thread; light reads do not wait.");
     }
 
+    /** Mode B: the world's light final (send, save, unload, population): the batch joined, every check worked here. */
     public static void sync(World world) {
         if (world == null || world.isRemote) {
             return;
@@ -777,6 +908,7 @@ public final class LightEngine {
         }
     }
 
+    /** Mode B: waits for the batch on the light thread, if one runs, and takes its results (server thread). */
     private void join() {
         if (this.pending == null) {
             return;
@@ -806,6 +938,7 @@ public final class LightEngine {
         this.loadedLater.clear();
     }
 
+    /** Mode B, end of tick, before {@link LightUpdates} sends: the last batch joined and the deferred checks worked. */
     private void joinAndDefer() {
         this.join();
         if (!this.deferred[0].isEmpty() || !this.deferred[1].isEmpty()) {
@@ -819,6 +952,10 @@ public final class LightEngine {
         }
     }
 
+    /**
+     * Mode B, end of tick, after {@link LightUpdates} sent: the tick's checks handed to the light thread. After the send,
+     * so the light packets copy no section the thread is writing (a torn copy reached the client as a flicker).
+     */
     private void submit() {
         if (this.pending != null) {
             return;
@@ -875,6 +1012,7 @@ public final class LightEngine {
         this.pending = executor.submit(this::thread);
     }
 
+    /** The light thread's batch. */
     private void thread() {
         try {
             this.work(Integer.MAX_VALUE);
@@ -902,6 +1040,7 @@ public final class LightEngine {
         }
     }
 
+    /** On the light thread: not the server thread the engine belongs to. */
     private boolean worker() {
         return Thread.currentThread() != this.thread;
     }
@@ -910,6 +1049,11 @@ public final class LightEngine {
         this.deferred[type].add(p);
     }
 
+    /**
+     * Blocks whose class has its own position-aware light value or opacity (Forge's {@code getLightValue} and {@code
+     * getLightOpacity} with a world and a position): they may read the world, so the light thread leaves them to the
+     * server thread. For every other block the plain state values are the same.
+     */
     private static final ClassValue<Boolean> READS_WORLD = new ClassValue<Boolean>() {
         @Override
         protected Boolean computeValue(Class<?> type) {
@@ -926,11 +1070,13 @@ public final class LightEngine {
         }
     };
 
+    /** On the light thread: whether this block's light values must come from the server thread. */
     private boolean readsWorld(Chunk c, IBlockState state) {
         return READS_WORLD.get(state.getBlock().getClass())
                 || state.getBlock() != Blocks.AIR && this.waterChunks.contains(ChunkPos.asLong(c.x, c.z));
     }
 
+    /** Works every queued check of the world, if it has an engine and this is its thread. */
     public static void drain(World world) {
         if (world == null || world.isRemote || executor != null) {
             // Mode B: light changes reach the listeners when the thread's batch is joined.
@@ -943,6 +1089,11 @@ public final class LightEngine {
         }
     }
 
+    /**
+     * The client's light, once a frame and once a tick (client thread): queued checks in batches of {@code
+     * CLIENT_BATCH} while the frame's budget lasts, so a burst of changes costs a few frames a little each instead
+     * of one frame a lot (Alfheim #20). What is left waits for the next frame.
+     */
     public static void clientFrame(long budgetNanos) {
         LightEngine e = client;
         if (e == null || e.working || Thread.currentThread() != clientThread || e.world != clientWorld) {
@@ -960,17 +1111,21 @@ public final class LightEngine {
 
     private static final int CLIENT_BATCH = 2048;
 
+    /** The size the queue and chunk tables shrink back to when empty. */
     private static final int TABLE = 1024;
+    /** The check queues shrink back to this when empty: big enough that a usual tick's checks don't regrow them. */
     private static final int QUEUE_TABLE = 1 << 15;
     private long lastIncoming = Long.MIN_VALUE;
     long sendsSkipped;
     long slowBatches;
     long longestBatch;
+    /** The last chunk looked up, and the last chunk found ready, in this batch: most lookups repeat them. */
     private long lastKey;
     private Chunk lastChunk;
     private long readyKey;
     private boolean readyValid;
 
+    /** Queued checks of the client's engine (tests). */
     public static int clientQueued() {
         LightEngine e = client;
         return e == null ? -1 : e.queued[0].size() + e.queued[1].size();
@@ -1094,6 +1249,7 @@ public final class LightEngine {
         this.touched.clear();
     }
 
+    /** Removes light that came from removed light, level by level from the top; keeps the edges for brighten. */
     private void darken(EnumSkyBlock type) {
         boolean isSky = type == EnumSkyBlock.SKY;
         for (int level = 15; level > 0; level--) {
@@ -1225,6 +1381,7 @@ public final class LightEngine {
     // Vanilla's rule (World.getRawLight)
     // ---------------------------------------------------------------------------------------------
 
+    /** The light the position should have from its own state and its neighbors' current light. */
     private int raw(Chunk c, boolean isSky, int x, int y, int z) {
         int own = this.own(c, isSky, x, y, z);
         if (isSky && own == 15) {
@@ -1268,6 +1425,10 @@ public final class LightEngine {
         return best;
     }
 
+    /**
+     * The light a position has by itself: sky light 15 where it sees the sky; block light its emission, none in a
+     * block of opacity 15 (a glowing one counts as opacity 1, so it keeps its emission).
+     */
     private int own(Chunk c, boolean isSky, int x, int y, int z) {
         if (isSky) {
             return y >= this.maxY || y >= c.getHeightValue(x & 15, z & 15) ? 15 : 0;
@@ -1285,6 +1446,10 @@ public final class LightEngine {
         return emit <= 0 ? 0 : Math.min(15, emit);
     }
 
+    /**
+     * Vanilla's opacity for the light rule: at least 1; for block light, 1 for a block that glows, however opaque
+     * (sky light still stops at it: vanilla tests the light type's own emission, 0 for sky).
+     */
     private int opacity(Chunk c, boolean isSky, int x, int y, int z) {
         IBlockState state = this.state(c, x, y, z);
         if (this.worker()) {
@@ -1353,6 +1518,7 @@ public final class LightEngine {
         return true;
     }
 
+    /** The section at y, or none outside the world's heights (a height map can say more than the top). */
     private ExtendedBlockStorage section(Chunk c, int y) {
         if (y < this.minY || y >= this.maxY) {
             return Chunk.NULL_BLOCK_STORAGE;
@@ -1382,6 +1548,7 @@ public final class LightEngine {
         return a == null ? 0 : a.get(x & 15, y & 15, z & 15);
     }
 
+    /** A new section where there was none, its sky light as the absent section read: 15 where the column sees the sky. */
     private ExtendedBlockStorage create(Chunk c, ExtendedBlockStorage[] array, int slot, int y) {
         return this.create(c, array, slot, y, c.getHeightMap());
     }
@@ -1404,6 +1571,11 @@ public final class LightEngine {
         return s;
     }
 
+    /**
+     * Before a column's height changes: the absent sections between its old and new height get their light, so the
+     * blocks there keep reading what they read before (an absent section reads 15 above the height and 0 below), and
+     * the checks that follow see the change and spread it.
+     */
     private void keepSections(Chunk c, int lx, int y, int lz) {
         int old = c.getHeightValue(lx, lz);
         int top = Math.max(old, y);
@@ -1429,6 +1601,7 @@ public final class LightEngine {
         }
     }
 
+    /** Sets the light; false when the light thread would need a new section here (the server thread makes those). */
     private boolean set(Chunk c, boolean isSky, int x, int y, int z, int value) {
         if (y < this.minY || y >= this.maxY) {
             return true;
@@ -1506,6 +1679,11 @@ public final class LightEngine {
         }
     }
 
+    /**
+     * A chunk loaded: the checks waiting in it and the eight around it go back on the queue, for those of the nine
+     * whose own 3 x 3 is now all loaded. A check whose chunk still misses a neighbor would only fail {@code ready} and
+     * wait again (at a pregen's edge each waiting chunk was put back once per neighbor that loaded).
+     */
     private void loaded(int cx, int cz) {
         if (this.pending != null) {
             // The light thread owns the waiting checks until its batch is joined.
@@ -1538,6 +1716,7 @@ public final class LightEngine {
         this.relightAround(cx, cz);
     }
 
+    /** The chunks to relight in the 3 x 3 around a loaded chunk whose own 3 x 3 is now loaded: relit. */
     private void relightAround(int cx, int cz) {
         if (this.relight.isEmpty()) {
             return;
@@ -1562,6 +1741,11 @@ public final class LightEngine {
         }
     }
 
+    /**
+     * Server, a chunk unloading: its waiting checks go (they held it in memory for good: an explorer's edge chunks
+     * filled the waiting list, and every check after that was dropped, leaving shadows until a block changed near
+     * them). The chunk is kept as one to relight when it loads again with the chunks around it.
+     */
     private void unloadWaiting(int cx, int cz) {
         long key = ChunkPos.asLong(cx, cz);
         boolean had = false;
@@ -1580,8 +1764,10 @@ public final class LightEngine {
         }
     }
 
+    /** Waiting chunks a load left waiting: a neighbor of theirs still missing. */
     long waitsKept;
 
+    /** The 3 x 3 around a chunk loaded; the chunk whose load event this is counts as loaded. */
     private boolean loadedAround(int cx, int cz, int justX, int justZ) {
         for (int dx = -1; dx <= 1; dx++) {
             for (int dz = -1; dz <= 1; dz++) {
@@ -1607,6 +1793,13 @@ public final class LightEngine {
         }
     }
 
+    /**
+     * A new chunk's sky gaps: 1.12.2's {@code generateSkylightMap} lit each column straight down and left the
+     * sideways light to {@code recheckGaps}, which runs only while a player is near. For each pair of side-by-side
+     * columns (inside the chunk, and across its borders with the chunks already there) the taller column's blocks
+     * between the two heights are checked, and the light spreads on from them; so are the blocks below a neighbor's
+     * height that its light, fading down through water or leaves, should reach sideways.
+     */
     private void skyGaps(Chunk c) {
         int bx = c.x << 4;
         int bz = c.z << 4;
@@ -1634,6 +1827,11 @@ public final class LightEngine {
         }
     }
 
+    /**
+     * The lowest y of a column's sky light from above: its height, or lower where the top blocks let light through
+     * (water, leaves, ice: {@code generateSkylightMap} lights them straight down, fading). A neighbor's blocks beside
+     * that faded light get light sideways too, so the gap starts there rather than at the neighbor's height.
+     */
     private int litBottom(Chunk c, int lx, int lz) {
         // Clamped: a height map can hold more than the top (a mod's block at the top of the world).
         int h = Math.min(c.getHeightValue(lx, lz), this.maxY);
@@ -1646,6 +1844,11 @@ public final class LightEngine {
         return y + 1;
     }
 
+    /**
+     * The column at x, z (chunk c, height h) beside the neighbor column nx, nz (chunk n): its blocks from the
+     * neighbor's height to its own, checked (the neighbor sees the sky there); and below the neighbor's height, where
+     * the neighbor's light fades down through water or leaves, the blocks darker than that light allows.
+     */
     private void gap(Chunk c, int x, int z, int h, Chunk n, int nx, int nz) {
         int nh = Math.min(n.getHeightValue(nx & 15, nz & 15), this.maxY);
         h = Math.min(h, this.maxY);
@@ -1662,10 +1865,12 @@ public final class LightEngine {
         }
     }
 
+    /** A new chunk's light sources from the generator, which 1.12.2 leaves unlit until the chunk ticks: checked. */
     private void sources(Chunk c) {
         this.sources(c, false);
     }
 
+    /** {@code all}: every emitter, lit or not (a chunk loaded with its light unfinished). */
     private void sources(Chunk c, boolean all) {
         int bx = c.x << 4;
         int bz = c.z << 4;
@@ -1704,11 +1909,13 @@ public final class LightEngine {
     long sectionsScanned;
     long skipBad;
 
+    /** Whether a state could give light anywhere ({@link #emits} without a position). */
     private boolean mayEmit(IBlockState state) {
         return state.getLightValue() > 0
                 || state.getBlock() != Blocks.AIR && READS_WORLD.get(state.getBlock().getClass());
     }
 
+    /** retrofuturecore.lightVerify: a section the palette skipped is scanned anyway; any emitter is a mismatch. */
     private void verifySkipped(ExtendedBlockStorage s, int bx, int bz) {
         int by = s.getYLocation();
         for (int ly = 0; ly < 16; ly++) {
@@ -1723,6 +1930,7 @@ public final class LightEngine {
         }
     }
 
+    /** A generated block's light value: blocks with their own position-aware value are asked with the world. */
     private boolean emits(IBlockState state, int x, int y, int z) {
         if (state.getLightValue() > 0) {
             return true;
@@ -1821,6 +2029,7 @@ public final class LightEngine {
             }
         }
 
+        /** Light is final at the end of each world tick (before {@link LightUpdates} sends it). */
         @SubscribeEvent(priority = EventPriority.HIGHEST)
         public void worldTick(TickEvent.WorldTickEvent event) {
             if (event.phase == TickEvent.Phase.END && !event.world.isRemote) {
@@ -1837,6 +2046,7 @@ public final class LightEngine {
             }
         }
 
+        /** Mode B: the next batch starts once this tick's light is sent ({@link LightUpdates} listens between). */
         @SubscribeEvent(priority = EventPriority.LOWEST)
         public void worldTickSubmit(TickEvent.WorldTickEvent event) {
             if (event.phase == TickEvent.Phase.END && !event.world.isRemote && executor != null) {
@@ -1847,6 +2057,7 @@ public final class LightEngine {
             }
         }
 
+        /** The client forgets the checks waiting in a chunk it drops: the server sends the chunk's light again. */
         @SubscribeEvent
         public void chunkUnload(ChunkEvent.Unload event) {
             if (!event.getWorld().isRemote) {
@@ -1887,6 +2098,7 @@ public final class LightEngine {
         }
     }
 
+    /** Every engine's counters, for tests. */
     public static String allStats() {
         StringBuilder b = new StringBuilder();
         for (LightEngine e : ENGINES.values()) {

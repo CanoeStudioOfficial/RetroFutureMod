@@ -14,6 +14,10 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 import javax.annotation.Nullable;
 import java.util.List;
 
+/**
+ * A smithing template: named "Smithing Template", with 1.20's {@code SmithingTemplateItem} lines under the name:
+ * what it is (gray), then "Applies to:" and "Ingredients:" (gray) with their answers (blue).
+ */
 public class ItemSmithingTemplate extends Item {
 
     private final Templates template;
@@ -26,6 +30,7 @@ public class ItemSmithingTemplate extends Item {
         return this.template;
     }
 
+    /** 1.20: every template's own name key gives "Smithing Template", the same for all. */
     @Override
     public String getTranslationKey(ItemStack stack) {
         return "item." + RetroFutureTrailsAndTales.MOD_ID + ".smithing_template";

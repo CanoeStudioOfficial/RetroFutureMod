@@ -11,6 +11,17 @@ import org.objectweb.asm.tree.MethodNode;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * The plain pumpkin is no longer worn (1.13 moved wearing to the carved pumpkin).
+ *
+ * <p>{@code EntityLiving.getSlotForItemStack} sends the pumpkin's item to the head slot by naming
+ * {@code Blocks.PUMPKIN}, and everything that puts an item on a head asks it: the inventory's helmet slot,
+ * shift-clicking into it, dispensers, armor stands, mobs picking items up. The one read of
+ * {@code Blocks.PUMPKIN} there becomes a call to {@code BlocksHooks.wornPumpkin()}, which answers the carved
+ * pumpkin while this mod's blocks are on (and {@code Blocks.PUMPKIN} when they are off). The carved
+ * pumpkin's own item already names the head slot, so it never gets that far; the plain pumpkin falls
+ * through to vanilla's "main hand".
+ */
 public final class PumpkinHeadPatch implements IClassTransformer {
 
     private static final String TARGET = "net.minecraft.entity.EntityLiving";

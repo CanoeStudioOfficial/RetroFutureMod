@@ -33,6 +33,30 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 import javax.annotation.Nullable;
 import java.util.Random;
 
+/**
+ * The creaking heart: 1.21.4's {@code CreakingHeartBlock}, without the creaking (stream 13).
+ *
+ * <ul>
+ *   <li>{@code axis} as a log; {@code creaking_heart_state} {@code uprooted}, {@code dormant} or
+ *       {@code awake}: uprooted unless a pale oak log (or wood, stripped or not) of the same axis is on both
+ *       ends; then awake at night (day time 12600-23400 in a world with a day) and dormant otherwise.
+ *       Placed, it takes the clicked face's axis.</li>
+ *   <li>Its tile ({@link TileCreakingHeart}) rechecks every 20-24 ticks while not uprooted, and a neighbor
+ *       change rechecks it next tick, as vanilla's scheduled tick.</li>
+ *   <li>Strength 10, the creaking heart's sounds; a heart in the trunk sometimes creaks at night (client,
+ *       one time in 16, when it has pale oak logs on all six sides).</li>
+ *   <li>Drops itself with Silk Touch, otherwise 1-3 resin clumps (more with Fortune, at most 9) when resin
+ *       (stream 14) exists. A heart a tree grew ({@code natural}, kept in the tile because 1.12.2's
+ *       metadata holds axis and state only) gives 20-24 experience to the player who breaks it, Silk Touch
+ *       or not.</li>
+ *   <li>Its comparator output comes from the tile: 0 without a creaking.</li>
+ * </ul>
+ *
+ * <p>Not vanilla, on request: with {@code paleGarden.creakingHeartGlow} on (the default) an awake heart gives off block
+ * light {@link #GLOW_LIGHT} and its core slowly brightens and dims (client/HeartGlowSprites). The state is in the block state, so the
+ * light changes only when the heart wakes or sleeps: {@code World.setBlockState} rechecks it then, on the server and,
+ * from the block change packet, on each client. It never pulses: relighting is too slow for that in 1.12.2.
+ */
 public class BlockCreakingHeart extends Block implements CreakingHeartHost {
 
     @Override
@@ -65,8 +89,13 @@ public class BlockCreakingHeart extends Block implements CreakingHeartHost {
         }
     }
 
+    /**
+     * The light an awake heart gives off with {@code paleGarden.creakingHeartGlow} on. The JVM property
+     * {@code retrofuturetrickytrials.creakingHeartLight} sets another level (0-15), for comparing them.
+     */
     public static final int GLOW_LIGHT = Math.max(0, Math.min(15, Integer.getInteger("retrofuturetrickytrials.creakingHeartLight", 6)));
 
+    /** @return {@link #GLOW_LIGHT} for an awake heart with {@code paleGarden.creakingHeartGlow} on, else 0 */
     public static int glowLight(State state) {
         return state == State.AWAKE && ModConfig.paleGarden.creakingHeartGlow ? GLOW_LIGHT : 0;
     }
@@ -117,6 +146,7 @@ public class BlockCreakingHeart extends Block implements CreakingHeartHost {
         return new TileCreakingHeart();
     }
 
+    /** @return true when hearts are awake here now (modern {@code creaking_active}) */
     public static boolean active(World world) {
         if (!world.provider.isSurfaceWorld()) {
             return false;
@@ -128,12 +158,14 @@ public class BlockCreakingHeart extends Block implements CreakingHeartHost {
         return time >= 12600L && time < 23401L;
     }
 
+    /** Pale oak logs, wood and their stripped forms: modern {@code #pale_oak_logs}. */
     public static boolean isPaleOakLog(IBlockState state) {
         Block b = state.getBlock();
         return PaleGardenContent.set != null && (b == PaleGardenContent.set.log || b == PaleGardenContent.set.wood
                 || b == PaleGardenContent.set.strippedLog || b == PaleGardenContent.set.strippedWood);
     }
 
+    /** {@code hasRequiredLogs}: a pale oak log of the same axis on both ends. */
     public static boolean requiredLogs(IBlockState state, IBlockAccess world, BlockPos pos) {
         EnumFacing.Axis axis = state.getValue(AXIS);
         for (EnumFacing.AxisDirection dir : EnumFacing.AxisDirection.values()) {
@@ -154,6 +186,7 @@ public class BlockCreakingHeart extends Block implements CreakingHeartHost {
         return true;
     }
 
+    /** {@code CreakingHeartBlock.updateState}: an uprooted heart with its logs wakes or sleeps by the time. */
     static IBlockState updateState(IBlockState state, World world, BlockPos pos) {
         if (requiredLogs(state, world, pos) && state.getValue(STATE) == State.UPROOTED) {
             return state.withProperty(STATE, active(world) ? State.AWAKE : State.DORMANT);
@@ -227,6 +260,7 @@ public class BlockCreakingHeart extends Block implements CreakingHeartHost {
     // ---------------------------------------------------------------------------------------------
     // Breaking
 
+    /** {@code playerWillDestroy}: tells the creaking (stream 13) and gives a natural heart's experience. */
     @Override
     public void onBlockHarvested(World world, BlockPos pos, IBlockState state, EntityPlayer player) {
         TileEntity tile = world.getTileEntity(pos);
@@ -270,6 +304,7 @@ public class BlockCreakingHeart extends Block implements CreakingHeartHost {
         return resin != null ? resin : net.minecraft.init.Items.AIR;
     }
 
+    /** {@code blocks/creaking_heart}: 1-3 resin clumps, plus 0 to Fortune more, at most 9. */
     @Override
     public void getDrops(NonNullList<ItemStack> drops, IBlockAccess world, BlockPos pos, IBlockState state, int fortune) {
         Item resin = Owners.ours("resin_clump");

@@ -28,9 +28,14 @@ import net.minecraftforge.fml.common.registry.ForgeRegistries;
 import net.minecraftforge.oredict.ShapelessOreRecipe;
 import net.minecraftforge.registries.IForgeRegistry;
 
+/**
+ * Stream Gs: the glow squid, the glow ink sac, the glow item frame and glowing sign text
+ * ({@link GlowingText}).
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureLushCave.MOD_ID)
 public final class GlowSquidContent {
 
+    /** Entity ids 5-9 are this stream's. */
     public static final int GLOW_SQUID_ID = 5, GLOW_ITEM_FRAME_ID = 6;
 
     public static final ResourceLocation LOOT = Content.id("entities/glow_squid");
@@ -40,6 +45,10 @@ public final class GlowSquidContent {
     public static SoundEvent frameAddItem, frameBreak, framePlace, frameRemoveItem, frameRotateItem;
     public static SoundEvent glowInkSacUse, inkSacUse;
 
+    /**
+     * 1.17's "underground water creature" spawn group: its own cap of 5, so glow squid never take the squid's
+     * places. Null if it could not be added; glow squid then share the water creatures' cap.
+     */
     public static EnumCreatureType undergroundWater;
 
     private GlowSquidContent() {
@@ -49,12 +58,20 @@ public final class GlowSquidContent {
         return ModConfig.glowSquid.enabled;
     }
 
+    /**
+     * From the mod's constructor, before any mod's pre-init.
+     *
+     * <p>{@code Biome.getSpawnableList} switches on the creature type through a table sized when it first runs.
+     * Mods that add spawns in pre-init run it, and a type added afterwards has an ordinal past the table's end
+     * and crashes the mob spawner. So the type is added here, where no switch can have run - before the config
+     * is read, which is why it is added even when the stream is off (it then has no spawns and costs nothing).
+     */
     public static void construct() {
         if (undergroundWater != null) {
             return;
         }
         try {
-            undergroundWater = EnumHelper.addCreatureType("RETROFUTURELUSHCAVE_UNDERGROUND_WATER_CREATURE",
+            undergroundWater = EnumHelper.addCreatureType("CAVESANDCLIFFSBACKPORT_UNDERGROUND_WATER_CREATURE",
                     EntityGlowSquid.class, 5, Material.WATER, true, false);
         } catch (RuntimeException e) {
             RetroFutureLushCave.LOGGER.error("Could not add the underground water creature type; glow squid share the squid's cap.", e);
@@ -65,6 +82,7 @@ public final class GlowSquidContent {
         }
     }
 
+    /** The group glow squid spawn in and count against. */
     public static EnumCreatureType spawnGroup() {
         return undergroundWater != null ? undergroundWater : EnumCreatureType.WATER_CREATURE;
     }
@@ -129,6 +147,7 @@ public final class GlowSquidContent {
         event.getRegistry().register(recipe);
     }
 
+    /** From the mod's init: glow squid spawn in every biome of the overworld (1.18: weight 10). */
     public static void init() {
         if (!enabled() || ModConfig.glowSquid.spawnWeight <= 0) {
             return;

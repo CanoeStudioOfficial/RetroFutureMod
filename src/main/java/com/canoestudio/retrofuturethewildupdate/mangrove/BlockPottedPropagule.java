@@ -25,8 +25,17 @@ import net.minecraftforge.event.entity.player.PlayerInteractEvent;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
+/**
+ * {@code potted_mangrove_propagule}: a flower pot holding a propagule.
+ *
+ * <p>1.12.2's flower pot keeps its plant in a tile whose contents are drawn from a fixed list, so it cannot
+ * show a new plant. As in 1.13+, where every potted plant is its own block, a propagule put into an empty
+ * vanilla pot turns the pot into this block; taking it out (an empty hand) turns it back into the empty
+ * vanilla pot. Breaking it drops the pot and the propagule.
+ */
 public class BlockPottedPropagule extends Block {
 
+    /** Vanilla's flower pot outline: 6 x 6 pixels, 6 high. */
     private static final AxisAlignedBB POT = new AxisAlignedBB(0.3125D, 0.0D, 0.3125D, 0.6875D, 0.375D, 0.6875D);
 
     public BlockPottedPropagule() {
@@ -35,6 +44,11 @@ public class BlockPottedPropagule extends Block {
         this.setSoundType(SoundType.STONE);
     }
 
+    /**
+     * Puts a held propagule into an empty vanilla flower pot. Called from the right-click event.
+     *
+     * @return true if it did (the event is then cancelled)
+     */
     static boolean tryPot(PlayerInteractEvent.RightClickBlock event, BlockPottedPropagule potted, Block propagule) {
         World world = event.getWorld();
         BlockPos pos = event.getPos();
@@ -139,6 +153,7 @@ public class BlockPottedPropagule extends Block {
         return BlockRenderLayer.CUTOUT;
     }
 
+    /** Vanilla's own empty pot, for the tests. */
     static boolean isEmptyPot(World world, BlockPos pos) {
         return world.getBlockState(pos).getBlock() instanceof BlockFlowerPot;
     }

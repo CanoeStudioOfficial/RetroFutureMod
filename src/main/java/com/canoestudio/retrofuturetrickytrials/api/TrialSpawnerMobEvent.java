@@ -8,6 +8,11 @@ import net.minecraftforge.fml.common.eventhandler.Event;
 
 import javax.annotation.Nullable;
 
+/**
+ * A trial spawner is about to add a mob to the world: made from its config, positioned, finalized and wearing its
+ * equipment table's gear. Change the mob as you like; cancel to spawn nothing this time (the spawner tries again on its
+ * next spawn tick, as when a spot is blocked). Fired on {@code MinecraftForge.EVENT_BUS}, server side.
+ */
 @Cancelable
 public class TrialSpawnerMobEvent extends Event {
 
@@ -34,14 +39,17 @@ public class TrialSpawnerMobEvent extends Event {
         return this.spawner;
     }
 
+    /** @return the mob, not yet in the world */
     public Entity getEntity() {
         return this.entity;
     }
 
+    /** @return true when the spawner is ominous (its ominous config is the one spawning) */
     public boolean isOminous() {
         return this.ominous;
     }
 
+    /** @return the name of the config spawning, such as {@code minecraft:trial_chamber/melee/zombie/normal}; null for an inline one */
     @Nullable
     public String getConfig() {
         return this.config;

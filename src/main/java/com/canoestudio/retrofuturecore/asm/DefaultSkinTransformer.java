@@ -9,6 +9,15 @@ import org.objectweb.asm.tree.MethodNode;
 import org.objectweb.asm.tree.ClassNode;
 import org.objectweb.asm.tree.VarInsnNode;
 
+/**
+ * Patch P125 (docs/PATCHES.md): 1.19.3's default skins ({@code client.DefaultSkins}). In
+ * {@code DefaultPlayerSkin.getDefaultSkin(UUID)} and {@code getSkinType(UUID)} the first line hands the UUID to
+ * {@code DefaultSkins.enterSkin} or {@code enterType}, and every {@code ARETURN} passes its value through
+ * {@code DefaultSkins.skin(value)} or {@code type(value)} first. The returns must not load the parameter: Mojang's
+ * frames mark it TOP once vanilla stops reading it (VerifyError in a real client). Straight-line code: the frames stay
+ * valid, and vanilla's body still runs (other mods' patches on it keep working). Both methods must be found, or the
+ * class is left alone.
+ */
 public final class DefaultSkinTransformer implements IClassTransformer {
 
     static final String PATCH = "P125";

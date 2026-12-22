@@ -20,6 +20,17 @@ import net.minecraftforge.registries.IForgeRegistryModifiable;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * 1.14's (18w43a) recipe changes to vanilla's own, as current Java still has them:
+ *
+ * <ul>
+ *   <li>Rabbit stew (both mushrooms) and beetroot soup are shapeless. Vanilla's recipes are replaced under their own
+ *       names, so the advancements that unlock them still do.</li>
+ *   <li>A carpet is dyed in the grid: one dye and one carpet of another color make one carpet of the dye's color
+ *       ({@code dye_<color>_carpet}). The dye is any of its color in the ore dictionary, so this mod's black, blue,
+ *       brown and white dyes work too.</li>
+ * </ul>
+ */
 final class ModernRecipes {
 
     private ModernRecipes() {
@@ -50,6 +61,7 @@ final class ModernRecipes {
         RetroFutureVillageAndPillage.LOGGER.info("Vanilla recipes made shapeless as in 1.14: {}; carpets can be dyed.", changed);
     }
 
+    /** {@code dyeLightGray} and the rest, from the color's 1.12.2 unlocalized name ({@code silver} is light gray). */
     static String oreName(EnumDyeColor color) {
         String name = color.getTranslationKey();
         if (color == EnumDyeColor.SILVER) {
@@ -58,6 +70,7 @@ final class ModernRecipes {
         return "dye" + Character.toUpperCase(name.charAt(0)) + name.substring(1);
     }
 
+    /** Swaps vanilla's shaped recipe for a shapeless one of the same name; one another mod changed is left alone. */
     private static void shapeless(IForgeRegistry<IRecipe> registry, String name, String group, ItemStack result,
                                   List<String> changed, Object... items) {
         ResourceLocation id = new ResourceLocation("minecraft", name);

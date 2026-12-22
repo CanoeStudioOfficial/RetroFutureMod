@@ -12,6 +12,10 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 import javax.annotation.Nullable;
 import java.util.List;
 
+/**
+ * An item with a gray description line under its name: 1.19's {@code DiscFragmentItem}
+ * ({@code item.minecraft.disc_fragment_5.desc}, "Music Disc - 5").
+ */
 public class ItemDescribed extends Item {
 
     @Override

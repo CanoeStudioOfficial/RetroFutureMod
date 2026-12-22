@@ -12,6 +12,7 @@ import com.canoestudio.retrofuturecore.client.model.PartPose;
 
 import net.minecraft.entity.passive.EntityVillager;
 
+/** 26.3's {@code BabyVillagerModel} with {@code VillagerModel.setupAnim}. 1.12's villagers are never unhappy. */
 public final class BabyVillagerModel extends BabyModel<EntityVillager> implements HeadedModel {
 
     private final ModelPart head;

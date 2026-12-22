@@ -23,6 +23,22 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 
 import java.io.IOException;
 
+/**
+ * The smoker and blast furnace screen, using 1.14's own backgrounds.
+ *
+ * <h2>Why not just reuse the furnace screen</h2>
+ * Mechanically it is a furnace screen - same three slots in the same places, same flame and same
+ * progress arrow - and the container is vanilla's. Only the background differs, and 1.14 gives each
+ * of these blocks its own so they read as distinct machines rather than reskinned furnaces.
+ *
+ * <p>Subclassing {@code GuiFurnace} would have been shorter, but its background drawing is a single
+ * method with the texture baked in - overriding it means reproducing the whole thing anyway, and
+ * inheriting a field pointing at the wrong texture is a trap for whoever reads it next.
+ *
+ * <h2>The recipe book</h2>
+ * 1.14's blast furnace and smoker each have their own book (Backport Core's, registered by {@code CookingBooks}):
+ * the green button at guiLeft + 20 and the book beside the screen, as Core's furnace screen lays them out.
+ */
 @SideOnly(Side.CLIENT)
 public class GuiFurnaceVariant extends GuiContainer implements BookScreen {
 
@@ -35,6 +51,7 @@ public class GuiFurnaceVariant extends GuiContainer implements BookScreen {
 
     private final InventoryPlayer playerInventory;
     private final TileEntityFurnaceVariant furnace;
+    /** Null when Backport Core has no book for this furnace. */
     private final SmeltingBookGui book;
     private GuiButtonImage recipeButton;
     private boolean widthTooNarrow;
@@ -74,6 +91,14 @@ public class GuiFurnaceVariant extends GuiContainer implements BookScreen {
         }
     }
 
+    /**
+     * Draws the screen, including the tooltip for whatever the cursor is over.
+     *
+     * <p>{@link GuiContainer} defines {@code renderHoveredToolTip} but never calls it - every screen
+     * has to do so itself, and vanilla's own container screens all carry this same three-line
+     * override. Without it the screen works perfectly and silently shows no item tooltips, which is
+     * exactly how it went unnoticed.
+     */
     @Override
     public void drawScreen(int mouseX, int mouseY, float partialTicks) {
         drawDefaultBackground();
@@ -183,6 +208,13 @@ public class GuiFurnaceVariant extends GuiContainer implements BookScreen {
         return this.furnace.getField(0) > 0;
     }
 
+    /**
+     * @return how much of the flame to draw
+     *
+     * <p>Falls back to a nominal full burn when the total is unknown. The server sends both numbers,
+     * but the total can arrive as zero for a tick after the screen opens, and dividing by it would
+     * make the flame flicker on the first frame.
+     */
     private int burnLeftScaled(int pixels) {
         int total = this.furnace.getField(1);
         if (total == 0) {

@@ -19,6 +19,19 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
+/**
+ * {@code /retrofuturecore water ...}, for checking waterlogging in a pack (permission level 2):
+ * <ul>
+ *   <li>{@code water [get] [<x> <y> <z>]}: which system runs, and the block and water at the position (default:
+ *   where the sender stands).</li>
+ *   <li>{@code water set <x> <y> <z> true|false}: adds or removes the block's water ({@code Waterlogging.setWater}).</li>
+ *   <li>{@code water count [<radius>]}: water kept in loaded chunks within the radius (chunks, default 4, at most 16),
+ *   and entries kept for Fluidlogged API (another fluid, flowing water). Core's own system only.</li>
+ *   <li>{@code water dump [<x> <y> <z>]}: every position keeping water in that chunk, and its kept entries.</li>
+ *   <li>{@code water import [<file under config/>]}: moves a Fluidlogged API whitelist (default
+ *   {@code config/fluidlogged_api/whitelist.jsonc}) to Core's tag rules ({@link FluidloggedImport}).</li>
+ * </ul>
+ */
 public final class WaterCommand {
 
     private static final int SHOWN = 20;
@@ -36,6 +49,7 @@ public final class WaterCommand {
                 : "off (no Fluidlogged API, setting waterlogging.builtIn off)";
     }
 
+    /** @param args the arguments after "water" */
     public static void execute(MinecraftServer server, ICommandSender sender, String[] args) throws CommandException {
         World world = sender.getEntityWorld();
         String sub = args.length == 0 ? "get" : args[0];
@@ -158,7 +172,7 @@ public final class WaterCommand {
 
     private static void requireBuiltIn() throws CommandException {
         if (!BuiltinWater.active()) {
-            throw new CommandException("Only with RetroFutureCore's own waterlogging (now: " + system() + ").");
+            throw new CommandException("Only with Backport Core's own waterlogging (now: " + system() + ").");
         }
     }
 

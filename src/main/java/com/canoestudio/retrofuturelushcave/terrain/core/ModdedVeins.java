@@ -2,6 +2,24 @@ package com.canoestudio.retrofuturelushcave.terrain.core;
 
 import java.util.Arrays;
 
+/**
+ * Large ore veins for other mods' metals, made as 1.18's OreVeinifier makes copper and iron veins (a toggle noise whose
+ * sign picks the band, two ridged noises for the ribbon, a gap noise, 70% of the ribbon solid, 2% raw ore blocks
+ * among the ores, granite or tuff filler), from noises and a positional random of their own. Nothing here is
+ * vanilla's: the noises are keyed by {@code retrofuturelushcave:} names, so they share no state with vanilla's and
+ * vanilla's veins, which the noise fill makes, are untouched.
+ *
+ * <p>It runs on a finished chunk ({@link #find}) and only reports positions: a modded vein block goes where the
+ * finished chunk has plain stone or deepslate, so vanilla's veins, ore blobs, caves and features stay exactly where
+ * they are. The caller places the blocks.
+ *
+ * <p>Bands, as vanilla's: the toggle's positive side is the upper band (y 0 to 50, granite filler, like copper), the
+ * negative side the lower band (y -60 to -8, tuff filler, like iron). Which of a band's metals a vein is comes from a
+ * slow 2D selector noise, cut into equal shares. The frequency moves the toggle threshold so that the veins fill
+ * {@code frequency} times the volume vanilla's veins fill (1: the same, 0.4 strength as vanilla).
+ *
+ * <p>One instance per thread; it keeps its scratch arrays between chunks.
+ */
 public final class ModdedVeins {
     public static final int KIND_ORE = 0;
     public static final int KIND_RAW = 1;
@@ -10,6 +28,7 @@ public final class ModdedVeins {
 
     private static final int MIN_Y = OverworldNoise.MIN_Y;
     private static final int HEIGHT = OverworldNoise.HEIGHT;
+    /** Cells of 4 x 8 x 4 from y -64; layers 0..14 reach y 55, over both bands (-60 to 50). */
     private static final int CELL_LAYERS = 15;
     private static final int CORNER_LAYERS = CELL_LAYERS + 1;
     private static final int CORNERS = 5 * 5 * CORNER_LAYERS;
@@ -38,6 +57,11 @@ public final class ModdedVeins {
     private int[] out = new int[256];
     private int count;
 
+    /**
+     * @param upper metal numbers of the upper band, in order (any int under 256, returned by {@link #metal})
+     * @param lower the lower band's
+     * @param frequency the veins' volume as a share of vanilla's veins' (0 for none)
+     */
     public ModdedVeins(OverworldNoise noise, int[] upper, int[] lower, double frequency) {
         Xoroshiro.Positional p = noise.positional;
         this.toggle = new DoubleNoise(p.fromHashOf("retrofuturelushcave:modded_ore_veininess"), -8, 1.0D);
@@ -55,10 +79,12 @@ public final class ModdedVeins {
         this.richTop = this.threshold + (double) 0.2F;
     }
 
+    /** The toggle strength veins need: 0.4 for vanilla's volume, lower for more. */
     public double threshold() {
         return threshold;
     }
 
+    /** Whether any vein can generate. */
     public boolean active() {
         return (upper.length > 0 || lower.length > 0) && threshold <= 1.0D;
     }
@@ -78,6 +104,7 @@ public final class ModdedVeins {
         return s;
     }
 
+    /** n - 1 cut points that split the selector's values into n equal shares. */
     private static double[] cuts(double[] sorted, int n) {
         double[] c = new double[Math.max(n - 1, 0)];
         for (int k = 1; k < n; k++) {
@@ -86,6 +113,10 @@ public final class ModdedVeins {
         return c;
     }
 
+    /**
+     * The toggle strength at which the veins fill {@code frequency} times what they fill at vanilla's 0.4, from a fixed
+     * sample of the toggle over both bands.
+     */
     private double thresholdFor(double frequency) {
         if (frequency <= 0.0D) {
             return 2.0D;
@@ -116,6 +147,10 @@ public final class ModdedVeins {
         return Math.max(0.05D, s[s.length - want]);
     }
 
+    /**
+     * The vein blocks of finished chunk cx, cz (blocks as Pipeline: index (x * 16 + z) * 384 + (y + 64)), at plain
+     * stone or deepslate below maxY. Returns how many; read them with {@link #at}.
+     */
     public int find(int cx, int cz, char[] blocks, int maxY) {
         count = 0;
         if (!active()) {
@@ -267,6 +302,7 @@ public final class ModdedVeins {
 
     private static final double RIBBON = -(double) -0.08F;
 
+    /** Whether the interpolated value can come within the ribbon's 0.08 of 0 in this cell. */
     private static boolean near(double[] v, int c000, int c100, int c001, int c101) {
         double min = Math.min(Math.min(Math.min(v[c000], v[c000 + 1]), Math.min(v[c100], v[c100 + 1])),
             Math.min(Math.min(v[c001], v[c001 + 1]), Math.min(v[c101], v[c101 + 1])));
@@ -292,6 +328,7 @@ public final class ModdedVeins {
         return i;
     }
 
+    /** Trilinear: the cell's corners at c (x0 z0), c100 (x1 z0), c001 (x0 z1), c101 (x1 z1), each +1 for y1. */
     private static double lerp(double[] v, int c000, int c100, int c001, int c101, double tx, double ty, double tz) {
         double x00 = v[c000] + tx * (v[c100] - v[c000]);
         double x10 = v[c000 + 1] + tx * (v[c100 + 1] - v[c000 + 1]);
@@ -309,6 +346,7 @@ public final class ModdedVeins {
         out[count++] = v;
     }
 
+    /** The i-th position found: the blocks index ({@link #index}), its {@link #kind} and {@link #metal}. */
     public int at(int i) {
         return out[i];
     }

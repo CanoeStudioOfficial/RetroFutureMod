@@ -4,8 +4,14 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraftforge.fml.common.ObfuscationReflectionHelper;
 
+/**
+ * 1.14's {@code LivingEntity.isDamageSourceBlocked}: a shield never stops a piercing arrow. 1.12.2 decides that inside
+ * {@code attackEntityFrom}, from how long the shield has been up, so for the one hit the target's shield counts as
+ * only just raised (under the five ticks blocking needs) and is put back as it was straight after.
+ */
 final class ShieldPass {
 
+    /** {@code EntityLivingBase.activeItemStackUseCount}, protected. */
     private static final String USE_COUNT = "field_184628_bn";
 
     private static final ShieldPass NONE = new ShieldPass(null, 0);
@@ -18,6 +24,7 @@ final class ShieldPass {
         this.count = count;
     }
 
+    /** Lowers the target's shield for one hit, if it has one up. */
     static ShieldPass lower(Entity entity) {
         if (!(entity instanceof EntityLivingBase) || !((EntityLivingBase) entity).isActiveItemStackBlocking()) {
             return NONE;

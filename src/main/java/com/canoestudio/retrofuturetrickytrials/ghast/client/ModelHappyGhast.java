@@ -8,6 +8,11 @@ import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.entity.Entity;
 import net.minecraft.util.math.MathHelper;
 
+/**
+ * 1.21.11's {@code HappyGhastModel} (64 x 64): a 16-pixel body and nine tentacles swaying as the ghast's do
+ * ({@code GhastModel.animateTentacles}). Drawn 4 times larger by the renderer (1.21 bakes that scale into the mesh,
+ * about the feet), the ghastling 0.2375 of that; the body shrinks to 0.9375 inside a harness.
+ */
 public class ModelHappyGhast extends ModelBase {
 
     private static final float BODY_SQUEEZE = 0.9375F;

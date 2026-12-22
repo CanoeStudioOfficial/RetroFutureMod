@@ -33,6 +33,19 @@ import java.io.IOException;
 import java.util.Collections;
 import java.util.List;
 
+/**
+ * Reading a book on a lectern.
+ *
+ * <h2>Why this is not the vanilla book screen</h2>
+ * Vanilla's {@code GuiScreenBook} keeps its page number, its parsed text and its buttons private, and
+ * turning a page has to reach the server here - a lectern's page is shared, and pulses redstone. So
+ * reaching into it would have meant reflection into four private fields and a screen other mods
+ * commonly replace. This draws the same book from the same texture instead, and owns its page.
+ *
+ * <p>Whose page it is matters: the number lives on the lectern, not on the reader, so two people at
+ * the same lectern turn the same pages, and a comparator sees it happen. That is the difference
+ * between a lectern and a book held in hand.
+ */
 @SideOnly(Side.CLIENT)
 public class GuiLectern extends GuiScreen {
 
@@ -41,10 +54,12 @@ public class GuiLectern extends GuiScreen {
     private static final int BOOK_WIDTH = 192;
     private static final int BOOK_HEIGHT = 192;
 
+    /** Where the text sits inside the book, and how wide a line may be. */
     private static final int TEXT_LEFT = 36;
     private static final int TEXT_TOP = 32;
     private static final int TEXT_WIDTH = 116;
 
+    /** Vanilla's ceiling on how long a draft may get. */
     private static final int MAX_PAGES = 50;
 
     private static final int BUTTON_DONE = 0;
@@ -60,15 +75,20 @@ public class GuiLectern extends GuiScreen {
     private NBTTagList pages;
     private int pageCount;
 
+    /** The book the pages above were read out of, so a different one is noticed. */
     private ItemStack readFrom = ItemStack.EMPTY;
 
+    /** The page whose text is in {@link #lines}, so it is only re-parsed when it changes. */
     private int cachedPage = -1;
     private List<ITextComponent> lines = Collections.emptyList();
 
+    /** True when what is on the stand is a draft, and this player is allowed to write in it. */
     private boolean writable;
 
+    /** True when there are keystrokes the lectern has not been told about yet. */
     private boolean modified;
 
+    /** Ticks the screen has been open, which is only used to blink the cursor. */
     private int ticks;
 
     public GuiLectern(ContainerLectern container) {
@@ -100,6 +120,20 @@ public class GuiLectern extends GuiScreen {
         updateButtons();
     }
 
+    /**
+     * Tells the server the window is finished with, which vanilla only does for slot screens.
+     *
+     * <h2>Not {@code player.closeScreen()}</h2>
+     * That is the obvious call and it is a loop: {@code EntityPlayerSP.closeScreen} ends in
+     * {@code displayGuiScreen(null)}, which calls this method, which calls it again. {@code
+     * GuiContainer} gets away with using it because it calls it from the escape key rather than from
+     * here - by the time this runs, the screen is already going.
+     *
+     * <p>So the packet is sent directly instead, which is all that call would have added. The guard
+     * covers the case where the server closed the window first - taking the book does that - since it
+     * clears {@code openContainer} before the screen goes, and a second close would be for a window
+     * that no longer exists.
+     */
     @Override
     public void onGuiClosed() {
         super.onGuiClosed();
@@ -118,11 +152,19 @@ public class GuiLectern extends GuiScreen {
         this.mc.player.openContainer = this.mc.player.inventoryContainer;
     }
 
+    /** The world keeps going while someone reads, as it does in 1.14. */
     @Override
     public boolean doesGuiPauseGame() {
         return false;
     }
 
+    /**
+     * Reads the pages out of whatever is on the lectern.
+     *
+     * <p>Called again whenever the book changes rather than only on opening, because the lectern's
+     * contents arrive as tile entity data and may not have landed by the time the screen does - and
+     * because someone else can swap the book while this one is open.
+     */
     private void readBook() {
         ItemStack book = this.container.getBook();
         NBTTagCompound tag = book.getTagCompound();
@@ -144,10 +186,23 @@ public class GuiLectern extends GuiScreen {
         this.cachedPage = -1;
     }
 
+    /**
+     * Sends anything typed since the last time, if there is any.
+     *
+     * <p>Called before every page turn as well as on the way out, so the lectern's copy is current
+     * before anything else is asked of it - the page it is being told to turn to may be one that only
+     * exists because of the text in this message.
+     */
     private void commit() {
         commit(false);
     }
 
+    /**
+     * @param trim drop empty pages off the end first
+     *
+     * <p>Only done on the way out. Trimming while the book is open would delete the page that was
+     * just added to write on, before a single character had been typed into it.
+     */
     private void commit(boolean trim) {
         if (!this.modified) {
             return;
@@ -209,6 +264,12 @@ public class GuiLectern extends GuiScreen {
         }
     }
 
+    /**
+     * Sends a button press over vanilla's own channel.
+     *
+     * <p>Applied locally first so the page turns under the cursor rather than after the round trip;
+     * the server's answer arrives as a window property and replaces it either way.
+     */
     private void press(int id) {
         commit();
 
@@ -223,6 +284,7 @@ public class GuiLectern extends GuiScreen {
         this.ticks++;
     }
 
+    /** @return the text of the open page, as typed */
     private String pageText() {
         int page = currentPage();
         return page < this.pages.tagCount() ? this.pages.getStringTagAt(page) : "";
@@ -249,6 +311,12 @@ public class GuiLectern extends GuiScreen {
         this.modified = true;
     }
 
+    /**
+     * Adds typed text to the open page, if it still fits.
+     *
+     * <p>Both limits are vanilla's: a page holds what will draw inside the book and no more than 256
+     * characters. Without them text runs off the bottom of the page and is invisible but still saved.
+     */
     private void insert(String text) {
         String updated = pageText() + text;
 
@@ -331,6 +399,12 @@ public class GuiLectern extends GuiScreen {
         super.drawScreen(mouseX, mouseY, partialTicks);
     }
 
+    /**
+     * Draws a draft being written on: the raw text, and a cursor that blinks at the end of it.
+     *
+     * <p>Nothing is parsed here. A draft's pages are the characters someone typed, and showing them
+     * as anything else would mean the text changed the moment the book was signed.
+     */
     private void drawDraft(int left) {
         String text = pageText();
 
@@ -342,6 +416,7 @@ public class GuiLectern extends GuiScreen {
         this.fontRenderer.drawSplitString(text, left + TEXT_LEFT, TEXT_TOP + 2, TEXT_WIDTH, 0);
     }
 
+    /** Draws a signed book: parsed, formatted, and with its links live. */
     private void drawWritten(int left, int mouseX, int mouseY) {
         int visible = Math.min(128 / this.fontRenderer.FONT_HEIGHT, this.lines.size());
 
@@ -356,6 +431,13 @@ public class GuiLectern extends GuiScreen {
         }
     }
 
+    /**
+     * @return the page's text, wrapped to the width of the book
+     *
+     * <p>A written book's pages are JSON components, which carry colour, formatting and links. A
+     * draft's are plain strings, and are shown as they are - read-only, since this is someone else's
+     * lectern and not a writing desk.
+     */
     private List<ITextComponent> parse(int page) {
         if (page < 0 || page >= this.pages.tagCount()) {
             return Collections.emptyList();
@@ -378,6 +460,7 @@ public class GuiLectern extends GuiScreen {
         return GuiUtilRenderComponents.splitText(component, TEXT_WIDTH, this.fontRenderer, true, true);
     }
 
+    /** @return the piece of text under the cursor, so links can be hovered and clicked */
     @Nullable
     private ITextComponent componentAt(int mouseX, int mouseY) {
         if (this.lines.isEmpty()) {
@@ -424,6 +507,13 @@ public class GuiLectern extends GuiScreen {
         super.mouseClicked(mouseX, mouseY, mouseButton);
     }
 
+    /**
+     * Follows a link in the text.
+     *
+     * <p>A page jump is the interesting one: it is the same operation as pressing the arrow, so it
+     * goes to the lectern rather than being applied locally, and pulses redstone like any other page
+     * turn. Everything else - web links, commands - is handled by vanilla.
+     */
     @Override
     public boolean handleComponentClick(ITextComponent component) {
         ClickEvent event = component.getStyle().getClickEvent();
@@ -454,6 +544,7 @@ public class GuiLectern extends GuiScreen {
         return handled;
     }
 
+    /** The two arrows, which live in the book texture below the page itself. */
     @SideOnly(Side.CLIENT)
     private static class PageButton extends GuiButton {
 

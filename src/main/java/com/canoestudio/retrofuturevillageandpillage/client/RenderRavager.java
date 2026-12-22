@@ -7,6 +7,7 @@ import net.minecraft.client.renderer.entity.RenderLiving;
 import net.minecraft.client.renderer.entity.RenderManager;
 import net.minecraft.util.ResourceLocation;
 
+/** 1.14's ravager renderer. */
 public final class RenderRavager extends RenderLiving<EntityRavager> {
 
     private static final ResourceLocation TEXTURE =

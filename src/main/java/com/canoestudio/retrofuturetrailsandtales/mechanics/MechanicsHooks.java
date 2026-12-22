@@ -25,9 +25,14 @@ import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import java.util.Map;
 import java.util.WeakHashMap;
 
+/**
+ * The smaller 1.20.x rules: the shield's facing (P9), Jump Boost on slimes (P11), chorus fruit and fall distance,
+ * named arrows (with P12). Each hook checks its own setting, so with it off the game behaves as 1.12.2.
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureTrailsAndTales.MOD_ID)
 public final class MechanicsHooks {
 
+    /** The entity tag key holding a shot arrow's item, as 1.20.3's {@code AbstractArrow.pickupItemStack}. */
     public static final String ARROW_ITEM = "retrofuturetrailsandtales:item";
 
     private static final Map<EntityLivingBase, Vec3d> EATING = new WeakHashMap<EntityLivingBase, Vec3d>();
@@ -37,6 +42,11 @@ public final class MechanicsHooks {
 
     // ---- P9: shields (1.20.3, 23w40a) -----------------------------------------------------------------------
 
+    /**
+     * Replaces {@code this.getLook(1.0F)} in {@code EntityLivingBase.canBlockDamageSource}. 1.20.3's
+     * {@code isDamageSourceBlocked} uses {@code calculateViewVector(0, yHeadRot)}: the facing without the pitch, so a
+     * player looking straight up or down still blocks what is in front (1.12.2's vector shrinks to nothing there).
+     */
     public static Vec3d shieldLook(EntityLivingBase entity, float partialTicks) {
         if (!ModConfig.mechanics.shieldPitch) {
             return entity.getLook(partialTicks);
@@ -47,6 +57,11 @@ public final class MechanicsHooks {
 
     // ---- P11: slimes and magma cubes (1.20, 23w12a) -----------------------------------------------------------
 
+    /**
+     * Replaces {@code this.motionY = v} in {@code EntitySlime.jump} and {@code EntityMagmaCube.jump}. 1.20's
+     * {@code Slime.jumpFromGround} uses {@code getJumpPower()}, which adds Jump Boost's {@code 0.1 * (amplifier + 1)}
+     * as every other mob's jump does (1.12.2's slimes set a fixed speed).
+     */
     public static void slimeJump(Entity slime, double motionY) {
         if (ModConfig.mechanics.slimeJumpBoost && slime instanceof EntityLivingBase) {
             PotionEffect boost = ((EntityLivingBase) slime).getActivePotionEffect(MobEffects.JUMP_BOOST);
@@ -59,6 +74,7 @@ public final class MechanicsHooks {
 
     // ---- chorus fruit (1.20, 23w12a) --------------------------------------------------------------------------
 
+    /** Where an entity eating chorus fruit stood on its last use tick, just before the fruit is eaten. */
     @SubscribeEvent
     public static void eatingTick(LivingEntityUseItemEvent.Tick event) {
         EntityLivingBase entity = event.getEntityLiving();
@@ -67,6 +83,7 @@ public final class MechanicsHooks {
         }
     }
 
+    /** 1.20's {@code ChorusFruitItem.finishUsingItem} calls {@code resetFallDistance()} after a teleport. */
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void eaten(LivingEntityUseItemEvent.Finish event) {
         EntityLivingBase entity = event.getEntityLiving();
@@ -82,6 +99,11 @@ public final class MechanicsHooks {
 
     // ---- named arrows (1.20.3, 23w43a) ------------------------------------------------------------------------
 
+    /**
+     * 1.20.3's {@code AbstractArrow(type, owner, level, stack)}: the arrow keeps the shot item and takes its custom
+     * name. A bow spawns its arrow from {@code onPlayerStoppedUsing} while the bow is still the player's active item
+     * and before the ammunition shrinks, so the ammunition is found as {@code ItemBow.findAmmo} finds it.
+     */
     @SubscribeEvent
     public static void arrowShot(EntityJoinWorldEvent event) {
         if (event.getWorld().isRemote || !(event.getEntity() instanceof EntityArrow) || !ModConfig.mechanics.arrowNames) {
@@ -106,6 +128,7 @@ public final class MechanicsHooks {
         arrow.setCustomNameTag(ammo.getDisplayName());
     }
 
+    /** {@code ItemBow.findAmmo}: the off hand, the main hand, then the inventory in order. */
     public static ItemStack findAmmo(EntityPlayer player) {
         if (isArrow(player.getHeldItem(EnumHand.OFF_HAND))) {
             return player.getHeldItem(EnumHand.OFF_HAND);
@@ -126,6 +149,10 @@ public final class MechanicsHooks {
         return stack.getItem() instanceof ItemArrow;
     }
 
+    /**
+     * P12: follows {@code this.getArrowStack()} in {@code EntityArrow.onCollideWithPlayer}. An arrow shot from a named
+     * item gives that item back, as 1.20.3's {@code getPickupItem} returns a copy of {@code pickupItemStack}.
+     */
     public static ItemStack arrowPickup(ItemStack vanilla, EntityArrow arrow) {
         if (!ModConfig.mechanics.arrowNames || !arrow.getEntityData().hasKey(ARROW_ITEM, 10)) {
             return vanilla;

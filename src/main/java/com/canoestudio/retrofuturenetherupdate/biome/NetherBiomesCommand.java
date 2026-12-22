@@ -16,6 +16,11 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
+/**
+ * {@code /netherbiomes [both|ours|theirs]}: shows or changes this world's mode ({@link NetherMode}) when another mod has
+ * replaced the nether. A change is saved in the world and used from its next start: the nether loaded now keeps its
+ * generator until then. Ops only (level 2, as {@code /gamerule}).
+ */
 public final class NetherBiomesCommand extends CommandBase {
 
     @Override

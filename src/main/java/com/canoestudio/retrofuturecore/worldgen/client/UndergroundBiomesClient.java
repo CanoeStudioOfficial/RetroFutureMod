@@ -10,6 +10,10 @@ import net.minecraft.world.biome.Biome;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
+/**
+ * The client's side of {@link UndergroundBiomes}: F3's "Biome:" line names the underground biome at the camera's block
+ * (1.18's {@code Level.getBiome} there), and a chunk whose spans arrive is drawn again with their colors.
+ */
 @SideOnly(Side.CLIENT)
 public final class UndergroundBiomesClient {
 

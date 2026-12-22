@@ -15,9 +15,18 @@ import net.minecraftforge.fml.common.registry.EntityEntryBuilder;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
+/**
+ * The pillager, the ravager, and the pillagers' stand-in crossbow.
+ *
+ * <p>Registered whatever raid system is in use, and never renamed or removed: a world that has had
+ * them must always find them. Neither mob spawns naturally - only raids, patrols and outposts send
+ * them - but both have spawn eggs. The ominous bottle is Tricky Trials Backport's (1.21) since 2.7.4;
+ * older worlds' bottles are {@link com.canoestudio.retrofuturevillageandpillage.migrate.OminousBottles}' to look after.
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureVillageAndPillage.MOD_ID)
 public final class IllagerContent {
 
+    /** Network ids within this mod. */
     private static final int PILLAGER_ID = 100;
     private static final int RAVAGER_ID = 101;
 

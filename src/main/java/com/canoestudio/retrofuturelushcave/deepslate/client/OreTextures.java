@@ -11,27 +11,58 @@ import java.util.Map;
 import java.util.Set;
 import java.util.function.Function;
 
+/**
+ * Which stone each modded ore texture was drawn on, which of its pixels are ore, and the deepslate textures that
+ * follow. Plain images in, plain images out (no game classes), so the dev tool ({@code tools/oretextures}) runs the
+ * very code the game does.
+ *
+ * <h2>Texture families</h2>
+ * A mod's ore textures are usually one drawing recolored: Thermal Foundation's and Immersive Engineering's ores share
+ * their specks' shapes. Pixel by pixel, a speck is where the family's textures differ from the stone (or from each
+ * other); a pixel of stone is the same in all of them. That shared shape is the family's mask, and it cuts an ore whose
+ * specks are nearly the stone's own grey (silver, platinum, aluminum) as cleanly as a colorful one. Textures of one mod
+ * and size whose clear-cut specks mostly overlap form a family; a texture in none (or in a family of one) is cut by its
+ * own difference from the stone as before.
+ */
 final class OreTextures {
 
+    /** A difference above this from an exactly matched stone is drawn, not stone. */
     static final int LOW = 3;
+    /** A texture is on an exact copy of its stone when at least this share of its pixels equal the stone's. */
     static final double EXACT = 0.40;
+    /** Two pixels are the same color within this (per channel). */
     static final int AGREE = 2;
+    /** Two textures were drawn on one copy of a stone when at least this share of their pixels agree... */
     static final double SAME_STONE = 0.40;
+    /** ...and are not (nearly) one texture when less than this share do. */
     static final double SAME_TEXTURE = 0.98;
+    /** A family member with less than this share of its pixels left as ore is cut by its own colors instead. */
     static final double MIN_DRAWN = 0.02;
 
     static final class Result {
+        /** Texture name -> its deepslate texture. */
         final Map<String, BufferedImage> painted = new LinkedHashMap<String, BufferedImage>();
+        /** Texture name -> the stones it was drawn on (one frame each). */
         final Map<String, List<int[]>> bases = new LinkedHashMap<String, List<int[]>>();
+        /** Texture names with no stone found under them (kept as they are). */
         final List<String> kept = new ArrayList<String>();
+        /** Texture names whose texture is the stone itself (a base layer). */
         final Set<String> plain = new HashSet<String>();
+        /** Texture name -> the pixels drawn as ore, for textures cut by a family's mask. */
         final Map<String, boolean[]> familyMasks = new LinkedHashMap<String, boolean[]>();
+        /** Texture name -> its family's number (textures of one family share it). */
         final Map<String, Integer> family = new LinkedHashMap<String, Integer>();
     }
 
     private OreTextures() {
     }
 
+    /**
+     * @param images    every texture by name ("namespace:path"); null images are skipped
+     * @param stones    vanilla stone (the current pack's, the default one)
+     * @param modStones a mod's own stone blocks' textures, by namespace
+     * @param families  whether texture families may cut textures (off: the method before families, for comparisons)
+     */
     static Result paint(Map<String, BufferedImage> images, List<BufferedImage> stones,
                         Function<String, List<BufferedImage>> modStones, BufferedImage deepslate, boolean families) {
         Result r = new Result();
@@ -142,6 +173,7 @@ final class OreTextures {
         return i < 0 ? "minecraft" : name.substring(0, i);
     }
 
+    /** Per pixel of the first frame: how far the texture is from the nearest of its stones (255 where none is defined). */
     static int[] difference(int[] px, List<int[]> bases) {
         int[] d = new int[px.length];
         for (int i = 0; i < px.length; i++) {
@@ -159,6 +191,7 @@ final class OreTextures {
         return d;
     }
 
+    /** Whether a texture was drawn on an exact copy of one of its stones (so any difference above {@link #LOW} is drawn). */
     static boolean exact(BufferedImage img, List<int[]> bases) {
         int[] px = OrePainter.firstFrame(img);
         for (int[] b : bases) {
@@ -175,6 +208,12 @@ final class OreTextures {
         return false;
     }
 
+    /**
+     * Sorts each mod's still (unanimated) ore textures of one size into families: textures drawn on one copy of a
+     * stone (most of their pixels agree). Within a family a pixel is stone where another member has the very same
+     * color there, and ore where this member differs from all of them: the pixels that vary between a mod's ores
+     * are its specks, however grey.
+     */
     private static void cutFamilies(Map<String, BufferedImage> images, Result r) {
         Map<String, List<String>> groups = new LinkedHashMap<String, List<String>>();
         for (String t : r.bases.keySet()) {
@@ -285,6 +324,7 @@ final class OreTextures {
         }
     }
 
+    /** The share of two textures' pixels with the same color (within {@link #AGREE}). */
     static double agreement(int[] a, int[] b) {
         int n = 0;
         for (int i = 0; i < a.length && i < b.length; i++) {
@@ -302,6 +342,7 @@ final class OreTextures {
         return m;
     }
 
+    /** Shared / either, over two pixel sets. */
     static double overlap(boolean[] a, boolean[] b) {
         int both = 0, either = 0;
         for (int i = 0; i < a.length && i < b.length; i++) {

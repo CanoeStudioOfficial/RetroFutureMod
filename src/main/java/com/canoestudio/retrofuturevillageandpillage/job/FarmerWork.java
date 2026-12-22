@@ -12,21 +12,48 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
+/**
+ * What a farmer does at its composter: bakes bread and composts the seeds it has no use for.
+ *
+ * <p>Current Java's {@code WorkAtComposter}, which runs each time a farmer uses its workstation -
+ * here, each time it arrives at the composter during work hours, no more than once every fifteen
+ * seconds, which is the same cadence. 1.14 baked bread on restock instead; 20w13a (1.16) moved it to
+ * the composter and added the composting, and the wiki describes the newer behaviour, so that is the
+ * one followed.
+ *
+ * <h2>Bread</h2>
+ * Three wheat make one bread, at most three loaves a visit, and none once the farmer carries more
+ * than 36. Bread is the food worth most for breeding (see {@code VillagerFood}), and farmers share
+ * it, so this is what keeps a village growing - without it wheat only piles up.
+ *
+ * <h2>Composting</h2>
+ * A farmer keeps ten of each kind of seed for replanting and composts the rest, up to twenty items a
+ * visit, stopping once the composter is full. A full composter is emptied first, the bone meal
+ * landing on top of it for anyone to take. Current Java stops at level 7 and lets the composter
+ * ripen on its own; this mod's composter has no ripening step - its last item takes it straight to
+ * ready - so the farmer fills it to ready and collects next visit.
+ */
 public final class FarmerWork {
 
+    /** Current Java's {@code WorkAtComposter.COMPOSTABLE_ITEMS}. */
     private static final Item[] SEEDS = {Items.WHEAT_SEEDS, Items.BEETROOT_SEEDS};
 
+    /** Seeds of each kind kept back for planting. */
     private static final int KEEP = 10;
 
+    /** Most items composted in one visit. */
     private static final int PER_VISIT = 20;
 
+    /** No more baking once a farmer carries this much bread. */
     private static final int BREAD_CAP = 36;
 
+    /** Most loaves baked in one visit. */
     private static final int LOAVES_PER_VISIT = 3;
 
     private FarmerWork() {
     }
 
+    /** Called when a farmer uses its workstation. Does nothing unless that is a composter. */
     public static void atWorkstation(EntityVillager villager, BlockPos site) {
         if (villager.world.isRemote || !FarmWork.isFarmer(villager)) {
             return;

@@ -13,9 +13,11 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
+/** {@code ClientWaypointManager}: the waypoints the server sent, by UUID. */
 @SideOnly(Side.CLIENT)
 public final class ClientWaypoints {
 
+    /** One {@code TrackedWaypoint}. */
     static final class Tracked {
         final UUID id;
         int color;
@@ -35,6 +37,7 @@ public final class ClientWaypoints {
     ClientWaypoints() {
     }
 
+    /** Called by {@link WaypointMessage.Handler} on the network thread; applied on the client thread. */
     public static void receive(byte operation, UUID id, int color, byte type, int x, int y, int z, float angle) {
         Minecraft.getMinecraft().addScheduledTask(() -> apply(operation, id, color, type, x, y, z, angle));
     }
@@ -71,6 +74,7 @@ public final class ClientWaypoints {
         return !WAYPOINTS.isEmpty();
     }
 
+    /** The waypoints go with the connection. */
     @SubscribeEvent
     public void onDisconnect(FMLNetworkEvent.ClientDisconnectionFromServerEvent event) {
         WAYPOINTS.clear();

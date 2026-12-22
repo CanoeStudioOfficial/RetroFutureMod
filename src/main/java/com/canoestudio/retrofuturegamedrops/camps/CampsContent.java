@@ -22,12 +22,32 @@ import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Stream 7: 26.3's abandoned camps and explorer maps.
+ *
+ * <ul>
+ *   <li>The camps ({@link AbandonedCampStructure}): 26.3's structure set, 18 structures, pools and templates,
+ *       unchanged ({@code tools/camps/generate.py}), laid out by 26.3's own jigsaw rules ({@link CampLayout}), placed by
+ *       Backport Core's templates and scattered driver, where 26.3 places them for the same seed; trees from the
+ *       pools' features ({@link CampTrees}); 26.3's chest, barrel and copper chest loot ({@link CampLoot});
+ *       {@code /locate structure minecraft:abandoned_camp_<biome>} (Backport Core); the terrain's {@code beard_thin}
+ *       where a world's generator adapts to structures.</li>
+ *   <li>The sixteen explorer map items ({@link ExplorerMaps}), each made only where its structure exists, copied
+ *       with empty maps in a crafting grid ({@link ExplorerMapCloning}).</li>
+ * </ul>
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureGameDrops.MOD_ID)
 public final class CampsContent {
 
+    /** Backport Core's kind name (today's structure set). */
     public static final String KIND = "abandoned_camp";
     public static final String SET = "minecraft:abandoned_camp";
 
+    /**
+     * Blocks of the camps' templates that no installed mod may have, by what stands in: Village &amp; Pillage's barrel
+     * and Tricky Trials' copper chest keep their loot as chests; the soft blocks stream's white wool stairs, the tents'
+     * cloth, are white wool without it.
+     */
     static final String[][] FALLBACKS = {
             {"minecraft:barrel", "minecraft:chest"},
             {"minecraft:oxidized_copper_chest", "minecraft:chest"},
@@ -43,10 +63,12 @@ public final class CampsContent {
         return ModConfig.camps.enabled;
     }
 
+    /** @return true when new chunks get abandoned camps */
     public static boolean generates() {
         return enabled();
     }
 
+    /** Pre-init. */
     public static void preInit() {
         ExplorerMaps.preInit();
         if (!enabled()) {
@@ -63,13 +85,14 @@ public final class CampsContent {
         CampTrees.register();
     }
 
+    /** Init. */
     public static void init() {
         if (!enabled()) {
             return;
         }
         MapGenStructureIO.registerStructure(AbandonedCampStructure.Start.class, AbandonedCampStructure.SAVE_NAME);
         MapGenStructureIO.registerStructureComponent(CampPiece.class, "GDB_AbandonedCampPiece");
-        ScatteredStructure.register(KIND, world -> generates() && world.provider.getDimension() == 0 && FlatWorlds.structure(world, KIND)
+        ScatteredStructure.register(KIND, world -> generates() && (world.provider.getDimension() == 0 || com.canoestudio.retrofuturecore.worldgen.pack.host.PackWorlds.makes(world)) && FlatWorlds.structure(world, KIND)
                 ? new AbandonedCampStructure() : null);
         List<String> ids = new ArrayList<String>();
         for (CampSettings.Variant v : CampSettings.get().variants) {
@@ -100,6 +123,7 @@ public final class CampsContent {
         MinecraftForge.EVENT_BUS.register(new ExplorerMaps.Events());
     }
 
+    /** Post-init: the bee nests on the {@code _bees} trees, whoever places the tree. */
     public static void postInit() {
         if (enabled()) {
             CampBees.postInit();
@@ -114,6 +138,7 @@ public final class CampsContent {
             "on_plains_village_maps", "on_savanna_village_maps", "on_snowy_village_maps", "on_swamp_hut_maps",
             "on_taiga_village_maps", "on_treasure_maps", "on_woodland_mansion_maps"};
 
+    /** 26.3's map cloning for the explorer maps ({@link ExplorerMapCloning}). */
     @SubscribeEvent
     public static void recipes(RegistryEvent.Register<IRecipe> event) {
         if (enabled()) {

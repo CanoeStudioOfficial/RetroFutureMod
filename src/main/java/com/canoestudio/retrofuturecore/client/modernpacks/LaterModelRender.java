@@ -18,6 +18,11 @@ import net.minecraftforge.fml.relauncher.ReflectionHelper;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
+/**
+ * Stands in for vanilla's renderer of a mob a later version remodeled ({@link ModernModels}): a mob whose texture a
+ * modern pack serves as the later file is drawn with the later model (1.12's {@link RenderLiving} pipeline, no extra
+ * scale, as later renderers draw it); every other goes to vanilla's renderer untouched.
+ */
 @SideOnly(Side.CLIENT)
 final class LaterModelRender<T extends EntityLiving> extends Render<T> {
 
@@ -96,6 +101,7 @@ final class LaterModelRender<T extends EntityLiving> extends Render<T> {
         }
     }
 
+    /** @return vanilla's texture for the mob: the later model draws the same location, which the view serves later */
     @Override
     @Nullable
     protected ResourceLocation getEntityTexture(T entity) {

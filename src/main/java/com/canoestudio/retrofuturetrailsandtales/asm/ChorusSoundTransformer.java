@@ -10,6 +10,15 @@ import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
 import org.objectweb.asm.tree.VarInsnNode;
 
+/**
+ * P24, chorus fruit's sound where the eater lands (1.20.3): in {@code ItemChorusFruit.onItemUseFinish}, the one
+ * {@code world.playSound(null, x, y, z, sound, category, volume, pitch)} (where the eater stood) becomes
+ * {@code BugFixes.chorusStart(world, ...)} and the one {@code entity.playSound(sound, volume, pitch)} (where it landed)
+ * becomes {@code BugFixes.chorusEnd(entity, sound, volume, pitch)}, both with the same stack; the first line hands the
+ * eater to {@code BugFixes.chorusEater(entity)}. Backport Core 1.5.0's P77 wants the same world call (to quiet a silent
+ * eater) and, running after this one, finds it gone and skips: {@code chorusStart} and {@code chorusEnd} stay quiet for a
+ * silent eater themselves.
+ */
 public final class ChorusSoundTransformer implements IClassTransformer {
 
     static final String PATCH = "P24";

@@ -18,11 +18,20 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
+/**
+ * Large ore veins of other mods' metals in a Caves &amp; Cliffs world's 1.18 terrain ({@code height.moddedOreVeins}):
+ * {@link ModdedVeins} finds the positions in a finished chunk, this places the blocks into the 1.12 chunk. A vein block
+ * is the metal's first stone ore (its deepslate form where it replaces deepslate), its raw ore block, or granite (upper
+ * band) or tuff (lower band). Metals come from {@code height.moddedOreVeinMetals}; a metal gets veins only with raw ores
+ * on and an ore of it in the game ({@link ModdedRawOres}). One per chunk generator; server thread.
+ */
 public final class OreVeins {
 
     private static volatile List<String> lastTable = new ArrayList<String>();
 
+    /** Vein blocks placed in this world this session, per metal number * 4 + kind (logged when the world unloads). */
     private final long[] placed;
+    /** The lowest and highest y of a placed ore or raw block, per metal number. */
     private final int[] lowY;
     private final int[] highY;
     private long chunks;
@@ -51,14 +60,21 @@ public final class OreVeins {
         java.util.Arrays.fill(this.highY, Integer.MIN_VALUE);
     }
 
+    /** The metal names, by metal number. */
     public String name(int metal) {
         return metal < names.length ? names[metal] : "?";
     }
 
+    /** The metals of the last world set up (for the census and the report). */
     public static List<String> table() {
         return lastTable;
     }
 
+    /**
+     * The veins of a world with this noise, or null when the setting is off or no listed metal has an ore here.
+     *
+     * @param granite the fill's granite and tuff as 1.12 states
+     */
     @Nullable
     public static OreVeins of(OverworldNoise noise, IBlockState granite, IBlockState tuff) {
         if (!ModConfig.height.moddedOreVeins || !ModdedRawOres.enabled() || ModConfig.height.moddedOreVeinFrequency <= 0.0D) {
@@ -140,6 +156,7 @@ public final class OreVeins {
                 raws.toArray(new IBlockState[0]), names.toArray(new String[0]), granite, tuff);
     }
 
+    /** The ore among a metal's that {@code modid:name} or {@code modid:name:meta} names, or null. */
     @Nullable
     private static IBlockState chosen(List<IBlockState> stones, String which) {
         String[] p = which.split(":");
@@ -173,6 +190,10 @@ public final class OreVeins {
         return a;
     }
 
+    /**
+     * Places the veins of a finished chunk (its codes in {@code blocks}) into the 1.12 chunk's sections, below
+     * {@code maxY}, where the finished chunk has plain stone or deepslate. Returns how many blocks were placed.
+     */
     public int apply(Chunk chunk, char[] blocks, int maxY) {
         int n = veins.find(chunk.x, chunk.z, blocks, maxY);
         chunks++;
@@ -205,6 +226,7 @@ public final class OreVeins {
         return n;
     }
 
+    /** The block of a found position over the finished chunk's code there. */
     private IBlockState state(int p, char[] blocks) {
         int metal = ModdedVeins.metal(p);
         switch (ModdedVeins.kind(p)) {
@@ -219,6 +241,10 @@ public final class OreVeins {
         }
     }
 
+    /**
+     * What {@link #apply} would place for a finished chunk, without placing it: Pipeline index ((x * 16 + z) * 384 +
+     * y + 64) to state.
+     */
     public java.util.Map<Integer, IBlockState> blocks(int cx, int cz, char[] blocks, int maxY) {
         java.util.Map<Integer, IBlockState> out = new java.util.HashMap<Integer, IBlockState>();
         int n = veins.find(cx, cz, blocks, maxY);
@@ -229,6 +255,7 @@ public final class OreVeins {
         return out;
     }
 
+    /** One log line: what the veins placed in this world this session, per metal (when the world unloads). */
     public void logPlaced() {
         if (chunks == 0) {
             return;
@@ -247,6 +274,7 @@ public final class OreVeins {
         RetroFutureLushCave.LOGGER.info("Modded ore veins placed in {} chunks this session: {}", chunks, b);
     }
 
+    /** Whether a block is one of the veins' ores or raw blocks (for tests). */
     public boolean isVeinBlock(Block b) {
         for (int i = 0; i < ore.length; i++) {
             if (ore[i].getBlock() == b || deepOre[i].getBlock() == b || raw[i].getBlock() == b) {

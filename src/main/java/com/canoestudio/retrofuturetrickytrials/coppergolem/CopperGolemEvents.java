@@ -49,6 +49,21 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
+/**
+ * What the world does with the copper golem's blocks:
+ * <ul>
+ *   <li><b>Building</b> (1.21.9's {@code CarvedPumpkinBlock}): a carved pumpkin or jack o'lantern placed last onto a
+ *       copper block, in any of the pattern's orientations, makes a copper golem where the pumpkin was, at the copper
+ *       block's stage (unwaxed), and the copper block becomes a copper chest of that stage facing the pumpkin's way.
+ *       Snow and iron golems are tried first, as in 1.21. The pattern is checked after any block change at a pumpkin
+ *       (Forge's neighbor notification, which 1.12.2 sends right after the pumpkin's own golem check), so pumpkins
+ *       placed by players, endermen, pistons and dispensers all count. Dispensers place a pumpkin onto copper.</li>
+ *   <li><b>Right click</b> on chests and statues: honeycomb waxes, an axe takes the wax off or scrapes a stage; on an
+ *       unaffected unwaxed statue the axe brings the golem back.</li>
+ *   <li><b>Iron golems</b> (1.21.9's {@code OfferFlowerGoal}): their poppy offer can go to a copper golem too, and if
+ *       the offer runs its full 400 ticks close enough, the poppy goes onto its antenna.</li>
+ * </ul>
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureTrickyTrials.MOD_ID)
 public final class CopperGolemEvents {
 
@@ -64,6 +79,7 @@ public final class CopperGolemEvents {
     private CopperGolemEvents() {
     }
 
+    /** From the mod's init: dispensers place pumpkins onto copper blocks too (1.21's {@code canSpawnGolem}). */
     public static void init() {
         if (!CopperGolemContent.enabled()) {
             return;
@@ -73,6 +89,12 @@ public final class CopperGolemEvents {
         BlockDispenser.DISPENSE_BEHAVIOR_REGISTRY.putObject(pumpkin, new PumpkinOntoCopper(old));
     }
 
+    /**
+     * The carved pumpkin, which builds golems (1.21.9's {@code CarvedPumpkinBlock}). 1.12.2's pumpkin has a face and
+     * is the carved pumpkin; Update Aquatic Backport owns 1.13's split (Rule 1), where that block becomes the plain
+     * pumpkin and {@code retrofutureupdateaquatic:carved_pumpkin} is the carved one, so with it installed only its carved
+     * pumpkin (and the jack o'lantern) builds a copper golem.
+     */
     public static Block carvedPumpkin() {
         Block known = carvedPumpkin;
         if (known != null) {
@@ -115,6 +137,7 @@ public final class CopperGolemEvents {
     // Shared item tests
     // ------------------------------------------------------------------------------------------
 
+    /** Wax: an item in {@code copper.waxItems}, or any item with the ore name honeycomb (the copper streams' rule). */
     public static boolean isWax(ItemStack stack) {
         if (stack.isEmpty()) {
             return false;
@@ -179,6 +202,7 @@ public final class CopperGolemEvents {
         trySpawnCopperGolem(world, event.getPos());
     }
 
+    /** @return the golem made, or null when the pumpkin is not on copper */
     @Nullable
     public static EntityCopperGolem trySpawnCopperGolem(World world, BlockPos pos) {
         BlockPattern.PatternHelper match = full().match(world, pos);
@@ -226,6 +250,7 @@ public final class CopperGolemEvents {
         return golem;
     }
 
+    /** 1.21's carved pumpkin dispensing: placed in front when it would build a golem on copper, else as before. */
     static final class PumpkinOntoCopper implements IBehaviorDispenseItem {
         private final IBehaviorDispenseItem old;
 
@@ -254,6 +279,7 @@ public final class CopperGolemEvents {
     // Right click on copper chests and statues
     // ------------------------------------------------------------------------------------------
 
+    /** Before the copper streams' handlers, which would change one chest half without its tile entity rule. */
     @SubscribeEvent(priority = EventPriority.HIGH)
     public static void rightClick(PlayerInteractEvent.RightClickBlock event) {
         if (!CopperGolemContent.enabled()) {
@@ -311,6 +337,7 @@ public final class CopperGolemEvents {
         }
     }
 
+    /** 1.21.9: an axe on an unaffected, unwaxed statue turns it back into a copper golem with its name. */
     static void reviveStatue(World world, BlockPos pos, IBlockState state, ItemStack axe, EntityPlayer player) {
         net.minecraft.tileentity.TileEntity te = world.getTileEntity(pos);
         if (!(te instanceof TileEntityCopperGolemStatue)) {
@@ -345,6 +372,11 @@ public final class CopperGolemEvents {
         }
     }
 
+    /**
+     * 1.21.9's {@code OfferFlowerGoal}: by day, 1 in 8000 ticks, the iron golem holds out a poppy for 400 ticks to the
+     * nearest villager or copper golem within 6 blocks; a copper golem with nothing on its antenna that is still within
+     * reach when the offer ends gets the poppy.
+     */
     public static final class OfferFlower extends EntityAIBase {
         public static final int OFFER_TICKS = 400;
         private final EntityIronGolem golem;
@@ -414,6 +446,7 @@ public final class CopperGolemEvents {
             this.tick--;
         }
 
+        /** For the self-test: the target and the countdown. */
         public void force(net.minecraft.entity.EntityLivingBase target, int ticks) {
             this.entity = target;
             this.tick = ticks;

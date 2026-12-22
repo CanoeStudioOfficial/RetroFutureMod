@@ -11,6 +11,15 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
+/**
+ * The vex model 1.19.3 brought (22w45a), transcribed box for box from its {@code VexModel}: a 5x5x5 head, a two-box
+ * body (the lower one shrunk by 0.2), two thin arms and two flat wings on the body, laid out for its 32x32 textures.
+ * {@code ModelPart} is 1.12.2's {@link ModelRenderer}, {@code CubeDeformation} the box's inflate, {@code resetPose} a
+ * reset to the rotations below (all 0).
+ *
+ * <p>The charging pose: 1.19.3 raised the right arm with or without a sword. 1.19.4 raised whichever arms hold an
+ * item, and both arms, reaching forward, when neither does ({@link #emptyHandsPose}); 26.x is the same.
+ */
 @SideOnly(Side.CLIENT)
 public class ModernVexModel extends ModelBase {
 
@@ -22,6 +31,7 @@ public class ModernVexModel extends ModelBase {
     private final ModelRenderer rightWing;
     private final ModelRenderer leftWing;
 
+    /** 1.19.4's charging arms (raised by what each hand holds, both forward when empty); 1.19.3's when false. */
     boolean emptyHandsPose = true;
 
     public ModernVexModel() {
@@ -139,6 +149,7 @@ public class ModernVexModel extends ModelBase {
         }
     }
 
+    /** 1.19.3's {@code translateToHand}: to the arm, scaled to 0.55, onto the hand. */
     void translateToHand(EnumHandSide side, float scale) {
         boolean right = side == EnumHandSide.RIGHT;
         this.root.postRender(scale);

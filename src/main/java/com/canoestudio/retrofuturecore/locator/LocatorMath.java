@@ -4,20 +4,29 @@ import net.minecraft.util.math.MathHelper;
 
 import java.util.UUID;
 
+/**
+ * The locator bar's arithmetic, as 1.21.11 has it ({@code LocatorBarRenderer}, {@code TrackedWaypoint},
+ * {@code WaypointStyle}, {@code ARGB.setBrightness}). Both sides (the self-tests run it on a server). Since Core 1.5.0.
+ */
 public final class LocatorMath {
 
+    /** {@code LocatorBarRenderer.VISIBLE_DEGREE_RANGE}. */
     public static final int VISIBLE_DEGREES = 60;
+    /** {@code WaypointStyle.DEFAULT_NEAR_DISTANCE} and {@code DEFAULT_FAR_DISTANCE}. */
     public static final int NEAR = 128;
     public static final int FAR = 332;
+    /** The default style's sprites: {@code hud/locator_bar_dot/default_0} to {@code default_3}. */
     public static final int SPRITES = 4;
 
     private LocatorMath() {
     }
 
+    /** @return {@code Mth.degreesDifference(cameraYaw, a)} for the waypoint's angle {@code a} in degrees */
     public static double yawToCamera(float cameraYaw, float waypointDegrees) {
         return MathHelper.wrapDegrees(waypointDegrees - cameraYaw);
     }
 
+    /** @return the angle in degrees of a point seen from the camera ({@code Vec3iWaypoint.yawAngleToCamera}) */
     public static float degreesOf(double camX, double camZ, double x, double z) {
         double dx = camX - x;
         double dz = camZ - z;
@@ -25,14 +34,17 @@ public final class LocatorMath {
         return (float) (Math.atan2(dx, -dz) * (180.0 / Math.PI));
     }
 
+    /** @return true when the bar draws it: within 60 degrees either side ({@code !(d <= -60) && !(d > 60)}) */
     public static boolean onBar(double degrees) {
         return !(degrees <= -VISIBLE_DEGREES) && !(degrees > VISIBLE_DEGREES);
     }
 
+    /** @return the dot's offset from the bar's middle: {@code floor(d * 173 / 2 / 60)} */
     public static int offset(double degrees) {
         return MathHelper.floor(degrees * 173.0 / 2.0 / 60.0);
     }
 
+    /** @return the default style's sprite for a distance ({@code WaypointStyle.sprite}), 0 (near) to 3 (far) */
     public static int sprite(float distance) {
         if (distance < NEAR) {
             return 0;
@@ -44,10 +56,12 @@ public final class LocatorMath {
         return 1 + MathHelper.floor((distance - NEAR) / (float) (FAR - NEAR) * (SPRITES - 2));
     }
 
+    /** @return the dot's color: the team's ({@code rgb}, opaque), else the id's ({@code setBrightness(color(255, hash), 0.9)}) */
     public static int color(UUID id, int rgb) {
         return rgb >= 0 ? 0xFF000000 | rgb : setBrightness(0xFF000000 | id.hashCode() & 0xFFFFFF, 0.9F);
     }
 
+    /** {@code ARGB.setBrightness}: the color with HSV value {@code brightness}, hue and saturation kept. */
     public static int setBrightness(int argb, float brightness) {
         int r = argb >> 16 & 255;
         int g = argb >> 8 & 255;
@@ -122,10 +136,15 @@ public final class LocatorMath {
         return (a & 255) << 24 | (r & 255) << 16 | (g & 255) << 8 | b & 255;
     }
 
+    /** {@code TrackedWaypoint.PitchDirection}. */
     public enum Pitch {
         NONE, UP, DOWN
     }
 
+    /**
+     * @return the arrow for a chunk or angle waypoint ({@code projectHorizonToScreen}): the horizon's height on screen,
+     *         {@code tan(pitch) / tan(fov / 2)}, past the bottom edge (looking up) points down, past the top up
+     */
     public static Pitch horizon(float pitch, float fov) {
         double h;
         if (pitch <= -90.0F) {
@@ -138,6 +157,10 @@ public final class LocatorMath {
         return h < -1.0 ? Pitch.DOWN : h > 1.0 ? Pitch.UP : Pitch.NONE;
     }
 
+    /**
+     * @return the arrow for a block waypoint ({@code Vec3iWaypoint.pitchDirectionToCamera}): the point projected to the
+     *         screen; above or below it points that way, and a point behind the camera points by the side it is on
+     */
     public static Pitch point(double camX, double camY, double camZ, float yaw, float pitch, float fov, double x, double y, double z) {
         double rx = x - camX;
         double ry = y - camY;

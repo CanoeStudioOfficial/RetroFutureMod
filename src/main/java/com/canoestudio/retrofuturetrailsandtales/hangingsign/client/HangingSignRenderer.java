@@ -20,8 +20,15 @@ import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * Draws hanging signs with 1.20's model ({@code HangingSignRenderer}): a 14x10x2 board, two pairs of
+ * crossed chains (or one V of chains when attached), and for wall signs a 16x2x4 plank bracket; the wood's
+ * {@code entity/signs/hanging/<wood>.png} (64x32). Text: four lines 9 apart, 0.9 of a sign's scale, up to
+ * 60 pixels wide, in the board's middle.
+ */
 public class HangingSignRenderer extends TileEntitySpecialRenderer<TileHangingSign> {
 
+    /** 1.20's hanging sign text: lines 9 apart, at most 60 pixels wide. */
     public static final int LINE_HEIGHT = 9;
     public static final int MAX_WIDTH = 60;
 
@@ -82,6 +89,10 @@ public class HangingSignRenderer extends TileEntitySpecialRenderer<TileHangingSi
         }
     }
 
+    /**
+     * The board's text, from the board's middle. Here the front only, in black; stream Sg's renderer
+     * ({@code sign.client.HangingSignSidesRenderer}) draws both faces with their colors over this.
+     */
     protected void renderText(TileHangingSign te) {
         FontRenderer font = getFontRenderer();
         GlStateManager.pushMatrix();
@@ -102,6 +113,7 @@ public class HangingSignRenderer extends TileEntitySpecialRenderer<TileHangingSi
         GlStateManager.popMatrix();
     }
 
+    /** 1.20's hanging sign text offset and scale (0.9 of a sign's), from the board's middle. */
     protected static void textOrigin() {
         float scale = 0.015625F * 0.9F;
         GlStateManager.translate(0.0F, -0.32F, 0.073F);
@@ -118,6 +130,7 @@ public class HangingSignRenderer extends TileEntitySpecialRenderer<TileHangingSi
         return t;
     }
 
+    /** 1.20's hanging sign layer, in 1.12.2's model parts. */
     static final class Model extends ModelBase {
         final ModelRenderer board;
         final ModelRenderer plank;

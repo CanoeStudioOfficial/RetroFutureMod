@@ -12,13 +12,32 @@ import net.minecraft.world.World;
 import javax.annotation.Nullable;
 import java.util.Random;
 
+/**
+ * 1.14.4's {@code IcebergFeature} and {@code BlueIceFeature}, line for line, for 1.12.2's world.
+ *
+ * <p>An iceberg is centered at sea level on the given column and reaches at most 11 blocks out, so a
+ * caller that centers it 12-19 blocks into the area it decorates keeps it inside the four loaded chunks.
+ * Blocks are set without neighbor or observer updates: 1.12.2's flag 2 alone still reads all six
+ * neighbors for observers, which would load the next chunk for a block on the area's edge.
+ *
+ * <p>The cave carved into an iceberg can reach up to 16 blocks from its center, past the four loaded
+ * chunks; only blocks in loaded chunks are carved, so it never loads a chunk (1.13 decorates a 3 x 3 chunk
+ * region and has the room).
+ */
 public final class Icebergs {
 
+    /** Send to clients, no neighbor updates, no observer updates. */
     private static final int FLAGS = 2 | 16;
 
     private Icebergs() {
     }
 
+    /**
+     * Places one iceberg.
+     *
+     * @param ice     the iceberg's block: packed ice, or blue ice for the rare blue ones
+     * @param blueIce blue ice, counted as iceberg material when carving; null when there is none
+     */
     public static void iceberg(World world, Random rand, BlockPos column, IBlockState ice, @Nullable Block blueIce) {
         BlockPos pos = new BlockPos(column.getX(), world.getSeaLevel(), column.getZ());
         boolean snowy = rand.nextDouble() > 0.7D;
@@ -199,6 +218,7 @@ public final class Icebergs {
         return block == Blocks.PACKED_ICE || block == Blocks.SNOW || (blueIce != null && block == blueIce);
     }
 
+    /** Removes ice left floating over air or standing alone after the iceberg is built. */
     private static void smooth(World world, BlockPos pos, int width, int height, boolean ellipse, int ellipseRadius,
                                @Nullable Block blueIce) {
         int r = ellipse ? ellipseRadius : width / 2;
@@ -228,6 +248,12 @@ public final class Icebergs {
         }
     }
 
+    /**
+     * 1.14.4's {@code BlueIceFeature}: under water and touching packed ice, a blue ice block, then up to 200
+     * tries to grow more blue ice touching it within a few blocks.
+     *
+     * @return true if anything was placed
+     */
     public static boolean blueIce(World world, Random rand, BlockPos pos, Block blueIce) {
         if (pos.getY() > world.getSeaLevel() - 1) {
             return false;

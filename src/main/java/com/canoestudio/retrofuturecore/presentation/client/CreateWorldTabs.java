@@ -1,6 +1,7 @@
 package com.canoestudio.retrofuturecore.presentation.client;
 
 import com.canoestudio.retrofuturecore.RetroFutureCore;
+import com.canoestudio.retrofuturecore.datapack.client.NewWorldPacksClient;
 import com.canoestudio.retrofuturecore.gamerules.NewWorldDifficulty;
 import com.canoestudio.retrofuturecore.gamerules.client.GameRulesClient;
 import com.canoestudio.retrofuturecore.gamerules.client.GameRulesScreen;
@@ -41,6 +42,22 @@ import java.util.List;
 import java.util.Map;
 import java.util.WeakHashMap;
 
+/**
+ * 1.19.4's tabbed Create New World screen (23w05a; {@link VanillaRevisions#createWorldTabs}) over 1.12.2's
+ * {@link GuiCreateWorld}, laid out and drawn as 26.3's {@code CreateWorldScreen}: Game | World | More along the top,
+ * Create New World and Cancel along the bottom.
+ *
+ * <p>1.12.2's screen stays the screen. Its own buttons, text boxes and fields hold every setting, its own
+ * {@code actionPerformed} changes them and launches the world, and other mods' buttons, events and reflection see
+ * the {@code GuiCreateWorld} they expect. Core only moves its controls onto the tabs each frame, draws the screen in
+ * place of {@code drawScreen} (whose 1.12.2 labels and pages are gone), and adds what 1.12.2 lacks: the tabs, the
+ * Difficulty button (1.12.2 takes a new world's difficulty from the Difficulty option, so that is where it starts;
+ * {@link NewWorldDifficulty}), the More tab's Game Rules button (Core's 26.1 Game Rules screen) and, since 1.9.0, its
+ * Data Packs button ({@link NewWorldPacksClient}; while Core reads data packs). The Game tab is
+ * 1.12.2's main page (its text box is the name box), the World and More tabs its More World Options page (the seed
+ * box). Buttons other mods add are on the More tab, under those. Experiments has no 1.12.2 counterpart and
+ * is left out. Since Core 1.4.5.
+ */
 @SideOnly(Side.CLIENT)
 public final class CreateWorldTabs {
 
@@ -50,12 +67,15 @@ public final class CreateWorldTabs {
 
     private static final String[] TAB_KEYS = {"createWorld.tab.game.title", "createWorld.tab.world.title", "createWorld.tab.more.title"};
 
+    /** 26.3's {@code GridLayoutTab}: a tab's content sits a sixth of the way down the free height. */
     private static final float TAB_ALIGN_Y = 0.16666667F;
 
     private static final ResourceLocation OPTIONS_BACKGROUND = Gui.OPTIONS_BACKGROUND;
 
+    /** Each open Create World screen's tab and Difficulty (kept while Customize or Game Rules is open over it). */
     private static final Map<GuiScreen, State> STATES = Collections.synchronizedMap(new WeakHashMap<GuiScreen, State>());
 
+    /** For the self-test: frames drawn, and the last tooltip shown. */
     public static volatile int frames;
     @Nullable
     public static volatile String lastTooltip;
@@ -83,6 +103,7 @@ public final class CreateWorldTabs {
     private static Field labelList;
     private static Method showMoreWorldOptions;
 
+    /** One screen's state. */
     static final class State {
         int tab = GAME;
         EnumDifficulty difficulty;
@@ -90,6 +111,9 @@ public final class CreateWorldTabs {
         DifficultyButton difficultyButton;
         @Nullable
         GuiButton gameRules;
+        @Nullable
+        GuiButton dataPacks;
+        /** Other mods' buttons Core hid off the More tab, with the visibility they had. */
         final Map<GuiButton, Boolean> hidden = new IdentityHashMap<GuiButton, Boolean>();
         // Where this frame's layout put the labels and boxes.
         int nameLabelX;
@@ -101,38 +125,52 @@ public final class CreateWorldTabs {
         int switchY;
     }
 
+    /** @return whether this screen is drawn as the tabbed screen */
     public static boolean applies(@Nullable GuiScreen gui) {
         return gui != null && gui.getClass() == GuiCreateWorld.class && VanillaRevisions.createWorldTabs() && reflect();
     }
 
+    /** For the self-test: the tab this screen shows, or -1. */
     public static int tab(GuiScreen gui) {
         State st = STATES.get(gui);
         return st == null ? -1 : st.tab;
     }
 
+    /** For the self-test: the Difficulty this screen shows, or null. */
     @Nullable
     public static EnumDifficulty difficulty(GuiScreen gui) {
         State st = STATES.get(gui);
         return st == null ? null : st.difficulty;
     }
 
+    /** For the self-test: this screen's Difficulty button, or null. */
     @Nullable
     public static GuiButton difficultyButton(GuiScreen gui) {
         State st = STATES.get(gui);
         return st == null ? null : st.difficultyButton;
     }
 
+    /** For the self-test: this screen's tab buttons. */
     public static List<GuiButton> tabButtons(GuiScreen gui) {
         State st = STATES.get(gui);
         return st == null ? Collections.<GuiButton>emptyList() : new ArrayList<GuiButton>(st.tabs);
     }
 
+    /** For the self-test: the More tab's Game Rules button, or null. */
     @Nullable
     public static GuiButton gameRulesButton(GuiScreen gui) {
         State st = STATES.get(gui);
         return st == null ? null : st.gameRules;
     }
 
+    /** For the self-test: the More tab's Data Packs button, or null. */
+    @Nullable
+    public static GuiButton dataPacksButton(GuiScreen gui) {
+        State st = STATES.get(gui);
+        return st == null ? null : st.dataPacks;
+    }
+
+    /** Selects a tab of this screen, as clicking it would. */
     public static void select(GuiScreen gui, int tab) {
         State st = STATES.get(gui);
         if (st != null && applies(gui)) {
@@ -169,9 +207,15 @@ public final class CreateWorldTabs {
             st.gameRules = new OptionWidgets.Action(0, 0, 210, I18n.format("selectWorld.gameRules"), () -> GameRulesClient.open(gui));
             list.add(st.gameRules);
         }
+        st.dataPacks = null;
+        if (NewWorldPacksClient.available()) {
+            st.dataPacks = new OptionWidgets.Action(0, 0, 210, I18n.format("selectWorld.dataPacks"), () -> NewWorldPacksClient.open(gui));
+            list.add(st.dataPacks);
+        }
         layout(gui, st);
     }
 
+    /** Core draws the screen; 1.12.2's {@code drawScreen} (its labels and pages) does not run. */
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public void onDraw(GuiScreenEvent.DrawScreenEvent.Pre event) {
         GuiScreen gui = event.getGui();
@@ -215,6 +259,7 @@ public final class CreateWorldTabs {
         }
     }
 
+    /** After a click: 1.12.2's own action may have shown or hidden its buttons, or changed what is active. */
     @SubscribeEvent
     public void onActionDone(GuiScreenEvent.ActionPerformedEvent.Post event) {
         GuiScreen gui = event.getGui();
@@ -224,6 +269,7 @@ public final class CreateWorldTabs {
         }
     }
 
+    /** 26.3's keys: Escape goes back; Ctrl + Tab, Ctrl + Shift + Tab and Ctrl + 1 to 3 change the tab. */
     @SubscribeEvent
     public void onKey(GuiScreenEvent.KeyboardInputEvent.Pre event) {
         GuiScreen gui = event.getGui();
@@ -262,6 +308,7 @@ public final class CreateWorldTabs {
         layout(gui, st);
     }
 
+    /** Puts every control where 26.3 has it on this tab, and hides the rest. */
     static void layout(GuiCreateWorld gui, State st) {
         Minecraft mc = Minecraft.getMinecraft();
         FontRenderer font = mc.fontRenderer;
@@ -339,16 +386,16 @@ public final class CreateWorldTabs {
         place(bonus, wx + 310 - 44, st.switchY + 24, 44, world);
         bonus.enabled = !isHardcore && !debug;
 
-        // More: Game Rules, then any other mod's buttons.
+        // More: Game Rules, Data Packs, then any other mod's buttons.
         boolean more = st.tab == MORE;
         List<GuiButton> others = new ArrayList<GuiButton>();
         for (GuiButton b : list) {
             if (b != create && b != cancel && b != mode && b != features && b != bonus && b != type && b != cheats && b != customize
-                    && b != moreOptions && !(b instanceof TabButton) && b != st.difficultyButton && b != st.gameRules) {
+                    && b != moreOptions && !(b instanceof TabButton) && b != st.difficultyButton && b != st.gameRules && b != st.dataPacks) {
                 others.add(b);
             }
         }
-        int height = st.gameRules != null ? 20 : -8;
+        int height = -8 + (st.gameRules != null ? 28 : 0) + (st.dataPacks != null ? 28 : 0);
         for (GuiButton b : others) {
             height += 8 + b.height;
         }
@@ -356,6 +403,10 @@ public final class CreateWorldTabs {
         int y = top + (int) (TAB_ALIGN_Y * (area - height));
         if (st.gameRules != null) {
             place(st.gameRules, mx, y, 210, more);
+            y += 28;
+        }
+        if (st.dataPacks != null) {
+            place(st.dataPacks, mx, y, 210, more);
             y += 28;
         }
         for (GuiButton b : others) {
@@ -381,6 +432,7 @@ public final class CreateWorldTabs {
         b.visible = visible;
     }
 
+    /** A text box 20 high at x, y: 1.12.2's own border (drawn outside it) is Core's, so the box is exactly there. */
     private static void box(GuiTextField field, boolean shown, int x, int y, int width) {
         field.x = shown ? x : -10000;
         field.y = y;
@@ -392,6 +444,7 @@ public final class CreateWorldTabs {
         }
     }
 
+    /** {@code Mth.roundToward(value, 2)}: up to an even number. */
     private static int even(int value) {
         return (value + 1) / 2 * 2;
     }
@@ -462,6 +515,7 @@ public final class CreateWorldTabs {
         }
     }
 
+    /** The buttons' words as 26.3 has them ("Game Mode: Survival"); 1.12.2's own come back with its next update. */
     private static void texts(GuiCreateWorld gui, State st) {
         boolean isHardcore = bool(hardcore, gui);
         button(btnGameMode, gui).displayString = label("selectWorld.gameMode") + ": " + I18n.format("selectWorld.gameMode." + get(gameMode, gui));
@@ -478,6 +532,7 @@ public final class CreateWorldTabs {
         }
     }
 
+    /** 26.3's tooltips: the game mode's, the difficulty's, Allow Commands', the structures', the save folder. */
     @Nullable
     private static String tooltip(GuiCreateWorld gui, State st, int mouseX, int mouseY) {
         GuiTextField name = (GuiTextField) get(nameField, gui);
@@ -512,6 +567,11 @@ public final class CreateWorldTabs {
         return mouseX >= x && mouseY >= y && mouseX < x + width && mouseY < y + height;
     }
 
+    /**
+     * 26.3's text box: a one-pixel border (gray, white while focused) around black, the text 4 in and centered, the
+     * hint in dark gray while empty and not focused. 1.12.2's box keeps its size for clicks and scrolling; only its
+     * drawing is moved inside the border.
+     */
     private static void drawBox(FontRenderer font, GuiTextField field, @Nullable String hint) {
         if (!field.getVisible() || field.x < -1000) {
             return;
@@ -539,6 +599,7 @@ public final class CreateWorldTabs {
         }
     }
 
+    /** 1.19.4's {@code light_dirt_background.png}, or 1.12.2's dirt at its brightness (0.3 of the dirt's own). */
     private static void lightDirt(Minecraft mc, int w, int h) {
         ResourceLocation light = MenuBackground.texture(mc, "light_dirt_background");
         if (light != null) {
@@ -548,6 +609,7 @@ public final class CreateWorldTabs {
         }
     }
 
+    /** 1.12.2's dirt over a rectangle, two pixels to a texel, at this brightness (of 255). */
     static void dirt(Minecraft mc, int x, int y, int width, int height, int brightness) {
         GlStateManager.disableLighting();
         GlStateManager.disableFog();
@@ -568,6 +630,7 @@ public final class CreateWorldTabs {
         tessellator.draw();
     }
 
+    /** {@code GuiGraphics.blit(texture, x, y, u, v, w, h, texWidth, texHeight)}: tiled, with blending. */
     static void blit(Minecraft mc, ResourceLocation texture, int x, int y, float u, float v, int width, int height, float texWidth, float texHeight) {
         GlStateManager.enableBlend();
         GlStateManager.tryBlendFuncSeparate(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA,
@@ -581,6 +644,7 @@ public final class CreateWorldTabs {
 
     // ---- Values
 
+    /** A label without 1.12.2's trailing colon ("World Type:" is "World Type" from 1.19.4). */
     static String label(String key) {
         String s = I18n.format(key).trim();
         while (s.endsWith(":") || s.endsWith("：")) {
@@ -670,6 +734,7 @@ public final class CreateWorldTabs {
         return (GuiButton) get(f, gui);
     }
 
+    /** The screen's buttons (1.12.2's {@code buttonList}). */
     @SuppressWarnings("unchecked")
     public static List<GuiButton> buttons(GuiScreen gui) {
         return (List<GuiButton>) get(buttonList, gui);
@@ -682,12 +747,18 @@ public final class CreateWorldTabs {
 
     // ---- Widgets
 
+    /** Difficulty: 26.3's cycle button (Shift goes back), Hard and inactive in Hardcore. */
     static final class DifficultyButton extends GuiButton {
         DifficultyButton(State st) {
             super(OptionWidgets.nextId(), 0, 0, 210, 20, "");
         }
     }
 
+    /**
+     * A tab ({@code TabButton}, 26.2's {@code MenuTabBar.MenuTabButton}): 24 high, no click sound. From 1.20.5 the
+     * {@code widget/tab*} sprites (nine-sliced, borders 2, 2, 2, 0) with the selected tab's inside the menu background
+     * and its label underlined; before, 1.19.4's dirt {@code tab_button.png}.
+     */
     static final class TabButton extends GuiButton {
         final int index;
         private final State state;
@@ -742,6 +813,7 @@ public final class CreateWorldTabs {
             }
         }
 
+        /** {@code renderScrollingString} between x + 1 and the right less 1, 3 lower when not selected. */
         private void label(FontRenderer font, boolean selected, int color) {
             int top = this.y + (selected ? 0 : 3);
             int bottom = this.y + this.height;
@@ -755,6 +827,7 @@ public final class CreateWorldTabs {
             font.drawStringWithShadow(text, center - font.getStringWidth(text) / 2, textY, color);
         }
 
+        /** One pixel under the label, two above the tab's bottom, as wide as the label (at most the tab less 4). */
         private void underline(FontRenderer font, int color) {
             int width = Math.min(font.getStringWidth(this.displayString), this.width - 4);
             int left = this.x + (this.width - width) / 2;

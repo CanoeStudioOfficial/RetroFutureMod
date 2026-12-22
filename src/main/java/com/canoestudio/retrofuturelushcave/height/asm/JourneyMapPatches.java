@@ -15,6 +15,11 @@ import static com.canoestudio.retrofuturelushcave.height.asm.Asm.*;
 import static com.canoestudio.retrofuturelushcave.height.asm.ModCompatPatches.ldc;
 import static com.canoestudio.retrofuturelushcave.height.asm.ModCompatPatches.own;
 
+/**
+ * JourneyMap 5.5.2 to 5.7.1p3: its renderers stop at y 0, its cave layers are 0 to 15, and its waypoints are kept at
+ * y 0-255. The renderers ask the chunk they draw for its world; the screens ask for the player's.
+ * JourneyMap 6 reads the world's height itself and needs far less (the last three classes here).
+ */
 final class JourneyMapPatches {
 
     private static final String CHUNK = "journeymap/client/model/ChunkMD";
@@ -26,10 +31,15 @@ final class JourneyMapPatches {
     private JourneyMapPatches() {
     }
 
+    /** {@code chunkMd.getWorld()}, or {@code this.getWorld()} of another class that has it. */
     private static InsnList world(int var, String owner) {
         return list(MapPatch.load(var), new MethodInsnNode(Opcodes.INVOKEVIRTUAL, owner, "getWorld", "()" + WORLD_DESC, false));
     }
 
+    /**
+     * If the class is JourneyMap 5's. JourneyMap 6 kept several names but moved {@code ChunkMD}, {@code MapState} and
+     * {@code Waypoint}; its classes of those names need none of these patches.
+     */
     private static boolean five(ClassNode node) {
         for (MethodNode m : node.methods) {
             if (named(m.desc)) {
@@ -54,6 +64,7 @@ final class JourneyMapPatches {
             super(RENDER + name, "JourneyMap" + name);
         }
 
+        /** The first {@code fixed} of the method's {@code count} calls of {@code Math.max(0, y)}: not below the bottom. */
         final void floors(MethodNode m, String id, int fixed, int count) {
             List<AbstractInsnNode> all = expect(id + ".floor", m, count, invoke("max", "max"));
             for (int i = 0; i < fixed && i < all.size(); i++) {
@@ -63,6 +74,7 @@ final class JourneyMapPatches {
             }
         }
 
+        /** {@code y <compare> 0} for a y loaded by {@code load}: against the world's bottom. */
         final void compares(MethodNode m, String id, int count, P load, int jump) {
             for (AbstractInsnNode n : expect(id, m, count, load, op(jump))) {
                 InsnList in = Asm.worldInt(world(param(m, CHUNK_PARAM), CHUNK), "minY");
@@ -203,6 +215,7 @@ final class JourneyMapPatches {
         }
     }
 
+    /** {@code ChunkMD.ceiling}: what "underground" is measured from. */
     static final class ChunkPatch extends MapPatch {
         ChunkPatch() {
             super("journeymap.client.model.ChunkMD", "JourneyMapChunk");
@@ -220,6 +233,7 @@ final class JourneyMapPatches {
         }
     }
 
+    /** {@code BlockMD.getBlockMD}: every block below y 0 was "void". */
     static final class BlockPatch extends MapPatch {
         BlockPatch() {
             super("journeymap.client.model.BlockMD", "JourneyMapBlock");
@@ -251,6 +265,7 @@ final class JourneyMapPatches {
         }
     }
 
+    /** {@code PlayerData.playerIsUnderground}: below y 0 was always underground. */
     static final class PlayerPatch extends MapPatch {
         PlayerPatch() {
             super("journeymap.client.data.PlayerData", "JourneyMapPlayer");
@@ -266,6 +281,7 @@ final class JourneyMapPatches {
         }
     }
 
+    /** {@code MapState.refresh}: the cave layer slider's range follows the world. */
     static final class StatePatch extends MapPatch {
         StatePatch() {
             super("journeymap.client.model.MapState", "JourneyMapLayers");
@@ -291,6 +307,7 @@ final class JourneyMapPatches {
         }
     }
 
+    /** {@code Fullscreen}: the layer slider's "from y, to y". */
     static final class FullscreenPatch extends MapPatch {
         FullscreenPatch() {
             super("journeymap.client.ui.fullscreen.Fullscreen", "JourneyMapFullscreen");
@@ -312,6 +329,7 @@ final class JourneyMapPatches {
         }
     }
 
+    /** {@code WaypointLayer.onMouseMove}: the column a waypoint is picked from on the full-screen map. */
     static final class WaypointLayerPatch extends MapPatch {
         WaypointLayerPatch() {
             super("journeymap.client.ui.fullscreen.layer.WaypointLayer", "JourneyMapWaypointLayer");
@@ -326,6 +344,7 @@ final class JourneyMapPatches {
         }
     }
 
+    /** {@code WaypointEditor}: a waypoint's y. */
     static final class WaypointEditorPatch extends MapPatch {
         WaypointEditorPatch() {
             super("journeymap.client.ui.waypoint.WaypointEditor", "JourneyMapWaypointEditor");
@@ -345,6 +364,7 @@ final class JourneyMapPatches {
         }
     }
 
+    /** {@code WaypointParser}: a waypoint read from chat. */
     static final class WaypointParserPatch extends MapPatch {
         WaypointParserPatch() {
             super("journeymap.client.waypoint.WaypointParser", "JourneyMapWaypointParser");
@@ -372,6 +392,7 @@ final class JourneyMapPatches {
     // JourneyMap 6
     // ---------------------------------------------------------------------------------------------
 
+    /** {@code WorldHeightHelper}: it remembers each world's bottom and top from the first time it asks. */
     static final class HeightHelperPatch extends MapPatch {
         HeightHelperPatch() {
             super("journeymap.common.chunk.WorldHeightHelper", "JourneyMapHeight");
@@ -390,6 +411,7 @@ final class JourneyMapPatches {
         }
     }
 
+    /** {@code JMChunkSnapshot.fromMinecraftNbt}: a saved chunk's sections below y 0 and above y 255 are in a list of their own. */
     static final class SnapshotPatch extends MapPatch {
         SnapshotPatch() {
             super("journeymap.common.chunk.JMChunkSnapshot", "JourneyMapSavedChunk");
@@ -405,6 +427,7 @@ final class JourneyMapPatches {
         }
     }
 
+    /** {@code PopupMenuEventHandler.resolveSafeTeleportY}: "teleport here" on a mountain. */
     static final class TeleportPatch extends MapPatch {
         TeleportPatch() {
             super("journeymap.client.event.handlers.PopupMenuEventHandler", "JourneyMapTeleport");

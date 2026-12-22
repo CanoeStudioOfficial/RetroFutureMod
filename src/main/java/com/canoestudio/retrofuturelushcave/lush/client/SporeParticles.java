@@ -4,6 +4,10 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.particle.Particle;
 import net.minecraft.world.World;
 
+/**
+ * The spore blossom's two particles, drawn from 1.12's own particle sheet (the falling drip and the smallest
+ * generic puff) in the green current Java gives them. Client only: reached from the block's display tick.
+ */
 public final class SporeParticles {
 
     private static final float R = 0.32F, G = 0.5F, B = 0.22F;
@@ -11,10 +15,12 @@ public final class SporeParticles {
     private SporeParticles() {
     }
 
+    /** A spore falling from the flower. */
     public static void falling(World world, double x, double y, double z) {
         Minecraft.getMinecraft().effectRenderer.addEffect(new Spore(world, x, y, z, true));
     }
 
+    /** A spore hanging in the air nearby. */
     public static void air(World world, double x, double y, double z) {
         Minecraft.getMinecraft().effectRenderer.addEffect(new Spore(world, x, y, z, false));
     }

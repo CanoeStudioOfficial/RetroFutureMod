@@ -21,13 +21,33 @@ import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 
+/**
+ * Draws 1.14 villages on Antique Atlas maps, as the atlas draws 1.12.2's.
+ *
+ * <h2>Why they were missing</h2>
+ * Antique Atlas finds villages by reading the saved "Village" structure data and turning each piece
+ * it recognises - by 1.12.2's piece ids, {@code ViSH} for a small house, {@code ViBH} for a library,
+ * {@code ViStart} for the well - into a tile in that piece's chunk, with a village marker at the
+ * well. 1.14 villages are made of this mod's own pieces, whose ids it has never heard of, so it drew
+ * nothing; in Open Terrain Generator worlds the data is saved as "OTGVillage", which it never reads.
+ *
+ * <h2>What this does</h2>
+ * The same thing, for this mod's villages: reads the saved data the same way, picks the atlas tile
+ * closest to each 1.14 building (a library is a library, a weaponsmith a smithy, a lamp post a torch,
+ * a farm a field, the town centre the well) and puts the marker on the town centre. Each village is
+ * drawn once and remembered, so villages generated before this existed are drawn too.
+ *
+ * <p>Talks to the atlas through its API by reflection, so nothing here needs the atlas installed.
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureVillageAndPillage.MOD_ID)
 public final class AtlasVillages {
 
     private static final String ATLAS = "antiqueatlas";
 
+    /** How often each world is checked for villages not yet drawn. */
     private static final int INTERVAL = 200;
 
+    /** The atlas's tile names, best first: where two pieces share a chunk, the higher one is drawn. */
     private static final String[] PRIORITY = {
             "npcVillageChurch", "npcVillageLibrary", "npcVillageSmithy", "npcVillageButchersShop",
             "npcVillageLHouse", "npcVillageSmallHouse", "npcVillageHut", "npcVillageFarmlandLarge",
@@ -127,6 +147,7 @@ public final class AtlasVillages {
         }
     }
 
+    /** The atlas tile nearest in meaning to a piece, or null to draw nothing (streets, decorations). */
     private static String tileFor(NBTTagCompound child) {
         String id = child.getString("id");
         if (id.startsWith("Rc:")) {
@@ -136,7 +157,7 @@ public final class AtlasVillages {
         if (!"VBP_ModernPiece".equals(id)) {
             return null;
         }
-        String location = location(child.getString("Pool"), child.getInteger("Element"));
+        String location = location(child.getString("Pool"), child.getInteger("Element"), Layout.read(child));
         if (location == null) {
             return null;
         }
@@ -178,8 +199,8 @@ public final class AtlasVillages {
         return "npcVillageHut";
     }
 
-    private static String location(String pool, int index) {
-        ModernPools.Pool p = ModernPools.get(pool);
+    private static String location(String pool, int index, Layout layout) {
+        ModernPools.Pool p = ModernPools.get(pool, layout);
         if (p == null || index < 0 || index >= p.distinct.size()) {
             return null;
         }
@@ -227,6 +248,7 @@ public final class AtlasVillages {
         return available.booleanValue();
     }
 
+    /** The atlas's own "automatically mark villages" setting, which its village markers follow. */
     private static boolean autoMarkers() {
         try {
             Object gameplay = Class.forName("hunternif.mc.atlas.SettingsConfig").getField("gameplay").get(null);
@@ -237,6 +259,7 @@ public final class AtlasVillages {
         }
     }
 
+    /** Which villages have been drawn, saved with the world so each is drawn once. */
     public static final class Drawn extends WorldSavedData {
 
         private static final String NAME = "retrofuturevillageandpillage_atlas";

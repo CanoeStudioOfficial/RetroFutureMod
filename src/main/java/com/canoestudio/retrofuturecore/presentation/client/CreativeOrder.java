@@ -26,6 +26,13 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * The one owner of the creative inventory's order: each tab sorted by the newest installed version's list
+ * ({@link com.canoestudio.retrofuturecore.presentation.Contribution#creativeOrder}), as that version lists them.
+ * Items the list does not name keep their own order, after the ones it does. No patch: the open tab's item list is
+ * sorted once each time the tab is filled (a tab change), before it is drawn. The search tab and the survival
+ * inventory are left alone.
+ */
 @SideOnly(Side.CLIENT)
 public final class CreativeOrder {
 
@@ -37,6 +44,7 @@ public final class CreativeOrder {
     @Nullable
     private static ResourceLocation loadedFrom;
     private static Map<String, Integer> index = new HashMap<String, Integer>();
+    /** For the self-test: tabs sorted. */
     public static volatile int sorts;
 
     @SubscribeEvent
@@ -84,6 +92,7 @@ public final class CreativeOrder {
         }
     }
 
+    /** @return the position of a stack in the order ({@code name@meta} first, then {@code name}), or past the end */
     static int rank(Map<String, Integer> order, ItemStack stack) {
         ResourceLocation name = stack.getItem().getRegistryName();
         if (name == null) {
@@ -97,6 +106,7 @@ public final class CreativeOrder {
         return any == null ? Integer.MAX_VALUE : any;
     }
 
+    /** @return the file's order, read once: each line {@code modid:name} or {@code modid:name@meta} */
     static synchronized Map<String, Integer> order(ResourceLocation file) {
         if (file.equals(loadedFrom)) {
             return index;

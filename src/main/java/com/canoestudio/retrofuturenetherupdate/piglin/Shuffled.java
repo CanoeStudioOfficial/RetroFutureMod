@@ -5,8 +5,16 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Random;
 
+/**
+ * 1.16's {@code FirstShuffledTask}: a few weighted behaviors, tried in a freshly shuffled order (heavier ones
+ * likelier first) until one starts. A behavior that starts runs for a tick, so the group shuffles again two ticks
+ * later; the "do nothing" entry ({@code DummyTask}) holds the group for its own random time.
+ *
+ * @param <P> the mob it runs for
+ */
 final class Shuffled<P extends AbstractPiglin> {
 
+    /** One entry: tries to start; returns false when it cannot. */
     interface Behavior<P> {
         boolean start(P mob);
     }
@@ -23,6 +31,7 @@ final class Shuffled<P extends AbstractPiglin> {
         return this;
     }
 
+    /** Adds {@code DummyTask(min, max)}: stand idle for min to max ticks. */
     Shuffled<P> idle(int weight, int min, int max) {
         this.behaviors.add(null);
         this.weights.add(weight);

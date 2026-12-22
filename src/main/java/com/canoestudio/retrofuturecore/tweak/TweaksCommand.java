@@ -14,6 +14,12 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * {@code /backporttweaks [system] [args]}, for pack makers checking their scripts: with no system, the systems
+ * scripts can change and the mods applying them; with one, what each mod's part of it does now, such as
+ * {@code /backporttweaks stonecutter minecraft:stone} or {@code /backporttweaks villagertrades minecraft:farmer/farmer 1}.
+ * Operators only. Plain English, like CraftTweaker's own commands.
+ */
 public final class TweaksCommand extends CommandBase {
 
     @Override

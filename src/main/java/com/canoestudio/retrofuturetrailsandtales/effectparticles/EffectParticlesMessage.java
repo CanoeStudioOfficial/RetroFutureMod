@@ -7,10 +7,16 @@ import net.minecraftforge.fml.common.network.simpleimpl.MessageContext;
 import net.minecraftforge.fml.common.network.simpleimpl.SimpleNetworkWrapper;
 import net.minecraftforge.fml.relauncher.Side;
 
+/**
+ * Packet 90 (block 90-94, effect particles): one entity's effect particles, 1.20.6's {@code DATA_EFFECT_PARTICLES}
+ * and {@code DATA_EFFECT_AMBIENCE_ID}. Server to client. The handler runs on the client thread through {@code
+ * effectparticles.client.EffectParticlesClient}, named only inside a method body.
+ */
 public final class EffectParticlesMessage implements IMessage {
 
     public static final int ID = 90;
 
+    /** More than any game has; a longer list is cut here. */
     static final int MAX = 255;
 
     public int entity;

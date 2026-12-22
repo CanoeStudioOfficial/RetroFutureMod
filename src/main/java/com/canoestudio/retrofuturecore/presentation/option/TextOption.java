@@ -1,5 +1,9 @@
 package com.canoestudio.retrofuturecore.presentation.option;
 
+/**
+ * An option whose value is a line of text, with no button of its own: the screen that shows it draws its own widget
+ * (1.13's Fullscreen Resolution, whose values are the monitor's modes). Saved as written. Since Core 1.4.5.
+ */
 public final class TextOption extends PresentationOption {
 
     private final String defaultValue;

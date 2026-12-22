@@ -25,12 +25,21 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 import javax.annotation.Nullable;
 import java.util.List;
 
+/**
+ * 1.19's goat horn ({@code InstrumentItem} over {@code #goat_horns}).
+ *
+ * <p>Used, it plays its instrument's sound for everyone within 256 blocks (volume 256 / 16, 1.12.2's
+ * attenuation scales the same way), emits {@code instrument_play}, and puts every goat horn on a 140-tick
+ * cooldown (1.19's cooldown is per item, so one horn blocks them all). It is "used" for those 140 ticks, as
+ * 1.19's, which slows the player as any item in use does.
+ */
 public class ItemGoatHorn extends Item {
 
     public ItemGoatHorn() {
         this.setMaxStackSize(1);
     }
 
+    /** @return a horn with this instrument */
     public ItemStack create(Instrument instrument) {
         ItemStack stack = new ItemStack(this);
         instrument.write(stack);
@@ -47,6 +56,10 @@ public class ItemGoatHorn extends Item {
         return new ActionResult<ItemStack>(EnumActionResult.SUCCESS, stack);
     }
 
+    /**
+     * 1.19's {@code InstrumentItem.play}: the sound for everyone but the player (whose own client plays it
+     * from its side of the same call), and the game event.
+     */
     static void play(World world, EntityPlayer player, Instrument instrument) {
         world.playSound(player, player.posX, player.posY, player.posZ, ItemsContent.hornSound(instrument),
                 SoundCategory.RECORDS, Instrument.RANGE / 16.0F, 1.0F);
@@ -58,6 +71,7 @@ public class ItemGoatHorn extends Item {
         return Instrument.DURATION;
     }
 
+    /** 1.12.2 has no horn pose; the item's {@code tooting} model (1.19's) shows it raised instead. */
     @Override
     public EnumAction getItemUseAction(ItemStack stack) {
         return EnumAction.NONE;

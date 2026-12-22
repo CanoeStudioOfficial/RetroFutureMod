@@ -2,6 +2,7 @@ package com.canoestudio.retrofutureupdateaquatic.fish;
 
 import com.canoestudio.retrofutureupdateaquatic.ModConfig;
 import com.canoestudio.retrofutureupdateaquatic.RetroFutureUpdateAquatic;
+import com.canoestudio.retrofuturecore.worldgen.pack.host.PackWorlds;
 import com.canoestudio.retrofutureupdateaquatic.common.ModernWorlds;
 import com.canoestudio.retrofutureupdateaquatic.common.OceanKind;
 
@@ -25,6 +26,31 @@ import javax.annotation.Nullable;
 import java.lang.reflect.Constructor;
 import java.util.List;
 
+/**
+ * Where and how fish spawn: current Java's water ambient spawn lists, picked by {@link OceanKind} so every
+ * ocean of every biome mod gets them, and current Java's group sizes.
+ *
+ * <table>
+ *   <tr><th>Where</th><th>Spawns (weight, group)</th></tr>
+ *   <tr><td>ocean, deep ocean</td><td>cod 10, 3-6</td></tr>
+ *   <tr><td>cold ocean</td><td>cod 15, 3-6; salmon 15, 1-5</td></tr>
+ *   <tr><td>frozen ocean</td><td>salmon 15, 1-5</td></tr>
+ *   <tr><td>lukewarm ocean</td><td>cod 15 (8 when deep), 3-6; pufferfish 5, 1-3; tropical fish 25, 8</td></tr>
+ *   <tr><td>warm ocean</td><td>pufferfish 15, 1-3; tropical fish 25, 8</td></tr>
+ *   <tr><td>river, frozen river</td><td>salmon 5, 1-5</td></tr>
+ * </table>
+ *
+ * <h2>Groups</h2>
+ * 1.12.2's spawner ignores a spawn entry's group size and spawns 1-4 at a time with fresh spawn data each
+ * time, which would give schools of mixed tropical fish. So the spawner spawns one fish per round
+ * ({@link EntityAbstractFish#getMaxSpawnedInChunk()}), and that fish brings the rest of its group: as
+ * current Java does, each member a random step of up to 5 blocks across from the last, at the same
+ * height, every one checked like a natural spawn, all sharing the first one's spawn data (its school and
+ * a tropical fish's look). A tropical fish of a random look (1 in 10) spawns alone, as in 1.13.
+ *
+ * <p>Natural spawns more than 64 blocks from every player are refused, as current Java never spawns a mob
+ * beyond the distance at which it despawns.
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureUpdateAquatic.MOD_ID)
 public final class FishSpawning {
 
@@ -40,16 +66,24 @@ public final class FishSpawning {
     private FishSpawning() {
     }
 
+    /** @return true if natural spawning is on (stream on and {@code fish.spawn}) */
     public static boolean spawns() {
         return FishContent.enabled() && ModConfig.fish.spawn && FishContent.waterAmbient() != null;
     }
 
+    /**
+     * Adds current Java's fish to the water ambient list at a position. The same entry objects every
+     * time: the spawner checks a picked entry is still in the list by identity.
+     */
     @SubscribeEvent
     public static void potentialSpawns(WorldEvent.PotentialSpawns event) {
         if (!spawns() || event.getType() != FishContent.waterAmbient()) {
             return;
         }
         World world = event.getWorld();
+        if (PackWorlds.makes(world)) {
+            return; // the packs' biomes list their own fish
+        }
         BlockPos pos = event.getPos();
         String modern = ModernWorlds.biomeAt(world, pos);
         if (modern != null) {
@@ -62,10 +96,12 @@ public final class FishSpawning {
         add(event.getList(), biome, OceanKind.of(world, biome, pos.getX(), pos.getZ()));
     }
 
+    /** Fills a spawn list for a biome of this ocean kind. */
     static void add(List<Biome.SpawnListEntry> list, Biome biome, OceanKind kind) {
         add(list, kind, isDeep(biome), BiomeDictionary.hasType(biome, BiomeDictionary.Type.RIVER));
     }
 
+    /** Fills a spawn list for an ocean of this kind, deep or not, or a river. */
     static void add(List<Biome.SpawnListEntry> list, OceanKind kind, boolean deep, boolean river) {
         switch (kind) {
             case NORMAL:
@@ -95,10 +131,16 @@ public final class FishSpawning {
         }
     }
 
+    /** Deep oceans sit at -1.8 (vanilla's), ordinary ones at -1.0. */
     private static boolean isDeep(Biome biome) {
         return biome.getBaseHeight() <= -1.5F;
     }
 
+    /**
+     * What the spawner asks before it builds a fish (Backport Core's {@code SpawnPrechecks}, as current Java orders
+     * it): refused with no player within 64 blocks ({@link #checkSpawn}'s rule) or where the fish's own spawn rule
+     * says no ({@link EntityAbstractFish#getCanSpawnHere}). Those spawns were refused after the fish was built.
+     */
     static boolean refusesBeforeBuilt(World world, BlockPos pos) {
         if (!spawns()) {
             return false;
@@ -107,6 +149,11 @@ public final class FishSpawning {
                 || world.getClosestPlayer(pos.getX() + 0.5D, pos.getY(), pos.getZ() + 0.5D, 64.0D, false) == null;
     }
 
+    /**
+     * The natural spawner is about to spawn a fish. As in current Java, not beyond its despawn distance
+     * (64 blocks from every player: 1.12.2 spawns up to 128 out, where a fish would vanish at once);
+     * otherwise it will bring its group once set up.
+     */
     @SubscribeEvent
     public static void checkSpawn(LivingSpawnEvent.CheckSpawn event) {
         if (!(event.getEntityLiving() instanceof EntityAbstractFish) || event.isSpawner() || !spawns()) {
@@ -119,6 +166,11 @@ public final class FishSpawning {
         ((EntityAbstractFish) event.getEntityLiving()).naturalSpawn = true;
     }
 
+    /**
+     * Spawns the rest of a naturally spawned fish's group, called from its {@code onInitialSpawn} before
+     * it joins the world. Members never overlap the first fish (which still has to pass its own
+     * collision check).
+     */
     static void spawnGroup(EntityAbstractFish first, DifficultyInstance difficulty, @Nullable IEntityLivingData data) {
         World world = first.world;
         if (first.spawnsAlone()) {

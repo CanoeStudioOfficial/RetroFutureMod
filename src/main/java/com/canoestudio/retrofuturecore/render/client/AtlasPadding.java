@@ -16,24 +16,45 @@ import org.lwjgl.opengl.GLContext;
 import java.util.Map;
 import java.util.WeakHashMap;
 
+/**
+ * What patch P120 (docs/PATCHES.md) calls from {@code TextureMap}, {@code Stitcher} and {@code TextureAtlasSprite}:
+ * with Anisotropic texture filtering on, each block atlas sprite gets a border of copies of its own edge texels, so
+ * anisotropic samples that reach past a sprite's edge find the sprite's own colors, not its neighbor's. 1.12.2's
+ * atlas packs sprites edge to edge; anisotropic filtering samples along the view direction, several texels each way,
+ * at any mipmap level (0 included), and drew lines of the next sprite's colors along block edges.
+ *
+ * <p>The border is half the anisotropy (2x: 1, 4x: 2, 8x: 4 texels), then widened to fill the slot the stitcher
+ * rounds every sprite up to anyway (a multiple of {@code 2^mipmap levels}), so mipmapping costs no extra space for
+ * it. The sprite's own size, pixels and mipmaps stay as they are; only its place moves in by the border, and its
+ * uploads (at stitching and every animation frame) send the bordered image, its mipmaps made from it. Off (filtering
+ * None, OptiFine, no anisotropic extension, any of the four patch points missing): the atlas is 1.12.2's, byte for
+ * byte. Changing the option rebuilds the atlas.
+ */
 @SideOnly(Side.CLIENT)
 public final class AtlasPadding {
 
+    /** The patch's four parts: all must be in place, or no sprite is padded. */
     private static final String[] PARTS = {"P120", "P120-holder", "P120-slots", "P120-anim"};
 
+    /** The least border for the atlas being stitched, texels each side; 0 while stitching any other atlas, or off. */
     private static int border;
+    /** The mipmap levels the stitcher rounds to. */
     private static int unit = 1;
+    /** The border the block atlas was last stitched with: a change of option rebuilds it when this no longer fits. */
     private static int atlasBorder;
     private static boolean stitched;
     private static boolean logged;
     private static Boolean ready;
 
+    /** Sprite to {left border, top border, padded width, padded height}: worked out by the stitcher's holder. */
     private static final Map<TextureAtlasSprite, int[]> PENDING = new WeakHashMap<TextureAtlasSprite, int[]>();
+    /** The same, for sprites placed in by their border: these upload padded. */
     private static final Map<TextureAtlasSprite, int[]> PADDED = new WeakHashMap<TextureAtlasSprite, int[]>();
 
     private AtlasPadding() {
     }
 
+    /** @return the border Anisotropic filtering needs now, texels each side; 0 when off */
     private static int wanted() {
         if (!Presentation.TEXTURE_FILTERING.isShown() || !"anisotropic".equals(Presentation.TEXTURE_FILTERING.get())
                 || FMLClientHandler.instance().hasOptifine()) {
@@ -67,6 +88,7 @@ public final class AtlasPadding {
         return ready;
     }
 
+    /** At the head of {@code TextureMap.loadTextureAtlas}. */
     public static void atlasBegin(TextureMap map) {
         border = 0;
         Minecraft mc = Minecraft.getMinecraft();
@@ -83,11 +105,13 @@ public final class AtlasPadding {
         unit = 1 << Math.max(0, Math.min(mc.gameSettings.mipmapLevels, 4));
     }
 
+    /** The width {@code Stitcher.Holder} places: the sprite's own, or with its border. */
     public static int paddedWidth(TextureAtlasSprite sprite) {
         int[] p = pad(sprite);
         return p == null ? sprite.getIconWidth() : p[2];
     }
 
+    /** The height {@code Stitcher.Holder} places: the sprite's own, or with its border. */
     public static int paddedHeight(TextureAtlasSprite sprite) {
         int[] p = pad(sprite);
         return p == null ? sprite.getIconHeight() : p[3];
@@ -116,6 +140,7 @@ public final class AtlasPadding {
         return (size + unit - 1) / unit * unit;
     }
 
+    /** In place of {@code sprite.initSprite(...)} in {@code Stitcher.getStichSlots}: a padded sprite sits in by its border. */
     public static void slotSprite(TextureAtlasSprite sprite, int atlasWidth, int atlasHeight, int x, int y, boolean rotated) {
         int[] p = border > 0 ? PENDING.get(sprite) : null;
         if (p == null) {
@@ -131,6 +156,10 @@ public final class AtlasPadding {
         }
     }
 
+    /**
+     * In place of {@code TextureUtil.uploadTextureMipmap(data, width, height, x, y, blur, clamp)} where a sprite uploads
+     * itself (stitching, animation frames): a padded sprite sends its image with the border, mipmaps made from it.
+     */
     public static void atlasUpload(int[][] data, int width, int height, int x, int y, boolean blur, boolean clamp, TextureAtlasSprite sprite) {
         int[] p = sprite == null ? null : PADDED.get(sprite);
         if (p == null || data == null || data.length == 0 || data[0] == null || data[0].length != width * height
@@ -163,6 +192,7 @@ public final class AtlasPadding {
         TextureUtil.uploadTextureMipmap(mips, pw, ph, x - bx, y - by, blur, clamp);
     }
 
+    /** Texture Filtering or Anisotropic Filtering changed: rebuild the block atlas when its border no longer fits. */
     public static void optionChanged() {
         Minecraft mc = Minecraft.getMinecraft();
         if (!stitched || mc.getTextureMapBlocks() == null || !ready()) {

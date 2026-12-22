@@ -26,12 +26,47 @@ import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 
+/**
+ * 1.14's ocelot, made out of 1.12.2's with events, and the move of tamed ocelots to cats.
+ *
+ * <h2>Trust instead of taming</h2>
+ * A 1.14 ocelot cannot be tamed. Fed raw cod or salmon from within three blocks, it comes to trust the
+ * player one time in three (hearts; smoke otherwise). A trusting ocelot stops running from players, no
+ * longer despawns, and from then on fish makes it breed, as fish makes any animal breed. Trust is the
+ * ocelot's, not one player's, and is kept in its entity data ({@value #TRUSTING}) - 1.14's
+ * {@code Trusting} tag, under this mod's name so nothing else mistakes it for its own.
+ *
+ * <p>Untrusting ocelots run from every player within 16 blocks. 1.12.2 only gives its ocelots that
+ * goal once {@code setTamed} has been called on them, which happens when one loads from disk but not
+ * when one first spawns; so the goal is put on every ocelot as it joins the world, and asks whether
+ * the ocelot trusts anyone rather than being removed when it starts to - the goal list is never
+ * edited after that.
+ *
+ * <p>1.14's ocelots also make their own noises. 1.12.2's wild ocelot is silent and borrows the cat's
+ * hurt and death sounds, so those are swapped as they are played, and an ambient call is added about
+ * once every 45 seconds, 1.14's interval.
+ *
+ * <h2>Old tamed ocelots</h2>
+ * A tamed ocelot is a cat that predates the split. When one joins the world it is swapped for a
+ * {@link EntityCat} with its owner, name, age, health, sitting and coat - 1.12.2's tuxedo, red and
+ * Siamese skins are 1.14's coats 1 to 3, the same numbers, which is how 1.14's own world upgrade did it.
+ *
+ * <p>The swap waits for the end of the server tick. The join event can fire while a chunk is loading,
+ * and cancelling it there - the obvious way to replace an entity - leaves the old one registered with
+ * the chunk but not the world: invisible, solid, and saved with the chunk for ever. Letting it join
+ * and then killing it the ordinary way avoids that, and doing both halves at the same moment means a
+ * server stopping in between loses nothing.
+ *
+ * <p>Only {@link EntityOcelot} itself is touched, never another mod's subclass of it.
+ */
 public final class OcelotTrust {
 
     static final String TRUSTING = "retrofuturevillageandpillage:Trusting";
 
+    /** Tamed ocelots waiting for the end of the tick to become cats. */
     private static final List<EntityOcelot> PENDING = new ArrayList<EntityOcelot>();
 
+    /** 1.14's {@code getAmbientSoundInterval} for ocelots. */
     private static final int AMBIENT_INTERVAL = 900;
 
     public static boolean isTrusting(EntityOcelot ocelot) {
@@ -71,6 +106,7 @@ public final class OcelotTrust {
         }
     }
 
+    /** Swaps 1.12.2's flee goal, if it has one, for one that asks about trust. */
     private static void installFleeGoal(EntityOcelot ocelot) {
         Iterator<EntityAITasks.EntityAITaskEntry> entries = ocelot.tasks.taskEntries.iterator();
         while (entries.hasNext()) {
@@ -89,6 +125,7 @@ public final class OcelotTrust {
         ocelot.tasks.addTask(4, new AvoidPlayersUntilTrusted(ocelot));
     }
 
+    /** 1.14's {@code OcelotAvoidEntityGoal}: players, 16 blocks, only while it trusts no one. */
     static final class AvoidPlayersUntilTrusted extends EntityAIAvoidEntity<EntityPlayer> {
         private final EntityOcelot ocelot;
 
@@ -128,6 +165,7 @@ public final class OcelotTrust {
         }
     }
 
+    /** @return the cat that replaced it */
     static EntityCat convert(EntityOcelot ocelot) {
         World world = ocelot.world;
         EntityCat cat = new EntityCat(world);
@@ -199,6 +237,7 @@ public final class OcelotTrust {
         feed(ocelot, player, stack);
     }
 
+    /** What 1.14's ocelot does with fish. Package-visible for the headless test. */
     static void feed(EntityOcelot ocelot, EntityPlayer player, ItemStack stack) {
         if (!isTrusting(ocelot)) {
             if (player.getDistanceSq(ocelot) >= 9.0D) {

@@ -33,21 +33,42 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 
+/**
+ * Placing paintings with 1.21's choice, and the Tears and Lava Chicken drops.
+ *
+ * <h2>Paintings</h2>
+ * 1.12.2's painting item already picks as 1.21 does: every painting that fits the wall, then the largest of those,
+ * then one at random. 1.21's list is 1.12.2's 26 and our 21, so when the item places a vanilla painting (a right
+ * click on a wall made it, this tick) the choice is made again over all 47 and, when one of ours wins, ours hangs
+ * instead. Nothing else that spawns a painting (a summon, a loaded chunk) is touched.
+ *
+ * <h2>Discs</h2>
+ * 1.21.6's ghast table: Tears when the killing blow is a ghast fireball (a projectile) and a player hit it last, which
+ * in 1.12.2 is a fireball the player sent back. 1.21.7's zombie table: Lava Chicken from a baby zombie (zombies only,
+ * not husks or zombie villagers) riding a chicken, killed by a player.
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureTrickyTrials.MOD_ID)
 public final class DecorEvents {
 
     private static final ResourceLocation ZOMBIE = new ResourceLocation("zombie");
 
+    /** Where the painting item is being used this tick on the server: the block the painting will hang from. */
     @Nullable
     private static BlockPos placing;
     @Nullable
     private static World placingWorld;
+    /** The custom name of the painting item being used there, or null. */
     @Nullable
     private static String placingName;
 
     private DecorEvents() {
     }
 
+    /**
+     * A painting that carries its variant ({@link PaintingItems}) hangs that picture, as 1.19.4's
+     * {@code HangingEntityItem.useOn} does: on a side face the player may edit, and only where it fits (otherwise the
+     * item stays in hand). Runs on both sides, like the item's own use, which it replaces.
+     */
     @SubscribeEvent
     public static void placeVariant(PlayerInteractEvent.RightClickBlock event) {
         if (!DecorContent.enabled() || event.isCanceled()) {
@@ -131,12 +152,21 @@ public final class DecorEvents {
         }
     }
 
+    /**
+     * 1.21's {@code Painting.create} over 1.12.2's paintings and ours: the largest that fit, one at random.
+     *
+     * @param vanilla a vanilla painting at this spot, set to the chosen art when a vanilla one wins
+     * @return {@code vanilla}, a new painting of ours, or null when nothing fits
+     */
     @Nullable
     public static Entity choose(World world, BlockPos pos, EnumFacing facing, EntityPainting vanilla, Random random) {
         EntityPainting.EnumArt kept = vanilla.art;
         List<Object> fits = new ArrayList<Object>();
         int best = 0;
         for (EntityPainting.EnumArt art : EntityPainting.EnumArt.values()) {
+            if (!com.canoestudio.retrofuturecore.datapack.registry.PaintingVariants.placeable("minecraft:" + PaintingItems.artName(art))) {
+                continue; // a data pack's #minecraft:placeable left it out (Core 1.9.0)
+            }
             vanilla.art = art;
             setFacing(vanilla, facing);
             if (vanilla.onValidSurface()) {
@@ -151,6 +181,9 @@ public final class DecorEvents {
             }
         }
         for (Paintings.Variant variant : Paintings.all()) {
+            if (!variant.placeable()) {
+                continue;
+            }
             EntityModernPainting ours = new EntityModernPainting(world, pos, facing, variant);
             if (ours.onValidSurface()) {
                 int area = variant.area();
@@ -182,6 +215,7 @@ public final class DecorEvents {
     @Nullable
     private static java.lang.reflect.Method updateFacing;
 
+    /** {@code updateFacingWithBoundingBox} is protected; it sizes the box from the current art. */
     static void setFacing(EntityPainting painting, EnumFacing facing) {
         try {
             if (updateFacing == null) {
@@ -217,6 +251,7 @@ public final class DecorEvents {
         }
     }
 
+    /** 1.21's {@code killed_by_player}: a player hurt it within the last 100 ticks. */
     static boolean killedByPlayer(EntityLivingBase entity) {
         EntityPlayer player = ObfuscationReflectionHelper.getPrivateValue(EntityLivingBase.class, entity, "field_70717_bb");
         return player != null;

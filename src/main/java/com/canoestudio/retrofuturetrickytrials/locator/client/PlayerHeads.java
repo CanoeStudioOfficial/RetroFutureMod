@@ -19,11 +19,18 @@ import java.lang.reflect.Field;
 import java.util.Map;
 import java.util.UUID;
 
+/**
+ * Not vanilla, off by default ({@code locatorBar.playerHeads}): a player's waypoint drawn as their skin's face and hat,
+ * as the tab list draws it, with a one-pixel border in the dot's color. Centered where the dot is, and smaller with
+ * distance as the dot's four sprites are.
+ */
 @SideOnly(Side.CLIENT)
 final class PlayerHeads {
 
+    /** The face's size against the nearest one's, per dot sprite (the dots are 7, 5, 5 and 3 pixels across). */
     private static final float[] SCALES = {1.0F, 0.8F, 0.7F, 0.5F};
 
+    /** {@code NetworkPlayerInfo.playerTextures}: holds the skin once it has downloaded. */
     @Nullable
     private static Field textures;
     private static boolean reflectionFailed;
@@ -31,6 +38,7 @@ final class PlayerHeads {
     private PlayerHeads() {
     }
 
+    /** @return the player's downloaded skin, or null while it has not loaded (or for a waypoint that is no player) */
     @Nullable
     static ResourceLocation skin(Minecraft mc, UUID id) {
         NetHandlerPlayClient connection = mc.getConnection();
@@ -55,6 +63,7 @@ final class PlayerHeads {
         return skin.getPath().startsWith("skins/") ? skin : null;
     }
 
+    /** Draws the head where {@code LocatorBarHud} would draw the dot's 9 x 9 sprite at {@code (x, top - 2)}. */
     static void draw(Minecraft mc, ResourceLocation skin, UUID id, int x, int top, int sprite, int color) {
         GlStateManager.pushMatrix();
         // The dot's middle.

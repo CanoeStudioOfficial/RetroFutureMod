@@ -20,8 +20,14 @@ import net.minecraft.util.math.RayTraceResult;
 import net.minecraft.world.IBlockAccess;
 import net.minecraft.world.World;
 
+/**
+ * Wool or concrete stairs in two colors (bit 8 of the metadata picks one; {@link SoftColors}). Everything else is
+ * vanilla's {@link BlockStairs}: corners, upside-down placement, strength and sound from the full block.
+ * Waterloggable, as 26.x's stairs (Backport Core, with Fluidlogged API).
+ */
 public class BlockSoftStairs extends BlockStairs implements Waterloggable {
 
+    /** Set just before construction: {@code createBlockState} runs inside the super constructor. */
     private static EnumDyeColor[] pending;
 
     final EnumDyeColor[] colors;

@@ -1,10 +1,20 @@
 package com.canoestudio.retrofuturecore.settings;
 
+/**
+ * A slider that stops at a list of values spread evenly along it, so its scale can be finer at one end (the Biome
+ * Weights page: hundredths below 0.25, quarters above 1). A value between two stops, typed in the config file, sits
+ * between them on the slider.
+ */
 public final class SliderStops {
 
     private SliderStops() {
     }
 
+    /**
+     * @param bounds where each part of the scale starts and ends, ascending
+     * @param perUnit for each part, how many stops per 1 (100: steps of 0.01)
+     * @return every stop, ascending, each the exact decimal ({@code k / perUnit})
+     */
     public static double[] of(double[] bounds, int[] perUnit) {
         java.util.List<Double> out = new java.util.ArrayList<Double>();
         out.add(bounds[0]);
@@ -22,11 +32,13 @@ public final class SliderStops {
         return a;
     }
 
+    /** @return the stop nearest a place along the slider, 0 to 1 */
     public static double value(double[] stops, double fraction) {
         double f = fraction < 0.0D ? 0.0D : fraction > 1.0D ? 1.0D : fraction;
         return stops[(int) Math.round(f * (stops.length - 1))];
     }
 
+    /** @return where a value sits along the slider, 0 to 1: at its stop, or between the two around it */
     public static double fraction(double[] stops, double v) {
         int last = stops.length - 1;
         if (!(v > stops[0])) {

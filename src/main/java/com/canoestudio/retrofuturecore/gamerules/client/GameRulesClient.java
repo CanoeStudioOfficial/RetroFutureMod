@@ -22,9 +22,16 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.WeakHashMap;
 
+/**
+ * 1.16's Create World button (20w20a): "Game Rules" at the left of the main page's last row, with More World Options
+ * moved to its right (1.16.5's {@code CreateWorldScreen}: both 150 wide at y 185, here 1.12.2's 187), hidden on the
+ * More World Options page. Its rules go to the new world when Create is pressed ({@link NewWorldRules}). Since Core
+ * 1.4.4.
+ */
 @SideOnly(Side.CLIENT)
 public final class GameRulesClient {
 
+    /** Each open Create World screen's chosen rules (Create World rebuilds its buttons when it comes back). */
     private static final Map<GuiScreen, Map<String, String>> CHOSEN = Collections.synchronizedMap(new WeakHashMap<GuiScreen, Map<String, String>>());
 
     @SubscribeEvent(priority = EventPriority.LOW)
@@ -45,6 +52,7 @@ public final class GameRulesClient {
         event.getButtonList().add(button);
     }
 
+    /** The Game Rules button: on the main page only (where Game Mode shows). */
     @SubscribeEvent
     public void onDraw(GuiScreenEvent.DrawScreenEvent.Pre event) {
         if (event.getGui() instanceof GuiCreateWorld) {
@@ -60,6 +68,7 @@ public final class GameRulesClient {
         }
     }
 
+    /** Create: the chosen rules wait for the new world's folder. */
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public void onAction(GuiScreenEvent.ActionPerformedEvent.Pre event) {
         if (!(event.getGui() instanceof GuiCreateWorld) || event.getButton().id != 0 || !event.getButton().enabled) {
@@ -85,6 +94,7 @@ public final class GameRulesClient {
         return true;
     }
 
+    /** Opens the screen over {@code createWorld}, with what was chosen before. */
     public static void open(GuiScreen createWorld) {
         Map<String, String> chosen = CHOSEN.get(createWorld);
         Minecraft.getMinecraft().displayGuiScreen(GameRulesScreen.forNewWorld(createWorld,
@@ -92,6 +102,7 @@ public final class GameRulesClient {
                 values -> CHOSEN.put(createWorld, new LinkedHashMap<String, String>(values))));
     }
 
+    /** For the self-test. */
     @Nullable
     public static Map<String, String> chosen(GuiScreen createWorld) {
         return CHOSEN.get(createWorld);
@@ -123,6 +134,7 @@ public final class GameRulesClient {
         }
     }
 
+    /** The Game Rules button. */
     public static final class GameRulesButton extends OptionWidgets.Action {
         GameRulesButton(int x, int y, Runnable action) {
             super(x, y, 150, I18n.format("selectWorld.gameRules"), action);

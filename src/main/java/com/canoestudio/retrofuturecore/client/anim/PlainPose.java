@@ -1,5 +1,10 @@
 package com.canoestudio.retrofuturecore.client.anim;
 
+/**
+ * One model part's pose as plain numbers: modern {@code ModelPart}'s fields (pivot in pixels, rotations in radians,
+ * scale) and its initial pose, which {@link #reset()} returns to. A model copies these onto its parts; self-tests read
+ * them on a dedicated server, since nothing here is a client type. (Tricky Trials' creaking.)
+ */
 public final class PlainPose implements Posable {
 
     public final float initX;
@@ -22,6 +27,7 @@ public final class PlainPose implements Posable {
         reset();
     }
 
+    /** {@code ModelPart.resetPose}. */
     public void reset() {
         this.x = this.initX;
         this.y = this.initY;

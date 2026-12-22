@@ -13,8 +13,26 @@ import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * What a campfire cooks, and into what.
+ *
+ * <h2>1.14's list, in 1.12.2's terms</h2>
+ * 1.14 gives the campfire a recipe type of its own, {@code campfire_cooking}, with nine recipes: beef,
+ * chicken, mutton, porkchop, rabbit, cod, salmon, potato and kelp. Every one is a furnace recipe too,
+ * and every one turns a food into a food. 1.12.2 has no recipe type to add, so the rule is that one
+ * instead: <b>a furnace recipe whose input and output are both {@link ItemFood}</b>. On vanilla 1.12.2
+ * that is exactly 1.14's list less kelp, which 1.12.2 does not have, and nothing else - the chorus
+ * fruit's furnace recipe makes an inedible popped fruit, and iron ore is no food at all. A mod's raw
+ * foods are picked up without anyone having to list them, as they would be by a datapack in 1.14.
+ *
+ * <h2>The config lists</h2>
+ * {@code campfire.extraFoods} adds what the rule misses - an input with no furnace recipe, or one
+ * whose mod does not use {@code ItemFood} - and {@code campfire.excludedFoods} takes things away. Both
+ * are read once, the first time anything asks, by which point every mod's furnace recipes are in.
+ */
 public final class CampfireRecipes {
 
+    /** One parsed {@code extraFoods} entry. */
     private static final class Extra {
         final Item input;
         final int inputMeta;
@@ -32,6 +50,7 @@ public final class CampfireRecipes {
         }
     }
 
+    /** Item and metadata, -1 for "any". */
     private static final class Key {
         final Item item;
         final int meta;
@@ -54,11 +73,14 @@ public final class CampfireRecipes {
     private CampfireRecipes() {
     }
 
+    /**
+     * @return what one of this cooks into, as a new stack, or empty if a campfire will not take it
+     */
     public static ItemStack result(ItemStack input) {
         if (input.isEmpty()) {
             return ItemStack.EMPTY;
         }
-        // Scripts' changes (mods.retrofuture.Campfire, kept by RetroFutureCore) go over the rule and the config.
+        // Scripts' changes (mods.retrofuture.Campfire, kept by Backport Core) go over the rule and the config.
         ItemStack out = com.canoestudio.retrofuturecore.tweak.RecipeTweaks.result(
                 com.canoestudio.retrofuturecore.tweak.RecipeTweaks.CAMPFIRE_RECIPES, input, ownResult(input));
         return out.isEmpty() ? ItemStack.EMPTY : sized(out);
@@ -88,6 +110,11 @@ public final class CampfireRecipes {
         return sized(out);
     }
 
+    /**
+     * @return every campfire recipe, input to result: the furnace's food recipes it takes and the config's extra foods
+     *         (Backport Core's campfire recipe book reads it, so its recipes unlock and toast as 1.14's
+     *         {@code campfire_cooking} do)
+     */
     public static java.util.Map<ItemStack, ItemStack> recipes() {
         load();
         java.util.Map<ItemStack, ItemStack> out = new java.util.LinkedHashMap<ItemStack, ItemStack>();
@@ -116,6 +143,7 @@ public final class CampfireRecipes {
         return out;
     }
 
+    /** {@code /backporttweaks campfire [item]}: what one item cooks into, or every recipe. */
     public static java.util.List<String> probe(String[] args) {
         java.util.List<String> out = new java.util.ArrayList<String>();
         java.util.Map<ItemStack, ItemStack> all = new java.util.LinkedHashMap<ItemStack, ItemStack>();
@@ -134,10 +162,12 @@ public final class CampfireRecipes {
         return out;
     }
 
+    /** @return true if a campfire takes this */
     public static boolean cooks(ItemStack input) {
         return !result(input).isEmpty();
     }
 
+    /** One input always makes the recipe's own count, as a furnace does; copied so nobody shares it. */
     private static ItemStack sized(ItemStack out) {
         return out.copy();
     }
@@ -186,6 +216,7 @@ public final class CampfireRecipes {
         extras = extraList;
     }
 
+    /** {@code modid:item} or {@code modid:item:meta}. */
     @Nullable
     private static Key parse(String text) {
         String name = text;

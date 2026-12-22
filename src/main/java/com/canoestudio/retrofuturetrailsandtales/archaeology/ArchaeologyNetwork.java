@@ -14,6 +14,17 @@ import net.minecraftforge.fml.common.network.simpleimpl.MessageContext;
 import net.minecraftforge.fml.common.network.simpleimpl.SimpleNetworkWrapper;
 import net.minecraftforge.fml.relauncher.Side;
 
+/**
+ * Stream A's two packets (ids 40 and 41): the effects 1.12.2 has no level event or particle for.
+ *
+ * <ul>
+ *   <li>40, {@link BrushCompleted}: vanilla's level event 3008, the brush-completed sound of a suspicious
+ *       block and its break particles, for everyone within 64 blocks.</li>
+ *   <li>41, {@link DustPlume}: the seven {@code dust_plume} particles above a pot that takes an item.</li>
+ * </ul>
+ * Handlers run on the client thread through {@code archaeology.client.ArchaeologyClient}, named only inside
+ * method bodies, so a dedicated server never loads it.
+ */
 public final class ArchaeologyNetwork {
 
     public static final int BRUSH_COMPLETED = 40;

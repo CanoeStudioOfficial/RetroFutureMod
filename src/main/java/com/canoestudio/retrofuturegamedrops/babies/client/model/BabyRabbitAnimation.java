@@ -8,6 +8,7 @@ import com.canoestudio.retrofuturecore.client.anim.AnimationChannel.Interpolatio
 import com.canoestudio.retrofuturecore.client.anim.AnimationChannel.Targets;
 import com.canoestudio.retrofuturecore.client.anim.AnimationDefinition.Builder;
 
+/** 26.3's {@code BabyRabbitAnimation}, transcribed from the jar: the hop and the idle head tilt. */
 public final class BabyRabbitAnimation {
 
     private BabyRabbitAnimation() {

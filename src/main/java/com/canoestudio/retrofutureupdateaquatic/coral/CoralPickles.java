@@ -15,6 +15,14 @@ import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 
 import java.util.Random;
 
+/**
+ * Bone meal on a lit sea pickle sitting on a living coral block, from 1.14.4's {@code SeaPickleBlock.grow}:
+ * the pickle becomes four, and more pickles (one to four each) appear on the coral blocks around it, in a
+ * diamond five blocks across, one in six of the places with water over coral.
+ *
+ * <p>Works on this mod's sea pickle by its property names. Runs early, so the pickle's own bone meal
+ * handling ({@code BlockSeaPickle.grow}, which looks for coral by name) never sees these.
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureUpdateAquatic.MOD_ID)
 public final class CoralPickles {
 
@@ -43,6 +51,10 @@ public final class CoralPickles {
         return CoralContent.BLOCKS.containsValue(state.getBlock());
     }
 
+    /**
+     * @return true if the sea pickle holds water: real water through Backport Core, as both pickles now keep it,
+     * or the stored flag older pickles still carry until their chunk converts them
+     */
     static boolean isLit(World world, BlockPos pos, IBlockState state) {
         if (com.canoestudio.retrofuturecore.waterlog.Waterlogging.hasWater(world, pos)) {
             return true;

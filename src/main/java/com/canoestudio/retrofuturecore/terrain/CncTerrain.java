@@ -12,6 +12,19 @@ import java.lang.invoke.MethodHandles;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 
+/**
+ * Terrain heights in a Caves Not Cliffs world.
+ *
+ * <p>That mod builds 1.18's terrain itself, from -64 to 319, and keeps each chunk's finished
+ * terrain - after surface rules, before any feature - as a column of material ids, which it works
+ * out on its own threads and caches. Reading the column for a chunk that does not exist yet gives
+ * exactly the ground 1.14 lays a village out on, and asking early only means the column is ready
+ * when the chunk itself is made.
+ *
+ * <p>The column cache and its block mapping are private to that mod, so they are reached by
+ * reflection. If a later version moves them, villages in its worlds stay 1.12.2's rather than being
+ * built at the wrong height.
+ */
 public final class CncTerrain implements ColumnTerrain {
 
     private static final String GENERATOR = "net.celestiald.cavesnotcliffs.world.V118ChunkGenerator";
@@ -24,8 +37,10 @@ public final class CncTerrain implements ColumnTerrain {
     private final int top;
     private final int bottom;
 
+    /** Material id to "is there ground here", filled in as ids turn up. 0 unknown, 1 air, 2 ground. */
     private byte[] solid = new byte[64];
 
+    /** The column last read, since a layout asks about many blocks of the same chunk in a row. */
     private Object lastColumn;
     private long lastKey = Long.MIN_VALUE;
 
@@ -40,6 +55,7 @@ public final class CncTerrain implements ColumnTerrain {
         this.top = top;
     }
 
+    /** @return a reader for this world's terrain, or null if it is not a Caves Not Cliffs world or cannot be read */
     @Nullable
     public static CncTerrain of(World world) {
         Object generator;
@@ -106,6 +122,7 @@ public final class CncTerrain implements ColumnTerrain {
         }
     }
 
+    /** The highest block that is neither air nor liquid, plus one: 1.14's ocean floor. */
     @Override
     public int floor(int x, int z) {
         try {
@@ -129,6 +146,7 @@ public final class CncTerrain implements ColumnTerrain {
         }
     }
 
+    /** Material id to "is it a liquid", filled in as ids turn up. 0 unknown, 1 no, 2 yes. */
     private byte[] liquid = new byte[64];
 
     private boolean isLiquid(int id) throws Throwable {
@@ -144,6 +162,7 @@ public final class CncTerrain implements ColumnTerrain {
         return this.liquid[id] == 2;
     }
 
+    /** Anything but air counts, water included, as in 1.14. */
     private boolean isGround(int id) throws Throwable {
         if (id >= this.solid.length) {
             byte[] bigger = new byte[Math.max(id + 1, this.solid.length * 2)];

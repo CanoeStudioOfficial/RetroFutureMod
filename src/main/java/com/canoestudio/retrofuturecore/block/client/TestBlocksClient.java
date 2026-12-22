@@ -19,6 +19,7 @@ import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
+/** The test blocks' item models, renderer and screens. Since Core 1.8.0. */
 @SideOnly(Side.CLIENT)
 @Mod.EventBusSubscriber(modid = RetroFutureCore.MOD_ID, value = Side.CLIENT)
 public final class TestBlocksClient {
@@ -37,6 +38,7 @@ public final class TestBlocksClient {
         ClientRegistry.bindTileEntitySpecialRenderer(TileEntityTestInstance.class, new TestInstanceRenderer());
     }
 
+    /** Today's {@code openTestBlock}. */
     public static void openTestBlock(BlockPos pos) {
         Minecraft mc = Minecraft.getMinecraft();
         TileEntity te = mc.world == null ? null : mc.world.getTileEntity(pos);
@@ -45,6 +47,7 @@ public final class TestBlocksClient {
         }
     }
 
+    /** Today's {@code openTestInstanceBlock}. */
     public static void openTestInstanceBlock(BlockPos pos) {
         Minecraft mc = Minecraft.getMinecraft();
         TileEntity te = mc.world == null ? null : mc.world.getTileEntity(pos);
@@ -53,6 +56,7 @@ public final class TestBlocksClient {
         }
     }
 
+    /** Today's {@code handleTestInstanceBlockStatus}: shown on the open test instance screen. */
     public static void status(TestBlocksNetwork.InstanceStatus message) {
         Minecraft mc = Minecraft.getMinecraft();
         mc.addScheduledTask(() -> {

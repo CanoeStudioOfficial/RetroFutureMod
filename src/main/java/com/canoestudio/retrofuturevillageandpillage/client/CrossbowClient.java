@@ -27,6 +27,23 @@ import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
+/**
+ * The crossbow on a client: its projectiles' renderers, and how a player holds it loaded.
+ *
+ * <h2>The pose</h2>
+ * Current Java's crossbow poses, charging and holding, are {@link CrossbowPose}'s, on Backport Core's player
+ * model hook. Where that hook does not run (Mo' Bends), the nearest 1.12.2 has - the bow's draw, both arms
+ * raised along the line of sight - is put on the model after it has chosen and before it draws.
+ * {@code RenderLivingEvent.Pre} fires at exactly that point. Armour copies the model's poses, so it
+ * follows. Drawing the crossbow then looks like this too, as it uses the bow's pose.
+ *
+ * <h2>In first person</h2>
+ * 1.12.2 would hold it as a bow: drawn with the bow's pull, then flat in the hand. 1.14 has a
+ * crossbow branch of its own - turned across the body while loading, swung in to the centre once
+ * loaded - and only draws the other hand when it would not be in the way. Forge's
+ * {@code RenderSpecificHandEvent} lets a hand be drawn in place of the game's, so that branch is
+ * copied here, with 1.14.4's numbers, around 1.12.2's own item drawing.
+ */
 @SideOnly(Side.CLIENT)
 public final class CrossbowClient {
 
@@ -43,6 +60,7 @@ public final class CrossbowClient {
                 });
     }
 
+    /** The crossbow is held close to the camera, where 1.12.2's per-pixel item edges show seams; close them. */
     @SubscribeEvent
     public void onModelBake(net.minecraftforge.client.event.ModelBakeEvent event) {
         ItemCrossbow item = com.canoestudio.retrofuturevillageandpillage.crossbow.CrossbowContent.crossbow;
@@ -118,6 +136,10 @@ public final class CrossbowClient {
         GlStateManager.popMatrix();
     }
 
+    /**
+     * 1.14's choice of hands: while loading only the crossbow's hand is drawn, and a loaded crossbow
+     * hides the other hand - from the off hand, only when the main hand is empty.
+     */
     private static boolean shown(EntityPlayerSP player, EnumHand hand) {
         if (player.isHandActive()) {
             return !(player.getActiveItemStack().getItem() instanceof ItemCrossbow) || player.getActiveHand() == hand;
@@ -133,10 +155,12 @@ public final class CrossbowClient {
         return true;
     }
 
+    /** {@code ItemRenderer.transformSideFirstPerson}, private in 1.12.2. */
     private static void transformSide(int i, float equip) {
         GlStateManager.translate(i * 0.56F, -0.52F + equip * -0.6F, -0.72F);
     }
 
+    /** {@code ItemRenderer.transformFirstPerson}, private in 1.12.2. */
     private static void transformSwing(int i, float swing) {
         float f = MathHelper.sin(swing * swing * (float) Math.PI);
         GlStateManager.rotate(i * (45.0F + f * -20.0F), 0.0F, 1.0F, 0.0F);
@@ -149,7 +173,8 @@ public final class CrossbowClient {
     @SubscribeEvent
     public void onRenderLiving(RenderLivingEvent.Pre<EntityLivingBase> event) {
         EntityLivingBase entity = event.getEntity();
-        if (!(entity instanceof EntityPlayer) || !(event.getRenderer().getMainModel() instanceof ModelBiped)) {
+        if (!(entity instanceof EntityPlayer) || !(event.getRenderer().getMainModel() instanceof ModelBiped)
+                || CrossbowPose.active()) {
             return;
         }
         ModelBiped model = (ModelBiped) event.getRenderer().getMainModel();

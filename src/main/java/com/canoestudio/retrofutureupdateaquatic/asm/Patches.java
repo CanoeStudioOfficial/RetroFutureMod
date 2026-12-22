@@ -9,10 +9,12 @@ import org.objectweb.asm.tree.MethodNode;
 
 import javax.annotation.Nullable;
 
+/** What the patches share: reading and writing a class, and finding a method by either of its names. */
 final class Patches {
 
-    static final Logger LOGGER = LogManager.getLogger("RetroFuture Update Aquatic");
+    static final Logger LOGGER = LogManager.getLogger("Update Aquatic Backport");
 
+    /** Where the patched code calls back into the mod. Only named here, never loaded. */
     static final String HOOKS = "com/canoestudio/retrofutureupdateaquatic/blocks/BlocksHooks";
 
     private Patches() {
@@ -24,12 +26,14 @@ final class Patches {
         return node;
     }
 
+    /** Max stack and locals recomputed; frames kept as they are (no patch adds a branch). */
     static byte[] write(ClassNode node) {
         ClassWriter writer = new ClassWriter(ClassWriter.COMPUTE_MAXS);
         node.accept(writer);
         return writer.toByteArray();
     }
 
+    /** @return true if a name is the member's development (MCP) or release (SRG) name */
     static boolean named(String name, String mcp, String srg) {
         return name.equals(mcp) || name.equals(srg);
     }

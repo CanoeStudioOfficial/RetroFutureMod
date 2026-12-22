@@ -21,6 +21,12 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * 26.3's {@code /enchant <targets> <enchantment> [<level>]} (setting {@code commands.modernSyntax}): any living
+ * entities' main-hand items, by today's ids (the family's enchantments are under {@code minecraft:}) or 1.12.2's
+ * numbers, level 0 up to the enchantment's highest. 26.3's messages and errors; the result is the number of items
+ * enchanted. 1.12.2's lines read the same, so they get 26.3's behavior (one player, by name, still works).
+ */
 public final class EnchantCommand extends CommandEnchant {
 
     @Override
@@ -78,6 +84,7 @@ public final class EnchantCommand extends CommandEnchant {
                 "commands.enchant.success.single", "commands.enchant.success.multiple", who -> new Object[] {name, who});
     }
 
+    /** 26.3's {@code isEnchantmentCompatible}: compatible with every enchantment the item has (itself included). */
     private static boolean compatible(ItemStack item, Enchantment enchantment) {
         for (Map.Entry<Enchantment, Integer> e : EnchantmentHelper.getEnchantments(item).entrySet()) {
             if (!enchantment.isCompatibleWith(e.getKey())) {
@@ -87,6 +94,7 @@ public final class EnchantCommand extends CommandEnchant {
         return true;
     }
 
+    /** 26.3's {@code Enchantment.getFullname}: red for a curse, gray otherwise, the level unless it is a one-level 1. */
     static ITextComponent fullName(Enchantment enchantment, int level) {
         ITextComponent out = new TextComponentTranslation(enchantment.getName());
         out.getStyle().setColor(enchantment.isCurse() ? TextFormatting.RED : TextFormatting.GRAY);
@@ -96,6 +104,7 @@ public final class EnchantCommand extends CommandEnchant {
         return out;
     }
 
+    /** By today's id ({@code sharpness}, {@code minecraft:swift_sneak}) or 1.12.2's number. */
     @Nullable
     private static Enchantment enchantment(String word) {
         try {
@@ -109,6 +118,7 @@ public final class EnchantCommand extends CommandEnchant {
         return Enchantment.REGISTRY.getObject(id(word));
     }
 
+    /** By namespace and path: 1.12.2's one-string constructor drops a one-letter namespace. */
     private static ResourceLocation id(String word) {
         int colon = word.indexOf(':');
         return colon < 0 ? new ResourceLocation("minecraft", word) : new ResourceLocation(word.substring(0, colon), word.substring(colon + 1));

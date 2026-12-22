@@ -15,8 +15,15 @@ import javax.annotation.Nullable;
 
 import com.canoestudio.retrofuturecore.RetroFutureCore;
 
+/**
+ * The generated tables a modern pack is read through, from {@code tools/textures/pack_names.py}:
+ * {@code structure/texture_names.txt} (every 1.12.2 texture by the names later release lines gave it, and whether that
+ * line's file fits 1.12.2's models), {@code structure/texture_layouts.txt} (textures a later line re-laid-out, rebuilt
+ * from its files) and {@code structure/sound_names.txt} (renamed sound events, today's -> 1.12.2's).
+ */
 final class PackNames {
 
+    /** A name a release line gave a 1.12.2 texture, with one mark per line: + fits, - does not, . absent. */
     static final class Name {
         final String name;
         final String marks;
@@ -26,6 +33,7 @@ final class PackNames {
             this.marks = marks;
         }
 
+        /** @return whether a pack made for line {@code line} (an index into the table's lines) may serve this file */
         boolean fits(int line) {
             int at = Math.min(Math.max(line, 0), marks.length() - 1);
             char c = marks.charAt(at);
@@ -41,12 +49,17 @@ final class PackNames {
         }
     }
 
+    /** A texture a later line re-laid-out, rebuilt in 1.12.2's layout from the pack's files (texture_layouts.txt). */
     static final class Layout {
         final int width;
         final int height;
+        /** the first pack format laid out the new way */
         final int format;
+        /** the width of the sources at 16x: a pack's own size over it is the scale */
         final int sourceWidth;
+        /** drawn over the packs below, with the copies the pack has (a sheet split into sprites), not from scratch */
         final boolean below;
+        /** the 1.12.2 texture it rebuilds */
         final String name;
         final List<Copy> copies = new ArrayList<>();
 
@@ -60,8 +73,11 @@ final class PackNames {
         }
     }
 
+    /** One rectangle of a source texture, flipped, copied into the rebuilt texture; at 16x. */
     static final class Copy {
+        /** the source's names, newest last: the first the pack has is read */
         final String[] sources;
+        /** the source's own width at 16x, or 0: the layout's */
         final int sourceWidth;
         final int x, y, w, h, dx, dy;
         final boolean flipH, flipV;
@@ -88,10 +104,13 @@ final class PackNames {
     }
 
     private static final Map<String, Layout> LAYOUTS = new HashMap<>();
+    /** pattern mask folders (as {@code entity/banner/}) and the first line whose masks keep the opacity in alpha */
     private static final Map<String, Integer> MASKS = new HashMap<>();
     private static final Map<String, List<Name>> TEXTURES = new HashMap<>();
+    /** A later name -> the 1.12.2 textures it serves, each with the later name's marks. */
     private static final Map<String, List<Name>> LEGACY = new HashMap<>();
     private static final Map<String, String> SOUNDS = new HashMap<>();
+    /** The newest pack format of each release line in the texture table, in its order. */
     private static int[] lineFormats = new int[0];
     private static String[] lineNames = new String[0];
     private static boolean loaded;
@@ -169,6 +188,7 @@ final class PackNames {
         }
     }
 
+    /** @return the later names of 1.12.2 texture {@code name} (as {@code blocks/stone}), newest first; null if none */
     @Nullable
     static List<Name> texture(String name) {
         load();
@@ -176,6 +196,10 @@ final class PackNames {
         return names == null ? null : Collections.unmodifiableList(names);
     }
 
+    /**
+     * @return 1.12.2's name for a later version's texture {@code name} (as {@code block/oak_leaves}) when a pack made
+     *         for line {@code line} may serve it under that name, else null
+     */
     @Nullable
     static String legacyTexture(String name, int line) {
         load();
@@ -199,12 +223,14 @@ final class PackNames {
         throw new IllegalArgumentException("unknown release line " + name);
     }
 
+    /** @return how 1.12.2 texture {@code name} is rebuilt from a later line's files, or null */
     @Nullable
     static Layout layout(String name) {
         load();
         return LAYOUTS.get(name);
     }
 
+    /** @return the first line whose pattern mask {@code name} keeps its opacity in alpha, or -1 if it is no mask */
     static int maskLine(String name) {
         load();
         for (Map.Entry<String, Integer> e : MASKS.entrySet()) {
@@ -215,12 +241,14 @@ final class PackNames {
         return -1;
     }
 
+    /** @return 1.12.2's name of a sound event a later version renamed, or the name itself */
     static String sound(String name) {
         load();
         String old = SOUNDS.get(name);
         return old == null ? name : old;
     }
 
+    /** @return the release line (an index into the texture table's lines) a pack of this format was made for */
     static int line(int format) {
         load();
         for (int i = 0; i < lineFormats.length; i++) {

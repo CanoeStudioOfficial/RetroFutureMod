@@ -17,6 +17,11 @@ import net.minecraft.entity.passive.EntityBat;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
+/**
+ * 26.3's {@code BatModel} (1.20.3's bat): its mesh, the keyframed flying and resting animations, and the head turn
+ * while resting. 1.12's bat has no animation states, so {@code Bat.setupAnimationStates} runs here, once per entity
+ * tick seen.
+ */
 @SideOnly(Side.CLIENT)
 public final class BatModel extends BabyModel<EntityBat> {
 
@@ -73,6 +78,7 @@ public final class BatModel extends BabyModel<EntityBat> {
         restingAnimation.apply(s.rest, ageInTicks);
     }
 
+    /** {@code Bat.setupAnimationStates}, from the client's {@code tick}. */
     private static States tick(EntityBat e) {
         States s = STATES.get(e);
         if (s == null) {

@@ -7,15 +7,30 @@ import com.canoestudio.retrofuturegamedrops.ModConfig;
 
 import net.minecraft.util.ResourceLocation;
 
+/**
+ * Stream 8: the look and feel of 26.1 to 26.3, the changes those drops made beyond their content (docs/PLAN.md).
+ * Backport Core owns every piece only one version can have at a time and shows the newest installed version's; this
+ * mod registers 26.1, 26.2 and 26.3, so its pieces win over Tricky Trials' 1.21.11.
+ *
+ * <ul>
+ *   <li>26.1: the version only (its one splash change names a Java version, which Core leaves out);</li>
+ *   <li>26.2: two splashes, fingerspit's five menu tracks in place of 1.21.6's five, and the pause menu's icon
+ *       row (Core lays it out from the four sprites here, and draws the system toast from {@code toast/system});</li>
+ *   <li>26.3: the dappled forest panorama and overlay, the curly-quote splash fix, vanilla text as 26.3 words it,
+ *       and World Options... on the pause menu ({@code lookfeel.client}).</li>
+ * </ul>
+ */
 public final class LookAndFeel {
 
     private static final String ID = RetroFutureGameDrops.MOD_ID;
 
+    /** 1.21.6's menu tracks, by vanilla path: 26.2 replaced them on the menu. */
     public static final String[] MENU_1_21_6 = {
             "music/game/below_and_above", "music/game/broken_clocks", "music/game/fireflies", "music/game/lilypad",
             "music/game/os_piano",
     };
 
+    /** 26.2's menu tracks (fingerspit), as 26.3's {@code music.menu} lists them: weight 2, volume 0.4. */
     public static final String[] MENU_26_2 = {"ebb", "home", "memories", "nightly", "shores"};
 
     public static final int MENU_WEIGHT = 2;
@@ -26,6 +41,7 @@ public final class LookAndFeel {
     private LookAndFeel() {
     }
 
+    /** Pre-init, both sides: hands Core 26.x's pieces. Also registers the versions, so this mod is the newest. */
     public static void preInit(boolean client) {
         if (registered) {
             return;
@@ -122,20 +138,25 @@ public final class LookAndFeel {
                 .replaceAsset("texts/postcredits.txt", vanilla("texts/postcredits.txt"));
     }
 
+    /** 26.3's vanilla woods with a {@code gui/signs} texture (poplar's is this mod's own sign's). */
     static final String[] SIGN_WOODS = {"acacia", "bamboo", "birch", "cherry", "crimson", "dark_oak", "jungle", "mangrove", "oak",
             "pale_oak", "spruce", "warped"};
 
+    /** 26.3's {@code widget/checkbox} sprites. */
     static final String[] CHECKBOX_SPRITES = {"checkbox", "checkbox_highlighted", "checkbox_selected", "checkbox_selected_highlighted"};
 
+    /** 26.2's pause-menu row sprites and {@code toast/system}, in the row's order. */
     static final String[] PAUSE_SPRITES = {"pause_menu/bug", "pause_menu/social_interactions", "friends/friends",
             "pause_menu/player_reporting", "toast/system"};
 
+    /** 26.2's title-screen row sprites, in the row's order. */
     static final String[] TITLE_SPRITES = {"friends/friends", "icon/language", "icon/accessibility"};
 
     private static ResourceLocation texts(String file) {
         return new ResourceLocation(ID, "texts/" + file);
     }
 
+    /** @return our copy of one of vanilla's 26.x assets ({@code assets/<modid>/vanilla/<path>}) */
     private static ResourceLocation vanilla(String path) {
         return new ResourceLocation(ID, "vanilla/" + path);
     }

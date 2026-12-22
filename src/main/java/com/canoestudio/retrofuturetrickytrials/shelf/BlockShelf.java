@@ -38,12 +38,25 @@ import net.minecraft.world.chunk.Chunk;
 import javax.annotation.Nullable;
 import java.util.List;
 
+/**
+ * 1.21.9's shelf ({@code ShelfBlock}).
+ *
+ * <ul>
+ *   <li>Three slots across its front. Using an unpowered shelf swaps the main-hand item with the slot clicked;
+ *       using a powered one swaps its whole row (up to three shelves, {@link ShelfChain}) with the rightmost three,
+ *       six or nine hotbar slots.</li>
+ *   <li>Facing and power are metadata; the place in a powered row ({@link #SIDE_CHAIN}) is the tile entity's.</li>
+ *   <li>A comparator behind it reads 1, 2 and 4 for the left, middle and right slots.</li>
+ * </ul>
+ * Waterloggable through Backport Core's adapter ({@link Waterloggable}), so with Fluidlogged API it holds water.
+ */
 public class BlockShelf extends Block implements Waterloggable {
 
     public static final PropertyDirection FACING = BlockHorizontal.FACING;
     public static final PropertyBool POWERED = PropertyBool.create("powered");
     public static final PropertyEnum<SideChainPart> SIDE_CHAIN = PropertyEnum.create("side_chain", SideChainPart.class);
 
+    /** North-facing boxes (front toward -z): the top board, the back, the bottom board. */
     private static final AxisAlignedBB[] NORTH_BOXES = {
             box(0, 12, 11, 16, 16, 13), box(0, 0, 13, 16, 16, 16), box(0, 0, 11, 16, 4, 13)};
     private static final AxisAlignedBB NORTH_OUTLINE = box(0, 0, 11, 16, 16, 16);
@@ -66,6 +79,7 @@ public class BlockShelf extends Block implements Waterloggable {
         return new AxisAlignedBB(x1 / 16, y1 / 16, z1 / 16, x2 / 16, y2 / 16, z2 / 16);
     }
 
+    /** Turns a north-facing box to face this way, about the block's center. */
     static AxisAlignedBB rotate(AxisAlignedBB b, EnumFacing facing) {
         switch (facing) {
             case SOUTH:
@@ -173,6 +187,7 @@ public class BlockShelf extends Block implements Waterloggable {
         }
     }
 
+    /** The three boards, so a click between them goes on to the back, as vanilla's shape does. */
     @Override
     @Nullable
     public RayTraceResult collisionRayTrace(IBlockState state, World world, BlockPos pos, Vec3d start, Vec3d end) {
@@ -245,6 +260,11 @@ public class BlockShelf extends Block implements Waterloggable {
         return true;
     }
 
+    /**
+     * Vanilla answers only a comparator reading from behind the shelf ({@code direction == facing.getOpposite()}).
+     * 1.12.2 does not say which comparator asks, so the shelf answers when a comparator behind it (directly, or
+     * through one solid block, as comparators read) faces it, and 0 otherwise.
+     */
     @Override
     public int getComparatorInputOverride(IBlockState state, World world, BlockPos pos) {
         EnumFacing facing = state.getValue(FACING);
@@ -255,6 +275,7 @@ public class BlockShelf extends Block implements Waterloggable {
         return te instanceof TileEntityShelf ? signal((TileEntityShelf) te) : 0;
     }
 
+    /** @return 1, 2 and 4 for the filled left, middle and right slots */
     public static int signal(TileEntityShelf shelf) {
         int out = 0;
         for (int i = 0; i < TileEntityShelf.MAX_ITEMS; i++) {
@@ -274,12 +295,17 @@ public class BlockShelf extends Block implements Waterloggable {
         return between.isNormalCube() && isComparatorFacing(world.getBlockState(behind.offset(facing.getOpposite())), facing);
     }
 
+    /** A comparator's FACING points at the block it reads. */
     private static boolean isComparatorFacing(IBlockState state, EnumFacing towardShelf) {
         return state.getBlock() instanceof BlockRedstoneComparator && state.getValue(BlockHorizontal.FACING) == towardShelf;
     }
 
     // --- use -------------------------------------------------------------------------------------------------------
 
+    /**
+     * {@code SelectableSlotContainer.getHitSlot}: the slot under the click on the shelf's front, left to right as seen
+     * from in front; -1 for any other face.
+     */
     public static int hitSlot(EnumFacing face, EnumFacing facing, float hitX, float hitY, float hitZ) {
         if (face != facing) {
             return -1;
@@ -334,6 +360,7 @@ public class BlockShelf extends Block implements Waterloggable {
         return true;
     }
 
+    /** @return true if the slot had an item */
     static boolean swapSingleItem(ItemStack held, EntityPlayer player, TileEntityShelf shelf, int slot) {
         ItemStack old = shelf.swapItemNoUpdate(slot, held);
         ItemStack inHand = player.capabilities.isCreativeMode && old.isEmpty() ? held.copy() : old;
@@ -344,6 +371,7 @@ public class BlockShelf extends Block implements Waterloggable {
         return !old.isEmpty();
     }
 
+    /** The row's slots, left to right, against the hotbar's last three, six or nine. */
     static boolean swapHotbar(World world, BlockPos pos, InventoryPlayer inventory) {
         List<BlockPos> row = ShelfChain.allConnectedTo(world, pos);
         boolean changed = false;

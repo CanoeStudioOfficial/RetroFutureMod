@@ -24,6 +24,25 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.WeakHashMap;
 
+/**
+ * Where the ice caves are. 26.4 adds them to {@code OverworldBiomeBuilder.addUndergroundBiomes}: temperature -1 to
+ * -0.8, humidity -1 to 0.7, continentalness -1.05 to -0.19 (deep ocean and ocean), any erosion, weirdness 0.5 to 1.1,
+ * depth 0.2 to 0.9: under the coldest oceans. 1.12.2 has no underground biomes, so a block's answer comes from:
+ * <ul>
+ *   <li><b>1.18 terrain with 26.4's ice caves</b> (Caves &amp; Cliffs' worlds made with its {@code DEEP_FREEZE}
+ *       edition): its own 3D biome. The terrain places them by 26.4's climate, lays their bands and names the biome
+ *       ({@link #terrainHasIceCaves}).</li>
+ *   <li><b>1.18 terrain</b> made before that edition: the box over its own climate noise at its real heights
+ *       (continentalness, weirdness, depth), with the temperature band read from its surface biome: frozen and deep
+ *       frozen ocean, 1.18's coldest oceans (temperature below -0.45). Its lush caves, dripstone caves and deep dark
+ *       stay.</li>
+ *   <li><b>Any other overworld</b>: our own patches ({@link #patchAt}), one 512-block cell in 3, a ragged disc of radius
+ *       20 to 69, under snowy oceans (frozen ocean, Update Aquatic's deep frozen ocean; without Update Aquatic, whose
+ *       frozen oceans 1.12.2 hardly makes, under any snowy biome), at 26.4's depth below the column's ground: 26 to 115
+ *       blocks where the world goes down to -64, two thirds of that (17 to 77) in a 0-255 world.</li>
+ *   <li><b>Superflat</b>: the preset's biome everywhere, so only where that biome is the ice caves.</li>
+ * </ul>
+ */
 public final class IceCaves {
 
     public static final String BIOME = "minecraft:ice_caves";
@@ -40,11 +59,16 @@ public final class IceCaves {
         return ModConfig.iceCaves.enabled;
     }
 
+    /** Not in a world data packs make: it lays its own, or has none. */
     public static boolean generates(World world) {
-        return enabled() && world.provider.getDimension() == 0 && !world.isRemote;
+        return enabled() && world.provider.getDimension() == 0 && !world.isRemote
+                && !com.canoestudio.retrofuturecore.worldgen.pack.host.PackWorlds.makes(world);
     }
 
     public static boolean at(World world, BlockPos pos) {
+        if (enabled() && !world.isRemote && com.canoestudio.retrofuturecore.worldgen.pack.host.PackWorlds.makes(world)) {
+            return IceCavesContent.biome != null && com.canoestudio.retrofuturecore.worldgen.UndergroundBiomes.biomeAt(world, pos) == IceCavesContent.biome;
+        }
         if (!generates(world)) {
             return false;
         }
@@ -64,7 +88,8 @@ public final class IceCaves {
             x &= ~3;
             z &= ~3;
         }
-        long key = (long) x << 32 | (z & 0xFFFFFFFFL);
+        // Mixed: a Long's own hash is its halves' xor, the same for most columns near each other.
+        long key = ((long) x << 32 | (z & 0xFFFFFFFFL)) * 0x9E3779B97F4A7C15L;
         Map<Long, boolean[]> cache;
         synchronized (MASKS) {
             cache = MASKS.get(world);
@@ -154,10 +179,12 @@ public final class IceCaves {
         return mask;
     }
 
+    /** 26.x depth to blocks below the ground: 128 per unit, two thirds of that in a 0-255 world. */
     static int depthBlocks(World world, double depth) {
         return (int) Math.round(depth * (extended(world) ? 128.0 : 128.0 * 256.0 / 384.0));
     }
 
+    /** The 1.12 stand-in for 26.4's temperature and continentalness: a snowy ocean (any snowy biome without Update Aquatic). */
     static boolean cold(@Nullable Biome biome) {
         if (biome == null || !biome.isSnowyBiome() && biome.getDefaultTemperature() > 0.0F) {
             return false;
@@ -173,18 +200,22 @@ public final class IceCaves {
         return patch(seed, cellX, cellZ, RetroFutureGameDrops.BIOME_WEIGHTS.get("ice_caves"));
     }
 
+    /**
+     * {@link #patch} under a given weight ({@code biomes.weights}' {@code ice_caves}): 1 is the cell's own roll, other
+     * weights add or drop cells by a second hash.
+     */
     @Nullable
     static int[] patch(long seed, int cellX, int cellZ, double weight) {
         long h = mix(seed ^ 0x1CEC4E5L, cellX, cellZ);
-        boolean rolled = Long.remainderUnsigned(h, CHANCE) == 0;
+        boolean rolled = CellHash.remainderUnsigned(h, CHANCE) == 0;
         if (weight == 1.0D ? !rolled : !BiomeWeights.hit(rolled, CHANCE, weight,
                 BiomeWeights.unit(mix(h, 29, 31)))) {
             return null;
         }
         long h2 = mix(h, 11, 17);
-        int x = cellX * CELL + (int) Long.remainderUnsigned(h2, CELL);
-        int z = cellZ * CELL + (int) Long.remainderUnsigned(h2 >>> 20, CELL);
-        int r = MIN_RADIUS + (int) Long.remainderUnsigned(h2 >>> 40, RADIUS_SPREAD);
+        int x = cellX * CELL + (int) CellHash.remainderUnsigned(h2, CELL);
+        int z = cellZ * CELL + (int) CellHash.remainderUnsigned(h2 >>> 20, CELL);
+        int r = MIN_RADIUS + (int) CellHash.remainderUnsigned(h2 >>> 40, RADIUS_SPREAD);
         return new int[] {x, z, r};
     }
 
@@ -235,6 +266,7 @@ public final class IceCaves {
         return minY(world) < 0;
     }
 
+    /** @return a 26.4 height in this world: itself where it goes down to -64, else {@code (y + 64) * 256 / 384} */
     public static int worldY(World world, int y264) {
         if (extended(world)) {
             return y264;
@@ -243,6 +275,7 @@ public final class IceCaves {
         return min + Math.floorDiv((y264 + 64) * height, 384);
     }
 
+    /** A column's ground: its highest block that blocks movement (the sea floor under an ocean). */
     static int ground(World world, int x, int z) {
         Chunk chunk = world.getChunk(x >> 4, z >> 4);
         int top = Math.min(chunk.getTopFilledSegment() + 15, maxYExclusive(world) - 1);
@@ -288,10 +321,17 @@ public final class IceCaves {
 
     // ------------------------------------------------------------------------------------------------- 1.18 terrain
 
+    /** A world's terrain and its editions never change: asked once per world. */
     private static final Map<World, Boolean> EDITIONS = new WeakHashMap<World, Boolean>();
     private static Method editions;
     private static int deepFreeze = -1;
 
+    /**
+     * @return true when the world is Caves &amp; Cliffs' 1.18 terrain made with its 26.4 edition
+     *     ({@code Editions.DEEP_FREEZE}): the terrain places the ice caves by 26.4's climate, lays their bands and
+     *     names the biome, so our climate box ({@link Modern}), the bands at population and our locate step aside. A
+     *     1.18 world made before that edition keeps them.
+     */
     public static boolean terrainHasIceCaves(World world) {
         if (!(world instanceof WorldServer)) {
             return false;
@@ -330,6 +370,7 @@ public final class IceCaves {
         }
     }
 
+    /** 26.4's box over Caves &amp; Cliffs' 1.18 climate noise, reached by reflection (as the sulfur caves stream does). */
     static final class Modern {
         private static final String GENERATOR = ".terrain.ModernGenerator";
         private static final String CORE = "com.canoestudio.retrofuturelushcave.terrain.core.";

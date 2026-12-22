@@ -20,11 +20,20 @@ import java.lang.reflect.Field;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 
+/**
+ * A world of the World Selection list, opened through 1.20.6's checks ({@link WorldOpening}) before 1.12.2's own
+ * ({@link #joinVanilla}).
+ *
+ * <p>A corrupted entry is 1.20.6's {@code CorruptedLevelSummary}: a folder whose level.dat is missing or cannot be
+ * read. It shows the folder's name, the folder and level.dat's time, and "Failed to load world summary" in red, and it
+ * opens the Failed to Load World screen; Edit and Re-Create are off for it ({@link WorldListHandler}).
+ */
 @SideOnly(Side.CLIENT)
 public final class WorldEntry extends GuiListWorldSelectionEntry {
 
     private static final ResourceLocation ICON_MISSING = new ResourceLocation("textures/misc/unknown_server.png");
     private static final ResourceLocation ICON_OVERLAY = new ResourceLocation("textures/gui/world_selection.png");
+    /** 1.12.2's world list date format, as its other entries show it. */
     private static final SimpleDateFormat DATE_FORMAT = new SimpleDateFormat();
     private static Field iconField;
 
@@ -49,6 +58,7 @@ public final class WorldEntry extends GuiListWorldSelectionEntry {
         return this.list.getGuiWorldSelection();
     }
 
+    /** A corrupted folder's summary: its name, level.dat's time, nothing else known. */
     static WorldSummary corruptedSummary(String folder, final long lastPlayed) {
         WorldInfo info = new WorldInfo() {
             @Override
@@ -69,6 +79,7 @@ public final class WorldEntry extends GuiListWorldSelectionEntry {
         WorldOpening.open(this);
     }
 
+    /** 1.12.2's own opening: the version question, Forge's checks, the integrated server. */
     void joinVanilla() {
         super.joinWorld();
     }

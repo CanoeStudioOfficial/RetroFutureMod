@@ -6,6 +6,12 @@ import net.minecraftforge.fml.common.ModContainer;
 
 import javax.annotation.Nullable;
 
+/**
+ * PaperFixes (Elephant1214): its {@code pathingChunkCache} and {@code pathNodeCache} options overwrite ChunkCache and
+ * WalkNodeProcessor code with y 0-255 copies ({@code height.asm.PaperFixesPatches}). Mixin reads those mixin classes
+ * through the transformers when ChunkCache and WalkNodeProcessor load; with an option on, its class must have been
+ * patched, or nothing below y 0 is drawn and mobs see air there.
+ */
 final class PaperFixesCheck {
 
     static final String LABEL_PREFIX = "PaperFixes";
@@ -20,11 +26,13 @@ final class PaperFixesCheck {
         return mod == null ? "?" : mod.getVersion();
     }
 
+    /** The refusal for a missed PaperFixes site. */
     static String missed(java.util.List<String> missed) {
         return "PaperFixes " + version() + " is installed and its pathfinding caches could not be adjusted for y -64 to 319 "
                 + "(made for PaperFixes " + MADE_FOR + "; missed: " + missed + "). Install that version, " + WORKAROUND;
     }
 
+    /** Why extended height cannot run with the installed PaperFixes, or null (not installed, options off, or patched). */
     @Nullable
     static String unpatched(ClassLoader loader) {
         if (!Loader.isModLoaded("paperfixes")) {
@@ -53,6 +61,7 @@ final class PaperFixesCheck {
                 + "transformers); nothing below y 0 would be drawn or walked on. Remove PaperFixes, " + WORKAROUND;
     }
 
+    /** One of PaperFixes' performance options (true if it cannot be read: then its mixin applies by default). */
     private static boolean option(String name) {
         try {
             Class<?> config = Class.forName("me.elephant1214.paperfixes.configuration.PaperFixesConfig");

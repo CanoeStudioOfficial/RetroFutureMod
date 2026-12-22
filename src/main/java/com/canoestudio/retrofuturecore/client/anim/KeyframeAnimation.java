@@ -10,6 +10,7 @@ import com.canoestudio.retrofuturecore.client.model.ModelPart;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
+/** 26.x's {@code KeyframeAnimation}: an animation definition bound to a 26.x model's parts. */
 @SideOnly(Side.CLIENT)
 public final class KeyframeAnimation {
 
@@ -34,16 +35,19 @@ public final class KeyframeAnimation {
         }
     }
 
+    /** 26.x's {@code AnimationDefinition.bake}: binds the definition to the parts under {@code root}, by name. */
     public static KeyframeAnimation bake(AnimationDefinition definition, ModelPart root) {
         return new KeyframeAnimation(root, definition);
     }
 
+    /** Applies the animation if its state is running, at the given age in ticks. */
     public void apply(AnimationState state, float ageInTicks) {
         if (state.isStarted()) {
             apply(state.getTimeInMillis(ageInTicks), 1.0F);
         }
     }
 
+    /** 26.x's {@code applyWalk}: the animation driven by the walk position, scaled in by the walk speed. */
     public void applyWalk(float animationPos, float animationSpeed, float speedFactor, float scaleFactor) {
         apply((long) (animationPos * 50.0F * speedFactor), Math.min(animationSpeed * scaleFactor, 1.0F));
     }

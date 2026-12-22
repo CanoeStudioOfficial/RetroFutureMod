@@ -22,6 +22,25 @@ import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Endermen are calmed by a carved pumpkin on a player's head, not a plain one (1.13).
+ *
+ * <h2>Why the task is replaced</h2>
+ * 1.12.2's stare check, {@code EntityEnderman.shouldAttackPlayer}, is private and names
+ * {@code Blocks.PUMPKIN}, and the only thing that calls it is the enderman's own private target task,
+ * {@code EntityEnderman.AIFindPlayer}. So that task is swapped for {@link FindPlayer}, a port of 1.14.4's
+ * {@code EndermanEntity.FindPlayerGoal} with 1.14.4's {@code shouldAttackPlayer}, which asks for the
+ * carved pumpkin. The rest of the enderman (its other tasks, teleporting, screaming, block carrying) is
+ * vanilla's; teleporting goes through its own protected methods, so a subclass that overrides them is
+ * still asked.
+ *
+ * <h2>When</h2>
+ * On {@link EntityJoinWorldEvent}, server side, for any {@link EntityEnderman} (another mod's subclass
+ * included) whose target tasks still hold vanilla's task: an entity that is joining a world is not
+ * running its tasks, so its list can be edited there. The list is rebuilt in its own order with the one
+ * task swapped, so the tasks run in the order vanilla gave them. A task another mod put there instead is
+ * left alone.
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureUpdateAquatic.MOD_ID)
 public final class EndermanStare {
 
@@ -77,12 +96,17 @@ public final class EndermanStare {
         }
     }
 
+    /** @return the carved pumpkin's item, or null without this stream */
     @Nullable
     private static Item mask() {
         BlockCarvedPumpkin carved = BlocksContent.carvedPumpkin();
         return carved == null ? null : Item.getItemFromBlock(carved);
     }
 
+    /**
+     * 1.14.4's {@code EndermanEntity.shouldAttackPlayer}: not with a carved pumpkin on the head; otherwise
+     * only if the player looks straight at the enderman's eyes and can see it.
+     */
     public static boolean shouldAttackPlayer(EntityEnderman enderman, EntityPlayer player) {
         ItemStack head = player.inventory.armorInventory.get(3);
         if (head.getItem() == mask()) {
@@ -107,9 +131,16 @@ public final class EndermanStare {
         }
     }
 
+    /**
+     * 1.14.4's {@code EndermanEntity.FindPlayerGoal}, on 1.12.2's target task. Beside the carved pumpkin it
+     * keeps 1.14.4's two other changes to 1.12.2's task: an enderman riding something does not teleport
+     * at its target, and a target it has locked onto is kept only while it is alive, not a spectator, not
+     * invulnerable and not on its team (else the ordinary target rules decide).
+     */
     static final class FindPlayer extends EntityAINearestAttackableTarget<EntityPlayer> {
 
         private final EntityEnderman enderman;
+        /** The player staring at it, before the five ticks it waits to turn on them. */
         @Nullable
         private EntityPlayer player;
         private int aggroTime;

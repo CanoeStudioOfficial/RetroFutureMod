@@ -18,6 +18,11 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+/**
+ * An advancement trigger that fires with a number and passes when it is at least the criterion's minimum,
+ * read from one named key: {@code "min_height"} for 1.21's {@code fall_after_explosion} with its
+ * {@code distance.y.min}, {@code "min_damage"} for a mace smash's damage. 1.12.2 lacks both.
+ */
 public final class ValueTrigger implements ICriterionTrigger<ValueTrigger.Instance> {
 
     private final ResourceLocation id;
@@ -30,6 +35,7 @@ public final class ValueTrigger implements ICriterionTrigger<ValueTrigger.Instan
         this.key = key;
     }
 
+    /** Registers with the advancement system; call before any server loads advancements (pre-init). */
     public synchronized void register() {
         if (!this.registered) {
             this.registered = true;
@@ -92,6 +98,7 @@ public final class ValueTrigger implements ICriterionTrigger<ValueTrigger.Instan
         }
     }
 
+    /** One criterion: a minimum. */
     public static final class Instance extends AbstractCriterionInstance {
         final float min;
 

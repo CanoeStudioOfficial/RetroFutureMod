@@ -8,6 +8,12 @@ import net.minecraftforge.event.RegistryEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 
+/**
+ * 1.13's turtle sounds, under this mod's names ({@code retrofutureupdateaquatic:entity.turtle.hurt} and so on).
+ *
+ * <p>Created eagerly: the turtle shell's armor material takes its equip sound in the item event, which in
+ * 1.12 comes before the sound event. Registered only when the stream is on.
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureUpdateAquatic.MOD_ID)
 public final class TurtleSounds {
 

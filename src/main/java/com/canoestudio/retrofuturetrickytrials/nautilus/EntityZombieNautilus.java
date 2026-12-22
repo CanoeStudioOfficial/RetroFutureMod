@@ -22,11 +22,17 @@ import net.minecraft.world.biome.Biome;
 
 import javax.annotation.Nullable;
 
+/**
+ * 1.21.11's {@code ZombieNautilus}: an undead nautilus that never breeds or grows up, a little faster (speed 1.1), burns
+ * in daylight unless it wears armor, and carries a drowned. Its warm variant, grown over with coral, is the one of warm
+ * oceans (Update Aquatic's {@code warm_ocean}).
+ */
 public class EntityZombieNautilus extends EntityAbstractNautilus {
 
     public static final ResourceLocation LOOT = Content.id("entities/zombie_nautilus");
     public static final int TEMPERATE = 0;
     public static final int WARM = 1;
+    /** 1.21.11's {@code #spawns_coral_variant_zombie_nautilus}, by biome path. */
     public static final String WARM_BIOME = "warm_ocean";
 
     private static final DataParameter<Integer> VARIANT = EntityDataManager.createKey(EntityZombieNautilus.class, DataSerializers.VARINT);
@@ -65,11 +71,13 @@ public class EntityZombieNautilus extends EntityAbstractNautilus {
         this.dataManager.set(VARIANT, variant == WARM ? WARM : TEMPERATE);
     }
 
+    /** The variant spawned at a place: warm in a warm ocean, else temperate. */
     public static int variantAt(World world, BlockPos pos) {
         Biome biome = world.getBiome(pos);
         return variantFor(biome.getRegistryName() == null ? null : biome.getRegistryName().getPath());
     }
 
+    /** By a biome's path: {@code warm_ocean} (any mod's) is warm. */
     public static int variantFor(@Nullable String biomePath) {
         return WARM_BIOME.equals(biomePath) ? WARM : TEMPERATE;
     }
@@ -107,6 +115,7 @@ public class EntityZombieNautilus extends EntityAbstractNautilus {
         return EnumCreatureAttribute.UNDEAD;
     }
 
+    /** A monster for the spawn caps, as 1.21.11's category. */
     @Override
     public boolean isCreatureType(EnumCreatureType type, boolean forSpawnCount) {
         if (forSpawnCount && this.isNoDespawnRequired()) {
@@ -128,6 +137,11 @@ public class EntityZombieNautilus extends EntityAbstractNautilus {
         super.onLivingUpdate();
     }
 
+    /**
+     * 1.21.11's {@code Mob.burnUndead} for {@code #burn_in_daylight}, with the body slot as its sun protection: in
+     * daylight, bright, open to the sky and dry, it catches fire for 8 seconds unless it wears armor (which has no
+     * durability to lose).
+     */
     void burnUndead() {
         if (!this.isSunBurnTick()) {
             return;

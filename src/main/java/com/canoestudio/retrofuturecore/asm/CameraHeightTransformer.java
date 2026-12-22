@@ -10,6 +10,15 @@ import org.objectweb.asm.tree.VarInsnNode;
 
 import java.util.List;
 
+/**
+ * Patch P5 (docs/PATCHES.md): the camera glides to a new eye height, as 1.14's {@code ActiveRenderInfo}
+ * eases it over a few ticks, instead of jumping (into a swim or a crawl, out of one, and when sneaking).
+ *
+ * <p>One change to {@code EntityRenderer.orientCamera}: its one {@code entity.getEyeHeight()} call, which
+ * places the camera in first and third person, becomes
+ * {@code pose.client.ClientHooks.cameraEyeHeight(entity, partialTicks)}. Picking blocks and mobs keeps the
+ * real eye height, as in 1.14.
+ */
 public final class CameraHeightTransformer implements IClassTransformer {
 
     static final String PATCH = "P5";

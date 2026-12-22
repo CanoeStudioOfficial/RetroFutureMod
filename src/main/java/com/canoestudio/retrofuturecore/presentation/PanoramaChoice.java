@@ -8,17 +8,33 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Random;
 
+/**
+ * Which panorama the title screen shows, from Core's {@code presentation.panorama} setting:
+ * <ul>
+ * <li>{@code LATEST} (the default): the custom panorama when there is one ({@link Presentation#customPanorama(String)},
+ * {@code config/retrofuturecore/panorama/} or a resource pack), otherwise the newest installed version that has one;</li>
+ * <li>{@code CUSTOM}: the custom panorama, otherwise {@code LATEST};</li>
+ * <li>a version ({@code "1.14"}, or {@code "1.12.2"} for 1.12.2's own): that version's, when it is installed and
+ * has one, otherwise {@code LATEST};</li>
+ * <li>{@code ROTATE}: a different one each launch, from every installed version's, 1.12.2's and the custom one.</li>
+ * </ul>
+ */
 public final class PanoramaChoice {
 
     public static final String LATEST = "LATEST";
     public static final String ROTATE = "ROTATE";
+    /** Since Core 1.5.0. */
     public static final String CUSTOM = "CUSTOM";
 
+    /** Where {@code ROTATE} remembers the last launch's pick, in Core's options file. */
     public static final String LAST_ROTATED_KEY = "retrofuturecore:last_rotated_panorama";
 
+    /** The version whose faces show. */
     public final GameVersion version;
+    /** Its six faces, or null for 1.12.2's own (vanilla's {@code minecraft:textures/gui/title/background/}). */
     @Nullable
     public final ResourceLocation[] faces;
+    /** True for the custom panorama; {@link #version} is then the newest installed version with one, or 1.12.2. */
     public final boolean custom;
 
     private PanoramaChoice(GameVersion version, @Nullable ResourceLocation[] faces) {
@@ -31,14 +47,22 @@ public final class PanoramaChoice {
         this.custom = custom;
     }
 
+    /** @return what {@code ROTATE} remembers for this choice: {@code CUSTOM} or the version */
     public String key() {
         return this.custom ? CUSTOM : this.version.toString();
     }
 
+    /** {@link #choose(String, List, ResourceLocation[], String, Random)} with no custom panorama. */
     public static PanoramaChoice choose(String setting, List<Presentation.Panorama> available, @Nullable String lastRotated, Random random) {
         return choose(setting, available, null, lastRotated, random);
     }
 
+    /**
+     * @param setting     the config value
+     * @param available   installed versions with a panorama, oldest first ({@link Presentation#panoramas()})
+     * @param custom      the custom panorama's six faces, or null when there is none
+     * @param lastRotated what {@code ROTATE} showed last launch ({@link #key()}), or null
+     */
     public static PanoramaChoice choose(String setting, List<Presentation.Panorama> available, @Nullable ResourceLocation[] custom,
             @Nullable String lastRotated, Random random) {
         String s = setting == null ? LATEST : setting.trim().toUpperCase(Locale.ROOT);
@@ -81,6 +105,7 @@ public final class PanoramaChoice {
         return latest(available, custom);
     }
 
+    /** {@code LATEST}: the custom panorama when there is one, otherwise the newest installed version's. */
     private static PanoramaChoice latest(List<Presentation.Panorama> available, @Nullable ResourceLocation[] custom) {
         return custom != null ? new PanoramaChoice(latest(available).version, custom, true) : latest(available);
     }
@@ -93,10 +118,12 @@ public final class PanoramaChoice {
         return new PanoramaChoice(p.version, p.faces);
     }
 
+    /** @return {@code config/retrofuturecore/panorama/}, where a modpack can put the custom panorama's faces */
     public static java.io.File folder() {
         return new java.io.File(new java.io.File(net.minecraftforge.fml.common.Loader.instance().getConfigDir(), "retrofuturecore"), "panorama");
     }
 
+    /** @return true when {@link #folder()} has all six faces ({@code panorama_0.png} to {@code panorama_5.png}) */
     public static boolean folderHasFaces() {
         java.io.File dir = folder();
         for (int i = 0; i < 6; i++) {

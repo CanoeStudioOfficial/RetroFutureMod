@@ -31,9 +31,27 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
 
+/**
+ * 1.14's light update packet ({@code ClientboundLightUpdatePacket}): light the server changes in a chunk its players
+ * already have reaches them.
+ *
+ * <p>1.12.2 sends a chunk's light once, with the chunk; after that only block changes go out, and the client lights
+ * around each changed block itself. Light the server changes without a block change there (a neighbor chunk's
+ * decoration spilling over, light spreading in from a chunk generated later) never reaches the client: those cells
+ * keep their old light until a block update nearby makes the client recompute them, and a re-render (F3+A) does not
+ * help. Under water lit 1.13's way (Update Aquatic: one level a block) that shows as whole chunks of sea floor
+ * brighter or darker than the ones around them at night.
+ *
+ * <p>Every light change on a server world already passes {@link IWorldEventListener#notifyLightSet} ({@code
+ * World.setLightFor} and {@code Chunk.relightBlock}; the server's own listener ignores it). A listener here collects
+ * the changed sections per chunk; at the end of the world's tick, each collected chunk whose players have it gets the
+ * sky and block light of those sections, as 1.14 sends them. Chunks not sent yet are skipped: they go out whole, with
+ * their light as it is then.
+ */
 public final class LightUpdates {
 
     public static final String CHANNEL = "retrofuturecore_light";
+    /** A section's bit in the masks: section y (signed, y >> 4) plus this, so y -256 to 767 fit a long. */
     private static final int BIAS = 16;
 
     private static SimpleNetworkWrapper channel;
@@ -46,11 +64,13 @@ public final class LightUpdates {
         channel.registerMessage(LightPacket.Handler.class, LightPacket.class, 0, Side.CLIENT);
     }
 
+    /** The bit of a section y in a mask; 0 outside the range a long holds. */
     static long bit(int sectionY) {
         int b = sectionY + BIAS;
         return b < 0 || b > 63 ? 0L : 1L << b;
     }
 
+    /** @return whether a section has any block light, or any sky light below full */
     static boolean lit(ExtendedBlockStorage s) {
         for (byte b : s.getBlockLight().getData()) {
             if (b != 0) {
@@ -67,6 +87,7 @@ public final class LightUpdates {
         return false;
     }
 
+    /** The changed sections of a server world, by chunk. */
     static final class Listener implements IWorldEventListener {
         final WorldServer world;
         final Long2LongOpenHashMap changed = new Long2LongOpenHashMap();
@@ -81,6 +102,7 @@ public final class LightUpdates {
             this.changed.put(key, this.changed.get(key) | bit(pos.getY() >> 4));
         }
 
+        /** Sends the changes of the chunks players have, and forgets every change. */
         void flush() {
             // Core's light engine works its queue first, so this tick's light goes out with it.
             LightEngine.drain(this.world);
@@ -97,7 +119,13 @@ public final class LightUpdates {
                 }
                 LightPacket packet = LightPacket.of(entry.getChunk(), e.getLongValue());
                 if (packet != null) {
-                    entry.sendPacket(channel.getPacketFrom(packet));
+                    // One packet each: a sent FMLProxyPacket's buffer is released, so a second player
+                    // given the same packet was disconnected (refCnt: 0) when two players watched a chunk.
+                    for (net.minecraft.entity.player.EntityPlayer p : this.world.playerEntities) {
+                        if (p instanceof net.minecraft.entity.player.EntityPlayerMP && entry.containsPlayer((net.minecraft.entity.player.EntityPlayerMP) p)) {
+                            ((net.minecraft.entity.player.EntityPlayerMP) p).connection.sendPacket(channel.getPacketFrom(packet));
+                        }
+                    }
                 }
             }
             this.changed.clear();
@@ -169,6 +197,11 @@ public final class LightUpdates {
             this.listeners.removeIf(l -> l.world == event.getWorld());
         }
 
+        /**
+         * A chunk just sent to a player: the light of its sections of nothing but air, which 1.12.2's chunk packet
+         * leaves out (the client reads them as unlit, or lit only by the open sky), as 1.14's light packet sends every
+         * section. Only sections whose light differs from that.
+         */
         @SubscribeEvent
         public void watch(ChunkWatchEvent.Watch event) {
             Chunk chunk = event.getChunkInstance();
@@ -200,6 +233,10 @@ public final class LightUpdates {
         }
     }
 
+    /**
+     * Server to client: the sky and block light of some sections of a chunk (each section's y and its two nibble
+     * arrays; a world without sky light sends none).
+     */
     public static class LightPacket implements IMessage {
         public int x;
         public int z;
@@ -210,6 +247,7 @@ public final class LightUpdates {
         public LightPacket() {
         }
 
+        /** The sections of {@code mask} the chunk holds, or null if it holds none of them. */
         @Nullable
         static LightPacket of(Chunk chunk, long mask) {
             List<ExtendedBlockStorage> found = new ArrayList<ExtendedBlockStorage>();
@@ -271,6 +309,10 @@ public final class LightUpdates {
             }
         }
 
+        /**
+         * Hands the packet to the client ({@code light.client.LightUpdatesClient} sets {@link #client} in pre-init);
+         * this class names no client type, so a dedicated server loads it safely.
+         */
         public static class Handler implements IMessageHandler<LightPacket, IMessage> {
             public static Consumer<LightPacket> client = packet -> {
             };

@@ -22,6 +22,20 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.UUID;
 
+/**
+ * 1.19's allay brain ({@code AllayAi}), kept as memories and behaviors run in vanilla's order each tick.
+ *
+ * <p>Core: swim, panic (2.5x for as long as the last damage is under 2 seconds old), look at the look target
+ * for 45-90 ticks, walk to the walk target, count the note block (600) and pickup (60) cooldowns down.
+ * Idle, by priority: go to the nearest visible wanted item within 32 blocks (1.75x); go to the deposit
+ * target and throw an item at it from within 3 blocks (2.25x, 20-tick runs, current Java); stay within 16
+ * blocks of the deposit target unless an item is wanted (2.25x, to within 4); look at a mob within 6 blocks
+ * every 30-60 ticks; otherwise one of fly about (10 across, 7 up and down, 2 low, weight 2), fly to the
+ * look target (weight 2), wait 30-60 ticks (weight 1).
+ *
+ * <p>The deposit target is the liked note block (above it) while the allay heard it in the last 600 ticks,
+ * else the liked player within 64 blocks.
+ */
 final class AllayBrain {
 
     static final int NOTE_BLOCK_COOLDOWN = 600;
@@ -32,6 +46,7 @@ final class AllayBrain {
     static final float SPEED_PANIC = 2.5F;
     static final float SPEED_IDLE = 1.0F;
     static final int GIVE_TIMEOUT = 20;
+    /** {@code StayCloseToTarget(…, 4, 16, 2.25)}. */
     static final int CLOSE_ENOUGH = 4;
     static final int TOO_FAR = 16;
 
@@ -107,6 +122,7 @@ final class AllayBrain {
         return this.walkTarget;
     }
 
+    /** 1.19's {@code AllayAi.hearNoteblock}. */
     void hearNoteBlock(BlockPos pos) {
         int dim = this.allay.world.provider.getDimension();
         if (this.likedNoteBlock == null) {
@@ -118,6 +134,7 @@ final class AllayBrain {
         }
     }
 
+    /** 1.19's {@code getItemDepositPosition}. */
     @Nullable
     Tracker depositTarget() {
         if (this.likedNoteBlock != null) {
@@ -150,6 +167,7 @@ final class AllayBrain {
         this.lookAtTarget();
     }
 
+    /** 1.19's sensors, every 20 ticks: the nearest visible wanted item. */
     private void sense() {
         if (this.wantedItem != null && (this.wantedItem.isDead || !this.allay.wantsToPickUp(this.wantedItem.getItem()))) {
             this.wantedItem = null;
@@ -286,6 +304,7 @@ final class AllayBrain {
         EntityPlayerMP player = this.allay.likedPlayerInReach();
         if (player != null) {
             AllayTriggers.DROP_ITEM_ON_BLOCK.trigger(player, new BlockPos(at).down(), one);
+            com.canoestudio.retrofuturecore.advancement.ModernTriggers.itemOnLocation(player, "minecraft:allay_drop_item_on_block", new BlockPos(at).down(), one);
         }
         if (this.allay.world.getTotalWorldTime() % 7L == 0L && this.allay.getRNG().nextDouble() < 0.9D) {
             float pitch = EntityAllay.THROW_SOUND_PITCHES[this.allay.getRNG().nextInt(EntityAllay.THROW_SOUND_PITCHES.length)];
@@ -295,6 +314,7 @@ final class AllayBrain {
         this.pickupCooldown = PICKUP_COOLDOWN;
     }
 
+    /** {@code AirAndWaterRandomPos.getPos(mob, 10, 7, -2, look.x, look.z, pi/2)}: ten tries, the first that works. */
     @Nullable
     private Vec3d flyingStrollTarget() {
         Vec3d look = this.allay.getLook(0.0F);
@@ -352,6 +372,7 @@ final class AllayBrain {
         this.lookTicks = 0;
     }
 
+    /** {@code MoveToTargetSink}: paths to the walk target; forgets it once within its distance. */
     private void moveToTarget() {
         if (this.walkTarget == null) {
             return;
@@ -386,6 +407,7 @@ final class AllayBrain {
         }
     }
 
+    /** {@code LookAtTargetSink(45, 90)}. */
     private void lookAtTarget() {
         if (this.lookTarget == null) {
             return;
@@ -445,6 +467,7 @@ final class AllayBrain {
     // Targets
     // ---------------------------------------------------------------------------------------------
 
+    /** 1.19's {@code PositionTracker}. */
     interface Tracker {
         Vec3d position();
 

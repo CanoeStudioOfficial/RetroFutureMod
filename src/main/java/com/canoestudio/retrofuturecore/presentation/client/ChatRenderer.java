@@ -30,6 +30,15 @@ import java.lang.reflect.Field;
 import java.util.Deque;
 import java.util.List;
 
+/**
+ * The chat as the newest installed version draws it, through patches P13 and P14: 1.12.2's {@code GuiNewChat} with
+ * 1.14's Text Background Opacity (the background no longer follows the text's opacity) and Text Background
+ * (Everywhere: the input box too), and 1.16's Line Spacing and Chat Delay (player chat held back and released one
+ * line per delay, with 1.16's "[+N pending lines]"). The numbers are 1.16.5's {@code ChatComponent.render},
+ * {@code getClickedComponentStyleAt} and {@code enqueueMessage}.
+ *
+ * <p>Before 1.14 nothing here runs and vanilla's {@code drawChat} draws, other mods' changes to it included.
+ */
 @SideOnly(Side.CLIENT)
 public final class ChatRenderer {
 
@@ -40,11 +49,13 @@ public final class ChatRenderer {
 
     private static final Deque<ITextComponent> QUEUE = new java.util.concurrent.ConcurrentLinkedDeque<ITextComponent>();
     private static long lastMessage;
+    /** For the client self-test: frames Core's chat drew. */
     public static volatile int frames;
 
     private ChatRenderer() {
     }
 
+    /** @return true when Core draws the chat: from 1.14 on, as long as its fields could be read */
     public static boolean active() {
         return !broken && Presentation.TEXT_BACKGROUND_OPACITY.isShown();
     }
@@ -57,6 +68,7 @@ public final class ChatRenderer {
         return Presentation.CHAT_DELAY.isShown() ? Presentation.CHAT_DELAY.get() : 0.0;
     }
 
+    /** @return lines per page: 1.16.5's {@code getHeight() / 9}, the height divided by the line spacing */
     static int linesPerPage(GuiNewChat chat) {
         return MathHelper.floor(chat.getChatHeight() / (spacing() + 1.0)) / 9;
     }
@@ -76,6 +88,7 @@ public final class ChatRenderer {
         return !broken;
     }
 
+    /** 1.16.5's {@code getTimeFactor}. */
     private static double timeFactor(int age) {
         double d = 1.0 - age / 200.0;
         d = MathHelper.clamp(d * 10.0, 0.0, 1.0);
@@ -171,6 +184,7 @@ public final class ChatRenderer {
         GlStateManager.popMatrix();
     }
 
+    /** 1.12.2's {@code getChatComponent} with 1.16.5's division by the line spacing. */
     @Nullable
     @SuppressWarnings("unchecked")
     static ITextComponent componentAt(GuiNewChat chat, int mouseX, int mouseY) {
@@ -213,6 +227,7 @@ public final class ChatRenderer {
         return null;
     }
 
+    /** 1.14.4's {@code Options.getBackgroundColor(int)}: Chat Only keeps each place's own, Everywhere uses the opacity. */
     static int boxColor(int vanilla) {
         if (!Presentation.TEXT_BACKGROUND.isShown() || !"everywhere".equals(Presentation.TEXT_BACKGROUND.get())) {
             return vanilla;
@@ -226,6 +241,7 @@ public final class ChatRenderer {
         return (long) (delaySeconds() * 1000.0);
     }
 
+    /** As 1.16.5's {@code processPendingMessages}: one queued line once the delay has passed. */
     static void releaseDue() {
         if (QUEUE.isEmpty()) {
             return;
@@ -241,10 +257,15 @@ public final class ChatRenderer {
         }
     }
 
+    /** For the self-test: lines waiting. */
     public static int queued() {
         return QUEUE.size();
     }
 
+    /**
+     * Forge's chat event, for player chat only (1.16.5's {@code StandardChatListener}: {@code ChatType.CHAT} is
+     * queued, system and game-info messages never). Lowest priority, after every other mod changed or dropped it.
+     */
     public static final class Events {
 
         @SubscribeEvent(priority = EventPriority.LOWEST)
@@ -271,12 +292,14 @@ public final class ChatRenderer {
             }
         }
 
+        /** 1.16.5's {@code clearMessages} empties the queue; leaving a server does too. */
         @SubscribeEvent
         public void onLeave(FMLNetworkEvent.ClientDisconnectionFromServerEvent event) {
             QUEUE.clear();
         }
     }
 
+    /** For the self-test: queue a line as the chat event would. */
     public static void enqueueForTest(ITextComponent line) {
         QUEUE.add(line);
     }

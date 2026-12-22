@@ -15,6 +15,12 @@ import net.minecraftforge.fml.common.network.simpleimpl.MessageContext;
 import net.minecraftforge.fml.common.network.simpleimpl.SimpleNetworkWrapper;
 import net.minecraftforge.fml.relauncher.Side;
 
+/**
+ * The jigsaw screen's two packets, as 26.3's: {@code ServerboundSetJigsawBlockPacket} (the fields) and
+ * {@code ServerboundJigsawGeneratePacket} (levels and Keep Jigsaws). The server applies either only for a player who
+ * may use operator blocks ({@code canUseGameMasterBlocks}: creative mode and permission level 2), as 26.3's
+ * {@code handleSetJigsawBlock} and {@code handleJigsawGenerate} do. Since Core 1.4.5.
+ */
 public final class JigsawNetwork {
 
     public static final String CHANNEL = "retrofuturecore_jigsaw";
@@ -31,10 +37,12 @@ public final class JigsawNetwork {
         channel.registerMessage(GenerateHandler.class, Generate.class, 1, Side.SERVER);
     }
 
+    /** Client side. */
     public static void send(IMessage message) {
         channel.sendToServer(message);
     }
 
+    /** Today's {@code handleSetJigsawBlock}. @return whether the block took the fields */
     public static boolean apply(EntityPlayerMP player, Set p) {
         if (!player.canUseCommandBlock()) {
             return false;
@@ -62,6 +70,7 @@ public final class JigsawNetwork {
         return true;
     }
 
+    /** Today's {@code handleJigsawGenerate}. @return whether anything was placed */
     public static boolean apply(EntityPlayerMP player, Generate p) {
         if (!player.canUseCommandBlock() || !player.world.isBlockLoaded(p.pos)) {
             return false;
@@ -70,6 +79,7 @@ public final class JigsawNetwork {
         return te instanceof TileEntityJigsaw && ((TileEntityJigsaw) te).generate(player.world, p.levels, p.keepJigsaws);
     }
 
+    /** {@code Identifier.parse}: no colon is {@code minecraft:}. */
     static String full(String id) {
         int colon = id.indexOf(':');
         if (colon < 0) {
@@ -78,6 +88,7 @@ public final class JigsawNetwork {
         return colon == 0 ? "minecraft" + id : id;
     }
 
+    /** Today's {@code ServerboundSetJigsawBlockPacket}, field for field. */
     public static final class Set implements IMessage {
         BlockPos pos = BlockPos.ORIGIN;
         String name = "";
@@ -162,6 +173,7 @@ public final class JigsawNetwork {
         }
     }
 
+    /** Today's {@code ServerboundJigsawGeneratePacket}. */
     public static final class Generate implements IMessage {
         BlockPos pos = BlockPos.ORIGIN;
         int levels;

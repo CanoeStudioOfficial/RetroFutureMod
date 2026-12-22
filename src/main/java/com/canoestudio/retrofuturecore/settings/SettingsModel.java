@@ -18,6 +18,11 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
+/**
+ * A mod's settings as the settings screen shows them, read from the {@code Configuration} Forge built from its
+ * {@code @Config} classes. Values are kept in Forge's {@link Property}s as strings, so the screen never needs to
+ * know a field's Java type, and the {@code .cfg} file stays exactly what Forge writes.
+ */
 public final class SettingsModel {
 
     private SettingsModel() {
@@ -31,6 +36,7 @@ public final class SettingsModel {
         CLIENT, SERVER
     }
 
+    /** One mod's page. */
     public static final class Page {
         public final String modid;
         public final List<Group> groups = new ArrayList<Group>();
@@ -41,13 +47,21 @@ public final class SettingsModel {
         }
     }
 
+    /** One {@code @Config} category: a feature row, with its own settings under it. */
     public static final class Group {
         public final Page page;
+        /** The category's path in the file, such as {@code general.water}. */
         public final String path;
+        /** Its lang key (Forge's, from {@code @Config.LangKey}). */
         public final String langKey;
         public final String comment;
+        /** The parent group's lang key for a nested category, else null. */
         public final String parentLangKey;
         public final String icon;
+        /**
+         * The control on the feature's own row, or null: its on/off switch (or {@code @Feature.toggle}'s), or the one
+         * setting of a category that has nothing else. Not in {@link #entries}.
+         */
         public Entry toggle;
         public final List<Entry> entries = new ArrayList<Entry>();
 
@@ -60,6 +74,7 @@ public final class SettingsModel {
             this.icon = icon;
         }
 
+        /** @return the toggle and every setting under it */
         public List<Entry> all() {
             List<Entry> all = new ArrayList<Entry>();
             if (this.toggle != null) {
@@ -70,12 +85,15 @@ public final class SettingsModel {
         }
     }
 
+    /** One setting. */
     public static final class Entry {
         public final Group group;
         public final Property property;
         public final String name;
+        /** {@code modid/category.path/name}: how the network and the screen name it. */
         public final String id;
         public final Type type;
+        /** For a list: the type of each entry (INT, DOUBLE, BOOL or STRING). */
         public final Type elementType;
         public final Side side;
         public final boolean restart;
@@ -83,11 +101,18 @@ public final class SettingsModel {
         public final boolean newChunks;
         public final String vanilla;
         public final Setting.Kind listKind;
+        /** Its section on the Look &amp; Feel page ({@link LookFeelPage}), or null when it is not listed there. */
         public final String lookSection;
+        /** The value when the game started, to tell which changes still wait for a restart. */
         private final String[] startup;
+        /**
+         * Where the value really lives, for a row that stands for part of another setting (a biome's line in Core's
+         * {@code biomes.weights}); null for an ordinary setting, whose value is {@link #property}'s.
+         */
         @javax.annotation.Nullable
         public final Bound bound;
 
+        /** The lang key the screen reads: Forge's, or for a plain Configuration {@code modid.category.name}. */
         private final String langKey;
 
         Entry(Group group, Property property, Field field) {
@@ -141,6 +166,7 @@ public final class SettingsModel {
             }
         }
 
+        /** @return the current value; one element unless this is a list */
         public String[] get() {
             if (this.bound != null) {
                 return new String[]{this.bound.get()};
@@ -148,6 +174,7 @@ public final class SettingsModel {
             return this.property.isList() ? this.property.getStringList().clone() : new String[]{this.property.getString()};
         }
 
+        /** @return the default value; one element unless this is a list */
         public String[] defaults() {
             return this.property.isList() ? this.property.getDefaults().clone() : new String[]{this.property.getDefault()};
         }
@@ -156,6 +183,7 @@ public final class SettingsModel {
             return same(value, defaults());
         }
 
+        /** @return whether this setting, set to {@code value}, waits for a restart to take effect */
         public boolean waitsForRestart(String[] value) {
             return this.restart && !same(value, this.startup);
         }
@@ -180,6 +208,7 @@ public final class SettingsModel {
             return this.property.getMaxValue();
         }
 
+        /** @return null if {@code value} is a value this setting takes, else the reason it is not, as a lang key */
         public String check(String[] value) {
             if (value == null) {
                 return "retrofuturecore.settings.invalid";
@@ -246,18 +275,31 @@ public final class SettingsModel {
         }
     }
 
+    /**
+     * The value of a row that is part of another setting. {@link RetroFutureSettings#apply} calls {@link #set} in place
+     * of setting the row's own property, then saves and syncs {@link #owner()}'s config.
+     */
     public interface Bound {
+        /** @return the value now, as the row shows it */
         String get();
 
+        /** Sets it in the setting it is part of (not saved yet). */
         void set(String value);
 
+        /** @return the mod whose config holds it */
         String owner();
 
+        /** @return the slider's end, or 0 for no slider */
         double sliderMax();
 
+        /**
+         * @return every value the slider stops at, from 0 to {@link #sliderMax()}, ascending; the stops are spread evenly
+         *         along the slider ({@link SliderStops}), so a scale can be finer at one end
+         */
         double[] sliderStops();
     }
 
+    /** What a setting's {@link Setting} annotations say, or a plain Configuration's {@link RetroFutureSettings#hint}s. */
     static final class Hints {
         static final Hints NONE = new Hints();
 
@@ -267,6 +309,7 @@ public final class SettingsModel {
         Setting.Kind listKind = Setting.Kind.ANY;
         String icon = "";
         String toggle = "";
+        /** {@link Setting.Look}'s section, or null. */
         String look;
 
         static Hints of(Field field) {
@@ -285,6 +328,10 @@ public final class SettingsModel {
             return h;
         }
 
+        /**
+         * @param words {@code client}, {@code server}, {@code hidden}, {@code newChunks}, {@code vanilla=2}, {@code list=block},
+         *              and for a category {@code icon=minecraft:book} and {@code toggle=propertyName}
+         */
         static Hints of(String[] words) {
             Hints h = new Hints();
             for (String w : words) {
@@ -332,6 +379,7 @@ public final class SettingsModel {
 
     private static Method getConfiguration;
 
+    /** @return Forge's Configuration for a {@code @Config} class, or null */
     static Configuration configurationOf(String modid, Class<?> cls) {
         Config c = cls.getAnnotation(Config.class);
         if (c == null) {
@@ -349,6 +397,7 @@ public final class SettingsModel {
         }
     }
 
+    /** @return the page of a mod's {@code @Config} classes, in the order the classes declare their fields */
     static Page build(String modid, Class<?>[] classes) {
         Page page = new Page(modid);
         for (Class<?> cls : classes) {
@@ -397,6 +446,15 @@ public final class SettingsModel {
         return page;
     }
 
+    /**
+     * The page of a mod that builds its own {@link Configuration} instead of using {@code @Config}. Each category is
+     * a feature row, in {@code categories}' order (every top-level category when none are named), with its
+     * subcategories after it. A boolean named {@code enabled} (or the category's {@code toggle} hint) is the row's
+     * switch. Properties keep the mod's order. A property or category without a lang key of its own reads
+     * {@code modid.category.name} and {@code modid.category}.
+     *
+     * @param hints {@code category} or {@code category/property} to {@link Hints#of(String[])} words
+     */
     static Page build(String modid, Configuration cfg, String[] categories, Map<String, String[]> hints) {
         Page page = new Page(modid);
         List<String> top = new ArrayList<String>();
@@ -466,7 +524,8 @@ public final class SettingsModel {
         String toggle = feature != null && !feature.toggle().isEmpty() ? feature.toggle() : "enabled";
         List<Field> nested = new ArrayList<Field>();
         for (Field f : instance.getClass().getDeclaredFields()) {
-            if (!Modifier.isPublic(f.getModifiers()) || Modifier.isStatic(f.getModifiers()) || f.isAnnotationPresent(Config.Ignore.class)) {
+            if (!Modifier.isPublic(f.getModifiers()) || Modifier.isStatic(f.getModifiers()) || f.isAnnotationPresent(Config.Ignore.class)
+                    || f.isAnnotationPresent(Setting.Hidden.class)) {
                 continue;
             }
             if (isValue(f.getType())) {
@@ -502,11 +561,13 @@ public final class SettingsModel {
         return (n != null ? n.value() : f.getName()).toLowerCase(Locale.ENGLISH);
     }
 
+    /** As Forge's FieldWrapper: a value, not a category. */
     private static boolean isValue(Class<?> t) {
         return t.isPrimitive() || t.isArray() || t.isEnum() || t == String.class || Number.class.isAssignableFrom(t)
                 || t == Boolean.class || t == Character.class || Map.class.isAssignableFrom(t);
     }
 
+    /** @return the pages of every registered mod, in registration order */
     public static List<Page> pages() {
         return Collections.unmodifiableList(RetroFutureSettings.pages());
     }

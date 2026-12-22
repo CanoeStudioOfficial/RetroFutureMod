@@ -20,6 +20,16 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
+/**
+ * Draws the beds of a village, and a box around the lot.
+ *
+ * <p>Green for a bed somebody has claimed, red for one going spare, and a white box containing them
+ * all. The colours are the useful part: a village full of red is a village of villagers who cannot
+ * get to their beds, and that looks identical to a working village until somebody draws it.
+ *
+ * <p>Shown for a fixed time and then forgotten. Nothing about it refreshes - it is a photograph
+ * rather than a display - so the command is worth running again after changing anything.
+ */
 @SideOnly(Side.CLIENT)
 public final class VillageOutlineRenderer {
 
@@ -28,6 +38,7 @@ public final class VillageOutlineRenderer {
 
     private static long hideAt;
 
+    /** Called on the client thread when an outline arrives. */
     public static void show(PacketVillageOutline message) {
         BEDS.clear();
         CLAIMED.clear();
@@ -92,6 +103,7 @@ public final class VillageOutlineRenderer {
         GlStateManager.popMatrix();
     }
 
+    /** @return a box containing every bed, worked out here so nothing has to be sent for it. */
     @Nullable
     private static AxisAlignedBB boxOf() {
         if (BEDS.isEmpty()) {

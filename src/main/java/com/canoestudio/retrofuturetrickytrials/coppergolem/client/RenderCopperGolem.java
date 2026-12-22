@@ -22,6 +22,10 @@ import net.minecraft.util.EnumHandSide;
 import net.minecraft.util.ResourceLocation;
 import org.lwjgl.opengl.GL11;
 
+/**
+ * 1.21.11's {@code CopperGolemRenderer}: the texture of its stage, its glowing eyes, what it carries, and the block on
+ * its antenna (the poppy an iron golem gave it). Shadow 0.5.
+ */
 public final class RenderCopperGolem extends RenderLiving<EntityCopperGolem> {
 
     static final ResourceLocation[] TEXTURES = new ResourceLocation[4];
@@ -51,6 +55,7 @@ public final class RenderCopperGolem extends RenderLiving<EntityCopperGolem> {
         return (ModelCopperGolem) getMainModel();
     }
 
+    /** 1.21's emissive eyes layer: the eyes texture, full bright and added on top. */
     static final class Eyes implements LayerRenderer<EntityCopperGolem> {
         private final RenderCopperGolem renderer;
 
@@ -87,6 +92,7 @@ public final class RenderCopperGolem extends RenderLiving<EntityCopperGolem> {
         }
     }
 
+    /** 1.21's {@code ItemInHandLayer} on the copper golem's hands. */
     static final class HeldItem implements LayerRenderer<EntityCopperGolem> {
         private final RenderCopperGolem renderer;
 
@@ -125,6 +131,7 @@ public final class RenderCopperGolem extends RenderLiving<EntityCopperGolem> {
         }
     }
 
+    /** 1.21's {@code BlockDecorationLayer}: the block on its antenna, upright, centered on the antenna's top. */
     static final class Antenna implements LayerRenderer<EntityCopperGolem> {
         private final RenderCopperGolem renderer;
 

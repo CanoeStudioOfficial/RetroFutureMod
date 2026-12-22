@@ -8,6 +8,11 @@ import net.minecraft.util.EnumFacing;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
+/**
+ * The spike's item: places only where the chosen direction can hold on (26.3's {@code getStateForPlacement} returns
+ * nothing otherwise). The check is here, not in the block's {@code canPlaceBlockAt}, because 1.12.2's falling block
+ * asks the block too and must be able to set a fallen segment down so it can break.
+ */
 public class ItemSulfurSpike extends ItemBlock {
 
     public ItemSulfurSpike(BlockSulfurSpike block) {

@@ -49,14 +49,52 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 import javax.annotation.Nullable;
 import java.util.Random;
 
+/**
+ * 1.14's campfire.
+ *
+ * <h2>State</h2>
+ * Three properties, all kept in metadata: {@code facing} (the way the logs lie, and which slot is
+ * which), {@code lit}, and {@code signal_fire} - true while a hay bale sits directly underneath, which
+ * sends the smoke up three times as high. 1.14's fourth, {@code waterlogged}, is Fluidlogged API's
+ * water through Backport Core ({@link Waterloggable}), not a property: a campfire holds water as in
+ * 1.14, and water arriving puts a lit one out with the burst of smoke. One placed into water is placed
+ * out, and none can be lit while it holds water. Without Fluidlogged API it holds no water, as before
+ * 1.13: it is placed lit even where water was, and a water bucket puts a lit one out.
+ *
+ * <h2>What it does, from minecraft.wiki (current Java)</h2>
+ * <ul>
+ * <li><b>Light 15</b> while lit, none when out.</li>
+ * <li><b>Hurts what stands in it</b>: 1 point of fire damage, which the half-second hurt cooldown turns
+ * into one hit every ten ticks. Only living things, only while lit, and not those immune to fire, with
+ * Fire Resistance (the damage is fire damage, so 1.12.2 already skips it) or wearing Frost Walker boots.
+ * Sneaking does <i>not</i> protect anyone: 1.14's snapshots briefly had that, and 19w04a took it out
+ * before release. It never sets anything alight, so a mob killed in one drops raw meat.</li>
+ * <li><b>Cooks</b> up to four foods at once, no fuel - see {@link TileEntityCampfire}. Food goes on lit
+ * or unlit campfires alike, as in current Java (1.14.4 itself only took it while lit).</li>
+ * <li><b>Lit</b> by flint and steel, a fire charge or a burning arrow, unless it holds water. Placed lit,
+ * except into water.</li>
+ * <li><b>Put out</b> by a shovel, water reaching it (a water bucket waterlogs it) or a splash water
+ * bottle - never from below, and never by rain. Putting it out keeps what is cooking; it carries on
+ * when relit.</li>
+ * <li><b>Drops</b> two charcoal, or itself with Silk Touch, plus whatever was cooking.</li>
+ * <li>Mobs path around a lit one rather than through it.</li>
+ * </ul>
+ *
+ * <h2>Bees</h2>
+ * A lit campfire under a beehive lets players take honey without angering the bees (1.15). This mod
+ * has no bees, so nothing reads it yet: the Buzzy Bees backport should ask {@link #isSmokeSource} for
+ * each block in the five below a hive, as 1.15's {@code CampfireBlock.isSmokeyPos} does.
+ */
 public class BlockCampfire extends Block implements ITileEntityProvider, Waterloggable {
 
     public static final PropertyDirection FACING = BlockHorizontal.FACING;
     public static final PropertyBool LIT = PropertyBool.create("lit");
     public static final PropertyBool SIGNAL_FIRE = PropertyBool.create("signal_fire");
 
+    /** 1.14's shape: a slab seven sixteenths high. */
     private static final AxisAlignedBB SHAPE = new AxisAlignedBB(0.0D, 0.0D, 0.0D, 1.0D, 7.0D / 16.0D, 1.0D);
 
+    /** The block event 1.12.2 plays as a fire going out: a hiss, as 1.14's shovel and potion use. */
     static final int EXTINGUISH_EVENT = 1009;
 
     public BlockCampfire() {
@@ -72,10 +110,15 @@ public class BlockCampfire extends Block implements ITileEntityProvider, Waterlo
                 .withProperty(SIGNAL_FIRE, Boolean.FALSE));
     }
 
+    /**
+     * @return true for a lit campfire - the hook for bees calming over smoke (1.15). See the class
+     * notes; nothing in this mod calls it.
+     */
     public static boolean isSmokeSource(IBlockState state) {
         return state.getBlock() instanceof BlockCampfire && state.getValue(LIT).booleanValue();
     }
 
+    /** @return true if this state is one of this mod's campfires, lit */
     public static boolean isLit(IBlockState state) {
         return isSmokeSource(state);
     }
@@ -109,6 +152,11 @@ public class BlockCampfire extends Block implements ITileEntityProvider, Waterlo
         return meta;
     }
 
+    /**
+     * Placed lit, facing the way the player looks, a signal fire if there is hay underneath. Placed
+     * into water it keeps the water and is placed out, as 1.14's {@code getStateForPlacement}. Without
+     * Fluidlogged API nothing holds water, so it replaces the water and is placed lit, as before 1.13.
+     */
     @Override
     public IBlockState getStateForPlacement(World world, BlockPos pos, EnumFacing facing, float hitX, float hitY,
                                             float hitZ, int meta, EntityLivingBase placer) {
@@ -118,6 +166,7 @@ public class BlockCampfire extends Block implements ITileEntityProvider, Waterlo
                 .withProperty(SIGNAL_FIRE, Boolean.valueOf(isHay(world.getBlockState(pos.down()))));
     }
 
+    /** 1.14's {@code updateShape} for the block below: hay placed or taken away under it. */
     @Override
     @SuppressWarnings("deprecation")
     public void neighborChanged(IBlockState state, World world, BlockPos pos, Block block, BlockPos from) {
@@ -150,6 +199,17 @@ public class BlockCampfire extends Block implements ITileEntityProvider, Waterlo
     // Using it
     // ---------------------------------------------------------------------------------------------
 
+    /**
+     * Right-click: light it, put it out, or put food on it, depending on what is in the hand.
+     *
+     * <p>Lighting and putting out are handled here rather than by the items themselves because in
+     * 1.12.2 flint and steel would set fire to the block in front. A lit campfire, or one holding
+     * water, hands flint and steel back to the item, which lights the space next to it as 1.14's
+     * does. With Fluidlogged API a water bucket is the bucket's own: it waterlogs the campfire, and the
+     * water puts it out ({@link #onWaterChanged}). Without it the campfire can't hold water, so a water
+     * bucket puts a lit one out here and is emptied, as 1.14 did before waterlogging (otherwise the
+     * bucket would pour water beside it).
+     */
     @Override
     public boolean onBlockActivated(World world, BlockPos pos, IBlockState state, EntityPlayer player, EnumHand hand,
                                     EnumFacing side, float hitX, float hitY, float hitZ) {
@@ -209,10 +269,16 @@ public class BlockCampfire extends Block implements ITileEntityProvider, Waterlo
         return false;
     }
 
+    /** Lights or puts out, without the extinguishing effects. */
     static void setLit(World world, BlockPos pos, IBlockState state, boolean lit) {
         world.setBlockState(pos, state.withProperty(LIT, Boolean.valueOf(lit)), 11);
     }
 
+    /**
+     * Puts a lit campfire out: the hiss, the smoke burst, and the food kept for when it is relit.
+     *
+     * @param burst 1.14's waterlogging puff - twenty smoke plumes at once. The shovel has none.
+     */
     public static void extinguish(World world, BlockPos pos, IBlockState state, boolean burst) {
         if (!isLit(state) || world.isRemote) {
             return;
@@ -228,6 +294,7 @@ public class BlockCampfire extends Block implements ITileEntityProvider, Waterlo
         }
     }
 
+    /** Lights an unlit campfire from outside: a burning arrow. Not one that holds water. */
     public static void ignite(World world, BlockPos pos, IBlockState state) {
         if (state.getBlock() instanceof BlockCampfire && !state.getValue(LIT).booleanValue() && !world.isRemote
                 && !Waterlogging.hasWater(world, pos)) {
@@ -235,6 +302,11 @@ public class BlockCampfire extends Block implements ITileEntityProvider, Waterlo
         }
     }
 
+    /**
+     * Water arriving - a bucket, flowing water, a command - puts a lit campfire out with 1.14's
+     * twenty-plume burst and the hiss, as its {@code receiveFluid} does. Draining it changes nothing:
+     * it stays out until lit again.
+     */
     @Override
     public void onWaterChanged(World world, BlockPos pos, IBlockState state, boolean hasWater) {
         if (hasWater && !world.isRemote) {
@@ -276,6 +348,7 @@ public class BlockCampfire extends Block implements ITileEntityProvider, Waterlo
         return getLightValue(state);
     }
 
+    /** Two charcoal; Silk Touch drops the campfire itself, through {@link #canSilkHarvest}. */
     @Override
     public void getDrops(NonNullList<ItemStack> drops, IBlockAccess world, BlockPos pos, IBlockState state,
                          int fortune) {
@@ -298,6 +371,7 @@ public class BlockCampfire extends Block implements ITileEntityProvider, Waterlo
         return new ItemStack(this);
     }
 
+    /** Whatever was cooking falls out when the campfire goes. */
     @Override
     public void breakBlock(World world, BlockPos pos, IBlockState state) {
         TileEntity tile = world.getTileEntity(pos);
@@ -362,6 +436,10 @@ public class BlockCampfire extends Block implements ITileEntityProvider, Waterlo
         return BlockRenderLayer.CUTOUT;
     }
 
+    /**
+     * 1.14's {@code animateTick}: a crackle one tick in ten, and a spark of lava one in five. The
+     * smoke itself comes from the tile entity's tick, as in 1.14.
+     */
     @Override
     @SideOnly(Side.CLIENT)
     public void randomDisplayTick(IBlockState state, World world, BlockPos pos, Random rand) {

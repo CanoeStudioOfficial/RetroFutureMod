@@ -2,6 +2,11 @@ package com.canoestudio.retrofuturecore.presentation;
 
 import com.canoestudio.retrofuturecore.CoreConfig;
 
+/**
+ * The single newer features a modpack can turn on (or off) whatever the look version: Core's {@code features} settings
+ * ({@link CoreConfig#features}, also on the Look &amp; Feel page). Each is client only. Ask with {@link Features#on}.
+ * {@code docs/FEATURES.md} lists them. Since Core 1.5.0.
+ */
 public enum Feature {
 
     SNEAK_SPRINT_TOGGLES("sneakSprintToggles", "1.15"),
@@ -30,14 +35,17 @@ public enum Feature {
         this.since = GameVersion.parse(since);
     }
 
+    /** @return its setting's name in Core's config ({@code features.<field>}) */
     public String field() {
         return this.field;
     }
 
+    /** @return the version that added it */
     public GameVersion since() {
         return this.since;
     }
 
+    /** @return its setting in Core's config */
     public CoreConfig.FeatureSetting setting() {
         CoreConfig.FeatureSettings s = CoreConfig.features;
         CoreConfig.FeatureSetting v;

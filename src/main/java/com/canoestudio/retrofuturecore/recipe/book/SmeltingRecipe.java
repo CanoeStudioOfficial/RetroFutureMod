@@ -15,13 +15,20 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * One smelting recipe as 1.13 has it: one result, made from any of its inputs (1.13's {@code iron_nugget_from_smelting}
+ * takes every iron tool; 1.12.2 lists each tool on its own). Its id names the result, so both sides find the same
+ * recipe in their own {@code FurnaceRecipes}.
+ */
 public final class SmeltingRecipe {
 
     public final String id;
     public final ItemStack output;
     public final List<ItemStack> inputs;
     public final Ingredient input;
+    /** The tab it shows on (an index of the book's tabs). */
     public final int tab;
+    /** The same recipe as 1.12.2's crafting recipes are, for {@code RecipeItemHelper} and the ghost; never registered. */
     public final IRecipe asCrafting;
 
     SmeltingRecipe(String id, ItemStack output, List<ItemStack> inputs, int tab) {
@@ -33,6 +40,7 @@ public final class SmeltingRecipe {
         this.asCrafting = new ShapelessRecipes("", output, NonNullList.from(Ingredient.EMPTY, this.input));
     }
 
+    /** @return {@code modid:item}, then {@code @meta}, {@code *count} and {@code #nbt} where they are not the plain ones */
     public static String idOf(ItemStack result) {
         ResourceLocation name = result.getItem().getRegistryName();
         StringBuilder b = new StringBuilder(name == null ? "unknown" : name.toString());
@@ -48,6 +56,10 @@ public final class SmeltingRecipe {
         return b.toString();
     }
 
+    /**
+     * @return a book's recipes from its recipe map: one per result, in item registry order (1.12.2's map has no order of
+     * its own)
+     */
     static List<SmeltingRecipe> build(SmeltingBook book, Map<ItemStack, ItemStack> map) {
         Map<String, ItemStack> outputs = new LinkedHashMap<String, ItemStack>();
         Map<String, List<ItemStack>> inputs = new LinkedHashMap<String, List<ItemStack>>();

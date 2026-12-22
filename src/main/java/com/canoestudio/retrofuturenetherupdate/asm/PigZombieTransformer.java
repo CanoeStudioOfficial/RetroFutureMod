@@ -10,6 +10,22 @@ import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
 import org.objectweb.asm.tree.VarInsnNode;
 
+/**
+ * Patch P1 (docs/PATCHES.md): the zombie pigman's own anger code steps aside for 1.16's zombified piglin rules
+ * (stream Z, {@code mobs.Anger}).
+ *
+ * <p>Six methods of {@code EntityPigZombie} get {@code if (PigmanHooks.active()) ...} at their head; the rest
+ * of each method is vanilla's, so with stream Z switched off nothing changes:
+ * <ul>
+ *   <li>{@code becomeAngryAt(Entity)} returns at once. It is 1.12.2's whole anger: 20-40 s of anger at
+ *       every player, started by any hit, and by the alarm of its own hurt-by task.</li>
+ *   <li>{@code isAngry()} answers from 1.16's anger state (vanilla's own speed boost reads it).</li>
+ *   <li>{@code isPreventingPlayerRest(EntityPlayer)} is 1.16's {@code isAngryAt(player)}, not "angry at
+ *       anyone".</li>
+ *   <li>{@code getAmbientSound()} is 1.16's: the angry grunt while angry, otherwise the ambient one;
+ *       {@code getHurtSound} and {@code getDeathSound} are the zombified piglin's.</li>
+ * </ul>
+ */
 public final class PigZombieTransformer implements IClassTransformer {
 
     private static final String TARGET = "net.minecraft.entity.monster.EntityPigZombie";
@@ -18,6 +34,7 @@ public final class PigZombieTransformer implements IClassTransformer {
     private static final String PLAYER = "Lnet/minecraft/entity/player/EntityPlayer;";
     private static final String SOUND = "Lnet/minecraft/util/SoundEvent;";
 
+    /** Set once the class has been patched; the self-test reads it. */
     public static volatile boolean applied;
 
     @Override

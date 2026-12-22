@@ -30,6 +30,11 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 
 import java.util.Random;
 
+/**
+ * Every copper block shape: Caves &amp; Cliffs' four (copied, the same classes' behavior: hardness 3, blast
+ * resistance 6, a stone pickaxe) and 1.21's five. Each ages on random ticks through {@link Weathering}
+ * unless it is waxed or fully oxidized.
+ */
 public final class CopperBlocks {
 
     private CopperBlocks() {
@@ -43,6 +48,7 @@ public final class CopperBlocks {
         b.setTickRandomly(ages);
     }
 
+    /** A block of copper, cut copper or chiseled copper. */
     public static class Full extends Block {
         public Full(CopperStage stage, SoundType sound, boolean ages) {
             super(Material.IRON, stage.color);
@@ -56,6 +62,7 @@ public final class CopperBlocks {
         }
     }
 
+    /** A copper grate (1.21): a see-through full block that lets light through. */
     public static class Grate extends Full implements Waterloggable {
         public Grate(CopperStage stage, SoundType sound, boolean ages) {
             super(stage, sound, ages);
@@ -74,6 +81,7 @@ public final class CopperBlocks {
             return false;
         }
 
+        /** 1.21's {@code isValidSpawn(Blocks::never)}: no mob spawns on a grate. */
         @Override
         public boolean canCreatureSpawn(IBlockState state, IBlockAccess world, BlockPos pos, EntityLiving.SpawnPlacementType type) {
             return false;
@@ -94,6 +102,10 @@ public final class CopperBlocks {
         }
     }
 
+    /**
+     * Cut copper stairs. Vanilla stairs pass random ticks to their model block, which would turn the stairs
+     * into that block's next stage as a full block, so stairs tick for themselves.
+     */
     public static class Stairs extends BlockShapedStairs {
         public Stairs(IBlockState model, boolean ages) {
             super(model);
@@ -137,6 +149,13 @@ public final class CopperBlocks {
         }
     }
 
+    /**
+     * The copper bulb (1.21): each rising redstone edge switches it on or off, in the same tick (1.20.4
+     * dropped the delay). Light 15, 12, 8 or 4 by stage while lit; a comparator reads 15 while lit.
+     *
+     * <p>Not a redstone conductor (1.21's {@code isRedstoneConductor(never)}): power does not pass through it and
+     * dust climbs past it as past glass. Its faces stay solid, so dust and torches still sit on it.
+     */
     public static class Bulb extends Block {
         public static final PropertyBool LIT = PropertyBool.create("lit");
         public static final PropertyBool POWERED = PropertyBool.create("powered");
@@ -185,6 +204,7 @@ public final class CopperBlocks {
             check(world, pos, state);
         }
 
+        /** 1.21's {@code checkAndFlip}: a change of power stores it; a rising one also flips the light. */
         void check(World world, BlockPos pos, IBlockState state) {
             if (world.isRemote) {
                 return;
@@ -208,6 +228,7 @@ public final class CopperBlocks {
             Weathering.randomTick(world, pos, state, rand);
         }
 
+        /** 1.12's conductor test: redstone dust and {@code World.getRedstonePower} ask this. */
         @Override
         @SuppressWarnings("deprecation")
         public boolean isNormalCube(IBlockState state) {
@@ -237,7 +258,8 @@ public final class CopperBlocks {
         }
     }
 
-    public static class Door extends BlockDoor {
+    /** The copper door (1.21): opened by hand and by wind, unlike iron; drops its own item. */
+    public static class Door extends BlockDoor implements com.canoestudio.retrofuturecore.entity.HandOpenedDoor {
         Item item;
         private final CopperStage stage;
 
@@ -248,6 +270,7 @@ public final class CopperBlocks {
             copper(this, ages);
         }
 
+        /** 1.21.4: copper doors drop with any tool or none. */
         @Override
         public boolean canHarvestBlock(IBlockAccess world, BlockPos pos, EntityPlayer player) {
             return true;
@@ -307,6 +330,7 @@ public final class CopperBlocks {
         }
     }
 
+    /** The copper trapdoor (1.21): opened by hand and by wind, unlike iron. */
     public static class Trapdoor extends BlockTrapDoor implements Waterloggable {
         private final CopperStage stage;
 

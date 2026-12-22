@@ -11,6 +11,12 @@ import org.objectweb.asm.tree.MethodNode;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Patch P30 (docs/PATCHES.md): 1.21.11's Debug key binds. {@code Minecraft.runTickKeyboard} names F3 (61) and C (46)
+ * by number: {@code Keyboard.isKeyDown(61)} (the modifier, three times), {@code key == 61} (the overlay, on its
+ * release) and {@code Keyboard.isKeyDown(46)} (the crash, twice). Each number goes through
+ * {@code PresentationHooks.debugModifierKey(I)I}, {@code debugOverlayKey(I)I} or {@code debugCrashKey(I)I}.
+ */
 public final class DebugBindsTransformer implements IClassTransformer {
 
     static final String PATCH = "P30";

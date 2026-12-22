@@ -19,6 +19,10 @@ import net.minecraft.world.World;
 import net.minecraftforge.common.util.BlockSnapshot;
 import net.minecraftforge.event.ForgeEventFactory;
 
+/**
+ * 1.19's {@code PlaceOnWaterBlockItem} for frogspawn: aimed at a water source with air above, it places
+ * the frogspawn on the water, as a lily pad is placed. Used on a block it does nothing.
+ */
 public class ItemFrogspawn extends ItemBlock {
 
     public ItemFrogspawn(Block block) {

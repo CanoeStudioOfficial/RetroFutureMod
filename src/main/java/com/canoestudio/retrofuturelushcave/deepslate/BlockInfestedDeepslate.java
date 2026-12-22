@@ -12,6 +12,10 @@ import net.minecraft.world.World;
 
 import java.util.Random;
 
+/**
+ * Infested deepslate: looks like deepslate (with its axis), breaks in half the time, drops nothing and
+ * lets a silverfish out; with Silk Touch it drops plain deepslate and no silverfish.
+ */
 public class BlockInfestedDeepslate extends BlockCCPillar {
 
     private ItemStack silkDrop = ItemStack.EMPTY;

@@ -25,6 +25,18 @@ import java.util.Collections;
 import java.util.EnumMap;
 import java.util.Map;
 
+/**
+ * Stream 21: 1.21.9's shelves.
+ *
+ * <ul>
+ *   <li>A shelf ({@link BlockShelf}) for every wood in the game ({@link ShelfWood}): 1.12.2's six always, pale oak
+ *       with stream 12, cherry and bamboo with Trails &amp; Tales, mangrove with Wild Update, crimson and warped with
+ *       Nether Update.</li>
+ *   <li>Recipes as 1.21.9 (six stripped logs make six shelves, group {@code shelf}); their sounds.</li>
+ * </ul>
+ * The blocks register at the lowest priority, after every mod's normal-priority blocks, so the woods other mods (and
+ * stream 12) provide are already in the registry when this stream asks for them.
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureTrickyTrials.MOD_ID)
 public final class ShelfContent {
 
@@ -44,10 +56,12 @@ public final class ShelfContent {
         return ModConfig.shelves.enabled;
     }
 
+    /** @return the shelves registered in this game, by wood */
     public static Map<ShelfWood, BlockShelf> shelves() {
         return Collections.unmodifiableMap(SHELVES);
     }
 
+    /** Pre-init: shelves first shipped in 1.21.9, so this mod owns every one in Backport Core's table. */
     public static void preInit() {
         if (!enabled()) {
             return;
@@ -112,6 +126,7 @@ public final class ShelfContent {
         }
     }
 
+    /** The shelf's item: fuel as any wooden block (300 ticks), except crimson's and warped's, which do not burn. */
     public static final class ItemShelf extends ItemBlock {
         public ItemShelf(BlockShelf block) {
             super(block);

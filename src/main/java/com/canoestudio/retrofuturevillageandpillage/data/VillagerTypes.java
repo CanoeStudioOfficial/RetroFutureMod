@@ -16,12 +16,35 @@ import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 
 import java.util.Random;
 
+/**
+ * A villager's type: which of 1.14's seven biome outfits it wears, for life.
+ *
+ * <h2>Fixed, not read from where it stands</h2>
+ * 1.14 gives a villager its type when it spawns, from the biome it spawns in, and keeps it: a desert
+ * villager led into a taiga is still a desert villager. This mod first read the biome under the
+ * villager every frame instead, so a villager changed clothes as it walked across a biome border.
+ *
+ * <p>The type is stored with the rest of this mod's villager data the first time a villager enters
+ * the world - spawned, generated with a village, or loaded from an older save, which takes the biome
+ * it stands in then. The client learns it alongside the career; see {@code PacketVillagerLevel}.
+ *
+ * <h2>Babies</h2>
+ * 1.14's rule: half the time the biome the baby is born in, otherwise one parent's type, each parent
+ * equally likely.
+ *
+ * <h2>Zombies</h2>
+ * Nothing to do. A zombified villager carries this mod's data across and back again (see
+ * {@code Zombification}), so a cured villager wears what it wore before. One that was only ever a
+ * zombie takes the biome it is cured in.
+ */
 public final class VillagerTypes {
 
+    /** 1.14's types, in its order. The index is what goes over the network. */
     public static final String[] NAMES = {"plains", "desert", "jungle", "savanna", "snow", "swamp", "taiga"};
 
     private static final String KEY = "Type";
 
+    /** @return this villager's type, settling it from the biome it stands in if it has none yet */
     public static String of(EntityVillager villager) {
         NBTTagCompound root = VillagerTradeData.root(villager);
         String type = root.getString(KEY);
@@ -32,6 +55,7 @@ public final class VillagerTypes {
         return type;
     }
 
+    /** @return the index of this villager's type, for the network */
     public static int indexOf(EntityVillager villager) {
         return indexOf(of(villager));
     }
@@ -42,6 +66,7 @@ public final class VillagerTypes {
         }
     }
 
+    /** 1.14's rule for a baby: the biome it is born in half the time, otherwise a parent's type. */
     public static String forBaby(EntityVillager parent, EntityVillager mate, Random random) {
         double roll = random.nextDouble();
         if (roll < 0.5D) {
@@ -59,6 +84,13 @@ public final class VillagerTypes {
         return -1;
     }
 
+    /**
+     * Classifies a biome into one of 1.14's seven villager types.
+     *
+     * <p>Done by biome class and temperature rather than by name, so biomes from other mods - and
+     * Dregora and Biomes O' Plenty add a great many - land somewhere sensible instead of all
+     * defaulting to plains.
+     */
     public static String forBiome(Biome biome) {
         if (biome instanceof BiomeDesert) {
             return "desert";
@@ -116,6 +148,7 @@ public final class VillagerTypes {
         return "plains";
     }
 
+    /** Settles the type of every villager as it enters a server world, before anyone can see it. */
     @SubscribeEvent
     public void onJoin(EntityJoinWorldEvent event) {
         Entity entity = event.getEntity();

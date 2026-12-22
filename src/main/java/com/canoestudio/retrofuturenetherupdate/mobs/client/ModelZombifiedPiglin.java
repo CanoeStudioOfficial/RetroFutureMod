@@ -7,6 +7,12 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.monster.EntityZombie;
 import net.minecraft.util.math.MathHelper;
 
+/**
+ * 1.16.5's {@code PiglinModel} as {@code PiglinRenderer} builds it for the zombified piglin: the player model
+ * (64x64, sleeves, trouser legs and jacket) with the piglin's wide head, snout, tusks and ears, its left ear
+ * gone, and the zombie's raised arms ({@code ModelHelper.animateZombieArms}, the same as 1.12.2's
+ * {@code ModelZombie}) when aggressive.
+ */
 public final class ModelZombifiedPiglin extends ModelPlayer {
 
     private final ModelRenderer earRight;

@@ -13,6 +13,11 @@ import javax.annotation.Nullable;
 import java.util.Collections;
 import java.util.List;
 
+/**
+ * 1.19.4's {@code /ride <target> mount <vehicle>} and {@code /ride <target> dismount}, as 26.3 has them (permission
+ * level 2, 26.3's messages and checks). {@code target} and {@code vehicle} are single entities: a name, a UUID or a
+ * selector matching one.
+ */
 public final class RideCommand extends CommandBase {
 
     @Override
@@ -78,6 +83,7 @@ public final class RideCommand extends CommandBase {
         return Collections.emptyList();
     }
 
+    /** None: 26.3's {@code EntityArgument.entity()} takes one entity ({@link Args#entity}), not one run per match. */
     @Override
     public boolean isUsernameIndex(String[] args, int index) {
         return false;

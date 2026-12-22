@@ -30,10 +30,39 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 
 import java.util.Random;
 
+/**
+ * The bubble column: water over soul sand (upward) or a magma block (downward, a whirlpool).
+ *
+ * <h2>Always waterlogged</h2>
+ * A {@link BlockUnderwater} that needs water ({@link Need#REQUIRED}), like kelp: its water is Fluidlogged API's,
+ * so swimming, drowning, fog, boats and flowing water all see a still water source. What differs from kelp:
+ * its model is empty, so only its water is drawn, and a player's ordinary ray trace passes through it as
+ * through water ({@link #canCollideCheck}), only a bucket's stopping on it; another block placed here replaces it; an empty
+ * bucket takes its water and leaves air, as 1.13's (draining a block that needs water removes it).
+ *
+ * <h2>From 1.14.4's BubbleColumnBlock and today's BubbleColumnBlock</h2>
+ * <ul>
+ *   <li>{@link #DRAG} true is a whirlpool, false an upward column. Stored in metadata: 0 drag, 1 upward.</li>
+ *   <li>Entities inside are pushed (1.14.4's numbers, unchanged today): upward +0.06 per collision up to
+ *       0.7, downward -0.03 down to -0.3, and their fall distance resets. In the top block, under
+ *       nothing (no collision box, no fluid), upward +0.1 up to 1.8 and downward -0.03 down to -0.9, with splash and
+ *       bubble particles. Projectiles other than the ender pearl get the same push without a cap (today's
+ *       {@code Projectile}); thrown ones meet the column through Backport Core's patch P180 (1.16.2's pearls in
+ *       columns, the pearl stasis chamber).</li>
+ *   <li>A boat on top of a column rocks instead of being pushed, and after 60 ticks is thrown up or sinks
+ *       ({@link BoatRocking}).</li>
+ *   <li>Today's column changes as one: a change below, or a new water source above, schedules this block
+ *       5 ticks out; its tick then sets the whole column above to the state the block below asks for
+ *       ({@link BubbleColumns#updateColumn}).</li>
+ *   <li>Particles and ambient sounds as 1.14.4's {@code animateTick} ({@code client.BubbleEffects}).</li>
+ * </ul>
+ */
 public class BlockBubbleColumn extends BlockUnderwater {
 
+    /** 1.13's {@code drag}: true pulls down (magma), false pushes up (soul sand). */
     public static final PropertyBool DRAG = PropertyBool.create("drag");
 
+    /** 1.14.4's tick rate. */
     static final int TICK_RATE = 5;
 
     public BlockBubbleColumn() {
@@ -54,6 +83,7 @@ public class BlockBubbleColumn extends BlockUnderwater {
         return this.container(DRAG);
     }
 
+    /** @return this column's state for a drag direction */
     public IBlockState withDrag(boolean drag) {
         return this.getDefaultState().withProperty(DRAG, drag);
     }
@@ -113,12 +143,20 @@ public class BlockBubbleColumn extends BlockUnderwater {
         }
     }
 
+    /**
+     * Today's {@code entityInside}: the top of the column is the one under a block with no collision box and no fluid
+     * (an open sign or a torch counts as nothing; a trapdoor or water does not).
+     */
     static boolean nothingAbove(World world, BlockPos above) {
         IBlockState state = world.getBlockState(above);
         return state.getCollisionBoundingBox(world, above) == Block.NULL_AABB && !state.getMaterial().isLiquid()
                 && !Waterlogging.hasWater(world, above);
     }
 
+    /**
+     * Today's {@code Projectile} adds the column's push without a cap (an arrow only while flying, which is when 1.12.2's
+     * arrow meets its blocks); the thrown ender pearl keeps the capped push of every other entity, so it can hover.
+     */
     static boolean isUnclampedProjectile(Entity entity) {
         return (entity instanceof IProjectile || entity instanceof EntityFishHook || entity instanceof EntityFireball)
                 && !(entity instanceof EntityEnderPearl);
@@ -128,6 +166,7 @@ public class BlockBubbleColumn extends BlockUnderwater {
     // Keeping the column in step with its base
     // ------------------------------------------------------------------------------------------
 
+    /** @return true if the block below can carry a column: soul sand, a magma block or more column */
     public boolean canSurvive(IBlockAccess world, BlockPos pos) {
         Block below = world.getBlockState(pos.down()).getBlock();
         return below == this || BubbleColumns.isBase(below);
@@ -163,16 +202,19 @@ public class BlockBubbleColumn extends BlockUnderwater {
     // Water that nothing can hit
     // ------------------------------------------------------------------------------------------
 
+    /** Only a ray trace that stops on liquids (a bucket's) stops here, as on its water. */
     @Override
     public boolean canCollideCheck(IBlockState state, boolean hitIfLiquid) {
         return hitIfLiquid;
     }
 
+    /** 1.13's bubble column is replaceable: a block placed here takes its place. */
     @Override
     public boolean isReplaceable(IBlockAccess world, BlockPos pos) {
         return true;
     }
 
+    /** Without Fluidlogged API, 1.13's bucket takes the water and leaves air, as draining it does with it. */
     @Override
     public IBlockState drained(IBlockState state) {
         return Blocks.AIR.getDefaultState();

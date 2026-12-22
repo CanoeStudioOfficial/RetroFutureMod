@@ -15,8 +15,25 @@ import net.minecraftforge.common.util.Constants;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * One chunk's built-in waterlogging: which positions hold a water source beside their block. Without Fluidlogged API
+ * only (see {@link BuiltinWater}).
+ *
+ * <p>A bit per position, a 4096-bit set per 16-block section, for y -64 to 319 (Caves &amp; Cliffs Backport's extended
+ * height; a plain world only uses y 0-255). Sections are made when first written. The server thread writes; the
+ * client's chunk render threads read while the client thread writes, which a word read tolerates (a stale answer is
+ * redrawn when the change's render update arrives).
+ *
+ * <p><b>Saving.</b> Saved as Fluidlogged API saves its own chunk store, under its own key ({@link WaterStore#KEY}), in
+ * its version 2 format: {@code data} lists y 0-255 as whole block positions (longs, which Fluidlogged API reads too)
+ * with {@code id} {@code minecraft:water}; other heights go in {@value #EXTENDED}, as Backport Core's per-section
+ * Fluidlogged API store has saved them since 1.3.0. So a world saved with Fluidlogged API loads here with its water,
+ * and a world saved here loads in Fluidlogged API again. Entries this store does not use (another fluid, flowing water,
+ * a position outside its heights) are kept as they were read and saved again unchanged.
+ */
 public final class ChunkWater {
 
+    /** The NBT list of positions outside y 0-255, beside Fluidlogged API's own {@code data}. */
     public static final String EXTENDED = "retrofuturecore:extended";
 
     public static final int MIN_Y = -64;
@@ -26,14 +43,27 @@ public final class ChunkWater {
     final int chunkX;
     final int chunkZ;
     private final long[][] sections = new long[SECTIONS][];
+    /** Entries read but not used, saved again as they were. */
     private final List<NBTTagCompound> kept = new ArrayList<NBTTagCompound>();
     private volatile int count;
+    /** Water still to flow ({@link WaterTicks}), saved with the chunk as 26.3 saves its fluid ticks. Server thread. */
+    final java.util.Set<BlockPos> ticks = new java.util.LinkedHashSet<BlockPos>();
+
+    /** The NBT list of those positions. */
+    public static final String TICKS = "retrofuturecore:ticks";
+
+    /**
+     * Client: positions whose water this client changed ahead of the server (its player placed or broke a block), each
+     * with what the server last said. Only the client's main thread touches it.
+     */
+    private java.util.Map<BlockPos, Boolean> predicted;
 
     public ChunkWater(int chunkX, int chunkZ) {
         this.chunkX = chunkX;
         this.chunkZ = chunkZ;
     }
 
+    /** @return true for a y this store can hold */
     public static boolean inRange(int y) {
         return y >= MIN_Y && y < MAX_Y;
     }
@@ -42,6 +72,7 @@ public final class ChunkWater {
         return (y & 15) << 8 | (z & 15) << 4 | (x & 15);
     }
 
+    /** @return whether the position (any block position inside this chunk) holds water */
     public boolean has(int x, int y, int z) {
         if (this.count == 0 || !inRange(y)) {
             return false;
@@ -58,6 +89,7 @@ public final class ChunkWater {
         return has(pos.getX(), pos.getY(), pos.getZ());
     }
 
+    /** @return true if it changed; false outside the heights this store holds, or when it already was so */
     public boolean set(int x, int y, int z, boolean water) {
         if (!inRange(y)) {
             return false;
@@ -91,10 +123,45 @@ public final class ChunkWater {
         return set(pos.getX(), pos.getY(), pos.getZ(), water);
     }
 
+    /** Client: changes a position's water ahead of the server, remembering what the server last said. */
+    void predict(BlockPos pos, boolean water) {
+        if (this.predicted == null) {
+            this.predicted = new java.util.HashMap<BlockPos, Boolean>();
+        }
+        this.predicted.putIfAbsent(pos.toImmutable(), this.has(pos));
+        set(pos, water);
+    }
+
+    /** Client: the server sent this position's block, so its own word on the water counts again. @return true if it changed */
+    boolean answered(BlockPos pos) {
+        Boolean said = this.predicted == null ? null : this.predicted.remove(pos);
+        return said != null && set(pos, said);
+    }
+
+    /** Client: {@link #answered} for every position (the server sent the whole chunk). */
+    void answeredAll() {
+        if (this.predicted != null) {
+            for (java.util.Map.Entry<BlockPos, Boolean> e : this.predicted.entrySet()) {
+                set(e.getKey(), e.getValue());
+            }
+            this.predicted = null;
+        }
+    }
+
+    /** Client: the server's word on one position. @return true if it changed */
+    public boolean fromServer(BlockPos pos, boolean water) {
+        if (this.predicted != null) {
+            this.predicted.remove(pos);
+        }
+        return set(pos, water);
+    }
+
+    /** @return how many positions hold water */
     public int size() {
         return this.count;
     }
 
+    /** Takes another store's water (the same chunk's), replacing what this one held. */
     public void copyFrom(ChunkWater other) {
         for (int s = 0; s < SECTIONS; s++) {
             long[] bits = other.sections[s];
@@ -108,8 +175,10 @@ public final class ChunkWater {
             this.sections[s] = null;
         }
         this.count = 0;
+        this.predicted = null;
     }
 
+    /** @return every position holding water, as block positions */
     public List<BlockPos> positions() {
         List<BlockPos> out = new ArrayList<BlockPos>(this.count);
         if (this.count == 0) {
@@ -156,6 +225,13 @@ public final class ChunkWater {
         if (!outside.isEmpty()) {
             nbt.setTag(EXTENDED, outside);
         }
+        if (!this.ticks.isEmpty()) {
+            NBTTagList waiting = new NBTTagList();
+            for (BlockPos pos : this.ticks) {
+                waiting.appendTag(new NBTTagLong(pos.toLong()));
+            }
+            nbt.setTag(TICKS, waiting);
+        }
         nbt.setInteger("version", 2);
         return nbt;
     }
@@ -164,6 +240,7 @@ public final class ChunkWater {
         clear();
         this.kept.clear();
         this.unreadable = null;
+        this.ticks.clear();
         if (nbtIn instanceof NBTTagCompound) {
             NBTTagCompound nbt = (NBTTagCompound) nbtIn;
             if (nbt.hasKey(UNREADABLE, Constants.NBT.TAG_COMPOUND)) {
@@ -178,16 +255,28 @@ public final class ChunkWater {
             }
             read(nbt.getTagList("data", Constants.NBT.TAG_COMPOUND));
             read(nbt.getTagList(EXTENDED, Constants.NBT.TAG_COMPOUND));
+            for (NBTBase tick : nbt.getTagList(TICKS, Constants.NBT.TAG_LONG)) {
+                BlockPos pos = BlockPos.fromLong(((NBTTagLong) tick).getLong());
+                if (has(pos) && (pos.getX() >> 4) == this.chunkX && (pos.getZ() >> 4) == this.chunkZ) {
+                    this.ticks.add(pos);
+                }
+            }
         } else if (nbtIn instanceof NBTTagList) {
             // Fluidlogged API's oldest format: a list of {id, pos (long)}.
             read((NBTTagList) nbtIn);
         }
     }
 
+    /** Where an unreadable entry rides along once this store saves water of its own. */
     public static final String UNREADABLE = "retrofuturecore:unreadable";
 
+    /** A whole entry this store cannot read (an unknown version), saved again in place of its own data. */
     private NBTTagCompound unreadable;
 
+    /**
+     * @return what to save: the unreadable entry when there was one and nothing was added since; else this store's
+     * data, with the unreadable entry under {@value #UNREADABLE} so it is never lost
+     */
     public NBTBase serializeForSave() {
         if (this.unreadable != null && this.count == 0 && this.kept.isEmpty()) {
             return this.unreadable.copy();
@@ -238,6 +327,8 @@ public final class ChunkWater {
         }
     }
 
+    /** @return how many entries were kept unread (another fluid, flowing water) */
+    /** @return how many 16-high sections hold a bit set (512 bytes each) */
     public int sectionCount() {
         int n = 0;
         for (long[] bits : this.sections) {
@@ -252,6 +343,7 @@ public final class ChunkWater {
         return this.kept.size();
     }
 
+    /** @return copies of the entries kept unread for Fluidlogged API (another fluid, flowing water) */
     public List<NBTTagCompound> keptEntries() {
         List<NBTTagCompound> out = new java.util.ArrayList<NBTTagCompound>(this.kept.size());
         for (NBTTagCompound tag : this.kept) {
@@ -260,6 +352,7 @@ public final class ChunkWater {
         return out;
     }
 
+    /** Drops a kept entry at this position: the block there changed, so another fluid's entry no longer applies. */
     public void dropKept(BlockPos pos) {
         if (this.kept.isEmpty()) {
             return;

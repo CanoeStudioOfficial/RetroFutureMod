@@ -39,6 +39,25 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 import javax.annotation.Nullable;
 import java.util.Random;
 
+/**
+ * The sculk sensor as 1.20.6's {@code SculkSensorBlock}: this mod's copy when Wild Update Backport (its owner) is
+ * absent, and the base of the calibrated sculk sensor. Same states and metadata as Wild Update Backport's sensor
+ * ({@code sculk_sensor_phase}, metadata = the phase), so the owner can take a world's copies over.
+ *
+ * <ul>
+ *   <li>{@code inactive} -> hears a vibration ({@link TileSculkSensor}) -> {@code active} for
+ *       {@link #activeTicks()} (30; the calibrated sensor 10) with redstone power from 15 (at the sensor) down to
+ *       1 (at the edge of its range), strongly powering the block below -> {@code cooldown} for 10 ticks ->
+ *       {@code inactive}, with {@code sculk_clicking_stop}.</li>
+ *   <li>A comparator reads the last vibration's frequency while active.</li>
+ *   <li>Activating resonates amethyst beside it (Backport Core's {@link SensorActivation}; see
+ *       {@link Resonance}), then posts {@code sculk_sensor_tendrils_clicking}.</li>
+ *   <li>Stepping on it schedules a step vibration from the entity (1.20's {@code forceScheduleVibration}),
+ *       sneaking or not; a warden stepping on it does not.</li>
+ *   <li>It holds water (Backport Core's {@link Waterloggable}); a waterlogged sensor clicks silently.</li>
+ * </ul>
+ * The power lives in the tile entity: 1.20's {@code power} property is not part of any model.
+ */
 public class BlockSculkSensor extends Block implements Waterloggable {
 
     public enum Phase implements IStringSerializable {
@@ -60,7 +79,7 @@ public class BlockSculkSensor extends Block implements Waterloggable {
     public static final int ACTIVE_TICKS = 30;
     public static final int COOLDOWN_TICKS = 10;
     private static final AxisAlignedBB SHAPE = new AxisAlignedBB(0, 0, 0, 1, 0.5D, 1);
-    private static final ResourceLocation WARDEN = new ResourceLocation("wildupdatebackport", "warden");
+    private static final ResourceLocation WARDEN = new ResourceLocation("retrofuturethewildupdate", "warden");
 
     public BlockSculkSensor() {
         super(SensorContent.MATERIAL, MapColor.CYAN);
@@ -75,6 +94,7 @@ public class BlockSculkSensor extends Block implements Waterloggable {
         return this.blockState.getBaseState().withProperty(PHASE, Phase.INACTIVE);
     }
 
+    /** 1.20's {@code getActiveTicks}. */
     public int activeTicks() {
         return ACTIVE_TICKS;
     }
@@ -105,6 +125,7 @@ public class BlockSculkSensor extends Block implements Waterloggable {
         }
     }
 
+    /** 1.20's {@code stepOn}. Also reached for sneaking players, whom 1.12.2's walking skips (see SensorContent). */
     @Override
     public void onEntityWalk(World world, BlockPos pos, Entity entity) {
         stepOn(world, pos, entity);
@@ -126,6 +147,7 @@ public class BlockSculkSensor extends Block implements Waterloggable {
         }
     }
 
+    /** 1.20's {@code onPlace}: a sensor placed with power left over (a structure, a command) loses it. */
     @Override
     public void onBlockAdded(World world, BlockPos pos, IBlockState state) {
         if (!world.isRemote) {
@@ -159,6 +181,7 @@ public class BlockSculkSensor extends Block implements Waterloggable {
         updateNeighbors(world, pos, state.getBlock());
     }
 
+    /** 1.20's {@code activate}. */
     public void activate(@Nullable Entity source, World world, BlockPos pos, IBlockState state, int power, int frequency) {
         TileEntity te = world.getTileEntity(pos);
         if (te instanceof TileSculkSensor) {
@@ -175,6 +198,7 @@ public class BlockSculkSensor extends Block implements Waterloggable {
         }
     }
 
+    /** 1.20's sculk-to-redstone dust while active; 1.12.2's dust takes one color, so it is sculk's cyan. */
     @Override
     @SideOnly(Side.CLIENT)
     public void randomDisplayTick(IBlockState state, World world, BlockPos pos, Random rand) {
@@ -207,6 +231,7 @@ public class BlockSculkSensor extends Block implements Waterloggable {
         return te instanceof TileSculkSensor ? ((TileSculkSensor) te).power() : 0;
     }
 
+    /** 1.20's {@code getDirectSignal}: the block below, through {@code Direction.UP}. */
     @Override
     @SuppressWarnings("deprecation")
     public int getStrongPower(IBlockState state, IBlockAccess world, BlockPos pos, EnumFacing side) {
@@ -234,6 +259,7 @@ public class BlockSculkSensor extends Block implements Waterloggable {
         return SHAPE;
     }
 
+    /** Cutout, so the open parts of the tendrils' textures are see-through. */
     @Override
     @SideOnly(Side.CLIENT)
     public BlockRenderLayer getRenderLayer() {
@@ -292,6 +318,7 @@ public class BlockSculkSensor extends Block implements Waterloggable {
         return new TileSculkSensor();
     }
 
+    /** 1.20's loot table: only with Silk Touch. */
     @Override
     public Item getItemDropped(IBlockState state, Random rand, int fortune) {
         return Items.AIR;
@@ -302,6 +329,7 @@ public class BlockSculkSensor extends Block implements Waterloggable {
         return true;
     }
 
+    /** 1.20's {@code spawnAfterBreak}: 5 experience, none with Silk Touch (Forge asks only without it). */
     @Override
     public int getExpDrop(IBlockState state, IBlockAccess world, BlockPos pos, int fortune) {
         return 5;

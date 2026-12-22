@@ -38,9 +38,19 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * Stream D: deepslate and its four sets, calcite, tuff, smooth basalt, the seven deepslate ores, raw iron
+ * and raw gold with their blocks. Raw ore drops from vanilla's ores are {@link RawOreDrops}; the
+ * deepslate layer in new chunks is {@link DeepslateLayer}.
+ *
+ * <p>Numbers (hardness / blast resistance, current Java): deepslate 3/6; cobbled, polished, bricks,
+ * tiles, their cracked and chiseled forms and every stair, slab and wall 3.5/6; deepslate ores 4.5/3;
+ * infested deepslate 1.5/0.75; calcite 0.75/0.75; tuff 1.5/6; smooth basalt 1.25/4.2; raw ore blocks 5/6.
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureLushCave.MOD_ID)
 public final class DeepslateContent {
 
+    /** The four deepslate kinds that have stairs, slabs and walls. */
     public static final String[] SETS = {"cobbled_deepslate", "polished_deepslate", "deepslate_brick", "deepslate_tile"};
 
     public static BlockCCPillar deepslate;
@@ -48,6 +58,7 @@ public final class DeepslateContent {
     public static final Map<String, Block> BLOCKS = new LinkedHashMap<String, Block>();
     public static final Map<String, BlockCCSlab.Half> SLABS = new LinkedHashMap<String, BlockCCSlab.Half>();
     public static final Map<String, BlockCCSlab.Double> DOUBLE_SLABS = new LinkedHashMap<String, BlockCCSlab.Double>();
+    /** Stone ore (registry name) to our deepslate ore, for the layer pass. */
     public static final Map<String, String> ORE_NAMES = new LinkedHashMap<String, String>();
 
     public static Item rawIron, rawGold;
@@ -61,6 +72,7 @@ public final class DeepslateContent {
         return ModConfig.deepslate.enabled;
     }
 
+    /** deepslate.ores: the seven deepslate ores (and, with moddedOres, other mods'), with or without the rest. */
     public static boolean oresEnabled() {
         return ModConfig.deepslate.ores;
     }
@@ -68,6 +80,10 @@ public final class DeepslateContent {
     private static Block host;
     private static boolean hostLooked;
 
+    /**
+     * The deepslate the deepslate ores go in: ours, else another mod's (Deeper Depths', by the 1.18 terrain's name
+     * rules), else null. Looked up once, after every block is registered.
+     */
     @javax.annotation.Nullable
     public static Block host() {
         if (!hostLooked) {
@@ -77,6 +93,7 @@ public final class DeepslateContent {
         return host;
     }
 
+    /** The host deepslate standing up (axis y where it has an axis), or null. */
     @javax.annotation.Nullable
     public static IBlockState hostState() {
         Block b = host();
@@ -92,6 +109,7 @@ public final class DeepslateContent {
         return Collections.unmodifiableList(ALL);
     }
 
+    /** Full block name for a set ("deepslate_brick" -> "deepslate_bricks"). */
     public static String full(String set) {
         return set.endsWith("_brick") || set.endsWith("_tile") ? set + "s" : set;
     }
@@ -126,6 +144,7 @@ public final class DeepslateContent {
         }
     }
 
+    /** deepslate.enabled: deepslate, its sets, calcite, tuff and smooth basalt (the raw ore blocks follow the ores). */
     private static void registerRock(IForgeRegistry<Block> r, SoundType deepslateSound, MapColor dark) {
         deepslate = add(r, "deepslate", new BlockCCPillar(Material.ROCK, dark, deepslateSound, 3.0F, 6.0F), "pickaxe");
         Map<String, SoundType> setSounds = new LinkedHashMap<String, SoundType>();
@@ -155,6 +174,7 @@ public final class DeepslateContent {
         add(r, "smooth_basalt", new BlockBasic(Material.ROCK, MapColor.BLACK, ModSounds.type("block.basalt"), 1.25F, 4.2F), "pickaxe");
     }
 
+    /** The deepslate ores' names (deepslate.ores). */
     public static String[] oreNames() {
         List<String> n = new ArrayList<String>();
         for (String ore : new String[] {"coal", "iron", "gold", "redstone", "lapis", "diamond", "emerald"}) {
@@ -163,6 +183,7 @@ public final class DeepslateContent {
         return n.toArray(new String[0]);
     }
 
+    /** Every other block name this stream registers (deepslate.enabled), known before registration, for Core's ownership table. */
     public static String[] blockNames() {
         List<String> n = new ArrayList<String>();
         n.add("deepslate");
@@ -178,6 +199,7 @@ public final class DeepslateContent {
         return n.toArray(new String[0]);
     }
 
+    /** From the mod's pre-init: tells Core which blocks are ours (or, switched off, that nobody provides them). */
     public static void preInit() {
         Owners.declare(enabled(), blockNames());
         Owners.declare(oresEnabled(), oreNames());
@@ -272,6 +294,7 @@ public final class DeepslateContent {
         r.register(sr);
     }
 
+    /** Smelting, from the mod's init (after every registry event). */
     public static void init() {
         FurnaceRecipes f = FurnaceRecipes.instance();
         if (oresEnabled()) {

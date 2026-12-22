@@ -17,6 +17,11 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
+/**
+ * 1.21.5's {@code GameTestRunner}: runs its tests batch by batch (a batch is up to 50 tests of one environment), sets
+ * the environment up before a batch and tears it down after, places each test's structure (where its test instance
+ * block is, or on a grid), hands the tests to the {@link GameTestTicker} and starts reruns. Since Core 1.8.0.
+ */
 public final class GameTestRunner {
 
     public static final int DEFAULT_TESTS_PER_ROW = 8;
@@ -166,6 +171,7 @@ public final class GameTestRunner {
 
     // ---- batches
 
+    /** Today's {@code GameTestBatch}. */
     public static final class Batch {
         public final int index;
         public final Collection<GameTestInfo> infos;
@@ -182,6 +188,7 @@ public final class GameTestRunner {
         Collection<Batch> batch(Collection<GameTestInfo> infos);
     }
 
+    /** Today's {@code GameTestBatchFactory.fromGameTestInfo}: by environment, then in runs of {@code size}. */
     public static Batcher batcher(int size) {
         return infos -> {
             Map<TestEnvironment, List<GameTestInfo>> byEnv = new LinkedHashMap<TestEnvironment, List<GameTestInfo>>();
@@ -211,6 +218,7 @@ public final class GameTestRunner {
     // ---- placing structures
 
     public interface StructureSpawner {
+        /** Today's {@code IN_PLACE}: at the test's own test instance block. */
         StructureSpawner IN_PLACE = info -> Optional.of(info.prepareTestStructure().startExecution(1));
         StructureSpawner NOT_SET = info -> Optional.empty();
 
@@ -220,6 +228,7 @@ public final class GameTestRunner {
         }
     }
 
+    /** Today's {@code StructureGridSpawner}: tests in rows, 5 blocks apart, 6 between rows. */
     public static final class GridSpawner implements StructureSpawner {
         private final int testsPerRow;
         private int currentRowCount;

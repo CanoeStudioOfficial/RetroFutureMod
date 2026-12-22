@@ -5,24 +5,56 @@ import com.canoestudio.retrofuturecore.presentation.option.OptionScreen;
 import com.canoestudio.retrofuturecore.presentation.option.SliderOption;
 import net.minecraft.util.ResourceLocation;
 
+/**
+ * 1.19's look and feel that Backport Core owns since 1.4.7 (moved out of Wild Update Backport): the pieces that apply whichever
+ * backport is the newest installed one, as long as it is 1.19 or later ({@code Presentation.core}).
+ * Both sides, plain data; the client code is {@code client.Look119Client}.
+ *
+ * <ul>
+ *   <li>1.19 (22w15a): the title logo, the Mojang Studios logo, the button and check box textures and the title screen's
+ *       Accessibility icon as 1.19.4's jar has them (unchanged since 1.16); the multiplayer warning; 1.19's splashes (seven
+ *       added, one removed); vanilla's own text as 1.19.4 words it; F3 + F (cycle render distance) removed (22w11a); the F3
+ *       screen's "Allocation rate" line (client);</li>
+ *   <li>1.19.1's splash and 1.19.3's six; 1.19.3's creative tab sprites ({@code tabs.png}, seven 26-pixel tabs a row,
+ *       drawn by Core's {@code creative.client.ModernTabs}, patch P47); 1.19.3's "Monster Spawner" (22w44a), with the
+ *       spawner in Spawn Eggs and pick block on it ({@code creative.client.SpawnerPick});</li>
+ *   <li>1.19.4: Auto-Jump off by default (23w03a, once per instance); Damage Tilt (23w06a) and Glint Speed and Glint
+ *       Strength (23w05a, also on Video Settings), through patches P73 to P75 ({@code docs/PATCHES.md}).</li>
+ * </ul>
+ * Wild Update Backport keeps the swamp panorama, its menu music and Darkness Pulsing (its warden's Darkness).
+ */
 public final class Look119 {
 
+    /** The options keep Wild Update's ids, so their saved values carry over. */
     private static final String WU = "retrofuturethewildupdate";
     private static final String DIR = "look/1.19/";
 
+    /** LWJGL 2's {@code Keyboard.KEY_F}, written as a number so this class loads on a dedicated server. */
     static final int KEY_F = 33;
 
+    /** Wild Update's Darkness Pulsing, which stays there: Damage Tilt follows it on Accessibility Settings. */
     public static final String DARKNESS_ID = WU + ":darkness_effect_scale";
 
+    /** 1.19.4's Damage Tilt (Accessibility Settings), 0 to 100%: scales the camera's tilt when the player is hurt (P73). */
     public static final SliderOption DAMAGE_TILT = new SliderOption(WU + ":damage_tilt_strength",
             "options.damageTiltStrength", OptionScreen.ACCESSIBILITY, 0.0, 1.0, 0.0, 1.0);
 
+    /**
+     * 1.19.4's Glint Speed (Accessibility and Video Settings), 0 to 100%, default 50%. 1.19.4's glint moves with
+     * {@code millis * glintSpeed * 8} where 1.19.3's moved with {@code millis * 8}: at the default the glint runs at
+     * half the earlier speed, as in 1.19.4 (P74, P75).
+     */
     public static final SliderOption GLINT_SPEED = new SliderOption(WU + ":glint_speed",
             "options.glintSpeed", OptionScreen.ACCESSIBILITY, 0.0, 1.0, 0.0, 0.5);
 
+    /**
+     * 1.19.4's Glint Strength (Accessibility and Video Settings), 0 to 100%, default 75%: the glint shader's
+     * {@code GlintAlpha}, which scales the added glint color (P74, P75).
+     */
     public static final SliderOption GLINT_STRENGTH = new SliderOption(WU + ":glint_strength",
             "options.glintStrength", OptionScreen.ACCESSIBILITY, 0.0, 1.0, 0.0, 0.75);
 
+    /** 1.19.3's creative tab sprites, by vanilla's path. */
     static final String CREATIVE_TABS = "textures/gui/container/creative_inventory/tabs.png";
 
     private Look119() {
@@ -32,6 +64,7 @@ public final class Look119 {
         return new ResourceLocation("retrofuturecore", path);
     }
 
+    /** From Backport Core's construction, both sides, before any backport registers. */
     static void register() {
         for (SliderOption o : new SliderOption[] {DAMAGE_TILT, GLINT_SPEED, GLINT_STRENGTH}) {
             o.zeroKey("options.off");

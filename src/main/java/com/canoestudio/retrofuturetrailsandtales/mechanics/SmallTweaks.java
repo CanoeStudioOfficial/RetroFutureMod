@@ -21,6 +21,7 @@ import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import java.util.Collections;
 import java.util.List;
 
+/** The smallest 1.20.x changes: hoppers under full blocks (P14), barrier landings (P16), the ender pearl's sound. */
 @Mod.EventBusSubscriber(modid = RetroFutureTrailsAndTales.MOD_ID)
 public final class SmallTweaks {
 
@@ -29,6 +30,12 @@ public final class SmallTweaks {
 
     // ---- P14: hoppers (1.20.5, 24w04a) -------------------------------------------------------------------------
 
+    /**
+     * Replaces {@code TileEntityHopper.getCaptureItems(world, x, y, z)} in {@code pullItems}, reached when there is no
+     * container above. 1.20.5's {@code HopperBlockEntity.suckInItems}: a hopper block (grid aligned: not a hopper
+     * minecart) with a block above whose collision box is a full cube picks up no items, unless that block is a
+     * beehive or bee nest ({@code #does_not_block_hoppers}).
+     */
     public static List<EntityItem> captureItems(World world, double x, double y, double z) {
         if (ModConfig.mechanics.hopperPickup && blocked(world, x, y, z)) {
             return Collections.emptyList();
@@ -59,12 +66,22 @@ public final class SmallTweaks {
 
     // ---- P16: barriers (1.20.2, 23w31a) ------------------------------------------------------------------------
 
+    /**
+     * The {@code addLandingEffects} P16 adds to {@code BlockBarrier}: true means handled, so a fall onto a barrier
+     * spawns none of the dust 1.12.2 draws with the barrier's sprite. (Running over one already shows none: 1.12.2
+     * skips invisible blocks there.)
+     */
     public static boolean barrierLanding() {
         return ModConfig.mechanics.barrierParticles;
     }
 
     // ---- the ender pearl's landing sound (1.20.3, 23w43a) ------------------------------------------------------
 
+    /**
+     * 1.20.3's {@code ThrownEnderpearl.onHit} plays {@code entity.player.teleport} at the pearl when it teleports its
+     * player. 1.12.2's pearl posts this event for a player it is about to teleport, with the pearl's position; a
+     * chorus fruit or an enderman posts it without a pearl there.
+     */
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void pearlTeleport(EnderTeleportEvent event) {
         if (!ModConfig.mechanics.pearlSound || !(event.getEntityLiving() instanceof EntityPlayerMP)) {

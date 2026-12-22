@@ -7,9 +7,14 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
+/**
+ * A 26.3 baby model as a 1.12 {@link ModelBase}: rendered at full size (no 1.12 child shrinking), the pose reset
+ * every frame ({@code Model.setupAnim}) before the subclass's {@code setupAnim} port.
+ */
 @SideOnly(Side.CLIENT)
 public abstract class BabyModel<T extends EntityLivingBase> extends ModelBase {
 
+    /** 26.3's {@code getAgeScale()} for babies, which some poses scale by. */
     protected static final float AGE_SCALE = 0.5F;
     protected static final float RAD = (float) (Math.PI / 180.0D);
 
@@ -40,8 +45,15 @@ public abstract class BabyModel<T extends EntityLivingBase> extends ModelBase {
         setupAnim((T) entity, limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch);
     }
 
+    /**
+     * @param pos 26.3's {@code walkAnimationPos} (1.12's limb swing, tripled for babies as 26.3 does)
+     * @param speed {@code walkAnimationSpeed}
+     * @param yRot head yaw relative to the body, degrees
+     * @param xRot head pitch, degrees
+     */
     protected abstract void setupAnim(T entity, float pos, float speed, float ageInTicks, float yRot, float xRot);
 
+    /** 26.3's {@code QuadrupedModel} walk and head look. */
     protected static void quadruped(ModelPart head, ModelPart rightHindLeg, ModelPart leftHindLeg, ModelPart rightFrontLeg,
             ModelPart leftFrontLeg, float pos, float speed, float yRot, float xRot) {
         head.xRot = xRot * RAD;

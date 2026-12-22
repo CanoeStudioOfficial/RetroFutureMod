@@ -9,6 +9,13 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 
 import java.lang.reflect.Field;
 
+/**
+ * Whether babies draw 26.1's baby models (the redrawn turtle) or this mod's 1.13 one.
+ *
+ * <p>26.1 belongs to Game Drops Backport, so the new babies come with it: while it is installed they follow its own
+ * {@code babies.enabled} and {@code babies.babyModels} settings, read every frame so its config screen applies at once.
+ * Without it they show only when Core's look reaches 26.1 (a later 26.x backport).
+ */
 @SideOnly(Side.CLIENT)
 public final class BabyModels {
 
@@ -23,6 +30,7 @@ public final class BabyModels {
     private BabyModels() {
     }
 
+    /** @return true when babies draw 26.1's models */
     public static boolean active() {
         if (gameDrops == null) {
             gameDrops = Loader.isModLoaded(GAME_DROPS);

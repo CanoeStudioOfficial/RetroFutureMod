@@ -13,6 +13,19 @@ import net.minecraftforge.fml.common.event.FMLServerStartingEvent;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
+/**
+ * Wild Update Backport: Minecraft 1.19's sculk, warden, mangroves, mud, frogs and allays for 1.12.2.
+ *
+ * <h2>Layout</h2>
+ * One package per stream of content (see {@code docs/PLAN.md}): each registers its own blocks, items,
+ * entities and sounds from its own {@code @Mod.EventBusSubscriber} class, behind its own config
+ * category's {@code enabled} switch. {@code common} holds what several streams share. This class only
+ * calls each stream's lifecycle hooks, one line per stream.
+ *
+ * <h2>Behavior source</h2>
+ * Current Java Edition as minecraft.wiki describes it, with 1.14.4's decompiled code for the numbers the
+ * wiki leaves out. Where today's game differs from 1.13, today's wins.
+ */
 @Mod(
         modid = RetroFutureWildUpdate.MOD_ID,
         name = RetroFutureWildUpdate.MOD_NAME,
@@ -20,17 +33,20 @@ import org.apache.logging.log4j.Logger;
         acceptedMinecraftVersions = "[1.12.2]",
         // Loaded before quark, so recipes are listed first: its trapdoor recipe takes any planks, and listed
         // ahead of this mod's it turned this mod's planks into oak trapdoors instead of their own.
-        // Newer releases, read by Forge's update check and Backport Core's settings screen.
-        dependencies = "required-after:retrofuturecore@[1.8.0,);before:quark"
+        dependencies = "required-after:retrofuturecore@[1.9.1,);before:quark"
 )
 public final class RetroFutureWildUpdate {
 
     public static final String MOD_ID = "retrofuturethewildupdate";
     public static final String MOD_NAME = "RetroFuture Wild Update";
-    public static final String VERSION = "1.4.0";
+    public static final String VERSION = "1.4.3";
 
     public static final Logger LOGGER = LogManager.getLogger(MOD_NAME);
 
+    /**
+     * How often each of this mod's biomes generates: its lines in Backport Core's one {@code biomes.weights} list
+     * (Core 1.6.0), set on Core's Biome Weights page. Core read this mod's own list, from before, across once.
+     */
     public static final BiomeWeights BIOME_WEIGHTS = BiomeWeights.of(MOD_ID)
             .register("mangrove_swamp", 1.0D, "retrofuturethewildupdate:mangrove_propagule")
             .register("deep_dark", 1.0D, "retrofuturethewildupdate:sculk_catalyst");
@@ -52,6 +68,9 @@ public final class RetroFutureWildUpdate {
         // Goats are Backport Core's since 1.6.0: ask for them with our settings.
         com.canoestudio.retrofuturethewildupdate.goat.GoatContent.preInit();
         com.canoestudio.retrofuturethewildupdate.sculk.KillMobNearCatalystTrigger.register();
+        // Today's triggers pack advancements may use; Backport Core tests their conditions.
+        com.canoestudio.retrofuturecore.advancement.ModernTrigger.handles("minecraft:kill_mob_near_sculk_catalyst",
+                "minecraft:allay_drop_item_on_block", "minecraft:thrown_item_picked_up_by_entity");
         com.canoestudio.retrofuturethewildupdate.frog.FrogContent.registerTriggers();
         com.canoestudio.retrofuturethewildupdate.allay.AllayContent.preInit();
         com.canoestudio.retrofuturethewildupdate.lookfeel.LookAndFeel.preInit();
@@ -97,6 +116,11 @@ public final class RetroFutureWildUpdate {
     public void serverStarting(FMLServerStartingEvent event) {
     }
 
+    /**
+     * Starts the headless self-test when a test build asks for one ({@code -Pselftest=<stream>}).
+     *
+     * <p>Reached by name, so a release jar - which has no test classes - never links against them.
+     */
     @Mod.EventHandler
     public void serverStarted(FMLServerStartedEvent event) {
         PatchCheck.runIfAsked();

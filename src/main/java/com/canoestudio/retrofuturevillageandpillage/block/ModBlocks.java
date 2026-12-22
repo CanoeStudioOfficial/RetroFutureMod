@@ -22,11 +22,31 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * The twelve villager workstations, registered as this mod's own blocks.
+ *
+ * <h2>Why ours and not another mod's</h2>
+ * Several of these exist already in mods that back-port 1.14 content, and binding to those would
+ * have been less work. It would also have made this mod useless on its own - installing it would
+ * mean installing whatever provides the barrel and whatever provides the smoker, and a librarian's
+ * behaviour would depend on which of them a pack happened to include. Shipping them here means the
+ * mod works on a bare 1.12.2 install, which is worth the duplication in packs that have both.
+ *
+ * <p>Nothing stops a pack pointing a career at another mod's block instead - the workstation mapping
+ * is configuration, and these are only its defaults.
+ *
+ * <h2>Shapes</h2>
+ * Most of these are genuinely full cubes in 1.14 and are registered as such. The four that are not -
+ * lectern, grindstone, stonecutter and bell - carry their own outline, ported alongside 1.14's own
+ * models. The composter is a cube outwardly but hollow on top, and keeps 1.14's model with a full
+ * collision box, which is close enough until it does something.
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureVillageAndPillage.MOD_ID)
 public final class ModBlocks {
 
     private static final List<Block> BLOCKS = new ArrayList<Block>();
 
+    /** Outlines for the blocks that are not full cubes, in sixteenths as the models are. */
     private static final AxisAlignedBB LECTERN_SHAPE = box(0, 0, 0, 16, 15, 16);
     private static final AxisAlignedBB GRINDSTONE_SHAPE = box(2, 0, 2, 14, 16, 14);
     private static final AxisAlignedBB STONECUTTER_SHAPE = box(0, 0, 0, 16, 9, 16);
@@ -93,6 +113,12 @@ public final class ModBlocks {
         BLOCKS.add(block);
     }
 
+    /**
+     * Registers the item form of each block.
+     *
+     * <p>Driven off the list built during block registration rather than repeating the names, so the
+     * two can never drift apart - a block added above cannot be forgotten here.
+     */
     @SubscribeEvent
     public static void registerItems(RegistryEvent.Register<Item> event) {
         for (Block block : BLOCKS) {

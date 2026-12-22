@@ -34,11 +34,31 @@ import net.minecraft.world.World;
 import javax.annotation.Nullable;
 import java.util.Random;
 
+/**
+ * The wooden blocks of a {@link WoodKind}, each extending vanilla's own block of that shape, so placing,
+ * connecting, redstone and every {@code instanceof} check in vanilla and other mods treat them as wood of
+ * that shape. What they add is the wood's map color and its sounds.
+ *
+ * <p>Numbers are vanilla's wood: hardness 2 and blast resistance 3 (15 in 1.12.2's tripled scale) for
+ * planks, logs, stairs, slabs, fences and gates; 3 for doors and trapdoors; 0.5 for buttons and pressure
+ * plates.
+ *
+ * <p>Stairs, slabs, fences and trapdoors come in two forms. The plain ones are dry, as 1.12.2's are. The {@code Wet}
+ * ones are {@link Waterloggable}, as modern stairs, slabs (not a double slab), fences and trapdoors are
+ * ({@code SimpleWaterloggedBlock}: a water source only, never flowing water or lava); the water is Fluidlogged API's,
+ * when it is installed, and without it they are dry too. {@link WoodSet.Builder#waterloggable} picks the form. Doors,
+ * fence gates, buttons, pressure plates, planks and logs are never waterloggable.
+ *
+ * <p>Moved into Core 1.6.0 from Game Drops, Trails &amp; Tales and Tricky Trials, which had a copy each: the vanilla
+ * sound branches were Game Drops' and Tricky Trials' (poplar, pale oak), the waterlogging Game Drops' and Trails &amp;
+ * Tales'.
+ */
 public final class WoodBlocks {
 
     private WoodBlocks() {
     }
 
+    /** Planks. */
     public static class Planks extends Block {
         public Planks(WoodKind kind) {
             super(Material.WOOD, kind.planksColor);
@@ -48,10 +68,15 @@ public final class WoodBlocks {
         }
     }
 
+    /**
+     * Logs, wood, their stripped forms, and bamboo's blocks: a pillar on three axes. 1.12.2's vanilla
+     * logs have a fourth "none" axis for the all-bark block; 1.13 made that its own block, as these are.
+     */
     public static class Log extends BlockRotatedPillar {
         private final MapColor top;
         private final MapColor side;
 
+        /** @param top the map color seen from above (the end grain) @param side the bark's */
         public Log(WoodKind kind, MapColor top, MapColor side, SoundType sound) {
             super(Material.WOOD, side);
             this.top = top;
@@ -78,6 +103,10 @@ public final class WoodBlocks {
             return true;
         }
 
+        /**
+         * Tells leaves around it to check whether they still reach a log, as vanilla's {@code BlockLog}
+         * does - but out to 7 blocks, 1.20's leaf distance, since 1.20 trees spread that far.
+         */
         @Override
         public void breakBlock(World world, BlockPos pos, IBlockState state) {
             if (world.isAreaLoaded(pos.add(-8, -8, -8), pos.add(8, 8, 8))) {
@@ -101,12 +130,19 @@ public final class WoodBlocks {
         }
     }
 
+    /** Stairs that hold water. */
     public static class WetStairs extends Stairs implements Waterloggable {
         public WetStairs(WoodKind kind, IBlockState planks) {
             super(kind, planks);
         }
     }
 
+    /**
+     * A slab in 1.12.2's two-block form: {@link Half} and {@link Double}, with the one-value variant
+     * property {@link BlockSlab} insists on (it is how vanilla packs several slabs into one block).
+     * {@link #isDouble()} is answered by the subclass, since {@code BlockSlab}'s constructor calls it
+     * before any field here is assigned.
+     */
     public abstract static class Slab extends BlockSlab {
 
         public static final PropertyEnum<Variant> VARIANT = PropertyEnum.create("variant", Variant.class);
@@ -120,6 +156,7 @@ public final class WoodBlocks {
             }
         }
 
+        /** The half slab every one of these drops and is picked as. */
         protected Block half;
 
         Slab(WoodKind kind) {
@@ -204,12 +241,14 @@ public final class WoodBlocks {
             }
         }
 
+        /** A half slab that holds water. */
         public static final class WetHalf extends Half implements Waterloggable {
             public WetHalf(WoodKind kind) {
                 super(kind);
             }
         }
 
+        /** The double slab of a {@link WetHalf}: Waterloggable like it, but a full block, so it never holds water. */
         public static final class WetDouble extends Double implements Waterloggable {
             public WetDouble(WoodKind kind, Half half) {
                 super(kind, half);
@@ -231,12 +270,14 @@ public final class WoodBlocks {
         }
     }
 
+    /** A fence that holds water. */
     public static class WetFence extends Fence implements Waterloggable {
         public WetFence(WoodKind kind) {
             super(kind);
         }
     }
 
+    /** A fence gate; opening and closing play the wood's own sounds instead of vanilla's events. */
     public static class FenceGate extends BlockFenceGate {
         private final WoodKind kind;
 
@@ -254,6 +295,7 @@ public final class WoodBlocks {
             return this.kind.planksColor;
         }
 
+        /** Vanilla's, with the wood's sound in place of world events 1008 and 1014. */
         @Override
         public boolean onBlockActivated(World world, BlockPos pos, IBlockState state, EntityPlayer player, EnumHand hand,
                                         EnumFacing facing, float hitX, float hitY, float hitZ) {
@@ -271,6 +313,7 @@ public final class WoodBlocks {
             return true;
         }
 
+        /** Redstone opening, as vanilla's, with the wood's sound. */
         @Override
         public void neighborChanged(IBlockState state, World world, BlockPos pos, Block block, BlockPos from) {
             if (world.isRemote) {
@@ -291,6 +334,10 @@ public final class WoodBlocks {
         }
     }
 
+    /**
+     * A wooden door. Vanilla's door drops and is picked as {@code Items.OAK_DOOR} unless told otherwise,
+     * so the item is set once registered.
+     */
     public static class Door extends BlockDoor {
         private final WoodKind kind;
         private Item item;
@@ -323,6 +370,7 @@ public final class WoodBlocks {
             return new ItemStack(this.item);
         }
 
+        /** Vanilla's, with the wood's sound in place of world events 1006 and 1012. */
         @Override
         public boolean onBlockActivated(World world, BlockPos pos, IBlockState state, EntityPlayer player, EnumHand hand,
                                         EnumFacing facing, float hitX, float hitY, float hitZ) {
@@ -338,6 +386,7 @@ public final class WoodBlocks {
             return true;
         }
 
+        /** Redstone: vanilla's toggleDoor plays world events, so this sets the state and plays ours. */
         @Override
         public void toggleDoor(World world, BlockPos pos, boolean open) {
             IBlockState state = world.getBlockState(pos);
@@ -409,6 +458,7 @@ public final class WoodBlocks {
         }
     }
 
+    /** A trapdoor that holds water. */
     public static class WetTrapDoor extends TrapDoor implements Waterloggable {
         public WetTrapDoor(WoodKind kind) {
             super(kind);

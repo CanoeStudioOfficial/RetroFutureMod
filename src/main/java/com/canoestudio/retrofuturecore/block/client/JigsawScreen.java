@@ -20,6 +20,13 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * 26.3's {@code JigsawBlockEditScreen}, widget for widget and in its places: Target Pool, Name, Target Name and Turns
+ * Into fields, Selection Priority and Placement Priority (each with its tooltip), the Joint Type button (only for a
+ * jigsaw facing up or down), the Levels slider (0 to 20), Keep Jigsaws (on at first), Generate, Done and Cancel. Done
+ * and Generate are off while a name, target or pool is not a valid id. Done sends the fields; Generate sends them and
+ * then asks the server to generate. Since Core 1.4.5.
+ */
 @SideOnly(Side.CLIENT)
 public class JigsawScreen extends GuiScreen {
 
@@ -27,6 +34,7 @@ public class JigsawScreen extends GuiScreen {
     static final int TOOLTIP_WIDTH = 170;
 
     private final TileEntityJigsaw jigsaw;
+    /** The fields' text kept across a resize (1.12.2 builds every widget again). Widgets are public for the self-test. */
     @Nullable
     private String[] kept;
 
@@ -164,6 +172,7 @@ public class JigsawScreen extends GuiScreen {
         }
     }
 
+    /** The message Done sends, as 26.3's {@code sendToServer} builds it. */
     public JigsawNetwork.Set message() {
         return new JigsawNetwork.Set(this.jigsaw.getPos(), this.nameEdit.getText(), this.targetEdit.getText(), this.poolEdit.getText(),
                 this.finalStateEdit.getText(), this.joint, parseAsInt(this.selectionPriorityEdit.getText()),
@@ -250,6 +259,7 @@ public class JigsawScreen extends GuiScreen {
         return mouseX >= f.x && mouseX < f.x + f.width && mouseY >= f.y && mouseY < f.y + f.height;
     }
 
+    /** Today's {@code Tooltip.splitTooltip}: its own line breaks, each wrapped at 170 pixels. */
     List<String> tooltipLines(String text) {
         List<String> out = new ArrayList<String>();
         for (String part : text.replace("\\n", "\n").split("\n", -1)) {
@@ -262,6 +272,7 @@ public class JigsawScreen extends GuiScreen {
         return out;
     }
 
+    /** Today's {@code AbstractSliderButton} for Levels: 0 to 20, {@code floor(clampedLerp(value, 0, 20))}. */
     public final class LevelsSlider extends GuiButton {
         private boolean dragging;
 

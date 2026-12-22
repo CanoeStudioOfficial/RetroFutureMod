@@ -26,6 +26,19 @@ import java.util.Iterator;
 import java.util.Map;
 import java.util.Random;
 
+/**
+ * Client side of the effects stream: the icons, and each effect's own particle on the entities that have it.
+ *
+ * <p>1.21's {@code LivingEntity.tickEffects}: each tick, one chance in 4 (15 when invisible, five times less
+ * when every effect is ambient) of one particle at a random point of the body, picked from the particles of
+ * all its visible effects. Draws that land on another effect are left to 1.12.2's own swirl.
+ * <ul>
+ *   <li>Wind Charged: 1.21's {@code small_gust}, the small gust frames at 0.15 size.</li>
+ *   <li>Weaving: 1.21's {@code item_cobweb}, a cobweb item crumb.</li>
+ *   <li>Oozing: 1.21's {@code item_slime}, which is 1.12.2's own {@code slime} particle.</li>
+ *   <li>Infested: 1.21's {@code infested}, a rising spell particle with its own texture.</li>
+ * </ul>
+ */
 public final class EffectsClient {
 
     private static final String[] ICONS = {"wind_charged", "weaving", "oozing", "infested"};
@@ -33,6 +46,7 @@ public final class EffectsClient {
     static final TextureAtlasSprite[] SMALL_GUST = new TextureAtlasSprite[7];
     static TextureAtlasSprite infested;
 
+    /** entity id -> particle state, client thread only */
     private static final Map<Integer, Integer> STATES = new HashMap<Integer, Integer>();
 
     private EffectsClient() {
@@ -52,6 +66,7 @@ public final class EffectsClient {
         infested = map.registerSprite(Content.id("particle/infested"));
     }
 
+    /** Draws an effect's 18x18 icon at the given screen point, then puts the inventory sheet back. */
     public static void drawIcon(String name, int x, int y, float alpha) {
         Minecraft mc = Minecraft.getMinecraft();
         GlStateManager.enableBlend();
@@ -62,6 +77,7 @@ public final class EffectsClient {
         mc.getTextureManager().bindTexture(GuiContainer.INVENTORY_BACKGROUND);
     }
 
+    /** From the network thread. */
     public static void schedule(final int entityId, final int state) {
         Minecraft.getMinecraft().addScheduledTask(new Runnable() {
             @Override
@@ -152,6 +168,7 @@ public final class EffectsClient {
         mc.effectRenderer.addEffect(particle);
     }
 
+    /** 1.12.2's {@code RenderGlobal} rule for a plain particle: within 32 blocks, and the particle setting. */
     private static boolean shown(Minecraft mc, World world, double x, double y, double z) {
         Entity view = mc.getRenderViewEntity();
         if (view == null || view.getDistanceSq(x, y, z) > 1024.0) {

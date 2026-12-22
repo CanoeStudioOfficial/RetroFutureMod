@@ -13,6 +13,13 @@ import net.minecraft.util.ResourceLocation;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
+/**
+ * 1.19.3's {@code VexRenderer}: {@link ModernVexModel} at full size (1.12.2 drew its biped model at 0.4), a 0.3
+ * shadow, {@code vex.png} or {@code vex_charging.png}, drawn translucent ({@code entityTranslucent}), with the items in
+ * its hands ({@code ItemInHandLayer}) and no head or elytra layer. The vex is lit at full brightness as in 1.12.2 (its
+ * own {@code getBrightnessForRender}). {@link VexLook} draws it in place of vanilla's renderer, whose shadow still
+ * draws.
+ */
 @SideOnly(Side.CLIENT)
 public class ModernVexRender extends RenderLiving<EntityVex> {
 
@@ -42,10 +49,12 @@ public class ModernVexRender extends RenderLiving<EntityVex> {
         GlStateManager.disableBlend();
     }
 
+    /** Vanilla's renderer draws the leash: it runs on after its own drawing is cancelled. */
     @Override
     protected void renderLeash(EntityVex entity, double x, double y, double z, float entityYaw, float partialTicks) {
     }
 
+    /** 1.19.3's {@code ItemInHandLayer} on this model (1.12.2's {@code LayerHeldItem} wants a biped). */
     static final class HeldItems implements LayerRenderer<EntityVex> {
 
         private final ModernVexRender render;

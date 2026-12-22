@@ -15,6 +15,10 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * The copies' sound events (as Caves &amp; Cliffs' {@code ModSounds}, under our id): made while the blocks register,
+ * registered in the sound event, which comes after the block and item events.
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureTrailsAndTales.MOD_ID)
 public final class CopySounds {
 
@@ -35,6 +39,7 @@ public final class CopySounds {
         return e;
     }
 
+    /** A block sound type from {@code <group>.break/.step/.place/.hit/.fall}. */
     static SoundType type(String group) {
         return new SoundType(1.0F, 1.0F, event(group + ".break"), event(group + ".step"), event(group + ".place"),
                 event(group + ".hit"), event(group + ".fall"));

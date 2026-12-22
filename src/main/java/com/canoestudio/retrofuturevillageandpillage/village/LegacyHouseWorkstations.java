@@ -22,6 +22,20 @@ import java.lang.reflect.Field;
 import java.util.List;
 import java.util.Random;
 
+/**
+ * Workstations inside 1.12.2's own village buildings, for villages generated in the legacy style.
+ *
+ * <p>1.14 builds its workstations into its houses. 1.12.2's houses have none, so each building that
+ * plainly belongs to a trade gets that trade's workstation, at a fixed spot read off the building's
+ * own layout in {@code StructureVillagePieces}: a lectern in the library, a smoker in the butcher's
+ * hall, a blast furnace, smithing table and grindstone at the blacksmith's, a brewing stand in the
+ * church, a composter on the corner of each field and a bell beside the well. The small houses each
+ * get one workstation from the village pool, chosen from the building's position so the same seed
+ * always furnishes them the same way.
+ *
+ * <p>Runs after a chunk's village pieces are placed, and only places into a spot that is still
+ * empty, with something solid underneath, inside the chunk being populated.
+ */
 public final class LegacyHouseWorkstations {
 
     private static Field averageGroundLevel;
@@ -29,11 +43,13 @@ public final class LegacyHouseWorkstations {
     private LegacyHouseWorkstations() {
     }
 
+    /** A workstation at a building-relative spot. Local z = 0 is the building's front; stations face it unless inward. */
     private static final class Spot {
         final int x;
         final int y;
         final int z;
         final String block;
+        /** Faces away from the building's front, for a spot against the front wall. */
         final boolean inward;
 
         Spot(int x, int y, int z, String block) {
@@ -88,10 +104,12 @@ public final class LegacyHouseWorkstations {
         return null;
     }
 
+    /** Where a small hut has its table: 1 or 2 along the back wall, 0 for none. Private, but saved with the piece. */
     private static int tablePosition(StructureComponent hut) {
         return hut.createStructureBaseNBT().getInteger("T");
     }
 
+    /** Furnishes every legacy village building in this start that the chunk being populated reaches. */
     public static void furnish(World world, StructureStart start, StructureBoundingBox area) {
         if (!ModConfig.villages.legacyHouseWorkstations) {
             return;
@@ -110,6 +128,10 @@ public final class LegacyHouseWorkstations {
         }
     }
 
+    /**
+     * A 1.12.2 village building settles its height the first time any part of it is placed. Until then
+     * its box is still at the height it was laid out at, and local coordinates would land in the air.
+     */
     private static boolean isBuilt(StructureComponent piece) {
         if (!(piece instanceof StructureVillagePieces.Village)) {
             return false;
@@ -145,6 +167,7 @@ public final class LegacyHouseWorkstations {
         world.setBlockState(at, state, 2);
     }
 
+    /** Turns a directional workstation to face the given way. */
     private static IBlockState face(IBlockState state, EnumFacing front) {
         for (IProperty<?> property : state.getPropertyKeys()) {
             if ("facing".equals(property.getName()) && property.getAllowedValues().contains(front)) {
@@ -169,6 +192,10 @@ public final class LegacyHouseWorkstations {
         return pool.get(random.nextInt(pool.size()));
     }
 
+    /**
+     * {@code StructureComponent.getXWithOffset} and friends, which are protected: building-relative
+     * coordinates to world coordinates for the building's facing.
+     */
     private static BlockPos local(StructureComponent piece, int x, int y, int z) {
         StructureBoundingBox box = piece.getBoundingBox();
         EnumFacing facing = piece.getCoordBaseMode();

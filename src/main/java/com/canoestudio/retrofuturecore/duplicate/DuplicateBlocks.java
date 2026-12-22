@@ -39,42 +39,86 @@ import java.util.Map;
 import java.util.Set;
 import java.util.function.Supplier;
 
+/**
+ * Blocks two mods both add, with one of each pair hidden.
+ *
+ * <h2>The problem</h2>
+ * Two mods that back-port the same block - a barrel, a wall, a sign - under the same name and with
+ * 1.14's own recipe put two of everything in the item list, and two recipes fighting over each
+ * crafting grid, only one of which can win.
+ *
+ * <h2>What this does about it</h2>
+ * One block of each pair is hidden. It keeps existing, so anything already placed in a world carries on
+ * working and still drops itself. It loses its crafting and smelting recipes, its place in the creative
+ * menu, and (through each mod's own JEI plugin, reading {@link #hiddenItems()}) its entry in JEI. Code
+ * that builds with blocks - villages, trades - asks {@link #preferred} and gets the visible one.
+ *
+ * <h2>Registering</h2>
+ * Each mod registers its own pairs with {@link #register}, from pre-init. The pairs are only looked up
+ * once every mod's blocks are in; a pair whose other half doesn't exist (the other mod is missing, or
+ * has that block switched off) is simply not a pair. Items without a block - a berry, a dye - go
+ * through {@link #registerItems}.
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureCore.MOD_ID)
 public final class DuplicateBlocks {
 
+    /** Which half of each pair stays visible. */
     public enum Keep {
+        /** The registering mod's block; the other mod's is hidden. */
         OURS,
+        /** The other mod's block; the registering mod's is hidden. */
         THEIRS,
+        /** Hide nothing. */
         BOTH
     }
 
     private static final List<Source> SOURCES = new ArrayList<Source>();
     private static final List<Supplier<? extends Collection<Item>>> ITEMS = new ArrayList<Supplier<? extends Collection<Item>>>();
 
+    /** Hidden block to the visible one standing in for it. Built once the registries are full. */
     private static Map<Block, Block> hidden;
 
     private DuplicateBlocks() {
     }
 
+    /**
+     * Registers one mod's pairs with another mod.
+     *
+     * @param ourModId   the registering mod
+     * @param theirModId the other mod; nothing happens unless it is installed
+     * @param keep       which half to keep, read when the pairs are first looked up (once loading is
+     *                   done), so a config value works
+     * @param pairs      {our block name, their block name}, without mod ids; asked once, at the same time
+     */
     public static synchronized void register(String ourModId, String theirModId, Supplier<Keep> keep,
                                              Supplier<? extends Collection<String[]>> pairs) {
         SOURCES.add(new Source(ourModId, theirModId, keep, pairs));
         hidden = null;
     }
 
+    /** Registers items to hide that have no block of their own, already decided by the caller. */
     public static synchronized void registerItems(Supplier<? extends Collection<Item>> items) {
         ITEMS.add(items);
     }
 
+    /** @return true if this block is the hidden half of a duplicated pair. */
     public static boolean isHidden(Block block) {
         return hidden().containsKey(block);
     }
 
+    /** @return the block to build with in place of this one: its visible twin, or itself. */
     public static Block preferred(Block block) {
         Block twin = hidden().get(block);
         return twin == null ? block : twin;
     }
 
+    /**
+     * @return this state as its visible twin, or the state itself if it is not hidden
+     *
+     * <p>Each property carries across by name; both halves of a pair use 1.14's property names.
+     * {@code extra} supplies any the hidden block lacks: the 1.14 properties a structure file was
+     * written with, such as the grindstone's {@code face}.
+     */
     public static IBlockState preferred(IBlockState state, @Nullable Map<String, String> extra) {
         Block twin = hidden().get(state.getBlock());
         if (twin == null) {
@@ -97,6 +141,7 @@ public final class DuplicateBlocks {
         return out;
     }
 
+    /** @return the item form of every hidden block, and every item registered to hide */
     public static Set<Item> hiddenItems() {
         Set<Item> items = new LinkedHashSet<Item>();
 
@@ -123,6 +168,10 @@ public final class DuplicateBlocks {
                 && item.getRegistryName().getNamespace().equals(block.getRegistryName().getNamespace());
     }
 
+    /**
+     * @return the item a block is picked as, for blocks held as a separate item - a sign is placed
+     * by a sign item, and has no item form of its own to look up
+     */
     @Nullable
     @SuppressWarnings("deprecation")
     private static Item pickedItem(Block block) {
@@ -174,6 +223,10 @@ public final class DuplicateBlocks {
         return block == null || block == Blocks.AIR ? null : block;
     }
 
+    /**
+     * Takes the hidden blocks out of the creative menu. Called from init, by which point every mod's
+     * blocks are registered and none of them has been listed anywhere yet.
+     */
     public static void hideFromCreative() {
         for (Block block : hidden().keySet()) {
             try {
@@ -197,6 +250,13 @@ public final class DuplicateBlocks {
         }
     }
 
+    /**
+     * Takes one item out of the creative menu. Some mods' items refuse {@code setCreativeTab(null)} (a Kotlin
+     * override with a non-null parameter throws {@code IllegalArgumentException}); for those the tab field is
+     * cleared directly, so one item can never stop the game loading.
+     *
+     * @return true when the item's tab is now null
+     */
     public static boolean hideItem(Item item) {
         try {
             item.setCreativeTab(null);
@@ -218,12 +278,21 @@ public final class DuplicateBlocks {
 
     // ---- World generators ----
 
+    /**
+     * Registers another mod's world generator that goes with blocks one of {@link #register}'s pairs hides: once
+     * that mod's half is the hidden one ({@code keep} is {@link Keep#OURS} and the mod is installed), every
+     * {@link IWorldGenerator} of exactly this class is taken out of {@link GameRegistry}'s list in post-init, so
+     * the hidden block stops generating (the registering mod's own generator places the visible one).
+     *
+     * @param theirClassName the generator's class name, as {@code getClass().getName()} gives it
+     */
     public static synchronized void registerGenerator(String ourModId, String theirModId, Supplier<Keep> keep, String theirClassName) {
         GENERATORS.add(new Generator(ourModId, theirModId, keep, theirClassName));
     }
 
     private static final List<Generator> GENERATORS = new ArrayList<Generator>();
 
+    /** Post-init: takes out every registered generator whose mod's duplicates are hidden. Safe to call twice. */
     public static synchronized void removeGenerators() {
         for (Generator g : GENERATORS) {
             if (g.keep.get() != Keep.OURS || !Loader.isModLoaded(g.theirModId)) {
@@ -237,6 +306,7 @@ public final class DuplicateBlocks {
         }
     }
 
+    /** @return how many world generators of exactly this class were taken out of Forge's list */
     @SuppressWarnings("unchecked")
     public static int removeGenerators(String className) {
         int removed = 0;
@@ -286,16 +356,34 @@ public final class DuplicateBlocks {
         return mod == null ? modId : mod.getName();
     }
 
+    /**
+     * Removes the crafting recipes that make a hidden block.
+     *
+     * <p>This is what settles the conflict rather than just the look of it: both mods use 1.14's
+     * recipes, so each pair is two recipes with identical ingredients, and the grid can only ever
+     * produce one of them. Left alone, which one is down to registration order.
+     *
+     * <p>Lowest priority so every mod registering recipes in this event has done so. Recipes loaded
+     * from JSON are already in by the time the event fires at all.
+     */
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void removeRecipes(RegistryEvent.Register<IRecipe> event) {
         removeRecipes(event.getRegistry());
     }
 
+    /**
+     * Again later, for recipes a mod added after the registry event, and the smelting recipes.
+     * Safe to call more than once; this library calls it from post-init.
+     */
     public static void removeLateRecipes() {
         removeRecipes(ForgeRegistries.RECIPES);
         removeSmelting();
     }
 
+    /**
+     * Removes furnace recipes that make a hidden block. Both mods smelt stone into smooth stone and so
+     * on, and a furnace keeps one result per input - whichever its map happens to find first.
+     */
     private static void removeSmelting() {
         Set<Item> items = hiddenItems();
         if (items.isEmpty()) {

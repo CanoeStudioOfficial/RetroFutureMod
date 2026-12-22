@@ -16,6 +16,20 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 
+/**
+ * Changed defaults carried into installed {@code config/retrofuturelushcave.cfg} files, from the mod constructor:
+ * before Forge's first {@code ConfigManager.sync} reads the file into {@link ModConfig}. Forge writes a default only
+ * for a key the file does not have, so without this a changed default never reaches an installed game.
+ *
+ * <p>Each step runs once per game folder, and only where the value is still the old default: a value someone set
+ * is theirs. Which steps ran is kept in {@code config/retrofuturelushcave-migrations.txt}, so a name taken out
+ * again later stays out.
+ *
+ * <ul>
+ *   <li>1.3.0: {@code height.otherWorldTypes} gains {@code BIOMESOP} (Biomes O' Plenty's world type) where it is still
+ *       {@code RTG, OTG}.</li>
+ * </ul>
+ */
 public final class ConfigMigration {
 
     static final String BOP_WORLD_TYPE = "1.3.0 height.otherWorldTypes BIOMESOP";
@@ -29,6 +43,7 @@ public final class ConfigMigration {
                 new File(dir, RetroFutureLushCave.MOD_ID + "-migrations.txt"));
     }
 
+    /** @return the steps that changed the config file this time */
     public static List<String> run(File config, File done) {
         List<String> changed = new ArrayList<>();
         Set<String> ran = readDone(done);

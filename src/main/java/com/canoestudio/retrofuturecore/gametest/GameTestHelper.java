@@ -12,6 +12,11 @@ import net.minecraft.world.WorldServer;
 
 import java.util.function.Consumer;
 
+/**
+ * The part of 1.21.5's {@code GameTestHelper} that block-based and built-in tests use: positions relative to the
+ * test's start corner, {@code succeed}, {@code fail}, {@code onEachTick} and {@code forEveryBlockInStructure}. Since
+ * Core 1.8.0.
+ */
 public final class GameTestHelper {
 
     private final GameTestInfo info;
@@ -43,6 +48,7 @@ public final class GameTestHelper {
         return getLevel().getBlockState(absolutePos(relative));
     }
 
+    /** 1.21.5's {@code getBlockEntity(pos, TestBlockEntity.class)}: fails the test when there is none. */
     public TileEntityTestBlock getTestBlock(BlockPos relative) {
         TileEntity te = getLevel().getTileEntity(absolutePos(relative));
         if (!(te instanceof TileEntityTestBlock)) {
@@ -64,12 +70,17 @@ public final class GameTestHelper {
         fail(new TextComponentString(message));
     }
 
+    /** 1.21.5's {@code onEachTick}: the action on every tick from now until the timeout. */
     public void onEachTick(Runnable action) {
         for (long t = this.info.getTick(); t < this.info.getTimeoutTicks(); t++) {
             this.info.setRunAtTickTime(t, action);
         }
     }
 
+    /**
+     * 1.21.5's {@code forEveryBlockInStructure}: every relative position of the structure (x fastest, then y, then z;
+     * the relative box's {@code contract(1, 1, 1)} only takes its far faces back to the last block).
+     */
     public void forEveryBlockInStructure(Consumer<BlockPos> action) {
         AxisAlignedBB box = this.info.getStructureBounds();
         int sx = (int) Math.round(box.maxX - box.minX);

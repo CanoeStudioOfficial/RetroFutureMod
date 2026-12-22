@@ -101,7 +101,6 @@ gui.retrofuturelushcave.loadwarning.backup=會先將整個世界複製到 %s
 gui.retrofuturelushcave.loadwarning.backupdone=改變前的世界已複製到 %s
 gui.retrofuturelushcave.loadwarning.continue=繼續
 gui.retrofuturelushcave.loadwarning.dontshow=此世界不再顯示
-
 # --- copper ---
 advancements.retrofuturelushcave.lightning_rod_with_villager_no_fire.description=保護村民不受雷擊，而且不產生任何火焰
 advancements.retrofuturelushcave.lightning_rod_with_villager_no_fire.title=突波保護器
@@ -165,7 +164,6 @@ tile.retrofuturelushcave.weathered_cut_copper_stairs.name=風化的切製銅階�
 subtitles.retrofuturelushcave.item.axe.scrape=斧頭刮削
 subtitles.retrofuturelushcave.item.axe.wax_off=除蠟
 subtitles.retrofuturelushcave.item.honeycomb.wax_on=上蠟
-
 # --- amethyst ---
 advancements.retrofuturelushcave.spyglass_at_dragon.description=使用望遠鏡觀察終界龍
 advancements.retrofuturelushcave.spyglass_at_dragon.title=那是飛機嗎？
@@ -187,7 +185,6 @@ subtitles.retrofuturelushcave.item.spyglass.stop_using=望遠鏡收合
 subtitles.retrofuturelushcave.item.spyglass.use=望遠鏡伸展
 key.retrofuturelushcave.spyglassZoom=使用望遠鏡縮放
 key.categories.retrofuturelushcave=Caves & Cliffs Backport
-
 # --- dripstone ---
 entity.retrofuturelushcave.falling_stalactite.name=鐘乳石
 tile.retrofuturelushcave.dripstone_block.name=鐘乳石方塊
@@ -244,7 +241,6 @@ subtitles.retrofuturelushcave.item.bucket.fill_axolotl=六角恐龍被撈起
 # --- music ---
 item.retrofuturelushcave.music_disc_otherside.name=唱片
 item.record.retrofuturelushcave.otherside.desc=Lena Raine - otherside
-
 # --- powdersnow ---
 advancements.retrofuturelushcave.walk_on_powder_snow_with_leather_boots.description=在粉雪上行走...... 並且不陷下去
 advancements.retrofuturelushcave.walk_on_powder_snow_with_leather_boots.title=輕功雪上飄
@@ -292,7 +288,6 @@ tile.retrofuturelushcave.yellow_candle.name=黃色蠟燭
 tile.retrofuturelushcave.yellow_candle_cake.name=插上黃色蠟燭的蛋糕
 subtitles.retrofuturelushcave.block.cake.add_candle=蛋糕擠壓聲
 subtitles.retrofuturelushcave.block.candle.crackle=蠟燭劈啪聲
-
 # --- glowsquid ---
 advancements.retrofuturelushcave.make_a_sign_glow.description=使告示牌上的字閃閃發光
 advancements.retrofuturelushcave.make_a_sign_glow.title=光輝奪目！
@@ -322,7 +317,6 @@ advancements.retrofuturelushcave.play_jukebox_in_meadows.title=真善美
 advancements.retrofuturelushcave.trade_at_world_height.description=在建築高度上限與村民交易
 advancements.retrofuturelushcave.trade_at_world_height.title=星際貿易
 tile.retrofuturelushcave.light.name=光源
-
 # --- height ---
 generator.cavesandcliffs=Caves & Cliffs
 retrofuturelushcave.customize.title=自訂世界：Caves & Cliffs
@@ -361,7 +355,6 @@ retrofuturelushcave.customize.weights=生態域頻率
 retrofuturelushcave.customize.weights.sub=各個 Backport 的生態域產生的頻率，對所有世界生效。
 retrofuturelushcave.customize.weights.open=生態域頻率...
 retrofuturelushcave.customize.weights.info=開啟 RetroFutureCore 的「生態域頻率」頁面。這些權重是整個系列共用的一份列表，對所有世界生效。
-
 # --- common ---
 config.retrofuturelushcave.deepslate=深板岩與石頭
 config.retrofuturelushcave.deepslate.tooltip=深板岩及其系列方塊、方解石、凝灰岩、平滑玄武岩、深板岩礦石與原礦。
@@ -685,7 +678,6 @@ config.retrofuturelushcave.changes.experienceOrbs=經驗球合併
 config.retrofuturelushcave.changes.experienceOrbs.tooltip=大小相同的經驗球會合併為一個（1.17），並逐一給予其中的經驗；經驗球也不再跟隨已死亡的玩家。
 config.retrofuturelushcave.changes.snowSpawns=雪上的兔子與狼
 config.retrofuturelushcave.changes.snowSpawns.tooltip=兔子可在草地、雪、雪塊與沙子上生成，狼可在草地、雪與雪塊上生成（1.18）。
-
 # --- sounds ---
 subtitles.retrofuturelushcave.item.bone_meal.use=骨粉播撒聲
 subtitles.retrofuturelushcave.item.dye.use=染色

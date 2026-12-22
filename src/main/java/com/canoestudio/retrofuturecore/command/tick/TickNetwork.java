@@ -11,6 +11,11 @@ import net.minecraftforge.fml.relauncher.Side;
 
 import javax.annotation.Nullable;
 
+/**
+ * 1.20.3's {@code ClientboundTickingStatePacket} (rate, frozen) and {@code ClientboundTickingStepPacket} (steps), on
+ * their own channel. Sent to everyone on each change, and to a player on joining, respawning and changing
+ * dimension (26.3's {@code PlayerList.sendLevelInfo}). A client without Backport Core ignores the channel.
+ */
 public final class TickNetwork {
 
     public static final String CHANNEL = "retrofuturecore_tick";
@@ -26,6 +31,7 @@ public final class TickNetwork {
         channel.registerMessage(Step.Handler.class, Step.class, 1, Side.CLIENT);
     }
 
+    /** To one player, or to everyone when {@code to} is null. */
     static void sendState(@Nullable EntityPlayerMP to, TickRateManager manager) {
         send(to, new State(manager.tickrate(), manager.isFrozen()));
     }
@@ -45,6 +51,7 @@ public final class TickNetwork {
         }
     }
 
+    /** The client's side of both packets (on the client thread). */
     static void applyState(float rate, boolean frozen) {
         TickRateManager manager = Ticks.client();
         manager.setTickRate(rate);

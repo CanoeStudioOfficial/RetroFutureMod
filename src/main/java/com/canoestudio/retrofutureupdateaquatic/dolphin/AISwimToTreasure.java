@@ -8,10 +8,19 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldServer;
 
+/**
+ * 1.14.4's {@code SwimToTreasureGoal}, with today's target list: a dolphin fed a fish (and with at least
+ * 100 air) looks up the nearest shipwreck or ocean ruin within 50 chunks (current Java's
+ * {@code dolphin_located} tag; buried treasure is not in it), shows happy particles and swims toward it
+ * in hops of up to 16 blocks, until it is within 4 blocks of it across. Nothing found, or no way on, and
+ * it forgets the fish.
+ */
 final class AISwimToTreasure extends EntityAIBase {
 
+    /** 1.14.4's search radius, in chunks. */
     static final int RADIUS_CHUNKS = 50;
 
+    /** Current Java's {@code dolphin_located} structure tag. */
     static final String[] TARGETS = {Structures.OCEAN_RUIN, Structures.SHIPWRECK};
 
     private final EntityDolphin dolphin;
@@ -67,6 +76,10 @@ final class AISwimToTreasure extends EntityAIBase {
         }
     }
 
+    /**
+     * 1.14.4's {@code findRandomTargetTowardsScaled}: a random spot up to {@code xz} away (and {@code y} up or
+     * down) within {@code angle} of the direction to the target, that the dolphin could be in.
+     */
     private Vec3d towardsWithin(int xz, int y, Vec3d target, double angle) {
         double toward = Math.atan2(target.z - this.dolphin.posZ, target.x - this.dolphin.posX) - Math.PI / 2.0D;
         for (int i = 0; i < 10; i++) {

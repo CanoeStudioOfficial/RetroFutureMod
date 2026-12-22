@@ -16,6 +16,10 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 
 import javax.annotation.Nullable;
 
+/**
+ * A coral fan's item, as 1.13's wall-or-floor item: against the side of a block it places the wall fan,
+ * facing out from that side; anywhere else, the floor fan.
+ */
 public class ItemCoralFan extends ItemBlock {
 
     private final BlockCoralWallFan wall;
@@ -45,6 +49,11 @@ public class ItemCoralFan extends ItemBlock {
         return super.onItemUse(player, world, pos, hand, facing, hitX, hitY, hitZ);
     }
 
+    /**
+     * The wall fan a click places in front of the clicked side: the side is horizontal, the clicked block stays, the
+     * block in front can be replaced and the clicked block holds the fan up; null when the click places the floor fan
+     * (or nothing).
+     */
     @Nullable
     private IBlockState wallFan(World world, BlockPos pos, EnumFacing facing) {
         if (!facing.getAxis().isHorizontal() || world.getBlockState(pos).getBlock().isReplaceable(world, pos)) {
@@ -57,6 +66,11 @@ public class ItemCoralFan extends ItemBlock {
                 && this.wall.hasSupport(world, target, fan) ? fan : null;
     }
 
+    /**
+     * The client asks this before it sends a click to the server (as it does for slabs, which {@code ItemSlab} answers
+     * the same way): it would ask for the floor fan, so a fan on a wall with nothing solid under it (most walls under
+     * water) is refused on the client and never placed in a real game.
+     */
     @Override
     @SideOnly(Side.CLIENT)
     public boolean canPlaceBlockOnSide(World world, BlockPos pos, EnumFacing side, EntityPlayer player, ItemStack stack) {

@@ -19,13 +19,29 @@ import java.util.Queue;
 import java.util.Random;
 import java.util.Set;
 
+/**
+ * Resin from a hurt creaking: the resin half of 1.21.4's {@code CreakingHeartBlockEntity.creakingHurt}.
+ *
+ * <h2>For the creaking (stream 13)</h2>
+ * The creaking calls {@link #creakingHurt(TileEntity)} by name ({@value #CLASS}), with vanilla types only, at the
+ * moment vanilla does: when a player hurts a creaking linked to this heart and the heart's emitter is 0 (the same
+ * moment it sends the 20 trail particles and sets the emitter to 100). The particles and the emitter are the
+ * creaking's; the resin is here. It is safe to call with the resin stream off (nothing happens) and with any tile.
+ */
 public final class ResinSpread {
 
+    /** This class, for the creaking's lookup by name. */
     public static final String CLASS = "com.canoestudio.retrofuturetrickytrials.resin.ResinSpread";
 
     private ResinSpread() {
     }
 
+    /**
+     * When the heart is awake, 2-3 times: a face of resin on a pale oak log near it, with the resin place sound.
+     *
+     * @param heart the creaking heart's tile (on the server)
+     * @return how many faces of resin were placed
+     */
     public static int creakingHurt(@Nullable TileEntity heart) {
         if (heart == null || heart.getWorld() == null || heart.getWorld().isRemote || !BlockResinClump.registered()) {
             return 0;
@@ -49,6 +65,13 @@ public final class ResinSpread {
         return placed;
     }
 
+    /**
+     * {@code spreadResin}: a breadth-first walk from the heart through pale oak logs (depth 2, at most 64 places);
+     * at the first log with an air neighbor (or a clump missing that face), in shuffled order, resin goes on the
+     * face against the log.
+     *
+     * @return where resin was placed, or null
+     */
     @Nullable
     public static BlockPos spreadResin(World world, BlockPos heart, Random rand) {
         IBlockState heartState = world.getBlockState(heart);
@@ -106,6 +129,7 @@ public final class ResinSpread {
         return host != null && host.resinWood(world, pos, state);
     }
 
+    /** {@code Util.shuffledCopy(Direction.values(), random)}. */
     private static List<EnumFacing> shuffled(Random rand) {
         List<EnumFacing> list = new ArrayList<EnumFacing>(Arrays.asList(EnumFacing.values()));
         Collections.shuffle(list, rand);

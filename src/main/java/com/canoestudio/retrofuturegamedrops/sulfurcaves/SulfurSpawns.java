@@ -14,6 +14,11 @@ import java.util.List;
 import java.util.Map;
 import java.util.WeakHashMap;
 
+/**
+ * Inside the sulfur caves, the biome's spawns replace the column's (26.3: sulfur cubes, creepers, skeletons, slimes,
+ * cave spiders instead of spiders, zombies, endermen, witches, zombie villagers; bats as ambient), and each player is
+ * told whether they are inside (music and fog, {@link SulfurNet}).
+ */
 public final class SulfurSpawns {
 
     private final Map<EntityPlayerMP, Boolean> told = new WeakHashMap<EntityPlayerMP, Boolean>();
@@ -23,6 +28,8 @@ public final class SulfurSpawns {
         World world = event.getWorld();
         EnumCreatureType type = event.getType();
         if ((type != EnumCreatureType.MONSTER && type != EnumCreatureType.AMBIENT) || SulfurCavesContent.biome == null
+                // A world data packs make asks their own biome's lists.
+                || com.canoestudio.retrofuturecore.worldgen.pack.host.PackWorlds.makes(world)
                 || !world.isBlockLoaded(event.getPos()) || !SulfurCaves.at(world, event.getPos())) {
             return;
         }

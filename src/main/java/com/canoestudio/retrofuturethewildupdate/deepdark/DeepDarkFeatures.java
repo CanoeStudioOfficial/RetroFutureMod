@@ -3,6 +3,7 @@ package com.canoestudio.retrofuturethewildupdate.deepdark;
 import com.canoestudio.retrofuturecore.terrain.WorldHeights;
 import com.canoestudio.retrofuturecore.worldgen.FlatWorlds;
 import com.canoestudio.retrofuturethewildupdate.common.Owners;
+import com.canoestudio.retrofuturethewildupdate.deepdark.city.AncientCityStructure;
 import com.canoestudio.retrofuturethewildupdate.sculk.BlockSculkVein;
 import com.canoestudio.retrofuturethewildupdate.sculk.SculkContent;
 import com.canoestudio.retrofuturethewildupdate.sculk.gen.SculkPatch;
@@ -17,8 +18,10 @@ import net.minecraft.world.World;
 import net.minecraft.world.chunk.IChunkProvider;
 import net.minecraft.world.gen.IChunkGenerator;
 import net.minecraftforge.event.entity.living.LivingSpawnEvent;
+import net.minecraftforge.event.world.WorldEvent;
 import net.minecraftforge.fml.common.IWorldGenerator;
 import net.minecraftforge.fml.common.eventhandler.Event;
+import net.minecraftforge.fml.common.eventhandler.EventPriority;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 
 import java.util.ArrayList;
@@ -27,6 +30,26 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Random;
 
+/**
+ * The deep dark's two features of its own (1.19.2's {@code CavePlacements}, step {@code underground_decoration}), placed
+ * in each chunk from the populate step, a half chunk in as 1.12.2 decorates:
+ *
+ * <ul>
+ *   <li>{@code sculk_vein}: 204 to 250 tries, spread in the chunk, uniform from the bottom of the world to y 256, kept
+ *       where the deep dark is; each a {@code MultifaceGrowthFeature} of sculk vein, search range 20, on floors, walls
+ *       and ceilings of stone, andesite, diorite, granite, dripstone, calcite, tuff and deepslate, always spreading.</li>
+ *   <li>{@code sculk_patch_deep_dark}: 256 tries, spread in the chunk, uniform from the bottom to y 256, kept where
+ *       the deep dark is, each placed right there (no environment scan): stream S's {@link SculkPatch#DEEP_DARK},
+ *       which starts only in air or water beside a full block.</li>
+ * </ul>
+ * Heights are 1.19's, moved by {@link DeepDark#shift}. With Caves &amp; Cliffs' 1.18 terrain these run after its own
+ * decoration (it places no sculk) rather than at their place in 1.19's feature order. They run, with the city's sculk
+ * patches before them, once the chunks they can reach are loaded ({@link DeepDarkPending}), from a random of the
+ * chunk's own.
+ *
+ * <p>{@link Spawns}: nothing spawns naturally in the deep dark (1.19's empty {@code MobSpawnSettings}). Spawners and
+ * shriekers' wardens are not natural spawns.
+ */
 public final class DeepDarkFeatures implements IWorldGenerator {
 
     static final int SEARCH_RANGE = 20;
@@ -60,10 +83,12 @@ public final class DeepDarkFeatures implements IWorldGenerator {
         pending.runReady(world, chunkX, chunkZ, DeepDarkFeatures::decorate);
     }
 
+    /** @return whether the deep dark is under this column of a 1.12 map ({@link DeepDark#column}) */
     private static boolean column(World world, int x, int z) {
         return DeepDark.column(world, x, z, world.getBiomeProvider().getBiome(new BlockPos(x, 0, z), null));
     }
 
+    /** A populate area's deep dark decoration, its chunks all generated: the city's patches, then the features. */
     static void decorate(World world, int chunkX, int chunkZ, DeepDarkPending.Entry entry) {
         Random random = chunkRandom(world.getSeed(), chunkX, chunkZ);
         int x0 = (chunkX << 4) + 8;
@@ -84,6 +109,7 @@ public final class DeepDarkFeatures implements IWorldGenerator {
         }
     }
 
+    /** A random of the chunk's own (Forge's populate seeding, salted), the same whenever its decoration runs. */
     static Random chunkRandom(long worldSeed, int chunkX, int chunkZ) {
         Random r = new Random(worldSeed);
         long a = (r.nextLong() >> 2) + 1L;
@@ -165,6 +191,7 @@ public final class DeepDarkFeatures implements IWorldGenerator {
         return state.getMaterial() == Material.AIR || state.getBlock() == Blocks.WATER || state.getBlock() == Blocks.FLOWING_WATER;
     }
 
+    /** 1.19's {@code can_be_placed_on}: stone, andesite, diorite, granite, dripstone block, calcite, tuff, deepslate. */
     static boolean canBePlacedOn(IBlockState state) {
         Block b = state.getBlock();
         if (b == Blocks.STONE) {
@@ -189,6 +216,7 @@ public final class DeepDarkFeatures implements IWorldGenerator {
         return out;
     }
 
+    /** Runs the deep dark decoration left waiting once its chunks are loaded together ({@link DeepDarkPending#tick}). */
     public static final class Waiting {
         @SubscribeEvent
         public void worldTick(net.minecraftforge.fml.common.gameevent.TickEvent.WorldTickEvent event) {
@@ -201,20 +229,31 @@ public final class DeepDarkFeatures implements IWorldGenerator {
         }
     }
 
+    /**
+     * No natural spawns in the deep dark, nor in an ancient city's box ({@code spawn_overrides}, {@code full}). Our
+     * biome's own lists are empty, but other mods add their mobs to every biome's, or answer these events themselves,
+     * so both are last to decide.
+     */
     public static final class Spawns {
-        @SubscribeEvent
+        @SubscribeEvent(priority = EventPriority.LOWEST)
+        public void potentialSpawns(WorldEvent.PotentialSpawns event) {
+            if (!event.getWorld().isRemote && quiet(event.getWorld(), event.getPos())) {
+                event.setCanceled(true);
+            }
+        }
+
+        @SubscribeEvent(priority = EventPriority.LOWEST)
         public void checkSpawn(LivingSpawnEvent.CheckSpawn event) {
             if (event.isSpawner() || event.getWorld().isRemote) {
                 return;
             }
-            World world = event.getWorld();
-            // Caves & Cliffs' 1.18 terrain spawns from our biome there, whose lists are empty.
-            if (DeepDark.modern(world)) {
-                return;
-            }
-            if (DeepDark.at(world, new BlockPos(event.getX(), event.getY(), event.getZ()))) {
+            if (quiet(event.getWorld(), new BlockPos(event.getX(), event.getY(), event.getZ()))) {
                 event.setResult(Event.Result.DENY);
             }
+        }
+
+        private static boolean quiet(World world, BlockPos pos) {
+            return DeepDark.at(world, pos) || AncientCityStructure.insideCity(world, pos);
         }
     }
 }

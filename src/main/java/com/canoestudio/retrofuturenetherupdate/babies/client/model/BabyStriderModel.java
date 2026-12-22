@@ -10,6 +10,10 @@ import com.canoestudio.retrofuturecore.client.model.PartDefinition;
 import com.canoestudio.retrofuturecore.client.model.PartPose;
 import com.canoestudio.retrofuturenetherupdate.strider.EntityStrider;
 
+/**
+ * 26.3's {@code BabyStriderModel}: {@code StriderModel.setupAnim} with the baby's bob and its three bristles, which
+ * swing forward and back ({@code xRot}) where the adult's six swing sideways.
+ */
 public final class BabyStriderModel extends BabyModel<EntityStrider> {
 
     private static final float SPEED = 1.5F;
@@ -31,6 +35,7 @@ public final class BabyStriderModel extends BabyModel<EntityStrider> {
         bottomBristle = body.getChild("bristle0");
     }
 
+    /** 26.3's {@code BabyStriderModel.createBodyLayer}. */
     static LayerDefinition createBodyLayer() {
         MeshDefinition mesh = new MeshDefinition();
         PartDefinition root = mesh.getRoot();

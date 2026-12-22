@@ -6,6 +6,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Random;
 
+/** 1.21's {@code WeightedList}: values with integer weights, one drawn in proportion to its weight. */
 public final class Weighted<T> {
 
     private final List<T> values = new ArrayList<T>();

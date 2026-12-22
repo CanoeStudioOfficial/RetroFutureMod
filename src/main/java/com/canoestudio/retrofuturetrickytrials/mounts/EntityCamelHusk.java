@@ -28,18 +28,32 @@ import net.minecraftforge.fml.relauncher.ReflectionHelper;
 import javax.annotation.Nullable;
 import java.lang.reflect.Field;
 
+/**
+ * 1.21.11's camel husk ({@code CamelHusk}): an undead camel, on Trails &amp; Tales Backport's {@link EntityCamel}, which has
+ * the health, sitting, dash, two seats and brain. This class loads only while that mod is installed ({@link CamelHusks});
+ * nothing else in this mod may name it.
+ *
+ * <ul>
+ * <li>Never a baby and never bred; rabbit's feet heal it and tempt it.</li>
+ * <li>Despawns as a monster does until a player uses it; not leashed while a mob steers.</li>
+ * <li>Undead (it is in {@code #zombies}): Smite, instant effects turned round, no drowning. The sun does not burn it.</li>
+ * <li>A mob in the front seat steers it: no panic, no sitting down ({@link #steer}).</li>
+ * </ul>
+ */
 public class EntityCamelHusk extends EntityCamel implements SteeredMount {
 
     public static final ResourceLocation LOOT = Content.id("entities/camel_husk");
 
     private static final Field NAVIGATOR_SPEED = ReflectionHelper.findField(PathNavigate.class, "speed", "field_75511_d");
 
+    /** The front rider's path this one last followed, where that led, and the way there this camel found. */
     @Nullable
     private Path ridersPath;
     @Nullable
     private BlockPos goal;
     @Nullable
     private Path steered;
+    /** The rider's spear attack steers ({@link #steerTo}), at this speed; its own path is not followed then. */
     private boolean sent;
     private double sentSpeed;
 
@@ -47,6 +61,10 @@ public class EntityCamelHusk extends EntityCamel implements SteeredMount {
         super(world);
     }
 
+    /**
+     * A husk's follow range, not a camel's 16: 1.12.2 finds no path at all to a spot beyond it, and a husk heads for
+     * targets up to 35 blocks off. (1.21.11's pathfinder goes as far as it can.)
+     */
     @Override
     protected void applyEntityAttributes() {
         super.applyEntityAttributes();
@@ -60,6 +78,7 @@ public class EntityCamelHusk extends EntityCamel implements SteeredMount {
         return !getPassengers().isEmpty() && getPassengers().get(0) instanceof EntityLiving;
     }
 
+    /** 1.21.11's {@code Mob.getControllingPassenger}: a mob in front steers, saddle or not. */
     @Nullable
     @Override
     public Entity getControllingPassenger() {
@@ -78,6 +97,15 @@ public class EntityCamelHusk extends EntityCamel implements SteeredMount {
         super.onLivingUpdate();
     }
 
+    /**
+     * Goes where the front rider is going, at the rider's pace.
+     *
+     * <p>In 1.21.11 a mob that steers uses its vehicle's navigation and move control as its own. 1.12.2 instead has every
+     * riding mob copy its path (at a fixed 1.5 x speed) and its move order to its mount at the end of its tick, so the
+     * parched in the back seat would undo the husk's. This runs before the camel's own navigation, after all of that: it
+     * drops the copied move order, and paths the camel itself to the end of the front rider's path, since the rider's
+     * path is for something its own width.
+     */
     private void steer(EntityLiving rider) {
         PathNavigate navigator = getNavigator();
         getMoveHelper().read(rider.getMoveHelper());
@@ -129,6 +157,7 @@ public class EntityCamelHusk extends EntityCamel implements SteeredMount {
         }
     }
 
+    /** As the ground navigator's own {@code canNavigate}. */
     private boolean canPath() {
         return this.onGround || isInWater() || isInLava();
     }
@@ -166,6 +195,10 @@ public class EntityCamelHusk extends EntityCamel implements SteeredMount {
         }
     }
 
+    /**
+     * The camel is as near as it gets, so the rider's path is done too (in 1.21.11 they are one path). On its own the
+     * rider, up to a block and a half from where the camel stops, would wait to reach a spot it never will.
+     */
     private void arrived(Path theirs) {
         theirs.setCurrentPathIndex(theirs.getCurrentPathLength());
         getNavigator().clearPath();
@@ -193,6 +226,7 @@ public class EntityCamelHusk extends EntityCamel implements SteeredMount {
         return true;
     }
 
+    /** 1.21.11's {@code interact}: whatever a player does to it, it stays. */
     @Override
     public boolean processInteract(EntityPlayer player, EnumHand hand) {
         enablePersistence();
@@ -205,6 +239,7 @@ public class EntityCamelHusk extends EntityCamel implements SteeredMount {
         super.setLeashHolder(holder, sendPacket);
     }
 
+    /** Not while a mob steers. 1.12.2's horses refuse every undead one; 1.21.11's do not. */
     @Override
     public boolean canBeLeashedTo(EntityPlayer player) {
         return !getLeashed() && !isMobControlled();
@@ -215,6 +250,7 @@ public class EntityCamelHusk extends EntityCamel implements SteeredMount {
         return EnumCreatureAttribute.UNDEAD;
     }
 
+    /** {@code #undead} is in 1.21.11's {@code #can_breathe_under_water}. */
     @Override
     public boolean canBreatheUnderwater() {
         return true;
@@ -222,6 +258,7 @@ public class EntityCamelHusk extends EntityCamel implements SteeredMount {
 
     // ------------------------------------------------------------------ food; no breeding, no babies
 
+    /** {@code #camel_husk_food}: a rabbit's foot. */
     @Override
     public boolean isBreedingItem(ItemStack stack) {
         return !stack.isEmpty() && stack.getItem() == Items.RABBIT_FOOT;

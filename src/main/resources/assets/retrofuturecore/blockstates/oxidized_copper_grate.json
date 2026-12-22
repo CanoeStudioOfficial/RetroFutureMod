@@ -2,9 +2,6 @@
  "variants": {
   "normal": {
    "model": "retrofuturecore:modern/oxidized_copper_grate"
-  },
-  "inventory": {
-   "model": "retrofuturecore:modern/oxidized_copper_grate"
   }
  }
 }

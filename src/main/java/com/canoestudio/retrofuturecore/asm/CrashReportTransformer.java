@@ -9,6 +9,13 @@ import org.objectweb.asm.tree.ClassNode;
 import org.objectweb.asm.tree.MethodNode;
 import org.objectweb.asm.tree.VarInsnNode;
 
+/**
+ * Patch P93 (docs/PATCHES.md): {@code CrashReport(String, Throwable)} hands its cause to {@code util/CrashCheck}
+ * right after {@code super()}, before it builds its system details, where FML calls the crash callables. FML's
+ * {@code ICrashCallable} is not given the crash, so without this Core's crash report section could not say which mod
+ * the crash comes from. {@code saveToFile} first calls {@code CrashCheck.saved(this)}: only a real crash is saved
+ * (Forge builds throwaway reports at startup), so that is when a dedicated server logs the section's lines.
+ */
 public final class CrashReportTransformer implements IClassTransformer {
 
     static final String PATCH = "P93";

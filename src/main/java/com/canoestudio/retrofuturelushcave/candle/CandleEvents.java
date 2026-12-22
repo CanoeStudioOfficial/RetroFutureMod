@@ -26,6 +26,17 @@ import net.minecraftforge.event.entity.player.PlayerInteractEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 
+/**
+ * What other things do to candles (current Java):
+ * <ul>
+ *   <li>flint and steel and fire charges light a candle or candle cake instead of starting a fire next to it
+ *       (one durability, or the charge);</li>
+ *   <li>a candle used on an uneaten cake puts it on the cake;</li>
+ *   <li>a burning projectile lights the candle it hits;</li>
+ *   <li>a splash water bottle puts out the candles where it lands.</li>
+ * </ul>
+ * The clicks are cancelled on both sides, so vanilla's own handling (fire, eating the cake) never runs.
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureLushCave.MOD_ID)
 public final class CandleEvents {
 

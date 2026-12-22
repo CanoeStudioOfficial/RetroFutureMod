@@ -24,6 +24,16 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 import javax.annotation.Nullable;
 import java.util.Random;
 
+/**
+ * The bamboo shoot: what planting a piece of bamboo on soil makes, and the bottom block of every
+ * stalk until something grows above it.
+ *
+ * <p>A third of random ticks it sends up the first block of stalk, already wearing small leaves,
+ * given air above and light 9 or more. Bone meal does the same at once. As soon as there is stalk
+ * above it, it becomes stalk itself - a thin, bare block - so the shoot is only ever seen alone.
+ *
+ * <p>No collision, a 8x12x8 outline nudged off-center like the stalk, and the same sword rule.
+ */
 public class BlockBambooSapling extends Block implements IGrowable {
 
     private static final AxisAlignedBB SHAPE = new AxisAlignedBB(4 / 16D, 0, 4 / 16D, 12 / 16D, 12 / 16D, 12 / 16D);

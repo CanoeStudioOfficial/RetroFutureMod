@@ -20,10 +20,34 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 
+/**
+ * 1.20's two new damage types (23w06a moved damage to data; {@code generic_kill} and {@code outside_border} are
+ * 1.20's), as death messages: {@code /kill} kills with {@code genericKill} ("%1$s was killed")
+ * instead of {@code outOfWorld} ("fell out of the world"), and the world border hurts with {@code outsideBorder}
+ * ("%1$s left the confines of this world") instead of {@code inWall} ("suffocated in a wall").
+ *
+ * <p>The damage itself is left alone. 1.12.2 tests {@code source == DamageSource.OUT_OF_WORLD} by identity wherever
+ * 1.20.6 tests the {@code bypasses_invulnerability} and {@code bypasses_resistance} tags that {@code generic_kill}
+ * is in (the Invulnerable flag, a player's respawn invulnerability, a spawning wither, Resistance), and other mods test
+ * it to let {@code /kill} through their own immunities; a new source would fail all of those. So {@code /kill} still
+ * hurts with {@code OUT_OF_WORLD} and the border with {@code IN_WALL}, and only the combat tracker's record of that hit,
+ * which every death message is made from, gets the new source. That record is made inside the same
+ * {@code attackEntityFrom} call, after {@link LivingAttackEvent}: the event arms the entity's combat list, the list's
+ * next entry of the expected source (in the same tick) takes the new one. The record also decides 1.12.2's "fell"
+ * messages: an {@code OUT_OF_WORLD} entry counts as the longest fall, which 1.20.6 keeps for {@code out_of_world}
+ * only ({@code always_most_significant_fall}), so a {@code /kill} after a fall is "was killed" in both.
+ *
+ * <p>Recognized as vanilla's own calls: {@code /kill} is {@code EntityLivingBase.onKillCommand}'s
+ * {@code OUT_OF_WORLD} with {@code Float.MAX_VALUE} (void damage is 4); the border is
+ * {@code EntityLivingBase.onEntityUpdate}'s {@code IN_WALL} hit of a player that is not inside an opaque block, is
+ * outside the border, and gets exactly the border's damage for its distance ({@code max(1, floor(-d * perBlock))}).
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureTrailsAndTales.MOD_ID)
 public final class DeathMessages {
 
+    /** 1.20's {@code generic_kill}, with {@code OUT_OF_WORLD}'s properties. */
     public static final DamageSource GENERIC_KILL = new DamageSource("genericKill").setDamageBypassesArmor().setDamageAllowedInCreativeMode();
+    /** 1.20's {@code outside_border}, with {@code IN_WALL}'s properties. */
     public static final DamageSource OUTSIDE_BORDER = new DamageSource("outsideBorder").setDamageBypassesArmor();
 
     private static Field entriesField;
@@ -33,6 +57,7 @@ public final class DeathMessages {
     private DeathMessages() {
     }
 
+    /** @return true while the change is on */
     public static boolean enabled() {
         return ModConfig.misc.enabled && ModConfig.misc.deathMessages;
     }
@@ -49,6 +74,7 @@ public final class DeathMessages {
         }
     }
 
+    /** @return the 1.20 source this vanilla hit is recorded with, or null when it is not one of the two */
     public static DamageSource replacement(EntityLivingBase entity, DamageSource source, float amount) {
         if (source == DamageSource.OUT_OF_WORLD && amount == Float.MAX_VALUE) {
             return GENERIC_KILL;
@@ -59,6 +85,7 @@ public final class DeathMessages {
         return null;
     }
 
+    /** @return 1.12.2's border damage for this entity this tick (as {@code onEntityUpdate}), or -1 when it takes none */
     static float borderDamage(EntityLivingBase entity) {
         WorldBorder border = entity.world.getWorldBorder();
         if (entity.isEntityInsideOpaqueBlock() || border.contains(entity.getEntityBoundingBox())) {
@@ -98,6 +125,7 @@ public final class DeathMessages {
         }
     }
 
+    /** A combat tracker's entry list that records the next armed hit with its 1.20 source. */
     static final class Entries extends ArrayList<CombatEntry> {
         private static final long serialVersionUID = 1L;
 

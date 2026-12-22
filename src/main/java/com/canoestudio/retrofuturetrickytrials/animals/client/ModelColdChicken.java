@@ -2,6 +2,10 @@ package com.canoestudio.retrofuturetrickytrials.animals.client;
 
 import net.minecraft.client.model.ModelChicken;
 
+/**
+ * 1.21.5's {@code ColdChickenModel}: 1.12.2's chicken (the same parts and texture layout as 1.21.5's
+ * {@code ChickenModel}, 64x32) with its two extra boxes, a fluffed crest on the head and a tail on the body.
+ */
 public final class ModelColdChicken extends ModelChicken {
 
     public ModelColdChicken() {

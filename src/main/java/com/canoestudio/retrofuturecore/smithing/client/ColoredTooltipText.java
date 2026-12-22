@@ -13,9 +13,16 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * Tooltip lines in any color, as 1.20's text styles allow (trim materials are {@code #B4684D} copper,
+ * {@code #416E97} lapis...). 1.12.2's font draws only the sixteen chat colors, so a line is added as a placeholder of
+ * spaces as wide as the text, led by an invisible marker of color codes, and the text is drawn over it in its own
+ * color once the tooltip is drawn ({@code RenderTooltipEvent.PostText}).
+ */
 @SideOnly(Side.CLIENT)
 public final class ColoredTooltipText {
 
+    /** Zero-width color codes no one writes on purpose; the entry's number follows as more of them. */
     private static final String MARK = "§0§1§0§1";
     private static final String END = "§r";
 
@@ -28,6 +35,7 @@ public final class ColoredTooltipText {
     private ColoredTooltipText() {
     }
 
+    /** @return a tooltip line that shows as {@code text} drawn in {@code rgb} (0xRRGGBB) */
     public static synchronized String line(String text, int rgb) {
         if (!registered) {
             registered = true;

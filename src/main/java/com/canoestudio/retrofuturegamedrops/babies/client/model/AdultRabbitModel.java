@@ -6,6 +6,7 @@ import com.canoestudio.retrofuturecore.client.model.MeshDefinition;
 import com.canoestudio.retrofuturecore.client.model.PartDefinition;
 import com.canoestudio.retrofuturecore.client.model.PartPose;
 
+/** 26.3's {@code AdultRabbitModel} (26.1's adult rabbit): {@link RabbitModel} with the adult's mesh and animations. */
 public final class AdultRabbitModel extends RabbitModel {
 
     public AdultRabbitModel() {

@@ -22,6 +22,13 @@ import net.minecraft.world.World;
 import javax.annotation.Nullable;
 import java.util.Random;
 
+/**
+ * 1.21.5's test block ({@code TestBlock}), as {@code retrofuturecore:test_block}: an operator block with a {@code mode}
+ * (start, log, fail, accept) that a block-based test reads. A start block gives a redstone signal of 15 once its test
+ * starts; a log, fail or accept block is triggered when it becomes powered (log writes its message to the server
+ * log). Unbreakable, drops nothing, and opens its screen only for an operator in creative mode. Structure files'
+ * {@code minecraft:test_block} is this block ({@code CoreBlocks}). Since Core 1.8.0.
+ */
 public class BlockTestBlock extends Block {
 
     public static final PropertyEnum<TestBlockMode> MODE = PropertyEnum.create("mode", TestBlockMode.class);
@@ -48,6 +55,7 @@ public class BlockTestBlock extends Block {
         return state.getValue(MODE).ordinal();
     }
 
+    /** 1.21.5's {@code getStateForPlacement}: the item's mode (its damage here, its block state component there). */
     @Override
     public IBlockState getStateForPlacement(World world, BlockPos pos, EnumFacing facing, float hitX, float hitY, float hitZ, int meta,
                                             EntityLivingBase placer, EnumHand hand) {
@@ -78,6 +86,7 @@ public class BlockTestBlock extends Block {
         return true;
     }
 
+    /** 1.21.5's {@code tick}: a scheduled tick resets the block. */
     @Override
     public void updateTick(World world, BlockPos pos, IBlockState state, Random rand) {
         TileEntityTestBlock te = serverTile(world, pos);
@@ -86,6 +95,10 @@ public class BlockTestBlock extends Block {
         }
     }
 
+    /**
+     * 1.21.5's {@code neighborChanged}: a log, fail or accept block that becomes powered is triggered once; it is
+     * triggered again only after losing power.
+     */
     @Override
     public void neighborChanged(IBlockState state, World world, BlockPos pos, Block block, BlockPos fromPos) {
         TileEntityTestBlock te = serverTile(world, pos);
@@ -111,6 +124,7 @@ public class BlockTestBlock extends Block {
         return te instanceof TileEntityTestBlock ? (TileEntityTestBlock) te : null;
     }
 
+    /** 1.21.5's {@code getSignal}: 15 from a powered start block, else 0. */
     @Override
     public int getWeakPower(IBlockState state, IBlockAccess world, BlockPos pos, EnumFacing side) {
         if (state.getValue(MODE) != TestBlockMode.START) {
@@ -120,11 +134,16 @@ public class BlockTestBlock extends Block {
         return te instanceof TileEntityTestBlock && ((TileEntityTestBlock) te).isPowered() ? 15 : 0;
     }
 
+    /**
+     * Today's {@code Level.getSignal} reads the block's own signal even from a full block; 1.12.2 would read only the
+     * power reaching it, so a start block's own signal is read here.
+     */
     @Override
     public boolean shouldCheckWeakPower(IBlockState state, IBlockAccess world, BlockPos pos, EnumFacing side) {
         return state.getValue(MODE) != TestBlockMode.START && super.shouldCheckWeakPower(state, world, pos, side);
     }
 
+    /** 1.21.5's {@code getCloneItemStack}: the item of this mode. */
     @Override
     public ItemStack getPickBlock(IBlockState state, RayTraceResult target, World world, BlockPos pos, EntityPlayer player) {
         return new ItemStack(Item.getItemFromBlock(this), 1, state.getValue(MODE).ordinal());

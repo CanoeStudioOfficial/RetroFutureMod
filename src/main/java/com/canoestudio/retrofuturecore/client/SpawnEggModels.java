@@ -45,27 +45,42 @@ import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
+/**
+ * 1.21.5's spawn eggs: every egg its own texture ({@code item/<mob>_spawn_egg}) where 1.12.2 tints one egg in the mob's
+ * two colors. From 1.21.5 ({@link #VERSION}, the textures part of the look), the modern pack's 1.21.5 layer serves the
+ * textures (26.3's, from {@code tools/textures/eggs.py}) and {@code minecraft:spawn_egg}'s model picks the egg's own,
+ * untinted, by the mob in the stack: a 1.12.2 mob by its name today, a family backport's mob by the vanilla egg its
+ * creative placement names ({@link CreativePlacement#modernEggId}). Any other mob's egg, and every egg before 1.21.5 or
+ * with the textures switch off, keeps 1.12.2's tinted model. No mesh definition changes: the egg's own model is
+ * wrapped, so another mod's override of it still decides first.
+ */
 @SideOnly(Side.CLIENT)
 public final class SpawnEggModels {
 
+    /** The version that gave each egg its own texture. */
     public static final String VERSION = "1.21.5";
 
     static final ModelResourceLocation EGG = new ModelResourceLocation("minecraft:spawn_egg", "inventory");
 
+    /** The mobs whose egg has a texture in this stitch, to that texture's sprite name. */
     private static Map<ResourceLocation, ResourceLocation> sprites = Collections.emptyMap();
+    /** The same mobs to their baked egg models, built after the stitch. */
     private static Map<ResourceLocation, IBakedModel> models = Collections.emptyMap();
 
     private SpawnEggModels() {
     }
 
+    /** From Core's client pre-init. */
     public static void init() {
         MinecraftForge.EVENT_BUS.register(new SpawnEggModels());
     }
 
+    /** @return whether eggs draw from their own textures now */
     public static boolean active() {
         return Presentation.isAtLeast(LookArea.TEXTURES, VERSION);
     }
 
+    /** @return the sprite of a mob's own egg ({@code minecraft:item/fox_spawn_egg}), or null when it has none */
     @Nullable
     public static ResourceLocation spriteFor(ResourceLocation entity) {
         String id = CreativePlacement.modernEggId(entity);
@@ -76,6 +91,7 @@ public final class SpawnEggModels {
         return new ResourceLocation(egg.getNamespace(), "item/" + egg.getPath());
     }
 
+    /** @return the model a stack of {@code minecraft:spawn_egg} draws with now: its mob's own, or null for the tinted one */
     @Nullable
     public static IBakedModel modelFor(ItemStack stack) {
         if (stack.getItem() != Items.SPAWN_EGG || models.isEmpty() || !active()) {
@@ -85,6 +101,7 @@ public final class SpawnEggModels {
         return entity == null ? null : models.get(entity);
     }
 
+    /** For the self-tests: the mobs whose egg has its own model now. */
     public static Map<ResourceLocation, ResourceLocation> textured() {
         return Collections.unmodifiableMap(sprites);
     }
@@ -150,6 +167,7 @@ public final class SpawnEggModels {
                 active() ? VERSION + " look" : "before " + VERSION + ": all tinted");
     }
 
+    /** {@code minecraft:spawn_egg}'s own model, with an override list that picks the mob's egg first. */
     static final class Wrapped implements IBakedModel {
 
         final IBakedModel base;
@@ -210,6 +228,7 @@ public final class SpawnEggModels {
         }
     }
 
+    /** One mob's egg: 1.21.5's {@code item/generated} of its texture, held as the spawn egg is held. */
     static final class Egg implements IBakedModel {
 
         private final IBakedModel base;
@@ -222,6 +241,7 @@ public final class SpawnEggModels {
             this.quads = ImmutableList.copyOf(quads);
         }
 
+        /** For the self-tests: the texture it draws. */
         public TextureAtlasSprite sprite() {
             return this.sprite;
         }

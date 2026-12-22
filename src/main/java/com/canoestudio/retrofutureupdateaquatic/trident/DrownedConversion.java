@@ -22,18 +22,34 @@ import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 
+/**
+ * Zombies turn into drowned, and husks into zombies, after 30 seconds with their eyes under water, as
+ * 1.13. The conversion then takes 15 seconds, during which the mob shakes, and goes on even if it leaves
+ * the water.
+ *
+ * <p>1.12.2's zombie has no such clock, so it is kept in the mob's own persistent data (it survives saving
+ * and reloading) and advanced at the start of the mob's tick. While the clock runs the mob does not run
+ * out of air, so it never drowns before it converts. Only plain zombies and husks convert: not zombie
+ * villagers, zombie pigmen, drowned or other mods' zombie kinds.
+ *
+ * <p>The new mob is made as current Java's conversion makes it: same position, baby state, name,
+ * equipment with its drop chances, persistence, invulnerability, silence, AI switch and loot pickup, with
+ * new random attribute bonuses and full health.
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureUpdateAquatic.MOD_ID)
 public final class DrownedConversion {
 
     public static final String IN_WATER_TIME = RetroFutureUpdateAquatic.MOD_ID + ":InWaterTime";
     public static final String CONVERSION_TIME = RetroFutureUpdateAquatic.MOD_ID + ":DrownedConversionTime";
 
+    /** 1.14.4: 600 ticks under water start it, 300 more finish it. */
     public static final int UNDERWATER_TICKS = 600;
     public static final int CONVERSION_TICKS = 300;
 
     private DrownedConversion() {
     }
 
+    /** @return true for the mobs that convert: plain zombies and husks */
     public static boolean converts(Entity entity) {
         return entity.getClass() == EntityZombie.class || entity.getClass() == EntityHusk.class;
     }
@@ -54,6 +70,11 @@ public final class DrownedConversion {
         }
     }
 
+    /**
+     * One tick of the clock (1.14.4's {@code ZombieEntity.tick} part).
+     *
+     * @return true if the mob converted this tick and is now dead
+     */
     public static boolean tick(EntityZombie zombie) {
         if (!zombie.isEntityAlive()) {
             return false;
@@ -83,6 +104,7 @@ public final class DrownedConversion {
         return false;
     }
 
+    /** Replaces the mob with its converted form: a drowned for a zombie, a zombie for a husk. */
     public static EntityZombie convert(EntityZombie from) {
         World world = from.world;
         boolean husk = from instanceof EntityHusk;
@@ -96,6 +118,7 @@ public final class DrownedConversion {
         return to;
     }
 
+    /** Current Java's {@code Mob.convertTo} with equipment, plus the zombie's new attribute bonuses. */
     static void copyInto(EntityZombie from, EntityZombie to) {
         to.copyLocationAndAnglesFrom(from);
         to.setChild(from.isChild());
@@ -140,6 +163,7 @@ public final class DrownedConversion {
         NetworkHandler.channel.sendToAllTracking(new PacketDrowning(entity.getEntityId(), converting), entity);
     }
 
+    /** A player who starts seeing a converting mob is told it is shaking. */
     @SubscribeEvent
     public static void onStartTracking(PlayerEvent.StartTracking event) {
         Entity target = event.getTarget();

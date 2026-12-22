@@ -18,8 +18,25 @@ import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 
 import java.util.List;
 
+/**
+ * What cats do to other things: creepers and phantoms keep away from them, and a cat sitting on a
+ * chest stops it being opened.
+ *
+ * <h2>Creepers</h2>
+ * 1.12.2's creeper already runs from ocelots (six blocks, at 1.0 and 1.2 speed); this adds the same goal
+ * for cats, to every creeper and every subclass of one, as it joins the world.
+ *
+ * <h2>Phantoms</h2>
+ * 1.12.2 has no phantom, so this is for whichever mod brings one: any living thing registered as
+ * {@code phantom}. 1.14's phantom checks for cats within 16 blocks each time it would carry on a swoop,
+ * and if it finds any, gives the swoop up while each cat hisses at it. Other mods' phantoms have their
+ * own AI, so this does the part that works for any of them: twice a second, a phantom with a cat
+ * within 16 blocks loses its target and is nudged upward, and the cats hiss - once per broken-off
+ * attack, not every half second. The attack can resume once it is clear of the cats.
+ */
 public final class CatFear {
 
+    /** 1.14's check distance. */
     private static final double PHANTOM_RANGE = 16.0D;
 
     @SubscribeEvent
@@ -36,6 +53,7 @@ public final class CatFear {
         creeper.tasks.addTask(3, new AvoidCats(creeper));
     }
 
+    /** The creeper's ocelot goal, pointed at cats; a class of its own so it is added only once. */
     static final class AvoidCats extends EntityAIAvoidEntity<EntityCat> {
         AvoidCats(EntityCreeper creeper) {
             super(creeper, EntityCat.class, 6.0F, 1.0D, 1.2D);
@@ -69,6 +87,10 @@ public final class CatFear {
         return id != null && "phantom".equals(id.getPath());
     }
 
+    /**
+     * 1.14's {@code ChestBlock.isCatSittingOnChest}: a sitting cat on top keeps the lid shut. Checked
+     * for both halves of a double chest, as 1.14 does.
+     */
     @SubscribeEvent
     public void onChestOpen(PlayerInteractEvent.RightClickBlock event) {
         // A sneaking player is not opening the chest (they are placing on it), as in vanilla.

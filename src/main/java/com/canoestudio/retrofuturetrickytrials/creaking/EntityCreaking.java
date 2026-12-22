@@ -56,6 +56,28 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 import javax.annotation.Nullable;
 import java.util.List;
 
+/**
+ * The creaking: 1.21.11's {@code Creaking}.
+ *
+ * <ul>
+ *   <li>1 health, speed 0.4, 3 attack damage, follow range 32, step height 1.0625, 0.9 x 2.7 with eyes at 2.3, no
+ *       experience.</li>
+ *   <li>Freezes ({@code CAN_MOVE} false) while a player who can be attacked looks at it ({@link #checkCanMove}):
+ *       its movement, looking, jumping, body turning, pushing and knockback all stop. A frozen look within 12
+ *       blocks wakes it ({@code activate}): it targets that player, its eyes glow, and it stops making its
+ *       ambient sound. With no attackable player in range it goes back to sleep.</li>
+ *   <li>A heart's creaking ({@code home_pos}) cannot be hurt: anything that would hurt it (a living or projectile
+ *       attacker, or a player behind the damage) plays the invulnerable animation for 8 ticks and the sway sound,
+ *       and when a player was behind it, the heart sends its trails and spreads resin
+ *       ({@link CreakingHeartHook#creakingHurt}). It is fire immune, never uses portals, and dies the moment its
+ *       heart stops naming it. Only the void and {@code /kill} hurt it.</li>
+ *   <li>The heart broken, it twitches for 45 ticks with flickering eyes, then crumbles ({@link #tearDown}).</li>
+ *   <li>A spawn-egg creaking has no heart and dies to one hit.</li>
+ * </ul>
+ *
+ * The AI is 1.21.11's brain ({@link CreakingBrain}), ticked from {@link #updateAITasks()}; the creaking has no
+ * goals in {@code tasks}.
+ */
 public class EntityCreaking extends EntityMob {
 
     private static final DataParameter<Boolean> CAN_MOVE = EntityDataManager.createKey(EntityCreaking.class, DataSerializers.BOOLEAN);
@@ -78,6 +100,7 @@ public class EntityCreaking extends EntityMob {
     public static final int INVULNERABILITY_ANIMATION_DURATION = 8;
     public static final int TWITCH_DEATH_DURATION = 45;
     static final int MAX_PLAYER_STUCK_COUNTER = 4;
+    /** Entity events: vanilla's 66 (the invulnerable flash) and 4 (an attack); 20 is 1.12.2's poof. */
     static final byte EVENT_INVULNERABLE = 66;
     static final byte EVENT_ATTACK = 4;
 
@@ -87,6 +110,7 @@ public class EntityCreaking extends EntityMob {
     private int nextFlickerTime;
     private int playerStuckCounter;
 
+    /** Client animation states (1.21's {@code AnimationState}: the tick each started, or MIN_VALUE). */
     public int attackAnimationStart = Integer.MIN_VALUE;
     public int invulnerabilityAnimationStart = Integer.MIN_VALUE;
     public int deathAnimationStart = Integer.MIN_VALUE;
@@ -127,6 +151,7 @@ public class EntityCreaking extends EntityMob {
         return 2.3F;
     }
 
+    /** {@code setTransient}: bound to a heart, with its path costs. */
     public void setTransient(BlockPos home) {
         setHomePos(home);
         setPathPriority(PathNodeType.DAMAGE_OTHER, 8.0F);
@@ -186,6 +211,7 @@ public class EntityCreaking extends EntityMob {
         return true;
     }
 
+    /** {@code blameSourceForDamage}: the last attacker and the player behind the damage, as a real hurt would set them. */
     @Nullable
     EntityPlayer blameSourceForDamage(DamageSource source) {
         Entity attacker = source.getTrueSource();
@@ -225,6 +251,7 @@ public class EntityCreaking extends EntityMob {
         }
     }
 
+    /** {@code fireImmune}: a heart's creaking (1.12.2's flag is a final getter over a field, set here on both sides). */
     @Override
     public void notifyDataManagerChange(DataParameter<?> key) {
         super.notifyDataManagerChange(key);
@@ -257,6 +284,7 @@ public class EntityCreaking extends EntityMob {
         this.brain.updateActivity();
     }
 
+    /** {@code aiStep}'s own part, before 1.12.2's living update. */
     @Override
     public void onLivingUpdate() {
         if (this.invulnerabilityAnimationRemainingTicks > 0) {
@@ -320,6 +348,7 @@ public class EntityCreaking extends EntityMob {
         }
     }
 
+    /** {@code updateWalkAnimation}: the walk runs faster than 1.12.2's (up to 3, from 25 times the distance). */
     @Override
     public void travel(float strafe, float vertical, float forward) {
         super.travel(strafe, vertical, forward);
@@ -346,6 +375,7 @@ public class EntityCreaking extends EntityMob {
         return start == Integer.MIN_VALUE ? this.ticksExisted : start;
     }
 
+    /** {@code tearDown}: crumbles into pale oak wood and an awake heart, with the death sound, and is gone. */
     public void tearDown() {
         if (this.world instanceof WorldServer) {
             AxisAlignedBB bb = getEntityBoundingBox();
@@ -374,6 +404,7 @@ public class EntityCreaking extends EntityMob {
         return crumbleWood();
     }
 
+    /** {@code creakingDeathEffects}: dies to the damage (kill credit, drops) with the twitch sound. */
     public void creakingDeathEffects(DamageSource source) {
         blameSourceForDamage(source);
         onDeath(source);
@@ -394,6 +425,7 @@ public class EntityCreaking extends EntityMob {
         }
     }
 
+    /** {@code playerIsStuckInYou}: a player's eyes inside the creaking for more than 4 heart updates. */
     public boolean playerIsStuckInYou() {
         List<EntityPlayer> players = this.brain.nearestPlayers;
         if (players.isEmpty()) {
@@ -414,6 +446,7 @@ public class EntityCreaking extends EntityMob {
     // ---------------------------------------------------------------------------------------------
     // Freezing
 
+    /** {@code checkCanMove}. */
     public boolean checkCanMove() {
         List<EntityPlayer> players = this.brain.nearestPlayers;
         boolean active = isActive();
@@ -444,11 +477,13 @@ public class EntityCreaking extends EntityMob {
         return true;
     }
 
+    /** {@code #gaze_disguise_equipment}: a carved pumpkin on the head. */
     static boolean wearsDisguise(EntityPlayer p) {
         ItemStack head = p.getItemStackFromSlot(EntityEquipmentSlot.HEAD);
         return !head.isEmpty() && head.getItem() == Item.getItemFromBlock(Blocks.PUMPKIN);
     }
 
+    /** {@code isLookingAtMe(player, 0.5, false, true, eyes, feet + 0.5, between)}. */
     public boolean isLookingAtMe(EntityPlayer p) {
         Vec3d look = p.getLook(1.0F).normalize();
         double eyeY = this.posY + getEyeHeight();
@@ -463,6 +498,10 @@ public class EntityCreaking extends EntityMob {
         return false;
     }
 
+    /**
+     * {@code hasLineOfSight} with {@code ClipContext.Block.VISUAL}: 128 blocks at most, and glass, stained glass,
+     * panes and iron bars (whose visual shape is empty) let the look through.
+     */
     static boolean seesThrough(World world, Vec3d from, Vec3d to) {
         if (from.distanceTo(to) > 128.0D) {
             return false;
@@ -488,6 +527,7 @@ public class EntityCreaking extends EntityMob {
         return false;
     }
 
+    /** Where a ray from {@code start} going {@code dir} leaves the unit cube at {@code pos}. */
     @Nullable
     private static Vec3d exit(BlockPos pos, Vec3d start, Vec3d dir) {
         double t = Double.MAX_VALUE;
@@ -561,6 +601,7 @@ public class EntityCreaking extends EntityMob {
         return this.eyesGlowing;
     }
 
+    /** {@code checkEyeBlink}: the twitching creaking's eyes flicker, slower as it dies. */
     private void checkEyeBlink() {
         if (this.deathTime > this.nextFlickerTime) {
             int lo = this.eyesGlowing ? 2 : this.deathTime / 4;
@@ -709,6 +750,7 @@ public class EntityCreaking extends EntityMob {
         }
     }
 
+    /** {@code CreakingPathNavigation}: stops while frozen; its paths stay within 32 blocks of home. */
     static final class Navigation extends PathNavigateGround {
         Navigation(EntityCreaking c, World world) {
             super(c, world);
@@ -729,6 +771,7 @@ public class EntityCreaking extends EntityMob {
         }
     }
 
+    /** {@code HomeNodeEvaluator}: a node farther than 32 blocks from home, and no nearer than the creaking, is blocked. */
     public static final class HomeNodeProcessor extends WalkNodeProcessor {
         static final double MAX_DISTANCE_TO_HOME_SQ = 1024.0D;
 
@@ -746,6 +789,10 @@ public class EntityCreaking extends EntityMob {
         }
     }
 
+    /**
+     * 1.21.11's {@code #cannot_be_pushed_onto_boats}: a boat bumping into the creaking does not pick it up. 1.12.2's boat
+     * seats any small enough mob but a water mob or a player.
+     */
     @Override
     protected boolean canBeRidden(Entity vehicle) {
         return !(vehicle instanceof net.minecraft.entity.item.EntityBoat) && super.canBeRidden(vehicle);

@@ -12,6 +12,11 @@ import org.objectweb.asm.tree.VarInsnNode;
 
 import static com.canoestudio.retrofuturelushcave.height.asm.Asm.*;
 
+/**
+ * The base of the map mods' patches ({@link XaeroPatches}, {@link JourneyMapPatches}, {@link VoxelMapPatches}): their
+ * maps stop at y 0 and y 255 because the mods' own code does. Every site calls {@code compat.MapHooks},
+ * {@code client.MapClientHooks} or {@link Asm#HEIGHTS}, which answer the mod's own value in a world of 0-255.
+ */
 abstract class MapPatch extends ModCompatPatches.ModPatch {
 
     static final String MAP_HOOKS = "com/canoestudio/retrofuturelushcave/height/compat/MapHooks";
@@ -40,6 +45,7 @@ abstract class MapPatch extends ModCompatPatches.ModPatch {
         return new VarInsnNode(Opcodes.ILOAD, var);
     }
 
+    /** {@code Heights.<name>(local)}, a {@code (World)I}. */
     static InsnList worldInt(int worldVar, String name) {
         return Asm.worldInt(list(load(worldVar)), name);
     }
@@ -56,6 +62,7 @@ abstract class MapPatch extends ModCompatPatches.ModPatch {
         return op(opcode);
     }
 
+    /** The only method of a name, or null (recorded as a miss) when there is none or more than one. */
     final MethodNode only(ClassNode node, String name) {
         MethodNode found = null;
         int count = 0;
@@ -68,6 +75,7 @@ abstract class MapPatch extends ModCompatPatches.ModPatch {
         return site(name, count == 1) ? found : null;
     }
 
+    /** The local of the method's first parameter of a type, or -1 (recorded as a miss). */
     final int param(MethodNode m, String desc) {
         int slot = (m.access & Opcodes.ACC_STATIC) == 0 ? 1 : 0;
         for (Type t : Type.getArgumentTypes(m.desc)) {
@@ -80,6 +88,10 @@ abstract class MapPatch extends ModCompatPatches.ModPatch {
         return -1;
     }
 
+    /**
+     * A walk over {@code chunk.getBlockStorageArray()} by index: the array becomes one in height order, and the
+     * shifts between a block y and an index count from the world's bottom. Both kinds of shift are counted.
+     */
     final void sections(MethodNode m, String id, int indexes, int bases) {
         for (AbstractInsnNode n : expect(id + ".array", m, 1, aload(-1),
                 Asm.invoke(Opcodes.INVOKEVIRTUAL, "getBlockStorageArray", "func_76587_i", null))) {
@@ -103,14 +115,17 @@ abstract class MapPatch extends ModCompatPatches.ModPatch {
         }
     }
 
+    /** {@code iconst_0} at {@code n} becomes the world's bottom. */
     static void bottom(MethodNode m, AbstractInsnNode n, int worldVar) {
         replace(m, n, worldInt(worldVar, "minY"));
     }
 
+    /** {@code 255} at {@code n} becomes the world's highest block. */
     static void top(MethodNode m, AbstractInsnNode n, int worldVar) {
         replace(m, n, worldInt(worldVar, "topY"));
     }
 
+    /** {@code if (y < 0)} and its kin, at the jump: against the world's bottom. */
     static void belowBottom(MethodNode m, AbstractInsnNode zeroJump, int worldVar) {
         compareWith(m, zeroJump, worldInt(worldVar, "minY"));
     }

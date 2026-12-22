@@ -10,8 +10,17 @@ import net.minecraftforge.fml.common.network.simpleimpl.MessageContext;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * The beds of a village, sent to one player so their client can draw them.
+ *
+ * <p>Worked out on the server because that is where the index and the villagers' claims live, and
+ * drawn on the client because that is where a picture can be. Sent once, when asked for, and shown
+ * for a while - nothing about it refreshes, so a village that changes while the outline is up wants
+ * the command running again.
+ */
 public class PacketVillageOutline implements IMessage {
 
+    /** Guards against a malformed packet asking the client to allocate something enormous. */
     private static final int MAX_BEDS = 2048;
 
     private List<BlockPos> beds = new ArrayList<BlockPos>();
@@ -76,6 +85,7 @@ public class PacketVillageOutline implements IMessage {
         return this.seconds;
     }
 
+    /** Client-side receiver. See {@link PacketVillagerData} on why the client type is not named here. */
     public static class Handler implements IMessageHandler<PacketVillageOutline, IMessage> {
 
         @Override

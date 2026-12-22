@@ -33,6 +33,11 @@ import javax.annotation.Nullable;
 import java.util.List;
 import java.util.Random;
 
+/**
+ * A cauldron holding powder snow, one to three levels. Snowfall makes one from an empty cauldron and fills
+ * it ({@link PowderSnowEvents}); a powder snow bucket fills any cauldron; an empty bucket takes a full one.
+ * It drops the vanilla cauldron and turns back into it when emptied.
+ */
 public class BlockPowderSnowCauldron extends BlockBasic {
 
     public static final PropertyInteger LEVEL = PropertyInteger.create("level", 1, 3);
@@ -100,6 +105,7 @@ public class BlockPowderSnowCauldron extends BlockBasic {
 
     // ---- contents ----------------------------------------------------------------------------
 
+    /** An entity on fire in the snow is put out, and the snow it touched melts: a water cauldron one level lower. */
     @Override
     public void onEntityCollision(World world, BlockPos pos, IBlockState state, Entity entity) {
         int level = state.getValue(LEVEL);
@@ -155,6 +161,7 @@ public class BlockPowderSnowCauldron extends BlockBasic {
         return true;
     }
 
+    /** A bucket was emptied into a cauldron: survival players get the empty bucket back. */
     static void empty(EntityPlayer player, EnumHand hand) {
         player.addStat(StatList.CAULDRON_FILLED);
         if (!player.capabilities.isCreativeMode) {
@@ -162,6 +169,7 @@ public class BlockPowderSnowCauldron extends BlockBasic {
         }
     }
 
+    /** One empty bucket of a stack was filled: the filled one goes to the hand, the inventory or the ground. */
     static void fill(EntityPlayer player, EnumHand hand, ItemStack held, ItemStack filled) {
         player.addStat(StatList.CAULDRON_USED);
         if (player.capabilities.isCreativeMode) {
@@ -178,6 +186,11 @@ public class BlockPowderSnowCauldron extends BlockBasic {
         }
     }
 
+    /**
+     * Snow falling on a cauldron: an empty vanilla cauldron becomes level 1, ours gains a level.
+     *
+     * @return whether anything changed
+     */
     public static boolean snowInto(World world, BlockPos pos) {
         IBlockState state = world.getBlockState(pos);
         if (state.getBlock() == Blocks.CAULDRON && state.getValue(BlockCauldron.LEVEL) == 0) {

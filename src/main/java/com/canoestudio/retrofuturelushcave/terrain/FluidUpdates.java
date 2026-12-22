@@ -4,6 +4,8 @@ import com.canoestudio.retrofuturecore.waterlog.Waterlogging;
 import com.canoestudio.retrofuturelushcave.RetroFutureLushCave;
 import com.canoestudio.retrofuturelushcave.terrain.core.FluidMarks;
 import com.canoestudio.retrofuturelushcave.terrain.core.Marks;
+import com.canoestudio.retrofuturecore.structure.TreePaths;
+
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockBush;
 import net.minecraft.block.BlockDynamicLiquid;
@@ -31,16 +33,57 @@ import java.util.Map;
 import java.util.Set;
 import java.util.WeakHashMap;
 
+/**
+ * What 1.18.2 does to a generated chunk when it starts ticking, in a 1.12 world with 1.18 terrain: the fluid ticks
+ * its features scheduled (springs, the fluids beside a geode's crack: delay 0) and its post-processing
+ * ({@code LevelChunk.postProcessGeneration}: the aquifer fluids the noise and carvers marked tick, other marked blocks
+ * take their shape from their neighbors). Without this a spring in a cave wall stayed a still source.
+ *
+ * <p>1.18 runs both once the 3x3 chunks around are complete (ChunkMap.prepareTickingChunk); here, at the end of the
+ * world tick after the chunk and its eight neighbors are loaded and the four populations that write into it are
+ * done. The positions ({@link Marks} entries, from the generator) wait with the chunk: in memory while it is loaded,
+ * in its NBT when it is saved before that.
+ *
+ * <p><b>Openings made by population.</b> 1.18 marks every aquifer fluid with the flag, exposed or not, and its
+ * structures are placed during decoration, before the chunk ticks, so a structure that opens a marked fluid lets it
+ * flow. The generator keeps only the marked fluids that are exposed when the chunk is finished, before 1.12's
+ * population. So every block 1.12's population sets ({@code Chunk.populate}: the structures' pieces, other mods'
+ * {@code IWorldGenerator}s, the family's structures placed through Backport Core) is seen here
+ * ({@link #populationWrite}, called by {@code Chunk.setBlockState} while Forge's {@code Chunk.populating} is set): a
+ * block that does not stop motion is an opening, and the fluid source above it or beside it, if the generator has not
+ * placed its updates yet, the population has not set it, and the aquifer flagged its position, gets the same update
+ * as a marked one. The flag is a function of the position ({@link FluidMarks#flagged}), so nothing else is kept.
+ * Every population that writes next to a chunk's fluids runs before that chunk is ready (the 1.12 population of a
+ * chunk writes 8 to 23 blocks from its corner, and a chunk waits for the four whose window covers it, which reach 8
+ * blocks past each side), so the openings are all known when the updates run.
+ *
+ * <p>Per position, as 1.18:
+ * <ul>
+ *   <li>a still or flowing liquid gets its tick now: a still one is first made the flowing block, as 1.12's
+ *       BlockStaticLiquid.updateLiquid does, then BlockDynamicLiquid.updateTick runs on the flowing state, which
+ *       spreads a source down and to the sides as FlowingFluid.tick does (every block it places ticks in turn) and
+ *       leaves the source still (no mixing check on the source itself, as 1.18's tick has none);</li>
+ *   <li>water kept in a block (Backport Core's waterlogging, at every height: Fluidlogged API with Core's section
+ *       store keeps y below 0 and above 255) gets the same tick, which Fluidlogged API runs on the kept water;</li>
+ *   <li>post-processing of any other block: a plant that cannot stay goes without a drop (1.18's updateShape gives
+ *       air), anything else gets a neighbor update (sand and gravel over a lake fall, glow lichen loses faces
+ *       without support).</li>
+ * </ul>
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureLushCave.MOD_ID)
 public final class FluidUpdates {
 
     private static final String KEY = "PendingUpdates";
     private static final String WRITTEN_KEY = "PendingWritten";
+    /** Below this only the global lava fills, unflagged (NoiseBasedAquifer). */
     private static final int LAVA_LEVEL = -54;
 
+    /** A chunk the generator made whose updates have not run yet. */
     private static final class Pending {
         int[] updates;
+        /** Fluid sources (POST entries) a population opened, flagged by the aquifer. */
         IntSet opened;
+        /** Positions the population set (entries of kind 0): no longer the terrain's fluid. */
         IntSet written;
 
         Pending(int[] updates) {
@@ -48,23 +91,36 @@ public final class FluidUpdates {
         }
     }
 
+    /**
+     * Chunks with updates still to run (weak: an unloaded chunk's entry goes with it, after its save wrote it). Every
+     * chunk the generator makes is here until its updates run, with no updates of its own too: a population may open
+     * its fluids. Its monitor guards the entries' sets.
+     */
     private static final Map<Chunk, Pending> PENDING = Collections.synchronizedMap(new WeakHashMap<Chunk, Pending>());
+    /** Chunks to look at after this tick: loaded, or next to one that loaded. */
     private static final Set<Chunk> CHECK = Collections.newSetFromMap(new WeakHashMap<Chunk, Boolean>());
 
+    /** Counters (self-test, log). */
     public static long applied;
     public static long ticked;
+    /** Fluid sources a population opened that got their update. */
     public static long openedTicked;
+    /** Chunks whose newer features (ModernFeatures) ran. */
     public static long modernRuns;
+    /** Time spent running updates (not looking for ready chunks), in nanoseconds. */
     public static long nanos;
+    /** Time spent in {@link #populationWrite}, in nanoseconds, while {@link #timing} is set (self-test). */
     public static long writeNanos;
     public static long writes;
     public static boolean timing;
+    /** The last chunk {@link #populationWrite} looked up and its entry (populations write one chunk at a time). */
     private static Chunk lastChunk;
     private static Pending lastPending;
 
     private FluidUpdates() {
     }
 
+    /** A chunk the generator just made: its updates wait for its neighbors. */
     static void put(Chunk chunk, int[] updates) {
         synchronized (PENDING) {
             PENDING.put(chunk, new Pending(updates));
@@ -72,6 +128,7 @@ public final class FluidUpdates {
         }
     }
 
+    /** For the self-test: the updates a loaded chunk still waits with (null for none). */
     public static int[] pending(Chunk chunk) {
         synchronized (PENDING) {
             Pending p = PENDING.get(chunk);
@@ -83,6 +140,7 @@ public final class FluidUpdates {
         }
     }
 
+    /** For the self-test: the fluid sources a population opened in a chunk still waiting (null for none). */
     public static int[] opened(Chunk chunk) {
         synchronized (PENDING) {
             Pending p = PENDING.get(chunk);
@@ -90,6 +148,7 @@ public final class FluidUpdates {
         }
     }
 
+    /** For the self-test: the generator's own updates of a chunk still waiting, without the opened fluids. */
     public static int[] own(Chunk chunk) {
         synchronized (PENDING) {
             Pending p = PENDING.get(chunk);
@@ -97,6 +156,7 @@ public final class FluidUpdates {
         }
     }
 
+    /** For the self-test: whether the chunk still waits (its updates have not run). */
     public static boolean waiting(Chunk chunk) {
         return PENDING.containsKey(chunk);
     }
@@ -146,6 +206,7 @@ public final class FluidUpdates {
         root.setTag(RetroFutureLushCave.MOD_ID, tag);
     }
 
+    /** The chunk's updates, then the opened fluids not already among them. Holding PENDING's monitor. */
     private static int[] withOpened(Pending p) {
         if (p.opened == null || p.opened.size() == 0) {
             return p.updates;
@@ -170,6 +231,11 @@ public final class FluidUpdates {
     // ---------------------------------------------------------------------------------------------
     // Population
 
+    /**
+     * {@code Chunk.setBlockState}, at its start (patched in by {@code height.asm.ChunkPatch}): {@code populating} is
+     * Forge's {@code Chunk.populating}, the chunk being populated, null outside {@code Chunk.populate}. Records the
+     * block as set by the population, and, if it does not stop motion, the flagged fluid sources it opens.
+     */
     public static void populationWrite(ChunkPos populating, Chunk chunk, BlockPos pos, IBlockState state) {
         if (populating == null || PENDING.isEmpty()) {
             return;
@@ -221,6 +287,7 @@ public final class FluidUpdates {
         }
     }
 
+    /** A fluid next to an opening: kept if it is a flagged source of a chunk still waiting that the population left. */
     private static void opening(World world, ChunkProviderServer provider, FluidMarks marks, Chunk from, int x, int y, int z) {
         if (y < LAVA_LEVEL) {
             return;
@@ -251,6 +318,7 @@ public final class FluidUpdates {
         p.opened.add(key | Marks.POST << 20);
     }
 
+    /** A water or lava source, or water kept in a block (only with waterlogging installed). */
     private static boolean source(World world, BlockPos at, IBlockState state) {
         if (state.getBlock() instanceof BlockLiquid) {
             return state.getValue(BlockLiquid.LEVEL) == 0;
@@ -294,6 +362,7 @@ public final class FluidUpdates {
         run((WorldServer) event.world);
     }
 
+    /** Runs the updates of every chunk looked at that is ready now (the world tick's end; the self-test). */
     public static void run(WorldServer world) {
         List<Chunk> ready = new ArrayList<Chunk>();
         synchronized (CHECK) {
@@ -331,6 +400,10 @@ public final class FluidUpdates {
         nanos += System.nanoTime() - t;
     }
 
+    /**
+     * Whether a column's population ran, where vanilla's flag does not say (a Cubic Chunks world populates cubes:
+     * {@code cubic.CubicWorlds}); null answers leave it to the flag. Null without Cubic Chunks.
+     */
     public static volatile java.util.function.BiFunction<WorldServer, Chunk, Boolean> populated;
 
     private static boolean populated(WorldServer world, Chunk c) {
@@ -339,6 +412,7 @@ public final class FluidUpdates {
         return answer != null ? answer : c.isTerrainPopulated();
     }
 
+    /** The 3x3 around is loaded and the populations that write into the chunk ran. */
     private static boolean ready(WorldServer world, Chunk c) {
         ChunkProviderServer provider = world.getChunkProvider();
         for (int dx = -1; dx <= 1; dx++) {
@@ -352,6 +426,7 @@ public final class FluidUpdates {
         return true;
     }
 
+    /** The updates; from index {@code own} on, the fluid sources the population opened. */
     private static void apply(World world, Chunk chunk, int[] updates, int own) {
         int bx = chunk.x << 4;
         int bz = chunk.z << 4;
@@ -393,9 +468,8 @@ public final class FluidUpdates {
             }
             BlockPos at = pos.toImmutable();
             if (keptWater(world, at, state)) {
-                // postProcessGeneration ticks the block's fluid state, then gives the block its shape. Fluidlogged
-                // API runs the flowing water's tick on the water kept at the position (FluidState.of(state)).
-                Blocks.FLOWING_WATER.updateTick(world, at, Blocks.FLOWING_WATER.getDefaultState(), world.rand);
+                // postProcessGeneration ticks the block's fluid state, then gives the block its shape.
+                tickKept(world, at);
                 ticked++;
                 if (k >= own) {
                     openedTicked++;
@@ -406,7 +480,10 @@ public final class FluidUpdates {
             if (Marks.kind(e) != Marks.POST || state.getMaterial() == Material.AIR) {
                 continue;
             }
-            if (block instanceof BlockBush) {
+            if (block == Blocks.GRASS_PATH) {
+                // A tree grew over the path: its tick makes it dirt. No updates: they would turn the next covered path.
+                TreePaths.turn(world, at);
+            } else if (block instanceof BlockBush) {
                 if (!((BlockBush) block).canBlockStay(world, at, state)) {
                     world.setBlockState(at, Blocks.AIR.getDefaultState(), 2);
                 }
@@ -432,6 +509,12 @@ public final class FluidUpdates {
         applied++;
     }
 
+    /** The tick of water kept in a block: it flows out and the block stays. */
+    public static void tickKept(World world, BlockPos at) {
+        Waterlogging.flow(world, at);
+    }
+
+    /** A small set of ints (open addressing; 0 is a valid key, kept apart). */
     static final class IntSet {
         private int[] keys = new int[16];
         private boolean[] used = new boolean[16];

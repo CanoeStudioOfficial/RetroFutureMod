@@ -32,18 +32,37 @@ import java.io.File;
 import java.lang.reflect.Field;
 import java.util.List;
 
+/**
+ * 1.20.5's world-loading screen (24w09a), the drawer of {@link LoadingRevision#PANORAMA_1_20_5} (Trails &amp; Tales
+ * Backport's until 1.0.4; an older Trails &amp; Tales jar registers its own drawer after Core's, which replaces this one):
+ * instead of the dirt, the title screen's panorama, blurred by Menu Background Blur and darkened by
+ * {@code menu_background.png} (1.20.6's {@code Screen.renderBackground}: panorama, {@code processBlurEffect},
+ * {@code renderMenuBackground}). Over it, while the save is read, "Reading world data..." in the middle
+ * ({@code GenericMessageScreen}); then the chunk grid in the middle with the percentage just above it
+ * ({@code LevelLoadingScreen.render}), in 1.20's colors (23w16a: carvers take the old liquid carvers' blue, light is
+ * pale yellow).
+ *
+ * <p>The loading screen draws into its own framebuffer, not the main one Core's menu blur reads, so the panorama is
+ * drawn and blurred in a framebuffer of this class: the same six passes ({@code retrofuturecore:shaders/post/menu_blur.json})
+ * at the same radius as {@link MenuBackground}. The grid shows what this game prepares: 1.20.5's 5 by 5 (its spawn chunk
+ * radius of 2) with Trails &amp; Tales Backport's spawn chunks, 1.12.2's 25 by 25 without ({@link SpawnProgress}).
+ */
 @SideOnly(Side.CLIENT)
 public final class LoadingScreen1205 implements LoadingScreens.Drawer {
 
     static final ResourceLocation MENU_BACKGROUND = new ResourceLocation("textures/gui/menu_background.png");
     static final ResourceLocation BLUR = new ResourceLocation("retrofuturecore", "shaders/post/menu_blur.json");
+    /** {@code GL_FRAMEBUFFER_BINDING} (and its EXT twin). */
     private static final int FRAMEBUFFER_BINDING = 0x8CA6;
 
+    /** For the client self-test. */
     public static volatile int frames;
     public static volatile int blurredFrames;
     public static volatile int gridFrames;
+    /** The client self-test sets this: the next grid frame is saved there as a PNG. */
     public static volatile File capture;
 
+    /** Keeps the panorama's clock running across the loading screen's frames. */
     private static final GuiScreen CLOCK = new GuiScreen() {
     };
 
@@ -75,6 +94,7 @@ public final class LoadingScreen1205 implements LoadingScreens.Drawer {
         frames++;
     }
 
+    /** The blurred, darkened panorama over the whole screen. */
     void background(Minecraft mc, int width, int height) {
         float radius = Math.round(MenuBackground.blurRadius());
         boolean blurred = false;
@@ -128,6 +148,7 @@ public final class LoadingScreen1205 implements LoadingScreens.Drawer {
         }
     }
 
+    /** 1.20.6's {@code PanoramaRenderer.render}: the cube, then the overlay stretched over the screen. */
     private static void panoramaAndOverlay(Minecraft mc, int width, int height) {
         GlStateManager.disableDepth();
         PanoramaRenderer.render(CLOCK);
@@ -158,6 +179,7 @@ public final class LoadingScreen1205 implements LoadingScreens.Drawer {
         this.blur.createBindFramebuffers(mc.displayWidth, mc.displayHeight);
     }
 
+    /** Every pass at the full radius, as Core's menu blur ({@link MenuBackground}: 1.20.6 never reads its multipliers). */
     @SuppressWarnings("unchecked")
     private void setRadius(float radius) throws Exception {
         if (listShaders == null) {
@@ -171,6 +193,7 @@ public final class LoadingScreen1205 implements LoadingScreens.Drawer {
         }
     }
 
+    /** The blurred panorama, drawn over the loading screen's own frame (a framebuffer's texture is upside down). */
     private void drawPanoramaTexture(int width, int height) {
         Framebuffer fb = this.panorama;
         float u = (float) fb.framebufferWidth / (float) fb.framebufferTextureWidth;
@@ -192,6 +215,10 @@ public final class LoadingScreen1205 implements LoadingScreens.Drawer {
         GlStateManager.enableDepth();
     }
 
+    /**
+     * 1.20.6's {@code LevelLoadingScreen.renderChunks} with no spacing: every cell of Core's grid, 2 by 2 pixels,
+     * centered on the point.
+     */
     static void drawGrid(int centerX, int centerY, int scale) {
         int side = SpawnProgress.GRID_RADIUS * 2 + 1;
         int total = side * scale;

@@ -16,6 +16,24 @@ import org.objectweb.asm.tree.VarInsnNode;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Patch P1 (docs/PATCHES.md): honey and slime blocks do not pull each other in a piston contraption, as
+ * 1.15's {@code PistonBlockStructureHelper.canStick}.
+ *
+ * <p>Two call sites in {@code BlockPistonStructureHelper}, each turned into a call to
+ * {@code honey.PistonStick}:
+ * <ol>
+ *   <li>in {@code addBranchingBlocks}, the call {@code addBlockLine(neighbor, side)} that drags a block
+ *       touching a sticky one becomes {@code PistonStick.branch(this, neighbor, side)}, which skips a
+ *       neighbor that cannot stick to the sticky block;</li>
+ *   <li>in {@code addBlockLine}, the {@code isAir} test of the loop that collects the blocks a sticky block
+ *       pulls behind it (the second {@code isAir} call in the method) becomes
+ *       {@code PistonStick.airOrUnstuck(..., this)}, which also ends the line where the next block cannot
+ *       stick to the one in front of it.</li>
+ * </ol>
+ * Both keep vanilla's behavior for every other pair of blocks. If the method shapes differ (another mod
+ * rewrote them), the patch is skipped and logged, never half-applied.
+ */
 public final class PistonStickTransformer implements IClassTransformer {
 
     private static final Logger LOG = LogManager.getLogger("Buzzy Bees Backport Core");
@@ -25,6 +43,7 @@ public final class PistonStickTransformer implements IClassTransformer {
     private static final String ADD_LINE_DESC = "(Lnet/minecraft/util/math/BlockPos;Lnet/minecraft/util/EnumFacing;)Z";
     private static final String IS_AIR_DESC = "(Lnet/minecraft/block/state/IBlockState;Lnet/minecraft/world/IBlockAccess;Lnet/minecraft/util/math/BlockPos;)Z";
 
+    /** Set once the class has been patched; the self-test reads it. */
     public static volatile boolean applied;
 
     @Override

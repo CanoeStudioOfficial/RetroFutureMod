@@ -9,6 +9,13 @@ import net.minecraft.world.World;
 import net.minecraftforge.oredict.OreDictionary;
 import net.minecraftforge.registries.IForgeRegistryEntry;
 
+/**
+ * 1.20's {@code crafting_decorated_pot}: four bricks or sherds in a diamond on a 3x3 grid make a pot with
+ * those faces - the top one is the back, then left, right, and the bottom one the front.
+ *
+ * <p>A sherd is any item in the {@code potterySherd} ore name (this mod's twenty, and any other mod's), so
+ * a later update's sherds go onto pots without code here.
+ */
 public class RecipeDecoratedPot extends IForgeRegistryEntry.Impl<IRecipe> implements IRecipe {
 
     public static final String SHERD_ORE = "potterySherd";
@@ -19,6 +26,7 @@ public class RecipeDecoratedPot extends IForgeRegistryEntry.Impl<IRecipe> implem
         this.pot = pot;
     }
 
+    /** 1.20's {@code decorated_pot_ingredients} tag: brick or a sherd. */
     public static boolean isIngredient(ItemStack stack) {
         return !stack.isEmpty() && (stack.getItem() == Items.BRICK || isSherd(stack));
     }
@@ -35,6 +43,7 @@ public class RecipeDecoratedPot extends IForgeRegistryEntry.Impl<IRecipe> implem
         return false;
     }
 
+    /** Grid slots of back, left, right, front, on a 3-wide grid. */
     static final int[] SLOTS = {1, 3, 5, 7};
 
     @Override
@@ -68,6 +77,7 @@ public class RecipeDecoratedPot extends IForgeRegistryEntry.Impl<IRecipe> implem
         return TileDecoratedPot.potItem(this.pot, faces);
     }
 
+    /** @return true if every face of this grid is a sherd (<i>Careful Restoration</i>) */
     static boolean onlySherds(net.minecraft.inventory.IInventory grid) {
         if (grid.getSizeInventory() != 9) {
             return false;

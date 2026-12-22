@@ -11,6 +11,14 @@ import net.minecraft.world.biome.BiomeHell;
 
 import java.util.Random;
 
+/**
+ * One of 1.16's four new nether biomes. A {@link BiomeHell}, so code that asks "is this a nether biome" by class
+ * still says yes; tagged NETHER, HOT and DRY in the Biome Dictionary.
+ *
+ * <p>Vanilla mobs' spawn lists are 1.16.5's {@code BiomeMaker} entries; the 1.16 mobs of this mod (hoglins,
+ * piglins, striders) are added by name at post-init ({@link BiomeContent#postInit}), since entities register after
+ * biomes. Decoration is {@link NetherDecorator}'s.
+ */
 public class NetherBiome extends BiomeHell {
 
     final NetherBiomes.Kind kind;
@@ -47,6 +55,7 @@ public class NetherBiome extends BiomeHell {
         return this.kind;
     }
 
+    /** Called by the nether's chunk generator for the chunk being populated (its biome at the chunk's +16 corner). */
     @Override
     public void decorate(World world, Random rand, BlockPos pos) {
         NetherDecorator.decorate(this.kind, world, rand, pos.getX() >> 4, pos.getZ() >> 4);

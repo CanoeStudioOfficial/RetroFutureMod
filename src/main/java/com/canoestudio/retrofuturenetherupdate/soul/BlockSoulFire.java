@@ -24,6 +24,14 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 import javax.annotation.Nullable;
 import java.util.Random;
 
+/**
+ * Soul fire: the blue fire that burns on soul sand and soul soil.
+ *
+ * <p>1.16's {@code SoulFireBlock}: it stands only on a soul fire base block and goes out the moment that is
+ * gone; light 10; 2 fire damage to what is in it (normal fire's is 1) and sets it alight; it never spreads
+ * and never burns anything (it has none of {@code BlockFire}'s spreading, which this block does not extend).
+ * Vanilla fire lit or spread onto soul sand or soul soil becomes this ({@link SoulContent}).
+ */
 public final class BlockSoulFire extends Block {
 
     BlockSoulFire() {
@@ -33,6 +41,7 @@ public final class BlockSoulFire extends Block {
         disableStats();
     }
 
+    /** @return true if soul fire can stand on this block (1.16's {@code soul_fire_base_blocks}) */
     public static boolean isBase(Block block) {
         return block == Blocks.SOUL_SAND || block != null && block == SoulContent.soulSoil;
     }
@@ -58,6 +67,7 @@ public final class BlockSoulFire extends Block {
         }
     }
 
+    /** Puts it out, with vanilla fire's hiss (as punching a fire out does). */
     public static void extinguish(World world, BlockPos pos) {
         world.setBlockToAir(pos);
         world.playSound(null, pos, SoundEvents.BLOCK_FIRE_EXTINGUISH, SoundCategory.BLOCKS, 0.5F,

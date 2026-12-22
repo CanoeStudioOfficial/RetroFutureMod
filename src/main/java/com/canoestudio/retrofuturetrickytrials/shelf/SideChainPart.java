@@ -2,6 +2,11 @@ package com.canoestudio.retrofuturetrickytrials.shelf;
 
 import net.minecraft.util.IStringSerializable;
 
+/**
+ * 1.21.9's {@code SideChainPart}: where a powered shelf sits in its row. A shelf connected to its right is the
+ * row's {@link #LEFT} end, one connected to its left the {@link #RIGHT} end, one connected both ways the
+ * {@link #CENTER}.
+ */
 public enum SideChainPart implements IStringSerializable {
     UNCONNECTED("unconnected"),
     RIGHT("right"),
@@ -52,6 +57,7 @@ public enum SideChainPart implements IStringSerializable {
         return this == UNCONNECTED || this == RIGHT ? UNCONNECTED : LEFT;
     }
 
+    /** @return the part with this name, or {@link #UNCONNECTED} */
     public static SideChainPart byName(String name) {
         for (SideChainPart part : values()) {
             if (part.name.equals(name)) {

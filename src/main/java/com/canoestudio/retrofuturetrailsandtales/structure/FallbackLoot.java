@@ -14,8 +14,22 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
+/**
+ * Decided 3's fallback loot: an item whose only 1.20 source is a structure another family mod owns is added, when
+ * that owner is absent, to the archaeology table of the structure here that is most like it, with its 1.20 weight.
+ * With the owner installed nothing is added: only vanilla's sources.
+ *
+ * <ul>
+ *   <li>Warm ocean ruins (Update Aquatic): angler, shelter and snort sherds and the sniffer egg, weight 1 each (as in
+ *       1.20's {@code ocean_ruin_warm}), into the desert pyramid's suspicious sand: the warm, sandy site.</li>
+ *   <li>Cold ocean ruins (Update Aquatic): blade, explorer, mourner and plenty sherds, weight 1 each (as in
+ *       {@code ocean_ruin_cold}), into common trail ruins' suspicious gravel: the cold, gravelly site.</li>
+ * </ul>
+ * Each entry is named {@code fallback_<item>}. Another stream adds its own owner's items with {@link #add}.
+ */
 public final class FallbackLoot {
 
+    /** One fallback: an item of ours, the owner whose structure is its real source, the table it joins, its weight. */
     public static final class Entry {
         public final String item;
         public final String owner;
@@ -48,6 +62,7 @@ public final class FallbackLoot {
     private FallbackLoot() {
     }
 
+    /** Adds a fallback, before tables load (pre-init or init). */
     public static synchronized void add(String item, String owner, ResourceLocation table, int weight) {
         ENTRIES.add(new Entry(item, owner, table, weight));
     }
@@ -56,6 +71,7 @@ public final class FallbackLoot {
         return Collections.unmodifiableList(new ArrayList<Entry>(ENTRIES));
     }
 
+    /** Adds the fallbacks of absent owners to the table that is loading. */
     static void onLoad(LootTableLoadEvent event) {
         LootPool pool = event.getTable().getPool("main");
         if (pool == null) {

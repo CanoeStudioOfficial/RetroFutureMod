@@ -27,6 +27,13 @@ import net.minecraftforge.registries.IForgeRegistry;
 import javax.annotation.Nullable;
 import java.util.function.Function;
 
+/**
+ * Fish: cod, salmon, pufferfish and tropical fish as mobs (entity ids 1-4 of this stream's 1-9), their
+ * four buckets, their sounds, loot tables, spawn eggs and advancement triggers, and the water ambient
+ * creature type they spawn under. Spawning is {@link FishSpawning}; the raw fish names, the pufferfish's
+ * food effects and the fishing trigger are {@link FishEvents}. Off ({@code fish.enabled}), nothing is
+ * registered and every handler does nothing.
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureUpdateAquatic.MOD_ID)
 public final class FishContent {
 
@@ -71,6 +78,7 @@ public final class FishContent {
     @Nullable
     private static EnumCreatureType waterAmbient;
 
+    /** The type itself, made while the mod is constructed; {@link #waterAmbient} is it once the fish register. */
     @Nullable
     private static EnumCreatureType waterAmbientType;
 
@@ -81,17 +89,31 @@ public final class FishContent {
         return ModConfig.fish.enabled;
     }
 
+    /**
+     * Current Java's water ambient category, which 1.12.2 lacks: its own cap of 20 (water creatures, the
+     * squid's, have 5), peaceful, spawned every tick like monsters and water creatures.
+     *
+     * @return the creature type, or null when the stream is off
+     */
     @Nullable
     public static EnumCreatureType waterAmbient() {
         return waterAmbient;
     }
 
+    /**
+     * Adds the water ambient creature type. Called from the mod's constructor, before any mod's pre-init:
+     * {@code Biome.getSpawnableList} switches on the creature type through a table the JVM sizes on its first
+     * call, and a type added after that call is past the table's end ("Index 4 out of bounds" in
+     * {@code Biome.func_76747_a} once a world ticks). Mods that add spawns in pre-init (Quark, Bewitchment) make
+     * that first call long before entities register, so the type has to exist by then. The config is not read
+     * yet, so the type is added even with fish switched off; it then has nothing to spawn.
+     */
     public static void createWaterAmbient() {
         if (waterAmbientType != null) {
             return;
         }
         try {
-            waterAmbientType = EnumHelper.addCreatureType("RETROFUTUREUPDATEAQUATIC_WATER_AMBIENT", EntityAbstractFish.class, 20,
+            waterAmbientType = EnumHelper.addCreatureType("UPDATEAQUATICBACKPORT_WATER_AMBIENT", EntityAbstractFish.class, 20,
                     Material.WATER, true, false);
         } catch (RuntimeException e) {
             RetroFutureUpdateAquatic.LOGGER.error("Could not add the water ambient creature type; fish will not spawn naturally.", e);

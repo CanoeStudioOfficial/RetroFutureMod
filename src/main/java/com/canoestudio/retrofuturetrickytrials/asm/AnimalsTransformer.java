@@ -13,6 +13,19 @@ import org.objectweb.asm.tree.VarInsnNode;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
+/**
+ * Stream 16's patches P16-P19 (docs/PATCHES.md). Each adds a call to {@code animals.AnimalsHooks} and keeps the
+ * stack as it was; none adds a jump, so no frame changes. A patch whose method is not found is skipped and logged.
+ *
+ * <ul>
+ *   <li>P16 {@code EntityLiving.onInitialSpawn}: before each return, {@code AnimalsHooks.initialSpawn(this)}.</li>
+ *   <li>P17 {@code EntitySheep.onInitialSpawn}: before each return, {@code AnimalsHooks.sheepSpawn(this)}.</li>
+ *   <li>P18 {@code EntityAnimal.readEntityFromNBT} / {@code writeEntityToNBT}: at the head,
+ *       {@code AnimalsHooks.read(this, tag)} / {@code write(this, tag)}.</li>
+ *   <li>P19 {@code EntityWolf.getAmbientSound}, {@code getHurtSound}, {@code getDeathSound}: what each returns
+ *       goes through {@code AnimalsHooks.wolfSound(sound, this)}.</li>
+ * </ul>
+ */
 public final class AnimalsTransformer implements IClassTransformer {
 
     private static final String HOOKS = "com/canoestudio/retrofuturetrickytrials/animals/AnimalsHooks";
@@ -21,6 +34,7 @@ public final class AnimalsTransformer implements IClassTransformer {
     private static final String NBT_DESC = "(Lnet/minecraft/nbt/NBTTagCompound;)V";
     private static final String SOUND = "Lnet/minecraft/util/SoundEvent;";
 
+    /** The patches applied so far ("P16", ...); the self-test reads it. */
     public static final Set<String> APPLIED = ConcurrentHashMap.newKeySet();
 
     @Override
@@ -64,6 +78,7 @@ public final class AnimalsTransformer implements IClassTransformer {
         return AsmUtil.write(node);
     }
 
+    /** Before every ARETURN of the method: {@code aload 0; invokestatic hook}. */
     private static boolean beforeReturns(ClassNode node, String mcp, String srg, String desc, String hook, String hookDesc) {
         MethodNode m = AsmUtil.method(node, mcp, srg, desc);
         if (m == null) {

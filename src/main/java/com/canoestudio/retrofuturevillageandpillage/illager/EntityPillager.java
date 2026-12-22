@@ -40,24 +40,43 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 
 import javax.annotation.Nullable;
 
+/**
+ * 1.14's pillager: an illager with a crossbow.
+ *
+ * <p>24 health, 1.14's speed and senses, and its crossbow attack: walk in to eight blocks, load for
+ * a second and a quarter, wait one to two seconds aimed, fire, repeat. On the later waves of a
+ * strong raid it may carry a multishot crossbow (three arrows at once) that loads faster, as in
+ * 1.14. With this mod's crossbow those are its real enchantments, and so is anything else the
+ * crossbow has (Piercing, from a difficult spawn); another mod's crossbow knows nothing of this mod's
+ * enchantments, so for one of those the raid's are kept on the pillager itself.
+ *
+ * <p>As in 1.14: a pillager holding firework rockets in its off hand fires one of them (three with multishot) in
+ * place of its bolts, and every shot wears its crossbow, 1 a bolt and 3 a rocket, until it breaks and the pillager
+ * has nothing to shoot with. One that spawns on its own, at an outpost say, is a captain 6% of the time.
+ */
 public class EntityPillager extends AbstractIllager implements IRangedAttackMob, Celebrates {
 
     private static final DataParameter<Boolean> CHARGING = EntityDataManager.createKey(EntityPillager.class, DataSerializers.BOOLEAN);
 
+    /** 1.14's {@code CrossbowItem.getChargeTime}: 25 ticks, five fewer per Quick Charge level. */
     private static final int BASE_CHARGE_TICKS = 25;
 
     private int quickCharge;
     private boolean multishot;
 
+    /** Client side only: how long the current load has gone on, for the arm pose. */
     private int clientChargeTicks;
 
+    /** 1.14's {@code PatrollerEntity}: where the patrol is headed, and who leads it. */
     @javax.annotation.Nullable
     private net.minecraft.util.math.BlockPos patrolTarget;
     private boolean patrolLeader;
     private boolean patrolling;
 
+    /** Set before {@link #onInitialSpawn} for a patrol's or a raid's pillager: 1.14's PATROL and EVENT spawns. */
     private boolean eventSpawn;
 
+    /** 1.14's {@code PatrollerEntity}: a pillager spawned any other way is a captain 6% of the time. */
     private static final float CAPTAIN_CHANCE = 0.06F;
 
     public EntityPillager(World world) {
@@ -103,6 +122,7 @@ public class EntityPillager extends AbstractIllager implements IRangedAttackMob,
         this.dataManager.set(CHARGING, charging);
     }
 
+    /** Ticks a load takes, with 1.14's Quick Charge. */
     int chargeTicks() {
         int quick = Math.max(this.quickCharge, CrossbowContent.level(CrossbowContent.quickCharge, getHeldItemMainhand()));
         return Math.max(0, BASE_CHARGE_TICKS - 5 * quick);
@@ -112,6 +132,7 @@ public class EntityPillager extends AbstractIllager implements IRangedAttackMob,
         return this.multishot || CrossbowContent.level(CrossbowContent.multishot, getHeldItemMainhand()) > 0;
     }
 
+    /** @return how far into a load the pillager is, in ticks - what 1.14's arm pose follows */
     @SideOnly(Side.CLIENT)
     public int clientChargeTicks() {
         return this.clientChargeTicks;
@@ -154,6 +175,10 @@ public class EntityPillager extends AbstractIllager implements IRangedAttackMob,
         return result;
     }
 
+    /**
+     * Marks this pillager as a patrol's or a raid's, before {@link #onInitialSpawn}: those never roll for a
+     * captain there (the patrol and the raid pick their own).
+     */
     public void markEventSpawn() {
         this.eventSpawn = true;
     }
@@ -166,6 +191,10 @@ public class EntityPillager extends AbstractIllager implements IRangedAttackMob,
         setDropChance(EntityEquipmentSlot.MAINHAND, Crossbows.isOurs(crossbow) ? 0.0F : 0.085F);
     }
 
+    /**
+     * 1.14's raid gear: on a strong raid, a chance of a multishot crossbow that loads faster on the
+     * later waves.
+     */
     public void applyRaidBonus(int wave, int easyWaves, int normalWaves, float enchantOdds) {
         if (this.rand.nextFloat() > enchantOdds) {
             return;
@@ -196,6 +225,10 @@ public class EntityPillager extends AbstractIllager implements IRangedAttackMob,
                 && getTeam() == null && other.getTeam() == null;
     }
 
+    /**
+     * Fires: one bolt, or three spread ten degrees apart with multishot, at 1.14's speed and with its
+     * spread, which tightens with difficulty.
+     */
     @Override
     public void attackEntityWithRangedAttack(EntityLivingBase target, float distanceFactor) {
         if (!isHoldingCrossbow()) {
@@ -277,11 +310,16 @@ public class EntityPillager extends AbstractIllager implements IRangedAttackMob,
 
     // --- patrols: 1.14's PatrollerEntity -------------------------------------------------------------
 
+    /** 1.14 seats every raider this much lower than its feet, so it sits on what it rides. */
     @Override
     public double getYOffset() {
         return -0.45D;
     }
 
+    /**
+     * Makes this pillager a patrol's captain: the ominous banner on its head, always dropped, and a
+     * destination somewhere within 500 blocks.
+     */
     public void becomePatrolLeader() {
         this.patrolLeader = true;
         this.patrolling = true;
@@ -290,6 +328,10 @@ public class EntityPillager extends AbstractIllager implements IRangedAttackMob,
         resetPatrolTarget();
     }
 
+    /**
+     * 1.14's captain away from a patrol: the ominous banner on its head, always dropped, and nowhere to go. Killing
+     * one gives Bad Omen as any captain does.
+     */
     public void becomeCaptain() {
         this.patrolLeader = true;
         setItemStackToSlot(EntityEquipmentSlot.HEAD, com.canoestudio.retrofuturevillageandpillage.raid.OminousBanner.create());
@@ -318,12 +360,17 @@ public class EntityPillager extends AbstractIllager implements IRangedAttackMob,
         this.patrolling = true;
     }
 
+    /** 1.14's next leg: anywhere within 500 blocks either way. */
     void resetPatrolTarget() {
         this.patrolTarget = new net.minecraft.util.math.BlockPos(this).add(-500 + this.rand.nextInt(1000), 0,
                 -500 + this.rand.nextInt(1000));
         this.patrolling = true;
     }
 
+    /**
+     * A patrol stays together as long as anyone is near it: 1.14 only lets a patrolling pillager go
+     * once no player is within 128 blocks. Others despawn as any monster does.
+     */
     @Override
     protected void despawnEntity() {
         if (!this.patrolling) {
@@ -340,6 +387,10 @@ public class EntityPillager extends AbstractIllager implements IRangedAttackMob,
         }
     }
 
+    /**
+     * 1.14's pillager spawn rule: not under bright artificial light, on something solid, not on
+     * peaceful - and unlike other monsters, in daylight too, which is why an outpost is always manned.
+     */
     @Override
     public boolean getCanSpawnHere() {
         net.minecraft.util.math.BlockPos pos = new net.minecraft.util.math.BlockPos(this);
@@ -364,6 +415,7 @@ public class EntityPillager extends AbstractIllager implements IRangedAttackMob,
         return ModSounds.pillagerDeath;
     }
 
+    /** 1.14's pillager drops nothing of its own; its crossbow and banner are equipment. */
     @Nullable
     @Override
     protected ResourceLocation getLootTable() {

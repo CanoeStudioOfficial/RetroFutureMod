@@ -17,6 +17,11 @@ import net.minecraftforge.event.entity.player.PlayerInteractEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 
+/**
+ * Right-clicking copper (current Java): honeycomb waxes it (one honeycomb, <i>Wax On</i>); an axe takes the
+ * wax off first (<i>Wax Off</i>), otherwise scrapes off one stage of oxidation; the axe loses one durability.
+ * Both sides cancel the click so the arm swings and nothing else happens; only the server changes blocks.
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureLushCave.MOD_ID)
 public final class CopperInteractions {
 

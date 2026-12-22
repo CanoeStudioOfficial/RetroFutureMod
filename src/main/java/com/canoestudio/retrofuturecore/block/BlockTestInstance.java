@@ -16,6 +16,12 @@ import net.minecraft.world.World;
 
 import java.util.Random;
 
+/**
+ * 1.21.5's test instance block ({@code TestInstanceBlock}), as {@code retrofuturecore:test_instance_block}: an operator
+ * block that names a test and holds its structure, drawn as a box like a structure block's with a beam showing how
+ * the last run went. Unbreakable, drops nothing, lets its neighbors' faces show (today's {@code noOcclusion}), and
+ * opens its screen only for an operator in creative mode. Since Core 1.8.0.
+ */
 public class BlockTestInstance extends Block {
 
     public BlockTestInstance() {

@@ -5,6 +5,13 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.entity.ai.EntityAIBase;
 
+/**
+ * 1.14's {@code PatrollerEntity.PatrolGoal}: the captain walks the patrol towards a point up to 500
+ * blocks off in ten-block legs, swinging a little to one side, and the others follow its steps.
+ *
+ * <p>The captain picks a new destination once it is within ten blocks of the old one. A leg the
+ * pathfinder cannot manage is replaced by a short wander, as in 1.14.
+ */
 public final class EntityAIPatrol extends EntityAIBase {
 
     private final EntityPillager owner;

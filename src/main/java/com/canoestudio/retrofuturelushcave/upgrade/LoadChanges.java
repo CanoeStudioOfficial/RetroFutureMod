@@ -24,9 +24,25 @@ import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 
+/**
+ * Whether this mod will change an existing world as it opens, and how: one query for the world list's warning
+ * (single player, {@code upgrade.client.LoadWarningScreen}) and the server's log. {@link AutoUpgrade}
+ * ({@code height.upgradeOldWorlds}) is built in; other parts of the mod that change old worlds at load register a
+ * {@link Source}.
+ *
+ * <p>A world that would change is copied whole into a zip first, once, at load ({@link #atLoad}), as modern vanilla's
+ * "Backup and load" does: {@code backups/<date>_<folder>.zip} next to {@code saves} in single player, next to the
+ * world folder on a server. Its path, and the player's "don't show this again", are kept in the world's own
+ * {@code data/retrofuturelushcave_loadwarning.dat}, so each world asks once.
+ */
 public final class LoadChanges {
 
+    /** One part of the mod that changes old worlds as they open. */
     public interface Source {
+        /**
+         * A translation key for one plain line saying what changes in this world as it opens, or null when nothing
+         * does. Must write nothing and be cheap: it runs from the world list (no server, no World) and at load.
+         */
         @Nullable
         String change(File worldDir, WorldInfo info);
     }
@@ -44,6 +60,7 @@ public final class LoadChanges {
         SOURCES.add(source);
     }
 
+    /** The translation keys of what changes in this world as it opens; empty when nothing does. Writes nothing. */
     public static List<String> describe(File dir, WorldInfo info) {
         List<String> keys = new ArrayList<String>();
         if (AutoUpgrade.check(dir, info) == AutoUpgrade.Result.UPGRADING) {
@@ -62,6 +79,7 @@ public final class LoadChanges {
         return keys;
     }
 
+    /** Whether the player ticked "Don't show this again" for this world. */
     public static boolean dontShow(File dir) {
         NBTTagCompound tag = read(dir);
         return tag != null && tag.getBoolean("DontShow");
@@ -76,12 +94,14 @@ public final class LoadChanges {
         return WorldUpgrade.writeAtomic(file(dir), tag);
     }
 
+    /** The backup made for this world's changes, or null when none was made yet. */
     @Nullable
     public static String backup(File dir) {
         NBTTagCompound tag = read(dir);
         return tag == null || !tag.hasKey("Backup") ? null : tag.getString("Backup");
     }
 
+    /** Where this world's backup goes: {@code backups} beside {@code saves}, or beside a server's world folder. */
     public static File backupDir(File dir) {
         File root = dir.getAbsoluteFile().toPath().normalize().toFile().getParentFile();
         if (root != null && "saves".equals(root.getName()) && root.getParentFile() != null) {
@@ -90,10 +110,15 @@ public final class LoadChanges {
         return new File(root, "backups");
     }
 
+    /** Whether this world's backup failed at this load: nothing may change it then. */
     public static boolean backupFailed(File dir) {
         return FAILED.contains(dir.getAbsolutePath());
     }
 
+    /**
+     * The overworld at load (server thread, before anything changes it): says what changes and, the first time, zips the
+     * whole world. On a dedicated server this log is the warning; in single player the world list showed it.
+     */
     public static void atLoad(File dir, WorldInfo info) {
         FAILED.remove(dir.getAbsolutePath());
         List<String> keys = describe(dir, info);
@@ -129,6 +154,7 @@ public final class LoadChanges {
                 zip.getAbsolutePath(), zip.length() / (1024 * 1024), (System.currentTimeMillis() - start) / 1000);
     }
 
+    /** Zips the world folder (all but session.lock) as {@code <date>_<folder>.zip}, entries under the folder's name. */
     static File zip(File dir, File into) throws IOException {
         final Path base = dir.getAbsoluteFile().toPath();
         final String name = base.getFileName().toString();

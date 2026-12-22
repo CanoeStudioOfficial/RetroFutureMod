@@ -9,6 +9,10 @@ import net.minecraft.util.SoundEvent;
 import javax.annotation.Nullable;
 import java.util.Random;
 
+/**
+ * 1.21.5's seven {@code wolf_sound_variant}s. Classic is 1.12.2's own wolf sounds; the other six are 1.21.5's
+ * {@code entity.wolf_<name>.*} events, ours under this mod's namespace.
+ */
 public enum WolfVoice {
     CLASSIC("classic", ""),
     PUGLIN("puglin", "_puglin"),
@@ -18,10 +22,12 @@ public enum WolfVoice {
     BIG("big", "_big"),
     CUTE("cute", "_cute");
 
+    /** The six kinds of sound a voice has, in 1.21.5's order. */
     static final String[] KINDS = {"ambient", "death", "growl", "hurt", "pant", "whine"};
 
     public final ResourceLocation id;
     private final String suffix;
+    /** ambient, death, growl, hurt, pant, whine; null until {@link #registerSounds}. */
     private SoundEvent[] sounds;
 
     WolfVoice(String name, String suffix) {
@@ -46,14 +52,17 @@ public enum WolfVoice {
         return null;
     }
 
+    /** 1.21.5's {@code pickRandomSoundVariant}: any of the seven, evenly. */
     public static WolfVoice random(Random rand) {
         return VALUES[rand.nextInt(VALUES.length)];
     }
 
+    /** @return the sound event name of one of this voice's kinds, such as {@code entity.wolf_puglin.growl} */
     public String event(String kind) {
         return "entity.wolf" + this.suffix + "." + kind;
     }
 
+    /** Makes our 36 events (classic uses 1.12.2's). From the stream's pre-init. */
     static void registerSounds() {
         for (WolfVoice v : VALUES) {
             if (v == CLASSIC) {
@@ -69,6 +78,10 @@ public enum WolfVoice {
         }
     }
 
+    /**
+     * @return this voice's sound for one of 1.12.2's wolf sounds (ambient, death, growl, hurt, pant, whine), or the
+     * sound itself when it is none of those (shake, step) or the sounds are not made
+     */
     public SoundEvent swap(SoundEvent classic) {
         if (this == CLASSIC || this.sounds == null || classic == null) {
             return classic;

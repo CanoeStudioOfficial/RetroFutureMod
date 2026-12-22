@@ -20,6 +20,12 @@ import net.minecraft.util.ResourceLocation;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
+/**
+ * The modern texture pack: every {@link TextureLayers texture layer} that applies at the newest installed version,
+ * as one resource pack. Which layers apply is decided at each lookup, not when the pack goes in: the pack goes in at
+ * construction, and the backports register their versions in pre-init and init, before the texture atlas is
+ * stitched and before FML's resource reload at the end of loading.
+ */
 @SideOnly(Side.CLIENT)
 final class LayeredPack implements IResourcePack {
 
@@ -36,6 +42,7 @@ final class LayeredPack implements IResourcePack {
         return n;
     }
 
+    /** @return the layers in use now, oldest first */
     synchronized List<TextureLayers.Layer> active() {
         GameVersion newest = Presentation.newest(com.canoestudio.retrofuturecore.presentation.LookArea.TEXTURES);
         if (!newest.equals(activeFor)) {

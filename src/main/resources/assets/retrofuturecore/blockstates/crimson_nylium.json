@@ -2,9 +2,6 @@
  "variants": {
   "normal": {
    "model": "retrofuturecore:modern/crimson_nylium"
-  },
-  "inventory": {
-   "model": "retrofuturecore:modern/crimson_nylium"
   }
  }
 }

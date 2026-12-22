@@ -12,9 +12,25 @@ import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 
 import java.lang.reflect.Method;
 
+/**
+ * What Dolphin's Grace does: in water, horizontal speed is kept at 0.96 a tick instead of 0.8.
+ *
+ * <h2>How, without a patch</h2>
+ * 1.14.4's {@code LivingEntity.travel} replaces the water slowdown with 0.96 while the effect is on.
+ * 1.12.2's {@code travel} multiplies horizontal motion by its slowdown (0.8, raised by Depth Strider)
+ * after moving. {@link LivingEvent.LivingUpdateEvent} fires at the start of the next tick, before the
+ * next move, and the entity's in-water flag is still the one that travel used; scaling horizontal
+ * motion there by {@code 0.96 / slowdown} gives exactly 1.14's result. Vertical motion keeps vanilla's
+ * 0.8 in both versions.
+ *
+ * <p>Movement runs where the entity is simulated: a player's on its own client, everything else on the
+ * server, and only while vanilla's own check lets travel run. The effect is synced to its holder's
+ * client by vanilla, so the same handler serves both.
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureUpdateAquatic.MOD_ID)
 public final class DolphinsGrace {
 
+    /** 1.14.4's slowdown in water with Dolphin's Grace. */
     public static final float SLOWDOWN = 0.96F;
 
     private static Method waterSlowDown;
@@ -48,6 +64,7 @@ public final class DolphinsGrace {
         entity.motionZ *= scale;
     }
 
+    /** @return the horizontal slowdown 1.12.2's travel applied in water: the entity's own, then Depth Strider */
     public static float vanillaSlowdown(EntityLivingBase entity) {
         float f1 = waterSlowDown(entity);
         float f3 = (float) EnchantmentHelper.getDepthStriderModifier(entity);

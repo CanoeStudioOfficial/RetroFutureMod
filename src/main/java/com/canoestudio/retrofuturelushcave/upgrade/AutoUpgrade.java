@@ -20,25 +20,49 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.StandardCopyOption;
 
+/**
+ * {@code height.upgradeOldWorlds}: a 0-255 overworld that can be upgraded is upgraded as it opens, as 1.18 upgraded
+ * old worlds, without {@code /cavesandcliffs upgradeworld}. It takes the command's backup of level.dat first and then
+ * marks the world exactly as the command's confirm does; {@link WorldUpgrade#worldConstructed} switches it in the same
+ * call, from the overworld's constructor, before any chunk is loaded or ticked. Server side only, so the same on a
+ * dedicated server and in single player.
+ *
+ * <p>Left alone, each with a log line saying why: a world upgraded or extended already, a new world (no chunks yet),
+ * a world type that is neither Default nor in {@code height.otherWorldTypes}, extended height off or refused, and a
+ * backup that fails.
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureLushCave.MOD_ID)
 public final class AutoUpgrade {
 
+    /** The backup's full path, for the one chat notice after the upgrade (single player). */
     @Nullable
     private static volatile String notice;
 
     private AutoUpgrade() {
     }
 
+    /** What {@link #run} did. */
     public enum Result {
+        /** Marked: the world switches now. */
         UPGRADING,
+        /** The setting is off. */
         OFF,
+        /** No chunks saved yet: nothing old to upgrade. */
         NEW_WORLD,
+        /** Already upgraded, marked or extended. */
         ALREADY,
+        /** Its world type can't be upgraded. */
         TYPE,
+        /** Extended height is off or refused in this game. */
         REFUSED,
+        /** The backup (or the mark) could not be written. */
         FAILED
     }
 
+    /**
+     * From {@link WorldUpgrade#worldConstructed} for an overworld with no upgrade state: marks it for the switch when
+     * {@code height.upgradeOldWorlds} is on and it can be upgraded.
+     */
     public static Result run(File dir, WorldInfo info) {
         Result r = decide(dir, info, true);
         if (r != Result.UPGRADING) {
@@ -75,6 +99,10 @@ public final class AutoUpgrade {
         return Result.UPGRADING;
     }
 
+    /**
+     * What {@link #run} would do, with nothing written: {@link Result#UPGRADING} when the world would be upgraded as it
+     * opens. For the world list's warning ({@link LoadChanges}). Extended height being off counts as refused here.
+     */
     public static Result check(File dir, WorldInfo info) {
         return decide(dir, info, false);
     }
@@ -121,6 +149,7 @@ public final class AutoUpgrade {
         return Result.UPGRADING;
     }
 
+    /** Extended height is off or refused in this game: an old world the setting would upgrade says why it is not. */
     public static void heightOff(@Nullable File dir) {
         if (dir == null || !ModConfig.height.upgradeOldWorlds || !HeightHooks.hasRegions(dir)
                 || WorldUpgrade.read(new File(new File(dir, "data"), WorldUpgrade.FILE)) != null) {
@@ -130,6 +159,7 @@ public final class AutoUpgrade {
                 WorldUpgrade.refusal());
     }
 
+    /** Single player: the first player in after an upgrade at load is told once, with the backup's path. */
     @SubscribeEvent
     public static void loggedIn(PlayerEvent.PlayerLoggedInEvent event) {
         String path = notice;
@@ -149,6 +179,7 @@ public final class AutoUpgrade {
         event.player.sendMessage(line);
     }
 
+    /** For the self-test. */
     @Nullable
     public static String pendingNotice() {
         return notice;

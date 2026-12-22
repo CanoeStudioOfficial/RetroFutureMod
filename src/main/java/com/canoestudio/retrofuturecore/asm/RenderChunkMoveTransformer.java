@@ -13,6 +13,14 @@ import org.objectweb.asm.tree.VarInsnNode;
 
 import java.util.List;
 
+/**
+ * Patch P67 (docs/PATCHES.md): a render chunk moved to a new position is rebuilt, as in 1.18.2. As the camera moves,
+ * {@code ViewFrustum.updateChunkPositions} moves render chunks, and 1.12.2's {@code RenderChunk.setPosition} empties
+ * one ({@code stopCompileTask}: {@code CompiledChunk.DUMMY}) without marking it for a rebuild; 1.18.2's
+ * {@code RenderChunk.setOrigin} calls {@code reset()}, which also sets {@code dirty = true}. Right after the one
+ * {@code stopCompileTask()} call, {@code this.needsUpdate = true} (the field alone, as 1.18.2 sets {@code dirty}
+ * and leaves {@code playerChanged}). A class whose shape differs is left as it is, with one line in the log.
+ */
 public final class RenderChunkMoveTransformer implements IClassTransformer {
 
     static final String PATCH = "P67";

@@ -28,6 +28,14 @@ import net.minecraft.world.World;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
+/**
+ * The zoglin: a zombified hoglin. 1.16.5's {@code ZoglinEntity}.
+ *
+ * <p>40 health, speed 0.3, knockback resistance 0.6, attack 6 (a baby, from a baby hoglin, is half the size and
+ * bites for 0.5); undead; attacks every living thing it can see within 16 blocks but
+ * creepers and other zoglins (and players in creative or spectator), every 40 ticks, throwing what it hits like
+ * a hoglin. Does not burn in daylight. Drops rotten flesh.
+ */
 public class EntityZoglin extends EntityMob {
 
     private static final DataParameter<Boolean> BABY = EntityDataManager.createKey(EntityZoglin.class, DataSerializers.BOOLEAN);
@@ -79,6 +87,7 @@ public class EntityZoglin extends EntityMob {
                 EntityZoglin::isTargetable));
     }
 
+    /** 1.16's {@code isTargetable}: anything living but creepers and zoglins (and players it may not hurt). */
     static boolean isTargetable(EntityLivingBase e) {
         if (e == null || e instanceof EntityZoglin || e instanceof EntityCreeper) {
             return false;
@@ -160,6 +169,7 @@ public class EntityZoglin extends EntityMob {
         return !getLeashed();
     }
 
+    /** 26.1-pre2 fixed leashed mobs despawning: a zoglin on a lead stays. */
     @Override
     protected boolean canDespawn() {
         return !getLeashed();

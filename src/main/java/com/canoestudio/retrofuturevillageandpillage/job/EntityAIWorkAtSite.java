@@ -7,10 +7,31 @@ import net.minecraft.entity.ai.EntityAIBase;
 import net.minecraft.entity.passive.EntityVillager;
 import net.minecraft.util.math.BlockPos;
 
+/**
+ * Sends a villager to the workstation it has claimed.
+ *
+ * <h2>Standing in for the brain</h2>
+ * 1.14 does this with a scheduled brain task that runs during working hours and walks the villager
+ * to its point of interest. 1.12.2 has neither brains nor schedules, so this is an ordinary
+ * {@link EntityAIBase} that does the same job: walk to the workstation, and stop once standing at it.
+ *
+ * <h2>Walking only</h2>
+ * Claiming a workstation deliberately does not happen here - see {@link JobSiteClaims} for why
+ * putting it here made villagers ignore a workstation at their feet for minutes at a time. This goal
+ * reserves the movement mutex, so it is only asked whether it wants to run when nothing more urgent
+ * is moving the villager; that is the right rule for walking somewhere and quite the wrong one for
+ * writing down which block is yours.
+ *
+ * <p>Deliberately undemanding. It only runs when the villager actually has something to gain -
+ * trades to replenish - and gives up rather than pathing forever at an unreachable block. A villager
+ * that cannot get to work should look like it gave up, not like it is stuck.
+ */
 public class EntityAIWorkAtSite extends EntityAIBase {
 
+    /** Ticks to keep walking before giving up on a workstation that cannot be reached. */
     private static final int WALK_TIMEOUT = 400;
 
+    /** 1.14's {@code SpawnGolemTask}, which is its work task, runs at most once per 300 ticks. */
     private static final long WORK_INTERVAL = 300L;
 
     private final EntityVillager villager;
@@ -19,8 +40,10 @@ public class EntityAIWorkAtSite extends EntityAIBase {
 
     private int walkTime;
 
+    /** Whether the last attempt found a way there. Without one there is no point standing about. */
     private boolean onTheWay;
 
+    /** After failing to find a way, how long before trying again. */
     private static final long RETRY_TICKS = 200L;
 
     private long retryAt;

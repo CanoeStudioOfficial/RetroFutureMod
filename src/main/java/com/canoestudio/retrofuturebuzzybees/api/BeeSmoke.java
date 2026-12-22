@@ -13,21 +13,31 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Predicate;
 
+/**
+ * What calms bees under a hive: 1.15's {@code CampfireBlock.isSmokeyPos}, and fire directly beneath.
+ *
+ * <p>The campfire is Backport Core's (since Core 1.5.1, its shared blocks), read by name and its {@code lit}
+ * property; beside an older Village &amp; Pillage it is that mod's, and an older world's this mod's own copy. Other mods add theirs - Nether Update's soul campfire - with {@link #addSource}.
+ */
 public final class BeeSmoke {
 
     private static final ResourceLocation CORE_CAMPFIRE = new ResourceLocation("retrofuturecore", "campfire");
     private static final ResourceLocation CAMPFIRE = new ResourceLocation("retrofuturevillageandpillage", "campfire");
+    /** This mod's identical copy of it, registered when Village &amp; Pillage is absent. */
     private static final ResourceLocation OUR_CAMPFIRE = new ResourceLocation("retrofuturebuzzybees", "campfire");
     private static final List<Predicate<IBlockState>> SOURCES = new ArrayList<Predicate<IBlockState>>();
+    /** 1.15's smoke column: a solid block that fills the middle of the column stops the smoke. */
     private static final AxisAlignedBB COLUMN = new AxisAlignedBB(6.0D / 16, 0.0D, 6.0D / 16, 10.0D / 16, 1.0D, 10.0D / 16);
 
     private BeeSmoke() {
     }
 
+    /** Registers another lit campfire-like block. */
     public static void addSource(Predicate<IBlockState> source) {
         SOURCES.add(source);
     }
 
+    /** @return true for a lit campfire */
     public static boolean isSmokeSource(IBlockState state) {
         Block block = state.getBlock();
         if (CORE_CAMPFIRE.equals(block.getRegistryName()) || CAMPFIRE.equals(block.getRegistryName())
@@ -46,6 +56,11 @@ public final class BeeSmoke {
         return false;
     }
 
+    /**
+     * @return true if bees in a hive at this position stay calm: a lit campfire within 5 blocks below whose
+     * smoke reaches it (it passes through one solid block only when that block sits right on the campfire),
+     * or fire right under the hive
+     */
     public static boolean isSmokey(World world, BlockPos hive) {
         if (world.getBlockState(hive.down()).getBlock() instanceof BlockFire) {
             return true;

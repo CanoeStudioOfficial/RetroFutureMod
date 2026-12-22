@@ -20,6 +20,13 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 
 import java.io.IOException;
 
+/**
+ * The fletching table screen: the saw's screen with two tabs on top, Saw and Arrows, drawn as the creative inventory's.
+ *
+ * <p>The Arrows tab covers the saw's grid and draws a row of three slots (tip, shaft, feather) on the saw's input
+ * line, the crafting table's arrow and a result slot. Empty slots show a faded flint, stick and feather, as the 1.20 smithing table shows its templates.
+ * Everything is drawn from the stonecutter's texture and vanilla's own, so resource packs carry over.
+ */
 @SideOnly(Side.CLIENT)
 public class GuiFletchingTable extends GuiStonecutter {
 
@@ -32,6 +39,7 @@ public class GuiFletchingTable extends GuiStonecutter {
     private static final int MODERN_TAB_WIDTH = 26;
     private static final int TAB_HEIGHT = 32;
 
+    /** The tab the player last picked, for the next time a table opens. Not saved. */
     private static int lastTab = -1;
 
     private static final String[] SLOT_KEYS = {
@@ -135,10 +143,15 @@ public class GuiFletchingTable extends GuiStonecutter {
         GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
     }
 
+    /** @return the tip, shaft or feather slot */
     private Slot arrowSlot(int which) {
         return this.table.arrowSlot(which);
     }
 
+    /**
+     * @return true while the creative menu shows 1.19.3's tabs (Core's look): {@code tabs.png} is then Core's 1.19.3
+     *         sheet, 26 pixels to a tab, and the tabs sit 27 apart
+     */
     private static boolean modernTabs() {
         return ModernTabs.active();
     }
@@ -147,6 +160,7 @@ public class GuiFletchingTable extends GuiStonecutter {
         return modernTabs() ? MODERN_TAB_WIDTH : TAB_WIDTH;
     }
 
+    /** Drawn as Core's creative screen draws its tabs, so both look the same in every look and resource pack. */
     private void drawTab(int tab, boolean selected) {
         int x = tabX(tab);
         int y = this.guiTop - TAB_HEIGHT + 4;
@@ -237,6 +251,7 @@ public class GuiFletchingTable extends GuiStonecutter {
         super.mouseClicked(mouseX, mouseY, mouseButton);
     }
 
+    /** Clicking a tab is not a click outside the window, which would drop the held stack. */
     @Override
     protected boolean hasClickedOutside(int mouseX, int mouseY, int guiLeft, int guiTop) {
         return tabAt(mouseX, mouseY) < 0 && super.hasClickedOutside(mouseX, mouseY, guiLeft, guiTop);

@@ -19,6 +19,15 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 
 import java.util.List;
 
+/**
+ * Draws mangrove signs with 1.19's texture.
+ *
+ * <p>Vanilla's sign renderer tells a standing sign from a wall sign by comparing the block to
+ * {@code Blocks.STANDING_SIGN}, so it would hang every mangrove sign off its post. This draws the same model
+ * the same way, with that test made an {@code instanceof}. The sign editing screen makes the same
+ * comparison when it turns the sign to face the player; for a standing sign it applies the wall angle for
+ * the sign's metadata, which this undoes while the screen is drawing it.
+ */
 @SideOnly(Side.CLIENT)
 public final class MangroveSignRenderer extends TileEntitySpecialRenderer<MangroveSign.Tile> {
 
@@ -88,6 +97,7 @@ public final class MangroveSignRenderer extends TileEntitySpecialRenderer<Mangro
         }
     }
 
+    /** Vanilla's wall-sign angle for a facing's metadata: north 0, south 180, west 90, east -90. */
     private static float wallAngle(int meta) {
         switch (meta) {
             case 2:
@@ -101,6 +111,7 @@ public final class MangroveSignRenderer extends TileEntitySpecialRenderer<Mangro
         }
     }
 
+    /** The editing screen always draws its sign at this one offset. */
     private static boolean inEditScreen(double x, double y, double z) {
         return Minecraft.getMinecraft().currentScreen instanceof GuiEditSign && x == -0.5D && y == -0.75D && z == -0.5D;
     }

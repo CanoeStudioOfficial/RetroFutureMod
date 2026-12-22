@@ -5,6 +5,11 @@ import com.canoestudio.retrofuturetrickytrials.animals.FarmVariant;
 import net.minecraft.client.model.ModelQuadruped;
 import net.minecraft.client.model.ModelRenderer;
 
+/**
+ * 1.21.5's {@code PigModel} and {@code ColdPigModel} (64x64; the warm pig uses the plain model), part for part, on
+ * 1.12.2's quadruped. A piglet is drawn as 1.21.5's {@code BABY_TRANSFORMER} draws it (head unscaled, 4 down and 4
+ * forward; the rest at half size).
+ */
 public final class ModelFarmPig extends ModelQuadruped {
 
     public ModelFarmPig(FarmVariant variant) {

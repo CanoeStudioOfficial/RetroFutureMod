@@ -7,6 +7,15 @@ import net.minecraftforge.common.config.ConfigManager;
 import net.minecraftforge.fml.client.event.ConfigChangedEvent;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 
+/**
+ * Settings that belong to the whole family rather than to one backport.
+ *
+ * <p>Each category is its own class extending {@code Object}: Forge 1.12's config manager only
+ * treats a field as a category when its type's superclass is exactly {@code Object}.
+ *
+ * <p>A setting that used to live in one backport's config is read across from there once, the
+ * first time this file is written - see {@link com.canoestudio.retrofuturecore.config.ConfigImport}.
+ */
 @Config(modid = RetroFutureCore.MOD_ID, name = RetroFutureCore.MOD_ID)
 public final class CoreConfig {
 
@@ -47,7 +56,7 @@ public final class CoreConfig {
 
     @Setting.Feature(icon = "minecraft:structure_block", toggle = "dataStructures")
     @Config.LangKey("config.retrofuturecore.structure")
-    @Config.Comment("Structures read from today's data files (data/<namespace>/worldgen), in mod jars and in config/retrofuturecore/structures.")
+    @Config.Comment("Structures read from today's data files (data/<namespace>/worldgen), in mod jars and in config/retrofuturecore/datapacks.")
     public static final StructureSettings structure = new StructureSettings();
 
     @Setting.Feature(icon = "minecraft:snowball")
@@ -57,8 +66,13 @@ public final class CoreConfig {
 
     @Setting.Feature(icon = "minecraft:name_tag")
     @Config.LangKey("config.retrofuturecore.tags")
-    @Config.Comment("Today's tags (data/<namespace>/tags), read from mod jars and config/retrofuturecore/structures.")
+    @Config.Comment("Today's tags (data/<namespace>/tags), read from mod jars and config/retrofuturecore/datapacks.")
     public static final TagSettings tags = new TagSettings();
+
+    @Setting.Feature(icon = "minecraft:book")
+    @Config.LangKey("config.retrofuturecore.dataPacks")
+    @Config.Comment("Data packs of today's versions: config/retrofuturecore/datapacks, and each world's datapacks folder.")
+    public static final DataPackSettings dataPacks = new DataPackSettings();
 
     @Setting.Feature(icon = "minecraft:fish")
     @Config.LangKey("config.retrofuturecore.movement")
@@ -85,7 +99,30 @@ public final class CoreConfig {
     @Config.Comment("1.18's Simulation Distance: how far from players the world keeps ticking.")
     public static final Simulation simulation = new Simulation();
 
+    @Setting.Feature(icon = "minecraft:jukebox")
+    @Config.LangKey("config.retrofuturecore.assets")
+    @Config.Comment("Mojang's own sound and music files, downloaded from Mojang's servers instead of shipped in the backports' jars.")
+    public static final Assets assets = new Assets();
+
     private CoreConfig() {
+    }
+
+    public static final class Assets {
+
+        @Config.Comment({
+                "The backports' modern sounds and music are Mojang's files and are not in Core's jar. They can be",
+                "downloaded once from Mojang's own servers (piston-meta.mojang.com and resources.download.minecraft.net,",
+                "the ones the launcher uses). Only the files the installed backports use and do not bring themselves are",
+                "downloaded, each checked against Mojang's SHA-1, and kept in retrofuturecore/assets in the game folder. The",
+                "launcher's own assets folder is used when it already has a file. While a file is missing, its sound plays",
+                "as in 1.12.2, or not at all where 1.12.2 has none.",
+                "ASK (default): a chat message says so, and a click in it downloads them.",
+                "ALWAYS: they are downloaded without asking. OFF: no message and no download.",
+                "",
+                "Client only; a server ignores it and downloads nothing."
+        })
+        @Setting.Client
+        public PackResourceMode sounds = PackResourceMode.ASK;
     }
 
     public static final class Simulation {
@@ -276,9 +313,13 @@ public final class CoreConfig {
         public boolean gameRuleNames = true;
     }
 
+    /** How vanilla's blocks hold water with Fluidlogged API ({@code waterlog.fluidlogged.WaterRules}). */
     public enum WaterloggingMode {
+        /** Current Java: doors, fence gates, buttons, pressure plates and the rest stay dry. */
         VANILLA,
+        /** As VANILLA, but a player who sneaks while placing one (or emptying a bucket into one) keeps the water. */
         SNEAK,
+        /** Fluidlogged API's own list decides, as without Backport Core. */
         ALWAYS
     }
 
@@ -291,17 +332,17 @@ public final class CoreConfig {
                 "signs, chests, ladders, rails and leaves take only water sources. SNEAK: the same, but sneak while",
                 "placing one of the dry blocks, or while emptying a bucket into it, and it keeps the water. ALWAYS:",
                 "Fluidlogged API's own list decides. The backports' own blocks follow current Java either way.",
-                "With RetroFutureCore's own waterlogging, ALWAYS adds the doors, fence gates and the rest to the blocks",
+                "With Backport Core's own waterlogging, ALWAYS adds the doors, fence gates and the rest to the blocks",
                 "holding water. Blocks already holding water keep it."
         })
         @Setting.Server
         public WaterloggingMode vanillaBlocks = WaterloggingMode.VANILLA;
 
         @Config.Comment({
-                "Without Fluidlogged API: RetroFutureCore's own waterlogging, in every world and at every height. Saved",
+                "Without Fluidlogged API: Backport Core's own waterlogging, in every world and at every height. Saved",
                 "as Fluidlogged API saves it, so a world keeps its water when Fluidlogged API is added or removed. With",
                 "Fluidlogged API installed it always does the waterlogging and this does nothing. Off: blocks hold no",
-                "water without Fluidlogged API, as before RetroFutureCore 1.7.0. Takes effect on restart.",
+                "water without Fluidlogged API, as before Backport Core 1.7.0. Takes effect on restart.",
                 "",
                 "On a server, the server's value decides: a client with it on draws no kept water and guesses no bucket",
                 "fills while the server has it off. A client needs it on itself (and a restart) to see the water of a",
@@ -318,7 +359,7 @@ public final class CoreConfig {
         @Config.Comment({"How often each of the backports' biomes generates, as 'modid:biome=number': 1 is the default, 2",
                 "doubles it, 0.5 halves it, 0 turns it off. Only chunks generated from now on change; chunks already",
                 "generated keep their biomes. A line for a mod that isn't installed does nothing; a missing line is 1.",
-                "Until RetroFutureCore 1.6.0 each backport had its own list;",
+                "Until Backport Core 1.6.0 each backport had its own list;",
                 "Core read those into this one once. Nether Update's nether biomes: 1 is 1.16's map for the seed, more",
                 "grows a biome, less shrinks it, 0 removes it."})
         @Setting.NewChunks
@@ -376,13 +417,91 @@ public final class CoreConfig {
         })
         @Setting.Server
         public boolean oreDictionaryTags = true;
+
+        @Config.Comment({
+                "The other way: a data pack's item tags give their members to the Ore Dictionary name they stand for",
+                "(#c:ingots/silver and #forge:ingots/silver to ingotSilver, #minecraft:planks to plankWood), so other",
+                "mods' recipes take them. Only tags a data pack has; a mod's own tag files are left alone.",
+                "",
+                "Takes effect the next time the game starts."
+        })
+        @Setting.Server
+        @Config.RequiresMcRestart
+        public boolean packTagsToOreDictionary = true;
+    }
+
+    public static final class DataPackSettings {
+
+        @Config.Comment({
+                "Read data packs as today's game does: each folder, .zip or .jar in config/retrofuturecore/datapacks",
+                "(config/retrofuturecore/structures, its old name, still counts) and in a world's datapacks folder,",
+                "with its pack.mcmeta overlays for the newest installed backport's version and its filter.",
+                "/datapack lists the packs, switches them on and off, and writes a report of what Core reads.",
+                "Off: only config/retrofuturecore/structures is read, as before, and there is no /datapack.",
+                "",
+                "Takes effect the next time the game starts."
+        })
+        @Setting.Server
+        @Config.RequiresMcRestart
+        public boolean enabled = true;
+
+        @Config.Comment({
+                "Off (default): a data pack's loot table replaces the table outright, as today's game does.",
+                "On: the backports still add their own items to it (sherds, smithing templates and the rest),",
+                "as they do to vanilla's table."
+        })
+        @Setting.Server
+        public boolean keepFamilyLootAdditions = false;
+
+        @Config.Comment({
+                "Today's data-driven enchantments: a data pack's enchantment files change the values of the game's",
+                "enchantments (levels, costs, items, exclusive sets, effects), and an enchantment the game lacks is",
+                "added from config/retrofuturecore/datapacks (players need the same pack, as with a mod).",
+                "Enchantments once added keep their place, so worlds' enchanted items never change.",
+                "",
+                "Takes effect the next time the game starts."
+        })
+        @Setting.Server
+        @Config.RequiresMcRestart
+        public boolean enchantments = true;
+
+        @Config.Comment({
+                "Run data packs' functions (.mcfunction) with today's command engine: #minecraft:load after every",
+                "load and /reload, #minecraft:tick every tick, /function, /schedule and the rest. Chat and command",
+                "blocks keep 1.12.2's syntax; /modern <command> runs one line of today's.",
+                "",
+                "Takes effect the next time a world loads."
+        })
+        @Setting.Server
+        public boolean functions = true;
+
+        @Config.Comment({
+                "Make the world as its data packs describe it: new dimensions (dimension/), today's biomes and their",
+                "features, and the overworld, the nether or the end where a pack changes how they are made. Those",
+                "are then generated as in today's game from top to bottom, not only the pack's part. One that has",
+                "chunks already keeps the generator it was made with.",
+                "Off: packs' structures, functions and the rest still work, and no world is generated differently.",
+                "",
+                "Takes effect the next time a world loads."
+        })
+        @Setting.Server
+        public boolean worldGeneration = true;
+
+        @Config.Comment({
+                "true: packs also make new chunks of an overworld, nether or end that has chunks already, as today's game does.",
+                "Old chunks stay, so a border shows where they meet. false: such a dimension goes on as it was made.",
+                "",
+                "Takes effect the next time a world loads."
+        })
+        @Setting.Server
+        public boolean existingWorlds = false;
     }
 
     public static final class Movement {
 
         @Config.Comment({
                 "1.13's swimming: sprint with your head under water to swim, lying flat in a 0.6-block-tall shape,",
-                "moving faster and following where you look, through one-block gaps. With RetroFuture Update Aquatic",
+                "moving faster and following where you look, through one-block gaps. With Update Aquatic Backport",
                 "installed, its swimming.enabled decides instead. On a server, the server's setting counts."
         })
         @Setting.Server
@@ -390,8 +509,8 @@ public final class CoreConfig {
 
         @Config.Comment({
                 "1.14's crawling: with no room to stand or crouch, such as under a trapdoor, you lie flat and crawl.",
-                "With Village & Pillage Backport or RetroFuture Update Aquatic installed, their Crawling setting decides",
-                "instead. On a server, the server's setting counts, for players with RetroFutureCore 1.6.1 or later."
+                "With Village & Pillage Backport or Update Aquatic Backport installed, their Crawling setting decides",
+                "instead. On a server, the server's setting counts, for players with Backport Core 1.6.1 or later."
         })
         @Setting.Server
         public boolean crawling = true;
@@ -399,15 +518,15 @@ public final class CoreConfig {
         @Config.Comment({
                 "1.14's shorter crouch: crouching makes you 1.5 blocks tall, so you fit through 1.5-block gaps. With",
                 "Village & Pillage Backport installed, its Short Crouch setting decides instead. On a server, the",
-                "server's setting counts, for players with RetroFutureCore 1.6.1 or later."
+                "server's setting counts, for players with Backport Core 1.6.1 or later."
         })
         @Setting.Server
         public boolean shortCrouch = true;
 
         @Config.Comment({
-                "How the Crawl key works (Options > Controls > RetroFutureCore; unbound by default): on, a press starts",
+                "How the Crawl key works (Options > Controls > Backport Core; unbound by default): on, a press starts",
                 "crawling and the next press stops it; off, you crawl while you hold it. It works where crawling is",
-                "on, on land, and on a server only if the server has RetroFutureCore 1.8.0 or later.",
+                "on, on land, and on a server only if the server has Backport Core 1.8.0 or later.",
                 "",
                 "Client only; a server ignores it. Not shown with Aqua Acrobatics installed, which has its own."
         })
@@ -438,11 +557,23 @@ public final class CoreConfig {
         })
         @Setting.Server
         public boolean unlockRecipes = true;
+
+        @Config.Comment({
+                "When two crafting recipes fit the same grid, pick the one today's game picks: recipes sorted by",
+                "id (path, then namespace), the first that fits. Off (default): 1.12.2's pick, the first",
+                "registered, so existing modpacks craft as they always have."
+        })
+        @Setting.Server
+        public boolean modernRecipeOrder = false;
     }
 
+    /** Current vanilla's "Chunk Builder" video setting ({@code prioritizeChunkUpdates}, from 1.18.2), by its own value names. */
     public enum BlockUpdates {
+        /** "Threaded": every rebuild goes to the chunk builder threads (current vanilla's default). */
         NONE,
+        /** "Semi Blocking": only chunks the player changed are rebuilt at once. */
         PLAYER_AFFECTED,
+        /** "Fully Blocking": also every changed chunk near the camera, the only rule before 1.18.2. */
         NEARBY
     }
 
@@ -516,7 +647,7 @@ public final class CoreConfig {
 
         @Config.Comment({
                 "For modpacks: a version the game looks like even without a backport of it installed, such as 1.16",
-                "or 26.4: RetroFutureCore's own pieces of each version up to it (panorama, menus, options screens,",
+                "or 26.4: Backport Core's own pieces of each version up to it (panorama, menus, options screens,",
                 "splashes, chat, F3). Content still comes only from installed backports. A newer installed backport",
                 "still sets the look, and Newest Look and the Look & Feel switches still apply. Empty: none.",
                 "",
@@ -527,6 +658,11 @@ public final class CoreConfig {
         public String lookVersion = "";
     }
 
+    /**
+     * The Look &amp; Feel page's switches ({@link com.canoestudio.retrofuturecore.presentation.LookArea}). Client only: each
+     * player picks their own look, and a server ignores these. Off puts that part back to 1.12.2's; the backports stay
+     * installed and their content is unchanged.
+     */
     public static final class LookAndFeelSettings {
 
         @Config.Comment({
@@ -603,6 +739,14 @@ public final class CoreConfig {
         @Setting.Client
         public boolean music = true;
 
+        @Config.Comment({
+                "The sounds of vanilla's blocks, mobs, weather and water as the installed backports' versions have",
+                "them: quieter grass, gravel and chests, rain and thunder, new recordings. Off: 1.12.2's.",
+                "Resource packs' own sounds always play as the pack made them. On a server, its own setting decides",
+                "what it plays (pitches, how far thunder is heard) and yours how loud you hear it."
+        })
+        public boolean sounds = true;
+
         @Config.Comment("Each version's fog, sky, clouds and sunrise. Off: 1.12.2's.")
         @Setting.Client
         public boolean sky = true;
@@ -628,12 +772,20 @@ public final class CoreConfig {
         public boolean hudModsStepAside = true;
     }
 
+    /** A single feature's setting ({@link com.canoestudio.retrofuturecore.presentation.Features}). */
     public enum FeatureSetting {
+        /** Follows the look: on from the version that added it, as today. */
         DEFAULT,
+        /** On at any look version. */
         ON,
+        /** Off at any look version. */
         OFF
     }
 
+    /**
+     * Single newer features ({@link com.canoestudio.retrofuturecore.presentation.Feature}): DEFAULT follows the look version,
+     * ON turns one on below its version, OFF turns it off. Client only; a server ignores these.
+     */
     public static final class FeatureSettings {
 
         @Config.Comment({"1.15's Sneak and Sprint: Hold or Toggle (Accessibility Settings).", "DEFAULT follows the look; ON and OFF ignore it. Client only."})
@@ -706,6 +858,13 @@ public final class CoreConfig {
         @Config.Comment({"26.4's Improved Fog: the fog takes the sky's color (Video Settings).", "DEFAULT follows the look; ON and OFF ignore it. Client only."})
         @Setting.Look("features")
         public FeatureSetting improvedFog = FeatureSetting.DEFAULT;
+
+        @Config.Comment({"1.13's attaching: torches, redstone torches, buttons and levers go on the sides of glass,",
+                "stained glass, glowstone, ice, sea lanterns, beacons and leaves. Off: 1.12.2, where they don't.",
+                "",
+                "Server setting; takes effect at once."})
+        @Setting.Server
+        public boolean attachToFullBlocks = true;
     }
 
     public static final class Textures {
@@ -741,8 +900,27 @@ public final class CoreConfig {
         @Setting.Client
         @Config.RequiresMcRestart
         public boolean modernResourcePacks = true;
+
+        @Config.Comment({
+                "Some data packs give their items pictures that lie in a resource pack of their own. Without it those",
+                "items have missing textures.",
+                "ASK (default): when such a resource pack is not on, a chat message names the data pack, and a click in",
+                "it gets the resource pack and turns it on: from the resourcepacks folder, from the data pack itself,",
+                "or, for packs from Modrinth, as a download from there.",
+                "ALWAYS: the same without asking. OFF: no message; the server's log still names the packs.",
+                "",
+                "Client only; a server ignores it."
+        })
+        @Setting.Client
+        public PackResourceMode dataPackResourcePacks = PackResourceMode.ASK;
     }
 
+    /** What happens when a data pack's resource pack is not on, or vanilla's shader or sound files are missing. */
+    public enum PackResourceMode {
+        ASK, ALWAYS, OFF
+    }
+
+    /** Writes edits made through the in-game config screen back onto the fields. */
     public static final class EventHandler {
 
         @SubscribeEvent

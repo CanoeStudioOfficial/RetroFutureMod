@@ -42,14 +42,31 @@ import net.minecraftforge.common.util.Constants;
 import java.util.Random;
 import java.util.function.Supplier;
 
+/**
+ * Signs and hanging signs of today's woods (standing, wall, ceiling and wall hanging), Core's copies of the family's.
+ *
+ * <p>Each copy has its owner's metadata: a standing or ceiling sign's rotation, a wall sign's facing, as 1.12.2's
+ * signs store them. The tile is a {@link Tile}, a {@link TileEntitySign}: the front lines are 1.12.2's
+ * {@code Text1}-{@code Text4}, the front color Village &amp; Pillage's dye key in the tile's Forge data, and the back side,
+ * the glow and the wax Trails &amp; Tales' sign data ({@code ForgeCaps/retrofuturetrailsandtales:sign}), which Core keeps
+ * and writes back itself while Trails &amp; Tales is absent. So a sign keeps both sides through a rename to its owner
+ * in either direction. Boards are today's block models; the text is drawn by {@code client.SignTextRenderer}.
+ *
+ * <p>Editing is 1.12.2's sign screen, front only. Dyeing, glow ink and wax come with Trails &amp; Tales.
+ *
+ * @since 1.6.0
+ */
 public final class SuppliedSigns {
 
+    /** Trails &amp; Tales' sign data key in {@code ForgeCaps}. */
     public static final String SIDES_KEY = "retrofuturetrailsandtales:sign";
+    /** Village &amp; Pillage's front color key in the tile's Forge data (a dye name). */
     public static final String COLOR_KEY = "retrofuturevillageandpillage:Color";
 
     private SuppliedSigns() {
     }
 
+    /** @return the wood of a sign block's registry path: {@code cherry_wall_hanging_sign} is {@code cherry} */
     public static String wood(String path) {
         for (String suffix : new String[] {"_wall_hanging_sign", "_hanging_sign", "_wall_sign", "_sign"}) {
             if (path.endsWith(suffix)) {
@@ -61,7 +78,12 @@ public final class SuppliedSigns {
 
     // ---- the tile
 
+    /**
+     * A supplied sign's tile. Every owner's sign tile has its own id (one class per id); which wood it is comes from
+     * its block, as for every sign tile of the family.
+     */
     public abstract static class Tile extends TileEntitySign {
+        /** Trails &amp; Tales' sign data as read, written back while no capability of that mod writes it. */
         private NBTTagCompound sides;
         public final ITextComponent[] backText = {new TextComponentString(""), new TextComponentString(""),
                 new TextComponentString(""), new TextComponentString("")};
@@ -99,6 +121,7 @@ public final class SuppliedSigns {
             return tag;
         }
 
+        /** @return a dye name, black when none */
         public String frontColor() {
             String c = getTileData().getString(COLOR_KEY);
             return c.isEmpty() ? "black" : c;
@@ -128,24 +151,31 @@ public final class SuppliedSigns {
         }
     }
 
+    /** Village &amp; Pillage's woods (spruce, birch, jungle, acacia, dark oak): {@code retrofuturevillageandpillage:wood_sign}. */
     public static final class TileVillage extends Tile {
     }
 
+    /** Nether Update's crimson and warped: {@code retrofuturenetherupdate:nether_sign}. */
     public static final class TileNether extends Tile {
     }
 
+    /** Wild Update's mangrove: {@code retrofuturethewildupdate:mangrove_sign}. */
     public static final class TileMangrove extends Tile {
     }
 
+    /** Trails &amp; Tales' cherry and bamboo: {@code retrofuturetrailsandtales:sign}. */
     public static final class TileTrails extends Tile {
     }
 
+    /** Tricky Trials' pale oak: {@code retrofuturetrickytrials:sign}. */
     public static final class TileTricky extends Tile {
     }
 
+    /** Game Drops' poplar: {@code retrofuturegamedrops:sign}. */
     public static final class TileDrops extends Tile {
     }
 
+    /** Every hanging sign Trails &amp; Tales has: {@code retrofuturetrailsandtales:hanging_sign}, with its {@code Attached}. */
     public static class TileHanging extends Tile {
         private boolean attached;
 
@@ -172,6 +202,10 @@ public final class SuppliedSigns {
         }
     }
 
+    /**
+     * A hanging sign no backport has (pale oak's): its own id, never renamed, so the hanging signs Trails &amp; Tales has
+     * rename to its tile even while Core still supplies this one.
+     */
     public static final class TileHangingCore extends TileHanging {
     }
 
@@ -181,6 +215,7 @@ public final class SuppliedSigns {
         private final Supplier<? extends Tile> tile;
         Item item;
 
+        /** Today's board is a block model (1.12.2's sign is drawn whole by its renderer). */
         @Override
         @SuppressWarnings("deprecation")
         public net.minecraft.util.EnumBlockRenderType getRenderType(IBlockState state) {
@@ -218,6 +253,7 @@ public final class SuppliedSigns {
         private final Supplier<? extends Tile> tile;
         Item item;
 
+        /** Today's board is a block model (1.12.2's sign is drawn whole by its renderer). */
         @Override
         @SuppressWarnings("deprecation")
         public net.minecraft.util.EnumBlockRenderType getRenderType(IBlockState state) {
@@ -251,6 +287,7 @@ public final class SuppliedSigns {
         }
     }
 
+    /** A standing sign that holds water, as every family sign does. */
     public static final class WetStanding extends Standing implements Waterloggable {
         public WetStanding(Supplier<? extends Tile> tile) {
             super(tile);
@@ -263,6 +300,7 @@ public final class SuppliedSigns {
         }
     }
 
+    /** The sign item: 1.12.2's {@code ItemSign} placement with this wood's two blocks; burns for 200 ticks. */
     public static final class SignItem extends Item {
         private final Standing standing;
         private final Wall wall;
@@ -276,6 +314,7 @@ public final class SuppliedSigns {
             setCreativeTab(standing.getCreativeTab());
         }
 
+        /** The block's name, as an {@code ItemBlock} has it. */
         @Override
         public String getTranslationKey() {
             return this.standing.getTranslationKey();
@@ -335,9 +374,11 @@ public final class SuppliedSigns {
         return new AxisAlignedBB(x1 / 16, y1 / 16, z1 / 16, x2 / 16, y2 / 16, z2 / 16);
     }
 
+    /** A hanging sign: under a block (ceiling) or between two (wall); both hold water. */
     public abstract static class Hanging extends BlockSign implements Waterloggable {
         Item item;
 
+        /** Today's board is a block model (1.12.2's sign is drawn whole by its renderer). */
         @Override
         @SuppressWarnings("deprecation")
         public net.minecraft.util.EnumBlockRenderType getRenderType(IBlockState state) {
@@ -349,6 +390,7 @@ public final class SuppliedSigns {
         public net.minecraft.util.BlockRenderLayer getRenderLayer() {
             return net.minecraft.util.BlockRenderLayer.CUTOUT;
         }
+        /** False for a hanging sign no backport has: its tile keeps Core's own id. */
         private final boolean ownedTile;
 
         Hanging(SoundType sound, boolean owned) {
@@ -426,6 +468,7 @@ public final class SuppliedSigns {
             return state.getValue(ROTATION);
         }
 
+        /** {@code attached} is the tile's, as Trails &amp; Tales keeps it. */
         @Override
         @SuppressWarnings("deprecation")
         public IBlockState getActualState(IBlockState state, IBlockAccess world, BlockPos pos) {
@@ -457,6 +500,7 @@ public final class SuppliedSigns {
             return holdsCenter(world, pos.up());
         }
 
+        /** Today's {@code Block.canSupportCenter} below the block above, or a block whose box covers the middle. */
         @SuppressWarnings("deprecation")
         static boolean holdsCenter(World world, BlockPos above) {
             IBlockState s = world.getBlockState(above);
@@ -540,6 +584,7 @@ public final class SuppliedSigns {
         }
     }
 
+    /** The hanging sign item (Trails &amp; Tales' placement): on a block's side between two blocks, or under one. */
     public static final class HangingItem extends Item {
         private final Ceiling ceiling;
         private final WallHanging wall;

@@ -31,8 +31,19 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * The open bundle: 1.21.11's {@code items/<bundle>.json}. In a screen, while a stack is picked, the bundle is
+ * drawn as its open back, the picked item, and its open front ({@code bundle_open_back} sits 16 behind,
+ * {@code bundle_open_front} 16 in front, as their models say); anywhere else, and with nothing picked, the
+ * closed bundle.
+ *
+ * <p>1.12.2's item models cannot draw another item, so the bundle's baked model is wrapped: its overrides
+ * pick an open model while something is picked, the open model is drawn by {@link Renderer} in the GUI
+ * and is the closed model everywhere else.
+ */
 final class BundleModels {
 
+    /** item -> its open model, filled when models bake */
     private static final Map<Item, Open> OPEN = new HashMap<Item, Open>();
 
     private BundleModels() {
@@ -42,6 +53,7 @@ final class BundleModels {
         return new ModelResourceLocation(RetroFutureTrickyTrials.MOD_ID + ":" + name, "inventory");
     }
 
+    /** Wraps one bundle's baked model; leaves it alone if any of its three models is missing. */
     static void wrap(IRegistry<ModelResourceLocation, IBakedModel> registry, Item item, String name) {
         IBakedModel closed = registry.getObject(inventory(name));
         IBakedModel back = registry.getObject(inventory(name + "_open_back"));
@@ -55,6 +67,7 @@ final class BundleModels {
         registry.putObject(inventory(name), new Closed(closed, open));
     }
 
+    /** Delegates everything to a model. */
     private abstract static class Wrapper implements IBakedModel {
         final IBakedModel closed;
 
@@ -89,6 +102,7 @@ final class BundleModels {
         }
     }
 
+    /** The closed bundle, whose overrides open it while a stack is picked. */
     static final class Closed extends Wrapper {
         private final ItemOverrideList overrides;
 
@@ -122,6 +136,7 @@ final class BundleModels {
         }
     }
 
+    /** The open bundle: drawn by {@link Renderer} in the GUI, the closed bundle anywhere else. */
     static final class Open extends Wrapper {
         final IBakedModel back;
         final IBakedModel front;
@@ -156,6 +171,7 @@ final class BundleModels {
         }
     }
 
+    /** Draws an open bundle in the GUI: back, the picked item, front. */
     static final class Renderer extends TileEntityItemStackRenderer {
         static final Renderer INSTANCE = new Renderer();
 

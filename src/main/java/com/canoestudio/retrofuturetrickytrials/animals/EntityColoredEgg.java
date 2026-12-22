@@ -15,6 +15,10 @@ import net.minecraft.world.World;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
+/**
+ * A thrown blue or brown egg (entity {@code egg}, id 40): 1.21.5's {@code ThrownEgg} carrying its item's chicken
+ * variant. One time in eight it hatches a chick of that variant, and one time in 32 of those four.
+ */
 public final class EntityColoredEgg extends EntityThrowable {
 
     private static final DataParameter<Byte> VARIANT = EntityDataManager.createKey(EntityColoredEgg.class, DataSerializers.BYTE);
@@ -47,6 +51,7 @@ public final class EntityColoredEgg extends EntityThrowable {
         this.dataManager.set(VARIANT, (byte) variant.ordinal());
     }
 
+    /** @return this egg's item, for the particles and the renderer; null if the eggs are not registered */
     public Item item() {
         return AnimalsContent.egg(getVariant());
     }
@@ -75,6 +80,7 @@ public final class EntityColoredEgg extends EntityThrowable {
         }
     }
 
+    /** @return how many chicks hatched (0, 1 or 4) */
     int hatch() {
         if (this.rand.nextInt(8) != 0) {
             return 0;

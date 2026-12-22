@@ -33,6 +33,16 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 import javax.annotation.Nullable;
 import java.util.Random;
 
+/**
+ * The dried ghast (1.21.6's {@code DriedGhastBlock}): 10 x 10 x 10 pixels, breaks at once, faces away from the
+ * player who placed it. Random ticks schedule a tick 5000 ticks ahead while it is in water or not yet dry; that
+ * tick hydrates it one stage in water (0 to 3, with the "feels better" sound) and hatches a ghastling facing its
+ * way from stage 3, or dries it back one stage out of water. Rehydrating from dry takes four of those ticks, about
+ * 20 minutes at the default random tick speed.
+ *
+ * <p>The water is Fluidlogged API's (Backport Core's {@link Waterloggable}), so this block has no
+ * {@code waterlogged} property; its four facings and four stages fill the metadata.
+ */
 public class BlockDriedGhast extends BlockHorizontal implements Waterloggable {
 
     public static final int MAX_HYDRATION_LEVEL = 3;
@@ -153,6 +163,7 @@ public class BlockDriedGhast extends BlockHorizontal implements Waterloggable {
         }
     }
 
+    /** The block goes (its water stays), and a ghastling hatches at its bottom center, facing the block's way. */
     void spawnGhastling(World world, BlockPos pos, IBlockState state) {
         boolean water = Waterlogging.hasWater(world, pos);
         world.setBlockState(pos, water ? Blocks.WATER.getDefaultState() : Blocks.AIR.getDefaultState(), 3);
@@ -191,6 +202,7 @@ public class BlockDriedGhast extends BlockHorizontal implements Waterloggable {
         }
     }
 
+    /** Soul sand and Nether Update's soul soil (1.21's {@code triggers_ambient_dried_ghast_block_sounds}). */
     static boolean isSoulGround(IBlockState state) {
         Block b = state.getBlock();
         return b == Blocks.SOUL_SAND || b == Owners.block("soul_soil");

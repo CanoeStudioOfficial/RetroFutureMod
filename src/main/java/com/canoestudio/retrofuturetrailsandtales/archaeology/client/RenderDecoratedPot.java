@@ -10,6 +10,10 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.math.MathHelper;
 
+/**
+ * Draws a placed pot turned to its facing, with 1.20.3's wobble: the positive wobble (an item went in)
+ * rocks it on two axes for 7 ticks, the negative one (nothing went in) twists it for 10.
+ */
 public class RenderDecoratedPot extends TileEntitySpecialRenderer<TileDecoratedPot> {
 
     private static final float WOBBLE_AMPLITUDE = 0.125F;
@@ -47,6 +51,7 @@ public class RenderDecoratedPot extends TileEntitySpecialRenderer<TileDecoratedP
         GlStateManager.popMatrix();
     }
 
+    /** The pot's item, drawn by the same model (its item model is {@code builtin/entity}). */
     public static class ItemRenderer extends TileEntityItemStackRenderer {
         @Override
         public void renderByItem(ItemStack stack) {

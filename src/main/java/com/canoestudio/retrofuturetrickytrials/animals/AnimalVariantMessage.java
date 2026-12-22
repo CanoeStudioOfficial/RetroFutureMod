@@ -5,31 +5,37 @@ import net.minecraftforge.fml.common.network.simpleimpl.IMessage;
 import net.minecraftforge.fml.common.network.simpleimpl.IMessageHandler;
 import net.minecraftforge.fml.common.network.simpleimpl.MessageContext;
 
+/**
+ * Server to client, packet id 80 (the animals' block): a cow's, pig's or chicken's variant, sent when a player starts
+ * tracking it and whenever it changes. The handler names no client type: it hands the numbers to
+ * {@code animals.client.AnimalsClient}.
+ */
 public final class AnimalVariantMessage implements IMessage {
 
     public static final int ID = 80;
 
     int entity;
-    byte variant;
+    /** The variant's id ({@code minecraft:cold}, or a data pack's), since 1.9.0: a pack's variant has no number. */
+    String variant = "";
 
     public AnimalVariantMessage() {
     }
 
-    AnimalVariantMessage(int entity, FarmVariant variant) {
+    AnimalVariantMessage(int entity, String variant) {
         this.entity = entity;
-        this.variant = (byte) variant.ordinal();
+        this.variant = variant;
     }
 
     @Override
     public void fromBytes(ByteBuf buf) {
         this.entity = buf.readInt();
-        this.variant = buf.readByte();
+        this.variant = net.minecraftforge.fml.common.network.ByteBufUtils.readUTF8String(buf);
     }
 
     @Override
     public void toBytes(ByteBuf buf) {
         buf.writeInt(this.entity);
-        buf.writeByte(this.variant);
+        net.minecraftforge.fml.common.network.ByteBufUtils.writeUTF8String(buf, this.variant);
     }
 
     public static final class Handler implements IMessageHandler<AnimalVariantMessage, IMessage> {

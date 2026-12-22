@@ -19,12 +19,19 @@ import java.lang.reflect.Field;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Patch P132's hooks ({@code asm.OtgWorldTypeTransformer}): the overworld's "Preset" button on Open Terrain
+ * Generator's world settings screen cycles the world type. First the preset (an OTG world, as OTG makes it), then
+ * every other world type that can be created. Create makes the world with the type shown. OTG's other dimensions
+ * keep their settings whatever the overworld's type. Only while creating a world from the main menu.
+ */
 @SideOnly(Side.CLIENT)
 public final class OtgWorldTypeChoice {
 
     private static final String DIMENSION_LIST = "com.pg85.otg.forge.gui.dimensions.OTGGuiDimensionList";
     private static final String PRESET_LIST = "com.pg85.otg.forge.gui.presets.OTGGuiPresetList";
 
+    /** The chosen world type; null for the preset (OTG). */
     @Nullable
     private static WorldType chosen;
     private static boolean warned;
@@ -36,6 +43,7 @@ public final class OtgWorldTypeChoice {
         MinecraftForge.EVENT_BUS.register(new OtgWorldTypeChoice());
     }
 
+    /** A new create-world visit starts on the preset. */
     @SubscribeEvent
     public void onGuiOpen(GuiOpenEvent event) {
         GuiScreen gui = event.getGui();
@@ -44,6 +52,7 @@ public final class OtgWorldTypeChoice {
         }
     }
 
+    /** KeyEntry.drawEntry: the overworld's Preset button is usable, and shows the choice. */
     public static boolean showButtons(boolean show, Object entry) {
         try {
             if (!overworldPreset(entry)) {
@@ -60,6 +69,7 @@ public final class OtgWorldTypeChoice {
         }
     }
 
+    /** KeyEntry.mousePressed: the overworld's preset list is not opened; the choice moves on instead. */
     public static void display(Minecraft mc, GuiScreen screen) {
         try {
             if (screen != null && PRESET_LIST.equals(screen.getClass().getName()) && mc.world == null) {
@@ -78,14 +88,17 @@ public final class OtgWorldTypeChoice {
         mc.displayGuiScreen(screen);
     }
 
+    /** OTGGuiDimensionList.confirmClicked: the type the world is made with. */
     public static WorldType worldType(WorldType otg) {
         return chosen != null ? chosen : otg;
     }
 
+    /** OTGGuiDimensionList.confirmClicked: OTG's generator options only for an OTG world. */
     public static String generatorOptions(String otg) {
         return chosen != null ? "" : otg;
     }
 
+    /** @return the type after this one, or null (the preset) after the last */
     @Nullable
     static WorldType next(@Nullable WorldType current) {
         List<WorldType> types = new ArrayList<WorldType>();

@@ -2,15 +2,15 @@
   "type": "minecraft:crafting_shaped",
   "pattern": [
     "###",
-    " S ",
-    " S "
+    " B ",
+    " # "
   ],
   "key": {
     "#": {
       "type": "forge:ore_dict",
       "ore": "slabWood"
     },
-    "S": {
+    "B": {
       "item": "minecraft:bookshelf"
     }
   },

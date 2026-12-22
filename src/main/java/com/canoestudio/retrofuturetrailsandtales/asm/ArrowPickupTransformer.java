@@ -10,6 +10,11 @@ import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
 import org.objectweb.asm.tree.VarInsnNode;
 
+/**
+ * P12, named arrows (1.20.3): each {@code this.getArrowStack()} in {@code EntityArrow.onCollideWithPlayer} is followed by
+ * {@code ALOAD 0; MechanicsHooks.arrowPickup(stack, this)} (a stack in, a stack out), which gives back the named item
+ * the arrow was shot from.
+ */
 public final class ArrowPickupTransformer implements IClassTransformer {
 
     static final String PATCH = "P12";

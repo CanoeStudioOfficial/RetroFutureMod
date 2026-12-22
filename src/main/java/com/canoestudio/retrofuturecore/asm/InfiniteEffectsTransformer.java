@@ -13,6 +13,19 @@ import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
 import org.objectweb.asm.tree.VarInsnNode;
 
+/**
+ * Patch P134 (docs/PATCHES.md): 1.19.4's infinite effects ({@code command.InfiniteEffects}). Three classes, each all
+ * or nothing, one log line when its shape differs:
+ * <ul>
+ * <li>{@code PotionEffect.onUpdate}: {@code if (InfiniteEffects.tick(this, entity)) return true;} first.</li>
+ * <li>{@code SPacketEntityEffect(int, PotionEffect)}: where the two branches of the 32767 cap meet,
+ * {@code this.duration = InfiniteEffects.packetDuration(this.duration, effect)} (the field found as the one the cap
+ * stores to). Not before the return: there Mojang's frames have dropped {@code effect} (VerifyError in a real game).
+ * At the join the frame still holds it, as vanilla reads it after.</li>
+ * <li>{@code Potion.getPotionDurationString} (client only): each returned string through
+ * {@code presentation.client.EffectDurations.text(text, effect)}.</li>
+ * </ul>
+ */
 public final class InfiniteEffectsTransformer implements IClassTransformer {
 
     static final String PATCH = "P134";

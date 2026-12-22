@@ -15,9 +15,21 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.util.Set;
 
+/**
+ * Adds the tracks 1.18 put in the game music to 1.12.2's own {@code music.game}, only while the switch is on.
+ * The same kind of pack ({@link #FINGERSPIT}) adds 26.2's tracks to this mod's biome lists while Game Drops
+ * Backport, which ships them, is installed.
+ *
+ * <p>It serves one file, {@code minecraft:sounds.json}, which the game merges with every other pack's: its
+ * {@code music.game} lists four more sounds and replaces nothing, so 1.12.2's twelve tracks, another mod's and a
+ * resource pack's all stay. The creative music includes the game music by reference, so it gains them too. The file
+ * sits outside {@code assets/} (Forge serves all of a mod's {@code assets/}, all the time); the tracks themselves
+ * are ordinary sound files of this mod.
+ */
 final class GameMusicPack implements IResourcePack {
 
     static final String FILE = "/" + RetroFutureLushCave.MOD_ID + "_packs/game_music/assets/minecraft/sounds.json";
+    /** 26.2's additions to the eight biome lists (fingerspit's tracks, Game Drops Backport's files). */
     static final String FINGERSPIT = "/" + RetroFutureLushCave.MOD_ID + "_packs/fingerspit/assets/"
             + RetroFutureLushCave.MOD_ID + "/sounds.json";
 
@@ -25,6 +37,7 @@ final class GameMusicPack implements IResourcePack {
     private final String namespace;
     private final String name;
 
+    /** 1.18's game music pack. */
     GameMusicPack() {
         this(FILE, "minecraft", "game_music");
     }
@@ -49,6 +62,7 @@ final class GameMusicPack implements IResourcePack {
         return this.namespace.equals(location.getNamespace()) && "sounds.json".equals(location.getPath());
     }
 
+    /** @return true if the file is in the jar */
     boolean complete() {
         return GameMusicPack.class.getResource(this.file) != null;
     }
@@ -58,6 +72,7 @@ final class GameMusicPack implements IResourcePack {
         return ImmutableSet.of(this.namespace);
     }
 
+    /** A default pack is never listed or described, so there is no pack.mcmeta to read. */
     @Nullable
     @Override
     public <T extends IMetadataSection> T getPackMetadata(MetadataSerializer serializer, String section) {

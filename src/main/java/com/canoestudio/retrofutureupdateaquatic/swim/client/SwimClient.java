@@ -9,6 +9,11 @@ import net.minecraftforge.client.event.RenderPlayerEvent;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.common.network.FMLNetworkEvent;
 
+/**
+ * Swimming's client side that is still this mod's: players raise a trident to throw it, through Backport Core's model
+ * hook, and the server's switches are forgotten on leaving it. Input and sprinting while swimming are Backport Core's
+ * ({@code pose.client.SwimmingClient}) since its 1.6.0.
+ */
 public final class SwimClient {
 
     private SwimClient() {
@@ -21,6 +26,7 @@ public final class SwimClient {
         }
     }
 
+    /** Players raise a trident to throw it once the library's model patch is known to be in. */
     @SubscribeEvent
     public void preRenderPlayer(RenderPlayerEvent.Pre event) {
         if (!TridentPoses.playersRaiseArm && TridentContent.enabled() && PoseClient.modelHooksWork()) {

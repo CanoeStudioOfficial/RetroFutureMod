@@ -43,14 +43,35 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 
 import javax.annotation.Nullable;
 
+/**
+ * The goat, 1.17's, with current Java's numbers ({@code retrofuturecore:goat}, see {@link Goats}). Caves &amp; Cliffs'
+ * goat until Core 1.6.0, moved here unchanged, with 1.19's horn snapping when the update that owns goat horns hands
+ * it in.
+ *
+ * <h2>What it does</h2>
+ * <ul>
+ *   <li><b>Rams</b> a player, armor stand or mob that stands still ({@link EntityAIGoatRam}).</li>
+ *   <li><b>Long jumps</b> to places it cannot walk to ({@link EntityAIGoatLongJump}); the flight itself is here
+ *       ({@link #startLongJump}, {@link #travel}), because nothing may slow it down.</li>
+ *   <li>Takes 10 less fall damage, gives milk, breeds with wheat. One in fifty is a screaming goat.</li>
+ * </ul>
+ *
+ * <h2>Saved data</h2>
+ * Current Java's tags: {@code IsScreamingGoat}, {@code HasLeftHorn}, {@code HasRightHorn} (a horn is lost to a
+ * ram into a {@code #snaps_goat_horn} block, with the horn snapping of {@link Goats#setHornSnapping}) and the two cooldowns
+ * where its brain keeps them ({@code Brain.memories}).
+ */
 public class EntityGoat extends EntityAnimal {
 
+    /** Entity states (1.17's numbers): the head goes down before a ram and back up after. */
     public static final byte STATE_LOWER_HEAD = 58, STATE_RAISE_HEAD = 59;
 
     public static final float WIDTH = 0.9F, HEIGHT = 1.3F;
+    /** While long jumping the goat is 0.7 of its size. */
     public static final float JUMP_SCALE = 0.7F;
     public static final int FALL_DAMAGE_REDUCTION = 10;
     public static final double SCREAMING_CHANCE = 0.02D;
+    /** A long jump that has not landed after this many ticks ends anyway. */
     private static final int MID_JUMP_TIMEOUT = 100;
 
     private static final DataParameter<Boolean> SCREAMING = EntityDataManager.createKey(EntityGoat.class, DataSerializers.BOOLEAN);
@@ -59,6 +80,7 @@ public class EntityGoat extends EntityAnimal {
 
     private static final String MEMORY_RAM = "minecraft:ram_cooldown_ticks", MEMORY_JUMP = "minecraft:long_jump_cooling_down";
 
+    /** Ticks until the next ram attempt and the next long jump. Counted down every tick, whatever the goat does. */
     private int ramCooldown, jumpCooldown;
 
     private boolean loweringHead;
@@ -126,6 +148,7 @@ public class EntityGoat extends EntityAnimal {
         return this.dataManager.get(RIGHT_HORN);
     }
 
+    /** Sets the horns; a ram into a {@code #snaps_goat_horn} block takes one ({@link #snapHornTick}). */
     public void setHorns(boolean left, boolean right) {
         this.dataManager.set(LEFT_HORN, left);
         this.dataManager.set(RIGHT_HORN, right);
@@ -135,6 +158,7 @@ public class EntityGoat extends EntityAnimal {
         return pair[this.isScreamingGoat() ? 1 : 0];
     }
 
+    /** A ram's damage: 2 from an adult, 1 from a kid. */
     public double ramDamage() {
         this.getEntityAttribute(SharedMonsterAttributes.ATTACK_DAMAGE).setBaseValue(this.isChild() ? 1.0D : 2.0D);
         return this.getEntityAttribute(SharedMonsterAttributes.ATTACK_DAMAGE).getAttributeValue();
@@ -160,14 +184,17 @@ public class EntityGoat extends EntityAnimal {
         this.jumpCooldown = Math.max(0, ticks);
     }
 
+    /** 30 seconds to 5 minutes between rams; 5 to 15 seconds for a screaming goat. */
     int nextRamCooldown() {
         return this.isScreamingGoat() ? 100 + this.rand.nextInt(201) : 600 + this.rand.nextInt(5401);
     }
 
+    /** The wait after a ram attempt that found nobody to ram: the shortest cooldown. */
     int failedRamCooldown() {
         return this.isScreamingGoat() ? 100 : 600;
     }
 
+    /** 30 to 60 seconds between long jumps. */
     int nextJumpCooldown() {
         return 600 + this.rand.nextInt(601);
     }
@@ -192,6 +219,7 @@ public class EntityGoat extends EntityAnimal {
     // Ramming: the head
     // ------------------------------------------------------------------------------------------
 
+    /** Lowers or raises the head, here and on every client watching. */
     void setLoweringHead(boolean lowering) {
         this.loweringHead = lowering;
         this.world.setEntityState(this, lowering ? STATE_LOWER_HEAD : STATE_RAISE_HEAD);
@@ -213,10 +241,12 @@ public class EntityGoat extends EntityAnimal {
         }
     }
 
+    /** @return the head's pitch while it is lowered for a ram, in radians: 30 degrees after a second */
     public float getRammingXHeadRot() {
         return this.lowerHeadTick / 20.0F * 30.0F * ((float) Math.PI / 180F);
     }
 
+    /** 1.19's horn snapping runs first each tick, where the update that owns horns used to run it from outside. */
     @Override
     public void onUpdate() {
         if (!this.world.isRemote) {
@@ -228,6 +258,10 @@ public class EntityGoat extends EntityAnimal {
         super.onUpdate();
     }
 
+    /**
+     * 1.19.2's {@code RamTarget.tick}, its block half: a charging goat that touches no mob, with a {@code
+     * #snaps_goat_horn} block ahead of it (or above that), plays its ram impact, drops a horn and ends the ram.
+     */
     void snapHornTick(Goats.HornSnapping rule) {
         if (!this.loweringHead) {
             return;
@@ -304,16 +338,19 @@ public class EntityGoat extends EntityAnimal {
         return this.midJump;
     }
 
+    /** @return where the last long jump aimed, or null before the first */
     @Nullable
     public BlockPos getJumpTarget() {
         return this.jumpTarget;
     }
 
+    /** @return the extra jump speed Jump Boost gives, as vanilla's jump */
     double jumpBoostPower() {
         PotionEffect boost = this.getActivePotionEffect(MobEffects.JUMP_BOOST);
         return boost == null ? 0.0D : 0.1D * (boost.getAmplifier() + 1);
     }
 
+    /** Leaves the ground with this velocity (blocks per tick) for a block to land in, which {@link #travel} then keeps free of drag. */
     void startLongJump(Vec3d velocity, BlockPos target) {
         this.jumpTarget = target;
         this.rotationYaw = this.renderYawOffset;
@@ -342,6 +379,14 @@ public class EntityGoat extends EntityAnimal {
         this.jumpCooldown = this.nextJumpCooldown();
     }
 
+    /**
+     * An ageable mob's size only takes effect when its age scale is applied again.
+     *
+     * <p>1.12 grows a box from its low corner and then moves it back by the growth, so every landing would shift
+     * the goat 0.135 blocks toward -x and -z (and off a ledge it landed on the edge of). 1.18 keeps the entity
+     * where it is and only moves it when the bigger box does not fit, so the goat is put back on its center when
+     * the box fits there.
+     */
     private void resize(float width, float height) {
         double x = this.posX, z = this.posZ;
         float before = this.width;
@@ -356,6 +401,10 @@ public class EntityGoat extends EntityAnimal {
         }
     }
 
+    /**
+     * A long jump is a plain throw: 1.17 switches off friction for it, so the jump the goat worked out lands
+     * where it aimed. 1.12 has no such switch, so the air drag its movement applies is undone here.
+     */
     @Override
     public void travel(float strafe, float vertical, float forward) {
         if (!this.midJump || this.world.isRemote || this.isInWater() || this.isInLava()) {
@@ -373,6 +422,7 @@ public class EntityGoat extends EntityAnimal {
         }
     }
 
+    /** 10 less fall damage than anything else: a goat walks away from a 13-block fall. */
     @Override
     public void fall(float distance, float damageMultiplier) {
         super.fall(damageMultiplier > 0.0F ? distance - FALL_DAMAGE_REDUCTION / damageMultiplier : distance, damageMultiplier);
@@ -436,6 +486,7 @@ public class EntityGoat extends EntityAnimal {
         return used;
     }
 
+    /** As vanilla: the kid screams if the other parent does, and 1 in 50 otherwise. */
     @Override
     public EntityGoat createChild(EntityAgeable mate) {
         EntityGoat kid = new EntityGoat(this.world);
@@ -454,6 +505,7 @@ public class EntityGoat extends EntityAnimal {
     // Spawning
     // ------------------------------------------------------------------------------------------
 
+    /** Counts a spawned group, so its first goat is never a kid (as 1.14 and later spawn animals). */
     private static final class Group implements IEntityLivingData {
         int size;
     }
@@ -475,6 +527,7 @@ public class EntityGoat extends EntityAnimal {
         return data;
     }
 
+    /** @return true for the blocks goats spawn on: stone, snow, packed ice, gravel, powder snow */
     public static boolean spawnableOn(IBlockState state) {
         Block block = state.getBlock();
         return block == Blocks.STONE || block == Blocks.SNOW || block == Blocks.SNOW_LAYER || block == Blocks.PACKED_ICE

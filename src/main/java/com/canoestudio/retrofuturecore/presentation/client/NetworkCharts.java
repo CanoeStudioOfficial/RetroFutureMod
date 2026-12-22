@@ -26,6 +26,21 @@ import org.lwjgl.input.Keyboard;
 
 import java.util.concurrent.atomic.AtomicInteger;
 
+/**
+ * 1.20.2's F3 + 3 (23w31a): the network charts, the bandwidth received (bottom left) and the ping (bottom right), where
+ * F3 + 2's charts go and never with them. Core's own key from 1.20.2, with no F3 + Q line (as vanilla's), turning the
+ * debug screen on with it. T&amp;T Backport's Core request 10.9.
+ *
+ * <ul>
+ *   <li><b>Bandwidth</b>: every byte the client's connection receives, counted by a Netty handler at the front of its
+ *       pipeline (before decryption and the frame splitter, so the length prefixes count, as 1.20.2's
+ *       {@code Varint21FrameDecoder} counts them), logged each tick. Not drawn on a world of this game's own server, as
+ *       vanilla's is not ({@code isLocalServer}).</li>
+ *   <li><b>Ping</b>: each tick while the charts show, Core's ping request ({@link PingNetwork}); the pong's round trip is
+ *       logged. A server without Backport Core never answers it: there the chart logs the tab list's latency instead
+ *       (the keep-alive ping vanilla's server reports).</li>
+ * </ul>
+ */
 @SideOnly(Side.CLIENT)
 public final class NetworkCharts {
 
@@ -35,6 +50,7 @@ public final class NetworkCharts {
     private static final AtomicInteger RECEIVED = new AtomicInteger();
     private static boolean shown;
     private static boolean lagometerWas;
+    /** For the client self-test: frames drawn, and pongs and pings sent. */
     public static volatile int frames;
     public static volatile int pongs;
     public static volatile int pings;
@@ -42,6 +58,7 @@ public final class NetworkCharts {
     private NetworkCharts() {
     }
 
+    /** From Core's client init: F3 + 3 from 1.20.2, and the pong handler. */
     public static void init() {
         DebugKeys.coreKey("1.20.2", new DebugKeys.Key(Keyboard.KEY_3, null, () -> {
             toggle();
@@ -61,6 +78,10 @@ public final class NetworkCharts {
         };
     }
 
+    /**
+     * 1.20.2's line in place of 1.12.2's "Debug: Pie [shift]: hidden FPS [alt]: hidden" ({@code drawGameInformation}):
+     * F3 + 1 is 1.12.2's profiler chart and F3 + 2 its lagometer (FPS, and TPS on this game's own server).
+     */
     public static String chartsLine(Minecraft mc) {
         boolean own = mc.isIntegratedServerRunning();
         return "Debug charts: [F3+1] Profiler " + (mc.gameSettings.showDebugProfilerChart ? "visible" : "hidden")
@@ -68,10 +89,12 @@ public final class NetworkCharts {
                 + "; [F3+3] " + (!own ? "Bandwidth + Ping" : "Ping") + (shown ? " visible" : " hidden");
     }
 
+    /** @return true while the charts show (the debug screen is on) */
     public static boolean showing() {
         return shown && Minecraft.getMinecraft().gameSettings.showDebugInfo;
     }
 
+    /** 1.20.2's {@code toggleNetworkCharts}: on, the debug screen comes on and F3 + 2's charts go. */
     public static void toggle() {
         Minecraft mc = Minecraft.getMinecraft();
         shown = !mc.gameSettings.showDebugInfo || !shown;
@@ -81,6 +104,7 @@ public final class NetworkCharts {
         }
     }
 
+    /** Counts what the connection receives. */
     public static final class Counter extends ChannelInboundHandlerAdapter {
         @Override
         public void channelRead(ChannelHandlerContext ctx, Object msg) throws Exception {
@@ -91,6 +115,7 @@ public final class NetworkCharts {
         }
     }
 
+    /** Forge event handlers; public for the event bus. */
     public static final class Events {
 
         @SubscribeEvent
@@ -164,6 +189,7 @@ public final class NetworkCharts {
         }
     }
 
+    /** {@code AbstractDebugChart.drawChart} with its bandwidth or ping parts. */
     static void drawChart(FontRenderer font, DebugCharts.Samples samples, int x, int width, int h, boolean bandwidth) {
         int top = h - DebugCharts.HEIGHT;
         Gui.drawRect(x, top, x + width, h, DebugCharts.BACKGROUND);
@@ -213,6 +239,7 @@ public final class NetworkCharts {
         return bandwidth ? DebugCharts.bandwidthText(DebugCharts.bytesPerSecond(v)) : DebugCharts.pingText(v);
     }
 
+    /** {@code drawStringWithShade}: a dark box behind grey text, no shadow. */
     private static void label(FontRenderer font, String text, int x, int y) {
         Gui.drawRect(x, y, x + font.getStringWidth(text) + 1, y + 9, DebugCharts.BACKGROUND);
         font.drawString(text, x + 1, y + 1, DebugCharts.GREY, false);

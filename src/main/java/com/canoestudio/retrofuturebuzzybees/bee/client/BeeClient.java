@@ -16,6 +16,11 @@ import net.minecraftforge.event.entity.EntityJoinWorldEvent;
 import net.minecraftforge.fml.client.registry.RenderingRegistry;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 
+/**
+ * Client half of the bee stream: the renderer, the drip particles and the flight buzz.
+ *
+ * <p>Common code reaches it only through calls that name no client type ({@link #nectar}, {@link #hiveDrip}).
+ */
 public final class BeeClient {
 
     private BeeClient() {
@@ -26,10 +31,15 @@ public final class BeeClient {
         MinecraftForge.EVENT_BUS.register(new BeeClient());
     }
 
+    /** A pollinated bee sheds nectar. */
     public static void nectar(World world, double x, double y, double z) {
         Minecraft.getMinecraft().effectRenderer.addEffect(new ParticleBeeDrip(world, x, y, z, ParticleBeeDrip.Kind.FALLING_NECTAR));
     }
 
+    /**
+     * A full hive drips honey (1.15's {@code BeehiveBlock.animateTick}): 70% of display ticks, from under the
+     * hive, when the block below is not a full solid top and holds no liquid.
+     */
     public static void hiveDrip(World world, BlockPos pos) {
         if (world.rand.nextFloat() < 0.3F) {
             return;
@@ -46,6 +56,7 @@ public final class BeeClient {
         Minecraft.getMinecraft().effectRenderer.addEffect(new ParticleBeeDrip(world, x, pos.getY() - 0.05D, z, ParticleBeeDrip.Kind.DRIPPING_HONEY));
     }
 
+    /** Every bee that appears on the client gets its looping buzz (1.15's {@code BeeSound}). */
     @SubscribeEvent
     public void join(EntityJoinWorldEvent event) {
         if (event.getWorld().isRemote && event.getEntity() instanceof EntityBee) {
@@ -53,6 +64,7 @@ public final class BeeClient {
         }
     }
 
+    /** The flight buzz, louder and higher with speed; aggressive while angry. */
     static final class BuzzSound extends MovingSound {
         private final EntityBee bee;
         private final boolean angry;

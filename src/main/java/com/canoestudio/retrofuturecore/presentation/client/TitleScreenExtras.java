@@ -20,14 +20,29 @@ import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
+/**
+ * The title screen's later pieces, on Forge's GUI events (no patch):
+ * <ul>
+ *   <li>1.14's Accessibility button (19w13a), the icon right of the Options/Quit row, as Language is left of it;</li>
+ *   <li>1.13's fade-in on the game's first title screen: the panorama at once, then the logo, splash, text and
+ *       buttons fading in over the next second. Drawn by drawing the panorama again over the finished screen with
+ *       the remaining opacity, which blends exactly as vanilla's per-element alpha does;</li>
+ *   <li>1.15.2's multiplayer warning before the server list, from the title screen, until it is dismissed for good;</li>
+ *   <li>1.19.4's copyright text as a link to Credits &amp; Attribution ({@code PlainTextButton}; 1.12.2's rolled the end
+ *       credits), and "Minecraft Realms" in full on the Realms button (Forge 1.12.2 shortens it to "Realms" to fit
+ *       beside Mods; modern Forge and vanilla keep the full text, which fits in 98).</li>
+ * </ul>
+ */
 @SideOnly(Side.CLIENT)
 public final class TitleScreenExtras {
 
+    /** The "Do not show this screen again" flag, as 1.16.5's {@code skipMultiplayerWarning}. */
     public static final String SKIP_WARNING = "retrofuturecore:skip_multiplayer_warning";
 
     private static long fadeStart = -1L;
     private static boolean fadeDone;
     private static boolean bypassWarning;
+    /** For the client self-test. */
     public static volatile int fadeFrames;
 
     @SubscribeEvent(priority = EventPriority.LOW)
@@ -55,9 +70,16 @@ public final class TitleScreenExtras {
         }
     }
 
+    /** 1.12.2's Realms button id on the title screen. */
     static final int REALMS_BUTTON = 14;
+    /** 1.12.2's copyright line (not a lang key in 1.12.2). */
     static final String COPYRIGHT = "Copyright Mojang AB. Do not distribute!";
 
+    /**
+     * 1.19.4: a click on the copyright text opens Credits &amp; Attribution (26.3's {@code PlainTextButton}, as wide as
+     * the text, 10 high, at {@code width - textWidth - 2, height - 10}); 1.12.2's own click there rolls the end credits,
+     * so it is taken first. The underline on hover is 1.12.2's.
+     */
     @SubscribeEvent
     public void onMouse(GuiScreenEvent.MouseInputEvent.Pre event) {
         if (!(event.getGui() instanceof GuiMainMenu) || !org.lwjgl.input.Mouse.getEventButtonState() || org.lwjgl.input.Mouse.getEventButton() != 0
@@ -75,6 +97,7 @@ public final class TitleScreenExtras {
         }
     }
 
+    /** @return whether (x, y) is on the title screen's copyright text, as 1.12.2's own test */
     static boolean copyrightAt(net.minecraft.client.gui.GuiScreen gui, int x, int y) {
         int w = Minecraft.getMinecraft().fontRenderer.getStringWidth(COPYRIGHT);
         int left = gui.width - w - 2;
@@ -83,8 +106,20 @@ public final class TitleScreenExtras {
 
     static final String LANGUAGE_SPRITE = "textures/gui/sprites/icon/language.png";
     static final String ACCESSIBILITY_SPRITE = "textures/gui/sprites/icon/accessibility.png";
+    /** The title screen's 26.2 icon buttons (for their tooltips and the client self-test). */
     public static final java.util.List<MenuScreens.IconAction> TITLE_ICONS = new java.util.ArrayList<MenuScreens.IconAction>();
 
+    /**
+     * 26.2's {@code TitleScreen.init}: under Singleplayer, Multiplayer and (Forge's) Mods and Minecraft Realms, one row
+     * of 20 by 20 icon buttons, centered with 4 between ({@code getHorizontalPosition}): Friends, Language,
+     * Accessibility; then Options... and Quit Game a row lower. Language and Accessibility are
+     * {@code CommonButtons.language}/{@code accessibility} (a 15 by 15 sprite, tooltips "Change Language" and
+     * "Accessibility Settings"); Friends is Mojang's online service, which 1.12.2 does not have: inactive in a demo,
+     * otherwise a system toast "Not available in this version", as on the pause menu. Friends is left out when no
+     * backport supplies its sprite; the whole row waits for the Language and Accessibility sprites.
+     *
+     * @return whether the row replaced 1.12.2's Language button and 1.14's Accessibility icon
+     */
     static boolean iconRow(GuiMainMenu menu, java.util.List<GuiButton> buttons) {
         if (!VanillaRevisions.titleIconRow() || Presentation.asset(LANGUAGE_SPRITE) == null
                 || Presentation.asset(ACCESSIBILITY_SPRITE) == null) {
@@ -135,6 +170,7 @@ public final class TitleScreenExtras {
         }
     }
 
+    /** 1.14's {@code ImageButton}: a 20 by 20 icon from a 32 by 64 texture, the hovered one 20 pixels down. */
     public static final class IconButton extends OptionWidgets.Action {
         private final ResourceLocation texture;
 
@@ -190,6 +226,7 @@ public final class TitleScreenExtras {
         fadeFrames++;
     }
 
+    /** @return true once the first title screen has faded in (or never will) */
     public static boolean fadeDone() {
         return fadeDone;
     }
@@ -209,6 +246,7 @@ public final class TitleScreenExtras {
         event.setGui(new MultiplayerWarningScreen(mc.currentScreen, keys));
     }
 
+    /** Opens the server list past the warning (its Proceed button). */
     static void openServerList(net.minecraft.client.gui.GuiScreen parent) {
         bypassWarning = true;
         try {
@@ -218,6 +256,7 @@ public final class TitleScreenExtras {
         }
     }
 
+    /** For tests: the button list's first icon button, or null. */
     static IconButton iconButton(java.util.List<GuiButton> buttons) {
         for (GuiButton b : buttons) {
             if (b instanceof IconButton) {

@@ -7,6 +7,12 @@ import org.objectweb.asm.tree.ClassNode;
 import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
 
+/**
+ * Patch P44 (docs/PATCHES.md): the grass, foliage and water color blend reads underground biomes.
+ * {@code BiomeColorHelper.getColorAtPos} asks {@code blockAccess.getBiome(pos)} for each of the 3 by 3 columns; that
+ * one call becomes {@code UndergroundBiomes.colorBiome(blockAccess, pos)} (same stack, same result where no backport
+ * registered an underground biome).
+ */
 public final class BiomeColorTransformer implements IClassTransformer {
 
     static final String PATCH = "P44";

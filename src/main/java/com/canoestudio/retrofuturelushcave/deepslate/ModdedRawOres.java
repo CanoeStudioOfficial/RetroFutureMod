@@ -39,13 +39,39 @@ import java.util.Set;
 import java.util.TreeSet;
 import java.util.regex.Pattern;
 
+/**
+ * 1.17's raw ores for other mods' metal ores (see docs/MODDED_RAW_ORES.md).
+ *
+ * <h2>Which metals</h2>
+ * A fixed list of the metals 1.12.2 mods put in stone ({@link #KNOWN}) plus {@code deepslate.moddedRawOresExtra}, so
+ * the items and blocks are registered the same in every game whatever the ore dictionary says at registration time.
+ * Each gets {@code raw_<metal>} and {@code raw_<metal>_block}. A metal becomes <em>active</em> when one of stream O1's
+ * confirmed ores ({@link ModdedOres}) is listed under {@code ore<Metal>} and smelts to something: only then is it in
+ * the creative menu and JEI, with drops, smelting and recipes. Iron, gold and copper ores of other mods use this
+ * mod's own raw iron, raw gold and raw copper.
+ *
+ * <h2>Drops</h2>
+ * An active metal's ores, the stone ore and its deepslate form, drop the raw item where they would drop themselves,
+ * with 1.17's ore Fortune; Silk Touch keeps the ore ({@code deepslate.moddedRawOreDrops}).
+ *
+ * <h2>Ore dictionary</h2>
+ * {@code raw<Metal>}, and every {@code ore*} name of the ores that drop it, so ore-processing machines take the raw
+ * item as they take the ore ({@code deepslate.rawOreOreNames} leaves the second out). Raw iron, gold and copper get
+ * {@code oreIron}, {@code oreGold} and {@code oreCopper} the same way. {@link RawOreMachines} gives the big machines
+ * their own raw recipes at {@code deepslate.rawOreMachineYield}.
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureLushCave.MOD_ID)
 public final class ModdedRawOres {
 
+    /**
+     * Metals of 1.12.2 mods' Overworld ores, by ore dictionary name. Order is registration order; never reorder or
+     * remove (a removed item is a missing item in old worlds), only append.
+     */
     static final String[] KNOWN = {"Tin", "Silver", "Lead", "Aluminum", "Nickel", "Platinum", "Iridium", "Mithril",
             "Uranium", "Osmium", "Thorium", "Boron", "Lithium", "Magnesium", "Zinc", "Tungsten", "Titanium", "Cobalt",
             "Bismuth", "Antimony", "Cadmium", "Manganese", "Chromium", "Yellorium", "Adamantine", "ColdIron", "Copper"};
 
+    /** Other spellings of a metal's ore dictionary name: ore and ingot names that mean the same metal. */
     private static final Map<String, String> SAME = new LinkedHashMap<String, String>();
 
     static {
@@ -59,21 +85,29 @@ public final class ModdedRawOres {
 
     private static final Pattern NAME = Pattern.compile("[A-Z][A-Za-z0-9]*");
 
+    /** One raw metal: its item, storage block and what this game made of it. */
     public static final class Metal {
         public final String name;
+        /** raw_ + the name in snake case: raw_tin, raw_cold_iron. */
         public final String path;
         Item raw;
         @Nullable
         Block block;
+        /** This mod's own raw iron, gold or copper: not ours to register here. */
         final boolean own;
         volatile boolean active;
+        /** The ores that drop it: originals and their deepslate forms. */
         final Set<Block> oreBlocks = Collections.newSetFromMap(new java.util.IdentityHashMap<Block, Boolean>());
         final Map<Block, Set<Integer>> oreMetas = new java.util.IdentityHashMap<Block, Set<Integer>>();
+        /** The stone ores (not deepslate forms) that drop it, first confirmed first. */
         final Set<IBlockState> stoneOres = new java.util.LinkedHashSet<IBlockState>();
+        /** Every ore dictionary name of its ores (oreTin, oreAluminium...). */
         final Set<String> oreNames = new TreeSet<String>();
         final Set<String> registered = new HashSet<String>();
+        /** What one raw item smelts into, and its experience: the ore's. */
         ItemStack ingot = ItemStack.EMPTY;
         float experience;
+        /** The mods whose ores drop it. */
         final Set<String> mods = new TreeSet<String>();
         boolean recipes;
 
@@ -108,6 +142,7 @@ public final class ModdedRawOres {
             return Collections.unmodifiableSet(this.oreNames);
         }
 
+        /** The stone ores that drop it, first confirmed first (mod load order): a modded ore vein uses the first. */
         public List<IBlockState> stoneOres() {
             return new ArrayList<IBlockState>(this.stoneOres);
         }
@@ -120,6 +155,7 @@ public final class ModdedRawOres {
             return this.own;
         }
 
+        /** @return whether a block state is one of the ores that drop this */
         public boolean dropsFrom(IBlockState st) {
             Set<Integer> metas = this.oreMetas.get(st.getBlock());
             if (metas == null) {
@@ -151,11 +187,13 @@ public final class ModdedRawOres {
         return camel.replaceAll("([a-z0-9])([A-Z])", "$1_$2").toLowerCase(Locale.ROOT);
     }
 
+    /** The metal an ore dictionary suffix names, after {@link #SAME}. */
     static String canonical(String suffix) {
         String s = SAME.get(suffix);
         return s != null ? s : suffix;
     }
 
+    /** @return every metal, active or not, in registration order */
     public static Collection<Metal> metals() {
         return Collections.unmodifiableCollection(METALS.values());
     }
@@ -165,6 +203,7 @@ public final class ModdedRawOres {
         return METALS.get(canonical(name));
     }
 
+    /** The metals of the vanilla-named raw items this mod has anyway. */
     private static boolean ownMetal(String name) {
         return "Iron".equals(name) || "Gold".equals(name) || "Copper".equals(name) && CopperContent.enabled();
     }
@@ -264,6 +303,10 @@ public final class ModdedRawOres {
     // ---------------------------------------------------------------------------------------------
     // Activation: from stream O1's confirmed ores
 
+    /**
+     * From {@link ModdedOres} each time an ore is confirmed under an ore name, and from post-init and load-complete
+     * for all of them: ties the ore to its metal, and gives the raw item that ore name.
+     */
     static void oreConfirmed(ModdedOres.Form f, String oreName) {
         if (METALS.isEmpty() || !oreName.startsWith("ore") || oreName.length() <= 3) {
             return;
@@ -296,6 +339,7 @@ public final class ModdedRawOres {
         m.mods.add(mod);
     }
 
+    /** Gives the raw item its ores' ore names, unless {@code deepslate.rawOreOreNames} says not to. */
     private static void aliasOreNames(Metal m) {
         if (!RawOreNames.allowed()) {
             return;
@@ -307,6 +351,7 @@ public final class ModdedRawOres {
         }
     }
 
+    /** Post-init and load-complete: which metals are active, their smelting, recipes and harvest levels. */
     static void activate() {
         if (METALS.isEmpty()) {
             return;
@@ -406,6 +451,7 @@ public final class ModdedRawOres {
     // ---------------------------------------------------------------------------------------------
     // Drops
 
+    /** @return the raw item an active metal's ore drops, or null */
     @Nullable
     public static Metal dropFor(IBlockState st) {
         Block b = st.getBlock();
@@ -453,6 +499,7 @@ public final class ModdedRawOres {
     // ---------------------------------------------------------------------------------------------
     // Names
 
+    /** "Raw %s" in the current language, for a metal with no name of its own in the lang files. */
     public static final String FORMAT_KEY = "gui." + RetroFutureLushCave.MOD_ID + ".raw_ore";
     public static final String BLOCK_FORMAT_KEY = "gui." + RetroFutureLushCave.MOD_ID + ".raw_ore_block";
 
@@ -473,6 +520,7 @@ public final class ModdedRawOres {
     // ---------------------------------------------------------------------------------------------
     // Report
 
+    /** Lines for the modded-ores report. */
     public static List<String> report() {
         List<String> out = new ArrayList<String>();
         for (Metal m : METALS.values()) {
@@ -485,10 +533,12 @@ public final class ModdedRawOres {
         return out;
     }
 
+    /** For tests: whether Loader has a mod. */
     static boolean loaded(String modid) {
         return Loader.isModLoaded(modid);
     }
 
+    /** For {@link RawOreMachines}: the active metals. */
     static List<Metal> active() {
         List<Metal> out = new ArrayList<Metal>();
         for (Metal m : METALS.values()) {

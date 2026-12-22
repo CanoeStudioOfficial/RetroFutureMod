@@ -23,21 +23,34 @@ import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.common.registry.EntityEntry;
 import net.minecraftforge.fml.common.registry.EntityEntryBuilder;
 
+/**
+ * The camel husk's registration, spawning and rider's drop (1.21.11). Trails &amp; Tales Backport owns camels, so this
+ * class names its classes and loads only while it is installed: every call goes through {@link MountsContent#camelHusks},
+ * and it is put on the event bus by hand.
+ *
+ * <p>Camel husks have no spawn of their own. 1.21.11's {@code Husk.finalizeSpawn}: a husk that spawns naturally, with room
+ * for a camel, brings one a tenth of the time, rides it with an iron spear, and a parched sits behind. (Its group data
+ * was meant to allow one try a group, but every husk makes a new one, so every husk tries.)
+ */
 public final class CamelHusks {
 
     static final float CHANCE = 0.1F;
+    /** 1.21.11's {@code CamelHusk.chargeSpeedModifier}. */
     static final float CHARGE_SPEED = 4.0F;
     static final int EGG_PRIMARY = 0x383127;
     static final int EGG_SECONDARY = 0x544937;
 
     static final String[] SOUNDS = {"ambient", "dash", "dash_ready", "death", "eat", "hurt", "saddle", "sit", "stand", "step", "step_sand"};
 
+    /** Forge entity data: natural spawning let this husk through ({@code CheckSpawn}). */
     static final String CHECKED = RetroFutureTrickyTrials.MOD_ID + ":checked";
+    /** Forge entity data: a naturally spawned husk that has yet to try for a camel husk, on its first tick. */
     static final String TRY = RetroFutureTrickyTrials.MOD_ID + ":camel_husk_try";
 
     private CamelHusks() {
     }
 
+    /** @return whether the installed Trails &amp; Tales has camels on, and is new enough to build this mob on */
     static boolean supported() {
         if (!CamelContent.enabled()) {
             return false;
@@ -71,6 +84,7 @@ public final class CamelHusks {
 
     // ------------------------------------------------------------------ spawning
 
+    /** Only natural spawning asks {@code CheckSpawn} without a spawner (see {@link ZombieHorses#onSpecialSpawn}). */
     @SubscribeEvent
     public static void onCheckSpawn(LivingSpawnEvent.CheckSpawn event) {
         if (event.getEntityLiving() instanceof EntityHusk && !event.isSpawner() && MountsContent.camelHuskSpawnOn()) {
@@ -91,6 +105,7 @@ public final class CamelHusks {
         }
     }
 
+    /** The first tick, when the husk and its own gear are in the world for sure. */
     @SubscribeEvent
     public static void onUpdate(LivingEvent.LivingUpdateEvent event) {
         if (!(event.getEntityLiving() instanceof EntityHusk) || event.getEntityLiving().world.isRemote) {
@@ -105,6 +120,7 @@ public final class CamelHusks {
         }
     }
 
+    /** 1.21.11 checks the camel's box in the middle of the husk's block. */
     static boolean hasRoom(EntityHusk husk) {
         BlockPos pos = new BlockPos(husk);
         double half = 1.7D / 2.0D;
@@ -113,6 +129,7 @@ public final class CamelHusks {
         return !husk.world.collidesWithAnyBlock(new AxisAlignedBB(x - half, pos.getY(), z - half, x + half, pos.getY() + 2.375D, z + half));
     }
 
+    /** A camel husk under this husk, an iron spear in its hand (when spears exist) and a parched behind it. */
     static EntityCamelHusk mount(EntityHusk husk) {
         World world = husk.world;
         ItemStack spear = MountsContent.ironSpear();
@@ -134,6 +151,7 @@ public final class CamelHusks {
 
     // ------------------------------------------------------------------ drops
 
+    /** 1.21.11's {@code entities/husk}: 0-1 rabbit's foot (Looting +0-1) from a husk riding a camel husk. */
     @SubscribeEvent
     public static void onDrops(LivingDropsEvent event) {
         if (!(event.getEntityLiving() instanceof EntityHusk) || !(event.getEntityLiving().getRidingEntity() instanceof EntityCamelHusk)) {

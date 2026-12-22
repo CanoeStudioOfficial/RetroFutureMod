@@ -18,16 +18,28 @@ import net.minecraft.world.World;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
+/**
+ * The fletching table: a Saw tab (the stonecutter's machine, for wood) and an Arrows tab (tip, shaft and feather).
+ *
+ * <p>Vanilla's fletching table has no screen, so both tabs are this mod's own. The saw is
+ * {@link ContainerStonecutter} unchanged; the arrow slots come after the player's inventory and are put away while
+ * the Saw tab shows, and the saw's while the Arrows tab shows.
+ *
+ * <p>The tab travels the same way the saw's choice does: a click is a button press of the open window (ids from
+ * {@link #BUTTON_TAB}), and the open tab comes back as a window property. Switching gives the old tab's items back.
+ */
 public class ContainerFletchingTable extends ContainerStonecutter {
 
     public static final int TAB_SAW = 0;
     public static final int TAB_ARROWS = 1;
 
+    /** Button id of the first tab; the saw's choices are numbered from 0 and never get this far. */
     public static final int BUTTON_TAB = 1000;
 
     private static final int PROPERTY_TAB = 1;
     private static final int PROPERTY_TABS = 2;
 
+    /** Where the arrow slots are on screen: tip, shaft and feather in a row on the saw's input line, then the result. */
     public static final int ARROW_SLOT_X = 29;
     public static final int ARROW_SLOT_Y = 33;
     public static final int ARROW_RESULT_X = 127;
@@ -48,6 +60,7 @@ public class ContainerFletchingTable extends ContainerStonecutter {
     private final IInventory arrowResult = new InventoryCraftResult();
 
     private int tab;
+    /** Bit 0: the Saw tab is on; bit 1: the Arrows tab. */
     private int tabs;
     private int lastSentTab = Integer.MIN_VALUE;
     private int lastSentTabs = Integer.MIN_VALUE;
@@ -70,10 +83,12 @@ public class ContainerFletchingTable extends ContainerStonecutter {
         addSlotToContainer(new ArrowResultSlot(this.arrowResult, 0, ARROW_RESULT_X, ARROW_RESULT_Y));
     }
 
+    /** @return the tip, shaft or feather slot ({@link FletchingArrowRecipes#TIP} and so on) */
     public Slot arrowSlot(int which) {
         return this.arrowSlots[which];
     }
 
+    /** @return the Arrows tab's result slot's index in this container */
     public int arrowResultIndex() {
         return this.resultIndex;
     }
@@ -82,6 +97,7 @@ public class ContainerFletchingTable extends ContainerStonecutter {
         return this.tab;
     }
 
+    /** @return true if this tab is on in the server's config */
     public boolean hasTab(int tab) {
         return (this.tabs & (1 << tab)) != 0;
     }
@@ -239,6 +255,7 @@ public class ContainerFletchingTable extends ContainerStonecutter {
         return slot.inventory != this.arrowResult && super.canMergeSlot(stack, slot);
     }
 
+    /** Tip, shaft or feather. Takes anything, as a crafting grid does; only the Arrows tab shows them. */
     private class ArrowSlot extends Slot {
 
         ArrowSlot(IInventory inventory, int index, int x, int y) {
@@ -257,6 +274,7 @@ public class ContainerFletchingTable extends ContainerStonecutter {
         }
     }
 
+    /** Taking the arrows uses up one craft's inputs and makes the next, so holding the mouse or shift-click goes on. */
     private class ArrowResultSlot extends Slot {
 
         ArrowResultSlot(IInventory inventory, int index, int x, int y) {

@@ -24,11 +24,25 @@ import net.minecraft.world.World;
 
 import java.util.Random;
 
+/**
+ * Crimson and warped signs, built the family's way (Village &amp; Pillage's wood signs).
+ *
+ * <ul>
+ *   <li>The blocks extend vanilla's standing and wall signs, so placement, popping off, rotation and the
+ *       outline behave as an oak sign's; they drop and are picked as their own item.</li>
+ *   <li>The tile is vanilla's sign under its own registry name ({@link Tile}): everything that works on signs
+ *       checks {@code instanceof TileEntitySign} (the editing screen and its packets, commands in sign text,
+ *       other mods' tools). The separate class exists only so a renderer can draw the right wood.</li>
+ *   <li>The item is vanilla's {@link ItemSign} with its two blocks swapped. Stacks to 16.</li>
+ * </ul>
+ * Hardness 1, wood sounds; unlike oak signs these never burn (nether wood).
+ */
 public final class NetherSigns {
 
     private NetherSigns() {
     }
 
+    /** The tile behind every nether sign; the wood to draw is read from its block. */
     public static class Tile extends TileEntitySign {
     }
 
@@ -84,6 +98,7 @@ public final class NetherSigns {
         }
     }
 
+    /** @return the wood of a nether sign block, or null */
     public static NetherWood woodOf(net.minecraft.block.Block block) {
         if (block instanceof Standing) {
             return ((Standing) block).wood;
@@ -94,6 +109,7 @@ public final class NetherSigns {
         return null;
     }
 
+    /** The held sign: on top of a block it stands facing the player, on a side it hangs; then the editor opens. */
     public static final class SignItem extends ItemSign {
         final NetherWood wood;
 

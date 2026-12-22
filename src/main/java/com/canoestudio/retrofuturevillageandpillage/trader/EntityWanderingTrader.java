@@ -37,6 +37,53 @@ import net.minecraft.world.World;
 
 import javax.annotation.Nullable;
 
+/**
+ * 1.14's wandering trader.
+ *
+ * <h2>What it is</h2>
+ * A merchant with no profession, no levels and no village. It turns up near a player (see
+ * {@link TraderSpawner}) with two {@link EntityTraderLlama}s on leads, sells a random nine trades from
+ * {@link TraderTrades}, and leaves after forty minutes. It never restocks: a trade used up stays used
+ * up.
+ *
+ * <h2>Why it is not an EntityVillager</h2>
+ * 1.14 gives villagers and the trader a shared parent, {@code AbstractVillager}, and 1.12.2 has no such
+ * class. Subclassing {@code EntityVillager} instead would hand the trader everything this mod and
+ * vanilla attach to villagers - careers, beds, workstations, gossip, restocking, breeding, zombie
+ * conversion - every piece of which would then have to be told to leave it alone. So it is an
+ * {@link EntityAgeable} (1.14's {@code AgableMob}, the parent {@code AbstractVillager} itself has) that
+ * implements {@link IMerchant} directly, and {@link TraderContent} points the villager hunters at it
+ * separately.
+ *
+ * <h2>The trade screen</h2>
+ * {@code EntityPlayerMP.displayVillagerTradeGui} takes any {@link IMerchant}, and the client opens the
+ * same screen whatever is on the other end - which this mod already swaps for its 1.14-style one. The
+ * trader sends no experience figures, so that screen shows no level and no experience bar, exactly as
+ * 1.14's does for the trader. Nothing new crosses the network.
+ *
+ * <h2>Goals</h2>
+ * 1.14.4's {@code WanderingTrader.registerGoals}, priority for priority:
+ * <pre>
+ *   0  swim
+ *   0  drink an invisibility potion: at night, while visible        ({@link TraderGoals.UseItem})
+ *   0  drink milk: by day, while invisible                          ({@link TraderGoals.UseItem})
+ *   1  trade with the player                                        ({@link TraderGoals.TradeWithPlayer})
+ *   1  avoid zombies 8, evokers 12, vindicators 8, vexes 8, pillagers 15, illusioners 12  (speed 0.5)
+ *   1  panic when hurt (0.5)
+ *   1  look at the customer                                         ({@link TraderGoals.LookAtCustomer})
+ *   2  walk to the wander target, stopping within 2 blocks          ({@link TraderGoals.WanderToTarget})
+ *   4  stay within 16 blocks of it once there (home distance)
+ *   8  wander about (0.35)
+ *   9  look at a nearby player (3 blocks)
+ *  10  look at nearby mobs (8 blocks)
+ * </pre>
+ *
+ * <h2>Leaving</h2>
+ * {@code DespawnDelay} counts down by one each tick it is loaded and nobody is trading with it, and at
+ * zero it is simply removed. A spawned trader starts at {@code trader.despawnTicks} (1.14: 48000); one
+ * from a spawn egg or a command starts at 0, which means it never leaves. Nothing else despawns it:
+ * {@link #canDespawn()} is false, so distance and a name tag make no difference, as in 1.14.
+ */
 public class EntityWanderingTrader extends EntityAgeable implements IMerchant, INpc {
 
     private static final String TAG_OFFERS = "Offers";
@@ -51,6 +98,7 @@ public class EntityWanderingTrader extends EntityAgeable implements IMerchant, I
     @Nullable
     private EntityPlayer customer;
 
+    /** Where it was sent; cleared once it has arrived or been distracted from getting there. */
     @Nullable
     private BlockPos wanderTarget;
 
@@ -98,6 +146,7 @@ public class EntityWanderingTrader extends EntityAgeable implements IMerchant, I
 
     // --- spawning and leaving --------------------------------------------------------------------
 
+    /** Sets the ticks until it leaves. 0 means never. */
     public void setDespawnDelay(int ticks) {
         this.despawnDelay = ticks;
     }
@@ -128,6 +177,10 @@ public class EntityWanderingTrader extends EntityAgeable implements IMerchant, I
         }
     }
 
+    /**
+     * 1.14's {@code maybeDespawn}. On the entity tick rather than in a goal: a goal's checks can go
+     * unasked while another goal holds the mutex, and a timer kept there would stall.
+     */
     void tickDespawn() {
         if (this.despawnDelay > 0 && !isTrading() && --this.despawnDelay == 0) {
             setDead();
@@ -146,6 +199,11 @@ public class EntityWanderingTrader extends EntityAgeable implements IMerchant, I
         return this.customer != null;
     }
 
+    /**
+     * 1.14's {@code mobInteract}: a name tag names it; otherwise, if it has anything to sell and is
+     * free, the trade screen opens. A spawn egg of its own kind is left to the egg, which makes a new
+     * trader (there are no baby traders), and sneaking does nothing, as with villagers.
+     */
     @Override
     public boolean processInteract(EntityPlayer player, EnumHand hand) {
         ItemStack held = player.getHeldItem(hand);
@@ -170,6 +228,7 @@ public class EntityWanderingTrader extends EntityAgeable implements IMerchant, I
         return true;
     }
 
+    /** The trades, rolled the first time anyone asks. */
     public MerchantRecipeList getOffers() {
         if (this.offers == null) {
             this.offers = TraderTrades.roll(this.rand);
@@ -194,10 +253,15 @@ public class EntityWanderingTrader extends EntityAgeable implements IMerchant, I
         return getOffers();
     }
 
+    /** Client side only: the trade list that arrived over the network. Never called on the trader. */
     @Override
     public void setRecipes(@Nullable MerchantRecipeList recipes) {
     }
 
+    /**
+     * A trade went through: count it, say yes, and drop 1.14's experience orbs - three to six,
+     * unconditionally, since the trader has no levels to feed.
+     */
     @Override
     public void useRecipe(MerchantRecipe recipe) {
         recipe.incrementToolUses();
@@ -209,6 +273,7 @@ public class EntityWanderingTrader extends EntityAgeable implements IMerchant, I
         }
     }
 
+    /** 1.14's {@code notifyTradeUpdated}: a yes or a no as the result slot fills or empties. */
     @Override
     public void verifySellingItem(ItemStack stack) {
         if (!this.world.isRemote && this.livingSoundTime > -getTalkInterval() + 20) {
@@ -229,6 +294,12 @@ public class EntityWanderingTrader extends EntityAgeable implements IMerchant, I
 
     // --- drinking --------------------------------------------------------------------------------
 
+    /**
+     * Plays the trader's own drinking sounds while it drinks, where 1.12.2 would play the generic one.
+     *
+     * <p>1.14 gives mobs a {@code getDrinkingSound} to override. 1.12.2 hard-codes the generic drink in
+     * here, so this takes over the drinking case and leaves eating to the original.
+     */
     @Override
     protected void updateItemUse(ItemStack stack, int eatingParticleCount) {
         if (!stack.isEmpty() && isHandActive() && stack.getItemUseAction() == EnumAction.DRINK) {
@@ -256,6 +327,10 @@ public class EntityWanderingTrader extends EntityAgeable implements IMerchant, I
         return TraderContent.death;
     }
 
+    /**
+     * No loot, as 1.14's empty loot table. What the trader is holding when it dies - the potion or
+     * the milk, mid-drink - still drops at the usual 8.5% equipment chance.
+     */
     @Nullable
     @Override
     protected ResourceLocation getLootTable() {

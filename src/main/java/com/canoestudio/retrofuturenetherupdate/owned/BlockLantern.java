@@ -17,10 +17,20 @@ import net.minecraft.world.World;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
+/**
+ * An identical copy of Village &amp; Pillage's lantern (Rule 1), registered only without it: 1.16's bastions hang
+ * about a hundred of them. 1.14's lantern: a light that stands on a block or hangs under one.
+ *
+ * <p>Not a workstation, but 1.14's villages are lit by them - sixty-five across the village
+ * structures, most of them hanging from beams and porches where a torch has nothing to stand on.
+ * Placed against the underside of a block it hangs; anywhere else it stands. Like 1.14's, it drops
+ * when whatever holds it up goes away.
+ */
 public class BlockLantern extends Block implements com.canoestudio.retrofuturecore.waterlog.Waterloggable {
 
     public static final PropertyBool HANGING = PropertyBool.create("hanging");
 
+    /** 1.14's {@code LanternBlock} shapes, the body and the cap as one box each way up. */
     private static final AxisAlignedBB STANDING = new AxisAlignedBB(5 / 16D, 0, 5 / 16D, 11 / 16D, 9 / 16D, 11 / 16D);
     private static final AxisAlignedBB HANGING_BOX = new AxisAlignedBB(5 / 16D, 1 / 16D, 5 / 16D, 11 / 16D, 10 / 16D, 11 / 16D);
 

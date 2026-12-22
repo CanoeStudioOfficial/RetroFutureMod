@@ -12,11 +12,25 @@ import org.objectweb.asm.tree.MethodNode;
 import org.objectweb.asm.tree.TypeInsnNode;
 import org.objectweb.asm.tree.VarInsnNode;
 
+/**
+ * Patch P25 (docs/PATCHES.md): water stops at our doors (the copper doors and the pale oak door) under Fluidlogged API.
+ *
+ * <p>Fluidlogged API 3.3.3 replaces vanilla's liquid flow. Its {@code ISpecializedFluidNeighborInfo.Vanilla.canDisplaceI}
+ * is vanilla's {@code BlockDynamicLiquid.isBlocked} turned around, except the door/sign/ladder/sugar cane branch, which
+ * still answers {@code true}: "water may displace this". For vanilla's doors that never shows, as its built-in list
+ * waterlogs them and a waterloggable block is not displaced. Backport Core keeps the family's doors dry (1.13 and
+ * later never waterlog a door), so water washed ours away: placed in water they broke at once, and beside water as
+ * soon as it spread.
+ *
+ * <p>The branch's {@code return true} becomes {@code return DoorWater.displaced(state)}, which answers {@code false}
+ * for our doors and {@code true} (Fluidlogged API's own answer) for everything else.
+ */
 public final class DoorWaterTransformer implements IClassTransformer {
 
     private static final String TARGET = "git.jbredwards.fluidlogged_api.mod.common.fluid.util.ISpecializedFluidNeighborInfo$Vanilla";
     private static final String HOOK = "com/canoestudio/retrofuturetrickytrials/copper/DoorWater";
 
+    /** Set once the class has been patched; the self-test reads it. */
     public static volatile boolean applied;
 
     @Override
@@ -35,6 +49,11 @@ public final class DoorWaterTransformer implements IClassTransformer {
         return AsmUtil.write(node);
     }
 
+    /**
+     * Finds {@code ALOAD state; getBlock; INSTANCEOF BlockDoor; IFNE branch}, and at the branch
+     * {@code ICONST_1; IRETURN}; puts {@code ALOAD state; INVOKESTATIC DoorWater.displaced} in place of the
+     * {@code ICONST_1}. The state's local is live at the branch (javac's frame there keeps it), so no frame changes.
+     */
     private static boolean patch(MethodNode m) {
         for (AbstractInsnNode insn = m.instructions.getFirst(); insn != null; insn = insn.getNext()) {
             if (insn.getOpcode() != Opcodes.INSTANCEOF || !"net/minecraft/block/BlockDoor".equals(((TypeInsnNode) insn).desc)) {
@@ -62,6 +81,7 @@ public final class DoorWaterTransformer implements IClassTransformer {
         return false;
     }
 
+    /** The next real instruction (not a label, line number or frame). */
     private static AbstractInsnNode next(AbstractInsnNode insn) {
         AbstractInsnNode n = insn.getNext();
         while (n != null && n.getOpcode() < 0) {

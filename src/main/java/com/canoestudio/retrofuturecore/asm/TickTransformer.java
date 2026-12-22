@@ -18,6 +18,23 @@ import java.util.List;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
+/**
+ * Patches P38-P40 (docs/PATCHES.md), 1.20.3's {@code /tick}:
+ * <ul>
+ *   <li>P38, the server loop: {@code MinecraftServer.run}'s four {@code 50L} become {@code TickHooks.msPerTick()}
+ *       and its two {@code this.tick()} become {@code TickHooks.runTick(this)} (the tick rate and sprints);
+ *       {@code updateTimeLightAndEntities}' {@code FunctionManager.update()} goes through {@code TickHooks.functions}.</li>
+ *   <li>P39, freezing, both sides: {@code WorldServer.tick} and {@code World.updateEntityWithOptionalForce} return at
+ *       their head when a hook says so; {@code World.updateEntities}' {@code ITickable.update()} goes through
+ *       {@code TickHooks.updateTile}.</li>
+ *   <li>P40, the client: {@code WorldClient.tick}'s time setters, {@code Minecraft.runTick}'s particle and ambient
+ *       particle ticks, and the partial tick at the head of {@code RenderManager.renderEntityStatic} and
+ *       {@code TileEntityRendererDispatcher.render(TileEntity, float, int)}.</li>
+ * </ul>
+ * Calls are swapped for static calls with the same stack; the two early returns add one branch with an {@code F_SAME}
+ * frame at the method's head, where the locals are exactly the parameters. Every class here is patched by Forge,
+ * so the game runs javac-built bytes.
+ */
 public final class TickTransformer implements IClassTransformer {
 
     static final String LOOP = "P38";
@@ -36,6 +53,7 @@ public final class TickTransformer implements IClassTransformer {
     private static final String RENDER_MANAGER = "net.minecraft.client.renderer.entity.RenderManager";
     private static final String TILE_DISPATCHER = "net.minecraft.client.renderer.tileentity.TileEntityRendererDispatcher";
 
+    /** The classes of each patch done so far: a patch counts as applied once all of its classes are. */
     private static final Set<String> DONE = ConcurrentHashMap.newKeySet();
 
     @Override
@@ -106,6 +124,12 @@ public final class TickTransformer implements IClassTransformer {
         return Asm.write(node);
     }
 
+    /**
+     * P38b, the overload: {@code if (j > 2000L && ...) { warn; j = 2000L; }} becomes
+     * {@code if (j > TickHooks.overloadMs() && ...) { warn; j = TickHooks.overloaded(j); }}. 1.12.2 still runs the
+     * 2000 ms it kept, 40 ticks back to back, so mobs race for two seconds after a lag spike; 1.13+ skips the ticks
+     * it missed, as the warning says.
+     */
     private static void overload(MethodNode run) {
         String what = "overloaded server skips its missed ticks (MinecraftServer.run)";
         List<LdcInsnNode> limits = Asm.constants(run, 2000L);
@@ -126,6 +150,7 @@ public final class TickTransformer implements IClassTransformer {
 
     private static final String FREEZE_WHAT = "frozen game (WorldServer.tick, World.updateEntityWithOptionalForce, World.updateEntities)";
 
+    /** {@code if (hook(args)) return;} at the method's head. */
     private static void returnIfAtHead(MethodNode method, InsnList loadArgs, String owner, String hook, String desc) {
         InsnList head = new InsnList();
         LabelNode go = new LabelNode();
@@ -226,6 +251,7 @@ public final class TickTransformer implements IClassTransformer {
         return Asm.write(node);
     }
 
+    /** {@code partialTicks = hook(arg1, partialTicks);} at the head; the parameters are read on the first line. */
     private static void partialAtHead(MethodNode method, String hook, String desc) {
         InsnList head = new InsnList();
         head.add(new VarInsnNode(Opcodes.ALOAD, 1));

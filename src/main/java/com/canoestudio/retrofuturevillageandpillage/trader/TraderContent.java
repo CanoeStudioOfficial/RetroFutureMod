@@ -20,12 +20,36 @@ import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.common.registry.EntityEntry;
 import net.minecraftforge.fml.common.registry.EntityEntryBuilder;
 
+/**
+ * The wandering trader and its trader llamas: registration, sounds, and the mobs that hunt it.
+ *
+ * <h2>Switched off</h2>
+ * With {@code trader.enabled} off nothing here is registered - no entities, no sounds, no spawn eggs -
+ * and {@link TraderSpawner} never runs. A world that had traders then loses them on load, with
+ * Forge's usual "unknown entity" warning, which is what turning a mob off has to mean. Nothing else in
+ * the mod refers to these classes, so the rest of it is unaffected either way.
+ *
+ * <h2>Future MC</h2>
+ * Future MC (0.2.21, the last 1.12.2 release) has no wandering trader, so unlike the crossbow there is
+ * nothing to step aside for.
+ *
+ * <h2>Who hunts it</h2>
+ * In 1.14 the trader is an {@code AbstractVillager}, and every mob that goes after villagers names
+ * that class rather than {@code Villager}: zombies (and husks, zombie villagers and drowned with
+ * them), pillagers, vindicators, evokers, illusioners and ravagers. 1.12.2 has no shared villager
+ * class to aim at - its mobs name {@code EntityVillager} - so each of them is given a second,
+ * identical target task for the trader as it joins the world, at the priority and with the
+ * line-of-sight rule its villager task already has. Zombie pigmen are a zombie subclass with their
+ * own targets, and are left alone as 1.14 leaves them.
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureVillageAndPillage.MOD_ID)
 public final class TraderContent {
 
+    /** Network ids within this mod; the crossbow's projectiles end at 104. */
     private static final int TRADER_ID = 105;
     private static final int LLAMA_ID = 106;
 
+    /** 1.14's spawn egg colors. */
     private static final int TRADER_EGG_BASE = 0x456296;
     private static final int TRADER_EGG_SPOTS = 0xEAA430;
 
@@ -43,6 +67,7 @@ public final class TraderContent {
     private TraderContent() {
     }
 
+    /** @return true if this mod adds the wandering trader in this game - fixed for the whole session */
     public static boolean enabled() {
         return ModConfig.trader.enabled;
     }
@@ -91,6 +116,14 @@ public final class TraderContent {
         return sound;
     }
 
+    /**
+     * Gives villager hunters a target task for the trader too.
+     *
+     * <p>Runs as the hunter joins, before it has ticked, so its task list is not being iterated - the
+     * one moment it is safe to add to. A mob that joins again (a chunk reloading it) is a new object
+     * with a fresh task list; the duplicate check covers anything that re-fires the event on the
+     * same one.
+     */
     @SubscribeEvent
     public static void onJoin(EntityJoinWorldEvent event) {
         if (!enabled() || event.getWorld().isRemote || !(event.getEntity() instanceof EntityCreature)) {
@@ -130,6 +163,7 @@ public final class TraderContent {
                 com.canoestudio.retrofuturevillageandpillage.mechanics.Targeting::noticed);
     }
 
+    /** A villager hunter's target task, aimed at the trader. Its own class so it can be recognized. */
     public static final class HuntTrader extends EntityAINearestAttackableTarget<EntityWanderingTrader> {
         HuntTrader(EntityCreature mob, boolean checkSight) {
             super(mob, EntityWanderingTrader.class, checkSight);

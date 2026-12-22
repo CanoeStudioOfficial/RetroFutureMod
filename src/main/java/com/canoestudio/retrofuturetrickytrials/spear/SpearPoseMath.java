@@ -2,6 +2,10 @@ package com.canoestudio.retrofuturetrickytrials.spear;
 
 import net.minecraft.util.math.MathHelper;
 
+/**
+ * The spear's pose math (1.21.11's {@code SpearAnimations} and the {@code Ease} curves it uses), with no client types, so
+ * the client's model hooks and the server's self-test share it.
+ */
 public final class SpearPoseMath {
 
     public static final float DEG = (float) (Math.PI / 180.0);
@@ -74,6 +78,7 @@ public final class SpearPoseMath {
 
     // --- The charge's phases ------------------------------------------------------------------------
 
+    /** 1.21.11's {@code SpearAnimations.UseParams}: where a charge of so many ticks is in its raise, sway and lowering. */
     public static final class Use {
         public final float raise;
         public final float raiseStart;
@@ -109,6 +114,13 @@ public final class SpearPoseMath {
         return 0.4F * (outQuart(progress(ticks, 1.0F, 3.0F)) - inOutSine(progress(ticks, 3.0F, 10.0F)));
     }
 
+    /**
+     * 1.21.11's {@code SpearAnimations.thirdPersonHandUse}: the arm held out along the look ({@code -pi/2 + head pitch
+     * + 0.8}, about 44 degrees down from level for a level head), clamped, then raised and swayed as a charge of
+     * {@code ticks} wears on (nothing more at 0 ticks: a mob just holding a spear).
+     *
+     * @return {xRot, yRot, zRot}
+     */
     public static float[] handUse(float headX, float headY, float zRot, boolean right, SpearTier tier, float ticks, boolean gliding) {
         int i = right ? 1 : -1;
         float y = -0.1F * i + headY;
@@ -129,6 +141,12 @@ public final class SpearPoseMath {
         return new float[] {x, y, z};
     }
 
+    /**
+     * Which arms of a held spear take 1.21.11's {@code ArmPose.SPEAR}: the arm holding a spear, always, idle too, for a
+     * mob ({@code HumanoidMobRenderer}) and a player alike ({@code AvatarRenderer} falls back to
+     * {@code usesSpearPose}, which answers true for {@code #spears} whether or not the spear is in use); on a zombie-kind
+     * mob model ({@code AbstractZombieRenderer}) also the other arm, and the zombie's arms-out pose is skipped.
+     */
     public static boolean spearArm(boolean player, boolean thisArmSpear, boolean zombie, boolean otherArmSpear) {
         return thisArmSpear || !player && zombie && otherArmSpear;
     }

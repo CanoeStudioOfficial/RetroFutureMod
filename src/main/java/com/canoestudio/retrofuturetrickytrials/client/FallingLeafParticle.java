@@ -6,6 +6,12 @@ import net.minecraft.world.World;
 
 import java.util.Random;
 
+/**
+ * 26.3's {@code FallingParticle} with the numbers {@code FallingLeavesParticle}'s pale oak, poplar and tinted leaves
+ * providers all pass: gravity 0.07 (x 1.2 x 0.0025), wind 10, swirl on, flow-away off, size 2 x (0.05 or 0.075),
+ * falling at 0.021 from the start; lives up to 300 ticks and is gone when it lands or stops against something.
+ * The tinted leaf ({@code TintedLeavesProvider}) takes its color from the leaves it fell from.
+ */
 public final class FallingLeafParticle extends Particle {
     private final double swirlPeriod;
     private final float windBig = 10.0F;
@@ -32,6 +38,7 @@ public final class FallingLeafParticle extends Particle {
         this.particleRed = this.particleGreen = this.particleBlue = 1.0F;
     }
 
+    /** {@code setColor} from a {@code ColorParticleOption}'s RGB; {@code -1} (no tint) stays white. */
     public FallingLeafParticle tint(int rgb) {
         setRBGColorF((rgb >> 16 & 255) / 255.0F, (rgb >> 8 & 255) / 255.0F, (rgb & 255) / 255.0F);
         return this;

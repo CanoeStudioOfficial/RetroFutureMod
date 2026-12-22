@@ -13,6 +13,11 @@ import java.util.List;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
+/**
+ * Patch P128's hook ({@code asm.TabCompleteTransformer}): {@code CommandHandler.getTabCompletions} asks a command for
+ * its completions through this. Null or an exception becomes no completions, and the command is logged once, so a
+ * broken command (any mod's) costs its suggestions, not the world.
+ */
 public final class TabCompleteGuard {
 
     private static final Logger LOG = RetroFutureCore.LOGGER;

@@ -4,8 +4,18 @@ import java.util.Map;
 import java.util.Random;
 import java.util.WeakHashMap;
 
+/**
+ * The two noises of this stream: a 2D value noise for the legacy regions' edges, and the bands' 3D gradient.
+ *
+ * <p>26.2's {@code sulfur_cave_gradient} is a normal noise with octaves -5 and -3 (1/32 and 1/8 per block,
+ * amplitude modifiers 1, 0, 1). 26.x rebuilt the noise library ({@code NoiseStack}, its own normalization), so this
+ * is the same shape from improved Perlin noise rather than its exact values: two octaves at those frequencies,
+ * weighted 4:1 as an octave noise weighs them, each the sum of two offset samples as a normal noise is, scaled so its
+ * spread gives sulfur and cinnabar equal shares (the wiki's "roughly equal amounts").
+ */
 final class Noise {
 
+    /** Scales the summed octaves so the bands come out sulfur 38%, cinnabar 38%, stone 24% (2.4 million samples). */
     static final double SCALE = 1.05;
 
     private static final Map<Long, Perlin[]> GRADIENTS = new WeakHashMap<Long, Perlin[]>();
@@ -13,6 +23,7 @@ final class Noise {
     private Noise() {
     }
 
+    /** 2D value noise, 0 to 1. */
     static double value2(long seed, double x, double z) {
         int x0 = (int) Math.floor(x), z0 = (int) Math.floor(z);
         double fx = smooth(x - x0), fz = smooth(z - z0);
@@ -21,6 +32,7 @@ final class Noise {
         return lerp(fz, a, b);
     }
 
+    /** The bands' gradient at a block, centered on 0. */
     static double gradient(long worldSeed, int x, int y, int z) {
         Perlin[] p;
         synchronized (GRADIENTS) {
@@ -51,6 +63,7 @@ final class Noise {
         return (h >>> 11) * 0x1.0p-53;
     }
 
+    /** Ken Perlin's improved noise, -1 to 1, with a random offset. */
     static final class Perlin {
         private final int[] perm = new int[512];
         private final double ox, oy, oz;

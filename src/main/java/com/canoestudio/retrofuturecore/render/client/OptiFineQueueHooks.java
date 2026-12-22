@@ -12,9 +12,11 @@ import org.apache.logging.log4j.LogManager;
 import java.util.Arrays;
 import java.util.Set;
 
+/** What patch P139 calls from OptiFine's {@code RenderGlobal.setupTerrain}: the build queue, nearest the camera first. */
 @SideOnly(Side.CLIENT)
 public final class OptiFineQueueHooks {
 
+    /** The one OptiFine build whose queue was read for this ({@code Config.VERSION}). */
     static final String SUPPORTED = "OptiFine_1.12.2_HD_U_G5";
     private static int supported;
     private static RenderChunk[] scratch = new RenderChunk[256];
@@ -59,6 +61,7 @@ public final class OptiFineQueueHooks {
         set.addAll(Arrays.asList(order));
     }
 
+    /** @return whether OptiFine HD U G5 is installed (checked once) */
     static boolean supported() {
         if (supported == 0) {
             String version = null;

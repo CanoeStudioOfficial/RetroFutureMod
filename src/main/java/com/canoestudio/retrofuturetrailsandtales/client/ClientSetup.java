@@ -17,6 +17,19 @@ import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 
 import java.util.Map;
 
+/**
+ * Client-only setup. A dedicated server never loads this class: the mod class reaches it through a
+ * no-argument call, which names no client type.
+ *
+ * <ul>
+ *   <li>A model for every item model request in {@link Content#itemModels()} - by exact name, never by
+ *       walking the model registry's keys, which some performance mods bake lazily.</li>
+ *   <li>One model name per multipart block ({@link Content#multipart}).</li>
+ * </ul>
+ *
+ * Streams with client work of their own (renderers, colors, particles) add a class in their own
+ * {@code <stream>.client} package and one line in {@link #init}.
+ */
 public final class ClientSetup {
 
     private ClientSetup() {
@@ -48,6 +61,7 @@ public final class ClientSetup {
         com.canoestudio.retrofuturetrailsandtales.mechanics.client.MechanicsClient.init();
     }
 
+    /** Client post-init: work that must come after every mod's own setup (renderers that replace others'). */
     public static void postInit() {
         com.canoestudio.retrofuturetrailsandtales.sign.client.SignClient.postInit();
     }

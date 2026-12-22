@@ -18,8 +18,20 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 import net.minecraftforge.common.util.Constants;
 
+/**
+ * A furnace keeps the experience of what it smelts (1.13, as 1.14.4's {@code AbstractFurnaceTileEntity.recipeAmounts}),
+ * and gives all of it to the player who next takes from its output slot, however many items they take (shift-click
+ * too), or drops it when the furnace is broken (current Java). Items a hopper pulls out still count. Patch P12
+ * ({@code asm/FurnaceXpPatch}) calls these three hooks.
+ *
+ * <p>Only vanilla's own furnace ({@code TileEntityFurnace} itself): another mod's subclass (Village &amp; Pillage's
+ * smoker and blast furnace smelt in their own code) keeps 1.12.2's experience on taking. What was smelted is saved in
+ * the furnace's Forge data as output item and count, since 1.12.2's smelting recipes have no ids; the experience is
+ * {@code FurnaceRecipes.getSmeltingExperience} of that output, rounded per output as 1.14.4 rounds per recipe.
+ */
 public final class FurnaceXp {
 
+    /** In the furnace's Forge data ({@code TileEntity.getTileData}). */
     static final String KEY = "retrofutureupdateaquatic:RecipesUsed";
 
     private FurnaceXp() {
@@ -29,6 +41,10 @@ public final class FurnaceXp {
         return ModConfig.mechanics.furnaceXp && inventory != null && inventory.getClass() == TileEntityFurnace.class;
     }
 
+    /**
+     * Replaces {@code itemstack.shrink(1)} at the end of {@code TileEntityFurnace.smeltItem}: the input is still whole,
+     * so its result is the one just smelted.
+     */
     public static void smelted(ItemStack input, int amount, TileEntityFurnace furnace) {
         if (handles(furnace) && furnace.getWorld() != null && !furnace.getWorld().isRemote) {
             ItemStack result = FurnaceRecipes.instance().getSmeltingResult(input);
@@ -39,6 +55,7 @@ public final class FurnaceXp {
         input.shrink(amount);
     }
 
+    /** Adds {@code count} smelts that made {@code result}. */
     public static void add(TileEntity furnace, ItemStack result, int count) {
         NBTTagList list = furnace.getTileData().getTagList(KEY, Constants.NBT.TAG_COMPOUND);
         String id = String.valueOf(result.getItem().getRegistryName());
@@ -60,6 +77,7 @@ public final class FurnaceXp {
         furnace.markDirty();
     }
 
+    /** The experience points stored, rounded as they will be given ({@code random} decides fractions). */
     public static int stored(TileEntity furnace) {
         int points = 0;
         NBTTagList list = furnace.getTileData().getTagList(KEY, Constants.NBT.TAG_COMPOUND);
@@ -74,6 +92,7 @@ public final class FurnaceXp {
         return points;
     }
 
+    /** Takes the stored experience out: the points to give. */
     static int take(TileEntity furnace) {
         int points = stored(furnace);
         furnace.getTileData().removeTag(KEY);
@@ -81,6 +100,7 @@ public final class FurnaceXp {
         return points;
     }
 
+    /** 1.14.4's {@code func_214003_a} rounding. */
     static int round(int count, float xp) {
         if (xp == 0.0F) {
             return 0;
@@ -96,6 +116,11 @@ public final class FurnaceXp {
         return count;
     }
 
+    /**
+     * Replaces {@code FurnaceRecipes.getSmeltingExperience(stack)} in {@code SlotFurnaceOutput.onCrafting(ItemStack)}.
+     * For vanilla's furnace, gives the stored experience to the player and answers 0, so 1.12.2's own per-item orbs
+     * are not spawned; otherwise 1.12.2's answer.
+     */
     public static float slotExperience(FurnaceRecipes recipes, ItemStack stack, Slot slot, EntityPlayer player) {
         IInventory inventory = slot.inventory;
         if (!handles(inventory)) {
@@ -107,6 +132,7 @@ public final class FurnaceXp {
         return 0.0F;
     }
 
+    /** After {@code BlockFurnace.breakBlock} drops the furnace's items (not when it only lights or goes out). */
     public static void broken(World world, BlockPos pos) {
         TileEntity tile = world.getTileEntity(pos);
         if (!world.isRemote && handles(tile)) {

@@ -29,10 +29,29 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 
 import javax.annotation.Nullable;
 
+/**
+ * The conduit: 1.14.4's {@code ConduitBlock}, a waterloggable block with a {@link TileEntityConduit} that
+ * does the work.
+ *
+ * <ul>
+ *   <li>Waterloggable ({@link Waterloggable}, {@link Need#OPTIONAL}): placed into a water source it keeps the
+ *       water, otherwise it is dry; a bucket empties or fills it. Its water is Fluidlogged API's, and the
+ *       conduit needs it: its own block is the middle of the 3x3x3 of water it checks.</li>
+ *   <li>Hardness and blast resistance 3, light 15, a 6x6x6 pixel box for collision and selection; drops
+ *       itself, from an explosion too (1.14's conduit is immune to explosion losses); pickaxe fastest.</li>
+ *   <li>Dry, it is glass: water does not flow into it. Pistons cannot move it. Mobs do not path through.</li>
+ *   <li>Drawn by the tile entity's renderer; the block model is empty.</li>
+ * </ul>
+ *
+ * <p>Without Fluidlogged API ({@link PseudoWater}), a waterlogged conduit is the water in its own space: 1.13's
+ * {@code waterlogged} property, in metadata bit 1, makes it water material, as this mod's conduit was before
+ * waterlogging; dry, it is glass.
+ */
 public class BlockConduit extends Block implements Waterloggable, PseudoWaterBlock {
 
     private static final AxisAlignedBB BOX = new AxisAlignedBB(5 / 16.0, 5 / 16.0, 5 / 16.0, 11 / 16.0, 11 / 16.0, 11 / 16.0);
 
+    /** True if this block is the water in its space when waterlogged ({@link PseudoWater}). */
     private final boolean pseudoWater;
 
     public BlockConduit() {
@@ -69,6 +88,7 @@ public class BlockConduit extends Block implements Waterloggable, PseudoWaterBlo
         return PseudoWater.waterloggedBit(state, 1);
     }
 
+    /** Without Fluidlogged API, waterlogged when placed into a plain water source, as 1.14's. */
     @Override
     @SuppressWarnings("deprecation")
     public IBlockState getStateForPlacement(World world, BlockPos pos, EnumFacing facing, float hitX, float hitY, float hitZ,
@@ -137,6 +157,7 @@ public class BlockConduit extends Block implements Waterloggable, PseudoWaterBlo
         return Item.getItemFromBlock(this);
     }
 
+    /** Explosions never lose it (1.14.4's loot tables list it as immune): it drops here, always. */
     @Override
     public boolean canDropFromExplosion(Explosion explosion) {
         return false;
@@ -189,23 +210,33 @@ public class BlockConduit extends Block implements Waterloggable, PseudoWaterBlo
         return BlockFaceShape.UNDEFINED;
     }
 
+    /**
+     * The model is empty; cut-out keeps it out of the translucent pass. Without Fluidlogged API it draws a water
+     * surface when waterlogged at the top of the water: translucent, the water's layer.
+     */
     @Override
     @SideOnly(Side.CLIENT)
     public BlockRenderLayer getRenderLayer() {
         return this.pseudoWater ? BlockRenderLayer.TRANSLUCENT : BlockRenderLayer.CUTOUT;
     }
 
+    /**
+     * Without Fluidlogged API the plant draws cut-out and only its water surface translucent (the model is split by
+     * {@code ShaderWater.splitLayers}), so a shader pack can tell the water from the plant.
+     */
     @Override
     @SideOnly(Side.CLIENT)
     public boolean canRenderInLayer(IBlockState state, BlockRenderLayer layer) {
         return this.pseudoWater ? com.canoestudio.retrofutureupdateaquatic.water.client.ShaderWater.pseudoWaterLayer(layer) : layer == this.getRenderLayer();
     }
 
+    /** 1.14.4: {@code allowsMovement} is false. */
     @Override
     public boolean isPassable(IBlockAccess world, BlockPos pos) {
         return false;
     }
 
+    /** A block with a tile entity: pistons cannot push it, as in 1.14. */
     @Override
     @SuppressWarnings("deprecation")
     public EnumPushReaction getPushReaction(IBlockState state) {

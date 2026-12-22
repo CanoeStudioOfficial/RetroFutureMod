@@ -14,8 +14,15 @@ import net.minecraft.world.World;
 
 import javax.annotation.Nullable;
 
+/**
+ * 1.20's amethyst resonance ({@code SculkSensorBlock.tryResonateVibration}), for every backport's sculk sensors
+ * through Backport Core's {@code SensorActivation}: each amethyst block ({@code #vibration_resonators}) beside an
+ * activating sensor posts {@code resonate_<frequency>} from itself, carrying the vibration's frequency on to
+ * sensors further off, and plays {@code block.amethyst_block.resonate} at the note for that frequency.
+ */
 public final class Resonance {
 
+    /** 1.20's {@code RESONANCE_PITCH_BEND}: frequency 0-15 to a note block note, as a pitch. */
     static final float[] PITCH = new float[16];
 
     static {

@@ -19,6 +19,10 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 
 import javax.annotation.Nullable;
 
+/**
+ * A candle in the hand. Used on a block of the same candles that holds fewer than four (or on something next
+ * to one), it adds a candle there instead of placing a new block; sneaking places as any block does.
+ */
 public class ItemCandle extends ItemBlock {
 
     public ItemCandle(Block block) {
@@ -52,6 +56,10 @@ public class ItemCandle extends ItemBlock {
         return super.onItemUse(player, world, pos, hand, facing, hitX, hitY, hitZ);
     }
 
+    /**
+     * The candles a click adds one to: the clicked block, or the block the click would place into, while it holds
+     * fewer than four of these candles; null when the click places a new block (always while sneaking).
+     */
     @Nullable
     private BlockPos addTarget(EntityPlayer player, World world, BlockPos pos, EnumFacing facing) {
         if (player.isSneaking()) {
@@ -66,6 +74,11 @@ public class ItemCandle extends ItemBlock {
         return null;
     }
 
+    /**
+     * The client asks this before it sends a click to the server (as it does for slabs, which {@code ItemSlab} answers
+     * the same way): without it, a click on candles is refused on the client because a candle cannot stand on a
+     * candle or go into one, and adding a candle never happens in a real game.
+     */
     @Override
     @SideOnly(Side.CLIENT)
     public boolean canPlaceBlockOnSide(World world, BlockPos pos, EnumFacing side, EntityPlayer player, ItemStack stack) {

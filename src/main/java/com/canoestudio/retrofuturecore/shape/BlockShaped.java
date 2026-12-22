@@ -17,6 +17,11 @@ import net.minecraft.world.World;
 import javax.annotation.Nullable;
 import java.util.List;
 
+/**
+ * A block with a {@link ShapedBlock} shape and 1.12.2's six shape methods already routed through {@link ShapedBlocks}.
+ * Not a full cube and not opaque (override both for a shaped block that fills its space). Implement
+ * {@link #getShape}, and {@link #getCollisionShape} where it differs.
+ */
 public abstract class BlockShaped extends Block implements ShapedBlock {
 
     protected BlockShaped(Material material) {

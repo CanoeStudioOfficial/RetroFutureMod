@@ -17,6 +17,12 @@ import org.lwjgl.input.Keyboard;
 
 import java.io.IOException;
 
+/**
+ * The book's signing screen as 1.21.6 split it out of the editor ({@code BookSignScreen}, as in 26.3): the title in a
+ * borderless box centered on the page (15 characters), "by" the player, the warning, and Sign and Close / Cancel. Cancel
+ * goes back to the editor and keeps the title; Escape closes both without saving; Enter signs once the box holds text.
+ * Signing is the editor's {@code MC|BSign}.
+ */
 @SideOnly(Side.CLIENT)
 public class GuiBookSign extends GuiScreen {
 
@@ -168,6 +174,10 @@ public class GuiBookSign extends GuiScreen {
         super.drawScreen(mouseX, mouseY, partialTicks);
     }
 
+    /**
+     * 26.3's EditBox, borderless and centered: black text at the box's top, no shadow; a 1-pixel bar inside the text or
+     * an underscore after it while there is room, blinking every 300 ms; the selection inverted blue.
+     */
     private void drawTitle() {
         String text = this.titleBox.getText();
         int x = this.textX();
@@ -191,6 +201,7 @@ public class GuiBookSign extends GuiScreen {
         }
     }
 
+    /** 1.12.2's GuiTextField selection: blue, OR_REVERSE (26.3's inverted text highlight). */
     private static void invert(int x0, int y0, int x1, int y1) {
         Tessellator tessellator = Tessellator.getInstance();
         BufferBuilder buffer = tessellator.getBuffer();
@@ -209,6 +220,7 @@ public class GuiBookSign extends GuiScreen {
         GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
     }
 
+    /** For the client self-test: the title typed so far and whether Sign and Close can be pressed. */
     public String titleText() {
         return this.titleBox.getText();
     }
@@ -217,6 +229,7 @@ public class GuiBookSign extends GuiScreen {
         return this.finalizeButton.enabled;
     }
 
+    /** For the client self-test: a key press, as LWJGL would deliver it, and the two buttons. */
     public void press(char typedChar, int keyCode) throws IOException {
         this.keyTyped(typedChar, keyCode);
     }

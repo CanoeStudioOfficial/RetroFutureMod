@@ -10,6 +10,11 @@ import net.minecraft.world.World;
 
 import javax.annotation.Nullable;
 
+/**
+ * 1.14.4's swimmer navigator as dolphins have it: it can plan in or out of water (a dolphin flopping on
+ * a beach still heads for the water), paths may break the surface ({@link DolphinNodeProcessor}), and it
+ * hands the move helper the path point itself, without 1.12.2's ground-height correction.
+ */
 final class DolphinPathNavigator extends PathNavigateSwimmer {
 
     @Nullable
@@ -36,6 +41,7 @@ final class DolphinPathNavigator extends PathNavigateSwimmer {
         return super.tryMoveToXYZ(x, y, z, speed);
     }
 
+    /** @return where the last move asked to go (1.14.4's {@code getTargetPos}), or null */
     @Nullable
     BlockPos target() {
         return this.noPath() ? null : this.target;
@@ -66,6 +72,7 @@ final class DolphinPathNavigator extends PathNavigateSwimmer {
         }
     }
 
+    /** 1.14.4's: reaching a point is judged by the mob's width, more loosely the faster it goes. */
     @Override
     protected void pathFollow() {
         if (this.currentPath == null) {
@@ -97,6 +104,7 @@ final class DolphinPathNavigator extends PathNavigateSwimmer {
         this.checkForStuck(here);
     }
 
+    /** 1.14.4's: anything that is not a full opaque cube can be swum to. */
     @Override
     public boolean canEntityStandOnPos(BlockPos pos) {
         return !this.world.getBlockState(pos).isOpaqueCube();

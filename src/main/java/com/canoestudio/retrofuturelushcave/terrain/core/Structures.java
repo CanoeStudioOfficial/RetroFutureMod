@@ -4,6 +4,24 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 
+/**
+ * 1.18.2's overworld structure placement: which chunks start which structure (ChunkGenerator.createStructures with
+ * data/worldgen/StructureSets), for a seed, as vanilla decides it before any piece is placed.
+ *
+ * <p>A structure set's placement names the candidate chunks (RandomSpreadStructurePlacement: one per spacing x
+ * spacing cell; ConcentricRingsStructurePlacement: strongholds' 128 ring positions, each moved to a nearby biome
+ * that can hold one). At a candidate, createStructures tries the set's structures (more than one: a weighted draw,
+ * dropping each that fails) and each structure's own start check decides: the biome at the start position (the
+ * chunk middle at the surface, or the jigsaw start piece's center, the ruined portal's chosen height, ...), heights
+ * at corners (pyramids, temples, mansions), a probability (mineshafts, buried treasure), the biomes around
+ * (monuments), no village nearby (outposts). Every check here is the vanilla one with its own random draws; the
+ * jigsaw start templates' and ruined portals' boxes come from vanilla's template files (StructureTables).
+ *
+ * <p>Heights are the noise fill's base column (getBaseHeight: WORLD_SURFACE_WG or OCEAN_FLOOR_WG), biomes the
+ * biome source's answer at a quart (cold search, see Climate). Pieces themselves are not built here.
+ *
+ * One instance per thread.
+ */
 public final class Structures {
     public static final int VILLAGES = 0;
     public static final int DESERT_PYRAMIDS = 1;
@@ -24,6 +42,7 @@ public final class Structures {
     public static final String[] SET_NAMES = {"villages", "desert_pyramids", "igloos", "jungle_temples", "swamp_huts",
         "pillager_outposts", "ocean_monuments", "woodland_mansions", "buried_treasures", "mineshafts",
         "ruined_portals", "shipwrecks", "ocean_ruins", "strongholds"};
+    /** Per set, its structures in the set's order (the index a start reports). */
     public static final String[][] STRUCTURE_NAMES = {
         {"village_plains", "village_desert", "village_savanna", "village_snowy", "village_taiga"},
         {"desert_pyramid"}, {"igloo"}, {"jungle_pyramid"}, {"swamp_hut"}, {"pillager_outpost"}, {"monument"},
@@ -53,8 +72,10 @@ public final class Structures {
     private final ChunkFiller filler;
     private final LegacyRandom random = new LegacyRandom(0L);
     private final LegacyRandom pick = new LegacyRandom(0L);
+    /** [set][structure][biome]: the structure's biome tag. */
     private final boolean[][][] allowed;
     private final boolean[] oceanOrRiver = new boolean[256];
+    /** Start pools expanded: per pool, per entry, the offset into the run table, or -1 for the empty element. */
     private final int[][] poolEntries;
     private final char[] column = new char[HEIGHT];
     private int[] rings;
@@ -131,6 +152,7 @@ public final class Structures {
 
     // ---- placement ----
 
+    /** The set's RandomSpreadStructurePlacement: spacing, separation, salt, triangular (strongholds: 0s). */
     public static int spacing(int set) {
         return SPACING[set];
     }
@@ -147,6 +169,7 @@ public final class Structures {
         return TRIANGULAR[set];
     }
 
+    /** RandomSpreadStructurePlacement.getPotentialFeatureChunk: the candidate of the cell holding chunk cx, cz, packed. */
     public long potentialChunk(int set, int cx, int cz) {
         int i = SPACING[set];
         int j = SEPARATION[set];
@@ -164,6 +187,7 @@ public final class Structures {
         return triangular ? (r.nextInt(bound) + r.nextInt(bound)) / 2 : r.nextInt(bound);
     }
 
+    /** StructurePlacement.isFeatureChunk. */
     public boolean isFeatureChunk(int set, int cx, int cz) {
         if (set == STRONGHOLDS) {
             int[] r = ringPositions();
@@ -177,10 +201,18 @@ public final class Structures {
         return potentialChunk(set, cx, cz) == pack(cx, cz);
     }
 
+    /**
+     * The structure of set that starts at chunk cx, cz (its index in STRUCTURE_NAMES[set]), or -1 if none: the
+     * placement, then createStructures' choice among the set's structures.
+     */
     public int startAt(int set, int cx, int cz) {
         return isFeatureChunk(set, cx, cz) ? choose(set, cx, cz) : -1;
     }
 
+    /**
+     * Every start of set in chunks minCx..maxCx-1, minCz..maxCz-1: cx, cz, structure index per start, in the order
+     * of the placement's cells (x outer, z inner). Strongholds: every ring position, whatever the area.
+     */
     public List<int[]> starts(int set, int minCx, int minCz, int maxCx, int maxCz) {
         List<int[]> out = new ArrayList<>();
         if (set == STRONGHOLDS) {
@@ -211,6 +243,7 @@ public final class Structures {
         return (long) x << 32 | (z & 0xFFFFFFFFL);
     }
 
+    /** createStructures at a feature chunk. */
     private int choose(int set, int cx, int cz) {
         int[] weights = StructureTables.WEIGHTS[set];
         if (weights.length == 1) {
@@ -294,15 +327,18 @@ public final class Structures {
         }
     }
 
+    /** getFirstOccupiedHeight: getBaseHeight - 1. */
     private int firstOccupied(int x, int z, boolean oceanFloor) {
         return filler.baseHeight(x, z, oceanFloor) - 1;
     }
 
+    /** PieceGeneratorSupplier.Context.validBiomeOnTop at block x, z. */
     private boolean biomeOnTop(int x, int z, boolean oceanFloor, boolean[] tag) {
         int k = firstOccupied(x, z, oceanFloor);
         return tag[biomes.biome(x >> 2, k >> 2, z >> 2)];
     }
 
+    /** Context.getLowestY(dx, dz): the lowest of getCornerHeights(minX, dx, minZ, dz). */
     private int lowestY(int cx, int cz, int dx, int dz) {
         int i = cx << 4;
         int j = cz << 4;
@@ -313,6 +349,7 @@ public final class Structures {
         return Math.min(Math.min(a, b), Math.min(c, d));
     }
 
+    /** BiomeSource.getBiomesWithin: every biome in the quart box around x, y, z is ocean or river. */
     private boolean allOceanOrRiver(int x, int y, int z, int r) {
         int i = (x - r) >> 2;
         int j = (y - r) >> 2;
@@ -332,6 +369,7 @@ public final class Structures {
         return true;
     }
 
+    /** PillagerOutpostFeature.checkLocation. */
     private boolean outpostLocation(int cx, int cz) {
         int i = cx >> 4;
         int j = cz >> 4;
@@ -352,6 +390,10 @@ public final class Structures {
         return true;
     }
 
+    /**
+     * JigsawPlacement.addPieces' start check: the start pool's random template and rotation at the chunk's
+     * corner (y 0, the height from the heightmap), the biome at its box center on the surface.
+     */
     private boolean jigsaw(int pool, int cx, int cz, boolean[] tag) {
         LegacyRandom r = random;
         r.setLargeFeatureSeed(seed, cx, cz);
@@ -373,6 +415,7 @@ public final class Structures {
         return tag[biomes.biome(i >> 2, k >> 2, j >> 2)];
     }
 
+    /** WoodlandMansionFeature.pieceGeneratorSupplier's checks. */
     private boolean mansion(int cx, int cz, boolean[] tag) {
         LegacyRandom r = random;
         r.setLargeFeatureSeed(seed, cx, cz);
@@ -405,6 +448,7 @@ public final class Structures {
     private static final int UNDERGROUND = 4;
     private static final int IN_NETHER = 5;
 
+    /** RuinedPortalFeature.pieceGeneratorSupplier's checks for one portal type (the set's order). */
     private boolean ruinedPortal(int type, int cx, int cz, boolean[] tag) {
         if (type == 6) {
             // The nether portal's biome tag holds only nether biomes: it never starts in the overworld.
@@ -471,6 +515,7 @@ public final class Structures {
 
     private final char[][] corners = new char[4][HEIGHT];
 
+    /** RuinedPortalFeature.findSuitableY (not IN_NETHER). */
     private int suitableY(LegacyRandom r, int placement, int top, int ySpan, int minX, int maxX, int minZ, int maxZ) {
         int j = MIN_Y + 15;
         int i;
@@ -509,6 +554,7 @@ public final class Structures {
 
     // ---- strongholds ----
 
+    /** ChunkGenerator.generateRingPositions for the strongholds' rings: cx, cz pairs in ring order. */
     public int[] ringPositions() {
         if (rings != null) {
             return rings;
@@ -548,6 +594,10 @@ public final class Structures {
         return out;
     }
 
+    /**
+     * BiomeSource.findBiomeHorizontal(x, y, z, radius, 1, tag, random, false): a random quart (reservoir draw) of
+     * the square ring at the radius whose biome is in the tag; its block x, z packed, or Long.MIN_VALUE.
+     */
     private long findBiomeHorizontal(int x, int y, int z, int radius, boolean[] tag, Random random) {
         int i = x >> 2;
         int j = z >> 2;

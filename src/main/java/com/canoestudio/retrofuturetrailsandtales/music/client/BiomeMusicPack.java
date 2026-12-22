@@ -19,9 +19,15 @@ import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.Set;
 
+/**
+ * A built-in pack serving one more {@code retrofuturetrailsandtales:sounds.json}, which the sound handler merges with
+ * the mod's own: the music biomes' lists, written when read from the tracks installed ({@link BiomeMusic#soundsJson}),
+ * so a list never names a file that is not there.
+ */
 @SideOnly(Side.CLIENT)
 public final class BiomeMusicPack implements IResourcePack {
 
+    /** For the client self-test. */
     public static volatile boolean installed;
 
     static void install() {

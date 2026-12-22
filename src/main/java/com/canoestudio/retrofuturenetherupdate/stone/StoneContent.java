@@ -23,6 +23,14 @@ import net.minecraftforge.registries.IForgeRegistry;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Stream S: blackstone, polished blackstone and its bricks, gilded blackstone, basalt and polished basalt.
+ *
+ * <p>Numbers from 1.16.5's {@code Blocks}: strength (hardness, blast resistance) blackstone 1.5/6,
+ * polished blackstone 2/6, its bricks, chiseled and cracked forms 1.5/6, blackstone and polished
+ * blackstone brick slabs 2/6, basalt 1.25/4.2, plate and button 0.5. All need a pickaxe but the button.
+ * Basalt and gilded blackstone have 1.16's own sound groups.
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureNetherUpdate.MOD_ID)
 public final class StoneContent {
 
@@ -40,6 +48,7 @@ public final class StoneContent {
     public static Block basalt;
     public static Block blackstone;
 
+    /** Blocks that get an item, in creative-tab order. */
     private static final List<Block> WITH_ITEMS = new ArrayList<Block>();
 
     private StoneContent() {
@@ -95,6 +104,7 @@ public final class StoneContent {
         return new Shapes.Plain(Material.ROCK, MapColor.BLACK, hardness, 6.0F, SoundType.STONE);
     }
 
+    /** Stairs, slab and wall of a block: {@code <prefix>_stairs}, the slab, {@code <prefix>_wall}. */
     private static void set(IForgeRegistry<Block> r, String prefix, Block base, String slab, float slabHardness) {
         item(Content.block(r, prefix + "_stairs", new Shapes.Stairs(base.getDefaultState()), "pickaxe"));
         BlockNetherSlab.Half half = new BlockNetherSlab.Half(base, base.getDefaultState(), slabHardness, 6.0F);

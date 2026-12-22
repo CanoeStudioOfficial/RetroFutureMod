@@ -13,13 +13,30 @@ import net.minecraft.item.ItemStack;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Server side: a click on a smelting recipe, as 1.13.2's {@code ServerRecipePlacer} and {@code ServerRecipePlacerFurnace}
+ * do it. The input slot gets one more of the recipe's ingredient (shift: as many as the inventory has, up to a stack);
+ * a different recipe's items go back to the inventory first, with what is in the output. Without the ingredients, the
+ * input, fuel and output go back to the inventory and the client is told to show the ghost recipe. The fuel slot is
+ * never filled.
+ *
+ * <p>One change from vanilla: 1.13 refuses when the input and fuel would not fit back in the inventory, but not the
+ * output, which it then deletes. Here the output counts too, so a full output slot with a full inventory refuses the
+ * click instead of losing the items.
+ */
 public final class SmeltingPlacer {
 
+    /** What a click did. */
     public enum Result {
+        /** Items moved into the input slot. */
         PLACED,
+        /** Nothing to add: the input slot already holds all the inventory has (or a full stack). */
         NOTHING,
+        /** Not enough ingredients: the slots were emptied into the inventory and the ghost recipe shown. */
         GHOST,
+        /** The inventory could not take back what the slots hold. */
         REFUSED,
+        /** The player has not unlocked the recipe. */
         LOCKED
     }
 
@@ -101,6 +118,7 @@ public final class SmeltingPlacer {
         return moved > 0 ? Result.PLACED : Result.NOTHING;
     }
 
+    /** 1.13's {@code getMaxAmount}: shift takes all; a click on the recipe already there adds one. */
     private int maxAmount(boolean placeAll, int biggest) {
         if (placeAll) {
             return biggest;
@@ -142,6 +160,7 @@ public final class SmeltingPlacer {
         return true;
     }
 
+    /** Input, fuel and output back to the inventory (1.13's {@code clear}). */
     private void clear() {
         giveToPlayer(this.book.outputSlot);
         giveToPlayer(this.book.inputSlot);
@@ -168,6 +187,10 @@ public final class SmeltingPlacer {
         }
     }
 
+    /**
+     * 1.13's {@code func_194328_c}: whether the input and fuel fit back in the inventory (and here the output too, when
+     * it would go back). A creative player skips the input and fuel test, as in 1.13.
+     */
     private boolean canTakeBack(boolean creative, boolean withOutput) {
         List<Integer> slots = new ArrayList<Integer>();
         if (!creative) {

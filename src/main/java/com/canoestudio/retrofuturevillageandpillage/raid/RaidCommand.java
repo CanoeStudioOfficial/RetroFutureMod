@@ -13,6 +13,12 @@ import net.minecraft.world.WorldServer;
 import java.util.Collections;
 import java.util.List;
 
+/**
+ * {@code /raid start [level] [x y z] | stop [x y z] | status | patrol [x y z]} - this mod's raids, by hand.
+ *
+ * <p>{@code start} does what a Raid Omen running out does: starts a raid on the village there, or
+ * raises the one already there by that many levels. Only when this mod runs the raids.
+ */
 public final class RaidCommand extends CommandBase {
 
     @Override

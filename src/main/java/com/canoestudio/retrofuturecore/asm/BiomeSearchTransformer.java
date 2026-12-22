@@ -8,6 +8,15 @@ import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
 import org.objectweb.asm.tree.VarInsnNode;
 
+/**
+ * Patch P8 (docs/PATCHES.md): the biome search behind strongholds and the spawn point picks as 1.13 and later
+ * do, once a backport of 1.13 or later is installed.
+ *
+ * <p>{@code BiomeProvider.findBiomePosition}'s whole body becomes
+ * {@code return worldgen.WorldgenHooks.findBiomePosition(this, x, z, range, biomes, random)}, which runs
+ * 1.12.2's own loop until then. The new body is straight-line, so it needs no stack map frames; the old body,
+ * its frames, locals and handlers go.
+ */
 public final class BiomeSearchTransformer implements IClassTransformer {
 
     static final String PATCH = "P8";

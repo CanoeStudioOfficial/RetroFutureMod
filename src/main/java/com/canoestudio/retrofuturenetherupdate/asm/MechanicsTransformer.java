@@ -17,6 +17,27 @@ import org.objectweb.asm.tree.VarInsnNode;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Patches P5 to P11 (docs/PATCHES.md), stream C: 1.16's changes to how existing things behave, where no Forge
+ * event comes at the right moment. Every hook is in {@code changes.ChangeHooks} and reads its setting each call,
+ * so a switched-off change runs vanilla's code.
+ *
+ * <ul>
+ *   <li><b>P5</b>, {@code EntityLivingBase.knockBack}: a head guard; the hook fires Forge's event and applies
+ *       1.16's knockback, scaled by {@code 1 - knockback resistance}.</li>
+ *   <li><b>P6</b>, {@code EntityXPOrb.onCollideWithPlayer}: its one {@code EnchantmentHelper.getEnchantedItem}
+ *       call goes to a hook of the same signature that picks only among damaged Mending items.</li>
+ *   <li><b>P7</b>, {@code Teleporter.placeInExistingPortal}: the search radius 128 (three {@code sipush 128},
+ *       two {@code bipush -128}) becomes the hook's 16 for the nether, 128 elsewhere.</li>
+ *   <li><b>P8</b>, {@code Entity.onEntityUpdate}: right after its {@code handleWaterMovement()}, a call that
+ *       pushes the entity along flowing lava.</li>
+ *   <li><b>P9</b>, {@code EntityLivingBase.checkTotemDeathProtection}: after its one {@code setEntityState}
+ *       (the totem has worked), a call that adds Fire Resistance.</li>
+ *   <li><b>P10</b>, {@code EntityLiving.despawnEntity}: a head guard; a mob riding anything does not despawn.</li>
+ *   <li><b>P11</b>, {@code BlockRedstoneWire}: a head guard on {@code getWeakPower} (1.16's sides), and
+ *       {@code getActualState}'s result passed through a hook (an unconnected wire is drawn as a cross).</li>
+ * </ul>
+ */
 public final class MechanicsTransformer implements IClassTransformer {
 
     private static final String HOOKS = "com/canoestudio/retrofuturenetherupdate/changes/ChangeHooks";
@@ -34,6 +55,7 @@ public final class MechanicsTransformer implements IClassTransformer {
     private static final String D_POS = "Lnet/minecraft/util/math/BlockPos;";
     private static final String D_FACING = "Lnet/minecraft/util/EnumFacing;";
 
+    /** P5 to P11, set once each is patched; the self-test reads them. */
     public static volatile boolean appliedP5;
     public static volatile boolean appliedP6;
     public static volatile boolean appliedP7;
@@ -288,6 +310,7 @@ public final class MechanicsTransformer implements IClassTransformer {
         return out;
     }
 
+    /** @return the next real instruction (labels, lines and frames skipped) */
     private static AbstractInsnNode next(AbstractInsnNode i) {
         AbstractInsnNode n = i.getNext();
         while (n != null && n.getOpcode() < 0) {

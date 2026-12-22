@@ -16,6 +16,12 @@ import net.minecraftforge.event.terraingen.TerrainGen;
 
 import java.util.Random;
 
+/**
+ * The poplar sapling: 26.3's {@code SaplingBlock} with {@code TreeGrower.POPLAR}: a red, orange or yellow poplar,
+ * one in three each, with no mega tree and no flower trees. It grows like any sapling (a random tick with light 9
+ * or more, one time in seven; bone meal 45%), first to stage 1, then into a tree. Bone meal works only where the
+ * shortest poplar (base height 7) stays inside the world.
+ */
 public class BlockPoplarSapling extends BlockBush implements IGrowable {
 
     public static final PropertyInteger STAGE = PropertyInteger.create("stage", 0, 1);

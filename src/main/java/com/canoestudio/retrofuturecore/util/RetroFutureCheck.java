@@ -9,7 +9,7 @@ import java.util.concurrent.ConcurrentHashMap;
 
 public final class RetroFutureCheck {
 
-    public static final String PREFIX = "Backport check: ";
+    public static final String PREFIX = "RetroFuture check: ";
 
     static final Logger LOG = LogManager.getLogger("RetroFutureCore");
 

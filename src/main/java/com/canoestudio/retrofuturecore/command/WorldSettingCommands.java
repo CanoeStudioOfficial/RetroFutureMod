@@ -13,11 +13,18 @@ import net.minecraft.world.GameType;
 
 import java.util.Locale;
 
+/**
+ * 26.3's {@code /defaultgamemode <gamemode>} and {@code /difficulty [<difficulty>]} (setting
+ * {@code commands.modernSyntax}): today's names suggested, 1.12.2's numbers and letters ({@code 1}, {@code c},
+ * {@code h}) still taken, 26.3's messages and results. {@code /difficulty} alone tells the current difficulty; setting
+ * the one already set fails, as 26.3.
+ */
 public final class WorldSettingCommands {
 
     private WorldSettingCommands() {
     }
 
+    /** {@code /defaultgamemode}. */
     public static final class DefaultGameMode extends CommandDefaultGameMode {
         @Override
         public void execute(MinecraftServer server, ICommandSender sender, String[] args) throws CommandException {
@@ -48,6 +55,7 @@ public final class WorldSettingCommands {
         }
     }
 
+    /** {@code /difficulty}. */
     public static final class Difficulty extends CommandDifficulty {
         @Override
         public String getUsage(ICommandSender sender) {

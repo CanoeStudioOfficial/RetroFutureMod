@@ -14,6 +14,10 @@ import net.minecraftforge.fml.relauncher.Side;
 
 import java.util.function.Consumer;
 
+/**
+ * The game events' channel: the vibration particle. Nothing is sent unless a backport has game events on, and
+ * such a backport requires itself (and so Core) on both sides.
+ */
 public final class GameEventNetwork {
 
     public static final String CHANNEL = "retrofuturecore_ge";
@@ -28,6 +32,10 @@ public final class GameEventNetwork {
         channel.registerMessage(VibrationPacket.Handler.class, VibrationPacket.class, 0, Side.CLIENT);
     }
 
+    /**
+     * Shows a vibration leaving {@code from} for {@code target}, arriving in {@code ticks}, to the players within
+     * {@code range} blocks of {@code from} (1.19.2's packet went 64 blocks; 1.20's {@code sendParticles} 32).
+     */
     public static void sendVibration(WorldServer world, Vec3d from, PositionSource target, int ticks, double range) {
         if (channel != null) {
             channel.sendToAllAround(new VibrationPacket(from, target, ticks),
@@ -35,6 +43,10 @@ public final class GameEventNetwork {
         }
     }
 
+    /**
+     * Server to client: a vibration leaving {@code from} for a listener, arriving in {@code ticks} ticks; the
+     * client draws the vibration particle along the way.
+     */
     public static class VibrationPacket implements IMessage {
 
         public Vec3d from = Vec3d.ZERO;
@@ -66,6 +78,10 @@ public final class GameEventNetwork {
             buf.writeInt(this.ticks);
         }
 
+        /**
+         * Hands the packet to the client's particle code ({@code gameevent.client.VibrationClient} sets
+         * {@link #client} in pre-init); this class names no client type, so a dedicated server loads it safely.
+         */
         public static class Handler implements IMessageHandler<VibrationPacket, IMessage> {
             public static Consumer<VibrationPacket> client = packet -> {
             };

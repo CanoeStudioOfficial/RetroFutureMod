@@ -34,6 +34,19 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 
+/**
+ * The shelf mushroom: 26.3's {@code ShelfMushroomBlock}, a bracket fungus on the side of a block, in two sizes.
+ *
+ * <ul>
+ *   <li>{@code facing} points away from its support, which must have a full face toward it; it pops off (and drops)
+ *       when that support goes. Placed on the clicked side when it can stand there, else on the first side in the
+ *       order the player looks.</li>
+ *   <li>{@code age} 0 or 1: bone meal grows a small one to the big one, every time; a big one drops two.</li>
+ *   <li>Bounces what lands on it like a bed (restitution 0.75, four fifths of that for anything not alive) unless it
+ *       sneaks, plays its bounce sound (not for items or lit TNT), and halves the fall damage.</li>
+ *   <li>Breaks at once; pushed by a piston it pops off. Its outline and collision are 26.3's two boxes per size.</li>
+ * </ul>
+ */
 public class BlockShelfMushroom extends Block implements IGrowable {
 
     public static final PropertyInteger AGE = PropertyInteger.create("age", 0, 1);
@@ -41,6 +54,7 @@ public class BlockShelfMushroom extends Block implements IGrowable {
     public static final float FALL_REDUCTION = 0.5F;
 
     private static final EnumFacing[] HORIZONTAL = {EnumFacing.NORTH, EnumFacing.EAST, EnumFacing.SOUTH, EnumFacing.WEST};
+    /** [age][horizontal index][box]: 26.3's shapes, made for north and turned. */
     private static final AxisAlignedBB[][][] BOXES = new AxisAlignedBB[2][4][];
     private static final AxisAlignedBB[][] OUTLINE = new AxisAlignedBB[2][4];
 
@@ -59,11 +73,13 @@ public class BlockShelfMushroom extends Block implements IGrowable {
         }
     }
 
+    /** {@code Block.column(sizeX, sizeZ, minY, maxY)}: centered in x and z, in pixels. */
     private static AxisAlignedBB column(double sizeX, double sizeZ, double minY, double maxY) {
         return new AxisAlignedBB((8 - sizeX / 2) / 16, minY / 16, (8 - sizeZ / 2) / 16, (8 + sizeX / 2) / 16, maxY / 16,
                 (8 + sizeZ / 2) / 16);
     }
 
+    /** A north box turned to face another horizontal side ({@code Shapes.rotateHorizontal}). */
     private static AxisAlignedBB rotate(AxisAlignedBB b, EnumFacing to) {
         switch (to) {
             case SOUTH:
@@ -114,12 +130,18 @@ public class BlockShelfMushroom extends Block implements IGrowable {
     // ---------------------------------------------------------------------------------------------
     // Support
 
+    /**
+     * {@code canSurvive}: the block behind it (opposite its facing) has a full face toward it. A Dynamic Trees branch
+     * reports no full face even at a whole log's thickness; one that is a whole log (its {@code radius} 8 or more) holds a
+     * mushroom as a log does, so the dynamic poplars' mushrooms stay as their trunks grow.
+     */
     public static boolean canStay(IBlockAccess world, BlockPos pos, EnumFacing facing) {
         BlockPos support = pos.offset(facing.getOpposite());
         IBlockState state = world.getBlockState(support);
         return state.getBlockFaceShape(world, support, facing) == BlockFaceShape.SOLID || wholeBranch(state);
     }
 
+    /** A block with an integer {@code radius} of 8 or more: a whole-log Dynamic Trees branch (by property, not class). */
     private static boolean wholeBranch(IBlockState state) {
         for (net.minecraft.block.properties.IProperty<?> p : state.getPropertyKeys()) {
             if (p.getName().equals("radius") && p.getValueClass() == Integer.class && (Integer) state.getValue(p) >= 8) {
@@ -147,6 +169,11 @@ public class BlockShelfMushroom extends Block implements IGrowable {
         return canPlaceBlockAt(world, pos);
     }
 
+    /**
+     * {@code getStateForPlacement}: the sides in the order the player looks ({@code getNearestLookingDirections}),
+     * horizontal ones only, the mushroom facing back toward the player, the first that holds. 1.12.2 gives no look
+     * order for a block placed by something other than a player, so the clicked side comes first then.
+     */
     @Override
     @SuppressWarnings("deprecation")
     public IBlockState getStateForPlacement(World world, BlockPos pos, EnumFacing clicked, float hitX, float hitY, float hitZ,
@@ -160,6 +187,7 @@ public class BlockShelfMushroom extends Block implements IGrowable {
         return getDefaultState();
     }
 
+    /** {@code Direction.orderedByNearest}, horizontal sides only, in the order the placer looks. */
     static List<EnumFacing> lookOrder(@Nullable EntityLivingBase placer, EnumFacing clicked) {
         List<EnumFacing> out = new ArrayList<EnumFacing>();
         if (placer == null) {
@@ -241,11 +269,17 @@ public class BlockShelfMushroom extends Block implements IGrowable {
     // ---------------------------------------------------------------------------------------------
     // Bounce
 
+    /** {@code fallOn}: fall damage reduced by {@code fallDistanceReduction} 0.5. */
     @Override
     public void onFallenUpon(World world, BlockPos pos, Entity entity, float fallDistance) {
         entity.fall(fallDistance * (1.0F - FALL_REDUCTION), 1.0F);
     }
 
+    /**
+     * {@code Entity.restituteMovementAfterCollisions} with {@code bounceRestitution} 0.75: sent back up at 0.75 of the
+     * speed it landed with (0.6 for anything not alive), unless it sneaks or came down slower than gravity pulls in
+     * a tick; then {@code bounceOn}'s sound.
+     */
     @Override
     public void onLanded(World world, Entity entity) {
         double vy = entity.motionY;

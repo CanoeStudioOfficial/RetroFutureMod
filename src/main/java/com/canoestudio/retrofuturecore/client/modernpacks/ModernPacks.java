@@ -32,6 +32,17 @@ import net.minecraftforge.fml.common.ObfuscationReflectionHelper;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
+/**
+ * Resource packs made for 1.13 to 26.x, read on 1.12.2 (docs/RESOURCE_PACKS.md). Setting
+ * {@code textures.modernResourcePacks}.
+ *
+ * <p>At construction ({@link #install()}), before FML's first resource load: the {@code pack} metadata reader is made
+ * lenient ({@link PackMeta.Serializer}), the pack list is read again with it, and a reload listener goes first in the
+ * resource manager's list. At every reload that listener puts a {@link ModernPack} view in place of each picked (or
+ * server) pack made for a later version, in every namespace's pack list, and adds the view to the backports'
+ * namespaces at the pack's place in the order. The other listeners (textures, models, sounds, languages) then read
+ * through the views.
+ */
 @SideOnly(Side.CLIENT)
 public final class ModernPacks implements IResourceManagerReloadListener {
 
@@ -42,10 +53,12 @@ public final class ModernPacks implements IResourceManagerReloadListener {
     private ModernPacks() {
     }
 
+    /** @return whether modern packs are read through the shim (setting {@code textures.modernResourcePacks}) */
     public static boolean enabled() {
         return CoreConfig.textures.modernResourcePacks;
     }
 
+    /** From Core's construction handler, client side, after the config is synced. */
     public static void install() {
         if (installed) {
             return;
@@ -66,6 +79,11 @@ public final class ModernPacks implements IResourceManagerReloadListener {
         }
     }
 
+    /**
+     * The pack list was read before any mod loaded, with 1.12.2's reader: packs made for a later version were listed as
+     * incompatible, dropped from the picked list, or (with no {@code pack_format}) not listed at all. Read them again,
+     * and pick again what options.txt picked.
+     */
     private static void relist(Minecraft mc, ResourcePackRepository repo) {
         for (ResourcePackRepository.Entry e : repo.getRepositoryEntriesAll()) {
             if (e.getPackFormat() != PackMeta.OURS) {
@@ -103,6 +121,7 @@ public final class ModernPacks implements IResourceManagerReloadListener {
         }
     }
 
+    /** @return the {@code resourcePacks} list options.txt has on disk, or null */
     @Nullable
     private static List<String> optionsPacks(Minecraft mc) {
         try {
@@ -124,11 +143,63 @@ public final class ModernPacks implements IResourceManagerReloadListener {
         return null;
     }
 
+    /**
+     * @return what the game reads of {@code pack}: its modern view while one is in place, else the pack itself. For
+     *         code that asks the picked packs directly (horse.client.HorseLook).
+     */
     public static IResourcePack view(IResourcePack pack) {
         ModernPack v = current.get(pack);
         return v == null ? pack : v;
     }
 
+    /**
+     * @return the ids ({@code ns:path}) of the picked modern packs' files {@code assets/<ns>/<folder><path><suffix>},
+     *         overlays' too
+     */
+    public static java.util.Set<String> files(String folder, String suffix) {
+        java.util.Set<String> out = new java.util.TreeSet<>();
+        for (ModernPack v : current.values()) {
+            if (v != null) {
+                v.list(folder, suffix, out);
+            }
+        }
+        return out;
+    }
+
+    /** @return whether the game has {@code location}, from any pack */
+    static boolean exists(net.minecraft.util.ResourceLocation location) {
+        try (net.minecraft.client.resources.IResource r = Minecraft.getMinecraft().getResourceManager().getResource(location)) {
+            return true;
+        } catch (IOException e) {
+            return false;
+        }
+    }
+
+    private static volatile List<ModernPack> topDown = new ArrayList<>();
+
+    /** @return the modern views in place, the top pack first */
+    static List<ModernPack> topDown() {
+        return topDown;
+    }
+
+    private static final ThreadLocal<Boolean> SHADERS = new ThreadLocal<>();
+
+    static boolean readingShaders() {
+        return SHADERS.get() != null;
+    }
+
+    /** {@code manager.getResource(file)} for a shader or post effect file, which modern packs hide from 1.12.2 itself. */
+    public static net.minecraft.client.resources.IResource shaderFile(IResourceManager manager, net.minecraft.util.ResourceLocation file)
+            throws IOException {
+        SHADERS.set(Boolean.TRUE);
+        try {
+            return manager.getResource(file);
+        } finally {
+            SHADERS.remove();
+        }
+    }
+
+    /** @return the modern view in place named {@code name} (an {@code IResource}'s pack name), or null */
     @Nullable
     public static ModernPack viewNamed(String name) {
         for (ModernPack v : current.values()) {
@@ -192,13 +263,31 @@ public final class ModernPacks implements IResourceManagerReloadListener {
             }
         }
         current = views;
-        if (views.isEmpty()) {
-            return;
+        List<ModernPack> top = new ArrayList<>();
+        for (IResourcePack p : picked) {
+            if (views.get(p) != null) {
+                top.add(0, views.get(p));
+            }
         }
+        topDown = top;
 
         Map<IResourcePack, Integer> rank = new IdentityHashMap<>();
         for (int i = 0; i < order.size(); i++) {
             rank.put(order.get(i), i);
+        }
+        if (enabled()) {
+            // 1.12.2 packs: other 1.12.2 mods' textures of the same blocks serve the backports' (Future MC's barrel ...).
+            try {
+                java.util.Set<IResourcePack> modern = java.util.Collections.newSetFromMap(new IdentityHashMap<>());
+                modern.addAll(views.keySet());
+                LegacyModFolders.bridge(ObfuscationReflectionHelper.getPrivateValue(
+                        SimpleReloadableResourceManager.class, manager, "field_110548_a"), picked, rank, modern, ModernPacks::packsOf);
+            } catch (RuntimeException e) {
+                RetroFutureCore.LOGGER.warn("Resource packs: could not serve other mods' folders for the backports ({})", e.toString());
+            }
+        }
+        if (views.isEmpty()) {
+            return;
         }
         for (Map.Entry<IResourcePack, ModernPack> e : views.entrySet()) {
             rank.put(e.getValue(), rank.containsKey(e.getKey()) ? rank.get(e.getKey()) : Integer.MAX_VALUE);
@@ -249,6 +338,10 @@ public final class ModernPacks implements IResourceManagerReloadListener {
         com.canoestudio.retrofuturecore.presentation.Presentation.setPackTextures(newest);
     }
 
+    /**
+     * @return the image the packs below {@code self} serve for {@code location} (what shows where {@code self} has no
+     *         part of a sheet it rebuilds), or null
+     */
     @Nullable
     static java.awt.image.BufferedImage below(IResourcePack self, net.minecraft.util.ResourceLocation location) {
         try {
@@ -278,6 +371,7 @@ public final class ModernPacks implements IResourceManagerReloadListener {
         return null;
     }
 
+    /** @return the bytes the packs below {@code self} serve for {@code location}, or null */
     @Nullable
     static byte[] belowBytes(IResourcePack self, net.minecraft.util.ResourceLocation location) {
         try {
@@ -307,6 +401,7 @@ public final class ModernPacks implements IResourceManagerReloadListener {
         return null;
     }
 
+    /** @return whether a modern view below {@code self} in namespace {@code ns} has its pack's own {@code assets/<ns>/<path>} */
     static boolean belowOwns(IResourcePack self, String ns, String path) {
         try {
             if (!(Minecraft.getMinecraft().getResourceManager() instanceof SimpleReloadableResourceManager)) {
@@ -335,6 +430,7 @@ public final class ModernPacks implements IResourceManagerReloadListener {
 
     private static final ThreadLocal<String[]> OPTIFINE_FILES = new ThreadLocal<>();
 
+    /** P137, head of OptiFine's {@code ResUtils.collectFiles}: a modern view lists its own files, both spellings. */
     public static void optiFineList(IResourcePack pack, String[] prefixes, String[] suffixes) {
         String[] files = null;
         if (pack instanceof ModernPack && prefixes != null) {
@@ -347,12 +443,14 @@ public final class ModernPacks implements IResourceManagerReloadListener {
         OPTIFINE_FILES.set(files);
     }
 
+    /** P137, each return of {@code ResUtils.collectFiles}: a modern view's list in place of OptiFine's own. */
     public static String[] optiFineFiles(String[] found) {
         String[] mine = OPTIFINE_FILES.get();
         OPTIFINE_FILES.remove();
         return mine != null ? mine : found;
     }
 
+    /** P137: OptiFine's packs (Config.getResourcePacks), each modern pack replaced by its view. */
     public static IResourcePack[] forOptiFine(IResourcePack[] packs) {
         Map<IResourcePack, ModernPack> views = current;
         if (packs == null || views.isEmpty()) {
@@ -368,6 +466,7 @@ public final class ModernPacks implements IResourceManagerReloadListener {
         return out;
     }
 
+    /** @return whether any pack below {@code self} (vanilla's and the mods' included) has {@code location} */
     static boolean belowExists(IResourcePack self, net.minecraft.util.ResourceLocation location) {
         try {
             if (!(Minecraft.getMinecraft().getResourceManager() instanceof SimpleReloadableResourceManager)) {

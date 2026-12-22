@@ -5,6 +5,20 @@ import com.google.common.hash.Hashing;
 import net.minecraft.world.gen.layer.GenLayer;
 import net.minecraft.world.gen.layer.IntCache;
 
+/**
+ * 1.15's block-scale biome: what {@code world.getBiome(pos)} answers in the overworld from 1.15 on, in place of
+ * 1.12.2's last layer ({@code GenLayerVoronoiZoom}).
+ *
+ * <p>1.15 dropped the Voronoi zoom from the layer stack. The 1:4 map ({@code getNoiseBiome}) is all the
+ * generator keeps, and every block asks the server's {@code BiomeManager}, which the overworld builds with
+ * {@code FuzzyOffsetConstantColumnBiomeZoomer} and the hashed seed ({@code LevelData.obfuscateSeed}: the first
+ * eight bytes of the seed's SHA-256). The zoomer is the 3D {@code FuzzyOffsetBiomeZoomer} at y 0: it jitters
+ * the eight 1:4 corners around the block (two of them in y, cells -1 and 0) by the hashed seed and takes the
+ * nearest. 1.16.5 has the same code ({@code ColumnFuzzedBiomeMagnifier}, {@code FuzzedBiomeMagnifier}).
+ *
+ * <p>Ported line for line from 1.15.2's {@code FuzzyOffsetBiomeZoomer.getBiome} and {@code getFiddledDistance},
+ * over the parent's ints rather than biome objects; the parent is the 1:4 map the Voronoi layer read.
+ */
 public final class FuzzyZoomLayer extends GenLayer {
 
     private long zoomSeed;
@@ -14,10 +28,12 @@ public final class FuzzyZoomLayer extends GenLayer {
         this.parent = quartMap;
     }
 
+    /** {@code LevelData.obfuscateSeed}: {@code Hashing.sha256().hashLong(seed).asLong()}. */
     public static long obfuscateSeed(long seed) {
         return Hashing.sha256().hashLong(seed).asLong();
     }
 
+    /** Takes the world seed. The parent is the provider's own 1:4 map, which is seeded already. */
     @Override
     public void initWorldGenSeed(long seed) {
         this.zoomSeed = obfuscateSeed(seed);
@@ -43,6 +59,12 @@ public final class FuzzyZoomLayer extends GenLayer {
         return out;
     }
 
+    /**
+     * {@code FuzzyOffsetBiomeZoomer.getBiome(seed, x, y, z, source)}: the 1:4 cell the block reads.
+     *
+     * @return the cell's x in the high 32 bits and its z in the low 32 (its y is not needed: the overworld's
+     *         1:4 map has no height)
+     */
     static long pick(long seed, int x, int y, int z) {
         int i = x - 2;
         int j = y - 2;
@@ -94,6 +116,7 @@ public final class FuzzyZoomLayer extends GenLayer {
         return sqr(dz + fz) + sqr(dy + fy) + sqr(dx + fx);
     }
 
+    /** {@code LinearCongruentialGenerator.next}. */
     private static long next(long a, long b) {
         a *= a * 6364136223846793005L + 1442695040888963407L;
         return a + b;

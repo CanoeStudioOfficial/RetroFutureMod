@@ -11,16 +11,26 @@ import net.minecraft.util.ResourceLocation;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
+/**
+ * The book lying open on a lectern.
+ *
+ * <p>Drawn rather than modelled because it is not always there: a block model would need a second
+ * variant for every facing, and would still be a flat approximation of an open book. Vanilla already
+ * ships the model - it is the one that floats above an enchanting table - and its texture, so this is
+ * the geometry 1.14 uses, placed the way 1.14 places it.
+ */
 @SideOnly(Side.CLIENT)
 public class TileEntityLecternRenderer extends TileEntitySpecialRenderer<TileEntityLectern> {
 
     private static final ResourceLocation TEXTURE =
             new ResourceLocation("textures/entity/enchanting_table_book.png");
 
+    /** How far open the book lies, and how the two flipping pages sit. 1.14's numbers. */
     private static final float SPREAD = 1.2F;
     private static final float FLIP_LEFT = 0.1F;
     private static final float FLIP_RIGHT = 0.9F;
 
+    /** Matches the slope of the stand's top face. */
     private static final float TILT = 67.5F;
 
     private final ModelBook model = new ModelBook();

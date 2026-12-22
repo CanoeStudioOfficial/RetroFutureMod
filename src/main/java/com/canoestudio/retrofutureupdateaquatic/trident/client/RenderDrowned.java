@@ -10,6 +10,7 @@ import net.minecraft.client.renderer.entity.layers.LayerRenderer;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.util.ResourceLocation;
 
+/** 1.14.4's {@code DrownedRenderer}: drowned body, its translucent outer layer, armor, and the swimming tilt. */
 final class RenderDrowned extends RenderBiped<EntityDrowned> {
 
     private static final ResourceLocation TEXTURE = new ResourceLocation("retrofutureupdateaquatic", "textures/entity/zombie/drowned.png");
@@ -41,6 +42,7 @@ final class RenderDrowned extends RenderBiped<EntityDrowned> {
         }
     }
 
+    /** 1.14.4's {@code DrownedOuterLayer}: the same model, 0.25 larger, with the seaweed texture. */
     private final class Outer implements LayerRenderer<EntityDrowned> {
         private final ModelDrowned model = new ModelDrowned(0.25F, 0.0F);
 

@@ -2,6 +2,7 @@ package com.canoestudio.retrofuturecore.command.swing;
 
 import javax.annotation.Nullable;
 
+/** 26.3's {@code SwingAnimationType}, ids as its stream codec. */
 public enum SwingType {
     NONE(0, "none"),
     WHACK(1, "whack"),
@@ -25,6 +26,7 @@ public enum SwingType {
         return null;
     }
 
+    /** {@code ByIdMap.OutOfBoundsStrategy.ZERO}: an unknown id is {@code none}. */
     public static SwingType byId(int id) {
         for (SwingType type : values()) {
             if (type.id == id) {

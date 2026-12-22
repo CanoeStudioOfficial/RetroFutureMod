@@ -11,12 +11,19 @@ import net.minecraftforge.fml.common.gameevent.TickEvent;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
+/**
+ * 1.21.9's Attack/Destroy and Use Item/Place Block set to Toggle ({@link Presentation#TOGGLE_ATTACK},
+ * {@link Presentation#TOGGLE_USE}; {@code ToggleKeyMapping}): one press holds the key down until the next press. While
+ * held, the game reads the key as down every tick, as if it were held. Opening a screen lets it go, as vanilla's
+ * toggle does when the game loses focus.
+ */
 @SideOnly(Side.CLIENT)
 public final class ControlToggles {
 
     private boolean attack;
     private boolean use;
 
+    /** For the client self-test. */
     public static volatile int toggles;
 
     @SubscribeEvent
@@ -33,6 +40,7 @@ public final class ControlToggles {
         }
     }
 
+    /** A key or button went down (mouse buttons as 1.12.2's key codes, -100 + button); the press itself is left to vanilla. */
     private void press(int code) {
         Minecraft mc = Minecraft.getMinecraft();
         if (on(Presentation.TOGGLE_ATTACK) && mc.gameSettings.keyBindAttack.getKeyCode() == code) {

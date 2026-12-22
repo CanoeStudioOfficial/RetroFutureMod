@@ -29,6 +29,13 @@ import net.minecraftforge.oredict.OreDictionary;
 import java.util.Arrays;
 import java.util.Random;
 
+/**
+ * Waxing, scraping and lightning for this stream's bars, chains and lanterns, as for every copper block.
+ *
+ * <p>The copper stream's {@code CopperEvents} does the same for every copper block under this mod's id, so while it is
+ * on either handler serves a click (the first one cancels the event, so it never happens twice) and its lightning
+ * already reaches these blocks; this stream's lightning runs only while the copper stream is off.
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureTrickyTrials.MOD_ID)
 public final class CopperGearEvents {
 
@@ -39,6 +46,7 @@ public final class CopperGearEvents {
         return CopperGearContent.BLOCKS.containsValue(b);
     }
 
+    /** Wax: an item in {@code copper.waxItems}, or any item with the ore name honeycomb (the copper stream's rule). */
     static boolean isWax(ItemStack stack) {
         if (stack.isEmpty()) {
             return false;
@@ -132,6 +140,10 @@ public final class CopperGearEvents {
         }
     }
 
+    /**
+     * 1.17's {@code LightningBolt.clearCopperOnLightningStrike}: the struck copper turns unaffected, then 3-5 random
+     * walks of 1-8 steps through touching copper scrape one stage off each block they reach (ours only).
+     */
     public static void cleanCopper(World world, BlockPos pos, Random rand) {
         IBlockState state = world.getBlockState(pos);
         if (Oxidation.stage(state.getBlock()) < 0 || !ours(state.getBlock())) {

@@ -15,17 +15,23 @@ import net.minecraftforge.fml.common.registry.GameRegistry;
 
 import javax.annotation.Nullable;
 
+/**
+ * The soul campfire: the block, its item and its tile entity. Registered by stream L when
+ * {@code soul.enabled} and {@code soul.campfireEnabled} are on.
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureNetherUpdate.MOD_ID)
 public final class SoulCampfireContent {
 
     @Nullable
     public static BlockSoulCampfire campfire;
 
+    /** 1.14's crackle, under this mod's id (the sound file comes from this mod's generator). */
     public static final SoundEvent crackle = com.canoestudio.retrofuturenetherupdate.common.Sounds.event("block.campfire.crackle");
 
     private SoulCampfireContent() {
     }
 
+    /** @return true if this mod adds the soul campfire in this game - fixed for the whole session */
     public static boolean enabled() {
         return ModConfig.soul.enabled && ModConfig.soul.campfireEnabled;
     }

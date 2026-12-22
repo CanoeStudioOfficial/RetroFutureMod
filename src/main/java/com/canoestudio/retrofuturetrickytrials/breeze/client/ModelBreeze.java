@@ -4,6 +4,10 @@ import net.minecraft.client.model.ModelBase;
 import net.minecraft.client.model.ModelRenderer;
 import net.minecraft.entity.Entity;
 
+/**
+ * The breeze's head and its three rods (the body of 1.21's breeze model, 32x32 texture). The rods turn
+ * about the body; the head bobs. The tornado below is {@link ModelBreezeWind}, on its own texture.
+ */
 public final class ModelBreeze extends ModelBase {
 
     final ModelRenderer head;
@@ -52,6 +56,7 @@ public final class ModelBreeze extends ModelBase {
         this.head.render(scale);
     }
 
+    /** The head alone, for the eyes layer. */
     void renderHead(float scale) {
         this.head.render(scale);
     }

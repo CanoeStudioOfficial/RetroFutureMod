@@ -39,15 +39,44 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+/**
+ * 1.19.3's creative tabs (22w42a): from 1.19.3 on ({@code Presentation.isAtLeast(LookArea.INVENTORY, "1.19.3")}) the
+ * creative menu's first page shows 1.19.3's tabs in 1.19.3's places instead of 1.12.2's nine: Building Blocks, Colored
+ * Blocks, Natural Blocks, Functional Blocks and Redstone Blocks along the top with Saved Hotbars and Search at its right
+ * end; Tools &amp; Utilities, Combat, Food &amp; Drinks, Ingredients and Spawn Eggs along the bottom with Operator
+ * Utilities (1.19.3's Operator Items Tab option, for players allowed commands) and the Survival Inventory at its right
+ * end. Tabs are 1.19.3's 26 pixels wide, 27 apart (patch P47 draws them; the tab sprites are the backport's own
+ * {@code tabs.png}).
+ *
+ * <p>Each tab lists what 1.19.3's lists ({@code creative/tabs_1_19_3.txt}, from 1.19.3's {@code CreativeModeTabs};
+ * items added later are in their 26.3 tab, by 26.3's order), and from 26.3 on what 26.3's lists
+ * ({@code creative/order_26_3.txt}). The stacks are 1.12.2's own: every stack the nine 1.12.2 tabs list (with the
+ * backports' placed items) and the spawner, dragon egg and ominous banner, which none lists ({@link #unlisted}), each in every 1.19.3 tab that lists
+ * the item it is today, in that tab's order. A stack no
+ * table lists (another mod's item in a vanilla tab) goes after the rest, in the tab 1.12.2's tab leads to (Decorations:
+ * Functional Blocks; Transportation and Tools: Tools &amp; Utilities; Miscellaneous: Ingredients, or Spawn Eggs for a
+ * spawn egg; Brewing and Foodstuffs: Food &amp; Drinks). Enchanted books are 1.19.3's: every enchantment's book at its
+ * top level, in Ingredients. Operator Utilities lists the operator items 1.12.2 has (command blocks, the structure
+ * block and void, the barrier) and Core's jigsaw block.
+ *
+ * <p>Other mods' tabs are untouched and page after vanilla's as in 1.12.2 Forge (ten to a page from page 2). The 1.12.2
+ * tabs stay what every item's {@code getCreativeTab()} is, so {@code getSubItems}, the search tab and JEI see nothing
+ * new. The eleven tabs are added to {@code CreativeTabs.CREATIVE_TAB_ARRAY} at load complete, after every mod's own, and
+ * are on no page while the look is older (P47 leaves them out of the page count).
+ */
 @SideOnly(Side.CLIENT)
 public final class ModernTabs {
 
+    /** The version whose tabs these are. */
     public static final String VERSION = "1.19.3";
+    /** The patch that draws them. */
     static final String PATCH = "P47";
+    /** Vanilla's tab sprites: 1.12.2's are 28 pixels wide, 1.19.3's 26 (the backport supplies them). */
     public static final String TABS_TEXTURE = "textures/gui/container/creative_inventory/tabs.png";
 
     private static final String FILE = "/assets/retrofuturecore/creative/tabs_1_19_3.txt";
 
+    /** 1.19.3's category tabs: its id, lang key, row and column, and icon. */
     public enum Def {
         BUILDING_BLOCKS("building_blocks", "buildingBlocks", true, 0, false, "minecraft:bricks"),
         COLORED_BLOCKS("colored_blocks", "coloredBlocks", true, 1, false, "minecraft:cyan_wool"),
@@ -90,6 +119,10 @@ public final class ModernTabs {
 
     // ---- State ----
 
+    /**
+     * From Core's load complete on a client, after every mod has made its own tabs: adds the eleven tabs, once P47 is
+     * in place (the creative screen is loaded for it). Without the patch no tab is added and 1.12.2's tabs stay.
+     */
     public static synchronized void install() {
         if (!TABS.isEmpty()) {
             return;
@@ -111,23 +144,31 @@ public final class ModernTabs {
                 TABS.get(Def.OP_BLOCKS).getIndex());
     }
 
+    /** @return true once the tabs exist (P47 is in place) */
     public static boolean installed() {
         return !TABS.isEmpty();
     }
 
+    /** @return true while the creative menu shows 1.19.3's tabs: the inventory part looks like 1.19.3 or later */
     public static boolean active() {
         return installed() && Presentation.isAtLeast(LookArea.INVENTORY, VERSION);
     }
 
+    /** @return the tab for {@code def}, or null before {@link #install} */
     @Nullable
     public static ModernTab tab(Def def) {
         return TABS.get(def);
     }
 
+    /** @return how many tabs this adds to the array (none until installed) */
     static int count() {
         return TABS.size();
     }
 
+    /**
+     * @return true when a tab shows on the first page: Operator Utilities only with Operator Items Tab on and a player
+     * allowed commands (1.19.3: {@code hasPermissions}, operator level 2)
+     */
     static boolean shown(Def def) {
         if (def != Def.OP_BLOCKS) {
             return true;
@@ -139,6 +180,12 @@ public final class ModernTabs {
         return mc.player != null && mc.player.canUseCommand(2, "");
     }
 
+    /**
+     * @return true when the tab sprites drawn are a backport's (1.19.3's, 26 wide) rather than 1.12.2's (28 wide):
+     * a backport supplies them and no resource pack above Core's replaces them. A pack's own {@code tabs.png} (such as
+     * Default Dark Mode's) is laid out as 1.12.2's, so its sprites are cut to 26 wide instead of read at 1.19.3's
+     * places, which would show its neighbors' edges and whatever the pack keeps past them.
+     */
     public static boolean modernSprites() {
         if (Presentation.asset(TABS_TEXTURE) == null) {
             return false;
@@ -150,8 +197,10 @@ public final class ModernTabs {
         return ours;
     }
 
+    /** Cached until the next resource load: whether the bound {@code tabs.png} is Core's own. */
     private static volatile Boolean coreSprites;
 
+    /** A resource load ended: the player's packs may have changed. */
     public static void invalidateSprites() {
         coreSprites = null;
     }
@@ -179,6 +228,7 @@ public final class ModernTabs {
 
     // ---- Tables ----
 
+    /** @return {@code modernId}'s place in {@code def}'s list (26.3's from 26.3 on), or -1 when it does not list it */
     static int rank(Def def, String modernId) {
         if (def != Def.OP_BLOCKS && ModernOrder.active()) {
             return ModernOrder.tabRank(def.id, modernId);
@@ -234,6 +284,7 @@ public final class ModernTabs {
 
     // ---- Contents ----
 
+    /** @return the stacks {@code def}'s tab lists now (each call lists the 1.12.2 tabs again, as vanilla does) */
     static List<ItemStack> list(Def def) {
         try {
             contents = build();
@@ -246,6 +297,20 @@ public final class ModernTabs {
         return out == null ? Collections.<ItemStack>emptyList() : out;
     }
 
+    /** @return every tab's stacks, tab after tab: the order today's search tab lists them in */
+    static List<ItemStack> all() {
+        list(Def.BUILDING_BLOCKS);
+        List<ItemStack> out = new ArrayList<ItemStack>();
+        for (List<ItemStack> tab : contents.values()) {
+            out.addAll(tab);
+        }
+        return out;
+    }
+
+    /**
+     * @return the first 1.19.3 tab that lists {@code item} (the search tab's tooltip names it, as 1.19.3 names the
+     * tabs an item is in), or null when none does
+     */
     @Nullable
     static Def firstTab(Item item) {
         if (contents.isEmpty()) {
@@ -353,6 +418,14 @@ public final class ModernTabs {
         return out;
     }
 
+    /**
+     * @return the 1.12.2 items 1.19.3's category tabs list that no 1.12.2 tab does: the spawner (1.19.3, 22w43a: "now
+     * available in the Creative inventory", in Spawn Eggs), the dragon egg and, with Village &amp; Pillage Backport, the
+     * ominous banner (22w42a, Functional Blocks) and firework rockets at flight 1 to 3 (Tools &amp; Utilities, Combat).
+     * Farmland, the dirt path, the mushroom blocks and the stem come from 1.13's Decorations ({@code creative.MushroomBlocks}).
+     * Each is ranked by its table like any other stack, the ominous banner
+     * after the banners ({@link #ominousKey}).
+     */
     static List<ItemStack> unlisted() {
         List<ItemStack> out = new ArrayList<ItemStack>();
         Item spawner = Item.getItemFromBlock(Blocks.MOB_SPAWNER);
@@ -383,6 +456,7 @@ public final class ModernTabs {
 
     private static final String OMINOUS_BANNER = "com.canoestudio.retrofuturevillageandpillage.raid.OminousBanner";
 
+    /** @return Village &amp; Pillage Backport's ominous banner, or an empty stack without it */
     public static ItemStack ominousBanner() {
         if (!net.minecraftforge.fml.common.Loader.isModLoaded("retrofuturevillageandpillage")) {
             return ItemStack.EMPTY;
@@ -398,10 +472,15 @@ public final class ModernTabs {
         }
     }
 
+    /** @return true for the ominous banner: a banner with Village &amp; Pillage Backport's tag */
     public static boolean isOminousBanner(ItemStack stack) {
         return stack.getItem() == Items.BANNER && stack.hasTagCompound() && stack.getTagCompound().getBoolean("retrofuturevillageandpillage:ominous");
     }
 
+    /**
+     * @return the ominous banner's place in {@code def}: after the last banner in Functional Blocks, as 1.19.3 and 26.3
+     * list it ({@code Raid.getLeaderBannerInstance()} after the dyed banners); in no other tab
+     */
     static double ominousKey(Def def) {
         if (def != Def.FUNCTIONAL_BLOCKS) {
             return Double.NaN;
@@ -410,6 +489,7 @@ public final class ModernTabs {
         return pink < 0 ? Double.POSITIVE_INFINITY : pink + 0.5;
     }
 
+    /** @return 1.19.3's Operator Utilities as 1.12.2 has them: no 1.12.2 tab lists these items */
     private static List<ItemStack> operatorItems() {
         load();
         List<ItemStack> out = new ArrayList<ItemStack>();
@@ -423,7 +503,7 @@ public final class ModernTabs {
                 // 1.12.2 has no jigsaw block: Core's (since 1.4.5).
                 item = com.canoestudio.retrofuturecore.block.CoreBlocks.jigsawItem;
             } else if (item == null && "minecraft:debug_stick".equals(id)) {
-                // 1.12.2 has no debug stick: Core's (since 1.5.1), or an older RetroFuture Update Aquatic's.
+                // 1.12.2 has no debug stick: Core's (since 1.5.1), or an older Update Aquatic Backport's.
                 item = com.canoestudio.retrofuturecore.item.DebugStick.item();
             }
             if (item != null && item != Items.AIR) {
@@ -440,6 +520,7 @@ public final class ModernTabs {
         return out;
     }
 
+    /** @return where a stack no table lists goes: by the 1.12.2 tab that listed it */
     static Def fallback(ItemStack stack, CreativeTabs from) {
         if (stack.getItem() instanceof ItemMonsterPlacer) {
             return Def.SPAWN_EGGS;
@@ -465,16 +546,18 @@ public final class ModernTabs {
         return Def.INGREDIENTS;
     }
 
-    private static String identity(ItemStack s) {
+    static String identity(ItemStack s) {
         return s.getItem().getRegistryName() + "@" + s.getMetadata() + (s.hasTagCompound() ? s.getTagCompound().toString() : "");
     }
 
     // ---- Icons ----
 
+    /** @return the Spawn Eggs tab's mob: the pig to 1.21.4, the creeper from 1.21.5 */
     public static String spawnEggsIcon() {
         return Presentation.isAtLeast(LookArea.INVENTORY, "1.21.5") ? "creeper" : "pig";
     }
 
+    /** @return 1.19.3's icon for {@code def}: the backport item that is it, or 1.12.2's stack of it */
     static ItemStack icon(Def def) {
         for (Placement p : CreativePlacement.all()) {
             if (def.icon.equals(p.modernId) && p.eggEntity == null) {

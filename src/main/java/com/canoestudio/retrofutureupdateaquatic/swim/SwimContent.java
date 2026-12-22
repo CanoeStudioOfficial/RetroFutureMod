@@ -15,14 +15,31 @@ import net.minecraftforge.fml.common.FMLCommonHandler;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.common.gameevent.PlayerEvent;
 
+/**
+ * Swimming and crawling (1.13's swimming, 1.14's crawling): this mod's switches for Backport Core's rules. Core owns
+ * the pose engine (the pose, the hitbox, the eyes, sending poses to other players and drawing them), swimming itself
+ * ({@code PoseRules.enableSwimming}, since Core 1.6.0: the swimming state, the movement in water and the sprint
+ * rules) and crawling. Without this mod, Core's own {@code movement.swimming} decides; with it, this mod's
+ * {@code swimming.enabled} does.
+ *
+ * <p>Crawling itself is Backport Core's rule ({@code PoseRules.enableCrawling}), shared with Village & Pillage
+ * Backport: it is on while either mod's switch is on. This mod's switch is {@code swimming.crawling}, and only
+ * counts with {@code swimming.enabled} on.
+ *
+ * <p>Config {@code swimming}: {@code enabled} and {@code crawling}, both live. A server's own values win on
+ * its clients while they are connected (sent at login, packet 75), because the server checks movement
+ * against the box these rules give.
+ */
 public final class SwimContent {
 
+    /** The connected server's switches, on its clients; null when not connected (or the server never said). */
     private static volatile Boolean serverEnabled;
     private static volatile Boolean serverCrawling;
 
     private SwimContent() {
     }
 
+    /** From the mod's pre-init. */
     public static void preInit(boolean client) {
         // Riptide's spin pose is this mod's own rule.
         Poses.register(new SwimRules());
@@ -37,21 +54,28 @@ public final class SwimContent {
         }
     }
 
+    /** @return true while swimming is on (the connected server's switch on a client) */
     public static boolean swimmingOn() {
         Boolean server = serverEnabled;
         return server != null ? server : ModConfig.swimming.enabled;
     }
 
+    /**
+     * @return true while this mod wants players to crawl where they cannot stand (needs swimming on). Crawling is
+     * on while this or another backport's switch is on ({@code retrofuturecore.pose.Crawling.on()}).
+     */
     public static boolean crawlingOn() {
         Boolean server = serverCrawling;
         return swimmingOn() && (server != null ? server : ModConfig.swimming.crawling);
     }
 
+    /** Client: what the server said (packet 75). */
     static void receivedServerRules(boolean enabled, boolean crawling) {
         serverEnabled = enabled;
         serverCrawling = crawling;
     }
 
+    /** Client: left the server; our own config counts again. */
     public static void clearServerRules() {
         serverEnabled = null;
         serverCrawling = null;
@@ -70,6 +94,7 @@ public final class SwimContent {
             }
         }
 
+        /** The in-game config screen of a world this game is hosting: its players get the new switches. */
         @SubscribeEvent
         public void onConfigChanged(ConfigChangedEvent.OnConfigChangedEvent event) {
             MinecraftServer server = FMLCommonHandler.instance().getMinecraftServerInstance();

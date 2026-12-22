@@ -17,18 +17,26 @@ import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
+/**
+ * An upgraded world's chunks for the 1.18 pipeline ({@link Pipeline.Upgrades}): which are old and still to upgrade,
+ * the blending data of the old ones near each chunk, and the old blocks the 1.18 features read from y 0 up.
+ * Server thread only.
+ */
 final class UpgradeTerrain implements Pipeline.Upgrades {
 
     final WorldUpgrade upgrade;
     final OldChunks chunks;
     private final StateMap states;
+    /** BlendingData per old chunk, calculated once (its sides never change: which chunks are old is fixed). */
     private final LinkedHashMap<Long, Blending.Data> data = new LinkedHashMap<Long, Blending.Data>(1024, 0.75F, true) {
         @Override
         protected boolean removeEldestEntry(Map.Entry<Long, Blending.Data> eldest) {
             return size() > 8192;
         }
     };
+    /** Old chunks with no data (not on disk): kept apart so they are not read again. */
     private static final Blending.Data NONE = null;
+    /** Block code per state id (OldChunks.stateId), 0xFFFF until asked. */
     private final char[] codes = new char[65536];
     @Nullable
     private Map<IBlockState, Integer> byState;
@@ -44,6 +52,10 @@ final class UpgradeTerrain implements Pipeline.Upgrades {
         return (long) cx << 32 | (cz & 0xFFFFFFFFL);
     }
 
+    /**
+     * Whether the pipeline must fill and decorate the chunk although the world holds it: an old chunk that is still
+     * to get its part below y 0 and gets one (it has bedrock at y 0). An old chunk that never will is marked done.
+     */
     boolean upgrades(int cx, int cz) {
         if (!upgrade.pending(cx, cz)) {
             return false;
@@ -98,6 +110,12 @@ final class UpgradeTerrain implements Pipeline.Upgrades {
         return new Upgrade(upgrading, upgrading && !c.populated, blender, mask, oldCodes, holes, biomes);
     }
 
+    /**
+     * A hybrid world's chunk ({@link WorldUpgrade#hybrid}): every chunk is old, so nothing blends (1.18's Blender
+     * inside old land changes nothing but the biomes), and 1.12's population, not 1.18's features, decorates from y 0
+     * up. A chunk not made yet upgrades once it is; until then its blocks from y 0 up are unknown (the features read
+     * the noise's there, and write only below 0).
+     */
     private Upgrade hybrid(int cx, int cz, boolean blocks) {
         boolean upgrading = upgrades(cx, cz);
         OldChunks.OldChunk c = chunks.get(cx, cz);
@@ -108,6 +126,7 @@ final class UpgradeTerrain implements Pipeline.Upgrades {
         return new Upgrade(upgrading, false, null, mask, oldCodes, holes, biomes);
     }
 
+    /** The Direction8 bits around cx, cz whose chunk is old. */
     private int oldSides(int cx, int cz) {
         int sides = 0;
         for (int d = 0; d < 8; d++) {
@@ -134,6 +153,7 @@ final class UpgradeTerrain implements Pipeline.Upgrades {
         return d;
     }
 
+    /** The old chunk's biomes per column (x * 16 + z), 1.18 ids. */
     private static byte[] biomes(OldChunks.OldChunk c) {
         byte[] out = new byte[256];
         for (int x = 0; x < 16; x++) {
@@ -144,6 +164,10 @@ final class UpgradeTerrain implements Pipeline.Upgrades {
         return out;
     }
 
+    /**
+     * {@link #biomes}, but in a hybrid world a biome 1.18 has no counterpart of (OTG's own, another mod's) is plains
+     * rather than the noise's: the noise there belongs to 1.18's terrain, not this generator's.
+     */
     byte[] biomesOf(OldChunks.OldChunk c) {
         byte[] out = biomes(c);
         if (upgrade.hybrid()) {
@@ -156,6 +180,7 @@ final class UpgradeTerrain implements Pipeline.Upgrades {
         return out;
     }
 
+    /** The old chunk's blocks as block codes, (x * 16 + z) * 256 + y. */
     char[] codes(OldChunks.OldChunk c) {
         char[] ids = c.ids();
         char[] out = new char[ids.length];
@@ -172,6 +197,7 @@ final class UpgradeTerrain implements Pipeline.Upgrades {
         return out;
     }
 
+    /** The block code of a 1.12 state: its own where the 1.18 terrain has it, else air, water, lava or stone. */
     char code(int id) {
         char c = codes[id];
         if (c != 0xFFFF) {

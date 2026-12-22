@@ -17,6 +17,12 @@ import net.minecraft.util.SoundCategory;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
+/**
+ * 1.15's dispenser uses on hives: shears take 3 honeycombs (dropped), a glass bottle takes a honey bottle.
+ * Both only from a full hive in front; anything else falls through to the behavior that was there before,
+ * so sheep shearing and other mods' bottle behaviors keep working. Bees leave as from a normal harvest by
+ * no one: they are not set on anybody.
+ */
 final class BeeDispensing {
 
     private BeeDispensing() {
@@ -67,6 +73,7 @@ final class BeeDispensing {
         return state.getBlock() instanceof BlockBeehive && BlockBeehive.honeyLevel(world, pos) >= TileEntityBeehive.MAX_HONEY;
     }
 
+    /** 1.15's {@code fillBottle}: a single bottle becomes the filled one; otherwise it goes in the dispenser or out. */
     static ItemStack fill(IBlockSource source, ItemStack empty, ItemStack filled) {
         empty.shrink(1);
         if (empty.isEmpty()) {

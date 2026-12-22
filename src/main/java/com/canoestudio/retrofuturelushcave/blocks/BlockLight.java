@@ -29,20 +29,45 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 import javax.annotation.Nullable;
 import java.util.Random;
 
+/**
+ * The light block: an invisible, intangible block that gives off light at a level from 0 to 15.
+ *
+ * <h2>Behavior (current Java)</h2>
+ * <ul>
+ *   <li>Nothing collides with it and nothing can target it, except a player whose main hand holds a light:
+ *       that player sees its outline and, in creative mode, a marker showing its level.</li>
+ *   <li>Using it raises the level by one, 15 wrapping to 0, for a creative-mode operator only.</li>
+ *   <li>It cannot be mined, pushed or blown up. Another block placed into it replaces it, a falling block
+ *       passes through it, and one that lands in it replaces it.</li>
+ *   <li>Flowing water and lava do not pass through it.</li>
+ * </ul>
+ *
+ * <h2>How, in 1.12.2</h2>
+ * The material is the structure void's: not solid, no shadow, and one of the few a flowing liquid treats as
+ * blocked. It is not replaceable and breaks when pushed, so both of those are overridden here.
+ *
+ * <p>A block's ray trace is not told who is asking, so the question "does this player hold a light" goes to
+ * {@link #client}, which only a client sets. A server never targets a light block by itself: it acts on the
+ * position a click packet names.
+ */
 public final class BlockLight extends Block implements Waterloggable {
 
     public static final PropertyInteger LEVEL = PropertyInteger.create("level", 0, 15);
 
+    /** What only a client can answer or do. Null on a dedicated server. */
     public interface ClientHook {
 
+        /** @return whether the calling thread is the client's and its player holds a light in the main hand */
         boolean holding();
 
+        /** Shows the marker of a light block at this level, if this player should see one. */
         void display(World world, BlockPos pos, int level);
     }
 
     @Nullable
     public static ClientHook client;
 
+    /** Set while a light block is taken out of the world for a moment to let a falling block start. */
     private static boolean passing;
 
     public BlockLight() {
@@ -113,6 +138,7 @@ public final class BlockLight extends Block implements Waterloggable {
         return 1.0F;
     }
 
+    /** Only the player holding a light can point at one. */
     @Override
     public boolean canCollideCheck(IBlockState state, boolean hitIfLiquid) {
         ClientHook hook = client;
@@ -157,6 +183,7 @@ public final class BlockLight extends Block implements Waterloggable {
 
     // ---- the level ----
 
+    /** Whether this player may change a light block's level: a creative-mode operator holding a light. */
     public static boolean canAdjust(EntityPlayer player) {
         return player.canUseCommandBlock() && player.getHeldItemMainhand().getItem() instanceof ItemLight;
     }
@@ -183,6 +210,14 @@ public final class BlockLight extends Block implements Waterloggable {
         letFall(world, pos, state);
     }
 
+    /**
+     * Starts the fall of a sand-like block resting on this light.
+     *
+     * <p>1.12.2's falling blocks ask one fixed question about what is under them (air, fire or liquid), and
+     * a light block is none of those. So for the length of the falling block's own update the light is
+     * swapped for air, silently: no neighbor updates, nothing sent to clients. The falling block then falls
+     * through the light, which has no collision, and takes its place only if it comes to rest in it.
+     */
     private static void letFall(World world, BlockPos pos, IBlockState state) {
         if (world.isRemote || passing) {
             return;

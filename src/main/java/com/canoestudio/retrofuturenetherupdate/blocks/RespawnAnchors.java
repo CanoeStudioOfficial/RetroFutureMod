@@ -27,11 +27,30 @@ import java.util.HashSet;
 import java.util.Set;
 import java.util.UUID;
 
+/**
+ * Respawning at a respawn anchor.
+ *
+ * <h2>The one respawn point</h2>
+ * 1.16 has a single respawn point per player, a bed or an anchor, whichever was set last. 1.12.2 keeps beds
+ * only, per dimension, and never respawns anyone in the nether. So the anchor is kept beside vanilla's bed
+ * spawn, in the player's persistent data ({@code retrofuturenetherupdate:respawn_anchor}: x, y, z, dim):
+ * <ul>
+ *   <li>using a charged anchor in the nether records it;</li>
+ *   <li>vanilla setting a spawn point (sleeping in a bed, {@code /spawnpoint}) forgets it, except the
+ *       call vanilla makes while it rebuilds a respawning player, which is not the player choosing a bed;</li>
+ *   <li>on respawning after death the player goes where vanilla puts them, then, if an anchor is recorded, to
+ *       a free spot beside it in the nether, using one charge (1.16's {@code PlayerList.respawn});</li>
+ *   <li>an anchor that is gone, empty or walled in is forgotten, with 1.16's message, and the player stays
+ *       at vanilla's respawn point.</li>
+ * </ul>
+ * Leaving the End through its portal is not a death and never uses an anchor (as 1.16).
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureNetherUpdate.MOD_ID)
 public final class RespawnAnchors {
 
     public static final String KEY = RetroFutureNetherUpdate.MOD_ID + ":respawn_anchor";
 
+    /** 1.16's {@code RESPAWN_HORIZONTAL_OFFSETS}, then the same a block lower, a block higher, then straight above. */
     private static final int[][] OFFSETS;
 
     static {
@@ -46,11 +65,17 @@ public final class RespawnAnchors {
         OFFSETS[i] = new int[] {0, 1, 0};
     }
 
+    /** Players vanilla is rebuilding for a respawn: its own setSpawnPoint call must not forget the anchor. */
     private static final Set<UUID> RESPAWNING = new HashSet<UUID>();
 
     private RespawnAnchors() {
     }
 
+    /**
+     * Records an anchor as this player's respawn point.
+     *
+     * @return true if it was not already the one recorded (1.16 plays its sound and says so only then)
+     */
     public static boolean set(EntityPlayerMP player, BlockPos pos) {
         BlockPos old = anchor(player);
         if (pos.equals(old) && dimension(player) == player.dimension) {
@@ -66,6 +91,7 @@ public final class RespawnAnchors {
         return true;
     }
 
+    /** @return the recorded anchor, or null */
     @Nullable
     public static BlockPos anchor(EntityPlayer player) {
         NBTTagCompound data = persisted(player);
@@ -129,12 +155,17 @@ public final class RespawnAnchors {
         send(player, world, spot, pos);
     }
 
+    /**
+     * Uses one charge of the anchor at pos if it can take a player.
+     *
+     * @return where the player stands up, or null if the anchor is gone, empty or walled in
+     */
     @Nullable
     public static Vec3d useAnchor(WorldServer world, BlockPos pos) {
         world.getChunkProvider().provideChunk(pos.getX() >> 4, pos.getZ() >> 4);
         IBlockState state = world.getBlockState(pos);
         if (state.getBlock() != BlocksContent.respawnAnchor || state.getValue(BlockRespawnAnchor.CHARGE) == 0
-                || !BlockRespawnAnchor.canSetSpawn(world)) {
+                || !BlockRespawnAnchor.canSetSpawn(world, pos)) {
             return null;
         }
         Vec3d spot = standUp(world, pos, true);
@@ -147,6 +178,7 @@ public final class RespawnAnchors {
         return spot;
     }
 
+    /** 1.16's {@code findStandUpPosition}: the first offset where a player fits, standing on something. */
     @Nullable
     static Vec3d standUp(World world, BlockPos anchor, boolean avoidDanger) {
         for (int[] o : OFFSETS) {

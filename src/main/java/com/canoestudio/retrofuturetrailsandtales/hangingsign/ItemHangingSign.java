@@ -17,6 +17,20 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
+/**
+ * A hanging sign item, placing 1.20's way.
+ *
+ * <ul>
+ *   <li>Clicking the underside of a block hangs a ceiling sign under it.</li>
+ *   <li>Clicking a side of a block puts a wall hanging sign against it, its board turned to face the
+ *       player; failing that, a ceiling sign if the block above the new spot holds one.</li>
+ *   <li>Clicking a top face hangs a ceiling sign there only if the block above holds it: hanging signs
+ *       never stand on the ground.</li>
+ *   <li>A ceiling sign under a block without a full bottom face, or placed while sneaking, hangs by a V of
+ *       chains ({@code attached}) and turns to any of 16 directions; otherwise it turns to the nearest of 4.</li>
+ * </ul>
+ * Burns for 800 ticks; stacks to 16; opens the sign editor once placed.
+ */
 public class ItemHangingSign extends Item {
 
     private final BlockHangingSign.Ceiling ceiling;
@@ -83,6 +97,7 @@ public class ItemHangingSign extends Item {
         return EnumActionResult.SUCCESS;
     }
 
+    /** The board faces the player, across the clicked wall: of the two directions along the wall, the one toward them. */
     IBlockState wallState(EntityPlayer player, EnumFacing clickedFace) {
         EnumFacing a = clickedFace.rotateY();
         double yaw = Math.toRadians(player.rotationYaw);
@@ -94,6 +109,7 @@ public class ItemHangingSign extends Item {
         return this.wall.getDefaultState().withProperty(BlockHangingSign.Wall.FACING, look.getOpposite());
     }
 
+    /** 1.20: 16 directions when attached, else the nearest of 4 (in 16ths). */
     static int rotation(EntityPlayer player, boolean attached) {
         if (attached) {
             return MathHelper.floor((player.rotationYaw + 180.0F) * 16.0F / 360.0F + 0.5D) & 15;

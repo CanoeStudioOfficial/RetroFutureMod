@@ -34,6 +34,17 @@ import javax.annotation.Nullable;
 import java.util.List;
 import java.util.Random;
 
+/**
+ * Big dripleaf: a leaf on a stack of stems, on clay, moss, dirt or farmland. An entity standing on the leaf
+ * makes it unstable; 10 ticks later it tilts part way, 10 ticks after that all the way (nothing can stand on
+ * it), and 100 ticks later it springs back. A projectile tilts it all the way at once. While it is powered by
+ * redstone it never tilts. Bone meal adds a stem.
+ *
+ * <h2>Noticing who stands on it</h2>
+ * 1.12 only tells a block about entities inside its space, and an entity on the leaf is above its collision
+ * box. So the leaf asks for a tick whenever an entity's collision search touches it, and that tick looks for
+ * someone standing on it. That covers everything that moves, items included.
+ */
 public class BlockBigDripleaf extends BlockLushPlant implements IGrowable, Waterloggable {
 
     public enum Tilt implements IStringSerializable {
@@ -100,6 +111,7 @@ public class BlockBigDripleaf extends BlockLushPlant implements IGrowable, Water
         return getDefaultState().withProperty(FACING, f);
     }
 
+    /** A leaf placed on a leaf: the lower one becomes a stem. */
     @Override
     public void onBlockAdded(World world, BlockPos pos, IBlockState state) {
         BlockPos down = pos.down();
@@ -180,6 +192,7 @@ public class BlockBigDripleaf extends BlockLushPlant implements IGrowable, Water
         }
     }
 
+    /** Sets a tilt and asks for the tick that ends it: 10 ticks for unstable and partial, 100 for full. */
     public void tilt(World world, BlockPos pos, IBlockState state, Tilt tilt, @Nullable SoundEvent sound) {
         world.setBlockState(pos, state.withProperty(TILT, tilt), 2);
         if (sound != null) {
@@ -225,6 +238,11 @@ public class BlockBigDripleaf extends BlockLushPlant implements IGrowable, Water
         Waterlogging.placeKeepingWater(world, pos.up(), getDefaultState().withProperty(FACING, f), 3);
     }
 
+    /**
+     * Stands a dripleaf of 2 to 5 blocks (less if there is no room) at {@code pos}: stems and a leaf on top.
+     *
+     * @return how tall it is; 0 if there was no room at all
+     */
     public static int placeTall(World world, Random rand, BlockPos pos, EnumFacing facing, int flags) {
         int want = 2 + rand.nextInt(4), n = 0;
         while (n < want && pos.getY() + n < 255 && canReplace(world, pos.up(n))) {
@@ -239,12 +257,14 @@ public class BlockBigDripleaf extends BlockLushPlant implements IGrowable, Water
         return n;
     }
 
+    /** 1.18.2's {@code canReplace}: air, water, or small dripleaf (which a big one grows over). */
     static boolean canReplace(World world, BlockPos pos) {
         IBlockState s = world.getBlockState(pos);
         Block b = s.getBlock();
         return b.isAir(s, world, pos) || b == Blocks.WATER || b == Blocks.FLOWING_WATER || b == LushContent.smallDripleaf;
     }
 
+    /** The stem under a leaf. Breaks when what is under or over it goes; drops a big dripleaf. */
     public static class Stem extends BlockLushPlant implements IGrowable, Waterloggable {
 
         private static final AxisAlignedBB[] BOXES = new AxisAlignedBB[4];
@@ -336,6 +356,7 @@ public class BlockBigDripleaf extends BlockLushPlant implements IGrowable, Water
         }
     }
 
+    /** For the item: a big dripleaf may also go on top of another one. */
     @Override
     public boolean canPlaceBlockAt(World world, BlockPos pos) {
         return world.getBlockState(pos).getBlock().isReplaceable(world, pos) && world.getBlockState(pos).getMaterial() != Material.LAVA

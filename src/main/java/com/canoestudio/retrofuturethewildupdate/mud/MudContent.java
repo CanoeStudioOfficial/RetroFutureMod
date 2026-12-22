@@ -52,6 +52,13 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
+/**
+ * Mud, packed mud, mud bricks, and mud brick stairs, slab and wall.
+ *
+ * <p>1.19.2's numbers: mud is dirt's (hardness 0.5, shovel); packed mud hardness 1, resistance 3 (shovel,
+ * as dirt's); mud bricks, stairs, slab and wall hardness 1.5, resistance 3, pickaxe. Mud comes from a water
+ * bottle used on dirt, coarse dirt or Caves &amp; Cliffs' rooted dirt, by a player or a dispenser.
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureWildUpdate.MOD_ID)
 public final class MudContent {
 
@@ -71,6 +78,7 @@ public final class MudContent {
     public static final SoundEvent BRICKS_HIT = sound("block.mud_bricks.hit");
     public static final SoundEvent BRICKS_FALL = sound("block.mud_bricks.fall");
 
+    /** 1.19's {@code SoundType.MUD}, {@code PACKED_MUD}, {@code MUD_BRICKS}: volume 1, pitch 1. */
     public static final SoundType MUD_SOUND = new SoundType(1.0F, 1.0F, MUD_BREAK, MUD_STEP, MUD_PLACE, MUD_HIT, MUD_FALL);
     public static final SoundType PACKED_SOUND = new SoundType(1.0F, 1.0F, PACKED_BREAK, PACKED_STEP, PACKED_PLACE, PACKED_HIT, PACKED_FALL);
     public static final SoundType BRICKS_SOUND = new SoundType(1.0F, 1.0F, BRICKS_BREAK, BRICKS_STEP, BRICKS_PLACE, BRICKS_HIT, BRICKS_FALL);
@@ -193,6 +201,7 @@ public final class MudContent {
 
     // --- making mud ---------------------------------------------------------------------------
 
+    /** 1.19's {@code #convertable_to_mud}: dirt, coarse dirt, rooted dirt. */
     static boolean convertible(IBlockState state) {
         if (state.getBlock() == Blocks.DIRT) {
             BlockDirt.DirtType type = state.getValue(BlockDirt.VARIANT);
@@ -206,6 +215,7 @@ public final class MudContent {
         return stack.getItem() == Items.POTIONITEM && PotionUtils.getPotionFromItem(stack) == PotionTypes.WATER;
     }
 
+    /** A player using a water bottle on dirt: mud, a splash, and the glass bottle back. */
     @SubscribeEvent
     public static void rightClick(PlayerInteractEvent.RightClickBlock event) {
         if (!enabled() || event.getFace() == EnumFacing.DOWN || !isWaterBottle(event.getItemStack())) {
@@ -247,6 +257,11 @@ public final class MudContent {
         }
     }
 
+    /**
+     * Called from the mod's init: dispensers with a water bottle facing dirt make mud and keep the glass
+     * bottle, as 1.19.2's; anything else does what the dispenser did before. Endermen can pick up mud and
+     * muddy mangrove roots, which 1.19 puts in {@code #dirt} and so in {@code #enderman_holdable}.
+     */
     public static void init() {
         if (!enabled()) {
             return;
@@ -276,10 +291,12 @@ public final class MudContent {
         return new ItemStack(Items.GLASS_BOTTLE);
     }
 
+    /** For the tests. */
     public static List<Block> blocksWithItems() {
         return Collections.unmodifiableList(WITH_ITEMS);
     }
 
+    /** For the tests: vanilla's wall variant property, left out of the blockstate. */
     static Object wallVariant() {
         return BlockWall.VARIANT;
     }

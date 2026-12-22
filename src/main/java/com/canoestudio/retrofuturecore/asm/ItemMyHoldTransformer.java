@@ -11,6 +11,23 @@ import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
 import org.objectweb.asm.tree.VarInsnNode;
 
+/**
+ * Patches P103 to P105: Item My Hold - Reforged (client only, {@code de.bene2212.holdmyitems}) holding the
+ * backports' items the way it holds vanilla's. Only that mod's classes are touched; without it nothing loads.
+ *
+ * <ul>
+ *   <li><b>P105</b>, {@code PoseFix.heldState(ItemBlock, ItemStack)}: Item My Hold holds {@code
+ *       block.getStateFromMeta(item.getMetadata(damage))}. For Game Drops' wool slabs and stairs the item's damage is
+ *       the dye color (0 to 15) but the block's metadata is a color index plus the half or facing bits, so cyan
+ *       (9) was a top slab and an orange stair (1) was white, facing east; only white (0) was right. For a
+ *       backport's block with subtypes the state the item places ({@code getStateForPlacement}, bottom half, the
+ *       block's default facing) is held instead.</li>
+ *   <li><b>P103</b> {@code HandModelCache.<clinit>} and <b>P104</b> {@code HeldItemRenderer.isPufferfishItem}: they take
+ *       {@code minecraft:fish} metadata 2 for the pufferfish, but 2 is the clownfish (today's tropical fish) and 3
+ *       the pufferfish, so a held tropical fish became a 3D pufferfish and the pufferfish stayed flat. The 2 is
+ *       made a 3 in both.</li>
+ * </ul>
+ */
 public final class ItemMyHoldTransformer implements IClassTransformer {
 
     static final String P_STATE = "P105";
@@ -42,6 +59,10 @@ public final class ItemMyHoldTransformer implements IClassTransformer {
         return basicClass;
     }
 
+    /**
+     * P105: {@code PoseFix.heldState(ItemBlock, ItemStack)} starts with {@code if (ItemMyHoldHooks.heldStateWrong(item,
+     * stack)) return ItemMyHoldHooks.heldState(item, stack);}.
+     */
     static byte[] state(byte[] basicClass) {
         ClassNode node = Asm.read(basicClass);
         String desc = "(Lnet/minecraft/item/ItemBlock;Lnet/minecraft/item/ItemStack;)Lnet/minecraft/block/state/IBlockState;";
@@ -68,6 +89,10 @@ public final class ItemMyHoldTransformer implements IClassTransformer {
         return Asm.write(node);
     }
 
+    /**
+     * Makes the one metadata 2 in the method a 3: in {@code <clinit>} the {@code ICONST_2} right after the constant
+     * "pufferfish_hand", in {@code isPufferfishItem} its only {@code ICONST_2}.
+     */
     static byte[] fish(byte[] basicClass, String patch, String method, String desc, boolean afterName) {
         ClassNode node = Asm.read(basicClass);
         MethodNode m = null;

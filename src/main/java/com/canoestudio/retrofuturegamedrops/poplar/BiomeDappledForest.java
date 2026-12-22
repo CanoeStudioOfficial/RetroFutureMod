@@ -26,6 +26,24 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 
 import java.util.Random;
 
+/**
+ * The dappled forest, 26.3 ({@code worldgen/biome/dappled_forest}).
+ *
+ * <ul>
+ *   <li>Temperature 0.6, downfall 0.6, rain; grass {@code #DF6827}, foliage {@code #E68E30}, water {@code #375154},
+ *       sky {@code #7CA3FF}; fog {@code #CCD8E2} (client, {@code client.PoplarClient}). The plains' height and
+ *       variation (0.125, 0.05), since it takes the place of plains.</li>
+ *   <li>Spawns: sheep 12, pig 10, chicken 10, cow 8 (4 each), rabbit 4 (2-4), fox 4 (2-4, Village &amp; Pillage's
+ *       fox, Rule 2); 1.12.2's usual monsters, which are 26.3's (spider, zombie, zombie villager, skeleton, creeper,
+ *       slime, enderman, witch); bats.</li>
+ *   <li>Surface: grass and dirt, with patches of coarse dirt (26.3's {@code small_patch} noise above 1.2; here
+ *       1.12.2's surface noise above 1.75, the threshold it uses for the giant taiga's coarse dirt).</li>
+ *   <li>Decoration: ores, sand, clay and gravel disks as any 1.12.2 biome, then 26.3's vegetal step
+ *       ({@link PoplarFeatures#vegetation}), then springs. No 1.12.2 trees, flowers, grass or mushrooms of its own.</li>
+ * </ul>
+ * Not here: glow squids and glow lichen in its caves (Caves &amp; Cliffs' mob and block), the cold farm animal
+ * variants (Tricky Trials' animals), the forest music (1.12.2 has one overworld music).
+ */
 public class BiomeDappledForest extends Biome {
 
     public static final int GRASS = 0xDF6827;
@@ -52,6 +70,7 @@ public class BiomeDappledForest extends Biome {
         BiomeDictionary.addTypes(biome, BiomeDictionary.Type.FOREST);
     }
 
+    /** Init: Village &amp; Pillage's fox, weight 4 in groups of 2-4, when it is installed. */
     @SuppressWarnings("unchecked")
     void addFox() {
         EntityEntry fox = ForgeRegistries.ENTITIES.getValue(new ResourceLocation(Owners.VILLAGE_AND_PILLAGE, "fox"));
@@ -60,6 +79,7 @@ public class BiomeDappledForest extends Biome {
         }
     }
 
+    /** Coarse dirt in patches, then 1.12.2's grass and dirt surface. */
     @Override
     public void genTerrainBlocks(World world, Random rand, ChunkPrimer primer, int x, int z, double noise) {
         this.topBlock = Blocks.GRASS.getDefaultState();
@@ -93,6 +113,7 @@ public class BiomeDappledForest extends Biome {
         return getModdedBiomeFoliageColor(FOLIAGE);
     }
 
+    /** 1.12.2's decoration with everything vegetal replaced by 26.3's dappled forest step. */
     public static class Decorator extends BiomeDecorator {
 
         @Override

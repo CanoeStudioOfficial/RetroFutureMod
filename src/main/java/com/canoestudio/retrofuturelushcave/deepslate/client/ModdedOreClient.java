@@ -57,16 +57,44 @@ import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
+/**
+ * The client half of stream O1: how the deepslate forms of other mods' ores look.
+ *
+ * <h2>Textures</h2>
+ * Made at every resource load (startup, F3 + T, a resource pack change) and served by an in-memory pack that sits
+ * below every resource pack, so a pack can replace any of them by name:
+ * <ul>
+ *   <li>{@code retrofuturelushcave:block/deepslate_ores/<modid>/<texture path>}: one per texture the original's
+ *       model uses. The texture minus the stone it was drawn on (vanilla's, in the current pack or the default one,
+ *       or the mod's own stone: what most of its ore textures share) is drawn over deepslate, its grey pixels moved to
+ *       deepslate's darker greys as 1.17's own deepslate ores were ({@link OrePainter#onDeepslate}). Overlay layers (mostly
+ *       see-through textures, such as glowing ore bits) are used as they are; a texture with no stone to subtract
+ *       is kept and listed in the log.</li>
+ *   <li>{@code retrofuturelushcave:block/deepslate_ores/_form/<modid>/<name>}: the same for the model's main
+ *       texture, for the plain cube model the blockstate names.</li>
+ * </ul>
+ *
+ * <h2>Models</h2>
+ * The pack also serves a blockstate and block and item models (a cube of the main texture). Once the models are
+ * baked, each form's is replaced by the original's baked model with its quads retextured, so ores drawn in several
+ * layers (an overlay layer, an emissive one) or not as a plain cube keep their shape and layers; the original's
+ * color handlers tint it. Only known model names are asked for, never the whole registry (VintageFix bakes lazily).
+ */
 public final class ModdedOreClient {
 
     static final String ORES = "block/deepslate_ores/";
     private static final String TEXTURES = "textures/" + ORES;
 
+    /** Generated files of the current load: location -> bytes. */
     private static final Map<ResourceLocation, byte[]> FILES = new ConcurrentHashMap<ResourceLocation, byte[]>();
+    /** Original sprite name -> our sprite name, for the textures that were redrawn this load. */
     private static final Map<String, ResourceLocation> REDRAWN = new HashMap<String, ResourceLocation>();
+    /** Original sprite names whose redrawn texture is deepslate alone (a base layer): never tinted. */
     private static final Set<String> PLAIN = new java.util.HashSet<String>();
+    /** What the last load did, for the log and the client self-test. */
     private static final List<String> KEPT = new ArrayList<String>();
     private static final Map<Block, String> BAKED = new HashMap<Block, String>();
+    /** Texture name -> texture family number, for textures a family cut at the last load (the self-test, the log). */
     private static final Map<String, Integer> FAMILIES = new LinkedHashMap<String, Integer>();
 
     private ModdedOreClient() {
@@ -105,6 +133,7 @@ public final class ModdedOreClient {
         return f.block().getRegistryName().getPath();
     }
 
+    /** The form's path without "deepslate/": modid/name[_meta]. */
     private static String formTail(ModdedOres.Form f) {
         return formPath(f).substring(ModdedOres.PREFIX.length());
     }
@@ -255,12 +284,21 @@ public final class ModdedOreClient {
                 REDRAWN.size(), textures.size(), FAMILIES.size(), plain, KEPT.isEmpty() ? "" : "; kept as they are (no stone found under them): " + KEPT);
     }
 
+    /**
+     * The block model shapes, through the model manager: the first model load (at startup) runs before the block
+     * renderer exists.
+     */
     private static net.minecraft.client.renderer.BlockModelShapes shapes(Minecraft mc) {
         net.minecraft.client.renderer.block.model.ModelManager manager =
                 ReflectionHelper.getPrivateValue(Minecraft.class, mc, "modelManager", "field_175617_aL");
         return manager.getBlockModelShapes();
     }
 
+    /**
+     * A model's textures and its parents'. A vanilla model reports only the textures it names itself, so a child that
+     * fills in one texture of its parent (NuclearCraft's ore_lead names the overlay; its parent names vanilla stone as
+     * the base) would hide the stone it is drawn on.
+     */
     private static void addTextures(ResourceLocation loc, List<ResourceLocation> list, Set<ResourceLocation> seen, int depth) {
         if (depth > 16 || !seen.add(loc)) {
             return;
@@ -276,8 +314,13 @@ public final class ModdedOreClient {
         }
     }
 
+    /** How many of a mod's blocks are looked at for its own stone. */
     private static final int MOD_STONE_BLOCKS = 256;
 
+    /**
+     * The textures of a mod's own stone blocks (rock, a full opaque cube, not an ore): what its ores may have been
+     * drawn on. Read from each block's default state's model, by name.
+     */
     private static List<BufferedImage> modStones(Minecraft mc, IResourceManager rm, String ns, Set<ResourceLocation> oreTextures) {
         List<BufferedImage> out = new ArrayList<BufferedImage>();
         Set<Block> originals = ModdedOres.originals();
@@ -333,6 +376,7 @@ public final class ModdedOreClient {
         }
     }
 
+    /** Stores a painted texture, with the original's animation file when it has one. */
     private static boolean put(IResourceManager rm, ResourceLocation file, BufferedImage img, @Nullable ResourceLocation originalFile) {
         try {
             ByteArrayOutputStream out = new ByteArrayOutputStream();
@@ -406,10 +450,12 @@ public final class ModdedOreClient {
         RetroFutureLushCave.LOGGER.info("Modded ores: {} of {} forms drawn from their ore's own model.", wrapped, ModdedOres.forms().size());
     }
 
+    /** For the client self-test: "retextured" or "cube" per form block, from the last model load. */
     public static Map<Block, String> baked() {
         return Collections.unmodifiableMap(BAKED);
     }
 
+    /** For the client self-test: original sprite name -> our sprite name. */
     public static Map<String, ResourceLocation> redrawn() {
         return Collections.unmodifiableMap(REDRAWN);
     }
@@ -418,22 +464,27 @@ public final class ModdedOreClient {
         return formTexture(f);
     }
 
+    /** For the client self-test: texture name -> texture family, for textures a family cut at the last load. */
     public static Map<String, Integer> families() {
         return Collections.unmodifiableMap(FAMILIES);
     }
 
+    /** For the client self-test: form registry name -> the shader block id it was given at the last shader load. */
     public static Map<String, Integer> shaderIds() {
         return Collections.unmodifiableMap(ShaderBlockIds.LAST);
     }
 
+    /** For the client self-test: our blocks' entries (by their vanilla names) at the last shader load. */
     public static Set<String> shaderNamed() {
         return Collections.unmodifiableSet(ShaderBlockIds.NAMED);
     }
 
+    /** For the client self-test: textures kept as they are at the last load (no stone found under them). */
     public static List<String> kept() {
         return Collections.unmodifiableList(KEPT);
     }
 
+    /** The original ore's baked model, its quads moved onto the redrawn sprites. */
     static final class Retextured implements IBakedModel {
         private final IBakedModel base;
         private final IBlockState original;
@@ -527,6 +578,10 @@ public final class ModdedOreClient {
     // ---------------------------------------------------------------------------------------------
     // The pack
 
+    /**
+     * Serves the forms' blockstates and models (made from their names) and the textures painted at the last stitch.
+     * A default pack: below every resource pack, never listed.
+     */
     static final class Pack implements IResourcePack {
 
         @Nullable

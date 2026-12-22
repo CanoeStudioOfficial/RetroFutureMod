@@ -36,14 +36,26 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
+/**
+ * Banner markers on maps (1.13, 18w10a; 1.14.4's {@code MapBanner}, {@code MapData.tryAddBanner} and
+ * {@code removeStaleBanners}). Using a filled map on a banner adds a marker in the banner's color, with its name under
+ * it when the banner was named; using it again on the same banner takes the marker off. A marker goes when a player
+ * holding the map comes within reach of the map's update (128 blocks) and the banner is gone or changed.
+ *
+ * <p>1.12.2's map decorations carry a type in 4 bits and no name, so the markers are kept beside the map: in this
+ * world data (one list per map, by map name) and sent to clients in {@link PacketBannerMarkers}, which draw them
+ * ({@code mechanics/client/BannerMarkersClient}) as 1.14.4 draws a banner decoration.
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureUpdateAquatic.MOD_ID)
 public final class BannerMarkers {
 
+    /** 1.14.4's {@code FilledMapItem.updateMapData} reach, in blocks, at any scale. */
     static final int REACH = 128;
 
     private BannerMarkers() {
     }
 
+    /** One banner on a map, as 1.14.4's {@code MapBanner}: its block, base color and custom name. */
     public static final class Marker {
         public final BlockPos pos;
         public final EnumDyeColor color;
@@ -56,6 +68,7 @@ public final class BannerMarkers {
             this.name = name;
         }
 
+        /** @return the banner at a block, or null where there is none (1.14.4's {@code MapBanner.fromWorld}) */
         @Nullable
         public static Marker of(World world, BlockPos pos) {
             TileEntity tile = world.getTileEntity(pos);
@@ -108,6 +121,7 @@ public final class BannerMarkers {
         }
     }
 
+    /** Every map's markers, saved with the world's maps ({@code data/retrofutureupdateaquatic_banner_markers.dat}). */
     public static final class Data extends WorldSavedData {
         public static final String NAME = "retrofutureupdateaquatic_banner_markers";
 
@@ -156,11 +170,18 @@ public final class BannerMarkers {
         return data;
     }
 
+    /** @return a map's markers, in the order they were added (none: empty) */
     public static List<Marker> markers(World world, String mapName) {
         Map<String, Marker> markers = data(world).maps.get(mapName);
         return markers == null ? new ArrayList<>() : new ArrayList<>(markers.values());
     }
 
+    /**
+     * 1.14.4's {@code MapData.tryAddBanner}: a banner within the map's area is added, or taken off when the same
+     * banner (same color and name) is already on it.
+     *
+     * @return true if the map changed
+     */
     public static boolean toggle(World world, ItemStack map, BlockPos pos) {
         MapData mapData = Items.FILLED_MAP.getMapData(map, world);
         if (mapData == null) {
@@ -188,6 +209,10 @@ public final class BannerMarkers {
         return true;
     }
 
+    /**
+     * 1.14.4's {@code removeStaleBanners} for the columns a held map updates: the markers within its reach, in
+     * loaded chunks, whose banner is gone or changed.
+     */
     public static void removeStale(World world, MapData mapData, double x, double z) {
         Data data = data(world);
         LinkedHashMap<String, Marker> markers = data.maps.get(mapData.mapName);
@@ -219,6 +244,7 @@ public final class BannerMarkers {
 
     // ----------------------------------------------------------------------------------------------- events
 
+    /** A filled map used on a banner (1.14.4's {@code FilledMapItem.onItemUse}); both sides answer success. */
     @SubscribeEvent
     public static void useMap(PlayerInteractEvent.RightClickBlock event) {
         ItemStack stack = event.getItemStack();

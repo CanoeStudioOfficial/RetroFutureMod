@@ -1,4 +1,4 @@
-// Copied from CavesAndCliffsBackport/src/main/java/com/canoestudio/cavesandcliffsbackport/amethyst/AmethystEvents.java by tools/smithing/copy_from_owner.py; edit the owner's file, not this one.
+// Copied from RetroFutureLushCave/src/main/java/com/canoestudio/retrofuturelushcave/amethyst/AmethystEvents.java by tools/smithing/copy_from_owner.py; edit the owner's file, not this one.
 package com.canoestudio.retrofuturetrailsandtales.smithing.copy;
 
 import com.canoestudio.retrofuturetrailsandtales.RetroFutureTrailsAndTales;
@@ -12,6 +12,7 @@ import net.minecraftforge.event.entity.ProjectileImpactEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 
+/** Amethyst chimes: when a projectile hits amethyst, and when something walks on it. */
 @Mod.EventBusSubscriber(modid = RetroFutureTrailsAndTales.MOD_ID)
 public final class AmethystEvents {
 
@@ -39,6 +40,7 @@ public final class AmethystEvents {
         }
     }
 
+    /** At most one chime a second for each walker; quieter at walking pace (current Java). */
     static void stepChime(World world, BlockPos pos, Entity entity) {
         if (world.isRemote || entity.isSneaking()) {
             return;

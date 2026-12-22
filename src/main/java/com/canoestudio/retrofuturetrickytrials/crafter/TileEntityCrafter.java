@@ -29,6 +29,16 @@ import net.minecraftforge.items.ItemHandlerHelper;
 
 import javax.annotation.Nullable;
 
+/**
+ * The crafter's nine slots, its switched-off slots, and its two shown states (triggered by redstone,
+ * crafting for 6 ticks after a craft).
+ *
+ * <h2>Hoppers</h2>
+ * Items spread out as 1.21 spreads them: a stack goes into a slot only if no later enabled slot is empty or
+ * holds less of the same item, so a hopper fills the grid evenly instead of piling one slot. They come out as
+ * from any container (1.21's crafter overrides only {@code canPlaceItem}): a hopper below takes from the first
+ * filled slot, top-left first.
+ */
 public final class TileEntityCrafter extends TileEntity implements ITickable {
 
     public static final int SLOTS = 9;
@@ -65,6 +75,7 @@ public final class TileEntityCrafter extends TileEntity implements ITickable {
         markDirty();
     }
 
+    /** 1.21's comparator signal: how many slots hold something or are switched off, 0-9. */
     public int signal() {
         int n = 0;
         for (int i = 0; i < SLOTS; i++) {
@@ -91,6 +102,7 @@ public final class TileEntityCrafter extends TileEntity implements ITickable {
         }
     }
 
+    /** May a hopper put this stack in this slot? 1.21's {@code canPlaceItem}. */
     boolean accepts(int slot, ItemStack stack) {
         if (isDisabled(slot)) {
             return false;
@@ -113,6 +125,7 @@ public final class TileEntityCrafter extends TileEntity implements ITickable {
         return true;
     }
 
+    /** The grid as a crafting inventory, for recipes and the screen's preview. */
     public InventoryCrafting grid() {
         InventoryCrafting inv = new InventoryCrafting(new Container() {
             @Override
@@ -126,6 +139,13 @@ public final class TileEntityCrafter extends TileEntity implements ITickable {
         return inv;
     }
 
+    /**
+     * One craft, on a redstone pulse: the recipe the grid makes, ejected out of the front (into a container
+     * there if it takes it), one of each ingredient used and its remainder ejected too. Players within 17
+     * blocks are told what was made (<i>Crafters Crafting Crafters</i>).
+     *
+     * @return true if something was made
+     */
     public boolean craft() {
         if (this.world == null || this.world.isRemote) {
             return false;
@@ -138,8 +158,16 @@ public final class TileEntityCrafter extends TileEntity implements ITickable {
             return false;
         }
         NonNullList<ItemStack> remainders = recipe.getRemainingItems(inv);
+        java.util.List<ItemStack> inputs = new java.util.ArrayList<ItemStack>();
+        for (int s = 0; s < inv.getSizeInventory(); s++) {
+            if (!inv.getStackInSlot(s).isEmpty()) {
+                inputs.add(inv.getStackInSlot(s).copy());
+            }
+        }
         for (EntityPlayerMP player : this.world.getEntitiesWithinAABB(EntityPlayerMP.class, new AxisAlignedBB(this.pos).grow(8.0))) {
             CrafterContent.CRAFTED.trigger(player, result);
+            com.canoestudio.retrofuturecore.advancement.ModernTriggers.recipeCrafted(player, "minecraft:crafter_recipe_crafted",
+                    recipe.getRegistryName() == null ? null : recipe.getRegistryName().toString(), inputs);
         }
         eject(result.copy());
         for (int i = 0; i < SLOTS; i++) {
@@ -218,6 +246,7 @@ public final class TileEntityCrafter extends TileEntity implements ITickable {
         return tag;
     }
 
+    /** Clients need the two shown states (and the switched-off slots, for the screen). */
     @Override
     public NBTTagCompound getUpdateTag() {
         NBTTagCompound tag = super.getUpdateTag();
@@ -262,6 +291,7 @@ public final class TileEntityCrafter extends TileEntity implements ITickable {
         return super.getCapability(capability, facing);
     }
 
+    /** Hoppers, droppers and pipes: insert by 1.21's even-spreading rule, extract from any slot. */
     private final class Handler implements IItemHandler {
         @Override
         public int getSlots() {

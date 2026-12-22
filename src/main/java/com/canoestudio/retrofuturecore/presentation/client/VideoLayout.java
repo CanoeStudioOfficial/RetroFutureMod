@@ -25,22 +25,36 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * 1.21.11's Video Settings on 1.12.2's screen ({@link VideoSections}): the rows of {@code GuiVideoSettings}' list
+ * become the three sections, each under its header, with the Preset slider across the top of Quality &amp;
+ * Performance. 1.12.2's list draws every row 25 pixels tall, so the headers sit on rows of their own (1.21.11's are
+ * 13 and 31 pixels tall). Fullscreen Resolution (26.3's Exclusive Fullscreen Mode) is the 310-wide first row of
+ * Display ({@link FullscreenModes}).
+ *
+ * <p>The Preset sets the section's settings when let go ({@link #apply}); changing any of them afterwards makes it
+ * Custom, as vanilla's {@code setGraphicsPresetToCustom}. See-Through Leaves is 1.12.2's Fancy graphics.
+ */
 @SideOnly(Side.CLIENT)
 public final class VideoLayout {
 
+    /** For the client self-test: presets applied. */
     public static volatile int applied;
 
     private VideoLayout() {
     }
 
+    /** @return true when the newest installed version lays Video Settings out in sections */
     public static boolean active() {
         return VanillaRevisions.videoSections(Presentation.newest(com.canoestudio.retrofuturecore.presentation.LookArea.VIDEO));
     }
 
+    /** Builds the rows from the screen's entries ({@code entries} and {@code keys} in step). */
     public static List<GuiOptionsRowList.Row> rows(GuiScreen gui, List<GuiButton> entries, List<String> keys) {
         return rows(gui, entries, keys, null);
     }
 
+    /** As {@link #rows(GuiScreen, List, List)}, with {@code fullscreen} (Fullscreen Resolution) the first row of Display. */
     public static List<GuiOptionsRowList.Row> rows(GuiScreen gui, List<GuiButton> entries, List<String> keys,
                                                    @javax.annotation.Nullable GuiButton fullscreen) {
         List<GuiOptionsRowList.Row> rows = new ArrayList<GuiOptionsRowList.Row>();
@@ -73,6 +87,7 @@ public final class VideoLayout {
 
     // ---- The preset ----
 
+    /** Sets every setting {@code preset} names (Fast, Fancy, Fabulous!); Custom sets nothing. */
     public static void apply(Minecraft mc, String preset) {
         Map<String, String> values = GraphicsPreset.values(preset);
         if (values.isEmpty()) {
@@ -120,6 +135,7 @@ public final class VideoLayout {
         RetroFutureCore.LOGGER.info("Presentation: graphics preset {} applied", preset);
     }
 
+    /** Sets the registered option with this path (Core's or a backport's copy of vanilla's), if there is one. */
     private static void setOption(String path, String value) {
         for (PresentationOption o : Presentation.options()) {
             if (!o.path().equals(path) || o == Presentation.GRAPHICS_PRESET) {
@@ -140,6 +156,7 @@ public final class VideoLayout {
         }
     }
 
+    /** @return the settings a preset compares, by name, as saved */
     public static Map<String, String> current(Minecraft mc) {
         Map<String, String> m = new LinkedHashMap<String, String>();
         GameSettings s = mc.gameSettings;
@@ -158,6 +175,7 @@ public final class VideoLayout {
         return m;
     }
 
+    /** Makes the preset Custom once a setting it sets no longer has its value (vanilla's {@code setGraphicsPresetToCustom}). */
     static void checkCustom(Minecraft mc) {
         String p = Presentation.GRAPHICS_PRESET.get();
         if (GraphicsPreset.CUSTOM.equals(p)) {
@@ -175,6 +193,7 @@ public final class VideoLayout {
         }
     }
 
+    /** Each frame of Video Settings: Custom on a change, Anisotropic Filtering only with Anisotropic filtering. */
     static void tick(GuiScreen gui, List<GuiButton> rowsButtons) {
         Minecraft mc = Minecraft.getMinecraft();
         checkCustom(mc);
@@ -188,6 +207,10 @@ public final class VideoLayout {
 
     // ---- See-Through Leaves is Fancy graphics ----
 
+    /**
+     * From Core's client init: from 1.21.11 Fancy graphics follows See-Through Leaves (taken from the player's
+     * Graphics the first time), and every later change of it redraws the chunks.
+     */
     static void initLeaves(Minecraft mc) {
         Presentation.CUTOUT_LEAVES.onChange(on -> {
             if (active() && mc.gameSettings.fancyGraphics != on) {
@@ -209,6 +232,7 @@ public final class VideoLayout {
         }
     }
 
+    /** A section's title, left-aligned at the buttons' edge as 1.21.11's {@code HeaderEntry}. */
     static final class HeaderRow extends GuiOptionsRowList.Row {
         final String text;
         private final int x;
@@ -248,6 +272,10 @@ public final class VideoLayout {
         }
     }
 
+    /**
+     * 1.21.11's Preset: a 310-wide slider over Fast, Fancy, Fabulous! and Custom ({@code SliderableEnum}). The knob
+     * follows the mouse and snaps when let go, and the preset applies then.
+     */
     public static final class PresetSlider extends GuiButton implements OptionWidgets.OptionButton {
         private static final CycleOption OPTION = Presentation.GRAPHICS_PRESET;
         private static final String[] NAMES = {GraphicsPreset.FAST, GraphicsPreset.FANCY, GraphicsPreset.FABULOUS, GraphicsPreset.CUSTOM};

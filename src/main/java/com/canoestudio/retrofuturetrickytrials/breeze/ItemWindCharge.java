@@ -12,6 +12,7 @@ import net.minecraft.util.EnumHand;
 import net.minecraft.util.SoundCategory;
 import net.minecraft.world.World;
 
+/** The wind charge item: thrown at 1.5 blocks a tick, half a second between throws, as 1.21. */
 public final class ItemWindCharge extends Item {
 
     static final int COOLDOWN_TICKS = 10;

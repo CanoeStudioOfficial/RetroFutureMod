@@ -10,6 +10,14 @@ import net.minecraft.entity.monster.EntityPigZombie;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.util.math.AxisAlignedBB;
 
+/**
+ * 1.16.5's {@code ResetAngerGoal}: with {@code universalAnger} on, a mob a player hits forgets whoever it was angry
+ * at and is angry at every player for 20-39 s ({@code forgetCurrentTargetAndRefreshUniversalAnger}); with the alarm,
+ * so is every mob of its kind within follow range (10 up and down). The nearest player it can see is then taken
+ * by its angry-at-player task, which makes that player its one target again.
+ *
+ * <p>A target task without mutex bits, as 1.16's has no flags. Does nothing while the game rule is off.
+ */
 final class ResetAngerGoal extends EntityAIBase {
 
     private final EntityCreature mob;
@@ -48,6 +56,7 @@ final class ResetAngerGoal extends EntityAIBase {
         }
     }
 
+    /** {@code IAngerable.forgetCurrentTargetAndRefreshUniversalAnger}: stop being angry, then start the timer. */
     static void refresh(EntityCreature mob) {
         Anger anger = Anger.of(mob);
         if (anger == null) {

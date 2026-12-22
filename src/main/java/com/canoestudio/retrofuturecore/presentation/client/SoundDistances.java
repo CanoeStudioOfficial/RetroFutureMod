@@ -30,16 +30,26 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * {@code attenuation_distance} in {@code sounds.json}, as 1.14 reads it. 1.12.2's {@code Sound} has no such field and
+ * every sound fades out over 16 blocks (times its volume above 1), so a ravager's roar (35), a fox's screech (32) or a
+ * sculk sensor's clicks (8 to 12) carried as far as anything else. 1.14's {@code SoundEngine.play}: the distance is
+ * {@code max(volume, 1) * attenuation_distance}. Read from every resource pack's {@code sounds.json} at each resource
+ * load, keyed by sound event and file, and set on the source as paulscode starts it.
+ */
 @SideOnly(Side.CLIENT)
 public final class SoundDistances {
 
+    /** sound event, then sound file, to its attenuation distance (only those that set one other than 16). */
     private static volatile Map<ResourceLocation, Map<ResourceLocation, Integer>> distances = new HashMap<>();
 
+    /** For the client self-test: sources whose distance was set. */
     public static volatile int applied;
 
     private SoundDistances() {
     }
 
+    /** From Core's init: re-read at every resource load, after the sound handler's own reload. */
     static void register(Minecraft mc) {
         IResourceManager rm = mc.getResourceManager();
         if (rm instanceof IReloadableResourceManager) {
@@ -103,10 +113,13 @@ public final class SoundDistances {
         }
     }
 
+    /** @return the attenuation distance {@code sounds.json} gives this event's file, or null for 1.12.2's 16 */
     @Nullable
     public static Integer distance(ResourceLocation event, ResourceLocation file) {
         Map<ResourceLocation, Integer> m = distances.get(event);
-        return m == null ? null : m.get(file);
+        Integer d = m == null ? null : m.get(file);
+        // A resource pack's own distance first, then the installed versions' (sound/ModernSounds).
+        return d != null ? d : com.canoestudio.retrofuturecore.sound.client.SoundLevels.distance(event, file);
     }
 
     private static void apply(SoundEvent.SoundSourceEvent event) {
@@ -128,6 +141,7 @@ public final class SoundDistances {
         }
     }
 
+    /** Forge event handlers; public for the event bus. */
     public static final class Events {
 
         @SubscribeEvent

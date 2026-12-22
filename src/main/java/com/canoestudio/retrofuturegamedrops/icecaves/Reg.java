@@ -18,6 +18,13 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * How this stream names and registers its blocks, items and sounds, and what the client and the self-test need to
+ * know about them (item models, ignored properties, multipart files). Names only, never client types.
+ *
+ * <p>The family's {@code common.Content} pattern, kept inside this stream's package: the plan's streams share no
+ * classes.
+ */
 public final class Reg {
 
     private static final Map<Item, String> ITEM_MODELS = new LinkedHashMap<Item, String>();
@@ -33,6 +40,7 @@ public final class Reg {
         return new ResourceLocation(RetroFutureGameDrops.MOD_ID, name);
     }
 
+    /** Names and registers a block; @param tool the harvest tool, or null */
     public static <B extends Block> B block(IForgeRegistry<Block> registry, String name, B block, String tool) {
         block.setRegistryName(id(name));
         block.setTranslationKey(RetroFutureGameDrops.MOD_ID + "." + name);
@@ -48,6 +56,7 @@ public final class Reg {
         return blockItem(registry, block, new ItemBlock(block));
     }
 
+    /** Registers an item for a block under the block's name, placed next to vanilla's block of that name. */
     public static <I extends Item> I blockItem(IForgeRegistry<Item> registry, Block block, I item) {
         item.setRegistryName(block.getRegistryName());
         CreativePlacement.place(block);
@@ -56,6 +65,7 @@ public final class Reg {
         return item;
     }
 
+    /** {@link #blockItem} for a block 26.4 lists in no creative tab. */
     public static ItemBlock blockItemNoTab(IForgeRegistry<Item> registry, Block block) {
         ItemBlock item = new ItemBlock(block);
         item.setRegistryName(block.getRegistryName());
@@ -74,6 +84,7 @@ public final class Reg {
         return item;
     }
 
+    /** item -> model name under {@code models/item/} (metadata 0) */
     public static Map<Item, String> itemModels() {
         return Collections.unmodifiableMap(ITEM_MODELS);
     }
@@ -82,6 +93,7 @@ public final class Reg {
         return Collections.unmodifiableList(BLOCKS);
     }
 
+    /** A block whose blockstate file is multipart (walls), for the asset check. */
     public static void multipartFile(Block block) {
         MULTIPART_FILES.add(block);
     }
@@ -90,6 +102,7 @@ public final class Reg {
         return Collections.unmodifiableList(MULTIPART_FILES);
     }
 
+    /** Properties the client's state mapper leaves out (slabs' one-value variant). */
     public static void ignoreProperties(Block block, IProperty<?>... properties) {
         IGNORED.put(block, properties);
     }
@@ -98,6 +111,7 @@ public final class Reg {
         return Collections.unmodifiableMap(IGNORED);
     }
 
+    /** @return our sound event {@code retrofuturegamedrops:<name>}, made on first use, registered in the sound event */
     public static synchronized SoundEvent sound(String name) {
         SoundEvent event = SOUNDS.get(name);
         if (event == null) {
@@ -112,6 +126,7 @@ public final class Reg {
         return new ArrayList<SoundEvent>(SOUNDS.values());
     }
 
+    /** @return a sound type from our five events {@code block.<name>.break/step/place/hit/fall} */
     public static SoundType soundType(String name) {
         return new SoundType(1.0F, 1.0F, sound("block." + name + ".break"), sound("block." + name + ".step"),
                 sound("block." + name + ".place"), sound("block." + name + ".hit"), sound("block." + name + ".fall"));

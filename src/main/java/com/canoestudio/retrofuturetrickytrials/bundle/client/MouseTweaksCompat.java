@@ -9,6 +9,15 @@ import java.lang.annotation.Annotation;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 
+/**
+ * Whether Mouse Tweaks' right-button drag (its "RMB tweak") is on for a screen. Read by reflection, so Mouse
+ * Tweaks is never needed to build or run.
+ *
+ * <p>Mouse Tweaks 2.10 for 1.12.2 keeps its settings in {@code yalter.mousetweaks.Main.config} and whether it
+ * is off for the open screen in {@code Main.disableForThisContainer}, worked out on the first frame of each
+ * screen ({@code Main.oldGuiScreen}). Before that frame, the screen's own opt-outs are asked here:
+ * {@code @MouseTweaksIgnore} and the {@code IMTModGuiContainer*} interfaces.
+ */
 final class MouseTweaksCompat {
 
     private static final String MOD_ID = "mousetweaks";
@@ -26,6 +35,7 @@ final class MouseTweaksCompat {
     private MouseTweaksCompat() {
     }
 
+    /** @return whether Mouse Tweaks would drag with the right button in this screen */
     static boolean rmbDragOn(GuiContainer gui) {
         lookUp();
         if (!loaded) {

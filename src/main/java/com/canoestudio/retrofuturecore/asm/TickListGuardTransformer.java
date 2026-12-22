@@ -11,6 +11,11 @@ import org.objectweb.asm.tree.VarInsnNode;
 
 import java.util.List;
 
+/**
+ * Patch P135 (docs/PATCHES.md): {@code WorldServer.getPendingBlockUpdates(StructureBoundingBox, boolean)} no longer
+ * takes entries out of {@code pendingTickListEntriesThisTick}. Its one {@code List.iterator()} on that field becomes
+ * {@code TickListGuard.thisTick(list, remove)}. The stack keeps its shape and no branch is added.
+ */
 public final class TickListGuardTransformer implements IClassTransformer {
 
     static final String PATCH = "P135";

@@ -12,6 +12,21 @@ import net.minecraft.init.Items;
 import net.minecraft.item.ItemShield;
 import net.minecraft.item.ItemStack;
 
+/**
+ * 1.21.11's {@code on_shelf} display transforms ({@code ItemDisplayContext.ON_SHELF}), which 1.12.2's models do not
+ * have, chosen by what the item is:
+ *
+ * <ul>
+ *   <li>none for flat items and for special-rendered ones without one (chests, banners, shulker boxes);</li>
+ *   <li>a half turn for block models ({@code block/block.json}); a quarter turn for fences, walls and anvils
+ *       ({@code fence_inventory}, {@code wall_inventory}, {@code template_anvil}); a half turn and 4 pixels back for
+ *       shelves ({@code template_shelf_inventory});</li>
+ *   <li>heads ({@code template_skull}, {@code dragon_head}), the shield and beds ({@code template_bed}) with their
+ *       own.</li>
+ * </ul>
+ * Applied as vanilla's {@code ItemTransform.apply}: translate (pixels), rotate X then Y then Z, scale, then the
+ * model's half-block offset (which 1.12.2's {@code renderItem} adds itself).
+ */
 final class OnShelfTransform {
 
     static final OnShelfTransform NONE = new OnShelfTransform(0, 0, 0, 0, 0, 0, 1);
@@ -23,6 +38,7 @@ final class OnShelfTransform {
     private static final OnShelfTransform SHIELD = new OnShelfTransform(0, 0, 0, 11, 18.5F, 8.7F, 1.4F);
     private static final OnShelfTransform BED = new OnShelfTransform(90, 180, 0, 0, 14.5F, 2.5F, 0.9375F);
 
+    /** What 1.12.2's special renderers draw, in model space (0 to 1), for the transformed bounding box. */
     private static final float[] SKULL_EXTENTS = {0.25F, 0.0F, 0.25F, 0.75F, 0.5F, 0.75F};
     private static final float[] DRAGON_HEAD_EXTENTS = {0.125F, 0.0F, 0.0F, 0.875F, 0.625F, 1.0F};
     private static final float[] SHIELD_EXTENTS = {0.125F, -0.1875F, 0.5625F, 0.875F, 1.1875F, 0.625F};
@@ -70,6 +86,7 @@ final class OnShelfTransform {
         return BLOCK;
     }
 
+    /** Backport Core's {@code ModernWall} (the family's walls), by name so no Core version is needed to link. */
     private static boolean isModernWall(Block block) {
         for (Class<?> c = block.getClass(); c != null && c != Block.class; c = c.getSuperclass()) {
             if ("com.canoestudio.retrofuturecore.block.ModernWall".equals(c.getName())) {
@@ -79,6 +96,7 @@ final class OnShelfTransform {
         return false;
     }
 
+    /** @return the extents of a special-rendered item, or null to take them from the model's quads */
     static float[] specialExtents(ItemStack stack) {
         if (stack.getItem() == Items.SKULL) {
             return stack.getMetadata() == 5 ? DRAGON_HEAD_EXTENTS : SKULL_EXTENTS;
@@ -92,6 +110,7 @@ final class OnShelfTransform {
         return null;
     }
 
+    /** @return the height of a model-space point once transformed (the half-block offset included) */
     float transformedY(float x, float y, float z) {
         double px = (x - 0.5) * this.scale;
         double py = (y - 0.5) * this.scale;
@@ -109,6 +128,7 @@ final class OnShelfTransform {
         return (float) (y3 + this.ty / 16.0);
     }
 
+    /** Applies the transform to the GL matrix; 1.12.2's renderItem then adds the half-block offset. */
     void apply() {
         GlStateManager.translate(this.tx / 16.0F, this.ty / 16.0F, this.tz / 16.0F);
         GlStateManager.rotate(this.rx, 1.0F, 0.0F, 0.0F);

@@ -15,6 +15,17 @@ import net.minecraftforge.fml.common.Loader;
 import net.minecraftforge.fml.common.eventhandler.EventPriority;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 
+/**
+ * 1.20's smithing table on whichever table is in the game.
+ *
+ * <p>1.20 has only the three-slot table, and the template requirement is on by default (Decided 2). Village &amp;
+ * Pillage's table and Nether Update's copy of it are 1.16's two-slot table; until their own code has the template
+ * slot ({@code SmithingTemplates.declareTableSupport} from them, Backport Core request 1), right-clicking either
+ * opens this mod's 1.20 container instead, on that block. Their tables stay theirs otherwise (drops, recipe,
+ * placement). Once a table's owner declares support, its own screen is left alone.
+ *
+ * <p>As vanilla, sneaking with an item in either hand places the item rather than opening the table.
+ */
 public final class SmithingTables {
 
     private static final ResourceLocation VP_TABLE = new ResourceLocation(Owners.VILLAGE_AND_PILLAGE, "smithing_table");
@@ -29,6 +40,7 @@ public final class SmithingTables {
         }
     }
 
+    /** @return true if this block is a smithing table our container opens on */
     public static boolean isTable(Block block) {
         ResourceLocation id = block.getRegistryName();
         if (id == null) {

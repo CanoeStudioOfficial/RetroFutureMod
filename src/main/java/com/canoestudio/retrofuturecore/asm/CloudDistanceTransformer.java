@@ -17,6 +17,12 @@ import org.objectweb.asm.tree.VarInsnNode;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Patch P26 (docs/PATCHES.md): 1.21.6's Cloud Distance. {@code RenderGlobal.renderClouds} starts with a call to
+ * {@code PresentationHooks.cloudsBegin()} (the far plane and the clouds' fade), its fast clouds' two {@code -256}
+ * and two {@code 256} loop bounds and {@code renderCloudsFancy}'s cell loops ({@code -3} to {@code 4}, both axes) go
+ * through {@code cloudFast(I)I} and {@code cloudFancy(I)I}.
+ */
 public final class CloudDistanceTransformer implements IClassTransformer {
 
     static final String PATCH = "P26";

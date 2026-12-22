@@ -21,10 +21,23 @@ import net.minecraftforge.items.ItemStackHandler;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
+/**
+ * The six books of a chiseled bookshelf and the slot last touched (1.20's {@code ChiseledBookShelfBlockEntity}).
+ *
+ * <ul>
+ *   <li>Each slot holds one book: book, written book, book and quill, enchanted book or knowledge book
+ *       (1.20's {@code bookshelf_books} tag), plus any item another mod adds to the {@code bookshelfBook} ore name.</li>
+ *   <li>Hoppers and droppers put books in and take them out through Forge's item handler, from any side.</li>
+ *   <li>{@link #lastSlot} is what a comparator reads: the slot last added to or taken from, 1-6, 0 for none.</li>
+ *   <li>Which slots hold a book is part of the update packet, so the client draws the right books; every
+ *       change re-renders the block there.</li>
+ * </ul>
+ */
 public class TileChiseledBookshelf extends TileEntity {
 
     public static final int SLOTS = 6;
 
+    /** Slot last touched, 0-5, or -1. */
     private int lastSlot = -1;
 
     private final ItemStackHandler books = new ItemStackHandler(SLOTS) {
@@ -38,6 +51,10 @@ public class TileChiseledBookshelf extends TileEntity {
             return isBook(stack);
         }
 
+        /**
+         * Books only (this Forge's {@code ItemStackHandler.insertItem} does not ask {@link #isItemValid}), and
+         * a copy is stored: an empty slot would otherwise keep the caller's own stack object.
+         */
         @Override
         @Nonnull
         public ItemStack insertItem(int slot, @Nonnull ItemStack stack, boolean simulate) {
@@ -53,6 +70,7 @@ public class TileChiseledBookshelf extends TileEntity {
         }
     };
 
+    /** @return true if 1.20's chiseled bookshelf takes this item */
     public static boolean isBook(ItemStack stack) {
         if (stack.isEmpty()) {
             return false;
@@ -78,18 +96,21 @@ public class TileChiseledBookshelf extends TileEntity {
         return !this.books.getStackInSlot(slot).isEmpty();
     }
 
+    /** Puts a copy of one of the stack into an empty slot. */
     public void put(int slot, ItemStack stack) {
         ItemStack one = stack.copy();
         one.setCount(1);
         this.books.setStackInSlot(slot, one);
     }
 
+    /** @return the book taken out of a slot */
     public ItemStack take(int slot) {
         ItemStack out = this.books.getStackInSlot(slot);
         this.books.setStackInSlot(slot, ItemStack.EMPTY);
         return out;
     }
 
+    /** @return the comparator signal: last slot touched, 1-6, or 0 */
     public int signal() {
         return this.lastSlot + 1;
     }
@@ -129,6 +150,7 @@ public class TileChiseledBookshelf extends TileEntity {
         return tag;
     }
 
+    /** The client needs the books (their kind: enchanted ones look no different, but a mod might). */
     @Override
     public NBTTagCompound getUpdateTag() {
         return writeToNBT(new NBTTagCompound());

@@ -8,6 +8,18 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.EnumHand;
 
+/**
+ * One of 1.14's four new dyes: white, black, brown or blue.
+ *
+ * <p>In 1.12.2 those four colors are bone meal, the ink sac, cocoa beans and lapis lazuli, each of
+ * which is also something else. 1.14 gave each color a plain dye of its own; these are those dyes.
+ * The old items keep every use they had - see {@link FloraContent} for how the new ones reach every
+ * recipe that wants a dye.
+ *
+ * <p>A dye item does three things outside the crafting grid, all handled to match 1.12.2's own
+ * dyes: it dyes a sheep (here), a tamed wolf's collar ({@link DyeInteractions}, since the wolf
+ * answers the click before any item is asked) and, new in 1.14, a sign's text ({@link SignDyeing}).
+ */
 public class ItemModernDye extends Item {
 
     private final EnumDyeColor color;
@@ -20,6 +32,7 @@ public class ItemModernDye extends Item {
         return this.color;
     }
 
+    /** @return the ore dictionary name 1.12.2's dye of this color is under, such as {@code dyeWhite} */
     public String oreName() {
         switch (this.color) {
             case WHITE:
@@ -35,6 +48,7 @@ public class ItemModernDye extends Item {
         }
     }
 
+    /** 1.12.2's {@code ItemDye.itemInteractionForEntity}: dyes an unsheared sheep that is another color. */
     @Override
     public boolean itemInteractionForEntity(ItemStack stack, EntityPlayer player, EntityLivingBase target,
                                             EnumHand hand) {

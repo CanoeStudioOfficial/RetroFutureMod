@@ -30,6 +30,27 @@ import net.minecraftforge.registries.IForgeRegistry;
 
 import javax.annotation.Nullable;
 
+/**
+ * 26.4 streams 3 and 4: the ice and snow building blocks, the calcite set and chiseled soulshale.
+ *
+ * <h2>Registry names (26.4's)</h2>
+ * <ul>
+ *   <li>{@code packed_ice_bricks}, {@code packed_ice_brick_stairs/_slab/_wall}, {@code chiseled_packed_ice};</li>
+ *   <li>{@code snow_bricks}, {@code snow_brick_stairs/_slab/_wall};</li>
+ *   <li>with Caves &amp; Cliffs' calcite: {@code calcite_pillar}, {@code calcite_stairs/_slab/_wall},
+ *       {@code polished_calcite} (+ {@code _stairs/_slab/_wall}), {@code polished_calcite_bricks}
+ *       (+ {@code polished_calcite_brick_stairs/_slab/_wall});</li>
+ *   <li>with Wild Update's ancient cities: {@code chiseled_soulshale}.</li>
+ * </ul>
+ * Each slab also has our {@code <x>_double_slab}.
+ *
+ * <h2>Numbers (26.4 Pre-Release 1, {@code Blocks.java})</h2>
+ * Packed ice bricks: 0.5/0.5, packed ice's sounds and chime, friction 0.6 (not slippery), pickaxe needed. Snow bricks:
+ * 0.6/0.6, snow's sounds, shovel needed. The calcite set copies calcite: 0.75/0.75, calcite's sounds, the base drum,
+ * pickaxe needed. Chiseled soulshale: 2.0/6.0, its own sounds, any tool. Shapes copy their block. Every block drops
+ * itself, none melts. Recipes as 26.4's crafting; a 1.14 stonecutter derives its cuts from them (26.4 has no
+ * stonecutter recipe for snow bricks, and none of ours is a 2x2 of snow bricks' kind).
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureGameDrops.MOD_ID)
 public final class IceBlocksContent {
 
@@ -56,10 +77,12 @@ public final class IceBlocksContent {
         return ModConfig.iceBlocks.enabled;
     }
 
+    /** The calcite set exists only beside Caves &amp; Cliffs' calcite (Rule 2). */
     public static boolean calcite() {
         return Loader.isModLoaded(CAVES_AND_CLIFFS);
     }
 
+    /** Chiseled soulshale comes only from Wild Update's ancient cities. */
     public static boolean soulshale() {
         return Loader.isModLoaded(WILD_UPDATE);
     }
@@ -166,6 +189,7 @@ public final class IceBlocksContent {
         }
     }
 
+    /** Vanilla's three shape recipes: 6 to 4 stairs, 3 to 6 slabs, 6 to 6 walls. */
     private static void shapes(IForgeRegistry<IRecipe> r, Block base, Shapes s) {
         shaped(r, s.prefix + "_stairs", new ItemStack(s.stairs, 4), "#  ", "## ", "###", '#', base);
         shaped(r, s.prefix + "_slab", new ItemStack(s.slab, 6), "###", '#', base);
@@ -178,6 +202,10 @@ public final class IceBlocksContent {
         r.register(recipeObject);
     }
 
+    /**
+     * 26.4's {@code chests/ancient_city}: chiseled soulshale, weight 3, one, in the main pool (5-10 rolls). Wild Update
+     * builds the pool at load; this runs after it.
+     */
     public static final class Loot {
 
         public static final ResourceLocation CITY = new ResourceLocation(WILD_UPDATE, "chests/ancient_city");

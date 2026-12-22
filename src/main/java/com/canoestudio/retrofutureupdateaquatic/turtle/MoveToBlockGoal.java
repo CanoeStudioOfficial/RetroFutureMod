@@ -5,6 +5,13 @@ import net.minecraft.entity.ai.EntityAIBase;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
+/**
+ * 1.14.4's {@code MoveToBlockGoal}: finds a block nearby that a subclass wants, walks to stand on it, and
+ * stays a while. 1.12.2's own version searches differently (no vertical range, no start offset), and both
+ * the turtle's goals and the zombie's egg stomping depend on 1.14's search order and reach.
+ *
+ * <p>Mutex: movement and jumping (1.12.2 bits 1 and 4).
+ */
 public abstract class MoveToBlockGoal extends EntityAIBase {
 
     protected final EntityCreature creature;
@@ -16,6 +23,7 @@ public abstract class MoveToBlockGoal extends EntityAIBase {
     private boolean isAboveDestination;
     private final int searchLength;
     private final int verticalSearchRange;
+    /** The first layer searched, relative to the block under the mob's feet plus one; 1.14's {@code field_203112_e}. */
     protected int verticalSearchStart;
 
     public MoveToBlockGoal(EntityCreature creature, double speed, int length) {
@@ -63,6 +71,7 @@ public abstract class MoveToBlockGoal extends EntityAIBase {
                 this.destinationBlock.getZ() + 0.5D, this.movementSpeed);
     }
 
+    /** How close (in blocks, to the center of the block above the destination) counts as there. */
     public double getTargetDistance() {
         return 1.0D;
     }
@@ -90,6 +99,7 @@ public abstract class MoveToBlockGoal extends EntityAIBase {
         return this.isAboveDestination;
     }
 
+    /** 1.14.4's search: layers from the start offset outward, rings of growing radius in each. */
     protected boolean searchForDestination() {
         BlockPos origin = new BlockPos(this.creature);
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();

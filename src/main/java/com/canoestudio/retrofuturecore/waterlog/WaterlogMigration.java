@@ -31,16 +31,28 @@ import java.util.Set;
 import java.util.WeakHashMap;
 import java.util.concurrent.ConcurrentLinkedQueue;
 
+/**
+ * {@link Waterlogging#migrateStoredProperty}: turns a stored {@code waterlogged=true} into Fluidlogged
+ * API water, once per chunk.
+ *
+ * <p>A chunk records which blocks it has been checked for (a list of names in its saved data,
+ * {@value #TAG}), so adding a migration later checks every chunk again for that block only once.
+ * Chunks are read on the chunk loading thread, so they are only queued there; the change itself
+ * is made on the server thread at the end of the world tick, through Fluidlogged API.
+ */
 final class WaterlogMigration {
 
     static final String TAG = "retrofuturecore:waterlogChecked";
 
+    /** At most this many chunks a tick, so a big area loading at once does not stall the server. */
     private static final int CHUNKS_PER_TICK = 64;
 
     private static final Map<Block, IProperty<Boolean>> MIGRATIONS = new LinkedHashMap<Block, IProperty<Boolean>>();
 
+    /** Chunks loaded from disk that still need a check, per world. */
     private static final Map<World, Queue<ChunkPos>> PENDING = Collections.synchronizedMap(new WeakHashMap<World, Queue<ChunkPos>>());
 
+    /** Chunk positions waiting in {@link #PENDING}, so their next save does not mark them checked. */
     private static final Map<World, Set<Long>> WAITING = Collections.synchronizedMap(new WeakHashMap<World, Set<Long>>());
 
     private static boolean listening;
@@ -55,6 +67,14 @@ final class WaterlogMigration {
         MIGRATIONS.put(block, waterlogged);
     }
 
+    /**
+     * Registers the chunk listeners, once, from Backport Core's pre-init.
+     *
+     * <p>Not from {@link #register}: backports call that while blocks are being registered, and adding a
+     * listener to the event bus from inside a registry event left the overworld's decoration broken for
+     * the whole session (Update Aquatic's kelp, seagrass and ocean ruins stopped generating). With no
+     * migrations registered the listeners do nothing.
+     */
     static synchronized void listen() {
         if (!listening) {
             listening = true;
@@ -62,6 +82,7 @@ final class WaterlogMigration {
         }
     }
 
+    /** @return the names of every block being migrated, as stored in a checked chunk */
     private static synchronized List<String> names() {
         List<String> out = new ArrayList<String>();
         for (Block block : MIGRATIONS.keySet()) {
@@ -84,10 +105,14 @@ final class WaterlogMigration {
         }
     }
 
+    /** @return true if a loaded chunk is still waiting for its check */
     static boolean isWaiting(World world, int chunkX, int chunkZ) {
         return waiting(world).contains(ChunkPos.asLong(chunkX, chunkZ));
     }
 
+    /**
+     * @return how many states were converted in the chunk
+     */
     static int convert(World world, Chunk chunk) {
         Map<Block, IProperty<Boolean>> migrations;
         synchronized (WaterlogMigration.class) {

@@ -6,6 +6,7 @@ import net.minecraftforge.event.entity.living.LivingEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 
+/** Runs {@link FreezeTicks} on every living entity, and keeps watchers told. */
 public final class FreezeEvents {
 
     @SubscribeEvent

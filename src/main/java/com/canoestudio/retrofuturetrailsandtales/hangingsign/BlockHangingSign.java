@@ -24,6 +24,16 @@ import net.minecraft.world.World;
 
 import java.util.Random;
 
+/**
+ * Hanging signs: {@link Ceiling} hangs under a block, {@link Wall} hangs from a bracket on a wall.
+ *
+ * <p>Both extend {@link BlockSign}, so editing, commands in sign text and every {@code instanceof} check
+ * work as for any sign; they are not {@code BlockStandingSign}/{@code BlockWallSign}, whose support rules
+ * (a block below, a block behind) are not these.
+ *
+ * <p>Both are {@link Waterloggable}, as 1.20's {@code CeilingHangingSignBlock} and {@code WallHangingSignBlock}
+ * are (with Fluidlogged API; dry without it). One that loses its support drops and leaves its water.
+ */
 public abstract class BlockHangingSign extends BlockSign implements Waterloggable {
 
     final HangingWood wood;
@@ -61,6 +71,7 @@ public abstract class BlockHangingSign extends BlockSign implements Waterloggabl
         return BlockFaceShape.UNDEFINED;
     }
 
+    /** @return true if this state may stay where it is */
     public abstract boolean canStay(World world, BlockPos pos, IBlockState state);
 
     @Override
@@ -84,6 +95,12 @@ public abstract class BlockHangingSign extends BlockSign implements Waterloggabl
 
     // ---------------------------------------------------------------------------------------------
 
+    /**
+     * Under a block. {@code rotation} 0-15 is saved; {@code attached} (hung by a V of chains, used when the
+     * block above has no full bottom or the player sneaks) is kept by the tile, since metadata is full.
+     * 1.20's rule for support: the block above holds up the middle of its bottom face (a full block, a fence,
+     * a wall, iron bars, a chain).
+     */
     public static class Ceiling extends BlockHangingSign {
         public static final PropertyInteger ROTATION = PropertyInteger.create("rotation", 0, 15);
         public static final PropertyBool ATTACHED = PropertyBool.create("attached");
@@ -150,6 +167,7 @@ public abstract class BlockHangingSign extends BlockSign implements Waterloggabl
             return holdsCenter(world, pos.up());
         }
 
+        /** @return true if the block at {@code above} holds up the middle of its bottom face */
         @SuppressWarnings("deprecation")
         public static boolean holdsCenter(World world, BlockPos above) {
             IBlockState s = world.getBlockState(above);
@@ -167,11 +185,16 @@ public abstract class BlockHangingSign extends BlockSign implements Waterloggabl
                     && box.minZ <= 7 / 16.0 && box.maxZ >= 9 / 16.0;
         }
 
+        /** @return true if the block above has a full bottom face, so the sign hangs by straight chains */
         public static boolean fullBelow(World world, BlockPos above) {
             return world.getBlockState(above).getBlockFaceShape(world, above, EnumFacing.DOWN) == BlockFaceShape.SOLID;
         }
     }
 
+    /**
+     * On a wall: the bracket goes into the block on the sign's left or right (its board faces along
+     * {@code facing}, so the wall is beside it), or into another wall hanging sign along the same line.
+     */
     public static class Wall extends BlockHangingSign {
         public static final PropertyDirection FACING = BlockHorizontal.FACING;
 
@@ -225,6 +248,7 @@ public abstract class BlockHangingSign extends BlockSign implements Waterloggabl
                     || attachesTo(world, state, pos.offset(f.rotateYCCW()), f.rotateY());
         }
 
+        /** 1.20's {@code canAttachTo}: another wall hanging sign on the same line, or a full face. */
         private static boolean attachesTo(World world, IBlockState sign, BlockPos at, EnumFacing face) {
             IBlockState s = world.getBlockState(at);
             if (s.getBlock() instanceof Wall) {

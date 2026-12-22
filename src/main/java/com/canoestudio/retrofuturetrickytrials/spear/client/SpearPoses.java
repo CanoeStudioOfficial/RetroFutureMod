@@ -9,6 +9,10 @@ import net.minecraft.client.model.ModelRenderer;
 import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.util.math.MathHelper;
 
+/**
+ * 1.21.11's {@code SpearAnimations} and the easing curves they use ({@code Ease}), on 1.12.2's model parts and GL
+ * matrix: the first-person charge and jab, and the third-person arm while charging and jabbing.
+ */
 final class SpearPoses {
 
     private SpearPoses() {
@@ -20,6 +24,7 @@ final class SpearPoses {
         GlStateManager.translate(-x, -y, -z);
     }
 
+    /** 1.21.11's {@code firstPersonUse}, after its {@code translate(i * 0.56, -0.52, -0.72)}. */
     static void firstPersonUse(float feedbackTicks, float ticks, int i, SpearTier tier) {
         SpearPoseMath.Use u = new SpearPoseMath.Use(tier, ticks);
         GlStateManager.translate(i * (u.raise * 0.15F + u.raiseEnd * -0.05F + u.sway * -0.1F + u.swaySlow * 0.005F),
@@ -32,6 +37,7 @@ final class SpearPoses {
         GlStateManager.translate(0.0F, -hitFeedback(feedbackTicks), 0.0F);
     }
 
+    /** 1.21.11's {@code firstPersonAttack} (the jab), after the hand's usual placement. */
     static void firstPersonAttack(float p, int i) {
         float a = inOutSine(progress(p, 0.0F, 0.05F));
         float b = outBack(progress(p, 0.05F, 0.2F));
@@ -41,6 +47,7 @@ final class SpearPoses {
         GlStateManager.translate(0.0F, 0.0F, -0.25F * (c - b));
     }
 
+    /** 1.21.11's {@code thirdPersonHandUse} on a model part ({@link SpearPoseMath#handUse}). */
     static void thirdPersonHandUse(ModelRenderer arm, ModelRenderer head, boolean right, SpearTier tier, float ticks, boolean gliding) {
         float[] r = SpearPoseMath.handUse(head.rotateAngleX, head.rotateAngleY, arm.rotateAngleZ, right, tier, ticks, gliding);
         arm.rotateAngleX = r[0];
@@ -48,6 +55,11 @@ final class SpearPoses {
         arm.rotateAngleZ = r[2];
     }
 
+    /**
+     * 1.21.11's {@code thirdPersonUseItem}: the held spear while charging, on the item's matrix at the hand. It drops
+     * from upright to point along the look (70 degrees over the raise), slides forward by {@code forwardMovement}, turns
+     * its blade ahead and swings back as the sway starts, and comes back up at the end of the damage window.
+     */
     static void thirdPersonUseItem(SpearTier tier, float ticks, float attack, int i, float feedbackTicks) {
         if (ticks == 0.0F) {
             return;
@@ -62,6 +74,7 @@ final class SpearPoses {
         rotateAround(i * 90.0F * (u.raise - u.sway + 3.0F * r + a), 0.0F, 1.0F, 0.0F, 0.0F, 0.0F, 0.125F);
     }
 
+    /** 1.21.11's {@code thirdPersonAttackItem}: the jab tips the held spear forward and pushes it out. */
     static void thirdPersonAttackItem(float attack) {
         if (attack <= 0.0F) {
             return;
@@ -72,6 +85,7 @@ final class SpearPoses {
         GlStateManager.translate(0.0F, SpearTier.FORWARD_MOVEMENT * (a - r), 0.0F);
     }
 
+    /** 1.21.11's {@code thirdPersonAttackHand}: the jab's thrust, in place of the sword's swing. */
     static void thirdPersonAttackHand(ModelRenderer arm, float p) {
         float a = inOutSine(progress(p, 0.0F, 0.05F));
         float b = inQuad(progress(p, 0.05F, 0.2F));

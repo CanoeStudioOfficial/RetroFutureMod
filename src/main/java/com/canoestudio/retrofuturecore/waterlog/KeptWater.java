@@ -13,11 +13,21 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.WeakHashMap;
 
+/**
+ * Without Fluidlogged API: keeps the water an older world saved through it, so the world has its waterlogged
+ * blocks back when Fluidlogged API is installed again.
+ *
+ * <p>Fluidlogged API saves a chunk's kept water as a Forge chunk capability ({@value #KEY} under the chunk's
+ * {@value #CAPS}). Without the mod nothing reads that entry, and Forge leaves it out of the chunk's next save. This
+ * copies it aside when a chunk is read and writes it back each time the chunk is saved, unchanged. Positions whose
+ * block has since been broken or replaced keep their entry too (the entry is never decoded here). Only registered when Fluidlogged API is not installed (see {@link Waterlogging#init}).
+ */
 final class KeptWater {
 
     static final String CAPS = "ForgeCaps";
     static final String KEY = "fluidlogged_api:fluid_states";
 
+    /** A world's kept entries, by {@link ChunkPos#asLong}. Chunks are read on the chunk loading thread. */
     private final Map<World, Map<Long, NBTBase>> kept = new WeakHashMap<World, Map<Long, NBTBase>>();
 
     private synchronized Map<Long, NBTBase> of(World world) {

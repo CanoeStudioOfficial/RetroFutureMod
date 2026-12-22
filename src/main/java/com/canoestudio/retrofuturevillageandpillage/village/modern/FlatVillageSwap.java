@@ -13,13 +13,24 @@ import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 
 import java.util.Map;
 
+/**
+ * Swaps a superflat world's village generator for this mod's before it makes any chunk.
+ *
+ * <p>{@code ChunkGeneratorFlat} builds its village generator straight into its own map of structures,
+ * without the {@code InitMapGenEvent} every other generator posts, so {@link MapGenModernVillage}'s
+ * usual swap never sees it. It is swapped here instead, keeping the preset's own village size and
+ * spacing. Reading the map, and why this has to happen as the spawn search begins, is Backport Core's
+ * {@link FlatTerrain}.
+ */
 public final class FlatVillageSwap {
 
+    /** A new world, before its spawn search generates anything. */
     @SubscribeEvent
     public void onCreateSpawn(WorldEvent.CreateSpawnPosition event) {
         swap(event.getWorld());
     }
 
+    /** A world that already has its spawn. Does nothing if the spawn search already swapped it. */
     @SubscribeEvent
     public void onWorldLoad(WorldEvent.Load event) {
         swap(event.getWorld());

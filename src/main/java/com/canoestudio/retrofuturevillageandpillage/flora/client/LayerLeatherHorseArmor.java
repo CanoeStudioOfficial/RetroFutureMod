@@ -18,6 +18,17 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 import javax.annotation.Nullable;
 import java.lang.reflect.Field;
 
+/**
+ * Draws leather horse armor over a horse, in its dye color.
+ *
+ * <p>1.12.2 bakes horse armor into the horse's texture, which cannot be tinted, so leather horse
+ * armor opts out of that (see {@link ItemLeatherHorseArmor#getHorseArmorTexture}) and is drawn here
+ * instead: the horse's own model drawn a second time with a grey armor texture, colored by the dye.
+ * The texture is 1.12.2's iron horse armor redrawn in grey, so it fits 1.12.2's horse model exactly.
+ *
+ * <p>The armor a horse wears reaches the client through Forge's {@code HORSE_ARMOR_STACK} entry in
+ * the horse's synced data, which has no public getter, so it is read through that field.
+ */
 @SideOnly(Side.CLIENT)
 public class LayerLeatherHorseArmor implements LayerRenderer<EntityLivingBase> {
 

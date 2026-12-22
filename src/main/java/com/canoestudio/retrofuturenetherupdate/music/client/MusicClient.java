@@ -13,6 +13,10 @@ import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.common.gameevent.TickEvent;
 import net.minecraftforge.fml.relauncher.Side;
 
+/**
+ * Client side of stream M: hands 1.16's music choice to Backport Core's music owner ({@link Music116Step}, Core's
+ * ticker plays it) and runs the nether biomes' ambience ({@link BiomeSounds}).
+ */
 public final class MusicClient {
 
     private BiomeSounds ambience;
@@ -31,6 +35,7 @@ public final class MusicClient {
         }
     }
 
+    /** 1.16's {@code ClientPlayNetHandler.handleRespawn}: a new dimension stops the music (and 5 s more to wait). */
     @SubscribeEvent
     public void clientTick(TickEvent.ClientTickEvent event) {
         if (event.phase != TickEvent.Phase.START || !ModConfig.music.biomeMusic) {
@@ -50,6 +55,7 @@ public final class MusicClient {
         }
     }
 
+    /** 1.16 ticks the ambience at the end of the client player's own tick. */
     @SubscribeEvent
     public void playerTick(TickEvent.PlayerTickEvent event) {
         Minecraft mc = Minecraft.getMinecraft();
@@ -65,6 +71,10 @@ public final class MusicClient {
         this.ambience.tick(ModConfig.music.biomeAmbience);
     }
 
+    /**
+     * 1.16's nether biomes have their own mood sounds instead of the cave sounds 1.12.2's client world plays anywhere
+     * dark: those are dropped while a nether biome's ambience plays.
+     */
     @SubscribeEvent
     public void playSound(PlaySoundEvent event) {
         ISound sound = event.getSound();

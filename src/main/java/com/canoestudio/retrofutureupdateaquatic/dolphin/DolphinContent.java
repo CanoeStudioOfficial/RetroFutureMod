@@ -26,14 +26,26 @@ import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Dolphins and Dolphin's Grace.
+ *
+ * <p>Registers the dolphin (entity id 15 of this mod, with a spawn egg), its sounds and loot table, the
+ * Dolphin's Grace effect, and in {@link #postInit} the dolphin's natural spawning in every ocean biome
+ * that is not snowy (so other mods' oceans, and this mod's own once the oceans stream adds them, get
+ * dolphins too; {@link EntityDolphin#canSpawnAt} then sorts out temperatures). Off
+ * ({@code dolphins.enabled}), nothing is registered and everything here does nothing.
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureUpdateAquatic.MOD_ID)
 public final class DolphinContent {
 
+    /** This stream's entity ids are 15-19; the dolphin is the first. */
     public static final int DOLPHIN_ID = 15;
 
+    /** 1.14.4's spawn egg colors. */
     public static final int EGG_PRIMARY = 2243405;
     public static final int EGG_SECONDARY = 16382457;
 
+    /** 1.14.4's spawn group size. */
     public static final int GROUP_MIN = 1;
     public static final int GROUP_MAX = 2;
 
@@ -55,6 +67,7 @@ public final class DolphinContent {
     @Nullable
     private static PotionDolphinsGrace dolphinsGrace;
 
+    /** Biomes the dolphin was added to, for the self-test. */
     private static final List<Biome> SPAWN_BIOMES = new ArrayList<Biome>();
 
     private DolphinContent() {
@@ -64,6 +77,7 @@ public final class DolphinContent {
         return ModConfig.dolphins.enabled;
     }
 
+    /** @return Dolphin's Grace, or null when this stream is off */
     @Nullable
     public static Potion dolphinsGrace() {
         return dolphinsGrace;
@@ -113,6 +127,10 @@ public final class DolphinContent {
         LootTableList.register(LOOT_TABLE);
     }
 
+    /**
+     * Adds natural spawning to every ocean biome registered by now that is not snowy. Called from the mod's
+     * postInit, after every mod has registered its biomes and their dictionary types.
+     */
     public static void postInit() {
         int weight = ModConfig.dolphins.spawnWeight;
         if (!enabled() || weight <= 0) {
@@ -127,10 +145,26 @@ public final class DolphinContent {
         RetroFutureUpdateAquatic.LOGGER.info("Dolphins spawn in {} ocean biomes.", SPAWN_BIOMES.size());
     }
 
+    /** Current Java's water creature cap: 5 per player. */
     public static final int WATER_CREATURE_CAP = 5;
 
+    /** How far round a player its cap counts, in blocks: current Java's spawning range. */
     private static final double CAP_RANGE = 128.0D;
 
+    /**
+     * Holds natural dolphin spawns to current Java's mob cap, checked for every spawn.
+     *
+     * <h2>Why dolphins swarmed</h2>
+     * 1.12.2's spawner checks a category's cap once per tick. If the count is under it, every chunk
+     * around every player then gets its spawn attempts in the same tick, each spawning up to four. In
+     * open ocean that is one or two water mobs. In any water a tick's attempts can reach, it was dozens
+     * of dolphins at once, and those near the player never despawn. Current Java checks the cap per
+     * spawn, and counts it per player (the local mob cap), so a lake holds a pod or two and no more.
+     *
+     * <p>So a natural dolphin spawn is refused unless some player within range of it has fewer than 5
+     * water creatures (squid included, as in current Java) within range of them. Spawners, eggs and
+     * commands are not natural spawns and are left alone.
+     */
     @SubscribeEvent
     public static void checkSpawn(net.minecraftforge.event.entity.living.LivingSpawnEvent.CheckSpawn event) {
         if (!(event.getEntityLiving() instanceof EntityDolphin) || event.isSpawner() || event.getWorld().isRemote) {
@@ -141,6 +175,7 @@ public final class DolphinContent {
         }
     }
 
+    /** @return true if a player in range of this spot has room under the water creature cap */
     public static boolean underLocalCap(net.minecraft.world.World world, double x, double z) {
         for (net.minecraft.entity.player.EntityPlayer player : world.playerEntities) {
             if (player.isSpectator()) {
@@ -158,6 +193,12 @@ public final class DolphinContent {
         return false;
     }
 
+    /*
+     * Each player's count, kept for the rest of the tick. The count is a 256-block-wide entity search (17 by 17
+     * chunks, every section), and the spawner asks it for every dolphin spawn attempt. Within a tick's spawning
+     * the entities only change by joining the world, so any living entity joining clears the counts and the next
+     * check counts again: the answers are the ones a fresh count would give.
+     */
     private static net.minecraft.world.World countedWorld;
     private static long countedTick = Long.MIN_VALUE;
     private static final java.util.Map<net.minecraft.entity.player.EntityPlayer, Integer> COUNTS =
@@ -185,6 +226,7 @@ public final class DolphinContent {
         }
     }
 
+    /** Lets go of the counted world when it unloads. */
     @SubscribeEvent
     public static void worldUnloaded(net.minecraftforge.event.world.WorldEvent.Unload event) {
         if (event.getWorld() == countedWorld) {
@@ -193,6 +235,7 @@ public final class DolphinContent {
         }
     }
 
+    /** @return how many water creatures count against the cap round this spot, stopping at the cap */
     public static int waterCreaturesAround(net.minecraft.world.World world, double x, double z) {
         net.minecraft.util.math.AxisAlignedBB around = new net.minecraft.util.math.AxisAlignedBB(
                 x - CAP_RANGE, 0.0D, z - CAP_RANGE, x + CAP_RANGE, world.getHeight(), z + CAP_RANGE);

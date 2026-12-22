@@ -9,6 +9,10 @@ import net.minecraft.client.renderer.entity.layers.LayerRenderer;
 import net.minecraft.entity.monster.EntitySnowman;
 import net.minecraft.item.ItemStack;
 
+/**
+ * Vanilla's {@code LayerSnowmanHead} with 1.13's head: a carved pumpkin. Vanilla's layer draws a plain
+ * pumpkin, which has no face any more.
+ */
 final class LayerCarvedSnowmanHead implements LayerRenderer<EntitySnowman> {
 
     private final RenderSnowMan renderer;

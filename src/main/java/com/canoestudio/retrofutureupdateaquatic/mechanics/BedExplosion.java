@@ -27,6 +27,16 @@ import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 
 import java.util.List;
 
+/**
+ * A bed that explodes where beds don't work (the Nether, the End) kills with its own death message (1.13, 17w48a;
+ * 1.14.4's {@code DamageSource.netherBedExplosion}, today's {@code badRespawnPoint}): "Steve was killed by
+ * [Intentional Game Design]", the link going to the bug report MCPE-28723.
+ *
+ * <p>1.12.2's bed blows up through a plain {@code newExplosion} with no source. The bed used is noted when the player
+ * clicks it; when that explosion goes off (Forge's detonate event, the same tick), this deals its damage and knockback
+ * itself, exactly as 1.12.2's {@code Explosion.doExplosionA} would, but with the bed's damage source, and takes the
+ * entities off vanilla's list.
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureUpdateAquatic.MOD_ID)
 public final class BedExplosion {
 
@@ -37,6 +47,7 @@ public final class BedExplosion {
     private BedExplosion() {
     }
 
+    /** Today's {@code badRespawnPoint}: an explosion, scaled by difficulty, with the link in its message. */
     public static DamageSource source() {
         return new DamageSource("badRespawnPoint") {
             @Override
@@ -61,6 +72,7 @@ public final class BedExplosion {
         mark(world, event.getPos());
     }
 
+    /** The next explosion at this bed, this tick, is the bed's. */
     public static void mark(World world, BlockPos pos) {
         pendingWorld = world;
         pendingPos = pos;
@@ -92,6 +104,7 @@ public final class BedExplosion {
         }
     }
 
+    /** 1.12.2's {@code Explosion.doExplosionA} entity loop, with the bed's damage source. */
     static void damage(World world, Vec3d at, float size, List<Entity> entities, java.util.Map<EntityPlayer, Vec3d> knockback) {
         float f3 = size * 2.0F;
         DamageSource source = source();

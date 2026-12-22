@@ -2,6 +2,7 @@ package com.canoestudio.retrofuturenetherupdate.fungus;
 
 import net.minecraft.block.material.MapColor;
 
+/** The two nether woods and everything 1.16 names after them. */
 public enum NetherWood {
     // Map colors: 1.16's CRIMSON_STEM / WARPED_STEM, CRIMSON_HYPHAE / WARPED_HYPHAE and the nylium colors have
     // no 1.12.2 equivalents; these are the nearest of 1.12.2's palette.

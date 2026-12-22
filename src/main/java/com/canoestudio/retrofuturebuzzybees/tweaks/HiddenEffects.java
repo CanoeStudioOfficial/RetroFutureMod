@@ -11,6 +11,16 @@ import net.minecraftforge.fml.common.ObfuscationReflectionHelper;
 
 import javax.annotation.Nullable;
 
+/**
+ * 1.15.2: a weaker effect is kept, hidden, under a stronger one of the same kind, and comes back when the stronger
+ * one runs out. A beacon's Haste II no longer wipes a Haste I potion with eight minutes left; the potion's time
+ * runs on underneath and is there again when the beacon's runs out.
+ *
+ * <p>Called from patch P6 ({@code asm/HiddenEffectsTransformer}). Each method is 1.15.2's {@code MobEffectInstance}
+ * code ({@code update}, {@code tick}, {@code tickDownDuration}, the {@code HiddenEffect} tag) over 1.12.2's
+ * {@code PotionEffect}. Off, every call answers as 1.12.2 does; hidden effects already saved stay in the save and
+ * wait, but are not used.
+ */
 public final class HiddenEffects {
 
     private HiddenEffects() {
@@ -31,6 +41,13 @@ public final class HiddenEffects {
 
     // -------------------------------------------------------------------------------------- adding one
 
+    /**
+     * {@code EntityLivingBase.addPotionEffect} calls this instead of {@code existing.combine(added)}.
+     *
+     * <p>On a client, the effect added is the server's whole new state of it (the server combined already and sent
+     * the result), so it is taken as it is, as 1.15.2's client does ({@code forceAddEffect}); 1.12.2's combine would
+     * keep a stronger effect the server has just let run out. On the server, 1.15.2's {@code update}.
+     */
     public static void combine(PotionEffect existing, PotionEffect added, EntityLivingBase entity) {
         if (!on() || !((Object) existing instanceof HiddenEffectHolder)) {
             existing.combine(added);
@@ -43,6 +60,7 @@ public final class HiddenEffects {
         update(existing, added);
     }
 
+    /** 1.15.2's {@code MobEffectInstance.update}: merges {@code other} into {@code self}. */
     public static boolean update(PotionEffect self, PotionEffect other) {
         HiddenEffectHolder h = holder(self);
         int duration = self.getDuration();
@@ -85,6 +103,11 @@ public final class HiddenEffects {
 
     // --------------------------------------------------------------------------------------------- ticking
 
+    /**
+     * Run first in {@code PotionEffect.onUpdate}: -1 lets 1.12.2's run (no hidden effect, or the setting off), else
+     * the answer (1 still going, 0 run out). 1.15.2's {@code tick}: the effect works, every effect in the chain
+     * counts down, and when this one reaches 0 the hidden one takes its place, with what time it has left.
+     */
     public static int tick(PotionEffect effect, EntityLivingBase entity) {
         HiddenEffectHolder h = holder(effect);
         if (h.retrofuturebuzzybees$hidden() == null || !on()) {
@@ -109,6 +132,10 @@ public final class HiddenEffects {
         return effect.getDuration() > 0 ? 1 : 0;
     }
 
+    /**
+     * What 1.15.2's {@code onEffectUpdated(effect, true)} does when the hidden effect comes back: the attribute
+     * modifiers follow the new amplifier, the particles are recomputed and a player is told.
+     */
     private static void changed(EntityLivingBase entity, PotionEffect effect, int oldAmplifier) {
         if (entity.world.isRemote) {
             return;
@@ -127,6 +154,10 @@ public final class HiddenEffects {
 
     // ----------------------------------------------------------------------------------------------- saving
 
+    /**
+     * Run as {@code PotionEffect.writeCustomPotionEffectToNBT} returns: the hidden effect, if any, under
+     * {@code HiddenEffect}, written the same way (so a chain nests), as 1.15.2 saves it.
+     */
     public static NBTTagCompound write(PotionEffect effect, NBTTagCompound nbt) {
         PotionEffect hidden = hidden(effect);
         if (hidden != null) {
@@ -135,6 +166,7 @@ public final class HiddenEffects {
         return nbt;
     }
 
+    /** Run as {@code PotionEffect.readCustomPotionEffectFromNBT} returns: reads {@code HiddenEffect} back. */
     @Nullable
     public static PotionEffect read(@Nullable PotionEffect effect, NBTTagCompound nbt) {
         if (effect != null && nbt.hasKey("HiddenEffect", 10)) {

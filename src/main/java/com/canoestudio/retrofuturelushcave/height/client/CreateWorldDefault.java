@@ -14,9 +14,16 @@ import java.util.Collections;
 import java.util.Set;
 import java.util.WeakHashMap;
 
+/**
+ * The Create World screen starts on the Caves & Cliffs world type ({@link DefaultWorldType}). Only a new screen: one
+ * re-creating a world (its seed is filled in) keeps that world's type, and coming back from a sub-screen keeps the
+ * pick. Picking Default makes a 1.12 world, which
+ * {@code height.upgradeOldWorlds} upgrades the next time it opens, like any other Default world.
+ */
 @SideOnly(Side.CLIENT)
 public final class CreateWorldDefault {
 
+    /** For the client self-test: screens set. */
     public static volatile int applied;
 
     private final Set<GuiCreateWorld> seen = Collections.newSetFromMap(new WeakHashMap<GuiCreateWorld, Boolean>());

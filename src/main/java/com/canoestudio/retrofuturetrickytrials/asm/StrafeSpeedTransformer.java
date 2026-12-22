@@ -11,12 +11,22 @@ import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
 import org.objectweb.asm.tree.VarInsnNode;
 
+/**
+ * Patch P4 (docs/PATCHES.md): a strafing mob that cannot step sideways walks forward at its strafing speed, as
+ * today's {@code MoveControl}, not at its full speed.
+ *
+ * <p>In {@code EntityMoveHelper.onUpdateMoveHelper}'s strafe branch, {@code this.moveStrafe = 0.0F; f1 = f;} becomes
+ * {@code this.moveStrafe = 0.0F; f1 = TweaksHooks.blockedStrafeSpeed(f, f1);}. The site is found by its shape (a
+ * float field of the class set to 0, then a float local copied to another), so no field name is needed. Both locals
+ * are the method's own floats, live there; no parameter is read.
+ */
 public final class StrafeSpeedTransformer implements IClassTransformer {
 
     private static final String TARGET = "net.minecraft.entity.ai.EntityMoveHelper";
     private static final String OWNER = "net/minecraft/entity/ai/EntityMoveHelper";
     private static final String HOOKS = "com/canoestudio/retrofuturetrickytrials/tweaks/TweaksHooks";
 
+    /** Set once the class has been patched; the self-test reads it. */
     public static volatile boolean applied;
 
     @Override

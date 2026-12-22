@@ -3,6 +3,10 @@ package com.canoestudio.retrofuturetrickytrials.crafter;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.IStringSerializable;
 
+/**
+ * 1.21's {@code orientation}: where the crafter's front faces and which way its top points, named
+ * {@code <front>_<top>} as vanilla's blockstate file names them. Twelve values, the block's metadata.
+ */
 public enum CrafterOrientation implements IStringSerializable {
     DOWN_EAST(EnumFacing.DOWN, EnumFacing.EAST),
     DOWN_NORTH(EnumFacing.DOWN, EnumFacing.NORTH),
@@ -39,6 +43,10 @@ public enum CrafterOrientation implements IStringSerializable {
         return NORTH_UP;
     }
 
+    /**
+     * 1.21's placement: the front faces the player; looking straight up or down, the top points the way
+     * they face (up) or toward them (down).
+     */
     public static CrafterOrientation forPlacement(EnumFacing towardPlayer, EnumFacing playerFacing) {
         if (towardPlayer == EnumFacing.DOWN) {
             return of(EnumFacing.DOWN, playerFacing.getOpposite());

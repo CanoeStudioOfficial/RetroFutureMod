@@ -5,17 +5,31 @@ import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.inventory.Slot;
 import net.minecraft.item.ItemStack;
 
+/**
+ * Clicking with or on a bundle in a screen: 1.21.11's {@code BundleItem.overrideStackedOnOther} and
+ * {@code overrideOtherStackedOnMe}, run on both sides from the same numbers.
+ *
+ * <p>1.12.2's container has no hook for these, so the client decides with {@link #decide} before its
+ * screen sees the click, plays the click out locally with {@link #click} (as vanilla predicts clicks), and
+ * sends {@link BundleClickMessage}; the server plays it out again on the real container and sends the slots
+ * and the cursor back. In the creative screen the client alone decides, as it does for every creative click.
+ */
 public final class BundleClicks {
 
+    /** What a plain left or right click on a slot does. */
     public enum Outcome {
+        /** A bundle click: played out here, the screen never sees it. */
         BUNDLE,
+        /** An ordinary click on a bundle: its pick is cleared first (vanilla's {@code toggleSelectedItem(-1)}). */
         UNSELECT,
+        /** Nothing to do with bundles. */
         NONE
     }
 
     private BundleClicks() {
     }
 
+    /** @param primary left button (vanilla's {@code ClickAction.PRIMARY}), else right */
     public static Outcome decide(ItemStack carried, ItemStack inSlot, boolean primary) {
         if (BundleContents.isBundle(carried)) {
             if (primary && !inSlot.isEmpty() || !primary && inSlot.isEmpty()) {
@@ -34,10 +48,20 @@ public final class BundleClicks {
         return Outcome.NONE;
     }
 
+    /**
+     * A right-button drag with a bundle on the cursor (with Mouse Tweaks, {@code BundleClient}): whether the
+     * slot passed over is packed, as a left click on it would pack it. Empty slots and take-only slots
+     * (crafting and furnace results) are passed over, as Mouse Tweaks passes over results with a stack.
+     */
     public static boolean dragPacks(ItemStack carried, Slot slot, EntityPlayer player) {
         return BundleContents.isBundle(carried) && slot.getHasStack() && BundleSlots.allowModification(slot, player);
     }
 
+    /**
+     * Plays out a click that {@link #decide} called {@link Outcome#BUNDLE}.
+     *
+     * @return whether it was one (false when the slot or cursor changed in between)
+     */
     public static boolean click(Slot slot, boolean primary, EntityPlayer player) {
         ItemStack carried = player.inventory.getItemStack();
         ItemStack inSlot = slot.getStack();

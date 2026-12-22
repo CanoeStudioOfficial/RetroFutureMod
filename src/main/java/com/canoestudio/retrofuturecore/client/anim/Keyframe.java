@@ -1,5 +1,10 @@
 package com.canoestudio.retrofuturecore.client.anim;
 
+/**
+ * Modern Minecraft's {@code Keyframe}: a time in seconds, a target and how to get there from the previous keyframe.
+ * 26.x splits the target into the value arriving at the keyframe and the value leaving it; every keyframe the family
+ * ports has them equal, so this constructor sets both.
+ */
 public final class Keyframe {
 
     public final float timestamp;

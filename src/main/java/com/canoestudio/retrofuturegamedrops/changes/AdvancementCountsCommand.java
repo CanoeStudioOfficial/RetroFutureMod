@@ -15,6 +15,15 @@ import net.minecraft.util.text.ITextComponent;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * {@code /advancement grant|revoke <targets> only|from|through|until|everything ...} as 26.3 answers it (26.2 and 26.3,
+ * MC-123068). {@code targets} is any number of players, not one. The reply counts as 26.3's {@code AdvancementCommands}
+ * with its {@code CommandResponseTracker}: one advancement or several ({@code one}/{@code many}), to the one player it
+ * changed or to how many players it changed ({@code to.one}/{@code to.many}); "many" counts the advancements asked for.
+ * Nothing changed is the error, worded by the players asked for. 26.3's keys and English ("Granted the advancement %s to
+ * %s", "Revoked %s advancements from %s players", ...). {@code test} (1.12.2's, gone from 26.x) and everything while the
+ * setting is off are 1.12.2's.
+ */
 public final class AdvancementCountsCommand extends AdvancementCommand {
 
     enum Mode {
@@ -86,6 +95,7 @@ public final class AdvancementCountsCommand extends AdvancementCommand {
         perform(sender, players, grant, advancements(advancement, mode));
     }
 
+    /** 26.3's {@code getAdvancements}: the parents nearest first, the advancement, then its children depth first. */
     static List<Advancement> advancements(Advancement target, Mode mode) {
         List<Advancement> list = new ArrayList<Advancement>();
         if (mode.parents) {
@@ -107,6 +117,7 @@ public final class AdvancementCountsCommand extends AdvancementCommand {
         }
     }
 
+    /** 26.3's {@code Advancement.name}: the bracketed, colored title with its description on hover, or the id. */
     static ITextComponent name(Advancement advancement) {
         return advancement.getDisplayText().createCopy();
     }
@@ -195,6 +206,10 @@ public final class AdvancementCountsCommand extends AdvancementCommand {
         }
     }
 
+    /**
+     * While on, grant and revoke read their targets themselves (26.3 answers once for all of them); 1.12.2's handler
+     * would otherwise run the command once per player a selector matches. {@code test} keeps 1.12.2's.
+     */
     @Override
     public boolean isUsernameIndex(String[] args, int index) {
         if (args.length > 1 && ("grant".equals(args[0]) || "revoke".equals(args[0]))

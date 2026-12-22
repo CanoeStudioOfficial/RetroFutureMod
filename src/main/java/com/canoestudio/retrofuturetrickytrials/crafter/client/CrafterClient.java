@@ -7,6 +7,7 @@ import com.canoestudio.retrofuturetrickytrials.crafter.TileEntityCrafter;
 
 import net.minecraft.tileentity.TileEntity;
 
+/** The crafter's screen; called from the mod's pre-init on a client only. */
 public final class CrafterClient {
 
     private CrafterClient() {

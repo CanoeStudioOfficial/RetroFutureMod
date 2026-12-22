@@ -9,6 +9,11 @@ import net.minecraft.entity.ai.EntityAIBase;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 
+/**
+ * 1.14.4's {@code BreatheAirGoal}: below 140 air, nothing else matters until the dolphin reaches air:
+ * it heads for the first breathable block in a 3x3 column up to 8 above (or straight up), and pushes
+ * itself along every tick. It cannot be interrupted.
+ */
 final class AIBreatheAir extends EntityAIBase {
 
     private final EntityDolphin dolphin;
@@ -61,6 +66,7 @@ final class AIBreatheAir extends EntityAIBase {
         this.dolphin.getNavigator().tryMoveToXYZ(found.getX(), found.getY() + 1, found.getZ(), 1.0D);
     }
 
+    /** No liquid there, waterlogged blocks included (except a bubble column of this mod), and nothing solid. */
     private boolean canBreatheAt(BlockPos pos) {
         Block block = this.dolphin.world.getBlockState(pos).getBlock();
         Material material = this.dolphin.world.getBlockState(pos).getMaterial();

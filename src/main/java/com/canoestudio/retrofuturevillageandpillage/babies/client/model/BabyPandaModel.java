@@ -9,6 +9,7 @@ import com.canoestudio.retrofuturecore.client.model.PartDefinition;
 import com.canoestudio.retrofuturecore.client.model.PartPose;
 import com.canoestudio.retrofuturevillageandpillage.bamboo.EntityPanda;
 
+/** 26.3's {@code BabyPandaModel} with {@code PandaModel.setupAnim}. Babies never roll there ({@code rollAmount} 0). */
 public final class BabyPandaModel extends BabyModel<EntityPanda> {
 
     private final ModelPart head;
@@ -113,6 +114,7 @@ public final class BabyPandaModel extends BabyModel<EntityPanda> {
         }
     }
 
+    /** {@code Mth.rotLerpRad}. */
     private static float rotLerpRad(float delta, float from, float to) {
         float diff = to - from;
         while (diff < -(float) Math.PI) {

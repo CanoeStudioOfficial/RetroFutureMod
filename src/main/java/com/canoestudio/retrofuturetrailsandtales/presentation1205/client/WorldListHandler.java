@@ -27,6 +27,13 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
+/**
+ * The World Selection screen as 1.20.6's checks need it: every entry 1.12.2 built becomes a {@link WorldEntry}, which
+ * opens through {@link WorldOpening}; with the recovery screen on, a world whose level.dat is missing or unreadable
+ * is listed as 1.20.6's {@code CorruptedLevelSummary} (also when 1.12.2 left it out, or listed it from
+ * level.dat_old), sorted by level.dat's time as 1.20.6 sorts it. For a corrupted world the Play Selected World button
+ * reads "Attempt to Recover", and Edit and Re-Create are off. Entries of another mod's own class are left as they are.
+ */
 @SideOnly(Side.CLIENT)
 public final class WorldListHandler {
 
@@ -86,6 +93,7 @@ public final class WorldListHandler {
         return new File(Minecraft.getMinecraft().gameDir, "saves");
     }
 
+    /** A new entry for this folder: its icon texture is the old entry's, so that one is released first. */
     static WorldEntry entry(GuiListWorldSelection list, WorldSummary summary, boolean corrupted) {
         Minecraft.getMinecraft().getTextureManager().deleteTexture(new ResourceLocation("worlds/" + summary.getFileName() + "/icon"));
         return new WorldEntry(list, summary, corrupted);
@@ -156,6 +164,7 @@ public final class WorldListHandler {
         current.addAll(out);
     }
 
+    /** Play Selected World / Edit / Re-Create for the selected entry (ids 1, 4 and 5 of GuiWorldSelection). */
     static void buttons(GuiWorldSelection screen) {
         GuiListWorldSelectionEntry selected;
         try {

@@ -9,8 +9,14 @@ import net.minecraft.world.World;
 
 import java.util.Random;
 
+/**
+ * The crimson and warped forests' small growth, from 1.16.5's features: {@code NetherVegetationFeature} (roots,
+ * fungi, sprouts scattered over nylium), {@code TwistingVineFeature} and the vine columns. Bone meal on nylium
+ * uses them now; stream V's forests will place them in generation.
+ */
 public final class NetherVegetation {
 
+    /** A weighted choice of plants: 1.16's {@code WeightedBlockStateProvider}. */
     public static final class Mix {
         final String[] names;
         final int[] weights;
@@ -46,6 +52,7 @@ public final class NetherVegetation {
     private NetherVegetation() {
     }
 
+    /** 1.16's {@code NetherVegetationFeature.place}: spread x spread tries within the box, on nylium only. */
     public static boolean place(World world, Random rand, BlockPos pos, Mix mix, int spread, int height) {
         if (!(world.getBlockState(pos.down()).getBlock() instanceof BlockNylium) || pos.getY() < 1 || pos.getY() + 1 >= 256) {
             return false;
@@ -63,6 +70,7 @@ public final class NetherVegetation {
         return placed > 0;
     }
 
+    /** 1.16's {@code TwistingVineFeature.place} with its spread, height and length. */
     public static boolean twistingVines(World world, Random rand, BlockPos pos, int spread, int height, int maxLength) {
         if (invalidTwisting(world, pos)) {
             return false;
@@ -101,6 +109,7 @@ public final class NetherVegetation {
         return below != Blocks.NETHERRACK && below != FungusContent.nylium(NetherWood.WARPED) && below != FungusContent.warpedWartBlock;
     }
 
+    /** A twisting vine column of a length, its tip at a 1.16 age from min to max (folded to ours). */
     public static void twistingColumn(World world, Random rand, BlockPos from, int length, int minAge, int maxAge) {
         BlockNetherVines.Head head = FungusContent.twistingVines;
         BlockPos p = from;
@@ -116,6 +125,7 @@ public final class NetherVegetation {
         }
     }
 
+    /** A weeping vine column hanging down from a block. */
     public static void weepingColumn(World world, Random rand, BlockPos from, int length, int minAge, int maxAge) {
         BlockNetherVines.Head head = FungusContent.weepingVines;
         BlockPos p = from;

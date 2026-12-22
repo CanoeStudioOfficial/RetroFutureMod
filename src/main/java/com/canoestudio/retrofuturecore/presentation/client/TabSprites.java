@@ -7,6 +7,21 @@ import net.minecraft.util.ResourceLocation;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
+/**
+ * The tab buttons' textures. A pack's own (a backport's {@code replaceAsset}, or a resource pack) is drawn as vanilla
+ * draws it; without one Core draws the same pixels, as {@link MenuBackground} draws its flat textures' colors.
+ *
+ * <ul>
+ *   <li>1.20.2's sprites {@code widget/tab}, {@code tab_highlighted}, {@code tab_selected}, {@code
+ *       tab_selected_highlighted}: 130 by 24, nine-sliced with borders 2, 2, 2, 0. Translucent lines over the blurred
+ *       panorama: a black (191) outline, a white (51) inner line, white (255) when hovered; an unselected tab starts 4
+ *       lower and is black (219) inside, a selected one is open inside and at its bottom.</li>
+ *   <li>1.19.4's {@code textures/gui/tab_button.png} (256 by 256, the four states 24 apart: selected, selected
+ *       hovered, unselected, unselected hovered): dirt, a selected tab as light as the screen behind it, an unselected
+ *       one darker and 4 lower, with a black outline and light top and left edges, white when hovered.</li>
+ * </ul>
+ * Since Core 1.4.5.
+ */
 @SideOnly(Side.CLIENT)
 final class TabSprites {
 
@@ -18,6 +33,7 @@ final class TabSprites {
     private TabSprites() {
     }
 
+    /** 1.20.5's tab (the 1.20.2 sprites). */
     static void modern(Minecraft mc, int x, int y, int w, int h, boolean selected, boolean hovered) {
         String name = "sprites/widget/" + (selected ? hovered ? "tab_selected_highlighted" : "tab_selected" : hovered ? "tab_highlighted" : "tab");
         ResourceLocation texture = MenuBackground.texture(mc, name);
@@ -58,6 +74,7 @@ final class TabSprites {
         }
     }
 
+    /** 1.19.4's dirt tab ({@code tab_button.png}). */
     static void dirt(Minecraft mc, int x, int y, int w, int h, boolean selected, boolean hovered) {
         ResourceLocation texture = MenuBackground.texture(mc, "tab_button");
         if (texture != null) {
@@ -96,6 +113,7 @@ final class TabSprites {
         }
     }
 
+    /** A nine-slice with 2-pixel left, top and right borders and none at the bottom (the tabs' only slicing). */
     private static void nineSlice(Minecraft mc, ResourceLocation texture, int x, int y, int w, int h, int v, int spriteW, int spriteH,
                                   int texW, int texH) {
         GlStateManager.enableBlend();

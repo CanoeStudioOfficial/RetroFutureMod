@@ -19,31 +19,43 @@ import org.lwjgl.input.Keyboard;
 import java.io.File;
 import java.util.List;
 
+/**
+ * Edit World's Optimize World (1.13): {@link Confirm} (1.13's {@code GuiConfirmBackup} as Optimize World asks it:
+ * "Optimize World", its warning, Create Backup and Load / I know what I'm doing! / Cancel; 1.14's Erase Cached Data
+ * box; 1.21.2's "Create Backup and Optimize"), then {@link Progress} (1.13's {@code GuiOptimizeWorld}: the counts, a
+ * bar per dimension in its color, the stage, the chunk counter and percentage, Cancel). Since Core 1.4.4.
+ */
 @SideOnly(Side.CLIENT)
 public final class OptimizeWorldScreens {
 
+    /** For the client self-test: optimizers started. */
     public static volatile int started;
 
     private OptimizeWorldScreens() {
     }
 
+    /** @return whether Edit World has Optimize World (1.13's look or newer) */
     public static boolean available() {
         return Presentation.isAtLeast(LookArea.MENUS, "1.13");
     }
 
+    /** 1.21.2 (24w33a): the proceed button says what it does. */
     static String proceedLabel() {
         return I18n.format(Presentation.isAtLeast(LookArea.MENUS, "1.21.2") ? "optimizeWorld.confirm.proceed" : "selectWorld.backupJoinConfirmButton");
     }
 
+    /** 1.14 (18w43a): the Erase Cached Data box. */
     static boolean eraseCacheBox() {
         return Presentation.isAtLeast(LookArea.MENUS, "1.14");
     }
 
+    /** The world's name as the world list shows it. */
     static String worldName(String worldId) {
         WorldInfo info = Minecraft.getMinecraft().getSaveLoader().getWorldInfo(worldId);
         return info != null ? info.getWorldName() : worldId;
     }
 
+    /** {@code BackupConfirmScreen} for Optimize World. */
     public static final class Confirm extends GuiScreen {
         private final GuiScreen editWorld;
         private final GuiScreen worldList;
@@ -85,6 +97,7 @@ public final class OptimizeWorldScreens {
             }
         }
 
+        /** The listener: a backup first if asked, then the progress screen. */
         public void proceed(boolean backup, boolean eraseCache) {
             if (backup) {
                 WorldBackups.backupWithToast(this.worldId);
@@ -116,6 +129,7 @@ public final class OptimizeWorldScreens {
         }
     }
 
+    /** {@code OptimizeWorldScreen}. */
     public static final class Progress extends GuiScreen {
         private final GuiScreen worldList;
         private final String title;
@@ -172,6 +186,7 @@ public final class OptimizeWorldScreens {
             this.optimizer.cancel();
         }
 
+        /** 1.16.5's {@code DIMENSION_COLORS}. */
         static int color(int dimension) {
             switch (dimension) {
                 case 0: return 0xFF336622;

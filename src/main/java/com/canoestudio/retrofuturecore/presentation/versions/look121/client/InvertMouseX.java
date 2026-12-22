@@ -9,6 +9,13 @@ import net.minecraftforge.fml.common.gameevent.TickEvent;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
+/**
+ * 1.21.9's Invert Mouse X ({@code MouseHandler.turnPlayer} turns by -dx when it is on).
+ *
+ * <p>1.12.2 turns the player by its {@code MouseHelper}'s delta each frame; the game's helper is wrapped once by one
+ * that reads the helper it replaced (vanilla's, or another mod's) and negates the horizontal delta while the option
+ * is on. No patch.
+ */
 @SideOnly(Side.CLIENT)
 public final class InvertMouseX {
 
@@ -20,6 +27,7 @@ public final class InvertMouseX {
         }
     }
 
+    /** The game's mouse helper, with the horizontal delta negated while Invert Mouse X is on. */
     public static final class Helper extends MouseHelper {
         private final MouseHelper wrapped;
 

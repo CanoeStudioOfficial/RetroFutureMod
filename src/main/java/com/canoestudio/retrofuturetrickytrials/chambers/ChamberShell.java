@@ -22,10 +22,25 @@ import net.minecraftforge.fml.common.registry.ForgeRegistries;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * 1.21's {@code terrain_adaptation: encapsulate} for a terrain that cannot add it to its own density (1.12.2's, and
+ * Caves &amp; Cliffs' 1.18 generator, whose Beardifier has no encapsulate). 1.21.11's {@code Beardifier.compute}
+ * gives every rigid chamber piece {@code getBuryContribution(dx / 2, dy / 2, dz / 2) * 0.8}, the distances outside
+ * its box, and every junction {@code getBeardContribution * 0.4}; the terrain adds that to its density, so where a
+ * chamber reaches the sea or a cave it is wrapped in rock rather than left open. Here the sum is added, exactly, to a
+ * density read off the blocks already there, {@link #ROCK} for rock and minus it for open space (air or liquid), as
+ * Wild Update Backport's ancient city beard does: open space within about five blocks of a piece becomes rock, and a
+ * junction's slope carves a little rock away above its ground.
+ *
+ * <p>Without it, a chamber whose top rises above the sea bed (1.21's layouts reach 70 blocks above the start, which
+ * 1.12.2's shallower world puts at the sea bed or above) stands bare in the water.
+ */
 public final class ChamberShell {
 
+    /** {@code squeeze(1)}: 1/2 - 1/24, solid rock's final density. */
     static final double ROCK = 0.5 - 1.0 / 24.0;
 
+    /** 1.21.11's BEARD_KERNEL: exp(-lengthSquared(x, y + 0.5, z) / 16), x, y and z -12..11, as floats. */
     private static final float[] KERNEL = new float[24 * 24 * 24];
 
     static {
@@ -44,12 +59,14 @@ public final class ChamberShell {
     private ChamberShell() {
     }
 
+    /** Where a shell reads and writes blocks: the world, or a chunk's primer. */
     interface Blocks2 {
         IBlockState get(int x, int y, int z);
 
         void set(int x, int y, int z, IBlockState state);
     }
 
+    /** @return true where the chunk generator is Caves &amp; Cliffs' 1.18 terrain, which has no 1.12 primer */
     static boolean modern(World world) {
         if (!(world instanceof WorldServer)) {
             return false;
@@ -60,6 +77,7 @@ public final class ChamberShell {
 
     private static Boolean terrainEncapsulates;
 
+    /** @return true where the 1.18 terrain's Beardifier encapsulates itself (an ENCAPSULATE effect), so nothing is left to do */
     static synchronized boolean terrainEncapsulates(World world) {
         if (!modern(world)) {
             return false;
@@ -67,7 +85,8 @@ public final class ChamberShell {
         if (terrainEncapsulates == null) {
             boolean found;
             try {
-                Class.forName("com.canoestudio.retrofuturelushcave.terrain.Beardifier", false, ChamberShell.class.getClassLoader())
+                // In terrain.core: looked for in terrain until 1.3.1, so the shell was built a second time, by hand.
+                Class.forName("com.canoestudio.retrofuturelushcave.terrain.core.Beardifier", false, ChamberShell.class.getClassLoader())
                         .getField("ENCAPSULATE");
                 found = true;
             } catch (ReflectiveOperationException | LinkageError e) {
@@ -78,6 +97,10 @@ public final class ChamberShell {
         return terrainEncapsulates;
     }
 
+    /**
+     * 1.21.11's Beardifier sum at a block over chambers' pieces, every rigid one {@code encapsulate}, the junctions those
+     * of its chunk's Beardifier (sources inside the chunk grown by 12, exclusive).
+     */
     public static double density(List<? extends StructureComponent> components, int x, int y, int z) {
         List<int[]> rigids = new ArrayList<int[]>();
         List<int[]> junctions = new ArrayList<int[]>();
@@ -85,6 +108,11 @@ public final class ChamberShell {
         return compute(rigids, junctions, x, y, z);
     }
 
+    /**
+     * Wraps a chunk as 1.12.2's generator makes it (Forge's {@code ReplaceBiomeBlocks}, before the surface, the carvers
+     * and decoration), the nearest 1.12 has to 1.21 adding it to the noise: the biome's surface then covers it as 1.21's
+     * surface rules cover its rock.
+     */
     public static final class PrimerShell {
         @SubscribeEvent
         public void replaceBiomeBlocks(ChunkGeneratorEvent.ReplaceBiomeBlocks event) {
@@ -119,18 +147,38 @@ public final class ChamberShell {
         }
     }
 
+    /**
+     * Wraps one populate area (x and z of {@code area}) in the world, for a terrain that neither encapsulates nor lets
+     * this into its primer. Before the pieces are placed.
+     */
     static void wrap(World world, List<StructureComponent> components, StructureBoundingBox area) {
         wrap(world, components, area, false);
     }
 
+    /**
+     * @return true where the chambers get their shell in the world, under the ground only: a world that goes below y 0
+     *         on a 1.12 terrain (Caves &amp; Cliffs' extended height on Default, Biomes O' Plenty, RTG, OTG and the
+     *         like), whose primer cannot reach under y 0, so {@link PrimerShell} leaves it
+     */
     static boolean wrapsUnderGround(World world) {
         return !modern(world) && WorldHeights.minY(world) < 0;
     }
 
+    /**
+     * Wraps one populate area in the world, before the pieces are placed.
+     *
+     * @param underGround as {@link #wrap(List, StructureBoundingBox, int, int, boolean, boolean, Blocks2)}'s: caves and
+     *        aquifers round a buried chamber are closed, the sea and the air over the ground never are
+     */
     static void wrap(World world, List<StructureComponent> components, StructureBoundingBox area, boolean underGround) {
         wrap(world, components, area, underGround, false);
     }
 
+    /**
+     * Closes again, in the world, the shell a carver cut open to the sky (a ravine or a cave mouth in a 0-255 1.12
+     * terrain, whose shell went into the primer before its carvers ran): seed 1013's ravine at 814,1214 left a chamber's
+     * roof bare on its floor. Before the pieces are placed.
+     */
     static void reclose(World world, List<StructureComponent> components, StructureBoundingBox area) {
         if (TerrainHeights.forWorld(world) != null) {
             wrap(world, components, area, true, true);
@@ -177,6 +225,7 @@ public final class ChamberShell {
     private static Block deepslate;
     private static boolean deepslateLooked;
 
+    /** 1.21's rock at a height: deepslate below y 0 in a world that goes that deep (where there is any), else stone. */
     private static IBlockState rock(boolean extended, int y) {
         if (extended && y < 0) {
             if (!deepslateLooked) {
@@ -191,11 +240,24 @@ public final class ChamberShell {
         return Blocks.STONE.getDefaultState();
     }
 
+    /**
+     * @param underGround fill only open space under a column's highest solid block (caves, overhangs), never the sea
+     *        or the air over the ground: in a world that starts at y 0 the layout is buried so its shell is under the
+     *        ground ({@link TrialChambersStructure#bury}), and where the terrain differs from that prediction the
+     *        rock would otherwise stand in the sea as a grassy island, as 1.21's never does
+     */
     static void wrap(List<StructureComponent> components, StructureBoundingBox area, int minY, int maxY, boolean extended, boolean underGround,
             Blocks2 blocks) {
         wrap(components, area, minY, maxY, extended, underGround, null, false, blocks);
     }
 
+    /**
+     * @param bare where not null (the world, after the carvers), a column the shell reaches over its ground that a
+     *        carver cut under the bare terrain's ground, dry, is filled up to the bare terrain's ground, as the primer
+     *        or the noise had it: {@link TrialChambersStructure#bury} keeps the shell under the bare ground, and a
+     *        ravine through it otherwise left the chambers' roof open to the sky. Asked only for such a column
+     * @param carvedOnly only the open space over such a column's ground (the rest was wrapped in the primer)
+     */
     static void wrap(List<StructureComponent> components, StructureBoundingBox area, int minY, int maxY, boolean extended, boolean underGround,
             TerrainHeights bare, boolean carvedOnly, Blocks2 blocks) {
         List<int[]> rigids = new ArrayList<int[]>();
@@ -267,14 +329,26 @@ public final class ChamberShell {
         }
     }
 
+    /** Told, for each column a layout reaches, how high it reaches there. */
     public interface ColumnTops {
+        /**
+         * @param pieceTop the highest block of a piece over the column, or {@link Integer#MIN_VALUE}
+         * @param shellTop the highest block the shell would make rock if open space reached it (a piece's own blocks
+         *        included), or {@link Integer#MIN_VALUE}
+         */
         void column(int x, int z, int pieceTop, int shellTop);
     }
 
+    /** Lets {@link #columns} skip a column whose reach cannot matter. */
     public interface ColumnFilter {
+        /** @param bound the highest any piece or shell of the layout could reach over the column */
         boolean skip(int x, int z, int bound);
     }
 
+    /**
+     * Every column within the shell's reach of a layout, where it is now: the highest piece block and the highest
+     * block {@link #wrap} would make rock in open space (the sum over {@link #ROCK}).
+     */
     public static void columns(List<? extends StructureComponent> components, ColumnFilter filter, ColumnTops out) {
         List<int[]> rigids = new ArrayList<int[]>();
         List<int[]> junctions = new ArrayList<int[]>();
@@ -343,6 +417,10 @@ public final class ChamberShell {
         return m == Material.AIR || m.isLiquid();
     }
 
+    /**
+     * Open space, or what stands on the ground rather than being it (trees, plants, snow): in a primer there is only
+     * rock, water and air, so this is {@link #open} there; in the world a tree's crown is not the ground under it.
+     */
     private static boolean notGround(IBlockState s) {
         if (open(s)) {
             return true;
@@ -352,6 +430,11 @@ public final class ChamberShell {
                 || m == Material.CACTUS || m == Material.GOURD || m == Material.WEB || m == Material.CORAL || m == Material.ICE;
     }
 
+    /**
+     * The rigid pieces and junctions of the lists that can add to {@link #compute} anywhere in column (x, z), in their
+     * order: for the rest it adds exactly 0 there (a piece 12 or more blocks away on an axis is 6 or more in bury's
+     * halved distance; a junction outside its 24-block kernel, or outside the column's chunk grown by 12).
+     */
     static void column(List<int[]> rigids, List<int[]> junctions, int x, int z, List<int[]> colRigids, List<int[]> colJunctions) {
         colRigids.clear();
         colJunctions.clear();
@@ -370,10 +453,12 @@ public final class ChamberShell {
         }
     }
 
+    /** For the self-test: {@link #collect} over a whole layout. */
     static void sources(List<? extends StructureComponent> components, List<int[]> rigids, List<int[]> junctions) {
         collect(components, null, rigids, junctions);
     }
 
+    /** 1.21.11's {@code Beardifier.compute} at a block: every rigid piece ENCAPSULATE, then the junctions. */
     static double compute(List<int[]> rigids, List<int[]> junctions, int x, int y, int z) {
         double d = 0.0D;
         for (int[] r : rigids) {
@@ -393,11 +478,13 @@ public final class ChamberShell {
         return d;
     }
 
+    /** 1.21.11's {@code getBuryContribution}: {@code clampedMap(length, 0, 6, 1, 0)}. */
     static double bury(double x, double y, double z) {
         double len = Math.sqrt(x * x + y * y + z * z);
         return len >= 6.0D ? 0.0D : 1.0D - len / 6.0D;
     }
 
+    /** 1.21.11's {@code getBeardContribution}. */
     static double beard(int x, int y, int z, int yToGround) {
         int i = x + 12;
         int j = y + 12;
@@ -411,6 +498,7 @@ public final class ChamberShell {
         return f * (double) KERNEL[k * 24 * 24 + i * 24 + j];
     }
 
+    /** {@code Mth.fastInvSqrt}. */
     private static double fastInvSqrt(double v) {
         double half = 0.5D * v;
         long i = Double.doubleToRawLongBits(v);

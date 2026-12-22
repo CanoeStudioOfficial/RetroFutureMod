@@ -28,6 +28,17 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
+/**
+ * 1.21.11's {@code TransportItemsBetweenContainers} with the copper golem's settings ({@code CopperGolemAi}): an
+ * empty-handed golem walks to the nearest copper chest that has anything in it and takes up to 16 of the first stack;
+ * holding something, it walks to the nearest chest or trapped chest that is empty or already holds that item and puts
+ * it in. It searches 32 blocks across and 8 up and down (1 while riding), stands 60 ticks (3 s) at each chest with its
+ * lid open, plays its sound on the 9th, remembers up to 10 chests it tried for 6000 ticks (50 it could not reach), and
+ * when nothing fits it rests 140 ticks. It waits its turn behind another golem or a player at a chest.
+ *
+ * <p>Like a 1.21 brain behavior it is run every tick ({@link EntityCopperGolem#updateAITasks}), not through 1.12.2's
+ * task list, which only looks at starting a task every third tick. Its memories live on the golem.
+ */
 public final class CopperGolemTransport {
 
     public static final int TARGET_INTERACTION_TIME = 60;
@@ -55,6 +66,7 @@ public final class CopperGolemTransport {
         PLACE_NO_ITEM
     }
 
+    /** A chest the golem is going to: its position, container (both halves of a double chest) and block. */
     static final class Target {
         final BlockPos pos;
         final IInventory container;
@@ -94,6 +106,7 @@ public final class CopperGolemTransport {
     @Nullable
     private Interaction interactionState;
     private int ticksSinceReachingTarget;
+    /** The position the navigator was last sent to, so a path is not recomputed every tick. */
     @Nullable
     private BlockPos walkingTo;
     private int repathCooldown;
@@ -123,6 +136,7 @@ public final class CopperGolemTransport {
     // The behavior's life: start, tick, stop (1.21's Behavior).
     // ------------------------------------------------------------------------------------------
 
+    /** One tick of the brain: start if the memories allow it, else tick or stop. */
     void update(WorldServer world) {
         if (!this.running) {
             if (canStart()) {
@@ -238,6 +252,7 @@ public final class CopperGolemTransport {
         walkTowardsTarget();
     }
 
+    /** 1.21's walk and look target memories, followed by its move-to-target sink. */
     private void walkTowardsTarget() {
         if (this.target == null) {
             return;
@@ -265,6 +280,7 @@ public final class CopperGolemTransport {
         this.state = State.INTERACTING;
     }
 
+    /** 1.21's {@code onStartTravelling}, with the copper golem's callback: its chest closes and it goes idle. */
     private void onStartTravelling() {
         this.golem.clearOpenedChestPos();
         this.golem.setGolemState(EntityCopperGolem.STATE_IDLE);
@@ -273,6 +289,7 @@ public final class CopperGolemTransport {
         this.ticksSinceReachingTarget = 0;
     }
 
+    /** Looking at the chest, standing still, and the copper golem's interaction (lid, state, sound). */
     private void onTargetInteraction(Target t) {
         BlockPos p = t.pos;
         this.golem.getLookHelper().setLookPosition(p.getX() + 0.5D, p.getY() + 0.5D, p.getZ() + 0.5D,
@@ -327,12 +344,14 @@ public final class CopperGolemTransport {
     // Finding a chest
     // ------------------------------------------------------------------------------------------
 
+    /** For the self-test: where {@link #getTransportTarget} would go now. */
     @Nullable
     public BlockPos findTarget(WorldServer world) {
         Target t = getTransportTarget(world);
         return t == null ? null : t.pos;
     }
 
+    /** The nearest wanted chest within the search box, in loaded chunks only, not yet tried and not locked. */
     @Nullable
     Target getTransportTarget(WorldServer world) {
         int h = getHorizontalSearchDistance();
@@ -432,6 +451,7 @@ public final class CopperGolemTransport {
         return t.blockEntity == world.getTileEntity(t.pos) && !t.blockEntity.isInvalid();
     }
 
+    /** The chest and, for a double chest, its other half. */
     static List<Target> getConnectedTargets(Target t, World world) {
         List<Target> out = new ArrayList<Target>(2);
         out.add(t);
@@ -445,6 +465,7 @@ public final class CopperGolemTransport {
         return out;
     }
 
+    /** @return the other half of a double chest (a chest of the same type beside it), or null */
     @Nullable
     static BlockPos otherHalf(World world, BlockPos pos) {
         Block block = world.getBlockState(pos).getBlock();
@@ -505,6 +526,7 @@ public final class CopperGolemTransport {
         }
     }
 
+    /** Empty-handed: a copper chest; holding something: a (trapped) chest, 1.21's two blocks, not modded chests. */
     private boolean isWantedBlock(IBlockState state) {
         Block b = state.getBlock();
         return isPickingUpItems() ? BlockCopperChest.isCopperChest(b) : b == Blocks.CHEST || b == Blocks.TRAPPED_CHEST;
@@ -514,6 +536,7 @@ public final class CopperGolemTransport {
         return hasFinishedPath() ? 1.0D : 0.5D;
     }
 
+    /** The chest's collision box, grown by {@code range} sideways and 0.5 up and down, meets the golem's box at {@code at}. */
     private boolean isWithinTargetDistance(double range, Target t, World world, Vec3d at) {
         AxisAlignedBB own = this.golem.getEntityBoundingBox();
         double w = own.maxX - own.minX;
@@ -528,6 +551,7 @@ public final class CopperGolemTransport {
         return within && canSeeAnyTargetSide(t, world, from);
     }
 
+    /** A clear line from the golem to the middle of any of the chest's six faces that ends on the chest. */
     private static boolean canSeeAnyTargetSide(Target t, World world, Vec3d from) {
         Vec3d center = new Vec3d(t.pos.getX() + 0.5D, t.pos.getY() + 0.5D, t.pos.getZ() + 0.5D);
         for (EnumFacing f : EnumFacing.values()) {
@@ -540,6 +564,7 @@ public final class CopperGolemTransport {
         return false;
     }
 
+    /** Someone (a player or another golem) has this chest or its other half open: 1.21's copper golem queues. */
     static boolean isAnotherMobInteractingWithTarget(Target t, World world) {
         for (Target c : getConnectedTargets(t, world)) {
             if (c.blockEntity.numPlayersUsing > 0) {
@@ -557,6 +582,7 @@ public final class CopperGolemTransport {
         return container.isEmpty() || hasItemMatchingHandItem(container);
     }
 
+    /** 1.21's {@code ItemStack.isSameItem}: the same item, whatever its damage, enchantments, name or contents. */
     public static boolean isSameItem(ItemStack a, ItemStack b) {
         if (a.isEmpty() || b.isEmpty() || a.getItem() != b.getItem()) {
             return false;
@@ -593,6 +619,7 @@ public final class CopperGolemTransport {
         }
     }
 
+    /** Up to 16 of the first stack, from the first slot that has one. */
     public static ItemStack pickupItemFromContainer(IInventory container) {
         for (int i = 0; i < container.getSizeInventory(); i++) {
             ItemStack s = container.getStackInSlot(i);
@@ -603,6 +630,12 @@ public final class CopperGolemTransport {
         return ItemStack.EMPTY;
     }
 
+    /**
+     * 1.21's {@code addItemsToContainer}: slot by slot, the whole held stack into the first empty slot, or as much as
+     * fits onto a matching stack (same item and data) before it.
+     *
+     * @return what is still held
+     */
     public static ItemStack addItemsToContainer(ItemStack hand, IInventory container) {
         for (int i = 0; i < container.getSizeInventory(); i++) {
             ItemStack s = container.getStackInSlot(i);
@@ -654,6 +687,7 @@ public final class CopperGolemTransport {
         this.golem.motionZ = 0.0D;
     }
 
+    /** @return the chest's container as the golem sees it (both halves of a double chest) */
     static IInventory containerAt(World world, BlockPos pos) {
         IBlockState s = world.getBlockState(pos);
         if (s.getBlock() instanceof BlockChest) {

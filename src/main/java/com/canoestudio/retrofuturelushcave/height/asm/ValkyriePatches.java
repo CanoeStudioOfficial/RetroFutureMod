@@ -10,6 +10,16 @@ import org.objectweb.asm.tree.VarInsnNode;
 
 import static com.canoestudio.retrofuturelushcave.height.asm.Asm.*;
 
+/**
+ * Valkyrie 0.3 (Red Studio; a 1.12.2 client optimization mod): without OptiFine it {@code @Overwrite}s the
+ * {@code ViewFrustum} methods that place and find render chunks and {@code RenderGlobal.getRenderChunkOffset}, with
+ * y counted from 0 and the walk bounded by 0-256. Mixin applies them after this coremod's transformer, so they replace
+ * {@link ClientPatches.ViewFrustumPatch}'s and {@link ClientPatches.RenderGlobalPatch}'s sites: the frustum ran from
+ * y 0 to 383, nothing below 0 was drawn, and a camera above y 320 crashed {@code renderEntities}. The mixin classes are
+ * patched as Mixin reads them through the transformer chain (as {@link AlfheimPatches}), with the same changes as
+ * vanilla's methods get. Patterns are Valkyrie 0.3-Dev-5's; a miss turns extended height off, with Valkyrie named
+ * ({@code HeightContent}). Valkyrie's other mixins do not touch height.
+ */
 final class ValkyriePatches {
 
     static final String LABEL_FRUSTUM = "ValkyrieViewFrustumMixin";
@@ -19,6 +29,7 @@ final class ValkyriePatches {
     private ValkyriePatches() {
     }
 
+    /** {@code dev.redstudio.valkyrie.mixin.ViewFrustumMixin}: its four overwrites count render chunks from minY. */
     static final class ViewFrustumMixinPatch extends ClassPatch {
         ViewFrustumMixinPatch() {
             super("dev.redstudio.valkyrie.mixin.ViewFrustumMixin", LABEL_FRUSTUM);
@@ -82,6 +93,11 @@ final class ValkyriePatches {
         }
     }
 
+    /**
+     * {@code dev.redstudio.valkyrie.mixin.RenderGlobalMixin}: its {@code getRenderChunkOffset} overwrite keeps the walk
+     * inside 0-256; it becomes the world's height, as vanilla's does. The world is {@code RenderGlobal}'s own field
+     * (the mixin has no shadow of it; the method runs as {@code RenderGlobal}'s once merged).
+     */
     static final class RenderGlobalMixinPatch extends ClassPatch {
         RenderGlobalMixinPatch() {
             super("dev.redstudio.valkyrie.mixin.RenderGlobalMixin", LABEL_GLOBAL);

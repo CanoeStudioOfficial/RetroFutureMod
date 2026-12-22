@@ -10,6 +10,10 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 import javax.annotation.Nullable;
 import java.util.List;
 
+/**
+ * A scrolling list of option rows as vanilla's {@code GuiOptionsRowList} (400 wide, rows of two 150-wide buttons),
+ * over rows given: Core's Video Settings with OptiFine, and its options screens when their buttons do not fit.
+ */
 @SideOnly(Side.CLIENT)
 public final class OptionRowList extends GuiListExtended {
 
@@ -50,6 +54,10 @@ public final class OptionRowList extends GuiListExtended {
         bindAmountScrolled();
     }
 
+    /**
+     * A row of two buttons that, besides what vanilla's row does (1.12.2's option buttons), runs Core's
+     * {@link OptionWidgets.Action} buttons, which a list never passes to its screen's {@code actionPerformed}.
+     */
     public static final class ButtonRow extends GuiOptionsRowList.Row {
         private final GuiButton[] buttons;
 

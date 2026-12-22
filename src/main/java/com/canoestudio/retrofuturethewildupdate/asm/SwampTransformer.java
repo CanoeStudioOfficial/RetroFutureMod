@@ -10,13 +10,22 @@ import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
 import org.objectweb.asm.tree.VarInsnNode;
 
+/**
+ * Patch P9 ({@code docs/PATCHES.md}), stream Sw: in {@code GenLayerShore.getInts}, the swamp is one of the biomes
+ * that get no beach where they meet the ocean ({@code k != Biome.getIdForBiome(Biomes.SWAMPLAND)}). The biome id
+ * {@code k} read for that one comparison passes through {@code SwampHooks.shoreBiome}, which answers the swamp's id
+ * for the mangrove swamp, so it gets no beach either. One static call between a value and its use: no jump, no new
+ * local, no new frame. A target of another shape is left alone (logged).
+ */
 public final class SwampTransformer implements IClassTransformer {
 
     private static final String HOOKS = "com/canoestudio/retrofuturethewildupdate/swamp/SwampHooks";
     static final String SHORE = "net.minecraft.world.gen.layer.GenLayerShore";
 
+    /** The target, for {@code PatchCheck}. */
     public static final String[] TARGETS = {SHORE};
 
+    /** Set once the class has been patched; the self-test reads it. */
     public static volatile boolean appliedP9;
 
     @Override
@@ -27,6 +36,7 @@ public final class SwampTransformer implements IClassTransformer {
         return shore(basicClass);
     }
 
+    /** Public for the self-test, which runs it on the MCP and SRG forms of the class. @return null if not patched */
     public static byte[] patch(byte[] bytes) {
         byte[] out = shore(bytes);
         return out == bytes ? null : out;

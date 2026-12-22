@@ -11,6 +11,16 @@ import net.minecraft.entity.Entity;
 import java.util.HashMap;
 import java.util.Map;
 
+/**
+ * 1.20's {@code SnifferModel}: the same parts, cubes, texture offsets (192 x 192) and pivots, with 1.20's
+ * keyframe animations (walk or search walk by the limb swing, then digging, long sniff, standing up, happy and
+ * scenting by their clocks) and, for a snifflet, the baby head and 1.20's half size 24 pixels down
+ * ({@code AgeableHierarchicalModel(0.5, 24)}).
+ *
+ * <p>Built with {@code snifflet}, 26.1's snifflet instead: 26.3's {@code SniffletModel} parts (128 x 128, for
+ * {@code snifflet.png}) drawn at full size with the adult's animations, as 26.3's {@code SnifferRenderer} draws it
+ * (a {@code SnifferModel} of the {@code sniffer_baby} layer, so without {@code BABY_TRANSFORM}).
+ */
 public class ModelSniffer extends ModelBase {
 
     private static final float WALK_ANIMATION_SPEED_MAX = 9.0F;
@@ -21,6 +31,7 @@ public class ModelSniffer extends ModelBase {
     private final AnimatedPart root;
     private final AnimatedPart head;
     private final Map<String, AnimatedPart> parts = new HashMap<String, AnimatedPart>();
+    /** 26.1's snifflet model: no baby scale or baby head. */
     private final boolean snifflet;
 
     public ModelSniffer() {
@@ -86,6 +97,7 @@ public class ModelSniffer extends ModelBase {
         return p;
     }
 
+    /** 1.20's {@code texOffs(u, v).addBox(x, y, z, w, h, d, new CubeDeformation(grow))}. */
     private static void box(AnimatedPart part, int u, int v, float x, float y, float z, int w, int h, int d, float grow) {
         part.cubeList.add(new ModelBox(part, u, v, x, y, z, w, h, d, grow));
     }

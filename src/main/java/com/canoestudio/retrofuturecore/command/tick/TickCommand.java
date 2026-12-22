@@ -16,6 +16,11 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 
+/**
+ * 1.20.3's {@code /tick}, as 26.3 has it (permission level 3): {@code query}, {@code rate <rate>}, {@code freeze},
+ * {@code unfreeze}, {@code step [<time>]}, {@code step stop}, {@code sprint <time>} and {@code sprint stop}. Each
+ * message is 26.3's, and each change goes to operators as 26.3's {@code sendSuccess(.., true)} does.
+ */
 public final class TickCommand extends CommandBase {
 
     private static final float MAX_TICKRATE = 10000.0F;
@@ -108,6 +113,7 @@ public final class TickCommand extends CommandBase {
         return String.format(Locale.ROOT, "%.1f", (float) nanos / (float) TickRateManager.NANOS_PER_MILLI);
     }
 
+    /** 26.3's {@code getAverageTickTimeNanos}: the mean of the last 100 ticks. */
     static long averageTickTimeNanos(MinecraftServer server) {
         long sum = 0L;
         for (long t : server.tickTimeArray) {

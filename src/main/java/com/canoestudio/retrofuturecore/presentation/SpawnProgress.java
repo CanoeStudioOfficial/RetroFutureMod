@@ -23,32 +23,77 @@ import java.lang.reflect.Method;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
+/**
+ * Which overworld chunks the server has loaded, generated and populated while it prepares the spawn area at
+ * startup: what the world-loading grid draws ({@link LoadingStatus} has the mapping from 1.12.2's steps to
+ * 1.14's statuses).
+ *
+ * <p>It records from the moment the server is about to start until it has started, on the integrated and
+ * the dedicated server alike, and then keeps a final {@link Snapshot}, which the grid shows until the loading screen
+ * closes, and lets the chunks go. The server thread writes; the client's loading screen reads from its own thread,
+ * which is why everything here is either a concurrent map or a volatile field.
+ *
+ * <p>The grid shows from the moment the overworld exists (black, 0%), as 1.14 on show it while the server creates
+ * its levels, and centers on the spawn chunk once the spawn is set. The area prepared is 1.12.2's 25 by 25 chunks
+ * around the spawn chunk, or what a backport makes of it: Trails &amp; Tales Backport prepares 1.20.5's 5 by 5 (its
+ * {@code spawnChunkRadius}), Tricky Trials Backport none (1.21.9 removed spawn chunks). The percentage is the share
+ * of that area loaded, as 1.12.2's own "Preparing spawn area" log line counts.
+ *
+ * <p>With nothing prepared (1.21.9's rule, Tricky Trials' default), 1.21.9's {@code LevelLoadingScreen} tracks the
+ * chunks loading around the joining player instead ({@code PrepareSpawnTask}: the 7 by 7 around the player's spawn
+ * chunk, the screen's focus moved there). On an integrated server this then keeps recording after the server has
+ * started, in every dimension: the grid moves to the first player's chunk as the player joins the world, and the
+ * percentage is {@code LevelLoadProgressTracker}'s, 10 for the server's start and one for each of the 49 chunks full. Only
+ * the chunks that 7 by 7 needs are drawn ({@link #PLAYER_VIEW_RADIUS}), so it fills as a square, as 1.21.9's. The
+ * client's join screen ({@code JoinLoadingScreen}) ends it with {@link #release()}; 40 seconds after the player
+ * joined, or if no one joins within two minutes, the server ends it itself.
+ */
 public final class SpawnProgress {
 
+    /** 1.12.2's spawn square: 12 chunks each side of the spawn chunk (192 blocks). */
     public static final int SPAWN_RADIUS = 12;
+    /** 1.14.1's grid: 43 by 43 chunks, 21 each side of the spawn chunk. */
     public static final int GRID_RADIUS = 21;
+    /** 1.21.9's {@code PrepareSpawnTask.PREPARE_CHUNK_RADIUS}: the 7 by 7 chunks around the player's spawn chunk. */
     public static final int PLAYER_RADIUS = 3;
+    /**
+     * How far the grid shows chunks around the joining player: the 7 by 7, and the chunks 1.12.2 needs for it to be full
+     * ({@link LoadingStatus#FULL}: every neighbor populated, which needs theirs generated). 1.21.9 likewise shows only
+     * the chunks its {@code PLAYER_SPAWN} ticket generates, a square; 1.12.2's view-distance loading, nearest first,
+     * would otherwise draw a disc.
+     */
     public static final int PLAYER_VIEW_RADIUS = PLAYER_RADIUS + 2;
+    /** 1.21.9's {@code LevelLoadProgressTracker.PREPARE_SERVER_WEIGHT}; the player's chunks weigh one each (49). */
     static final int SERVER_WEIGHT = 10;
+    /** How long the player stage records at most: before anyone joins, and after the first player joined. */
     private static final long JOIN_WAIT_MS = 120000L;
-    private static final long JOINED_WAIT_MS = 40000L;
+    /** As long as the join screen may stay up (it waits while chunks keep loading: minutes in a large pack's first world). */
+    private static final long JOINED_WAIT_MS = JoinShield.MAX_MS;
 
+    /** The classes that resize {@code initialWorldChunkLoad}'s area (their {@code prepareBlocks()}), first found wins. */
     private static final String[][] AREA_OWNERS = {
             {"retrofuturetrailsandtales", "com.canoestudio.retrofuturetrailsandtales.mechanics.SpawnChunks"},
             {"retrofuturetrickytrials", "com.canoestudio.retrofuturetrickytrials.tweaks.SpawnChunks"},
     };
 
+    /** By dimension, then chunk. */
     private static final ConcurrentHashMap<Integer, Map<Long, Chunk>> CHUNKS = new ConcurrentHashMap<Integer, Map<Long, Chunk>>();
     private static volatile boolean active;
+    /** True after the server has started with nothing prepared, while the first player joins (1.21.9). */
     private static volatile boolean playerStage;
+    /** True once the first player has joined in the player stage: {@link #center} is then the player's chunk. */
     private static volatile boolean playerJoined;
+    /** The dimension the grid shows: the overworld, or the joining player's. */
     private static volatile int dimension;
     private static volatile long stageEnds;
+    /** For the self-tests: the prepared radius in place of the installed backports' answer (below 0 for none). */
     @Nullable
     public static volatile Integer testRadius;
+    /** True once the overworld has been made (its capabilities attached), before its spawn is set. */
     private static volatile boolean worldMade;
     @Nullable
     private static volatile ChunkPos center;
+    /** The prepared square's radius in chunks around the spawn chunk; below 0, nothing is prepared. */
     private static volatile int prepared = SPAWN_RADIUS;
     @Nullable
     private static volatile Snapshot last;
@@ -56,6 +101,7 @@ public final class SpawnProgress {
     private SpawnProgress() {
     }
 
+    /** The server is about to start: forget the last world's chunks and record this one's. */
     public static void start() {
         CHUNKS.clear();
         center = null;
@@ -68,6 +114,10 @@ public final class SpawnProgress {
         active = true;
     }
 
+    /**
+     * The server has started: keep the final picture and let the chunks go; or, when nothing was prepared and a player
+     * of this game will join (an integrated server), go on recording the chunks loading around that player (1.21.9).
+     */
     public static void finish(boolean playerJoins) {
         if (active && playerJoins && prepared < 0) {
             stageEnds = System.currentTimeMillis() + JOIN_WAIT_MS;
@@ -77,12 +127,14 @@ public final class SpawnProgress {
         end();
     }
 
+    /** The join screen has closed (or the server stops): the player stage is over. */
     public static void release() {
         if (playerStage) {
             end();
         }
     }
 
+    /** The server has stopped: nothing more to record. */
     public static void stop() {
         if (active) {
             end();
@@ -98,14 +150,32 @@ public final class SpawnProgress {
         CHUNKS.clear();
     }
 
+    /** @return true after the server has started with nothing prepared, until the first player's join screen closes */
     public static boolean isPlayerStage() {
         return active && playerStage;
     }
 
+    /**
+     * @return how many chunks the server holds loaded in the grid's dimension while recording, or -1: the join screen
+     * reads a change as the server still loading
+     */
+    public static int chunksLoaded() {
+        if (!active) {
+            return -1;
+        }
+        Map<Long, Chunk> chunks = CHUNKS.get(dimension);
+        return chunks == null ? 0 : chunks.size();
+    }
+
+    /** @return true once the first player has joined in the player stage (the grid is then around the player) */
     public static boolean playerJoined() {
         return active && playerStage && playerJoined;
     }
 
+    /**
+     * @return true when every chunk of the joining player's 7 by 7 is full, as 1.21.9's {@code PrepareSpawnTask} waits
+     * for before it places the player; also when there is no player stage (any more)
+     */
     public static boolean playerAreaLoaded() {
         if (!isPlayerStage()) {
             return true;
@@ -113,20 +183,33 @@ public final class SpawnProgress {
         return playerJoined && fullAround(PLAYER_RADIUS) == (PLAYER_RADIUS * 2 + 1) * (PLAYER_RADIUS * 2 + 1);
     }
 
+    /**
+     * A singleplayer world starts loading (the client, before its server thread runs): the last world's picture is
+     * no longer what the grid shows.
+     */
     public static void loadBegins() {
         if (!active) {
             last = null;
         }
     }
 
+    /** @return true while the server is preparing its spawn area and this is recording */
     public static boolean isActive() {
         return active;
     }
 
+    /**
+     * @return true while the grid has something to show: from the moment the overworld exists while recording, and
+     * the final picture once the server has started
+     */
     public static boolean showsGrid() {
         return active ? worldMade || center != null : last != null;
     }
 
+    /**
+     * @return the spawn chunk, once the overworld has loaded and set its spawn, or the joining player's chunk in the
+     * player stage; null before
+     */
     @Nullable
     public static ChunkPos center() {
         if (!active) {
@@ -136,6 +219,7 @@ public final class SpawnProgress {
         return center;
     }
 
+    /** @return the prepared square's radius in chunks around the spawn chunk (12 in 1.12.2); below 0 when none */
     public static int preparedRadius() {
         if (!active) {
             Snapshot s = last;
@@ -144,11 +228,13 @@ public final class SpawnProgress {
         return prepared;
     }
 
+    /** @return the picture taken when the last server finished starting, or null */
     @Nullable
     public static Snapshot last() {
         return last;
     }
 
+    /** @return the status of the chunk {@code dx, dz} chunks from the spawn chunk, or null if none recorded */
     @Nullable
     public static LoadingStatus status(int dx, int dz) {
         if (!active) {
@@ -165,6 +251,10 @@ public final class SpawnProgress {
         return statusAt(c.x + dx, c.z + dz);
     }
 
+    /**
+     * @return the percentage of the prepared square loaded so far, 0 to 100; with nothing prepared, 1.21.9's: 0 while
+     * the server starts, then 10 of 59 for the start and one for each of the joining player's 49 chunks
+     */
     public static int percent() {
         if (!active) {
             Snapshot s = last;
@@ -188,6 +278,7 @@ public final class SpawnProgress {
         return Math.min(100, loadedAround(r) * 100 / (side * side));
     }
 
+    /** @return how many chunks of the square of radius r around the grid's center have loaded */
     private static int loadedAround(int r) {
         ChunkPos c = center;
         if (c == null) {
@@ -205,6 +296,7 @@ public final class SpawnProgress {
         return loaded;
     }
 
+    /** @return how many chunks of the square of radius r around the grid's center are full */
     private static int fullAround(int r) {
         ChunkPos c = center;
         if (c == null) {
@@ -233,6 +325,7 @@ public final class SpawnProgress {
         return chunks;
     }
 
+    /** @return every cell of a {@code (2 * radius + 1)} square around the spawn chunk, and the percentage */
     public static Snapshot snapshot(int radius) {
         int side = radius * 2 + 1;
         LoadingStatus[] cells = new LoadingStatus[side * side];
@@ -273,6 +366,11 @@ public final class SpawnProgress {
         return allPopulated ? LoadingStatus.FULL : allGenerated ? LoadingStatus.LIGHT : LoadingStatus.FEATURES;
     }
 
+    /**
+     * The radius {@code initialWorldChunkLoad} prepares: 1.12.2's 12, or what the backport that patches its 192
+     * answers ({@code prepareBlocks()}, in blocks; negative runs its loops no times). Read once the overworld exists,
+     * since Trails &amp; Tales' answer follows the overworld's {@code spawnChunkRadius} rule.
+     */
     static int areaRadius() {
         Integer test = testRadius;
         if (test != null) {
@@ -293,6 +391,7 @@ public final class SpawnProgress {
         return SPAWN_RADIUS;
     }
 
+    /** Registered on Forge's event bus by Core. */
     public static final class Events {
 
         @SubscribeEvent
@@ -312,6 +411,10 @@ public final class SpawnProgress {
             }
         }
 
+        /**
+         * The first player enters its world ({@code PlayerList.playerLoggedIn}, before the player's chunks are
+         * queued): 1.21.9's {@code PrepareSpawnTask} moves the screen's focus to the player's spawn chunk.
+         */
         @SubscribeEvent
         public void onJoin(EntityJoinWorldEvent event) {
             World world = event.getWorld();
@@ -325,6 +428,7 @@ public final class SpawnProgress {
             }
         }
 
+        /** Ends a player stage no join screen ended (no client screen, or no one joined). */
         @SubscribeEvent
         public void onServerTick(TickEvent.ServerTickEvent event) {
             if (event.phase == TickEvent.Phase.END && playerStage && System.currentTimeMillis() > stageEnds) {
@@ -332,6 +436,10 @@ public final class SpawnProgress {
             }
         }
 
+        /**
+         * The overworld is being made ({@code WorldServer.init}), before it finds its spawn: the grid shows from here,
+         * as 1.14's screen shows while the server creates its levels.
+         */
         @SubscribeEvent
         public void onWorldMade(AttachCapabilitiesEvent<World> event) {
             World world = event.getObject();
@@ -340,6 +448,7 @@ public final class SpawnProgress {
             }
         }
 
+        /** The overworld's spawn is final by now: it is what the spawn square is laid out around. */
         @SubscribeEvent
         public void onWorldLoad(WorldEvent.Load event) {
             World world = event.getWorld();
@@ -352,6 +461,7 @@ public final class SpawnProgress {
         }
     }
 
+    /** A picture of the grid: cells row by row (z, then x), null for chunks never loaded. */
     public static final class Snapshot {
         public final int radius;
         public final int side;
@@ -359,6 +469,7 @@ public final class SpawnProgress {
         public final int percent;
         @Nullable
         public final ChunkPos center;
+        /** The prepared square's radius around the spawn chunk; below 0 when nothing was prepared. */
         public final int prepared;
 
         Snapshot(int radius, LoadingStatus[] cells, int percent, @Nullable ChunkPos center, int prepared) {
@@ -370,6 +481,7 @@ public final class SpawnProgress {
             this.prepared = prepared;
         }
 
+        /** @return the cell {@code dx, dz} chunks from the spawn chunk, or null outside the picture */
         @Nullable
         public LoadingStatus at(int dx, int dz) {
             if (Math.abs(dx) > this.radius || Math.abs(dz) > this.radius) {

@@ -8,6 +8,10 @@ import net.minecraft.block.state.IBlockState;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.WorldServer;
 
+/**
+ * The calibrated sculk sensor's tile entity: 1.20.6's {@code CalibratedSculkSensorBlockEntity}. Listens 16
+ * blocks; with a signal of 1-15 into its back it hears only vibrations of that frequency.
+ */
 public class TileCalibratedSculkSensor extends TileSculkSensor {
 
     public static final int LISTENER_RANGE = 16;

@@ -24,9 +24,18 @@ import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * A generated item model without seams.
+ *
+ * <p>1.12.2 builds a generated item's edges as one strip per pixel that only meet edge to edge, so held close to the
+ * camera the background shows through between them. Modern versions draw those edges closed. Every edge strip here is
+ * pushed out by {@link #EPS} in its own plane so neighbors overlap; front and back faces and every UV are unchanged.
+ * The models the item's overrides pick (a crossbow's pulling and loaded states) are wrapped the same way.</p>
+ */
 @SideOnly(Side.CLIENT)
 final class SeamlessItemModel implements IBakedModel {
 
+    /** Model units (a block is 1, a texture pixel 1/16): about a thirtieth of a pixel. */
     static final float EPS = 0.002F;
 
     private final IBakedModel inner;
@@ -63,6 +72,7 @@ final class SeamlessItemModel implements IBakedModel {
         return out;
     }
 
+    /** Pushes an edge strip's corners away from its center along the two axes in its plane. */
     static BakedQuad widen(BakedQuad quad) {
         EnumFacing face = quad.getFace();
         if (face == null || face.getAxis() == EnumFacing.Axis.Z) {

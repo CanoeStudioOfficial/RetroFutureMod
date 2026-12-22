@@ -20,6 +20,20 @@ import net.minecraftforge.fml.common.registry.EntityEntry;
 import net.minecraftforge.fml.common.registry.EntityEntryBuilder;
 import net.minecraftforge.oredict.ShapelessOreRecipe;
 
+/**
+ * Stream 3: the breeze, the breeze rod and wind charges.
+ *
+ * <ul>
+ *   <li>{@link EntityBreeze} ({@code breeze}, entity id 1), with a spawn egg; it spawns only where something
+ *       places it (trial spawners, stream 7).</li>
+ *   <li>{@link EntityWindCharge} ({@code wind_charge}, 2) and {@link EntityBreezeWindCharge}
+ *       ({@code breeze_wind_charge}, 3); the burst itself is {@code common/WindBurst}.</li>
+ *   <li>{@code breeze_rod} (four wind charges each; the mace's handle and repair item and a brewing
+ *       ingredient in later streams, found by name) and {@link ItemWindCharge}, which dispensers shoot.</li>
+ *   <li>Advancements <i>Blowback</i> and <i>Who Needs Rockets?</i> (JSON).</li>
+ * </ul>
+ * Off ({@code breeze.enabled}), nothing is registered.
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureTrickyTrials.MOD_ID)
 public final class BreezeContent {
 
@@ -27,9 +41,11 @@ public final class BreezeContent {
     public static final int WIND_CHARGE_ID = 2;
     public static final int BREEZE_WIND_CHARGE_ID = 3;
 
+    /** 1.21's spawn egg colors. */
     public static final int EGG_PRIMARY = 0xAF94DF;
     public static final int EGG_SECONDARY = 0x9166DF;
 
+    /** Every sound this stream plays; made before the sound registry event so all are registered. */
     static final String[] SOUNDS = {
             "entity.breeze.charge", "entity.breeze.death", "entity.breeze.deflect", "entity.breeze.hurt",
             "entity.breeze.idle_air", "entity.breeze.idle_ground", "entity.breeze.inhale", "entity.breeze.jump",

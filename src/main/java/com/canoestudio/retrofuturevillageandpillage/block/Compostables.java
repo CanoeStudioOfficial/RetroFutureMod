@@ -18,8 +18,22 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * What a composter accepts, and how likely each thing is to raise its level.
+ *
+ * <h2>1.14's table, minus what 1.12.2 does not have</h2>
+ * The chances are 1.14's own, banded at 30%, 50%, 65%, 85% and 100% - roughly "how much plant is in
+ * it". Around a dozen of 1.14's entries are items that did not exist in 1.12.2 at all: sweet
+ * berries, kelp, seagrass, bamboo, sea pickles, and the flowers added alongside them. Those are
+ * simply absent rather than substituted, since inventing an equivalent would be guessing.
+ *
+ * <p>Several entries are metadata variants here where 1.14 gives each its own item - saplings,
+ * leaves, flowers and tall plants are all one block with a damage value - so matching is done on
+ * item and metadata rather than item alone.
+ */
 public final class Compostables {
 
+    /** Any item, regardless of metadata. */
     private static final int ANY_META = -1;
 
     private static final Map<Long, Float> CHANCES = new HashMap<Long, Float>();
@@ -78,6 +92,13 @@ public final class Compostables {
         add(1.0F, Items.PUMPKIN_PIE);
     }
 
+    /**
+     * Ore dictionary entries added by configuration, checked when an item is not in the table above.
+     *
+     * <p>Kept separate rather than expanded into the table because ore dictionary membership is not
+     * fixed at load: mods register entries throughout startup, and a few do so lazily. Matching
+     * against the dictionary when asked means a late registration still counts.
+     */
     private static final List<OreEntry> ORE_ENTRIES = new ArrayList<OreEntry>();
 
     private static boolean extrasLoaded;
@@ -85,6 +106,14 @@ public final class Compostables {
     private Compostables() {
     }
 
+    /**
+     * Reads the configured extras. Safe to call repeatedly; re-reads on a config change.
+     *
+     * <p>This is how other mods' plants get in without being named. An entry like
+     * {@code oredict:treeLeaves=0.3} covers every mod that registers its leaves properly - Dynamic
+     * Trees, Better Nether and Rustic all do - which is far more robust than a list of item ids that
+     * would need extending for each new mod and would break when one renames something.
+     */
     public static void loadExtras() {
         ORE_ENTRIES.clear();
         extrasLoaded = true;
@@ -122,6 +151,7 @@ public final class Compostables {
                 ORE_ENTRIES.size(), items);
     }
 
+    /** @return true if the item exists and was added. */
     private static boolean addConfigured(String spec, float chance) {
         String[] parts = spec.split(":");
         if (parts.length < 2) {
@@ -149,6 +179,7 @@ public final class Compostables {
         return true;
     }
 
+    /** @return the configured chance for any ore dictionary name this stack belongs to. */
     private static float oreChanceFor(ItemStack stack) {
         if (!extrasLoaded) {
             loadExtras();
@@ -177,6 +208,10 @@ public final class Compostables {
         }
     }
 
+    /**
+     * Adds one of this mod's own 1.14 items to the table, at 1.14's chance - for content registered
+     * after this class has loaded, such as sweet berries and the flora package's flowers.
+     */
     public static void register(float chance, Item item) {
         add(chance, item, ANY_META);
     }
@@ -195,10 +230,17 @@ public final class Compostables {
         }
     }
 
+    /** Item and metadata packed into one value, so both can be looked up at once. */
     private static long key(Item item, int meta) {
         return ((long) Item.getIdFromItem(item) << 32) | (meta & 0xFFFFFFFFL);
     }
 
+    /**
+     * @return the chance this stack raises the composter's level, or 0 if it cannot be composted
+     *
+     * <p>An exact metadata match wins over a wildcard, so a specific variant can be given its own
+     * chance while the rest of the block keeps a general one.
+     */
     public static float chanceFor(ItemStack stack) {
         if (stack.isEmpty()) {
             return 0.0F;
@@ -208,6 +250,7 @@ public final class Compostables {
                 com.canoestudio.retrofuturecore.tweak.RecipeTweaks.COMPOSTABLES, stack, ownChanceFor(stack));
     }
 
+    /** {@code /backporttweaks composter <item>}: the item's chance. */
     public static java.util.List<String> probe(String[] args) {
         java.util.List<String> out = new java.util.ArrayList<String>();
         if (args.length == 0) {

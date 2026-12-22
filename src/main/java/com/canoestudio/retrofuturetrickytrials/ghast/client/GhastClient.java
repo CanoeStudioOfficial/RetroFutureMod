@@ -19,6 +19,12 @@ import net.minecraftforge.fml.client.registry.RenderingRegistry;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.common.gameevent.TickEvent;
 
+/**
+ * The happy ghast's client side, from the mod's pre-init on a client only: its renderer, the riding sound
+ * (1.21.6's {@code RidingEntitySoundInstance}: looping, everywhere at once, 5 times the ghast's speed up to full,
+ * silent under water) and the rider's camera, 8 blocks back in third person instead of 4 (1.21.6's camera distance
+ * attribute).
+ */
 public final class GhastClient {
 
     private static RidingSound sound;
@@ -74,6 +80,7 @@ public final class GhastClient {
         }
     }
 
+    /** 1.12.2's {@code orientCamera} distance: the camera pulled in before the nearest block on eight rays. */
     static double clippedDistance(Minecraft mc, Entity entity, float partialTicks, double distance) {
         double x = entity.prevPosX + (entity.posX - entity.prevPosX) * partialTicks;
         double y = entity.prevPosY + (entity.posY - entity.prevPosY) * partialTicks + entity.getEyeHeight();
@@ -102,6 +109,7 @@ public final class GhastClient {
         return d;
     }
 
+    /** 1.21.6's {@code RidingEntitySoundInstance} for {@code entity.happy_ghast.riding}. */
     static final class RidingSound extends MovingSound {
         private final EntityPlayerSP player;
         private final EntityHappyGhast ghast;

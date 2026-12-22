@@ -11,6 +11,12 @@ import org.objectweb.asm.tree.MethodNode;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Patch P29 (docs/PATCHES.md): the 1.20 title logo layout. In {@code GuiMainMenu.drawScreen} the logo's seven
+ * {@code drawTexturedModalRect} calls become {@code PresentationHooks.titleLogoRect(menu, ...)}, the edition's
+ * {@code drawModalRectWithCustomSizedTexture} becomes {@code titleEdition(...)}, and the splash's place (the
+ * {@code 90} added to half the width and the {@code 70.0F}) goes through {@code splashX(I)I} and {@code splashY(F)F}.
+ */
 public final class TitleLogoTransformer implements IClassTransformer {
 
     static final String PATCH = "P29";

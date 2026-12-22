@@ -10,6 +10,11 @@ import net.minecraft.entity.Entity;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
+/**
+ * 1.21.11's {@code CreakingModel} (64x64): root, upper body (head, body, arms) and legs. The pose is worked out by
+ * {@link CreakingPoser} (the head, the walk while it can move, and the attack, invulnerable and death keyframe
+ * animations) and copied onto the boxes here.
+ */
 public final class ModelCreaking extends ModelBase {
 
     final AnimatedPart root;
@@ -65,6 +70,7 @@ public final class ModelCreaking extends ModelBase {
         this.root.addChild(this.rightLeg);
     }
 
+    /** A part at the poser's pivot for that name. */
     private AnimatedPart part(String name) {
         PlainPose pose = this.poser.part(name);
         AnimatedPart p = new AnimatedPart(this, 0, 0).pose(pose.initX, pose.initY, pose.initZ);
@@ -105,6 +111,7 @@ public final class ModelCreaking extends ModelBase {
         this.root.render(scale);
     }
 
+    /** The eyes layer: the head alone ({@code createEyesLayer} keeps only the head), in the pose just set. */
     void renderHeadOnly(float scale) {
         AnimatedPart[] others = {this.body, this.rightArm, this.leftArm, this.leftLeg, this.rightLeg};
         for (AnimatedPart p : others) {

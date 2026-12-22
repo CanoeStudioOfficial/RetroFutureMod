@@ -14,6 +14,12 @@ import net.minecraft.world.storage.loot.functions.LootFunction;
 
 import java.util.Random;
 
+/**
+ * 1.19's {@code set_instrument} loot function: a random instrument from one of the instrument tags.
+ *
+ * <p>In a loot table: {@code {"function": "retrofuturethewildupdate:set_instrument", "options": "#minecraft:regular_goat_horns"}}
+ * ({@code #minecraft:screaming_goat_horns}, {@code #minecraft:goat_horns}).
+ */
 public final class SetInstrument extends LootFunction {
 
     public static final String REGULAR = "#minecraft:regular_goat_horns";
@@ -27,6 +33,7 @@ public final class SetInstrument extends LootFunction {
         this.options = options;
     }
 
+    /** @return the instruments a tag name stands for (unknown names: all eight, logged) */
     static Instrument[] tag(String options) {
         if (REGULAR.equals(options)) {
             return Instrument.REGULAR;

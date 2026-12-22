@@ -21,14 +21,22 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 
 import java.util.Map;
 
+/**
+ * Draws the lead of each leashed boat ({@link BoatLeash#CLIENT_HOLDERS}), from the front of the boat to the holder,
+ * with 1.12.2's lead: 24 segments, two crossed strips, the same browns and sag ({@code RenderLiving.renderLeash}). The
+ * holder end is 1.12.2's too: a player's hand, a knot's middle; a boat holds by its own front. Tricky Trials' 1.21.6
+ * rope can set {@link #halfWidth}.
+ */
 @SideOnly(Side.CLIENT)
 public final class BoatLeashRender {
 
+    /** Half the rope's width (1.12.2's 0.025). */
     public static volatile double halfWidth = 0.025D;
 
     private BoatLeashRender() {
     }
 
+    /** From the client's pre-init. */
     public static void init() {
         MinecraftForge.EVENT_BUS.register(new BoatLeashRender());
     }
@@ -54,6 +62,7 @@ public final class BoatLeashRender {
         }
     }
 
+    /** The boat's end: 1.21's default leash offset, the eye height and 0.4 of the width ahead. */
     static Vec3d boatEnd(Entity boat, float partial) {
         double yaw = lerp(boat.prevRotationYaw, boat.rotationYaw, partial) * 0.017453292D;
         double ahead = boat.width * 0.4D;
@@ -62,6 +71,7 @@ public final class BoatLeashRender {
                 lerp(boat.prevPosZ, boat.posZ, partial) + Math.cos(yaw) * ahead);
     }
 
+    /** 1.12.2's holder end ({@code RenderLiving.renderLeash}): a hand, or a knot's middle; another boat's front. */
     static Vec3d holderEnd(Entity holder, float partial) {
         if (holder instanceof EntityBoat) {
             return boatEnd(holder, partial);

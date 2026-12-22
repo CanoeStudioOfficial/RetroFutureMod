@@ -32,8 +32,28 @@ import java.util.List;
 import java.util.Random;
 import java.util.Set;
 
+/**
+ * Red, orange and yellow poplar leaves (26.3's {@code UntintedParticleLeavesBlock}).
+ *
+ * <h2>26.3's rules where 1.12.2's differ</h2>
+ * <ul>
+ *   <li><b>Decay distance 7.</b> 1.12.2's leaves decay unless a log is within 4; these decay only when no
+ *       log is reachable through leaves within 6 steps (modern {@code distance=7}), so a poplar's canopy, which
+ *       reaches 7 across from its trunk, keeps its edges.</li>
+ *   <li><b>Drops</b> ({@code blocks/red_poplar_leaves}): a sapling at 5% (6.25%, 8.33%, 10% with Fortune),
+ *       1-2 sticks at 2% (2.2%, 2.5%, 3.3%, 10%), no apples; itself with shears or Silk Touch.</li>
+ *   <li><b>Sounds</b>: {@code SoundType.POPLAR_LEAVES} (leaf litter's sounds), and the ambient rustle one time in
+ *       300 when a log of {@code #overworld_natural_logs} and three of the same leaves are beside it.</li>
+ *   <li><b>Falling poplar leaves</b> (client), untinted, one time in a hundred: leaves are never colored by the
+ *       biome.</li>
+ *   <li><b>Waterlogged</b> ({@link Waterloggable}, as every 26.3 leaf), with Fluidlogged API: a water source
+ *       only; dry without it.</li>
+ * </ul>
+ * Fancy and fast graphics follow vanilla's own leaves, which the game switches with the option.
+ */
 public class BlockPoplarLeaves extends BlockLeaves implements Waterloggable {
 
+    /** The three leaf colors: map color and falling-leaf particle textures. */
     public enum Color {
         RED("red", MapColor.RED),
         ORANGE("orange", MapColor.ADOBE),
@@ -93,6 +113,7 @@ public class BlockPoplarLeaves extends BlockLeaves implements Waterloggable {
         return meta;
     }
 
+    /** Placed by a player: never decays (1.20's {@code persistent=true}). */
     @Override
     @SuppressWarnings("deprecation")
     public IBlockState getStateForPlacement(World world, BlockPos pos, EnumFacing facing, float hitX, float hitY, float hitZ,
@@ -147,6 +168,7 @@ public class BlockPoplarLeaves extends BlockLeaves implements Waterloggable {
         }
     }
 
+    /** @return true if a log is reachable from here through leaves in at most 6 steps (1.20's distance < 7) */
     static boolean reachesLog(World world, BlockPos start) {
         Set<BlockPos> seen = new HashSet<BlockPos>();
         Deque<BlockPos> frontier = new ArrayDeque<BlockPos>();
@@ -203,6 +225,11 @@ public class BlockPoplarLeaves extends BlockLeaves implements Waterloggable {
         return super.shouldSideBeRendered(state, world, pos, side);
     }
 
+    /**
+     * 26.3's {@code LeavesBlock.animateTick} and {@code UntintedParticleLeavesBlock(0.01F, *_POPLAR_LEAVES)}: vanilla's
+     * drips, the ambient rustle ({@code AmbientLeavesBlockSoundPlayer}), then a poplar leaf one time in a hundred when
+     * nothing under the block has a full top face.
+     */
     @Override
     @SideOnly(Side.CLIENT)
     public void randomDisplayTick(IBlockState state, World world, BlockPos pos, Random rand) {
@@ -217,6 +244,7 @@ public class BlockPoplarLeaves extends BlockLeaves implements Waterloggable {
         }
     }
 
+    /** One time in 300: a natural log and three of these leaves among the four sides, counted in vanilla's order. */
     private void ambient(World world, BlockPos pos, Random rand) {
         if (rand.nextInt(300) != 0) {
             return;
@@ -239,6 +267,7 @@ public class BlockPoplarLeaves extends BlockLeaves implements Waterloggable {
         }
     }
 
+    /** {@code #overworld_natural_logs}: vanilla's six (not their wood blocks), poplar, and the family's new woods. */
     static boolean naturalLog(Block b) {
         if (b == Blocks.LOG || b == Blocks.LOG2) {
             return true;
@@ -251,6 +280,7 @@ public class BlockPoplarLeaves extends BlockLeaves implements Waterloggable {
                 || path.equals("cherry_log");
     }
 
+    /** A full collision box: water neither runs out of waterlogged leaves nor in (26.3's canPassThroughWall). */
     @Override
     public Boolean waterFlowsThrough(IBlockState state, net.minecraft.world.IBlockAccess world, BlockPos pos,
                                      net.minecraft.util.EnumFacing side) {

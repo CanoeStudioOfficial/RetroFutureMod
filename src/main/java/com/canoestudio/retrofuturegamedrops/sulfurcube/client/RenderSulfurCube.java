@@ -21,6 +21,12 @@ import net.minecraft.tileentity.TileEntitySkull;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.ResourceLocation;
 
+/**
+ * 26.3's {@code SulfurCubeRenderer} and {@code SulfurCubeInnerLayer}: the translucent outer gel around either the
+ * inner core or the block the cube holds; squish while it hops (not while it holds a block), TNT's swell and flash
+ * while primed. A skull (only ever there by command: 26.3's tags list none) is drawn as 26.3 draws it, by its custom
+ * head layer.
+ */
 public class RenderSulfurCube extends RenderLiving<EntitySulfurCube> {
 
     private static final ResourceLocation OUTER = tex("sulfur_cube_outer");
@@ -129,14 +135,21 @@ public class RenderSulfurCube extends RenderLiving<EntitySulfurCube> {
         GlStateManager.disableNormalize();
     }
 
+    /** @return true for what 26.3 draws as a skull (an {@code AbstractSkullBlock} item): 1.12.2's six heads */
     static boolean isSkull(ItemStack stack) {
         return !stack.isEmpty() && stack.getItem() instanceof ItemSkull;
     }
 
+    /** @return true if the cube draws the held item as a block (26.3's non-empty {@code containedBlock}) */
     static boolean showsBlock(ItemStack stack) {
         return !stack.isEmpty() && !isSkull(stack) && stateOf(stack) != null;
     }
 
+    /**
+     * 26.3's {@code CustomHeadLayer} with {@code SulfurCubeRenderer.CUSTOM_HEAD_TRANSFORMS}: scale 0.842 (19/16's
+     * inverse), the cube part's pose (none), down 0.625, then the skull at 1.1875 as on a mob's head. 1.12.2's own head
+     * layer does the last step the same way (its skull renderer flips back what it flips).
+     */
     private void renderSkull(ItemStack stack, float limbSwing) {
         GameProfile profile = null;
         if (stack.hasTagCompound()) {
@@ -161,6 +174,7 @@ public class RenderSulfurCube extends RenderLiving<EntitySulfurCube> {
         GlStateManager.popMatrix();
     }
 
+    /** 26.3's {@code COUNTER_SKULL_SCALE} and the transforms' skull y offset. */
     static final float SKULL_SCALE = 0.84210527F, SKULL_Y = 0.625F;
 
     static IBlockState stateOf(ItemStack stack) {
@@ -175,6 +189,7 @@ public class RenderSulfurCube extends RenderLiving<EntitySulfurCube> {
         }
     }
 
+    /** The held block, upright inside the gel, flashing white while the fuse burns (as primed TNT does). */
     private void renderBlock(EntitySulfurCube cube, IBlockState state, boolean baby) {
         BlockRendererDispatcher blocks = Minecraft.getMinecraft().getBlockRendererDispatcher();
         GlStateManager.pushMatrix();

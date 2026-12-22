@@ -23,6 +23,16 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 
 import java.util.Random;
 
+/**
+ * 1.21.2's air bubbles ({@code Gui.renderAirBubbles}): the ten slots keep showing once air runs low, a used bubble
+ * bursts for a moment then stays as an empty bubble, the empty ones wobble when air is gone, and each burst pops,
+ * louder and higher as more are empty. Shown under water and while air is below full.
+ *
+ * <p>Drawn in place of Forge's air bar, at its place ({@code GuiIngameForge.right_height}); other mods still get
+ * the bar's post event. Update Aquatic Backport's refill bubbles leave the bar to this while it draws
+ * ({@link HudCompat#coreDrawsAir}). A HUD mod that draws its own air bar ({@link HudCompat}) keeps it: this runs at
+ * low priority and steps aside.
+ */
 @SideOnly(Side.CLIENT)
 public final class AirBubbles {
 
@@ -30,8 +40,10 @@ public final class AirBubbles {
     private static final ResourceLocation BURSTING = new ResourceLocation(RetroFutureCore.MOD_ID, "look/1.21.2/textures/gui/sprites/hud/air_bursting.png");
     private static final ResourceLocation EMPTY = new ResourceLocation(RetroFutureCore.MOD_ID, "look/1.21.2/textures/gui/sprites/hud/air_empty.png");
 
+    /** 1.12.2's air supply when full ({@code Entity.getAir} starts at 300). */
     private static final int MAX_AIR = 300;
 
+    /** For a look in game: frames the bar was drawn. */
     public static volatile int frames;
 
     private final Random random = new Random();

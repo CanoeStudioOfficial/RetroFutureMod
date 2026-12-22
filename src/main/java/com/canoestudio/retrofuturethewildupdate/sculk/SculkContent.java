@@ -32,9 +32,25 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
+/**
+ * Sculk, the sculk vein, the sculk catalyst, the sculk sensor and the sculk shrieker (1.19's numbers throughout;
+ * see each block's class), their sounds, and the rules around them that live outside the blocks:
+ *
+ * <ul>
+ *   <li>the {@code doWardenSpawning} game rule (default true), added to every world that lacks it;</li>
+ *   <li>each player's warden warning level ({@link WardenSpawnTracker}), ticked on the server and kept through
+ *       death and the End's exit portal, as 1.19.3's {@code restoreFrom} keeps it;</li>
+ *   <li>hoes mine all five faster, as 1.19's {@code #mineable/hoe} (1.12.2's hoes are not tools, so the hoe's
+ *       material efficiency, plus Efficiency, is applied through {@code BreakSpeed});</li>
+ *   <li>sneaking players still step on sensors and shriekers: 1.19's {@code stepOn} runs for them, 1.12.2's
+ *       {@code onEntityWalk} does not.</li>
+ * </ul>
+ * The warden's four reply sounds are registered here, because the shrieker plays them with or without stream W.
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureWildUpdate.MOD_ID)
 public final class SculkContent {
 
+    /** 1.19's {@code Material.SCULK}: solid, no tool needed, black on maps. */
     public static final Material SCULK_MATERIAL = new Material(MapColor.BLACK);
 
     public static final String DO_WARDEN_SPAWNING = "doWardenSpawning";
@@ -75,6 +91,7 @@ public final class SculkContent {
     public static final SoundEvent WARDEN_NEARBY_CLOSEST = sound("entity.warden.nearby_closest");
     public static final SoundEvent WARDEN_LISTENING_ANGRY = sound("entity.warden.listening_angry");
 
+    /** 1.19's sound types: volume 1, pitch 1. */
     public static final SoundType SCULK_SOUND = new SoundType(1.0F, 1.0F, SCULK_BREAK, SCULK_STEP, SCULK_PLACE, SCULK_HIT, SCULK_FALL);
     public static final SoundType VEIN_SOUND = new SoundType(1.0F, 1.0F, VEIN_BREAK, VEIN_STEP, VEIN_PLACE, VEIN_HIT, VEIN_FALL);
     public static final SoundType CATALYST_SOUND = new SoundType(1.0F, 1.0F, CATALYST_BREAK, CATALYST_STEP, CATALYST_PLACE, CATALYST_HIT,
@@ -122,10 +139,12 @@ public final class SculkContent {
         return shrieker;
     }
 
+    /** @return the five blocks, for the tests and the hoe (empty when sculk is off) */
     public static List<Block> blocks() {
         return sculk == null ? Collections.<Block>emptyList() : Arrays.<Block>asList(sculk, vein, catalyst, sensor, shrieker);
     }
 
+    /** 1.19's {@code SOUND_BY_LEVEL}: the warden answering a shriek, by warning level. */
     @Nullable
     public static SoundEvent wardenReply(int level) {
         switch (level) {
@@ -191,6 +210,7 @@ public final class SculkContent {
 
     // --- rules outside the blocks ----------------------------------------------------------------
 
+    /** 1.19's {@code doWardenSpawning}, for every world that does not have it yet. */
     @SubscribeEvent
     public static void worldLoad(WorldEvent.Load event) {
         if (!enabled() || event.getWorld().isRemote) {
@@ -221,6 +241,7 @@ public final class SculkContent {
         }
     }
 
+    /** Hoes mine sculk blocks at their material's speed (1.19's {@code #mineable/hoe}), Efficiency included. */
     @SubscribeEvent
     public static void breakSpeed(PlayerEvent.BreakSpeed event) {
         if (!enabled() || !blocks().contains(event.getState().getBlock())) {
@@ -244,6 +265,11 @@ public final class SculkContent {
         event.setNewSpeed(event.getNewSpeed() * speed);
     }
 
+    /**
+     * 1.19.3's {@code ServerPlayer.restoreFrom} hands the old player's warden spawn tracker to the new one, after
+     * death and through the End's exit portal alike. Forge keeps only {@code PlayerPersisted} on a new player, so
+     * the tracker is copied here; other dimension changes keep the same player in 1.12.2.
+     */
     @SubscribeEvent
     public static void clone(PlayerEvent.Clone event) {
         WardenSpawnTracker.copy(event.getOriginal(), event.getEntityPlayer());

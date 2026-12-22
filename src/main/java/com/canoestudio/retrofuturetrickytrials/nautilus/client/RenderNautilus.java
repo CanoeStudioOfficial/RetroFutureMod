@@ -11,6 +11,10 @@ import net.minecraft.client.renderer.entity.layers.LayerRenderer;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.ResourceLocation;
 
+/**
+ * 1.21.11's {@code NautilusRenderer} and {@code ZombieNautilusRenderer}: the adult or baby model (the zombie's normal
+ * or coral one by variant), shadow 0.7, and the armor and saddle layers on an adult.
+ */
 public class RenderNautilus extends RenderLiving<EntityAbstractNautilus> {
 
     static final ResourceLocation NAUTILUS = Content.id("textures/entity/nautilus/nautilus.png");
@@ -57,6 +61,7 @@ public class RenderNautilus extends RenderLiving<EntityAbstractNautilus> {
         return Content.id("textures/entity/equipment/nautilus_body/" + ((ItemNautilusArmor) stack.getItem()).tier.asset + ".png");
     }
 
+    /** 1.21's {@code SimpleEquipmentLayer} for the body armor or the saddle. */
     static final class Equipment implements LayerRenderer<EntityAbstractNautilus> {
         private final RenderNautilus renderer;
         private final ModelNautilus model;

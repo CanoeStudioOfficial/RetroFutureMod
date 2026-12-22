@@ -11,6 +11,13 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
+/**
+ * 1.14.4's fox model, box for box, with its poses for sitting, sleeping, crouching and the
+ * face-plant. The numbers are 1.14.4's {@code FoxModel}, read from its bytecode.
+ *
+ * <p>The cub is drawn as 1.14 draws it: the head at three quarters scale and the body at half, rather
+ * than the whole model shrunk.
+ */
 @SideOnly(Side.CLIENT)
 public class ModelFox extends ModelBase {
 

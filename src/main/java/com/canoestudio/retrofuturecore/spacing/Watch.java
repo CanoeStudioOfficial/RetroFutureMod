@@ -8,6 +8,14 @@ import net.minecraftforge.fml.relauncher.ReflectionHelper;
 import javax.annotation.Nullable;
 import java.lang.reflect.Field;
 
+/**
+ * Whether a build set any block: every loaded chunk within {@link #REACH} chunks is marked clean at {@link #begin},
+ * and any marked changed at {@link #end} held a block the build set; each chunk's own flag is put back. Mods place a
+ * structure some way off the chunk they decide it for (Roguelike up to 100 blocks). Chunks first loaded by the build
+ * are not watched. Nested watches (a build that populates another chunk) each see their own and inner changes.
+ *
+ * @since 1.8.0
+ */
 final class Watch {
 
     static final int REACH = 7;
@@ -45,6 +53,7 @@ final class Watch {
         return w;
     }
 
+    /** @return whether a watched chunk changed; true when the flag cannot be read */
     boolean end() {
         if (this.f == null) {
             return true;

@@ -2,9 +2,6 @@
  "variants": {
   "normal": {
    "model": "retrofuturecore:modern/honeycomb_block"
-  },
-  "inventory": {
-   "model": "retrofuturecore:modern/honeycomb_block"
   }
  }
 }

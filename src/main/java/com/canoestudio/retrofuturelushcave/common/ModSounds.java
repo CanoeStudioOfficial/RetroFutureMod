@@ -14,6 +14,15 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * Sound events and block sound types, made on first use and registered together.
+ *
+ * <p>Blocks take their sound type in their constructors, during the block registry event, and 1.12
+ * fires the sound event registry event after it. So events are created here when a stream first asks
+ * for them and only registered later; a stream that is switched off never asks, and its sounds are
+ * never registered. Names are 1.18's ({@code block.deepslate.break}) under this mod's namespace, and
+ * {@code sounds.json} (written by each stream's generator) maps them to the files.
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureLushCave.MOD_ID)
 public final class ModSounds {
 
@@ -25,6 +34,7 @@ public final class ModSounds {
     private ModSounds() {
     }
 
+    /** @return the event {@code retrofuturelushcave:<name>}, made once */
     public static synchronized SoundEvent event(String name) {
         SoundEvent e = EVENTS.get(name);
         if (e == null) {
@@ -39,6 +49,10 @@ public final class ModSounds {
         return e;
     }
 
+    /**
+     * @param group 1.18's sound group, such as {@code block.deepslate}: its break, step, place, hit and
+     *              fall events
+     */
     public static synchronized SoundType type(String group, float volume, float pitch) {
         String key = group + "@" + volume + "@" + pitch;
         SoundType t = TYPES.get(key);

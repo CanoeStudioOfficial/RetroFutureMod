@@ -15,6 +15,11 @@ import net.minecraftforge.event.ForgeEventFactory;
 import javax.annotation.Nullable;
 import java.util.Random;
 
+/**
+ * 1.14.4's {@code BreakBlockGoal} as zombies use it on turtle eggs ({@code ZombieEntity.AttackTurtleEggGoal}):
+ * seek an egg with two blocks of air above it within 24 blocks and 3 up or down, climb onto it and stomp
+ * for three seconds until the whole cluster breaks. Only where mob griefing is allowed.
+ */
 public class BreakEggGoal extends MoveToBlockGoal {
 
     private final Block block;
@@ -42,6 +47,7 @@ public class BreakEggGoal extends MoveToBlockGoal {
         return false;
     }
 
+    /** Forge 1.14's {@code ForgeHooks.canEntityDestroy}: the mob griefing rule and the block's own say. */
     private boolean canDestroy() {
         World world = this.creature.world;
         if (!ForgeEventFactory.getMobGriefingEvent(world, this.creature)) {
@@ -112,6 +118,7 @@ public class BreakEggGoal extends MoveToBlockGoal {
         ++this.breakingTime;
     }
 
+    /** The egg under or beside the mob's feet. */
     @Nullable
     private BlockPos findTarget(BlockPos pos, World world) {
         if (world.getBlockState(pos).getBlock() == this.block) {

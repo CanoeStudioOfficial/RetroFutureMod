@@ -10,6 +10,11 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
+/**
+ * 1.14.4's {@code TurtleModel}: shell, plastron, head, four flippers, and the egg bulge under a turtle
+ * carrying eggs. A baby is drawn at a sixth of the size. On land the front flippers paddle sideways
+ * (faster while digging).
+ */
 @SideOnly(Side.CLIENT)
 public class ModelTurtle extends ModelQuadruped {
 

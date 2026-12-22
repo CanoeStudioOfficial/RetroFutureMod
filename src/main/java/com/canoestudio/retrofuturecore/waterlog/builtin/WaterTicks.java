@@ -11,7 +11,6 @@ import net.minecraft.init.Blocks;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
-import net.minecraft.block.material.Material;
 import net.minecraftforge.event.world.BlockEvent;
 import net.minecraftforge.event.world.ChunkEvent;
 import net.minecraftforge.event.world.WorldEvent;
@@ -28,6 +27,12 @@ import java.util.Map;
 import java.util.Set;
 import java.util.WeakHashMap;
 
+/**
+ * Kept water flowing out of its block, as a water source does: five ticks (water's tick rate) after a neighbor
+ * changes, or after live water was added, the water spreads down if it can, and otherwise sideways the ways vanilla's
+ * source would (its own slope search, {@code BlockDynamicLiquid.getPossibleFlowDirections}), never through a face the
+ * block closes ({@link Waterloggable#waterFlowsThrough}, otherwise a solid face: 26.3's {@code canPassThroughWall}).
+ */
 public final class WaterTicks {
 
     static final int DELAY = 5;
@@ -39,6 +44,7 @@ public final class WaterTicks {
     private static Method tryFlowInto;
     private static volatile boolean reflected;
 
+    /** Five ticks from now, the kept water at the position spreads. */
     static void schedule(World world, BlockPos pos) {
         if (world.isRemote) {
             return;
@@ -46,6 +52,10 @@ public final class WaterTicks {
         synchronized (PENDING) {
             Map<BlockPos, Long> map = PENDING.computeIfAbsent(world, w -> new LinkedHashMap<BlockPos, Long>());
             map.putIfAbsent(pos.toImmutable(), world.getTotalWorldTime() + DELAY);
+        }
+        ChunkWater store = WaterStore.of(world, pos);
+        if (store != null) {
+            store.ticks.add(pos.toImmutable());
         }
     }
 
@@ -90,6 +100,11 @@ public final class WaterTicks {
         }
     }
 
+    /**
+     * A server chunk loads: the water that was still to flow when it was saved does. Nothing else wakes, as in 26.3: a
+     * waterlogged block a structure placed with an open side keeps its water to itself until something beside it
+     * changes.
+     */
     @SubscribeEvent
     public void chunkLoad(ChunkEvent.Load event) {
         net.minecraft.world.chunk.Chunk chunk = event.getChunk();
@@ -98,43 +113,28 @@ public final class WaterTicks {
             return;
         }
         ChunkWater store = WaterStore.of(chunk);
-        if (store == null || store.size() == 0 || world.provider.doesWaterVaporize()) {
+        if (store == null || store.ticks.isEmpty()) {
             return;
         }
-        BlockPos.MutableBlockPos next = new BlockPos.MutableBlockPos();
-        for (BlockPos pos : store.positions()) {
-            IBlockState holder = chunk.getBlockState(pos);
-            for (EnumFacing side : EnumFacing.VALUES) {
-                if (side == EnumFacing.UP) {
-                    continue;
-                }
-                next.setPos(pos.getX() + side.getXOffset(), pos.getY() + side.getYOffset(), pos.getZ() + side.getZOffset());
-                IBlockState there;
-                if ((next.getX() >> 4) == chunk.x && (next.getZ() >> 4) == chunk.z) {
-                    there = chunk.getBlockState(next);
-                } else if (world.isBlockLoaded(next)) {
-                    there = world.getBlockState(next);
-                } else {
-                    continue;
-                }
-                if (there.getMaterial() == Material.AIR && passes(world, pos, holder, side)) {
-                    schedule(world, pos);
-                    break;
-                }
-            }
+        for (BlockPos pos : new ArrayList<BlockPos>(store.ticks)) {
+            schedule(world, pos);
         }
     }
 
     @SubscribeEvent
     public void worldTick(TickEvent.WorldTickEvent event) {
+        World world = event.world;
         if (event.phase != TickEvent.Phase.END) {
+            if (!world.isRemote) {
+                WaterNetwork.tickStart(world);
+            }
             return;
         }
-        World world = event.world;
         WaterHooks.flush(world);
         if (world.isRemote) {
             return;
         }
+        WaterNetwork.tickEnd(world);
         List<BlockPos> due = new ArrayList<BlockPos>();
         synchronized (PENDING) {
             Map<BlockPos, Long> map = PENDING.get(world);
@@ -152,8 +152,13 @@ public final class WaterTicks {
         }
         long t0 = System.nanoTime();
         for (BlockPos pos : due) {
-            if (world.isBlockLoaded(pos) && BuiltinWater.kept(world, pos)) {
-                spread(world, pos);
+            // Not loaded: its chunk saved the tick and runs it when it is back.
+            ChunkWater store = world.isBlockLoaded(pos) ? BuiltinWater.store(world, pos) : null;
+            if (store != null) {
+                store.ticks.remove(pos);
+                if (store.has(pos)) {
+                    spread(world, pos);
+                }
             }
         }
         long spent = System.nanoTime() - t0;
@@ -162,6 +167,7 @@ public final class WaterTicks {
         }
     }
 
+    /** The longest one world tick spent on kept water's ticks since {@link #resetTiming} (for the benchmark). */
     private static volatile long maxTickNanos;
 
     public static long maxTickNanos() {
@@ -180,6 +186,7 @@ public final class WaterTicks {
         WaterHooks.unload(event.getWorld());
     }
 
+    /** @return whether water may cross this face of the block holding it */
     static boolean passes(World world, BlockPos pos, IBlockState holder, EnumFacing side) {
         if (holder.getBlock() instanceof Waterloggable) {
             Boolean flows = ((Waterloggable) holder.getBlock()).waterFlowsThrough(holder, world, pos, side);
@@ -193,6 +200,11 @@ public final class WaterTicks {
         return holder.getBlockFaceShape(world, pos, side) != BlockFaceShape.SOLID;
     }
 
+    /**
+     * 26.3's trapdoor shapes: closed, a plate at the bottom or the top of the block (its DOWN or UP face is closed); open,
+     * a plate against the side it was hinged from, the opposite of its facing (that face is closed). Water crosses
+     * every other face, as {@code canPassThroughWall} works it out from the shapes.
+     */
     static EnumFacing trapdoorClosedFace(IBlockState trapdoor) {
         if (trapdoor.getValue(net.minecraft.block.BlockTrapDoor.OPEN)) {
             return trapdoor.getValue(net.minecraft.block.BlockTrapDoor.FACING).getOpposite();
@@ -223,6 +235,7 @@ public final class WaterTicks {
         return possible != null;
     }
 
+    /** One step of a water source's spread, from kept water. */
     @SuppressWarnings("unchecked")
     static void spread(World world, BlockPos pos) {
         if (!reflect() || world.provider.doesWaterVaporize()) {
@@ -272,6 +285,7 @@ public final class WaterTicks {
         }
     }
 
+    /** For self-tests: still water's level, read at a position, or -1 for no water. */
     public static int level(World world, BlockPos pos) {
         IBlockState s = world.getBlockState(pos);
         if (s.getBlock() instanceof BlockLiquid) {

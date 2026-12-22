@@ -21,6 +21,17 @@ import net.minecraftforge.fml.relauncher.ReflectionHelper;
 
 import java.lang.reflect.Field;
 
+/**
+ * Three small 26.x fixes to things 1.12.2 already has:
+ * <ul>
+ * <li>{@code saplingBonemeal} (26.3, {@code TreeGrower.canGrow}): a sapling whose tree is only a 2x2 one (1.12.2's
+ * dark oak) is no bone meal target without its 2x2; the bone meal stays in hand.</li>
+ * <li>{@code spawnTrampling} (26.3, {@code FarmlandBlock.fallOn}): a player cannot trample farmland the server's spawn
+ * protection covers for them (mobs follow mob griefing, as before).</li>
+ * <li>{@code persistentTrapHorses} (26.1, {@code SkeletonHorse.aiStep}): a skeleton trap horse that must persist (a
+ * named one) never reaches 1.12.2's 18000-tick end.</li>
+ * </ul>
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureGameDrops.MOD_ID)
 public final class SmallRules {
 
@@ -40,6 +51,7 @@ public final class SmallRules {
         }
     }
 
+    /** 26.3's {@code canGrow}: true unless a dark oak sapling lacks a 2x2 of dark oak saplings it belongs to. */
     public static boolean canGrow(World world, BlockPos pos, IBlockState state) {
         if (state.getBlock() != Blocks.SAPLING || state.getValue(BlockSapling.TYPE) != BlockPlanks.EnumType.DARK_OAK) {
             return true;
@@ -73,6 +85,7 @@ public final class SmallRules {
         }
     }
 
+    /** 26.3's {@code isUnderSpawnProtection}: 1.12.2's {@code isBlockProtected} (dedicated servers, ops excepted). */
     public static boolean underSpawnProtection(World world, BlockPos pos, EntityPlayer player) {
         MinecraftServer server = world.getMinecraftServer();
         return server != null && server.isBlockProtected(world, pos, player);
@@ -92,6 +105,7 @@ public final class SmallRules {
         }
     }
 
+    /** 26.1 stops counting for a persistent trap horse; its count stays where it was (1.12.2's update adds the tick). */
     static void holdTrapTime(EntitySkeletonHorse horse) {
         try {
             if (trapTime == null) {
@@ -107,6 +121,7 @@ public final class SmallRules {
         }
     }
 
+    /** For the self-test. */
     public static int trapTime(EntitySkeletonHorse horse) throws IllegalAccessException {
         if (trapTime == null) {
             trapTime = ReflectionHelper.findField(EntitySkeletonHorse.class, "skeletonTrapTime", "field_184794_bV");

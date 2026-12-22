@@ -30,8 +30,22 @@ import java.util.Random;
 import java.util.Set;
 import java.util.WeakHashMap;
 
+/**
+ * Today's structure placement for other mods' 1.12.2 structures: each managed {@link SpacedSet} starts only in its
+ * grid's candidate chunks, and keeps its exclusion zone clear of other sets' starts. Decided on candidates from the
+ * world seed alone, never on what was built, so the same seed gives the same layout whatever order land is explored.
+ *
+ * <p>Sets come from code ({@link #set}) and from data ({@link #define}: the Structure Spacing mod's files), each
+ * registered before load complete. Data for an id replaces code's, keeping what it leaves out; {@link #disable} drops
+ * one; {@link #priority} orders them: where two sets' zones meet, the one first keeps its start.
+ *
+ * <p>Only chunks generated after install change, and only in worlds created with it ({@link SpawnLog#enabled}).
+ *
+ * @since 1.8.0
+ */
 public final class StructureSpacing {
 
+    /** A start decision with its reason, for {@code /structurespacing why}. */
     public enum Result {
         START("starts here"),
         NOT_CANDIDATE("not the grid's candidate chunk"),
@@ -50,6 +64,7 @@ public final class StructureSpacing {
 
     public static final class Verdict {
         public final Result result;
+        /** The biome, or the structure and chunk that won the zone. */
         @Nullable
         public final String detail;
 
@@ -70,6 +85,7 @@ public final class StructureSpacing {
     private static final Verdict DIMENSION = new Verdict(Result.DIMENSION, null);
     private static final Verdict OFF = new Verdict(Result.OFF, null);
 
+    /** Managed sets in priority order. */
     private static final List<SpacedSet> SETS = new ArrayList<SpacedSet>();
     private static final Map<String, Definition> CODE_SETS = new LinkedHashMap<String, Definition>();
     private static boolean loaded;
@@ -80,10 +96,12 @@ public final class StructureSpacing {
     // ---------------------------------------------------------------------------------------------
     // Registering
 
+    /** Starts a set from code: an adapter's default, which a pack's file of the same id replaces. Call before load complete. */
     public static Definition set(String id) {
         return new Definition(StructureLocate.normalize(id));
     }
 
+    /** A set being defined in code. */
     public static final class Definition {
         private final String id;
         private int spacing = 32, separation = 8, salt;
@@ -126,11 +144,13 @@ public final class StructureSpacing {
             return this;
         }
 
+        /** Today's biome ids and {@code #tags}. None: any biome. */
         public Definition biomes(String... idsOrTags) {
             this.biomes.addAll(java.util.Arrays.asList(idsOrTags));
             return this;
         }
 
+        /** Today's biome ids and {@code #tags} the set never starts in. */
         public Definition biomesExcluded(String... idsOrTags) {
             this.biomesExcluded.addAll(java.util.Arrays.asList(idsOrTags));
             return this;
@@ -141,37 +161,51 @@ public final class StructureSpacing {
             return this;
         }
 
+        /** @param other a set id, {@link SpacedSet#ALL}, or null for no zone */
         public Definition exclusion(@Nullable String other, int chunks) {
             this.exclusionSet = other;
             this.exclusionChunks = chunks;
             return this;
         }
 
+        /** The generator this set takes over (its class name), run only in start chunks. */
         public Definition generator(String className) {
             this.generatorClass = className;
             return this;
         }
 
+        /** What builds the structure in a start chunk; the default runs the generator. */
         public Definition builder(SpacedSet.Builder builder) {
             this.builder = builder;
             return this;
         }
 
+        /**
+         * {@code WorldGenerator} classes (exact names) that run only in this set's starts, whoever calls them: for a
+         * mod whose one generator builds many structures. Each class must be named with {@link FeatureGates#target}
+         * before it loads (a mod's constructor), so the patch reaches it.
+         */
         public Definition features(String... classNames) {
             this.features.addAll(java.util.Arrays.asList(classNames));
             return this;
         }
 
+        /** A biome check beside the ids: the mod's own biome rules, so the grid does not pick land it refuses. */
         public Definition biomeTest(java.util.function.Predicate<Biome> test) {
             this.biomeTest = test;
             return this;
         }
 
+        /**
+         * Leaves this set out of {@link SpacedSet#ALL} both ways: for structures that share land with everything
+         * (underground dungeons every few chunks), which would otherwise keep every other set away.
+         */
         public Definition notInAll() {
             this.inAll = false;
             return this;
         }
 
+        /** Runs the builder in every chunk, for structures built piece by piece across chunks (see {@link SpacedSet#everyChunk}). */
         public Definition everyChunk() {
             this.everyChunk = true;
             return this;
@@ -184,12 +218,14 @@ public final class StructureSpacing {
             return this;
         }
 
+        /** Call before load complete. A set registered again replaces the earlier. */
         public void register() {
             synchronized (StructureSpacing.class) {
                 CODE_SETS.put(this.id, this);
             }
         }
 
+        /** At load complete, when biome tags can be read. */
         SpacedSet build() {
             SpacedSet s = new SpacedSet(this.id, new ScatteredPlacement(this.spacing, this.separation, this.salt, this.triangular),
                     this.frequency, tags(this.biomes), tags(this.biomesExcluded), this.dimensions, this.exclusionSet,
@@ -210,17 +246,26 @@ public final class StructureSpacing {
         }
     }
 
+    /** Data sets by id: {json, origin}, or null for disabled. */
     private static final Map<String, Object[]> DATA = new LinkedHashMap<String, Object[]>();
     private static final List<String> PRIORITY = new ArrayList<String>();
 
+    /**
+     * A set from data, in the shape of {@link #read}: replaces a set of this id from code, keeping what the data leaves
+     * out. Call before load complete; a later call for the same id replaces the earlier.
+     *
+     * @param origin where it came from (a file path), for the log
+     */
     public static synchronized void define(String id, JsonObject json, String origin) {
         DATA.put(StructureLocate.normalize(id), new Object[]{json, origin});
     }
 
+    /** Leaves a set out, from code or data. */
     public static synchronized void disable(String id) {
         DATA.put(StructureLocate.normalize(id), null);
     }
 
+    /** Set ids, first first: where two sets' zones meet, the earlier keeps its start. Sets not named follow. */
     public static synchronized void priority(List<String> ids) {
         PRIORITY.clear();
         for (String id : ids) {
@@ -231,6 +276,7 @@ public final class StructureSpacing {
     // ---------------------------------------------------------------------------------------------
     // Loading
 
+    /** From Core's load complete: code sets, then files over them, in priority order; gates and /locate. */
     public static synchronized void load() {
         if (loaded) {
             return;
@@ -317,6 +363,13 @@ public final class StructureSpacing {
         return String.join(", ", out);
     }
 
+    /**
+     * A set file: {@code placement} as today's {@code random_spread} (with {@code exclusion_zone}), {@code biomes},
+     * {@code biomes_excluded}, {@code dimensions} and {@code source}: {@code {"type": "world_generator", "class": ...}}
+     * gates any generator by class name; {@code {"type": "feature", "classes": [...]}} gates {@code WorldGenerator}
+     * classes (each must also be listed for the patch: {@link FeatureGates#target}). A file for a set that code defined
+     * keeps the code's builder, its mode and anything the file leaves out.
+     */
     private static SpacedSet read(String id, JsonObject json, @Nullable SpacedSet base, String origin) {
         JsonObject p = json.getAsJsonObject("placement");
         ScatteredPlacement grid = base != null ? base.grid : null;
@@ -388,6 +441,7 @@ public final class StructureSpacing {
         return base != null ? out.with(base) : out;
     }
 
+    /** Fills spacing, separation and salt a file leaves out from the code's set, and the type. */
     private static JsonObject withDefaults(JsonObject p, @Nullable ScatteredPlacement grid, String id) {
         JsonObject out = new JsonObject();
         for (Map.Entry<String, JsonElement> e : p.entrySet()) {
@@ -413,6 +467,7 @@ public final class StructureSpacing {
     // ---------------------------------------------------------------------------------------------
     // Asking
 
+    /** @return the managed sets in priority order */
     public static synchronized List<SpacedSet> sets() {
         return new ArrayList<SpacedSet>(SETS);
     }
@@ -428,26 +483,38 @@ public final class StructureSpacing {
         return null;
     }
 
+    /** Whether managed sets decide where their structures go in this world: worlds made with structure spacing installed. */
     public static boolean enabled(World world) {
         return !BASELINE && SpawnLog.of(world).enabled(world);
     }
 
+    /**
+     * Whether the set starts in this chunk: the grid's verdict (cached), then, for a set in {@link SpacedSet#ALL}, no
+     * other generator's structure around it ({@link Occupancy}, asked each time).
+     */
     public static boolean isStart(World world, SpacedSet set, int chunkX, int chunkZ) {
         return verdict(world, set, chunkX, chunkZ, 0).result == Result.START && occupant(world, set, chunkX, chunkZ) == null;
     }
 
+    /** The grid's verdict alone, without {@link Occupancy}: for code that claims room ahead of a start. */
     public static boolean isGridStart(World world, SpacedSet set, int chunkX, int chunkZ) {
         return verdict(world, set, chunkX, chunkZ, 0).result == Result.START;
     }
 
+    /**
+     * Structures that some other generator places on its own terms (OTG's), which a managed start keeps clear of.
+     * Asked as the start would build, so its answer may change as that generator plans more of the world.
+     */
     @FunctionalInterface
     public interface Occupancy {
+        /** @return what stands at or around this chunk (for {@code why}), or null where it is free */
         @Nullable
         String occupant(World world, int chunkX, int chunkZ);
     }
 
     private static final List<Occupancy> OCCUPANCY = new java.util.concurrent.CopyOnWriteArrayList<Occupancy>();
 
+    /** Adds a source of other generators' structures. */
     public static void occupancy(Occupancy occupancy) {
         OCCUPANCY.add(occupancy);
     }
@@ -466,6 +533,10 @@ public final class StructureSpacing {
         return null;
     }
 
+    /**
+     * The set's starts within {@code r} chunks (a square) of a chunk, in no order: for a builder of
+     * {@link Definition#everyChunk} structures, which builds the part of each that reaches its chunk.
+     */
     public static List<ChunkPos> startsNear(World world, SpacedSet set, int chunkX, int chunkZ, int r) {
         List<ChunkPos> out = new ArrayList<ChunkPos>();
         int spacing = set.grid.spacing();
@@ -481,6 +552,10 @@ public final class StructureSpacing {
         return out;
     }
 
+    /**
+     * Runs code that may build a start and tells whether it changed any block around the chunk, for gates that run a
+     * mod's generator themselves and {@link #record} the outcome.
+     */
     public static boolean watched(IChunkProvider chunkProvider, int chunkX, int chunkZ, Runnable run) {
         Watch watch = Watch.begin(chunkProvider, chunkX, chunkZ);
         try {
@@ -492,10 +567,12 @@ public final class StructureSpacing {
         return watch.end();
     }
 
+    /** Logs a start's outcome, for builders that build outside {@link SpacedSet.Builder} (every-chunk sets). */
     public static void record(World world, SpacedSet set, int chunkX, int chunkZ, boolean built) {
         SpawnLog.of(world).record(set.id, chunkX, chunkZ, built);
     }
 
+    /** Why the set does or does not start in this chunk. */
     public static Verdict verdict(World world, SpacedSet set, int chunkX, int chunkZ) {
         if (!enabled(world)) {
             return OFF;
@@ -510,15 +587,21 @@ public final class StructureSpacing {
         return v;
     }
 
+    /** /locate: a logged start answers for itself; beyond, the grid's start. */
     static boolean locatable(World world, SpacedSet set, int chunkX, int chunkZ) {
         Boolean built = SpawnLog.of(world).built(set.id, chunkX, chunkZ);
         return built != null ? built : isStart(world, set, chunkX, chunkZ);
     }
 
+    /**
+     * {@code -Dretrofuturecore.spacing.baseline=true}: every set is loaded but none decides anything, and gated features
+     * still log where they built: the mods' own layout, to compare against.
+     */
     static final boolean BASELINE = Boolean.getBoolean("retrofuturecore.spacing.baseline");
 
     private static final int MAX_DEPTH = 8;
     private static final int CACHE_SIZE = 4096;
+    /** World -> set id -> chunk -> verdict. */
     private static final Map<World, Map<String, Map<Long, Verdict>>> CACHE = new WeakHashMap<World, Map<String, Map<Long, Verdict>>>();
 
     private static synchronized Map<Long, Verdict> cache(World world, String set) {
@@ -556,6 +639,7 @@ public final class StructureSpacing {
         return v;
     }
 
+    /** For a candidate chunk: frequency, dimension, biome, then the exclusion zones. */
     private static Verdict decide(World world, SpacedSet set, int chunkX, int chunkZ, int depth) {
         long seed = world.getSeed();
         if (set.frequency < 1 && !DataPlacement.FrequencyReduction.DEFAULT.shouldGenerate(seed, set.grid.salt(), chunkX, chunkZ, set.frequency)) {
@@ -607,6 +691,7 @@ public final class StructureSpacing {
         return START;
     }
 
+    /** The other set's start within {@code r} chunks (a square, as today's {@code hasStructureChunkInRange}), or null. */
     @Nullable
     private static ChunkPos startNear(World world, SpacedSet other, int chunkX, int chunkZ, int r, int depth) {
         int spacing = other.grid.spacing();
@@ -696,6 +781,7 @@ public final class StructureSpacing {
     // ---------------------------------------------------------------------------------------------
     // Building
 
+    /** The gate of one generator class: it runs (or its set's builder runs) only in a start chunk of a set. */
     static final class ClassGate implements WorldGenerators.Gate {
         private final List<SpacedSet> sets;
 
@@ -735,6 +821,7 @@ public final class StructureSpacing {
         }
     }
 
+    /** Builds a start and logs whether it built anything ({@link Watch}). */
     static void build(SpacedSet set, @Nullable IWorldGenerator generator, Random random, int chunkX, int chunkZ, World world,
                       IChunkGenerator chunkGenerator, IChunkProvider chunkProvider) {
         Watch watch = Watch.begin(chunkProvider, chunkX, chunkZ);
@@ -747,6 +834,7 @@ public final class StructureSpacing {
         }
     }
 
+    /** For tests: forget every cached decision. */
     public static synchronized void clearCaches() {
         CACHE.clear();
         FAMILY_PLACEMENTS.clear();

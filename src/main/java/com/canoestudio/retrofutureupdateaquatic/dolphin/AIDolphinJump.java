@@ -7,6 +7,12 @@ import net.minecraft.util.EnumFacing;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 
+/**
+ * 1.14.4's {@code DolphinJumpGoal}: one try in {@code chance}, if the water ahead (0, 1 and 4-7 blocks
+ * along the dolphin's facing) is open with two blocks of air above each, the dolphin leaps out: 0.6
+ * forward and 0.7 up. In the air its pitch follows its motion; the jump sound plays as it leaves the water.
+ * It cannot be interrupted until it is level in water again or on the ground.
+ */
 final class AIDolphinJump extends EntityAIBase {
 
     private static final int[] AHEAD = {0, 1, 4, 5, 6, 7};
@@ -99,6 +105,7 @@ final class AIDolphinJump extends EntityAIBase {
         }
     }
 
+    /** 1.14.4's {@code JumpGoal.updateRotation}. */
     private static float rotlerp(float from, float to, float step) {
         float delta = MathHelper.wrapDegrees(to - from);
         return from + step * delta;

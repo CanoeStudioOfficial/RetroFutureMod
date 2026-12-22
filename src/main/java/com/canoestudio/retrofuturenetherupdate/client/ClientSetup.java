@@ -16,6 +16,20 @@ import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 
 import java.util.Map;
 
+/**
+ * Client-only setup. A dedicated server never loads this class: the mod class reaches it through a
+ * no-argument call, which names no client type.
+ *
+ * <ul>
+ *   <li>A model for every item model request in {@link Content#itemModels()} - by exact name, never by
+ *       walking the model registry's keys, which some performance mods bake lazily.</li>
+ *   <li>One model name per multipart block ({@link Content#multipart}).</li>
+ *   <li>Properties a block's blockstate file leaves out ({@link Content#ignoredProperties}), such as a
+ *       fence gate's {@code powered} or a leaf-like block's decay flags.</li>
+ * </ul>
+ * Streams with renderers of their own register them from a {@code client} class of their own package,
+ * called from {@link #init()}.
+ */
 public final class ClientSetup {
 
     private ClientSetup() {

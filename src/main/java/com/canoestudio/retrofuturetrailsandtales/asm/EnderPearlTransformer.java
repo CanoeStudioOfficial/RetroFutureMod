@@ -8,6 +8,10 @@ import org.objectweb.asm.tree.ClassNode;
 import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
 
+/**
+ * P17, 1.20.2's {@code enderPearlsVanishOnDeath}: {@code EntityEnderPearl.onUpdate}'s one
+ * {@code thrower.isEntityAlive()} becomes {@code NewGameRules.pearlOwnerAlive(thrower)} (same stack).
+ */
 public final class EnderPearlTransformer implements IClassTransformer {
 
     static final String PATCH = "P17";

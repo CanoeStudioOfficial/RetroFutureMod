@@ -14,6 +14,11 @@ import java.lang.reflect.Field;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 
+/**
+ * Called from the patched {@code BlockPistonStructureHelper} (patch P1, {@code asm/PistonStickTransformer}):
+ * 1.15's rule that a honey block and a slime block do not stick to each other. Every other pair of blocks
+ * sticks exactly as before.
+ */
 public final class PistonStick {
 
     private static final Field WORLD = ReflectionHelper.findField(BlockPistonStructureHelper.class, "world", "field_177261_a");
@@ -24,6 +29,7 @@ public final class PistonStick {
     private PistonStick() {
     }
 
+    /** The kind of glue a sticky block has: slime, honey, or none of these two (sticks to everything). */
     private static int glue(IBlockState state) {
         Block block = state.getBlock();
         if (block == Blocks.SLIME_BLOCK) {
@@ -35,12 +41,14 @@ public final class PistonStick {
         return 0;
     }
 
+    /** @return false only for honey against slime (either way round), as 1.15's {@code canStick} */
     public static boolean canStick(IBlockState a, IBlockState b) {
         int ga = glue(a);
         int gb = glue(b);
         return ga == 0 || gb == 0 || ga == gb;
     }
 
+    /** Replaces {@code addBlockLine(pos, side)} in {@code addBranchingBlocks}: a neighbor that cannot stick is left. */
     public static boolean branch(BlockPistonStructureHelper helper, BlockPos pos, EnumFacing side) {
         try {
             World world = (World) WORLD.get(helper);
@@ -60,6 +68,10 @@ public final class PistonStick {
         }
     }
 
+    /**
+     * Replaces {@code isAir} in the loop collecting what a sticky block pulls behind it: the line also ends where
+     * the next block cannot stick to the one in front of it.
+     */
     public static boolean airOrUnstuck(Block block, IBlockState state, IBlockAccess world, BlockPos pos, BlockPistonStructureHelper helper) {
         if (block.isAir(state, world, pos)) {
             return true;

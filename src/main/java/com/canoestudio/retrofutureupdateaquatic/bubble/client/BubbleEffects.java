@@ -13,6 +13,13 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 
 import java.util.Random;
 
+/**
+ * 1.14.4's {@code BubbleColumnBlock.animateTick}: bubbles rising in an upward column and spiralling down a
+ * whirlpool, and the ambient flow and whirl sounds, 1 time in 200.
+ *
+ * <p>Particles follow the particle setting as 1.14.4's "optional" particles do: none on Minimal (one in
+ * ten let through as Decreased), a third fewer on Decreased, none beyond 32 blocks.
+ */
 @SideOnly(Side.CLIENT)
 public final class BubbleEffects {
 

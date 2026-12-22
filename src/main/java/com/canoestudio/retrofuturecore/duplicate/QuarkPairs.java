@@ -4,16 +4,31 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
+/**
+ * The blocks the mod {@code quark} adds that the backports also add, under its own names: 1.14's stone
+ * walls, stairs and slabs, smooth stone and smooth sandstone slabs, 1.13's wood trapdoors, buttons and
+ * pressure plates and prismarine stairs and slabs, and 1.17's candles. Its half of each pair is hidden, as
+ * for any other mod with the same blocks ({@link DuplicateBlocks}): the backports' blocks are the vanilla
+ * ones, so they stay (closest to vanilla). Its blocks keep existing, so anything already built carries on,
+ * and the blocks only it adds are untouched.
+ *
+ * <p>Each pair names the backport block's path and the other mod's. A pair is only a pair when both blocks
+ * exist, so a backport that is missing, or has the block switched off, hides nothing. Every pair is offered
+ * for each family mod id: whichever one registers the block (the owner, or the copy when the owner is
+ * absent) is the one found.
+ */
 public final class QuarkPairs {
 
     static final String QUARK = "quark";
 
+    /** The backports that can register these blocks. */
     private static final List<String> FAMILY = Arrays.asList("retrofuturevillageandpillage", "retrofutureupdateaquatic",
             "retrofuturelushcave");
 
     private QuarkPairs() {
     }
 
+    /** From Backport Core's pre-init. */
     public static void preInit() {
         for (String family : FAMILY) {
             DuplicateBlocks.register(family, QUARK, () -> DuplicateBlocks.Keep.OURS, QuarkPairs::pairs);

@@ -56,20 +56,33 @@ import java.util.Map;
 import java.util.Set;
 import java.util.WeakHashMap;
 
+/**
+ * Stream 23: the nautilus (1.21.11). The nautilus (entity id 60) and zombie nautilus (61; 62-64 unused), the five
+ * nautilus armors, Breath of the Nautilus, the sounds, the loot, ocean spawning, Update Aquatic's drowned riding zombie
+ * nautiluses and its chests holding nautilus armor. Packet 115 opens a ridden nautilus's inventory (116-119 unused).
+ *
+ * <p>The nautilus shell, the fish buckets, the drowned, the trident, the pufferfish mob and the ocean structures are
+ * Update Aquatic's; each is looked up by name, so the stream works with or without it.
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureTrickyTrials.MOD_ID)
 public final class NautilusContent {
 
     public static final int NAUTILUS_ID = 60;
     public static final int ZOMBIE_NAUTILUS_ID = 61;
+    /** The GUI id is the stream's row. */
     public static final int GUI_ID = 23;
+    /** Spawn egg colors, the two commonest of each 1.21.11 egg texture. */
     public static final int EGG_PRIMARY = 0xDB5A41;
     public static final int EGG_SECONDARY = 0x66452E;
     public static final int ZOMBIE_EGG_PRIMARY = 0x776C49;
     public static final int ZOMBIE_EGG_SECONDARY = 0x615633;
+    /** Weights in 1.21.11's ocean spawn lists: 5 in temperate and warm oceans, 2 in cold and frozen ones. */
     public static final int WEIGHT = 5;
     public static final int COLD_WEIGHT = 2;
+    /** {@code Drowned.ZOMBIE_NAUTILUS_JOCKEY_CHANCE}. */
     public static final float JOCKEY_CHANCE = 0.5F;
     public static final ResourceLocation DROWNED = new ResourceLocation(Owners.UPDATE_AQUATIC, "drowned");
+    /** Update Aquatic's chests that 1.21.11 gives nautilus armor. */
     public static final String[] ARMOR_CHESTS = {"buried_treasure", "shipwreck_map", "shipwreck_supply", "shipwreck_treasure",
             "underwater_ruin_big", "underwater_ruin_small"};
 
@@ -115,7 +128,9 @@ public final class NautilusContent {
     @Nullable
     public static PotionBreath breath;
 
+    /** Natural drowned waiting for their first tick, when they may get a zombie nautilus. */
     static final Set<Entity> PENDING_RIDERS = Collections.newSetFromMap(new WeakHashMap<Entity, Boolean>());
+    /** Air held by Breath of the Nautilus: a player's at the start of its tick; another mob's from its last tick. */
     private static final Map<Entity, Integer> HELD_AIR = Collections.synchronizedMap(new WeakHashMap<Entity, Integer>());
 
     private NautilusContent() {
@@ -169,6 +184,7 @@ public final class NautilusContent {
         EntitySpawnPlacementRegistry.setPlacementType(EntityNautilus.class, EntityLiving.SpawnPlacementType.IN_WATER);
     }
 
+    /** From the mod's init. */
     public static void init() {
         if (!enabled()) {
             return;
@@ -182,6 +198,7 @@ public final class NautilusContent {
         com.canoestudio.retrofuturetrickytrials.spear.SpearContent.nugget(ARMOR.get(NautilusArmorTier.GOLDEN), net.minecraft.init.Items.GOLD_NUGGET);
     }
 
+    /** From post-init, once every mod's biomes exist. */
     public static void postInit() {
         if (!enabled()) {
             return;
@@ -198,11 +215,13 @@ public final class NautilusContent {
         }
     }
 
+    /** Every ocean (1.12.2's three and Update Aquatic's warm, lukewarm and cold ones). */
     static List<Biome> oceans() {
         List<Biome> out = new ArrayList<Biome>(BiomeDictionary.getBiomes(BiomeDictionary.Type.OCEAN));
         return out;
     }
 
+    /** 2 in cold and frozen oceans, 5 in the others. */
     static int weight(Biome biome) {
         return BiomeDictionary.hasType(biome, BiomeDictionary.Type.COLD) || BiomeDictionary.hasType(biome, BiomeDictionary.Type.SNOWY)
                 ? COLD_WEIGHT : WEIGHT;
@@ -235,17 +254,20 @@ public final class NautilusContent {
         }
     }
 
+    /** Update Aquatic's nautilus shell, or null without it. */
     @Nullable
     public static Item shell() {
         return NautilusItems.uaItem.apply("nautilus_shell");
     }
 
+    /** 1.21.11's {@code entities/nautilus}: a shell for a player kill, 5% (6% with Looting I, +1% each level more). */
     static LootPool shellPool(Item shell) {
         LootCondition[] conditions = {new KilledByPlayer(false), new RandomChanceWithLooting(0.05F, 0.01F)};
         LootEntry entry = new LootEntryItem(shell, 1, 0, new LootFunction[0], new LootCondition[0], "nautilus_shell");
         return new LootPool(new LootEntry[] {entry}, conditions, new RandomValueRange(1), new RandomValueRange(0), "nautilus_shell");
     }
 
+    /** 1.21.11's pool in six ocean chests: nothing 148, copper 20, iron 10, golden 5, diamond 2. */
     static LootPool armorPool() {
         List<LootEntry> entries = new ArrayList<LootEntry>();
         entries.add(new LootEntryEmpty(148, 0, new LootCondition[0], "empty"));
@@ -262,6 +284,7 @@ public final class NautilusContent {
     // Inventory while riding
     // ------------------------------------------------------------------------------------------
 
+    /** Packet 115's work: the inventory of the nautilus the player rides. */
     static void openRidden(EntityPlayerMP player) {
         Entity vehicle = player.getRidingEntity();
         if (enabled() && vehicle instanceof EntityAbstractNautilus) {
@@ -273,6 +296,7 @@ public final class NautilusContent {
     // Breath of the Nautilus
     // ------------------------------------------------------------------------------------------
 
+    /** Under water with the effect and no other way to breathe, the air is held where it was. */
     public static boolean holdsAir(EntityLivingBase e) {
         if (breath == null || !e.isPotionActive(breath) || !e.isInsideOfMaterial(Material.WATER)) {
             return false;
@@ -334,6 +358,7 @@ public final class NautilusContent {
         return DROWNED.equals(EntityList.getKey(e));
     }
 
+    /** A drowned spawned naturally (not by a spawner) is marked; it may get its mount on its first tick. */
     @SubscribeEvent
     public static void onSpecialSpawn(LivingSpawnEvent.SpecialSpawn event) {
         if (enabled() && ModConfig.nautilus.drownedRiders && event.getSpawner() == null
@@ -343,6 +368,12 @@ public final class NautilusContent {
         }
     }
 
+    /**
+     * 1.21.11's {@code Drowned.finalizeSpawn}: a natural adult drowned holding a trident, outside rivers, rides a new
+     * zombie nautilus half the time.
+     *
+     * @return the zombie nautilus, or null
+     */
     @Nullable
     public static EntityZombieNautilus maybeMount(EntityLiving drowned) {
         if (drowned.isRiding() || drowned.isChild() || !drowned.isEntityAlive()) {
@@ -364,6 +395,7 @@ public final class NautilusContent {
         return mount(drowned);
     }
 
+    /** Puts a rider on a fresh zombie nautilus where it stands. */
     public static EntityZombieNautilus mount(EntityLiving rider) {
         EntityZombieNautilus mount = new EntityZombieNautilus(rider.world);
         mount.setLocationAndAngles(rider.posX, rider.posY, rider.posZ, rider.rotationYaw, 0.0F);

@@ -20,6 +20,15 @@ import org.lwjgl.input.Mouse;
 import java.io.IOException;
 import java.util.List;
 
+/**
+ * The stonecutter screen: the input on the left, every shape it could become in the middle, and the
+ * chosen one on the right.
+ *
+ * <p>Twelve shapes are visible at once in a four-by-three grid, with the rest reached by the
+ * scrollbar or the mouse wheel. Modded stone tends to produce longer lists than vanilla's - a pack
+ * with Chisel can put dozens of variants behind one block - so the scrolling matters more here than
+ * it does in 1.14.
+ */
 @SideOnly(Side.CLIENT)
 public class GuiStonecutter extends GuiContainer {
 
@@ -30,6 +39,7 @@ public class GuiStonecutter extends GuiContainer {
     private static final int ROWS = 3;
     private static final int VISIBLE = COLUMNS * ROWS;
 
+    /** Where the grid of shapes starts, relative to the top left of the screen. */
     private static final int GRID_X = 52;
     private static final int GRID_Y = 14;
     private static final int CELL_WIDTH = 16;
@@ -40,6 +50,7 @@ public class GuiStonecutter extends GuiContainer {
     private static final int SCROLL_WIDTH = 12;
     private static final int SCROLL_HEIGHT = 15;
 
+    /** How far the handle travels: the track's height less the handle's own. */
     private static final int SCROLL_TRAVEL = 41;
 
     private final ContainerStonecutter stonecutter;
@@ -68,6 +79,7 @@ public class GuiStonecutter extends GuiContainer {
         });
     }
 
+    /** Putting a different block in starts the list again from the top. */
     private void onInputChanged() {
         this.scroll = 0.0F;
         this.firstVisible = 0;
@@ -115,6 +127,7 @@ public class GuiStonecutter extends GuiContainer {
         drawShapes();
     }
 
+    /** The button backgrounds: plain, chosen, or hovered, stacked below the screen in the texture. */
     private void drawCells(int mouseX, int mouseY) {
         int last = Math.min(this.firstVisible + VISIBLE, this.stonecutter.getResults().size());
 
@@ -153,6 +166,7 @@ public class GuiStonecutter extends GuiContainer {
         this.mc.getTextureManager().bindTexture(TEXTURE);
     }
 
+    /** @return the index of the shape under the cursor, or -1 */
     private int cellAt(int mouseX, int mouseY) {
         if (!this.stonecutter.hasChoices()) {
             return -1;
@@ -229,6 +243,7 @@ public class GuiStonecutter extends GuiContainer {
         return this.stonecutter.hasChoices() && this.stonecutter.getResults().size() > VISIBLE;
     }
 
+    /** @return how many rows sit below the three that fit */
     private int hiddenRows() {
         int rows = (this.stonecutter.getResults().size() + COLUMNS - 1) / COLUMNS - ROWS;
         return Math.max(rows, 1);

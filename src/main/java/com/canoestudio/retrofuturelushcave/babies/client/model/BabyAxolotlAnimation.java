@@ -8,6 +8,7 @@ import com.canoestudio.retrofuturecore.client.anim.AnimationChannel.Interpolatio
 import com.canoestudio.retrofuturecore.client.anim.AnimationChannel.Targets;
 import com.canoestudio.retrofuturecore.client.anim.AnimationDefinition.Builder;
 
+/** 26.3's {@code BabyAxolotlAnimation}, transcribed from the jar: the baby axolotl's keyframe animations. */
 public final class BabyAxolotlAnimation {
 
     private BabyAxolotlAnimation() {

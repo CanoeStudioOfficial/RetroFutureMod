@@ -9,6 +9,10 @@ import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
 import org.objectweb.asm.tree.VarInsnNode;
 
+/**
+ * P18, 1.20.3's portal delay game rules: {@code EntityPlayer.getMaxInPortalTime}'s body becomes
+ * {@code return NewGameRules.portalTime(this)} (straight-line code, no frame).
+ */
 public final class PortalTimeTransformer implements IClassTransformer {
 
     static final String PATCH = "P18";

@@ -36,26 +36,37 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CopyOnWriteArrayList;
 
+/**
+ * The pose engine's client side: poses the server sends for other players, which player a model is being
+ * drawn for, and the camera's eased eye height. Loaded only on a client (from Backport Core's construction).
+ */
 public final class PoseClient {
 
     private static final List<PlayerModelHook> MODEL_HOOKS = new CopyOnWriteArrayList<PlayerModelHook>();
+    /** The players being drawn in third person right now, innermost last (a render can nest, as in an inventory screen). */
     private static final Deque<Frame> FRAMES = new ArrayDeque<Frame>();
+    /** Poses for players this client has not been sent yet (packets can arrive just before the player does). */
     private static final Map<Integer, Pose> PENDING = new HashMap<Integer, Pose>();
 
     private static Boolean modelHooksWork;
     private static Entity cameraEntity;
     private static float cameraHeight;
     private static float prevCameraHeight;
+    /** Another installed mod eases the camera height (or resizes players), so Core leaves it alone. */
     private static Boolean smoothCameraByOthers;
 
+    /** One third-person draw of a player. */
     static final class Frame {
         final EntityPlayer player;
         final Pose pose;
         final float swim;
         float prevHeadX;
+        /** P3: the call's limbSwing and headPitch, taken at the method's first line (see BipedAnglesTransformer). */
         float limbSwing;
         float headPitch;
+        /** Held crouched with the sneak key up (1.14's short crouch): drawn sneaking for this render only. */
         boolean forcedSneak;
+        /** P3: the model whose angles are being set for this player, so the later hooks need no parameters. */
         net.minecraft.client.model.ModelBiped model;
 
         Frame(EntityPlayer player, Pose pose, float swim) {
@@ -74,10 +85,18 @@ public final class PoseClient {
         CrawlKey.init();
     }
 
+    /**
+     * Adds a backport's arm or leg pose for players (see {@link PlayerModelHook}). It runs only when
+     * {@link #modelHooksWork()} is true.
+     */
     public static void addModelHook(PlayerModelHook hook) {
         MODEL_HOOKS.add(hook);
     }
 
+    /**
+     * @return true if player model hooks run: patch P3 is in and no installed mod draws players its own way.
+     * Known once the player renderers exist (before init); false until then.
+     */
     public static boolean modelHooksWork() {
         if (modelHooksWork == null) {
             String state = Asm.state("P3");
@@ -93,6 +112,8 @@ public final class PoseClient {
         return MODEL_HOOKS;
     }
 
+    /** @return the draw going on for this entity, or null outside a third-person player render */
+    /** P3's later hooks: this player's frame while {@code model}'s angles are being set, else null. */
     static Frame frameFor(net.minecraft.client.model.ModelBiped model) {
         Frame top = FRAMES.peekLast();
         return top != null && top.model == model ? top : null;
@@ -107,6 +128,7 @@ public final class PoseClient {
     // Poses from the server
     // ------------------------------------------------------------------------------------------------
 
+    /** Network thread: the server says a player is in a pose. */
     public static void receive(int entityId, int poseId) {
         final Pose pose = Pose.values()[Math.max(0, Math.min(Pose.values().length - 1, poseId))];
         Minecraft.getMinecraft().addScheduledTask(() -> apply(entityId, pose));
@@ -155,6 +177,10 @@ public final class PoseClient {
         }
     }
 
+    /**
+     * 1.14's {@code ClientPlayerEntity.livingTick}: a player drawn crouching moves at sneaking speed (0.3) even with
+     * the sneak key up. Forge posts this right after vanilla's own 0.3 for the key.
+     */
     @SubscribeEvent
     public void inputUpdate(InputUpdateEvent event) {
         MovementInput input = event.getMovementInput();
@@ -239,6 +265,10 @@ public final class PoseClient {
         }
     }
 
+    /**
+     * Patch P5: where the camera sits above the entity's feet this frame. Eased for every eye height change
+     * (sneaking, swimming, crawling, gliding), as 1.14 does (MC-48401), whether or not the pose features are on.
+     */
     static float cameraEyeHeight(Entity entity, float partialTicks) {
         if (entity != cameraEntity || !smoothCamera()) {
             return entity.getEyeHeight();
@@ -246,6 +276,10 @@ public final class PoseClient {
         return prevCameraHeight + (cameraHeight - prevCameraHeight) * partialTicks;
     }
 
+    /**
+     * @return true if Core eases the camera height: setting {@code movement.smoothCameraHeight} is on and no installed
+     * mod does it already (Aqua Acrobatics, or another mod that resizes players; RandomPatches has its own setting)
+     */
     static boolean smoothCamera() {
         if (smoothCameraByOthers == null) {
             smoothCameraByOthers = Poses.standsDown() || Loader.isModLoaded("randompatches");
@@ -253,6 +287,18 @@ public final class PoseClient {
         return CoreConfig.movement.smoothCameraHeight && !smoothCameraByOthers;
     }
 
+    /**
+     * Patch P18: the block 1.14's {@code WorldRenderer.setupTerrain} starts its visibility search from,
+     * {@code ActiveRenderInfo.getBlockPos()}: the camera's own block. 1.12.2 starts at the eyes, so in third person
+     * the chunk the camera sits in is skipped whenever the eyes' chunk opens only away from the view (a crawl or
+     * swim through a tunnel), and the camera looks out through solid blocks. First person keeps vanilla's block.
+     *
+     * <p>1.14 also redoes the search whenever the camera moves, where 1.12.2 waits for the entity to move or turn, so
+     * F5 pressed while lying still kept first person's search; a moved camera marks the terrain dirty here.
+     *
+     * <p>The camera is where this frame's modelview (read by {@code ActiveRenderInfo.updateRenderInfo} just before
+     * {@code setupTerrain}) puts its origin, relative to the view entity's interpolated position.
+     */
     static BlockPos terrainStart(BlockPos eyes) {
         Minecraft mc = Minecraft.getMinecraft();
         Entity view = mc.getRenderViewEntity();
@@ -279,6 +325,7 @@ public final class PoseClient {
     private static FloatBuffer modelview;
     private static boolean modelviewMissing;
 
+    /** @return the camera relative to the view entity's interpolated position this frame, or null if unknown */
     static Vec3d cameraOffset() {
         if (modelview == null && !modelviewMissing) {
             try {

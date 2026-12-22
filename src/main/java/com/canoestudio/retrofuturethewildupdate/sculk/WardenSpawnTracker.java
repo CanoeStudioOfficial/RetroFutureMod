@@ -14,6 +14,17 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.OptionalInt;
 
+/**
+ * 1.19.2's {@code WardenSpawnTracker}: each player's warning level, 0 to 4.
+ *
+ * <p>A shriek a player caused raises the level of every player within 16 blocks of the shrieker to one above the
+ * highest of theirs, unless a warden is within the 48-block cube around it or any of them is on the 200-tick
+ * cooldown that each raise starts. The level falls by one every 12000 ticks without a warning.
+ *
+ * <p>1.19 keeps it on the player, and since 1.19.3 it survives death: {@code restoreFrom} copies it to the
+ * respawned player. Here it is the compound {@code retrofuturethewildupdate:warden_spawn_tracker} in the player's Forge
+ * data, with 1.19's three fields, copied to the new player by {@link SculkContent#clone}.
+ */
 public final class WardenSpawnTracker {
 
     public static final int MAX_WARNING_LEVEL = 4;
@@ -47,6 +58,7 @@ public final class WardenSpawnTracker {
         player.getEntityData().setTag(KEY, tag);
     }
 
+    /** Copies the tracker from one player to another, or clears the other's when the first has none. */
     public static void copy(EntityPlayer from, EntityPlayer to) {
         if (from.getEntityData().hasKey(KEY, 10)) {
             to.getEntityData().setTag(KEY, from.getEntityData().getCompoundTag(KEY).copy());
@@ -59,6 +71,7 @@ public final class WardenSpawnTracker {
         return this.ticksSinceLastWarning;
     }
 
+    /** The player's server tick. Players who were never warned keep no data. */
     public static void tick(EntityPlayer player) {
         if (!player.getEntityData().hasKey(KEY, 10)) {
             return;
@@ -76,6 +89,7 @@ public final class WardenSpawnTracker {
         t.save(player);
     }
 
+    /** @return the new warning level, or empty when no warning was given */
     public static OptionalInt tryWarn(WorldServer world, BlockPos pos, EntityPlayerMP player) {
         if (hasNearbyWarden(world, pos)) {
             return OptionalInt.empty();

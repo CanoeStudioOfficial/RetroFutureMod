@@ -30,6 +30,43 @@ import org.lwjgl.input.Mouse;
 import java.io.IOException;
 import java.util.Locale;
 
+/**
+ * A rebuild of 1.14's merchant screen for 1.12.2.
+ *
+ * <h2>How this replaces the vanilla screen</h2>
+ * It does not replace the container. {@link MerchantOverlay} swaps this screen in for
+ * {@code GuiMerchant} as it opens, handing over the <em>same</em> {@link ContainerMerchant} instance
+ * - already bound to the server's window id - and the same client-side {@code NpcMerchant} holding
+ * the trade list. Vanilla's container class is untouched, so FermiumMixins' patch on it and any
+ * other mod hooking the merchant container keep working exactly as before. Trade selection goes out
+ * on vanilla's own {@code MC|TrSel} channel, so the server needs no changes at all.
+ *
+ * <p>What does change is where the slots are: 1.14 moves the player inventory 100px right to make
+ * room for the trade list, which {@link SlotLayout} applies to the client's copy of the container.
+ *
+ * <h2>Layout</h2>
+ * Every coordinate here is taken from 1.14.4's {@code MerchantScreen}. The window is 276x166 as in
+ * both versions, drawn from 1.14's own 512x256 texture:
+ * <ul>
+ *   <li>seven trade rows down the left, 89x20 each, starting at (5, 18) and stepping 20px</li>
+ *   <li>a scrollbar at x=94 when there are more than seven trades</li>
+ *   <li>the experience bar at (136, 16), 102x5</li>
+ *   <li>trade slots at (136,37), (162,37) and (220,37)</li>
+ * </ul>
+ *
+ * <h2>Why Mouse Tweaks is told to keep out</h2>
+ * Mouse Tweaks drives slots by calling {@code PlayerControllerMP.windowClick} itself rather than
+ * going through {@code GuiContainer.handleMouseClick}, so a screen cannot see, order or refuse what
+ * it does. On this screen that is fatal: its right-button tweak quick-moves whatever slot the cursor
+ * passes over, and on a merchant screen the slot next to the result is the trade's payment. Holding
+ * shift and the right button empties the payment slot again and again instead of trading, and the
+ * refill dutifully reloads it - a loop that looks exactly like trades being refused.
+ *
+ * <p>It would also fight the trade list, which uses the wheel for scrolling.
+ *
+ * <p>1.14's merchant screen has no such helper, so ignoring it here is both the fix and the more
+ * faithful behaviour. Every other screen in the game is untouched.
+ */
 @yalter.mousetweaks.api.MouseTweaksIgnore
 @SideOnly(Side.CLIENT)
 public class GuiVillagerMerchant extends GuiContainer {
@@ -37,9 +74,11 @@ public class GuiVillagerMerchant extends GuiContainer {
     private static final ResourceLocation TEXTURE =
             new ResourceLocation("retrofuturevillageandpillage", "textures/gui/merchant.png");
 
+    /** The texture is wider than the 256 square GUIs usually use, so sizes are passed explicitly. */
     private static final float TEX_W = 512.0F;
     private static final float TEX_H = 256.0F;
 
+    /** Trade rows visible at once. More than this and the list scrolls. */
     private static final int VISIBLE_ROWS = 7;
 
     private static final int ROW_HEIGHT = 20;
@@ -47,6 +86,7 @@ public class GuiVillagerMerchant extends GuiContainer {
     private static final int ROW_Y = 18;
     private static final int ROW_WIDTH = 89;
 
+    /** Container slot indices, fixed by {@code ContainerMerchant}'s construction order. */
     private static final int SLOT_INPUT_A = 0;
     private static final int SLOT_INPUT_B = 1;
     private static final int SLOT_INVENTORY_END = 39;
@@ -54,8 +94,10 @@ public class GuiVillagerMerchant extends GuiContainer {
 
     private final IMerchant merchant;
 
+    /** Index into the full trade list, not into the visible rows. */
     private int selectedRecipe;
 
+    /** How many rows the list is scrolled down by. */
     private int scrollOffset;
 
     private boolean scrolling;
@@ -91,6 +133,13 @@ public class GuiVillagerMerchant extends GuiContainer {
         select(((TradeRowButton) button).row + this.scrollOffset);
     }
 
+    /**
+     * Tells the server which trade is active.
+     *
+     * <p>Identical to what vanilla's screen sends, so the server's existing {@code MC|TrSel} handler
+     * accepts it without any addition on that side. The local container is updated too so the result
+     * slot reacts immediately rather than after the round trip.
+     */
     private void select(int index) {
         MerchantRecipeList recipes = recipes();
         if (recipes == null || index < 0 || index >= recipes.size()) {
@@ -107,6 +156,32 @@ public class GuiVillagerMerchant extends GuiContainer {
         requestRefill(true);
     }
 
+    /**
+     * Moves the trade's cost items out of the player's inventory and into the input slots.
+     *
+     * <h2>Why this is done with click packets</h2>
+     * 1.14 fills the slots server-side: selecting a trade calls into {@code MerchantContainer}, which
+     * moves matching stacks out of the player inventory for you. 1.12.2's {@code ContainerMerchant}
+     * has no equivalent - selecting a trade only sets an index - so picking a row left the slots
+     * empty and the trade unfulfilled.
+     *
+     * <p>Rather than add a server-side message for this, the moves are performed as ordinary window
+     * clicks through {@link net.minecraft.client.multiplayer.PlayerControllerMP#windowClick}. That
+     * is the exact path a player clicking the slots by hand would take: it applies the change
+     * locally and sends the same packet the server already validates. Nothing about the server's
+     * view of the container changes, and an item the player does not actually have cannot be
+     * conjured, because the server checks every one of these clicks as normal.
+     *
+     * <p>Slot indices come from {@code ContainerMerchant}: 0 and 1 are the trade inputs, 2 is the
+     * result, and 3 to 38 are the player's inventory and hotbar.
+     */
+    /**
+     * Asks the server to load the selected trade.
+     *
+     * @param replace true to swap out whatever the slots hold, which is what picking a trade from
+     *                the list means. Topping up from the keyboard passes false, so a trade the
+     *                player loaded by hand is never taken back off them.
+     */
     private void requestRefill(boolean replace) {
         // Doing this while the player is dragging a stack would drop it somewhere unexpected.
         if (!this.mc.player.inventory.getItemStack().isEmpty()) {
@@ -116,6 +191,12 @@ public class GuiVillagerMerchant extends GuiContainer {
         com.canoestudio.retrofuturevillageandpillage.network.NetworkHandler.requestRefill(this.selectedRecipe, replace);
     }
 
+    /**
+     * Space refills the selected trade, the way it does in 1.14.
+     *
+     * <p>After a few exchanges the input slots run low; space tops them back up without having to
+     * find and click the trade in the list again.
+     */
     @Override
     protected void keyTyped(char typedChar, int keyCode) throws IOException {
         if (keyCode == refillKey()) {
@@ -215,6 +296,12 @@ public class GuiVillagerMerchant extends GuiContainer {
         drawOutOfStockMarker();
     }
 
+    /**
+     * 1.14's experience bar, at (136, 16) and 102 pixels wide.
+     *
+     * <p>Only drawn below max level - at Master there is no next threshold to fill toward, and 1.14
+     * hides the bar entirely rather than showing a permanently full one.
+     */
     private void drawExperienceBar() {
         int xp = MerchantOverlay.currentXp();
         if (xp < 0) {
@@ -258,6 +345,17 @@ public class GuiVillagerMerchant extends GuiContainer {
         drawPendingExperience(x, y, filled, perXp);
     }
 
+    /**
+     * The white segment showing what the selected trade is worth, drawn ahead of the green fill.
+     *
+     * <p>This is the part of 1.14's bar that makes it readable: before you trade, a white block
+     * previews how much of the level that trade will advance you, and once the trade completes the
+     * green catches up and swallows it.
+     *
+     * <p>1.14 reads the amount from the offer's own experience value. 1.12.2 recipes carry no such
+     * number - only a flag for whether a trade grants experience at all - so the configured
+     * per-trade amount is used, which is the same figure the server awards.
+     */
     private void drawPendingExperience(int x, int y, int filled, float perXp) {
         // Only preview experience for a trade that could actually be completed right now.
         //
@@ -318,6 +416,7 @@ public class GuiVillagerMerchant extends GuiContainer {
         drawModalRectWithCustomSizedTexture(x, y + offset, 0.0F, 199.0F, 6, 27, TEX_W, TEX_H);
     }
 
+    /** The crossed-out marker 1.14 lays over the result slot when the selected trade is sold out. */
     private void drawOutOfStockMarker() {
         MerchantRecipeList recipes = recipes();
         if (recipes == null || this.selectedRecipe < 0 || this.selectedRecipe >= recipes.size()) {
@@ -381,6 +480,19 @@ public class GuiVillagerMerchant extends GuiContainer {
         drawExperienceTooltip(mouseX, mouseY);
     }
 
+    /**
+     * The figures behind the experience bar, on hover.
+     *
+     * <p>The bar alone cannot show what happens either side of a level-up. Experience earned past a
+     * threshold keeps counting, but the bar is already full and has nowhere to put it, and once the
+     * level lands that surplus is measured against a level six times wider - so a few trades' worth
+     * of carried-over progress lands close enough to the left edge to read as a reset. The numbers
+     * say plainly that it was kept.
+     *
+     * <p>Measured against the next threshold the villager has <em>not</em> reached rather than the
+     * level currently in effect, so the target moves up the moment the experience is earned and the
+     * total never appears to fall back.
+     */
     private void drawExperienceTooltip(int mouseX, int mouseY) {
         int xp = MerchantOverlay.currentXp();
         if (xp < 0 || !VillagerLevel.canLevelUp(MerchantOverlay.currentLevel())) {
@@ -400,6 +512,13 @@ public class GuiVillagerMerchant extends GuiContainer {
         drawHoveringText(text, mouseX, mouseY);
     }
 
+    /**
+     * Explains the crossed-out marker over the result slot.
+     *
+     * <p>Sold-out trades are otherwise a dead end with no indication of what to do about it. 1.14
+     * shows this same line from the same region - a 22x21 box at (186, 35) - and it is the only
+     * place the restock limit is communicated at all.
+     */
     private void drawOutOfStockTooltip(MerchantRecipeList recipes, int mouseX, int mouseY) {
         if (this.selectedRecipe < 0 || this.selectedRecipe >= recipes.size()) {
             return;
@@ -415,6 +534,14 @@ public class GuiVillagerMerchant extends GuiContainer {
         }
     }
 
+    /**
+     * Tooltip for an item in the trade list.
+     *
+     * <p>The list is drawn by hand rather than being made of real inventory slots, so none of
+     * vanilla's slot tooltip handling applies to it and hovering a trade showed nothing. That
+     * matters most for enchanted books, where the item name alone is "Enchanted Book" and the
+     * tooltip is the only thing that says which enchantment is actually for sale.
+     */
     private void drawTradeTooltip(MerchantRecipeList recipes, int mouseX, int mouseY) {
         for (int row = 0; row < VISIBLE_ROWS; row++) {
             int index = row + this.scrollOffset;
@@ -433,6 +560,7 @@ public class GuiVillagerMerchant extends GuiContainer {
         }
     }
 
+    /** @return the trade item under the cursor on this row, or empty. */
     private ItemStack hoveredStack(MerchantRecipe recipe, int y, int mouseX, int mouseY) {
         if (mouseY < y || mouseY >= y + 16) {
             return ItemStack.EMPTY;
@@ -455,6 +583,12 @@ public class GuiVillagerMerchant extends GuiContainer {
         return mouseX >= iconX && mouseX < iconX + 16;
     }
 
+    /**
+     * Draws the item icons for each visible trade row.
+     *
+     * <p>Done after {@code super.drawScreen} rather than in the foreground layer so these sit above
+     * the row buttons, matching how 1.14 renders offers after the rest of the screen.
+     */
     private void drawTradeRows(MerchantRecipeList recipes) {
         GlStateManager.pushMatrix();
         RenderHelper.enableGUIStandardItemLighting();
@@ -494,15 +628,37 @@ public class GuiVillagerMerchant extends GuiContainer {
         GlStateManager.popMatrix();
     }
 
+    /**
+     * @return the key that refills the selected trade
+     *
+     * <p>Configurable because it has to share a keyboard with whatever else is installed. Space is
+     * 1.14's - there it presses the focused trade button - but it is also what Inventory Tweaks
+     * binds its "move everything" shortcut to by default, and a shortcut that consumes the click
+     * wins every time. Two mods cannot both have the key; this side of it can at least move.
+     */
     private static int refillKey() {
         int key = Keyboard.getKeyIndex(ModConfig.display.refillKey.trim().toUpperCase(Locale.ROOT));
         return key == Keyboard.KEY_NONE ? Keyboard.KEY_SPACE : key;
     }
 
+    /** @return true if that input slot is holding nothing. */
     private boolean inputEmpty(int slot) {
         return this.inventorySlots.getSlot(slot).getStack().isEmpty();
     }
 
+    /**
+     * The first cost slot, showing both prices when demand has moved one.
+     *
+     * <h2>1.14's layout</h2>
+     * The price the trade started at is drawn in the slot with a red line struck through it, and
+     * what it actually costs now is drawn immediately to its right. Without the struck-out original
+     * there is nothing on screen to say a price moved at all - the trade simply looks expensive, and
+     * a player has no way to tell a dear trade from one they have made dear by clearing it out.
+     *
+     * <p>The offset and the line come straight from 1.14: the adjusted stack sits 14 pixels along,
+     * which is inside the gap before the second cost slot, and the line is a 9x2 sprite from the
+     * merchant texture drawn across the middle of the original.
+     */
     private void drawCost(ItemStack cost, int basePrice, int x, int y) {
         // Either direction: demand and a grudge raise a price, goodwill and a cure lower it, and the
         // game strikes out the original whenever the two differ.
@@ -543,6 +699,7 @@ public class GuiVillagerMerchant extends GuiContainer {
         this.itemRender.renderItemOverlays(this.fontRenderer, stack, x, y);
     }
 
+    /** The arrow between cost and result, greyed when the trade is sold out. */
     private void drawArrow(MerchantRecipe recipe, int x, int y) {
         RenderHelper.disableStandardItemLighting();
         GlStateManager.enableBlend();
@@ -555,6 +712,13 @@ public class GuiVillagerMerchant extends GuiContainer {
         RenderHelper.enableGUIStandardItemLighting();
     }
 
+    /**
+     * One selectable trade row.
+     *
+     * <p>Draws as a plain button with no label; the trade's items are rendered over the top. Rows
+     * past the end of the trade list are hidden rather than removed, so scrolling does not have to
+     * rebuild the button list.
+     */
     private class TradeRowButton extends GuiButton {
 
         private final int row;

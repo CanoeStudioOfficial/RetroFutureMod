@@ -8,8 +8,13 @@ import net.minecraftforge.fml.common.eventhandler.EventPriority;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.common.gameevent.TickEvent;
 
+/** The engine's two common events. Registered by Backport Core in pre-init. */
 public final class PoseEvents {
 
+    /**
+     * Vanilla fires this as the last line of {@code EntityPlayer.updateSize}. High priority, so other mods'
+     * end-of-tick handlers already see the pose's box.
+     */
     @SubscribeEvent(priority = EventPriority.HIGH)
     public void onPlayerTick(TickEvent.PlayerTickEvent event) {
         if (event.phase == TickEvent.Phase.END) {
@@ -17,6 +22,7 @@ public final class PoseEvents {
         }
     }
 
+    /** Someone who starts seeing a player in a pose is told it. */
     @SubscribeEvent
     public void onStartTracking(PlayerEvent.StartTracking event) {
         Entity target = event.getTarget();

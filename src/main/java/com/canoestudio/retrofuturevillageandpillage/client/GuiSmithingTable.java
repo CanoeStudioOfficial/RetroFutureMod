@@ -10,6 +10,12 @@ import net.minecraft.util.ResourceLocation;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
+/**
+ * The smithing table screen, on 1.16's own background.
+ *
+ * <p>As at the grindstone, the red cross is part of the background and shows when something is in
+ * the inputs but they make nothing.
+ */
 @SideOnly(Side.CLIENT)
 public class GuiSmithingTable extends GuiContainer {
 

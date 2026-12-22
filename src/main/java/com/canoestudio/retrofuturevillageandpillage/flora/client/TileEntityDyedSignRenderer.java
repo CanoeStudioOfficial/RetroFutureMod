@@ -17,6 +17,14 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 
 import java.util.List;
 
+/**
+ * 1.12.2's sign renderer with the text in the sign's dye color.
+ *
+ * <p>An undyed sign - and any sign while it is being broken - is handed straight to vanilla's
+ * renderer, so for every sign nobody has dyed nothing at all changes. A dyed one is drawn by a copy
+ * of vanilla's {@code render} whose only difference is the color passed to {@code drawString}, which
+ * vanilla hard-codes to black. See {@link SignColor} for the colors.
+ */
 @SideOnly(Side.CLIENT)
 public class TileEntityDyedSignRenderer extends TileEntitySignRenderer {
 

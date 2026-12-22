@@ -30,6 +30,11 @@ import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * The bogged (1.21): a mossy swamp skeleton. 16 health, a bow drawn as a skeleton's but 4.5 seconds between
+ * shots (1.21's 50-tick cooldown on Hard, 70 otherwise, after the 20-tick draw), arrows of Poison (5 s).
+ * Shears take its two mushrooms, once.
+ */
 public class EntityBogged extends AbstractSkeleton implements IShearable {
 
     private static final DataParameter<Boolean> SHEARED = EntityDataManager.createKey(EntityBogged.class, DataSerializers.BOOLEAN);
@@ -90,6 +95,7 @@ public class EntityBogged extends AbstractSkeleton implements IShearable {
         return !isSheared() && isEntityAlive();
     }
 
+    /** 1.21's {@code shearing/bogged}: two rolls, each a brown or a red mushroom. */
     @Override
     public List<ItemStack> onSheared(ItemStack item, IBlockAccess world, BlockPos pos, int fortune) {
         List<ItemStack> drops = new ArrayList<ItemStack>();

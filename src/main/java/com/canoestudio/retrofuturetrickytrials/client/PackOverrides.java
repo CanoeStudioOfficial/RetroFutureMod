@@ -11,11 +11,19 @@ import org.apache.commons.io.IOUtils;
 import java.io.InputStream;
 import java.util.Arrays;
 
+/**
+ * Whether a resource pack replaces one of this mod's own files. Where the mod adjusts a model in code (a
+ * different held model, another transform), it does so only for its own model; a pack's model is used as written.
+ */
 public final class PackOverrides {
 
     private PackOverrides() {
     }
 
+    /**
+     * @param path a path under this mod's assets, as {@code models/item/mace.json}
+     * @return true when the file the game loads is not the one in this mod's jar (a pack's, with different content)
+     */
     public static boolean replaced(String path) {
         ResourceLocation loc = new ResourceLocation(RetroFutureTrickyTrials.MOD_ID, path);
         IResourcePack own = FMLClientHandler.instance().getResourcePackFor(RetroFutureTrickyTrials.MOD_ID);

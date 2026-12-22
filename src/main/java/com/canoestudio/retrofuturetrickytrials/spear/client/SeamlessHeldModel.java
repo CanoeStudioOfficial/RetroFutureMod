@@ -17,8 +17,17 @@ import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * The spear's long in-hand model without seams.
+ *
+ * <p>1.12.2 builds a generated item's edges as one strip per pixel that only meet edge to edge, so at the spear's
+ * held scale the sky shows through between them. Modern versions draw those edges closed. Every edge strip here is
+ * pushed out by {@link #EPS} in its own plane, so neighbors overlap; the front and back faces and every UV are
+ * unchanged.</p>
+ */
 final class SeamlessHeldModel implements IBakedModel {
 
+    /** Model units (a block is 1, a texture pixel 1/16): about a thirtieth of a pixel. */
     static final float EPS = 0.002F;
 
     private final IBakedModel inner;
@@ -41,6 +50,7 @@ final class SeamlessHeldModel implements IBakedModel {
         return out;
     }
 
+    /** Pushes an edge strip's corners away from its center along the two axes in its plane. */
     static BakedQuad widen(BakedQuad quad) {
         EnumFacing face = quad.getFace();
         if (face == null || face.getAxis() == EnumFacing.Axis.Z) {

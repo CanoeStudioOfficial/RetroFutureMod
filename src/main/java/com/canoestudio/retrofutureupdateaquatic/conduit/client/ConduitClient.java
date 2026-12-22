@@ -36,6 +36,24 @@ import net.minecraftforge.fml.relauncher.Side;
 import javax.annotation.Nullable;
 import java.util.Map;
 
+/**
+ * The conduit's client side. FML registers this class on the client only, and nothing a server runs
+ * names a client type: the tile entity and the potion reach the static methods here with plain
+ * arguments, and only on the client.
+ *
+ * <ul>
+ *   <li>The tile entity renderer ({@link RenderConduit}) and the item's, which draws the closed shell
+ *       (1.18's item model is {@code builtin/entity} with its display transforms).</li>
+ *   <li>The nautilus particle's sprite, stitched into the block atlas, and the particle itself.</li>
+ *   <li>Conduit Power's icon in the inventory and on the HUD.</li>
+ *   <li><b>Seeing underwater.</b> 1.14 brightens the light map and the fog with Conduit Power while the
+ *       eyes are in water, the same way Night Vision does. 1.12.2 asks only whether Night Vision is
+ *       active, in the light map update and the fog color, both inside the world render; so for the
+ *       length of the world render only, the player holds a Night Vision entry, put into its effect
+ *       map before the frame and taken out when the HUD or a screen starts to draw (or the frame ends). No tick and no packet ever
+ *       sees it, and a real Night Vision is never touched.</li>
+ * </ul>
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureUpdateAquatic.MOD_ID, value = Side.CLIENT)
 public final class ConduitClient {
 
@@ -43,6 +61,7 @@ public final class ConduitClient {
     private static final ResourceLocation EFFECT_ICON = new ResourceLocation(RetroFutureUpdateAquatic.MOD_ID,
             "textures/mob_effect/conduit_power.png");
 
+    /** The borrowed Night Vision entry while it is in the player's map, else null. */
     @Nullable
     private static PotionEffect borrowed;
     @Nullable
@@ -75,6 +94,7 @@ public final class ConduitClient {
         }
     }
 
+    /** Adds one nautilus particle, as vanilla's particle settings and 32-block limit allow. */
     public static void nautilus(World world, double x, double y, double z, double dx, double dy, double dz) {
         Minecraft mc = Minecraft.getMinecraft();
         Entity view = mc.getRenderViewEntity();
@@ -92,6 +112,7 @@ public final class ConduitClient {
         mc.effectRenderer.addEffect(new ParticleNautilus(world, x, y, z, dx, dy, dz, sprite));
     }
 
+    /** Draws Conduit Power's 18x18 icon at a screen position; vanilla rebinds its own sheet after. */
     public static void drawEffectIcon(int x, int y, float alpha) {
         Minecraft mc = Minecraft.getMinecraft();
         mc.getTextureManager().bindTexture(EFFECT_ICON);
@@ -115,6 +136,7 @@ public final class ConduitClient {
         }
     }
 
+    /** The world is drawn (both passes, in anaglyph 3D); the HUD is about to be. */
     @SubscribeEvent(priority = EventPriority.HIGHEST, receiveCanceled = true)
     public static void hud(RenderGameOverlayEvent.Pre event) {
         if (event.getType() == RenderGameOverlayEvent.ElementType.ALL) {
@@ -122,11 +144,13 @@ public final class ConduitClient {
         }
     }
 
+    /** With the HUD hidden (F1), a screen may still draw its effect list. */
     @SubscribeEvent(priority = EventPriority.HIGHEST, receiveCanceled = true)
     public static void screen(GuiScreenEvent.DrawScreenEvent.Pre event) {
         giveBack();
     }
 
+    /** @return true if this player sees underwater with Conduit Power this frame */
     public static boolean seesUnderwater(EntityPlayerSP player) {
         return player.isPotionActive(ConduitContent.CONDUIT_POWER) && !player.isPotionActive(MobEffects.NIGHT_VISION)
                 && player.isInsideOfMaterial(Material.WATER);

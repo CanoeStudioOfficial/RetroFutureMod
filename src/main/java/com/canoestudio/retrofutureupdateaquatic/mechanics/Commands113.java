@@ -24,6 +24,18 @@ import net.minecraftforge.fml.common.event.FMLServerStartingEvent;
 import javax.annotation.Nullable;
 import java.util.List;
 
+/**
+ * Two of 1.13's changes to 1.12.2's commands that keep their 1.12.2 syntax:
+ *
+ * <ul>
+ *   <li>{@code /time set noon} and {@code /time set midnight} (18w01a: 6000 and 18000, beside 1.12.2's day and night).
+ *       Game Drops Backport's {@code /time} (26.1's world clocks) has them already and is left in place when
+ *       installed.</li>
+ *   <li>{@code /give} takes more than a stack and gives it as several stacks (1.13's {@code GiveCommand.giveItem}),
+ *       up to 100 stacks as current Java allows; 1.12.2 refused more than one stack.</li>
+ * </ul>
+ * Each replaces vanilla's command of the same name.
+ */
 public final class Commands113 {
 
     private Commands113() {
@@ -36,6 +48,7 @@ public final class Commands113 {
         event.registerServerCommand(new Give());
     }
 
+    /** 1.12.2's {@code /time}, with 1.13's two extra names. */
     public static final class Time extends CommandTime {
         @Override
         public void execute(MinecraftServer server, ICommandSender sender, String[] args) throws CommandException {
@@ -58,6 +71,7 @@ public final class Commands113 {
         }
     }
 
+    /** 1.12.2's {@code /give <player> <item> [amount] [data] [dataTag]}, giving any amount as 1.13 does. */
     public static final class Give extends CommandGive {
         @Override
         public void execute(MinecraftServer server, ICommandSender sender, String[] args) throws CommandException {
@@ -93,11 +107,13 @@ public final class Commands113 {
             }
         }
 
+        /** None: 26.3's {@code EntityArgument.players()} gives to every match in one run (one message). */
         @Override
         public boolean isUsernameIndex(String[] args, int index) {
             return false;
         }
 
+        /** 1.13's {@code giveItem} for one player: stacks of at most the item's size. @return the items that went in */
         public static int giveTo(EntityPlayer player, Item item, int count, int meta, @Nullable NBTTagCompound tag) {
             int max = new ItemStack(item).getMaxStackSize();
             int given = 0;
@@ -131,6 +147,7 @@ public final class Commands113 {
             return given;
         }
 
+        /** 26.3's {@code GiveCommand} limit: "Can't give more than %s of %s". @return the count */
         public static int checkCount(ItemStack shown, int count) throws CommandException {
             if (count > limit(shown.getItem())) {
                 throw new CommandException("commands.give.failed.toomanyitems", limit(shown.getItem()), shown.getTextComponent());
@@ -138,6 +155,7 @@ public final class Commands113 {
             return count;
         }
 
+        /** Current Java's limit: 100 stacks. */
         public static int limit(Item item) {
             return new ItemStack(item).getMaxStackSize() * 100;
         }

@@ -44,6 +44,24 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 import javax.annotation.Nullable;
 import java.util.List;
 
+/**
+ * The hoglin: 1.16.5's {@code HoglinEntity} and {@code HoglinTasks}, with the brain's activities as 1.12.2 AI
+ * tasks.
+ *
+ * <ul>
+ *   <li>40 health, speed 0.3, knockback resistance 0.6, attack 6 (a baby's 0.5); 5 experience (3 for a baby);
+ *       one in five spawns is a baby.</li>
+ *   <li><b>Fights</b> the nearest player it can see (16 blocks), hits every 40 ticks and throws them
+ *       ({@link Flinging}); hurt, it fights back and so do the adult hoglins that can see it.</li>
+ *   <li><b>Repellents</b>: within 8 blocks (4 up or down) of a warped fungus, a respawn anchor or a nether
+ *       portal it will not pick a fight and walks away from it.</li>
+ *   <li><b>Retreats</b> for 5-20 s from piglins when they outnumber the adult hoglins about, and a baby retreats
+ *       from whatever hurt it.</li>
+ *   <li>Breeds with crimson fungus; babies follow adults; can be leashed; despawns like a monster unless kept.</li>
+ *   <li>Outside the nether it shakes and after 15 s becomes a zoglin, with 10 s of Nausea.</li>
+ *   <li>Drops porkchops (cooked if burning) and leather.</li>
+ * </ul>
+ */
 public class EntityHoglin extends EntityAnimal implements IMob {
 
     private static final DataParameter<Boolean> IMMUNE_TO_ZOMBIFICATION = EntityDataManager.createKey(EntityHoglin.class, DataSerializers.BOOLEAN);
@@ -54,6 +72,7 @@ public class EntityHoglin extends EntityAnimal implements IMob {
     private int timeInOverworld;
     private boolean cannotBeHunted;
 
+    /** What it flees, and until when (1.16's AVOID_TARGET memory). */
     @Nullable
     EntityLivingBase avoid;
     long avoidUntil;
@@ -108,6 +127,7 @@ public class EntityHoglin extends EntityAnimal implements IMob {
     private BlockPos repellent;
     private int repellentCheck;
 
+    /** @return the nearest repellent within 8 blocks across and 4 up or down, refreshed once a second */
     @Nullable
     public BlockPos nearestRepellent() {
         if (this.repellentCheck-- <= 0) {
@@ -136,6 +156,7 @@ public class EntityHoglin extends EntityAnimal implements IMob {
         return best;
     }
 
+    /** 1.16's PACIFIED memory: set while a repellent is near. */
     public boolean isPacified() {
         return nearestRepellent() != null;
     }
@@ -152,6 +173,7 @@ public class EntityHoglin extends EntityAnimal implements IMob {
         return Flinging.hurtAndThrow(this, (EntityLivingBase) target, !isChild());
     }
 
+    /** Hit a piglin while piglins outnumber the hoglins: back off, and the other hoglins with it. */
     void onHitTarget(EntityLivingBase target) {
         if (isChild()) {
             return;
@@ -184,6 +206,7 @@ public class EntityHoglin extends EntityAnimal implements IMob {
         return hurt;
     }
 
+    /** 1.16's {@code BrainUtil.isOtherTargetMuchFurtherAwayThanCurrentAttackTarget(hoglin, other, 4)}. */
     boolean otherTargetMuchFurtherAway(EntityLivingBase other) {
         EntityLivingBase current = getAttackTarget();
         return current != null && getDistanceSq(other) > getDistanceSq(current) + 16.0;
@@ -212,6 +235,7 @@ public class EntityHoglin extends EntityAnimal implements IMob {
         return list;
     }
 
+    /** @return true when the adult piglins it can see outnumber the adult hoglins it can see plus itself */
     boolean piglinsOutnumberHoglins() {
         if (isChild()) {
             return false;
@@ -221,6 +245,7 @@ public class EntityHoglin extends EntityAnimal implements IMob {
         return piglins > visibleAdultHoglins().size() + 1;
     }
 
+    /** @return true for this mod's piglin, by registry name (stream P's) */
     static boolean isPiglin(Entity entity) {
         ResourceLocation key = EntityList.getKey(entity);
         return key != null && key.equals(Content.id("piglin"));
@@ -255,8 +280,11 @@ public class EntityHoglin extends EntityAnimal implements IMob {
         }
     }
 
+    /** @return true outside the nether (1.16's dimension types that are not piglin-safe), unless immune or AI-less */
     public boolean isConverting() {
-        return this.world.provider.getDimensionType() != DimensionType.NETHER && !isImmuneToZombification() && !isAIDisabled();
+        return !isImmuneToZombification() && !isAIDisabled()
+                && com.canoestudio.retrofuturecore.worldgen.pack.host.PackWorlds.allows(this.world, getPosition(), "gameplay/piglins_zombify", "!piglin_safe",
+                        this.world.provider.getDimensionType() != DimensionType.NETHER);
     }
 
     public boolean isImmuneToZombification() {
@@ -267,6 +295,7 @@ public class EntityHoglin extends EntityAnimal implements IMob {
         this.dataManager.set(IMMUNE_TO_ZOMBIFICATION, immune);
     }
 
+    /** Becomes a zoglin with this one's age, name and position; 10 s of Nausea. */
     public EntityZoglin convert() {
         EntityZoglin zoglin = new EntityZoglin(this.world);
         zoglin.copyLocationAndAnglesFrom(this);
@@ -291,6 +320,7 @@ public class EntityHoglin extends EntityAnimal implements IMob {
         return this.timeInOverworld;
     }
 
+    /** @return false once marked as never to be hunted (1.16: hoglins of a hunt's own group) */
     public boolean canBeHunted() {
         return !isChild() && !this.cannotBeHunted;
     }
@@ -356,12 +386,14 @@ public class EntityHoglin extends EntityAnimal implements IMob {
         return super.onInitialSpawn(difficulty, data);
     }
 
+    /** 1.16's {@code checkHoglinSpawnRules}: anywhere but on nether wart blocks. */
     @Override
     public boolean getCanSpawnHere() {
         return com.canoestudio.retrofuturenetherupdate.fungus.FungusContent.wart(this.world, new BlockPos(this).down()) != Blocks.NETHER_WART_BLOCK
                 && this.world.getCollisionBoxes(this, getEntityBoundingBox()).isEmpty() && !this.world.containsAnyLiquid(getEntityBoundingBox());
     }
 
+    /** 26.1-pre2 fixed leashed mobs despawning: a hoglin on a lead stays. */
     @Override
     protected boolean canDespawn() {
         return !getLeashed();
@@ -451,6 +483,7 @@ public class EntityHoglin extends EntityAnimal implements IMob {
     // AI
     // ---------------------------------------------------------------------------------------------
 
+    /** Hits every 40 ticks (1.16's {@code MeleeAttackTask(40)}), never while pacified or retreating. */
     static final class Attack extends EntityAIAttackMelee {
         private final EntityHoglin hoglin;
 
@@ -474,6 +507,7 @@ public class EntityHoglin extends EntityAnimal implements IMob {
         }
     }
 
+    /** Walk away from a repellent within 8 blocks (1.16's {@code RunAwayTask.pos(NEAREST_REPELLENT)}). */
     static final class AvoidRepellent extends EntityAIBase {
         private final EntityHoglin hoglin;
 
@@ -501,6 +535,7 @@ public class EntityHoglin extends EntityAnimal implements IMob {
         }
     }
 
+    /** Flee from the avoid target at 1.3x for the retreat's duration. */
     static final class Retreat extends EntityAIBase {
         private final EntityHoglin hoglin;
 
@@ -520,6 +555,7 @@ public class EntityHoglin extends EntityAnimal implements IMob {
         }
     }
 
+    /** Paths to a spot up to 15 blocks away, further from the danger. @return true if a path was set */
     static boolean runFrom(EntityCreature mob, Vec3d danger, double speed) {
         Vec3d to = RandomPositionGenerator.findRandomTargetBlockAwayFrom(mob, 15, 7, danger);
         return to != null && mob.getDistanceSq(to.x, to.y, to.z) > 1.0 && mob.getNavigator().tryMoveToXYZ(to.x, to.y, to.z, speed);

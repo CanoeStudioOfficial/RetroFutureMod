@@ -8,11 +8,17 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.IBlockAccess;
 import net.minecraft.world.World;
 
+/** 1.20's {@code CropBlock} numbers that both sniffer crops share. */
 final class CropGrowth {
 
     private CropGrowth() {
     }
 
+    /**
+     * 1.20's {@code CropBlock.getGrowthSpeed}: 1, plus 1 for the farmland under the crop (3 if moist) and a
+     * quarter of that for each of the eight around it, halved when the same crop stands in rows on both
+     * axes or on a diagonal.
+     */
     static float speed(Block block, IBlockAccess world, BlockPos pos) {
         float speed = 1.0F;
         BlockPos below = pos.down();
@@ -47,10 +53,12 @@ final class CropGrowth {
         return speed;
     }
 
+    /** 1.20's {@code getRawBrightness(pos, 0)}: the brighter of sky and block light at the crop itself. */
     static int light(World world, BlockPos pos) {
         return world.getLightFromNeighbors(pos);
     }
 
+    /** 1.20's {@code CropBlock.canSurvive} light rule: light 8 or the open sky. */
     static boolean enoughLight(World world, BlockPos pos) {
         return light(world, pos) >= 8 || world.canSeeSky(pos);
     }

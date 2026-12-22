@@ -29,12 +29,29 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * 1.21's additions to vanilla advancements, for this mod's mobs and effects:
+ * <ul>
+ * <li><i>Monster Hunter</i> and <i>Monsters Hunted</i>: the bogged and the breeze (1.21), the creaking (1.21.4), and
+ * 1.21.11's camel husk, parched, zombie nautilus and zombie horse (with this mod's zombie horses spawning), through Backport Core
+ * 1.5.0's {@code MonsterHunter}.</li>
+ * <li><i>How Did We Get Here?</i>: Wind Charged, Weaving, Oozing, Infested, Trial Omen and Breath of the Nautilus,
+ * through Core 1.5.0's {@code AllEffects} (Raid Omen is Village &amp; Pillage's, with the raids).</li>
+ * <li><i>A Furious Cocktail</i> ({@code nether/all_potions}): the four potions' effects of 1.21. Core has no list for
+ * it, so this is Buzzy Bees Backport's way ({@code AdvancementTweaks}): the loaded advancement's effects criterion is
+ * replaced by reflection, checked every server tick against the manager's current object (a reload makes a new one),
+ * and the players' progress is read again after a change. Effects another mod added the same way are kept.</li>
+ * </ul>
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureTrickyTrials.MOD_ID)
 public final class VanillaAdvancements {
 
     public static final ResourceLocation ALL_POTIONS = new ResourceLocation("nether/all_potions");
+    /** The mobs, as {@code MonsterHunter} gets them. */
     static final String[] MOBS = {"bogged", "breeze", "creaking", "camel_husk", "parched", "zombie_nautilus"};
+    /** How Did We Get Here?'s, by today's id (also ours). */
     static final String[] ALL_EFFECTS = {"wind_charged", "weaving", "oozing", "infested", "trial_omen", "breath_of_the_nautilus"};
+    /** A Furious Cocktail's: the 1.21 potions. */
     static final String[] ALL_POTION_EFFECTS = {"wind_charged", "weaving", "oozing", "infested"};
 
     private static final Field CRITERIA = ReflectionHelper.findField(Advancement.class, "criteria", "field_192080_e");
@@ -47,18 +64,21 @@ public final class VanillaAdvancements {
     private VanillaAdvancements() {
     }
 
+    /** Pre-init: this mod's effects for Core's How Did We Get Here? (read when the advancements load). */
     public static void preInit() {
         for (final String name : ALL_EFFECTS) {
             AllEffects.register(name, () -> ForgeRegistries.POTIONS.getValue(VanillaIds.id(name)));
         }
     }
 
+    /** Init: this mod's mobs, as registered, for Core's Monster Hunter and Monsters Hunted. */
     public static void init() {
         for (ResourceLocation mob : mobs()) {
             MonsterHunter.add(mob);
         }
     }
 
+    /** The mobs 1.21-1.21.11 added to both monster advancements that this mod has, in this game. */
     public static List<ResourceLocation> mobs() {
         List<ResourceLocation> out = new ArrayList<ResourceLocation>();
         for (String name : MOBS) {
@@ -73,6 +93,7 @@ public final class VanillaAdvancements {
         return out;
     }
 
+    /** This mod's effects for A Furious Cocktail, in this game. */
     public static List<ResourceLocation> potionEffects() {
         List<ResourceLocation> out = new ArrayList<ResourceLocation>();
         for (String name : ALL_POTION_EFFECTS) {
@@ -92,6 +113,7 @@ public final class VanillaAdvancements {
         }
     }
 
+    /** Changes A Furious Cocktail if it is a newly loaded one; public for the self-test. */
     public static void check(MinecraftServer server) {
         if (failed || server.worlds.length == 0 || server.worlds[0] == null) {
             return;
@@ -115,6 +137,7 @@ public final class VanillaAdvancements {
         }
     }
 
+    /** The effects go into the advancement's {@code effects_changed} criterion: all of them at once, as 1.21's. */
     @SuppressWarnings("unchecked")
     private static boolean addEffects(Advancement advancement, List<ResourceLocation> effects) throws IllegalAccessException {
         Map<String, Criterion> criteria = (Map<String, Criterion>) CRITERIA.get(advancement);
@@ -151,6 +174,7 @@ public final class VanillaAdvancements {
         return false;
     }
 
+    /** For the self-test: the effect ids the advancement's effects criterion asks for. */
     @SuppressWarnings("unchecked")
     public static List<ResourceLocation> effectsOf(Advancement advancement) throws IllegalAccessException {
         List<ResourceLocation> out = new ArrayList<ResourceLocation>();

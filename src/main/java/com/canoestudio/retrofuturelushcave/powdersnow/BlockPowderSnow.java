@@ -33,8 +33,28 @@ import javax.annotation.Nullable;
 import java.util.List;
 import java.util.Random;
 
+/**
+ * Powder snow: a block entities fall into.
+ *
+ * <h2>Collision (current Java)</h2>
+ * 1.12 asks a block for its collision boxes with the entity that is moving, so the block can answer per
+ * entity, as Java's does:
+ * <ul>
+ *   <li>an entity that has fallen more than 2.5 blocks lands on a box 0.9 high (and takes no fall
+ *       damage: {@link #onFallenUpon}), then sinks in;</li>
+ *   <li>falling blocks, and anything that can walk on powder snow ({@link Freezing#canWalkOn}) while it is
+ *       above the block and not sneaking, get the full cube;</li>
+ *   <li>everything else gets nothing.</li>
+ * </ul>
+ *
+ * <h2>Sinking</h2>
+ * Java multiplies an entity's movement inside the block by (0.9, 1.5, 0.9) and clears its velocity each
+ * tick. 1.12 has that only for cobwebs, with their numbers, so here the velocity is reset after each move
+ * to the value that gives Java's sinking speed on the next one ({@link #stick}).
+ */
 public class BlockPowderSnow extends BlockBasic {
 
+    /** Java's powder snow material: snow-colored, not solid, no collision, not replaceable. */
     public static final Material MATERIAL = new Material(MapColor.SNOW) {
         @Override
         public boolean isSolid() {
@@ -134,10 +154,20 @@ public class BlockPowderSnow extends BlockBasic {
         }
     }
 
+    /** @return whether the block an entity's feet are in is powder snow */
     public static boolean feetIn(Entity entity) {
         return entity.world.getBlockState(new BlockPos(entity)).getBlock() instanceof BlockPowderSnow;
     }
 
+    /**
+     * Java's "stuck in block": no fall distance, and the next move goes at (0.9, 1.5, 0.9) of what was asked
+     * from a standstill.
+     *
+     * <p>This runs at the end of a move. A living entity then takes gravity ((v - 0.08) * 0.98) before it
+     * moves again, an item takes it (v - 0.04) at the start of its next tick, so a velocity of -0.04 and
+     * -0.02 makes the next fall Java's 1.5 times one tick of gravity. Sideways the velocity is cleared, so
+     * an entity moves only by what it pushes in one tick.
+     */
     private static void stick(Entity entity) {
         entity.fallDistance = 0.0F;
         entity.motionX = 0.0D;
@@ -151,6 +181,7 @@ public class BlockPowderSnow extends BlockBasic {
         }
     }
 
+    /** No fall damage; the landing sound from 4 blocks up, as in Java. */
     @Override
     public void onFallenUpon(World world, BlockPos pos, Entity entity, float fallDistance) {
         if (fallDistance >= 4.0F && entity instanceof EntityLivingBase && !world.isRemote) {
@@ -160,6 +191,10 @@ public class BlockPowderSnow extends BlockBasic {
         }
     }
 
+    /**
+     * Mobs do not path into powder snow, or over it: it does not hold them. Those that walk on it see a
+     * solid block.
+     */
     @Nullable
     @Override
     public PathNodeType getAiPathNodeType(IBlockState state, IBlockAccess world, BlockPos pos, @Nullable EntityLiving entity) {
@@ -200,6 +235,7 @@ public class BlockPowderSnow extends BlockBasic {
         return new ItemStack(PowderSnowContent.bucket);
     }
 
+    /** Takes the block as a bucket would: gone, with its break effect. */
     public static void pickUp(World world, BlockPos pos, IBlockState state) {
         world.setBlockState(pos, net.minecraft.init.Blocks.AIR.getDefaultState(), 11);
         if (!world.isRemote) {

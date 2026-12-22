@@ -16,11 +16,27 @@ import java.util.List;
 import java.util.Map;
 import java.util.WeakHashMap;
 
+/**
+ * 1.14's baby villagers at play.
+ *
+ * <p>From 09:00 to 12:00 and again from 16:00 to 18:00 (ticks 3000-6000 and 10000-12000), babies
+ * play, choosing among what 1.14's {@code play} activity offers, with its weights:
+ * <ul>
+ * <li><b>Chase</b> another baby. 1.14's {@code WalkToVillagerBabiesTask}: a baby someone is chasing
+ * runs off, a group with an "it" closes in on whoever that is, otherwise any baby will do. That is
+ * the game of tag the wiki describes.</li>
+ * <li><b>Bounce on a bed</b>: 1.14's {@code JumpOnBedTask}, three to six jumps on the nearest bed
+ * within 16 blocks.</li>
+ * <li><b>Wander</b>, or <b>stand about</b> for a second or two.</li>
+ * </ul>
+ * This replaces 1.12.2's own {@code EntityAIPlay}, which had babies follow each other at any hour.
+ */
 public class EntityAIBabyPlay extends EntityAIBase {
 
     private static final double SPEED = 0.6D;
     private static final int BED_RANGE = 16;
 
+    /** Who each baby is chasing, so the others can see a game of tag going on. */
     private static final Map<EntityVillager, EntityVillager> CHASING = new WeakHashMap<EntityVillager, EntityVillager>();
 
     private enum Game { CHASE, FLEE, BED, WANDER, IDLE }
@@ -40,6 +56,7 @@ public class EntityAIBabyPlay extends EntityAIBase {
         this.setMutexBits(1);
     }
 
+    /** @return true during a baby's play hours */
     public static boolean isPlayTime(World world) {
         long time = world.getWorldTime() % 24000L;
         return (time >= 3000 && time < 6000) || (time >= 10000 && time < 12000);
@@ -98,6 +115,7 @@ public class EntityAIBabyPlay extends EntityAIBase {
         }
     }
 
+    /** Picks what to play, with 1.14's weights; a chased baby always runs first. */
     private boolean choose() {
         EntityVillager chaser = chasedBy();
         if (chaser != null && runAwayFrom(chaser)) {
@@ -140,6 +158,7 @@ public class EntityAIBabyPlay extends EntityAIBase {
         return this.baby.getNavigator().tryMoveToXYZ(spot.x, spot.y, spot.z, SPEED);
     }
 
+    /** Prefer whoever a few others are already chasing, so a group plays one game. */
     private EntityVillager pickPlaymate(List<EntityVillager> babies) {
         EntityVillager best = null;
         int bestCount = 0;

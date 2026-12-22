@@ -24,6 +24,11 @@ import org.apache.commons.lang3.StringUtils;
 
 import java.util.UUID;
 
+/**
+ * Blocks and skulls worn on the head: 1.12's {@code LayerCustomHead} placed by 26.4's {@code CustomHeadLayer}: its
+ * {@code Transforms}, then the model's {@code getCustomHeadLayerScale} (26.4 Pre-Release 1: 0.85 for baby villagers,
+ * 0.9 for baby piglins and zombified piglins; 26.3 drew them adult sized, and so do older looks).
+ */
 public final class BabyHeadLayer implements LayerRenderer<EntityLivingBase> {
 
     private final HeadedModel model;
@@ -32,6 +37,10 @@ public final class BabyHeadLayer implements LayerRenderer<EntityLivingBase> {
     private final float horizontalScale;
     private final float headLayerScale;
 
+    /**
+     * {@code CustomHeadLayer.Transforms}: (0, 0, 1) by default, villagers (-0.1171875, -0.07421875, 1); and the
+     * model's {@code getCustomHeadLayerScale}.
+     */
     public BabyHeadLayer(HeadedModel model, float yOffset, float skullYOffset, float horizontalScale, float headLayerScale) {
         this.headLayerScale = headLayerScale;
         this.model = model;
@@ -73,6 +82,7 @@ public final class BabyHeadLayer implements LayerRenderer<EntityLivingBase> {
         GlStateManager.popMatrix();
     }
 
+    /** The skull owner, as 1.12's {@code LayerCustomHead} resolves it. */
     private static GameProfile profile(ItemStack stack) {
         if (!stack.hasTagCompound()) {
             return null;

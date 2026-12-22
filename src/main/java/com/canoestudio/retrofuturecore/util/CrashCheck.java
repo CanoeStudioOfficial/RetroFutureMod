@@ -18,17 +18,28 @@ import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+/**
+ * The "RetroFutureCore" section of every crash report (and the same lines in the log): which mod the crash comes from,
+ * by the first frame of its deepest cause that is a mod's code, and whether that is a backport. A frame in code a
+ * mixin merged into a vanilla class counts as the mixin's mod. It also says when the crash names a class one of
+ * Core's patches changes (a mixin failing on Core's change, as Quark's did on P84), and when the 4096 block id limit
+ * was hit. Patch P93 hands this the crash's cause as the report is built; FML calls {@link #call} from the same
+ * constructor. Never throws.
+ */
 public final class CrashCheck implements ICrashCallable {
 
     private static final ThreadLocal<Throwable> CAUSE = new ThreadLocal<Throwable>();
 
     private static boolean registered;
 
+    /** Each report's lines by its cause, until it is saved. */
     private static final java.util.Map<Throwable, List<String>> LINES =
             Collections.synchronizedMap(new java.util.WeakHashMap<Throwable, List<String>>());
 
+    /** A mixin config named in a message: "quark.mixins.json", "mixins.foo.json". */
     private static final Pattern MIXIN_CONFIG = Pattern.compile("([\\w.\\-]*mixins?[\\w.\\-]*\\.json)");
 
+    /** Patch P93's hook, first thing in {@code CrashReport(String, Throwable)}. */
     public static void cause(Throwable cause) {
         try {
             CAUSE.set(cause);
@@ -37,6 +48,10 @@ public final class CrashCheck implements ICrashCallable {
         }
     }
 
+    /**
+     * Patch P93's hook, first thing in {@code CrashReport.saveToFile}: only a real crash is saved, and a dedicated
+     * server logs the section's lines then (its log does not get the report; a client prints the whole report).
+     */
     public static void saved(Object report) {
         try {
             List<String> lines = LINES.remove(((net.minecraft.crash.CrashReport) report).getCrashCause());
@@ -47,11 +62,12 @@ public final class CrashCheck implements ICrashCallable {
             }
         } catch (Throwable t) {
             // never in the way of a crash report, but say why the section's lines are missing from the log
-            RetroFutureCheck.failedOnce("crash:saved", "could not log RetroFutureCore's crash report section; the report"
+            RetroFutureCheck.failedOnce("crash:saved", "could not log Backport Core's crash report section; the report"
                     + " itself is unaffected.", t);
         }
     }
 
+    /** Adds the section to every crash report from here on. */
     public static synchronized void register() {
         if (registered) {
             return;
@@ -60,7 +76,7 @@ public final class CrashCheck implements ICrashCallable {
         try {
             FMLCommonHandler.instance().registerCrashCallable(new CrashCheck());
         } catch (Throwable t) {
-            RetroFutureCheck.LOG.warn("Could not add RetroFutureCore's crash report section ({}).", t.toString());
+            RetroFutureCheck.LOG.warn("Could not add Backport Core's crash report section ({}).", t.toString());
         }
     }
 
@@ -89,6 +105,7 @@ public final class CrashCheck implements ICrashCallable {
         }
     }
 
+    /** The section's lines for a crash with this cause. */
     public static List<String> explain(Throwable top) {
         List<Throwable> chain = chain(top);
         List<String> lines = new ArrayList<String>();
@@ -126,7 +143,7 @@ public final class CrashCheck implements ICrashCallable {
         }
         if (mixinOwner != null && (culprit == null || messages.contains("Mixin"))) {
             lines.add("crash comes from a mixin of " + mixinOwner + ". Report it to that mod first, with this crash "
-                    + "report; if a class named below is one RetroFutureCore patches, report it to the backports too.");
+                    + "report; if a class named below is one Backport Core patches, report it to the backports too.");
         } else if (culprit != null) {
             lines.add("crash comes from " + culprit + ". " + (family
                     ? "That is a backport: report it to the backports with this crash report."
@@ -151,7 +168,7 @@ public final class CrashCheck implements ICrashCallable {
             patched.add(deepest[0].getClassName());
         }
         for (String c : patched) {
-            lines.add("this crash names " + c + ", which RetroFutureCore patches (" + String.join(", ", sorted(Asm.patchesOn(c)))
+            lines.add("this crash names " + c + ", which Backport Core patches (" + String.join(", ", sorted(Asm.patchesOn(c)))
                     + "). If another mod changes that class too, send this line to the backports as well.");
         }
 
@@ -186,6 +203,7 @@ public final class CrashCheck implements ICrashCallable {
         return out;
     }
 
+    /** A frame in a mod's code, with its mod. */
     private static final class Frame {
         final String owner;
         final String where;
@@ -198,6 +216,7 @@ public final class CrashCheck implements ICrashCallable {
         }
     }
 
+    /** The frame's mod, or null for Minecraft, Forge, Java or a library (unless a mixin merged the method in). */
     @Nullable
     private static Frame frame(StackTraceElement frame) {
         String c = frame.getClassName();
@@ -221,10 +240,14 @@ public final class CrashCheck implements ICrashCallable {
         if ("unknown jar".equals(owner) || owner.startsWith("minecraft") || owner.startsWith("forge-")) {
             return null;
         }
-        return new Frame(owner, where, ModOwner.isFamily(mod) || c.startsWith("com.canoestudio.")
-                || c.startsWith("com.canoestudio.retrofuturecore."));
+        return new Frame(owner, where, ModOwner.isFamily(mod) || c.startsWith("com.canoestudio."));
     }
 
+    /**
+     * The mixin class a merged method came from, by Mixin's {@code @MixinMerged(mixin = ...)} on it, or null. Only a
+     * class Mixin says it applied mixins to is reflected on: {@code getDeclaredMethods()} resolves every method's types,
+     * which on a dedicated server can reach a client-only class (Forge refuses it), so most frames never get there.
+     */
     @Nullable
     private static String mixinOf(String className, String method) {
         Boolean mixed = hasAppliedMixins(className);
@@ -252,6 +275,10 @@ public final class CrashCheck implements ICrashCallable {
         return null;
     }
 
+    /**
+     * Whether Mixin applied any mixin to this class, from its own class cache ({@code ClassInfo.getAppliedMixins()}):
+     * false without Mixin or for a class it never changed, null when its cache could not be read.
+     */
     @Nullable
     private static Boolean hasAppliedMixins(String className) {
         Class<?> classInfo;
@@ -275,6 +302,11 @@ public final class CrashCheck implements ICrashCallable {
         }
     }
 
+    /**
+     * {@code -Dretrofuturecore.check.testcrash=mod,mixin,backport,vanilla,ids}: once a server has started, builds a crash
+     * report (without crashing) for each made-up crash named and logs it, to test this section against the mods
+     * installed. Each frame or message names a real class: Quark's, Core's, vanilla's.
+     */
     public static void selfTest() {
         String which = System.getProperty("retrofuturecore.check.testcrash");
         if (which == null) {
@@ -306,7 +338,7 @@ public final class CrashCheck implements ICrashCallable {
                     continue;
             }
             try {
-                net.minecraft.crash.CrashReport report = new net.minecraft.crash.CrashReport("Backport check test: " + kind, t);
+                net.minecraft.crash.CrashReport report = new net.minecraft.crash.CrashReport("RetroFuture check test: " + kind, t);
                 RetroFutureCheck.LOG.info("Test crash report ({}):\n{}", kind, report.getCompleteReport());
                 java.io.File file = java.io.File.createTempFile("backportcheck", ".txt");
                 report.saveToFile(file);

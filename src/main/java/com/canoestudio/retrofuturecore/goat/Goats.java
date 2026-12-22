@@ -34,45 +34,85 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * The goat and the screaming goat (1.17), supplied by Core since 1.6.0 for the backports that have it.
+ *
+ * <p>Caves &amp; Cliffs owns goats (family rule 1) and Wild Update needs them for goat horns. Until Core 1.6.0 each
+ * carried the goat's code ({@code retrofuturelushcave:goat}, and {@code retrofuturethewildupdate:goat}, a copy registered
+ * only without Caves &amp; Cliffs), and the copy drifted. Now the one goat is here, {@code retrofuturecore:goat}, and a
+ * backport that has goats only asks for it ({@link #request}) in its pre-init, with its own settings. Nothing is
+ * registered unless a backport asks: Core alone has no goats.
+ *
+ * <ul>
+ *   <li><b>Settings:</b> each backport keeps its own goat settings and hands them over. With Caves &amp; Cliffs, the
+ *       owner, its settings are used (as before, when Wild Update's copy stood aside for its goat).</li>
+ *   <li><b>Worlds:</b> a goat saved under either old name, and a spawn egg naming one, loads as Core's with its tags
+ *       unchanged ({@code IsScreamingGoat}, {@code HasLeftHorn}, {@code HasRightHorn}, {@code Brain} cooldowns): the
+ *       remap is a rename, and Forge keeps the old name as an alias. The 17 sound events, which Forge also saves, are
+ *       renamed the same way.</li>
+ *   <li><b>Older backports:</b> a Caves &amp; Cliffs or Wild Update that did not ask (older than 1.3.0) registers its
+ *       own goat; Core then registers nothing, logs a {@code Backport check:} line, and points its own names back to
+ *       that goat, so a world saved with Core's goat keeps its goats.</li>
+ *   <li><b>Horns:</b> 1.19's goat loses a horn ramming a {@code #snaps_goat_horn} block. The update that owns goat horns
+ *       (Wild Update) hands in the rule ({@link #setHornSnapping}); without it the goat is 1.17's and keeps its horns.</li>
+ *   <li><b>Advancement:</b> <i>Whatever Floats Your Goat!</i> stays each asking backport's own
+ *       ({@code <modid>:husbandry/ride_a_boat_with_a_goat}), so progress in old worlds is kept; Core grants every one
+ *       of them that is loaded.</li>
+ * </ul>
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureCore.MOD_ID)
 public final class Goats {
 
     public static final String CAVES_AND_CLIFFS = "retrofuturelushcave";
     public static final String WILD_UPDATE = "retrofuturethewildupdate";
 
+    /** {@code retrofuturecore:goat}, Core's entity id 3 (the boats have 0 and 1, the falling speleothem 2). */
     public static final ResourceLocation GOAT = new ResourceLocation(RetroFutureCore.MOD_ID, "goat");
     public static final int ENTITY_ID = 3;
+    /** The goat's names before Core 1.6.0. */
     public static final ResourceLocation CAVES_AND_CLIFFS_GOAT = new ResourceLocation(CAVES_AND_CLIFFS, "goat");
     public static final ResourceLocation WILD_UPDATE_GOAT = new ResourceLocation(WILD_UPDATE, "goat");
 
+    /** Granted in code: a player and a goat in the same boat, under each asking backport's id. */
     public static final String BOAT_ADVANCEMENT = "husbandry/ride_a_boat_with_a_goat";
 
+    /** A backport's goat settings, read from the registry events on. */
     public interface Settings {
+        /** @return false: no goat (nor its sounds) is registered */
         boolean enabled();
 
+        /** @return the spawn weight in {@link #spawnBiomes}; 0: goats never spawn on their own */
         int spawnWeight();
 
         String[] spawnBiomes();
 
+        /** @return false: goats never ram */
         boolean ramming();
     }
 
+    /** 1.19's horn snapping, from the update that owns goat horns. */
     public interface HornSnapping {
+        /** @return true for a block in 1.19's {@code #snaps_goat_horn} */
         boolean snapsHorn(net.minecraft.block.state.IBlockState state);
 
+        /** @return true when goat horns exist in this game (a goat only loses a horn it can drop) */
         boolean hornsOn();
 
+        /** Throws the goat's horn as 1.19's {@code dropHorn}. */
         void dropHorn(EntityGoat goat, boolean screaming);
 
+        /** @return 1.19's {@code entity.goat.horn_break}, or null */
         @Nullable
         SoundEvent hornBreak();
     }
 
+    /** Sounds that have a screaming version: index 0 the normal goat's, 1 the screaming goat's. */
     static final SoundEvent[] AMBIENT = new SoundEvent[2], DEATH = new SoundEvent[2], EAT = new SoundEvent[2],
             HURT = new SoundEvent[2], LONG_JUMP = new SoundEvent[2], MILK = new SoundEvent[2],
             PREPARE_RAM = new SoundEvent[2], RAM_IMPACT = new SoundEvent[2];
     static final SoundEvent STEP;
 
+    /** Every sound event path of the goat (17), the same under the old names. */
     public static final List<String> SOUND_PATHS;
 
     private static final List<SoundEvent> SOUNDS = new ArrayList<SoundEvent>();
@@ -97,8 +137,10 @@ public final class Goats {
     private static final Map<String, Settings> REQUESTS = new LinkedHashMap<String, Settings>();
     @Nullable
     private static volatile HornSnapping hornSnapping;
+    /** Decided at the first registry event that asks; null before. */
     @Nullable
     private static Boolean wanted;
+    /** The older backport whose own goat is in this game instead of ours, or null. */
     @Nullable
     private static String legacy;
     private static boolean registered;
@@ -109,7 +151,8 @@ public final class Goats {
     private static SoundEvent sound(String path) {
         ResourceLocation id = new ResourceLocation(RetroFutureCore.MOD_ID, path);
         SoundEvent event = new SoundEvent(id);
-        event.setRegistryName(id);
+        // Made when whichever backport asks first is the active mod: named directly, so FML doesn't warn.
+        com.canoestudio.retrofuturecore.recipe.PackRecipes.forceName(event, id);
         SOUNDS.add(event);
         return event;
     }
@@ -123,6 +166,11 @@ public final class Goats {
     // The API
     // ------------------------------------------------------------------------------------------
 
+    /**
+     * Asks for the goat, from the backport's pre-init (or constructor), with its settings. Every version that has
+     * goats asks, even with its goats switched off: a backport that is installed and did not ask is an older one with
+     * its own goat.
+     */
     public static synchronized void request(String modId, Settings settings) {
         if (wanted != null) {
             RetroFutureCore.LOGGER.warn("Goats: {} asked for the goat after the registry events; ignored.", modId);
@@ -131,6 +179,7 @@ public final class Goats {
         REQUESTS.put(modId, settings);
     }
 
+    /** Hands in 1.19's horn snapping, from the update that owns goat horns. */
     public static void setHornSnapping(@Nullable HornSnapping rule) {
         hornSnapping = rule;
     }
@@ -140,14 +189,17 @@ public final class Goats {
         return hornSnapping;
     }
 
+    /** @return true once Core's goat is registered in this game */
     public static boolean registered() {
         return registered;
     }
 
+    /** @return the mod ids that asked, in the order they asked */
     public static synchronized List<String> requesters() {
         return new ArrayList<String>(REQUESTS.keySet());
     }
 
+    /** @return the settings in use: the owner's (Caves &amp; Cliffs) when it asked, else the first asker's; null when none asked */
     @Nullable
     public static synchronized Settings settings() {
         Settings owner = REQUESTS.get(CAVES_AND_CLIFFS);
@@ -157,17 +209,20 @@ public final class Goats {
         return REQUESTS.isEmpty() ? null : REQUESTS.values().iterator().next();
     }
 
+    /** @return the older backport whose own goat is in this game, or null */
     @Nullable
     public static synchronized String legacy() {
         decide();
         return legacy;
     }
 
+    /** @return true when ramming is on in the settings in use */
     public static boolean ramming() {
         Settings s = settings();
         return s == null || s.ramming();
     }
 
+    /** @return the event of the goat's 17 sounds with this path, for tests */
     @Nullable
     public static SoundEvent soundEvent(String path) {
         for (SoundEvent s : SOUNDS) {
@@ -182,6 +237,7 @@ public final class Goats {
     // Registration
     // ------------------------------------------------------------------------------------------
 
+    /** Whether Core registers its goat: someone asked with goats on, and no older backport has its own. */
     private static synchronized boolean decide() {
         if (wanted == null) {
             Settings s = settings();
@@ -193,7 +249,7 @@ public final class Goats {
             }
             wanted = s != null && s.enabled() && legacy == null;
             if (legacy != null) {
-                RetroFutureCheck.log(Level.INFO, "goat-legacy", "an older " + legacy + " has its own goat, so RetroFutureCore "
+                RetroFutureCheck.log(Level.INFO, "goat-legacy", "an older " + legacy + " has its own goat, so Backport Core "
                         + "registers none. Update it to 1.3.0 or newer for the shared goat.");
             }
         }
@@ -227,6 +283,10 @@ public final class Goats {
         RetroFutureCore.LOGGER.info("Goats: registered {} for {}.", GOAT, requesters());
     }
 
+    /**
+     * The goat's old names become Core's: {@code retrofuturelushcave:goat} and {@code retrofuturethewildupdate:goat}. With an
+     * older backport's goat in the game instead, Core's name becomes that goat's.
+     */
     @SubscribeEvent
     public static void missingEntities(RegistryEvent.MissingMappings<EntityEntry> event) {
         for (RegistryEvent.MissingMappings.Mapping<EntityEntry> m : event.getAllMappings()) {
@@ -253,6 +313,7 @@ public final class Goats {
         }
     }
 
+    /** @return the name a missing goat entity name now has, or null to leave it */
     @Nullable
     static ResourceLocation entityTarget(ResourceLocation missing) {
         return "goat".equals(missing.getPath()) ? target(missing.getNamespace(), "goat") : null;
@@ -270,6 +331,7 @@ public final class Goats {
         return null;
     }
 
+    /** From Core's init, after every registry: natural spawning, with the settings in use. */
     public static void init() {
         Settings s = settings();
         if (!registered || s == null || s.spawnWeight() <= 0) {
@@ -297,6 +359,7 @@ public final class Goats {
     // For the goat
     // ------------------------------------------------------------------------------------------
 
+    /** Grants every asking backport's boat advancement that is loaded ({@code code} criterion). */
     static void grantBoat(EntityPlayer player) {
         if (!(player instanceof EntityPlayerMP) || player instanceof FakePlayer) {
             return;
@@ -313,6 +376,7 @@ public final class Goats {
         }
     }
 
+    /** @return the block registered under exactly this name, or null */
     @Nullable
     static Block block(String namespace, String path) {
         ResourceLocation id = new ResourceLocation(namespace, path);
@@ -320,6 +384,7 @@ public final class Goats {
         return block == null || block == Blocks.AIR || !id.equals(block.getRegistryName()) ? null : block;
     }
 
+    /** @return true for a honey block: Buzzy Bees' or Core's supplied one */
     static boolean isHoney(Block block) {
         return block != Blocks.AIR && (block == block("retrofuturebuzzybees", "honey_block") || block == SuppliedBlocks.block("honey_block"));
     }

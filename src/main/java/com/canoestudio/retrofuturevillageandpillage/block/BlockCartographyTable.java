@@ -12,6 +12,12 @@ import net.minecraft.util.EnumHand;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
+/**
+ * A cartography table: copies and widens maps.
+ *
+ * <p>Like the grindstone it keeps nothing between uses, so it has no tile entity - the container
+ * holds the two inputs while the screen is open and hands them back when it closes.
+ */
 public class BlockCartographyTable extends BlockWorkstation {
 
     public BlockCartographyTable(Material material, SoundType sound, float hardness) {

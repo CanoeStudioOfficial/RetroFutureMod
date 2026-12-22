@@ -8,6 +8,10 @@ import net.minecraft.client.audio.MusicTicker;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.util.math.BlockPos;
 
+/**
+ * 1.19's biome music as Backport Core's music step "1.19 biome music", after 1.13's underwater music, 1.16's
+ * nether and 1.18's biomes (Caves &amp; Cliffs). The rule is {@link BiomeMusic#choose}.
+ */
 public final class BiomeMusicClient {
 
     private BiomeMusicClient() {

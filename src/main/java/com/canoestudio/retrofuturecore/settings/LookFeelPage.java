@@ -22,15 +22,32 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.TreeSet;
 
+/**
+ * The Look &amp; Feel page of the settings screen: every switch that only changes how the game looks or feels, from Core
+ * and every installed backport, in one place. It holds no settings of its own: each row is the same setting as on its
+ * mod's page (the same Forge property), so the two always agree.
+ *
+ * <p>At the top, Core's "Use the newer look and feel" (off: 1.12.2's look everywhere, each switch keeping its choice) and
+ * "Newest look" (the version the look stops at). Then one section per part of the game, each with Core's switch for that
+ * part ({@link LookArea}) and the backports' switches that belong to it. A backport's field joins with
+ * {@link Setting.Look}; the family's existing ones are listed here by name ({@link #KNOWN}).
+ */
 public final class LookFeelPage {
 
+    /** Its id on the settings screen's side list. Not a mod id. */
     public static final String ID = "retrofuturecore:lookandfeel";
 
+    /** The page's sections, in order. */
     public static final String[] SECTIONS = {"loading", "title", "menus", "video", "chat", "debug", "toasts", "inventory", "music", "world",
             "features", "backports"};
 
+    /**
+     * The settings listed here without {@link Setting.Look}: {@code modid/category/field} (the category's last part, in
+     * lower case, as in the {@code .cfg}) to section.
+     */
     static final Map<String, String> KNOWN = new HashMap<String, String>();
 
+    /** Core's own switch fields, each a part of the look. */
     private static final Map<String, LookArea> CORE_AREAS = new HashMap<String, LookArea>();
 
     static {
@@ -48,6 +65,8 @@ public final class LookFeelPage {
         core("music", "music", LookArea.MUSIC);
         core("sky", "world", LookArea.SKY);
         core("wording", "world", LookArea.WORDING);
+        // No look version of its own: each installed backport changes the sounds of its versions (sound/ModernSounds).
+        KNOWN.put("retrofuturecore/lookandfeel/sounds", "music");
         KNOWN.put("retrofuturecore/textures/modernTextures", "world");
         CORE_AREAS.put("textures/modernTextures", LookArea.TEXTURES);
         KNOWN.put("retrofuturecore/presentation/panorama", "title");
@@ -90,16 +109,19 @@ public final class LookFeelPage {
     private LookFeelPage() {
     }
 
+    /** @return the last part of a category path ({@code general.lookandfeel} to {@code lookandfeel}) */
     private static String last(String path) {
         int dot = path.lastIndexOf('.');
         return (dot < 0 ? path : path.substring(dot + 1)).toLowerCase(Locale.ENGLISH);
     }
 
+    /** @return the section of a setting listed by name, or null */
     @Nullable
     static String knownSection(String modid, String path, String name) {
         return KNOWN.get(modid + "/" + last(path) + "/" + name);
     }
 
+    /** @return the part of the look a Core switch turns on and off, or null for any other setting */
     @Nullable
     public static LookArea area(SettingsModel.Entry e) {
         if (!RetroFutureCore.MOD_ID.equals(e.group.page.modid)) {
@@ -108,6 +130,7 @@ public final class LookFeelPage {
         return CORE_AREAS.get(last(e.group.path) + "/" + e.name);
     }
 
+    /** @return the single feature a Core {@code features} row sets, or null for any other setting */
     @Nullable
     public static com.canoestudio.retrofuturecore.presentation.Feature feature(SettingsModel.Entry e) {
         if (!RetroFutureCore.MOD_ID.equals(e.group.page.modid) || !"features".equals(last(e.group.path))) {
@@ -121,10 +144,15 @@ public final class LookFeelPage {
         return null;
     }
 
+    /** @return true for the master switch, "Use the newer look and feel" */
     public static boolean isMaster(SettingsModel.Entry e) {
         return RetroFutureCore.MOD_ID.equals(e.group.page.modid) && "lookandfeel".equals(last(e.group.path)) && "newerLook".equals(e.name);
     }
 
+    /**
+     * @return the version text of a row on the page: the versions that change that part with what is installed
+     *         ("1.13–1.21.9"), a backport's own version, or null for none
+     */
     @Nullable
     public static String versions(SettingsModel.Entry e) {
         if (e.lookSection == null || e.lookSection.isEmpty()) {
@@ -143,6 +171,7 @@ public final class LookFeelPage {
         return m != null && !m.version.isEmpty() ? m.version : null;
     }
 
+    /** @return the versions that change a Core switch's part, for its info line ("1.13, 1.14, 1.16"), or empty */
     public static String versionList(SettingsModel.Entry e) {
         LookArea area = area(e);
         if (area == null) {
@@ -158,6 +187,11 @@ public final class LookFeelPage {
         return b.toString();
     }
 
+    /**
+     * Before the pages are built (both sides): the choices of Core's "Newest look" (LATEST and each installed version)
+     * and of the panorama (LATEST, CUSTOM when a mod or the config folder has one, ROTATE, 1.12.2 and each installed
+     * version with one), so the screen cycles them.
+     */
     static void prepare() {
         Configuration cfg = SettingsModel.configurationOf(RetroFutureCore.MOD_ID, CoreConfig.class);
         if (cfg == null) {
@@ -212,6 +246,10 @@ public final class LookFeelPage {
     @Nullable
     private static SettingsModel.Page family;
 
+    /**
+     * @return the Family page: Core's own settings that are not part of the look, then this page's sections (Core's
+     *         look switches appear once, in their section). Built once.
+     */
     public static synchronized SettingsModel.Page familyPage() {
         if (family == null) {
             SettingsModel.Page core = RetroFutureSettings.page(RetroFutureCore.MOD_ID);
@@ -246,6 +284,7 @@ public final class LookFeelPage {
         return family;
     }
 
+    /** @return the page, built once from the other pages' settings */
     public static synchronized SettingsModel.Page page() {
         if (page == null) {
             page = build();

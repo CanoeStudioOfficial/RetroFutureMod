@@ -10,6 +10,11 @@ import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
 import org.objectweb.asm.tree.VarInsnNode;
 
+/**
+ * P25, tamed wolves leave armor stands alone (1.20.5): before each {@code IRETURN} of
+ * {@code EntityWolf.shouldAttackEntity(target, owner)}, {@code ALOAD 1; BugFixes.wolfShouldAttack(result, target)} (a
+ * boolean in, a boolean out). No jump, no new local; {@code EntityWolf} is patched by Forge, so it is javac-built.
+ */
 public final class WolfTargetTransformer implements IClassTransformer {
 
     static final String PATCH = "P25";

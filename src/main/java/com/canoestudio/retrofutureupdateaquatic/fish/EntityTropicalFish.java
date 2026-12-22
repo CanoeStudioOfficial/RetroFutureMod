@@ -14,10 +14,16 @@ import net.minecraft.world.World;
 
 import javax.annotation.Nullable;
 
+/**
+ * Tropical fish: one of 2 shapes x 6 patterns x 15 body colors x 15 pattern colors
+ * ({@link TropicalFishVariant}). A wild school shares one look; 9 schools in 10 are one of the 22
+ * predefined common fish; the rest are random and spawn alone. The look goes into a bucket and comes back out of it.
+ */
 public class EntityTropicalFish extends EntityAbstractGroupFish {
 
     private static final DataParameter<Integer> VARIANT = EntityDataManager.createKey(EntityTropicalFish.class, DataSerializers.VARINT);
 
+    /** False for a fish of a random look: it spawns alone (not saved, as in 1.13). */
     private boolean school = true;
 
     public EntityTropicalFish(World world) {
@@ -129,6 +135,7 @@ public class EntityTropicalFish extends EntityAbstractGroupFish {
         return FishContent.TROPICAL_FLOP;
     }
 
+    /** A predefined school's look, shared by the whole group. */
     static final class TropicalFishData extends GroupData {
         final int variant;
 

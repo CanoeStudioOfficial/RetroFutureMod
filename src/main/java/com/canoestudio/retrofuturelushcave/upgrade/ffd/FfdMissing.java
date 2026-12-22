@@ -23,6 +23,15 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * A world saved with Farmer's Future Delight, opened without it: its names are missing. Blocks and biomes are
+ * stored by number in chunks, so the conversion ({@link FfdConversion}) rewrites those numbers itself and their
+ * names are dropped here. Items, entities, enchantments and potions are remapped to the backport's (Forge keeps the
+ * FFD name as an alias, so a stack or mob anywhere loads as ours); one with no installed counterpart is dropped
+ * rather than left to FML's missing-entries prompt, which would stop a dedicated server until someone answers it.
+ *
+ * <p>Only when the conversion can run ({@link FfdConversion#possible()}); otherwise FML asks as it would.
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureLushCave.MOD_ID)
 public final class FfdMissing {
 

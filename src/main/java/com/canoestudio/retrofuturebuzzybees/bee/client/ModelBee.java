@@ -9,6 +9,11 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.util.math.MathHelper;
 
+/**
+ * 1.15's bee model (64x64 texture): body with stinger and antennae, two wings, three pairs of legs, all
+ * hanging from one root bone at y 19. Animation from 1.16.5's {@code BeeModel}: wings beat while flying,
+ * the body bobs unless angry, and it rolls over toward a close target.
+ */
 public class ModelBee extends ModelBase {
 
     private final ModelRenderer bone;

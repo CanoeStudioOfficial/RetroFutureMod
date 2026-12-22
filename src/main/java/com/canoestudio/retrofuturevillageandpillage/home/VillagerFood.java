@@ -11,10 +11,23 @@ import net.minecraft.item.ItemStack;
 import java.util.HashMap;
 import java.util.Map;
 
+/**
+ * A villager's food, and whether it has enough to breed.
+ *
+ * <h2>The game's rule</h2>
+ * Each food a villager carries is worth some nutrition: bread 4, and a carrot, a potato or a
+ * beetroot 1 each. A villager is willing to breed when the food in its inventory plus whatever it
+ * has left over from last time comes to 12 or more. Breeding eats food until there are at least 12
+ * unspent points, then uses up 12 of them - whether or not a baby comes of it.
+ *
+ * <p>1.12.2's rule was different in every respect: one stack of 3 bread or 12 carrots or potatoes,
+ * no mixing, beetroot never counted, and trading could make a villager willing with no food at all.
+ */
 public final class VillagerFood {
 
     private static final String LEFT_OVER = "FoodLevel";
 
+    /** The nutrition a villager needs to be willing, and what one breeding uses. */
     public static final int TO_BREED = 12;
 
     private static final Map<Item, Integer> NUTRITION = new HashMap<Item, Integer>();
@@ -29,10 +42,12 @@ public final class VillagerFood {
     private VillagerFood() {
     }
 
+    /** @return true if this villager has the food to breed */
     public static boolean isWilling(EntityVillager villager) {
         return leftOver(villager) + inInventory(villager) >= TO_BREED;
     }
 
+    /** Eats until there are 12 unspent points, then uses 12 of them. */
     public static void eatForBreeding(EntityVillager villager) {
         int level = leftOver(villager);
         InventoryBasic inventory = villager.getVillagerInventory();

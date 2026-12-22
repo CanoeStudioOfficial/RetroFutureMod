@@ -31,10 +31,21 @@ import net.minecraftforge.fml.common.registry.ForgeRegistries;
 import java.util.Arrays;
 import java.util.Random;
 
+/**
+ * A piece of an abandoned camp: Backport Core's jigsaw piece (its element places itself: 26.3's legacy single
+ * element skips the template's air, a feature element grows its tree), and, as 26.3's
+ * {@code PoolElementStructurePiece}, it tells the terrain how it meets the ground ({@code beard_thin}).
+ *
+ * <p>A template is placed here rather than by Core's element only to leave out its entities, the soft blocks
+ * stream's cushions, where that stream is off: 1.12.2 would log each one it cannot make. Every camp template is a
+ * rigid {@code legacy_single_pool_element} with no processors, which is all this does.
+ */
 public class CampPiece extends JigsawPiece implements TerrainAdaptation.AdaptingPiece, ModernJigsaw.Joined {
 
+    /** 26.3's {@code JigsawJunction}s: source x, source ground y, source z, three ints each. */
     private int[] junctions = new int[0];
 
+    /** For loading. */
     public CampPiece() {
     }
 
@@ -51,6 +62,7 @@ public class CampPiece extends JigsawPiece implements TerrainAdaptation.Adapting
         this.junctions[n + 2] = z;
     }
 
+    /** 26.3's cushion entity, the camps' only entity, by the soft blocks stream's name. */
     static final ResourceLocation CUSHION = new ResourceLocation("retrofuturegamedrops", "cushion");
 
     @Override
@@ -86,6 +98,7 @@ public class CampPiece extends JigsawPiece implements TerrainAdaptation.Adapting
         return true;
     }
 
+    /** A tree's or plant's block where the template has air: taken out (Core then takes the tree's cut-off leaves). */
     public static void clearGrowth(World world, BlockPos pos) {
         IBlockState s = world.getBlockState(pos);
         Block b = s.getBlock();
@@ -97,6 +110,11 @@ public class CampPiece extends JigsawPiece implements TerrainAdaptation.Adapting
         }
     }
 
+    /**
+     * A straw bed half built here gets its other half now, also where that half is in the next chunk (which exists:
+     * 1.12.2 populates a chunk only once its neighbors exist). Otherwise anything placed beside the lone half before
+     * the next chunk builds its part tells it its other half is gone, and it breaks.
+     */
     private static void wholeBeds(World world, StructureBoundingBox area) {
         if (SoftBlocks.strawBed == null) {
             return;
@@ -116,8 +134,13 @@ public class CampPiece extends JigsawPiece implements TerrainAdaptation.Adapting
         }
     }
 
+    /** How far down the ground is filled under a camp's floor (26.3's beard reaches 12 blocks). */
     static final int FILL_DEPTH = 12;
 
+    /**
+     * Fills the gap between a camp piece's bottom layer and the ground under it with the biome's filler, as 26.3's
+     * beard gives it ground to stand on: only under columns where the piece has a block at its bottom.
+     */
     private static void groundBelow(World world, StructureBoundingBox area) {
         BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
         for (int x = area.minX; x <= area.maxX; x++) {
@@ -138,6 +161,7 @@ public class CampPiece extends JigsawPiece implements TerrainAdaptation.Adapting
         }
     }
 
+    /** Air, liquid, or a plant, leaf or anything a block may replace: not ground. */
     private static boolean open(World world, BlockPos pos) {
         IBlockState s = world.getBlockState(pos);
         Material m = s.getMaterial();
@@ -145,6 +169,7 @@ public class CampPiece extends JigsawPiece implements TerrainAdaptation.Adapting
                 || m == Material.VINE || s.getBlock().isReplaceable(world, pos);
     }
 
+    /** The biome's filler (dirt in most), sandstone for sand: nothing under a camp may fall. */
     private static IBlockState filler(World world, BlockPos pos) {
         IBlockState f = world.getBiome(pos).fillerBlock;
         if (f.getBlock() == Blocks.SAND) {

@@ -36,6 +36,29 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 import javax.annotation.Nullable;
 import java.util.Random;
 
+/**
+ * The sulfur spike (26.2): 26.3's {@code SulfurSpikeBlock} on its {@code SpeleothemBlock}, pointed dripstone's
+ * rules without the dripping.
+ *
+ * <h2>States</h2>
+ * {@code thickness} (tip_merge, tip, frustum, middle, base) and {@code vertical_direction} (up, down), metadata
+ * {@code thickness | (down ? 8 : 0)}; 26.3's {@code waterlogged} is Backport Core's kept water. Every segment works
+ * out its thickness from the segments before and after it, and two tips that meet merge unless the placer sneaked.
+ *
+ * <h2>Behavior</h2>
+ * <ul>
+ *   <li>A segment needs a solid face or a segment of its own direction behind it. A stalagmite that loses it
+ *       breaks next tick; a stalactite falls two ticks later with every segment below it, as falling blocks. The
+ *       tip hurts what it lands on: its length (at least 6) per block fallen, 40 at most, as a falling stalactite.
+ *       A fallen segment breaks into its item with the spike's landing sound.</li>
+ *   <li>Random ticks grow a stalactite hanging from a sulfur block, or the stalagmite under it, by one
+ *       (0.011377778 per tick), up to two long.</li>
+ *   <li>A thrown trident faster than 0.6 breaks it ({@link SulfurEvents}).</li>
+ *   <li>Any tool gets it; it is pushed off by pistons and offset sideways as pointed dripstone.</li>
+ * </ul>
+ * <p>It extends {@link BlockFalling} only so 1.12.2's falling block tells it where it landed; it never falls as
+ * sand does.
+ */
 public class BlockSulfurSpike extends BlockFalling implements Waterloggable {
 
     public static final PropertyEnum<Thickness> THICKNESS = PropertyEnum.create("thickness", Thickness.class);
@@ -53,6 +76,7 @@ public class BlockSulfurSpike extends BlockFalling implements Waterloggable {
     private static final int MAX_STALAGMITE_SEARCH = 10;
     static final int MAX_DAMAGE = 40;
 
+    /** The block a stalactite grows from (our sulfur). */
     private final Block growsOn;
 
     public BlockSulfurSpike(SoundType sound, Block growsOn) {
@@ -127,6 +151,7 @@ public class BlockSulfurSpike extends BlockFalling implements Waterloggable {
         return EnumOffsetType.XZ;
     }
 
+    /** 26.3's offset: up to an eighth of a block each way (the base's inset), the same for a whole column. */
     @Override
     @SuppressWarnings("deprecation")
     public Vec3d getOffset(IBlockState state, IBlockAccess world, BlockPos pos) {
@@ -166,6 +191,7 @@ public class BlockSulfurSpike extends BlockFalling implements Waterloggable {
         return EnumPushReaction.DESTROY;
     }
 
+    /** No tool needed (26.3 has no {@code requiresCorrectToolForDrops} here); a pickaxe is only faster. */
     @Override
     public boolean canHarvestBlock(IBlockAccess world, BlockPos pos, EntityPlayer player) {
         return true;
@@ -203,6 +229,7 @@ public class BlockSulfurSpike extends BlockFalling implements Waterloggable {
         return isTip(state, false) && state.getValue(VERTICAL_DIRECTION) == direction;
     }
 
+    /** @return whether a segment pointing {@code direction} at {@code pos} has something to hold on to */
     public static boolean isValidPlacement(IBlockAccess world, BlockPos pos, EnumFacing direction) {
         BlockPos behind = pos.offset(direction.getOpposite());
         IBlockState s = world.getBlockState(behind);
@@ -238,6 +265,7 @@ public class BlockSulfurSpike extends BlockFalling implements Waterloggable {
         return placementState(world, pos, preferred, !placer.isSneaking());
     }
 
+    /** Pointing the preferred way if it can hold on that way, else the other way (if neither, it does not survive). */
     public IBlockState placementState(IBlockAccess world, BlockPos pos, EnumFacing preferred, boolean mergeTips) {
         EnumFacing direction = isValidPlacement(world, pos, preferred) || !isValidPlacement(world, pos, preferred.getOpposite())
                 ? preferred : preferred.getOpposite();
@@ -284,6 +312,7 @@ public class BlockSulfurSpike extends BlockFalling implements Waterloggable {
         }
     }
 
+    /** Turns a stalactite, from {@code pos} down to its tip, into falling blocks; only the tip hurts. */
     static void spawnFallingStalactite(IBlockState state, World world, BlockPos pos) {
         BlockPos.MutableBlockPos m = new BlockPos.MutableBlockPos(pos);
         IBlockState s = state;
@@ -313,6 +342,7 @@ public class BlockSulfurSpike extends BlockFalling implements Waterloggable {
         }
     }
 
+    /** Where 1.12.2's falling block set it down: a stalactite cannot hang there, so it breaks with its landing sound. */
     @Override
     public void onEndFalling(World world, BlockPos pos, IBlockState falling, IBlockState hit) {
         IBlockState now = world.getBlockState(pos);
@@ -345,6 +375,7 @@ public class BlockSulfurSpike extends BlockFalling implements Waterloggable {
         }
     }
 
+    /** Grows the stalactite whose topmost segment is at {@code pos}, or the stalagmite under its tip, by one. */
     void growIfPossible(IBlockState state, World world, BlockPos pos, Random random) {
         if (world.getBlockState(pos.up()).getBlock() != this.growsOn) {
             return;

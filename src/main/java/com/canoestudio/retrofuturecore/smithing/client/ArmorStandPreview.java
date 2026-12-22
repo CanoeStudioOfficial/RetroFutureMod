@@ -14,15 +14,25 @@ import net.minecraft.world.World;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
+/**
+ * 1.20's smithing table preview: an armor stand wearing the result, drawn as 1.20's {@code SmithingScreen} draws it.
+ * The smithing screen (Trails &amp; Tales Backport's) and the recipe viewer page ({@code smithing.client.jei}) share it,
+ * so both show a trim exactly as the game draws it worn: Core's trim layers are on the armor stand's renderer too.
+ */
 @SideOnly(Side.CLIENT)
 public final class ArmorStandPreview {
 
+    /** 1.20's body angle for the preview: 210 degrees, turned 30 degrees toward the inventory. */
     public static final float VANILLA_YAW = 210.0F;
 
     private EntityArmorStand stand;
     private World standWorld;
     private ItemStack shown = ItemStack.EMPTY;
 
+    /**
+     * 1.20's {@code updateArmorStandPreview}: armor on its slot, anything else in the off hand. Nothing changes when
+     * the stack is the one already worn.
+     */
     public void dress(ItemStack stack) {
         EntityArmorStand e = stand();
         if (e == null || ItemStack.areItemStacksEqual(stack, this.shown)) {
@@ -42,6 +52,7 @@ public final class ArmorStandPreview {
         }
     }
 
+    /** The stand, made again for each world (no base plate, arms shown, as 1.20's); null with no world. */
     private EntityArmorStand stand() {
         World world = Minecraft.getMinecraft().world;
         if (world == null) {
@@ -59,6 +70,14 @@ public final class ArmorStandPreview {
         return this.stand;
     }
 
+    /**
+     * The stand as 1.20's {@code renderEntityInInventory} draws it: translated to (x, y, 50), scaled by
+     * (scale, scale, -scale), turned by 1.20's {@code ARMOR_STAND_ANGLE} (25 degrees about X, then 180 about Z), the
+     * body at {@code yaw} ({@link #VANILLA_YAW} on the smithing screen), not following the mouse.
+     *
+     * @param x the stand's feet, screen x
+     * @param y the stand's feet, screen y
+     */
     public void draw(int x, int y, int scale, float yaw) {
         EntityArmorStand e = stand();
         if (e == null) {

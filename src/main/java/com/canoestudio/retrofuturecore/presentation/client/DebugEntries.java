@@ -23,9 +23,20 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * 1.21.9's debug screen entries ({@code DebugScreenEntries}, {@code DebugScreenEntryList}): each part of the F3 screen
+ * is Off, shown In F3 (In Overlay from 1.21.11), or Always, and the Default and Performance profiles set them all.
+ * Only the parts 1.12.2's debug screen has are listed: its lines are sorted into the parts by what they start with,
+ * and lines after one (a block's properties, a backport's additions) belong to it. 1.12.2's renderers (hitboxes,
+ * chunk borders, the 3D crosshair and four of its debug renderers) are entries too.
+ *
+ * <p>Saved in Core's options file: {@code retrofuturecore:debug_profile} (default, performance or custom) and, for a
+ * custom set, one {@code retrofuturecore:debug/<entry>} line each.
+ */
 @SideOnly(Side.CLIENT)
 public final class DebugEntries {
 
+    /** An entry's status, as vanilla's {@code DebugScreenEntryStatus}. */
     public enum Status {
         ALWAYS_ON("alwaysOn"), IN_OVERLAY("inOverlay"), NEVER("never");
 
@@ -46,10 +57,12 @@ public final class DebugEntries {
         }
     }
 
+    /** One entry: its id (vanilla's path), whether it is a renderer, whether reduced debug info still shows it. */
     public static final class Entry {
         public final String id;
         public final boolean renderer;
         public final boolean allowedReduced;
+        /** The version that added it (1.21.9 for the first set). */
         public final String since;
 
         Entry(String id, boolean renderer, boolean allowedReduced) {
@@ -63,10 +76,12 @@ public final class DebugEntries {
             this.since = since;
         }
 
+        /** @return true when the newest installed version has it (Debug Options lists it) */
         public boolean present() {
             return Presentation.isAtLeast(com.canoestudio.retrofuturecore.presentation.LookArea.DEBUG, this.since);
         }
 
+        /** @return true when the player may see it ({@code DebugScreenEntry.isAllowed}) */
         public boolean allowed(boolean reduced) {
             return this.allowedReduced || !reduced;
         }
@@ -86,10 +101,12 @@ public final class DebugEntries {
     public static final String LIGHT_LEVELS = "light_levels";
     public static final String BIOME = "biome";
     public static final String LOCAL_DIFFICULTY = "local_difficulty";
+    /** 26.1: "Day #n", split from Local Difficulty's "(Day n)". */
     public static final String DAY_COUNT = "day_count";
     public static final String ENTITY_SPAWN_COUNTS = "entity_spawn_counts";
+    /** 26.1: "Speed: n blocks/tick" in the position group. */
     public static final String PLAYER_SPEED = "player_speed";
-    public static final String POST_EFFECT = "post_effect";
+    public static final String POST_EFFECT = "post_effects";
     public static final String ENTITY_HITBOXES = "entity_hitboxes";
     public static final String CHUNK_BORDERS = "chunk_borders";
     public static final String THREE_DIMENSIONAL_CROSSHAIR = "3d_crosshair";
@@ -97,13 +114,20 @@ public final class DebugEntries {
     public static final String HEIGHTMAP = "visualize_heightmap";
     public static final String COLLISION_BOXES = "visualize_collision_boxes";
     public static final String SOLID_FACES = "visualize_solid_faces";
+    /** 1.21.9: the server's tick time and the connection's packets ({@link DebugParts}). */
     public static final String TPS = "tps";
+    /** 1.21.9: "Targeted Fluid" and its state. */
     public static final String LOOKING_AT_FLUID = "looking_at_fluid";
+    /** 1.21.9: "Targeted Entity" and its id. */
     public static final String LOOKING_AT_ENTITY = "looking_at_entity";
+    /** 1.21.9: "Sounds: ..." and the cave mood. */
     public static final String SOUND_MOOD = "sound_mood";
+    /** 1.21.11: the client's and the server's heightmaps (the text; {@link #HEIGHTMAP} is the renderer). */
     public static final String HEIGHTMAP_TEXT = "heightmap";
+    /** 26.1: the heap and non-heap memory. */
     public static final String DETAILED_MEMORY = "detailed_memory";
 
+    /** The entries, in vanilla's order (text by id, then renderers by id). */
     public static final List<Entry> ENTRIES = Collections.unmodifiableList(Arrays.asList(
             new Entry(BIOME, false, false),
             new Entry(CHUNK_RENDER_STATS, false, true),
@@ -146,6 +170,7 @@ public final class DebugEntries {
     private static final Map<String, Status> STATUSES = new LinkedHashMap<String, Status>();
     private static String profile;
 
+    /** For the client self-test. */
     public static volatile int filtered;
 
     private static Field[] rendererFlags;
@@ -153,10 +178,12 @@ public final class DebugEntries {
     private DebugEntries() {
     }
 
+    /** @return true when the newest installed version has 1.21.9's debug options */
     public static boolean active() {
         return VanillaRevisions.debugOptions(Presentation.newest(com.canoestudio.retrofuturecore.presentation.LookArea.DEBUG));
     }
 
+    /** @return a profile's statuses ({@code DebugScreenEntries.PROFILES}); entries not named are Off */
     public static Map<String, Status> profile(String name) {
         Map<String, Status> m = new LinkedHashMap<String, Status>();
         if (PERFORMANCE.equals(name)) {
@@ -195,12 +222,14 @@ public final class DebugEntries {
         }
     }
 
+    /** @return the entry's status (Off when the profile does not name it) */
     public static synchronized Status status(String id) {
         ensureLoaded();
         Status s = STATUSES.get(id);
         return s == null ? Status.NEVER : s;
     }
 
+    /** Sets one entry; the set is then custom. */
     public static synchronized void setStatus(String id, Status status) {
         ensureLoaded();
         if (!CUSTOM.equals(profile)) {
@@ -214,6 +243,7 @@ public final class DebugEntries {
         OptionStore.put(ENTRY_ID + id, status.serialized);
     }
 
+    /** Loads a profile (its button on Debug Options). */
     public static synchronized void loadProfile(String name) {
         profile = name;
         STATUSES.clear();
@@ -221,11 +251,18 @@ public final class DebugEntries {
         OptionStore.put(PROFILE_ID, name);
     }
 
+    /** @return true when the set is exactly that profile's ({@code isUsingProfile}) */
     public static synchronized boolean usingProfile(String name) {
         ensureLoaded();
         return name.equals(profile);
     }
 
+    /**
+     * F3 + B and F3 + G ({@code toggleStatus}): Off or In F3 with the screen hidden becomes Always; with it shown, In F3
+     * becomes Off and Off becomes In F3; Always becomes Off.
+     *
+     * @return true when the entry is now on
+     */
     public static synchronized boolean toggle(String id, boolean overlayVisible) {
         ensureLoaded();
         Status s = STATUSES.get(id);
@@ -251,6 +288,7 @@ public final class DebugEntries {
         return null;
     }
 
+    /** @return true when the entry shows now: Always, or In F3 while F3 shows, and allowed */
     public static boolean enabled(String id, boolean overlayVisible, boolean reduced) {
         Entry e = entry(id);
         Status s = status(id);
@@ -259,6 +297,10 @@ public final class DebugEntries {
 
     // ---- The text ----
 
+    /**
+     * @return the entry each line belongs to (null for lines no entry claims: they show with F3, as other mods'),
+     *         one per line; {@code ""} lines are separators ("")
+     */
     public static List<String> classify(List<String> lines, boolean left, @Nullable String fpsLine, @Nullable String chunkSource,
             @Nullable String lookedAtBlock) {
         List<String> out = new ArrayList<String>();
@@ -324,7 +366,7 @@ public final class DebugEntries {
         if (s.startsWith("Speed: ")) {
             return PLAYER_SPEED;
         }
-        if (s.startsWith("Shader:")) {
+        if (s.startsWith("Shader:") || s.startsWith("Post Effects: ")) {
             return POST_EFFECT;
         }
         if (s.startsWith("Integrated server @ ") || s.startsWith("\"") && s.contains("\" server")) {
@@ -365,6 +407,10 @@ public final class DebugEntries {
         return null;
     }
 
+    /**
+     * Keeps the lines whose entry shows now (unclaimed ones only while F3 shows), with no separator at the start, the
+     * end or twice in a row. {@code entries} is {@link #classify}'s.
+     */
     public static List<String> filter(List<String> lines, List<String> entries, boolean overlayVisible, boolean reduced) {
         List<String> out = new ArrayList<String>();
         for (int i = 0; i < lines.size(); i++) {
@@ -383,6 +429,7 @@ public final class DebugEntries {
         return out;
     }
 
+    /** How 1.21.9's entries add their lines ({@code DebugScreenDisplayer}): alternating priority lines, plain lines, or a group. */
     static final Map<String, String> KINDS = new LinkedHashMap<String, String>();
 
     static {
@@ -405,6 +452,13 @@ public final class DebugEntries {
         KINDS.put(SYSTEM_SPECS, "system");
     }
 
+    /**
+     * 1.21.9's arrangement ({@code DebugScreenOverlay.extractRenderState}): the parts that show, in their ids' order,
+     * each adding its lines as vanilla's entry does: the version and the frame rate as priority lines (left, then
+     * right), the plain lines split half and half (left first), then the groups (memory, heightmaps, light, what is
+     * looked at, position, system) split by count, left first, a blank line after each. Lines no part claims (other
+     * mods') follow in their own column. {@code entries} are {@link #classify}'s.
+     */
     static void arrange(List<String> left, List<String> leftIds, List<String> right, List<String> rightIds, boolean overlayVisible,
             boolean reduced, List<String> outLeft, List<String> outRight) {
         Map<String, List<String>> blocks = new LinkedHashMap<String, List<String>>();
@@ -465,6 +519,7 @@ public final class DebugEntries {
         trim(outRight);
     }
 
+    /** Each claimed line into its entry's block (separators dropped); unclaimed lines, while F3 shows, kept apart. */
     private static void collect(List<String> lines, List<String> ids, Map<String, List<String>> blocks, List<String> other, boolean overlayVisible) {
         for (int i = 0; i < lines.size(); i++) {
             String id = ids.get(i);
@@ -510,10 +565,15 @@ public final class DebugEntries {
         }
     }
 
+    /** 1.12.2's help line at the left's end, which 1.21.9's "To edit" line replaces (its chart line stays). */
     static boolean helpLine(String s) {
         return s != null && s.startsWith("For help: press F3 + Q");
     }
 
+    /**
+     * Edits the debug text as 1.21.9 shows it: from Forge's lists while F3 shows ({@code computed} false), or from
+     * lines Core computed itself to show the Always parts while it is hidden.
+     */
     static void apply(List<String> left, List<String> right, boolean overlayVisible) {
         Minecraft mc = Minecraft.getMinecraft();
         boolean reduced = mc.isReducedDebug();
@@ -553,6 +613,7 @@ public final class DebugEntries {
         filtered++;
     }
 
+    /** 1.12.2's own debug lines, for the Always parts while F3 is hidden. */
     static final class Lines extends GuiOverlayDebug {
         Lines(Minecraft mc) {
             super(mc);
@@ -577,6 +638,7 @@ public final class DebugEntries {
 
     // ---- The renderers ----
 
+    /** Each client tick from 1.21.9: 1.12.2's renderer switches follow the entries. */
     static void syncRenderers(Minecraft mc) {
         if (mc.world == null || mc.getRenderManager() == null) {
             return;

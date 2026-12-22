@@ -31,6 +31,11 @@ import java.util.List;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 
+/**
+ * 1.13's Edit World buttons (17w47a): Make Backup (a zip of the world in {@code .minecraft/backups}, named
+ * {@code yyyy-MM-dd_HH-mm-ss_<folder>.zip}, as 1.13's {@code SaveFormat.createBackup}) and Open Backups Folder, at
+ * 1.13.2's positions in {@code GuiWorldEdit}, then Optimize World ({@link OptimizeWorldScreens}, Core 1.4.4).
+ */
 @SideOnly(Side.CLIENT)
 public final class WorldBackups {
 
@@ -78,6 +83,7 @@ public final class WorldBackups {
         }
     }
 
+    /** Edit World's {@code lastScreen} (the world list), by its type: Optimize World goes back there. */
     static GuiScreen lastScreen(GuiScreen editWorld) {
         for (java.lang.reflect.Field f : GuiWorldEdit.class.getDeclaredFields()) {
             if (f.getType() == GuiScreen.class) {
@@ -113,6 +119,7 @@ public final class WorldBackups {
         }
     }
 
+    /** 1.13's {@code createBackup}: every file of the world but session.lock, under {@code <folder>/}. @return the zip's size */
     public static long backup(File saves, String worldId, File backups) throws IOException {
         backups.mkdirs();
         String base = new SimpleDateFormat("yyyy-MM-dd_HH-mm-ss").format(new Date()) + "_" + worldId;

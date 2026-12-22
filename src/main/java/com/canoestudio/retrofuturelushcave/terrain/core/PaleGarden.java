@@ -10,21 +10,41 @@ import java.util.List;
 import static com.canoestudio.retrofuturelushcave.terrain.core.BlockCodes.*;
 import static com.canoestudio.retrofuturelushcave.terrain.core.Decorator.*;
 
+/**
+ * 1.21.4's pale garden features ({@link Editions#PALE}), as vanilla 1.21.4 places them, draw for draw:
+ * <ul>
+ *   <li>pale_garden_vegetation: 16 tries of pale_oak_creaking_checked (0.1) or pale_oak_checked, both
+ *       wouldSurvive(pale oak sapling). The tree is 1.21.4's TreeFeature with DarkOakTrunkPlacer(6, 2, 1),
+ *       DarkOakFoliagePlacer(0, 0), ThreeLayersFeatureSize(1, 1, 0, 1, 2), ignoring vines, decorated by
+ *       PaleMossDecorator(0.15, 0.4, 0.8) and, for the creaking one, CreakingHeartDecorator(1.0); 1.21.4's
+ *       validTreePos (air or #replaceable_by_trees), waterlogged leaves and box-limited updateLeaves.</li>
+ *   <li>pale_moss_patch: VegetationPatchFeature (pale moss over #moss_replaceable, radius 2-4, 0.3 vegetation:
+ *       pale moss carpet 25, short grass 25, tall grass 10). A carpet goes in by MossyCarpetBlock.placeAt, whose
+ *       topper draws from the WorldGenRegion's own random ({@link #begin}).</li>
+ *   <li>pale_garden_flowers and flower_pale_garden: closed eyeblossom patches (96 tries over 7/3, and one).</li>
+ * </ul>
+ * Its own class rather than Trees' and Vegetation's 1.18.2 code, which these do not share: the 1.21.4 tree
+ * differs from 1.18.2's TreeFeature in validTreePos, the leaves and updateLeaves.
+ */
 final class PaleGarden {
     // ---- block codes (state names as VanillaFeatureDump writes them; leaves without waterlogged=false) ----
 
     static final int[] LOG = new int[3];
+    /** [distance 1..7][waterlogged 0, 1]. */
     static final int[][] LEAVES = new int[8][2];
     static final int MOSS_BLOCK = register("pale_moss_block");
     static final int HANGING_MOSS = register("pale_hanging_moss[tip=false]");
     static final int HANGING_MOSS_TIP = register("pale_hanging_moss[tip=true]");
     static final int CLOSED_EYEBLOSSOM = register("closed_eyeblossom");
     static final int CREAKING_HEART = register("creaking_heart[active=true,axis=y,natural=true]");
+    /** 1.21.5's state names (SPRING): dormant. */
     static final int CREAKING_HEART_DORMANT = register("creaking_heart[axis=y,creaking_heart_state=dormant,natural=true]");
+    /** Wall sides of MossyCarpetBlock. */
     static final int NONE = 0;
     static final int LOW = 1;
     static final int TALL = 2;
     private static final String[] SIDES = {"none", "low", "tall"};
+    /** [bottom 0/1][north][east][south][west] (each NONE, LOW, TALL) as one index, see {@link #carpet}. */
     static final int[] CARPET = new int[2 * 81];
 
     private static int[] leafDistance;
@@ -71,6 +91,7 @@ final class PaleGarden {
         return (((bottom * 3 + n) * 3 + e) * 3 + s) * 3 + w;
     }
 
+    /** The default carpet: bottom, no sides. */
     static final int CARPET_BASE = CARPET[carpetIdx(1, 0, 0, 0, 0)];
 
     static boolean isCarpet(int code) {
@@ -81,6 +102,7 @@ final class PaleGarden {
         return carpetIndex[carpet] >= 81;
     }
 
+    /** The carpet's side toward a horizontal Direction ordinal (north 2, south 3, west 4, east 5). */
     private static int side(int carpet, int dir) {
         int i = carpetIndex[carpet] % 81;
         int n = i / 27;
@@ -114,6 +136,7 @@ final class PaleGarden {
     private static final int SOUTH = 3;
     private static final int WEST = 4;
     private static final int EAST = 5;
+    /** Direction.Plane.HORIZONTAL's order: north, east, south, west. */
     private static final int[] HORIZONTAL = {NORTH, EAST, SOUTH, WEST};
     private static final int[] DX = {0, 0, 0, 0, -1, 1};
     private static final int[] DY = {-1, 1, 0, 0, 0, 0};
@@ -123,7 +146,9 @@ final class PaleGarden {
 
     private final Xoroshiro.Positional regionRandoms;
     private Xoroshiro regionRandom;
+    /** The heart a creaking tree grows: 1.21.4's state, or 1.21.5's with SPRING. */
     private final int heart;
+    /** 1.21.5 and later (Editions.SPRING). */
     private final boolean spring;
 
     PaleGarden(OverworldNoise noise) {
@@ -133,10 +158,12 @@ final class PaleGarden {
         regionRandoms = noise.positional.fromHashOf("minecraft:worldgen_region_random").forkPositional();
     }
 
+    /** Before a chunk's decoration: WorldGenRegion's random, at the center chunk's world position. */
     void begin(int cx, int cz) {
         regionRandom = regionRandoms.at(cx << 4, 0, cz << 4);
     }
 
+    /** XoroshiroRandomSource.nextBoolean. */
     private boolean regionBoolean() {
         return (regionRandom.nextLong() & 1L) != 0L;
     }
@@ -161,6 +188,7 @@ final class PaleGarden {
 
     // ---- tags and block tests (1.21.4) ----
 
+    /** TreeFeature.validTreePos: air or #replaceable_by_trees. */
     static boolean validTreePos(int code) {
         if (isAir(code) || (flags(code) & F_LEAVES) != 0) {
             return true;
@@ -181,20 +209,24 @@ final class PaleGarden {
         }
     }
 
+    /** BlockTags.LOGS. */
     static boolean log(int code) {
         String n = name(code);
         return n.endsWith("_log") || n.endsWith("_wood") || n.endsWith("_stem") && !n.equals("mushroom_stem")
             || n.endsWith("_hyphae");
     }
 
+    /** FluidState.isSourceOfType(WATER): a water source, a waterlogged block or a water plant. */
     private static boolean waterSource(int code) {
         return code == WATER || (flags(code) & F_WATER) != 0 && !name(code).equals("water");
     }
 
+    /** BushBlock.mayPlaceOn: #dirt (with the pale moss block) or farmland. */
     private static boolean bushSoil(int code) {
         return LushCaves.dirt(code) || name(code).equals("farmland");
     }
 
+    /** MultifaceBlock.canAttachTo(level, pos, dir): the neighbor's support or collision face toward pos is full. */
     private static boolean canAttachTo(Region level, int x, int y, int z, int dir) {
         return faceFull(level.get(x + DX[dir], y + DY[dir], z + DZ[dir]), dir ^ 1);
     }
@@ -275,6 +307,7 @@ final class PaleGarden {
             return true;
         }
 
+        /** ThreeLayersFeatureSize(1, 1, 0, 1, 2).getSizeAtHeight. */
         private int sizeAt(int h, int i) {
             return i < 1 ? 0 : i >= h - 1 ? 2 : 1;
         }
@@ -294,6 +327,7 @@ final class PaleGarden {
             return h;
         }
 
+        /** TrunkPlacer.setDirtAt: dirt unless #dirt already, grass and mycelium excepted (the trunk setter). */
         private void setDirtAt(int x, int y, int z) {
             int s = level.get(x, y, z);
             if (!(LushCaves.dirt(s) && !sameBlock(s, GRASS_BLOCK) && !sameBlock(s, MYCELIUM))) {
@@ -307,6 +341,7 @@ final class PaleGarden {
             }
         }
 
+        /** DarkOakTrunkPlacer.placeTrunk: attachments as {x, y, z, double trunk}. */
         private List<int[]> trunk(XoroRandom random, int h, int x, int y, int z) {
             List<int[]> list = new ArrayList<>();
             setDirtAt(x, y - 1, z);
@@ -349,6 +384,7 @@ final class PaleGarden {
             return list;
         }
 
+        /** DarkOakFoliagePlacer.createFoliage with radius 0 and offset 0. */
         private void foliage(XoroRandom random, int x, int y, int z, boolean doubleTrunk) {
             if (doubleTrunk) {
                 leavesRow(x, y, z, 2, -1, true);
@@ -374,6 +410,7 @@ final class PaleGarden {
             }
         }
 
+        /** DarkOakFoliagePlacer.shouldSkipLocationSigned (no draws). */
         private boolean skipSigned(int dx, int dy, int dz, int r, boolean doubleTrunk) {
             if (!(dy != 0 || !doubleTrunk || dx != -r && dx < r || dz != -r && dz < r)) {
                 return true;
@@ -393,6 +430,7 @@ final class PaleGarden {
             return dy == 1 && ax + az > r * 2 - 2;
         }
 
+        /** FoliagePlacer.tryPlaceLeaf: not over persistent leaves, a valid tree position, waterlogged in a water source. */
         private void tryPlaceLeaf(int x, int y, int z) {
             int s = level.get(x, y, z);
             // No generated leaves are persistent (no code has persistent=true).
@@ -402,6 +440,7 @@ final class PaleGarden {
             leaf(x, y, z, LEAVES[7][waterSource(s) ? 1 : 0]);
         }
 
+        /** PaleMossDecorator(0.15, 0.4, 0.8). */
         private void paleMoss(XoroRandom random, List<LushCaves.Pos> logList, List<LushCaves.Pos> leafList) {
             if (logList.isEmpty()) {
                 return;
@@ -437,6 +476,7 @@ final class PaleGarden {
             decoration(x, y, z, HANGING_MOSS_TIP);
         }
 
+        /** CreakingHeartDecorator(1.0): a shuffled log with logs on all six sides becomes a natural, active heart. */
         private void creakingHeart(XoroRandom random, List<LushCaves.Pos> logList) {
             if (logList.isEmpty() || random.nextFloat() >= 1.0F) {
                 return;
@@ -456,6 +496,7 @@ final class PaleGarden {
         }
     }
 
+    /** Util.shuffle(list, random). */
     static <T> void shuffle(List<T> list, XoroRandom random) {
         for (int i = list.size(); i > 1; i--) {
             int j = random.nextInt(i);
@@ -474,6 +515,7 @@ final class PaleGarden {
         }
     }
 
+    /** LeavesBlock.getOptionalDistanceAt: a log 0, leaves their distance, anything else -1. */
     private static int optionalDistance(int code) {
         if (log(code)) {
             return 0;
@@ -487,6 +529,7 @@ final class PaleGarden {
         return i < 0 ? -1 : s.charAt(i + 17) - '0';
     }
 
+    /** The same leaves with another distance (pale oak's or 1.18.2's codes). */
     private static int withDistance(int code, int d) {
         if (isLeaves(code)) {
             return LEAVES[d][leafWet[code]];
@@ -496,6 +539,7 @@ final class PaleGarden {
         return byState(s.substring(0, i + 17) + d + s.substring(i + 18));
     }
 
+    /** 1.20's TreeFeature.updateLeaves: a BFS from the logs inside the box only, buckets by distance. */
     static Trees.Shape updateLeaves(Region level, int[] box, HashSet<LushCaves.Pos> logs, HashSet<LushCaves.Pos> decorations) {
         Trees.Shape shape = new Trees.Shape(box);
         List<HashSet<LushCaves.Pos>> buckets = new ArrayList<>();
@@ -550,6 +594,7 @@ final class PaleGarden {
 
     // ---- the pale moss patch (VegetationFeatures.PALE_MOSS_PATCH) ----
 
+    /** VegetationPatchFeature with ConfiguredFeature.place's ensureCanWrite already done by the caller. */
     boolean mossPatch(Region level, XoroRandom random, int x, int y, int z) {
         int xr = random.between(2, 4) + 1;
         int zr = random.between(2, 4) + 1;
@@ -599,6 +644,7 @@ final class PaleGarden {
         return !set.isEmpty();
     }
 
+    /** PALE_MOSS_VEGETATION: SimpleBlockFeature over pale moss carpet 25, short grass 25, tall grass 10. */
     private boolean mossVegetation(Region level, XoroRandom random, int x, int y, int z) {
         int w = random.nextInt(60);
         int below = level.get(x, y - 1, z);
@@ -624,6 +670,10 @@ final class PaleGarden {
         return true;
     }
 
+    /**
+     * MossyCarpetBlock.placeAt(level, pos, level.getRandom(), 2). 1.21.5 and later (SPRING) update the carpet again
+     * once its topper is in, so a side under a topper's side is tall.
+     */
     private void placeCarpet(Region level, int x, int y, int z) {
         int carpet = updatedState(level, CARPET_BASE, x, y, z, true);
         level.set(x, y, z, carpet);
@@ -657,6 +707,7 @@ final class PaleGarden {
         return false;
     }
 
+    /** MossyCarpetBlock.getUpdatedState. */
     static int updatedState(Region level, int carpet, int x, int y, int z, boolean placing) {
         placing |= bottom(carpet);
         int above = -1;
@@ -686,6 +737,7 @@ final class PaleGarden {
 
     // ---- eyeblossoms ----
 
+    /** SimpleBlockFeature(closed eyeblossom, schedule tick): the bush test, then the block (the tick is 1.12's). */
     private boolean placeEyeblossom(Region level, XoroRandom random, int x, int y, int z) {
         if (!bushSoil(level.get(x, y - 1, z))) {
             return false;
@@ -696,6 +748,10 @@ final class PaleGarden {
 
     // ---- Block.updateShape (StructureTemplate.updateShapeAtEdge after a tree) ----
 
+    /**
+     * The pale garden blocks' updateShape, or -1 for any other block: MossyCarpetBlock (gone without support or
+     * faces, its sides updated), HangingMossBlock (tip unless more moss hangs below), the eyeblossom (a bush).
+     */
     static int updateShape(Region level, int state, int dir, int neighbor, int x, int y, int z) {
         if (isCarpet(state)) {
             int below = level.get(x, y - 1, z);

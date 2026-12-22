@@ -14,6 +14,11 @@ import net.minecraft.util.EnumFacing;
 import javax.annotation.Nullable;
 import java.util.Random;
 
+/**
+ * A block with an axis, as logs have: deepslate. Without Silk Touch it may drop another block
+ * (deepslate drops cobbled deepslate); with it, or when no other drop is set, it drops itself. Its default state
+ * stands upright (axis=y), as vanilla's.
+ */
 public class BlockCCPillar extends BlockRotatedPillar {
 
     @Nullable
@@ -29,6 +34,7 @@ public class BlockCCPillar extends BlockRotatedPillar {
         BlockBasic.resistance(this, resistance);
     }
 
+    /** What breaking it without Silk Touch gives, set once the other block exists. */
     public void dropsWithoutSilkTouch(IBlockState state) {
         this.drop = state;
     }

@@ -35,21 +35,41 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 
+/**
+ * Insomnia: the "time since rest" statistic, and phantoms spawning over players who have let it grow.
+ *
+ * <h2>The statistic</h2>
+ * 1.13's {@code time_since_rest} is a general statistic here too ({@code stat.timeSinceRest}, shown under
+ * General and usable as a scoreboard criterion). It goes up one per tick while the player is not in a bed, is
+ * cleared on getting into one (sleeping through the night is not needed, as current Java) and on dying. Kept
+ * by the statistics file, it survives logging out.
+ *
+ * <h2>The spawner</h2>
+ * 1.14.4's {@code PhantomSpawner}, which current Java keeps: in the overworld, every 1-2 minutes while mob
+ * spawning and hostile mobs are on, at night or in a thunderstorm; for each player not spectating, at or above
+ * sea level under full sky light, when the local difficulty beats a random 0-3 and a random number below the
+ * statistic reaches 72000 (three days), a group of 1 + random(difficulty + 1) phantoms appears 20-34 blocks
+ * above, up to 10 blocks off sideways, in an empty space. The {@code doInsomnia} game rule (added to every world
+ * that lacks it) and {@code phantoms.insomnia} switch it off.
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureUpdateAquatic.MOD_ID)
 public final class Insomnia {
 
     public static final String STAT_ID = "stat.timeSinceRest";
     public static final String GAME_RULE = "doInsomnia";
 
+    /** Three in-game days. */
     public static final int THRESHOLD = 72000;
 
     private static StatBase timeSinceRest;
 
+    /** Ticks until the next attempt, in the overworld. 1.14 keeps one counter per world; only one world spawns. */
     private static int ticksUntilSpawn;
 
     private Insomnia() {
     }
 
+    /** Called once, while entities register. Reuses the statistic if another mod has already made it. */
     static void registerStat() {
         StatBase existing = StatList.getOneShotStat(STAT_ID);
         if (existing != null) {
@@ -64,6 +84,7 @@ public final class Insomnia {
         return timeSinceRest;
     }
 
+    /** @return the player's ticks since rest */
     public static int timeSinceRest(EntityPlayerMP player) {
         return timeSinceRest == null ? 0 : player.getStatFile().readStat(timeSinceRest);
     }
@@ -124,6 +145,7 @@ public final class Insomnia {
         tick(world);
     }
 
+    /** 1.14.4 {@code PhantomSpawner.tick}, with current Java's game rule check. @return phantoms spawned */
     public static int tick(WorldServer world) {
         MinecraftServer server = world.getMinecraftServer();
         boolean hostile = world.getDifficulty() != EnumDifficulty.PEACEFUL && (server == null || server.allowSpawnMonsters());
@@ -148,6 +170,7 @@ public final class Insomnia {
         return spawned;
     }
 
+    /** One player's roll. @return phantoms spawned */
     public static int trySpawnOver(WorldServer world, EntityPlayerMP player, Random random) {
         BlockPos pos = new BlockPos(player);
         if (world.provider.hasSkyLight() && (pos.getY() < world.getSeaLevel() || world.getLightFor(EnumSkyBlock.SKY, pos) < 15)) {
@@ -168,6 +191,7 @@ public final class Insomnia {
         return spawnGroup(world, at, difficulty, 1 + random.nextInt(world.getDifficulty().getId() + 1)).size();
     }
 
+    /** Spawns a group at a position as natural spawns, through Forge's spawn events. */
     public static List<EntityPhantom> spawnGroup(World world, BlockPos at, DifficultyInstance difficulty, int count) {
         List<EntityPhantom> out = new ArrayList<EntityPhantom>();
         IEntityLivingData data = null;
@@ -189,6 +213,7 @@ public final class Insomnia {
         return out;
     }
 
+    /** For the self-test: makes the next {@link #tick} attempt at once. */
     public static void attemptNextTick() {
         ticksUntilSpawn = 0;
     }

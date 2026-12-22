@@ -27,13 +27,32 @@ import java.util.Map;
 import java.util.Random;
 import java.util.WeakHashMap;
 
+/**
+ * The stream's client side. FML loads this class only on a client.
+ *
+ * <ul>
+ *   <li>Squid ink: the 30 particles of current Java's {@code Squid.spawnInk}, from {@code PacketSquidInk}.</li>
+ *   <li>Skeleton horses' underwater sounds (1.13). A 1.12.2 entity's sounds reach the client as plain
+ *       positioned sounds, with nothing saying whose they are, and the server cannot change what a vanilla
+ *       horse plays without a patch. So the client swaps them as they arrive: a sound played exactly where a
+ *       skeleton horse is, and where no other mob is closer, is that horse's. Its ambient sound with its
+ *       eyes under water becomes {@code ambient_water}; its swimming sound becomes 1.14.4's
+ *       {@code SkeletonHorseEntity.getSwimSound} choice (steps and gallops on the bottom, swimming off
+ *       it) at that method's volumes.</li>
+ * </ul>
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureUpdateAquatic.MOD_ID, value = Side.CLIENT)
 public final class MobsClient {
 
+    /**
+     * How far from a sound's position its horse may be: positions are sent to an eighth of a block, and a
+     * horse someone else rides is drawn a little behind where the server has it.
+     */
     private static final double MATCH_RADIUS = 1.5D;
 
     private static final Random RANDOM = new Random();
 
+    /** 1.14.4's {@code gallopTime} for the water sounds, per horse, counted here. */
     private static final Map<EntitySkeletonHorse, Integer> GALLOP = new WeakHashMap<EntitySkeletonHorse, Integer>();
 
     private MobsClient() {
@@ -41,6 +60,7 @@ public final class MobsClient {
 
     // ---------------------------------------------------------------------------------------------- squid ink
 
+    /** Called from the packet's handler, on the network thread. */
     public static void squidInk(final double x, final double y, final double z, final float pitch, final float yaw) {
         Minecraft.getMinecraft().addScheduledTask(new Runnable() {
             @Override
@@ -67,6 +87,7 @@ public final class MobsClient {
         }
     }
 
+    /** Current Java's {@code Squid.rotateVector}: by the body's pitch, then its yaw. */
     private static Vec3d rotate(Vec3d vector, float pitch, float yaw) {
         return vector.rotatePitch(pitch * ((float) Math.PI / 180F)).rotateYaw(-yaw * ((float) Math.PI / 180F));
     }
@@ -121,6 +142,7 @@ public final class MobsClient {
         event.setResultSound(replace(sound, water, waterVolume, pitch));
     }
 
+    /** @return the skeleton horse a sound at this position belongs to, or null */
     private static EntitySkeletonHorse horseAt(double x, double y, double z) {
         WorldClient world = Minecraft.getMinecraft().world;
         if (world == null) {

@@ -14,6 +14,14 @@ import net.minecraftforge.fml.common.registry.ForgeRegistries;
 
 import javax.annotation.Nullable;
 
+/**
+ * 1.16.5's {@code WitherSkeletonEntity.registerGoals}: {@code NearestAttackableTargetGoal<>(this,
+ * AbstractPiglinEntity.class, true)} at priority 3, after the player (2) and with the iron golem. Piglins and brutes
+ * already treat wither skeletons as their nemesis.
+ *
+ * <p>Stream P's piglin class is found through the entity registry (the base class of its piglin), so this stream
+ * never links against it; with piglins off there is nothing to target.
+ */
 public final class WitherSkeletons {
 
     @Nullable
@@ -50,6 +58,7 @@ public final class WitherSkeletons {
         skeleton.targetTasks.addTask(3, new TargetPiglins(skeleton, target));
     }
 
+    /** The goal; idle while the setting is off. */
     @SuppressWarnings({"rawtypes", "unchecked"})
     public static final class TargetPiglins extends EntityAINearestAttackableTarget {
         TargetPiglins(EntityWitherSkeleton skeleton, Class<? extends EntityLivingBase> target) {

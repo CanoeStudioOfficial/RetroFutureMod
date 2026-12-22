@@ -5,6 +5,7 @@ import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
+/** 1.17's glow particle as a glow squid sheds it: small, slow, pale or dark teal, brightening as it ages. */
 public class ParticleGlow extends Particle {
 
     ParticleGlow(World world, double x, double y, double z, TextureAtlasSprite sprite) {
@@ -23,6 +24,7 @@ public class ParticleGlow extends Particle {
         this.particleMaxAge = (int) (8.0 / (Math.random() * 0.8 + 0.2));
     }
 
+    /** Drawn from the block texture sheet, where its sprite was stitched. */
     @Override
     public int getFXLayer() {
         return 1;

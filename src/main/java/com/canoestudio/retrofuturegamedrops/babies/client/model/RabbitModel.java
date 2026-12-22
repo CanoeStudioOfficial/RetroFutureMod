@@ -13,6 +13,11 @@ import java.util.Map;
 import java.util.Random;
 import java.util.WeakHashMap;
 
+/**
+ * 26.3's {@code RabbitModel}: the keyframed hop and idle head tilt both rabbit models share. 1.12's rabbit has no
+ * animation states, so {@code Rabbit.setupAnimationStates} runs here, once per entity tick seen; a rabbit keeps its
+ * states when it grows up.
+ */
 public abstract class RabbitModel extends BabyModel<EntityRabbit> {
 
     private static final Random RANDOM = new Random();
@@ -22,9 +27,11 @@ public abstract class RabbitModel extends BabyModel<EntityRabbit> {
     private final KeyframeAnimation hopAnimation;
     private final KeyframeAnimation idleHeadTiltAnimation;
 
+    /** A rabbit's client animation state ({@code Rabbit}'s fields). */
     public static final class States {
         public final AnimationState hop = new AnimationState();
         public final AnimationState idleHeadTilt = new AnimationState();
+        /** {@code Rabbit.idleAnimationTimeout}, which starts at {@code random.nextInt(40) + 180}. */
         public int idleAnimationTimeout = RANDOM.nextInt(40) + 180;
         int lastTick = Integer.MIN_VALUE;
     }
@@ -47,6 +54,7 @@ public abstract class RabbitModel extends BabyModel<EntityRabbit> {
         idleHeadTiltAnimation.apply(s.idleHeadTilt, ageInTicks);
     }
 
+    /** The rabbit's animation states, as last ticked (for the self-test's scenes). */
     public static States states(EntityRabbit e) {
         States s = STATES.get(e);
         if (s == null) {
@@ -56,6 +64,7 @@ public abstract class RabbitModel extends BabyModel<EntityRabbit> {
         return s;
     }
 
+    /** {@code Rabbit.setupAnimationStates}, from the client's {@code baseTick}. */
     public static States tick(EntityRabbit e) {
         States s = states(e);
         int now = e.ticksExisted;

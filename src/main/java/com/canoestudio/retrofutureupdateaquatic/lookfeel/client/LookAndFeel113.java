@@ -12,6 +12,12 @@ import net.minecraftforge.common.BiomeDictionary;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
+/**
+ * 1.13's in-game music, a step of Backport Core's music owner (1.13-pre1): under water in an ocean or river the
+ * underwater music (Axolotl, Dragon Fish, Shuniji), 1.14.4's {@code getSituationalMusic}: kept while it plays, never
+ * in place of the nether, End or a dimension's own music, and not when the game music is already playing. 1.13's F3
+ * text is Backport Core's since Core 1.4.7.
+ */
 @SideOnly(Side.CLIENT)
 final class LookAndFeel113 {
 

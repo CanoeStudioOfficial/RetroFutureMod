@@ -9,6 +9,10 @@ import net.minecraft.world.World;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
+/**
+ * 1.14.4's {@code CurrentDownParticle}: a bubble that spirals down a whirlpool for 30 to 90 ticks and pops
+ * when it leaves the water or lands. Drawn with 1.12.2's bubble (particle sheet index 32).
+ */
 @SideOnly(Side.CLIENT)
 public class ParticleCurrentDown extends Particle {
 

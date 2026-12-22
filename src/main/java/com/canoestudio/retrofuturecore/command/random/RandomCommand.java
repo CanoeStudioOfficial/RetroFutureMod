@@ -18,6 +18,12 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Random;
 
+/**
+ * 1.20.2's {@code /random}, as 26.3 has it. Everyone may use {@code random value <range>} and
+ * {@code random roll <range>} (the roll is told to every player); a named sequence and {@code random reset} need
+ * permission level 2. Sequences are 26.3's: Xoroshiro128++ seeded from the world seed, a salt and the sequence's
+ * id, saved with the world, so the same world gives the same values as today's game.
+ */
 public final class RandomCommand extends CommandBase {
 
     @Override
@@ -30,6 +36,7 @@ public final class RandomCommand extends CommandBase {
         return 0;
     }
 
+    /** No {@code requires} on the root: 1.12.2 would otherwise let only operators run it. */
     @Override
     public boolean checkPermission(MinecraftServer server, ICommandSender sender) {
         return true;
@@ -118,6 +125,7 @@ public final class RandomCommand extends CommandBase {
         throw new WrongUsageException(getUsage(sender));
     }
 
+    /** {@code Mth.randomBetweenInclusive} over the level's random. */
     static int randomBetweenInclusive(Random random, int min, int max) {
         return random.nextInt(max - min + 1) + min;
     }

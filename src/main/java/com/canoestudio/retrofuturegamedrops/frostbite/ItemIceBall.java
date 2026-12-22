@@ -14,6 +14,10 @@ import net.minecraft.util.EnumHand;
 import net.minecraft.util.SoundCategory;
 import net.minecraft.world.World;
 
+/**
+ * 26.4's ice ball item ({@code IceBallItem}): stacks to 16, no cooldown; thrown at 1.5 with inaccuracy 1.0 and
+ * {@code entity.ice_ball.throw} (players, volume 0.5, pitch {@code 0.4 / (r x 0.4 + 0.8)}); a dispenser shoots it.
+ */
 public class ItemIceBall extends Item {
 
     public static final float PROJECTILE_SHOOT_POWER = 1.5F;

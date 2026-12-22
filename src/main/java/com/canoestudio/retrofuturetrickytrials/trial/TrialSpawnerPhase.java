@@ -2,6 +2,7 @@ package com.canoestudio.retrofuturetrickytrials.trial;
 
 import net.minecraft.util.IStringSerializable;
 
+/** 1.21's {@code TrialSpawnerState}: the block state property {@code trial_spawner_state}, with its light and look. */
 public enum TrialSpawnerPhase implements IStringSerializable {
     INACTIVE("inactive", 0, Particles.NONE, -1.0, false),
     WAITING_FOR_PLAYERS("waiting_for_players", 4, Particles.SMALL_FLAMES, 200.0, true),
@@ -10,6 +11,7 @@ public enum TrialSpawnerPhase implements IStringSerializable {
     EJECTING_REWARD("ejecting_reward", 8, Particles.SMALL_FLAMES, -1.0, false),
     COOLDOWN("cooldown", 0, Particles.SMOKE_INSIDE_AND_TOP_FACE, -1.0, false);
 
+    /** What the client draws in each phase (1.21's {@code ParticleEmission}). */
     public enum Particles {
         NONE, SMALL_FLAMES, FLAMES_AND_SMOKE, SMOKE_INSIDE_AND_TOP_FACE
     }

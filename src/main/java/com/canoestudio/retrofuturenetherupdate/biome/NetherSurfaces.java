@@ -20,6 +20,25 @@ import net.minecraftforge.fml.relauncher.ReflectionHelper;
 import java.lang.reflect.Field;
 import java.util.Random;
 
+/**
+ * The nether's surface, per column by biome.
+ *
+ * <p>1.12.2's {@code ChunkGeneratorHell.buildSurfaces} knows one biome. This replaces it (through Forge's
+ * {@code ReplaceBiomeBlocks} event, answered DENY) with:
+ * <ul>
+ *   <li>vanilla's own algorithm, run with the generator's own noise and random, so nether wastes columns are
+ *       exactly what 1.12.2 makes, and its bedrock everywhere;</li>
+ *   <li>for the other four biomes, 1.16.5's surface builders ({@code NetherForestsSurfaceBuilder},
+ *       {@code SoulSandValleySurfaceBuilder}, {@code BasaltDeltasSurfaceBuilder}, both through
+ *       {@code ValleySurfaceBuilder}) on the raw terrain, with their own noises seeded from the world seed and
+ *       1.16's surface depth noise and per-chunk random, then vanilla's bedrock on top;</li>
+ *   <li>for another mod's biome ({@link OtherNethers}), vanilla's algorithm and then the biome's own
+ *       {@code genTerrainBlocks}, as Biomes O' Plenty's nether generator runs them, so its biomes keep their own
+ *       top, filler, wall and roof blocks.</li>
+ * </ul>
+ * The blocks of other streams (nylium, warped wart block, soul soil, basalt, blackstone) are looked up by name;
+ * when a stream is off, its block falls back to the nearest vanilla one.
+ */
 public final class NetherSurfaces {
 
     private static final int SEA_LEVEL = 32;
@@ -37,6 +56,7 @@ public final class NetherSurfaces {
     private final Noise.Octaves[] deltaFloor;
     private final Noise.Octaves[] deltaCeiling;
     private final Noise.Octaves deltaPatch;
+    /** The stone noise other mods' {@code genTerrainBlocks} take, as Biomes O' Plenty's nether generator makes it. */
     private final NoiseGeneratorPerlin stoneNoise;
 
     private static NetherSurfaces cached;
@@ -121,6 +141,7 @@ public final class NetherSurfaces {
     static final IBlockState GRAVEL = Blocks.GRAVEL.getDefaultState();
     static final IBlockState SOUL_SAND = Blocks.SOUL_SAND.getDefaultState();
 
+    /** Everything after the event check of vanilla's {@code buildSurfaces}, per column. */
     private static void build(ChunkGeneratorHell gen, int seaLevel, int cx, int cz, ChunkPrimer primer, Biome[] biomes, NetherSurfaces s)
             throws ReflectiveOperationException {
         fields();
@@ -169,6 +190,10 @@ public final class NetherSurfaces {
         }
     }
 
+    /**
+     * Other mods' biomes lay their own blocks over vanilla's surface: {@code ChunkGeneratorHellBOP.replaceBlocksForBiome}'s
+     * loop (x outer, with the world x and z it passes), the generator's random, and its stone noise.
+     */
     private void otherMods(net.minecraft.world.World world, ChunkGeneratorHell gen, int cx, int cz, ChunkPrimer primer, Biome[] biomes)
             throws ReflectiveOperationException {
         double[] noise = null;
@@ -188,6 +213,7 @@ public final class NetherSurfaces {
         }
     }
 
+    /** One column of 1.12.2's {@code ChunkGeneratorHell.buildSurfaces}, same random calls in the same order. */
     private static void vanillaColumn(Random rand, IBlockState[] col, double slowsand, double gravel, double depth, int i) {
         boolean flag = slowsand + rand.nextDouble() * 0.2D > 0.0D;
         boolean flag1 = gravel + rand.nextDouble() * 0.2D > 0.0D;
@@ -243,6 +269,7 @@ public final class NetherSurfaces {
     private int randChunkZ;
     private final double[] chunkDoubles = new double[256 * 3];
 
+    /** A column's share of 1.16's per-chunk surface random. */
     private static final class Doubles {
         private final double[] values;
         private int pos;
@@ -257,6 +284,11 @@ public final class NetherSurfaces {
         }
     }
 
+    /**
+     * Runs the 1.16 builder of a kind on one column. 1.16 visits columns x outer, z inner with one random for the
+     * chunk ({@code setBaseChunkSeed}); every nether builder (nether, forests, valleys) takes exactly three doubles
+     * from it per column, so a column's doubles are found by its place in that order.
+     */
     private void modernColumn(NetherBiomes.Kind kind, Surfaces states, IBlockState[] col, int cx, int cz, int lx, int lz) {
         int x = (cx << 4) + lx;
         int z = (cz << 4) + lz;
@@ -294,6 +326,7 @@ public final class NetherSurfaces {
         return s.getMaterial() == Material.AIR;
     }
 
+    /** {@code NetherForestsSurfaceBuilder.apply}: top = nylium, under = netherrack, "underwater" = wart block. */
     private void forest(Doubles rand, IBlockState[] col, int x, int z, double noise, IBlockState topMaterial, IBlockState underMaterial,
                         IBlockState wartMaterial) {
         int i = SEA_LEVEL;
@@ -334,6 +367,7 @@ public final class NetherSurfaces {
         }
     }
 
+    /** {@code ValleySurfaceBuilder.apply} for soul sand valleys and basalt deltas; gravel is the patch block of both. */
     private void valley(Doubles rand, IBlockState[] col, int x, int z, double noise, IBlockState[] floorStates, IBlockState[] ceilingStates,
                         Noise.Octaves[] floorNoises, Noise.Octaves[] ceilingNoises, Noise.Octaves patchNoise) {
         int i = SEA_LEVEL + 1;
@@ -363,6 +397,7 @@ public final class NetherSurfaces {
         }
     }
 
+    /** The state whose noise is highest at (x, 32, z): {@code stream().max(...)} over an ordered map. */
     private static IBlockState pick(IBlockState[] states, Noise.Octaves[] noises, int x, int z) {
         IBlockState best = states[0];
         double bestValue = noises[0].getValue(x, SEA_LEVEL, z);
@@ -376,6 +411,7 @@ public final class NetherSurfaces {
         return best;
     }
 
+    /** Other streams' surface blocks by name, each with its vanilla fallback when that stream is off. */
     static final class Surfaces {
         IBlockState crimsonNylium;
         IBlockState warpedNylium;

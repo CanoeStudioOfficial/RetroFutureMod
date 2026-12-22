@@ -12,6 +12,14 @@ import org.objectweb.asm.tree.VarInsnNode;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Patch P119 (docs/PATCHES.md): texture edges, as 1.14. Forge's {@code makeBakedQuad} overload that takes an
+ * {@code ITransformation} does the work (vanilla's {@code ModelRotation} overload only casts and calls it); its one
+ * {@code this.makeQuadVertexData(blockfaceuv, sprite, ...)} call gets its first argument through
+ * {@code TextureEdgeHooks.shrink(blockfaceuv, sprite)}: the bytecode {@code aload 0; aload n; aload 4} that starts
+ * the call becomes {@code aload 0; aload n; aload 4; invokestatic shrink; aload 4}. No local is written, so the
+ * method's frames stay valid. A class whose shape differs is left as it is, with one line in the log.
+ */
 public final class TextureEdgeTransformer implements IClassTransformer {
 
     static final String PATCH = "P119";
@@ -28,6 +36,7 @@ public final class TextureEdgeTransformer implements IClassTransformer {
     private static final String VERTEX_DESC = "(" + UV + SPRITE + "Lnet/minecraft/util/EnumFacing;[F"
             + "Lnet/minecraftforge/common/model/ITransformation;"
             + "Lnet/minecraft/client/renderer/block/model/BlockPartRotation;Z)[I";
+    /** The sprite's local: this, posFrom, posTo, face, sprite. */
     private static final int SPRITE_LOCAL = 4;
 
     @Override
@@ -68,6 +77,7 @@ public final class TextureEdgeTransformer implements IClassTransformer {
         return Asm.write(node);
     }
 
+    /** The next real instruction (labels, line numbers and frames skipped). */
     private static AbstractInsnNode next(AbstractInsnNode i) {
         AbstractInsnNode n = i.getNext();
         while (n != null && n.getOpcode() < 0) {

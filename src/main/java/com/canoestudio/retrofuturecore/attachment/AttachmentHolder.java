@@ -20,11 +20,19 @@ import java.util.function.UnaryOperator;
 
 import javax.annotation.Nullable;
 
+/**
+ * The attachments on one entity, chunk, world or tile entity: Core's capability ({@link Attachments#CAPABILITY}),
+ * one per holder whatever mods register. Values are read from NBT the first time they are asked for, so a type
+ * registered late still finds its saved value, and saved values of types nobody registers (a mod removed) are kept
+ * and written back unchanged.
+ */
 public final class AttachmentHolder implements INBTSerializable<NBTTagCompound> {
 
+    /** The entity, tile entity, chunk or world this belongs to. */
     final Object owner;
     @Nullable
     private Map<ResourceLocation, Object> values;
+    /** Saved values not read yet, by id. */
     @Nullable
     private NBTTagCompound unread;
 
@@ -38,6 +46,10 @@ public final class AttachmentHolder implements INBTSerializable<NBTTagCompound> 
 
     // ---- reading and writing ---------------------------------------------------------------------------------
 
+    /**
+     * The value. With none yet, the type's default is created and stored (so a mutable default, like a list, can be
+     * changed in place and kept).
+     */
     @SuppressWarnings("unchecked")
     public <T> T get(AttachmentType<T> type) {
         ResourceLocation id = Attachments.idOf(type);
@@ -62,6 +74,7 @@ public final class AttachmentHolder implements INBTSerializable<NBTTagCompound> 
         return readIn(type, Attachments.idOf(type)) != null;
     }
 
+    /** Sets the value (null removes it) and returns the old one. */
     @Nullable
     @SuppressWarnings("unchecked")
     public <T> T set(AttachmentType<T> type, @Nullable T value) {
@@ -94,10 +107,12 @@ public final class AttachmentHolder implements INBTSerializable<NBTTagCompound> 
         return next;
     }
 
+    /** After changing a mutable value in place: saves it with the holder and, if it syncs, sends it. */
     public void markChanged(AttachmentType<?> type) {
         changed(type);
     }
 
+    /** The ids that have a value here (read or not yet read), registered or not. */
     public List<ResourceLocation> ids() {
         List<ResourceLocation> out = new ArrayList<ResourceLocation>();
         if (this.values != null) {
@@ -121,6 +136,7 @@ public final class AttachmentHolder implements INBTSerializable<NBTTagCompound> 
         return this.values;
     }
 
+    /** The value in memory, reading it from the saved tag first if it is still there. */
     @Nullable
     private Object readIn(AttachmentType<?> type, ResourceLocation id) {
         if (this.values != null) {
@@ -173,6 +189,7 @@ public final class AttachmentHolder implements INBTSerializable<NBTTagCompound> 
         dirty(type);
     }
 
+    /** Marks the holder for saving and, for a synced {@code type} on a server, queues the send. */
     private void dirty(@Nullable AttachmentType<?> type) {
         World world = Attachments.worldOf(this.owner);
         if (world == null || world.isRemote) {
@@ -218,6 +235,10 @@ public final class AttachmentHolder implements INBTSerializable<NBTTagCompound> 
         this.unread = nbt.isEmpty() ? null : nbt.copy();
     }
 
+    /**
+     * A player's attachments onto the player that replaces it: on death only the types that copy on death, otherwise
+     * (leaving the End) everything, saved values of unregistered types too. Each value is copied through its codec.
+     */
     void copyFrom(AttachmentHolder old, boolean death) {
         for (ResourceLocation id : old.ids()) {
             AttachmentType<?> type = Attachments.type(id);
@@ -249,6 +270,7 @@ public final class AttachmentHolder implements INBTSerializable<NBTTagCompound> 
         }
     }
 
+    /** The synced types that have a value here, for a full send. */
     List<AttachmentType<?>> syncedTypes() {
         List<AttachmentType<?>> out = new ArrayList<AttachmentType<?>>();
         for (ResourceLocation id : ids()) {
@@ -260,12 +282,14 @@ public final class AttachmentHolder implements INBTSerializable<NBTTagCompound> 
         return out;
     }
 
+    /** What a sync packet carries for {@code type}: the value's tag, or null when removed. */
     @Nullable
     NBTBase syncTag(AttachmentType<?> type) {
         Object v = readIn(type, Attachments.idOf(type));
         return v == null ? null : encode(type, v);
     }
 
+    /** Core's client applying a server's value: no saving, no queueing. Not for mods. */
     public <T> void applyFromServer(AttachmentType<T> type, @Nullable NBTBase nbt) {
         ResourceLocation id = Attachments.idOf(type);
         if (nbt == null) {

@@ -38,13 +38,40 @@ import java.util.Set;
 import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.atomic.AtomicInteger;
 
+/**
+ * Worlds that had Future MC, loaded without it.
+ *
+ * <p>Left alone, every Future MC block in such a world turns to air - a base's stripped logs, its
+ * walls, its barrels and what was in them - and every Future MC item vanishes. This turns them into
+ * the backports' instead, the first time each chunk loads:
+ * <ul>
+ *   <li><b>Blocks</b>: Forge reports Future MC's block names as missing, with the numbers the world
+ *   saved them under. Those numbers are remembered with the world. Each chunk, as it is read and
+ *   before anything sees it, has every block saved under one of them replaced by its
+ *   counterpart, in the state Future MC saved it in - read from the recorded table, so facing, axis
+ *   and the rest come out exactly as they were (see {@link FutureMcTable}).</li>
+ *   <li><b>Contents</b>: a converted block's saved contents - barrel, furnace, lectern, campfire,
+ *   sign - are put into the counterpart in the same step, before the chunk joins the world.</li>
+ *   <li><b>Items</b>: Future MC's item names are pointed at the counterparts, so stacks anywhere in
+ *   the world - chests, players, the ground - load as the backports'.</li>
+ * </ul>
+ * Each chunk is marked once it has been through this, so blocks placed later that happen to reuse
+ * one of the old numbers are never touched. Future MC's blocks with no counterpart still turn to
+ * air, as they would without the backports. Each backport switches its own part off with its own
+ * setting (Village &amp; Pillage's is {@code compat.convertRemovedFutureMc}).
+ *
+ * <p>The saved data and the chunk flag keep the names Village &amp; Pillage Backport gave them when this
+ * lived there: they are in worlds already.
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureCore.MOD_ID)
 public final class FutureMcRemoved {
 
     private static final String FLAG = "retrofuturevillageandpillage:futuremcGeneration";
 
+    /** Old block number to Future MC block name, from this load's missing names. */
     private static final Map<Integer, String> fresh = new HashMap<Integer, String>();
 
+    /** The numbers to convert in the world now running, and which removal of Future MC they belong to. */
     private static volatile Map<Integer, String> ids = Collections.emptyMap();
     private static volatile int generation;
 
@@ -94,6 +121,7 @@ public final class FutureMcRemoved {
         }
     }
 
+    /** @return the item a Future MC item name should load as, whatever its damage, or null */
     private static Item itemFor(ResourceLocation key) {
         if (!FutureMcTable.FUTURE_MC.equals(key.getNamespace())) {
             return null;
@@ -115,6 +143,7 @@ public final class FutureMcRemoved {
         return item == null ? null : item.item;
     }
 
+    /** @return true if the mod that registered this stand-in converts removed worlds */
     private static boolean convertsRemoved(Item item) {
         ResourceLocation name = item.getRegistryName();
         if (name == null) {
@@ -182,6 +211,10 @@ public final class FutureMcRemoved {
         }
     }
 
+    /**
+     * Runs on the server thread once the chunk is read, before it joins the world: only the chunk
+     * and its saved data are touched.
+     */
     @SubscribeEvent
     public static void onChunkLoad(ChunkDataEvent.Load event) {
         Map<Integer, String> map = ids;
@@ -274,6 +307,7 @@ public final class FutureMcRemoved {
         }
     }
 
+    /** Anything a converted block couldn't hold, dropped where it stood once the chunk is in the world. */
     @SubscribeEvent
     public static void onWorldTick(TickEvent.WorldTickEvent event) {
         if (event.phase != TickEvent.Phase.END || event.world.isRemote || drops.isEmpty()) {
@@ -303,6 +337,7 @@ public final class FutureMcRemoved {
         }
     }
 
+    /** The old Future MC block numbers, kept with the world. Its name is in saved worlds: never change it. */
     public static final class Saved extends WorldSavedData {
         static final String NAME = "retrofuturevillageandpillage_futuremc";
 

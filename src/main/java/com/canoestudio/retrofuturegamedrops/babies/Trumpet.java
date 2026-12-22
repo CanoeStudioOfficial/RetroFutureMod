@@ -15,6 +15,14 @@ import net.minecraftforge.event.world.NoteBlockEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 
+/**
+ * 26.1's trumpet: a note block on a block of copper, cut copper, chiseled copper, or cut copper stairs or slabs
+ * (waxed or not, any family mod's copper in Backport Core's oxidation table) plays the trumpet of that copper's
+ * stage: {@code trumpet}, {@code trumpet_exposed}, {@code trumpet_weathered}, {@code trumpet_oxidized}.
+ *
+ * <p>Same pitch rule, volume (3) and note particle as every instrument. 1.12.2's instruments are a fixed enum,
+ * so the note is cancelled and played here, on the server, which sends both the sound and the particle.
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureGameDrops.MOD_ID)
 public final class Trumpet {
 
@@ -24,6 +32,7 @@ public final class Trumpet {
     private Trumpet() {
     }
 
+    /** @return 0-3, the copper stage of a block that gives the trumpet, or -1 */
     public static int stage(Block below) {
         if (!Oxidation.isCopper(below)) {
             return -1;
@@ -40,6 +49,7 @@ public final class Trumpet {
         return first != null && trumpetShape(first.getPath()) ? stage : -1;
     }
 
+    /** 26.3's trumpet blocks, by the unaffected form's name: every mod in the family names them as vanilla does. */
     static boolean trumpetShape(String path) {
         return path.equals("copper_block") || path.equals("copper") || path.equals("cut_copper")
                 || path.equals("chiseled_copper") || path.endsWith("cut_copper_slab") || path.equals("cut_copper_stairs");

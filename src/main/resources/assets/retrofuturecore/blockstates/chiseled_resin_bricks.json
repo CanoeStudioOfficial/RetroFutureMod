@@ -2,9 +2,6 @@
  "variants": {
   "normal": {
    "model": "retrofuturecore:modern/chiseled_resin_bricks"
-  },
-  "inventory": {
-   "model": "retrofuturecore:modern/chiseled_resin_bricks"
   }
  }
 }

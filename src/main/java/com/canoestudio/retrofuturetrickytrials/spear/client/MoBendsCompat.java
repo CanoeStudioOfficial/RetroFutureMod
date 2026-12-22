@@ -10,6 +10,21 @@ import net.minecraftforge.fml.common.Loader;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 
+/**
+ * The spear's third-person arm under Mo' Bends (1.2.x). Read by reflection, so Mo' Bends is never needed to build or
+ * run.
+ *
+ * <p>Mo' Bends swaps a biped's {@code ModelRenderer}s for its own parts ({@code IModelPart}), which draw from a
+ * quaternion ({@code getRotation()}) and ignore {@code rotateAngleX/Y/Z}; it sets them from the entity's animation
+ * data ({@code BipedEntityData}) at {@code RenderLivingEvent.Pre}, before the model draws. Its arms hang from the body
+ * and bend at a forearm. So the pose {@link SpearModelHooks#post} writes into the angles is lost, and a charge plays
+ * Mo' Bends' eating animation instead (it treats any held item with no bow or block action as food).
+ *
+ * <p>{@link #pose} turns the angles {@code post} left on a spear arm into that arm's quaternion: vanilla's
+ * {@code Z * Y * X}, taken out of the body's own turn so the arm points where it does without Mo' Bends, with the
+ * forearm straight and Mo' Bends' own item tilt cleared. It writes the model's parts, for this frame, and the
+ * entity's data, which Mo' Bends' armor layer reads and its next frame eases on from.
+ */
 final class MoBendsCompat {
 
     private static final String MOD_ID = "mobends";
@@ -40,6 +55,10 @@ final class MoBendsCompat {
     private MoBendsCompat() {
     }
 
+    /**
+     * After {@link SpearModelHooks#post} has posed the spear arms in the angles: the same pose on Mo' Bends' parts.
+     * Does nothing without Mo' Bends, or for a model it has not taken over.
+     */
     static void pose(ModelBiped model, EntityLivingBase living, boolean right, boolean left) {
         lookUp();
         if (!loaded || !modelPart.isInstance(model.bipedRightArm) || !modelPart.isInstance(model.bipedBody)) {
@@ -83,11 +102,13 @@ final class MoBendsCompat {
         }
     }
 
+    /** {@code SmoothOrientation} to {x, y, z, w}, from the quaternion it draws with. */
     private static float[] quaternion(Object orientation) throws Exception {
         Object q = getSmooth.invoke(orientation);
         return new float[] {qx.getFloat(q), qy.getFloat(q), qz.getFloat(q), qw.getFloat(q)};
     }
 
+    /** {@code ModelRenderer}'s turn, {@code rotate(Z) rotate(Y) rotate(X)}, as one quaternion. */
     static float[] euler(float x, float y, float z) {
         float[] rx = {(float) Math.sin(x / 2.0F), 0.0F, 0.0F, (float) Math.cos(x / 2.0F)};
         float[] ry = {0.0F, (float) Math.sin(y / 2.0F), 0.0F, (float) Math.cos(y / 2.0F)};
@@ -95,6 +116,7 @@ final class MoBendsCompat {
         return mul(mul(rz, ry), rx);
     }
 
+    /** Hamilton product {@code a * b}: turning by {@code a}, then by {@code b} in {@code a}'s frame. */
     static float[] mul(float[] a, float[] b) {
         return new float[] {
                 a[3] * b[0] + a[0] * b[3] + a[1] * b[2] - a[2] * b[1],

@@ -11,6 +11,11 @@ import net.minecraft.util.EnumActionResult;
 import net.minecraft.util.EnumHand;
 import net.minecraft.world.World;
 
+/**
+ * The warped fungus on a stick: steers a saddled strider and, used while riding one, boosts it for one point of
+ * durability (100 uses). Worn out, it leaves the fishing rod. 1.16's {@code OnAStickItem} with its strider numbers;
+ * vanilla's carrot on a stick, which is the same code for pigs.
+ */
 public final class ItemWarpedFungusOnAStick extends Item {
 
     ItemWarpedFungusOnAStick() {

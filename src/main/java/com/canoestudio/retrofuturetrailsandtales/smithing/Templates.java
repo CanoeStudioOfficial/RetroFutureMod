@@ -8,6 +8,10 @@ import net.minecraft.item.ItemStack;
 
 import javax.annotation.Nullable;
 
+/**
+ * 1.20's seventeen smithing templates, with what each duplicates with (1.20.6's
+ * {@code <name>_smithing_template.json}: 7 diamonds, the template and this block make two).
+ */
 public enum Templates {
 
     NETHERITE_UPGRADE("netherite_upgrade", null, "minecraft:netherrack"),
@@ -28,9 +32,15 @@ public enum Templates {
     WAYFINDER("wayfinder", true, "minecraft:hardened_clay"),
     WILD("wild", false, "minecraft:mossy_cobblestone");
 
+    /** The pattern's name (and the trim pattern's id path); {@code netherite_upgrade} for the upgrade. */
     public final String pattern;
+    /**
+     * In 1.20's {@code Smithing with Style} (the eight "exclusive" patterns); null for the netherite upgrade, which
+     * is no trim.
+     */
     @Nullable
     public final Boolean exclusive;
+    /** The block it duplicates with, {@code modid:name}. */
     public final String duplicatesWith;
 
     @Nullable
@@ -46,6 +56,7 @@ public enum Templates {
         return this != NETHERITE_UPGRADE;
     }
 
+    /** 1.20's item name: {@code coast_armor_trim_smithing_template}, {@code netherite_upgrade_smithing_template}. */
     public String itemName() {
         return isTrim() ? this.pattern + "_armor_trim_smithing_template" : "netherite_upgrade_smithing_template";
     }
@@ -55,6 +66,7 @@ public enum Templates {
         return this.item;
     }
 
+    /** @return the template this stack is, or null */
     @Nullable
     public static Templates of(ItemStack stack) {
         if (stack.isEmpty()) {
@@ -68,6 +80,7 @@ public enum Templates {
         return null;
     }
 
+    /** The block a template duplicates with, as an item stack; empty when its owner is absent. */
     ItemStack duplicationBlock() {
         String[] id = this.duplicatesWith.split(":");
         if ("minecraft".equals(id[0])) {

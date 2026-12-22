@@ -14,6 +14,10 @@ import net.minecraft.util.SoundCategory;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
+/**
+ * Glow berries: food (2 hunger, 0.4 saturation) that plants a cave vine under a solid block or under
+ * another cave vine. Used anywhere else they are eaten.
+ */
 public class ItemGlowBerries extends ItemFood {
 
     public ItemGlowBerries() {

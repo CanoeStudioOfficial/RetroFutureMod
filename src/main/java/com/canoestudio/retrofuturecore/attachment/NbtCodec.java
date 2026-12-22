@@ -23,6 +23,13 @@ import java.util.function.Supplier;
 
 import javax.annotation.Nullable;
 
+/**
+ * Writes an attachment's value to NBT and reads it back: saving, death copies and sync all go through it. The
+ * constants cover simple values; {@link #list} makes a list codec from any other one.
+ *
+ * <p>{@link #write} may return null to save nothing (the value comes back as the default). {@link #read} may throw
+ * on a tag it does not expect: the holder logs it and uses the default.
+ */
 public interface NbtCodec<T> {
 
     @Nullable
@@ -36,6 +43,7 @@ public interface NbtCodec<T> {
     NbtCodec<Double> DOUBLE = of(v -> new NBTTagDouble(v), n -> ((NBTPrimitive) n).getDouble());
     NbtCodec<Boolean> BOOLEAN = of(v -> new NBTTagByte((byte) (v ? 1 : 0)), n -> ((NBTPrimitive) n).getByte() != 0);
     NbtCodec<String> STRING = of(NBTTagString::new, n -> ((NBTTagString) n).getString());
+    /** A compound, copied both ways so the holder's value is never shared with a saved tag. */
     NbtCodec<NBTTagCompound> COMPOUND = of(NBTTagCompound::copy, n -> ((NBTTagCompound) n).copy());
     NbtCodec<BlockPos> BLOCK_POS = of(v -> new NBTTagLong(v.toLong()), n -> BlockPos.fromLong(((NBTPrimitive) n).getLong()));
     NbtCodec<UUID> UUID = of(NBTUtil::createUUIDTag, n -> NBTUtil.getUUIDFromTag((NBTTagCompound) n));
@@ -43,6 +51,7 @@ public interface NbtCodec<T> {
             n -> new ResourceLocation(((NBTTagString) n).getString()));
     NbtCodec<ItemStack> ITEM_STACK = of(v -> v.writeToNBT(new NBTTagCompound()), n -> new ItemStack((NBTTagCompound) n));
 
+    /** A codec from two functions. */
     static <T> NbtCodec<T> of(final java.util.function.Function<T, NBTBase> write, final java.util.function.Function<NBTBase, T> read) {
         return new NbtCodec<T>() {
             @Override
@@ -57,6 +66,7 @@ public interface NbtCodec<T> {
         };
     }
 
+    /** A mutable {@link ArrayList} of values, saved as an NBT list. Null elements are skipped. */
     static <T> NbtCodec<List<T>> list(final NbtCodec<T> element) {
         return new NbtCodec<List<T>>() {
             @Override
@@ -83,10 +93,15 @@ public interface NbtCodec<T> {
         };
     }
 
+    /** An enum by name; an unknown name reads as an exception (so the default). */
     static <E extends Enum<E>> NbtCodec<E> enumOf(final Class<E> type) {
         return of(v -> new NBTTagString(v.name()), n -> Enum.valueOf(type, ((NBTTagString) n).getString()));
     }
 
+    /**
+     * An {@link INBTSerializable} object: written with {@code serializeNBT}, read into a fresh one from
+     * {@code factory}.
+     */
     @SuppressWarnings("unchecked")
     static <S extends INBTSerializable<N>, N extends NBTBase> NbtCodec<S> serializable(final Supplier<S> factory) {
         return new NbtCodec<S>() {

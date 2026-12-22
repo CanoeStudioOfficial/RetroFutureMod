@@ -30,6 +30,28 @@ import java.util.Map;
 import java.util.Random;
 import java.util.function.BiFunction;
 
+/**
+ * Loot conditions newer than 1.12.2, registered with 1.12.2's {@link LootConditionManager}, so they work in loot
+ * modifiers and in any 1.12.2 loot table:
+ *
+ * <ul>
+ * <li>{@code minecraft:match_tool} {@code {"predicate": ...}}: the tool ({@link LootModifierContext#tool()}; in a
+ * plain 1.12.2 table, the player's main hand item) matches 1.12.2's item predicate ({@code item}, {@code data},
+ * {@code count}, {@code durability}, {@code enchantments}, {@code potion}, {@code nbt}), plus today's {@code items}
+ * (a name or list of names, today's or 1.12.2's) and {@code predicates."minecraft:enchantments"}.</li>
+ * <li>{@code retrofuturecore:table_id} {@code {"table_id": "minecraft:chests/simple_dungeon"}}, also as Forge's
+ * {@code forge:loot_table_id} and NeoForge's {@code neoforge:loot_table_id} (key {@code loot_table_id}). An id ending
+ * in {@code *} matches every id it begins.</li>
+ * <li>{@code minecraft:inverted} {@code {"term": ...}}, {@code minecraft:any_of} (and 1.15's
+ * {@code minecraft:alternative}) and {@code minecraft:all_of} {@code {"terms": [...]}}.</li>
+ * <li>{@code minecraft:block_state_property} {@code {"block": "minecraft:wheat", "properties": {"age": "7"}}}: the
+ * broken block (block drops only).</li>
+ * </ul>
+ *
+ * A name another mod registered first is left to it (logged).
+ *
+ * @since 1.6.0
+ */
 public final class ModernConditions {
 
     private ModernConditions() {
@@ -78,6 +100,7 @@ public final class ModernConditions {
         return ctx.deserialize(JsonUtils.getJsonArray(json, "terms"), LootCondition[].class);
     }
 
+    /** A serializer from two lambdas. */
     private static final class Simple<T extends LootCondition> extends LootCondition.Serializer<T> {
         private final BiFunction<JsonObject, JsonDeserializationContext, T> read;
         private final java.util.function.BiConsumer<JsonObject, T> write;
@@ -102,6 +125,7 @@ public final class ModernConditions {
 
     // ---------------------------------------------------------------------------------------------
 
+    /** {@code minecraft:match_tool}. */
     public static final class MatchTool implements LootCondition {
         final JsonElement json;
         private final ItemPredicate[] anyOf;
@@ -116,6 +140,7 @@ public final class ModernConditions {
             return new MatchTool(predicate, predicates(predicate));
         }
 
+        /** 1.12.2's item predicate, one per name in today's {@code items}. */
         static ItemPredicate[] predicates(JsonElement predicate) {
             JsonObject o = JsonUtils.getJsonObject(predicate, "predicate");
             JsonObject base = new JsonObject();
@@ -157,6 +182,9 @@ public final class ModernConditions {
                         throw new JsonSyntaxException("Unknown item '" + name + "'");
                     }
                     one.addProperty("item", String.valueOf(modern.getItem().getRegistryName()));
+                    if (modern.getItem() == net.minecraft.init.Items.SPAWN_EGG && !one.has("nbt")) {
+                        one.addProperty("nbt", String.valueOf(modern.getTagCompound()));
+                    }
                     if (modern.getHasSubtypes() && !one.has("data")) {
                         one.add("data", new JsonPrimitive(modern.getMetadata()));
                     }
@@ -187,6 +215,7 @@ public final class ModernConditions {
         }
     }
 
+    /** {@code retrofuturecore:table_id}: the loot's table (or, for drops without one, today's table name). */
     public static class TableId implements LootCondition {
         final String id;
 
@@ -205,18 +234,21 @@ public final class ModernConditions {
         }
     }
 
+    /** Forge's {@code forge:loot_table_id}. */
     public static final class ForgeTableId extends TableId {
         ForgeTableId(String id) {
             super(id);
         }
     }
 
+    /** NeoForge's {@code neoforge:loot_table_id}. */
     public static final class NeoForgeTableId extends TableId {
         NeoForgeTableId(String id) {
             super(id);
         }
     }
 
+    /** {@code minecraft:inverted}. */
     public static final class Inverted implements LootCondition {
         final LootCondition term;
 
@@ -242,6 +274,7 @@ public final class ModernConditions {
         }
     }
 
+    /** {@code minecraft:any_of}: one term passes. */
     public static class AnyOf extends Composite {
         public AnyOf(LootCondition[] terms) {
             super(terms);
@@ -258,12 +291,14 @@ public final class ModernConditions {
         }
     }
 
+    /** 1.15's name for {@code any_of}. */
     public static final class Alternative extends AnyOf {
         public Alternative(LootCondition[] terms) {
             super(terms);
         }
     }
 
+    /** {@code minecraft:all_of}: every term passes. */
     public static final class AllOf extends Composite {
         public AllOf(LootCondition[] terms) {
             super(terms);
@@ -275,6 +310,7 @@ public final class ModernConditions {
         }
     }
 
+    /** {@code minecraft:block_state_property}. */
     public static final class BlockStateProperty implements LootCondition {
         final ResourceLocation block;
         final Map<String, String> properties;

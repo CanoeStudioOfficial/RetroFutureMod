@@ -24,6 +24,12 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
+/**
+ * The smithing table's netherite upgrades in JEI, laid out as the table's own slot row.
+ *
+ * <p>Only shown when this mod's table is the one in use. When it replaces Future MC's, Future MC's
+ * own smithing page is hidden - see {@link JeiPlugin}.
+ */
 final class JeiSmithing {
 
     static final String UID = RetroFutureVillageAndPillage.MOD_ID + ".smithing";
@@ -31,6 +37,7 @@ final class JeiSmithing {
     private JeiSmithing() {
     }
 
+    /** Future MC's smithing category, as its JEI plugin registers it. */
     static final String FUTURE_MC_UID = "container.jei.futuremc.smithing.name";
 
     static boolean futureMcTableHidden() {
@@ -42,6 +49,7 @@ final class JeiSmithing {
         return ForgeRegistries.BLOCKS.getValue(new ResourceLocation(RetroFutureVillageAndPillage.MOD_ID, "smithing_table"));
     }
 
+    /** @return true if the category should be shown at all */
     static boolean shown() {
         Block table = table();
         return table != null && !FutureMc.isHidden(table) && SmithingUpgrades.isActive();

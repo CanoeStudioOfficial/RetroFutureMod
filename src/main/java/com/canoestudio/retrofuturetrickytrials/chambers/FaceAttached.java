@@ -11,6 +11,14 @@ import net.minecraft.util.EnumFacing;
 import javax.annotation.Nullable;
 import java.util.Map;
 
+/**
+ * Buttons and levers of today's structure files: {@code face} (floor, wall, ceiling) and {@code facing} to 1.12.2's one
+ * {@code facing}. Backport Core reads Minecraft's Flattening table backwards, which lists a floor or ceiling button only
+ * as {@code facing=north}; a floor button facing east (the trial chambers' wall dispensers) scored the same against the
+ * wall button facing east and came out as that, hanging on air. Here every combination maps: a floor button is
+ * 1.12.2's {@code up}, a ceiling one {@code down}, a wall one its facing; a lever on the floor or ceiling is
+ * {@code up_x}/{@code up_z} or {@code down_x}/{@code down_z} by the axis it faces along.
+ */
 final class FaceAttached {
 
     private FaceAttached() {
@@ -52,6 +60,7 @@ final class FaceAttached {
                 .withProperty(BlockLever.POWERED, "true".equals(props.get("powered")));
     }
 
+    /** @return the facing 1.12.2's button keeps: up on the floor, down on the ceiling, the wall's own facing */
     @Nullable
     static EnumFacing attachedFacing(Map<String, String> props) {
         String face = props.getOrDefault("face", "wall");

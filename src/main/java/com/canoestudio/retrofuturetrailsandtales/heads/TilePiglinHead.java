@@ -10,6 +10,14 @@ import net.minecraft.util.ITickable;
 import net.minecraft.util.Mirror;
 import net.minecraft.util.Rotation;
 
+/**
+ * A piglin head's rotation (standing heads, 16 steps, as 1.12.2's {@code TileEntitySkull} keeps it) and its
+ * powered animation.
+ *
+ * <p>1.20.2's {@code SkullBlockEntity.animation}: on the client, while the head is powered, the animation
+ * counter runs one step a tick (the ears flap); unpowered it stops where it is. Only the client ticks it,
+ * as 1.20's ticker exists only client-side.
+ */
 public class TilePiglinHead extends TileEntity implements ITickable {
 
     private int rotation;
@@ -37,6 +45,7 @@ public class TilePiglinHead extends TileEntity implements ITickable {
         }
     }
 
+    /** 1.20's {@code getAnimation}: the counter, plus the partial tick while it runs. */
     public float getAnimation(float partialTicks) {
         return this.animating ? this.animationTicks + partialTicks : this.animationTicks;
     }

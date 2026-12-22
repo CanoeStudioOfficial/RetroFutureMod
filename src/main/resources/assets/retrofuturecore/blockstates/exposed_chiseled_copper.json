@@ -2,9 +2,6 @@
  "variants": {
   "normal": {
    "model": "retrofuturecore:modern/exposed_chiseled_copper"
-  },
-  "inventory": {
-   "model": "retrofuturecore:modern/exposed_chiseled_copper"
   }
  }
 }

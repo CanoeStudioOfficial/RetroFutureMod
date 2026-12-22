@@ -34,6 +34,11 @@ import java.lang.reflect.Field;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * The hooks of patches P5 to P11 ({@code asm.MechanicsTransformer}, docs/PATCHES.md): 1.16's behavior where
+ * vanilla 1.12.2 code calls in. Each reads its setting on every call, so a change switched off in the settings
+ * screen is vanilla's code again at once.
+ */
 public final class ChangeHooks {
 
     private static final Field IDLE_TIME = ReflectionHelper.findField(EntityLivingBase.class, "idleTime", "field_70708_bq");
@@ -51,6 +56,10 @@ public final class ChangeHooks {
         return on() && ModConfig.changes.knockbackResistance;
     }
 
+    /**
+     * 1.16.5's {@code LivingEntity.knockback}, after Forge's own event as in 1.12.2: the strength is scaled by
+     * {@code 1 - knockback resistance} (1.12.2 rolls the resistance as a chance to take none).
+     */
     public static void knockBack(EntityLivingBase entity, Entity attacker, float strength, double xRatio, double zRatio) {
         LivingKnockBackEvent event = ForgeHooks.onLivingKnockBack(entity, attacker, strength, xRatio, zRatio);
         if (event.isCanceled()) {
@@ -74,6 +83,11 @@ public final class ChangeHooks {
 
     // P6: Mending ---------------------------------------------------------------------------------------------
 
+    /**
+     * Stands in for {@code EnchantmentHelper.getEnchantedItem(Mending, player)} in the XP orb's pickup: 1.16.5's
+     * {@code getRandomItemWith(MENDING, player, ItemStack::isDamaged)}, a random one of the damaged items that
+     * have it, so an undamaged one never takes the orb.
+     */
     public static ItemStack mendingItem(Enchantment enchantment, EntityLivingBase entity) {
         if (!on() || !ModConfig.changes.mending || enchantment != Enchantments.MENDING) {
             return EnchantmentHelper.getEnchantedItem(enchantment, entity);
@@ -90,6 +104,7 @@ public final class ChangeHooks {
 
     // P7: portal search radius ----------------------------------------------------------------------------------
 
+    /** 1.16's {@code findPortalAround}: 16 blocks when the portal leads into the nether, 128 elsewhere. */
     public static int portalRadius(World destination) {
         if (on() && ModConfig.changes.portalSearch && destination.provider.getDimensionType() == DimensionType.NETHER) {
             return 16;
@@ -99,10 +114,16 @@ public final class ChangeHooks {
 
     // P8: lava pushes -------------------------------------------------------------------------------------------
 
+    /** {@code updateFluidHeightAndDoFluidPushing(LAVA, ...)}: 0.007 in an ultrawarm dimension, 0.0023 elsewhere. */
     public static double lavaPushScale(World world) {
         return world.provider.doesWaterVaporize() ? 0.007D : 0.0023333333333333335D;
     }
 
+    /**
+     * 1.16.5's {@code Entity.updateFluidHeightAndDoFluidPushing} for lava, run each tick right after 1.12.2's
+     * water handling: the flow of every lava block the entity is in, averaged, normalized for all but players,
+     * scaled and added to its motion.
+     */
     public static void lavaPush(Entity entity) {
         if (!on() || !ModConfig.changes.lavaPushes || !entity.isPushedByWater()) {
             return;
@@ -166,6 +187,7 @@ public final class ChangeHooks {
         entity.motionZ += flow.z;
     }
 
+    /** 1.16's {@code FluidState.getHeight}: a full block under the same fluid, else its level of 9 (a source 8/9). */
     static float height(IBlockAccess world, BlockPos pos, IBlockState state) {
         if (world.getBlockState(pos.up()).getMaterial() == state.getMaterial()) {
             return 1.0F;
@@ -175,6 +197,7 @@ public final class ChangeHooks {
 
     // P9: totem of undying --------------------------------------------------------------------------------------
 
+    /** 1.16.2: the totem adds Fire Resistance for 800 ticks after Regeneration II and Absorption II. */
     public static void totemUsed(EntityLivingBase entity) {
         if (on() && ModConfig.changes.totemFireResistance) {
             entity.addPotionEffect(new PotionEffect(MobEffects.FIRE_RESISTANCE, 800, 0));
@@ -183,6 +206,11 @@ public final class ChangeHooks {
 
     // P10: riders stay ------------------------------------------------------------------------------------------
 
+    /**
+     * 1.16's {@code requiresCustomPersistence}: {@code isPassenger()}, and the enderman's held block
+     * ({@link com.canoestudio.retrofuturenetherupdate.mobs.Endermen#keepsHeldBlock}). True skips {@code despawnEntity},
+     * as 1.16 skips {@code checkDespawn}, and keeps the idle timer at 0 there too.
+     */
     public static boolean keepRider(EntityLiving mob) {
         boolean rider = ModConfig.mobs.enabled && ModConfig.mobs.ridersStay && mob.isRiding();
         if (!rider && !com.canoestudio.retrofuturenetherupdate.mobs.Endermen.keepsHeldBlock(mob)) {
@@ -202,10 +230,12 @@ public final class ChangeHooks {
         return on() && ModConfig.changes.redstoneDot;
     }
 
+    /** {@code BlockRedstoneWire.getWeakPower} as 1.16.5's {@code getSignal}. */
     public static int weakPower(BlockRedstoneWire wire, IBlockState state, IBlockAccess world, BlockPos pos, EnumFacing side) {
         return RedstoneDot.weakPower(wire, state, world, pos, side);
     }
 
+    /** {@code BlockRedstoneWire.getActualState}'s result: 1.16 draws unconnected dust as a cross. */
     public static IBlockState actualState(IBlockState state, IBlockAccess world, BlockPos pos) {
         return redstoneActive() ? RedstoneDot.crossIfLone(state) : state;
     }

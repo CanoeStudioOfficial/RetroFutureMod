@@ -9,6 +9,11 @@ import net.minecraft.util.EnumFacing;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
+/**
+ * 1.21.5's cactus flower ({@code CactusFlowerBlock}): grows on top of cacti, and stands on a cactus, farmland, or
+ * the center of any top face (a full block, a fence or wall post). 14 wide and 12 high, always drops itself, makes
+ * pink dye.
+ */
 public class BlockCactusFlower extends BlockVegetation {
 
     BlockCactusFlower() {

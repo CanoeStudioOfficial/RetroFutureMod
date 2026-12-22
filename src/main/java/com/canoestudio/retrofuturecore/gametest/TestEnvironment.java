@@ -16,8 +16,14 @@ import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * 1.21.5's {@code TestEnvironmentDefinition} ({@code data/<ns>/test_environment/}): what a batch of tests sets up before
+ * it runs and puts back after. Types: {@code all_of}, {@code game_rules} (1.12.2's rule names), {@code time_of_day},
+ * {@code weather} and {@code function} (1.12.2's functions). Since Core 1.8.0.
+ */
 public abstract class TestEnvironment {
 
+    /** The id it was registered under, or null for one written inside a test instance. */
     @Nullable
     ResourceLocation id;
 
@@ -26,10 +32,12 @@ public abstract class TestEnvironment {
     void teardown(WorldServer world) {
     }
 
+    /** Today's {@code Holder.getRegisteredName}: the id, or {@code [unregistered]}. */
     public String registeredName() {
         return this.id == null ? "[unregistered]" : this.id.toString();
     }
 
+    /** @return the definition the JSON describes: an id of a registered one, or one written out */
     @Nullable
     static TestEnvironment read(JsonElement json, java.util.function.Function<ResourceLocation, TestEnvironment> registered) {
         if (json.isJsonPrimitive()) {
@@ -96,6 +104,7 @@ public abstract class TestEnvironment {
         }
     }
 
+    /** Booleans and integers alike: 1.12.2 keeps every rule as text. Teardown puts each back to its default. */
     static final class GameRuleSet extends TestEnvironment {
         final List<String[]> rules = new ArrayList<String[]>();
 
@@ -157,6 +166,7 @@ public abstract class TestEnvironment {
             info.setThundering("thunder".equals(this.weather));
         }
 
+        /** Today's {@code resetWeatherCycle}. */
         @Override
         void teardown(WorldServer world) {
             WorldInfo info = world.getWorldInfo();

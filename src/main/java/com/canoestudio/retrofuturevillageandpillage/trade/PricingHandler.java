@@ -14,8 +14,42 @@ import net.minecraftforge.event.entity.player.PlayerInteractEvent;
 import net.minecraftforge.fml.common.eventhandler.EventPriority;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 
+/**
+ * Writes demand-adjusted prices onto a villager's trades at the moment a player opens them.
+ *
+ * <h2>Timing</h2>
+ * {@code EntityPlayer.interactOn} fires Forge's interact hook before calling
+ * {@code processInitialInteract}, which is what opens the trade screen:
+ * <pre>
+ *   EnumActionResult cancelResult = ForgeHooks.onInteractEntity(this, entityToInteractOn, hand);
+ *   if (cancelResult != null) return cancelResult;
+ *   ...
+ *   if (entityToInteractOn.processInitialInteract(this, hand))
+ * </pre>
+ * So by the time vanilla builds the recipe list to send to the client, the prices we set here are
+ * already in place - the player never sees a price change under them, and the container validates
+ * trades against the same adjusted stack it displayed.
+ *
+ * <p>Taking the surcharge back off is deliberately <em>not</em> done from a GUI-close event. It
+ * happens on the next routine poll once the villager has no customer, which covers closing the
+ * screen normally along with the cases a close event would miss: disconnecting mid-trade, or the
+ * chunk unloading while the screen is open.
+ *
+ * <h2>Compatibility</h2>
+ * The handler observes the event and never cancels it or changes its result, so it cannot stop
+ * another mod's interaction from running. It uses {@link EventPriority#LOWEST} so that any mod which
+ * <em>does</em> cancel the interaction - a protection mod, say - has already done so, and we skip
+ * pricing a trade screen that is never going to open.
+ */
 public final class PricingHandler {
 
+    /**
+     * Drops the trade a player had loaded once their screen shuts.
+     *
+     * <p>The refill remembers which trade to keep topping up, and that note belongs to the screen
+     * rather than to the player - left behind it would outlive the villager, the session and the
+     * player themselves.
+     */
     @SubscribeEvent
     public void onContainerClosed(PlayerContainerEvent.Close event) {
         if (event.getEntityPlayer() instanceof EntityPlayerMP) {
@@ -26,6 +60,13 @@ public final class PricingHandler {
         returnPayment(event);
     }
 
+    /**
+     * Puts whatever is left in the payment slots back in the player's inventory.
+     *
+     * <p>1.12.2 throws it on the ground when the screen closes; the game puts it back, and only drops
+     * what will not fit. This runs before the container's own close, so anything still in a slot
+     * afterwards - the part that did not fit - is dropped by 1.12.2 exactly as before.
+     */
     private static void returnPayment(PlayerContainerEvent.Close event) {
         if (event.getEntityPlayer().world.isRemote
                 || !(event.getContainer() instanceof net.minecraft.inventory.ContainerMerchant)) {
@@ -111,6 +152,17 @@ public final class PricingHandler {
         }
     }
 
+    /**
+     * @return the level to show on the trade screen.
+     *
+     * <p>The level actually in effect, not the one the villager's experience would imply. The two
+     * disagree on purpose while a screen is open: experience earned now does not become a level
+     * until the player closes it, so sending the derived value would show a rank the villager has
+     * not taken yet.
+     *
+     * <p>Falls back to the derived level for a villager the tick has not reached, which has no
+     * applied level recorded yet.
+     */
     private int displayLevel(EntityVillager villager) {
         int applied = VillagerTradeData.getAppliedLevel(villager);
         return applied > 0 ? applied : VillagerLevel.levelFor(VillagerTradeData.getXp(villager));

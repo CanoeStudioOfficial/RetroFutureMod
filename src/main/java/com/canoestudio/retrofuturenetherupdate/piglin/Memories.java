@@ -9,8 +9,17 @@ import java.util.EnumMap;
 import java.util.Map;
 import java.util.UUID;
 
+/**
+ * A piglin's memories: 1.16's {@code Brain} memory map, without the brain.
+ *
+ * <p>Each memory is a value with an optional time to live in ticks, counted down once per server tick
+ * ({@link #tick()}, 1.16's {@code forgetOutdatedMemories}) and erased when it reaches zero. An entity held in a
+ * memory is forgotten when it dies or is removed, as 1.16's memories of living entities effectively are once its
+ * sensors refresh.
+ */
 public final class Memories {
 
+    /** 1.16's memory module types this port uses. */
     public enum Mem {
         // Kept across a save, as 1.16's brain codec keeps them.
         ANGRY_AT(true), UNIVERSAL_ANGER(true), ADMIRING_DISABLED(true), HUNTED_RECENTLY(true), HOME(true),
@@ -40,10 +49,12 @@ public final class Memories {
     private final Map<Mem, Object> values = new EnumMap<Mem, Object>(Mem.class);
     private final Map<Mem, Long> ttl = new EnumMap<Mem, Long>(Mem.class);
 
+    /** Sets a memory with no expiry; a null value erases it. */
     public void set(Mem key, @Nullable Object value) {
         setFor(key, value, FOREVER);
     }
 
+    /** Sets a memory that is forgotten after this many ticks; a null value erases it. */
     public void setFor(Mem key, @Nullable Object value, long ticks) {
         if (value == null) {
             erase(key);
@@ -73,15 +84,18 @@ public final class Memories {
         return has(key) ? (T) this.values.get(key) : null;
     }
 
+    /** @return the ticks left before a memory is forgotten, or -1 when it never is (or is absent) */
     public long timeLeft(Mem key) {
         Long t = this.ttl.get(key);
         return t == null || t == FOREVER ? -1 : t;
     }
 
+    /** 1.16's {@code isMemoryValue}. */
     public boolean is(Mem key, Object value) {
         return has(key) && this.values.get(key).equals(value);
     }
 
+    /** Counts every expiring memory down by one tick and forgets those that ran out. */
     public void tick() {
         for (Mem key : Mem.values()) {
             Long t = this.ttl.get(key);

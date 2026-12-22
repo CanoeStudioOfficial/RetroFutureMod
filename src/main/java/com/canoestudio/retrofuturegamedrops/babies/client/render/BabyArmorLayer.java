@@ -16,6 +16,11 @@ import net.minecraft.util.ResourceLocation;
 import java.util.EnumMap;
 import java.util.Map;
 
+/**
+ * 26.3's {@code HumanoidArmorLayer} for babies: the baby armor meshes with the {@code humanoid_baby} equipment
+ * textures (leather dyed, with its overlay), and 1.12's enchantment glint. Only vanilla armor: babies wearing any
+ * other armor are drawn by vanilla's renderer instead (see {@link #isSupported}).
+ */
 public final class BabyArmorLayer implements LayerRenderer<EntityLivingBase> {
 
     private static final EntityEquipmentSlot[] ORDER = {
@@ -32,6 +37,7 @@ public final class BabyArmorLayer implements LayerRenderer<EntityLivingBase> {
         }
     }
 
+    /** Vanilla armor in vanilla materials, whose baby textures 26.3 has. */
     private static boolean isVanilla(ItemArmor armor) {
         Item item = armor;
         if (item.getRegistryName() == null || !"minecraft".equals(item.getRegistryName().getNamespace())) {
@@ -43,6 +49,7 @@ public final class BabyArmorLayer implements LayerRenderer<EntityLivingBase> {
                 || material == ItemArmor.ArmorMaterial.DIAMOND;
     }
 
+    /** False when the entity wears armor this layer can't draw as 26.3 does (modded armor). */
     public static boolean isSupported(EntityLivingBase entity) {
         for (EntityEquipmentSlot slot : ORDER) {
             ItemStack stack = entity.getItemStackFromSlot(slot);

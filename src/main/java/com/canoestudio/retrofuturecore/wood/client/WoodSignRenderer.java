@@ -15,10 +15,20 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * Draws the signs of a backport's woods: vanilla's sign model with the wood's 1.20 texture
+ * ({@code <namespace>:textures/entity/signs/<wood>.png}, the same 64x32 layout as 1.12.2's sign).
+ *
+ * <p>Vanilla's renderer cannot be reused: it tells standing from wall signs by comparing the block with
+ * {@code Blocks.STANDING_SIGN} and binds its one texture. Text color: a sign dyed through Village &
+ * Pillage's sign dyeing keeps its color in the tile's Forge data under {@code retrofuturevillageandpillage:Color};
+ * this reads that key, so dyeing shows on these signs whether or not that mod is installed now.
+ */
 public class WoodSignRenderer extends TileEntitySpecialRenderer<WoodSign.Tile> {
 
     private static final String DYE_KEY = "retrofuturevillageandpillage:Color";
 
+    /** 1.14's sign text colors by dye name; drawn at 40%, as 1.14 draws them. */
     private static final Map<String, Integer> TEXT_COLORS = new HashMap<String, Integer>();
 
     static {

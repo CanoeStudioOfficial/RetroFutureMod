@@ -18,6 +18,10 @@ import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 
+/**
+ * 1.19's {@code minecraft:avoid_vibration} trigger, under Backport Core's name ({@code retrofuturecore:avoid_vibration}), shared by every backport's sensors:
+ * a sneaking player's vibration was ignored by a sculk sensor or a warden. <i>Sneak 100</i> uses it.
+ */
 public final class AvoidVibrationTrigger implements ICriterionTrigger<AvoidVibrationTrigger.Instance> {
 
     public static final ResourceLocation ID = new ResourceLocation(RetroFutureCore.MOD_ID, "avoid_vibration");
@@ -28,6 +32,7 @@ public final class AvoidVibrationTrigger implements ICriterionTrigger<AvoidVibra
     private AvoidVibrationTrigger() {
     }
 
+    /** Adds the trigger to vanilla's list. {@code CriteriaTriggers.register} is private, hence reflection. */
     public static void register() {
         try {
             Method m = ObfuscationReflectionHelper.findMethod(CriteriaTriggers.class, "func_192118_a", ICriterionTrigger.class,
@@ -78,6 +83,7 @@ public final class AvoidVibrationTrigger implements ICriterionTrigger<AvoidVibra
         }
     }
 
+    /** The trigger takes no conditions. */
     public static final class Instance extends AbstractCriterionInstance {
         public Instance() {
             super(ID);

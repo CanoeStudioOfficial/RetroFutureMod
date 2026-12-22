@@ -36,6 +36,39 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.WeakHashMap;
 
+/**
+ * Brown mooshrooms, on 1.12.2's own mooshroom.
+ *
+ * <h2>Not a new entity</h2>
+ * A brown mooshroom in 1.14 is the same entity as a red one with a different {@code Type}. Here it
+ * is the same too: 1.12.2's {@link EntityMooshroom} with a flag in its Forge data, which is saved
+ * with it and survives anything that saves and reloads the entity. Nothing about red mooshrooms
+ * changes, no entity is replaced, and a mod that knows 1.12.2's mooshroom still knows every
+ * mooshroom in the world. The client learns which ones are brown from {@link PacketMooshroomType}
+ * and draws those with 1.14's brown texture and brown mushrooms.
+ *
+ * <h2>What makes one brown</h2>
+ * <ul>
+ * <li><b>Lightning.</b> A bolt turns a red mooshroom brown and a brown one red, with 1.14's convert
+ * sound, and does it no harm. A bolt lingers for a few ticks and strikes everything under it on each
+ * of them, so the bolt's id is remembered and each bolt converts a mooshroom once, as in 1.14.</li>
+ * <li><b>Breeding.</b> Two parents of the same color have a calf of their color, except one time in
+ * 1024 it is the other; parents of different colors have either, at even odds.</li>
+ * </ul>
+ * Nothing spawns brown. Natural mooshrooms are red, as in 1.14.
+ *
+ * <h2>What a brown one does</h2>
+ * <ul>
+ * <li><b>Fed a small flower</b>, it eats it (eat sound, effect particles) and remembers the flower's
+ * stew effect. Fed another before being milked, it puffs smoke and leaves the second flower alone.
+ * Calves cannot be fed.</li>
+ * <li><b>Milked with a bowl</b> after eating, it gives that flower's suspicious stew and forgets the
+ * flower; until it eats again it gives ordinary mushroom stew. This works in creative too, as it has
+ * since 1.16.</li>
+ * <li><b>Sheared</b>, it drops brown mushrooms rather than red - however it was sheared, by a player,
+ * a dispenser or another mod's shears. See {@link #onJoinWorld}.</li>
+ * </ul>
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureVillageAndPillage.MOD_ID)
 public final class Mooshrooms {
 
@@ -43,8 +76,10 @@ public final class Mooshrooms {
     private static final String EFFECT = RetroFutureVillageAndPillage.MOD_ID + ":StewEffect";
     private static final String DURATION = RetroFutureVillageAndPillage.MOD_ID + ":StewEffectDuration";
 
+    /** The last bolt that converted each mooshroom, so a lingering bolt converts it only once. */
     private static final Map<Entity, UUID> LAST_BOLT = new WeakHashMap<Entity, UUID>();
 
+    /** Where a brown mooshroom was just sheared, so the red mushrooms it drops can be made brown. */
     @Nullable
     private static Shearing shearing;
 
@@ -55,10 +90,12 @@ public final class Mooshrooms {
         return FloraContent.enabled() && ModConfig.flora.brownMooshrooms;
     }
 
+    /** @return true if this mooshroom is brown. Correct on the client once it has been told. */
     public static boolean isBrown(Entity mooshroom) {
         return mooshroom.getEntityData().getBoolean(BROWN);
     }
 
+    /** Makes a mooshroom brown or red, and tells everyone who can see it. */
     public static void setBrown(EntityMooshroom mooshroom, boolean brown) {
         NBTTagCompound data = mooshroom.getEntityData();
         if (brown) {
@@ -70,6 +107,7 @@ public final class Mooshrooms {
         sync(mooshroom);
     }
 
+    /** Client side: what the server said. */
     public static void setBrownClient(Entity mooshroom, boolean brown) {
         if (brown) {
             mooshroom.getEntityData().setBoolean(BROWN, true);
@@ -90,6 +128,7 @@ public final class Mooshrooms {
         }
     }
 
+    /** @return true if a brown mooshroom has eaten a flower it has not been milked for */
     public static boolean hasStew(Entity mooshroom) {
         return mooshroom.getEntityData().hasKey(EFFECT, 3);
     }
@@ -166,6 +205,15 @@ public final class Mooshrooms {
     // Feeding and milking
     // ---------------------------------------------------------------------------------------------
 
+    /**
+     * Before the mooshroom's own {@code processInteract}, so a bowl on a brown mooshroom that has eaten
+     * gives suspicious stew rather than mushroom stew.
+     *
+     * <p>The client does not know whether a mooshroom has eaten - only the server does - so on the
+     * client every flower or bowl used on a brown adult is cancelled and left to the server, whose
+     * reply puts the right stew in the player's hand. Forge sends the click to the server before the
+     * client's event runs, so cancelling here loses nothing.
+     */
     @SubscribeEvent(priority = EventPriority.HIGH)
     public static void onInteract(PlayerInteractEvent.EntityInteract event) {
         if (!active() || !(event.getTarget() instanceof EntityMooshroom)) {
@@ -270,6 +318,7 @@ public final class Mooshrooms {
     // Shearing
     // ---------------------------------------------------------------------------------------------
 
+    /** A brown mooshroom that has just been sheared: where, and on which tick. */
     private static final class Shearing {
         final World world;
         final double x;
@@ -292,6 +341,16 @@ public final class Mooshrooms {
         }
     }
 
+    /**
+     * Turns a sheared brown mooshroom's red mushrooms brown.
+     *
+     * <p>Shearing is Forge's {@code IShearable}, which 1.12.2's mooshroom implements by removing
+     * itself, spawning a cow in its place and handing back five red mushrooms for the shears to drop -
+     * all in one call, the same tick, whichever shears did it. So the cow arriving where a brown
+     * mooshroom has just been removed marks a shearing, and red mushrooms appearing beside it on the
+     * same tick are its drop. Catching it here rather than at the shears is what covers dispensers and
+     * other mods' shears too.
+     */
     @SubscribeEvent
     public static void onJoinWorld(EntityJoinWorldEvent event) {
         Entity entity = event.getEntity();

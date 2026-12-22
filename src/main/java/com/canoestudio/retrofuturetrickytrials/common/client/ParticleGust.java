@@ -6,6 +6,7 @@ import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.entity.Entity;
 import net.minecraft.world.World;
 
+/** One gust puff: plays its frames once, still and full-bright, after an optional delay in ticks. */
 final class ParticleGust extends Particle {
 
     private final TextureAtlasSprite[] frames;

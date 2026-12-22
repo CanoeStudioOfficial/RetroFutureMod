@@ -5,12 +5,21 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * 1.20's keyframe animations ({@code AnimationDefinition}, {@code AnimationChannel}, {@code Keyframe} and
+ * {@code KeyframeAnimations.animate}) for 1.12.2 models made of {@link AnimatedPart}s.
+ *
+ * <p>Each bone has channels; a channel moves, turns or scales its part by keyframes. At a time, the two
+ * keyframes around it are found, the later one's interpolation (linear or Catmull-Rom) gives the value,
+ * which is multiplied by a scale (the walk's strength) and added to the part's pose, as 1.20 does.
+ */
 public final class KeyframeAnimation {
 
     public static final int POSITION = 0;
     public static final int ROTATION = 1;
     public static final int SCALE = 2;
 
+    /** How a keyframe is reached from the one before. */
     public interface Interpolation {
         void apply(float[] out, float alpha, Key[] keys, int from, int to, float scale);
     }
@@ -33,11 +42,13 @@ public final class KeyframeAnimation {
         out[2] = catmullrom(alpha, p0.z, p1.z, p2.z, p3.z) * scale;
     };
 
+    /** 1.20's {@code Mth.catmullrom}. */
     static float catmullrom(float t, float p0, float p1, float p2, float p3) {
         return 0.5F * (2.0F * p1 + (p2 - p0) * t + (2.0F * p0 - 5.0F * p1 + 4.0F * p2 - p3) * t * t
                 + (3.0F * p1 - p0 - 3.0F * p2 + p3) * t * t * t);
     }
 
+    /** A keyframe: a time in seconds and a target, reached by its interpolation. */
     public static final class Key {
         final float time;
         final float x;
@@ -95,19 +106,23 @@ public final class KeyframeAnimation {
         return new Key(time, target, interpolation);
     }
 
+    /** 1.20's {@code posVec}: model y points down, so y is negated. */
     public static float[] pos(float x, float y, float z) {
         return new float[] {x, -y, z};
     }
 
+    /** 1.20's {@code degreeVec}, in radians. */
     public static float[] deg(float x, float y, float z) {
         float r = (float) (Math.PI / 180.0D);
         return new float[] {x * r, y * r, z * r};
     }
 
+    /** 1.20's {@code scaleVec}: stored as the change from 1. */
     public static float[] scale(float x, float y, float z) {
         return new float[] {x - 1.0F, y - 1.0F, z - 1.0F};
     }
 
+    /** 1.20's {@code KeyframeAnimations.animate}: adds this animation at a time to the parts' poses. */
     public void apply(Map<String, AnimatedPart> parts, long millis, float scale) {
         float seconds = millis / 1000.0F;
         if (this.looping) {
@@ -147,6 +162,7 @@ public final class KeyframeAnimation {
         }
     }
 
+    /** 1.20's {@code Mth.binarySearch} for the first keyframe whose time is at or after the given seconds. */
     private static int firstAtOrAfter(Key[] keys, float seconds) {
         int lo = 0;
         int hi = keys.length;

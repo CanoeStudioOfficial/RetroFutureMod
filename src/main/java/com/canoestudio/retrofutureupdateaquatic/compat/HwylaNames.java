@@ -16,7 +16,7 @@ import java.util.List;
 
 /**
  * Hwyla (WAILA) names for kelp, seagrass and the other underwater blocks when they are water-material blocks (no
- * Fluidlogged API and RetroFutureCore's built-in waterlogging off). Hwyla's own block handler leaves out the name and
+ * Fluidlogged API and Backport Core's built-in waterlogging off). Hwyla's own block handler leaves out the name and
  * the mod name of any block whose material is a liquid, expecting its fluid handler to name it, so the box showed
  * the item's icon with no name. This adds both back, formatted as Hwyla formats a block's; with a solid material the
  * blocks are named by Hwyla itself and this adds nothing.

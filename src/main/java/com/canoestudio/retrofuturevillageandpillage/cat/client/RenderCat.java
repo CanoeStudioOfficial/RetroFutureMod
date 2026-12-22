@@ -17,6 +17,11 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
+/**
+ * 1.14's cat renderer: four-fifths size, the coat chosen by type, a dyed collar on tamed cats, and
+ * the cat rolled onto its side as it lies down - shuffled a little further over when it is lying next
+ * to a sleeping player, so it curls against them rather than inside them.
+ */
 @SideOnly(Side.CLIENT)
 public class RenderCat extends RenderLiving<EntityCat> {
 
@@ -39,6 +44,7 @@ public class RenderCat extends RenderLiving<EntityCat> {
         this.addLayer(new CollarLayer(this));
     }
 
+    /** @return true when this cat draws 26.1's baby model */
     static boolean newBaby(EntityCat cat) {
         return cat.isChild() && BabyModels.active();
     }
@@ -52,7 +58,21 @@ public class RenderCat extends RenderLiving<EntityCat> {
     @Override
     protected ResourceLocation getEntityTexture(EntityCat cat) {
         int type = cat.getCatType();
-        return (newBaby(cat) ? BABY_TEXTURES : TEXTURES)[type >= 0 && type < TEXTURES.length ? type : 0];
+        boolean baby = newBaby(cat);
+        String pack = cat.packType();
+        if (pack != null || com.canoestudio.retrofuturecore.datapack.registry.MobVariants.packChanged(com.canoestudio.retrofuturecore.datapack.registry.MobVariants.Kind.CAT)) {
+            // A data pack's coat, or one of ours a pack drew anew (Backport Core 1.9.0's cat_variant).
+            com.canoestudio.retrofuturecore.datapack.registry.MobVariants.Variant v = com.canoestudio.retrofuturecore.datapack.registry.MobVariants.get(com.canoestudio.retrofuturecore.datapack.registry.MobVariants.Kind.CAT,
+                    pack != null ? pack : "minecraft:" + EntityCat.TYPES[type >= 0 && type < TEXTURES.length ? type : 0]);
+            ResourceLocation t = v == null ? null : v.texture(baby ? "baby_adult" : "adult");
+            if (t == null && v != null && baby) {
+                t = v.texture("adult");
+            }
+            if (t != null && (pack != null || !"minecraft".equals(t.getNamespace()))) {
+                return t;
+            }
+        }
+        return (baby ? BABY_TEXTURES : TEXTURES)[type >= 0 && type < TEXTURES.length ? type : 0];
     }
 
     @Override
@@ -80,6 +100,7 @@ public class RenderCat extends RenderLiving<EntityCat> {
         }
     }
 
+    /** 1.14's {@code CatCollarLayer}: the collar texture over a slightly larger model, dyed. */
     private static final class CollarLayer implements LayerRenderer<EntityCat> {
         private static final ResourceLocation COLLAR = new ResourceLocation(RetroFutureVillageAndPillage.MOD_ID, "textures/entity/cat/cat_collar.png");
         private static final ResourceLocation BABY_COLLAR = new ResourceLocation(RetroFutureVillageAndPillage.MOD_ID, "textures/entity/cat/cat_collar_baby.png");

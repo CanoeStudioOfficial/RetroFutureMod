@@ -23,6 +23,7 @@ import net.minecraftforge.fml.client.registry.RenderingRegistry;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.common.gameevent.TickEvent;
 
+/** The mounts stream's renderers; called from the mod's pre-init on a client only. */
 public final class MountsClient {
 
     private MountsClient() {
@@ -39,6 +40,7 @@ public final class MountsClient {
         MinecraftForge.EVENT_BUS.register(new ArmorLayerInstaller());
     }
 
+    /** The parched: 1.21.11's {@code ParchedRenderer}, a skeleton's armor and held items, its own model and texture. */
     static final class RenderParched extends RenderBiped<EntityParched> {
         static final ResourceLocation TEXTURE = Content.id("textures/entity/skeleton/parched.png");
 
@@ -64,6 +66,10 @@ public final class MountsClient {
         }
     }
 
+    /**
+     * Puts the armor layer on 1.12.2's zombie horse renderer once the render manager exists (it is built after
+     * pre-init).
+     */
     public static final class ArmorLayerInstaller {
         private boolean done;
 
@@ -85,6 +91,11 @@ public final class MountsClient {
         }
     }
 
+    /**
+     * The zombie horse's horse armor: 1.12.2 draws a horse's armor as one more texture over the same model (its layered
+     * texture), so this draws the main model again in the armor's texture. The armor reaches the client as the horse's
+     * chest equipment ({@code ZombieHorses.syncArmor}).
+     */
     static final class ZombieHorseArmor implements LayerRenderer<EntityZombieHorse> {
         private final RenderLivingBase<EntityZombieHorse> renderer;
 

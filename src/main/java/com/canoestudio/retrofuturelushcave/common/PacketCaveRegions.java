@@ -14,6 +14,11 @@ import net.minecraftforge.fml.common.network.simpleimpl.IMessage;
 import net.minecraftforge.fml.common.network.simpleimpl.IMessageHandler;
 import net.minecraftforge.fml.common.network.simpleimpl.MessageContext;
 
+/**
+ * Server to client, packet id 0, on login: the cave region key ({@link CaveRegions#key}, a hash of the seed, never
+ * the seed), the server's two region switches and its two thresholds ({@code biomes.weights}), so the client finds
+ * the same regions for its music. A packet from a server without thresholds (1.2.0 and older) means the default ones.
+ */
 public class PacketCaveRegions implements IMessage {
 
     private long key;

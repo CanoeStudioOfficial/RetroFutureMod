@@ -19,6 +19,12 @@ import java.util.Map;
 import java.util.Set;
 import java.util.WeakHashMap;
 
+/**
+ * 1.15: a bell rings when it becomes powered. The bell is Village &amp; Pillage's (Rule 2), which has no
+ * redstone handling; it is rung through its public {@code ringByVillager(World, BlockPos)}, found by name,
+ * on the rising edge only. A block next to a bell changing is what can change its power, so the check
+ * runs on Forge's neighbor-notify event.
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureBuzzyBees.MOD_ID)
 public final class BellRedstone {
 
@@ -53,6 +59,10 @@ public final class BellRedstone {
         }
     }
 
+    /**
+     * The block at a position next to a change: read from the changed block's chunk when it is in it (no second
+     * chunk lookup; the same state {@code World.getBlockState} gives after its height check).
+     */
     private static net.minecraft.block.state.IBlockState near(World world, net.minecraft.world.chunk.Chunk chunk,
             BlockPos pos) {
         if (pos.getX() >> 4 == chunk.x && pos.getZ() >> 4 == chunk.z && !world.isOutsideBuildHeight(pos)) {
@@ -71,6 +81,10 @@ public final class BellRedstone {
         return world.getBlockState(pos);
     }
 
+    /**
+     * The bell block, found once the registries are done (every block change asks; comparing registry names each
+     * time cost), or null when no mod registers it.
+     */
     private static Block bell() {
         if (!bellLooked) {
             Block b = net.minecraftforge.fml.common.registry.ForgeRegistries.BLOCKS.getValue(BELL);
@@ -83,10 +97,12 @@ public final class BellRedstone {
     private static Block bell;
     private static boolean bellLooked;
 
+    /** @return how many bells this has rung since start (the self-test reads it) */
     public static int rings() {
         return rings;
     }
 
+    /** Rings the bell if it has just become powered; remembers power so it rings once per rising edge. */
     public static boolean check(World world, BlockPos pos) {
         boolean powered = world.isBlockPowered(pos);
         Set<BlockPos> set = POWERED.get(world);

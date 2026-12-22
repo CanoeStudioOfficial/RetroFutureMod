@@ -15,6 +15,15 @@ import net.minecraftforge.fml.common.IWorldGenerator;
 
 import java.util.Random;
 
+/**
+ * Copper ore veins, 1.17's numbers within 1.12's height: {@code veinsPerChunk} veins (6) of up to
+ * {@code veinSize} (10; about 7 blocks a vein on average, a little under 1.12's own size-10 veins), evenly between {@code minY} and {@code maxY} (0-96), in the overworld's
+ * stone (granite, diorite and andesite included, as 1.17); any that lands in deepslate is deepslate copper
+ * ore. Placed inside the population window like vanilla's ores, so it never loads another chunk.
+ *
+ * <p>A vein is a line of overlapping blobs: a random direction and length from the vein size, with a
+ * blob radius that swells toward the middle.
+ */
 public final class CopperOreGenerator implements IWorldGenerator {
 
     @Override
@@ -34,6 +43,7 @@ public final class CopperOreGenerator implements IWorldGenerator {
         }
     }
 
+    /** Places one vein centered near {@code at}; @return how many blocks it set */
     public static int vein(World world, Random random, BlockPos at, int size) {
         Block ore = Owners.ourBlock("copper_ore");
         Block deepOre = Owners.ourBlock("deepslate_copper_ore");

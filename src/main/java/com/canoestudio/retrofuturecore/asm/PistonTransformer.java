@@ -9,6 +9,18 @@ import org.objectweb.asm.tree.MethodNode;
 
 import java.util.List;
 
+/**
+ * Patches P84 and P85 (docs/PATCHES.md), {@code BlockPistonBase}. Each changes the owner of one call, an instance
+ * call becoming a static call of {@code mechanics/PistonRules} with the same arguments, the receiver first:
+ * <ul>
+ *   <li>P84 {@code canPush}: {@code block.hasTileEntity(state)} (Forge's; vanilla's {@code block.hasTileEntity()})
+ *       is followed by {@code PistonRules.tileEntityStopsPiston}, which gets its result, so a registered block with a tile
+ *       entity can move (the call itself stays for other mods' mixins on it: Quark's "Pistons move tile entities");</li>
+ *   <li>P85 {@code doMove}: the drop of each block the piston destroys ({@code dropBlockAsItemWithChance}, Forge's;
+ *       vanilla's {@code dropBlockAsItem}) becomes {@code PistonRules.destroyedByPiston}, which drops it and adds
+ *       1.21.5's breaking effects.</li>
+ * </ul>
+ */
 public final class PistonTransformer implements IClassTransformer {
 
     private static final String TARGET = "net.minecraft.block.BlockPistonBase";

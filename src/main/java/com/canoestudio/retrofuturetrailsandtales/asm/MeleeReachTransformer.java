@@ -11,6 +11,13 @@ import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
 import org.objectweb.asm.tree.VarInsnNode;
 
+/**
+ * P8, 1.20.2's mob melee reach: the first line of every {@code checkAndPerformAttack(EntityLivingBase, double)} in
+ * {@code EntityAIAttackMelee} and in each class that extends it or {@code EntityAIZombieAttack} (vanilla's polar bear,
+ * spider, rabbit and other mods' melee AIs) becomes
+ * {@code distSq = MeleeReach.distance(this.attacker, target, distSq, this.getAttackReachSqr(target))}.
+ * Parameters only, on the first line; no jump, no new local.
+ */
 public final class MeleeReachTransformer implements IClassTransformer {
 
     static final String PATCH = "P8";

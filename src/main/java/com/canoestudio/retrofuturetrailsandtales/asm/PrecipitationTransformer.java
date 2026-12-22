@@ -11,6 +11,12 @@ import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
 import org.objectweb.asm.tree.VarInsnNode;
 
+/**
+ * P19, 1.20.2's {@code randomTickSpeed} for snow and ice. In {@code WorldServer.updateBlocks}, the
+ * {@code this.rand.nextInt(16)} right after {@code this.provider.canDoRainSnowIce(chunk)} becomes
+ * {@code NewGameRules.precipitationRoll(this.rand, 16, this)} ({@code ALOAD 0} pushed before the call: no jump, no
+ * local).
+ */
 public final class PrecipitationTransformer implements IClassTransformer {
 
     static final String PATCH = "P19";

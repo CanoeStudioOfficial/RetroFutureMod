@@ -49,6 +49,17 @@ import java.util.Set;
 
 import javax.annotation.Nullable;
 
+/**
+ * The sulfur cube (26.2; 26.3's {@code SulfurCube} and {@code AbstractCubeMob}).
+ *
+ * <p>An ageable cube mob: adults are size 2 (8 health, 0.98 blocks), babies size 1 (4 health). It hops like a slime,
+ * follows a player holding something it can swallow (a baby: a slimeball), and hops to dropped blocks it can swallow.
+ * A swallowed block (26.3's body slot; here a synced stack) stops its AI until it is sheared off, gives it its
+ * archetype's physics, knockback and sounds, and makes it immune to the damage of
+ * {@code #sulfur_cube_with_block_immune_to} (falls, players, mobs, projectiles, explosions...). A cube that holds TNT
+ * is primed by fire, flint and steel, fire charges, redstone and explosions. Adults split into two babies on death;
+ * babies grow up on slimeballs. Adults go into a bucket.
+ */
 public class EntitySulfurCube extends EntityAgeable {
 
     private static final DataParameter<Integer> SIZE = EntityDataManager.createKey(EntitySulfurCube.class, DataSerializers.VARINT);
@@ -56,13 +67,18 @@ public class EntitySulfurCube extends EntityAgeable {
     private static final DataParameter<Boolean> FROM_BUCKET = EntityDataManager.createKey(EntitySulfurCube.class, DataSerializers.BOOLEAN);
     private static final DataParameter<ItemStack> BODY = EntityDataManager.createKey(EntitySulfurCube.class, DataSerializers.ITEM_STACK);
 
+    /** 26.3's {@code EntityType} size, scaled by the cube's size. */
     public static final float BASE_SIZE = 0.49F;
     public static final int PICKUP_TIMER = 100;
     private static final float GRAVITY = 0.08F;
 
+    /**
+     * {@code #sulfur_cube_with_block_immune_to} as 1.12.2 and the family name their damage types (plus every explosion).
+     */
     private static final Set<String> IMMUNE = new HashSet<String>(Arrays.asList("arrow", "cactus", "fall", "anvil",
             "fallingBlock", "fallingStalactite", "stalagmite", "freeze", "maceSmash", "hotFloor", "mob", "player",
             "thrown", "spear", "spit", "sting", "sulfurCubeHot", "sweetBerryBush", "trident", "windCharge", "dryout"));
+    /** {@code #no_knockback} among those. */
     private static final Set<String> NO_KNOCKBACK = new HashSet<String>(Arrays.asList("cactus", "fall", "hotFloor",
             "sulfurCubeHot", "sweetBerryBush", "freeze", "stalagmite", "spear", "dryout"));
 
@@ -74,8 +90,10 @@ public class EntitySulfurCube extends EntityAgeable {
     private int pickupTimer;
     private int pushSoundCooldown;
     private int fuse = -1;
+    /** The archetype of the held block, null while it holds nothing. */
     @Nullable
     private Archetype archetype;
+    /** A damage amount handed from {@link #attackEntityFrom} to {@link #knockBack}, -1 outside it. */
     private float hurtAmount = -1;
 
     public EntitySulfurCube(World world) {
@@ -120,6 +138,7 @@ public class EntitySulfurCube extends EntityAgeable {
         return this.getCubeSize() <= 1;
     }
 
+    /** 26.3's {@code setSize}: 4 health per size, speed 0.2 + 0.1 per size; size 1 makes an adult a baby. */
     public void setCubeSize(int size, boolean resetHealth) {
         int s = MathHelper.clamp(size, 1, 127);
         this.dataManager.set(SIZE, s);
@@ -144,6 +163,7 @@ public class EntitySulfurCube extends EntityAgeable {
         this.setPosition(x, y, z);
     }
 
+    /** Babies are smaller through their size, not 1.12.2's half scale. */
     @Override
     public void setScaleForAge(boolean child) {
         this.setScale(1.0F);
@@ -221,6 +241,7 @@ public class EntitySulfurCube extends EntityAgeable {
         return this.archetype;
     }
 
+    /** Sets the held block and everything its archetype changes (26.3's {@code collectEquipmentChanges}). */
     public void setBodyItem(ItemStack stack) {
         ItemStack held = stack.isEmpty() ? ItemStack.EMPTY : stack.copy();
         if (!held.isEmpty()) {
@@ -257,6 +278,7 @@ public class EntitySulfurCube extends EntityAgeable {
         this.dataManager.set(FROM_BUCKET, b);
     }
 
+    /** 26.3's {@code primeTime}: a 6 s fuse, or TNT's short random fuse when an explosion set it off. */
     public boolean primeTime(boolean imminent) {
         if (this.archetype == null || !this.archetype.explodes() || !this.isEntityAlive() || this.world.isRemote
                 || this.isPrimed()) {
@@ -271,6 +293,10 @@ public class EntitySulfurCube extends EntityAgeable {
         return true;
     }
 
+    /**
+     * 26.4's {@code equipItem}: swallows one of the stack, spitting out a different block it held. Babies swallow
+     * nothing, and nor does a primed cube (26.4 Pre-Release 1: a dispenser could swap the TNT out of a lit one).
+     */
     public boolean equipItem(ItemStack stack) {
         if (this.isChild() || this.isPrimed() || !ArchetypeItems.swallowable(stack)) {
             return false;
@@ -291,10 +317,12 @@ public class EntitySulfurCube extends EntityAgeable {
         return true;
     }
 
+    /** A game event for Wild Update's sculk, through Backport Core (nothing without a listener). */
     void vibration(GameEvent event, Entity source) {
         GameEvents.emit(this.world, event, new Vec3d(this.posX, this.posY, this.posZ), GameEventContext.of(source));
     }
 
+    /** 26.3's passenger attachment: the top of the cube less a sixty-fourth per size. */
     private float passengerOffset() {
         return this.height - 0.015625F * this.getCubeSize();
     }
@@ -342,8 +370,14 @@ public class EntitySulfurCube extends EntityAgeable {
         }
     }
 
+    /** The block the cold archetype last froze from ({@code onChangedBlock} runs on each change of block). */
     private BlockPos lastFreezePos;
 
+    /**
+     * 26.4's cold archetype's {@code replace_disk}: on the ground and riding nothing, with {@code mobGriefing}, every
+     * water source in the layer under the cube within 3 of it ({@code distToCenterSqr < 9}) with air above and no entity
+     * in the way becomes frosted ice (age 0, melting as Frost Walker's), sending {@code block_place}.
+     */
     public void freezeWater() {
         if (!this.onGround || isRiding() || !this.world.getGameRules().getBoolean("mobGriefing")) {
             return;
@@ -386,6 +420,7 @@ public class EntitySulfurCube extends EntityAgeable {
         }
     }
 
+    /** 26.3: a TNT cube on or beside a powered position primes. */
     private void primeWhenPowered() {
         if (this.world.isRemote || !this.canExplode()) {
             return;
@@ -437,12 +472,14 @@ public class EntitySulfurCube extends EntityAgeable {
         return !this.hasBodyItem() && !this.fromBucket() && super.canDespawn();
     }
 
+    /** 26.3's spawn rule is always true: no light or block check beyond 1.12.2's own. */
     @Override
     public boolean getCanSpawnHere() {
         IBlockState below = this.world.getBlockState(new BlockPos(this).down());
         return below.canEntitySpawn(this);
     }
 
+    /** Counted as a monster for spawning (26.3's {@code MobCategory.MONSTER}), without being an {@code IMob}. */
     @Override
     public boolean isCreatureType(EnumCreatureType type, boolean forSpawnCount) {
         return type == EnumCreatureType.MONSTER;
@@ -517,6 +554,7 @@ public class EntitySulfurCube extends EntityAgeable {
         this.limbSwingAmount += (0.0F - this.limbSwingAmount) * 0.4F;
     }
 
+    /** @return how far above the cube's feet the liquid it is in reaches */
     private double fluidHeight() {
         AxisAlignedBB box = this.getEntityBoundingBox();
         double top = box.minY;
@@ -537,6 +575,11 @@ public class EntitySulfurCube extends EntityAgeable {
         return top - box.minY;
     }
 
+    /**
+     * 26.3's {@code restituteMovementAfterCollisions}: a cube that holds a block bounces off what it hits by its
+     * bounciness (and off slime blocks and beds by theirs); honey blocks and sneaking stop the bounce. Each bounce
+     * emits the {@code bounce} game event.
+     */
     @Override
     public void move(MoverType type, double x, double y, double z) {
         if (this.archetype == null || this.noClip || this.world.isRemote) {
@@ -603,6 +646,7 @@ public class EntitySulfurCube extends EntityAgeable {
         return block instanceof BlockBed ? 0.66D : 0.0D;
     }
 
+    /** 26.2's {@code #cannot_be_pushed_onto_boats}: a boat bumping into a cube no longer takes it aboard. */
     @Override
     public boolean startRiding(Entity entity, boolean force) {
         if (!force && entity instanceof net.minecraft.entity.item.EntityBoat) {
@@ -656,6 +700,7 @@ public class EntitySulfurCube extends EntityAgeable {
         }
     }
 
+    /** The hot archetype: 1 damage of {@code sulfurCubeHot} ({@link HotCubeDamage}: 26.2's damage type's tags). */
     private void applyContactDamage(Entity entity) {
         if (this.world.isRemote || this.archetype == null || !this.archetype.hot()) {
             return;
@@ -695,6 +740,7 @@ public class EntitySulfurCube extends EntityAgeable {
         }
     }
 
+    /** 26.3's {@code dealDefaultKnockback}: away from the attacker, or along a projectile's flight. */
     private void defaultKnockback(DamageSource source, float amount) {
         Entity direct = source.getImmediateSource();
         Entity attacker = source.getTrueSource();
@@ -717,6 +763,10 @@ public class EntitySulfurCube extends EntityAgeable {
         }
     }
 
+    /**
+     * 26.3's sulfur cube knockback while it holds a block: the archetype's horizontal and vertical power, turned by
+     * where the attacker aims and stands, scaled by the square root of the damage, and the archetype's hit sound.
+     */
     @Override
     public void knockBack(Entity attacker, float strength, double xRatio, double zRatio) {
         Archetype a = this.archetype;
@@ -786,6 +836,7 @@ public class EntitySulfurCube extends EntityAgeable {
         return toMin + (toMax - toMin) * t;
     }
 
+    /** Explosions push a cube that holds a block by the archetype's explosion knockback resistance. */
     public double explosionKnockbackResistance() {
         return this.archetype == null ? 0.0D : this.archetype.explosionKnockbackResistance;
     }
@@ -850,6 +901,10 @@ public class EntitySulfurCube extends EntityAgeable {
             if (!this.world.isRemote) {
                 this.playSound(SulfurCubes.bucketFill, 1.0F, 1.0F);
                 ItemStack bucket = ItemSulfurCubeBucket.of(this);
+                if (player instanceof EntityPlayerMP) {
+                    // Today's Bucketable.bucketMobPickup.
+                    com.canoestudio.retrofuturecore.advancement.ModernTriggers.filledBucket((EntityPlayerMP) player, bucket.copy());
+                }
                 if (player.capabilities.isCreativeMode) {
                     if (!player.inventory.addItemStackToInventory(bucket)) {
                         player.dropItem(bucket, false);
@@ -917,6 +972,7 @@ public class EntitySulfurCube extends EntityAgeable {
         return null;
     }
 
+    /** 26.3's {@code AbstractCubeMob.remove}: an adult that dies splits into two babies, unless it was primed. */
     @Override
     public void setDead() {
         int size = this.getCubeSize();
@@ -1025,6 +1081,7 @@ public class EntitySulfurCube extends EntityAgeable {
         return !this.hasBodyItem();
     }
 
+    /** 26.3's {@code CubeMobMoveControl}: hops toward a direction, more often when it wants something. */
     static final class CubeMoveHelper extends EntityMoveHelper {
         private final EntitySulfurCube cube;
         private float yRot;
@@ -1106,6 +1163,7 @@ public class EntitySulfurCube extends EntityAgeable {
         }
     }
 
+    /** 26.3's {@code TemptGoal.ForNonPathfinders}: 8 blocks, stops 1 block away, 5 s calm-down after. */
     private static final class TemptGoal extends EntityAIBase {
         private final EntitySulfurCube cube;
         private EntityPlayer player;
@@ -1162,6 +1220,7 @@ public class EntitySulfurCube extends EntityAgeable {
         }
     }
 
+    /** 26.3's {@code SulfurCubeSearchForItemsGoal}: an adult hops to a swallowable item within 8 blocks. */
     private static final class SearchForItemsGoal extends EntityAIBase {
         private final EntitySulfurCube cube;
         private EntityItem target;

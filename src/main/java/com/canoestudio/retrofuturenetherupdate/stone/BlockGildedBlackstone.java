@@ -15,8 +15,16 @@ import net.minecraft.world.World;
 
 import java.util.Random;
 
+/**
+ * Gilded blackstone: blackstone with gold in it.
+ *
+ * <p>Drops (current Java's loot table): Silk Touch keeps the block; otherwise 2-5 gold nuggets with a
+ * chance of 10%, 14.3%, 25% and 100% at Fortune 0 to III, and the block itself the rest of the time.
+ * Silk Touch is vanilla's own path ({@code canSilkHarvest} is true for a plain full block).
+ */
 public final class BlockGildedBlackstone extends Shapes.Plain {
 
+    /** Fortune 0, I, II, III. */
     static final float[] NUGGET_CHANCE = {0.1F, 0.14285715F, 0.25F, 1.0F};
 
     BlockGildedBlackstone(SoundType sound) {

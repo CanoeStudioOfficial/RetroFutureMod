@@ -11,6 +11,11 @@ import stanhebben.zenscript.annotations.ZenMethod;
 
 import java.util.function.Predicate;
 
+/**
+ * {@code mods.retrofuture.CopperWax}: what waxes Caves &amp; Cliffs Backport's copper by hand or from a dispenser,
+ * besides the config's {@code copper.waxItems} and items with the ore name honeycomb. Changes apply as the script
+ * runs.
+ */
 @ZenRegister
 @ZenClass("mods.retrofuture.CopperWax")
 public final class CtCopperWax {
@@ -30,6 +35,7 @@ public final class CtCopperWax {
         Ct.now(SYSTEM, "add " + item.toCommandString(), () -> RecipeTweaks.COPPER_WAX_ITEMS.add(entry));
     }
 
+    /** Stops an item waxing copper, honeycomb included. Crafting recipes that take it are CraftTweaker's own. */
     @ZenMethod
     public static void remove(final IIngredient item) {
         if (item == null) {
@@ -40,6 +46,7 @@ public final class CtCopperWax {
         Ct.now(SYSTEM, "remove " + item.toCommandString(), () -> RecipeTweaks.COPPER_WAX_ITEMS.remove(filter));
     }
 
+    /** Nothing waxes copper; items added after this stay. */
     @ZenMethod
     public static void removeAll() {
         Ct.now(SYSTEM, "remove all", RecipeTweaks.COPPER_WAX_ITEMS::removeAll);

@@ -11,13 +11,33 @@ import java.util.Locale;
 import java.util.Set;
 import java.util.TreeSet;
 
+/**
+ * A Caves &amp; Cliffs world's own terrain settings, kept in its generator options string (level.dat's
+ * {@code generatorOptions}: the Customize screen writes it on Create World, a server takes it from server.properties'
+ * {@code generator-settings}). Empty, or a world made before these settings, means Normal with the config's modded
+ * biome settings.
+ *
+ * <p>The string is either a preset name alone ({@code normal}, {@code large_biomes}, {@code amplified}) or JSON:
+ * <pre>
+ * {"preset":"large_biomes","moddedShare":75,"regionSize":4,"excludedMods":["traverse"]}
+ * </pre>
+ * Every key is optional. {@code preset} is the vanilla noise settings (seeds match vanilla's world of that type);
+ * {@code moddedShare} the percent of the world in other mods' biome regions (0 to 100; absent: the config's region
+ * weights); {@code regionSize} TerraBlender's region size, 2 to 6 (absent: the config's); {@code excludedMods} mods
+ * whose biomes stay out of this world, on top of the config's list. Unknown keys are ignored, so a newer version's
+ * string still loads.
+ */
 public final class WorldOptions {
 
     public static final WorldOptions DEFAULT = new WorldOptions(Presets.NORMAL, -1, -1, new TreeSet<String>());
 
+    /** {@link Presets}. */
     public final int preset;
+    /** Percent of the world in modded regions, or -1 for the config's weights. */
     public final int moddedShare;
+    /** TerraBlender's region size, or -1 for the config's. */
     public final int regionSize;
+    /** Mod ids whose biomes stay out of this world (lowercase). */
     public final Set<String> excludedMods;
 
     public WorldOptions(int preset, int moddedShare, int regionSize, Set<String> excludedMods) {
@@ -27,6 +47,10 @@ public final class WorldOptions {
         this.excludedMods = java.util.Collections.unmodifiableSet(new TreeSet<String>(excludedMods));
     }
 
+    /**
+     * The options in a generator options string. Never null: a string this version cannot read is reported in
+     * problem (when given) and means Normal.
+     */
     public static WorldOptions parse(@Nullable String options, @Nullable StringBuilder problem) {
         if (options == null || options.trim().isEmpty()) {
             return DEFAULT;
@@ -79,6 +103,7 @@ public final class WorldOptions {
         }
     }
 
+    /** The generator options string: a bare preset name when nothing else is set, "" for all defaults. */
     public String write() {
         if (moddedShare < 0 && regionSize < 0 && excludedMods.isEmpty()) {
             return preset == Presets.NORMAL ? "" : Presets.name(preset);

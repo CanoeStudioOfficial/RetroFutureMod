@@ -33,6 +33,26 @@ import java.util.Objects;
 import java.util.Random;
 import java.util.UUID;
 
+/**
+ * 1.16.5's {@code ZombifiedPiglinEntity} anger rules, for vanilla's {@code EntityPigZombie}, through events.
+ *
+ * <ul>
+ *   <li><b>Joining a world</b>: 1.12.2's two target tasks (angry at the nearest player) give way to 1.16's:
+ *       {@link HurtByTargetGoal} with the alarm, and the nearest player it is angry at (1 in 10 ticks, needs
+ *       sight). Lava costs 8 to path through. Never from inside a goal: the list being changed is this new
+ *       entity's, which nothing is iterating.</li>
+ *   <li><b>Each tick</b> ({@code customServerAiStep}): the first angry grunt; taking a new target starts 20-39
+ *       s of anger at it; the timer runs only while the target is not a player, so a pigman forgets 20-39 s
+ *       after losing sight of you; anger at a mob ends when that mob is gone; while it has a target it raises
+ *       the alarm every 4-6 s when it can see the target. While angry, its death counts as a player kill.</li>
+ *   <li><b>Taking a target</b> ({@code setTarget}): the first grunt comes 0-1 s later.</li>
+ *   <li><b>A player dying</b> calms every pigman angry at them within 32 (10 up and down):
+ *       {@code forgiveDeadPlayers}, on by default in 1.16.</li>
+ *   <li><b>Spawning</b>: never on a nether wart block.</li>
+ * </ul>
+ * Speed while angry, the sounds and the sleeping check are vanilla's own code reading {@link Anger} through
+ * patch P1.
+ */
 public final class ZombifiedPiglins {
 
     private static final Field ANGER_LEVEL = ReflectionHelper.findField(EntityPigZombie.class, "angerLevel", "field_70837_d");
@@ -62,6 +82,7 @@ public final class ZombifiedPiglins {
         migrate(pigman, anger);
     }
 
+    /** Swaps vanilla's target tasks for 1.16's. Tasks other mods added stay. */
     static void install(final EntityPigZombie pigman, final Anger anger) {
         List<EntityAIBase> vanilla = new ArrayList<EntityAIBase>();
         for (EntityAITasks.EntityAITaskEntry entry : pigman.targetTasks.taskEntries) {
@@ -84,6 +105,7 @@ public final class ZombifiedPiglins {
         pigman.setPathPriority(PathNodeType.LAVA, 8.0F);
     }
 
+    /** A pigman saved angry by 1.12.2 (or before this mod) stays angry at the same player, on 1.16's timer. */
     private static void migrate(EntityPigZombie pigman, Anger anger) {
         try {
             int level = ANGER_LEVEL.getInt(pigman);
@@ -125,6 +147,7 @@ public final class ZombifiedPiglins {
         tick(pigman, anger);
     }
 
+    /** 1.16.5's {@code ZombifiedPiglinEntity.customServerAiStep}, the parts outside vanilla's own speed boost. */
     static void tick(EntityPigZombie pigman, Anger anger) {
         if (anger.isAngry() && anger.firstSoundIn > 0 && --anger.firstSoundIn == 0) {
             playAngerSound(pigman);
@@ -138,6 +161,7 @@ public final class ZombifiedPiglins {
         }
     }
 
+    /** 1.16.5's {@code IAngerable.updatePersistentAnger(world, true)}. */
     static void updatePersistentAnger(EntityPigZombie pigman, Anger anger) {
         EntityLivingBase target = pigman.getAttackTarget();
         UUID id = anger.target;
@@ -157,10 +181,12 @@ public final class ZombifiedPiglins {
         }
     }
 
+    /** {@code PERSISTENT_ANGER_TIME}: 20 to 39 seconds. */
     static void startAngerTimer(EntityPigZombie pigman, Anger anger) {
         anger.remaining = range(pigman.getRNG(), 400, 780);
     }
 
+    /** {@link #stopBeingAngry} from the tick, as {@code NeutralMobs.calmDown}: a hit since the last one is kept. */
     private static void calmDown(EntityPigZombie pigman, Anger anger) {
         EntityLivingBase hit = NeutralMobs.freshHit(pigman);
         stopBeingAngry(pigman, anger);
@@ -176,6 +202,7 @@ public final class ZombifiedPiglins {
         anger.remaining = 0;
     }
 
+    /** Every 4-6 s ({@code ALERT_INTERVAL}), if it can see its target, the alarm. */
     private static void maybeAlertOthers(EntityPigZombie pigman, Anger anger) {
         if (anger.alertIn > 0) {
             --anger.alertIn;
@@ -187,6 +214,7 @@ public final class ZombifiedPiglins {
         anger.alertIn = range(pigman.getRNG(), 80, 120);
     }
 
+    /** Every pigman within follow range (10 up and down) with no target of its own takes this one's. */
     static void alertOthers(EntityPigZombie pigman) {
         EntityLivingBase target = pigman.getAttackTarget();
         double range = pigman.getEntityAttribute(SharedMonsterAttributes.FOLLOW_RANGE).getAttributeValue();
@@ -205,6 +233,7 @@ public final class ZombifiedPiglins {
         pigman.playSound(MobsContent.ANGRY, 2.0F, pitch * 1.8F);
     }
 
+    /** 1.16.5's {@code ZombifiedPiglinEntity.setTarget}. */
     @SubscribeEvent
     public void setTarget(LivingSetAttackTargetEvent event) {
         if (!(event.getEntityLiving() instanceof EntityPigZombie) || event.getEntityLiving().world.isRemote) {
@@ -226,6 +255,7 @@ public final class ZombifiedPiglins {
         anger.knownTarget = target;
     }
 
+    /** {@code setLastHurtByPlayer} (with a player) or 1.16's {@code lastHurtByPlayerTime = tickCount} (without). */
     private static void setRecentlyHit(EntityPigZombie pigman, EntityPlayer player, boolean withPlayer) {
         try {
             if (withPlayer) {
@@ -237,6 +267,7 @@ public final class ZombifiedPiglins {
         }
     }
 
+    /** 1.16.5's {@code ServerPlayerEntity.tellNeutralMobsThatIDied}, while {@code forgiveDeadPlayers} is on. */
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public void playerDied(LivingDeathEvent event) {
         if (!(event.getEntityLiving() instanceof EntityPlayerMP)) {
@@ -258,6 +289,7 @@ public final class ZombifiedPiglins {
         }
     }
 
+    /** 1.16's {@code checkZombifiedPiglinSpawnRules}: not on a nether wart block. */
     @SubscribeEvent
     public void checkSpawn(LivingSpawnEvent.CheckSpawn event) {
         if (event.getEntityLiving() instanceof EntityPigZombie
@@ -267,6 +299,7 @@ public final class ZombifiedPiglins {
         }
     }
 
+    /** 1.16's {@code RangedInteger.randomValue}: min to max inclusive. */
     private static int range(Random rand, int min, int max) {
         return min + rand.nextInt(max - min + 1);
     }

@@ -22,13 +22,26 @@ import java.io.InputStream;
 import java.util.List;
 import java.util.Set;
 
+/**
+ * 26.2's game music: fingerspit's Ebb, Home, Memories, Nightly and Shores join {@code music.game} (26.3's
+ * {@code sounds.json}: weight 2, volume 0.4, streamed), and so the creative music, which lists the game music by
+ * reference.
+ *
+ * <p>A built-in pack serving one file, {@code minecraft:sounds.json}, as Caves &amp; Cliffs' and Trails &amp; Tales'
+ * game music do: its {@code music.game} adds five sounds and replaces nothing, so 1.12.2's tracks and every other
+ * backport's stay. The file sits outside {@code assets/}. The biomes' lists are their owners' (Trails &amp; Tales'
+ * 1.20 lists, Caves &amp; Cliffs' 1.18 ones), which add these tracks when this mod is installed; the sulfur caves'
+ * list is this mod's own.
+ */
 @SideOnly(Side.CLIENT)
 public final class GameMusicPack implements IResourcePack {
 
     public static final String FILE = "/" + RetroFutureGameDrops.MOD_ID + "_packs/game_music/assets/minecraft/sounds.json";
 
+    /** For the self-test: the pack is in the default packs. */
     public static volatile boolean installed;
 
+    /** Client pre-init: before the sound handler first reads the sound lists. */
     public static void install() {
         GameMusicPack pack = new GameMusicPack();
         if (GameMusicPack.class.getResource(FILE) == null) {
@@ -72,6 +85,7 @@ public final class GameMusicPack implements IResourcePack {
         return ImmutableSet.of("minecraft");
     }
 
+    /** A default pack is never listed or described, so there is no pack.mcmeta to read. */
     @Nullable
     @Override
     public <T extends IMetadataSection> T getPackMetadata(MetadataSerializer serializer, String section) {

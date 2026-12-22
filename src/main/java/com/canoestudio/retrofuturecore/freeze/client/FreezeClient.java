@@ -29,6 +29,12 @@ import org.lwjgl.opengl.GL11;
 
 import java.lang.reflect.Field;
 
+/**
+ * Freeze ticks on the client: the counter from {@code FreezeNetwork}, the frost overlay ({@code Gui.renderCameraOverlays}:
+ * {@code powder_snow_outline} at the percent frozen) and the shaking of a fully frozen mob
+ * ({@code LivingEntityRenderer.setupRotations}: body yaw plus {@code cos(floor(age) x 3.25) x PI x 0.4} degrees), and
+ * 1.17's frozen hearts on a fully frozen player's health bar ({@link FrozenHearts}).
+ */
 public final class FreezeClient {
 
     static final ResourceLocation OUTLINE = new ResourceLocation("retrofuturecore", "textures/misc/powder_snow_outline.png");
@@ -38,6 +44,7 @@ public final class FreezeClient {
     private static final Field LAST_PLAYER_HEALTH = ReflectionHelper.findField(GuiIngame.class, "lastPlayerHealth", "field_175189_D");
 
     private float shaken;
+    /** The health bar's top and blink, taken before Forge's {@code renderHealth} moves them; -1: not this frame. */
     private int heartsTop = -1;
     private boolean heartsHighlight;
 
@@ -63,6 +70,7 @@ public final class FreezeClient {
         });
     }
 
+    /** Drawn with the pumpkin blur, before the hotbar, as vanilla's camera overlays are. */
     @SubscribeEvent
     public void overlay(RenderGameOverlayEvent.Pre event) {
         if (event.getType() != RenderGameOverlayEvent.ElementType.HELMET) {
@@ -75,6 +83,7 @@ public final class FreezeClient {
         draw(event.getResolution(), FreezeTicks.percent(mc.player));
     }
 
+    /** Forge's {@code renderHealth} fires this after binding the icons and before it reads anything. */
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public void healthPre(RenderGameOverlayEvent.Pre event) {
         if (event.getType() != RenderGameOverlayEvent.ElementType.HEALTH) {

@@ -13,13 +13,27 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
+/**
+ * A block's shape made of any number of boxes: today's {@code VoxelShape} on 1.12.2. Coordinates are in block units
+ * (0 to 1 is one block; a shape may reach past that, as today's lectern does). Immutable and safe to share between
+ * threads; build shapes once (in a static field or a {@link StateShapes}) and reuse them.
+ *
+ * <p>Held as a grid: the distinct x, y and z coordinates of its boxes and which cells between them are filled. The
+ * grid is always minimal (no coordinate a shape could do without), so two shapes covering the same space are
+ * {@link #equals equal} however they were built. {@link #toBoxes()} gives the fewest boxes the greedy merge finds,
+ * which is what collision and ray tracing use.
+ *
+ * <p>Make shapes with {@link Shapes}; this class has the queries and the transforms.
+ */
 public final class Shape {
 
+    /** Coordinates closer than this are the same (today's {@code Shapes.EPSILON}). */
     static final double EPSILON = 1.0E-7;
 
     final double[] xs;
     final double[] ys;
     final double[] zs;
+    /** Cells, index {@code (x * ny + y) * nz + z}. */
     final boolean[] cells;
     final int nx;
     final int ny;
@@ -42,6 +56,7 @@ public final class Shape {
                 : new AxisAlignedBB(xs[0], ys[0], zs[0], xs[this.nx], ys[this.ny], zs[this.nz]);
     }
 
+    /** A grid made minimal: empty outer slabs dropped, equal neighboring slabs merged. */
     static Shape of(double[] xs, double[] ys, double[] zs, boolean[] cells) {
         Grid g = new Grid(xs, ys, zs, cells);
         for (int axis = 0; axis < 3; axis++) {
@@ -55,15 +70,21 @@ public final class Shape {
 
     // ---- queries
 
+    /** True when the shape has no volume (today's {@code isEmpty}). */
     public boolean isEmpty() {
         return this.nx == 0;
     }
 
+    /**
+     * The smallest box round the whole shape, in block units; {@code null} (1.12.2's {@code Block.NULL_AABB}) when the
+     * shape is empty.
+     */
     @Nullable
     public AxisAlignedBB bounds() {
         return this.bounds;
     }
 
+    /** The shape as boxes, in block units: the fewest the greedy merge finds (today's {@code toAabbs}). Unmodifiable. */
     public List<AxisAlignedBB> toBoxes() {
         List<AxisAlignedBB> b = this.boxes;
         if (b == null) {
@@ -73,6 +94,7 @@ public final class Shape {
         return b;
     }
 
+    /** True when the point (block units) is inside the shape; a point on its surface counts as outside on its max sides. */
     public boolean contains(double x, double y, double z) {
         int i = find(this.xs, x);
         int j = find(this.ys, y);
@@ -80,6 +102,7 @@ public final class Shape {
         return i >= 0 && j >= 0 && k >= 0 && filled(i, j, k);
     }
 
+    /** True when the shape covers the whole of the given face of the block (a full, sturdy face). */
     public boolean isFaceFull(EnumFacing face) {
         if (isEmpty()) {
             return false;
@@ -112,10 +135,16 @@ public final class Shape {
         return true;
     }
 
+    /** 1.12.2's face shape for this shape: {@code SOLID} when the face is full, else {@code UNDEFINED}. */
     public BlockFaceShape faceShape(EnumFacing face) {
         return isFaceFull(face) ? BlockFaceShape.SOLID : BlockFaceShape.UNDEFINED;
     }
 
+    /**
+     * Traces from {@code start} to {@code end} (world coordinates) through this shape placed at {@code pos}: the
+     * nearest hit to {@code start}, or {@code null}. Its {@code subHit} is the index of the box hit in
+     * {@link #toBoxes()}. As 1.12.2's own block traces, a start already inside a box does not hit that box.
+     */
     @Nullable
     public RayTraceResult clip(Vec3d start, Vec3d end, BlockPos pos) {
         if (isEmpty()) {
@@ -146,6 +175,7 @@ public final class Shape {
         return result;
     }
 
+    /** Adds this shape's boxes, placed at {@code pos}, that meet {@code area} to {@code out} (1.12.2's collision list). */
     public void addBoxes(BlockPos pos, AxisAlignedBB area, List<AxisAlignedBB> out) {
         for (AxisAlignedBB box : toBoxes()) {
             AxisAlignedBB placed = box.offset(pos);
@@ -155,10 +185,15 @@ public final class Shape {
         }
     }
 
+    /** Receives one outline edge, in block units. */
     public interface EdgeConsumer {
         void accept(double x1, double y1, double z1, double x2, double y2, double z2);
     }
 
+    /**
+     * Every edge of the shape's outline, as today's {@code forAllEdges}: where faces meet at an angle, never the lines
+     * between two boxes that lie flat against each other. Collinear pieces come joined.
+     */
     public void forAllEdges(EdgeConsumer out) {
         if (isEmpty()) {
             return;
@@ -210,6 +245,7 @@ public final class Shape {
         }
     }
 
+    /** The four cells round a grid line, as (a b / c d): an edge unless all match or two side by side are filled. */
     private static boolean isEdge(boolean a, boolean b, boolean c, boolean d) {
         int count = (a ? 1 : 0) + (b ? 1 : 0) + (c ? 1 : 0) + (d ? 1 : 0);
         if (count == 1 || count == 3) {
@@ -221,6 +257,7 @@ public final class Shape {
 
     // ---- transforms (each returns a new shape)
 
+    /** Moved by the given amounts (today's {@code move}). */
     public Shape move(double dx, double dy, double dz) {
         if (isEmpty()) {
             return this;
@@ -228,6 +265,7 @@ public final class Shape {
         return of(shift(this.xs, dx), shift(this.ys, dy), shift(this.zs, dz), this.cells.clone());
     }
 
+    /** Turned about the block's vertical center line: {@code CLOCKWISE_90} turns a north side to the east, as {@code Rotation} turns facings. */
     public Shape rotate(net.minecraft.util.Rotation rotation) {
         switch (rotation) {
             case CLOCKWISE_90:
@@ -241,6 +279,7 @@ public final class Shape {
         }
     }
 
+    /** Mirrored across the block's center, as {@code Mirror} mirrors facings ({@code LEFT_RIGHT} swaps north and south). */
     public Shape mirror(net.minecraft.util.Mirror mirror) {
         switch (mirror) {
             case LEFT_RIGHT:
@@ -252,6 +291,10 @@ public final class Shape {
         }
     }
 
+    /**
+     * Turned so that a shape drawn facing north faces {@code to} (any of the six). Up and down turn about the x axis
+     * through the block's center: the north side goes to the top for {@code UP} and to the bottom for {@code DOWN}.
+     */
     public Shape facing(EnumFacing to) {
         switch (to) {
             case NORTH:
@@ -294,6 +337,7 @@ public final class Shape {
         return axis == 0 ? this.xs : axis == 1 ? this.ys : this.zs;
     }
 
+    /** The cell index along one axis holding {@code v}, or -1 outside. */
     static int find(double[] c, double v) {
         if (c.length < 2 || v < c[0] || v >= c[c.length - 1]) {
             return -1;
@@ -414,6 +458,7 @@ public final class Shape {
         return isEmpty() ? "Shape[empty]" : "Shape" + toBoxes();
     }
 
+    /** A mutable grid while a shape is made minimal. */
     private static final class Grid {
         final double[][] c;
         final boolean[] cells;
@@ -429,6 +474,7 @@ public final class Shape {
             return this.cells[(at[0] * this.n[1] + at[1]) * this.n[2] + at[2]];
         }
 
+        /** Slab {@code s} along {@code axis} as a list of cell values in a fixed order. */
         boolean[] slab(int axis, int s) {
             int a = (axis + 1) % 3;
             int b = (axis + 2) % 3;
@@ -446,6 +492,7 @@ public final class Shape {
             return out;
         }
 
+        /** Drops empty end slabs and merges equal neighbors along {@code axis}; null when nothing is left. */
         @Nullable
         Grid simplify(int axis) {
             int count = this.n[axis];

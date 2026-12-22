@@ -40,6 +40,26 @@ import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 
 import java.util.Random;
 
+/**
+ * 1.17's mineshafts ({@code MineShaftPieces} of 1.18.2), in both world types:
+ * <ul>
+ *   <li><b>Holding up bridges.</b> Where a corridor's floor is planks under its first and last support (a bridge over a
+ *       cave), a log pillar goes down to the first solid ground within 20 blocks (not through lava); with none, a
+ *       fence on the bridge and a chain up to the first ceiling within 50 blocks hold it from above.</li>
+ *   <li><b>Cobwebs</b> by the supports only where two of their six sides touch a full face.</li>
+ *   <li><b>Floors</b> fill whatever does not have a full top (not only air).</li>
+ *   <li><b>Nothing cut.</b> A piece built later does not carve through another piece's planks, logs, fences or chains
+ *       ({@code MineShaftPiece.canBeReplaced}).</li>
+ * </ul>
+ * The layout is 1.12.2's own, made by 1.12.2's code with the same random numbers: when a mineshaft start is made, its
+ * pieces are read back from their saved form as the subclasses here ({@link #modernize}), which then build them.
+ * The subclasses also take 1.12.2's piece names, so mineshafts read from the save build the same way. With the
+ * setting off, the subclasses build exactly as 1.12.2. The chain is Nether Update Backport's when installed (Backport
+ * Core's palette resolves it), else the shaft's own fence.
+ *
+ * <p>The rest of 1.12.2's rules stay: what counts as inside (sky light below 8, where 1.18.2 asks the heightmap),
+ * standing torches, rails.
+ */
 public final class Mineshafts {
 
     private static IBlockState chain;
@@ -48,6 +68,7 @@ public final class Mineshafts {
     private Mineshafts() {
     }
 
+    /** Init: 1.12.2's piece names read as the subclasses here, and the Default world type's generator. */
     public static void init() {
         MinecraftForge.TERRAIN_GEN_BUS.register(Mineshafts.class);
         MapGenStructureIO.registerStructureComponent(Corridor.class, "MSCorridor");
@@ -56,6 +77,7 @@ public final class Mineshafts {
         MapGenStructureIO.registerStructureComponent(Stairs.class, "MSStairs");
     }
 
+    /** The Default world type's mineshafts: 1.12.2's generator, starts given the subclasses. */
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void initMapGen(InitMapGenEvent event) {
         if (event.getType() == InitMapGenEvent.EventType.MINESHAFT && event.getNewGen() != null
@@ -64,6 +86,7 @@ public final class Mineshafts {
         }
     }
 
+    /** 1.12.2's mineshaft generator, whose starts are given the subclasses. */
     public static final class Generator extends MapGenMineshaft {
         @Override
         protected StructureStart getStructureStart(int chunkX, int chunkZ) {
@@ -71,6 +94,10 @@ public final class Mineshafts {
         }
     }
 
+    /**
+     * A new mineshaft start with its pieces read back from their saved form, so they are the subclasses here (the
+     * names are theirs, see {@link #init}). Nothing else changes: the layout was made already.
+     */
     public static StructureStart modernize(World world, StructureStart start) {
         if (world == null || start == null || start.getComponents().isEmpty()) {
             return start;
@@ -80,6 +107,7 @@ public final class Mineshafts {
         return read != null && read.getComponents().size() == start.getComponents().size() ? read : start;
     }
 
+    /** The chain hanging a bridge: Nether Update Backport's when installed. */
     public static IBlockState chain(IBlockState fence) {
         if (!chainResolved) {
             chainResolved = true;
@@ -117,6 +145,7 @@ public final class Mineshafts {
         return type == MapGenMineshaft.Type.MESA ? Blocks.DARK_OAK_FENCE.getDefaultState() : Blocks.OAK_FENCE.getDefaultState();
     }
 
+    /** The shaft's wood ({@code MineshaftFeature.Type.getWoodState}): oak or dark oak logs, upright. */
     static IBlockState log(MapGenMineshaft.Type type) {
         return type == MapGenMineshaft.Type.MESA
                 ? Blocks.LOG2.getDefaultState().withProperty(BlockNewLog.VARIANT, BlockPlanks.EnumType.DARK_OAK)
@@ -135,12 +164,14 @@ public final class Mineshafts {
                 : state.getValue(BlockOldLog.VARIANT) == log.getValue(BlockOldLog.VARIANT);
     }
 
+    /** {@code MineShaftPiece.canBeReplaced}: not the shaft's planks, wood, fence or a chain. */
     static boolean canBeReplaced(IBlockState state, MapGenMineshaft.Type type) {
         IBlockState fence = fence(type);
         return state != planks(type) && !isLog(state, type) && state.getBlock() != fence.getBlock()
                 && state.getBlock() != chain(fence).getBlock();
     }
 
+    /** {@code StructurePiece.isReplaceableByStructures}: air, liquids, glow lichen (and seagrass, which 1.12.2 lacks). */
     static boolean replaceableByStructures(IBlockState state) {
         Material m = state.getMaterial();
         return m == Material.AIR || m.isLiquid() || state.getBlock() instanceof BlockGlowLichen;
@@ -150,6 +181,7 @@ public final class Mineshafts {
         return world.getBlockState(pos).getBlockFaceShape(world, pos, face) == BlockFaceShape.SOLID;
     }
 
+    /** {@code fillPillarDownOrChainUp}: a pillar down to the ground within 20 blocks, else a chain up within 50. */
     static void pillarDownOrChainUp(World world, IBlockState log, IBlockState fence, BlockPos start, StructureBoundingBox box) {
         if (!box.isVecInside(start)) {
             return;
@@ -187,6 +219,7 @@ public final class Mineshafts {
         }
     }
 
+    /** {@code fillColumnBetween}: y from (inclusive) to (exclusive). */
     private static void fill(World world, IBlockState state, int x, int z, int from, int to) {
         for (int y = from; y < to; y++) {
             world.setBlockState(new BlockPos(x, y, z), state, 2);
@@ -196,6 +229,7 @@ public final class Mineshafts {
     // ------------------------------------------------------------------------------------------
     // The pieces
 
+    /** A corridor: 1.12.2's, with 1.17's supports, cobwebs and floor. */
     public static class Corridor extends StructureMineshaftPieces.Corridor {
         private MapGenMineshaft.Type type = MapGenMineshaft.Type.NORMAL;
         private boolean rails;
@@ -298,6 +332,7 @@ public final class Mineshafts {
             return true;
         }
 
+        /** {@code setPlanksBlock}: inside, where the block has no full top. */
         private void setPlanks(World world, StructureBoundingBox box, IBlockState planks, int x, int y, int z) {
             if (this.getSkyBrightness(world, x, y, z, box) < 8) {
                 BlockPos pos = new BlockPos(this.getXWithOffset(x, z), this.getYWithOffset(y), this.getZWithOffset(x, z));
@@ -307,6 +342,7 @@ public final class Mineshafts {
             }
         }
 
+        /** {@code placeDoubleLowerOrUpperSupport}: under both sides of a support that stands on planks. */
         private void placeDoubleLowerOrUpperSupport(World world, StructureBoundingBox box, int x, int y, int z) {
             IBlockState planks = planks(this.type);
             for (int side = x; side <= x + 2; side += 2) {
@@ -318,6 +354,7 @@ public final class Mineshafts {
             }
         }
 
+        /** 1.12.2's support. */
         private void placeSupport(World world, StructureBoundingBox box, int x1, int y1, int z, int y2, int x2, Random rand) {
             if (this.isSupportingBox(world, box, x1, x2, y2, z)) {
                 IBlockState planks = planks(this.type);
@@ -338,6 +375,7 @@ public final class Mineshafts {
             }
         }
 
+        /** {@code maybePlaceCobWeb}: inside, by chance, and touching full faces on at least two sides. */
         private void placeCobWeb(World world, StructureBoundingBox box, Random rand, float chance, int x, int y, int z) {
             if (this.getSkyBrightness(world, x, y, z, box) < 8 && rand.nextFloat() < chance
                     && this.hasSturdyNeighbours(world, box, x, y, z, 2)) {
@@ -345,6 +383,7 @@ public final class Mineshafts {
             }
         }
 
+        /** {@code hasSturdyNeighbours}. */
         private boolean hasSturdyNeighbours(World world, StructureBoundingBox box, int x, int y, int z, int needed) {
             BlockPos pos = new BlockPos(this.getXWithOffset(x, z), this.getYWithOffset(y), this.getZWithOffset(x, z));
             int n = 0;
@@ -358,6 +397,7 @@ public final class Mineshafts {
         }
     }
 
+    /** A crossing: 1.12.2's, with 1.17's floor. */
     public static class Crossing extends StructureMineshaftPieces.Cross {
         private MapGenMineshaft.Type type = MapGenMineshaft.Type.NORMAL;
         private boolean twoFloors;
@@ -426,6 +466,7 @@ public final class Mineshafts {
         }
     }
 
+    /** A room: 1.12.2's, which does not cut other pieces' supports. */
     public static class Room extends StructureMineshaftPieces.Room {
         private MapGenMineshaft.Type type = MapGenMineshaft.Type.NORMAL;
 
@@ -446,6 +487,7 @@ public final class Mineshafts {
         }
     }
 
+    /** Stairs: 1.12.2's, which do not cut other pieces' supports. */
     public static class Stairs extends StructureMineshaftPieces.Stairs {
         private MapGenMineshaft.Type type = MapGenMineshaft.Type.NORMAL;
 

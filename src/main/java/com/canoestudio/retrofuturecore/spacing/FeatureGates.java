@@ -11,6 +11,18 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * Gates single {@code WorldGenerator} features of other mods, for a mod whose one world generator builds many
+ * structures (Ice and Fire's roosts, caves and islands). Patch P130 wraps each target class's
+ * {@code generate(World, Random, BlockPos)}: while a chunk is populated, in a managed dimension of a save with spacing
+ * on, the feature builds only in its set's starts (the chunk of the position it is given), and the outcome is logged.
+ * Elsewhere, and outside population (a myrmex queen founding a hive), it runs as the mod has it.
+ *
+ * <p>Name the classes with {@link #target} before they load: in a mod's constructor. A class already loaded is left as
+ * it is, with one log line at load complete.
+ *
+ * @since 1.8.0
+ */
 public final class FeatureGates {
 
     private static volatile Map<String, SpacedSet> byClass = Collections.emptyMap();
@@ -19,12 +31,14 @@ public final class FeatureGates {
     private FeatureGates() {
     }
 
+    /** Names {@code WorldGenerator} classes to patch. Call in a mod's constructor, before the classes load. */
     public static void target(String... classNames) {
         for (String c : classNames) {
             FeatureGateTargets.add(c);
         }
     }
 
+    /** From {@link StructureSpacing#load}: which set each class belongs to. */
     static void load(List<SpacedSet> sets) {
         Map<String, SpacedSet> map = new HashMap<String, SpacedSet>();
         for (SpacedSet s : sets) {
@@ -39,6 +53,7 @@ public final class FeatureGates {
         byClass = map;
     }
 
+    /** P130, first in a gated {@code generate}: false skips the feature. */
     public static boolean begin(Object feature, World world, BlockPos pos) {
         SpacedSet set = null;
         if (!world.isRemote && populating()) {
@@ -69,6 +84,7 @@ public final class FeatureGates {
         return true;
     }
 
+    /** P130, after the original {@code generate} returns. */
     public static boolean end(boolean result, Object feature) {
         Object[] e = pop(feature);
         if (e != null && e[1] != null) {
@@ -78,6 +94,7 @@ public final class FeatureGates {
         return result;
     }
 
+    /** P130, when the original throws: the watch is closed and the throwable goes on. */
     public static Throwable fail(Throwable t, Object feature) {
         Object[] e = pop(feature);
         if (e != null && e[1] != null) {
@@ -90,6 +107,7 @@ public final class FeatureGates {
     private static java.lang.reflect.Field populating;
     private static boolean populatingMissing;
 
+    /** Forge's {@code Chunk.populating}, set while a chunk is populated; true when it cannot be read. */
     private static boolean populating() {
         if (populatingMissing) {
             return true;

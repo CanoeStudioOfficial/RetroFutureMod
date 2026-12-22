@@ -22,6 +22,17 @@ import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 
 import javax.annotation.Nullable;
 
+/**
+ * 1.14's zombie siege ({@code VillageSiege}, unchanged through today's game), in place of 1.12.2's in the overworld.
+ *
+ * <p>1.12.2's siege needs a door village of at least 10 doors and 20 villagers, and spawns inside its radius. 1.14's
+ * comes for any player standing in a village ({@code isVillage}: within a section of a claimed bed, workstation or
+ * bell; here {@link RaidVillages#isVillage}, which also counts 1.12.2's door villages), outside mushroom fields: at
+ * midnight one night in ten, it picks a spot 32 blocks from the player and spawns 20 zombies there, one every 3
+ * ticks, each on the surface within 8 blocks of the spot, in the village, where a zombie could spawn.
+ *
+ * <p>Swapped in for {@code WorldServer.villageSiege} when the overworld loads; with the setting off it runs 1.12.2's.
+ */
 public class ModernSiege extends VillageSiege {
 
     private enum State { TONIGHT, DONE }
@@ -83,11 +94,13 @@ public class ModernSiege extends VillageSiege {
         }
     }
 
+    /** For the self-tests: starts tonight's siege as midnight's one-in-ten would. */
     public void forceTonight() {
         this.siegeState = State.TONIGHT;
         this.hasSetupSiege = false;
     }
 
+    /** @return zombies still to come tonight */
     public int zombiesToSpawn() {
         return this.zombiesToSpawn;
     }
@@ -151,6 +164,7 @@ public class ModernSiege extends VillageSiege {
         return null;
     }
 
+    /** {@code Monster.checkMonsterSpawnRules} for a zombie: dark enough, a block to stand on, room. */
     private boolean canZombieSpawn(BlockPos pos) {
         if (!this.world.isBlockLoaded(pos)) {
             return false;
@@ -162,6 +176,7 @@ public class ModernSiege extends VillageSiege {
 
     public static final class Events {
 
+        /** The overworld's siege becomes 1.14's (1.14 runs sieges in the overworld only). */
         @SubscribeEvent
         public void onLoad(WorldEvent.Load event) {
             World world = event.getWorld();
@@ -176,6 +191,7 @@ public class ModernSiege extends VillageSiege {
         }
     }
 
+    /** @return the overworld's siege, if it is this one */
     @Nullable
     public static ModernSiege of(WorldServer world) {
         Object siege = ObfuscationReflectionHelper.getPrivateValue(WorldServer.class, world, "field_175740_d");

@@ -19,6 +19,11 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Random;
 
+/**
+ * The two plants that hang from a solid ceiling: hanging roots (replaceable like tall grass; dropped only
+ * for shears) and the spore blossom (drops itself; green spores drift down from it and hang in the air
+ * around it, drawn by the client).
+ */
 public class BlockCeilingPlant extends BlockLushPlant {
 
     private final AxisAlignedBB box;
@@ -43,6 +48,7 @@ public class BlockCeilingPlant extends BlockLushPlant {
         return this.box;
     }
 
+    /** Hanging roots. */
     public static class Roots extends BlockCeilingPlant implements IShearable, Waterloggable {
 
         public Roots(SoundType sound) {
@@ -74,12 +80,17 @@ public class BlockCeilingPlant extends BlockLushPlant {
         }
     }
 
+    /** Spore blossom. */
     public static class SporeBlossom extends BlockCeilingPlant {
 
         public SporeBlossom(SoundType sound) {
             super(Material.PLANTS, MapColor.FOLIAGE, sound, new AxisAlignedBB(0.125, 0.8125, 0.125, 0.875, 1, 0.875));
         }
 
+        /**
+         * As current Java: one falling spore from under the flower each display tick, and 14 tries at a
+         * drifting spore in open air within 10 blocks sideways and 10 up or down.
+         */
         @Override
         @net.minecraftforge.fml.relauncher.SideOnly(net.minecraftforge.fml.relauncher.Side.CLIENT)
         public void randomDisplayTick(IBlockState state, World world, BlockPos pos, Random rand) {

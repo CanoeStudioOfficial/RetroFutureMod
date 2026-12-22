@@ -30,6 +30,25 @@ import javax.annotation.Nullable;
 import java.util.List;
 import java.util.Random;
 
+/**
+ * Pale moss carpet: 1.21.4's {@code MossyCarpetBlock}.
+ *
+ * <h2>States</h2>
+ * {@code bottom} (a carpet on the ground) and a wall side per horizontal face, {@code none}, {@code low} or
+ * {@code tall}, under 1.21's names, so its multipart blockstate is vanilla's. 1.12.2 stores four bits:
+ * <ul>
+ *   <li>meta 0, a carpet: its sides always grow up any wall beside it ({@code getUpdatedState(..., true)}),
+ *       so they are worked out from the neighbors each time, never stored;</li>
+ *   <li>meta 1-15, a "topper" (no bottom, sitting on a carpet): one bit per face that has a side, since
+ *       vanilla keeps a lost side lost and draws only some at random when it grows.</li>
+ * </ul>
+ * {@code low} or {@code tall} is then picked from the block above, and a topper drops a side the carpet
+ * under it lacks, as vanilla's {@code getUpdatedState}.
+ *
+ * <h2>Growing</h2>
+ * Placed by a player or by worldgen ({@link #placeAt}), a carpet next to a wall may grow a topper above it,
+ * each side with chance one half; bone meal grows one with every side it can have. A topper drops nothing.
+ */
 public class BlockPaleMossCarpet extends Block implements IGrowable {
 
     public enum Side implements IStringSerializable {
@@ -131,12 +150,14 @@ public class BlockPaleMossCarpet extends Block implements IGrowable {
         return false;
     }
 
+    /** {@code MultifaceBlock.canAttachTo}: the neighbor's facing side is a full face. */
     private static boolean canSupportAtFace(IBlockAccess world, BlockPos pos, EnumFacing face) {
         BlockPos at = pos.offset(face);
         IBlockState s = world.getBlockState(at);
         return s.getBlockFaceShape(world, at, face.getOpposite()) == BlockFaceShape.SOLID;
     }
 
+    /** {@code getUpdatedState}. */
     static IBlockState updated(IBlockState state, IBlockAccess world, BlockPos pos, boolean placing) {
         IBlockState above = null;
         IBlockState below = null;
@@ -168,10 +189,12 @@ public class BlockPaleMossCarpet extends Block implements IGrowable {
         return state;
     }
 
+    /** A topper's stored side (its metadata bit), as the block above sees it. */
     private static boolean storedSide(IBlockState topper, EnumFacing face) {
         return topper.getValue(property(face)) != Side.NONE;
     }
 
+    /** Whether the carpet below shows a side on this face (worked out, since a carpet stores none). */
     private static boolean hasSideBelow(IBlockAccess world, BlockPos pos, IBlockState below, EnumFacing face) {
         if (below.getValue(BOTTOM)) {
             return canSupportAtFace(world, pos, face);
@@ -179,6 +202,7 @@ public class BlockPaleMossCarpet extends Block implements IGrowable {
         return below.getValue(property(face)) != Side.NONE && canSupportAtFace(world, pos, face);
     }
 
+    /** {@code createTopperWithSideChance}: the topper this carpet would grow above itself, or null. */
     @Nullable
     private IBlockState topper(IBlockAccess world, BlockPos pos, Random rand, boolean always) {
         BlockPos up = pos.up();
@@ -200,6 +224,7 @@ public class BlockPaleMossCarpet extends Block implements IGrowable {
         return top;
     }
 
+    /** {@code MossyCarpetBlock.placeAt}: a carpet, and a topper with sides at chance one half. */
     public static void placeAt(World world, BlockPos pos, Random rand, int flags) {
         BlockPaleMossCarpet block = PaleGardenContent.mossCarpet;
         world.setBlockState(pos, block.getDefaultState(), flags);
@@ -229,6 +254,7 @@ public class BlockPaleMossCarpet extends Block implements IGrowable {
         return state.getValue(BOTTOM) ? !world.isAirBlock(pos.down()) : below.getBlock() == this && below.getValue(BOTTOM);
     }
 
+    /** {@code updateShape}: gone when unsupported or left with no face; a lost topper side stays lost. */
     @Override
     @SuppressWarnings("deprecation")
     public void neighborChanged(IBlockState state, World world, BlockPos pos, Block block, BlockPos from) {
@@ -273,6 +299,7 @@ public class BlockPaleMossCarpet extends Block implements IGrowable {
         return any ? new AxisAlignedBB(minX, minY, minZ, maxX, maxY, maxZ) : FULL_BLOCK_AABB;
     }
 
+    /** A side: 1/16 thick on its face, 10/16 high when low, full when tall. */
     private static AxisAlignedBB wall(EnumFacing face, Side side) {
         double h = side == Side.TALL ? 1.0D : 0.625D;
         switch (face) {
@@ -287,6 +314,7 @@ public class BlockPaleMossCarpet extends Block implements IGrowable {
         }
     }
 
+    /** Only the carpet itself collides; its sides are walked through. */
     @Override
     @SuppressWarnings("deprecation")
     public void addCollisionBoxToList(IBlockState state, World world, BlockPos pos, AxisAlignedBB entityBox,

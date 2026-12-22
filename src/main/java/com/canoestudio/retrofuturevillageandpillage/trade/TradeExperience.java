@@ -8,8 +8,20 @@ import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 
 import java.util.List;
 
+/**
+ * The experience a player gets for trading.
+ *
+ * <p>The game gives 3 to 6 experience per trade, and 5 more on the trade that earns the villager a
+ * level. 1.12.2 gives the same 3 to 6 but adds its 5 on a trade's first use after each restock, and
+ * on one trade in five at random, which has nothing to do with levels here.
+ *
+ * <p>The orb is 1.12.2's, so it is left to appear and has its value set again as it joins the world:
+ * 3 to 6, the bonus taken out. The bonus is paid separately, by {@link #levelUpBonus}, at the moment
+ * a trade is found to have earned a level.
+ */
 public final class TradeExperience {
 
+    /** The game's bonus for the trade that levels a villager up. */
     private static final int LEVEL_UP_BONUS = 5;
 
     @SubscribeEvent
@@ -34,6 +46,7 @@ public final class TradeExperience {
         }
     }
 
+    /** Pays the level-up bonus for the trade that just earned one. */
     static void levelUpBonus(EntityVillager villager) {
         villager.world.spawnEntity(new EntityXPOrb(villager.world,
                 villager.posX, villager.posY + 0.5D, villager.posZ, LEVEL_UP_BONUS));

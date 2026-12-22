@@ -23,11 +23,30 @@ import java.io.IOException;
 import java.util.Collections;
 import java.util.List;
 
+/**
+ * The multiplayer warning ({@code SafetyScreen} over {@code WarningScreen}) before the server list, in the newest
+ * installed version's layout ({@link VanillaRevisions.WarningLayout}); the wording is that version's
+ * ({@link Presentation#multiplayerWarning}).
+ *
+ * <ul>
+ *   <li>1.15.2 to 1.20.4: the header in bold at 25, 30, the message wrapped to {@code width - 50} from y 70, 18 pixels
+ *       a line, "Do not show this screen again" and Proceed and Back below it.</li>
+ *   <li>1.20.5 to 1.21.8: one column centered in the screen, 8 apart: the bold title, the message centered in
+ *       {@code width - 100} (12 around it, 4 inside), the check box, then Proceed and Back (150 each, 8 apart).</li>
+ *   <li>1.21.9 (26.3's): the same column, the message in a {@code FittingMultiLineTextWidget}: framed as the
+ *       {@code widget/text_field} sprite (a one-pixel 0xA0A0A0 border around black), {@code width - 100} wide, as tall
+ *       as the text and 4 inside it, single-spaced, at most {@code height - 100}; taller text scrolls (the mouse wheel,
+ *       9 pixels a notch) with a scroll bar on its right edge.</li>
+ * </ul>
+ * Nothing else is drawn: no box behind the column, and the screen's background is the menu background.
+ */
 @SideOnly(Side.CLIENT)
 public final class MultiplayerWarningScreen extends GuiScreen {
 
     private static final ResourceLocation CHECKBOX = new ResourceLocation("textures/gui/checkbox.png");
+    /** {@code AbstractTextAreaWidget.innerPadding}. */
     static final int INNER = 4;
+    /** {@code WarningScreen}'s padding around the message's cell. */
     static final int CELL = 12;
 
     private final GuiScreen previous;
@@ -35,6 +54,7 @@ public final class MultiplayerWarningScreen extends GuiScreen {
     private List<String> lines = Collections.emptyList();
     private Checkbox stopShowing;
     private VanillaRevisions.WarningLayout layout = VanillaRevisions.WarningLayout.CLASSIC;
+    /** The message's frame (the column layouts). */
     int boxX;
     int boxY;
     int boxWidth;
@@ -47,6 +67,7 @@ public final class MultiplayerWarningScreen extends GuiScreen {
         this.keys = keys.clone();
     }
 
+    /** @return the layout this screen was laid out in (for the client self-test) */
     public VanillaRevisions.WarningLayout layout() {
         return this.layout;
     }
@@ -90,6 +111,7 @@ public final class MultiplayerWarningScreen extends GuiScreen {
         this.buttonList.add(back);
     }
 
+    /** @return how far the message can scroll (0 when it fits) */
     int maxScroll() {
         if (this.layout != VanillaRevisions.WarningLayout.BOXED_1_21_9) {
             return 0;
@@ -147,6 +169,7 @@ public final class MultiplayerWarningScreen extends GuiScreen {
         super.drawScreen(mouseX, mouseY, partialTicks);
     }
 
+    /** {@code AbstractTextAreaWidget.extractWidgetRenderState}: the frame, the text clipped inside it, the scroll bar. */
     private void drawBoxed() {
         int x0 = this.boxX;
         int y0 = this.boxY;
@@ -177,8 +200,10 @@ public final class MultiplayerWarningScreen extends GuiScreen {
         }
     }
 
+    /** 1.16's 20 by 20 {@code Checkbox}, from {@code textures/gui/checkbox.png} when a version ships it. */
     static final class Checkbox extends GuiButton {
         boolean selected;
+        /** 1.20.2: clicked last (1.12.2 screens have no focus; a click focuses a widget on 26.3's). */
         boolean focused;
 
         Checkbox(int id, int x, int y, int width, String text, boolean selected) {

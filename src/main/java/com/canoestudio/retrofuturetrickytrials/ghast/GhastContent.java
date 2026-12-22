@@ -40,10 +40,16 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
+/**
+ * Stream 17: the happy ghast (1.21.6). The dried ghast block, the happy ghast and its ghastling ({@code happy_ghast},
+ * entity id 45; 46-49 unused), the sixteen harnesses with their crafting and dyeing, the sounds, and the advancement
+ * <i>Stay Hydrated!</i>. No packets (85-89 unused): a rider's client steers, as 1.12.2's horses and boats do.
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureTrickyTrials.MOD_ID)
 public final class GhastContent {
 
     public static final int HAPPY_GHAST_ID = 45;
+    /** Spawn egg colors, the two commonest of 1.21.6's egg texture (its white body and gray face). */
     public static final int EGG_PRIMARY = 0xF0F0F0;
     public static final int EGG_SECONDARY = 0x736D6D;
 
@@ -65,13 +71,19 @@ public final class GhastContent {
     public static final SoundEvent DRIED_PLACE_IN_WATER = Content.sound("block.dried_ghast.place_in_water");
     public static final SoundEvent DRIED_TRANSITION = Content.sound("block.dried_ghast.transition");
 
+    /**
+     * 1.21's {@code SoundType.DRIED_GHAST}: its break, step and fall; no place or hit sound (the block plays its own
+     * place sound, dry or in water).
+     */
     static final SoundType DRIED_GHAST_SOUND = new SoundType(1.0F, 1.0F, Content.sound("block.dried_ghast.break"),
             Content.sound("block.dried_ghast.step"), Content.sound("intentionally_empty"), Content.sound("intentionally_empty"),
             Content.sound("block.dried_ghast.fall"));
 
+    /** 1.21.6's <i>Stay Hydrated!</i>: a dried ghast placed into water. */
     public static final ItemTrigger PLACED_IN_WATER = new ItemTrigger(Content.id("dried_ghast_placed_in_water"));
 
     public static BlockDriedGhast driedGhast;
+    /** color name (white, orange, ...) -> harness */
     public static final Map<String, ItemHarness> HARNESSES = new LinkedHashMap<String, ItemHarness>();
 
     private static final Field VEHICLE_FLOATING = ReflectionHelper.findField(NetHandlerPlayServer.class, "vehicleFloating", "field_184345_D");
@@ -84,12 +96,14 @@ public final class GhastContent {
         return ModConfig.happyGhast.enabled;
     }
 
+    /** From the mod's pre-init. */
     public static void preInit() {
         if (enabled()) {
             PLACED_IN_WATER.register();
         }
     }
 
+    /** 1.21's color names (light_blue, light_gray), not 1.12.2's (lightBlue, silver). */
     public static String colorName(EnumDyeColor color) {
         switch (color) {
             case LIGHT_BLUE:
@@ -175,6 +189,7 @@ public final class GhastContent {
                 .build());
     }
 
+    /** <i>Stay Hydrated!</i>: a player places a dried ghast that holds water. */
     @SubscribeEvent
     public static void onPlace(BlockEvent.PlaceEvent event) {
         if (!enabled() || !(event.getPlayer() instanceof EntityPlayerMP) || event.getPlacedBlock().getBlock() != driedGhast) {
@@ -185,6 +200,11 @@ public final class GhastContent {
         }
     }
 
+    /**
+     * 1.12.2 kicks a player whose vehicle floats for 80 ticks while flight is off; 1.21 exempts flying vehicles
+     * ({@code isFlyingVehicle}), the adult happy ghast among them. The count is cleared each tick for its riders,
+     * after their movement packets and before the network tick that would kick them.
+     */
     @SubscribeEvent
     public static void onPlayerTick(TickEvent.PlayerTickEvent event) {
         if (event.phase != TickEvent.Phase.END || !(event.player instanceof EntityPlayerMP) || !enabled()) {

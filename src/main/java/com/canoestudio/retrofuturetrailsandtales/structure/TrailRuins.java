@@ -10,6 +10,12 @@ import java.util.Collections;
 import java.util.LinkedHashSet;
 import java.util.Set;
 
+/**
+ * Trail ruins' settings, read from 1.20.1's own files in this jar: {@code worldgen/structure/trail_ruins.json} (start
+ * pool, size, start height, projection, max distance, terrain adaptation, biome tag) and
+ * {@code worldgen/structure_set/trail_ruins.json} (the {@code random_spread} grid). Nothing is typed in by hand; the
+ * self-test pins the values 1.20.1 ships (34, 8, 83469867; size 7; y -15 on the surface; 80; bury).
+ */
 public final class TrailRuins {
 
     private static TrailRuins instance;
@@ -22,6 +28,7 @@ public final class TrailRuins {
     public final String terrainAdaptation;
     public final ScatteredPlacement grid;
     public final boolean linear;
+    /** {@code #has_structure/trail_ruins}: today's biome ids. */
     public final Set<String> biomes;
 
     private TrailRuins() {

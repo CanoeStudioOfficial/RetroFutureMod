@@ -20,6 +20,15 @@ import net.minecraft.world.World;
 
 import java.util.Random;
 
+/**
+ * A smoker or blast furnace: half the cook time, a fraction of the recipes.
+ *
+ * <h2>Lit state</h2>
+ * Vanilla registers a furnace twice - once lit, once not - as two separate blocks, swapping one for
+ * the other and carrying the tile entity across by hand. That was a workaround for a limitation
+ * 1.12.2 does not have. A {@code lit} property does the same job without a second registry entry, a
+ * second item to hide from the creative menu, or the swap code that has to preserve state.
+ */
 public class BlockFurnaceVariant extends BlockWorkstationFacing {
 
     public static final PropertyBool LIT = PropertyBool.create("lit");
@@ -61,11 +70,18 @@ public class BlockFurnaceVariant extends BlockWorkstationFacing {
         return true;
     }
 
+    /** Lit furnaces glow, as vanilla's do. */
     @Override
     public int getLightValue(IBlockState state) {
         return state.getValue(LIT) ? 13 : 0;
     }
 
+    /**
+     * Smoke and flame from the front while it is burning.
+     *
+     * <p>Offset onto the facing side rather than the block centre, so it reads as coming out of the
+     * opening - which is the only reason these blocks have a front at all.
+     */
     @Override
     public void randomDisplayTick(IBlockState state, World world, BlockPos pos, Random rand) {
         if (!state.getValue(LIT)) {
@@ -92,6 +108,7 @@ public class BlockFurnaceVariant extends BlockWorkstationFacing {
         world.spawnParticle(EnumParticleTypes.FLAME, x, y, z, 0.0D, 0.0D, 0.0D);
     }
 
+    /** Contents spill when broken, as a furnace's do. */
     @Override
     public void breakBlock(World world, BlockPos pos, IBlockState state) {
         TileEntity tile = world.getTileEntity(pos);

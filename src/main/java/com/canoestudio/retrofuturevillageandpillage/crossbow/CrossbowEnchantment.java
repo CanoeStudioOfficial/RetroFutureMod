@@ -7,6 +7,11 @@ import net.minecraft.enchantment.EnumEnchantmentType;
 import net.minecraft.inventory.EntityEquipmentSlot;
 import net.minecraft.util.ResourceLocation;
 
+/**
+ * Quick Charge, Multishot and Piercing. What each does is in {@link ItemCrossbow}; this is only their
+ * place on the enchanting table: rarity, levels, and an enchanting cost of {@code base + perLevel *
+ * (level - 1)} up to 50. Multishot and Piercing cannot go on the same crossbow.
+ */
 final class CrossbowEnchantment extends Enchantment {
 
     private final int maxLevel;

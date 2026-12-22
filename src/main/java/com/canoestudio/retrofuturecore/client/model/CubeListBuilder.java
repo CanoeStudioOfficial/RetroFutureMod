@@ -6,9 +6,11 @@ import java.util.List;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
+/** 26.3's {@code CubeListBuilder}: texture offset and mirror carry over to the boxes added after them. */
 @SideOnly(Side.CLIENT)
 public final class CubeListBuilder {
 
+    /** One box before baking. */
     static final class Def {
         final int u;
         final int v;
@@ -68,6 +70,7 @@ public final class CubeListBuilder {
         return this;
     }
 
+    /** Mirrors this box only. */
     public CubeListBuilder addBox(float x, float y, float z, float w, float h, float d, boolean mirror) {
         cubes.add(new Def(u, v, x, y, z, w, h, d, CubeDeformation.NONE, mirror));
         return this;

@@ -12,6 +12,10 @@ import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.relauncher.Side;
 
+/**
+ * 26.4 Pre-Release 1's {@code Minecraft.pauseGame}: opening the pause menu while using an item cancels the use. In
+ * 1.12.2 the use key reads as up once the menu closes, so a drawn bow fired its arrow. With a 26.4 backport installed.
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureCore.MOD_ID, value = Side.CLIENT)
 public final class CancelUseClient {
 

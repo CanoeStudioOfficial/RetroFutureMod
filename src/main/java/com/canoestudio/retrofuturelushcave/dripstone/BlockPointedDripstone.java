@@ -29,12 +29,31 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 
+/**
+ * Pointed dripstone: Backport Core's speleothem (Core 1.5.0, {@link BlockSpeleothem}: the states, support, thickness,
+ * tip merging, falling as {@code retrofuturecore:falling_speleothem}, stalagmite impaling, trident breaking and growth,
+ * shared with Game Drops' icicles), with what only dripstone does:
+ *
+ * <ul>
+ *   <li>Random ticks reach the topmost segment of a stalactite: with a water or lava source above the block it hangs
+ *       from, a drip may fill a cauldron up to ten blocks under the tip (45/256 water, 15/256 lava), before Core's
+ *       growth roll.</li>
+ *   <li>It grows (Core's rule, 64/5625) only hanging from a dripstone block with a water source above it
+ *       ({@code canGrow}), and the search for a stalagmite to grow stops at a block a drip cannot pass.</li>
+ *   <li>Tips drip particles: always a few, more with a liquid above.</li>
+ * </ul>
+ *
+ * The registry name, states and metadata ({@code thickness | (down ? 8 : 0)}) are those of 1.1.7 and older, so saved
+ * pointed dripstone loads as it was.
+ */
 public class BlockPointedDripstone extends BlockSpeleothem {
 
+    /** What a stalactite drips. */
     public enum Fluid {
         NONE, WATER, LAVA
     }
 
+    /** A drip passes a block that leaves this middle of the column free. */
     private static final AxisAlignedBB DRIP_SPACE = new AxisAlignedBB(6 / 16.0, 0, 6 / 16.0, 10 / 16.0, 1, 10 / 16.0);
 
     private static final float WATER_CHANCE = 45 / 256.0F, LAVA_CHANCE = 15 / 256.0F;
@@ -54,16 +73,19 @@ public class BlockPointedDripstone extends BlockSpeleothem {
         return DripstoneContent.land;
     }
 
+    /** 1.18.2's {@code canGrow}: hanging from a dripstone block with a water source above it (water kept in a block counts). */
     @Override
     protected boolean canGrow(World world, BlockPos pos) {
         return super.canGrow(world, pos) && Waterlogging.hasWaterSource(world, pos.up(2));
     }
 
+    /** The stalagmite search stops where a drip could not fall on. */
     @Override
     protected boolean blocksStalagmiteScan(World world, BlockPos pos, IBlockState state) {
         return !canDripThrough(world, pos, state);
     }
 
+    /** A drip first, then Core's growth roll, as 1.18.2's {@code randomTick}. */
     @Override
     protected void onRandomTick(World world, BlockPos pos, IBlockState state, Random random) {
         maybeTransferFluid(state, world, pos, random.nextFloat());
@@ -76,14 +98,17 @@ public class BlockPointedDripstone extends BlockSpeleothem {
         return state.getBlock() instanceof BlockPointedDripstone;
     }
 
+    /** @return whether this is a stalactite's free tip, the only segment that drips */
     public static boolean canDrip(IBlockState state) {
         return isPointed(state) && isStalactite(state) && state.getValue(THICKNESS) == Thickness.TIP;
     }
 
+    /** 1.18.2's {@code canDrip}: a free stalactite tip that is not waterlogged. */
     public static boolean canDrip(IBlockAccess world, BlockPos pos, IBlockState state) {
         return canDrip(state) && !Waterlogging.hasWater(world, pos);
     }
 
+    /** Walks a column: @return the first position whose state is the target, or null when the path ends first. */
     @Nullable
     private static BlockPos findVertical(World world, BlockPos from, EnumFacing direction, int maxIterations, boolean dripPath,
                                          @Nullable EnumFacing pathDirection, Target target) {
@@ -108,6 +133,7 @@ public class BlockPointedDripstone extends BlockSpeleothem {
         boolean test(IBlockState state, BlockPos pos);
     }
 
+    /** @return the block a column grows from (the first that is not pointed dripstone), or null if too far */
     @Nullable
     static BlockPos findRoot(World world, BlockPos pos, IBlockState state, int maxIterations) {
         EnumFacing direction = state.getValue(VERTICAL_DIRECTION);
@@ -119,6 +145,7 @@ public class BlockPointedDripstone extends BlockSpeleothem {
         });
     }
 
+    /** @return a still source of water or lava, or NONE */
     static Fluid sourceFluid(IBlockState state) {
         if (state.getBlock() instanceof BlockLiquid && state.getValue(BlockLiquid.LEVEL) == 0) {
             if (state.getMaterial() == Material.WATER) {
@@ -131,6 +158,10 @@ public class BlockPointedDripstone extends BlockSpeleothem {
         return Fluid.NONE;
     }
 
+    /**
+     * @return the source above the block a stalactite hangs from: NONE when there is none there, null when
+     * this is no stalactite or its root is more than ten segments away
+     */
     @Nullable
     public static Fluid fluidAbove(World world, BlockPos pos, IBlockState state) {
         if (!isPointed(state) || !isStalactite(state)) {
@@ -145,6 +176,7 @@ public class BlockPointedDripstone extends BlockSpeleothem {
         return Waterlogging.hasWaterSource(world, above) ? Fluid.WATER : sourceFluid(world.getBlockState(above));
     }
 
+    /** @return whether a drip can fall through this block: air, or anything that leaves the column's middle open */
     static boolean canDripThrough(World world, BlockPos pos, IBlockState state) {
         if (state.getBlock().isAir(state, world, pos)) {
             return true;
@@ -157,6 +189,7 @@ public class BlockPointedDripstone extends BlockSpeleothem {
         return hit.isEmpty();
     }
 
+    /** @return whether a drip of this fluid does something to this block */
     static boolean canReceiveDrip(IBlockState state, Fluid fluid) {
         if (state.getBlock() != Blocks.CAULDRON) {
             return false;
@@ -174,6 +207,7 @@ public class BlockPointedDripstone extends BlockSpeleothem {
         });
     }
 
+    /** @return the dripping tip up to ten blocks above a cauldron with a clear path, or null */
     @Nullable
     static BlockPos findTipAboveCauldron(final World world, BlockPos cauldron) {
         return findVertical(world, cauldron, EnumFacing.UP, MAX_DRIP_LENGTH, true, null, new Target() {
@@ -186,6 +220,13 @@ public class BlockPointedDripstone extends BlockSpeleothem {
 
     // ------------------------------------------------------------------------------- dripping
 
+    /**
+     * A drip from a stalactite's tip into a cauldron below: a drop shows at the tip now and the cauldron
+     * gains a level when it lands, 50 ticks plus one per block of fall later.
+     *
+     * @param roll this random tick's roll, 0..1
+     * @return whether a drip was sent
+     */
     static boolean maybeTransferFluid(IBlockState state, World world, BlockPos pos, float roll) {
         if (roll > WATER_CHANCE || !isStalactiteStart(state, world, pos)) {
             return false;

@@ -17,6 +17,14 @@ import net.minecraft.util.ResourceLocation;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
+/**
+ * Draws a brown mooshroom: 1.14's brown mooshroom texture on 1.12.2's cow model, with brown
+ * mushrooms on its back and head where a red one has red ones.
+ *
+ * <p>The mushroom layer is 1.12.2's {@code LayerMooshroomMushroom} line for line, with the block
+ * swapped - same three mushrooms, same angles - so a brown mooshroom and a red one stand side by side
+ * as 1.14's do.
+ */
 @SideOnly(Side.CLIENT)
 public class RenderBrownMooshroom extends RenderLiving<EntityMooshroom> {
 
@@ -33,6 +41,7 @@ public class RenderBrownMooshroom extends RenderLiving<EntityMooshroom> {
         return TEXTURE;
     }
 
+    /** {@code LayerMooshroomMushroom}, with brown mushrooms. */
     private static final class BrownMushrooms implements LayerRenderer<EntityMooshroom> {
 
         private final RenderBrownMooshroom renderer;

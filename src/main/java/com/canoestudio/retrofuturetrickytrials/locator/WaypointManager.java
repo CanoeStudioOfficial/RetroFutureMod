@@ -13,12 +13,23 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+/**
+ * One world's {@code ServerWaypointManager}: the connections between players who transmit a waypoint and players
+ * who receive them, each sending its own packets.
+ *
+ * <p>Vanilla updates a player's connections whenever an entity moves ({@code Entity.setPos}) and each tick through
+ * {@code ServerChunkCache.move}; here {@link #tick} does the same once a tick over the world's players. A connection
+ * sends only when its waypoint changed: a block position moved by one block, a chunk changed, or the angle turned by
+ * more than half a degree (vanilla's rates).
+ */
 public final class WaypointManager {
 
+    /** Where packets go: the network in game, a recorder in the self-test. */
     public interface Sender {
         void send(EntityPlayerMP to, WaypointMessage message);
     }
 
+    /** One connection ({@code WaypointTransmitter.Entity*Connection}). */
     static final class Connection {
         final EntityLivingBase source;
         final EntityPlayerMP receiver;
@@ -79,6 +90,7 @@ public final class WaypointManager {
             }
         }
 
+        /** @return the update to send, or null when nothing changed */
         WaypointMessage update() {
             switch (this.type) {
                 case Waypoints.AZIMUTH: {
@@ -112,6 +124,7 @@ public final class WaypointManager {
     }
 
     private final Sender sender;
+    /** Receiver to (source to connection). Identity maps: a respawned player is a new object with the same UUID. */
     private final Map<EntityPlayerMP, Map<EntityLivingBase, Connection>> connections = new IdentityHashMap<>();
     private final Set<EntityLivingBase> transmitters = new HashSet<>();
     private boolean ruleWasOn = true;
@@ -120,6 +133,13 @@ public final class WaypointManager {
         this.sender = sender;
     }
 
+    /**
+     * One tick of the world.
+     *
+     * @param players      the world's players (fake players excluded by the caller)
+     * @param ruleOn       the {@code locatorBar} game rule
+     * @param viewDistance the server's view distance in chunks
+     */
     public void tick(List<EntityPlayerMP> players, boolean ruleOn, int viewDistance) {
         Set<EntityPlayerMP> present = java.util.Collections.newSetFromMap(new IdentityHashMap<EntityPlayerMP, Boolean>());
         present.addAll(players);
@@ -210,6 +230,7 @@ public final class WaypointManager {
         this.sender.send(c.receiver, WaypointMessage.remove(c.source.getUniqueID()));
     }
 
+    /** {@code breakAllConnections}. */
     public void breakAll() {
         for (Map<EntityLivingBase, Connection> row : this.connections.values()) {
             for (Connection c : row.values()) {
@@ -219,12 +240,14 @@ public final class WaypointManager {
         }
     }
 
+    /** For the self-test: the kind of connection from a source to a receiver, or -1 for none. */
     public int connection(EntityLivingBase source, EntityPlayerMP receiver) {
         Map<EntityLivingBase, Connection> row = this.connections.get(receiver);
         Connection c = row == null ? null : row.get(source);
         return c == null ? -1 : c.type;
     }
 
+    /** For the self-test: how many connections there are. */
     public int size() {
         int n = 0;
         for (Map<EntityLivingBase, Connection> row : this.connections.values()) {

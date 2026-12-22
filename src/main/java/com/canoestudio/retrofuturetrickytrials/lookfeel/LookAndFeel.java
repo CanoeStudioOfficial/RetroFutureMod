@@ -13,10 +13,28 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Stream Lf: the look and feel of 1.21 to 1.21.11 that stays with this mod. It declares the versions it brings (1.21,
+ * 1.21.2, 1.21.6, 1.21.9, 1.21.11); Backport Core owns the rest of their look and feel since Core 1.4.7 (the options,
+ * air bubbles, chat drafts, rarities, fog, loading screen, F3 line, sprites, splashes, startup logo and wording), so
+ * they apply whichever backport is the newest installed one.
+ *
+ * <ul>
+ *   <li>1.21: the menu music no longer has 1.18's, 1.19's or 1.20's tracks (vanilla had dropped them by 1.21; Core
+ *       applies a version's removals only while that version is installed, so this version drops them too);</li>
+ *   <li>1.21.2: the spawner's own sounds ({@link SpawnerSounds});</li>
+ *   <li>1.21.6: its five menu tracks (the menu pool from 1.21.6 on, which also drops 1.21's nine);</li>
+ *   <li>1.21.11: the Mounts of Mayhem panorama and its overlay.</li>
+ * </ul>
+ */
 public final class LookAndFeel {
 
     private static final String ID = RetroFutureTrickyTrials.MOD_ID;
 
+    /**
+     * The menu tracks of the versions before 1.21, by vanilla path, whichever backport plays them (Core 1.2.0's removal
+     * by path); vanilla 1.21 has none of them.
+     */
     public static final String[] OLDER_MENU_TRACKS = {
             // 1.18 (1.19 removed them)
             "music/game/infinite_amethyst", "music/game/left_to_bloom", "music/game/one_more_day", "music/game/stand_tall",
@@ -32,6 +50,7 @@ public final class LookAndFeel {
     private LookAndFeel() {
     }
 
+    /** Pre-init, both sides: hands Core 1.21.x's pieces. */
     public static void preInit() {
         if (registered) {
             return;
@@ -61,10 +80,12 @@ public final class LookAndFeel {
                 .panoramaOverlay(new ResourceLocation(ID, "textures/gui/title/background/panorama_overlay.png"));
     }
 
+    /** Init, both sides: the spawner's 1.21.2 sounds. */
     public static void init() {
         SpawnerSounds.apply();
     }
 
+    /** @return the jar resource's non-blank lines, or none when it is missing */
     static List<String> lines(String resource) {
         List<String> out = new ArrayList<String>();
         InputStream in = LookAndFeel.class.getResourceAsStream(resource);

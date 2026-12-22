@@ -15,6 +15,23 @@ import org.objectweb.asm.tree.VarInsnNode;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Patches P4 to P7 ({@code docs/PATCHES.md}), stream C: four 1.19.x changes inside vanilla methods that no Forge event
+ * reaches. Each puts a static call to {@code changes.ChangesHooks} between a vanilla value and its use (loading
+ * {@code this} or a parameter for it, no jump, no new local, no new frame), or, for the jukebox, adds three
+ * overrides that call the superclass and pass its result through a hook.
+ *
+ * <ul>
+ *   <li><b>P4</b>, minecarts: {@code EntityMinecart.killMinecart}'s {@code Items.MINECART} passes through
+ *       {@code cartItem}; the chest and hopper carts' {@code Item.getItemFromBlock(...)} through {@code cartBlockItem},
+ *       the furnace and TNT carts' {@code Blocks.FURNACE}/{@code Blocks.TNT} through {@code cartBlock}.</li>
+ *   <li><b>P5</b>, {@code BlockJukebox}: adds {@code canProvidePower}, {@code getWeakPower} and Forge's
+ *       {@code isSideSolid}, each the superclass's result through a hook.</li>
+ *   <li><b>P6</b>, {@code ItemPotion.hasEffect} (client): each returned value through {@code potionGlint}.</li>
+ *   <li><b>P7</b>, {@code BlockShulkerBox.getBlockFaceShape}: each returned value through {@code shulkerFace}.</li>
+ * </ul>
+ * A target of another shape is left alone (logged), so vanilla's behavior stays.
+ */
 public final class ChangesTransformer implements IClassTransformer {
 
     private static final String HOOKS = "com/canoestudio/retrofuturethewildupdate/changes/ChangesHooks";
@@ -28,11 +45,13 @@ public final class ChangesTransformer implements IClassTransformer {
     static final String POTION = "net.minecraft.item.ItemPotion";
     static final String SHULKER = "net.minecraft.block.BlockShulkerBox";
 
+    /** The targets, for the self-test. */
     public static final String[] TARGETS = {CART, CHEST_CART, HOPPER_CART, FURNACE_CART, TNT_CART, JUKEBOX, POTION, SHULKER};
 
     private static final String KILL_DESC = "(Lnet/minecraft/util/DamageSource;)V";
     private static final String CART_DESC = "Lnet/minecraft/entity/item/EntityMinecart;";
 
+    /** Set once each patch has been applied to the running game's class; the self-test reads them. */
     public static volatile int appliedP4;
     public static volatile boolean appliedP5;
     public static volatile boolean appliedP6;
@@ -47,6 +66,7 @@ public final class ChangesTransformer implements IClassTransformer {
         return out == null ? basicClass : out;
     }
 
+    /** @return the patched class, or null when the class is not a target or not of the expected shape */
     private static byte[] patch(String transformedName, byte[] bytes, boolean live) {
         if (CART.equals(transformedName)) {
             return cart(bytes, transformedName, "getstatic", "net/minecraft/init/Items", new String[] {"MINECART", "field_151143_au"},
@@ -78,6 +98,7 @@ public final class ChangesTransformer implements IClassTransformer {
 
     // ------------------------------------------------------------------------------------------
 
+    /** P4: the one matching instruction in {@code killMinecart} is followed by {@code ALOAD 0; INVOKESTATIC hook}. */
     private static byte[] cart(byte[] bytes, String target, String kind, String owner, String[] names, String hook, String type,
                                boolean live) {
         ClassNode node = AsmUtil.read(bytes);
@@ -114,6 +135,7 @@ public final class ChangesTransformer implements IClassTransformer {
         return AsmUtil.write(node);
     }
 
+    /** P5: three overrides on the jukebox, each {@code return hook(super.x(...), ...)}. */
     private static byte[] jukebox(byte[] bytes, boolean live) {
         ClassNode node = AsmUtil.read(bytes);
         // The class arrives MCP-named in the dev environment and SRG-named in a real instance: name the new methods
@@ -175,6 +197,7 @@ public final class ChangesTransformer implements IClassTransformer {
         return AsmUtil.write(node);
     }
 
+    /** P6: {@code ALOAD 1; INVOKESTATIC potionBegin} first, and {@code INVOKESTATIC potionGlint} before each {@code IRETURN}. */
     private static byte[] potion(byte[] bytes, boolean live) {
         ClassNode node = AsmUtil.read(bytes);
         MethodNode m = AsmUtil.method(node, "hasEffect", "func_77636_d", "(Lnet/minecraft/item/ItemStack;)Z");
@@ -205,6 +228,7 @@ public final class ChangesTransformer implements IClassTransformer {
         return AsmUtil.write(node);
     }
 
+    /** P7: {@code ALOAD 1, 2, 3, 4; INVOKESTATIC shulkerBegin} first, and {@code INVOKESTATIC shulkerFace} before each {@code ARETURN}. */
     private static byte[] shulker(byte[] bytes, boolean live) {
         ClassNode node = AsmUtil.read(bytes);
         String desc = "(Lnet/minecraft/world/IBlockAccess;Lnet/minecraft/block/state/IBlockState;Lnet/minecraft/util/math/BlockPos;"
@@ -246,6 +270,10 @@ public final class ChangesTransformer implements IClassTransformer {
 
     private static boolean sideUnknownLogged;
 
+    /**
+     * Whether this is a dedicated server. If the side cannot be read it counts as a server: the only use is to keep
+     * quiet about a client-only method a server strips, and a false warning is worse than a missing one.
+     */
     private static boolean server() {
         try {
             return net.minecraftforge.fml.relauncher.FMLLaunchHandler.side().isServer();
@@ -258,6 +286,7 @@ public final class ChangesTransformer implements IClassTransformer {
         }
     }
 
+    /** For the self-test: runs the patch for one class on raw bytes without marking it applied. */
     public static byte[] patchForTest(String transformedName, byte[] bytes) {
         return patch(transformedName, bytes, false);
     }

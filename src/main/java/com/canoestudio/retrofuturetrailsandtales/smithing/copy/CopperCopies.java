@@ -17,10 +17,21 @@ import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.common.registry.GameRegistry;
 import net.minecraftforge.oredict.OreDictionary;
 
+/**
+ * Our copy of Caves &amp; Cliffs' copper (Rule 1), registered only without it and without Tricky Trials (which copies
+ * the whole copper set): the copper ingot for the brush and the copper trim, with what makes it obtainable - copper
+ * ore (2-5 raw copper, Fortune multiplying), its veins in the Overworld's stone (6 a chunk, up to 10 blocks, y 1-96),
+ * raw copper, and smelting either into an ingot (0.7 experience). The ore and veins are Tricky Trials' copy of the
+ * owner's classes ({@code tools/smithing/copy_from_owner.py}). The copper blocks are not copied: nothing of ours is
+ * made from them.
+ *
+ * <p>Registered when the smithing or archaeology stream is on. Ore names {@code oreCopper}, {@code ingotCopper},
+ * {@code rawCopper}, so any mod's copper works in our recipes and ours in theirs.
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureTrailsAndTales.MOD_ID)
 public final class CopperCopies {
 
-    static final String TRICKY_TRIALS = "trickytrialsbackport";
+    static final String TRICKY_TRIALS = "retrofuturetrickytrials";
 
     public static Block ore;
     public static Item ingot;

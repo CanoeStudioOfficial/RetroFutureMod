@@ -3,6 +3,10 @@ package com.canoestudio.retrofuturetrickytrials.mounts.client;
 import net.minecraft.client.model.ModelRenderer;
 import net.minecraft.client.model.ModelSkeleton;
 
+/**
+ * 1.21.11's {@code SkeletonModel.createSingleModelDualBodyLayer} (the parched's 64 x 64 model): a skeleton whose head,
+ * body, arms and legs each carry a second, wider box in the lower half of the texture (the parched's wraps).
+ */
 public final class ModelParched extends ModelSkeleton {
 
     public ModelParched() {

@@ -24,8 +24,31 @@ import net.minecraft.world.World;
 import javax.annotation.Nullable;
 import java.util.Random;
 
+/**
+ * Coral and coral fans, living or dead, standing on the floor (wall fans are {@link BlockCoralWallFan}).
+ * From 1.14.4's {@code AbstractCoralPlantBlock}, {@code CoralPlantBlock}, {@code CoralFanBlock} and
+ * {@code CoralFinBlock}.
+ *
+ * <ul>
+ *   <li>Waterloggable, living or dead ({@link Need#OPTIONAL}): placed into a water source it keeps the water,
+ *       otherwise it is dry; a bucket empties or fills it, and water flowing in fills it.</li>
+ *   <li>Stands on a block with a solid top; goes (leaving its water) when that support goes.</li>
+ *   <li>A living one that is neither waterlogged nor touching water on any face dies 60-99 ticks later
+ *       unless water has come back: checked when it is placed, when a neighbor changes and when its own water
+ *       goes ({@link #onWaterChanged}). The dead form keeps its place and its facing, and is dry.</li>
+ *   <li>Drops only with Silk Touch. Breaks instantly; no collision.</li>
+ * </ul>
+ *
+ * <p>Living coral is 1.13's ocean plant material; dead coral keeps its stone-like {@link #DRY} material. Water
+ * never washes either away: they can hold water, so flowing water fills them instead.
+ *
+ * <p>Without Fluidlogged API ({@link PseudoWater}) a coral in water is the water in its space, with 1.13's
+ * {@code waterlogged} property in metadata bit 1 (bit 4 for wall fans); dry, living or dead, it is {@link #DRY},
+ * whose material blocks liquids, so flowing water does not wash it away.
+ */
 public class BlockCoral extends BlockUnderwater {
 
+    /** What a dead coral plant or fan is made of: no collision of its own, gray, stone-like. */
     static final Material DRY = new Material(MapColor.GRAY) {
         {
             this.setNoPushMobility();
@@ -51,9 +74,12 @@ public class BlockCoral extends BlockUnderwater {
     private static final AxisAlignedBB FAN_BOX = new AxisAlignedBB(2 / 16.0, 0, 2 / 16.0, 14 / 16.0, 4 / 16.0, 14 / 16.0);
 
     public final CoralType type;
+    /** True for a coral fan, false for a coral plant. */
     public final boolean fan;
+    /** The dead form, or null if this is dead. */
     @Nullable
     Block dead;
+    /** The item this drops with Silk Touch and picks as: its own, or the floor fan's for a wall fan. */
     Block itemBlock = this;
 
     public BlockCoral(CoralType type, boolean fan, boolean living, SoundType sound) {
@@ -74,6 +100,7 @@ public class BlockCoral extends BlockUnderwater {
         return true;
     }
 
+    /** No metadata with Fluidlogged API; without it, bit 1 is {@code waterlogged}. */
     @Override
     @SuppressWarnings("deprecation")
     public IBlockState getStateFromMeta(int meta) {
@@ -89,6 +116,7 @@ public class BlockCoral extends BlockUnderwater {
     // Support and placement
     // ------------------------------------------------------------------------------------------
 
+    /** @return true if this state has what it stands on */
     public boolean hasSupport(IBlockAccess world, BlockPos pos, IBlockState state) {
         return world.getBlockState(pos.down()).getBlockFaceShape(world, pos.down(), EnumFacing.UP) == BlockFaceShape.SOLID;
     }
@@ -100,6 +128,7 @@ public class BlockCoral extends BlockUnderwater {
                 && this.hasSupport(world, pos, this.getDefaultState());
     }
 
+    /** @return true for a plain water source block: still or flowing water at level 0, nothing in it */
     static boolean isVanillaWaterSource(IBlockAccess world, BlockPos pos) {
         return plainWaterSource(world, pos);
     }
@@ -108,6 +137,7 @@ public class BlockCoral extends BlockUnderwater {
     // Life and death
     // ------------------------------------------------------------------------------------------
 
+    /** 1.14.4's isInWater: waterlogged, or water touching any face. */
     public boolean isInWater(IBlockAccess world, BlockPos pos, IBlockState state) {
         return Waterlogging.hasWater(world, pos) || BlockCoralBlock.touchesWater(world, pos);
     }
@@ -125,6 +155,7 @@ public class BlockCoral extends BlockUnderwater {
         this.checkLife(world, pos, state);
     }
 
+    /** Its own water came or went: drained, a living coral starts its death timer. */
     @Override
     public void onWaterChanged(World world, BlockPos pos, IBlockState state, boolean hasWater) {
         if (!world.isRemote && !hasWater) {
@@ -151,6 +182,7 @@ public class BlockCoral extends BlockUnderwater {
         }
     }
 
+    /** @return the dead form of this state, facing the same way, dry */
     protected IBlockState deadState(IBlockState state) {
         return dry(this.dead.getDefaultState());
     }

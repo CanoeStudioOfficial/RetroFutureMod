@@ -78,6 +78,12 @@ import java.lang.reflect.Method;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * 26.1's baby models for 1.12.2's babies, behind Core's {@code VanillaRevisions.babyModels()} (this mod hands it
+ * {@code babies.babyModels}): each vanilla renderer below is wrapped
+ * by a {@link BabyWrapper} sending babies to a 26.3 baby renderer. Shadows are 26.3's adult radii, which 1.12
+ * halves for children as 26.3 does.
+ */
 public final class BabyRenderers {
 
     private static final ResourceLocation[] HORSE = horse("horse_white", "horse_creamy", "horse_chestnut", "horse_brown",
@@ -89,10 +95,12 @@ public final class BabyRenderers {
     private static final ResourceLocation[] CAT = {BabyRender.tex("cat/ocelot_baby"), BabyRender.tex("cat/cat_black_baby"),
         BabyRender.tex("cat/cat_red_baby"), BabyRender.tex("cat/cat_siamese_baby")};
 
+    /** Tricky Trials' renderers for its farm animal variants (no compile dependency: named, and asked by reflection). */
     static final String TT_COW = "com.canoestudio.retrofuturetrickytrials.animals.client.FarmRenderers$Cow";
     static final String TT_PIG = "com.canoestudio.retrofuturetrickytrials.animals.client.FarmRenderers$Pig";
     static final String TT_CHICKEN = "com.canoestudio.retrofuturetrickytrials.animals.client.FarmRenderers$Chicken";
     private static final String TT_FARM_ANIMALS = "com.canoestudio.retrofuturetrickytrials.animals.FarmAnimals";
+    /** 26.3's farm animal variants, in Tricky Trials' {@code FarmVariant} order. */
     static final String[] FARM_VARIANTS = {"temperate", "warm", "cold"};
 
     private static Method ttVariant;
@@ -101,6 +109,10 @@ public final class BabyRenderers {
     private BabyRenderers() {
     }
 
+    /**
+     * A calf's, piglet's or chick's texture: its Tricky Trials variant's baby texture when Tricky Trials draws that
+     * animal's variants, else the temperate one (1.12.2's one look, as the adult then has).
+     */
     static <T extends Entity> BabyRender.Texture<T> farm(Map<Class<? extends Entity>, Render<? extends Entity>> map,
             Class<? extends Entity> cls, String ttRenderer, final String mob) {
         final ResourceLocation[] textures = new ResourceLocation[FARM_VARIANTS.length];
@@ -131,6 +143,7 @@ public final class BabyRenderers {
         return ttVariant;
     }
 
+    /** Tricky Trials' variant of the animal as an index into {@link #FARM_VARIANTS}; temperate if unknown. */
     static int ttVariantIndex(Entity entity) {
         try {
             Object v = ttVariantMethod() == null ? null : ttVariant.invoke(null, entity);
@@ -163,6 +176,7 @@ public final class BabyRenderers {
         };
     }
 
+    /** From client post-init (by reflection from the mod class): wraps vanilla's renderers. */
     public static void install() {
         RenderManager rm = Minecraft.getMinecraft().getRenderManager();
         Map<Class<? extends Entity>, Render<? extends Entity>> map = rm.entityRenderMap;
@@ -215,6 +229,10 @@ public final class BabyRenderers {
         zombies(rm, map);
     }
 
+    /**
+     * 26.3's {@code RabbitRenderer}: the baby (with the babies) and 26.1's adult, which has its own switch,
+     * {@code babies.adultRabbit}, read each frame.
+     */
     @SuppressWarnings({"unchecked", "rawtypes"})
     private static void rabbits(RenderManager rm, Map<Class<? extends Entity>, Render<? extends Entity>> map) {
         Render<? extends Entity> current = map.get(EntityRabbit.class);
@@ -244,10 +262,15 @@ public final class BabyRenderers {
         map.put(EntityRabbit.class, new BabyWrapper((Render) vanilla, (BabyRender) baby, (BabyRender) adult));
     }
 
+    /** 26.1's adult rabbit: Core's textures at 26.1 or newer and {@code babies.enabled && babies.adultRabbit}. */
     public static boolean adultRabbits() {
         return ModConfig.babies.enabled && ModConfig.babies.adultRabbit && Presentation.isAtLeast(LookArea.TEXTURES, "26.1");
     }
 
+    /**
+     * Whether another mod has added a layer to vanilla's rabbit renderer (which has none of its own). Such a layer
+     * is drawn for 1.12.2's model, so vanilla's renderer keeps drawing adults and the layer stays right.
+     */
     static boolean hasOtherLayers(RenderLivingBase<?> vanilla) {
         try {
             if (layerRenderers == null) {
@@ -416,6 +439,7 @@ public final class BabyRenderers {
         }
     }
 
+    /** AbstractZombieRenderer / HumanoidMobRenderer: armor, head item, held items; 0.5 shadow. */
     private static BabyRender<EntityZombie> zombie(RenderManager rm, BabyHumanoidModel model, boolean piglin,
             ResourceLocation texture, float headY, float skullY, float headScale, float layerScale) {
         BabyRender<EntityZombie> render = new BabyRender<EntityZombie>(rm, model, 0.5F, BabyRenderers.<EntityZombie>fixed(texture)) {
@@ -439,11 +463,13 @@ public final class BabyRenderers {
         return render;
     }
 
+    /** Wraps a class's renderer if it is still vanilla's own. */
     private static <T extends EntityLiving> void wrap(Map<Class<? extends Entity>, Render<? extends Entity>> map, Class<? extends T> cls,
             Class<?> vanillaClass, BabyRender<? extends T> baby) {
         wrap(map, cls, vanillaClass, null, baby);
     }
 
+    /** Wraps a class's renderer if it is vanilla's own, or the named family renderer this baby renderer knows. */
     @SuppressWarnings({"unchecked", "rawtypes"})
     private static <T extends EntityLiving> void wrap(Map<Class<? extends Entity>, Render<? extends Entity>> map, Class<? extends T> cls,
             Class<?> vanillaClass, String familyClass, BabyRender<? extends T> baby) {

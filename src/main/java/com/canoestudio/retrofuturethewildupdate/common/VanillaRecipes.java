@@ -17,11 +17,26 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Predicate;
 
+/**
+ * Keeps vanilla's "any planks" recipes from swallowing a new wood's planks.
+ *
+ * <p>Forge turns vanilla's sign, trapdoor, wooden button and wooden pressure plate recipes into
+ * {@code plankWood} ore recipes, and vanilla's are registered first, so six mangrove planks would make an
+ * oak trapdoor and the mangrove one could never be crafted. 1.13+ gave each wood its own recipes; here the
+ * vanilla recipe stays where it is (same name, recipe book unlock, place in the registry) and only its
+ * ingredients learn to refuse the new planks. Sticks, chests, crafting tables and the rest keep taking any
+ * planks, as in 1.19.
+ */
 public final class VanillaRecipes {
 
     private VanillaRecipes() {
     }
 
+    /**
+     * Makes every ingredient of a registered recipe refuse the stacks {@code reject} accepts.
+     *
+     * @return true if the recipe was found and changed
+     */
     public static boolean exclude(IForgeRegistry<IRecipe> registry, String name, Predicate<ItemStack> reject) {
         IRecipe recipe = registry.getValue(new ResourceLocation(name));
         if (recipe == null) {
@@ -53,6 +68,7 @@ public final class VanillaRecipes {
         return false;
     }
 
+    /** An ingredient that is another one minus some stacks. */
     private static final class Excluding extends Ingredient {
 
         private final Ingredient base;

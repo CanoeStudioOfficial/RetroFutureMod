@@ -27,21 +27,51 @@ import net.minecraftforge.fml.relauncher.ReflectionHelper;
 import java.util.IdentityHashMap;
 import java.util.Map;
 
+/**
+ * 1.16's hoe: a real tool ({@code HoeItem extends ToolItem}) whose blocks are leaves, hay bales, nether and
+ * warped wart blocks, dried kelp blocks, targets, shroomlights and sponges (1.16.5's {@code DIGGABLES},
+ * today's {@code #mineable/hoe} for the blocks 1.12.2 has).
+ *
+ * <ul>
+ *   <li><b>Harvest tool</b>: those blocks get {@code setHarvestLevel("hoe", 0)} (none of them needs a tool to
+ *       drop, so drops are unchanged), and every hoe gets the {@code hoe} tool class at its material's
+ *       level, so other mods' "right tool" checks see it. Our own target, warped wart block and shroomlight
+ *       are registered with it already; Update Aquatic's dried kelp block is found by name. Modded leaves
+ *       (any {@link BlockLeaves}) get it too, as today's {@code #leaves} tag carries them, but a block that
+ *       already names a tool keeps it.</li>
+ *   <li><b>Speed</b>: on those blocks a hoe digs at its material's efficiency (wood 2, stone 4, iron 6,
+ *       diamond 8, gold 12), plus Efficiency's {@code level² + 1}, as any 1.16 tool. 1.12.2's
+ *       {@link ItemHoe} digs at 1 everywhere, so the dig speed event multiplies the hand speed vanilla
+ *       already worked out (haste, fatigue, water and air included) by that.</li>
+ *   <li><b>Durability</b>: {@code ToolItem.mineBlock} takes 1 for any block that does not break instantly,
+ *       and {@code hurtEnemy} takes 2 per hit; 1.12.2's hoe takes nothing for blocks and 1 for a hit. The
+ *       missing amounts are taken here. A hoe class of another mod that writes its own mining or hitting
+ *       code is left alone.</li>
+ * </ul>
+ * No vanilla class is replaced or patched.
+ */
 public final class HoeTool {
 
     public static final String HOE = "hoe";
 
+    /**
+     * Blocks of other mods by name: Update Aquatic owns 1.13's dried kelp block. Future MC's copies of the
+     * nether blocks are listed so a pack that has them gets the same tool.
+     */
     private static final String[] OTHER_MODS = {
             Owners.UPDATE_AQUATIC + ":dried_kelp_block",
             "futuremc:warped_wart_block",
             "futuremc:shroomlight",
     };
 
+    /** Per hoe item: its material, and whether it brings its own mining or hitting code. */
     private static final Map<Item, Hoe> HOES = new IdentityHashMap<Item, Hoe>();
 
+    /** Registered on the event bus by {@link ChangesContent} when hoes are switched on. */
     HoeTool() {
     }
 
+    /** From init, after every mod's blocks and items are registered. */
     static void init() {
         Block[] vanilla = {Blocks.LEAVES, Blocks.LEAVES2, Blocks.HAY_BLOCK, Blocks.NETHER_WART_BLOCK, Blocks.SPONGE};
         for (Block block : vanilla) {
@@ -78,10 +108,12 @@ public final class HoeTool {
         return block.getHarvestTool(block.getDefaultState()) == null;
     }
 
+    /** @return true if a hoe is the right tool for this state */
     public static boolean effective(IBlockState state) {
         return state.getBlock().isToolEffective(HOE, state);
     }
 
+    /** @return this hoe's dig speed on its own blocks: its material's efficiency, 1 if unknown */
     public static float efficiency(Item item) {
         Hoe hoe = item instanceof ItemHoe ? hoe(item) : null;
         return hoe == null || hoe.material == null ? 1.0F : hoe.material.getEfficiency();
@@ -107,6 +139,7 @@ public final class HoeTool {
         event.setNewSpeed(event.getNewSpeed() * speed);
     }
 
+    /** {@code ToolItem.mineBlock}: 1 durability for every block that does not break instantly. */
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public void broke(BlockEvent.BreakEvent event) {
         EntityPlayer player = event.getPlayer();
@@ -121,6 +154,7 @@ public final class HoeTool {
         stack.damageItem(1, player);
     }
 
+    /** {@code ToolItem.hurtEnemy} takes 2; 1.12.2's hoe takes 1 itself, after the hit lands. */
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public void hit(LivingHurtEvent event) {
         if (!"player".equals(event.getSource().getDamageType())) {
@@ -166,6 +200,7 @@ public final class HoeTool {
                     ItemStack.class, EntityLivingBase.class, EntityLivingBase.class);
         }
 
+        /** @return true if a class between this one and {@link ItemHoe} (excluded) declares the method */
         private static boolean overrides(Class<?> cls, String mcp, String srg, Class<?>... params) {
             for (Class<?> c = cls; c != null && c != ItemHoe.class; c = c.getSuperclass()) {
                 for (String name : new String[]{mcp, srg}) {

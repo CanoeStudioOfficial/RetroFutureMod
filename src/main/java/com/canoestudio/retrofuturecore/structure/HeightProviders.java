@@ -9,33 +9,58 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 
+/**
+ * Today's height providers ({@code HeightProvider}) and vertical anchors ({@code VerticalAnchor}), read from a
+ * structure's {@code start_height}: a bare anchor, or {@code constant}, {@code uniform}, {@code biased_to_bottom},
+ * {@code very_biased_to_bottom}, {@code trapezoid} or {@code weighted_list}. Each draws from the random exactly as
+ * 26.3 does.
+ *
+ * <p>Anchors resolve against the world's own heights ({@link Context}): {@code above_bottom} from its lowest block,
+ * {@code below_top} from its highest, as today's {@code WorldGenerationContext}. 1.12.2's overworld is y 0 to 255. An
+ * {@code absolute} height below the world's bottom (today's deep y -64 to -1) is moved up proportionally,
+ * {@code minY + (y + 64) * height / 384}, as Tricky Trials Backport moves trial chambers; in a world that reaches y -64
+ * nothing moves.
+ *
+ * @since 1.4.5
+ */
 public final class HeightProviders {
 
     private HeightProviders() {
     }
 
+    /** Today's {@code WorldGenerationContext}: the world's lowest block, its height, its sea level. */
     public static final class Context {
         public final int minY;
         public final int height;
         public final int seaLevel;
+        /** Whether heights are as written: where a data pack makes the terrain, nothing is moved. */
+        private final boolean exact;
 
         public Context(int minY, int height, int seaLevel) {
+            this(minY, height, seaLevel, false);
+        }
+
+        public Context(int minY, int height, int seaLevel, boolean exact) {
             this.minY = minY;
             this.height = height;
             this.seaLevel = seaLevel;
+            this.exact = exact;
         }
 
+        /** An {@code absolute} y in this world: itself, or, below the world's bottom, moved up proportionally. */
         public int absolute(int y) {
-            if (y >= this.minY || this.minY <= -64) {
+            if (this.exact || y >= this.minY || this.minY <= -64) {
                 return y;
             }
             return this.minY + Math.floorDiv((y + 64) * this.height, 384);
         }
     }
 
+    /** Today's {@code VerticalAnchor}. */
     public abstract static class Anchor {
         public abstract int resolve(Context c);
 
+        /** Reads {@code {"absolute": y}}, {@code {"above_bottom": n}}, {@code {"below_top": n}} or {@code {"relative_to_sea_level": n}}. */
         public static Anchor read(JsonElement json) {
             JsonObject o = json.getAsJsonObject();
             if (o.has("absolute")) {
@@ -106,10 +131,12 @@ public final class HeightProviders {
         }
     }
 
+    /** Today's {@code HeightProvider}. */
     public abstract static class Height {
         public abstract int sample(Random random, Context c);
     }
 
+    /** Reads a height provider as a structure's {@code start_height} writes it. */
     public static Height read(JsonElement json) {
         if (Anchor.is(json)) {
             return constant(Anchor.read(json));
@@ -269,10 +296,12 @@ public final class HeightProviders {
         };
     }
 
+    /** Today's {@code Mth.randomBetweenInclusive}. */
     static int betweenInclusive(Random random, int min, int maxInclusive) {
         return random.nextInt(maxInclusive - min + 1) + min;
     }
 
+    /** Today's {@code Mth.nextInt}. */
     static int nextInt(Random random, int minInclusive, int maxInclusive) {
         return minInclusive >= maxInclusive ? minInclusive : random.nextInt(maxInclusive - minInclusive + 1) + minInclusive;
     }

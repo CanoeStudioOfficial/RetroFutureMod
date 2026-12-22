@@ -24,11 +24,18 @@ import net.minecraft.world.gen.structure.StructureBoundingBox;
 
 import java.util.Random;
 
+/**
+ * One ocean ruin file: today's {@code OceanRuinPieces.OceanRuinPiece}. No pivot; air and structure blocks
+ * left out; each block kept with the piece's integrity (today's {@code BlockRotProcessor}). Markers: a
+ * {@code chest} becomes a chest (in water if there is water there) with the big or small ruin table, a
+ * {@code drowned} spawns a persistent drowned and leaves water below sea level, air above.
+ */
 public class OceanRuinPiece extends TemplatePiece {
 
     private boolean warm;
     private boolean large;
 
+    /** For loading. */
     public OceanRuinPiece() {
     }
 
@@ -52,6 +59,13 @@ public class OceanRuinPiece extends TemplatePiece {
         return this.integrity;
     }
 
+    /**
+     * Today's {@code postProcess} height, at layout from the predicted terrain: the sea floor at the
+     * corner, then {@code getHeight} over the turned footprint, which drops the ruin to the lowest column
+     * when most of the footprint is more than two blocks below it. Today's column scan (down through air,
+     * water and ice from one below the corner's height) lands on the floor's top block or one below the
+     * corner's height, whichever is lower.
+     */
     void settle(TerrainHeights heights) {
         int x0 = this.origin.getX();
         int z0 = this.origin.getZ();

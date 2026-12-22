@@ -49,6 +49,13 @@ import java.lang.reflect.Field;
 import java.util.Collections;
 import java.util.List;
 
+/**
+ * Looking through the spyglass, client side: the field of view drops to a tenth (as Java's), the held
+ * item is hidden, and the scope texture is drawn over the screen with black around it; the crosshair and
+ * the rest of the HUD stay hidden while scoping in first person. As Java's, it is held as the 3D
+ * {@code spyglass_in_hand} model and shown as the flat icon in the GUI, on the ground and in frames. Not in vanilla:
+ * holding the Zoom with Spyglass key does the same with a spyglass anywhere in the inventory.
+ */
 public final class SpyglassClient {
 
     private static final ResourceLocation SCOPE = new ResourceLocation(RetroFutureLushCave.MOD_ID, "textures/misc/spyglass_scope.png");
@@ -56,9 +63,11 @@ public final class SpyglassClient {
     private SpyglassClient() {
     }
 
+    /** Not in vanilla: held, it looks through a spyglass anywhere in the inventory. */
     static final KeyBinding ZOOM = new KeyBinding("key.retrofuturelushcave.spyglassZoom", Keyboard.KEY_Z,
             "key.categories.retrofuturelushcave");
 
+    /** The zoom key is looking through a spyglass right now. */
     private static boolean keyZoom;
 
     public static void init() {
@@ -67,6 +76,10 @@ public final class SpyglassClient {
         MinecraftForge.EVENT_BUS.register(new SpyglassPose());
     }
 
+    /**
+     * The hand whose spyglass this entity holds up to its eye, or null: using it, or (this player only) scoping
+     * through the zoom key with one in hand, main hand first. Not when it is only in the inventory.
+     */
     @Nullable
     static EnumHand poseHand(EntityLivingBase e) {
         if (e.isHandActive() && e.getActiveItemStack().getItem() instanceof ItemSpyglass) {
@@ -100,6 +113,7 @@ public final class SpyglassClient {
         return p.isHandActive() && p.getActiveItemStack().getItem() instanceof ItemSpyglass;
     }
 
+    /** Starts and ends the zoom key's scope, with the spyglass's sounds (heard by this player only). */
     private static void updateKeyZoom(Minecraft mc) {
         EntityPlayer p = mc.player;
         boolean want = p != null && ModConfig.amethyst.zoomKey && mc.currentScreen == null && ZOOM.isKeyDown()
@@ -114,6 +128,7 @@ public final class SpyglassClient {
         }
     }
 
+    /** Slowed and not sprinting while the zoom key scopes, as while using the spyglass. */
     @SubscribeEvent
     public void input(InputUpdateEvent event) {
         if (keyZoom && event.getEntityPlayer() == Minecraft.getMinecraft().player) {
@@ -153,6 +168,7 @@ public final class SpyglassClient {
         event.getModelRegistry().putObject(inventory("spyglass"), new ByPerspective(icon, new SeamlessSpyglassModel(held)));
     }
 
+    /** The icon in the GUI, on the ground and in frames; the in-hand model held, worn and in first person. */
     static final class ByPerspective implements IBakedModel {
         final IBakedModel icon;
         final IBakedModel held;
@@ -174,6 +190,7 @@ public final class SpyglassClient {
 
         private final IBakedModel notInHand = new NotInHand(this);
 
+        /** While held up to the eye, the spyglass is drawn there by {@link SpyglassPose}, not in the hand. */
         private final ItemOverrideList overrides = new ItemOverrideList(Collections.<ItemOverride>emptyList()) {
             @Override
             public IBakedModel handleItemState(IBakedModel original, ItemStack stack, @Nullable World world,
@@ -227,6 +244,7 @@ public final class SpyglassClient {
         }
     }
 
+    /** Draws nothing held in third person; otherwise as {@link ByPerspective}. */
     static final class NotInHand implements IBakedModel {
         private final ByPerspective model;
 
@@ -280,6 +298,7 @@ public final class SpyglassClient {
         }
     }
 
+    /** Client ticks the zoom-out takes to settle: 1.12 halves the gap to the target field of view each tick. */
     private static final int SETTLE_TICKS = 20;
 
     private int sinceScoping = SETTLE_TICKS;
@@ -292,6 +311,12 @@ public final class SpyglassClient {
         }
     }
 
+    /**
+     * 1.12 redoes its search for visible chunk sections only when the camera moves or turns, and that search culls by
+     * the frustum of the moment, so a zoomed-in search keeps drawing only the narrow view after the field of view
+     * widens again. While the field of view changes for the spyglass the search is redone every frame; 1.18+ applies
+     * the frustum every frame apart from the search, so it never has this.
+     */
     @SubscribeEvent
     public void renderTick(TickEvent.RenderTickEvent event) {
         Minecraft mc = Minecraft.getMinecraft();
@@ -307,6 +332,7 @@ public final class SpyglassClient {
         }
     }
 
+    /** {@code RenderGlobal.displayListEntitiesDirty}; OptiFine keeps it, and renderers that replace the search ignore it. */
     @Nullable
     private static Field dirtyField = findDirtyField();
 

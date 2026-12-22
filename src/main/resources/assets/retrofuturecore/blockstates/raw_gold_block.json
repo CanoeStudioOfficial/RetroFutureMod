@@ -2,9 +2,6 @@
  "variants": {
   "normal": {
    "model": "retrofuturecore:modern/raw_gold_block"
-  },
-  "inventory": {
-   "model": "retrofuturecore:modern/raw_gold_block"
   }
  }
 }

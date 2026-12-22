@@ -5,6 +5,13 @@ import org.objectweb.asm.Opcodes;
 import org.objectweb.asm.tree.ClassNode;
 import org.objectweb.asm.tree.MethodNode;
 
+/**
+ * Patch P78 (docs/PATCHES.md): 1.20.2's player preview in the inventory. The one {@code GuiInventory.drawEntityOnScreen}
+ * call in {@code GuiInventory.drawGuiContainerBackgroundLayer} and in {@code GuiContainerCreative.drawGuiContainerBackgroundLayer}
+ * goes through {@code PresentationHooks.inventoryPreview} and {@code creativePreview} with the same arguments, which draw
+ * the player centered in its box and clipped to it ({@code InventoryPreview}) from 1.20.2 on, and call vanilla's
+ * otherwise.
+ */
 public final class InventoryPreviewTransformer implements IClassTransformer {
 
     static final String PATCH = "P78";

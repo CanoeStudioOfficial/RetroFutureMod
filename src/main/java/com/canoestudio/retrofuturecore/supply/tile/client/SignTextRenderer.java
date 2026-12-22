@@ -17,9 +17,17 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * The text of Core's supplied signs; their boards are today's block models. Standing and hanging signs show both
+ * sides (a wall sign's back is against the wall), each in its color, a glowing side in full color at full light, as
+ * today's signs draw them. Places and sizes are 1.12.2's sign's and 1.20's hanging sign's.
+ *
+ * @since 1.6.0
+ */
 @SideOnly(Side.CLIENT)
 public final class SignTextRenderer extends TileEntitySpecialRenderer<SuppliedSigns.Tile> {
 
+    /** Today's {@code DyeColor.getTextColor}. */
     private static final Map<String, Integer> COLORS = new HashMap<String, Integer>();
 
     static {
@@ -115,6 +123,7 @@ public final class SignTextRenderer extends TileEntitySpecialRenderer<SuppliedSi
         GlStateManager.popMatrix();
     }
 
+    /** A side's color: today's dark text (0.4 of the dye's) unless it glows, then the dye's own. */
     static int textColor(String dye, boolean glowing) {
         Integer full = COLORS.get(dye);
         if (full == null) {

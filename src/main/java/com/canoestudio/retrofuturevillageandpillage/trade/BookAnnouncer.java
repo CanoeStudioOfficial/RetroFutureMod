@@ -20,13 +20,38 @@ import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 
+/**
+ * Says in chat what a villager's new enchanted book trades turned out to be.
+ *
+ * <h2>What this is for</h2>
+ * Rerolling a librarian means breaking and replacing its lectern until the book it offers is the one
+ * you want. The roll itself is instant; finding out what it rolled is not - it means walking up to
+ * the villager and opening the trade screen, every single time, and the answer is usually no.
+ *
+ * <p>So the result is reported as it happens. The reroll becomes break, replace, read the line that
+ * appeared, and only walk over when it says something worth walking over for.
+ *
+ * <p>Only enchanted books are announced. Every other trade a villager rolls is knowable at a glance
+ * from what it is selling, and announcing those would bury the one line that mattered.
+ */
 public final class BookAnnouncer {
 
+    /**
+     * How far away a player is told, in blocks.
+     *
+     * <p>Comfortably past the distance anyone stands at while rerolling, and short of hearing about
+     * villagers elsewhere in the village taking jobs of their own.
+     */
     private static final double HEARING_RANGE = 32.0D;
 
     private BookAnnouncer() {
     }
 
+    /**
+     * Announces the enchanted books among a villager's trades from the given index onward.
+     *
+     * @param from the first trade to look at, so unlocking a tier reports only what it added
+     */
     public static void announce(EntityVillager villager, MerchantRecipeList recipes, int from) {
         if (!ModConfig.display.announceEnchantedBooks || recipes == null || villager.world.isRemote) {
             return;
@@ -50,6 +75,16 @@ public final class BookAnnouncer {
         }
     }
 
+    /**
+     * @return the finished line, as "Rolled: Unbreaking III"
+     *
+     * <h2>Why the wording is not a translation key of its own</h2>
+     * It was, and it came out in chat as the raw key. A key only resolves against a language table
+     * that has it, and this line is built on the server: the server's table is vanilla's own, and
+     * mod language files are not in it. Vanilla's enchantment keys are, which is why the part that
+     * actually matters - the enchantment's name - is still a component and still arrives in the
+     * player's own language, renamed by whatever mod renamed it.
+     */
     private static ITextComponent rolled(ITextComponent name) {
         ITextComponent message = new TextComponentString("Rolled: ");
         message.getStyle().setColor(TextFormatting.GRAY);
@@ -71,6 +106,13 @@ public final class BookAnnouncer {
         return message;
     }
 
+    /**
+     * @return the enchantments on the book, written out, or null if it carries none
+     *
+     * <p>Built from translation components rather than translated here. This runs on the server,
+     * which has no business deciding what language the player reads - and enchantment names are
+     * exactly the kind of thing another mod may have renamed on the client.
+     */
     private static ITextComponent nameOf(ItemStack book) {
         ITextComponent line = new TextComponentString("");
         boolean first = true;
@@ -106,6 +148,7 @@ public final class BookAnnouncer {
         return line;
     }
 
+    /** Sends the line to everyone close enough to have been the one who caused it. */
     private static void tell(EntityVillager villager, ITextComponent message) {
         if (message == null) {
             return;

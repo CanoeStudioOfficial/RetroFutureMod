@@ -19,11 +19,30 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Random;
 
+/**
+ * 1.21.11's {@code CreakingAi}, as a small brain of its own: two sensors and the core, idle and fight
+ * activities, with the memories they share as fields. Ticked by {@link EntityCreaking#updateAITasks()}, so it
+ * never touches {@code tasks}.
+ *
+ * <ul>
+ *   <li>Sensors, each every 20 ticks from a random start: {@code nearest_players} (players not in spectator mode
+ *       within the follow range, 32, nearest first; also the visible and the attackable ones) and
+ *       {@code nearest_living_entities} (living things within 16, and the visible ones).</li>
+ *   <li>Core: swim (0.8 a tick, while it can move); look at the look target (45-90 ticks); walk to the walk
+ *       target.</li>
+ *   <li>Idle: an active creaking targets the nearest attackable player; look at something within 8 blocks
+ *       every 30-60 ticks; one of: stroll at 0.3 (weight 2), walk to the look target at 0.3 (2), wait 30-60
+ *       ticks (1).</li>
+ *   <li>Fight (with a target, and only while it can move): walk at full speed to a target out of reach, attack
+ *       one in reach every 40 ticks, and drop a target that is no longer an attackable player nearby.</li>
+ * </ul>
+ */
 final class CreakingBrain {
 
     private static final int SCAN_RATE = 20;
     private static final double LIVING_RANGE = 16.0D;
     private static final double LOOK_RANGE_SQ = 64.0D;
+    /** {@code Mob.DEFAULT_ATTACK_REACH}: sqrt(2.04) - 0.6. */
     static final double ATTACK_REACH = Math.sqrt(2.04D) - 0.6D;
     private static final long TIRED_OF_REACHING = 200L;
 
@@ -59,6 +78,7 @@ final class CreakingBrain {
     // Running behaviors.
     private int lookTicks = -1;
     private int lookSometimesIn = -1;
+    /** RunOne's running child: 0 none, 3 waiting (the two others are one-shots). */
     private int waitTicks;
     private boolean fighting;
     @Nullable
@@ -81,11 +101,13 @@ final class CreakingBrain {
     // ---------------------------------------------------------------------------------------------
     // Targeting conditions
 
+    /** {@code LivingEntity.canAttack} for a player: not peaceful, not invulnerable, not a spectator, alive. */
     static boolean canAttack(EntityLivingBase mob, EntityPlayer p) {
         return mob.world.getDifficulty() != EnumDifficulty.PEACEFUL && !p.capabilities.disableDamage && !p.isSpectator()
                 && p.isEntityAlive();
     }
 
+    /** {@code TargetingConditions} with the follow range; visibility scaling unless it is the attack target. */
     private boolean targetable(EntityLivingBase target, boolean combat) {
         if (target == this.mob || !target.isEntityAlive() || target.world != this.mob.world) {
             return false;
@@ -112,6 +134,7 @@ final class CreakingBrain {
         return this.mob.getEntitySenses().canSee(target);
     }
 
+    /** {@code getVisibilityPercent}: sneaking 0.8; invisible 0.7 times the armor worn (at least 0.1). */
     private static double visibility(EntityLivingBase target) {
         double v = 1.0D;
         if (target.isSneaking()) {
@@ -142,6 +165,7 @@ final class CreakingBrain {
         moveToTarget();
     }
 
+    /** {@code updateActivity}: fight only with a target and while it can move. */
     void updateActivity() {
         boolean fight = this.mob.canMove() && this.attackTarget != null;
         if (fight != this.fighting) {
@@ -234,6 +258,7 @@ final class CreakingBrain {
         }
     }
 
+    /** {@code ShufflingList.shuffle}: each entry ordered by -random^(1/weight). @return the indices in order */
     private static int[] shuffled(Random rand, int[] weights) {
         final double[] keys = new double[weights.length];
         Integer[] idx = new Integer[weights.length];
@@ -279,10 +304,12 @@ final class CreakingBrain {
         }
     }
 
+    /** {@code isWithinMeleeAttackRange}: its box grown by the reach across touches the target's. */
     boolean inReach(EntityLivingBase target) {
         return this.mob.getEntityBoundingBox().grow(ATTACK_REACH, 0.0D, ATTACK_REACH).intersects(target.getEntityBoundingBox());
     }
 
+    /** {@code LookAtTargetSink(45, 90)}. */
     private void lookAtTarget() {
         Entity target = this.lookTarget;
         if (target == null && this.lookPos == null) {
@@ -326,6 +353,7 @@ final class CreakingBrain {
         this.mob.getNavigator().clearPath();
     }
 
+    /** {@code MoveToTargetSink}: paths to the walk target, repathing when it has moved. */
     private void moveToTarget() {
         Vec3d to = this.walkEntity != null ? this.walkEntity.getPositionVector() : this.walkPos;
         if (to == null) {

@@ -17,12 +17,23 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 
 import javax.annotation.Nullable;
 
+/**
+ * The cartography table screen.
+ *
+ * <p>Most of this is the preview to the right of the slots: the map is drawn on a sheet of parchment
+ * whose shape changes with what is in the modifier slot - one sheet normally, two overlapping when
+ * copying, and a larger sheet with the map shrunk into the middle of it when zooming out. It is the
+ * clearest part of 1.14's table, since it shows what you are about to get before you pay for it.
+ *
+ * <p>1.14's third layout, for locking a map behind a glass pane, draws its padlock over the preview.
+ */
 @SideOnly(Side.CLIENT)
 public class GuiCartographyTable extends GuiContainer {
 
     private static final ResourceLocation TEXTURE =
             new ResourceLocation("retrofuturevillageandpillage", "textures/gui/cartography_table.png");
 
+    /** 1.14's widest map. Paper on one of these does nothing, and the screen says so. */
     private static final int MAX_SCALE = 4;
 
     private final InventoryPlayer playerInventory;
@@ -32,6 +43,7 @@ public class GuiCartographyTable extends GuiContainer {
         this.playerInventory = playerInventory;
     }
 
+    /** Container screens have to render their own tooltips - see the note on the furnace screen. */
     @Override
     public void drawScreen(int mouseX, int mouseY, float partialTicks) {
         drawDefaultBackground();
@@ -93,6 +105,13 @@ public class GuiCartographyTable extends GuiContainer {
                 : null;
     }
 
+    /**
+     * Draws the parchment, and the map on it.
+     *
+     * <p>The offsets and scales are 1.14's. Zooming shrinks the map inside a full sheet, which is what
+     * zooming out looks like; copying draws two sheets offset from each other, the second nudged
+     * forward so it reads as being on top rather than fighting with the first.
+     */
     private void drawPreview(@Nullable MapData map, boolean copying, boolean zooming, boolean locking) {
         int x = this.guiLeft;
         int y = this.guiTop;
@@ -124,6 +143,12 @@ public class GuiCartographyTable extends GuiContainer {
         }
     }
 
+    /**
+     * Draws the map itself, using the same renderer that draws one held in hand.
+     *
+     * <p>That renderer binds its own texture, so the background has to be bound again before anything
+     * else is drawn from it - which is why the caller above rebinds between the two sheets.
+     */
     private void drawMap(@Nullable MapData map, int x, int y, float scale) {
         if (map == null) {
             return;

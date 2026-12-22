@@ -8,6 +8,15 @@ import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
 import org.objectweb.asm.tree.VarInsnNode;
 
+/**
+ * Patch P131 (docs/PATCHES.md): Ice and Fire's sea serpent counts kelp, seagrass and other open blocks that keep
+ * water as water. Every water test of {@code com.github.alexthe666.iceandfire.entity.EntitySeaSerpent} goes through
+ * its static {@code isWaterBlock(World, BlockPos)}, which asks for water material. The family's underwater plants
+ * keep their water beside the block (Fluidlogged API or Core's own), so their material is not water. The serpent then
+ * reads a kelp forest as the sea floor and the surface at once: its wander and circle targets collapse onto its own
+ * position, it turns to face them every tick, and it twitches in place. The method's body becomes {@code return
+ * compat.SeaSerpentWater.isWater(world, pos);}.
+ */
 public final class SeaSerpentWaterTransformer implements IClassTransformer {
 
     static final String PATCH = "P131";

@@ -13,6 +13,7 @@ import net.minecraftforge.common.capabilities.ICapabilityProvider;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
+/** Applies the server's synced attachment values to the client's copies of the holders. */
 @SideOnly(Side.CLIENT)
 public final class AttachmentClient {
 
@@ -21,6 +22,7 @@ public final class AttachmentClient {
     private AttachmentClient() {
     }
 
+    /** Packets applied since start, for tests. */
     public static int receivedCount() {
         return received;
     }

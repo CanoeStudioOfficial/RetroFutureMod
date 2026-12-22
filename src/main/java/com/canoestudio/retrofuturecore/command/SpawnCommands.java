@@ -14,17 +14,26 @@ import net.minecraft.world.World;
 import java.util.Collections;
 import java.util.List;
 
+/**
+ * 26.3's {@code /setworldspawn [<pos> [<angle>]]} and {@code /spawnpoint [<targets> [<pos> [<angle>]]]} beside 1.12.2's
+ * (setting {@code commands.modernSyntax}). 1.12.2 keeps no spawn angle, for the world or for a player, so the angle
+ * (yaw and pitch) is read, checked and not kept; the messages show the angle kept, 0.0. 26.3's messages, with its
+ * newer text that shows the dimension ({@code .new} keys). {@code /spawnpoint <targets>} alone keeps 1.12.2's meaning
+ * (each player's own position) and message; 26.3 would use the command's position.
+ */
 public final class SpawnCommands {
 
     private SpawnCommands() {
     }
 
+    /** {@code minecraft:overworld}, {@code minecraft:the_nether}; a mod's dimension by its type's name. */
     static String dimension(World world) {
         int id = world.provider.getDimension();
         String name = world.provider.getDimensionType().getName();
         return id >= -1 && id <= 1 ? "minecraft:" + name : name;
     }
 
+    /** The two rotation words, checked as 26.3's {@code RotationArgument} (relative to the command's own). */
     static void angle(ICommandSender sender, String yaw, String pitch) throws CommandException {
         net.minecraft.entity.Entity self = sender.getCommandSenderEntity();
         parseDouble(self != null ? self.rotationYaw : 0.0, yaw);
@@ -35,6 +44,7 @@ public final class SpawnCommands {
         net.minecraft.command.CommandBase.parseDouble(base, word, false);
     }
 
+    /** {@code /setworldspawn}. */
     public static final class WorldSpawn extends CommandSetDefaultSpawnpoint {
         @Override
         public String getUsage(ICommandSender sender) {
@@ -58,6 +68,7 @@ public final class SpawnCommands {
         }
     }
 
+    /** {@code /spawnpoint}. */
     public static final class PlayerSpawn extends CommandSetSpawnpoint {
         @Override
         public String getUsage(ICommandSender sender) {

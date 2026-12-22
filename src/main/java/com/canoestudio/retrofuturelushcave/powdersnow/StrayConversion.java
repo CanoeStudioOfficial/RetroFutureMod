@@ -7,14 +7,21 @@ import net.minecraft.entity.monster.EntityStray;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.math.BlockPos;
 
+/**
+ * Skeletons turning into strays (current Java): 140 ticks in powder snow start it, 300 ticks of shaking
+ * finish it, and once started it finishes wherever the skeleton goes. Only the plain skeleton converts, not
+ * wither skeletons or another mod's.
+ */
 final class StrayConversion {
 
+    /** What Java's conversion carries over; the stray is otherwise new, at full health. */
     private static final String[] KEPT = {"HandItems", "ArmorItems", "HandDropChances", "ArmorDropChances", "CanPickUpLoot",
             "PersistenceRequired", "CustomName", "CustomNameVisible", "NoAI", "Invulnerable", "LeftHanded", "Silent"};
 
     private StrayConversion() {
     }
 
+    /** @return whether the skeleton is shaking (converting) */
     static boolean tick(EntitySkeleton skeleton, NBTTagCompound f, boolean inSnow) {
         if (!ModConfig.powderSnow.strayConversion) {
             f.removeTag("SnowTime");

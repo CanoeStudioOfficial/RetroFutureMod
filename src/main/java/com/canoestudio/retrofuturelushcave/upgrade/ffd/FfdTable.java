@@ -18,15 +18,24 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * Farmer's Future Delight's names and what each is in the backport family, from {@code ffd/mapping.txt} (made by
+ * {@code tools/ffd/generate.py} from registry dumps of both). A name may list several targets (the same block in more
+ * than one backport); the first one installed is used. Everything here is resolved against the live registries, so
+ * a target whose backport is not installed is skipped.
+ */
 public final class FfdTable {
 
     public static final String MOD_ID = "farmers_future_delight";
 
     private static FfdTable instance;
 
+    /** Block name to 16 lists of (target name, target meta), by meta. */
     private final Map<String, List<String[]>[]> blocks = new HashMap<>();
+    /** Item name to (target name, target meta or "*"). */
     private final Map<String, List<String[]>> items = new HashMap<>();
     private final Map<String, List<String>> entities = new HashMap<>();
+    /** Registry ("ENCHANTMENTS", "POTIONS", "POTION_TYPES") + " " + name to targets. */
     private final Map<String, List<String>> others = new HashMap<>();
 
     private FfdTable() {
@@ -102,6 +111,7 @@ public final class FfdTable {
         }
     }
 
+    /** What an FFD block at this meta is now, or null when no installed backport has it (it becomes air). */
     @Nullable
     @SuppressWarnings("deprecation")
     public IBlockState block(String name, int meta) {
@@ -118,10 +128,12 @@ public final class FfdTable {
         return null;
     }
 
+    /** Whether the table knows this FFD block at all (installed or not). */
     public boolean knowsBlock(String name) {
         return blocks.containsKey(name);
     }
 
+    /** (item name, meta or -1 to keep the stack's) for an FFD item, or null. */
     @Nullable
     public Object[] item(String name) {
         List<String[]> list = items.get(name);
@@ -149,6 +161,7 @@ public final class FfdTable {
         return null;
     }
 
+    /** An enchantment, potion or potion type of FFD's: the installed target's name, or null. */
     @Nullable
     public String other(String registry, String name) {
         List<String> list = others.get(registry + " " + name);
@@ -165,6 +178,7 @@ public final class FfdTable {
         return null;
     }
 
+    /** Every item target name in use (for the remaps: a target two FFD items share cannot take an id twice). */
     Map<String, Integer> itemTargetCounts(Iterable<ResourceLocation> names) {
         Map<String, Integer> counts = new HashMap<>();
         for (ResourceLocation n : names) {
@@ -176,6 +190,11 @@ public final class FfdTable {
         return counts;
     }
 
+    /**
+     * Backport Core 1.5.1's name for a Village &amp; Pillage or Update Aquatic block it took over (its shared blocks:
+     * stripped logs and wood, the five woods' trapdoors, buttons and pressure plates, blue ice, sea pickles), tried
+     * before the older name; null for any other name. Same states and metadata, so the meta carries over.
+     */
     @Nullable
     static String shared(String target) {
         int colon = target.indexOf(':');

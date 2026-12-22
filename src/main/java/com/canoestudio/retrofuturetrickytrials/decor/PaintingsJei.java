@@ -5,6 +5,10 @@ import mezz.jei.api.ISubtypeRegistry;
 import mezz.jei.api.JEIPlugin;
 import net.minecraft.init.Items;
 
+/**
+ * JEI tells items apart by item and metadata only, so the variant paintings ({@link PaintingItems}) would show as one
+ * entry. The variant is their subtype; a random painting has none. Only JEI loads this class.
+ */
 @JEIPlugin
 public final class PaintingsJei implements IModPlugin {
 

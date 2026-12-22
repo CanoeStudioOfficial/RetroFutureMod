@@ -8,6 +8,10 @@ import net.minecraft.world.storage.WorldSavedData;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
+/**
+ * 26.3's {@code RandomSequences}: named Xoroshiro sequences saved with the world (the overworld's
+ * {@code data/retrofuturecore_random_sequences.dat}), plus the defaults a new sequence is seeded with.
+ */
 public final class RandomSequences extends WorldSavedData {
 
     static final String NAME = "retrofuturecore_random_sequences";
@@ -31,6 +35,7 @@ public final class RandomSequences extends WorldSavedData {
         return data;
     }
 
+    /** {@code get(key, worldSeed)}: the sequence, created with the defaults on first use; using it marks the file dirty. */
     public Xoroshiro get(String key, long worldSeed) {
         Xoroshiro random = sequences.get(key);
         if (random == null) {

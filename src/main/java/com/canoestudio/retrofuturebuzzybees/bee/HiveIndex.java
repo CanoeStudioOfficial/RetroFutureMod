@@ -13,6 +13,13 @@ import java.util.Map;
 import java.util.Set;
 import java.util.WeakHashMap;
 
+/**
+ * The loaded hives and nests of each world, by chunk: 1.12.2's stand-in for 1.15's point-of-interest
+ * search that homeless bees use to find a hive within 20 blocks.
+ *
+ * <p>Hive tile entities add themselves when they load and remove themselves when they are removed or
+ * their chunk unloads, so a search only looks at the few chunks around the bee.
+ */
 final class HiveIndex {
 
     private static final Map<World, Map<Long, Set<BlockPos>>> WORLDS =
@@ -52,6 +59,7 @@ final class HiveIndex {
         }
     }
 
+    /** @return the indexed hives within {@code radius} blocks (any height) of a position */
     static synchronized List<BlockPos> near(World world, BlockPos center, int radius) {
         List<BlockPos> out = new ArrayList<BlockPos>();
         Map<Long, Set<BlockPos>> chunks = WORLDS.get(world);

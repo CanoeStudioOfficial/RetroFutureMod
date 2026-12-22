@@ -5,6 +5,12 @@ import net.minecraftforge.fml.common.network.simpleimpl.IMessage;
 import net.minecraftforge.fml.common.network.simpleimpl.IMessageHandler;
 import net.minecraftforge.fml.common.network.simpleimpl.MessageContext;
 
+/**
+ * Server to client, packet id 5: a baby's age lock, sent when a golden dandelion is used on it (with its
+ * 2 seconds of particles) and when a player starts seeing a locked baby (without).
+ *
+ * <p>The handler names no client type: it hands plain values to {@code babies.client.BabiesClient}.
+ */
 public final class AgeLockMessage implements IMessage {
 
     int entityId;

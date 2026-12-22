@@ -8,6 +8,12 @@ import org.objectweb.asm.tree.MethodNode;
 
 import java.util.List;
 
+/**
+ * Patch P51 (docs/PATCHES.md): 26.3's Quit Shortcuts. {@code Minecraft.runGameLoop} starts with
+ * {@code if (Display.isCreated() && Display.isCloseRequested()) this.shutdown();}; the {@code isCloseRequested()} result
+ * goes through {@code presentation.client.QuitShortcuts.closeRequested(boolean)}, which answers false for a close that
+ * Alt + F4 (Cmd + Q on macOS) asked for while the option is off. The call stays in place (a boolean in, a boolean out).
+ */
 public final class QuitShortcutsTransformer implements IClassTransformer {
 
     static final String PATCH = "P51";

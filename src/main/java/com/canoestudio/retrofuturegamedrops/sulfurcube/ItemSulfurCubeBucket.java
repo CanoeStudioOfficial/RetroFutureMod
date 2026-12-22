@@ -22,6 +22,10 @@ import java.util.List;
 
 import javax.annotation.Nullable;
 
+/**
+ * The bucket of sulfur cube (26.2): an adult cube scooped up with an empty bucket, placed again on a block. It keeps
+ * what 26.3's {@code Bucketable} keeps (name, health, flags), its age and the block it holds, which the tooltip names.
+ */
 public class ItemSulfurCubeBucket extends Item {
 
     private static final String TAG = "sulfur_cube";
@@ -32,6 +36,7 @@ public class ItemSulfurCubeBucket extends Item {
         this.setCreativeTab(net.minecraft.creativetab.CreativeTabs.MISC);
     }
 
+    /** @return a bucket holding this cube */
     public static ItemStack of(EntitySulfurCube cube) {
         ItemStack stack = new ItemStack(SulfurCubes.bucket);
         NBTTagCompound tag = new NBTTagCompound();
@@ -103,6 +108,7 @@ public class ItemSulfurCubeBucket extends Item {
         }
     }
 
+    /** @return the block a bucketed cube holds, or empty */
     public static ItemStack content(ItemStack bucket) {
         NBTTagCompound tag = bucket.getSubCompound(TAG);
         return tag != null && tag.hasKey("body_item") ? new ItemStack(tag.getCompoundTag("body_item")) : ItemStack.EMPTY;

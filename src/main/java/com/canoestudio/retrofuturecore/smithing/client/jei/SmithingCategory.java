@@ -19,6 +19,10 @@ import net.minecraft.util.ResourceLocation;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
+/**
+ * The Smithing page: 1.20's smithing table row (template, base, addition, arrow, result) on the left and the armor
+ * stand preview of the result on the right, as on 1.20's smithing screen.
+ */
 @SideOnly(Side.CLIENT)
 final class SmithingCategory implements IRecipeCategory<IRecipeWrapper> {
 
@@ -29,8 +33,10 @@ final class SmithingCategory implements IRecipeCategory<IRecipeWrapper> {
 
     static final int WIDTH = 150;
     static final int HEIGHT = 64;
+    /** The slot row's top. */
     static final int ROW_Y = 23;
     static final int RESULT_X = 82;
+    /** The stand's feet and size, in the space right of the row (1.20's screen: scale 25). */
     static final int STAND_X = 128;
     static final int STAND_Y = 60;
     static final int STAND_SCALE = 25;
@@ -99,6 +105,7 @@ final class SmithingCategory implements IRecipeCategory<IRecipeWrapper> {
         }
     }
 
+    /** A recipe that fills its own slots and draws the stand. */
     interface Page extends IRecipeWrapper {
         void show(IGuiItemStackGroup stacks, IFocus<?> focus);
     }

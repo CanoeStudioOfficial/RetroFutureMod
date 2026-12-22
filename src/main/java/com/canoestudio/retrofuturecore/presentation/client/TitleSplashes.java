@@ -22,20 +22,29 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 
+/**
+ * The title screen's splash: picked from the installed versions' pool ({@link Splashes}) when the screen is
+ * made, as vanilla picks from {@code splashes.txt} in the same place, so 1.12.2's date splashes (Christmas Eve,
+ * New Year's Day, Halloween), which the screen sets afterwards, still win. 1.20.3's Hide Splash Texts empties
+ * it once a 1.20.3 or later backport shows that option.
+ */
 @SideOnly(Side.CLIENT)
 public final class TitleSplashes {
 
     private static final ResourceLocation SPLASHES = new ResourceLocation("texts/splashes.txt");
+    /** The line vanilla never shows ("This message will never appear on the splash screen, isn't that weird?"). */
     private static final int NEVER_SHOWN = 125780783;
     private static final Random RANDOM = new Random();
 
     private static Field splashText;
 
+    /** For the client self-test: the pool used last. */
     public static volatile List<String> lastPool;
 
     private TitleSplashes() {
     }
 
+    /** The title screen was just made: pick its splash from the pool. */
     static void pick(GuiMainMenu menu) {
         List<Contribution> installed = Presentation.installed(com.canoestudio.retrofuturecore.presentation.LookArea.SPLASHES);
         if (!Splashes.changed(installed)) {
@@ -51,6 +60,7 @@ public final class TitleSplashes {
         set(menu, Splashes.personalize(pool.get(RANDOM.nextInt(pool.size())), mc.getSession().getUsername()));
     }
 
+    /** The title screen laid itself out (after its date splashes): 1.20.3's Hide Splash Texts. */
     static void afterInit(GuiMainMenu menu) {
         if (Presentation.HIDE_SPLASH_TEXTS.isShown() && Presentation.HIDE_SPLASH_TEXTS.get()) {
             set(menu, "");
@@ -68,6 +78,7 @@ public final class TitleSplashes {
         }
     }
 
+    /** @return the non-empty lines of a text resource, or none if it is missing */
     static List<String> read(ResourceLocation file) {
         List<String> out = new ArrayList<String>();
         try (IResource resource = Minecraft.getMinecraft().getResourceManager().getResource(file);

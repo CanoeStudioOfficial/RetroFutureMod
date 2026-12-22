@@ -14,8 +14,19 @@ import net.minecraft.util.text.TextFormatting;
 import java.util.Collections;
 import java.util.List;
 
+/**
+ * {@code /forgive} - makes villagers drop what they hold against you.
+ *
+ * <p>With no argument it is the villager you are looking at; with a radius it is every villager
+ * that close. Only the grudges go - hurting and killing - and only the ones about the player who
+ * ran it. Goodwill from trading and curing is left exactly as it was.
+ *
+ * <p>It exists because a grudge otherwise takes up to ten days to wear off, and because villages
+ * that lived through the version where grudges added up are still carrying the result.
+ */
 public final class ForgiveCommand extends CommandBase {
 
+    /** How far away the villager being looked at may stand, a little past arm's reach. */
     private static final double LOOK_REACH = 8.0D;
 
     @Override
@@ -28,6 +39,12 @@ public final class ForgiveCommand extends CommandBase {
         return "/forgive [radius] - the villager you are looking at, or every villager within radius, drops its grudges against you";
     }
 
+    /**
+     * Operators only, unlike {@code /village}.
+     *
+     * <p>That one only reads. This one undoes the cost of killing a villager, which on a server is
+     * the whole point of there being a cost.
+     */
     @Override
     public int getRequiredPermissionLevel() {
         return 2;
@@ -66,6 +83,7 @@ public final class ForgiveCommand extends CommandBase {
         player.sendMessage(line);
     }
 
+    /** @return the nearest villager the player's line of sight passes through, or null */
     static EntityVillager lookedAt(EntityPlayerMP player) {
         Vec3d eyes = player.getPositionEyes(1.0F);
         Vec3d end = eyes.add(player.getLookVec().scale(LOOK_REACH));

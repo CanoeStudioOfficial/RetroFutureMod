@@ -49,6 +49,26 @@ import net.minecraftforge.fml.common.ObfuscationReflectionHelper;
 
 import javax.annotation.Nullable;
 
+/**
+ * 1.20's camel ({@code Camel}), on 1.12.2's horse.
+ *
+ * <h2>What it is built on</h2>
+ * 1.12.2's {@link AbstractHorse}, as 1.20's camel is built on 1.20's: the saddle inventory and its screen,
+ * the jump bar (1.12.2's {@code IJumpingMount}, here the dash), riding, eating grass, fall damage and the
+ * saddle dropped on death all come from it. What the camel changes is overridden here, number for number:
+ * <ul>
+ *   <li>32 health, speed 0.09, jump strength 0.42, step height 1.5; 1.7 wide and 2.375 tall (0.945 sitting),
+ *       eye height 2.275 (0.845 sitting); a baby is 0.45 of that.</li>
+ *   <li>Always tame; never rears; carries two riders; bred and healed with cactus.</li>
+ *   <li><b>Sitting</b>: the synced "last pose change tick" is the game time of the last sit or stand, negated
+ *       while sitting, as in 1.20. Sitting down takes 40 ticks, standing up 52; while sitting or in either
+ *       move it refuses to move, and a rider pressing forward stands it up.</li>
+ *   <li><b>Dash</b> (the jump key): a push of 22.2222 x speed along the camel's facing and up by 1.4285 x jump
+ *       strength, scaled by the jump bar; then a 55-tick cooldown, the dash-ready sound when it ends.</li>
+ *   <li>The AI is 1.20's brain ({@link CamelBrain}), the body and head turn as 1.20's do (30 degrees), and the
+ *       walk animation follows 1.20's camel (6x the distance, eased by 0.2, none while sitting or dashing).</li>
+ * </ul>
+ */
 public class EntityCamel extends AbstractHorse {
 
     public static final float BABY_SCALE = 0.45F;
@@ -65,6 +85,7 @@ public class EntityCamel extends AbstractHorse {
     static final float EYE_HEIGHT = 2.275F;
     static final float SITTING_EYE_HEIGHT = 0.845F;
 
+    /** 1.12.2 has no long serializer: this one is registered with Forge (see {@code CamelContent}). */
     public static final DataSerializer<Long> LONG = new DataSerializer<Long>() {
         @Override
         public void write(PacketBuffer buf, Long value) {
@@ -138,6 +159,10 @@ public class EntityCamel extends AbstractHorse {
 
     // ------------------------------------------------------------------ spawning and saving
 
+    /**
+     * 1.20 spawns camels grown up (a horse's one-in-five foal is 1.12.2's) and as if standing for good, so a
+     * new camel can sit at once.
+     */
     @Nullable
     @Override
     public IEntityLivingData onInitialSpawn(DifficultyInstance difficulty, @Nullable IEntityLivingData data) {
@@ -162,6 +187,7 @@ public class EntityCamel extends AbstractHorse {
 
     // ------------------------------------------------------------------ size
 
+    /** 1.20's dimensions: standing or sitting, times 0.45 for a baby. */
     private void refreshDimensions() {
         setSize(WIDTH, isCamelSitting() ? HEIGHT - SITTING_HEIGHT_DIFFERENCE : HEIGHT);
         setScale(getAgeScale());
@@ -250,6 +276,7 @@ public class EntityCamel extends AbstractHorse {
         }
     }
 
+    /** 1.20's {@code Mob.clampHeadRotationToBody}. */
     private void clampHeadRotationToBody() {
         float head = this.rotationYawHead;
         float diff = MathHelper.wrapDegrees(this.renderYawOffset - head);
@@ -269,6 +296,7 @@ public class EntityCamel extends AbstractHorse {
         }
     }
 
+    /** 1.20's {@code LivingEntity.travelRidden} with the camel's (and horse's) ridden input, turn and dash. */
     private void travelRidden(EntityPlayer player) {
         float strafe = 0.0F;
         float forward = 0.0F;
@@ -291,6 +319,7 @@ public class EntityCamel extends AbstractHorse {
         }
     }
 
+    /** 1.20's {@code AbstractHorse.tickRidden} and the camel's: turn with the rider, dash, stand up to go. */
     private void tickRidden(EntityPlayer player, float forward) {
         float yaw = refuseToMove() ? this.rotationYaw : player.rotationYaw;
         float pitch = refuseToMove() ? this.rotationPitch : player.rotationPitch * 0.5F;
@@ -308,6 +337,11 @@ public class EntityCamel extends AbstractHorse {
         }
     }
 
+    /**
+     * 1.20's {@code Camel.travel}: on the ground while it refuses to move, it keeps only its fall. Movement
+     * itself is 1.12.2's (through the horse's riderless branch, which is the plain living-entity move), with
+     * 1.20's ridden air control (a tenth of the speed) and the camel's walk animation.
+     */
     private void camelTravel(float strafe, float vertical, float forward, boolean ridden) {
         if (refuseToMove() && this.onGround) {
             this.motionX = 0.0D;
@@ -336,17 +370,26 @@ public class EntityCamel extends AbstractHorse {
     private boolean plainTravel;
     private boolean riddenTravel;
 
+    /** False while the camel moves itself, so the horse's travel takes its riderless branch. */
     @Override
     public boolean canBeSteered() {
         return !this.plainTravel && super.canBeSteered();
     }
 
+    /**
+     * Whether this side moves the camel: on the rider's own client. 1.12.2's {@code EntityLiving} answers
+     * {@code canBeSteered() && ...}, which {@link #canBeSteered} turns false while the camel moves itself; then
+     * {@code EntityLivingBase.travel} (run only on the server or where this is true) skipped every ridden move on
+     * the rider's client, and a ridden camel never moved. So this answers as {@code Entity} does, for the steering
+     * rider ({@link #getControllingPassenger} is a player on a saddled camel, or nobody).
+     */
     @Override
     public boolean canPassengerSteer() {
         Entity controller = getControllingPassenger();
         return controller instanceof EntityPlayer && ((EntityPlayer) controller).isUser();
     }
 
+    /** 1.20's flying speed for a mob a player rides: a tenth of its speed, in place of 1.12.2's 0.02. */
     @Override
     public void moveRelative(float strafe, float up, float forward, float friction) {
         if (this.riddenTravel && !this.onGround && !isInWater() && !isInLava()) {
@@ -355,6 +398,7 @@ public class EntityCamel extends AbstractHorse {
         super.moveRelative(strafe, up, forward, friction);
     }
 
+    /** 1.20's camel {@code updateWalkAnimation}: 6x the distance moved, eased by 0.2, none sitting or dashing. */
     private void updateWalkAnimation() {
         double dx = this.posX - this.prevPosX;
         double dz = this.posZ - this.prevPosZ;
@@ -365,11 +409,13 @@ public class EntityCamel extends AbstractHorse {
         this.limbSwing += this.limbSwingAmount;
     }
 
+    /** 1.20: the speed attribute, plus 0.1 while the rider sprints and the dash is ready. */
     public float getRiddenSpeed(EntityPlayer player) {
         float bonus = player.isSprinting() && getJumpCooldown() == 0 ? RUNNING_SPEED_BONUS : 0.0F;
         return (float) getEntityAttribute(SharedMonsterAttributes.MOVEMENT_SPEED).getAttributeValue() + bonus;
     }
 
+    /** 1.20's {@code executeRidersJump}: the dash. */
     public void executeRidersJump(float scale) {
         double jump = getJumpPower();
         double speed = getEntityAttribute(SharedMonsterAttributes.MOVEMENT_SPEED).getAttributeValue();
@@ -383,6 +429,7 @@ public class EntityCamel extends AbstractHorse {
         this.isAirBorne = true;
     }
 
+    /** 1.20's {@code LivingEntity.getJumpPower()}: jump strength, plus 0.1 a level of Jump Boost. */
     private double getJumpPower() {
         double jump = getHorseJumpStrength();
         if (isPotionActive(MobEffects.JUMP_BOOST)) {
@@ -391,6 +438,7 @@ public class EntityCamel extends AbstractHorse {
         return jump;
     }
 
+    /** 1.20's block speed factor: soul sand (the one 1.12.2 block 1.20 slows) at the feet or just below. */
     private float getBlockSpeedFactor() {
         BlockPos at = new BlockPos(this);
         Block feet = this.world.getBlockState(at).getBlock();
@@ -408,6 +456,7 @@ public class EntityCamel extends AbstractHorse {
         return isCamelSitting() || isInPoseTransition();
     }
 
+    /** 1.20: a player steers only a saddled camel (1.12.2's horse lets any first rider). */
     @Nullable
     @Override
     public Entity getControllingPassenger() {
@@ -430,6 +479,10 @@ public class EntityCamel extends AbstractHorse {
         }
     }
 
+    /**
+     * 1.20's {@code getPassengerAttachmentPoint}: the first rider 0.5 forward, the second 0.7 back (0.2 further
+     * forward for an animal), at the body's height as the sitting animations move it.
+     */
     public Vec3d getPassengerAttachmentPoint(Entity passenger, float partialTicks) {
         int index = Math.max(getPassengers().indexOf(passenger), 0);
         boolean first = index == 0;
@@ -454,6 +507,7 @@ public class EntityCamel extends AbstractHorse {
         return getBodyAnchorAnimationYOffset(true, 0.0F, this.height, getAgeScale());
     }
 
+    /** 1.20's {@code getBodyAnchorAnimationYOffset}, following the sit and stand animations. */
     double getBodyAnchorAnimationYOffset(boolean first, float partialTicks, float height, float scale) {
         double y = height - 0.375F * scale;
         float sittingDiff = scale * SITTING_HEIGHT_DIFFERENCE;
@@ -490,6 +544,7 @@ public class EntityCamel extends AbstractHorse {
         return a + alpha * (b - a);
     }
 
+    /** 1.20: two riders (it checks {@code <= 2}, as 1.20 does; right-clicking seats only up to two). */
     @Override
     protected boolean canFitPassenger(Entity passenger) {
         return getPassengers().size() <= 2;
@@ -497,6 +552,7 @@ public class EntityCamel extends AbstractHorse {
 
     // ------------------------------------------------------------------ the dash (jump bar)
 
+    /** 1.20's {@code onPlayerJump}: only saddled, on the ground, with the dash ready. Client side. */
     @Override
     public void setJumpPower(int power) {
         if (isHorseSaddled() && this.dashCooldown <= 0 && this.onGround) {
@@ -507,6 +563,10 @@ public class EntityCamel extends AbstractHorse {
         }
     }
 
+    /**
+     * 1.20: the jump bar shows (and so the dash works) while saddled and not sitting. On a client only for
+     * the rider who steers, as 1.20 shows it only to the driver, not to the second rider.
+     */
     @Override
     public boolean canJump() {
         if (refuseToMove() || !isHorseSaddled()) {
@@ -519,6 +579,7 @@ public class EntityCamel extends AbstractHorse {
         return true;
     }
 
+    /** Server: the rider dashed. 1.20's client never sends it during the cooldown; 1.12.2's may, so it is checked. */
     @Override
     public void handleStartJump(int power) {
         if (this.dashCooldown > 0) {
@@ -596,6 +657,7 @@ public class EntityCamel extends AbstractHorse {
         return this.world.getTotalWorldTime() - Math.abs(this.dataManager.get(LAST_POSE_CHANGE_TICK));
     }
 
+    /** 1.20's {@code wouldNotSuffocateAtTargetPose}: room for the other pose's box. */
     public boolean canCamelChangePose() {
         float scale = getAgeScale();
         float h = (isCamelSitting() ? HEIGHT : HEIGHT - SITTING_HEIGHT_DIFFERENCE) * scale;
@@ -618,6 +680,10 @@ public class EntityCamel extends AbstractHorse {
         super.damageEntity(source, amount);
     }
 
+    /**
+     * 1.21.11's {@code AbstractHorse.isMobControlled}: a mob in the front seat steers, so it does not panic. Never for a
+     * plain camel; Tricky Trials Backport's camel husk answers for itself.
+     */
     public boolean isMobControlled() {
         return false;
     }
@@ -628,6 +694,10 @@ public class EntityCamel extends AbstractHorse {
 
     // ------------------------------------------------------------------ interaction
 
+    /**
+     * 1.20's {@code mobInteract}: sneaking opens the inventory; a saddle is put on; cactus feeds; otherwise a
+     * player gets on, while there are fewer than two riders.
+     */
     @Override
     public boolean processInteract(EntityPlayer player, EnumHand hand) {
         ItemStack stack = player.getHeldItem(hand);
@@ -658,6 +728,7 @@ public class EntityCamel extends AbstractHorse {
         return true;
     }
 
+    /** 1.20 opens the camel's inventory to anyone, whoever rides it, while it is not a baby. */
     @Override
     public void openGUI(EntityPlayer player) {
         if (!this.world.isRemote) {
@@ -671,6 +742,10 @@ public class EntityCamel extends AbstractHorse {
         return !stack.isEmpty() && stack.getItem() == Item.getItemFromBlock(Blocks.CACTUS);
     }
 
+    /**
+     * 1.21.5's {@code checkCamelSpawnRules}: on {@code #camels_spawnable_on} in light above 8 (1.12.2's animal rule
+     * wants grass, which deserts never have).
+     */
     @Override
     public boolean getCanSpawnHere() {
         BlockPos pos = new BlockPos(MathHelper.floor(this.posX), MathHelper.floor(getEntityBoundingBox().minY), MathHelper.floor(this.posZ));
@@ -678,11 +753,13 @@ public class EntityCamel extends AbstractHorse {
                 && getBlockPathWeight(pos) >= 0.0F && this.world.getBlockState(pos.down()).canEntitySpawn(this);
     }
 
+    /** 26.3's {@code camels_spawnable_on}: {@code #sand} (sand, red sand, suspicious sand). */
     public static boolean isSpawnableOn(net.minecraft.block.state.IBlockState state) {
         Block b = state.getBlock();
         return b == Blocks.SAND || (b != Blocks.AIR && b == com.canoestudio.retrofuturetrailsandtales.archaeology.ArchaeologyContent.suspiciousSand);
     }
 
+    /** 1.20's camel {@code handleEating}: heals 2, falls in love when grown, grows a baby by 10 seconds. */
     @Override
     protected boolean handleEating(EntityPlayer player, ItemStack stack) {
         if (!isBreedingItem(stack)) {
@@ -716,10 +793,12 @@ public class EntityCamel extends AbstractHorse {
         return true;
     }
 
+    /** 1.20's {@code Animal.canFallInLove}; false for a camel that never breeds (Tricky Trials Backport's camel husk). */
     protected boolean canFallInLove() {
         return !isInLove();
     }
 
+    /** The saddle sound is the camel's own (1.20's {@code getSaddleSoundEvent}). */
     @Override
     public void onInventoryChanged(IInventory inventory) {
         boolean wasSaddled = isHorseSaddled();
@@ -746,6 +825,7 @@ public class EntityCamel extends AbstractHorse {
         return new EntityCamel(this.world);
     }
 
+    /** 1.20's {@code Animal.spawnChildFromBreeding}, with Forge's baby event as 1.12.2's breeding fires it. */
     void spawnChildFromBreeding(EntityCamel mate) {
         EntityAgeable child = createChild(mate);
         BabyEntitySpawnEvent event = new BabyEntitySpawnEvent(this, mate, child);
@@ -828,6 +908,7 @@ public class EntityCamel extends AbstractHorse {
         return null;
     }
 
+    /** 1.20: the sand step on {@code #camel_sand_step_sound_blocks} (sand, red sand, suspicious sand, concrete powder). */
     @Override
     protected void playStepSound(BlockPos pos, Block block) {
         playSound(isSandStep(block) ? CamelContent.STEP_SAND : CamelContent.STEP, 1.0F, 1.0F);
@@ -842,6 +923,7 @@ public class EntityCamel extends AbstractHorse {
 
     // ------------------------------------------------------------------ controls
 
+    /** 1.20's {@code CamelMoveControl}: a walk order stands a sitting camel up first. */
     final class MoveHelper extends EntityMoveHelper {
         MoveHelper() {
             super(EntityCamel.this);
@@ -858,6 +940,7 @@ public class EntityCamel extends AbstractHorse {
         }
     }
 
+    /** 1.20's {@code CamelLookControl}: still while ridden; otherwise the head stays within 30 degrees while walking. */
     final class LookHelper extends EntityLookHelper {
         LookHelper() {
             super(EntityCamel.this);
@@ -876,12 +959,14 @@ public class EntityCamel extends AbstractHorse {
         }
     }
 
+    /** 1.20's {@code Mth.rotateIfNecessary}. */
     static float rotateIfNecessary(float angle, float towards, float max) {
         float diff = MathHelper.wrapDegrees(towards - angle);
         float clamped = MathHelper.clamp(diff, -max, max);
         return towards - clamped;
     }
 
+    /** 1.20's {@code BodyRotationControl} with the camel's 30 degrees, still while it refuses to move. */
     static final class BodyHelper extends net.minecraft.entity.EntityBodyHelper {
         private final EntityCamel camel;
         private int headStableTime;

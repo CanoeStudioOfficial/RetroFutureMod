@@ -25,11 +25,20 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
 
+/**
+ * {@code /scoreboard teams join <team> [<members>...]} and {@code /scoreboard teams leave [<members>...]} answering as
+ * 26.3's {@code /team join} and {@code /team leave} (26.3: "the result reflects the exact count of entities that have
+ * joined or left"). 26.3's {@code CommandResponseTracker}: the one member that changed by name, otherwise how many
+ * ("Added %s members to team %s", "Removed %s members from any team"); members already out of any team are not an
+ * error, as 1.12.2's "Could not remove" was. An unknown team is 26.3's "Unknown team". Members are read as 1.12.2 reads
+ * them (names, UUIDs, selectors; the sender when none is given).
+ */
 final class TeamCounts {
 
     private TeamCounts() {
     }
 
+    /** @return true when the command was ours to answer (the original is then canceled) */
     static boolean handle(ICommand command, ICommandSender sender, String[] args) {
         if (args.length < 2 || !"teams".equalsIgnoreCase(args[0]) || !Changes.on(ModConfig.changes.teamJoinCounts)) {
             return false;
@@ -90,6 +99,7 @@ final class TeamCounts {
         return true;
     }
 
+    /** 1.12.2's {@code joinTeam} and {@code leaveTeam} reading of the members, in order, each once. */
     static List<String> members(MinecraftServer server, ICommandSender sender, String[] args, int start) throws CommandException {
         Set<String> names = new LinkedHashSet<String>();
         if (sender instanceof EntityPlayer && start == args.length) {
@@ -109,6 +119,7 @@ final class TeamCounts {
         return new ArrayList<String>(names);
     }
 
+    /** 26.3's {@code ScoreHolder.getFeedbackDisplayName}: the entity's or player's name, its score name on hover. */
     static ITextComponent feedbackName(MinecraftServer server, String member) {
         ITextComponent name = null;
         EntityPlayerMP player = server.getPlayerList().getPlayerByUsername(member);
@@ -132,6 +143,10 @@ final class TeamCounts {
         return name;
     }
 
+    /**
+     * 26.3's {@code PlayerTeam.getFormattedDisplayName}: the display name in square brackets in the team's color, the
+     * team's name on hover and as its shift-click insertion.
+     */
     static ITextComponent formattedName(ScorePlayerTeam team) {
         ITextComponent inner = new TextComponentString(team.getDisplayName());
         inner.getStyle().setHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, new TextComponentString(team.getName())));

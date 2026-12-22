@@ -26,9 +26,9 @@ public final class ModernBiomeProvider extends BiomeProvider {
     private static final org.apache.logging.log4j.Logger LOGGER = org.apache.logging.log4j.LogManager.getLogger("Caves & Cliffs Backport");
     private static final int SPOT_BITS = 14;
     /** -Dcavesandcliffs.noBiomeCache=true (or the config file key): every single-spot answer worked out afresh. */
-    private static final boolean NO_CACHE = com.canoestudio.retrofuturelushcave.ExperimentalSwitches.on("retrofuturelushcave.noBiomeCache");
+    private static final boolean NO_CACHE = com.canoestudio.retrofuturelushcave.ExperimentalSwitches.on("cavesandcliffs.noBiomeCache");
     /** -Dcavesandcliffs.verifyBiomeCache=true: every cache hit is worked out again and compared. */
-    private static final boolean VERIFY_CACHE = com.canoestudio.retrofuturelushcave.ExperimentalSwitches.on("retrofuturelushcave.verifyBiomeCache");
+    private static final boolean VERIFY_CACHE = com.canoestudio.retrofuturelushcave.ExperimentalSwitches.on("cavesandcliffs.verifyBiomeCache");
     private static final java.util.concurrent.atomic.AtomicLong SPOT_CHECKS = new java.util.concurrent.atomic.AtomicLong();
     private static final java.util.concurrent.atomic.AtomicLong SPOT_MISMATCHES = new java.util.concurrent.atomic.AtomicLong();
 

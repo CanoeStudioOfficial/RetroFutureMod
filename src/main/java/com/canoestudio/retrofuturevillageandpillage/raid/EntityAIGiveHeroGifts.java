@@ -23,13 +23,26 @@ import javax.annotation.Nullable;
 import java.util.Collections;
 import java.util.List;
 
+/**
+ * A villager giving a Hero of the Village something: 1.14's {@code GiveHeroGiftsTask}.
+ *
+ * <p>A hero in sight gets walked up to and, once within five blocks and a second has passed, thrown
+ * a gift - what its profession's loot table says, a poppy from a baby, wheat seeds from a villager
+ * with no job. Then nothing more for 30 seconds to five minutes and a half, as in 1.14.
+ *
+ * <p>With Raids Backport running, its villagers already give gifts. This only gives them for the
+ * careers it has none for - the mason, which is this mod's - so nobody is given two.
+ */
 public final class EntityAIGiveHeroGifts extends EntityAIBase {
 
+    /** 1.14's nearest-visible-player sensor reaches 16 blocks. */
     private static final double SIGHT = 16.0D;
 
+    /** 1.14 hands over the gift within five blocks, a second after setting off. */
     private static final double GIVE_WITHIN = 5.0D;
     private static final long GIVE_AFTER = 20L;
 
+    /** The first gift waits 30 seconds, as 1.14's cooldown starts at 600. */
     private static final long FIRST_COOLDOWN = 600L;
 
     private final EntityVillager villager;
@@ -106,6 +119,7 @@ public final class EntityAIGiveHeroGifts extends EntityAIBase {
         this.villager.getNavigator().clearPath();
     }
 
+    /** @return false where another mod's gifts already cover this villager */
     private boolean givesHere() {
         if (!Raids.usingRaidsBackport()) {
             return true;
@@ -150,6 +164,7 @@ public final class EntityAIGiveHeroGifts extends EntityAIBase {
         return table.generateLootForPools(this.villager.getRNG(), context);
     }
 
+    /** 1.14's {@code BrainUtil.throwItemAt}: from just below the eyes, a gentle lob at the target. */
     private void throwAt(ItemStack stack, EntityPlayer target) {
         if (stack.isEmpty()) {
             return;

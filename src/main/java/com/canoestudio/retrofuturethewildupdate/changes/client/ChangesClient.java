@@ -17,6 +17,12 @@ import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
+/**
+ * Stream C on the client: 1.19's door models (MC-67308, door tops no longer flip when opened) for 1.12.2's seven
+ * doors. Each vanilla door's states are mapped to a blockstate file of ours carrying 1.19's variants, whose models are
+ * 1.19's templates with 1.12.2's own door textures ({@code tools/changes/generate.py}). The powered property is left
+ * out, as vanilla's mapper leaves it out.
+ */
 public final class ChangesClient {
 
     private ChangesClient() {
@@ -26,6 +32,7 @@ public final class ChangesClient {
         MinecraftForge.EVENT_BUS.register(ChangesClient.class);
     }
 
+    /** The vanilla doors and their blockstate files of ours (1.19's names). */
     public static Map<Block, String> doors() {
         Map<Block, String> out = new LinkedHashMap<Block, String>();
         out.put(Blocks.OAK_DOOR, "oak_door");

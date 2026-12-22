@@ -23,6 +23,10 @@ import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 
 import java.util.Random;
 
+/**
+ * Client parts of the pale garden: the falling pale oak leaf, the sign renderer (the boats are Backport Core's), and the pale
+ * garden's gray fog.
+ */
 public final class PaleGardenClient {
 
     private static final TextureAtlasSprite[] SPRITES = new TextureAtlasSprite[12];
@@ -39,6 +43,7 @@ public final class PaleGardenClient {
         ClientRegistry.bindTileEntitySpecialRenderer(SignTile.class, new WoodSignRenderer());
     }
 
+    /** Called from the leaves' random display tick: one leaf just under the block ({@code spawnParticleBelow}). */
     public static void leaf(World world, BlockPos pos, Random rand) {
         if (SPRITES[0] == null) {
             return;
@@ -55,6 +60,11 @@ public final class PaleGardenClient {
             }
         }
 
+        /**
+         * The pale garden's fog color, {@code #817770}, blended in by how much of the area around the camera
+         * (a 5x5 of 4-block cells, as modern fog samples biomes) is pale garden, with the overworld's
+         * day-night darkening applied as 1.12.2 applies it to its own fog color.
+         */
         @SubscribeEvent
         public void fog(EntityViewRenderEvent.FogColors event) {
             BiomePaleGarden pale = PaleGardenContent.biome;

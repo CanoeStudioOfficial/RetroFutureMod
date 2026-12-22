@@ -26,14 +26,26 @@ import net.minecraft.world.World;
 
 import java.util.Random;
 
+/**
+ * The mangrove sign: standing and wall blocks, the item, and the tile.
+ *
+ * <p>Both blocks extend vanilla's sign blocks, so placement, popping off, rotation and the outline are an
+ * oak sign's. The tile is a vanilla {@link TileEntitySign} under its own class: the editing screen, its
+ * packets, commands in sign text and the family's sign dyeing all check {@code instanceof TileEntitySign},
+ * and a tile class can have only one renderer, which is how this one draws the mangrove texture.
+ *
+ * <p>1.19's numbers: hardness 1, wood sounds, mangrove log's map color (podzol); the item stacks to 16.
+ */
 public final class MangroveSign {
 
     private MangroveSign() {
     }
 
+    /** The tile behind both mangrove sign blocks. Nothing but a sign under its own class. */
     public static class Tile extends TileEntitySign {
     }
 
+    /** On top of a block, in any of sixteen directions. */
     public static class Standing extends BlockStandingSign implements Waterloggable {
         public Standing() {
             this.setHardness(1.0F);
@@ -63,6 +75,7 @@ public final class MangroveSign {
         }
     }
 
+    /** On the side of a block. */
     public static class Wall extends BlockWallSign implements Waterloggable {
         public Wall() {
             this.setHardness(1.0F);
@@ -92,6 +105,10 @@ public final class MangroveSign {
         }
     }
 
+    /**
+     * The mangrove sign as held: vanilla's {@link ItemSign} with its two blocks swapped for ours. Placing on
+     * top stands it facing the player, on a side hangs it there, then the editing screen opens.
+     */
     public static class SignItem extends ItemSign {
 
         @Override

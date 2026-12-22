@@ -53,6 +53,21 @@ import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 
+/**
+ * 1.21.9's copper golem ({@code CopperGolem}, {@code CopperGolemAi}): 12 health, speed 0.2, steps up a block, never
+ * attacks, panics when hurt, opens and closes wooden doors, breathes under water and takes no fall damage. It sorts
+ * items from copper chests into chests ({@link CopperGolemTransport}).
+ *
+ * <h2>Oxidation</h2>
+ * Every 504000-552000 ticks of world time (21-23 days) it ages one stage, even while unloaded; fully oxidized and
+ * standing in air, it turns into a statue in a random pose with chance 0.0058 per tick. Honeycomb waxes it (no aging,
+ * no statue), an axe takes the wax off, or else scrapes a stage off, and each lightning bolt scrapes one stage off.
+ * {@code next_weather_age} is -1 for "not yet set" and -2 for waxed, as in 1.21.9.
+ *
+ * <h2>Its antenna</h2>
+ * 1.21.9 keeps the poppy an iron golem gives it in a {@code SADDLE} slot 1.12.2 lacks; here it is its own synced
+ * stack, saved as {@code antenna}. Shears take it off.
+ */
 public class EntityCopperGolem extends EntityGolem {
 
     public static final int STATE_IDLE = 0;
@@ -76,12 +91,14 @@ public class EntityCopperGolem extends EntityGolem {
     long nextWeatheringTick = UNSET_WEATHERING_TICK;
     @Nullable
     private UUID lastLightningBoltUUID;
+    /** 1.21's {@code TRANSPORT_ITEMS_COOLDOWN_TICKS} memory: present while above 0. */
     public int transportCooldown;
     public final CopperGolemTransport transport = new CopperGolemTransport(this);
     private Set<BlockPos> visited = Collections.emptySet();
     private long visitedExpires;
     private Set<BlockPos> unreachable = Collections.emptySet();
     private long unreachableExpires;
+    /** The chests this golem has open now (both halves of a double chest), for 1.21's {@code ContainerUser}. */
     private final List<BlockPos> opened = new ArrayList<BlockPos>(2);
     @Nullable
     private BlockPos openedChestPos;
@@ -123,6 +140,11 @@ public class EntityCopperGolem extends EntityGolem {
         getEntityAttribute(SharedMonsterAttributes.FOLLOW_RANGE).setBaseValue(48.0D);
     }
 
+    /**
+     * The brain's goals that 1.12.2's task list can run (its core and idle activities): panic, doors, looking at
+     * players, and strolling or standing about while resting from sorting. Sorting itself runs every tick from
+     * {@link #updateAITasks}.
+     */
     @Override
     protected void initEntityAI() {
         this.tasks.addTask(0, new Panic(this));
@@ -140,6 +162,7 @@ public class EntityCopperGolem extends EntityGolem {
     // Synced state
     // ------------------------------------------------------------------------------------------
 
+    /** @return 0 unaffected, 1 exposed, 2 weathered, 3 oxidized */
     public int getWeatherState() {
         return this.dataManager.get(WEATHER_STATE);
     }
@@ -209,6 +232,7 @@ public class EntityCopperGolem extends EntityGolem {
         this.unreachableExpires = 0;
     }
 
+    /** 1.21's {@code IS_PANICKING}: hurt in the last 40 ticks (its hurt-by memory), or burning. */
     public boolean isPanicking() {
         return getLastDamageSource() != null || isBurning();
     }
@@ -217,6 +241,7 @@ public class EntityCopperGolem extends EntityGolem {
     // Chests it has open (1.21's ContainerUser)
     // ------------------------------------------------------------------------------------------
 
+    /** Opens a chest (both halves) for this golem: the lid lifts and its open sound plays, as for a player. */
     void openChest(BlockPos pos) {
         clearOpenedChestPos();
         this.openedChestPos = pos;
@@ -235,6 +260,7 @@ public class EntityCopperGolem extends EntityGolem {
         }
     }
 
+    /** 1.12.2's chests recount their players every 200 ticks; a golem's open lid stays up through it. */
     void keepChestOpen() {
         for (BlockPos p : this.opened) {
             TileEntity te = this.world.getTileEntity(p);
@@ -244,6 +270,7 @@ public class EntityCopperGolem extends EntityGolem {
         }
     }
 
+    /** Closes what this golem has open (1.21 lets the chest notice within 5 ticks; here at once). */
     void clearOpenedChestPos() {
         for (BlockPos p : this.opened) {
             TileEntity te = this.world.getTileEntity(p);
@@ -280,6 +307,7 @@ public class EntityCopperGolem extends EntityGolem {
     // Ticking
     // ------------------------------------------------------------------------------------------
 
+    /** The brain's tick: the cooldown counts down, then sorting runs (1.21's core, then idle activity). */
     @Override
     protected void updateAITasks() {
         super.updateAITasks();
@@ -334,6 +362,7 @@ public class EntityCopperGolem extends EntityGolem {
                 && this.world.rand.nextFloat() <= TURN_TO_STATUE_CHANCE;
     }
 
+    /** 1.21's {@code turnToStatue}: an oxidized statue in a random pose, facing the golem's way, with its name. */
     public void turnToStatue(WorldServer world) {
         BlockPos pos = new BlockPos(this);
         BlockCopperGolemStatue block = CopperGolemContent.STATUES[0][3];
@@ -356,6 +385,7 @@ public class EntityCopperGolem extends EntityGolem {
         }
     }
 
+    /** What it was sure to drop: the stack it carried from a chest and the poppy on its antenna. */
     void dropPreservedEquipment() {
         ItemStack hand = getHeldItemMainhand();
         if (!hand.isEmpty() && this.inventoryHandsDropChances[EntityEquipmentSlot.MAINHAND.getIndex()] > 1.0F) {
@@ -369,6 +399,7 @@ public class EntityCopperGolem extends EntityGolem {
         }
     }
 
+    /** 1.21's client {@code setupAnimationStates}: the idle head spin every 200-240 ticks, and the chest animations. */
     private void setupAnimationStates() {
         int state = getGolemState();
         if (state == STATE_IDLE) {
@@ -447,6 +478,7 @@ public class EntityCopperGolem extends EntityGolem {
         return super.processInteract(player, hand);
     }
 
+    /** 1.21's {@code BehaviorUtils.throwItem}: from just below the eyes, toward the player. */
     void throwItem(ItemStack stack, Vec3d to) {
         double y = this.posY + getEyeHeight() - 0.3D;
         EntityItem item = new EntityItem(this.world, this.posX, y, this.posZ, stack);
@@ -464,6 +496,7 @@ public class EntityCopperGolem extends EntityGolem {
         return isEntityAlive() && a.getItem() == Item.getItemFromBlock(Blocks.RED_FLOWER) && a.getMetadata() == 0;
     }
 
+    /** Shears take the poppy off its antenna (1.21's {@code shear}). */
     void shear() {
         this.world.playSound(null, this.posX, this.posY, this.posZ, CopperGolemContent.SHEAR, SoundCategory.PLAYERS, 1.0F, 1.0F);
         ItemStack poppy = getAntenna();
@@ -519,6 +552,7 @@ public class EntityCopperGolem extends EntityGolem {
         return null;
     }
 
+    /** 1.21.9's {@code entities/copper_golem}: 1-3 copper ingots, and up to one more per Looting level. */
     @Override
     protected void dropFewItems(boolean wasRecentlyHit, int looting) {
         Item ingot = CopperGolemContent.ingot();
@@ -577,6 +611,7 @@ public class EntityCopperGolem extends EntityGolem {
         return 120;
     }
 
+    /** From a built golem: its stage from the copper block, and the spawn sound. */
     public void spawn(int stage) {
         setWeatherState(stage);
         playSpawnSound();
@@ -658,6 +693,7 @@ public class EntityCopperGolem extends EntityGolem {
     // Goals
     // ------------------------------------------------------------------------------------------
 
+    /** 1.21's {@code AnimalPanic(1.5)}: while hurt in the last 40 ticks or burning, runs about at 1.5 times its speed. */
     static final class Panic extends EntityAIPanic {
         private final EntityCopperGolem golem;
 
@@ -683,6 +719,10 @@ public class EntityCopperGolem extends EntityGolem {
         }
     }
 
+    /**
+     * 1.21's idle {@code RunOne}: while it rests from sorting and has nowhere to walk, either a short stroll (2
+     * blocks across, 2 up or down) or 30-60 ticks of standing still, even odds.
+     */
     static final class Rest extends EntityAIBase {
         private final EntityCopperGolem golem;
         private int waiting;

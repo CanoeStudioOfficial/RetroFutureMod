@@ -5,6 +5,12 @@ import org.objectweb.asm.Opcodes;
 import org.objectweb.asm.tree.ClassNode;
 import org.objectweb.asm.tree.MethodNode;
 
+/**
+ * Patch P23 (docs/PATCHES.md): 1.21.2's slot highlight. {@code GuiContainer.drawScreen}'s white square over the
+ * hovered slot ({@code drawGradientRect}) goes through {@code PresentationHooks.slotHighlight}, which draws 1.21.2's
+ * two sprites instead once a backport of 1.21.2 or later supplies them: {@code slot_highlight_back} behind the item
+ * (by depth), {@code slot_highlight_front} over it, so the item stays visible.
+ */
 public final class SlotHighlightTransformer implements IClassTransformer {
 
     static final String PATCH = "P23";

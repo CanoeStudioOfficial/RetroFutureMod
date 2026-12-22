@@ -6,6 +6,10 @@ import net.minecraft.entity.passive.AbstractChestHorse;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
+/**
+ * The donkey and mule model 1.13 brought, as 1.14.4's {@code ChestedHorseModel} has it: the horse model with long ears and a chest on
+ * each side, shown while the animal carries one.
+ */
 @SideOnly(Side.CLIENT)
 public class ModernChestedHorseModel extends ModernHorseModel {
 

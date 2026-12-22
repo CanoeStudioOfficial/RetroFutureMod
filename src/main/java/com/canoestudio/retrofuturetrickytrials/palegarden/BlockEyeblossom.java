@@ -23,10 +23,34 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 
 import java.util.Random;
 
+/**
+ * Open and closed eyeblossoms: 1.21.4's {@code EyeblossomBlock}, a flower that opens at night and closes by
+ * day.
+ *
+ * <ul>
+ *   <li><b>When</b>: open from day time 12600 to 23400, as 1.21.11's {@code timeline/day} sets
+ *       {@code eyeblossom_open}; in a world with no day cycle (the Nether, the End) they stay as they are.</li>
+ *   <li><b>Switching</b>: on a random tick (with the long sound), or on a scheduled tick (the short sound).
+ *       A switch schedules every eyeblossom of the old kind within 3 blocks across and 2 up or down to check
+ *       too, after 5 to 10 ticks per block of distance, so a field opens as a wave.</li>
+ *   <li>An open eyeblossom on pale moss sometimes makes a sound (client, one time in 700).</li>
+ *   <li>Bees of any mod (an entity named {@code bee}) touching one get 25 ticks of Poison, except on
+ *       Peaceful.</li>
+ * </ul>
+ * Map colors: open {@code COLOR_ORANGE} (1.12.2's adobe), closed the pale oak leaves' {@code METAL} (iron).
+ *
+ * <p>Not vanilla, on request: with {@code paleGarden.eyeblossomLight} on (the default) an open eyeblossom and its pot
+ * give off a dim block light, {@link #LIGHT}; closed ones give none. Open and closed are separate blocks, so the
+ * switch at dusk and dawn is a block change and {@code World.setBlockState} rechecks the light. The level comes from
+ * the block state ({@code getLightValue(IBlockState)}), so the lighting engine, Phosphor, OptiFine and Celeritas
+ * all see it.
+ */
 public class BlockEyeblossom extends BlockBush {
 
+    /** {@code Block.column(6, 0, 11)}: a flower's shape. */
     private static final AxisAlignedBB SHAPE = new AxisAlignedBB(0.3125D, 0.0D, 0.3125D, 0.6875D, 0.6875D, 0.6875D);
 
+    /** The light an open eyeblossom gives off with {@code paleGarden.eyeblossomLight} on: fairly dim. */
     public static final int LIGHT = 5;
 
     public final boolean open;
@@ -39,6 +63,7 @@ public class BlockEyeblossom extends BlockBush {
         setTickRandomly(true);
     }
 
+    /** @return true at the time of day when eyeblossoms are open, false when closed; {@code current} where there is no day */
     public static boolean openNow(World world, boolean current) {
         if (!world.provider.isSurfaceWorld()) {
             return current;
@@ -50,6 +75,7 @@ public class BlockEyeblossom extends BlockBush {
         return time >= 12600L && time < 23401L;
     }
 
+    /** @return {@link #LIGHT} for an open eyeblossom with {@code paleGarden.eyeblossomLight} on, else 0 */
     public static int light(boolean open) {
         return open && ModConfig.paleGarden.eyeblossomLight ? LIGHT : 0;
     }
@@ -60,6 +86,7 @@ public class BlockEyeblossom extends BlockBush {
         return light(this.open);
     }
 
+    /** @return the eyeblossom of the other kind */
     public BlockEyeblossom other() {
         return this.open ? PaleGardenContent.closedEyeblossom : PaleGardenContent.openEyeblossom;
     }
@@ -93,6 +120,7 @@ public class BlockEyeblossom extends BlockBush {
         super.updateTick(world, pos, state, rand);
     }
 
+    /** {@code tryChangingState}. */
     private boolean trySwitch(World world, BlockPos pos, Random rand) {
         if (world.isRemote || world.getBlockState(pos).getBlock() != this || openNow(world, this.open) == this.open) {
             return false;
@@ -131,6 +159,7 @@ public class BlockEyeblossom extends BlockBush {
 
     // ---------------------------------------------------------------------------------------------
 
+    /** A potted eyeblossom: switches with the time of day on random ticks, with the long sound. */
     public static final class Potted extends BlockPotted {
         public final boolean open;
 

@@ -14,6 +14,17 @@ import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.util.List;
 
+/**
+ * Raids Backport's raids, read by reflection.
+ *
+ * <h2>Why reflection</h2>
+ * The mod is optional, so nothing here may name one of its classes where the JVM would have to load
+ * it. Every member is looked up once, by name, the first time this view is built, and if any of
+ * them is missing - a renamed method in a later version - the whole view is refused and villagers
+ * fall back to living without raids. A half-working bridge would be worse than none.
+ *
+ * <p>Checked against Raids Backport 1.1.5b.
+ */
 final class RaidsBackportRaids implements RaidView {
 
     static final String MOD_ID = "raids";
@@ -27,9 +38,11 @@ final class RaidsBackportRaids implements RaidView {
     private final Method isStopped;
     private final Method hasFirstWaveSpawned;
 
+    /** Raids Backport's discount, mixed into every trade. Null if this version has none. */
     @Nullable
     private final Method setDiscountedPrice;
 
+    /** Its villager gift table, for finding the careers it gives nothing for. Null if absent. */
     @Nullable
     private final Object giftConfig;
     @Nullable
@@ -74,6 +87,7 @@ final class RaidsBackportRaids implements RaidView {
         this.possibleGifts = possible;
     }
 
+    /** @return the view, or null if this version of Raids Backport does not fit it */
     @Nullable
     static RaidsBackportRaids create() {
         try {
@@ -110,6 +124,10 @@ final class RaidsBackportRaids implements RaidView {
         }
     }
 
+    /**
+     * Takes Raids Backport's discount off a trade, so the hero discount is counted once - here,
+     * through this mod's prices.
+     */
     void clearDiscount(MerchantRecipe recipe) {
         if (this.setDiscountedPrice == null) {
             return;
@@ -122,6 +140,7 @@ final class RaidsBackportRaids implements RaidView {
         }
     }
 
+    /** @return true if Raids Backport has gifts of its own for this career */
     boolean givesGiftsFor(VillagerRegistry.VillagerCareer career) {
         if (this.possibleGifts == null || this.giftConfig == null) {
             // Not known, so assume it does: two gifts are worse than none from this mod.

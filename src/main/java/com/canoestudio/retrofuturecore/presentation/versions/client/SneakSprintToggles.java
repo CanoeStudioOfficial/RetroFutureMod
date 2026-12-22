@@ -15,20 +15,35 @@ import org.lwjgl.input.Mouse;
 
 import java.lang.reflect.Field;
 
+/**
+ * 1.15's "Sneak: Toggle" and "Sprint: Toggle" ({@link Look115#TOGGLE_SNEAK}, {@link Look115#TOGGLE_SPRINT}): 1.15's
+ * {@code ToggleableKeyBinding}. In toggle mode a press of the key flips the binding's held state and a release does
+ * nothing. 1.12.2 sets a binding's held state straight from each key event and when a screen opens or closes, so the
+ * toggled state is put back after each event for that key and at the start of every client tick. Everything that
+ * reads the key (sneaking, sprinting, other mods) then sees it held. Unlike 1.21.9's Attack and Use toggles
+ * ({@code presentation.client.ControlToggles}), a toggled sneak stays on through a screen, as 1.15's does.
+ *
+ * <p>Moved from Buzzy Bees Backport's {@code tweaks.client.ToggleKeys} in Core 1.4.7; off while an older Buzzy Bees
+ * jar that still has that class runs its own.
+ */
 @SideOnly(Side.CLIENT)
 public final class SneakSprintToggles {
 
+    /** The older Buzzy Bees jar's own toggle. */
     static final String LEGACY = "com.canoestudio.retrofuturebuzzybees.tweaks.client.ToggleKeys";
 
     private static final Field PRESSED = ReflectionHelper.findField(KeyBinding.class, "pressed", "field_74513_e");
 
+    /** For the client self-test. */
     public static volatile int toggles;
 
     private final Toggle sneak = new Toggle();
     private final Toggle sprint = new Toggle();
 
     private static final class Toggle {
+        /** The toggled held state. */
         boolean down;
+        /** Whether toggle mode was on at the last tick (to let go of the key once it is switched off). */
         boolean active;
     }
 

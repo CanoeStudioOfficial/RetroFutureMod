@@ -20,6 +20,12 @@ import net.minecraft.world.storage.MapData;
 import net.minecraftforge.client.event.RenderItemInFrameEvent;
 import net.minecraftforge.common.MinecraftForge;
 
+/**
+ * 1.12.2's {@code RenderItemFrame}, turned by the frame's pitch as well as its yaw, as 1.14.4's
+ * {@code ItemFrameRenderer} is ({@code rotate X by pitch, then Y by 180 - yaw}, about the middle of the frame's
+ * block), so a frame facing up lies on the floor and one facing down hangs under a ceiling. The name tag sits just in
+ * front of the frame.
+ */
 public class RenderFloorItemFrame extends RenderItemFrame {
 
     private static final ResourceLocation MAP_BACKGROUND = new ResourceLocation("textures/map/map_background.png");
@@ -64,6 +70,7 @@ public class RenderFloorItemFrame extends RenderItemFrame {
                 y - 0.25D + entity.facingDirection.getYOffset() * 0.3F, z + entity.facingDirection.getZOffset() * 0.3F);
     }
 
+    /** 1.12.2's {@code RenderItemFrame.renderItem} (private there). */
     private void renderContents(EntityItemFrame frame) {
         ItemStack stack = frame.getDisplayedItem();
         if (stack.isEmpty()) {

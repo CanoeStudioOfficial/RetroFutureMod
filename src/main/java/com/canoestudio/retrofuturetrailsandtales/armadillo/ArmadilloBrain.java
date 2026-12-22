@@ -22,6 +22,26 @@ import java.util.List;
 import java.util.Random;
 import java.util.Set;
 
+/**
+ * The armadillo's brain: 1.20.5's {@code ArmadilloAi} and the vanilla behaviors and sensors it is made of,
+ * on 1.12.2 (current Java where they differ).
+ *
+ * <h2>How 1.20 runs it, and how this does</h2>
+ * Each tick, as 1.20's {@code Brain.tick}: memories with an expiry count down (the danger memory), the
+ * sensors whose timers ran out scan (nearest living entities, hurt-by, temptation and nearest adult every 20
+ * ticks, the scare detector every 5), every stopped behavior of the core activity and of the active one
+ * (panic while danger is remembered and the armadillo is not panicking, else idle) tries to start, in 1.20's
+ * priority order, and every running behavior - of any activity - ticks until it times out or its own
+ * condition fails. Behaviors run side by side; there is no mutex. The armadillo's own memories are fields.
+ *
+ * <p>Priorities, as 1.20 numbers them: core 0-6 (swim, panic, look at target, move to target, the two
+ * cooldowns, rolling out), idle 0-4 (look at a player sometimes, make love, temptation or following an
+ * adult, look around, stroll), panic 0 (ball up). Within one priority 1.20's order depends on a hash map;
+ * here it is core, then idle, then panic.
+ *
+ * <p>It is ticked from the entity's {@code updateAITasks}, after 1.12.2's navigator and ahead of its move
+ * and look helpers, where 1.20 runs it from {@code customServerAiStep}. 1.20 saves no armadillo memories.
+ */
 final class ArmadilloBrain {
 
     static final float SPEED_WHEN_PANICKING = 2.0F;
@@ -30,10 +50,13 @@ final class ArmadilloBrain {
     static final float SPEED_WHEN_FOLLOWING_ADULT = 1.25F;
     static final float SPEED_WHEN_MAKING_LOVE = 1.0F;
     static final int TEMPTATION_COOLDOWN = 100;
+    /** 1.20.5's scare sensor: how long a scare is remembered, and how often it scans. */
     static final int DANGER_MEMORY_TICKS = 80;
     static final int SCARE_SCAN_TICKS = 5;
+    /** 1.20.5's {@code ArmadilloBallUp}: the longest it stays balled up, and the "danger still around" mark. */
     static final int BALL_UP_STAY_IN_STATE = 6000;
     static final int DANGER_THRESHOLD = 75;
+    /** 26.3's {@code panic_environmental_causes} damage types, as 1.12.2 names them (and freezing). */
     static final Set<String> PANIC_ENVIRONMENTAL_CAUSES = new HashSet<String>(Arrays.asList(
             "cactus", "freeze", "hotFloor", "inFire", "lava", "lightningBolt", "onFire"));
 
@@ -45,14 +68,18 @@ final class ArmadilloBrain {
     @Nullable Look look;
     boolean panicking;
     @Nullable DamageSource hurtBy;
+    /** The nearest living entities within the follow range, closest first; null until the first scan. */
     @Nullable List<EntityLivingBase> nearest;
+    /** Those of them the armadillo can see; null until the first scan. */
     @Nullable List<EntityLivingBase> visible;
     @Nullable EntityPlayer temptingPlayer;
     boolean tempted;
+    /** Ticks left, or -1 when absent. */
     int temptationCooldown = -1;
     int gazeCooldown = -1;
     @Nullable EntityArmadillo breedTarget;
     @Nullable EntityArmadillo nearestVisibleAdult;
+    /** Ticks until the danger memory expires; 0 when absent. */
     int danger;
 
     // Sensors start at a random point of their scan, as 1.20's do.
@@ -138,6 +165,7 @@ final class ArmadilloBrain {
         }
     }
 
+    /** 1.20.5's {@code ArmadilloAi.updateActivity}: panic if its conditions hold, else idle. */
     void updateActivity() {
         this.active = this.danger > 0 && !this.panicking ? Activity.PANIC : Activity.IDLE;
     }
@@ -146,6 +174,7 @@ final class ArmadilloBrain {
         return this.active;
     }
 
+    /** 1.20's {@code setMemoryWithExpiry(DANGER_DETECTED_RECENTLY, true, 80)}. */
     void detectDanger() {
         this.danger = DANGER_MEMORY_TICKS;
     }
@@ -205,6 +234,7 @@ final class ArmadilloBrain {
         }
     }
 
+    /** 1.20's NearestLivingEntitySensor: living entities within the follow range (16), and the visible ones. */
     private void senseLiving() {
         EntityArmadillo a = this.armadillo;
         double range = a.getEntityAttribute(net.minecraft.entity.SharedMonsterAttributes.FOLLOW_RANGE).getAttributeValue();
@@ -221,6 +251,10 @@ final class ArmadilloBrain {
         this.visible = seen;
     }
 
+    /**
+     * 1.20's non-combat {@code TargetingConditions} with a range: not a spectator, and within the range scaled
+     * by how visible the entity is (sneaking 0.8; invisible 0.7 times its armor cover, at least 0.1).
+     */
     private boolean targetable(EntityLivingBase e, double range) {
         if (e instanceof EntityPlayer && ((EntityPlayer) e).isSpectator()) {
             return false;
@@ -239,6 +273,7 @@ final class ArmadilloBrain {
         return this.armadillo.getDistanceSq(e) <= r * r;
     }
 
+    /** 1.20's TemptingSensor: the closest player within 10 (current Java's tempt range) holding spider eyes. */
     private void senseTemptation() {
         EntityArmadillo a = this.armadillo;
         EntityPlayer best = null;
@@ -258,11 +293,13 @@ final class ArmadilloBrain {
 
     // ---------------------------------------------------------------- positions
 
+    /** 1.20's {@code LandRandomPos.getPos}: a random standing spot on land, as 1.12.2 finds one. */
     @Nullable
     Vec3d landPos(int xz, int y) {
         return RandomPositionGenerator.getLandPos(this.armadillo, xz, y);
     }
 
+    /** 1.20's {@code AnimalPanic.lookForWater}: the nearest water within 5 across and 1 up or down. */
     @Nullable
     private BlockPos lookForWater() {
         EntityArmadillo a = this.armadillo;
@@ -284,6 +321,7 @@ final class ArmadilloBrain {
 
     // ---------------------------------------------------------------- trackers
 
+    /** 1.20's look target: an {@code EntityTracker} (at the eyes or the feet) or a {@code BlockPosTracker}. */
     static final class Look {
         @Nullable final Entity entity;
         final boolean eyes;
@@ -308,6 +346,7 @@ final class ArmadilloBrain {
         }
     }
 
+    /** 1.20's {@code WalkTarget}: a block or an entity, a speed multiplier and how close is close enough. */
     static final class WalkTarget {
         @Nullable final BlockPos pos;
         @Nullable final Entity entity;
@@ -335,6 +374,7 @@ final class ArmadilloBrain {
 
     // ---------------------------------------------------------------- behavior machinery
 
+    /** 1.20's {@code Behavior}: a random run time between min and max, entry conditions, start/tick/stop. */
     abstract class Behavior {
         final int min;
         final int max;
@@ -346,6 +386,7 @@ final class ArmadilloBrain {
             this.max = max;
         }
 
+        /** The memory conditions of 1.20's entry map. */
         boolean memoriesOk() {
             return true;
         }
@@ -395,6 +436,7 @@ final class ArmadilloBrain {
         }
     }
 
+    /** 1.20's one-shot behaviors: run for the tick they start in. */
     abstract class OneShot extends Behavior {
         OneShot() {
             super(1, 1);
@@ -417,11 +459,13 @@ final class ArmadilloBrain {
         }
     }
 
+    /** 1.20's {@code RunOne}: a shuffled weighted list; the first child that starts is the one that runs. */
     final class RunOne extends Behavior {
         private final boolean needsNoWalkTarget;
         private final List<Behavior> children = new ArrayList<Behavior>();
         private final List<Integer> weights = new ArrayList<Integer>();
 
+        /** @param needsNoWalkTarget 1.20's {@code WALK_TARGET: VALUE_ABSENT} entry condition */
         RunOne(boolean needsNoWalkTarget) {
             super(1, 1);
             this.needsNoWalkTarget = needsNoWalkTarget;
@@ -486,6 +530,7 @@ final class ArmadilloBrain {
 
     // ---------------------------------------------------------------- core
 
+    /** 1.20's {@code Swim(0.8)}: jump in water or lava, 80% of ticks (the armadillo's eyes are below 0.4). */
     final class Swim extends Behavior {
         Swim() {
             super(60, 60);
@@ -509,6 +554,10 @@ final class ArmadilloBrain {
         }
     }
 
+    /**
+     * 1.20.5's {@code ArmadilloPanic(2.0)}: current Java's {@code AnimalPanic} for environmental damage (fire,
+     * lava, cactus, magma, lightning, freezing) remembered by the hurt-by sensor; it unrolls first.
+     */
     final class Panic extends Behavior {
         Panic() {
             super(100, 120);
@@ -558,6 +607,7 @@ final class ArmadilloBrain {
         }
     }
 
+    /** 1.20's {@code LookAtTargetSink(45, 90)}. */
     final class LookAtTarget extends Behavior {
         LookAtTarget() {
             super(45, 90);
@@ -594,6 +644,11 @@ final class ArmadilloBrain {
         }
     }
 
+    /**
+     * 1.20's {@code MoveToTargetSink}, which does not start while the armadillo is rolled up: follows the walk
+     * target's path for 150-250 ticks, repaths when the target moves more than two blocks, and on a failed
+     * path walks towards it; when stuck it waits up to 40 ticks before trying again.
+     */
     final class MoveToTarget extends Behavior {
         @Nullable private Path path;
         @Nullable private BlockPos lastTargetPos;
@@ -664,10 +719,15 @@ final class ArmadilloBrain {
             this.path = null;
         }
 
+        /** 1.12.2's navigator gives up on a path it cannot follow by clearing it; 1.20 calls that stuck. */
         private boolean stuck() {
             return this.path != null && !this.path.isFinished() && ArmadilloBrain.this.armadillo.getNavigator().noPath();
         }
 
+        /**
+         * 1.20: reached when the target block is within its close-enough distance (Manhattan) of the mob's block.
+         * Measured from the node 1.12.2's navigator walked the mob to ({@code node + (int) (width + 1) / 2}).
+         */
         boolean reached(WalkTarget target) {
             BlockPos t = target.blockPos();
             EntityArmadillo a = ArmadilloBrain.this.armadillo;
@@ -699,6 +759,7 @@ final class ArmadilloBrain {
         }
     }
 
+    /** 1.20's {@code CountDownCooldownTicks(TEMPTATION_COOLDOWN_TICKS)}. */
     final class CountDownTemptation extends Behavior {
         CountDownTemptation() {
             super(60, 60);
@@ -730,6 +791,7 @@ final class ArmadilloBrain {
         }
     }
 
+    /** 1.20's {@code CountDownCooldownTicks(GAZE_COOLDOWN_TICKS)}. */
     final class CountDownGaze extends Behavior {
         CountDownGaze() {
             super(60, 60);
@@ -761,6 +823,7 @@ final class ArmadilloBrain {
         }
     }
 
+    /** 1.20.5's {@code ARMADILLO_ROLLING_OUT}: with no danger remembered, a rolled-up armadillo unrolls. */
     final class RollingOut extends OneShot {
         @Override
         boolean trigger() {
@@ -774,6 +837,7 @@ final class ArmadilloBrain {
 
     // ---------------------------------------------------------------- idle
 
+    /** 1.20's {@code SetEntityLookTargetSometimes.create(PLAYER, 6, 30-60)}. */
     final class LookAtPlayerSometimes extends OneShot {
         private int ticksUntilNextStart;
 
@@ -796,6 +860,7 @@ final class ArmadilloBrain {
             return true;
         }
 
+        /** 1.20's {@code Ticker.tickDownAndCheck}: true once every 30-60 calls. */
         private boolean tickDownAndCheck() {
             if (this.ticksUntilNextStart == 0) {
                 this.ticksUntilNextStart = 30 + ArmadilloBrain.this.rand.nextInt(31) - 1;
@@ -805,6 +870,7 @@ final class ArmadilloBrain {
         }
     }
 
+    /** 1.20's {@code AnimalMakeLove(ARMADILLO, 1.0, 1)}. */
     final class MakeLove extends Behavior {
         private long spawnChildAt;
 
@@ -843,6 +909,7 @@ final class ArmadilloBrain {
             this.spawnChildAt = now + 60 + ArmadilloBrain.this.rand.nextInt(50);
         }
 
+        /** 1.20's {@code BehaviorUtils.lockGazeAndWalkToEachOther}. */
         private void lockGazeAndWalk(EntityArmadillo other) {
             EntityArmadillo self = ArmadilloBrain.this.armadillo;
             lookAt(other, true);
@@ -878,6 +945,7 @@ final class ArmadilloBrain {
         }
     }
 
+    /** 1.20's {@code FollowTemptation}, 1.25 fast, close enough at 1 block (baby) or 2. */
     final class FollowTemptation extends Behavior {
         FollowTemptation() {
             super(60, 60);
@@ -926,6 +994,7 @@ final class ArmadilloBrain {
         }
     }
 
+    /** 1.20's {@code BabyFollowAdult.create(5-16, 1.25)}: a baby walks to an adult 5 to 17 blocks away. */
     final class FollowAdult extends OneShot {
         @Override
         boolean trigger() {
@@ -944,6 +1013,7 @@ final class ArmadilloBrain {
         }
     }
 
+    /** 1.20's {@code RandomLookAround(150-250, 30, 0, 0)}: glance up to 30 degrees aside, level. */
     final class RandomLookAround extends Behavior {
         RandomLookAround() {
             super(60, 60);
@@ -967,6 +1037,7 @@ final class ArmadilloBrain {
         }
     }
 
+    /** 1.20's {@code RandomStroll.stroll(1.0)}: a land spot within 10 across and 7 up or down. */
     final class RandomStroll extends OneShot {
         @Override
         boolean trigger() {
@@ -981,6 +1052,7 @@ final class ArmadilloBrain {
         }
     }
 
+    /** 1.20's {@code SetWalkTargetFromLookTarget.create(1.0, 3)}. */
     final class WalkToLookTarget extends OneShot {
         @Override
         boolean trigger() {
@@ -994,6 +1066,7 @@ final class ArmadilloBrain {
         }
     }
 
+    /** 1.20's {@code DoNothing(30, 60)}. */
     final class DoNothing extends Behavior {
         DoNothing() {
             super(30, 60);
@@ -1007,6 +1080,12 @@ final class ArmadilloBrain {
 
     // ---------------------------------------------------------------- panic
 
+    /**
+     * 1.20.5's {@code ArmadilloBallUp}: on the ground it rolls up, and stays rolled up for up to 5 minutes while
+     * it feels threatened. Rolling for more than 10 ticks it is rolled up (the landing sound if on the ground);
+     * rolled up, it peeks out every 150-450 ticks while danger was seen within the last 5 ticks of the memory,
+     * and starts unrolling when the memory has under 30 ticks left; new danger while unrolling rolls it back up.
+     */
     final class BallUp extends Behavior {
         int nextPeekTimer;
         boolean dangerWasAround;

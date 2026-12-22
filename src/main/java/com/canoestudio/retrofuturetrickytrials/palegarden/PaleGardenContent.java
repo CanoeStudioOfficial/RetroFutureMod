@@ -32,6 +32,26 @@ import net.minecraftforge.oredict.OreDictionary;
 import net.minecraftforge.oredict.ShapedOreRecipe;
 import net.minecraftforge.oredict.ShapelessOreRecipe;
 
+/**
+ * Stream 12: the pale garden of 1.21.4.
+ *
+ * <ul>
+ *   <li>The pale oak wood set ({@link WoodSet}, vanilla's wooden sounds as 1.21.4's {@code BlockSetType.PALE_OAK}
+ *       has), pale oak leaves and sapling (2x2 only, {@link PaleOakTree}), the potted sapling, the boat and, with Wild
+ *       Update, the chest boat ({@code boat.BoatContent}; Backport Core's entities).</li>
+ *   <li>Pale moss block (bone meal spreads a patch), pale moss carpet (side walls), pale hanging moss.</li>
+ *   <li>Open and closed eyeblossoms and their pots, switching at dusk and dawn.</li>
+ *   <li>The creaking heart. The creaking itself is stream 13; the heart reaches it by name only
+ *       ({@link TileCreakingHeart}).</li>
+ *   <li>The pale garden biome ({@link BiomePaleGarden}, placed by {@link PaleGardenLayer}); its trees and
+ *       ground cover are all in {@link PaleGardenFeatures}, for other terrain to call.</li>
+ * </ul>
+ *
+ * <p>Map colors are 1.21.4's, by 1.12.2's names: planks and stripped wood {@code QUARTZ}, bark {@code STONE},
+ * leaves and sapling {@code METAL} (1.12.2's {@link MapColor#IRON}), pale moss {@code COLOR_LIGHT_GRAY}
+ * ({@link MapColor#SILVER}), the creaking heart and open eyeblossom {@code COLOR_ORANGE}
+ * ({@link MapColor#ADOBE}).
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureTrickyTrials.MOD_ID)
 public final class PaleGardenContent {
 
@@ -48,6 +68,7 @@ public final class PaleGardenContent {
     public static final SoundEvent EYEBLOSSOM_CLOSE = Content.sound("block.eyeblossom.close");
     public static final SoundEvent EYEBLOSSOM_CLOSE_LONG = Content.sound("block.eyeblossom.close_long");
 
+    /** Null when the stream is off. */
     public static WoodSet set;
     public static BlockPaleOakLeaves leaves;
     public static BlockPaleOakSapling sapling;
@@ -60,6 +81,7 @@ public final class PaleGardenContent {
     public static BlockEyeblossom.Potted pottedOpenEyeblossom;
     public static BlockEyeblossom.Potted pottedClosedEyeblossom;
     public static BlockCreakingHeart creakingHeart;
+    /** Null when the stream is off or the biome is switched off. */
     public static BiomePaleGarden biome;
 
     private PaleGardenContent() {
@@ -69,6 +91,7 @@ public final class PaleGardenContent {
         return ModConfig.paleGarden.enabled;
     }
 
+    /** Init: compost chances to Village &amp; Pillage's composter. */
     public static void init() {
         if (enabled()) {
             Compost.init();
@@ -89,8 +112,14 @@ public final class PaleGardenContent {
         }
     }
 
+    /** True once Village &amp; Pillage took the eyeblossoms into its suspicious stew, for the self-test. */
     public static boolean eyeblossomStew;
 
+    /**
+     * 1.21.4's eyeblossoms in suspicious stew ({@code EyeblossomBlock.Type}): open, Blindness for 11 seconds; closed,
+     * Nausea for 7. Suspicious stew is Village &amp; Pillage's, through its {@code StewEffects.add} (no compile
+     * dependency); without it there is none.
+     */
     private static void suspiciousStew() {
         if (!Owners.present(Owners.VILLAGE_AND_PILLAGE) || openEyeblossom == null || closedEyeblossom == null) {
             return;
@@ -108,6 +137,7 @@ public final class PaleGardenContent {
         }
     }
 
+    /** Pre-init: this mod ships these first (1.21.4), so it owns them in Backport Core's table. */
     public static void preInit() {
         if (enabled()) {
             PaleGardenLayer.register();
@@ -236,12 +266,17 @@ public final class PaleGardenContent {
         rtgTerrain(biome, "ROOFED_FOREST");
     }
 
+    /**
+     * Realistic Terrain Generation builds only biomes registered with it, and makes any other one plains. Backport
+     * Core's {@code RtgBiomes} (1.4.5) registers this biome on the terrain of the vanilla biome named here; reached by
+     * name, so with an older Core the biome simply stays RTG's patch biome in RTG worlds.
+     */
     private static void rtgTerrain(Biome biome, String template) {
         try {
             Class.forName("com.canoestudio.retrofuturecore.terrain.RtgBiomes").getMethod("register", Biome.class, String.class)
                     .invoke(null, biome, template);
         } catch (ReflectiveOperationException | LinkageError e) {
-            // A RetroFutureCore without RtgBiomes.
+            // A Backport Core without RtgBiomes.
         }
     }
 }

@@ -13,6 +13,7 @@ import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.util.function.Function;
 
+/** One item overlay in one palette, built into the item atlas as it is stitched (1.20's {@code trims/items/*}). */
 @SideOnly(Side.CLIENT)
 final class PalettedSprite extends TextureAtlasSprite {
 

@@ -61,16 +61,23 @@ import java.util.Map;
 import java.util.Set;
 import java.util.WeakHashMap;
 
+/**
+ * The "changes" stream: 26.1 to 26.3's changes to things 1.12.2 already has, one setting each
+ * ({@code docs/streams/changes.md}). This class holds the ones done with events; {@link ChangeHooks} the ones the
+ * patches call, {@link TimeCommand} the commands; {@code /gamerule}'s messages are Backport Core's command, turned on here.
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureGameDrops.MOD_ID)
 public final class Changes {
 
     private Changes() {
     }
 
+    /** @return the change's own setting, while the stream itself is on */
     public static boolean on(boolean setting) {
         return ModConfig.changes.enabled && setting;
     }
 
+    /** Registers the commands this stream replaces or adds, and reads the spam thresholds. */
     public static void serverStarting(net.minecraftforge.fml.common.event.FMLServerStartingEvent event) {
         event.registerServerCommand(new TimeCommand());
         // Core 1.6.0's /gamerule (1.21.11's names) answers with 26.3's messages while the setting is on.
@@ -93,6 +100,7 @@ public final class Changes {
     // Mushroom stew (26.3)
     // ------------------------------------------------------------------------------------------
 
+    /** 26.3's {@code #mushrooms}: brown, red and (with the poplar stream) the shelf mushroom. */
     static Ingredient mushrooms() {
         NonNullList<ItemStack> stacks = NonNullList.create();
         stacks.add(new ItemStack(Blocks.BROWN_MUSHROOM));
@@ -104,6 +112,12 @@ public final class Changes {
         return Ingredient.fromStacks(stacks.toArray(new ItemStack[0]));
     }
 
+    /**
+     * 26.3's {@code mushroom_stew}: shapeless, two of {@code #mushrooms} and a bowl. Replaces 1.12.2's
+     * {@code minecraft:mushroom_stew} (one brown, one red), as Tricky Trials replaces the lead recipe. Low priority, so
+     * the poplar stream's shelf mushroom item is registered first. Ours keeps the id {@code minecraft:mushroom_stew}, so
+     * vanilla's recipe-book advancement for it still loads and unlocks it.
+     */
     @SubscribeEvent(priority = EventPriority.LOW)
     public static void registerRecipes(RegistryEvent.Register<IRecipe> event) {
         if (!on(ModConfig.changes.mushroomStew)) {
@@ -122,6 +136,7 @@ public final class Changes {
     // Team colors (26.2)
     // ------------------------------------------------------------------------------------------
 
+    /** @return the names 26.2 accepts for a team color: each color's own (dark_purple), and reset */
     static Set<String> teamColorNames() {
         Set<String> names = new HashSet<String>();
         for (TextFormatting f : TextFormatting.values()) {
@@ -132,6 +147,11 @@ public final class Changes {
         return names;
     }
 
+    /**
+     * {@code /scoreboard teams option <team> color <value>}: 1.12.2 reads the value loosely ({@code darkpurple},
+     * {@code DarkPurple}); 26.2's {@code /team modify} takes only {@code dark_purple}. Other values get 1.12.2's own
+     * "valid values" error.
+     */
     @SubscribeEvent
     public static void onCommand(CommandEvent event) {
         String[] args = event.getParameters();
@@ -160,6 +180,11 @@ public final class Changes {
     // Shield before hoes and shovels (26.3)
     // ------------------------------------------------------------------------------------------
 
+    /**
+     * 26.3's {@code BlockTransformer.playerHasBlockingItemUseIntent}: main hand, a shield in the off hand, not sneaking.
+     * The hoe or shovel is not used on the block (the block itself still is, as a chest opens), so the use goes on to
+     * the off hand and raises the shield. Axes are Tricky Trials' (1.21's same rule).
+     */
     @SubscribeEvent
     public static void onRightClickBlock(PlayerInteractEvent.RightClickBlock event) {
         if (event.getHand() != EnumHand.MAIN_HAND || !on(ModConfig.changes.shieldBeforeTools)) {
@@ -184,6 +209,7 @@ public final class Changes {
     // Enderman and shulker teleports (26.3)
     // ------------------------------------------------------------------------------------------
 
+    /** 26.3's {@code #dangerous_for_teleportation}, by registry path (1.12.2's and the family's blocks). */
     static final Set<String> DANGEROUS = new HashSet<String>(Arrays.asList(
             "fire", "soul_fire", "lava_cauldron", "campfire", "soul_campfire", "cactus", "magma", "magma_block",
             "sweet_berry_bush", "wither_rose", "pointed_dripstone", "powder_snow"));
@@ -193,6 +219,13 @@ public final class Changes {
         return id != null && DANGEROUS.contains(id.getPath());
     }
 
+    /**
+     * Endermen: none while riding (26.3's {@code teleport} returns false for a passenger), and not onto
+     * {@code #enderman_does_not_teleport_to} (bedrock and the dangerous blocks). 1.12.2's {@code attemptTeleport}
+     * lands on the first block below the target that blocks movement; the same search is made here, and the
+     * enderman's box there must not touch a dangerous block. A refused try is just a failed one: 1.12.2 tries again,
+     * as 26.3 does. Shulkers: not onto bedrock ({@code #shulker_does_not_teleport_to}), the block they would attach to.
+     */
     @SubscribeEvent
     public static void onEnderTeleport(EnderTeleportEvent event) {
         Entity entity = event.getEntity();
@@ -249,8 +282,13 @@ public final class Changes {
     // ------------------------------------------------------------------------------------------
 
     static final String LEADER_CHECKED = RetroFutureGameDrops.MOD_ID + ":LeaderHealth";
+    /** 1.12.2's modifier name ({@code EntityZombie.onInitialSpawn}; its UUID is random). */
     static final String LEADER_BONUS = "Leader zombie bonus";
 
+    /**
+     * 26.1's {@code Zombie.finalizeSpawn} sets a leader's health to its raised maximum; 1.12.2 raises the maximum and
+     * leaves the health at 20. Checked once per zombie, when it first joins a world after its spawn set it up.
+     */
     @SubscribeEvent
     public static void onJoin(EntityJoinWorldEvent event) {
         if (!(event.getEntity() instanceof EntityZombie) || event.getWorld().isRemote
@@ -282,6 +320,11 @@ public final class Changes {
     // Spawn eggs in dispensers on Peaceful (26.2)
     // ------------------------------------------------------------------------------------------
 
+    /**
+     * 26.2's {@code SpawnEggItemBehavior}: when the mob cannot spawn ({@code EntityType.canSpawn}, false for a monster
+     * on Peaceful) the egg is given back unused. 1.12.2 spawns the monster, which vanishes the same tick, and uses the
+     * egg up. Wraps whatever behavior the spawn egg has (vanilla's or another mod's).
+     */
     static void wrapSpawnEggDispensing() {
         final IBehaviorDispenseItem inner = BlockDispenser.DISPENSE_BEHAVIOR_REGISTRY.getObject(Items.SPAWN_EGG);
         BlockDispenser.DISPENSE_BEHAVIOR_REGISTRY.putObject(Items.SPAWN_EGG, new IBehaviorDispenseItem() {
@@ -310,8 +353,15 @@ public final class Changes {
     // Spectators and portals (26.3)
     // ------------------------------------------------------------------------------------------
 
+    /** Players whose last spectator portal trip was this many ticks ago or less wait (1.12.2's player cooldown, 10). */
     private static final Map<EntityPlayerMP, Long> LAST_TRIP = new WeakHashMap<EntityPlayerMP, Long>();
 
+    /**
+     * 26.3 lets spectators use nether portals, end portals and end gateways. 1.12.2's spectators never collide with
+     * blocks ({@code noClip}), so their portal blocks are found here, each tick: a nether portal sends them across
+     * at once (1.12.2's portal time for a player who takes no damage is 1 tick) to an existing portal (26.3 builds none
+     * for a spectator); the end portal runs its own collision; a gateway its own teleport.
+     */
     @SubscribeEvent
     public static void onPlayerTick(TickEvent.PlayerTickEvent event) {
         if (event.phase != TickEvent.Phase.END || !(event.player instanceof EntityPlayerMP)

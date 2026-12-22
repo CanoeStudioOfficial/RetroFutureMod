@@ -20,6 +20,29 @@ import java.util.Map;
 import java.util.WeakHashMap;
 import java.util.function.BooleanSupplier;
 
+/**
+ * The family's game event dispatcher: 1.19's and 1.20's {@code ServerLevel.gameEvent} and their listener lists,
+ * shared by every backport, so a sensor of one mod hears what another mod's mob does.
+ *
+ * <h2>Turning it on</h2>
+ * Nothing is emitted, and {@link GameEventEmitters} does no work, until a mod {@linkplain #require requires}
+ * game events. Each requirement names the version whose rules it brings ("1.19" for Wild Update Backport,
+ * "1.20" for Trails &amp; Tales Backport) and a switch (the mod's own setting); {@link #isAtLeast} answers from
+ * the requirements whose switch is on, and {@link GameEventTags#vibrations()} follows it: with a 1.20 backport
+ * installed, everyone's sensors hear 1.20's vibrations.
+ *
+ * <h2>Dispatch</h2>
+ * <ul>
+ *   <li>Listeners are kept per world, by chunk; an entity listener calls {@link #move} as it moves.</li>
+ *   <li>An event reaches every {@linkplain GameEventListener#active active} listener within the listener's own
+ *       radius, looked for in the chunks within the event's radius. How the radius is measured and when a
+ *       listener hears follow its {@link GameEventListener.Rules}.</li>
+ *   <li>{@link GameEventListener#immediate} listeners hear it at once; 1.20 listeners next, closest first; 1.19
+ *       listeners' messages wait until the end of the world's tick, then are handed out closest first (events
+ *       emitted while handling wait for the next tick's round, as in 1.19).</li>
+ * </ul>
+ * Server only: emitting on a client does nothing.
+ */
 public final class GameEvents {
 
     private static final Map<World, Dispatcher> WORLDS = new WeakHashMap<World, Dispatcher>();
@@ -42,10 +65,17 @@ public final class GameEvents {
         }
     }
 
+    /**
+     * Turns game events on for a mod, from its construction or pre-init.
+     *
+     * @param version the Minecraft version whose game event rules the mod brings ("1.19", "1.20")
+     * @param enabled the mod's own switch, read each time (game events stop when every switch is off)
+     */
     public static synchronized void require(String version, BooleanSupplier enabled) {
         REQUIRED.add(new Requirement(version, enabled));
     }
 
+    /** @return true if some mod requires game events and its switch is on */
     public static boolean active() {
         for (Requirement r : REQUIRED) {
             if (r.enabled.getAsBoolean()) {
@@ -55,6 +85,7 @@ public final class GameEvents {
         return false;
     }
 
+    /** @return true if a mod whose switch is on brings this version's rules or a newer one's */
     public static boolean isAtLeast(String version) {
         int[] want = parse(version);
         for (Requirement r : REQUIRED) {
@@ -65,6 +96,7 @@ public final class GameEvents {
         return false;
     }
 
+    /** @return the newest required version whose switch is on, or null */
     public static String newest() {
         Requirement best = null;
         for (Requirement r : REQUIRED) {
@@ -122,12 +154,14 @@ public final class GameEvents {
         }
     }
 
+    /** For entity listeners: call as the entity moves (cheap when it stays in its chunk). */
     public static void move(World world, GameEventListener listener) {
         if (!world.isRemote) {
             of(world).move(world, listener);
         }
     }
 
+    /** At the block's center. */
     public static void emit(World world, GameEvent event, BlockPos pos, GameEventContext context) {
         emit(world, event, new Vec3d(pos.getX() + 0.5D, pos.getY() + 0.5D, pos.getZ() + 0.5D), context);
     }
@@ -139,11 +173,13 @@ public final class GameEvents {
         of(world).emit((WorldServer) world, event, pos, context);
     }
 
+    /** @return how many listeners a world has, for the tests */
     public static int listenerCount(World world) {
         Dispatcher d = WORLDS.get(world);
         return d == null ? 0 : d.where.size();
     }
 
+    /** Hands out the tick's queued 1.19 messages, closest first. Public for the tests, which run it directly. */
     public static void flush(WorldServer world) {
         Dispatcher d = WORLDS.get(world);
         if (d != null) {
@@ -151,6 +187,7 @@ public final class GameEvents {
         }
     }
 
+    /** Registered on Forge's bus by Backport Core. */
     public static final class Events {
         @SubscribeEvent
         public void tick(TickEvent.WorldTickEvent event) {
@@ -165,6 +202,7 @@ public final class GameEvents {
         }
     }
 
+    /** One delivery: 1.19's {@code GameEvent.Message} / 1.20's {@code GameEvent.ListenerInfo}, by squared distance. */
     private static final class Message implements Comparable<Message> {
         final GameEvent event;
         final Vec3d origin;

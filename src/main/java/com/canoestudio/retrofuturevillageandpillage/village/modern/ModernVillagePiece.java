@@ -1,5 +1,6 @@
 package com.canoestudio.retrofuturevillageandpillage.village.modern;
 
+import com.canoestudio.retrofuturecore.structure.TreePaths;
 import com.canoestudio.retrofuturecore.terrain.WorldHeights;
 
 import com.canoestudio.retrofuturevillageandpillage.RetroFutureVillageAndPillage;
@@ -42,9 +43,27 @@ import java.util.List;
 import java.util.Random;
 import java.util.Set;
 
+/**
+ * One placed element of a 1.14 village: 1.14's {@code AbstractVillagePiece}.
+ *
+ * <h2>Placing</h2>
+ * Each chunk places the part of the piece inside it, as 1.14 does. A rigid piece goes exactly where
+ * the layout put it. A terrain-matching piece - a street - is laid onto the ground block by block,
+ * 1.14's {@code GravityStructureProcessor(WORLD_SURFACE_WG, -1)}: each column one below the surface,
+ * so the path replaces the grass rather than sitting on it.
+ *
+ * <h2>Standing in for 1.14's terrain shaping</h2>
+ * 1.14 also bends the terrain itself around a village as it generates, cutting hills back from
+ * houses and building ground up under them. 1.12.2's generator cannot be told to, so a rigid piece
+ * does the same with blocks: the template's air above floor level clears whatever terrain is inside
+ * the building's footprint, and the column under each foundation block is filled down to solid
+ * ground with the biome's own filler. Without either, a house on a slope is half buried on one side
+ * and standing on stilts on the other.
+ */
 public class ModernVillagePiece extends StructureComponent
         implements com.canoestudio.retrofuturecore.structure.TerrainAdaptation.AdaptingPiece {
 
+    /** How deep a foundation is filled before giving up, for a house on the edge of a cliff. */
     private static final int MAX_FOUNDATION = 24;
 
     private String poolName;
@@ -52,8 +71,12 @@ public class ModernVillagePiece extends StructureComponent
     private BlockPos pos;
     private int groundLevelDelta;
     private Rotation rotation;
-    private boolean modern;
+    private Layout layout = Layout.V1_14;
+    /** 26.3's jigsaw junctions, three ints each (see {@link #junctions}); none in a piece laid out otherwise. */
+    private int[] junctions = new int[0];
 
+    /** For loading from disk. */
+    /** @return the 1.14 pool this piece was drawn from, e.g. {@code village/plains/streets} */
     String poolName() {
         return this.poolName;
     }
@@ -62,9 +85,9 @@ public class ModernVillagePiece extends StructureComponent
     }
 
     ModernVillagePiece(ModernPools.Element element, BlockPos pos, int groundLevelDelta, Rotation rotation,
-                       StructureBoundingBox box, boolean modern) {
+                       StructureBoundingBox box, Layout layout) {
         super(0);
-        this.modern = modern;
+        this.layout = layout;
         this.poolName = element.pool.name;
         this.elementIndex = element.index;
         this.pos = pos;
@@ -74,7 +97,7 @@ public class ModernVillagePiece extends StructureComponent
     }
 
     ModernPools.Element element() {
-        ModernPools.Pool pool = ModernPools.get(this.poolName);
+        ModernPools.Pool pool = ModernPools.get(this.poolName, this.layout);
         if (pool == null || this.elementIndex < 0 || this.elementIndex >= pool.distinct.size()) {
             return new ModernPools.EmptyElement();
         }
@@ -94,14 +117,24 @@ public class ModernVillagePiece extends StructureComponent
         return this.groundLevelDelta;
     }
 
+    /** For a 1.18 terrain's beardifier (Backport Core's TerrainAdaptation): rigid pieces get a beard of their own. */
     @Override
     public boolean rigid() {
         return element().projection == ModernPools.Projection.RIGID;
     }
 
+    /** Where a joint met the ground; the 1.18 terrain is shaped around these too. Kept for 26.3's layout alone. */
     @Override
     public int[] junctions() {
-        return new int[0];
+        return this.junctions;
+    }
+
+    void addJunction(int x, int groundY, int z) {
+        int n = this.junctions.length;
+        this.junctions = java.util.Arrays.copyOf(this.junctions, n + 3);
+        this.junctions[n] = x;
+        this.junctions[n + 1] = groundY;
+        this.junctions[n + 2] = z;
     }
 
     @Override
@@ -119,8 +152,9 @@ public class ModernVillagePiece extends StructureComponent
         tag.setInteger("PosZ", this.pos.getZ());
         tag.setInteger("GroundLevelDelta", this.groundLevelDelta);
         tag.setString("Rotation", this.rotation.name());
-        if (this.modern) {
-            tag.setBoolean("Modern", true);
+        this.layout.write(tag);
+        if (this.junctions.length > 0) {
+            tag.setIntArray("Junctions", this.junctions);
         }
     }
 
@@ -135,7 +169,8 @@ public class ModernVillagePiece extends StructureComponent
         } catch (IllegalArgumentException e) {
             this.rotation = Rotation.NONE;
         }
-        this.modern = tag.getBoolean("Modern");
+        this.layout = Layout.read(tag);
+        this.junctions = tag.getIntArray("Junctions");
     }
 
     @Override
@@ -178,7 +213,7 @@ public class ModernVillagePiece extends StructureComponent
     }
 
     private void placeTemplate(ModernPools.SingleElement element, World world, Random random, StructureBoundingBox area) {
-        ModernTemplate template = element.template(this.modern);
+        ModernTemplate template = element.template(this.layout);
         boolean rigid = element.projection == ModernPools.Projection.RIGID;
         int floor = this.boundingBox.minY + this.groundLevelDelta;
         Set<Long> foundation = new HashSet<Long>();
@@ -222,11 +257,11 @@ public class ModernVillagePiece extends StructureComponent
 
             // 1.18.2 runs a terrain-matching piece's processors before it drops the block onto the ground (its
             // GravityProcessor comes last), so their rolls and their world tests are at the piece's own height.
-            BlockPos ruleAt = this.modern && !rigid ? new BlockPos(x, this.pos.getY() + rel.getY(), z) : at;
-            if (!ModernPools.keeps(element, ruleAt, this.modern)) {
+            BlockPos ruleAt = this.layout.modern() && !rigid ? new BlockPos(x, this.pos.getY() + rel.getY(), z) : at;
+            if (!ModernPools.keeps(element, ruleAt, this.layout.modern())) {
                 continue;
             }
-            state = ModernPools.process(element.processors, entry, state, world, ruleAt, this.modern);
+            state = ModernPools.process(element.processors, entry, state, world, ruleAt, this.layout.modern());
             if (state == null) {
                 continue;
             }
@@ -236,6 +271,13 @@ public class ModernVillagePiece extends StructureComponent
                 // update that turns the next one, and so on. A street under a well took the well's whole path ring
                 // with it. 1.14 and later check a path only when a neighbor changes in the world, not in worldgen.
                 setWithoutSupportCheck(world, at, state);
+                List<BlockPos> paths = PATHS.get();
+                if (!rigid && paths != null && state.getBlock() == Blocks.GRASS_PATH) {
+                    if (this.layout.modern() || !TreePaths.tree(world.getBlockState(at.up()))) {
+                        paths.add(at);
+                    }
+                    TreePaths.placed(world, x >> 4, z >> 4);
+                }
             } else if ("true".equals(entry.sourceProps.getString("waterlogged"))) {
                 // 1.14's waterlogged block (the savanna fisher cottage's fence posts in its pool): with its
                 // water through Fluidlogged API, else dry as 1.12.2 can only have it.
@@ -260,8 +302,9 @@ public class ModernVillagePiece extends StructureComponent
             fillBelow(world, BlockPos.fromLong(packed));
         }
         if (rigid) {
+            StructureBoundingBox box = templateBox(own);
             for (BlockPos at : water) {
-                holdWater(world, at, own, area);
+                holdWater(world, at, box, area);
             }
         }
 
@@ -276,8 +319,29 @@ public class ModernVillagePiece extends StructureComponent
         }
     }
 
+    /**
+     * The rigid pieces' boxes of the structure whose pieces are being placed on this thread, set by its start
+     * ({@link #placing}). See {@link #ground}.
+     */
     private static final ThreadLocal<List<StructureBoundingBox>> RIGID_BOXES = new ThreadLocal<List<StructureBoundingBox>>();
 
+    /**
+     * The street paths placed by {@link #placing} that a tree may cover. Today the village's own trees and the chunk's,
+     * which grow after it, make the paths right under their leaves and logs dirt. In 1.18's terrain the chunk's trees
+     * stand already, so a path laid under one becomes dirt here; elsewhere Core does it once they have grown.
+     */
+    private static final ThreadLocal<List<BlockPos>> PATHS = new ThreadLocal<List<BlockPos>>();
+
+    private static boolean inside(List<StructureBoundingBox> boxes, BlockPos at) {
+        for (StructureBoundingBox box : boxes) {
+            if (box.isVecInside(at)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** @return the rigid pieces' boxes among a structure's pieces, for {@link #placing} */
     static List<StructureBoundingBox> rigidBoxes(List<StructureComponent> components) {
         List<StructureBoundingBox> boxes = new ArrayList<StructureBoundingBox>();
         for (StructureComponent c : components) {
@@ -288,16 +352,40 @@ public class ModernVillagePiece extends StructureComponent
         return boxes;
     }
 
-    static void placing(List<StructureBoundingBox> boxes, Runnable place) {
+    /**
+     * Runs a structure start's placement with its rigid pieces' boxes known to {@link #ground}.
+     *
+     * @param boxes from {@link #rigidBoxes}
+     */
+    static void placing(World world, List<StructureBoundingBox> boxes, Runnable place) {
         List<StructureBoundingBox> outer = RIGID_BOXES.get();
+        List<BlockPos> outerPaths = PATHS.get();
+        List<BlockPos> paths = new ArrayList<BlockPos>();
         RIGID_BOXES.set(boxes);
+        PATHS.set(paths);
         try {
             place.run();
+            for (BlockPos path : paths) {
+                if (world.getBlockState(path).getBlock() == Blocks.GRASS_PATH && TreePaths.tree(world.getBlockState(path.up()))
+                        && !inside(boxes, path.up())) {
+                    TreePaths.turn(world, path);
+                }
+            }
         } finally {
+            PATHS.set(outerPaths);
             RIGID_BOXES.set(outer);
         }
     }
 
+    /**
+     * Where a terrain-matching piece's column stands: {@link #surface}, looking past the structure's own rigid pieces.
+     *
+     * <p>1.14 and later drop a street onto {@code WORLD_SURFACE_WG}. While structures are placed, that heightmap still
+     * holds the terrain as generated, so a street that the layout puts under a building (the jigsaw check only keeps
+     * boxes apart, and a street's box sits below the building's) goes into the ground under it, out of sight. Read
+     * from the chunk as it stands, the ground there is the building itself: a street under a well was laid over its
+     * rim and its roof.
+     */
     static int ground(World world, int x, int z) {
         List<StructureBoundingBox> all = RIGID_BOXES.get();
         if (all == null || all.isEmpty()) {
@@ -312,11 +400,23 @@ public class ModernVillagePiece extends StructureComponent
         return here.isEmpty() ? surface(world, x, z) : surface(world, x, z, here);
     }
 
+    /**
+     * 1.14's surface: one above the highest block that is solid or liquid, ignoring leaves and plants.
+     *
+     * <p>Not {@code World.getTopSolidOrLiquidBlock}: despite its name 1.12.2's version only stops at
+     * blocks that block movement, so it looks straight through water to the sea floor. A street laid
+     * with it runs along the bottom of a lake instead of becoming 1.14's plank bridge across it.
+     */
     static int surface(World world, int x, int z) {
         return surface(world, x, z, java.util.Collections.<StructureBoundingBox>emptyList());
     }
 
+    /** {@link #surface}, not counting blocks inside {@code skip} (boxes over this column). */
     private static int surface(World world, int x, int z, List<StructureBoundingBox> skip) {
+        if (world instanceof com.canoestudio.retrofuturecore.structure.DecorationRegion) {
+            // The chunk is being decorated: today's WORLD_SURFACE_WG itself, with nothing built in it.
+            return ((com.canoestudio.retrofuturecore.structure.DecorationRegion) world).ground("WORLD_SURFACE_WG", x, z);
+        }
         net.minecraft.world.chunk.Chunk chunk = world.getChunk(x >> 4, z >> 4);
         int bottom = WorldHeights.minY(world);
         BlockPos.MutableBlockPos at = new BlockPos.MutableBlockPos(x, WorldHeights.topOfFilledSections(world, chunk), z);
@@ -339,7 +439,20 @@ public class ModernVillagePiece extends StructureComponent
         return bottom;
     }
 
+    /**
+     * Places a torch without 1.12.2's placement check.
+     *
+     * <p>{@code BlockTorch.onBlockAdded} drops a torch on the spot if the block it is fixed to is not
+     * there yet. A building is placed one chunk at a time, so a torch on a wall that falls in the
+     * neighbouring chunk always arrives first and always dropped - every lamp and wall torch on a
+     * chunk edge came off as an item. 1.14's torches only check when a neighbour changes, which is
+     * what writing straight into the chunk gives: the wall arrives later without disturbing it.
+     */
     private static void setWithoutSupportCheck(World world, BlockPos at, IBlockState state) {
+        if (world instanceof com.canoestudio.retrofuturecore.structure.DecorationRegion) {
+            world.setBlockState(at, state, 2);
+            return;
+        }
         net.minecraft.world.chunk.Chunk chunk = world.getChunk(at);
         net.minecraft.world.chunk.storage.ExtendedBlockStorage[] storage = chunk.getBlockStorageArray();
         // Which slot holds this height is the world's business: Farmer's Future Delight files y -64
@@ -358,6 +471,9 @@ public class ModernVillagePiece extends StructureComponent
     }
 
     private static void clear(World world, BlockPos at) {
+        if (asToday(world)) {
+            return;
+        }
         IBlockState existing = world.getBlockState(at);
         // Water is left alone: emptying a cell beside a lake lets the lake in.
         if (existing.getMaterial() != Material.AIR && !existing.getMaterial().isLiquid()) {
@@ -365,7 +481,11 @@ public class ModernVillagePiece extends StructureComponent
         }
     }
 
+    /** A path laid through long grass should not have grass standing on it. */
     private static void clearPlantsAbove(World world, BlockPos at) {
+        if (asToday(world)) {
+            return;
+        }
         for (int i = 1; i <= 2; i++) {
             BlockPos above = at.up(i);
             IBlockState state = world.getBlockState(above);
@@ -382,31 +502,50 @@ public class ModernVillagePiece extends StructureComponent
      * layer with nothing under it, and the foundation only goes under solid blocks, so on a slope the channel hung
      * over the drop with only air below, or had another piece's crops beside it. 1.12.2's still water stays put only
      * until a neighbor changes (a farmer harvests the crop next to it, a player walks up), then runs out down the
-     * hill. Here the ground under it is filled as under a house, and a cell beside it that the piece does not own and
-     * that water would flow into (air, a crop, a plant) gets the foundation's filler. The piece's own cells are never
-     * touched, so a pool left open by its template stays as it was; water over water or a lake needs nothing.
+     * hill. Here the ground under it is filled as under a house, and a cell beside it outside the piece and
+     * that water would flow into (air, a crop, a plant) gets the foundation's filler. Nothing inside the piece's box is
+     * ever touched, listed in its template or not: the plains fountain's water falls through open cells its template
+     * leaves out, and filling those buried it in dirt. Water over water or a lake needs nothing.
      *
-     * <p>The water's cells and the piece's cells are known in every chunk the piece crosses, so a neighbor cell in
+     * <p>The water's cells and the piece's box are known in every chunk the piece crosses, so a neighbor cell in
      * this chunk is held even when the water itself is in the chunk next door.
      */
-    private static void holdWater(World world, BlockPos water, Set<Long> own, StructureBoundingBox area) {
+    private static void holdWater(World world, BlockPos water, StructureBoundingBox own, StructureBoundingBox area) {
+        if (asToday(world)) {
+            return;
+        }
         BlockPos below = water.down();
-        if (area.isVecInside(water) && area.isVecInside(below) && !own.contains(below.toLong())
+        if (area.isVecInside(water) && area.isVecInside(below) && !own.isVecInside(below)
                 && !holdsWater(world.getBlockState(below))) {
             fillBelow(world, water);
         }
         for (EnumFacing side : EnumFacing.Plane.HORIZONTAL) {
             BlockPos next = water.offset(side);
-            if (area.isVecInside(next) && !own.contains(next.toLong()) && !holdsWater(world.getBlockState(next))) {
+            if (area.isVecInside(next) && !own.isVecInside(next) && !holdsWater(world.getBlockState(next))) {
                 world.setBlockState(next, filler(world, next), 2);
             }
         }
+    }
+
+    /** The box around a piece's cells. */
+    private static StructureBoundingBox templateBox(Set<Long> cells) {
+        StructureBoundingBox box = StructureBoundingBox.getNewBoundingBox();
+        for (Long cell : cells) {
+            BlockPos at = BlockPos.fromLong(cell);
+            box.expandTo(new StructureBoundingBox(at, at));
+        }
+        return box;
     }
 
     /** Whether water beside this stays put: other water, or a block 1.12.2's water cannot flow into. */
     private static boolean holdsWater(IBlockState state) {
         Material m = state.getMaterial();
         return m.isLiquid() || m.blocksMovement();
+    }
+
+    /** Whether the ground follows the village and nothing grows on it yet, so that its blocks are all there is to place. */
+    private static boolean asToday(World world) {
+        return world instanceof com.canoestudio.retrofuturecore.structure.DecorationRegion;
     }
 
     private static IBlockState filler(World world, BlockPos at) {
@@ -422,6 +561,9 @@ public class ModernVillagePiece extends StructureComponent
     }
 
     private static void fillBelow(World world, BlockPos foundation) {
+        if (asToday(world)) {
+            return;
+        }
         IBlockState filler = filler(world, foundation);
         BlockPos at = foundation.down();
         int bottom = WorldHeights.minY(world);

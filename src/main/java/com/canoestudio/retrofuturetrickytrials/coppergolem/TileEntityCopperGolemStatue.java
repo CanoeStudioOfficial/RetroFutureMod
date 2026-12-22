@@ -7,6 +7,10 @@ import net.minecraft.world.World;
 
 import javax.annotation.Nullable;
 
+/**
+ * 1.21.9's {@code CopperGolemStatueBlockEntity}: the name the golem had, given back to the golem an axe revives and to
+ * the statue's item. Aging, waxing, scraping and posing keep it.
+ */
 public class TileEntityCopperGolemStatue extends net.minecraft.tileentity.TileEntity {
 
     @Nullable
@@ -17,11 +21,17 @@ public class TileEntityCopperGolemStatue extends net.minecraft.tileentity.TileEn
         return this.customName;
     }
 
+    /** 1.21's {@code createStatue}: keeps the golem's name. */
     void createStatue(EntityCopperGolem golem) {
         this.customName = golem.hasCustomName() ? golem.getCustomNameTag() : null;
         markDirty();
     }
 
+    /**
+     * 1.21's {@code removeStatue}: a copper golem at the statue's bottom center, facing its way, with its name.
+     *
+     * @return the golem, not yet spawned
+     */
     EntityCopperGolem removeStatue(IBlockState state) {
         EntityCopperGolem golem = new EntityCopperGolem(this.world);
         if (this.customName != null) {

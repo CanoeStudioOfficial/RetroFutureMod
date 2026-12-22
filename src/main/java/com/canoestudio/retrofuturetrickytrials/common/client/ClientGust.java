@@ -13,6 +13,12 @@ import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 
 import java.util.Random;
 
+/**
+ * Client side of {@code GustMessage}: 1.21's gust emitters. A large one (the breeze's charge, Wind Burst)
+ * puffs twelve 12-frame gusts over a 1.5-block ball; a small one (a thrown wind charge) seven 7-frame
+ * small gusts over 0.6 blocks. The frames are stitched into the block atlas, so the particles draw with
+ * vanilla's own particle layer.
+ */
 public final class ClientGust {
 
     static final TextureAtlasSprite[] GUST = new TextureAtlasSprite[12];
@@ -36,6 +42,7 @@ public final class ClientGust {
         }
     }
 
+    /** From the network thread: spawn on the client thread. */
     public static void schedule(final double x, final double y, final double z, final boolean large) {
         final Minecraft mc = Minecraft.getMinecraft();
         mc.addScheduledTask(new Runnable() {

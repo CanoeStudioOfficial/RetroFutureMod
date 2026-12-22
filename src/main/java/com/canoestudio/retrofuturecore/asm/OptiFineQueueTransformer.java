@@ -14,6 +14,17 @@ import org.objectweb.asm.tree.VarInsnNode;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Patch P139: with OptiFine, the chunk build queue is put nearest the camera first. OptiFine's
+ * {@code RenderGlobal.setupTerrain} refills {@code chunksToUpdate} each frame in the visibility search's order, then
+ * appends what was still queued from the frame before ({@code chunksToUpdate.addAll(chunksToUpdatePrev's swap)});
+ * {@code updateChunks} then hands them to the builders from the front, as many as its Chunk Updates setting allows.
+ *
+ * <p>The one change: right after that last {@code addAll}, {@code render.client.OptiFineQueueHooks.sort(chunksToUpdate)},
+ * which reorders the set by distance from the camera when {@code rendering.fillNearbyFirst} (with P138) is on and OptiFine is
+ * HD U G5 (otherwise it returns at once). Only OptiFine's shape is patched (it has {@code chunksToUpdatePrev}); without
+ * OptiFine nothing changes. The call takes nothing from the stack and leaves nothing, so the class keeps its frames.
+ */
 public final class OptiFineQueueTransformer implements IClassTransformer {
 
     static final String PATCH = "P139";

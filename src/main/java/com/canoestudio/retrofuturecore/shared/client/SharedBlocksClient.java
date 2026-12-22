@@ -13,6 +13,13 @@ import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
+/**
+ * The shared blocks' item models. Its own class, subscribed on the client only, so a dedicated server verifying
+ * {@link SharedBlocks} never meets a client type. Each block gets an explicit item model, never a lookup over the
+ * model registry's keys, which VintageFix bakes lazily.
+ *
+ * @since 1.5.1
+ */
 @SideOnly(Side.CLIENT)
 @Mod.EventBusSubscriber(modid = RetroFutureCore.MOD_ID, value = Side.CLIENT)
 public final class SharedBlocksClient {

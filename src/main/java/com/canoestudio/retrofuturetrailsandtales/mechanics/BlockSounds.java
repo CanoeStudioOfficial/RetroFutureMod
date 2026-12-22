@@ -28,6 +28,22 @@ import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * The 1.20.x sound and color swaps of existing things:
+ * <ul>
+ *   <li>1.20.2 (23w31a): jukeboxes and tripwire hooks use wood sounds, levers, repeaters and comparators stone
+ *       sounds (1.12.2: the other way round).</li>
+ *   <li>1.20.2 (23w31a): sponges and wet sponges get their own sounds ({@code SoundType.SPONGE} and
+ *       {@code WET_SPONGE}; 1.12.2: grass), and a sponge soaking up water plays {@code block.sponge.absorb}
+ *       ({@code SpongeBlock.tryAbsorbWater}). The wet state's sound is picked by the method P15 adds to
+ *       {@code BlockSponge}.</li>
+ *   <li>1.20.5 (24w10a): cobwebs get their own sounds ({@code SoundType.COBWEB}; 1.12.2: stone).</li>
+ *   <li>1.19.3 (22w42a): the gold and iron pressure plates sound as metal (1.12.2: wood).</li>
+ *   <li>1.20 (23w12a): Wither's color is 7561558 (1.12.2: 3484199), the color of its particles.</li>
+ * </ul>
+ * The sound types and the color are set on the vanilla objects when the game starts and again whenever the setting
+ * changes, so turning it off puts back 1.12.2's.
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureTrailsAndTales.MOD_ID)
 public final class BlockSounds {
 
@@ -49,6 +65,7 @@ public final class BlockSounds {
     public static final SoundEvent COBWEB_PLACE = event("block.cobweb.place");
     public static final SoundEvent COBWEB_HIT = event("block.cobweb.hit");
     public static final SoundEvent COBWEB_FALL = event("block.cobweb.fall");
+    /** 1.20.3's {@code entity.player.teleport}, played where a player's ender pearl lands. */
     public static final SoundEvent PLAYER_TELEPORT = event("entity.player.teleport");
 
     public static final SoundType SPONGE = new SoundType(1.0F, 1.0F, SPONGE_BREAK, SPONGE_STEP, SPONGE_PLACE, SPONGE_HIT, SPONGE_FALL);
@@ -56,6 +73,7 @@ public final class BlockSounds {
             WET_SPONGE_HIT, WET_SPONGE_FALL);
     public static final SoundType COBWEB = new SoundType(1.0F, 1.0F, COBWEB_BREAK, COBWEB_STEP, COBWEB_PLACE, COBWEB_HIT, COBWEB_FALL);
 
+    /** 1.20's {@code MobEffects.WITHER} color, and 1.12.2's. */
     public static final int WITHER_COLOR = 7561558;
     public static final int WITHER_COLOR_1122 = 3484199;
 
@@ -80,6 +98,7 @@ public final class BlockSounds {
         }
     }
 
+    /** Called from init and after the settings change. */
     public static void apply() {
         boolean on = ModConfig.mechanics.blockSounds;
         set(Blocks.JUKEBOX, on ? SoundType.WOOD : null);
@@ -91,9 +110,23 @@ public final class BlockSounds {
         set(Blocks.POWERED_COMPARATOR, on ? SoundType.STONE : null);
         set(Blocks.SPONGE, on ? SPONGE : null);
         set(Blocks.WEB, on ? COBWEB : null);
+        boolean plates = on && com.canoestudio.retrofuturecore.sound.ModernSounds.on();
+        plate(Blocks.LIGHT_WEIGHTED_PRESSURE_PLATE, plates);
+        plate(Blocks.HEAVY_WEIGHTED_PRESSURE_PLATE, plates);
         setColor(MobEffects.WITHER, ModConfig.mechanics.witherColor ? WITHER_COLOR : WITHER_COLOR_1122);
     }
 
+    /** 1.19.3: the gold and iron pressure plates sound as metal, not wood. One with another sound (Tricky Trials' iron) keeps it. */
+    private static void plate(Block block, boolean on) {
+        SoundType now = block.getSoundType();
+        if (on && now == SoundType.WOOD) {
+            set(block, SoundType.METAL);
+        } else if (!on && now == SoundType.METAL && ORIGINAL.containsKey(block)) {
+            set(block, null);
+        }
+    }
+
+    /** Sets a block's sound type; null puts back the one it had before this class first changed it. */
     private static void set(Block block, SoundType type) {
         try {
             if (soundType == null) {
@@ -107,6 +140,12 @@ public final class BlockSounds {
         } catch (Exception e) {
             RetroFutureTrailsAndTales.LOGGER.error("Could not set the sound type of {}", block.getRegistryName(), e);
         }
+    }
+
+    /** Backport Core's {@code lookAndFeel.sounds} also decides the pressure plates. */
+    @SubscribeEvent
+    public static void configSaved(ConfigChangedEvent.PostConfigChangedEvent event) {
+        apply();
     }
 
     private static void setColor(Potion potion, int color) {
@@ -127,6 +166,7 @@ public final class BlockSounds {
         }
     }
 
+    /** P15: the {@code getSoundType(state, world, pos, entity)} added to {@code BlockSponge}: a wet sponge's own sounds. */
     public static SoundType spongeSound(Block block, IBlockState state) {
         if (ModConfig.mechanics.blockSounds && block == Blocks.SPONGE && state.getBlock() == block
                 && state.getValue(BlockSponge.WET)) {
@@ -135,6 +175,10 @@ public final class BlockSounds {
         return block.getSoundType();
     }
 
+    /**
+     * P15: {@code BlockSponge.tryAbsorb}'s {@code worldIn.playEvent(2001, pos, id(water))}, the splash of a sponge that
+     * just soaked up water; 1.20.2 also plays {@code block.sponge.absorb} there.
+     */
     public static void absorbed(World world, int type, BlockPos pos, int data) {
         world.playEvent(type, pos, data);
         if (ModConfig.mechanics.blockSounds) {
@@ -142,6 +186,7 @@ public final class BlockSounds {
         }
     }
 
+    /** For the self-test: the sound a block makes now. */
     public static SoundType soundOf(Block block, IBlockState state, World world, BlockPos pos, Entity entity) {
         return block.getSoundType(state, world, pos, entity);
     }

@@ -18,9 +18,23 @@ import java.util.List;
 import java.util.Map;
 import java.util.WeakHashMap;
 
+/**
+ * Riptide's spin attack: 1.14.4's {@code LivingEntity} spin, which 1.12.2's player does not have.
+ *
+ * <p>For 20 ticks after a Riptide launch the player spins. On the server, the first living entity their
+ * path (last tick's box joined with this tick's) touches takes a normal attack with the trident, the
+ * spin ends and the player bounces back; running into a wall ends it too. Clients are told when a
+ * spin starts and stops, and count it down themselves, so others see the player spin. The spinning
+ * pose and the riptide swirl are drawn by the client hook; the player's hitbox does not shrink (that is
+ * the swimming stream's pose engine).
+ *
+ * <p>The state is kept per entity object, so the integrated server's and the client's copies of the
+ * same player never share it.
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureUpdateAquatic.MOD_ID)
 public final class Riptide {
 
+    /** 1.14.4: a launch spins for 20 ticks. */
     public static final int SPIN_TICKS = 20;
 
     private static final Map<Entity, Integer> SPIN = Collections.synchronizedMap(new WeakHashMap<Entity, Integer>());
@@ -29,6 +43,7 @@ public final class Riptide {
     private Riptide() {
     }
 
+    /** Starts a spin on this side; a server also tells the player and everyone who can see them. */
     public static void start(EntityLivingBase entity, int ticks) {
         SPIN.put(entity, ticks);
         LAST_BOX.put(entity, entity.getEntityBoundingBox());
@@ -37,6 +52,7 @@ public final class Riptide {
         }
     }
 
+    /** Ends a spin; a server tells the clients. */
     public static void stop(Entity entity) {
         if (SPIN.remove(entity) != null && !entity.world.isRemote) {
             send(entity, 0);
@@ -48,11 +64,13 @@ public final class Riptide {
         return SPIN.containsKey(entity);
     }
 
+    /** @return the ticks left in this entity's spin, 0 if it is not spinning */
     public static int ticksLeft(Entity entity) {
         Integer left = SPIN.get(entity);
         return left == null ? 0 : left;
     }
 
+    /** Client side: a spin the server told us about (0 stops it). */
     public static void clientSet(Entity entity, int ticks) {
         if (ticks > 0) {
             SPIN.put(entity, ticks);
@@ -61,6 +79,7 @@ public final class Riptide {
         }
     }
 
+    /** Client side: counts every known spin down by one tick. */
     public static void clientTick() {
         synchronized (SPIN) {
             for (Map.Entry<Entity, Integer> e : SPIN.entrySet()) {
@@ -87,6 +106,7 @@ public final class Riptide {
         }
     }
 
+    /** One server tick of a spinning player: 1.14.4's {@code updateSpinAttack}. */
     public static void tick(EntityPlayer player) {
         int left = ticksLeft(player) - 1;
         AxisAlignedBB now = player.getEntityBoundingBox();
@@ -113,6 +133,7 @@ public final class Riptide {
         }
     }
 
+    /** A player who starts seeing a spinning player is told about the spin. */
     @SubscribeEvent
     public static void onStartTracking(PlayerEvent.StartTracking event) {
         Entity target = event.getTarget();

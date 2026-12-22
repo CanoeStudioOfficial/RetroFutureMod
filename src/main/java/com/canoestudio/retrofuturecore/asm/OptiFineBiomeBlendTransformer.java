@@ -11,6 +11,16 @@ import org.objectweb.asm.tree.MethodNode;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Patch P68b (docs/PATCHES.md): Biome Blend with OptiFine. OptiFine draws water, and grass and leaves while a Custom
+ * Colors pack colors them, with its own {@code CustomColors.getSmoothColorMultiplier} (its Smooth Biomes, on by
+ * default and with no button in 1.12.2's HD U G5) instead of {@code BiomeColorHelper}, so P68 never reaches them. That
+ * method averages the 3x3 columns {@code x - 1 .. x + 1} and {@code z - 1 .. z + 1} and divides each channel by 9: the
+ * four {@code ICONST_1} before an {@code ISUB} or {@code IADD} become {@code BiomeBlend.high()} (the radius) and the
+ * three {@code BIPUSH 9} before an {@code IDIV} become {@code BiomeBlend.count()}, as P68 does to vanilla. The same
+ * stack, so the frames stay valid. Its colormaps (a resource pack's {@code colormap/water.png}) are still what is
+ * averaged.
+ */
 public final class OptiFineBiomeBlendTransformer implements IClassTransformer {
 
     static final String PATCH = "P68b";

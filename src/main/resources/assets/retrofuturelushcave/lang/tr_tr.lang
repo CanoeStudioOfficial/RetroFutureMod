@@ -101,7 +101,6 @@ gui.retrofuturelushcave.loadwarning.backup=Önce dünyanın tamamı şuraya kopy
 gui.retrofuturelushcave.loadwarning.backupdone=Dünyanın önceki hâli şuraya kopyalandı: %s
 gui.retrofuturelushcave.loadwarning.continue=Devam
 gui.retrofuturelushcave.loadwarning.dontshow=Bu dünya için bir daha gösterme
-
 # --- copper ---
 advancements.retrofuturelushcave.lightning_rod_with_villager_no_fire.description=Bir köylüyü istenmeyen bir şokun yangın çıkarmasından koruyun
 advancements.retrofuturelushcave.lightning_rod_with_villager_no_fire.title=Akım Koruyucusu
@@ -165,7 +164,6 @@ tile.retrofuturelushcave.weathered_cut_copper_stairs.name=Yıpranmış Kesilmiş
 subtitles.retrofuturelushcave.item.axe.scrape=Balta kazıdı
 subtitles.retrofuturelushcave.item.axe.wax_off=Bal mumu temizlendi
 subtitles.retrofuturelushcave.item.honeycomb.wax_on=Bal mumu sürüldü
-
 # --- amethyst ---
 advancements.retrofuturelushcave.spyglass_at_dragon.description=Bir dürbün ile Ender Ejderhası'na bakın
 advancements.retrofuturelushcave.spyglass_at_dragon.title=Bu Bir Uçak Mı?
@@ -187,7 +185,6 @@ subtitles.retrofuturelushcave.item.spyglass.stop_using=Dürbün geri çekiliyor
 subtitles.retrofuturelushcave.item.spyglass.use=Dürbün ile yakınlaştırılıyor
 key.retrofuturelushcave.spyglassZoom=Dürbünle yakınlaştır
 key.categories.retrofuturelushcave=Caves & Cliffs Backport
-
 # --- dripstone ---
 entity.retrofuturelushcave.falling_stalactite.name=Sivri Damla Taş
 tile.retrofuturelushcave.dripstone_block.name=Damla Taş Bloğu
@@ -244,7 +241,6 @@ subtitles.retrofuturelushcave.item.bucket.fill_axolotl=Aksolotl yakalandı
 # --- music ---
 item.retrofuturelushcave.music_disc_otherside.name=Müzik Diski
 item.record.retrofuturelushcave.otherside.desc=Lena Raine - otherside
-
 # --- powdersnow ---
 advancements.retrofuturelushcave.walk_on_powder_snow_with_leather_boots.description=Tozlaşmış karda yürüyün...içine batmadan tabii
 advancements.retrofuturelushcave.walk_on_powder_snow_with_leather_boots.title=Tavşan kadar Hafif
@@ -292,7 +288,6 @@ tile.retrofuturelushcave.yellow_candle.name=Sarı Mum
 tile.retrofuturelushcave.yellow_candle_cake.name=Sarı Mumlu Pasta
 subtitles.retrofuturelushcave.block.cake.add_candle=Pasta ezildi
 subtitles.retrofuturelushcave.block.candle.crackle=Mum çatırdıyor
-
 # --- glowsquid ---
 advancements.retrofuturelushcave.make_a_sign_glow.description=Bir tabeladaki yazıyı parlatın
 advancements.retrofuturelushcave.make_a_sign_glow.title=Parlat ve Seyret!
@@ -322,7 +317,6 @@ advancements.retrofuturelushcave.play_jukebox_in_meadows.title=Müziğin Sesi
 advancements.retrofuturelushcave.trade_at_world_height.description=Maksimum inşaat sınırında bir köylü ile takas yap
 advancements.retrofuturelushcave.trade_at_world_height.title=Yıldız Tüccarı
 tile.retrofuturelushcave.light.name=Işık
-
 # --- height ---
 generator.cavesandcliffs=Caves & Cliffs
 retrofuturelushcave.customize.title=Dünyayı Özelleştir: Caves & Cliffs
@@ -361,7 +355,6 @@ retrofuturelushcave.customize.weights=Biyom Sıklığı
 retrofuturelushcave.customize.weights.sub=Her backport'un biyomlarının ne sıklıkla oluştuğu, her dünya için.
 retrofuturelushcave.customize.weights.open=Biyom Sıklığı...
 retrofuturelushcave.customize.weights.info=RetroFutureCore'un "Biyom Sıklığı" sayfasını açar. Bu ağırlıklar ailenin tek listesidir ve her dünyada geçerlidir.
-
 # --- common ---
 config.retrofuturelushcave.deepslate=Derin Kayrak Taşı ve Taş
 config.retrofuturelushcave.deepslate.tooltip=Derin Kayrak Taşı ve setleri, Kalsit, Tüf, Düzgün Bazalt, Derin Kayrak Taşı cevherleri ve ham cevherler.
@@ -685,7 +678,6 @@ config.retrofuturelushcave.changes.experienceOrbs=Tecrübe kürelerini birleşti
 config.retrofuturelushcave.changes.experienceOrbs.tooltip=Aynı büyüklükteki tecrübe küreleri tek bir kürede birleşir (1.17), bu küre tecrübesini birer birer verir ve küreler ölen oyuncuları artık izlemez.
 config.retrofuturelushcave.changes.snowSpawns=Karda tavşanlar ve kurtlar
 config.retrofuturelushcave.changes.snowSpawns.tooltip=Tavşanlar çimen bloklarında, karda, kar bloklarında ve kumda, kurtlar çimen bloklarında, karda ve kar bloklarında doğar (1.18).
-
 # --- sounds ---
 subtitles.retrofuturelushcave.item.bone_meal.use=Kemik Tozu hışırdadı
 subtitles.retrofuturelushcave.item.dye.use=Boya lekedi

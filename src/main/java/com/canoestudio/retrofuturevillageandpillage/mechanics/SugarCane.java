@@ -20,11 +20,24 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.WeakHashMap;
 
+/**
+ * Sugar cane breaks one segment at a time, as since 1.14: a cane that loses what holds it up breaks a tick later
+ * ({@code SugarCaneBlock.updateShape} schedules a tick, {@code tick} calls {@code destroyBlock}), so a column comes
+ * down from the bottom one segment a tick, each with its break particles. 1.12.2's {@code BlockReed.neighborChanged}
+ * drops it at once, and the whole column with it in the same tick.
+ *
+ * <p>No patch: a neighbor update that would reach a cane that can no longer stay is cancelled and sent again here,
+ * in vanilla's order, with that cane given a tick instead. The block passed along is the one now at the changed
+ * position (Forge's event does not say which was there before), which only differs for a block that gives power.
+ * Unloaded with its chunk before its tick, a cane still breaks on its own next random tick, as in 1.12.2.
+ */
 public final class SugarCane {
 
+    /** {@code World.notifyNeighborsOfStateChange}'s order. */
     private static final EnumFacing[] ORDER = {EnumFacing.WEST, EnumFacing.EAST, EnumFacing.DOWN, EnumFacing.UP,
             EnumFacing.NORTH, EnumFacing.SOUTH};
 
+    /** Canes waiting for their tick, by world: position to the world time it is due. */
     private static final Map<World, Map<BlockPos, Long>> PENDING = new WeakHashMap<World, Map<BlockPos, Long>>();
 
     private SugarCane() {
@@ -34,11 +47,13 @@ public final class SugarCane {
         MinecraftForge.EVENT_BUS.register(new SugarCane());
     }
 
+    /** @return true if a cane stands here that can no longer stay */
     public static boolean doomed(World world, BlockPos pos) {
         IBlockState state = world.getBlockState(pos);
         return state.getBlock() instanceof BlockReed && !((BlockReed) state.getBlock()).canBlockStay(world, pos);
     }
 
+    /** @return how many canes are waiting for their tick in this world; for the self-test */
     public static int pending(World world) {
         Map<BlockPos, Long> map = PENDING.get(world);
         return map == null ? 0 : map.size();
@@ -104,6 +119,7 @@ public final class SugarCane {
         tick(event.world);
     }
 
+    /** Breaks the canes due by now; public for the self-test. */
     public static void tick(World world) {
         Map<BlockPos, Long> map = PENDING.get(world);
         if (map == null || map.isEmpty()) {

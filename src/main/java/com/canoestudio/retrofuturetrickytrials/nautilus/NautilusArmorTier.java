@@ -1,5 +1,9 @@
 package com.canoestudio.retrofuturetrickytrials.nautilus;
 
+/**
+ * The five nautilus armors: 1.21.11's {@code ArmorMaterials} body defense, toughness and knockback resistance, and the
+ * worn texture's name ({@code textures/entity/equipment/nautilus_body/<asset>.png}).
+ */
 public enum NautilusArmorTier {
     COPPER("copper_nautilus_armor", "copper", 4, 0.0F, 0.0F),
     IRON("iron_nautilus_armor", "iron", 5, 0.0F, 0.0F),

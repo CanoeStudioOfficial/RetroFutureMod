@@ -101,7 +101,6 @@ gui.retrofuturelushcave.loadwarning.backup=Prima viene copiato l'intero mondo in
 gui.retrofuturelushcave.loadwarning.backupdone=Il mondo di prima è stato copiato in %s
 gui.retrofuturelushcave.loadwarning.continue=Continua
 gui.retrofuturelushcave.loadwarning.dontshow=Non mostrare più per questo mondo
-
 # --- copper ---
 advancements.retrofuturelushcave.lightning_rod_with_villager_no_fire.description=Proteggi un villico da una scossa indesiderata senza far divampare un incendio
 advancements.retrofuturelushcave.lightning_rod_with_villager_no_fire.title=Alta tensione
@@ -165,7 +164,6 @@ tile.retrofuturelushcave.weathered_cut_copper_stairs.name=Scalini di rame inciso
 subtitles.retrofuturelushcave.item.axe.scrape=Ascia raschia
 subtitles.retrofuturelushcave.item.axe.wax_off=Cera tolta
 subtitles.retrofuturelushcave.item.honeycomb.wax_on=Cera data
-
 # --- amethyst ---
 advancements.retrofuturelushcave.spyglass_at_dragon.description=Guarda l'Enderdrago attraverso un cannocchiale
 advancements.retrofuturelushcave.spyglass_at_dragon.title=È un aereo?
@@ -187,7 +185,6 @@ subtitles.retrofuturelushcave.item.spyglass.stop_using=Cannocchiale si ritrae
 subtitles.retrofuturelushcave.item.spyglass.use=Cannocchiale si allunga
 key.retrofuturelushcave.spyglassZoom=Zoom con il cannocchiale
 key.categories.retrofuturelushcave=Caves & Cliffs Backport
-
 # --- dripstone ---
 entity.retrofuturelushcave.falling_stalactite.name=Speleotema appuntito
 tile.retrofuturelushcave.dripstone_block.name=Blocco di speleotema
@@ -244,7 +241,6 @@ subtitles.retrofuturelushcave.item.bucket.fill_axolotl=Axolotl catturato
 # --- music ---
 item.retrofuturelushcave.music_disc_otherside.name=Disco musicale
 item.record.retrofuturelushcave.otherside.desc=Lena Raine - otherside
-
 # --- powdersnow ---
 advancements.retrofuturelushcave.walk_on_powder_snow_with_leather_boots.description=Cammina sulla neve polverosa... senza sprofondare
 advancements.retrofuturelushcave.walk_on_powder_snow_with_leather_boots.title=Leggero come una piuma
@@ -292,7 +288,6 @@ tile.retrofuturelushcave.yellow_candle.name=Candela gialla
 tile.retrofuturelushcave.yellow_candle_cake.name=Torta con candela gialla
 subtitles.retrofuturelushcave.block.cake.add_candle=Candela piazzata
 subtitles.retrofuturelushcave.block.candle.crackle=Candela crepita
-
 # --- glowsquid ---
 advancements.retrofuturelushcave.make_a_sign_glow.description=Fai brillare le scritte di un cartello
 advancements.retrofuturelushcave.make_a_sign_glow.title=S'illumina d'immenso
@@ -322,7 +317,6 @@ advancements.retrofuturelushcave.play_jukebox_in_meadows.title=La musica va
 advancements.retrofuturelushcave.trade_at_world_height.description=Commercia con un villico al limite di altezza
 advancements.retrofuturelushcave.trade_at_world_height.title=Prezzi alle stelle
 tile.retrofuturelushcave.light.name=Luce
-
 # --- height ---
 generator.cavesandcliffs=Caves & Cliffs
 retrofuturelushcave.customize.title=Personalizza mondo: Caves & Cliffs
@@ -361,7 +355,6 @@ retrofuturelushcave.customize.weights=Frequenza dei biomi
 retrofuturelushcave.customize.weights.sub=Con che frequenza si generano i biomi di ogni backport, per tutti i mondi.
 retrofuturelushcave.customize.weights.open=Frequenza dei biomi...
 retrofuturelushcave.customize.weights.info=Apre la pagina «Frequenza dei biomi» di RetroFutureCore. Queste frequenze sono l'unico elenco della famiglia e valgono per tutti i mondi.
-
 # --- common ---
 config.retrofuturelushcave.deepslate=Ardesia profonda e pietra
 config.retrofuturelushcave.deepslate.tooltip=L'ardesia profonda e le sue varianti, la calcite, il tufo, il basalto liscio, i minerali in ardesia profonda e i minerali grezzi.
@@ -685,7 +678,6 @@ config.retrofuturelushcave.changes.experienceOrbs=Unione delle sfere di esperien
 config.retrofuturelushcave.changes.experienceOrbs.tooltip=Le sfere di esperienza della stessa grandezza si uniscono in una sola (1.17), che cede la sua esperienza una sfera alla volta, e le sfere smettono di seguire i giocatori morti.
 config.retrofuturelushcave.changes.snowSpawns=Conigli e lupi sulla neve
 config.retrofuturelushcave.changes.snowSpawns.tooltip=I conigli compaiono su blocchi d'erba, neve, blocchi di neve e sabbia, i lupi su blocchi d'erba, neve e blocchi di neve (1.18).
-
 # --- sounds ---
 subtitles.retrofuturelushcave.item.bone_meal.use=Farina di ossa fruscia
 subtitles.retrofuturelushcave.item.dye.use=Colorante tinge

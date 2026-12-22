@@ -14,6 +14,11 @@ import com.canoestudio.retrofuturelushcave.axolotl.EntityAxolotl;
 import java.util.Map;
 import java.util.WeakHashMap;
 
+/**
+ * 26.3's {@code BabyAxolotlModel}: seven keyframe animations, one running at a time as 26.3's
+ * {@code Axolotl.tickBabyAnimations} picks it. 1.17's axolotl entity has no animation states, so this model keeps
+ * them per axolotl on the client, advanced once a tick when the baby is drawn.
+ */
 public final class BabyAxolotlModel extends BabyModel<EntityAxolotl> {
 
     private static final float MAX_WALK_ANIMATION_SPEED = 15.0F;
@@ -39,6 +44,7 @@ public final class BabyAxolotlModel extends BabyModel<EntityAxolotl> {
         playDeadAnimation = KeyframeAnimation.bake(BabyAxolotlAnimation.BABY_AXOLOTL_PLAY_DEAD, root);
     }
 
+    /** 26.3's {@code BabyAxolotlModel.createBodyLayer}. */
     static LayerDefinition createBodyLayer() {
         MeshDefinition mesh = new MeshDefinition();
         PartDefinition top = mesh.getRoot();
@@ -100,6 +106,7 @@ public final class BabyAxolotlModel extends BabyModel<EntityAxolotl> {
         playDeadAnimation.apply(s.playDead, ageInTicks);
     }
 
+    /** 26.3's {@code Axolotl} animation states, for one baby. */
     static final class States {
         final AnimationState swim = new AnimationState();
         final AnimationState walk = new AnimationState();
@@ -111,6 +118,7 @@ public final class BabyAxolotlModel extends BabyModel<EntityAxolotl> {
         private final AnimationState[] all = {swim, walk, walkUnderWater, idleUnderWater, idleUnderWaterOnGround, idleOnGround, playDead};
         private int lastTick = Integer.MIN_VALUE;
 
+        /** {@code Axolotl.tickBabyAnimations}, once per entity tick. */
         void tick(EntityAxolotl e) {
             if (e.ticksExisted == lastTick) {
                 return;

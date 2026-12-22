@@ -65,6 +65,19 @@ import java.lang.reflect.Method;
 import java.util.HashMap;
 import java.util.Map;
 
+/**
+ * 1.19's to 1.19.4's changes to items and blocks that events reach:
+ * <ul>
+ *   <li>the four block minecarts are crafted shapeless (1.19; their drops are patch P4);</li>
+ *   <li>ores and spawners blown up by an explosion a player caused drop experience (1.19's {@code Explosion}: the block's
+ *       {@code spawnAfterBreak} with {@code dropExperience} when {@code getSourceMob()} is a player);</li>
+ *   <li>rabbits always drop one raw rabbit (1.19.3's loot table);</li>
+ *   <li>armor and elytra swap with what is worn (1.19.4's {@code Equipable.swapWithEquipmentSlot});</li>
+ *   <li>scaffolding burns for 50 ticks, as bamboo (1.19's furnace fuel table);</li>
+ *   <li>splash and lingering water puts out burning mobs and players within 4 blocks (1.19.3's
+ *       {@code ThrownPotion.applyWater}).</li>
+ * </ul>
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureWildUpdate.MOD_ID)
 public final class ItemChanges {
 
@@ -74,6 +87,7 @@ public final class ItemChanges {
     // ------------------------------------------------------------------------------------------
     // Minecart recipes.
 
+    /** The four 1.19 shapeless recipes, keeping 1.12.2's names so the recipe book's unlocks still find them. */
     @SubscribeEvent(priority = EventPriority.LOW)
     public static void recipes(RegistryEvent.Register<IRecipe> event) {
         if (!ChangesHooks.on(ModConfig.changes.minecarts)) {
@@ -98,6 +112,10 @@ public final class ItemChanges {
     // ------------------------------------------------------------------------------------------
     // Experience from blown-up ores and spawners.
 
+    /**
+     * Before the blocks go: for each block the explosion destroys, the experience it would drop when mined without a
+     * tool ({@code getExpDrop}, 1.12.2's ores and spawner give 1.19's amounts), as orbs at its center.
+     */
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void explosion(ExplosionEvent.Detonate event) {
         World world = event.getWorld();
@@ -129,6 +147,7 @@ public final class ItemChanges {
         }
     }
 
+    /** 1.19's {@code Explosion.getSourceMob}: a primed TNT's igniter, a living source, or a projectile's living owner. */
     static EntityLivingBase sourceMob(Explosion explosion) {
         Entity source;
         try {
@@ -151,6 +170,7 @@ public final class ItemChanges {
     // ------------------------------------------------------------------------------------------
     // Rabbits.
 
+    /** 1.19.3's rabbit table: the meat pool's count is 1 instead of 0 to 1; everything else as 1.12.2's. */
     @SubscribeEvent(priority = EventPriority.HIGH)
     public static void loot(LootTableLoadEvent event) {
         if (!LootTableList.ENTITIES_RABBIT.equals(event.getName()) || !ChangesHooks.on(ModConfig.changes.rabbitDrops)) {
@@ -180,6 +200,11 @@ public final class ItemChanges {
 
     private static final Map<Class<?>, Boolean> PLAIN_USE = new HashMap<Class<?>, Boolean>();
 
+    /**
+     * 1.19.4: using armor or an elytra while that slot is taken swaps the two (unless the worn piece has Curse of Binding
+     * or is the same stack). With the slot empty, 1.12.2's own equip runs, which 1.19.4's matches. Items whose class has
+     * its own right-click are left to it.
+     */
     @SubscribeEvent
     public static void swap(PlayerInteractEvent.RightClickItem event) {
         ItemStack held = event.getItemStack();
@@ -205,6 +230,7 @@ public final class ItemChanges {
         event.setCancellationResult(EnumActionResult.SUCCESS);
     }
 
+    /** @return true when the item's right-click is {@code ItemArmor}'s or {@code ItemElytra}'s own */
     static synchronized boolean plainUse(Item item) {
         Boolean known = PLAIN_USE.get(item.getClass());
         if (known == null) {
@@ -224,6 +250,7 @@ public final class ItemChanges {
     // ------------------------------------------------------------------------------------------
     // Scaffolding.
 
+    /** 1.19's furnace fuel table: scaffolding 50 ticks, as bamboo (1.14 to 1.18: 400). Village &amp; Pillage's block. */
     @SubscribeEvent(priority = EventPriority.LOW)
     public static void fuel(FurnaceFuelBurnTimeEvent event) {
         ItemStack stack = event.getItemStack();
@@ -235,6 +262,7 @@ public final class ItemChanges {
         }
     }
 
+    /** 1.19's {@code AbstractFurnaceBlockEntity}: {@code add(map, Blocks.SCAFFOLDING, 50)}, as bamboo. */
     public static final int SCAFFOLDING_BURN_TIME = 50;
 
     public static boolean isScaffolding(ResourceLocation id) {
@@ -244,6 +272,11 @@ public final class ItemChanges {
     // ------------------------------------------------------------------------------------------
     // Water bottles put out fire.
 
+    /**
+     * 1.19.3's {@code ThrownPotion.applyWater}: a splash or lingering water bottle (water with no effects) puts out
+     * every burning living thing alive in the box 4 blocks out and 2 up and down whose center is within 4 blocks of
+     * the bottle. 1.12.2's own {@code applyWater} still hurts endermen and blazes.
+     */
     @SubscribeEvent(priority = EventPriority.LOW)
     public static void waterBottle(ProjectileImpactEvent.Throwable event) {
         if (event.isCanceled() || !(event.getThrowable() instanceof EntityPotion) || event.getThrowable().world.isRemote

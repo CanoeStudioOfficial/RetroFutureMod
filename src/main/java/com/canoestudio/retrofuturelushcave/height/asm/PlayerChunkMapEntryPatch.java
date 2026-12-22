@@ -14,6 +14,12 @@ import org.objectweb.asm.tree.VarInsnNode;
 
 import static com.canoestudio.retrofuturelushcave.height.asm.Asm.*;
 
+/**
+ * {@code PlayerChunkMapEntry}: vanilla packs a changed block into a short ({@code x << 12 | z << 8 | y}), which holds
+ * y 0-255 only. A change outside that goes to a side list instead and is sent as a single-block packet on the entry's
+ * next update ({@code height.HeightHooks}); changes inside 0-255 take vanilla's path, and the packet formats do not
+ * change.
+ */
 final class PlayerChunkMapEntryPatch extends ClassPatch {
 
     private static final String ENTRY = "net/minecraft/server/management/PlayerChunkMapEntry";

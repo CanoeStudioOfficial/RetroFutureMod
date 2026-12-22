@@ -13,9 +13,15 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
+/**
+ * 1.21.5's {@code TestInstanceRenderer}: the structure's box, as a structure block's, for a player who may use
+ * operator blocks (or a spectator), and a beacon beam colored by the last run: gray running, green passed, red a
+ * required test failed, orange an optional one. Since Core 1.8.0.
+ */
 @SideOnly(Side.CLIENT)
 public class TestInstanceRenderer extends TileEntitySpecialRenderer<TileEntityTestInstance> {
 
+    /** Today's beam reaches the build limit; 1.12.2's beacon draws to 256 at most. */
     static final int BEAM_HEIGHT = 1024;
 
     @Override

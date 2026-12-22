@@ -5,6 +5,12 @@ import net.minecraft.client.model.ModelRenderer;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
+/**
+ * 1.21.5's cow ({@code CowModel}, the same through 26.x) as a 1.12 {@link ModelCow}: a 64x64 texture, a muzzle of
+ * its own, the horns a pixel further forward, the front legs a pixel back and the left legs mirrored. Still a
+ * {@code ModelQuadruped}, so 1.12's walk, head look, baby scaling and the mooshroom's mushrooms (on {@code head})
+ * work as before.
+ */
 @SideOnly(Side.CLIENT)
 public final class ModernCowModel extends ModelCow {
 

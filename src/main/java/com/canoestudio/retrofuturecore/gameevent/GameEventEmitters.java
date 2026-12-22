@@ -111,51 +111,130 @@ import java.util.WeakHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.Predicate;
 
+/**
+ * Emits vanilla's game events from what 1.12.2 tells mods, for every backport (Wild Update Backport's emitters
+ * since 1.0.0, moved here). Nothing runs unless {@link GameEvents#active()}. 1.12.2 has no game events, so each one comes from the
+ * nearest hook:
+ *
+ * <table>
+ *   <tr><th>Game event</th><th>From</th></tr>
+ *   <tr><td>step, swim, flap</td><td>each living entity's update, when its walked distance passes the next whole block
+ *       (vanilla's own step-sound rule): in water a swim, flying mobs a flap; the stepped-on block is the context, so
+ *       wool and carpets damp steps</td></tr>
+ *   <tr><td>splash</td><td>a living entity entering water</td></tr>
+ *   <tr><td>elytra_glide</td><td>every 10 ticks of elytra flight</td></tr>
+ *   <tr><td>hit_ground</td><td>{@code LivingFallEvent}; any other entity landing (a dropped item, falling sand): P80.
+ *       The block landed on is the context, so wool and carpets dampen it</td></tr>
+ *   <tr><td>block_place / block_destroy</td><td>Forge's place and break events (player-made); a snow golem's snow and a
+ *       villager's planted crop (the new block notifying its neighbors, the mob beside it); {@code World.destroyBlock}
+ *       (P82: sheep on tall grass, villagers harvesting, the wither, a trampled last turtle egg)</td></tr>
+ *   <tr><td>block_open/close, block_activate/deactivate, block_change, jukebox_play/stop, entity_place</td>
+ *       <td>a player's right-click: the block is compared with itself at the end of the tick (doors, trapdoors and
+ *       gates open or close, buttons and levers activate, anything else changing is a block change, and so is one
+ *       block becoming another with no place or break event: stripping, tilling, paths, a daylight detector); a held
+ *       boat, minecart, armor stand, painting, crystal or spawn egg that was used up placed an entity, and so did any
+ *       other used item (not a block) beside which an entity appeared that tick (a cushion); bone meal is silent in
+ *       1.19 and 1.20.2's item_interact_finish</td></tr>
+ *   <tr><td>block_change (more)</td><td>a cauldron filling with rain (P81); an item put in, turned or knocked out of an
+ *       item frame</td></tr>
+ *   <tr><td>container_open/close</td><td>Forge's container events, at the clicked block or the player</td></tr>
+ *   <tr><td>eat, drink, item_interact_start/finish</td><td>Forge's use-item events; item_interact_finish whenever an
+ *       entity stops using an item (P83: a bow or crossbow released, a shield lowered)</td></tr>
+ *   <tr><td>entity_place (more)</td><td>a spawner's mob ({@code LivingSpawnEvent.SpecialSpawn}); a chicken laying an
+ *       egg</td></tr>
+ *   <tr><td>teleport (more), projectile_shoot (more)</td><td>chorus fruit, at where the eater stood; an eye of ender
+ *       thrown</td></tr>
+ *   <tr><td>entity_die, entity_damage (more)</td><td>a player or projectile hitting an entity that has no living
+ *       events: paintings, item frames, armor stands and cushions die; boats, minecarts and an armor stand's first
+ *       punch are damaged</td></tr>
+ *   <tr><td>projectile_shoot / projectile_land</td><td>a new arrow or thrown thing with an owner joining the world;
+ *       {@code ProjectileImpactEvent}</td></tr>
+ *   <tr><td>entity_damage / entity_die</td><td>{@code LivingDamageEvent} (context: the attacker) / {@code LivingDeathEvent}</td></tr>
+ *   <tr><td>explode, note_block_play, teleport, fluid_pickup/place, shear, entity_interact,
+ *       equip, prime_fuse, lightning_strike</td><td>the matching Forge events; a new primed TNT, a creeper lighting;
+ *       new lightning bolts in the world's weather list</td></tr>
+ *   <tr><td>piston_extend / piston_contract</td><td>neighbor notifications around piston bases</td></tr>
+ *   <tr><td>entity_action (1.20)</td><td>a wolf starting to shake itself dry</td></tr>
+ *   <tr><td>entity_mount / entity_dismount (1.20)</td><td>{@code EntityMountEvent}, at the vehicle, the rider as the
+ *       source</td></tr>
+ *   <tr><td>equip / unequip (1.20's rules)</td><td>{@code LivingEquipmentChangeEvent}: a player's armor slots, any slot
+ *       of a mob; equip when the new item is something worn, else unequip</td></tr>
+ *   <tr><td>1.20.2's new sources</td><td>a witch finishing her potion (drink), a sheep eating grass (eat), a rabbit
+ *       nibbling a carrot (block_change), a totem saving a player and bone meal (item_interact_finish), evoker fangs
+ *       and vexes (entity_place), a water potion putting out fire (block_destroy); vehicles breaking (entity_die)</td></tr>
+ * </table>
+ * The 1.20 rows run only when {@link GameEvents#isAtLeast GameEvents.isAtLeast("1.20")}; until then equip is 1.19.2's
+ * (a worn item going into an armor slot).
+ *
+ * <p>Not emitted here: blocks changed by redstone or other non-player causes, dispense_fail, entity_shake, entity_roar
+ * for vanilla mobs, block attach/detach. Other backports' blocks and mobs (turtle eggs, foxes, pandas, camels, waxing,
+ * berries) post their own through {@link GameEvents#emit}.
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureCore.MOD_ID)
 public final class GameEventEmitters {
 
+    /** Per living entity: the whole blocks walked so far, and whether it was in water, as of last tick. */
     private static final Map<Entity, int[]> WALKED = new WeakHashMap<Entity, int[]>();
 
+    /** Right-clicked blocks this tick, compared at the tick's end. */
     private static final List<Click> CLICKS = new ArrayList<Click>();
 
+    /** Per player: the last block they right-clicked, for container events. */
     private static final Map<EntityPlayer, BlockPos> LAST_CLICK = new WeakHashMap<EntityPlayer, BlockPos>();
 
+    /** Pistons that moved this tick. */
     private static final Set<BlockPos> PISTONS = new HashSet<BlockPos>();
 
+    /** Creepers that have started to swell. */
     private static final Set<Entity> SWELLING = Collections.newSetFromMap(new WeakHashMap<Entity, Boolean>());
 
+    /** Wolves shaking themselves dry (1.20's entity_action). */
     private static final Set<Entity> SHAKING = Collections.newSetFromMap(new WeakHashMap<Entity, Boolean>());
 
+    /** {@code EntityWolf.isShaking}, private. */
     private static java.lang.reflect.Field wolfShaking;
 
+    /** Lightning bolts already emitted. */
     private static final Set<Entity> BOLTS = Collections.newSetFromMap(new WeakHashMap<Entity, Boolean>());
 
+    /** Per world: blocks a Forge place or break event covered this tick (a right-clicked block swapped otherwise is a block change). */
     private static final Map<World, Set<BlockPos>> HANDLED = new WeakHashMap<World, Set<BlockPos>>();
 
+    /** Entities that joined a world this tick and may have been placed by a used item (a cushion, a modded boat). */
     private static final List<Entity> JOINED = new ArrayList<Entity>();
 
+    /** Entities a player or projectile hit this tick that no death event covers (paintings, frames, vehicles, armor stands). */
     private static final List<Hit> HITS = new ArrayList<Hit>();
 
+    /** Mobs a spawner is spawning ({@code LivingSpawnEvent.SpecialSpawn}), until they join the world. */
     private static final Set<Entity> FROM_SPAWNERS = Collections.newSetFromMap(new WeakHashMap<Entity, Boolean>());
 
+    /** Witches drinking a potion (1.20.2's drink as they finish). */
     private static final Set<Entity> DRINKING = Collections.newSetFromMap(new WeakHashMap<Entity, Boolean>());
 
+    /** Per rabbit: its carrot timer as of last tick (0 until it eats). */
     private static final Map<Entity, int[]> CARROTS = new WeakHashMap<Entity, int[]>();
 
+    /** Per entity eating chorus fruit: where it stood the tick it finishes (the teleport's origin). */
     private static final Map<Entity, Vec3d> CHORUS = new WeakHashMap<Entity, Vec3d>();
 
+    /** Players a lethal hit landed on while holding a totem, with the totems in their hands before it. */
     private static final Map<EntityPlayerMP, Integer> TOTEMS = new WeakHashMap<EntityPlayerMP, Integer>();
 
+    /** Fire next to where a water potion broke, checked at the tick's end (1.20.2's extinguishing). */
     private static final List<Object[]> DOUSED = new ArrayList<Object[]>();
 
+    /** {@code EntitySheep.sheepTimer} and {@code EntityRabbit.carrotTicks}, private. */
     private static java.lang.reflect.Field sheepTimer;
     private static java.lang.reflect.Field carrotTicks;
 
+    /** Items a backport adds that place an entity when used (its boats): their use is {@code entity_place}. */
     private static final List<Predicate<ItemStack>> ENTITY_PLACERS = new CopyOnWriteArrayList<Predicate<ItemStack>>();
 
     private GameEventEmitters() {
     }
 
+    /** Adds a backport's entity-placing items (boats and the like, the ones vanilla's classes don't cover). */
     public static void addEntityPlacer(Predicate<ItemStack> items) {
         ENTITY_PLACERS.add(items);
     }
@@ -166,6 +245,7 @@ public final class GameEventEmitters {
         final BlockPos pos;
         final IBlockState before;
         final ItemStack held;
+        /** The held stack as clicked: a stack used up by the click reads as air afterwards. */
         final ItemStack heldCopy;
         final int heldCount;
 
@@ -276,12 +356,17 @@ public final class GameEventEmitters {
         }
     }
 
+    /**
+     * 1.19's {@code Chicken.aiStep}: laying an egg is {@code entity_place}. 1.12.2 lays it later this tick when
+     * {@code --timeUntilNextEgg <= 0}, under the same conditions.
+     */
     private static void chicken(EntityChicken c) {
         if (!c.isChild() && !c.isChickenJockey() && c.timeUntilNextEgg <= 1) {
             emit(c.world, GameEvent.ENTITY_PLACE, at(c), c, null);
         }
     }
 
+    /** 1.20.2's {@code Witch.aiStep}: drink when a witch finishes drinking her potion (1.12.2 clears the flag then). */
     private static void witch(EntityWitch w) {
         if (w.isDrinkingPotion()) {
             DRINKING.add(w);
@@ -290,6 +375,10 @@ public final class GameEventEmitters {
         }
     }
 
+    /**
+     * 1.20.2's {@code EatBlockGoal}: eat as a sheep eats grass. 1.12.2's goal eats when its timer reaches 4, and
+     * the sheep copies the timer at the end of its AI update, so it reads 4 for exactly the tick after.
+     */
     private static void sheep(EntitySheep sheep) {
         try {
             if (sheepTimer == null) {
@@ -303,6 +392,11 @@ public final class GameEventEmitters {
         }
     }
 
+    /**
+     * 1.20.2's {@code Rabbit.RaidGardenGoal}: a rabbit nibbling a carrot that keeps a stage is a block change at the
+     * carrot (eating the last stage leaves air, and 1.12.2's {@code destroyBlock} of that air does nothing, as in
+     * vanilla). 1.12.2 sets the rabbit's carrot timer from 0 to 40 as it eats.
+     */
     private static void rabbit(EntityRabbit rabbit) {
         int ticks;
         try {
@@ -378,6 +472,12 @@ public final class GameEventEmitters {
         }
     }
 
+    /**
+     * Forge fires a place event for every block an item's {@code onItemUse} sets (it captures them), so a hoe, a
+     * shovel, bone meal or a disc going into a jukebox "places" the block it changed. Vanilla's items post a block
+     * change or nothing there, so such an event is left to the right-click comparison: an item that is not a block,
+     * whose first block replaced a solid one in place.
+     */
     static boolean changedInPlace(BlockEvent.PlaceEvent event) {
         EntityPlayer p = event.getPlayer();
         if (p == null || event.getHand() == null || p.getHeldItem(event.getHand()).getItem() instanceof ItemBlock) {
@@ -387,6 +487,12 @@ public final class GameEventEmitters {
         return replaced != Material.AIR && !replaced.isLiquid() && !replaced.isReplaceable();
     }
 
+    /**
+     * Tells the emitters that a mod has posted its own game event for a block a player's right-click changed this
+     * tick, so the end-of-tick comparison posts nothing there (no block change, open, close or swap). For a change
+     * vanilla names otherwise: bottling a full beehive is {@code fluid_pickup}, not a block change. Server; only
+     * this tick's click at that block is affected.
+     */
     public static void alreadyEmitted(World world, BlockPos pos) {
         handled(world, pos);
     }
@@ -443,6 +549,7 @@ public final class GameEventEmitters {
         return false;
     }
 
+    /** Settles what this tick's clicks, hits, lethal hits and water potions did, as the tick ends. */
     @SubscribeEvent
     public static void serverTick(TickEvent.ServerTickEvent event) {
         if (event.phase != TickEvent.Phase.END) {
@@ -466,6 +573,7 @@ public final class GameEventEmitters {
         HANDLED.clear();
     }
 
+    /** Compares the tick's right-clicked blocks with themselves. */
     private static void clicks(List<Entity> joined) {
         List<Click> clicks = new ArrayList<Click>(CLICKS);
         CLICKS.clear();
@@ -515,6 +623,7 @@ public final class GameEventEmitters {
         }
     }
 
+    /** @return true if a right-click turned one block into another in place, with no place or break event */
     private static boolean swapped(Click c, IBlockState now) {
         Material before = c.before.getMaterial();
         Material after = now.getMaterial();
@@ -526,6 +635,7 @@ public final class GameEventEmitters {
                 == net.minecraft.item.EnumDyeColor.WHITE;
     }
 
+    /** @return an entity that joined this tick next to the clicked face, or null */
     private static Entity placedNear(List<Entity> joined, Click c) {
         Vec3d center = new Vec3d(c.pos).add(0.5D, 0.5D, 0.5D);
         for (Entity e : joined) {
@@ -536,6 +646,7 @@ public final class GameEventEmitters {
         return null;
     }
 
+    /** Entities that a used item may have placed: none of the kinds that come from anything else. */
     private static boolean placeable(Entity e) {
         return !(e instanceof EntityLivingBase) && !(e instanceof EntityItem) && !(e instanceof EntityXPOrb)
                 && !(e instanceof IProjectile) && !(e instanceof net.minecraft.entity.effect.EntityWeatherEffect)
@@ -544,6 +655,12 @@ public final class GameEventEmitters {
                 && !(e instanceof EntityLeashKnot) && !(e instanceof EntityEvokerFangs);
     }
 
+    /**
+     * What hitting an entity that no damage or death event covers did: 1.19's {@code Entity.kill} posts entity_die
+     * (paintings, item frames, armor stands, cushions); an item frame losing its item is a block change; boats,
+     * minecarts and an armor stand's first punch are entity_damage. Vehicles post entity_die only from 1.20.3's
+     * {@code VehicleEntity}.
+     */
     private static void hits() {
         List<Hit> hits = new ArrayList<Hit>(HITS);
         HITS.clear();
@@ -569,6 +686,7 @@ public final class GameEventEmitters {
         }
     }
 
+    /** Entities a hit is followed for: those without {@code LivingDamageEvent} and {@code LivingDeathEvent}. */
     private static boolean followsHits(Entity e) {
         return !(e instanceof EntityLivingBase) || e instanceof EntityArmorStand;
     }
@@ -586,6 +704,7 @@ public final class GameEventEmitters {
         }
     }
 
+    /** 1.20.2's {@code LivingEntity.checkTotemDeathProtection}: a player saved by a totem posts item_interact_finish. */
     private static void totems() {
         Map<EntityPlayerMP, Integer> pending = new java.util.HashMap<EntityPlayerMP, Integer>(TOTEMS);
         TOTEMS.clear();
@@ -597,6 +716,7 @@ public final class GameEventEmitters {
         }
     }
 
+    /** Totems in both hands: 1.12.2's {@code checkTotemDeathProtection} uses one up when it saves the player. */
     private static int totemsHeld(EntityLivingBase e) {
         int n = 0;
         for (ItemStack s : new ItemStack[] {e.getHeldItemMainhand(), e.getHeldItemOffhand()}) {
@@ -607,6 +727,7 @@ public final class GameEventEmitters {
         return n;
     }
 
+    /** 1.20.2's {@code ThrownPotion.dowseFire}: fire a water potion put out is a block destroyed, the potion its source. */
     private static void doused() {
         List<Object[]> doused = new ArrayList<Object[]>(DOUSED);
         DOUSED.clear();
@@ -620,6 +741,7 @@ public final class GameEventEmitters {
         }
     }
 
+    /** @return what a player's right-click that changed a block's state is, as 1.19 names it */
     static GameEvent changeEvent(IBlockState before, IBlockState now) {
         Block block = now.getBlock();
         if (block instanceof BlockDoor || block instanceof BlockTrapDoor || block instanceof BlockFenceGate) {
@@ -682,6 +804,11 @@ public final class GameEventEmitters {
         }
     }
 
+    /**
+     * Pistons (Forge 14.23.5.2847 has no piston event): a piston base whose own state change notifies its
+     * neighbors with {@code extended=true} has extended; a block next to a retracted piston that faces it
+     * changing (the head going) means it contracted. Each piston once per tick.
+     */
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void neighborNotify(BlockEvent.NeighborNotifyEvent event) {
         World world = event.getWorld();
@@ -710,6 +837,11 @@ public final class GameEventEmitters {
         }
     }
 
+    /**
+     * Blocks mobs place, seen as the block notifies its neighbors (no player placed it this tick): 1.19's
+     * {@code SnowGolem.aiStep} and {@code HarvestFarmland} post block_place with the mob as the source, for a snow
+     * golem's trail and a villager's planted crop.
+     */
     private static void mobPlaced(World world, BlockPos pos, IBlockState state) {
         Block block = state.getBlock();
         AxisAlignedBB near = new AxisAlignedBB(pos).grow(1.0D);
@@ -728,6 +860,7 @@ public final class GameEventEmitters {
         }
     }
 
+    /** @return true if this is one of the four blocks 1.12.2's {@code EntitySnowman.onLivingUpdate} covers in snow */
     private static boolean trailsAt(EntitySnowman golem, BlockPos pos) {
         for (int l = 0; l < 4; ++l) {
             int x = MathHelper.floor(golem.posX + (double) ((float) (l % 2 * 2 - 1) * 0.25F));
@@ -833,6 +966,7 @@ public final class GameEventEmitters {
         }
     }
 
+    /** Where an entity finishing chorus fruit stands before 1.12.2 teleports it, the same tick. */
     @SubscribeEvent
     public static void useTick(LivingEntityUseItemEvent.Tick event) {
         EntityLivingBase e = event.getEntityLiving();
@@ -857,6 +991,7 @@ public final class GameEventEmitters {
         emit(e.world, GameEvent.EQUIP, at(e), e, null);
     }
 
+    /** 1.20.6's {@code LivingEntity.onEquipItem} (players: {@code doesEmitEquipEvent} only for armor). */
     private static void equip120(EntityLivingBase e, EntityEquipmentSlot slot, ItemStack from, ItemStack to) {
         if ((from.isEmpty() && to.isEmpty()) || ItemStack.areItemStacksEqual(from, to)) {
             return;
@@ -870,6 +1005,10 @@ public final class GameEventEmitters {
     private static final java.lang.reflect.Field TICKS_ELYTRA_FLYING =
             net.minecraftforge.fml.common.ObfuscationReflectionHelper.findField(EntityLivingBase.class, "field_184629_bo");
 
+    /**
+     * {@code ticksElytraFlying}, read from the field: its getter {@code getTicksElytraFlying} is client-only, and calling
+     * it on a dedicated server threw NoSuchMethodError and kicked every player who opened an elytra.
+     */
     private static int ticksElytraFlying(EntityLivingBase e) {
         try {
             return TICKS_ELYTRA_FLYING.getInt(e);
@@ -878,6 +1017,7 @@ public final class GameEventEmitters {
         }
     }
 
+    /** 1.20's {@code Equipable.get(stack) != null}: armor, elytra, a carved pumpkin, heads, a shield. */
     static boolean isWorn(ItemStack stack) {
         if (stack.isEmpty()) {
             return false;
@@ -888,6 +1028,7 @@ public final class GameEventEmitters {
                 || item.getEquipmentSlot(stack) != null;
     }
 
+    /** 1.20's {@code Entity.addPassenger} / {@code removePassenger}: at the vehicle, the rider as the source. */
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void mount(EntityMountEvent event) {
         World world = event.getWorldObj();
@@ -979,6 +1120,7 @@ public final class GameEventEmitters {
                 : projectile instanceof EntityThrowable ? ((EntityThrowable) projectile).getThrower() : projectile;
     }
 
+    /** A spawner's mob, before it joins the world (join() posts its entity_place). */
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void spawnerSpawn(LivingSpawnEvent.SpecialSpawn event) {
         if (event.getSpawner() != null && !event.getWorld().isRemote && GameEvents.active()) {

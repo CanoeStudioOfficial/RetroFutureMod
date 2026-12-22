@@ -11,6 +11,18 @@ import net.minecraftforge.fml.common.network.simpleimpl.MessageContext;
 import net.minecraftforge.fml.common.network.simpleimpl.SimpleNetworkWrapper;
 import net.minecraftforge.fml.relauncher.Side;
 
+/**
+ * Stream Sg's packets (ids 30 and 31 of its block 30-34). Vanilla's sign packets have no face, so the
+ * editor uses these instead.
+ *
+ * <ul>
+ *   <li>30, {@link Update} (to the server): 1.20's {@code ServerboundSignUpdatePacket} - position, face,
+ *       four lines of at most 384 characters.</li>
+ *   <li>31, {@link Open} (to the client): 1.20's {@code ClientboundOpenSignEditorPacket} - position, face.</li>
+ *   <li>32, {@link WaxOn} (to the clients within 64 blocks): level event 3003's particles - position.</li>
+ * </ul>
+ * The client handler runs through {@code sign.client.SignClient}, named only inside a method body.
+ */
 public final class SignNetwork {
 
     public static final int UPDATE = 30;
@@ -111,6 +123,7 @@ public final class SignNetwork {
         }
     }
 
+    /** Level event 3003's particles: wax-on particles on every face of the waxed block. */
     public static final class WaxOn implements IMessage {
         public BlockPos pos = BlockPos.ORIGIN;
 

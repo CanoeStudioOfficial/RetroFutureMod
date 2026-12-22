@@ -22,14 +22,24 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Random;
 
+/**
+ * One trail ruins piece: 1.20.1's {@code PoolElementStructurePiece} with a {@code SinglePoolElement}. Backport Core
+ * places the file and its {@code rule} processors (gravel to dirt and coarse dirt, mud bricks to packed mud); this adds
+ * what Core leaves out, the {@code capped} archaeology processors that turn some of the gravel into suspicious gravel
+ * with the common or rare table ({@link Archaeology}). As 1.20.1's piece it tells the terrain how it meets the ground
+ * ({@link TerrainAdaptation.AdaptingPiece}: rigid, its ground level delta, its jigsaw junctions) for {@code bury}.
+ */
 public class TrailRuinsPiece extends JigsawPiece implements TerrainAdaptation.AdaptingPiece, ModernJigsaw.Joined {
 
     public static final String SAVE_NAME = "TTB_TrailRuinsPiece";
 
+    /** {@code JigsawJunction}s: source x, source ground y, source z, three ints each, in the order added. */
     private int[] junctions = new int[0];
+    /** The suspicious blocks this piece's file gets, worked out once (the same for every chunk). */
     @Nullable
     private transient List<Archaeology.Info> suspicious;
 
+    /** For loading. */
     public TrailRuinsPiece() {
     }
 
@@ -37,6 +47,7 @@ public class TrailRuinsPiece extends JigsawPiece implements TerrainAdaptation.Ad
         super(element, position, groundLevelDelta, rotation, box);
     }
 
+    /** {@code PoolElementStructurePiece.addJunction}. */
     @Override
     public void addJunction(int x, int groundY, int z) {
         int n = this.junctions.length;
@@ -81,11 +92,13 @@ public class TrailRuinsPiece extends JigsawPiece implements TerrainAdaptation.Ad
         this.junctions = j.length % 3 == 0 ? j : new int[0];
     }
 
+    /** @return the template's name as the pool gives it, or null */
     @Nullable
     public ResourceLocation template() {
         return this.element == null ? null : this.element.template();
     }
 
+    /** @return the element's processor list id, or null for none (or one written out in the pool) */
     @Nullable
     public ResourceLocation processorList() {
         if (this.element == null) {
@@ -105,6 +118,10 @@ public class TrailRuinsPiece extends JigsawPiece implements TerrainAdaptation.Ad
         return true;
     }
 
+    /**
+     * The suspicious blocks 1.20.1 gives this piece in a world of this seed: its file through the element's processors
+     * ({@code SinglePoolElement.getSettings}: structure blocks left out, jigsaws to their final state, then the list).
+     */
     public synchronized List<Archaeology.Info> suspicious(long worldSeed) {
         List<Archaeology.Info> known = this.suspicious;
         if (known != null && this.seedFor == worldSeed) {
@@ -120,6 +137,7 @@ public class TrailRuinsPiece extends JigsawPiece implements TerrainAdaptation.Ad
 
     private transient long seedFor;
 
+    /** Every block 1.20.1 places for this piece, processed, in its file's order (for tests and tools). */
     public List<Archaeology.Info> processed(long worldSeed) {
         ResourceLocation location = template();
         if (location == null) {

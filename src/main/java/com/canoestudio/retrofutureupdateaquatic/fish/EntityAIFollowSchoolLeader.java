@@ -5,6 +5,13 @@ import net.minecraft.entity.ai.EntityAIBase;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * 1.13's {@code FollowSchoolLeaderGoal}. Uses no movement bits, as 1.13's goal claims no flags, so it runs
+ * beside the swim and flee tasks and is asked whenever the task list checks.
+ *
+ * <p>A leaderless fish looks for a school every 200-219 ticks. 1.13 counts those down once per check,
+ * which 1.13 does every tick and 1.12.2 every third, so the wait is kept in world ticks here instead.
+ */
 final class EntityAIFollowSchoolLeader extends EntityAIBase {
 
     private final EntityAbstractGroupFish fish;

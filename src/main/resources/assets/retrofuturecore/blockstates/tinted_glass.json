@@ -2,9 +2,6 @@
  "variants": {
   "normal": {
    "model": "retrofuturecore:modern/tinted_glass"
-  },
-  "inventory": {
-   "model": "retrofuturecore:modern/tinted_glass"
   }
  }
 }

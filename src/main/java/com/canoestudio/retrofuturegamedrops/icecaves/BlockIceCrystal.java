@@ -30,6 +30,13 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 
 import java.util.Random;
 
+/**
+ * 26.4's ice crystal ({@code IceCrystalBlock}, an {@code AbstractCrystalClusterBlock} of height 7 and width 10, as the
+ * amethyst cluster): light 4, hardness and resistance 1.5, the chime, faces the side it was placed on and needs a
+ * sturdy face behind it; without one it turns to air (no drop). Drops itself with any tool or none. Holds water
+ * (Backport Core's {@link Waterloggable}). Over packed ice it chimes ({@code block.ice_crystal.ambient}) with chance
+ * 1/250 an animate tick ({@code AmbientIceCrystalBlockSoundsPlayer}).
+ */
 public class BlockIceCrystal extends Block implements Waterloggable {
 
     public static final PropertyDirection FACING = PropertyDirection.create("facing");
@@ -132,6 +139,7 @@ public class BlockIceCrystal extends Block implements Waterloggable {
         return true;
     }
 
+    /** {@code canSurvive}: the block behind has a sturdy face toward this one. */
     public static boolean canStay(IBlockAccess world, BlockPos pos, EnumFacing facing) {
         BlockPos behind = pos.offset(facing.getOpposite());
         return world.getBlockState(behind).getBlockFaceShape(world, behind, facing) == BlockFaceShape.SOLID;

@@ -6,6 +6,19 @@ import net.minecraft.world.World;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
+/**
+ * 1.14's {@code CampfireParticle}: the big, slow, long-lived smoke plume.
+ *
+ * <p>Numbers straight from 1.14.4: three times normal size, a quarter-block hitbox so it stops under
+ * a ceiling, a lifetime of 80-129 ticks (280-329 over a hay bale - about 10 blocks of rise against
+ * about 24), almost no gravity, a slow random sideways drift, and a fade over its last 60 ticks. The
+ * cosy smoke is 0.9 opaque, the signal smoke 0.95.
+ *
+ * <p>It moves with collision, so a block directly above the campfire stops it, as in 1.14. Unlike
+ * vanilla 1.12.2 particles it is added straight to the particle manager, which draws it however far
+ * away the player is - 1.14 spawns campfire smoke "always visible" for the same reason: a signal fire
+ * is meant to be seen from a distance.
+ */
 @SideOnly(Side.CLIENT)
 public class ParticleSoulCampfireSmoke extends Particle {
 
@@ -23,6 +36,7 @@ public class ParticleSoulCampfireSmoke extends Particle {
         setParticleTexture(sprite);
     }
 
+    /** Layer 1: drawn from the block atlas, where {@link SoulCampfireClient} stitched the frames. */
     @Override
     public int getFXLayer() {
         return 1;

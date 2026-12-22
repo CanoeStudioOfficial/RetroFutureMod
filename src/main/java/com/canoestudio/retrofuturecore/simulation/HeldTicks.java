@@ -20,8 +20,21 @@ import java.util.List;
 import java.util.Map;
 import java.util.WeakHashMap;
 
+/**
+ * Scheduled ticks waiting outside the simulation distance, kept by chunk until it ticks again (patch P91, beside P46's
+ * waiting ticks), as 26.3's {@code LevelTicks} keeps a chunk's ticks in the chunk.
+ *
+ * <p>1.12.2 puts a tick it cannot run back on the world's queue for the next tick ({@code scheduleUpdate(pos, block,
+ * 0)}). Outside the distance that is every tick for every waiting tick: thousands of water and lava ticks over new
+ * terrain or a melting frozen ocean, taken off and put back on a tree set each tick. Here such a tick waits in its
+ * chunk's set instead, and goes back on the queue the same way (delay 0) at the start of the first world tick its chunk
+ * is in range again, or when the distance is turned off. A chunk's save asks {@code getPendingBlockUpdates}, which
+ * includes the waiting ticks in its area (P91 wraps its answer), so they are saved as before; a chunk that unloads
+ * drops its set once saved, as the queue's own entries were dropped when they could not be put back.
+ */
 public final class HeldTicks {
 
+    /** For the self-tests: ticks waiting now, and put back. */
     public static volatile int held;
     public static volatile long released;
 
@@ -46,6 +59,10 @@ public final class HeldTicks {
         return (((long) cx << 32) | (cz & 0xFFFFFFFFL)) * 0x9E3779B97F4A7C15L;
     }
 
+    /**
+     * P91, in place of {@code WorldServer.tickUpdates}' {@code scheduleUpdate(pos, block, 0)} for a tick that could not
+     * run: outside the distance it waits in its chunk; anything else (an unloaded area) goes back on the queue as before.
+     */
     public static void requeue(WorldServer world, BlockPos pos, Block block, int delay) {
         if (SimulationDistance.distance() > 0 && !SimulationDistance.entityTicking(world, pos)) {
             int cx = pos.getX() >> 4;
@@ -69,6 +86,10 @@ public final class HeldTicks {
         world.scheduleUpdate(pos, block, delay);
     }
 
+    /**
+     * P91, on {@code WorldServer.getPendingBlockUpdates(StructureBoundingBox, boolean)}'s answer: the waiting ticks in
+     * the box added (taken out too when {@code remove}), as the queue's would be. 1.12.2 answers null for none.
+     */
     public static List<NextTickListEntry> withHeld(List<NextTickListEntry> found, WorldServer world, StructureBoundingBox box, boolean remove) {
         Long2ObjectOpenHashMap<ChunkTicks> chunks = WORLDS.get(world);
         if (chunks == null || chunks.isEmpty() || box == null) {
@@ -107,6 +128,7 @@ public final class HeldTicks {
         return out;
     }
 
+    /** Puts a world's waiting ticks back on its queue where their chunk is in range again (all of them with no distance). */
     static void release(WorldServer world) {
         Long2ObjectOpenHashMap<ChunkTicks> chunks = WORLDS.get(world);
         if (chunks == null || chunks.isEmpty()) {
@@ -143,8 +165,15 @@ public final class HeldTicks {
         }
     }
 
+    /**
+     * At most this many waiting ticks go back on the queue a world tick; the rest wait (and are saved) for the next.
+     * A chunk can hold a large backlog (a user's frozen ocean: 76,620 in 2,219 chunks, 70,190 of them ocean-floor
+     * gravel from 1.18's post-processing), and putting it all back at once fired it in one tick, a visible swath of
+     * changes and a lag spike; 4,096 a tick clears that one in under a second.
+     */
     static final int RELEASE_PER_TICK = 4096;
 
+    /** Forge events: putting back at the start of each world tick, and forgetting what was saved or unloaded. */
     public static final class Events {
 
         @SubscribeEvent(priority = EventPriority.HIGHEST)
@@ -154,6 +183,7 @@ public final class HeldTicks {
             }
         }
 
+        /** After the chunk's save has its waiting ticks (written first): an unloading chunk's set goes with it. */
         @SubscribeEvent(priority = EventPriority.LOWEST)
         public void chunkSaved(ChunkDataEvent.Save event) {
             if (event.getChunk().isLoaded() || !(event.getWorld() instanceof WorldServer)) {

@@ -8,6 +8,10 @@ import net.minecraft.entity.Entity;
 import net.minecraft.util.EnumHandSide;
 import net.minecraft.util.math.MathHelper;
 
+/**
+ * 1.14's {@code PillagerModel}: the illager, arms always free, with 1.14's two crossbow poses -
+ * held up to the eye, and drawn back while loading.
+ */
 public final class ModelPillager extends ModelBase {
 
     private final ModelRenderer head;
@@ -49,6 +53,11 @@ public final class ModelPillager extends ModelBase {
         this.leftArm.mirror = true;
         this.leftArm.addBox(-1.0F, -2.0F, -2.0F, 4, 12, 4, 0.0F);
         this.leftArm.setRotationPoint(5.0F, 2.0F, 0.0F);
+    }
+
+    /** The head, for the head layer that draws a captain's banner. */
+    public ModelRenderer getHead() {
+        return this.head;
     }
 
     @Override

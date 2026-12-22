@@ -14,6 +14,17 @@ import net.minecraftforge.fml.common.network.simpleimpl.MessageContext;
 import net.minecraftforge.fml.common.network.simpleimpl.SimpleNetworkWrapper;
 import net.minecraftforge.fml.relauncher.Side;
 
+/**
+ * Stream W's packets (ids 70 and 71 of its block 70-74).
+ *
+ * <ul>
+ *   <li>70, {@link State}: a wolf's variant and body armor, which 1.20 keeps in synced entity data. Sent to a
+ *       player who starts tracking the wolf and to every tracker when either changes.</li>
+ *   <li>71, {@link ArmorBroke}: the body armor broke - 1.20's entity event 65 (break sound and item particles,
+ *       played by each client).</li>
+ * </ul>
+ * Handlers run on the client thread through {@code wolf.client.WolfClient}, named only inside method bodies.
+ */
 public final class WolfNetwork {
 
     public static final int STATE = 70;
@@ -30,15 +41,16 @@ public final class WolfNetwork {
     static void sendState(EntityWolf wolf, EntityPlayerMP to) {
         WolfData data = WolfData.of(wolf);
         if (data != null && NetworkHandler.channel != null) {
-            NetworkHandler.channel.sendTo(new State(wolf.getEntityId(), data.variantOrPale().ordinal(), data.armor), to);
+            NetworkHandler.channel.sendTo(new State(wolf.getEntityId(), data.variantIdOrPale(), data.armor), to);
         }
     }
 
+    /** Sends the wolf's state to every player tracking it. */
     static void broadcastState(EntityWolf wolf) {
         WolfData data = WolfData.of(wolf);
         if (data != null && wolf.world instanceof WorldServer && NetworkHandler.channel != null) {
             ((WorldServer) wolf.world).getEntityTracker().sendToTracking(wolf, NetworkHandler.channel.getPacketFrom(
-                    new State(wolf.getEntityId(), data.variantOrPale().ordinal(), data.armor)));
+                    new State(wolf.getEntityId(), data.variantIdOrPale(), data.armor)));
         }
     }
 
@@ -51,13 +63,14 @@ public final class WolfNetwork {
 
     public static final class State implements IMessage {
         public int entity;
-        public int variant;
+        /** The variant's id: a data pack's has no fixed place (Backport Core 1.9.0). */
+        public String variant = WolfVariant.PALE.id();
         public ItemStack armor = ItemStack.EMPTY;
 
         public State() {
         }
 
-        State(int entity, int variant, ItemStack armor) {
+        State(int entity, String variant, ItemStack armor) {
             this.entity = entity;
             this.variant = variant;
             this.armor = armor.copy();
@@ -66,14 +79,14 @@ public final class WolfNetwork {
         @Override
         public void fromBytes(ByteBuf buf) {
             this.entity = buf.readInt();
-            this.variant = buf.readByte();
+            this.variant = ByteBufUtils.readUTF8String(buf);
             this.armor = ByteBufUtils.readItemStack(buf);
         }
 
         @Override
         public void toBytes(ByteBuf buf) {
             buf.writeInt(this.entity);
-            buf.writeByte(this.variant);
+            ByteBufUtils.writeUTF8String(buf, this.variant);
             ByteBufUtils.writeItemStack(buf, this.armor);
         }
 
@@ -81,7 +94,7 @@ public final class WolfNetwork {
             @Override
             public IMessage onMessage(State message, MessageContext ctx) {
                 com.canoestudio.retrofuturetrailsandtales.wolf.client.WolfClient.state(message.entity,
-                        WolfVariant.byOrdinal(message.variant), message.armor);
+                        message.variant, message.armor);
                 return null;
             }
         }

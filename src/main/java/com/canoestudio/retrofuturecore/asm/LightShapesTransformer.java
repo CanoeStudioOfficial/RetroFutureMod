@@ -13,6 +13,13 @@ import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
 import org.objectweb.asm.tree.VarInsnNode;
 
+/**
+ * Patch P126 (docs/PATCHES.md): the light of slabs, stairs and other non-full blocks on the client, with the light
+ * engine on ({@code light/client/LightShapes}). {@code ChunkCache.getLightForExt} and
+ * {@code World.getLightFromNeighborsFor} (both client-only) start with
+ * {@code int l = LightShapes.hook(this, type, pos); if (l >= 0) return l;}: the hook's int stays on the stack across
+ * one branch (an {@code F_SAME1 INTEGER} frame, the method's entry locals) and is popped on the way to 1.12.2's code.
+ */
 public final class LightShapesTransformer implements IClassTransformer {
 
     static final String PATCH = "P126";

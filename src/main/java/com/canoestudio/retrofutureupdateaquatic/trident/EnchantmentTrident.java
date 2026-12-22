@@ -4,6 +4,14 @@ import net.minecraft.enchantment.Enchantment;
 import net.minecraft.enchantment.EnumEnchantmentType;
 import net.minecraft.inventory.EntityEquipmentSlot;
 
+/**
+ * Loyalty, Riptide, Impaling and Channeling: the four trident-only enchantments.
+ *
+ * <p>Levels, rarities and enchanting costs are 1.14.4's. Their effects live where they happen: Loyalty
+ * and Channeling in {@link EntityTrident}, Riptide in {@link ItemTrident} and {@link Riptide}, Impaling in
+ * {@link Impaling} (1.12.2 has no aquatic creature attribute, so the bonus cannot go through
+ * {@code calcDamageByCreature}).
+ */
 public final class EnchantmentTrident extends Enchantment {
 
     public enum Kind {
@@ -52,6 +60,7 @@ public final class EnchantmentTrident extends Enchantment {
         return this.kind == Kind.IMPALING ? this.getMinEnchantability(level) + 20 : 50;
     }
 
+    /** Riptide goes with neither Loyalty nor Channeling (checked both ways by vanilla). */
     @Override
     protected boolean canApplyTogether(Enchantment other) {
         if (!super.canApplyTogether(other)) {

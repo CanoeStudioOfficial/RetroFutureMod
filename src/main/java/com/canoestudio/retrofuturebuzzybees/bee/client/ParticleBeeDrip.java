@@ -8,6 +8,16 @@ import net.minecraft.util.SoundCategory;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
+/**
+ * 1.15's drip particles for honey and nectar, on 1.12.2's own drip sprites (particles.png 112-114), colored
+ * with 1.16.5's {@code DripParticle} values.
+ *
+ * <ul>
+ *   <li>{@link Kind#DRIPPING_HONEY}: hangs under a full hive for 100 ticks, then falls.</li>
+ *   <li>{@link Kind#FALLING_HONEY}: falls and lands as {@link Kind#LANDING_HONEY}, with the drip sound.</li>
+ *   <li>{@link Kind#FALLING_NECTAR}: what a pollinated bee sheds; short, slow, no landing.</li>
+ * </ul>
+ */
 public class ParticleBeeDrip extends Particle {
 
     public enum Kind {

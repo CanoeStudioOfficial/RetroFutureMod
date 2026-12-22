@@ -15,6 +15,15 @@ import net.minecraftforge.registries.IForgeRegistry;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Makes vanilla's trapdoor, button, pressure plate and sign recipes oak-only, as 1.14 did.
+ *
+ * <p>1.12.2 has one trapdoor, button, plate and sign for every wood, and Forge widens their recipes to any
+ * {@code plankWood}, so without this a {@link WoodSet}'s planks would make oak ones before their own recipes are
+ * reached. Village &amp; Pillage narrows the same four when it is installed (it adds the other woods'), so this runs only
+ * without it, once per game whichever wood set asks first. Edited in place, never removed: each recipe keeps its name
+ * and recipe-book unlock; one another mod has replaced is left alone and named in the log.
+ */
 public final class VanillaWoodRecipes {
 
     private static boolean done;

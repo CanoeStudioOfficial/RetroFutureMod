@@ -8,6 +8,7 @@ import net.minecraft.client.renderer.Tessellator;
 import net.minecraft.client.renderer.vertex.DefaultVertexFormats;
 import net.minecraft.util.ResourceLocation;
 
+/** Vanilla's pumpkin blur ({@code GuiIngame.renderPumpkinOverlay}), for a worn carved pumpkin. */
 public final class PumpkinOverlay {
 
     private static final ResourceLocation BLUR = new ResourceLocation("textures/misc/pumpkinblur.png");

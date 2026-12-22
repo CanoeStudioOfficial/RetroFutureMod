@@ -1,11 +1,17 @@
 package com.canoestudio.retrofuturelushcave.terrain.core;
 
+/**
+ * 1.18's ImprovedNoise (one Perlin octave). Same arithmetic in the same order, so results are bit-identical;
+ * what differs is how the work is laid out (a doubled permutation table, gradients by switch).
+ */
 public final class ImprovedNoise {
     public final double xo;
     public final double yo;
     public final double zo;
+    /** The permutation, doubled plus one, so {@code p[p[i] + j]} needs no wrap for j in 0..256. */
     private final int[] p = new int[514];
 
+    /** The same from a LegacyRandomSource (GeodeFeature's noise). */
     public ImprovedNoise(LegacyRandom random) {
         xo = random.nextDouble() * 256.0D;
         yo = random.nextDouble() * 256.0D;
@@ -49,6 +55,7 @@ public final class ImprovedNoise {
         return v < (double) i ? i - 1 : i;
     }
 
+    /** noise(x, y, z, 0, 0). */
     public double noise(double x, double y, double z) {
         double d0 = x + xo;
         double d1 = y + yo;
@@ -62,6 +69,7 @@ public final class ImprovedNoise {
         return sampleAndLerp(i, j, k, fx, fy, fz, fy);
     }
 
+    /** The legacy form the blended terrain noise uses: y snapped to steps of yScale. */
     public double noise(double x, double y, double z, double yScale, double yMax) {
         double d0 = x + xo;
         double d1 = y + yo;
@@ -82,6 +90,7 @@ public final class ImprovedNoise {
         return sampleAndLerp(i, j, k, fx, fy - snap, fz, fy);
     }
 
+    /** SimplexNoise.GRADIENT as doubles: x, y, z per hash. */
     private static final double[] GX = {1, -1, 1, -1, 1, -1, 1, -1, 0, 0, 0, 0, 1, 0, -1, 0};
     private static final double[] GY = {1, 1, -1, -1, 0, 0, 0, 0, 1, -1, 1, -1, 1, -1, 1, -1};
     private static final double[] GZ = {0, 0, 0, 0, 1, 1, -1, -1, 1, 1, -1, -1, 0, 1, 0, -1};
@@ -98,6 +107,7 @@ public final class ImprovedNoise {
         return to;
     }
 
+    /** 26.3's PerlinNoise.get: the point's place in its cell is found in double, everything after it is float. */
     float noiseF(double x, double y, double z) {
         double d0 = x + xo;
         double d1 = y + yo;
@@ -109,6 +119,7 @@ public final class ImprovedNoise {
         return sampleAndLerpF(i, j, k, (float) (d0 - (double) i), fy, (float) (d2 - (double) k), fy);
     }
 
+    /** 26.3's SmearedPerlinNoise.get (the blended terrain noise's): y snapped to steps of smearY, yMax the snap's limit. */
     float noiseF(double x, double y, double z, double smearY, double yMax) {
         double d0 = x + xo;
         double d1 = y + yo;

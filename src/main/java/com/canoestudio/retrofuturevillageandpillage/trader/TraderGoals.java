@@ -11,11 +11,26 @@ import net.minecraft.util.SoundEvent;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
 
+/**
+ * The wandering trader's own AI goals - the ones 1.14 has and 1.12.2 lacks, or has only for
+ * {@code EntityVillager}.
+ *
+ * <p>None of them touches a task list: goals run while the list is being iterated, and adding or
+ * removing a task from inside one is a {@code ConcurrentModificationException} that deletes entities.
+ */
 final class TraderGoals {
 
     private TraderGoals() {
     }
 
+    /**
+     * 1.14's {@code UseItemGoal}: when a condition holds, put an item in the hand and use it, then put
+     * it away with a sound. The trader's two are the invisibility potion at night and milk by day.
+     *
+     * <p>It takes no mutex bits, as in 1.14, so the trader keeps walking (or fleeing) while it drinks.
+     * The drink itself is vanilla's item use: holding the hand active for the item's 32 ticks, then the
+     * item's own {@code onItemUseFinish}, which is what applies the potion or clears the effects.
+     */
     static final class UseItem extends EntityAIBase {
 
         enum Sound {
@@ -30,6 +45,7 @@ final class TraderGoals {
         private final ItemStack item;
         private final Sound finish;
 
+        /** True: drink at night while visible. False: drink by day while invisible. */
         private final boolean atNight;
 
         UseItem(EntityWanderingTrader trader, ItemStack item, Sound finish, boolean atNight) {
@@ -66,6 +82,12 @@ final class TraderGoals {
         }
     }
 
+    /**
+     * 1.14's {@code TradeWithPlayerGoal}: stand still while someone has the trade screen open, and let
+     * go of them when they walk off or close it.
+     *
+     * <p>1.12.2's {@code EntityAITradePlayer} is the same goal but takes an {@code EntityVillager}.
+     */
     static final class TradeWithPlayer extends EntityAIBase {
 
         private final EntityWanderingTrader trader;
@@ -102,6 +124,7 @@ final class TraderGoals {
         }
     }
 
+    /** 1.14's {@code LookAtTradingPlayerGoal}: watch whoever is trading, and nobody else while they are. */
     static final class LookAtCustomer extends EntityAIWatchClosest {
 
         private final EntityWanderingTrader trader;
@@ -121,6 +144,15 @@ final class TraderGoals {
         }
     }
 
+    /**
+     * 1.14's {@code WanderToPositionGoal}: walk to the spot the trader was sent to.
+     *
+     * <p>Far away it heads ten blocks at a time along the straight line, so no single path is longer
+     * than a mob's follow range allows - which is also why this never needs that range raised. Within
+     * ten blocks it paths to the spot itself. Within {@code stopDistance} the goal ends, and ending -
+     * for any reason, including being interrupted by panic or a zombie - forgets the target for good,
+     * as 1.14's does. From then on the trader's home distance of 16 keeps it nearby.
+     */
     static final class WanderToTarget extends EntityAIBase {
 
         private final EntityWanderingTrader trader;

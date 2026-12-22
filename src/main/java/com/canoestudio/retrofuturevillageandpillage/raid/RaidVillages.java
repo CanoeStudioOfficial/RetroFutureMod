@@ -14,10 +14,27 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * Where the village is, as 1.14's raids see it.
+ *
+ * <h2>1.14's rule</h2>
+ * A position is in a village when its 16-block section is within one section of a section holding
+ * an <em>occupied</em> point of interest: a bed someone sleeps in, a workstation someone works at,
+ * a bell someone meets at. Not doors, which is what 1.12.2's own villages are made of.
+ *
+ * <p>Here the claims live on the villagers, so the villagers are asked: every bed and workstation
+ * claimed by a villager nearby, and every bell with a villager within 48 blocks of it. 1.12.2's
+ * door village counts as well, so a village whose villagers have no beds still has raids.
+ *
+ * <h2>Cost</h2>
+ * Every raider asks this every few ticks while it walks in, so answers are kept per section for two
+ * seconds. Villages change on the scale of minutes.
+ */
 public final class RaidVillages {
 
     private static final long CACHE_TICKS = 40L;
 
+    /** How far from a point of interest its villager can be. 1.14 claims within 48. */
     private static final double CLAIM_REACH = 48.0D;
 
     private static final Map<World, Map<Long, Entry>> CACHE = new java.util.WeakHashMap<World, Map<Long, Entry>>();
@@ -25,6 +42,7 @@ public final class RaidVillages {
     private RaidVillages() {
     }
 
+    /** @return true if this position counts as inside a village: 1.14's {@code isVillage} */
     public static boolean isVillage(World world, BlockPos pos) {
         long key = sectionKey(pos.getX() >> 4, pos.getY() >> 4, pos.getZ() >> 4);
         long now = world.getTotalWorldTime();
@@ -64,6 +82,10 @@ public final class RaidVillages {
         return doors != null && doors.getCenter().distanceSq(pos) <= (double) doors.getVillageRadius() * doors.getVillageRadius();
     }
 
+    /**
+     * @return where a raid started here should be centred: the middle of the occupied points of
+     *         interest within 64 blocks, as 1.14 has it, or the position itself if there are none
+     */
     public static BlockPos centreFor(World world, BlockPos pos) {
         List<BlockPos> points = occupiedNear(world, new AxisAlignedBB(pos).grow(64.0D));
         if (points.isEmpty()) {
@@ -81,6 +103,7 @@ public final class RaidVillages {
         return new BlockPos(x / points.size(), y / points.size(), z / points.size());
     }
 
+    /** Claimed beds and workstations, and bells villagers are near, inside the box. */
     private static List<BlockPos> occupiedNear(World world, AxisAlignedBB box) {
         List<BlockPos> found = new ArrayList<BlockPos>();
         List<EntityVillager> villagers = world.getEntitiesWithinAABB(EntityVillager.class, box.grow(CLAIM_REACH));

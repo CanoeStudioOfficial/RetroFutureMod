@@ -10,6 +10,16 @@ import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
 import org.objectweb.asm.tree.VarInsnNode;
 
+/**
+ * P21, 1.20's farmers and the sniffer's seeds ({@code sniffer.VillagerSeeds}):
+ * <ul>
+ *   <li>{@code EntityVillager.updateEquipmentIfNeeded}: its one {@code this.canVillagerPickupItem(item)} becomes
+ *       {@code VillagerSeeds.canPickUp(this, item)} (same stack);</li>
+ *   <li>{@code EntityVillager.isFarmItemInInventory}: before each {@code IRETURN}, {@code ALOAD 0;
+ *       VillagerSeeds.hasSeeds(result, this)} (a boolean in, a boolean out).</li>
+ * </ul>
+ * No jump, no new local. {@code EntityVillager} is patched by Forge, so it is javac-built.
+ */
 public final class VillagerSeedTransformer implements IClassTransformer {
 
     static final String PATCH = "P21";

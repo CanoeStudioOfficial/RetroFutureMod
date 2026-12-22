@@ -11,6 +11,7 @@ import net.minecraftforge.event.entity.ProjectileImpactEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 
+/** Amethyst chimes: when a projectile hits amethyst, and when something walks on it. */
 @Mod.EventBusSubscriber(modid = RetroFutureLushCave.MOD_ID)
 public final class AmethystEvents {
 
@@ -38,6 +39,7 @@ public final class AmethystEvents {
         }
     }
 
+    /** At most one chime a second for each walker; quieter at walking pace (current Java). */
     static void stepChime(World world, BlockPos pos, Entity entity) {
         if (world.isRemote || entity.isSneaking()) {
             return;

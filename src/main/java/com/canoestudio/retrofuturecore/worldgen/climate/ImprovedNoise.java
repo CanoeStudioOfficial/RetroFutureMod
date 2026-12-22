@@ -1,9 +1,14 @@
 package com.canoestudio.retrofuturecore.worldgen.climate;
 
+/**
+ * 1.18's ImprovedNoise (one Perlin octave), the plain 3D form the climate noises use. Same arithmetic in the same order
+ * as Mojang's, so results are bit-identical; the permutation table is doubled so lookups need no wrap.
+ */
 final class ImprovedNoise {
     final double xo;
     final double yo;
     final double zo;
+    /** The permutation, doubled plus one, so {@code p[p[i] + j]} needs no wrap for j in 0..256. */
     private final int[] p = new int[514];
 
     ImprovedNoise(Xoroshiro random) {
@@ -30,6 +35,7 @@ final class ImprovedNoise {
         return v < (double) i ? i - 1 : i;
     }
 
+    /** {@code noise(x, y, z)}: no y snapping. */
     double noise(double x, double y, double z) {
         double d0 = x + this.xo;
         double d1 = y + this.yo;
@@ -43,6 +49,7 @@ final class ImprovedNoise {
         return sampleAndLerp(i, j, k, fx, fy, fz);
     }
 
+    /** SimplexNoise.GRADIENT as doubles: x, y, z per hash. */
     private static final double[] GX = {1, -1, 1, -1, 1, -1, 1, -1, 0, 0, 0, 0, 1, 0, -1, 0};
     private static final double[] GY = {1, 1, -1, -1, 0, 0, 0, 0, 1, -1, 1, -1, 1, -1, 1, -1};
     private static final double[] GZ = {0, 0, 0, 0, 1, 1, -1, -1, 1, 1, -1, -1, 0, 1, 0, -1};

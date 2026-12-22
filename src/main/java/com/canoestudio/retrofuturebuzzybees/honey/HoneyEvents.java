@@ -14,12 +14,27 @@ import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.common.gameevent.TickEvent;
 
+/**
+ * The honey block's effects that are not the block's own methods, and the honey bottle's sound.
+ *
+ * <ul>
+ *   <li><b>Half jumps</b> from honey: 1.15's jump factor 0.5 applies to the jump's base height (0.42),
+ *       not to Jump Boost's extra.</li>
+ *   <li><b>Through a carpet or slab</b>: 1.15 reads an entity's speed and jump factor from the block it is
+ *       in, or, if that block has none, from the block half a block below its feet - so honey under a
+ *       carpet still slows and holds. The block's own collision handles an entity on bare honey.</li>
+ *   <li><b>The drinking sound</b>: 1.12.2 plays its generic drink for every drink; a player drinking honey
+ *       hears 1.15's honey sound instead.</li>
+ *   <li>Honey pistons on the server world ({@link HoneyPistons}).</li>
+ * </ul>
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureBuzzyBees.MOD_ID)
 public final class HoneyEvents {
 
     private HoneyEvents() {
     }
 
+    /** @return true if 1.15 would give this entity the honey block's speed and jump factor */
     static boolean onHoney(EntityLivingBase entity, boolean bareToo) {
         if (HoneyContent.honeyBlock == null) {
             return false;
@@ -47,6 +62,7 @@ public final class HoneyEvents {
         entity.motionY = base * BlockHoney.JUMP_FACTOR + boost;
     }
 
+    /** Honey under a carpet or slab slows what walks on it; bare honey does it in its collision method. */
     @SubscribeEvent
     public static void walk(LivingEvent.LivingUpdateEvent event) {
         EntityLivingBase entity = event.getEntityLiving();

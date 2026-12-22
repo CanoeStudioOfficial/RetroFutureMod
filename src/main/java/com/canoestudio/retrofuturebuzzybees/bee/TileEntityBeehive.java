@@ -26,11 +26,20 @@ import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 
+/**
+ * A bee nest's or beehive's bees, honey level and remembered flower, from 1.16.5's
+ * {@code BeehiveTileEntity}.
+ *
+ * <p>The honey level (0-5) lives here rather than in the block's metadata, which has room only for the
+ * facing; the block reads it into its {@code honey_level} property for drawing and comparators. It is synced
+ * to clients with the tile's update packet.
+ */
 public class TileEntityBeehive extends TileEntity implements ITickable {
 
     public static final int MAX_BEES = 3;
     public static final int MAX_HONEY = 5;
 
+    /** Why bees leave: honey made, done resting, or thrown out (broken, harvested, on fire). */
     public enum Release {
         HONEY_DELIVERED, BEE_RELEASED, EMERGENCY
     }
@@ -59,6 +68,7 @@ public class TileEntityBeehive extends TileEntity implements ITickable {
         return this.honeyLevel;
     }
 
+    /** Sets the honey level, redraws the block and tells comparators. */
     public void setHoneyLevel(int level) {
         level = Math.max(0, Math.min(MAX_HONEY, level));
         if (level == this.honeyLevel) {
@@ -87,10 +97,12 @@ public class TileEntityBeehive extends TileEntity implements ITickable {
         return this.bees.size() >= MAX_BEES;
     }
 
+    /** @return true if bees here are calm: smoke from below (see {@link BeeSmoke#isSmokey}) */
     public boolean isSedated() {
         return this.world != null && BeeSmoke.isSmokey(this.world, this.pos);
     }
 
+    /** @return true if fire touches the hive's 3x3x3 neighborhood, which throws bees out and stops them entering */
     public boolean isNearFire() {
         if (this.world == null) {
             return false;
@@ -103,6 +115,7 @@ public class TileEntityBeehive extends TileEntity implements ITickable {
         return false;
     }
 
+    /** A bee going in: kept as its saved data, resting 2400 ticks with nectar or 600 without. */
     public void addBee(Entity entity, boolean hasNectar) {
         addBee(entity, hasNectar, 0);
     }
@@ -130,6 +143,7 @@ public class TileEntityBeehive extends TileEntity implements ITickable {
         markDirty();
     }
 
+    /** Adds a bee from saved data (generation, tests). */
     public void addBeeData(NBTTagCompound data, int ticksInHive, boolean hasNectar) {
         if (!isFull()) {
             this.bees.add(new Inhabitant(data, ticksInHive, hasNectar ? 2400 : 600));
@@ -137,6 +151,10 @@ public class TileEntityBeehive extends TileEntity implements ITickable {
         }
     }
 
+    /**
+     * Lets every bee out that can leave, and sets those near the player on them unless the hive is sedated.
+     * Emergencies (breaking, harvesting, fire) let them out even at night, in rain and with the front blocked.
+     */
     public List<EntityBee> releaseAll(@Nullable EntityPlayer player, IBlockState state, Release reason) {
         List<EntityBee> out = new ArrayList<EntityBee>();
         Iterator<Inhabitant> it = this.bees.iterator();
@@ -163,6 +181,7 @@ public class TileEntityBeehive extends TileEntity implements ITickable {
         return out;
     }
 
+    /** 1.15's day-cycle test: no night in the Nether or the End, where bees work around the clock. */
     static boolean isNight(World world) {
         return world.provider.isSurfaceWorld() && !world.isDaytime();
     }
@@ -303,6 +322,7 @@ public class TileEntityBeehive extends TileEntity implements ITickable {
         return tag;
     }
 
+    /** @return the bees as 1.15 saves them: {@code EntityData}, {@code TicksInHive}, {@code MinOccupationTicks} */
     public NBTTagList writeBees() {
         NBTTagList list = new NBTTagList();
         for (Inhabitant bee : this.bees) {

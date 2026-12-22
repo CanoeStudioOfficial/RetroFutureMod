@@ -18,14 +18,28 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 
 import java.util.Random;
 
+/**
+ * The campfire's smoke, ported from 1.14.4's {@code CampfireBlock.makeParticles} and
+ * {@code CampfireTileEntity.makeParticles}.
+ *
+ * <p>Every tick a lit campfire has an 11% chance of putting up two or three plumes, each from a random
+ * spot within a third of a block of the center, between one and three blocks up, rising at 0.07 a
+ * tick. Each item cooking on it gives off four wisps of ordinary smoke one tick in five, from its own
+ * spot on the logs.
+ *
+ * <p>The methods take only common types, so the tile entity and the packet - both loaded by a
+ * dedicated server - can call them without the server ever loading this class.
+ */
 @SideOnly(Side.CLIENT)
 public final class CampfireParticles {
 
+    /** How far each cooking spot sits from the center along its side, in blocks (1.14's 0.3125). */
     private static final double SPOT = 0.3125D;
 
     private CampfireParticles() {
     }
 
+    /** Called every client tick from a lit campfire's tile entity. */
     public static void tick(World world, BlockPos pos, IBlockState state, NonNullList<ItemStack> items) {
         Random rand = world.rand;
         boolean signal = state.getValue(BlockCampfire.SIGNAL_FIRE).booleanValue();
@@ -51,6 +65,7 @@ public final class CampfireParticles {
         }
     }
 
+    /** The twenty-plume burst of a campfire doused with water. */
     public static void dowse(PacketCampfireDowse message) {
         World world = Minecraft.getMinecraft().world;
         if (world == null) {
@@ -61,6 +76,10 @@ public final class CampfireParticles {
         }
     }
 
+    /**
+     * 1.14's {@code CampfireBlock.makeParticles}: one plume, and with {@code wisps} a low puff of
+     * ordinary smoke as well.
+     */
     static void smoke(World world, BlockPos pos, boolean signal, boolean wisps) {
         Random rand = world.rand;
         TextureAtlasSprite sprite = CampfireClient.SMOKE[rand.nextInt(CampfireClient.SMOKE.length)];

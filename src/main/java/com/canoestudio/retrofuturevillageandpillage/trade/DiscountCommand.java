@@ -12,6 +12,17 @@ import net.minecraft.util.text.TextFormatting;
 import java.util.Collections;
 import java.util.List;
 
+/**
+ * {@code /discount [radius]} - villagers treat you as the player who cured them.
+ *
+ * <p>With no argument it is the villager you are looking at; with a radius it is every villager
+ * that close. It adds exactly what a cure adds - 20 major and 25 minor positive gossip about you -
+ * so the discount is the cure discount, no more, and repeating it changes nothing once both are at
+ * their caps.
+ *
+ * <p>It exists to give back a discount a player already earned and lost: a cure that came back with
+ * the wrong villager's record, or a librarian put back with {@code /librarian}.
+ */
 public final class DiscountCommand extends CommandBase {
 
     @Override
@@ -24,6 +35,7 @@ public final class DiscountCommand extends CommandBase {
         return "/discount [radius] - the villager you are looking at, or every villager within radius, gives you the cure discount";
     }
 
+    /** Operators only: it is the reward for a cure, without the cure. */
     @Override
     public int getRequiredPermissionLevel() {
         return 2;

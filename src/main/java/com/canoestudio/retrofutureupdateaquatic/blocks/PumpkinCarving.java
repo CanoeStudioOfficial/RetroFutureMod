@@ -24,6 +24,21 @@ import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.common.eventhandler.Event;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 
+/**
+ * Shears carve a pumpkin, and mobs that wear a pumpkin wear a carved one.
+ *
+ * <h2>Carving, from 1.14.4's {@code PumpkinBlock.onBlockActivated}</h2>
+ * Right-clicking a pumpkin with shears turns it into a carved pumpkin facing the clicked side (or, clicked
+ * on the top or bottom, facing the player), drops 4 pumpkin seeds out of the new face, plays
+ * {@code block.pumpkin.carve} and wears the shears by 1. Vanilla's shears and any other {@link ItemShears}.
+ * As in 1.14 the pumpkin takes the click before anything else a sneaking player would do, and the client
+ * only swings the arm.
+ *
+ * <h2>Pumpkin heads</h2>
+ * 1.12.2's zombies and skeletons put on a pumpkin at Halloween; 1.13's put on a carved one. Vanilla's
+ * pumpkin has no face now, so a mob joining the world with one on its head gets the carved pumpkin in
+ * its place (its drop chance for the slot is kept). A player's own head is left alone.
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureUpdateAquatic.MOD_ID)
 public final class PumpkinCarving {
 
@@ -54,6 +69,7 @@ public final class PumpkinCarving {
         carve(world, pos, face, player, held, event.getHand());
     }
 
+    /** The carving itself, server side. */
     static void carve(World world, BlockPos pos, EnumFacing face, EntityPlayer player, ItemStack shears,
                       net.minecraft.util.EnumHand hand) {
         Block carved = BlocksContent.carvedPumpkin();

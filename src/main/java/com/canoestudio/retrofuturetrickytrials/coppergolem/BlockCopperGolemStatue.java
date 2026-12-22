@@ -38,12 +38,24 @@ import javax.annotation.Nullable;
 import java.util.Locale;
 import java.util.Random;
 
+/**
+ * 1.21.9's copper golem statue ({@code CopperGolemStatueBlock}, {@code WeatheringCopperGolemStatueBlock}): what a
+ * fully oxidized copper golem turns into. Four poses (standing, sitting, running, star), cycled by using it with
+ * anything but an axe (honeycomb waxes an unwaxed one instead); a comparator reads the pose (1-4). 10 x 14 x 10 pixels,
+ * hardness 3, resistance 6, its own sounds, drops by hand, broken by pistons. The unwaxed ones oxidize, an axe scrapes
+ * a stage off and brings an unaffected unwaxed statue back to life as a copper golem ({@link CopperGolemEvents}).
+ *
+ * <p>Metadata: facing (2 bits) and pose (2 bits), all sixteen values. The item keeps the pose in its damage value and
+ * the custom name the golem had. The water is Fluidlogged API's (Backport Core's {@link Waterloggable}).
+ */
 public class BlockCopperGolemStatue extends Block implements Waterloggable {
 
     public static final PropertyDirection FACING = BlockHorizontal.FACING;
     public static final PropertyEnum<Pose> POSE = PropertyEnum.create("copper_golem_pose", Pose.class);
+    /** {@code Block.column(10, 0, 14)}. */
     private static final AxisAlignedBB SHAPE = new AxisAlignedBB(3.0D / 16, 0.0D, 3.0D / 16, 13.0D / 16, 14.0D / 16, 13.0D / 16);
 
+    /** 1.21's statue material: solid, mined by hand, destroyed by pistons. */
     private static final Material STATUE = new Material(MapColor.ADOBE) {
         @Override
         public EnumPushReaction getPushReaction() {
@@ -87,6 +99,7 @@ public class BlockCopperGolemStatue extends Block implements Waterloggable {
         return CopperGolemContent.MAP_COLORS[this.stage];
     }
 
+    /** The pose comes from the item's damage value. */
     @Override
     public IBlockState getStateForPlacement(World world, BlockPos pos, EnumFacing facing, float hitX, float hitY, float hitZ, int meta,
                                             EntityLivingBase placer, EnumHand hand) {
@@ -132,6 +145,7 @@ public class BlockCopperGolemStatue extends Block implements Waterloggable {
         return BlockFaceShape.UNDEFINED;
     }
 
+    /** Drawn whole by its tile entity renderer; the block model is only the breaking particle. */
     @Override
     public EnumBlockRenderType getRenderType(IBlockState state) {
         return EnumBlockRenderType.ENTITYBLOCK_ANIMATED;
@@ -152,6 +166,7 @@ public class BlockCopperGolemStatue extends Block implements Waterloggable {
         return new TileEntityCopperGolemStatue();
     }
 
+    /** Anything but an axe turns the statue to its next pose (honeycomb on an unwaxed one waxes it instead). */
     @Override
     public boolean onBlockActivated(World world, BlockPos pos, IBlockState state, EntityPlayer player, EnumHand hand, EnumFacing facing,
                                     float hitX, float hitY, float hitZ) {
@@ -191,6 +206,7 @@ public class BlockCopperGolemStatue extends Block implements Waterloggable {
     public void updateTick(World world, BlockPos pos, IBlockState state, Random rand) {
     }
 
+    /** Aging, waxing and scraping keep the tile entity (and so the name); only a real removal drops anything. */
     @Override
     public void breakBlock(World world, BlockPos pos, IBlockState state) {
         if (world.getBlockState(pos).getBlock() instanceof BlockCopperGolemStatue) {
@@ -223,6 +239,7 @@ public class BlockCopperGolemStatue extends Block implements Waterloggable {
         return item(world, pos, state);
     }
 
+    /** 1.21's loot table and clone stack: this statue with its pose and the golem's name. */
     ItemStack item(IBlockAccess world, BlockPos pos, IBlockState state) {
         ItemStack stack = new ItemStack(Item.getItemFromBlock(this), 1, state.getValue(POSE).ordinal());
         TileEntity te = world.getTileEntity(pos);
@@ -237,6 +254,7 @@ public class BlockCopperGolemStatue extends Block implements Waterloggable {
         return state.getValue(POSE).ordinal();
     }
 
+    /** 1.21.9's {@code CopperGolemStatueBlock.Pose}. */
     public enum Pose implements IStringSerializable {
         STANDING,
         SITTING,
@@ -248,10 +266,12 @@ public class BlockCopperGolemStatue extends Block implements Waterloggable {
             return name().toLowerCase(Locale.ROOT);
         }
 
+        /** 1.21's {@code getNextPose}: star wraps round to standing. */
         public Pose next() {
             return byId(ordinal() + 1);
         }
 
+        /** Out of range is standing (1.21's {@code OutOfBoundsStrategy.ZERO}). */
         public static Pose byId(int id) {
             return id >= 0 && id < values().length ? values()[id] : STANDING;
         }

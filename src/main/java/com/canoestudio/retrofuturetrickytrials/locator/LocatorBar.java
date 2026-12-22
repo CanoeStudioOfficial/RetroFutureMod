@@ -22,9 +22,15 @@ import java.util.List;
 import java.util.Map;
 import java.util.WeakHashMap;
 
+/**
+ * Stream 18, the locator bar (1.21.6): the server side. Players get the waypoint transmit and receive range
+ * attributes, the {@code locatorBar} game rule is added to every world (on, as vanilla), and each world's
+ * {@link WaypointManager} sends other players' waypoints to each player once a tick.
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureTrickyTrials.MOD_ID)
 public final class LocatorBar {
 
+    /** {@code GameRules.LOCATOR_BAR}, under its 1.21.6 name. */
     public static final String RULE = "locatorBar";
 
     private static final Map<World, WaypointManager> MANAGERS = new WeakHashMap<>();
@@ -42,10 +48,12 @@ public final class LocatorBar {
         return ModConfig.locatorBar.enabled;
     }
 
+    /** Invisibility hides its wearer ({@code MobEffects.INVISIBILITY}'s {@code waypoint_transmit_range_hide} modifier). */
     public static void init() {
         MobEffects.INVISIBILITY.registerPotionAttributeModifier(Waypoints.TRANSMIT_RANGE, Waypoints.INVISIBILITY_ID.toString(), -1.0D, 2);
     }
 
+    /** The rule's value: true where a world lacks it. */
     public static boolean rule(World world) {
         GameRules rules = world.getGameRules();
         return !rules.hasRule(RULE) || rules.getBoolean(RULE);

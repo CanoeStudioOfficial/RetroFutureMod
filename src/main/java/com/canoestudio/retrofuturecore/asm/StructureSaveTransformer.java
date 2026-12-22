@@ -13,6 +13,14 @@ import org.objectweb.asm.tree.VarInsnNode;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Patch P98 (docs/PATCHES.md): today's copy of a saved structure. At the head of
+ * {@code TemplateManager.writeTemplate(MinecraftServer, ResourceLocation)} the manager, server and id go to
+ * {@code structure.ModernExport.beforeWriteTemplate}; before each {@code IRETURN} the result goes to
+ * {@code afterWriteTemplate}, which writes {@code <world>/generated/<namespace>/structure/<path>.nbt}. The return value
+ * is vanilla's. Nothing loads a local past the head: the shipped (ProGuard) class's frames at the returns hold no
+ * locals, so an {@code ALOAD} there fails verification in a real game (the dev jar's frames keep them).
+ */
 public final class StructureSaveTransformer implements IClassTransformer {
 
     static final String PATCH = "P98";

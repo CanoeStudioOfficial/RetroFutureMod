@@ -11,6 +11,22 @@ import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
 import org.objectweb.asm.tree.VarInsnNode;
 
+/**
+ * Patches P19 and P20 ({@code docs/PATCHES.md}), stream DD: no springs and no lakes whose liquid could reach an
+ * ancient city ({@code CityLiquids}), as 26.3's deep dark has none.
+ *
+ * <ul>
+ *   <li>P19: {@code WorldGenLiquids.generate}'s first {@code worldIn.getBlockState(position.up())} becomes
+ *       {@code CityLiquids.springBlock(worldIn, position.up())}: air near a city, so the spring finds no stone over it
+ *       and is not placed.</li>
+ *   <li>P20: {@code WorldGenLakes.generate}'s {@code position.getY()} in {@code if (position.getY() <= 4) return false}
+ *       passes through {@code CityLiquids.lakeHeight(y, position, worldIn)}: 0 near a city. Both locals are read by
+ *       vanilla after that point.</li>
+ * </ul>
+ *
+ * <p>Each is one call between a value and its use: no jump, no new local, no new frame. A target of another shape is
+ * left alone (logged).
+ */
 public final class DeepDarkTransformer implements IClassTransformer {
 
     private static final String HOOKS = "com/canoestudio/retrofuturethewildupdate/deepdark/city/CityLiquids";
@@ -18,8 +34,10 @@ public final class DeepDarkTransformer implements IClassTransformer {
     static final String LAKES = "net.minecraft.world.gen.feature.WorldGenLakes";
     private static final String GENERATE_DESC = "(Lnet/minecraft/world/World;Ljava/util/Random;Lnet/minecraft/util/math/BlockPos;)Z";
 
+    /** The targets, for {@code PatchCheck}. */
     public static final String[] TARGETS = {LIQUIDS, LAKES};
 
+    /** Set once each class has been patched; the self-test reads them. */
     public static volatile boolean appliedP19, appliedP20;
 
     @Override
@@ -40,11 +58,13 @@ public final class DeepDarkTransformer implements IClassTransformer {
         return basicClass;
     }
 
+    /** Public for the self-test, which runs it on the MCP and SRG forms of the class. @return null if not patched */
     public static byte[] patchSprings(byte[] bytes) {
         byte[] out = springs(bytes);
         return out == bytes ? null : out;
     }
 
+    /** Public for the self-test. @return null if not patched */
     public static byte[] patchLakes(byte[] bytes) {
         byte[] out = lakes(bytes);
         return out == bytes ? null : out;

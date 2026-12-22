@@ -18,10 +18,27 @@ import java.nio.IntBuffer;
 import java.util.EnumMap;
 import java.util.Map;
 
+/**
+ * The system cursors behind {@link CursorShapes}. 26.3 asks SDL for them ({@code SDL_CreateSystemCursor}); a shape the
+ * system lacks falls back to the default arrow ({@code CursorType.createStandardCursor}'s fallback). 1.12.2 has one of
+ * two window libraries:
+ * <ul>
+ * <li>Cleanroom's lwjglx (LWJGL 3): GLFW's {@code glfwCreateStandardCursor} and {@code glfwSetCursor} on the game's
+ * window ({@code Display.getWindow()}), the same system cursors SDL gives 26.3. GLFW before 3.4 lacks "not allowed",
+ * which then stays the arrow.</li>
+ * <li>LWJGL 2 (Forge): its {@code Mouse.setNativeCursor} keeps one cursor for the window and puts it back on every
+ * {@code WM_SETCURSOR}, but only makes cursors from images. On Windows the shapes are the system's own: Windows'
+ * {@code LoadCursorW(NULL, IDC_HAND)} and the like (through JNA, a library 1.12.2 ships) go in an LWJGL cursor's handle,
+ * which LWJGL hands straight to {@code SetCursor}, so the player's cursor scheme and size apply. Elsewhere (macOS,
+ * Linux), or if that fails, the cursor is drawn: Core's copies of the shapes.</li>
+ * </ul>
+ * Anything failing leaves the arrow: each shape is made once, the first time it is wanted.
+ */
 @SideOnly(Side.CLIENT)
 final class CursorBackend {
 
     private interface Impl {
+        /** @return false where this shape cannot be made (the arrow stays) */
         boolean select(Shape shape) throws Exception;
 
         String name();
@@ -33,6 +50,7 @@ final class CursorBackend {
     private CursorBackend() {
     }
 
+    /** @return true once the window shows this shape (or the arrow in its place, where the system lacks it) */
     static boolean select(Shape shape) {
         if (failed) {
             return shape == Shape.ARROW;
@@ -78,6 +96,7 @@ final class CursorBackend {
         return new Lwjgl2(System.getProperty("os.name", "").toLowerCase(java.util.Locale.ROOT).startsWith("windows"));
     }
 
+    /** Cleanroom: GLFW's standard cursors. */
     private static final class Glfw implements Impl {
         private final long window;
         private final Method create;
@@ -113,6 +132,7 @@ final class CursorBackend {
         }
     }
 
+    /** LWJGL 2: Windows' own cursors in LWJGL cursors, or drawn ones. */
     private static final class Lwjgl2 implements Impl {
         private final boolean windows;
         private final Map<Shape, Cursor> made = new EnumMap<Shape, Cursor>(Shape.class);
@@ -171,6 +191,12 @@ final class CursorBackend {
         }
     }
 
+    /**
+     * Puts a Windows cursor in an LWJGL 2 cursor: {@code WindowsDisplay.nSetNativeCursor} reads the handle as a direct
+     * buffer holding an {@code HCURSOR} ({@code nCreateCursor} makes one), and hands it to {@code SetClassLongPtr} and
+     * {@code SetCursor}. The drawn cursor the buffer replaces is left as it was (a few bytes for the game's life). The
+     * system's cursors are shared: nothing ever destroys them.
+     */
     private static void systemHandle(Cursor cursor, long hcursor) throws ReflectiveOperationException {
         Field elements = Cursor.class.getDeclaredField("cursors");
         elements.setAccessible(true);
@@ -187,6 +213,7 @@ final class CursorBackend {
         handle.set(array[0], buffer);
     }
 
+    /** Core's drawn shapes, 16 by 16 at 2x (or the size the system wants), black with a white outline like the OS's. */
     static final class CursorArt {
         private CursorArt() {
         }
@@ -246,6 +273,7 @@ final class CursorBackend {
                 "                ",
         };
 
+        /** @return the drawn cursor, or null where LWJGL cannot make it */
         static Cursor cursor(Shape shape) throws Exception {
             String[] art;
             int hx;
@@ -316,6 +344,7 @@ final class CursorBackend {
             return out;
         }
 
+        /** A ring with a slash from top left to bottom right. */
         static String[] notAllowed() {
             String[] out = new String[16];
             for (int y = 0; y < 16; y++) {

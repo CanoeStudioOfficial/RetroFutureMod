@@ -1,5 +1,12 @@
 package com.canoestudio.retrofuturelushcave.terrain.core;
 
+/**
+ * 1.18.2's overworld noise router (NoiseRouterData.overworldWithNewCaves, any {@link Presets preset}), written out as plain
+ * code instead of a tree of density function objects. Every method computes what Mojang's function computes at
+ * one position, with the same floating-point operations in the same order.
+ *
+ * Immutable after construction and safe to share between threads.
+ */
 public final class OverworldNoise {
     public static final int MIN_Y = -64;
     public static final int HEIGHT = 384;
@@ -8,6 +15,7 @@ public final class OverworldNoise {
     public final long seed;
     public final Xoroshiro.Positional aquiferRandom;
     public final Xoroshiro.Positional oreRandom;
+    /** The world's root positional random (XOROSHIRO seeded with the world seed, forked), shared by surface rules. */
     public final Xoroshiro.Positional positional;
 
     final DoubleNoise shift;
@@ -65,12 +73,17 @@ public final class OverworldNoise {
     private static final double NOODLE_THICKNESS_SCALE = (-0.1D - -0.05D) * 0.5D;
     private static final double ORE_THICKNESS = (double) -0.08F;
 
+    /** DimensionType.MIN_Y * 2 and MAX_Y * 2: the range of the "y" density function. */
     private static final double Y_FROM = -4064.0D;
     private static final double Y_TO = 4062.0D;
 
+    /** The newer versions' additions the world has ({@link Editions}): only the aquifers read it here. */
     public final int editions;
+    /** The vanilla noise settings preset ({@link Presets}). */
     public final int preset;
+    /** The top slide's offset in cells (NoiseSlider(-0.078125, 2, 8), amplified 0). */
     private final double topSlideOffset;
+    /** The bottom slide's target (NoiseSlider(0.1171875, 3, 0), amplified 0.4). */
     private final double bottomSlideTarget;
 
     public OverworldNoise(long seed) {
@@ -81,6 +94,10 @@ public final class OverworldNoise {
         this(seed, editions, Presets.NORMAL);
     }
 
+    /**
+     * 26.3's float arithmetic for the terrain, its aquifers and the biomes' climate ({@link FloatTerrain}), or null for
+     * 1.18.2's doubles. A world keeps the one it was made with, so no chunk of an older world changes.
+     */
     final FloatTerrain floats;
 
     public OverworldNoise(long seed, int editions, int preset) {
@@ -172,6 +189,7 @@ public final class OverworldNoise {
         return clampedLerp(toA, toB, (v - fromA) / (fromB - fromA));
     }
 
+    /** The "y" density function: nominally y itself, through a clamped lerp. */
     static double yFunction(int y) {
         return clampedMap((double) y, Y_FROM, Y_TO, Y_FROM, Y_TO);
     }
@@ -199,6 +217,10 @@ public final class OverworldNoise {
         return noise.getValue((double) x * 0.25D + shiftX, 0.0D, (double) z * 0.25D + shiftZ);
     }
 
+    /**
+     * Fills out with the column values at block x, z: shiftX, shiftZ, continents, erosion, ridges, offset, factor,
+     * jaggedness (COL_* indexes). point is a scratch float[4].
+     */
     public void column(int x, int z, double[] out, int at, float[] point) {
         double sx = shiftX(x, z);
         double sz = shiftZ(x, z);
@@ -258,6 +280,12 @@ public final class OverworldNoise {
         out[at + COL_SPLINE_JAGGEDNESS] = splineJaggedness;
     }
 
+    /**
+     * The column values with 1.18's blending (Blender.blendOffsetAndFactor's alpha and offset, the BlendAlpha and
+     * BlendOffset of the offset, factor and jaggedness splines): DensityFunctions.lerp(alpha, blend, spline) in
+     * 1.18.2 is blend * (alpha * -1 + 1) + spline * alpha; 1.19's lerp with a constant blend is
+     * alpha * (spline - blend) + blend. With alpha 1 and offset 0 this is what {@link #column} wrote.
+     */
     public void blend(double[] col, int at, double alpha, double blendOffset) {
         double so = col[at + COL_SPLINE_OFFSET];
         double sf = col[at + COL_SPLINE_FACTOR];
@@ -289,29 +317,35 @@ public final class OverworldNoise {
     public static final int COL_OFFSET = 5;
     public static final int COL_FACTOR = 6;
     public static final int COL_JAGGEDNESS = 7;
+    /** The splines before blending (1.18.2: clamped; 1.19: the offset with its -0.50375 added). */
     public static final int COL_SPLINE_OFFSET = 8;
     public static final int COL_SPLINE_FACTOR = 9;
     public static final int COL_SPLINE_JAGGEDNESS = 10;
     public static final int COL_SIZE = 11;
 
+    /** overworld/depth: the height gradient plus the offset spline. */
     public static double depth(int y, double offset) {
         return clampedMap((double) y, -64.0D, 320.0D, 1.5D, -1.5D) + offset;
     }
 
+    /** depth as this world computes it: 26.3's floats, or {@link #depth}. */
     public double depthAt(int y, double offset) {
         return floats != null ? (double) FloatTerrain.depth(y, (float) offset) : depth(y, offset);
     }
 
+    /** initial_density_without_jaggedness. */
     public static double initialDensity(int y, double offset, double factor) {
         double d = depth(y, offset);
         double m = d == 0.0D ? 0.0D : d * factor;
         return (m > 0.0D ? m : m * 0.25D) * 4.0D;
     }
 
+    /** NoiseRouterData.computePreliminarySurfaceLevelScanning for a column's offset and factor (Normal's slides). */
     public static int preliminarySurfaceLevel(double offset, double factor) {
         return preliminarySurfaceLevel(offset, factor, 8.0D, 0.1171875D);
     }
 
+    /** The same with this world's preset's slides. */
     public int preliminarySurface(double offset, double factor) {
         if (floats != null) {
             return floats.preliminarySurface((float) offset, (float) factor);
@@ -332,14 +366,20 @@ public final class OverworldNoise {
         return Integer.MAX_VALUE;
     }
 
+    /** NoiseRouterData.applySlide with the overworld's sliders (Normal's). */
     public static double slide(double v, int y) {
         return slide(v, y, 8.0D, 0.1171875D);
     }
 
+    /** NoiseRouterData.applySlide with this world's preset's sliders. */
     public double slidePreset(double v, int y) {
         return slide(v, y, topSlideOffset, bottomSlideTarget);
     }
 
+    /**
+     * NoiseSlider.applySlide for the top (target -0.078125, size 2, offset topOffset cells) and the bottom (target
+     * bottomTarget, size 3, offset 0), in cells of 8 blocks from y -64 (48 cells).
+     */
     private static double slide(double v, int y, double topOffset, double bottomTarget) {
         double d0 = (double) (y / 8 - -8);
         v = clampedLerp(-0.078125D, v, ((48.0D - d0) - topOffset) / 2.0D);
@@ -348,6 +388,7 @@ public final class OverworldNoise {
 
     // ---- 3D ----
 
+    /** overworld/sloped_cheese. */
     public double slopedCheese(int x, int y, int z, double offset, double factor, double jaggedness) {
         if (floats != null) {
             return (double) floats.slopedCheese(x, y, z, (float) offset, (float) factor, (float) jaggedness);
@@ -388,6 +429,7 @@ public final class OverworldNoise {
         return rarity * Math.abs(noise.getValue((double) x / rarity, (double) y / rarity, (double) z / rarity));
     }
 
+    /** overworld/caves/spaghetti_roughness_function. */
     public double roughness(int x, int y, int z) {
         double mod = spaghettiRoughnessModulator.getValue((double) x, (double) y, (double) z) * ROUGHNESS_MODULATOR_SCALE
             + ROUGHNESS_MODULATOR_OFFSET;
@@ -397,6 +439,7 @@ public final class OverworldNoise {
         return mod * (Math.abs(spaghettiRoughness.getValue((double) x, (double) y, (double) z)) + -0.4D);
     }
 
+    /** overworld/caves/entrances, given the roughness there. */
     public double entrances(int x, int y, int z, double roughness) {
         double d6 = caveEntrance.getValue((double) x * 0.75D, (double) y * 0.5D, (double) z * 0.75D);
         double d7 = d6 + 0.37D + clampedMap((double) y, -10.0D, 30.0D, 0.3D, 0.0D);
@@ -409,6 +452,7 @@ public final class OverworldNoise {
         return Math.min(d7, roughness + d4);
     }
 
+    /** entrances with closeEntrance added to the cave entrance half and closeSpaghetti to the spaghetti 3D half. */
     double entrances(int x, int y, int z, double roughness, double closeEntrance, double closeSpaghetti) {
         double d6 = caveEntrance.getValue((double) x * 0.75D, (double) y * 0.5D, (double) z * 0.75D);
         double d7 = d6 + 0.37D + clampedMap((double) y, -10.0D, 30.0D, 0.3D, 0.0D) + closeEntrance;
@@ -421,6 +465,7 @@ public final class OverworldNoise {
         return Math.min(d7, roughness + d4 + closeSpaghetti);
     }
 
+    /** overworld/caves/spaghetti_2d. */
     public double spaghetti2d(int x, int y, int z) {
         double rarity = spaghettiRarity2d(spaghetti2dModulator.getValue((double) x * 2.0D, (double) y, (double) z * 2.0D));
         double w = weird(spaghetti2d, rarity, x, y, z);
@@ -435,6 +480,7 @@ public final class OverworldNoise {
         return clamp(Math.max(d6, d5), -1.0D, 1.0D);
     }
 
+    /** overworld/caves/pillars. */
     public double pillars(int x, int y, int z) {
         double p = pillar.getValue((double) x * 25.0D, (double) y * 0.3D, (double) z * 25.0D);
         double rareness = pillarRareness.getValue((double) x, (double) y, (double) z) * PILLAR_RARENESS_SCALE
@@ -448,26 +494,41 @@ public final class OverworldNoise {
         return d3 * (thickness * thickness * thickness);
     }
 
+    /** The function under the main interpolator: terrain and caves, slid at the world's top and bottom. */
     public double mainDensity(int x, int y, int z, double offset, double factor, double jaggedness) {
         return mainDensity(x, y, z, slopedCheese(x, y, z, offset, factor, jaggedness));
     }
 
+    /** The largest value the jagged noise can take. */
     public double jaggedMax() {
         return jagged.maxValue();
     }
 
+    /**
+     * Sloped cheese without its base 3D noise, with the jaggedness term replaced by the given upper bound:
+     * nothing here samples noise, and the real value is at most this plus the base 3D noise.
+     */
     public static double slopedCheeseWithoutNoise(int y, double offset, double factor, double jagUpperBound) {
         double d = depth(y, offset) + jagUpperBound;
         double m = d * factor;
         return (m > 0.0D ? m : m * 0.25D) * 4.0D;
     }
 
+    /** The same, from the sloped cheese already computed there. */
     public double mainDensity(int x, int y, int z, double sloped) {
         return mainDensity(x, y, z, sloped, CaveSettings.current());
     }
 
+    /**
+     * How much a closed noise cave kind adds to its density term (docs/CAVE_WEIGHTS.md): every term it is added to
+     * stays above -1, so +2 makes it stone.
+     */
     static final double CLOSE = 2.0D;
 
+    /**
+     * mainDensity with the given cave settings: each noise cave kind's term gets CLOSE times how closed the kind is
+     * at y. With vanilla settings nothing is added.
+     */
     public double mainDensity(int x, int y, int z, double sloped, CaveSettings caves) {
         if (floats != null) {
             return (double) floats.mainDensity(x, y, z, (float) sloped, caves);
@@ -498,12 +559,19 @@ public final class OverworldNoise {
         return slide(v, y, topSlideOffset, bottomSlideTarget);
     }
 
+    /** caveTerms' outputs: see {@link #caveDensity}. */
     static final int TERM_CHEESE = 0;
     static final int TERM_TUNNELS = 1;
     static final int TERM_PILLARS = 2;
     static final int TERM_ENTRANCES5 = 3;
     static final int TERMS = 4;
 
+    /**
+     * mainDensity's cave terms at a point, without the sloped cheese (LegacyCaves, docs/CAVE_OVERRIDE.md): the cheese
+     * caves (d6 less its sloped term), min(entrances, spaghetti), the pillars, and entrances x 5. They are noise
+     * only, so they can be interpolated between cell corners; {@link #caveDensity} then adds a sloped cheese per
+     * block.
+     */
     void caveTerms(int x, int y, int z, CaveSettings caves, double[] out, int at) {
         boolean vanilla = caves.noiseVanilla();
         double closeSpaghetti = vanilla ? 0.0D : CLOSE * caves.closed(CaveSettings.SPAGHETTI, y);
@@ -525,6 +593,7 @@ public final class OverworldNoise {
         out[at + TERM_ENTRANCES5] = entrances * 5.0D;
     }
 
+    /** mainDensity from caveTerms' (interpolated) terms and a sloped cheese: the same branches. */
     static double caveDensity(double cheese, double tunnels, double pillars, double entrances5, double sloped, int y) {
         double v;
         if (sloped < 1.5625D) {
@@ -548,6 +617,10 @@ public final class OverworldNoise {
         return yInside(y, -60.0D, 321.0D) ? noodle.getValue((double) x, (double) y, (double) z) : -1.0D;
     }
 
+    /**
+     * noodleToggle with the given cave settings: where noodles are closed the toggle is pulled under 0, which is how
+     * vanilla turns them off outside y -60..320.
+     */
     public double noodleToggle(int x, int y, int z, CaveSettings caves) {
         double v = noodleToggle(x, y, z);
         double c = caves.closed(CaveSettings.NOODLE, y);
@@ -594,6 +667,7 @@ public final class OverworldNoise {
             ? oreVeinB.getValue((double) x * 4.0D, (double) y * 4.0D, (double) z * 4.0D) : 0.0D;
     }
 
+    /** The vein "ridged" function from the two interpolated vein noises. */
     public static double veinRidged(double a, double b) {
         return Math.max(Math.abs(a), Math.abs(b)) + ORE_THICKNESS;
     }
@@ -602,6 +676,7 @@ public final class OverworldNoise {
         return oreGap.getValue((double) x, (double) y, (double) z);
     }
 
+    /** The noodle cave density from its four interpolated inputs. */
     public static double noodleDensity(double toggle, double thickness, double ridgeA, double ridgeB) {
         if (toggle >= -1000000.0D && toggle < 0.0D) {
             return 64.0D;
@@ -609,6 +684,7 @@ public final class OverworldNoise {
         return thickness + Math.max(Math.abs(ridgeA), Math.abs(ridgeB)) * 1.5D;
     }
 
+    /** final_density from the interpolated main density and the noodle density. */
     public static double finalDensity(double main, double noodle) {
         double c = clamp(main * 0.64D, -1.0D, 1.0D);
         return Math.min(c / 2.0D - c * c * c / 24.0D, noodle);
@@ -628,6 +704,7 @@ public final class OverworldNoise {
         return aquiferFloodedness.getValue((double) x, (double) y * 0.67D, (double) z);
     }
 
+    /** The aquifer's spread noise times 10. */
     public double spread10(int x, int y, int z) {
         if (floats != null) {
             return (double) (aquiferSpread.floats.get((double) x, (double) y * 0.7142857142857143D, (double) z) * 10.0F);

@@ -22,6 +22,14 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
+/**
+ * 1.20.5's Edit World ({@code EditWorldScreen}, 26.3's the same): one column centered in the screen, 5 apart: a 20-high
+ * space, "Enter Name" (grey), the name box, the buttons (Reset Icon, Open World Folder, Make Backup, Open Backups
+ * Folder, Optimize World, 200 wide, in that order), another 20-high space, and Save and Cancel (98 each, 4 apart); the
+ * title at y 15. 26.3's Edit World has no header and footer. 1.12.2's {@code GuiWorldEdit} opens as this subclass
+ * (only its drawing moves: the title and label are drawn where the column puts them); every button is the screen's
+ * own or {@link WorldBackups}'. Since Core 1.4.5.
+ */
 @SideOnly(Side.CLIENT)
 public final class EditWorldScreen extends GuiWorldEdit {
 
@@ -35,10 +43,15 @@ public final class EditWorldScreen extends GuiWorldEdit {
         super(lastScreen, worldId);
     }
 
+    /** @return whether Edit World is laid out as 1.20.5's (the menus at 1.20.5 or later) */
     public static boolean active() {
         return HeaderFooterLayout.active(LookArea.MENUS);
     }
 
+    /**
+     * 26.3's column, from the buttons the screen and Core have placed: Save (0) and Cancel (1) at the bottom, the rest
+     * top to bottom in their order.
+     */
     void layOut(List<GuiButton> buttons) {
         GuiButton save = null;
         GuiButton cancel = null;
@@ -114,6 +127,7 @@ public final class EditWorldScreen extends GuiWorldEdit {
         }
     }
 
+    /** Forge event handlers; public for the event bus. */
     public static final class Events {
 
         @SubscribeEvent(priority = EventPriority.LOW)
@@ -132,6 +146,7 @@ public final class EditWorldScreen extends GuiWorldEdit {
             }
         }
 
+        /** After {@link WorldBackups} has added its buttons (LOW). */
         @SubscribeEvent(priority = EventPriority.LOWEST)
         public void onInit(GuiScreenEvent.InitGuiEvent.Post event) {
             if (event.getGui() instanceof EditWorldScreen) {

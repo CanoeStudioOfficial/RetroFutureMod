@@ -15,6 +15,20 @@ import net.minecraftforge.event.entity.player.PlayerInteractEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 
+/**
+ * The two dye-related clicks 1.12.2 hard-codes to its own items.
+ *
+ * <h2>Wolf collars</h2>
+ * A tamed wolf's {@code processInteract} recolors its collar only for {@code Items.DYE}; anything
+ * else in its owner's hand makes it sit or stand. So the new dyes are caught first: an owner using a
+ * dye of a different color recolors the collar and spends the dye (not in creative), exactly as with
+ * 1.12.2's dyes. The same color falls through to the wolf, which sits, as it does for vanilla dye.
+ *
+ * <h2>Washing leather horse armor</h2>
+ * A cauldron with water in it takes the dye out of leather armor and lowers the water a level. 1.12.2
+ * does that only for {@code ItemArmor} made of leather; this does the same for leather horse armor,
+ * as 1.14's cauldron does.
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureVillageAndPillage.MOD_ID)
 public final class DyeInteractions {
 

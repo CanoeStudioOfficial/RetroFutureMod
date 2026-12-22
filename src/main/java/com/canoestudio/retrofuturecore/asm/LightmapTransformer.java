@@ -14,6 +14,11 @@ import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
 import org.objectweb.asm.tree.VarInsnNode;
 
+/**
+ * Patch P65 (docs/PATCHES.md): 26.1's lightmap. {@code EntityRenderer.updateLightmap(float)} starts with
+ * {@code if (PresentationHooks.modernLightmap(this, partialTicks)) return;}, ahead of its
+ * {@code if (this.lightmapUpdateNeeded)} (1.12.2's and OptiFine's method alike begin with that check).
+ */
 public final class LightmapTransformer implements IClassTransformer {
 
     static final String PATCH = "P65";
@@ -65,6 +70,7 @@ public final class LightmapTransformer implements IClassTransformer {
         return Asm.write(node);
     }
 
+    /** @return this instruction or the next that is not a label, line number or frame */
     private static AbstractInsnNode real(AbstractInsnNode insn) {
         while (insn != null && insn.getOpcode() < 0) {
             insn = insn.getNext();

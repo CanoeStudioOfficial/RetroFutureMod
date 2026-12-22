@@ -18,6 +18,12 @@ import javax.annotation.Nullable;
 import java.util.Random;
 import java.util.function.Predicate;
 
+/**
+ * {@code mods.retrofuture.VillagerTrades}: the trade pools of careers with 1.14 trade tables (Village &amp; Pillage
+ * Backport). A career is {@code "profession/career"}, such as {@code "minecraft:farmer/fisherman"}; a level is 1
+ * (novice) to 5 (master). Each level offers two trades drawn from its pool. Prices and stock then follow the mod's
+ * pricing, as for its own trades.
+ */
 @ZenRegister
 @ZenClass("mods.retrofuture.VillagerTrades")
 public final class CtVillagerTrades {
@@ -27,6 +33,7 @@ public final class CtVillagerTrades {
     private CtVillagerTrades() {
     }
 
+    /** Adds a trade to a career's pool at one level: {@code input} (and {@code input2}) for {@code output}. */
     @ZenMethod
     public static void add(final String career, final int level, IItemStack output, IItemStack input,
                            @Optional IItemStack input2, @Optional(valueLong = 12) int maxUses) {
@@ -50,6 +57,12 @@ public final class CtVillagerTrades {
                 () -> TradeTweaks.addVillagerTrade(career, level, trade));
     }
 
+    /**
+     * Removes the trades for {@code output} (and only those taking {@code input}, when given).
+     *
+     * @param career a career, or {@code "*"} for every career
+     * @param level  1 to 5, or 0 for every level
+     */
     @ZenMethod
     public static void remove(String career, final int level, IIngredient output, @Optional IIngredient input) {
         if (career == null || level < 0 || level > 5 || output == null) {
@@ -63,6 +76,7 @@ public final class CtVillagerTrades {
                 () -> TradeTweaks.removeVillagerTrades(scope, level, filter));
     }
 
+    /** Empties a career's pools ({@code "*"} for every career), or one level's (1 to 5). */
     @ZenMethod
     public static void removeAll(String career, @Optional final int level) {
         if (career == null || level < 0 || level > 5) {
@@ -79,6 +93,7 @@ public final class CtVillagerTrades {
         return career.isEmpty() || career.equals("*") ? null : career;
     }
 
+    /** By what the trade gives, and what it takes when an input is given (either of its two). */
     static Predicate<MerchantRecipe> trades(final IIngredient output, @Nullable final IIngredient input) {
         return recipe -> Ct.matches(output, recipe.getItemToSell()) && (input == null
                 || Ct.matches(input, recipe.getItemToBuy()) || Ct.matches(input, recipe.getSecondItemToBuy()));

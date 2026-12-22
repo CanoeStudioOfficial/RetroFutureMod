@@ -10,6 +10,25 @@ import net.minecraftforge.event.RegistryEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 
+/**
+ * Stream C: 1.16's smaller changes to things 1.12.2 already has.
+ *
+ * <ul>
+ *   <li>Hoes are a real tool ({@link HoeTool}).</li>
+ *   <li>Fire Resistance lets you see farther in lava: client only, {@code changes.client.LavaFog}.</li>
+ *   <li>Knockback resistance scales knockback, Mending repairs only damaged items, the nether-side portal search
+ *       is 16 blocks, flowing lava pushes, the totem gives Fire Resistance: patches P5 to P9, hooks in
+ *       {@link ChangeHooks}.</li>
+ *   <li>Redstone dust's dot and cross ({@link RedstoneDot}, patch P11).</li>
+ *   <li>Fishing treasure only in open water, lily pads in the junk ({@link Fishing}).</li>
+ *   <li>1.16's sounds for netherrack, nether bricks, quartz ore, bone blocks, soul sand and nether wart
+ *       ({@link BlockSounds}).</li>
+ *   <li>The low-impact rest of the 2026-11-16 audit: patches P12 to P25 with their hooks in {@link SmallHooks},
+ *       and {@link SmallChanges} and {@link SpawnCosts} through events.</li>
+ * </ul>
+ * 1.16's nether-tab advancements all belong to a stream (see {@code docs/streams/changes.md}); vanilla's own
+ * nether advancements did not change in 1.16, so none is added here.
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureNetherUpdate.MOD_ID)
 public final class ChangesContent {
 
@@ -41,6 +60,7 @@ public final class ChangesContent {
         MinecraftForge.EVENT_BUS.register(spawnCosts);
     }
 
+    /** The spawn-cost tracker, for the self-test; null with the stream off. */
     public static SpawnCosts spawnCosts;
 
     @SubscribeEvent
@@ -55,6 +75,7 @@ public final class ChangesContent {
         Content.multipart(RedstoneDot.dot);
     }
 
+    /** From init: every mod's blocks and items are registered by then. */
     public static void init() {
         if (!enabled()) {
             return;
@@ -75,6 +96,7 @@ public final class ChangesContent {
         hoes = true;
     }
 
+    /** @return true if hoes were made a tool at startup */
     public static boolean hoes() {
         return hoes;
     }

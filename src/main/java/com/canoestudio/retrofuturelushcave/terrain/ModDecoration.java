@@ -20,10 +20,39 @@ import javax.annotation.Nullable;
 import java.lang.reflect.Method;
 import java.util.Random;
 
+/**
+ * Other mods' world generation that hangs on 1.12's decoration, in a world with 1.18 terrain.
+ *
+ * <p>The 1.18 features replace 1.12's biome decorator and population features, so their Forge events never fired
+ * and what other mods do in them never ran: Quark's stone revamp (marble, limestone, jasper, slate and its granite,
+ * diorite and andesite clusters) and underground biomes run in the decorator's DIRT ore event, its varied dungeons in
+ * the DUNGEON population event. {@link #populate} fires the events of 1.12's population that the 1.18 terrain has a
+ * counterpart for, in 1.12's order, once per chunk, from the generator's populate (the chunk and its neighbors are in
+ * the world, as in a Default world):
+ * <ul>
+ *   <li>{@code PopulateChunkEvent.Populate} DUNGEON (1.18 places its own monster rooms; the 1.12 dungeon is not
+ *       placed whatever the answer);</li>
+ *   <li>{@code DecorateBiomeEvent.Pre}, {@code OreGenEvent.Pre}, {@code OreGenEvent.GenerateMinable} DIRT (1.18
+ *       places its own dirt, so the answer is not used), {@code OreGenEvent.Post}, {@code DecorateBiomeEvent.Post},
+ *       at the chunk's corner as BiomeDecorator gives them, with the biome's decorator at that chunk.</li>
+ * </ul>
+ * Not fired: the other ore types (a mod that denies one to place its own would place it beside 1.18's ores) and
+ * {@code DecorateBiomeEvent.Decorate} (Biomes O' Plenty grows its trees in TREE, beside the 1.18 trees; see
+ * {@link DynamicTreesGate}); Botania's FLOWERS handler alone is called ({@link #botaniaFlowers}). The events get a random of their own, seeded from the chunk, so the animals that follow
+ * are the same with or without the mods that draw from it.
+ *
+ * <p>In a chunk another mod's biome holds ({@link ModdedBiomes}), the biome's own {@code decorate} runs instead of these
+ * events ({@link #decorateModded}).
+ *
+ * <p>Quark's stone revamp denies 1.12's granite, diorite and andesite in a Default world and places its own clusters
+ * instead; {@link #quarkStones} asks it the same question, and the 1.18 granite, diorite and andesite blobs step
+ * aside where it says, so they do not generate twice.
+ */
 final class ModDecoration {
 
     private static final WorldGenMinable DIRT = new WorldGenMinable(Blocks.DIRT.getDefaultState(), 33);
 
+    /** Set while a modded biome decorates a chunk: 1.12's ores and springs are denied ({@link Deny}). */
     private static int decorating;
     private static boolean registered;
     private static boolean warned;
@@ -31,6 +60,7 @@ final class ModDecoration {
     private ModDecoration() {
     }
 
+    /** The events of 1.12's population for chunk x, z (see the class comment). */
     static void populate(IChunkGenerator generator, World world, int x, int z, boolean village,
                          @Nullable ModernFeatures modern, @Nullable ModdedBiomes modded) {
         Random rand = new Random(world.getSeed() ^ ((long) x * 341873128712L + (long) z * 132897987541L) ^ 0x5DEECE66DL);
@@ -68,6 +98,15 @@ final class ModDecoration {
         }
     }
 
+    /**
+     * Botania's mystical flowers and glimmering mushrooms: Botania places them from {@code DecorateBiomeEvent.Decorate}
+     * FLOWERS (BiomeDecorationHandler), which the 1.18 terrain does not fire (see the class comment), so without this
+     * a vanilla biome had none and Botania could not be started (petals come only from those flowers). Its handler is
+     * called directly with the event 1.12's decorator posts once per chunk (FLOWERS, no placement position), so no
+     * other mod's FLOWERS listener runs beside the 1.18 flowers. Botania's own settings (flowerQuantity, ...) and its
+     * flowerless biomes and worlds still apply. A random of its own, seeded from the chunk. Modded biomes fire the
+     * event themselves ({@link #decorateModded}).
+     */
     private static void botaniaFlowers(World world, int x, int z, ChunkPos chunk) {
         if (botaniaState == 0) {
             botaniaState = -1;
@@ -97,10 +136,17 @@ final class ModDecoration {
         }
     }
 
+    /** {@link #botaniaFlowers}: 0 not looked up yet, 1 found, -1 absent or failed. */
     private static int botaniaState;
     @Nullable
     private static Method botaniaHandler;
 
+    /**
+     * Another mod's biome ({@link ModdedBiomes}) decorates the chunk as in a Default world: its own {@code decorate}
+     * (its decorator, with every decoration event, which Biomes O' Plenty generates in), while the 1.18 trees and
+     * plants step aside there. 1.12's ores, water and lava springs and sand, gravel and clay patches are denied: the 1.18
+     * terrain has its own.
+     */
     private static void decorateModded(World world, Random rand, BlockPos pos, Biome biome) {
         if (!registered) {
             registered = true;
@@ -139,6 +185,12 @@ final class ModDecoration {
         }
     }
 
+    /**
+     * Takes the single snow layers off the top of the chunk's population area (16 by 16 from 8 blocks in, where
+     * 1.12's decoration places), for {@link #decorateModded}.
+     *
+     * @return where they came off (laid again after the decoration)
+     */
     private static java.util.List<BlockPos> thaw(World world, BlockPos pos) {
         java.util.List<BlockPos> cleared = new java.util.ArrayList<BlockPos>();
         BlockPos.MutableBlockPos at = new BlockPos.MutableBlockPos();
@@ -155,6 +207,11 @@ final class ModDecoration {
         return cleared;
     }
 
+    /**
+     * Denies 1.12's ores, springs and sand, gravel and clay patches while a modded biome decorates (last, after every
+     * other listener, which still run): the 1.18 features placed their own, and 1.12's patches on a 1.18 river floor
+     * over a cave fell as hundreds of falling blocks per run.
+     */
     public static final class Deny {
         @net.minecraftforge.fml.common.eventhandler.SubscribeEvent(priority = net.minecraftforge.fml.common.eventhandler.EventPriority.LOWEST)
         public void ore(OreGenEvent.GenerateMinable event) {
@@ -174,6 +231,7 @@ final class ModDecoration {
         }
     }
 
+    /** Both gates, either may leave a kind out (null for none). */
     @Nullable
     static Decorator.TreeGate gate(@Nullable final Decorator.TreeGate a, @Nullable final Decorator.TreeGate b) {
         if (a == null || b == null) {
@@ -202,6 +260,10 @@ final class ModDecoration {
         };
     }
 
+    /**
+     * Quark's stone revamp: RevampStoneGen denies 1.12's GRANITE, DIORITE and ANDESITE ore events for each stone it
+     * generates itself ({@code StoneInfo.enabled}), in every dimension; null when Quark or the feature is absent.
+     */
     @Nullable
     static Decorator.TreeGate quarkStones() {
         if (!Loader.isModLoaded("quark")) {

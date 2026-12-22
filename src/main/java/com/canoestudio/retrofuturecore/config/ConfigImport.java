@@ -9,8 +9,22 @@ import net.minecraftforge.fml.common.Loader;
 
 import java.io.File;
 
+/**
+ * Settings that moved into this library from a backport's own config, read across once.
+ *
+ * <p>Forge writes a default only for keys a file does not have yet, and never looks anywhere else.
+ * So a player who had switched, say, Village &amp; Pillage's {@code textures.modernTextures} off would
+ * find it back on after updating, unless something carries the value over. This does, exactly once:
+ * when {@code config/retrofuturecore.cfg} does not exist yet. After that the value lives here, and the old
+ * key, if the old file still has it, is left alone and does nothing.
+ *
+ * <p>It has to run before Forge first reads this mod's config, which it does straight after building
+ * the mod's instance - so it runs from the mod's constructor, and only ever sets the fields Forge is
+ * about to write out as the new file's values.
+ */
 public final class ConfigImport {
 
+    /** Old file name (no extension), category, key - and what to do with the value. */
     private static final Moved[] MOVED = {
             // @Config puts every category under "general".
             new Moved("retrofuturevillageandpillage", "general.textures", "modernTextures") {

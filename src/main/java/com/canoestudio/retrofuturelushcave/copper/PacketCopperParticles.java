@@ -10,6 +10,11 @@ import net.minecraftforge.fml.common.network.simpleimpl.IMessage;
 import net.minecraftforge.fml.common.network.simpleimpl.IMessageHandler;
 import net.minecraftforge.fml.common.network.simpleimpl.MessageContext;
 
+/**
+ * Server to client: copper at this position was waxed, had its wax taken off or was scraped, so the client draws 1.17's
+ * particles on its faces (1.18.2's level events 3003, 3004 and 3005). 1.12 cannot send a mod's particle or an unknown
+ * level event, so this goes to everyone within 64 blocks, as a level event does.
+ */
 public final class PacketCopperParticles implements IMessage {
 
     public static final int WAX_ON = 0, WAX_OFF = 1, SCRAPE = 2;
@@ -25,6 +30,7 @@ public final class PacketCopperParticles implements IMessage {
         this.kind = kind;
     }
 
+    /** Sends the particles of a change at {@code pos} to the players near it. */
     public static void send(World world, BlockPos pos, int kind) {
         if (world.isRemote || NetworkHandler.channel == null) {
             return;
@@ -45,6 +51,7 @@ public final class PacketCopperParticles implements IMessage {
         buf.writeByte(this.kind);
     }
 
+    /** Registered for the client side only; names the client class only inside the method a client runs. */
     public static final class Handler implements IMessageHandler<PacketCopperParticles, IMessage> {
         @Override
         public IMessage onMessage(PacketCopperParticles message, MessageContext ctx) {

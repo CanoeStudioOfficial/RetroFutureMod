@@ -30,11 +30,28 @@ import net.minecraft.world.World;
 import javax.annotation.Nullable;
 import java.util.Random;
 
+/**
+ * Weeping vines (growing down from a ceiling) and twisting vines (growing up from a floor), each a head
+ * block (the growing tip, with an age) over body blocks, as 1.16's {@code AbstractTopPlantBlock} and
+ * {@code AbstractBodyPlantBlock}.
+ *
+ * <h2>Age in 16 steps</h2>
+ * 1.16's tip has ages 0-25 and grows while below 25; 1.12.2 has 16 metadata values. The tip's age runs 0-15
+ * and a new tip takes the next age 15 times in 25, which keeps the expected length of a vine 1.16's, as
+ * Update Aquatic's kelp does.
+ *
+ * <h2>Rules</h2>
+ * Growth 10% per random tick into air; bone meal grows a run of tips (1.16's {@code 0.826} chain); a vine
+ * needs its own vine or a solid face behind it and breaks when that goes; a tip with vine beyond it becomes
+ * body and a body with nothing beyond becomes a tip. Climbable. Drops itself with shears or Silk Touch,
+ * otherwise a third of the time (more with Fortune). <b>Now:</b> shears on the tip stop its growth.
+ */
 public abstract class BlockNetherVines extends Block {
 
     public static final int MAX_AGE = 15;
     public static final PropertyInteger AGE = PropertyInteger.create("age", 0, MAX_AGE);
 
+    /** 1.16's {@code table_bonus} for weeping and twisting vines, Fortune 0 to III. */
     static final float[] DROP_CHANCE = {0.33F, 0.55F, 0.77F, 1.0F};
 
     static final SoundEvent CROP = Sounds.event("block.growing_plant.crop");
@@ -56,6 +73,7 @@ public abstract class BlockNetherVines extends Block {
         return block == head() || block == body();
     }
 
+    /** @return true if the block behind it (opposite its growth) holds it up */
     public boolean canStay(World world, BlockPos pos) {
         BlockPos behind = pos.offset(this.growth.getOpposite());
         IBlockState support = world.getBlockState(behind);
@@ -167,6 +185,7 @@ public abstract class BlockNetherVines extends Block {
         return Item.getItemFromBlock(head());
     }
 
+    /** 1.16's {@code PlantBlockHelper.getBlocksToGrowWhenBonemealed}: 1 + more while a 0.826-shrinking chance holds. */
     static int blocksToGrow(Random rand) {
         double chance = 1.0;
         int n = 0;
@@ -177,6 +196,7 @@ public abstract class BlockNetherVines extends Block {
         return n;
     }
 
+    /** The growing tip. */
     public static class Head extends BlockNetherVines implements IGrowable {
         private final AxisAlignedBB box;
         Body body;
@@ -203,6 +223,7 @@ public abstract class BlockNetherVines extends Block {
             return getDefaultState().withProperty(AGE, rand.nextInt(25) * (MAX_AGE + 1) / 25);
         }
 
+        /** @return the state of a new tip grown from one of this age (1.16's age + 1, folded) */
         IBlockState next(IBlockState from, Random rand) {
             int age = from.getValue(AGE);
             if (age < MAX_AGE && rand.nextInt(25) < 15) {
@@ -286,6 +307,7 @@ public abstract class BlockNetherVines extends Block {
         }
     }
 
+    /** The vine behind the tip. */
     public static class Body extends BlockNetherVines implements IGrowable {
         private static final AxisAlignedBB BOX = new AxisAlignedBB(1 / 16.0, 0, 1 / 16.0, 15 / 16.0, 1, 15 / 16.0);
         final Head head;

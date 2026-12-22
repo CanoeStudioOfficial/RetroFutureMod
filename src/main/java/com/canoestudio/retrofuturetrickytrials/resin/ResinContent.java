@@ -32,6 +32,18 @@ import net.minecraftforge.oredict.ShapedOreRecipe;
 import net.minecraftforge.oredict.ShapelessOreRecipe;
 import net.minecraftforge.registries.IForgeRegistry;
 
+/**
+ * Stream 14: 1.21.4's resin.
+ *
+ * <ul>
+ *   <li>Resin clump ({@link BlockResinClump}, four blocks behind one item), block of resin, resin bricks with
+ *       stairs, slab and wall, chiseled resin bricks, and the resin brick item.</li>
+ *   <li>Two sound types as 1.21.4: resin (clump and block) and resin bricks (the bricks, their shapes, chiseled).</li>
+ *   <li>Recipes and smelting as 1.21.11 (a 1.14 stonecutter derives its cuts from these recipes by itself).</li>
+ *   <li>Resin from a hurt creaking: {@link ResinSpread}, called by the creaking by name.</li>
+ * </ul>
+ * Everything is registered at normal event priority, so another mod's generic recipes never shadow ours.
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureTrickyTrials.MOD_ID)
 public final class ResinContent {
 
@@ -41,6 +53,7 @@ public final class ResinContent {
     public static Block chiseledResinBricks;
     public static Shapes brickShapes;
     public static Item resinBrick;
+    /** Resin's sound type (the clump, the block, and the resin a hurt creaking spreads). */
     public static SoundType resinSound;
 
     private ResinContent() {
@@ -50,6 +63,7 @@ public final class ResinContent {
         return ModConfig.resin.enabled;
     }
 
+    /** Pre-init: this mod ships these first (1.21.4), so it owns them in Backport Core's table. */
     public static void preInit() {
         if (enabled()) {
             BlockOwnership.declare(RetroFutureTrickyTrials.MOD_ID, "resin_clump", "resin_clump_down", "resin_clump_up",
@@ -96,6 +110,10 @@ public final class ResinContent {
         resinBrick = Content.item(registry, "resin_brick", new Item());
     }
 
+    /**
+     * 1.21.4's {@code chests/woodland_mansion}: 2-4 resin clumps at weight 50, in the pool with the iron ingots and the
+     * bucket.
+     */
     @SubscribeEvent
     public static void onLootLoad(LootTableLoadEvent event) {
         if (!enabled() || !LootTableList.CHESTS_WOODLAND_MANSION.equals(event.getName())) {
@@ -139,6 +157,10 @@ public final class ResinContent {
         registry.register(r);
     }
 
+    /**
+     * The block of resin: 1.21.4's {@code Properties.of()} with resin's sound, so it breaks at once and drops
+     * itself with any tool. Rock, for the note block's bass drum (its {@code BASEDRUM} instrument).
+     */
     public static final class BlockResin extends Block {
         public BlockResin(SoundType sound) {
             super(Material.ROCK, MapColor.ORANGE_STAINED_HARDENED_CLAY);
@@ -153,6 +175,10 @@ public final class ResinContent {
         }
     }
 
+    /**
+     * Resin bricks and chiseled resin bricks: rock, needs a pickaxe, hardness 1.5, blast resistance 6, orange
+     * terracotta on maps.
+     */
     public static final class BlockResinBricks extends Block {
         public BlockResinBricks(SoundType sound) {
             super(Material.ROCK, MapColor.ORANGE_STAINED_HARDENED_CLAY);

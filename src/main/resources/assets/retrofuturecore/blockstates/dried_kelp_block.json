@@ -2,9 +2,6 @@
  "variants": {
   "normal": {
    "model": "retrofuturecore:modern/dried_kelp_block"
-  },
-  "inventory": {
-   "model": "retrofuturecore:modern/dried_kelp_block"
   }
  }
 }

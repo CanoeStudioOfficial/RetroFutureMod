@@ -16,12 +16,26 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+/**
+ * Which items a sulfur cube swallows and what each makes it: 26.3's {@code #sulfur_cube_archetype/*} item tags
+ * ({@code #sulfur_cube_swallowable} is their union), read once after every mod has registered.
+ *
+ * <p>Each 26.3 name resolves to 1.12.2's item and metadata where 1.12.2 has the block (the flattening's old names);
+ * otherwise to the block of that name from this mod or another family mod, when that mod is installed (Rule 2), and
+ * to nothing when none is. Item tags become 1.12.2's ore dictionary names or 1.12.2's colored blocks.
+ *
+ * <p>Other mods add blocks to a 26.3 tag; a 1.12.2 mod lists its blocks in the ore dictionary instead. So each list also
+ * takes the ore dictionary names of the blocks it names (stone, cobblestone, blockIron, oreGold, blockWool, ...), and
+ * the {@code sulfurCube.extraBlocks} setting adds any other block, as a data pack would.
+ */
 public final class ArchetypeItems {
 
+    /** Namespaces a 26.3 name is looked for in, in order, after 1.12.2's own items. */
     private static final String[] FAMILY = {RetroFutureGameDrops.MOD_ID, "retrofuturelushcave", "retrofuturethewildupdate",
             "retrofuturetrickytrials", "retrofuturetrailsandtales", "retrofuturenetherupdate", "retrofuturebuzzybees",
             "retrofutureupdateaquatic", "retrofuturevillageandpillage", "retrofuturecore"};
 
+    /** 26.3 names that are a different item or metadata in 1.12.2: "item@meta", meta -1 for any. */
     private static final Map<String, String[]> OLD = new HashMap<String, String[]>();
 
     static {
@@ -69,6 +83,7 @@ public final class ArchetypeItems {
         old("redstone_ore", "redstone_ore@-1", "lit_redstone_ore@-1");
     }
 
+    /** Item tags of 26.3: their 1.12.2 forms ("ore:name" for an ore dictionary name), then family names. */
     private static final Map<String, String[]> TAGS = new HashMap<String, String[]>();
 
     static {
@@ -98,6 +113,7 @@ public final class ArchetypeItems {
         TAGS.put("#copper_ores", new String[]{"copper_ore", "deepslate_copper_ore"});
     }
 
+    /** 26.3's item tags, in its files' order. */
     private static final Map<Archetype, String> LISTS = new EnumMap<Archetype, String>(Archetype.class);
 
     static {
@@ -150,6 +166,7 @@ public final class ArchetypeItems {
         LISTS.put(Archetype.STICKY, "honeycomb_block");
     }
 
+    /** item -> meta (or -1 for any) -> archetype */
     private static final Map<Item, Map<Integer, Archetype>> BY_ITEM = new HashMap<Item, Map<Integer, Archetype>>();
     private static boolean built;
 
@@ -160,6 +177,7 @@ public final class ArchetypeItems {
         OLD.put(modern, forms);
     }
 
+    /** Reads the lists; runs once, after every mod has registered its items and ore names. */
     public static synchronized void build() {
         if (built) {
             return;
@@ -189,6 +207,7 @@ public final class ArchetypeItems {
         }
     }
 
+    /** One {@code sulfurCube.extraBlocks} entry: {@code modid:block=kind} or {@code modid:block@meta=kind}. */
     public static boolean extra(String entry) {
         String s = entry.trim();
         int eq = s.lastIndexOf('=');
@@ -227,6 +246,7 @@ public final class ArchetypeItems {
         return true;
     }
 
+    /** @return the stacks (metadata WILDCARD for any) a 26.3 name or tag stands for here; empty when none exists */
     static List<ItemStack> resolve(String name) {
         Set<ItemStack> out = new LinkedHashSet<ItemStack>();
         String[] forms = name.startsWith("ore:") ? new String[]{name}
@@ -263,6 +283,7 @@ public final class ArchetypeItems {
         return new java.util.ArrayList<ItemStack>(out);
     }
 
+    /** @return what this stack makes a cube, or null when a cube does not swallow it */
     public static Archetype of(ItemStack stack) {
         if (stack.isEmpty()) {
             return null;
@@ -276,6 +297,10 @@ public final class ArchetypeItems {
         return a != null ? a : metas.get(-1);
     }
 
+    /**
+     * @return the archetype of what a cube holds: {@link #of}, or {@link Archetype#NONE} for something no archetype
+     *     names (a skull put in by command), null for nothing
+     */
     public static Archetype held(ItemStack stack) {
         if (stack.isEmpty()) {
             return null;
@@ -284,10 +309,12 @@ public final class ArchetypeItems {
         return a != null ? a : Archetype.NONE;
     }
 
+    /** 26.3's {@code #sulfur_cube_swallowable}. */
     public static boolean swallowable(ItemStack stack) {
         return of(stack) != null;
     }
 
+    /** @return every item some archetype names, for the dispenser behavior */
     public static Set<Item> items() {
         build();
         return Collections.unmodifiableSet(BY_ITEM.keySet());

@@ -11,6 +11,13 @@ import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
+/**
+ * The cat's client half, in a class only a client loads (see
+ * {@link com.canoestudio.retrofuturevillageandpillage.client.ClientSetup} for why that matters).
+ *
+ * <p>The renderer is registered from the model event, which a client fires during pre-initialization,
+ * before Minecraft builds its entity renderers from the factories registered so far.
+ */
 @SideOnly(Side.CLIENT)
 @Mod.EventBusSubscriber(modid = RetroFutureVillageAndPillage.MOD_ID, value = Side.CLIENT)
 public final class CatClient {

@@ -11,12 +11,21 @@ import net.minecraft.item.ItemStack;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
+/**
+ * A page that steps through its combinations itself, one a second as JEI cycles a slot, with all four slots in step
+ * and the stand wearing the result. JEI's own cycling keeps each slot apart (and a slot to its first hundred
+ * entries), which cannot pair a base and an addition with their result; so each slot holds one stack and the page
+ * sets the next ones. Holding shift stops it, as it stops JEI's.
+ */
 @SideOnly(Side.CLIENT)
 abstract class CyclingPage implements SmithingCategory.Page {
 
+    /** JEI's cycle time. */
     private static final long CYCLE_MS = 1000L;
+    /** One turn of the stand, in milliseconds. */
     private static final float TURN_MS = 16000.0F;
 
+    /** One combination: what each slot holds. */
     static final class Combo {
         final ItemStack template;
         final ItemStack base;
@@ -31,12 +40,14 @@ abstract class CyclingPage implements SmithingCategory.Page {
         }
     }
 
+    /** What one shown copy of the page steps through. */
     abstract static class Combos {
         abstract int size();
 
         abstract Combo get(int index);
     }
 
+    /** The page as last laid out: JEI lays out a page again each time it is shown. */
     private IGuiItemStackGroup stacks;
     private Combos combos;
     private long start;
@@ -46,6 +57,7 @@ abstract class CyclingPage implements SmithingCategory.Page {
     private Combo shown;
     private final ArmorStandPreview stand = new ArmorStandPreview();
 
+    /** @return the combinations to step through with this focus (from a look-up), or none */
     abstract Combos combos(IFocus<?> focus);
 
     @Override
@@ -60,6 +72,7 @@ abstract class CyclingPage implements SmithingCategory.Page {
         step(this.start);
     }
 
+    /** @return the combination now shown, or null before the page is laid out (for tests) */
     Combo shown() {
         return this.shown;
     }

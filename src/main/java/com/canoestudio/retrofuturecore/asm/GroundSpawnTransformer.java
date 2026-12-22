@@ -10,6 +10,15 @@ import org.objectweb.asm.tree.VarInsnNode;
 
 import java.util.List;
 
+/**
+ * Patch P37 (docs/PATCHES.md): 1.13's on-ground spawn spot holds no water.
+ *
+ * <p>Forge's {@code WorldEntitySpawner.canCreatureTypeSpawnBody} ends its on-ground branch with
+ * {@code isValidEmptySpawnBlock(state at pos) && isValidEmptySpawnBlock(state above)}. Each of the two results passes
+ * through a hook after the call ({@code GroundSpawnHooks.feet} and {@code head}, with the method's world and position),
+ * which also asks that the block holds no water. The stack is the same afterwards, so the frames stay valid; the calls
+ * stay in place for other coremods and mixins.
+ */
 public final class GroundSpawnTransformer implements IClassTransformer {
 
     static final String PATCH = "P37";

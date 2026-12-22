@@ -27,6 +27,11 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 
 import java.util.Random;
 
+/**
+ * The trial spawner block: {@code trial_spawner_state} (six phases) and {@code ominous}, light 0, 4 or 8
+ * by phase. Hardness and blast resistance 50, mined with a pickaxe, drops nothing (not even with Silk
+ * Touch), never pushed. Its 12 states take 12 of 16 metadata values.
+ */
 public class BlockTrialSpawner extends Block implements ITileEntityProvider {
 
     public static final PropertyEnum<TrialSpawnerPhase> STATE = PropertyEnum.create("trial_spawner_state", TrialSpawnerPhase.class);
@@ -103,6 +108,7 @@ public class BlockTrialSpawner extends Block implements ITileEntityProvider {
         return BlockRenderLayer.CUTOUT;
     }
 
+    /** A spawn egg sets the mob of both configs, as 1.21's {@code SpawnEggItem.useOn}. */
     @Override
     public boolean onBlockActivated(World world, BlockPos pos, IBlockState state, EntityPlayer player, EnumHand hand, EnumFacing facing,
                                     float hitX, float hitY, float hitZ) {

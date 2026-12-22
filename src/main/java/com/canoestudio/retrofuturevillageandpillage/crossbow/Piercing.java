@@ -15,17 +15,29 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
+/**
+ * The Piercing enchantment, for an arrow: it goes through as many targets as its level and hits the
+ * one after. 1.12.2's arrow stops at the first thing it hurts, so this mod's arrow subclasses hand
+ * their hits here first.
+ *
+ * <p>A target is only ever hit once by one arrow. That matters twice over: the arrow is still inside
+ * the target it just went through on the next tick, and an arrow that bounced off armour would
+ * otherwise come back for a second go.
+ */
 public final class Piercing {
 
+    /** What an arrow subclass offers to have this work for it. */
     public interface Arrow {
         Piercing piercing();
 
+        /** The arrow's own hit, without the piercing - its superclass's {@code onHit}. */
         void hit(RayTraceResult result);
     }
 
     private final EntityArrow arrow;
     private int level;
     private final Set<Integer> pierced = new HashSet<Integer>();
+    /** Ticks in flight, kept here because the arrow's own count is private. */
     private int ticksInAir;
 
     Piercing(EntityArrow arrow) {
@@ -40,10 +52,12 @@ public final class Piercing {
         return this.level;
     }
 
+    /** From the arrow's {@code onUpdate}, before its own: keeps count of the ticks in flight. */
     void tick(boolean inGround) {
         this.ticksInAir = inGround ? 0 : this.ticksInAir + 1;
     }
 
+    /** From the arrow's {@code onHit}. */
     void onHit(RayTraceResult result) {
         Entity target = result.entityHit;
         if (this.level <= 0 || target == null) {
@@ -73,6 +87,11 @@ public final class Piercing {
         }
     }
 
+    /**
+     * An arrow covers three blocks a tick, and stops looking once it has hit something; so one that has
+     * just gone through a target would sail past the next one if it stood within the same tick's
+     * flight. 1.14 keeps looking along the rest of the path, and so does this.
+     */
     private void hitNextOnPath() {
         Vec3d start = new Vec3d(this.arrow.posX, this.arrow.posY, this.arrow.posZ);
         Vec3d end = start.add(this.arrow.motionX, this.arrow.motionY, this.arrow.motionZ);
@@ -94,6 +113,10 @@ public final class Piercing {
         }
     }
 
+    /**
+     * {@code EntityArrow.findEntityOnPath}, passing over anything already pierced. Without piercing
+     * the arrow's own is used.
+     */
     @Nullable
     Entity findEntityOnPath(Vec3d start, Vec3d end) {
         Entity nearest = null;

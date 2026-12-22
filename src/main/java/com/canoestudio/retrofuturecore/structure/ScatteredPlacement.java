@@ -7,6 +7,15 @@ import javax.annotation.Nullable;
 import java.util.Random;
 import java.util.function.Predicate;
 
+/**
+ * Today's {@code RandomSpreadStructurePlacement}: the world is cut into square regions of
+ * {@code spacing} chunks, and each region has one candidate chunk, at least {@code separation}
+ * chunks from the next region's. Shipwrecks are 24 / 4, ocean ruins 20 / 8, ruined portals 40 / 15,
+ * bastions and fortresses share 27 / 4; each structure has its own salt.
+ *
+ * <p>Pure arithmetic on the world seed: nothing is loaded or generated, so a locator can scan
+ * hundreds of regions cheaply.
+ */
 public final class ScatteredPlacement {
 
     private final int spacing;
@@ -14,6 +23,10 @@ public final class ScatteredPlacement {
     private final int salt;
     private final boolean triangular;
 
+    /**
+     * @param triangular today's {@code TRIANGULAR} spread (end cities, monuments, mansions): the
+     *                   candidate tends to the middle of its region. False for {@code LINEAR}.
+     */
     public ScatteredPlacement(int spacing, int separation, int salt, boolean triangular) {
         if (spacing <= separation) {
             throw new IllegalArgumentException("spacing " + spacing + " must be more than separation " + separation);
@@ -40,12 +53,14 @@ public final class ScatteredPlacement {
         return this.salt;
     }
 
+    /** @return the candidate chunk of the region holding this chunk */
     public ChunkPos candidate(long worldSeed, int chunkX, int chunkZ) {
         int regionX = Math.floorDiv(chunkX, this.spacing);
         int regionZ = Math.floorDiv(chunkZ, this.spacing);
         return candidateOfRegion(worldSeed, regionX, regionZ);
     }
 
+    /** @return true if this chunk is its region's candidate */
     public boolean isCandidate(long worldSeed, int chunkX, int chunkZ) {
         ChunkPos c = candidate(worldSeed, chunkX, chunkZ);
         return c.x == chunkX && c.z == chunkZ;
@@ -67,6 +82,13 @@ public final class ScatteredPlacement {
         return new ChunkPos(regionX * this.spacing + x, regionZ * this.spacing + z);
     }
 
+    /**
+     * The nearest candidate chunk that {@code accept} takes (a biome check, say), by horizontal
+     * distance from {@code from}, looking region by region outwards.
+     *
+     * @param accept asked only of candidate chunks; must not load chunks
+     * @return the accepted candidate nearest {@code from} within {@code radiusChunks}, or null
+     */
     @Nullable
     public ChunkPos nearest(long worldSeed, BlockPos from, int radiusChunks, Predicate<ChunkPos> accept) {
         int fromX = from.getX() >> 4;

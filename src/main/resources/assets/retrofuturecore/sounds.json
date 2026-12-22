@@ -8161,5 +8161,17 @@
    "retrofuturecore:mob/goat/step6"
   ],
   "subtitle": "subtitles.block.generic.footsteps"
+ },
+ "block.campfire.crackle": {
+  "category": "block",
+  "sounds": [
+   "retrofuturecore:block/campfire/crackle1",
+   "retrofuturecore:block/campfire/crackle2",
+   "retrofuturecore:block/campfire/crackle3",
+   "retrofuturecore:block/campfire/crackle4",
+   "retrofuturecore:block/campfire/crackle5",
+   "retrofuturecore:block/campfire/crackle6"
+  ],
+  "subtitle": "subtitles.retrofuturecore.block.campfire.crackle"
  }
 }

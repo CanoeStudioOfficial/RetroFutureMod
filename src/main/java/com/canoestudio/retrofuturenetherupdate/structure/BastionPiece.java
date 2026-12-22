@@ -28,6 +28,18 @@ import java.util.List;
 import java.util.Map;
 import java.util.Random;
 
+/**
+ * A piece of a bastion: Core's jigsaw piece, except for the four piglin mob pieces.
+ *
+ * <p>1.16's bastions place their piglins and brutes from one-entity templates ({@code bastion/mobs/*}) with
+ * {@code SpawnReason.STRUCTURE}, which skips the piglin's baby and random-weapon rolls. 1.12.2's {@code onInitialSpawn}
+ * has no reason, so those pieces place their blocks here without the entity and ask stream P's
+ * {@code piglin.BastionMobs.spawn} (by name, so this stream never links against P) for the mob, with the template's
+ * weapon: a crossbow piglin keeps its crossbow (1.12.2 cannot read a {@code minecraft:crossbow} item), a sword piglin its
+ * golden sword, and both brute templates (1.16.2's {@code melee_piglin}s) a brute. With piglins switched off nothing
+ * spawns there. The stables' hoglins spawn as the template has them, through Backport Core's entity mapping, which reads
+ * their {@code CannotBeHunted} and gives them 1.16's first-spawn roll (one in five a baby).
+ */
 public class BastionPiece extends JigsawPiece implements ModernJigsaw.Joined {
 
     private static final String MOBS = "bastion/mobs/";
@@ -35,6 +47,7 @@ public class BastionPiece extends JigsawPiece implements ModernJigsaw.Joined {
     private static Method spawn;
     private static boolean looked;
 
+    /** For loading. */
     public BastionPiece() {
     }
 
@@ -42,10 +55,12 @@ public class BastionPiece extends JigsawPiece implements ModernJigsaw.Joined {
         super(element, position, groundLevelDelta, rotation, box);
     }
 
+    /** Bastions do not shape the ground. */
     @Override
     public void addJunction(int x, int groundY, int z) {
     }
 
+    /** @return the piglin mob template's name ({@code sword_piglin}), or null for any other piece */
     @Nullable
     String piglinTemplate() {
         if (this.element == null || this.element.template() == null) {
@@ -84,6 +99,7 @@ public class BastionPiece extends JigsawPiece implements ModernJigsaw.Joined {
         return true;
     }
 
+    /** Stream P's bastion mob, by name: {@code BastionMobs.spawn(world, pos, yaw, template)}. */
     static void spawnPiglin(World world, BlockPos at, float yaw, String template) {
         Method m = spawnMethod();
         if (m == null) {
@@ -96,6 +112,7 @@ public class BastionPiece extends JigsawPiece implements ModernJigsaw.Joined {
         }
     }
 
+    /** @return true when stream P's bastion mobs can be asked for (its class is in this build) */
     public static boolean piglinsAvailable() {
         return spawnMethod() != null;
     }
@@ -124,6 +141,7 @@ public class BastionPiece extends JigsawPiece implements ModernJigsaw.Joined {
         }
     }
 
+    /** The entities of a mob template, read once from the file. */
     private static synchronized List<Mob> mobs(ResourceLocation id) {
         List<Mob> known = MOB_ENTITIES.get(id);
         if (known != null) {

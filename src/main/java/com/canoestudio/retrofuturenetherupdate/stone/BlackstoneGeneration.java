@@ -16,6 +16,14 @@ import net.minecraftforge.fml.common.IWorldGenerator;
 
 import java.util.Random;
 
+/**
+ * Blackstone blobs in the nether: 1.16's {@code ore_blackstone}, which every nether biome but the basalt deltas has
+ * ({@code DefaultBiomeFeatures.addNetherDefaultOres}; the deltas have their own {@code blackstone_blobs}, stream V).
+ *
+ * <p>Two blobs of up to 33 blocks per chunk, replacing netherrack, at a height from 5 to 31
+ * ({@code TopSolidRangeConfig(5, 10, 37)}). Decoration only: nothing about the terrain changes, and
+ * only newly generated chunks get it.
+ */
 final class BlackstoneGeneration implements IWorldGenerator {
 
     @Override

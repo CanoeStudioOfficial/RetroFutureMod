@@ -5,6 +5,26 @@ import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
 
+/**
+ * The family's biome weights (Backport Core's {@code biomes.weights}) in the 1.18 terrain. The climate places every
+ * biome in a box of climate space; a weight moves the borders of its biome's boxes, TerraBlender-style, so the biome
+ * grows into or gives way to its neighbors along the climate, and its patches stay where the seed puts them, only
+ * larger or smaller.
+ *
+ * <p>Each leaf of the climate competes by its distance to the target less its biome's margin (a signed distance in
+ * the five climate parameters other than depth). A margin above 0 lets the biome win up to that far outside its
+ * boxes; below 0 it loses that far inside them. A surface biome only takes from or gives to biomes of its own
+ * {@link #category}: land never spreads onto ocean, river or shore, and an ocean only into other oceans. An
+ * underground biome (lush, dripstone and sulfur caves, the deep dark, ice caves) grows or shrinks its box the same
+ * way, its depth range unchanged. Weight 0 turns a biome off: its neighbors fill its place, as they would without it.
+ *
+ * <p>The margin is found per biome so that its share of the world is its weight-1 share times the weight
+ * ({@link #create}), measured on the world's own climate: 16384 columns 256 blocks apart, 16384 blocks each way from
+ * 0, 0 (for underground biomes seven heights each). The climate's large-scale noise differs from seed to seed, so a
+ * world's own sample is what makes a weight of 3 come out about three times as much in that world.
+ * A weight asking for more than the biome's category can give stops at the most it can take. With every weight 1 the
+ * climate is built without any of this, so worlds stay exactly as before.
+ */
 public final class ClimateWeights {
 
     static final int LAND = 0;
@@ -14,11 +34,13 @@ public final class ClimateWeights {
     static final int MUSHROOM = 4;
     static final int CATEGORIES = 5;
 
+    /** The farthest a border moves, in quantized climate units (2.0 in the climate's own). */
     private static final double MAX_MARGIN = 20000.0D;
     private static final int STEPS = 24;
     private static final int ROUNDS = 3;
     private static final int GRID = 128;
     private static final int SPACING = 256;
+    /** The heights an underground biome's share is measured at. */
     private static final int[] YS = {-56, -40, -24, -8, 8, 24, 40};
 
     private static final Map<String, double[]> CACHE = new HashMap<>();
@@ -26,6 +48,7 @@ public final class ClimateWeights {
     private ClimateWeights() {
     }
 
+    /** The biome's kind, between which a weight never moves a border. */
     static int category(int biome) {
         if (biome >= Biomes.WARM_OCEAN && biome <= Biomes.DEEP_FROZEN_OCEAN) {
             return OCEAN;
@@ -39,6 +62,7 @@ public final class ClimateWeights {
         return biome == Biomes.MUSHROOM_FIELDS ? MUSHROOM : LAND;
     }
 
+    /** The biome id with this path, or -1. */
     public static int biome(String name) {
         for (int i = 0; i < Biomes.COUNT; i++) {
             if (Biomes.name(i).equals(name)) {
@@ -48,6 +72,11 @@ public final class ClimateWeights {
         return -1;
     }
 
+    /**
+     * @param weights per biome id, the weight (1 none, 0 off); null or all 1 for none
+     * @param log     receives one line per weighted biome (its share at 1, the target and what it got), or nothing
+     * @return the climate for these editions under these weights: the plain one when no weight differs from 1
+     */
     public static Climate create(OverworldNoise noise, int editions, double[] weights, StringBuilder log) {
         boolean any = false;
         for (int b = 0; weights != null && b < weights.length; b++) {
@@ -144,6 +173,7 @@ public final class ClimateWeights {
         return v == Math.rint(v) ? Long.toString((long) v) : Double.toString(v);
     }
 
+    /** True when the biome's leaves are underground ones (a depth range other than the surface's points 0 and 1). */
     static boolean underground(Climate climate, int biome) {
         for (int i = 0; i < climate.leafCount(); i++) {
             if (climate.leafBiome(i) == biome) {
@@ -154,6 +184,7 @@ public final class ClimateWeights {
         return false;
     }
 
+    /** A world's climate columns, as BiomeSource reads them. */
     private static final class Samples {
         final int n;
         final long[] climate;
@@ -189,6 +220,7 @@ public final class ClimateWeights {
             }
         }
 
+        /** Every biome's share: of the columns' surfaces, plus (with underground) of the heights for cave biomes. */
         double[] shares(Climate c, boolean underground) {
             double[] surface = new double[Biomes.COUNT];
             double[] deep = new double[Biomes.COUNT];

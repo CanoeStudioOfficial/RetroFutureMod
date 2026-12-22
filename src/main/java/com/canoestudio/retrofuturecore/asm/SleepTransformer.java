@@ -12,6 +12,15 @@ import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
 import org.objectweb.asm.tree.VarInsnNode;
 
+/**
+ * Patches P86 and P87 (docs/PATCHES.md): 1.17's {@code playersSleepingPercentage}, {@code mechanics/SleepRules}.
+ * <ul>
+ *   <li>P86 {@code WorldServer.areAllPlayersAsleep} starts with
+ *       {@code if (SleepRules.decides(this)) return SleepRules.enoughDeepSleeping(this);} (one branch, an
+ *       {@code F_SAME} frame at the head, where the only local is {@code this});</li>
+ *   <li>P87 {@code WorldServer.updateAllPlayersSleepingFlag}: first line {@code SleepRules.sleepersChanged(this)}.</li>
+ * </ul>
+ */
 public final class SleepTransformer implements IClassTransformer {
 
     private static final String TARGET = "net.minecraft.world.WorldServer";

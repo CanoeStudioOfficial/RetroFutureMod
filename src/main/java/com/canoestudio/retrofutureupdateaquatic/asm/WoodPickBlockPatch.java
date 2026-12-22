@@ -8,6 +8,22 @@ import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
 import org.objectweb.asm.tree.VarInsnNode;
 
+/**
+ * Middle-clicking 1.13's wood picks the wood item, not the log.
+ *
+ * <p>This mod's wood is vanilla's bark log ({@code axis=none}) with an item of its own; vanilla's pick
+ * ({@code Block.getPickBlock}, Forge's) gives the log's item. {@code BlockLog} gets an override of
+ * {@code getPickBlock} that asks vanilla first and passes the answer through
+ * {@code BlocksHooks.pickBlock(this, state, answer)}:
+ * <pre>
+ *     public ItemStack getPickBlock(IBlockState state, RayTraceResult target, World world, BlockPos pos, EntityPlayer player) {
+ *         return BlocksHooks.pickBlock(this, state, super.getPickBlock(state, target, world, pos, player));
+ *     }
+ * </pre>
+ * The hook changes the answer only for vanilla's two log blocks in the bark state. {@code getPickBlock} is
+ * Forge's own method, so it has one name everywhere. If {@code BlockLog} already has one (another patch),
+ * nothing is added.
+ */
 public final class WoodPickBlockPatch implements IClassTransformer {
 
     private static final String TARGET = "net.minecraft.block.BlockLog";

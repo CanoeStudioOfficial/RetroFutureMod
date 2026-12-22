@@ -2,9 +2,6 @@
  "variants": {
   "normal": {
    "model": "retrofuturecore:modern/cinnabar"
-  },
-  "inventory": {
-   "model": "retrofuturecore:modern/cinnabar"
   }
  }
 }

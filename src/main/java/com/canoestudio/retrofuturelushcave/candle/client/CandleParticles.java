@@ -13,6 +13,10 @@ import net.minecraft.world.World;
 
 import java.util.Random;
 
+/**
+ * A lit wick, client side (1.17's numbers): always a small flame, smoke 30% of the time and the candle's
+ * crackle 17% of the time. Reached only from the candle's client-only display tick.
+ */
 public final class CandleParticles {
 
     private CandleParticles() {
@@ -30,6 +34,7 @@ public final class CandleParticles {
         Minecraft.getMinecraft().effectRenderer.addEffect(new SmallFlame(world, x, y, z));
     }
 
+    /** 1.17's small flame: 1.12's flame particle at half its size. 1.12's keeps its size private, so it is rewritten here. */
     private static final class SmallFlame extends Particle {
 
         private final float size;

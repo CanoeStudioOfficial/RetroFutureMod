@@ -2,9 +2,6 @@
  "variants": {
   "normal": {
    "model": "retrofuturecore:modern/bamboo_planks"
-  },
-  "inventory": {
-   "model": "retrofuturecore:modern/bamboo_planks"
   }
  }
 }

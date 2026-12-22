@@ -18,10 +18,16 @@ import java.lang.reflect.Field;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * 1.16's option tooltips (1.16-pre1): while the mouse is over one of Core's option buttons that has a tooltip
+ * ({@link PresentationOption#tooltip}), its text shows beside the mouse, lines broken at 200 pixels, as 1.16.5's
+ * {@code OptionsList} tooltips do. Every screen Core puts options on, Video Settings' list included.
+ */
 @SideOnly(Side.CLIENT)
 public final class OptionTooltips {
 
     private static Field buttonList;
+    /** For the client self-test: the last tooltip drawn. */
     public static volatile String lastShown;
 
     @SubscribeEvent(priority = EventPriority.LOW)
@@ -41,6 +47,7 @@ public final class OptionTooltips {
         lastShown = key;
     }
 
+    /** @return the tooltip's lines: its own line breaks, then wrapped at 200 pixels */
     public static List<String> lines(String text) {
         List<String> out = new ArrayList<String>();
         for (String part : text.replace("\\n", "\n").split("\n")) {

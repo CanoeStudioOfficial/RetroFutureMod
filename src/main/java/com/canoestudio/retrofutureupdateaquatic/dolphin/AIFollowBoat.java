@@ -12,6 +12,12 @@ import net.minecraft.util.math.MathHelper;
 
 import javax.annotation.Nullable;
 
+/**
+ * 1.14.4's {@code FollowBoatGoal}: a boat within 5 blocks being steered draws the dolphin. It swims to
+ * just behind and below the driver, then, within 4 blocks, races 10 blocks ahead in the boat's direction;
+ * more than 12 behind, it closes in again. It pushes itself along each tick (0.135, or 0.18 racing a
+ * moving boat). It shares no control with other goals and lets any of them take over.
+ */
 final class AIFollowBoat extends EntityAIBase {
 
     private enum Phase { GO_TO_BOAT, GO_IN_BOAT_DIRECTION }
@@ -102,6 +108,7 @@ final class AIFollowBoat extends EntityAIBase {
         }
     }
 
+    /** For the self-test: who the dolphin follows, or null. */
     @Nullable
     EntityLivingBase driver() {
         return this.driver;

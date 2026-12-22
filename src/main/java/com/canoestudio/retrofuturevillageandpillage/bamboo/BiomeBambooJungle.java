@@ -16,6 +16,23 @@ import net.minecraft.world.gen.feature.WorldGenShrub;
 
 import java.util.Random;
 
+/**
+ * The bamboo jungle and bamboo jungle hills.
+ *
+ * <p>A jungle in every respect but its plants: the same climate, terrain, grass, melons, vines,
+ * temples, parrots and ocelots, with bamboo everywhere, patches of podzol under it, and pandas.
+ *
+ * <h2>Bamboo</h2>
+ * 1.14's own numbers. Each chunk tries {@code ceil((noise + 0.3) * 160)} stalks, where the noise is
+ * the same broad, 80-block-scale noise 1.12 colors grass with, so a bamboo jungle has dense thickets
+ * and open glades rather than an even spread. A fifth of the stalks lay podzol. Bamboo goes in
+ * before the trees, as in 1.14, so it stands on the ground rather than in the canopy.
+ *
+ * <h2>Trees</h2>
+ * Thirty attempts a chunk (a tenth of chunks get one more), each choosing in turn: a fancy oak 5% of
+ * the time, otherwise a jungle bush 15%, otherwise a giant jungle tree 70%, otherwise nothing - which
+ * is how 1.14's selector reads. Fewer and bigger trees than a jungle's fifty.
+ */
 public class BiomeBambooJungle extends BiomeJungle {
 
     private static final IBlockState JUNGLE_LOG = Blocks.LOG.getDefaultState()
@@ -27,11 +44,13 @@ public class BiomeBambooJungle extends BiomeJungle {
             .withProperty(BlockOldLeaf.VARIANT, BlockPlanks.EnumType.OAK)
             .withProperty(BlockLeaves.CHECK_DECAY, false);
 
+    /** 1.14's {@code TOP_SOLID_HEIGHTMAP_NOISE_BIASED} settings for bamboo. */
     private static final int NOISE_TO_COUNT = 160;
     private static final double NOISE_SCALE = 80.0D;
     private static final double NOISE_OFFSET = 0.3D;
     private static final float PODZOL_CHANCE = 0.2F;
 
+    /** A tree choice that grows nothing, for the selector's empty outcome. */
     private static final WorldGenAbstractTree NOTHING = new WorldGenAbstractTree(false) {
         @Override
         public boolean generate(World world, Random rand, BlockPos position) {
@@ -45,6 +64,11 @@ public class BiomeBambooJungle extends BiomeJungle {
         this.decorator.extraTreeChance = 0.1F;
     }
 
+    /**
+     * A jungle to every biome layer that asks: 1.14's layers compare biome categories, and the bamboo
+     * jungle's is the jungle's, where 1.12.2's layers compare {@code getBiomeClass()} (the shore layer's
+     * jungle edges and beaches, "same biome" for hills and edges).
+     */
     @Override
     public Class<? extends Biome> getBiomeClass() {
         return BiomeJungle.class;

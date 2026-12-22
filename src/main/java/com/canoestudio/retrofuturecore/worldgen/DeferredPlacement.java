@@ -28,8 +28,25 @@ import java.util.Random;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
+/**
+ * Feature writes that 1.12's population window cannot hold, finished once the chunks they touch are ready. Since Core
+ * 1.4.4.
+ *
+ * <p>Since 1.13 a chunk's features may write anywhere in the 3 by 3 chunks around it; 1.12 guarantees only the chunk and
+ * its three neighbors to +x and +z (32 blocks square from the chunk's corner), so a backport of a newer feature that
+ * reaches further (Game Drops' far sulfur spikes, the outer tuff of large sulfur springs) has to leave those writes
+ * out. With this queue it hands them over instead: an id (a {@link Handler} it {@link #register registered}), the block
+ * box the work reads and writes, and its own data. The work runs, once, at the end of the first server tick at which
+ * every chunk the box touches is loaded and every chunk whose population could still write there has populated (a
+ * chunk is written by its own population and those of its neighbors to -x, -z and -x -z), so it sees what 1.13's
+ * region would have shown it and nothing later overwrites it. Until then it waits, saved with the dimension
+ * ({@code data/retrofuturecore_deferred.dat}), across restarts. It never loads or generates a chunk.
+ *
+ * <p>A handler gone at load (its mod removed) keeps its entries, which never run.
+ */
 public final class DeferredPlacement {
 
+    /** The work: reads and writes inside the box it was queued with; every chunk there is loaded. Server thread. */
     public interface Handler {
         void place(WorldServer world, BlockPos min, BlockPos max, NBTTagCompound data);
     }
@@ -40,10 +57,15 @@ public final class DeferredPlacement {
     private DeferredPlacement() {
     }
 
+    /** Registers the handler for an id; any time before a world loads. */
     public static void register(ResourceLocation id, Handler handler) {
         HANDLERS.put(id, handler);
     }
 
+    /**
+     * Queues work over the block box from {@code min} to {@code max} (inclusive). It runs at the end of this tick if the
+     * box is ready already, else when it is. Server worlds only (ignored on the client).
+     */
     public static void queue(World world, ResourceLocation id, BlockPos min, BlockPos max, NBTTagCompound data) {
         if (!(world instanceof WorldServer)) {
             return;
@@ -59,10 +81,15 @@ public final class DeferredPlacement {
         q.markDirty();
     }
 
+    /** @return how many entries wait in a world (tests, the integrator's checks) */
     public static int pending(World world) {
         return world instanceof WorldServer ? queue((WorldServer) world).entries.size() : 0;
     }
 
+    /**
+     * @return true if work over the columns from (minX, minZ) to (maxX, maxZ) could run now: each chunk there is loaded
+     *     and it and its neighbors to -x, -z and -x -z have populated
+     */
     public static boolean ready(World world, int minX, int minZ, int maxX, int maxZ) {
         IChunkProvider provider = world.getChunkProvider();
         for (int cx = minX >> 4; cx <= maxX >> 4; cx++) {
@@ -83,6 +110,7 @@ public final class DeferredPlacement {
         return true;
     }
 
+    /** Runs every waiting entry that is ready; @return how many ran. The tick does this; tests call it directly. */
     public static int flush(WorldServer world) {
         Queue q = queue(world);
         Set<Entry> candidates = new LinkedHashSet<Entry>();
@@ -131,6 +159,7 @@ public final class DeferredPlacement {
         return (long) cx << 32 | (cz & 0xFFFFFFFFL);
     }
 
+    /** Marks the chunks whose readiness a chunk's population or load may have changed. */
     private static void touch(World world, int cx, int cz) {
         if (!(world instanceof WorldServer)) {
             return;
@@ -171,9 +200,11 @@ public final class DeferredPlacement {
         }
     }
 
+    /** One dimension's queue. Public for {@code MapStorage}, which makes it by reflection. */
     public static final class Queue extends WorldSavedData {
         final Set<Entry> entries = new LinkedHashSet<Entry>();
         final Map<Long, List<Entry>> byChunk = new HashMap<Long, List<Entry>>();
+        /** Chunks to look at this tick (not saved: every entry is looked at again after a load). */
         final Set<Long> touched = new HashSet<Long>();
 
         public Queue(String name) {
@@ -240,6 +271,7 @@ public final class DeferredPlacement {
 
     // ------------------------------------------------------------------------------------------------- hooks
 
+    /** Last of the world generators (the heaviest weight): marks the populated chunk's area to look at. */
     public static final class Generator implements IWorldGenerator {
         @Override
         public void generate(Random random, int chunkX, int chunkZ, World world, IChunkGenerator generator, IChunkProvider provider) {
@@ -247,6 +279,7 @@ public final class DeferredPlacement {
         }
     }
 
+    /** Forge's events; registered by Core. */
     public static final class Events {
         @SubscribeEvent
         public void onLoad(ChunkEvent.Load event) {

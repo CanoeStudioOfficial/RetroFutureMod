@@ -24,6 +24,25 @@ import net.minecraftforge.event.LootTableLoadEvent;
 import javax.annotation.Nullable;
 import java.util.Random;
 
+/**
+ * The six archaeology loot tables, as 1.20.6 has them, under this mod's id:
+ * {@code retrofuturetrailsandtales:archaeology/<desert_pyramid|desert_well|ocean_ruin_cold|ocean_ruin_warm|
+ * trail_ruins_common|trail_ruins_rare>}.
+ *
+ * <p>The JSON files (from {@code tools/archaeology/generate.py}) hold every entry 1.12.2 always has. The
+ * entries for items another stream or family mod owns are added here when the table loads, each only when
+ * its item exists, with 1.20.6's weight; without it that entry is simply not in the table:
+ * <ul>
+ *   <li>desert well: suspicious stew (Village &amp; Pillage), one of six effects as 1.20.6's
+ *       {@code set_stew_effect};</li>
+ *   <li>warm ocean ruins: sniffer egg (stream N);</li>
+ *   <li>common trail ruins: blue and white dye (Village &amp; Pillage's, else 1.12.2's lapis lazuli and bone
+ *       meal, which are its blue and white dye), red, green, purple and brown candles (Caves &amp; Cliffs),
+ *       spruce and oak hanging signs (stream H);</li>
+ *   <li>rare trail ruins: the wayfinder, raiser, shaper and host trim templates (stream Sm) and the music
+ *       disc Relic (stream St).</li>
+ * </ul>
+ */
 public final class ArchaeologyLoot {
 
     public static final ResourceLocation DESERT_PYRAMID = Content.id("archaeology/desert_pyramid");
@@ -73,6 +92,7 @@ public final class ArchaeologyLoot {
         }
     }
 
+    /** Village &amp; Pillage's 1.14 dye when installed, else 1.12.2's dye of that color. */
     private static void dye(LootPool pool, String name, int vanillaMeta) {
         Item theirs = Owners.theirs(Owners.VILLAGE_AND_PILLAGE, name);
         if (theirs != null) {
@@ -95,6 +115,10 @@ public final class ArchaeologyLoot {
         pool.addEntry(new LootEntryItem(item, weight, 0, functions, new LootCondition[0], entryName));
     }
 
+    /**
+     * 1.20.6's {@code set_stew_effect} for the desert well: one of six effects at random, its duration in
+     * whole seconds from the range (ticks for an instant effect, as vanilla), written in 1.14's stew NBT.
+     */
     static final class SetStewEffect extends LootFunction {
 
         private static final Object[][] EFFECTS = {

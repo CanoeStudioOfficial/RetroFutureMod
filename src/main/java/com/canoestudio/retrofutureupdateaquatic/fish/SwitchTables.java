@@ -6,11 +6,26 @@ import java.lang.reflect.Field;
 import java.lang.reflect.Modifier;
 import java.util.Arrays;
 
+/**
+ * A {@code switch} on an enum compiles to a lookup in an {@code int[]} that a synthetic class ({@code Biome$1})
+ * fills in when it first runs, one entry per enum value at that moment. A value added afterwards
+ * ({@code EnumHelper}) has an ordinal past the end, and the switch throws
+ * {@code ArrayIndexOutOfBoundsException} instead of taking its default branch.
+ *
+ * <p>The mod adds its value before any switch can have run (see {@code FishContent.createWaterAmbient}); this
+ * is the second line, for a table something filled even earlier: it is replaced by a longer copy whose new
+ * entries are 0, the default branch.
+ */
 final class SwitchTables {
 
     private SwitchTables() {
     }
 
+    /**
+     * Lengthens every switch table in {@code holder} that is shorter than {@code type} has values.
+     *
+     * @param holder the synthetic class's name ({@code "net.minecraft.world.biome.Biome$1"})
+     */
     static void grow(Class<? extends Enum<?>> type, String holder) {
         int values = type.getEnumConstants().length;
         try {

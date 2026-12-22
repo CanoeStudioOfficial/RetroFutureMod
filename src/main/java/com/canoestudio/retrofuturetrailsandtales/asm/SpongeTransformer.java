@@ -11,6 +11,13 @@ import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
 import org.objectweb.asm.tree.VarInsnNode;
 
+/**
+ * P15, 1.20.2's sponge sounds. Adds Forge's {@code getSoundType(IBlockState, World, BlockPos, Entity)} to
+ * {@code BlockSponge} as {@code return BlockSounds.spongeSound(this, state)} (1.12.2's sponge has one sound type for
+ * both states; a block of its own is the only way a state picks one), skipped if the class already has it; and in
+ * {@code BlockSponge.tryAbsorb} the one {@code World.playEvent(int, BlockPos, int)} becomes
+ * {@code BlockSounds.absorbed(world, type, pos, data)} (same stack), which also plays the absorb sound.
+ */
 public final class SpongeTransformer implements IClassTransformer {
 
     static final String PATCH = "P15";

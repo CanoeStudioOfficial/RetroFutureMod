@@ -11,19 +11,31 @@ import net.minecraftforge.fml.common.event.FMLServerStartingEvent;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
+/**
+ * Buzzy Bees Backport: Minecraft 1.15's bees, hives, honey, iron golem repair and smaller changes for 1.12.2.
+ *
+ * <h2>Layout</h2>
+ * One package per stream of content (see {@code docs/PLAN.md}): each registers its own blocks, items,
+ * entities and sounds from its own {@code @Mod.EventBusSubscriber} class, behind its own config
+ * category's {@code enabled} switch. {@code common} holds what several streams share. This class only
+ * calls each stream's lifecycle hooks, one line per stream.
+ *
+ * <h2>Behavior source</h2>
+ * Current Java Edition as minecraft.wiki describes it, with decompiled vanilla code for the numbers the
+ * wiki leaves out. Where today's game differs from 1.15, today's wins.
+ */
 @Mod(
         modid = RetroFutureBuzzyBees.MOD_ID,
         name = RetroFutureBuzzyBees.MOD_NAME,
         version = RetroFutureBuzzyBees.VERSION,
         acceptedMinecraftVersions = "[1.12.2]",
-        // Newer releases, read by Forge's update check and Backport Core's settings screen.
-        dependencies = "required-after:retrofuturecore@[1.8.0,)"
+        dependencies = "required-after:retrofuturecore@[1.9.0,)"
 )
 public final class RetroFutureBuzzyBees {
 
     public static final String MOD_ID = "retrofuturebuzzybees";
     public static final String MOD_NAME = "RetroFuture Buzzy Bees";
-    public static final String VERSION = "1.4.0";
+    public static final String VERSION = "1.4.3";
 
     public static final Logger LOGGER = LogManager.getLogger(MOD_NAME);
 
@@ -41,6 +53,11 @@ public final class RetroFutureBuzzyBees {
         com.canoestudio.retrofuturecore.shared.campfire.CampfireContent.settings(MOD_ID, () -> ModConfig.campfire.cookTime,
                 () -> ModConfig.campfire.extraFoods, () -> ModConfig.campfire.excludedFoods);
         NetworkHandler.init();
+        // 1.15's vindicators also use the fifth idle sound; 1.12.2 has the file but never plays it (Core's lookAndFeel.sounds).
+        com.canoestudio.retrofuturecore.sound.ModernSounds.version("1.15").add("entity.vindication_illager.ambient",
+                com.canoestudio.retrofuturecore.sound.ModernSounds.entry("mob/vindication_illager/idle5"));
+        // Today's triggers pack advancements may use; Backport Core tests their conditions.
+        com.canoestudio.retrofuturecore.advancement.ModernTrigger.handles("minecraft:bee_nest_destroyed", "minecraft:slide_down_block");
         com.canoestudio.retrofuturebuzzybees.lookfeel.LookAndFeel.preInit();
         com.canoestudio.retrofuturebuzzybees.common.Compat.preInit();
         com.canoestudio.retrofuturebuzzybees.nestgen.NestGenerator.preInit();
@@ -76,6 +93,11 @@ public final class RetroFutureBuzzyBees {
     public void serverStarting(FMLServerStartingEvent event) {
     }
 
+    /**
+     * Starts the headless self-test when a test build asks for one ({@code -Pselftest=<stream>}).
+     *
+     * <p>Reached by name, so a release jar - which has no test classes - never links against them.
+     */
     @Mod.EventHandler
     public void serverStarted(FMLServerStartedEvent event) {
         String selftest = System.getProperty(MOD_ID + ".selftest");

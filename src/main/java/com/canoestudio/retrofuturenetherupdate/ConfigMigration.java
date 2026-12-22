@@ -7,6 +7,17 @@ import net.minecraftforge.fml.common.Loader;
 
 import java.io.File;
 
+/**
+ * Settings renamed between releases, rewritten in {@code config/retrofuturenetherupdate.cfg} from the mod constructor:
+ * before Forge's first {@code ConfigManager.sync} reads the file into {@link ModConfig} (fields set later are read
+ * over again from the file).
+ *
+ * <ul>
+ *   <li>1.2.1: {@code biomes.overrideOtherMods} (true: the 1.16 nether replaces another mod's) became
+ *       {@code biomes.otherMods}. True becomes {@code OURS}; false was the old default and leaves {@code otherMods}
+ *       alone. The old key is removed either way.</li>
+ * </ul>
+ */
 final class ConfigMigration {
 
     private ConfigMigration() {

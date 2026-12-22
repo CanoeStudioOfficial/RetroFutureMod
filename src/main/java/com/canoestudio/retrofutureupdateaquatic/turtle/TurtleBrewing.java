@@ -7,6 +7,13 @@ import net.minecraft.potion.PotionType;
 import net.minecraft.potion.PotionUtils;
 import net.minecraftforge.common.brewing.IBrewingRecipe;
 
+/**
+ * One brewing step from one potion type to another, for drinkable, splash and lingering potions alike, as
+ * vanilla's own potion mixes work.
+ *
+ * <p>Forge's ready-made {@code BrewingRecipe} compares stacks without their NBT, so it would take any potion
+ * as the input; this checks the potion type.
+ */
 public final class TurtleBrewing implements IBrewingRecipe {
 
     private final PotionType from;

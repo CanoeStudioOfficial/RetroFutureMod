@@ -18,6 +18,15 @@ import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
+/**
+ * Today's sound types 1.12.2 lacks (deepslate, tuff, copper, nether wood and the rest), for the supplied blocks:
+ * {@code assets/retrofuturecore/supplied/sounds.txt} gives each type's volume, pitch and five events, written by
+ * {@code tools/supplied-blocks/generate.py}; the events are {@code retrofuturecore:block.<name>.<action>}, with today's
+ * sound files in {@code sounds/modern/}. Types 1.12.2 has (stone, wood, metal, glass...) stay 1.12.2's.
+ *
+ * <p>Sound events are registered after blocks, so the types are built from unregistered events first and those
+ * events are registered in their own registry event. Since 1.5.0.
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureCore.MOD_ID)
 public final class SuppliedSounds {
 
@@ -27,6 +36,7 @@ public final class SuppliedSounds {
     private SuppliedSounds() {
     }
 
+    /** @return Core's sound type of today's name ({@code DEEPSLATE_BRICKS}), or null for one 1.12.2 has */
     @Nullable
     public static synchronized SoundType type(String modernName) {
         if (types == null) {
@@ -74,6 +84,11 @@ public final class SuppliedSounds {
         }
     }
 
+    /**
+     * @return Core's event of today's name ({@code block.barrel.open}), registered in every game whatever Core supplies,
+     * since worlds save sound ids; 1.12.2's {@code SoundEvents} names are not these
+     * @since 1.6.0
+     */
     public static synchronized SoundEvent sound(String modernName) {
         if (types == null) {
             load();

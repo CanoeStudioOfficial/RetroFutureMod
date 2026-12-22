@@ -6,6 +6,13 @@ import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.ai.EntityLookHelper;
 import net.minecraft.util.math.MathHelper;
 
+/**
+ * 1.14.4's {@code DolphinLookController}: the head turns toward what it looks at (aimed a little past it,
+ * +20 yaw and +10 pitch, as 1.14.4 does), pitch eases back to level when the dolphin has no path, and
+ * the body follows the head 4 degrees a tick once they are more than {@code maxTurn} apart.
+ *
+ * <p>1.12.2's look helper keeps its state private, so this one keeps its own copy.
+ */
 final class DolphinLookHelper extends EntityLookHelper {
 
     private final EntityLiving mob;
@@ -81,6 +88,7 @@ final class DolphinLookHelper extends EntityLookHelper {
         return (float) (MathHelper.atan2(dz, dx) * (180D / Math.PI)) - 90.0F;
     }
 
+    /** 1.14.4's {@code LookController.clampedRotate}. */
     private static float rotateTowards(float from, float to, float maxDelta) {
         float delta = MathHelper.wrapDegrees(to - from);
         float step = MathHelper.clamp(delta, -maxDelta, maxDelta);

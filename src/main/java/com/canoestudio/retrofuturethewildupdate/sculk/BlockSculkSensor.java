@@ -34,6 +34,21 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 import javax.annotation.Nullable;
 import java.util.Random;
 
+/**
+ * The sculk sensor: 1.19.2's {@code SculkSensorBlock}. Half a block high, hardness 1.5, light 1; with Silk Touch
+ * drops itself, otherwise 5 experience. Hears vibrations within 8 blocks ({@link TileSculkSensor}).
+ *
+ * <p>{@code sculk_sensor_phase}: {@code inactive} -> heard something -> {@code active} for 40 ticks, giving off
+ * redstone power from 15 (right next to it) down to 1 (8 blocks away) -> {@code cooldown} for 1 tick -> inactive.
+ * A comparator reads the last vibration's frequency (current Java's, 1-15) while it is active. Stepping on it
+ * activates it at full power, sneaking or not; a warden stepping on it does not.
+ *
+ * <p>It holds a water source ({@link Waterloggable}, with Fluidlogged API), and a waterlogged sensor clicks
+ * silently: 1.19.2 plays neither {@code sculk_clicking} nor {@code sculk_clicking_stop} for it.
+ *
+ * <p>The power lives in the tile entity (phase x power is 48 states, more than metadata holds); 1.19's
+ * {@code power} property is not part of any model, so nothing is lost on the client.
+ */
 public class BlockSculkSensor extends Block implements Waterloggable {
 
     public enum Phase implements IStringSerializable {
@@ -90,6 +105,7 @@ public class BlockSculkSensor extends Block implements Waterloggable {
         }
     }
 
+    /** 1.19's {@code stepOn}. Also reached for sneaking players, whom 1.12.2's walking skips (see SculkContent). */
     @Override
     public void onEntityWalk(World world, BlockPos pos, Entity entity) {
         stepOn(world, pos, entity);
@@ -162,6 +178,7 @@ public class BlockSculkSensor extends Block implements Waterloggable {
         }
     }
 
+    /** 1.19's sculk-to-redstone dust while active; 1.12.2's dust takes one color, so it is sculk's cyan. */
     @Override
     @SideOnly(Side.CLIENT)
     public void randomDisplayTick(IBlockState state, World world, BlockPos pos, Random rand) {
@@ -215,6 +232,7 @@ public class BlockSculkSensor extends Block implements Waterloggable {
         return SHAPE;
     }
 
+    /** 1.19's {@code ItemBlockRenderTypes}: cutout, so the open parts of its textures are see-through, not black. */
     @Override
     @net.minecraftforge.fml.relauncher.SideOnly(net.minecraftforge.fml.relauncher.Side.CLIENT)
     public net.minecraft.util.BlockRenderLayer getRenderLayer() {

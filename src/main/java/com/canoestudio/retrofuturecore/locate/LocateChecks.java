@@ -23,11 +23,23 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * Checks the backports' self-tests (and a curious developer) run against {@link StructureLocate}: that a located
+ * start is the one today's search order picks, that the world's generator really lays a start out there, and
+ * what {@code /locate} says. Loads chunks only in {@link #generateAround}.
+ */
 public final class LocateChecks {
 
     private LocateChecks() {
     }
 
+    /**
+     * Walks every wanted grid region by region (not sector by sector, as the search does) and checks that no
+     * ring nearer than the found one starts anything wanted, and that the found start is the nearest of the
+     * found ring's first starts.
+     *
+     * @return null when the result is today's, else what is wrong
+     */
     @Nullable
     public static String checkRingOrder(WorldServer world, BlockPos from, String idOrTag, StructureLocate.Found found) {
         String key = StructureLocate.normalize(idOrTag);
@@ -100,6 +112,7 @@ public final class LocateChecks {
                 + " has one at " + Math.sqrt(best);
     }
 
+    /** Loads (generating as needed) every chunk within {@code radius} of a chunk, so starts there are laid out and populated. */
     public static void generateAround(WorldServer world, int chunkX, int chunkZ, int radius) {
         for (int dx = -radius; dx <= radius; dx++) {
             for (int dz = -radius; dz <= radius; dz++) {
@@ -108,6 +121,7 @@ public final class LocateChecks {
         }
     }
 
+    /** @return the start a structure generator has laid out in a chunk (generated or loaded), or null */
     @Nullable
     public static StructureStart savedStart(MapGenStructure generator, int chunkX, int chunkZ) {
         Map<Long, StructureStart> map = ReflectionHelper.getPrivateValue(MapGenStructure.class, generator,
@@ -115,12 +129,14 @@ public final class LocateChecks {
         return map.get(ChunkPos.asLong(chunkX, chunkZ));
     }
 
+    /** Runs a command as an operator standing at {@code at} in {@code world}, and returns what it said. */
     public static List<String> run(MinecraftServer server, WorldServer world, BlockPos at, String command) {
         Sender sender = new Sender(server, world, at);
         server.getCommandManager().executeCommand(sender, command);
         return sender.said;
     }
 
+    /** Tab completion of a command line, as an operator at {@code at}. */
     public static List<String> complete(MinecraftServer server, WorldServer world, BlockPos at, String line) {
         return server.getCommandManager().getTabCompletions(new Sender(server, world, at), line, at);
     }

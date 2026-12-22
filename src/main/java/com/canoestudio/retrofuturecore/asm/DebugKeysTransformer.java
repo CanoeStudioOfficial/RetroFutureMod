@@ -8,6 +8,15 @@ import org.objectweb.asm.tree.MethodNode;
 
 import java.util.List;
 
+/**
+ * Patch P7 (docs/PATCHES.md): every F3 key combination goes through the presentation module's key map, so a
+ * backport can add, change and remove combinations as its version did (1.13's F3+C and F3+I, 1.16's F3+F4,
+ * 1.19's removal of F3+F).
+ *
+ * <p>One call site in {@code Minecraft.runTickKeyboard} changes owner: its one {@code this.processKeyF3(key)}
+ * call becomes {@code presentation.client.PresentationHooks.processKeyF3(this, key)}, which calls vanilla's
+ * own method for every key until an installed version changes the map.
+ */
 public final class DebugKeysTransformer implements IClassTransformer {
 
     static final String PATCH = "P7";

@@ -12,6 +12,19 @@ import net.minecraft.world.gen.structure.template.TemplateManager;
 
 import java.util.Random;
 
+/**
+ * One {@link ModernTemplate} as a piece of a 1.12.2 structure start: today's
+ * {@code TemplateStructurePiece}. A structure laid out once, when its first chunk generates, is
+ * saved with the world and placed chunk by chunk as each chunk is populated, through
+ * {@link #addComponentParts}.
+ *
+ * <p>Subclass it per structure (a shipwreck piece, an ocean ruin piece): override
+ * {@link #placement()} for the structure's settings and processors, and {@link #handleDataMarker}
+ * for its data markers. Register the subclass with
+ * {@code MapGenStructureIO.registerStructureComponent(YourPiece.class, "<modid>:<name>")}; it needs a
+ * public no-argument constructor for loading. Settings that are not fields here go in
+ * {@link #writeExtra}/{@link #readExtra}.
+ */
 public abstract class TemplatePiece extends StructureComponent {
 
     protected ResourceLocation template = new ResourceLocation("minecraft", "empty");
@@ -21,11 +34,17 @@ public abstract class TemplatePiece extends StructureComponent {
     protected BlockPos pivot = BlockPos.ORIGIN;
     protected float integrity = 1.0F;
     protected long seed;
+    /** The palette, chosen at layout so every chunk builds with the same wood. */
     protected int palette;
 
+    /** For loading only. */
     public TemplatePiece() {
     }
 
+    /**
+     * @param origin where the template's corner goes, before rotation around the pivot
+     * @param random the layout's random: picks the palette
+     */
     protected TemplatePiece(ResourceLocation template, BlockPos origin, Rotation rotation, Mirror mirror, BlockPos pivot,
                             Random random) {
         super(0);
@@ -39,6 +58,15 @@ public abstract class TemplatePiece extends StructureComponent {
         updateBoundingBox();
     }
 
+    /**
+     * The piece's palette and the blocks its integrity leaves out go by where it stands, as today, and not by the
+     * layout's random. Call it when the piece is made, for a world that is today's block for block. Since 1.9.0.
+     */
+    public void byPosition() {
+        this.seed = 0L;
+        this.palette = -1;
+    }
+
     public ModernTemplate template() {
         return ModernTemplate.load(this.template);
     }
@@ -47,6 +75,7 @@ public abstract class TemplatePiece extends StructureComponent {
         return this.origin;
     }
 
+    /** Moves the piece, as a layout does once it knows the ground height. */
     public void setOrigin(BlockPos origin) {
         this.origin = origin;
         updateBoundingBox();
@@ -67,10 +96,21 @@ public abstract class TemplatePiece extends StructureComponent {
                 .integrity(this.integrity).seed(this.seed).palette(this.palette);
     }
 
+    /**
+     * The settings this piece places with; override to add today's processors, ignore air, and so on.
+     * Call {@code super.placement()} and add to it: rotation, mirror, pivot, integrity, seed and palette
+     * are set from the piece. The clip is set by {@link #addComponentParts}.
+     */
     protected TemplatePlacement placement() {
         return basePlacement();
     }
 
+    /**
+     * Fills a data marker in the chunk being placed: put the chest there, spawn the drowned. Called
+     * after the template's blocks, once per marker inside {@code chunk}.
+     *
+     * @param pos the marker's position in the world
+     */
     protected void handleDataMarker(String metadata, BlockPos pos, World world, Random random, StructureBoundingBox chunk) {
     }
 
@@ -118,9 +158,11 @@ public abstract class TemplatePiece extends StructureComponent {
         readExtra(tag);
     }
 
+    /** Saves the subclass's own settings with the piece. */
     protected void writeExtra(NBTTagCompound tag) {
     }
 
+    /** Reads what {@link #writeExtra} saved. */
     protected void readExtra(NBTTagCompound tag) {
     }
 

@@ -13,13 +13,41 @@ import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
+/**
+ * Draws a sleeping villager lying in its bed.
+ *
+ * <h2>Why this is a transform and not a pose</h2>
+ * 1.14 gives every living entity a sleeping pose and a renderer that reads it. 1.12.2 has nothing of
+ * the kind - the only thing in the game that lies down is the player, and that is written into the
+ * player renderer specifically. Rather than replace the villager renderer wholesale, which would
+ * fight every mod that decorates it, the model is simply tipped over before vanilla draws it.
+ *
+ * <p>Rotating about the villager's own position is what the two translations are for: GL transforms
+ * compose, and rotating first would swing the villager around the world origin rather than turning
+ * it on the spot. Translate to it, turn it, translate back, and vanilla's own drawing follows.
+ */
 @SideOnly(Side.CLIENT)
 public final class SleepRenderer {
 
+    /**
+     * How far down the bed a sleeping villager is drawn.
+     *
+     * <p>Vanilla uses 1.8 for a player, in {@code EntityPlayer.setRenderOffsetForSleep}, because the
+     * model is drawn from the block it sleeps in and would otherwise lie with its feet on the
+     * pillow. A villager is shorter and differently proportioned, and 1.5 is where it lands right.
+     */
     private static final double ALONG_BED = 1.5D;
 
+    /** 1.14's eye height for the sleeping pose. */
     private static final double SLEEPING_EYE_HEIGHT = 0.2D;
 
+    /**
+     * Vanilla's own bed angles, from {@code EntityPlayer.getBedOrientationInDegrees}.
+     *
+     * <p>Not derived. The first attempt reasoned about which way to tip the model and produced a
+     * villager lying across its bed - so these are the numbers the game already uses to lay a
+     * player down, read out of the source rather than worked out again.
+     */
     private static float angleOf(EnumFacing facing) {
         switch (facing) {
             case SOUTH:
@@ -88,6 +116,17 @@ public final class SleepRenderer {
         }
     }
 
+    /** @return which way the bed points, or north if the block is no longer a bed. */
+    /**
+     * Lights a sleeper by the light where it lies, not where its head would be standing up.
+     *
+     * <p>An entity is lit by sampling the block at its eye height, and a villager's eye height is
+     * fixed at 1.62 whatever it is doing. Lying in bed that lands in the block two above the bed, so
+     * a solid block there - an ordinary ceiling over a bed set into a wall - left the whole model
+     * drawn in darkness. 1.14 puts a sleeper's eyes 0.2 up, inside the bed, and that is where the
+     * light is taken from here. The renderer has already set the lightmap from the wrong block by
+     * the time this event fires, so it is simply set again.
+     */
     private static void lightFromBed(EntityVillager villager) {
         BlockPos at = new BlockPos(
                 MathHelper.floor(villager.posX),

@@ -21,10 +21,37 @@ import javax.annotation.Nullable;
 
 import java.lang.reflect.Field;
 
+/**
+ * Asks the server to load the selected trade's cost into the merchant's input slots.
+ *
+ * <h2>Why this is a packet and not a handful of clicks</h2>
+ * It used to be clicks. The screen moved the items itself, through the same
+ * {@code windowClick} path a player uses by hand - pick a stack up, put it down in the slot - which
+ * has the advantage of needing no server code at all, and one fatal disadvantage: it is not atomic.
+ *
+ * <p>Every click is a packet the server answers in its own time, and it answers by checking that the
+ * slot held what the client thought it held. A player shift-clicking the result slot to trade in
+ * bulk is sending clicks of their own against the same container at the same time. Interleave the
+ * two and the server finds a slot it does not recognise, rejects the transaction and re-sends the
+ * whole container - and the trade the player was making quietly does not happen. Nothing is broken
+ * afterwards, which is what makes it so confusing to watch: the trade simply refuses.
+ *
+ * <p>1.14 does not have this problem because its refill is not clicks. {@code MerchantContainer}
+ * moves the items on the server, in one operation, with the player's input never in flight. This is
+ * that: one request, one atomic move, one container update.
+ */
 public class PacketRefillTrade implements IMessage {
 
     private int recipeIndex;
 
+    /**
+     * Whether this refill may clear the slots first.
+     *
+     * <p>True when the player picked a trade from the list, which is a deliberate "I want this one
+     * now" and should swap out whatever was loaded for the last one. False when it is the keyboard
+     * topping the same trade back up, which must never take anything out - see the note in
+     * {@code refill} on what happens when it does.
+     */
     private boolean replace;
 
     public PacketRefillTrade() {
@@ -49,10 +76,12 @@ public class PacketRefillTrade implements IMessage {
 
     public static class Handler implements IMessageHandler<PacketRefillTrade, IMessage> {
 
+        /** Forgets a player's selection when their trade screen closes. */
         public static void forget(EntityPlayerMP player) {
             LAST_INDEX.remove(player.getUniqueID());
         }
 
+        /** The trade each player last asked to load, so a top-up knows what to reload. */
         private static final java.util.Map<java.util.UUID, Integer> LAST_INDEX =
                 new java.util.HashMap<java.util.UUID, Integer>();
 
@@ -75,6 +104,13 @@ public class PacketRefillTrade implements IMessage {
             return null;
         }
 
+        /**
+         * Fills the input slots for one trade, taking only from the player's own inventory.
+         *
+         * <p>Everything is checked here rather than trusted from the message: that the player has a
+         * merchant screen open at all, that the index names a real trade, and that the items being
+         * moved are the player's. A client asking for something impossible gets nothing.
+         */
         private static void refill(EntityPlayerMP player, int index, boolean replace) {
             if (!(player.openContainer instanceof ContainerMerchant)) {
                 return;
@@ -141,6 +177,21 @@ public class PacketRefillTrade implements IMessage {
 
         }
 
+        /**
+         * Reloads the payment slot as soon as a trade empties it, without waiting to be asked.
+         *
+         * <h2>Why the keyboard is not enough</h2>
+         * A trade costing more than half a stack can only be paid for once per load: sixty-four
+         * paper against a price of fifty-six buys one trade and leaves eight, and the result slot
+         * empties until the slot is filled again. Refilling on a keypress means a packet out, a move,
+         * and a window update back - and a player clicking ten times a second spends nine of those
+         * clicks on an empty slot, because the payment has not arrived yet.
+         *
+         * <p>Doing it here, on the villager's own tick, closes that window: the slot is refilled
+         * within a tick or two of the trade that emptied it, server-side, before the next click can
+         * arrive. It only ever fires when the result slot is empty and the player has more of what
+         * the trade wants, so a villager nobody is buying from costs nothing.
+         */
         public static void topUp(EntityPlayerMP player) {
             if (!ModConfig.display.autoRefillWhileTrading) {
                 return;
@@ -157,6 +208,12 @@ public class PacketRefillTrade implements IMessage {
             }
         }
 
+        /**
+         * @return true if this slot is holding all it usefully can of what the trade wants
+         *
+         * <p>Either the trade wants nothing here, or the slot is already at the item's stack limit.
+         * Anything less and there may be more in the player's inventory worth pulling in.
+         */
         private static boolean loadedFully(InventoryMerchant inventory, int slot, ItemStack wanted) {
             if (wanted.isEmpty()) {
                 return inventory.getStackInSlot(slot).isEmpty();
@@ -167,6 +224,12 @@ public class PacketRefillTrade implements IMessage {
                     && held.getCount() >= wanted.getMaxStackSize();
         }
 
+        /**
+         * Sends whatever is in an input slot back to the player.
+         *
+         * @return false if it would not fit, which is 1.14's signal to abandon the whole move rather
+         *         than half-empty a trade the player cannot get back
+         */
         private static boolean giveBack(EntityPlayerMP player, ContainerMerchant container,
                                         InventoryMerchant inventory, int slot) {
             ItemStack held = inventory.getStackInSlot(slot);
@@ -186,6 +249,11 @@ public class PacketRefillTrade implements IMessage {
             return rest.isEmpty();
         }
 
+        /**
+         * Loads one input slot from the player's inventory, up to the item's stack limit.
+         *
+         * @return true if anything moved
+         */
         private static boolean load(ContainerMerchant container, InventoryMerchant inventory,
                                     int slot, ItemStack wanted) {
             if (wanted.isEmpty()) {
@@ -226,6 +294,15 @@ public class PacketRefillTrade implements IMessage {
             return moved;
         }
 
+        /**
+         * @return the trades on the merchant behind this screen
+         *
+         * <h2>Found by type rather than by name</h2>
+         * {@code InventoryMerchant} keeps its merchant private with no accessor, and the field's name
+         * differs between a development workspace and a running game. It is, however, the only field
+         * of its type on the class, so looking it up by type finds it under either mapping without
+         * this needing to know what either of them calls it.
+         */
         @Nullable
         private static MerchantRecipeList recipesOf(InventoryMerchant inventory, EntityPlayerMP player) {
             Field field = merchantField();
@@ -262,6 +339,14 @@ public class PacketRefillTrade implements IMessage {
             return null;
         }
 
+        /**
+         * The item and its damage, ignoring how many - what a trade actually matches on.
+         *
+         * <p>Tags only matter where the trade asks for some. A trade wanting plain paper takes
+         * renamed paper, and an enchanted sword can be sold where a sword is wanted: the game ignores
+         * an item's extra data when a villager buys it. This is the same test 1.12.2 applies to the
+         * trade itself, so the slots are only ever loaded with something the trade will accept.
+         */
         private static boolean matches(ItemStack wanted, ItemStack candidate) {
             return ItemStack.areItemsEqual(wanted, candidate)
                     && (!wanted.hasTagCompound() || candidate.hasTagCompound()
@@ -269,6 +354,7 @@ public class PacketRefillTrade implements IMessage {
                                 wanted.getTagCompound(), candidate.getTagCompound(), false));
         }
 
+        /** @return true if the payment slots already hold this trade's items, in either order */
         private static boolean loadedFor(InventoryMerchant inventory, MerchantRecipe recipe) {
             ItemStack a = inventory.getStackInSlot(0);
             ItemStack b = inventory.getStackInSlot(1);

@@ -11,6 +11,23 @@ import org.objectweb.asm.tree.VarInsnNode;
 
 import java.util.List;
 
+/**
+ * Patch P120 (docs/PATCHES.md): block atlas sprites padded for Anisotropic filtering ({@code render.client.AtlasPadding}).
+ * Four parts, each logged on its own; the hooks pad nothing unless all four applied:
+ * <ul>
+ *   <li><b>P120</b>, {@code TextureMap}: {@code atlasBegin(this)} at the head of {@code loadTextureAtlas}; the class's
+ *   one {@code TextureUtil.uploadTextureMipmap(sprite.getFrameTextureData(0), ...)} (vanilla's {@code loadTextureAtlas},
+ *   Forge's {@code finishLoading}) becomes {@code atlasUpload(..., sprite)}.</li>
+ *   <li><b>P120-holder</b>, {@code Stitcher.Holder(TextureAtlasSprite, int)}: its {@code getIconWidth()} and
+ *   {@code getIconHeight()} calls become {@code paddedWidth(sprite)} and {@code paddedHeight(sprite)}.</li>
+ *   <li><b>P120-slots</b>, {@code Stitcher.getStichSlots}: its one {@code sprite.initSprite(...)} becomes
+ *   {@code slotSprite(sprite, ...)}.</li>
+ *   <li><b>P120-anim</b>, {@code TextureAtlasSprite.updateAnimation} and {@code updateAnimationInterpolated}: their
+ *   {@code uploadTextureMipmap} calls (one each) become {@code atlasUpload(..., this)}.</li>
+ * </ul>
+ * Each change swaps one call for a static one with the same stack (the receiver first), or adds an {@code aload} of
+ * the sprite just before the call it feeds; no local is written, so the frames stay valid.
+ */
 public final class AtlasPaddingTransformer implements IClassTransformer {
 
     static final String PATCH = "P120";
@@ -159,11 +176,13 @@ public final class AtlasPaddingTransformer implements IClassTransformer {
         return Asm.write(node);
     }
 
+    /** {@code uploadTextureMipmap(...)} becomes {@code aload sprite; AtlasPadding.atlasUpload(..., sprite)}. */
     private static void hookUpload(MethodNode m, MethodInsnNode call, int spriteLocal) {
         m.instructions.insertBefore(call, new VarInsnNode(Opcodes.ALOAD, spriteLocal));
         m.instructions.set(call, new MethodInsnNode(Opcodes.INVOKESTATIC, HOOKS, "atlasUpload", HOOK_UPLOAD_DESC, false));
     }
 
+    /** The previous real instruction (labels, line numbers and frames skipped). */
     private static AbstractInsnNode previous(AbstractInsnNode i) {
         AbstractInsnNode p = i.getPrevious();
         while (p != null && p.getOpcode() < 0) {

@@ -48,11 +48,30 @@ import net.minecraft.world.World;
 import javax.annotation.Nullable;
 import java.util.Random;
 
+/**
+ * The strider: 1.16.5's {@code StriderEntity}.
+ *
+ * <h2>Walking on lava</h2>
+ * 1.16 lets a strider stand on lava as if it were ground ({@code canStandOnFluid}: lava's top half is solid to it).
+ * 1.12.2 has no such thing, so after every move a strider whose feet are in a lava block with no lava above it is
+ * set on the lava's half-height surface, standing ({@code onGround}); fully under lava it rises (1.16's
+ * {@code floatStrider}: motion halved, +0.05 up). Standing there it is not "in lava" for movement, so it walks
+ * at land speed; lava costs nothing to path through and is where it most likes to be.
+ *
+ * <h2>Rules</h2>
+ * 20 health, speed 0.175; never burns and lava never hurts it; water and rain hurt it. Away from lava it is cold:
+ * it shivers, turns purple and moves at 2/3 speed (ridden, 0.23 of its speed instead of 0.55). Panics (1.65) when
+ * hurt, follows warped fungus or a warped fungus on a stick (1.4), heads for lava within 8 blocks (1.5), breeds with
+ * warped fungus, babies ride or follow adults. Saddled, a player holding a warped fungus on a stick steers it, and
+ * the stick boosts it as a carrot on a stick boosts a pig (140-980 ticks, 26.4's 140-700 with a 26.4 backport). One spawn in 30 comes saddled with a zombified piglin
+ * riding it, one in 10 carries a baby. Drops 2-5 string, and its saddle.
+ */
 public class EntityStrider extends EntityAnimal {
 
     private static final DataParameter<Boolean> SADDLED = EntityDataManager.createKey(EntityStrider.class, DataSerializers.BOOLEAN);
     private static final DataParameter<Boolean> COLD = EntityDataManager.createKey(EntityStrider.class, DataSerializers.BOOLEAN);
     private static final DataParameter<Integer> BOOST_TIME = EntityDataManager.createKey(EntityStrider.class, DataSerializers.VARINT);
+    /** 26.4 ({@code ItemBasedSteering}): a boost lasts 140-700 ticks, 140-980 before. */
     private static final GameVersion DEEP_FREEZE = GameVersion.parse("26.4");
     public static final int BOOST_MIN = 140;
     public static final int BOOST_MAX = 980;
@@ -66,6 +85,7 @@ public class EntityStrider extends EntityAnimal {
     private int boostTime;
     private int totalBoostTime;
 
+    /** Where a ride on overworld lava began, for "Feels Like Home". */
     @Nullable
     private BlockPos rideStart;
 
@@ -117,17 +137,20 @@ public class EntityStrider extends EntityAnimal {
     // Lava
     // ---------------------------------------------------------------------------------------------
 
+    /** @return true with its feet in the top of a lava surface block: it stands there */
     public boolean standingOnLava() {
         BlockPos feet = new BlockPos(this.posX, this.posY, this.posZ);
         return this.world.getBlockState(feet).getMaterial() == Material.LAVA
                 && this.world.getBlockState(feet.up()).getMaterial() != Material.LAVA;
     }
 
+    /** Not "in lava" for movement while standing on it: 1.16 treats the surface as ground. */
     @Override
     public boolean isInLava() {
         return super.isInLava() && !standingOnLava();
     }
 
+    /** 1.16's {@code STRIDER_WARM_BLOCKS} (lava) where it stands or under it, or lava around it. */
     boolean isWarm() {
         BlockPos at = new BlockPos(this);
         return this.world.getBlockState(at).getMaterial() == Material.LAVA
@@ -154,6 +177,7 @@ public class EntityStrider extends EntityAnimal {
         return getRevengeTarget() != null && this.ticksExisted - getRevengeTimer() < 100;
     }
 
+    /** 1.16's {@code floatStrider}, with the surface 1.12.2 cannot give it as ground. */
     void floatOnLava() {
         BlockPos feet = new BlockPos(this.posX, this.posY, this.posZ);
         if (this.world.getBlockState(feet).getMaterial() != Material.LAVA) {
@@ -202,6 +226,7 @@ public class EntityStrider extends EntityAnimal {
         return isInLava() ? Float.NEGATIVE_INFINITY : 0.0F;
     }
 
+    /** 1.16's {@code checkStriderSpawnRules}: up through the lava, there must be air. */
     @Override
     public boolean getCanSpawnHere() {
         BlockPos p = new BlockPos(this);
@@ -211,6 +236,7 @@ public class EntityStrider extends EntityAnimal {
         return this.world.isAirBlock(p);
     }
 
+    /** Spawned in lava: only blocks get in the way, not the lava (vanilla's check refuses any liquid). */
     @Override
     public boolean isNotColliding() {
         return this.world.checkNoEntityCollision(getEntityBoundingBox(), this)
@@ -221,6 +247,7 @@ public class EntityStrider extends EntityAnimal {
     // Cold, saddle, riding
     // ---------------------------------------------------------------------------------------------
 
+    /** @return true away from lava (1.16's "suffocating"); a rider shares its mount's */
     public boolean isCold() {
         return getRidingEntity() instanceof EntityStrider ? ((EntityStrider) getRidingEntity()).isCold() : this.dataManager.get(COLD);
     }
@@ -306,6 +333,7 @@ public class EntityStrider extends EntityAnimal {
         return this.height - 0.19 + 0.12F * MathHelper.cos(this.limbSwing * 1.5F) * 2.0F * swing;
     }
 
+    /** As a carrot on a stick boosts a pig. @return true if it started a boost */
     public boolean boost() {
         if (this.boosting) {
             return false;
@@ -317,14 +345,20 @@ public class EntityStrider extends EntityAnimal {
         return true;
     }
 
+    /**
+     * @return a boost's length: 140-980 ticks ({@code ItemBasedSteering} up to 26.3), 140-700 when the newest installed
+     *         backport is 26.4 or later
+     */
     public static int boostTicks(Random random) {
         return deepFreeze() ? random.nextInt(BOOST_MAX_26_4 - BOOST_MIN + 1) + BOOST_MIN : random.nextInt(BOOST_MAX - BOOST_MIN + 1) + BOOST_MIN;
     }
 
+    /** @return true when 26.4's 140-700 tick boost applies */
     public static boolean deepFreeze() {
         return deepFreezeOverride != null ? deepFreezeOverride : Presentation.installedNewest().isAtLeast(DEEP_FREEZE);
     }
 
+    /** Test only: forces 26.4's boost on or off; null goes back to the installed versions. */
     public static void overrideDeepFreeze(@Nullable Boolean on) {
         deepFreezeOverride = on;
     }
@@ -339,6 +373,7 @@ public class EntityStrider extends EntityAnimal {
         super.notifyDataManagerChange(key);
     }
 
+    /** EntityPig's riding travel, with the strider's speeds: ridden at 0.55 of its speed (0.23 when cold). */
     @Override
     public void travel(float strafe, float vertical, float forward) {
         Entity rider = getControllingPassenger();
@@ -381,6 +416,7 @@ public class EntityStrider extends EntityAnimal {
         }
     }
 
+    /** "Feels Like Home": a ride of 50 blocks on lava in the overworld. */
     private void trackOverworldRide(Entity rider) {
         if (this.world.isRemote || !(rider instanceof EntityPlayerMP)) {
             return;
@@ -485,6 +521,7 @@ public class EntityStrider extends EntityAnimal {
         setSaddled(tag.getBoolean("Saddle"));
     }
 
+    /** 1.16's {@code MoveToLavaGoal}: out of lava, walk to lava within 8 blocks (2 up or down) with air above. */
     static final class MoveToLava extends EntityAIMoveToBlock {
         private final EntityStrider strider;
 
@@ -509,6 +546,7 @@ public class EntityStrider extends EntityAnimal {
         }
     }
 
+    /** The cold slowdown as a speed modifier (1.16 multiplies its speed by 0.66 while cold). */
     static final class ColdSpeed {
         private static final java.util.UUID COLD = java.util.UUID.fromString("2b6f0a4c-5f6a-4b21-9a0e-6d2f1a7e3c11");
 

@@ -11,12 +11,21 @@ import org.objectweb.asm.tree.MethodNode;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Patch P3 (docs/PATCHES.md): 1.21.5's desert ambience on 1.12.2's own blocks: sand's idle sound and the dead bush's
+ * ({@code AmbientDesertBlockSoundsPlayer}). Client only.
+ *
+ * <p>In {@code WorldClient}, the ambient loop's call {@code block.randomDisplayTick(state, world, pos, random)} becomes
+ * {@code FloraHooks.displayTick(block, state, world, pos, random)}, which makes the same call and then plays the desert
+ * sounds for sand and dead bushes. The stack is the same before and after, so nothing else in the method moves.
+ */
 public final class DesertSoundsTransformer implements IClassTransformer {
 
     private static final String TARGET = "net.minecraft.client.multiplayer.WorldClient";
     private static final String DESC = "(Lnet/minecraft/block/state/IBlockState;Lnet/minecraft/world/World;"
             + "Lnet/minecraft/util/math/BlockPos;Ljava/util/Random;)V";
 
+    /** Set once the class has been patched. */
     public static volatile boolean applied;
 
     @Override

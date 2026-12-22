@@ -19,6 +19,12 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
+/**
+ * 1.14's {@code /teammsg <message>} and its alias {@code /tm}, as 26.3 has them: anyone on a team sends to every
+ * online player on that team ("-> [team] <name> message" to themselves, "[team] <name> message" to the others).
+ * The team's name suggests {@code /teammsg } when clicked. Selectors in the message resolve for permission level 2,
+ * as 26.3's message argument does.
+ */
 public final class TeamMsgCommand extends CommandBase {
 
     @Override
@@ -36,6 +42,7 @@ public final class TeamMsgCommand extends CommandBase {
         return 0;
     }
 
+    /** No {@code requires}: 1.12.2 would otherwise let only operators run it. */
     @Override
     public boolean checkPermission(MinecraftServer server, ICommandSender sender) {
         return true;
@@ -46,6 +53,7 @@ public final class TeamMsgCommand extends CommandBase {
         return "commands.retrofuturecore.teammsg.usage";
     }
 
+    /** 26.3's {@code PlayerTeam.getFormattedDisplayName()}, with {@code SUGGEST_STYLE}'s hover and click. */
     public static ITextComponent teamName(ScorePlayerTeam team) {
         ITextComponent bracketed = new TextComponentString("[" + team.getDisplayName() + "]");
         bracketed.getStyle().setColor(team.getColor())

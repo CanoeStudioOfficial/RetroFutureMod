@@ -26,6 +26,10 @@ import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.common.registry.GameRegistry;
 
+/**
+ * Stream Ps: powder snow, its bucket and cauldron. Freezing is {@link Freezing}, everything event-driven
+ * {@link PowderSnowEvents}, the patches {@link PowderSnowGenerator}.
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureLushCave.MOD_ID)
 public final class PowderSnowContent {
 
@@ -34,6 +38,7 @@ public final class PowderSnowContent {
     public static ItemPowderSnowBucket bucket;
     public static SoundEvent bucketFill, bucketEmpty, hurtFreeze, convertedToStray;
 
+    /** Every block name this stream registers, for Core's ownership table. */
     public static final String[] BLOCK_NAMES = {"powder_snow", "powder_snow_cauldron"};
 
     private PowderSnowContent() {
@@ -66,10 +71,12 @@ public final class PowderSnowContent {
         bucket = Content.item(event.getRegistry(), "powder_snow_bucket", new ItemPowderSnowBucket(powderSnow));
     }
 
+    /** From the mod's pre-init: tells Core which blocks are ours (or, switched off, that nobody provides them). */
     public static void preInit() {
         Owners.declare(enabled(), BLOCK_NAMES);
     }
 
+    /** From the mod's init: events, generation, dispensers. */
     public static void init() {
         if (!enabled()) {
             return;
@@ -79,6 +86,10 @@ public final class PowderSnowContent {
         dispensers();
     }
 
+    /**
+     * A dispenser places powder snow from its bucket into air, and takes powder snow with an empty bucket.
+     * The empty bucket keeps whatever behavior it had for everything else.
+     */
     private static void dispensers() {
         BlockDispenser.DISPENSE_BEHAVIOR_REGISTRY.putObject(bucket, new BehaviorDefaultDispenseItem() {
             private final BehaviorDefaultDispenseItem plain = new BehaviorDefaultDispenseItem();

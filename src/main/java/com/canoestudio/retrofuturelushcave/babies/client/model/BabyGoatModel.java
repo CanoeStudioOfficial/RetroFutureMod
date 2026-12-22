@@ -9,6 +9,10 @@ import com.canoestudio.retrofuturecore.client.model.PartDefinition;
 import com.canoestudio.retrofuturecore.client.model.PartPose;
 import com.canoestudio.retrofuturecore.goat.EntityGoat;
 
+/**
+ * 26.3's {@code BabyGoatModel}: {@code QuadrupedModel.setupAnim} and {@code GoatModel}'s horns (the baby has small
+ * ones, shown as the goat has them) and ram; out of a ram the head is held at 22.5 degrees.
+ */
 public final class BabyGoatModel extends BabyModel<EntityGoat> {
 
     private final ModelPart head;
@@ -30,6 +34,7 @@ public final class BabyGoatModel extends BabyModel<EntityGoat> {
         leftFrontLeg = root.getChild("left_front_leg");
     }
 
+    /** 26.3's {@code BabyGoatModel.createBodyLayer}. */
     static LayerDefinition createBodyLayer() {
         MeshDefinition mesh = new MeshDefinition();
         PartDefinition root = mesh.getRoot();

@@ -16,11 +16,22 @@ import net.minecraftforge.fml.relauncher.ReflectionHelper;
 
 import java.lang.reflect.Field;
 
+/**
+ * Client half of 1.15's elytra start: pressing jump in the air opens the elytra while still rising.
+ *
+ * <p>Forge's input event fires in {@code EntityPlayerSP.onLivingUpdate} right after the movement keys are
+ * read and before vanilla's own elytra test, with the same motion and ground state that test sees. 1.12.2
+ * sends {@code START_FALL_FLYING} only while falling; this sends it in the other case 1.15 allows
+ * (rising or level), with 1.15's other conditions: a fresh jump press, not flying, riding or on a ladder, not
+ * toggling creative flight with the same press, off the ground, not in water, no Levitation and a usable
+ * elytra. The server accepts it through patch P3.
+ */
 public final class ElytraClient {
 
     private static final Field FLY_TOGGLE = ReflectionHelper.findField(EntityPlayer.class, "flyToggleTimer", "field_71101_bC");
     private static final Field AUTO_JUMP = ReflectionHelper.findField(EntityPlayerSP.class, "autoJumpTime", "field_189812_cs");
 
+    /** Was jump held at the last input update (vanilla's own {@code flag}, including auto-jump). */
     private boolean wasJumping;
 
     @SubscribeEvent

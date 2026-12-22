@@ -26,12 +26,50 @@ import java.util.Map;
 import java.util.Random;
 import java.util.Set;
 
+/**
+ * Where cornflowers and lilies of the valley grow.
+ *
+ * <h2>Which biomes</h2>
+ * minecraft.wiki's, mapped onto 1.12.2's biomes:
+ * <ul>
+ * <li><b>Cornflower:</b> plains, sunflower plains and flower forest.</li>
+ * <li><b>Lily of the valley:</b> forest (and its hills), birch forest and old growth birch forest
+ * (and their hills), dark forest (and its hills), and flower forest.</li>
+ * </ul>
+ * A modded biome joins by its biome dictionary types: a plains that is not snowy, savanna or dead
+ * grows cornflowers, and a forest that is not coniferous, snowy, jungle or dead grows lilies - which
+ * is how the dozens of plains and woods in a big pack pick them up without being listed.
+ *
+ * <h2>How much</h2>
+ * 1.14 places flowers as scattered patches; this does the same, after the chunk's own decoration, as
+ * a world generator - so it runs under any chunk generator, OTG and RTG included, because Forge calls
+ * world generators for every one of them. A patch is placed as 1.12.2's own flower patches are
+ * (64 tries around a random height, see {@link #patch}), and each try plants only where the flower
+ * could stand anyway: on grass or dirt, in an empty block.
+ * Patches are centered in the middle of the four chunks being populated so no try reaches a chunk
+ * that might not be loaded.
+ *
+ * <h2>Bone meal</h2>
+ * 1.12.2's grass picks the flower bone meal grows from the biome's list ({@code Biome.addFlower}),
+ * so each flower is added to its biomes' lists - cornflowers in plains, sunflower plains and flower
+ * forests at the weight of the oxeye daisy, lilies of the valley in flower forests only, as the wiki
+ * says. Done when the first world loads, when every mod's biomes and dictionary types are in.
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureVillageAndPillage.MOD_ID)
 public final class FloraWorldGen implements IWorldGenerator {
 
+    /** A patch's tries and spread, as 1.12.2's {@code WorldGenFlowers}. */
     private static final int TRIES = 64;
     private static final int SPREAD = 8;
 
+    /**
+     * Patches per chunk, as the 1.12.2 decorator's {@code flowersPerChunk} for these biomes, and the
+     * share of them that are one of these flowers.
+     *
+     * <p>1.14 plains pick a cornflower for about one patch in six (two in three are poppy, bluet, oxeye
+     * daisy or cornflower), which is also its 20 in 122 in the plains' bone meal list. Forests have two
+     * patches, flower forests a hundred spread over eleven flowers.
+     */
     private static final int PLAINS_PATCHES = 4;
     private static final int FOREST_PATCHES = 2;
     private static final int FLOWER_FOREST_PATCHES = 100;
@@ -51,6 +89,7 @@ public final class FloraWorldGen implements IWorldGenerator {
     private FloraWorldGen() {
     }
 
+    /** Registers the generator once. Called from block registration, before any world exists. */
     static void register() {
         if (!registered && FloraContent.enabled() && ModConfig.flora.generateFlowers) {
             registered = true;
@@ -86,6 +125,7 @@ public final class FloraWorldGen implements IWorldGenerator {
         patches(world, random, centerX, centerZ, FloraContent.lilyOfTheValley, chances[1]);
     }
 
+    /** As many patches as {@code expected} on average: its whole part, and its fraction as a chance. */
     private static void patches(World world, Random random, int centerX, int centerZ, Block flower, float expected) {
         int count = (int) expected;
         if (random.nextFloat() < expected - count) {
@@ -96,6 +136,13 @@ public final class FloraWorldGen implements IWorldGenerator {
         }
     }
 
+    /**
+     * One patch, placed exactly as 1.12.2's decorator places a flower patch: from a random height
+     * between the bottom of the world and 32 above the ground, each try moving at most three blocks up
+     * or down. Most patches start too far from the ground to plant anything, and that is what keeps
+     * vanilla's flowers as sparse as they are; dropping every try onto the surface made these flowers
+     * several times as common as the rest.
+     */
     private static void patch(World world, Random random, int centerX, int centerZ, Block flower) {
         int x = centerX + random.nextInt(16);
         int z = centerZ + random.nextInt(16);
@@ -115,6 +162,7 @@ public final class FloraWorldGen implements IWorldGenerator {
         }
     }
 
+    /** @return {cornflower, lily} patch chances for a biome */
     private static float[] chances(Biome biome) {
         float[] chances = CHANCES.get(biome);
         if (chances == null) {
@@ -160,6 +208,7 @@ public final class FloraWorldGen implements IWorldGenerator {
                 && !BiomeDictionary.hasType(biome, BiomeDictionary.Type.DEAD);
     }
 
+    /** Adds the flowers to bone meal's lists, once, when the first world loads. */
     @SubscribeEvent
     public static void onWorldLoad(WorldEvent.Load event) {
         if (flowersAdded || event.getWorld().isRemote || !active() || FloraContent.cornflower == null) {

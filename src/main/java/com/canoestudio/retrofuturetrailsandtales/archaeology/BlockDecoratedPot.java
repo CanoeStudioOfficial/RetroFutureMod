@@ -47,13 +47,34 @@ import javax.annotation.Nullable;
 import java.util.Random;
 import java.util.function.Predicate;
 
+/**
+ * The decorated pot: 1.20.4's {@code DecoratedPotBlock}.
+ *
+ * <ul>
+ *   <li>Placed facing the way the player faces; drawn only by its tile entity renderer.</li>
+ *   <li>Used with an item: an empty pot takes one, a pot holding that item takes one more up to a stack
+ *       (it wobbles, fills with a rising pitch and puffs dust); anything else, or an empty hand, makes it
+ *       wobble the other way with the fail sound. Creative players keep their item.</li>
+ *   <li>Broken with a sword, axe, pickaxe, shovel, hoe or trident (and no Silk Touch) it cracks and drops
+ *       its four sherds and bricks with the shatter sound; otherwise it drops itself with its faces. A
+ *       projectile shatters it too. A piston breaks it (drops itself). Whatever it holds spills out.</li>
+ *   <li>A comparator reads how full it is.</li>
+ *   <li>{@link Waterloggable}, as 1.20's (with Fluidlogged API; dry without it); broken or shattered, it leaves
+ *       its water.</li>
+ * </ul>
+ */
 public class BlockDecoratedPot extends Block implements Waterloggable {
 
     public static final PropertyDirection FACING = PropertyDirection.create("facing", EnumFacing.Plane.HORIZONTAL);
     public static final PropertyBool CRACKED = PropertyBool.create("cracked");
 
+    /** 1.20's shape: a 14-wide column, full height. */
     private static final AxisAlignedBB SHAPE = new AxisAlignedBB(1 / 16D, 0, 1 / 16D, 15 / 16D, 1, 15 / 16D);
 
+    /**
+     * Client hook: true while the local player is breaking the pot at this position with a tool that shatters it. The breaking
+     * player's own client plays the break sound from the state it still has, which is not cracked yet.
+     */
     public static Predicate<BlockPos> localShattering = pos -> false;
 
     private final SoundType sound;
@@ -217,8 +238,13 @@ public class BlockDecoratedPot extends Block implements Waterloggable {
 
     // --- breaking --------------------------------------------------------------------------------
 
-    static final net.minecraft.util.ResourceLocation MACE = new net.minecraft.util.ResourceLocation("trickytrialsbackport", "mace");
+    /** Tricky Trials Backport's mace (1.21). */
+    static final net.minecraft.util.ResourceLocation MACE = new net.minecraft.util.ResourceLocation("retrofuturetrickytrials", "mace");
 
+    /**
+     * 1.20's {@code breaks_decorated_pots} item tag: swords, axes, pickaxes, shovels, hoes, the trident; and 1.21's mace,
+     * which exists only with Tricky Trials Backport.
+     */
     public static boolean breaksPots(ItemStack stack) {
         if (stack.isEmpty()) {
             return false;
@@ -239,10 +265,12 @@ public class BlockDecoratedPot extends Block implements Waterloggable {
         return "trident".equals(path) || item.getRegistryName().equals(MACE);
     }
 
+    /** True if breaking with this main-hand item cracks the pot (vanilla's {@code playerWillDestroy}). */
     public static boolean shatters(ItemStack mainHand) {
         return breaksPots(mainHand) && EnchantmentHelper.getEnchantmentLevel(Enchantments.SILK_TOUCH, mainHand) == 0;
     }
 
+    /** Keeps the tile entity until the drops are made (as the flower pot does). */
     @Override
     public boolean removedByPlayer(IBlockState state, World world, BlockPos pos, EntityPlayer player, boolean willHarvest) {
         if (willHarvest) {
@@ -289,6 +317,7 @@ public class BlockDecoratedPot extends Block implements Waterloggable {
         return new ItemStack(potItem());
     }
 
+    /** Whatever it holds spills out when it goes, however it goes (vanilla's {@code onRemove}). */
     @Override
     public void breakBlock(World world, BlockPos pos, IBlockState state) {
         TileEntity te = world.getTileEntity(pos);
@@ -303,6 +332,12 @@ public class BlockDecoratedPot extends Block implements Waterloggable {
         super.breakBlock(world, pos, state);
     }
 
+    /**
+     * A projectile shatters it ({@link ArchaeologyContent} calls this from the impact event): 1.20's
+     * {@code destroyBlock(pos, true, projectile)}, which also posts {@code block_destroy} from the projectile.
+     * 1.12.2's {@code World.destroyBlock} done by hand (break effect, drops, air): it takes no entity, and Backport
+     * Core 1.5.0 posts a {@code block_destroy} of its own from it (P82), with no source, which would make two.
+     */
     public void shatter(World world, BlockPos pos, IBlockState state, @Nullable net.minecraft.entity.Entity projectile) {
         world.setBlockState(pos, state.withProperty(CRACKED, true), 4);
         IBlockState cracked = world.getBlockState(pos);

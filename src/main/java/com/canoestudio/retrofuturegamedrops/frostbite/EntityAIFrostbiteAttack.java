@@ -8,6 +8,19 @@ import net.minecraft.util.EnumHand;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 
+/**
+ * The frostbite's two attack goals, as 26.4's {@code RangedZombie}: the ranged goal (priority 1) runs while
+ * {@link #shouldDoRangedAttack} holds, the melee goal ({@link Melee}, priority 2) otherwise.
+ *
+ * <h2>Ranged ({@code RangedZombieRangedAttackGoal}, a {@code RangedAttackGoal})</h2>
+ * Speed 1.0, radius 16, keeps walking toward the target ({@code stopWhenInRange} false). The first throw waits
+ * {@code floor(lerp(dist/16, min, max))} ticks, each later one {@code floor(dist/16 x (max - min) + min)}; a throw
+ * needs line of sight.
+ *
+ * <h2>When ranged ({@code shouldDoRangedAttack})</h2>
+ * An ice ball in the main hand and a living target within 16 blocks; then ranged from 5 blocks out (3 once it is
+ * ranged already), and closer only when the target is out of melee reach and the path toward it stops short of it.
+ */
 public class EntityAIFrostbiteAttack extends EntityAIBase {
 
     public static final double MELEE_MODE_DISTANCE_SQR = 9.0D;
@@ -109,6 +122,7 @@ public class EntityAIFrostbiteAttack extends EntityAIBase {
         }
     }
 
+    /** {@code RangedZombieMeleeAttackGoal}: the zombie's attack (arms raised) every {@value EntityFrostbite#MELEE_ATTACK_TICKS} ticks. */
     public static class Melee extends EntityAIZombieAttack {
         private final EntityFrostbite frostbite;
 

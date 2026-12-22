@@ -2,6 +2,11 @@ package com.canoestudio.retrofuturelushcave.terrain.core;
 
 import java.util.Arrays;
 
+/**
+ * The cave settings the 1.18 terrain reads (docs/CAVE_WEIGHTS.md): per carver a chance multiplier and a start y
+ * range, per noise cave kind a y range it may open in (or none). An immutable snapshot; {@link #VANILLA} is 1.18.2's
+ * numbers, and with it every result is vanilla's to the block. The game side sets {@link #current()} from the config.
+ */
 public final class CaveSettings {
     public static final int CAVE = 0;
     public static final int CAVE_EXTRA_UNDERGROUND = 1;
@@ -12,23 +17,28 @@ public final class CaveSettings {
     public static final int ENTRANCES = 2;
     public static final int NOODLE = 3;
 
+    /** Vanilla's start y ranges: aboveBottom(8)..absolute(180), aboveBottom(8)..absolute(47), absolute(10..67). */
     public static final int[] VANILLA_MIN_Y = {-56, -56, 10};
     public static final int[] VANILLA_MAX_Y = {180, 47, 67};
 
     private static final int MIN_Y = OverworldNoise.MIN_Y;
+    /** y -64..320, the noise's corner range. */
     private static final int SPAN = 320 - MIN_Y + 1;
+    /** Blocks over which a noise cave kind closes outside its range. */
     private static final double FADE = 8.0D;
 
     public static final CaveSettings VANILLA = new CaveSettings(new double[] {1, 1, 1}, VANILLA_MIN_Y.clone(),
         VANILLA_MAX_Y.clone(), new boolean[] {true, true, true, true}, new int[] {MIN_Y, MIN_Y, MIN_Y, MIN_Y},
         new int[] {320, 320, 320, 320});
 
+    /** Where the current settings come from: the game side's config reader, or none (vanilla). */
     public interface Source {
         CaveSettings get();
     }
 
     private static volatile Source source;
 
+    /** The settings now; read once per chunk filled or carved, so one chunk never mixes two. */
     public static CaveSettings current() {
         Source s = source;
         if (s == null) {
@@ -60,8 +70,13 @@ public final class CaveSettings {
     private final boolean[] noiseOn;
     private final int[] noiseMin;
     private final int[] noiseMax;
+    /** Per noise kind, how closed it is at each y (index y + 64): 0 open, 1 closed; null when open everywhere. */
     private final double[][] closed = new double[4][];
 
+    /**
+     * chances, start-y mins and maxes per carver (CAVE, CAVE_EXTRA_UNDERGROUND, CANYON); per noise kind (CHEESE,
+     * SPAGHETTI, ENTRANCES, NOODLE) whether it is on and its y range. A min above its max is swapped.
+     */
     public CaveSettings(double[] chance, int[] minY, int[] maxY, boolean[] noiseOn, int[] noiseMin, int[] noiseMax) {
         this.chance = new double[3];
         this.minY = new int[3];
@@ -96,6 +111,7 @@ public final class CaveSettings {
         }
     }
 
+    /** The carver's chance per chunk: vanilla's probability times the multiplier, as the float vanilla compares. */
     float probability(int carver, float vanilla) {
         double m = chance[carver];
         if (m == 1.0D) {
@@ -105,6 +121,7 @@ public final class CaveSettings {
         return m == 0.0D ? -1.0F : (float) Math.min(1.0D, vanilla * m);
     }
 
+    /** How closed noise cave kind k is at y: 0 open (vanilla), 1 closed. */
     public double closed(int kind, int y) {
         double[] c = closed[kind];
         if (c == null) {
@@ -114,6 +131,7 @@ public final class CaveSettings {
         return c[i < 0 ? 0 : i >= SPAN ? SPAN - 1 : i];
     }
 
+    /** True when no noise cave kind is closed anywhere: mainDensity adds nothing. */
     public boolean noiseVanilla() {
         return closed[0] == null && closed[1] == null && closed[2] == null && closed[3] == null;
     }

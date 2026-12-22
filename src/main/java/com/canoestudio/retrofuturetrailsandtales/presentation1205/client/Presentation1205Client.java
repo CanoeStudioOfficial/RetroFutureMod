@@ -18,6 +18,12 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 
 import java.io.File;
 
+/**
+ * Stream presentation1205, client side: the toasts (1.20.6's {@code SystemToast.onLowDiskSpace}, {@code
+ * onChunkLoadFailure}, {@code onChunkSaveFailure}, called the way {@code IntegratedServer} calls them), the world list
+ * and its checks ({@link WorldListHandler}, {@link WorldOpening}), the pause check of {@link LowDiskSpaceTicker} and
+ * Viossa ({@link ViossaPack}).
+ */
 @SideOnly(Side.CLIENT)
 public final class Presentation1205Client {
 
@@ -73,6 +79,7 @@ public final class Presentation1205Client {
                 TextFormatting.RED + I18n.format("chunk.toast.saveFailure", pos), I18n.format("chunk.toast.checkLog"));
     }
 
+    /** The integrated server's worlds load: the appender goes back on if a log4j reconfiguration took it off. */
     @SubscribeEvent
     public void onWorldLoad(WorldEvent.Load event) {
         if (!event.getWorld().isRemote && event.getWorld().provider.getDimension() == 0 && Presentation1205.chunkToasts()) {
@@ -80,6 +87,7 @@ public final class Presentation1205Client {
         }
     }
 
+    /** IntegratedServer.tickServer: pausing saves everything, which ends with the disk check. */
     @SubscribeEvent
     public void onClientTick(TickEvent.ClientTickEvent event) {
         if (event.phase != TickEvent.Phase.END) {

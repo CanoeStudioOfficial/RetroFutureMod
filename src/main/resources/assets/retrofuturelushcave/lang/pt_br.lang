@@ -101,7 +101,6 @@ gui.retrofuturelushcave.loadwarning.backup=Primeiro o mundo inteiro é copiado p
 gui.retrofuturelushcave.loadwarning.backupdone=O mundo de antes foi copiado para %s
 gui.retrofuturelushcave.loadwarning.continue=Continuar
 gui.retrofuturelushcave.loadwarning.dontshow=Não mostrar de novo para este mundo
-
 # --- copper ---
 advancements.retrofuturelushcave.lightning_rod_with_villager_no_fire.description=Proteja um aldeão de uma descarga elétrica sem causar um incêndio
 advancements.retrofuturelushcave.lightning_rod_with_villager_no_fire.title=Filtro de linha
@@ -165,7 +164,6 @@ tile.retrofuturelushcave.weathered_cut_copper_stairs.name=Escadas de cobre lapid
 subtitles.retrofuturelushcave.item.axe.scrape=Machado raspa
 subtitles.retrofuturelushcave.item.axe.wax_off=Cera removida
 subtitles.retrofuturelushcave.item.honeycomb.wax_on=Cera aplicada
-
 # --- amethyst ---
 advancements.retrofuturelushcave.spyglass_at_dragon.description=Observe o Dragão Ender através de uma luneta
 advancements.retrofuturelushcave.spyglass_at_dragon.title=É um avião?
@@ -187,7 +185,6 @@ subtitles.retrofuturelushcave.item.spyglass.stop_using=Luneta se retrai
 subtitles.retrofuturelushcave.item.spyglass.use=Luneta amplia-se
 key.retrofuturelushcave.spyglassZoom=Aproximar com a luneta
 key.categories.retrofuturelushcave=Caves & Cliffs Backport
-
 # --- dripstone ---
 entity.retrofuturelushcave.falling_stalactite.name=Espeleotema pontiagudo
 tile.retrofuturelushcave.dripstone_block.name=Bloco de espeleotema
@@ -244,7 +241,6 @@ subtitles.retrofuturelushcave.item.bucket.fill_axolotl=Axolote capturado
 # --- music ---
 item.retrofuturelushcave.music_disc_otherside.name=Disco musical
 item.record.retrofuturelushcave.otherside.desc=Lena Raine — otherside
-
 # --- powdersnow ---
 advancements.retrofuturelushcave.walk_on_powder_snow_with_leather_boots.description=Caminhe sobre a neve fofa, sem afundar
 advancements.retrofuturelushcave.walk_on_powder_snow_with_leather_boots.title=Leve como a lebre
@@ -292,7 +288,6 @@ tile.retrofuturelushcave.yellow_candle.name=Vela amarela
 tile.retrofuturelushcave.yellow_candle_cake.name=Bolo com vela amarela
 subtitles.retrofuturelushcave.block.cake.add_candle=Vela colocada
 subtitles.retrofuturelushcave.block.candle.crackle=Vela trêmula
-
 # --- glowsquid ---
 advancements.retrofuturelushcave.make_a_sign_glow.description=Faça o texto de uma placa brilhar
 advancements.retrofuturelushcave.make_a_sign_glow.title=Brilhe e admire!
@@ -322,7 +317,6 @@ advancements.retrofuturelushcave.play_jukebox_in_meadows.title=Valsa das flores
 advancements.retrofuturelushcave.trade_at_world_height.description=Faça uma troca com um aldeão na altura limite de construção
 advancements.retrofuturelushcave.trade_at_world_height.title=Preços nas alturas
 tile.retrofuturelushcave.light.name=Luz
-
 # --- height ---
 generator.cavesandcliffs=Caves & Cliffs
 retrofuturelushcave.customize.title=Customizar mundo: Caves & Cliffs
@@ -361,7 +355,6 @@ retrofuturelushcave.customize.weights=Frequência dos biomas
 retrofuturelushcave.customize.weights.sub=Com que frequência os biomas de cada backport são gerados, em todos os mundos.
 retrofuturelushcave.customize.weights.open=Frequência dos biomas...
 retrofuturelushcave.customize.weights.info=Abre a página "Frequência dos biomas" do RetroFutureCore. Essas frequências são a lista única da família e valem para todos os mundos.
-
 # --- common ---
 config.retrofuturelushcave.deepslate=Ardósia e pedra
 config.retrofuturelushcave.deepslate.tooltip=A ardósia e suas variantes, a calcita, o tufo, o basalto liso, os minérios de ardósia e os minérios brutos.
@@ -685,7 +678,6 @@ config.retrofuturelushcave.changes.experienceOrbs=Junção de orbes de experiên
 config.retrofuturelushcave.changes.experienceOrbs.tooltip=Orbes de experiência do mesmo tamanho se juntam em um só (1.17), que entrega a experiência um orbe por vez, e os orbes deixam de seguir jogadores mortos.
 config.retrofuturelushcave.changes.snowSpawns=Coelhos e lobos na neve
 config.retrofuturelushcave.changes.snowSpawns.tooltip=Coelhos surgem em blocos de grama, neve, blocos de neve e areia, e lobos em blocos de grama, neve e blocos de neve (1.18).
-
 # --- sounds ---
 subtitles.retrofuturelushcave.item.bone_meal.use=Farinha de osso pulverizada
 subtitles.retrofuturelushcave.item.dye.use=Tinta mancha

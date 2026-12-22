@@ -13,6 +13,7 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 import java.util.ArrayList;
 import java.util.List;
 
+/** A transform with its template (the netherite upgrade): one page, the stand wearing the result. */
 @SideOnly(Side.CLIENT)
 final class UpgradeRecipe extends CyclingPage {
 

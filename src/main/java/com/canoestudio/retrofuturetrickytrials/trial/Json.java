@@ -16,6 +16,7 @@ import net.minecraft.nbt.NBTTagString;
 
 import java.util.UUID;
 
+/** JSON and NBT, both ways, as 1.21's codecs read the same data from either. */
 final class Json {
 
     private Json() {
@@ -79,6 +80,7 @@ final class Json {
         return new JsonPrimitive(tag.toString());
     }
 
+    /** 1.16+'s UUID as four ints, most significant first. */
     static NBTTagIntArray uuid(UUID id) {
         long m = id.getMostSignificantBits();
         long l = id.getLeastSignificantBits();

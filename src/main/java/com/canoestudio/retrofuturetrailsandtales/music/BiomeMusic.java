@@ -18,9 +18,32 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * 1.20's biome music (as 1.20.6 has it): Aaron Cherof's Bromeliad, Crescent Dunes and Echo in the Wind, with Left to
+ * Bloom and the older tracks, by biome. 1.20.6's {@code Minecraft.getSituationalMusic} plays a biome's
+ * {@code music.overworld.<biome>} wherever the game music would play.
+ *
+ * <p>The table is 1.20.6's {@code sounds.json}, track for track (weights and volumes included). The tracks come from
+ * the mods that ship them: 1.12.2's own (by their old file names), this mod's, Caves &amp; Cliffs Backport's 1.18
+ * tracks and Wild Update Backport's swamp tracks; a track whose mod is absent is left out of the list
+ * ({@code music.client.BiomeMusicPack} writes the sound list at load).
+ *
+ * <p>1.20 also rewrote the lists of 1.18's eight music biomes (meadow, grove, the peaks, the slopes, lush and
+ * dripstone caves). Caves &amp; Cliffs owns those regions and chooses where they play; this mod's "1.20" music step,
+ * which runs after its "1.18" one, swaps each for 1.20's list ({@code music.client.BiomeMusicClient}). Swamp and deep
+ * dark music are 1.19's, Wild Update's.
+ *
+ * <p>26.2 added fingerspit's Ebb, Home, Memories, Nightly and Shores to 17 of these lists (26.3's {@code sounds.json},
+ * weight 2, volume 0.4, but Nightly at full volume in the dripstone caves, as vanilla has it). Game Drops Backport
+ * ships those tracks, so they join the lists only with it installed ({@link #ADDED_26_2}). 26.2's eighteenth, Ebb in
+ * the swamp, has no list here: swamp music is 1.19's.
+ *
+ * <p>No client types: the self-test reads the table and the biome mapping on a server.
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureTrailsAndTales.MOD_ID)
 public final class BiomeMusic {
 
+    /** One entry of a {@code music.overworld.*} list: a 1.20.6 track name, its weight and volume. */
     public static final class Entry {
         public final String track;
         public final int weight;
@@ -33,13 +56,17 @@ public final class BiomeMusic {
         }
     }
 
+    /** 1.20.6's music biomes (the part of each event name after {@code music.overworld.}), in sounds.json order. */
     static final Map<String, List<Entry>> LISTS = new LinkedHashMap<String, List<Entry>>();
     private static final Map<String, SoundEvent> EVENTS = new LinkedHashMap<String, SoundEvent>();
 
+    /** 26.2's additions to the lists ({@link #add}), by music biome: fingerspit's tracks. */
     public static final Map<String, List<Entry>> ADDED_26_2 = new LinkedHashMap<String, List<Entry>>();
+    /** fingerspit's five tracks, 26.2's, which Game Drops Backport ships. */
     public static final String[] FINGERSPIT = {"ebb", "home", "memories", "nightly", "shores"};
-    private static final String GAME_DROPS = "gamedropsbackport";
+    private static final String GAME_DROPS = "retrofuturegamedrops";
 
+    /** 1.18's music biomes, whose lists 1.20 rewrote; Caves &amp; Cliffs chooses where they play. */
     public static final String[] REGIONS_1_18 = {"lush_caves", "dripstone_caves", "meadow", "grove", "snowy_slopes",
             "jagged_peaks", "frozen_peaks", "stony_peaks"};
 
@@ -105,7 +132,13 @@ public final class BiomeMusic {
         add("stony_peaks", "nightly:2:0.4");
     }
 
+    /**
+     * 1.12.2's biomes by registry path, to 1.20.6's music biome (OverworldBiomes: forest() gives birch and old growth
+     * birch forests the forest's music, darkForest() too; badlands() all three badlands; oldGrowthTaiga() both old
+     * growth taigas).
+     */
     private static final Map<String, String> VANILLA = new LinkedHashMap<String, String>();
+    /** Modern ids other mods' biomes may carry as their path, to their music biome. */
     private static final Map<String, String> MODERN = new LinkedHashMap<String, String>();
 
     static {
@@ -142,6 +175,7 @@ public final class BiomeMusic {
         LISTS.put(biome, Collections.unmodifiableList(parse(entries)));
     }
 
+    /** A later version's entries at the end of a music biome's list. */
     private static void add(String biome, String... entries) {
         List<Entry> added = parse(entries);
         List<Entry> all = new ArrayList<Entry>(LISTS.get(biome));
@@ -167,14 +201,17 @@ public final class BiomeMusic {
         }
     }
 
+    /** @return true while the feature is on */
     public static boolean enabled() {
         return ModConfig.lookAndFeel.biomeMusic;
     }
 
+    /** @return the music biomes, in sounds.json order */
     public static Map<String, List<Entry>> lists() {
         return Collections.unmodifiableMap(LISTS);
     }
 
+    /** @return the event of a music biome, or null (feature off, or the grove's while its stream is off) */
     @Nullable
     public static SoundEvent event(String biome) {
         if ("cherry_grove".equals(biome)) {
@@ -183,6 +220,7 @@ public final class BiomeMusic {
         return EVENTS.get(biome);
     }
 
+    /** @return every registered biome music event */
     public static List<SoundEvent> events() {
         List<SoundEvent> out = new ArrayList<SoundEvent>(EVENTS.values());
         SoundEvent grove = event("cherry_grove");
@@ -192,6 +230,7 @@ public final class BiomeMusic {
         return out;
     }
 
+    /** @return the music biome of a biome, or null for one with only the game music */
     @Nullable
     public static String musicOf(@Nullable Biome biome) {
         if (biome == null || biome.getRegistryName() == null) {
@@ -207,7 +246,9 @@ public final class BiomeMusic {
         return MODERN.get(id.getPath());
     }
 
+    /** 1.12.2's tracks, by the names 1.20 gave their files (23w14a's rename). */
     private static final Map<String, String> OLD_NAMES = new LinkedHashMap<String, String>();
+    /** The tracks this mod ships. */
     private static final String[] OURS = {"a_familiar_room", "bromeliad", "crescent_dunes", "echo_in_the_wind", "left_to_bloom"};
 
     static {
@@ -219,6 +260,11 @@ public final class BiomeMusic {
         }
     }
 
+    /**
+     * @return the sound file of a 1.20.6 track name ({@code namespace:music/game/...}) from the mod that ships it, or
+     *         null when that mod is not installed: 1.12.2's own, this mod's, Caves &amp; Cliffs' 1.18 tracks, Wild
+     *         Update's swamp tracks, Game Drops' 26.2 tracks
+     */
     @Nullable
     public static String file(String track) {
         String old = OLD_NAMES.get(track);
@@ -231,11 +277,11 @@ public final class BiomeMusic {
                 if (shipped(RetroFutureTrailsAndTales.MOD_ID, "music/game/" + track)) {
                     return RetroFutureTrailsAndTales.MOD_ID + ":music/game/" + track;
                 }
-                return shipped("cavesandcliffsbackport", "music/game/" + track) ? "cavesandcliffsbackport:music/game/" + track : null;
+                return shipped("retrofuturelushcave", "music/game/" + track) ? "retrofuturelushcave:music/game/" + track : null;
             }
         }
-        String owner = track.startsWith("swamp/") ? "wildupdatebackport"
-                : isFingerspit(track) ? GAME_DROPS : "cavesandcliffsbackport";
+        String owner = track.startsWith("swamp/") ? "retrofuturethewildupdate"
+                : isFingerspit(track) ? GAME_DROPS : "retrofuturelushcave";
         return shipped(owner, "music/game/" + track) ? owner + ":music/game/" + track : null;
     }
 
@@ -252,6 +298,7 @@ public final class BiomeMusic {
         return BiomeMusic.class.getResource("/assets/" + namespace + "/sounds/" + path + ".ogg") != null;
     }
 
+    /** @return this mod's {@code sounds.json} part with every music biome's list, of the tracks installed */
     public static String soundsJson() {
         StringBuilder out = new StringBuilder("{\n");
         boolean firstEvent = true;

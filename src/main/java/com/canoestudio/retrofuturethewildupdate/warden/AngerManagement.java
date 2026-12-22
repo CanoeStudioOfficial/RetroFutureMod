@@ -19,6 +19,15 @@ import java.util.Random;
 import java.util.UUID;
 import java.util.function.Predicate;
 
+/**
+ * 1.19.2's {@code AngerManagement}: the warden's anger at each suspect, 0 to 150.
+ *
+ * <p>Ticked every 20 ticks: every suspect's anger drops by 1 and a suspect at 1 or that can no longer be targeted is
+ * forgotten. A suspect that left (unloaded, or went to another dimension) is kept by its UUID and looked up again
+ * every 2 ticks of this tick. Suspects are sorted angry first, then players first, then by anger; the warden is angry
+ * at the first one that it can target. {@code highestAnger} is 1.19's own quirk: the sort records the largest anger
+ * it compares, and a lone suspect's anger is taken as it is.
+ */
 public final class AngerManagement {
 
     public static final int CONVERSION_DELAY = 2;
@@ -36,6 +45,7 @@ public final class AngerManagement {
         this.filter = filter;
     }
 
+    /** @param stillTargetable the warden's {@code canTargetEntity} */
     public void tick(WorldServer world, Predicate<Entity> stillTargetable) {
         if (--this.conversionDelay <= 0) {
             convertFromUuids(world);
@@ -67,6 +77,7 @@ public final class AngerManagement {
         sortAndUpdateHighestAnger();
     }
 
+    /** 1.19's unloaded or changed-dimension removal: gone from this world but not killed. */
     private static boolean hasLeft(Entity e, WorldServer world) {
         boolean killed = e instanceof EntityLivingBase ? ((EntityLivingBase) e).getHealth() <= 0.0F : e.isDead && e.world == world;
         if (killed) {
@@ -95,6 +106,7 @@ public final class AngerManagement {
         }
     }
 
+    /** @return the suspect's anger after the increase, at most 150 (plus any anger it had while away) */
     public int increaseAnger(Entity suspect, int amount) {
         boolean isNew = !this.angerBySuspect.containsKey(suspect);
         Integer old = this.angerBySuspect.get(suspect);
@@ -126,6 +138,7 @@ public final class AngerManagement {
         return null;
     }
 
+    /** @return the anger at this entity, or with none the highest anger (1.19's {@code getActiveAnger}) */
     public int getActiveAnger(@Nullable Entity target) {
         return target == null ? this.highestAnger : anger(target);
     }

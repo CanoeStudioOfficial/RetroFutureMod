@@ -34,8 +34,32 @@ import java.util.List;
 import java.util.Random;
 import java.util.Set;
 
+/**
+ * 26.3's poplar trees, fallen poplars and the dappled forest's vegetal step, on any 1.12.2 world.
+ *
+ * <h2>The poplar ({@code worldgen/feature/red_poplar}, orange, yellow)</h2>
+ * {@code TreeFeature} with {@code poplar_trunk_placer(7, 4, 0; above branches 4, branches 1-4)},
+ * {@code poplar_foliage_placer(radius 5-8 weighted 5/5/1/1, height 5-6, side holes 0.15)} and
+ * {@code two_layers_feature_size(upper 2)}, step for step and in the same order of random draws: a 7-11 high trunk
+ * with dirt under it (grass and mycelium become dirt), one to four one-block branches four below the top, a tall
+ * rhombus of leaves around the upper trunk with logs reaching out inside it, then the decorators: leaf litter on the
+ * ground around it (the {@code _leaf_litter} trees, worldgen only) and shelf mushrooms on its lower trunk (40%).
+ *
+ * <h2>The fallen poplar ({@code fallen_poplar_tree})</h2>
+ * {@code FallenTreeFeature}: a one-block stump, and two to three blocks away a 2-5 long log lying on the ground in one
+ * of four directions, with brown mushrooms on top (10% a block) and shelf mushrooms on its sides (80%).
+ *
+ * <h2>The vegetal step ({@link #vegetation})</h2>
+ * {@code trees_dappled_forest} (6 tries: red 200, orange 240, yellow 90 poplars with leaf litter, spruce 27, fallen
+ * poplar 120), {@code brown_mushroom_dappled_forest} (one chunk in two, 96 tries), {@code patch_red_shrub} (8 tries)
+ * and {@code patch_grass_forest} (2 patches of 32 tries). The spruce is 1.12.2's own. Positions are drawn in the
+ * 16x16 square offset by 8, as 1.12.2 decorates, so nothing reaches an ungenerated chunk. Nothing here depends on
+ * how the biome was placed or on the world's height, so other terrain (Caves &amp; Cliffs' 1.18 generator) can call
+ * {@link #vegetation}, {@link #tree} and {@link #fallenTree} directly.
+ */
 public final class PoplarFeatures {
 
+    /** {@code poplar_trunk_placer}'s base height: the shortest poplar. */
     public static final int BASE_HEIGHT = 7;
     private static final int HEIGHT_RAND_A = 4;
     private static final int HEIGHT_RAND_B = 0;
@@ -44,6 +68,7 @@ public final class PoplarFeatures {
     private static final float SHELF_STANDING = 0.4F;
     private static final float SHELF_FALLEN = 0.8F;
 
+    /** {@code trees_dappled_forest}'s weights, in its order: red, orange, yellow (with leaf litter), spruce, fallen. */
     private static final int[] TREE_WEIGHTS = {200, 240, 90, 27, 120};
 
     private static final EnumFacing[] ALL = {EnumFacing.DOWN, EnumFacing.UP, EnumFacing.NORTH, EnumFacing.SOUTH,
@@ -57,6 +82,7 @@ public final class PoplarFeatures {
         return min + rand.nextInt(max - min + 1);
     }
 
+    /** {@code TrapezoidInt(min, max, plateau 0)}: two draws, peaked in the middle. */
     private static int trapezoid(Random rand, int min, int max) {
         int range = max - min;
         int start = range / 2;
@@ -68,6 +94,7 @@ public final class PoplarFeatures {
     // The poplar
     // ===========================================================================================
 
+    /** What a tree placed: its trunk blocks (with the dirt under it) and its leaves. */
     private static final class Tree {
         final Set<BlockPos> trunks = new HashSet<BlockPos>();
         final Set<BlockPos> foliage = new HashSet<BlockPos>();
@@ -86,16 +113,30 @@ public final class PoplarFeatures {
             this.world.setBlockState(pos, state, 3);
         }
 
+        /**
+         * {@code FoliagePlacer.tryPlaceLeaf}: leaves keep a water source there (26.3 sets {@code waterlogged}); flowing
+         * water is replaced.
+         */
         void leaf(BlockPos pos, IBlockState state) {
             this.foliage.add(pos.toImmutable());
             Waterlogging.placeKeepingWater(this.world, pos, state, 3);
         }
     }
 
+    /**
+     * Places one poplar with its trunk at {@code origin}, as {@code TreeFeature.place}.
+     *
+     * @param leafLitter the worldgen trees' {@code _leaf_litter} form, with leaf litter around its foot
+     * @return false if it did not fit (nothing is placed then)
+     */
     public static boolean tree(World world, Random rand, BlockPos origin, BlockPoplarLeaves.Color color, boolean leafLitter) {
         return tree(world, rand, origin, color, leafLitter, true);
     }
 
+    /**
+     * As {@link #tree(World, Random, BlockPos, BlockPoplarLeaves.Color, boolean)}. worldgen: where Dynamic Trees has
+     * the poplar but refuses the spot, nothing grows (true), or the static poplar does, as a sapling's growth (false).
+     */
     public static boolean tree(World world, Random rand, BlockPos origin, BlockPoplarLeaves.Color color, boolean leafLitter,
             boolean worldgen) {
         if (PoplarContent.set == null) {
@@ -150,11 +191,13 @@ public final class PoplarFeatures {
         return true;
     }
 
+    /** The weighted radius list: 5 (weight 5), 6 (5), 7 (1), 8 (1). */
     private static int radius(Random rand) {
         int i = rand.nextInt(12);
         return i < 5 ? 5 : i < 10 ? 6 : i < 11 ? 7 : 8;
     }
 
+    /** {@code getMaxFreeTreeHeight} with {@code two_layers_feature_size(limit 1, lower 0, upper 2)}, vines ignored. */
     private static int maxFreeHeight(World world, int maxHeight, BlockPos origin) {
         BlockPos.MutableBlockPos at = new BlockPos.MutableBlockPos();
         for (int y = 0; y <= maxHeight + 1; y++) {
@@ -171,6 +214,7 @@ public final class PoplarFeatures {
         return maxHeight;
     }
 
+    /** {@code PoplarTrunkPlacer.placeTrunk}: @return the foliage attachment point */
     private static BlockPos trunk(World world, Random rand, int treeHeight, BlockPos origin, Tree tree) {
         soilBeneath(world, origin.down(), tree);
         int branchY = treeHeight - ABOVE_BRANCHES;
@@ -190,6 +234,7 @@ public final class PoplarFeatures {
         return origin.up(branchY);
     }
 
+    /** {@code Direction.allShuffled} ({@code Util.shuffle}), then the horizontal ones in that order. */
     private static List<EnumFacing> shuffledHorizontal(Random rand) {
         List<EnumFacing> all = new ArrayList<EnumFacing>();
         Collections.addAll(all, ALL);
@@ -206,6 +251,7 @@ public final class PoplarFeatures {
         return out;
     }
 
+    /** {@code soil_beneath_tree}: dirt, unless it is already dirt, coarse dirt, podzol, mud or moss. */
     private static void soilBeneath(World world, BlockPos pos, Tree tree) {
         IBlockState s = world.getBlockState(pos);
         Block b = s.getBlock();
@@ -221,6 +267,7 @@ public final class PoplarFeatures {
         }
     }
 
+    /** {@code PoplarFoliagePlacer.createFoliage} (offset 0, a single trunk). */
     private static void foliage(World world, Random rand, Tree tree, BlockPos at, int foliageHeight, int leafRadius) {
         int r = leafRadius - 1;
         boolean flip = rand.nextBoolean();
@@ -290,6 +337,7 @@ public final class PoplarFeatures {
         return h - 1 == y || h - 2 == y;
     }
 
+    /** {@code FoliagePlacer.tryPlaceLeaf}: not over persistent (player-placed) leaves, on a valid tree position. */
     private static void tryLeaf(World world, Tree tree, BlockPos pos) {
         IBlockState s = world.getBlockState(pos);
         if (s.getBlock() instanceof net.minecraft.block.BlockLeaves && s.getPropertyKeys().contains(net.minecraft.block.BlockLeaves.DECAYABLE)
@@ -305,6 +353,7 @@ public final class PoplarFeatures {
     // Decorators
     // ===========================================================================================
 
+    /** {@code TreeDecorator.Context}'s order: by height, stable, from vanilla's hash set order. */
     private static List<BlockPos> sortedByY(Set<BlockPos> positions) {
         List<BlockPos> list = new ArrayList<BlockPos>(positions);
         Collections.sort(list, new Comparator<BlockPos>() {
@@ -316,6 +365,13 @@ public final class PoplarFeatures {
         return list;
     }
 
+    /**
+     * {@code PlaceOnGroundDecorator} with leaf litter: {@code tries} random spots in the box around the tree's lowest
+     * layer (widened by {@code radius}, {@code height} up and down); a spot with a full solid block, air (or vine)
+     * above, and nothing but leaves over it gets a leaf litter of one of the provider's states.
+     *
+     * @param four the second provider, which has four-piece litter too (16 states, not 12)
+     */
     private static void leafLitter(World world, Random rand, List<BlockPos> logs, int tries, int radius, int height, boolean four) {
         Block litter = LeafLitter.block();
         if (litter == null || logs.isEmpty()) {
@@ -351,6 +407,7 @@ public final class PoplarFeatures {
         }
     }
 
+    /** A leaf litter state by property name, so the owner's block and our copy both work. */
     private static IBlockState litterState(Block litter, EnumFacing facing, int amount) {
         IBlockState s = litter.getDefaultState();
         for (IProperty<?> p : s.getPropertyKeys()) {
@@ -364,6 +421,13 @@ public final class PoplarFeatures {
         return s;
     }
 
+    /**
+     * {@code ShelfMushroomDecorator}: with chance {@code probability}, shelf mushrooms on the lowest logs. A standing
+     * tree: two neighboring sides picked once, each log {@code minDy} to {@code maxDy} above the trunk's bottom (26.3's 1
+     * to 4; a Dynamic Trees poplar's bottom two, 0 to 1) tries them in order (a quarter each) and takes the first that is
+     * free, not wet and has no mushroom under it. A fallen log: both long sides of every log, a quarter each, never
+     * beside another mushroom.
+     */
     public static void shelfMushrooms(World world, Random rand, List<BlockPos> logs, float probability, int minDy, int maxDy) {
         if (PoplarContent.shelfMushroom == null || rand.nextFloat() >= probability || logs.isEmpty()) {
             return;
@@ -405,6 +469,7 @@ public final class PoplarFeatures {
         }
     }
 
+    /** A Dynamic Trees trunk from its first log up: the blocks with a {@code radius}, as a branch has. */
     private static List<BlockPos> dynamicTrunk(World world, BlockPos origin) {
         List<BlockPos> out = new ArrayList<BlockPos>();
         BlockPos p = origin;
@@ -425,6 +490,10 @@ public final class PoplarFeatures {
         return null;
     }
 
+    /**
+     * The radius at least the {@code i}th trunk log (from the bottom) grows to, with mushrooms up to log {@code top} of
+     * {@code height}: 8 to the mushrooms, two less a log above, never the top two logs; -1 once nothing more changes.
+     */
     public static int wantedRadius(int i, int top, int height) {
         if (top < 0 || i >= height - 2) {
             return -1;
@@ -433,9 +502,17 @@ public final class PoplarFeatures {
         return want <= 1 ? -1 : want;
     }
 
+    /** A Dynamic Trees poplar's shelf mushrooms: its bottom two logs (Dynamic Trees - Backport's slimmer poplar). */
     public static final int DT_SHELF_MIN = 0;
     public static final int DT_SHELF_MAX = 1;
 
+    /**
+     * A shelf mushroom sits against a whole log; a Dynamic Trees trunk is thinner, so the logs up to the highest mushroom
+     * grow a full log thick, and each log above two sizes thinner than the one below it, until the trunk's own thickness
+     * takes over; the top two logs (and the leaves they feed) stay as grown. Dynamic Trees - Backport's
+     * {@code Decorators} does the same for the poplars it grows itself. Only ever thicker (Dynamic Trees only thickens
+     * a branch).
+     */
     @SuppressWarnings({"unchecked", "rawtypes"})
     static void fullTrunkUnderMushrooms(World world, List<BlockPos> trunk) {
         int top = -1;
@@ -462,6 +539,7 @@ public final class PoplarFeatures {
         }
     }
 
+    /** {@code isBlockReplaceableWithShelfMushroom}: replaceable, and no water there or beside it. */
     private static boolean mushroomSpot(World world, BlockPos pos) {
         if (!world.getBlockState(pos).getBlock().isReplaceable(world, pos)) {
             return false;
@@ -493,6 +571,7 @@ public final class PoplarFeatures {
     // The fallen poplar
     // ===========================================================================================
 
+    /** {@code FallenTreeFeature.place} for {@code fallen_poplar_tree}: always true, as vanilla's. */
     public static boolean fallenTree(World world, Random rand, BlockPos origin) {
         if (PoplarContent.set == null) {
             return false;
@@ -566,6 +645,10 @@ public final class PoplarFeatures {
     // The dappled forest's vegetal step
     // ===========================================================================================
 
+    /**
+     * The dappled forest's 26.3 vegetal step for the chunk whose decoration corner is {@code corner} (1.12.2's
+     * {@code chunkPos}; positions are drawn from {@code corner + 8}).
+     */
     public static void vegetation(World world, Random rand, BlockPos corner, Biome biome) {
         BlockPos base = corner.add(8, 0, 8);
         // trees_dappled_forest: count 6, in_square, no water above, OCEAN_FLOOR, biome.
@@ -643,6 +726,7 @@ public final class PoplarFeatures {
         }
     }
 
+    /** {@code count, offset(trapezoid 7, 3, 7), air}, then {@code simple_block}: placed where it can stand. */
     private static void patch(World world, Random rand, BlockPos center, int tries, IBlockState state) {
         Block block = state.getBlock();
         for (int i = 0; i < tries; i++) {
@@ -660,6 +744,7 @@ public final class PoplarFeatures {
         }
     }
 
+    /** {@code would_survive poplar_sapling}. */
     private static boolean saplingSurvives(World world, BlockPos pos) {
         BlockPoplarSapling sapling = PoplarContent.sapling;
         return sapling != null && sapling.canBlockStay(world, pos, sapling.getDefaultState());
@@ -669,6 +754,7 @@ public final class PoplarFeatures {
     // Heightmaps and tags, as 1.12.2 blocks
     // ===========================================================================================
 
+    /** {@code OCEAN_FLOOR}: one above the highest block that blocks motion (leaves too), fluids not counted. */
     static int oceanFloor(World world, int x, int z) {
         BlockPos.MutableBlockPos at = new BlockPos.MutableBlockPos(x, worldSurface(world, x, z), z);
         while (at.getY() > 0) {
@@ -681,6 +767,7 @@ public final class PoplarFeatures {
         return 0;
     }
 
+    /** {@code MOTION_BLOCKING}: as {@link #oceanFloor}, fluids counted. */
     static int motionBlocking(World world, int x, int z) {
         BlockPos.MutableBlockPos at = new BlockPos.MutableBlockPos(x, worldSurface(world, x, z), z);
         while (at.getY() > 0) {
@@ -693,6 +780,7 @@ public final class PoplarFeatures {
         return 0;
     }
 
+    /** {@code MOTION_BLOCKING_NO_LEAVES}. */
     static int motionBlockingNoLeaves(World world, int x, int z) {
         BlockPos.MutableBlockPos at = new BlockPos.MutableBlockPos(x, worldSurface(world, x, z), z);
         while (at.getY() > 0) {
@@ -705,6 +793,7 @@ public final class PoplarFeatures {
         return 0;
     }
 
+    /** {@code WORLD_SURFACE_WG}: one above the highest block that is not air. */
     static int worldSurface(World world, int x, int z) {
         BlockPos.MutableBlockPos at = new BlockPos.MutableBlockPos(x, world.getHeight(x, z), z);
         while (at.getY() < world.getHeight() && !world.isAirBlock(at)) {
@@ -716,6 +805,7 @@ public final class PoplarFeatures {
         return at.getY();
     }
 
+    /** {@code TreeFeature.validTreePos}: air, or a block in {@code #replaceable_by_trees}. */
     static boolean validTreePos(World world, BlockPos pos) {
         IBlockState state = world.getBlockState(pos);
         Block b = state.getBlock();
@@ -731,6 +821,7 @@ public final class PoplarFeatures {
                 "golden_dandelion", "cornflower", "lily_of_the_valley", "wither_rose");
     }
 
+    /** {@code TrunkPlacer.isFree}: a valid tree position or a log. */
     private static boolean isFree(World world, BlockPos pos) {
         if (validTreePos(world, pos)) {
             return true;

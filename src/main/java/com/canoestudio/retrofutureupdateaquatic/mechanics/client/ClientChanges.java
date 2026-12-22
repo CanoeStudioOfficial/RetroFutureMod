@@ -24,6 +24,16 @@ import java.lang.reflect.Field;
 import java.lang.reflect.Modifier;
 import java.util.Comparator;
 
+/**
+ * Two of 1.13's small client changes:
+ *
+ * <ul>
+ *   <li>the player list (Tab) sorts names ignoring case (18w06a; 1.14.4's {@code PlayerTabOverlayGui.PlayerComparator}
+ *       compares names with {@code compareToIgnoreCase}): spectators last, then by team, then by name;</li>
+ *   <li>clicking an item in the Creative inventory's item grid selects the search text, which shows it grayed and lets
+ *       the next typing replace it (17w50a; 1.14.4's {@code CreativeScreen.handleMouseClick}).</li>
+ * </ul>
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureUpdateAquatic.MOD_ID, value = Side.CLIENT)
 public final class ClientChanges {
 
@@ -33,6 +43,7 @@ public final class ClientChanges {
     private ClientChanges() {
     }
 
+    /** 1.13's player list order; 1.12.2's when the setting is off. */
     public static final Comparator<NetworkPlayerInfo> PLAYER_ORDER = (a, b) -> {
         ScorePlayerTeam ta = a.getPlayerTeam();
         ScorePlayerTeam tb = b.getPlayerTeam();
@@ -44,6 +55,7 @@ public final class ClientChanges {
                 : chain.compare(a.getGameProfile().getName(), b.getGameProfile().getName()).result();
     };
 
+    /** Client pre-init: the player list's ordering (a static final field) becomes {@link #PLAYER_ORDER}. */
     public static void init() {
         try {
             for (Field f : GuiPlayerTabOverlay.class.getDeclaredFields()) {

@@ -15,23 +15,52 @@ import net.minecraftforge.event.terraingen.WorldTypeEvent;
 import net.minecraftforge.fml.common.eventhandler.EventPriority;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 
+/**
+ * Puts 1.14's bamboo jungles into the biome map.
+ *
+ * <h2>Vanilla's world types: 1.14's own layers</h2>
+ * For the default, large biomes and amplified world types, while no other mod has changed the map yet, the
+ * map is rebuilt as 1.14.4 builds it ({@link Layers114}): one jungle cell in ten becomes bamboo jungle right
+ * after the biome layer, and the later layers treat it as 1.14's do, so a seed gives the same map as on
+ * 1.14's seed maps. Update Aquatic's ocean temperatures, if installed, are mixed in after this (a lower
+ * priority), as 1.14 mixes them last.
+ *
+ * <h2>Other maps: a filter</h2>
+ * A map another mod built or changed is not rebuilt, which would undo its changes. It is filtered instead:
+ * beside it runs a second, private map with one cell in ten (the {@code bambooJungleRarity} setting) marked at
+ * the same 256-block scale and zoomed in with vanilla's zoom layer; wherever the finished map says jungle
+ * and the private map is marked, the jungle becomes bamboo jungle, and jungle hills bamboo jungle hills. The
+ * proportion and size of bamboo jungles are 1.14's; their places are not.
+ *
+ * <h2>Biome weight</h2>
+ * Backport Core's {@code biomes.weights} line {@code retrofuturevillageandpillage:bamboo_jungle} scales both maps' one-in-ten roll
+ * ({@link #weighted}): at 1 it is the roll alone, so seeds keep 1.14's map; at 0 there is no bamboo jungle.
+ */
 final class BambooJungleLayers {
 
+    /** Seeds this mod's layers so they never correlate with vanilla's. */
     private static final long SEED = 114_168L;
 
+    /** Zoom steps from the 256-block cell scale down to the 4-block scale of the biome map. */
     private static final int ZOOMS = 6;
 
     private BambooJungleLayers() {
     }
 
+    /** @return this server's bamboo jungle weight (Core's Biome Weights page) */
     static double weight() {
         return RetroFutureVillageAndPillage.BIOME_WEIGHTS.get("bamboo_jungle");
     }
 
+    /**
+     * The one-in-{@code rarity} roll under a weight other than 1 ({@link BiomeWeights#hit}); {@code draw} is one more
+     * {@code nextInt(1 << 24)} at the cell's own seed, so no other cell changes.
+     */
     static boolean weighted(boolean rolled, int rarity, double weight, int draw) {
         return BiomeWeights.hit(rolled, rarity, weight, draw / (double) (1 << 24));
     }
 
+    /** High, so the rebuilt map is the one later handlers (Update Aquatic's oceans) work on. */
     @SubscribeEvent(priority = EventPriority.HIGH)
     public static void onInitBiomeGens(WorldTypeEvent.InitBiomeGens event) {
         Biome bamboo = BambooContent.bambooJungle;
@@ -73,6 +102,7 @@ final class BambooJungleLayers {
         RetroFutureVillageAndPillage.LOGGER.debug("Bamboo jungles added to the biome map ({})", event.getWorldType().getName());
     }
 
+    /** @return true if the map is still the one vanilla built (nobody before this changed it) */
     private static boolean unchanged(WorldTypeEvent.InitBiomeGens event) {
         GenLayer[] original = event.getOriginalBiomeGens();
         GenLayer[] current = event.getNewBiomeGens();
@@ -87,6 +117,7 @@ final class BambooJungleLayers {
         return original[0] instanceof net.minecraft.world.gen.layer.GenLayerRiverMix;
     }
 
+    /** One cell in {@code rarity} marked, the rest not. */
     private static final class Regions extends GenLayer {
 
         private final int rarity;
@@ -115,6 +146,7 @@ final class BambooJungleLayers {
         }
     }
 
+    /** The finished map, with marked jungle turned into bamboo jungle. */
     private static final class Swap extends GenLayer {
 
         private final GenLayer mask;

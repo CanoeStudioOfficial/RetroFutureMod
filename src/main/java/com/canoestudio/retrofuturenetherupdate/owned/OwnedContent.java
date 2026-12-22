@@ -29,6 +29,19 @@ import net.minecraftforge.fml.common.registry.EntityEntryBuilder;
 import javax.annotation.Nullable;
 import java.util.Arrays;
 
+/**
+ * Copies of things another family mod owns, registered only when the owner is absent (Rule 1), so this mod
+ * works fully on its own: Village &amp; Pillage's smithing table (for netherite), its crossbow (for piglins), and its
+ * lantern, smooth quartz slab, stone brick wall and mossy stone brick stairs, slab and wall (for 1.16's bastions and
+ * ruined portals). Same registry paths, states and metadata as the owner's, under this mod's id, so the owner can
+ * rename them in place when it is added to a world.
+ *
+ * <h2>The crossbow</h2>
+ * Village &amp; Pillage's {@code ItemCrossbow}, its three enchantments (Quick Charge, Multishot, Piercing) and its
+ * three projectiles, with the owner's numbers, models, textures and sounds. Entity ids 40-42. Like the owner's, it
+ * steps aside when another mod's crossbow is installed (the owner's {@code compat.crossbow = AUTO}); piglins then
+ * carry that one, found by name.
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureNetherUpdate.MOD_ID)
 public final class OwnedContent {
 
@@ -38,13 +51,16 @@ public final class OwnedContent {
     static final SoundEvent CROSSBOW_LOADING_START = Sounds.event("item.crossbow.loading_start");
     static final SoundEvent CROSSBOW_LOADING_MIDDLE = Sounds.event("item.crossbow.loading_middle");
     static final SoundEvent CROSSBOW_LOADING_END = Sounds.event("item.crossbow.loading_end");
+    /** The start of a load with Quick Charge I, II and III, in place of {@link #CROSSBOW_LOADING_START}. */
     static final SoundEvent[] CROSSBOW_QUICK_CHARGE = {Sounds.event("item.crossbow.quick_charge_1"),
             Sounds.event("item.crossbow.quick_charge_2"), Sounds.event("item.crossbow.quick_charge_3")};
 
     public static Block smithingTable;
+    /** Village &amp; Pillage's blocks that 1.16's bastions use (stream X): lantern, smooth quartz slab, stone brick wall. */
     public static Block lantern;
     public static Block smoothQuartzSlab;
     public static Block stoneBrickWall;
+    /** And what 1.16's {@code block_age} turns ruined portals' stone bricks into: the mossy stairs, slab and wall. */
     public static Block mossyStoneBrickStairs;
     public static Block mossyStoneBrickSlab;
     public static Block mossyStoneBrickWall;
@@ -61,10 +77,15 @@ public final class OwnedContent {
     private OwnedContent() {
     }
 
+    /** @return true when this game has no Village &amp; Pillage, so this mod registers its copies */
     public static boolean copies() {
         return !Loader.isModLoaded(Owners.VILLAGE_AND_PILLAGE);
     }
 
+    /**
+     * @return true when this mod registers the crossbow copy: no Village &amp; Pillage, and none of the other
+     * crossbows the owner itself steps aside for
+     */
     public static boolean crossbowCopy() {
         return copies() && !futureMcHasCrossbow() && !Loader.isModLoaded("crossbows");
     }
@@ -99,6 +120,7 @@ public final class OwnedContent {
         }
     }
 
+    /** @return the level of one of the copy's crossbow enchantments on a stack, 0 when it has none */
     public static int level(@Nullable Enchantment enchantment, ItemStack stack) {
         return enchantment == null ? 0 : EnchantmentHelper.getEnchantmentLevel(enchantment, stack);
     }
@@ -141,6 +163,10 @@ public final class OwnedContent {
         }
     }
 
+    /**
+     * These enchantments go by vanilla's ids ({@code minecraft:quick_charge}), as current Java lists them: a world saved
+     * with this mod's old ids keeps its enchanted items.
+     */
     @SubscribeEvent
     public static void remapEnchantments(RegistryEvent.MissingMappings<Enchantment> event) {
         java.util.List<String> names = java.util.Arrays.asList("quick_charge", "multishot", "piercing");
@@ -160,7 +186,7 @@ public final class OwnedContent {
         if (!crossbowCopy()) {
             return;
         }
-        EnumEnchantmentType type = EnumHelper.addEnchantmentType("RETROFUTURENETHERUPDATE_CROSSBOW",
+        EnumEnchantmentType type = EnumHelper.addEnchantmentType("NETHERUPDATEBACKPORT_CROSSBOW",
                 item -> item instanceof ItemCrossbow);
         // The books of the three show in Combat with the bow's, as in vanilla.
         com.canoestudio.retrofuturecore.creative.CreativePlacement.addEnchantmentType(
@@ -187,6 +213,11 @@ public final class OwnedContent {
                         .name(RetroFutureNetherUpdate.MOD_ID + ".crossbow_firework").tracker(64, 10, true).build());
     }
 
+    /**
+     * Called from pre-init. Backport Core asks the smithing table's owner how its upgrades are set up; without
+     * Village &amp; Pillage this mod is that owner, with Village &amp; Pillage's defaults: upgrades on, other
+     * mods' netherite found by name, crafting-grid upgrades of other mods left as they are.
+     */
     public static void preInit() {
         if (copies()) {
             SmithingUpgrades.configure(() -> true, () -> true, () -> false);

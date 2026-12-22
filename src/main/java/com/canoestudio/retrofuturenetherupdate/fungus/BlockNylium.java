@@ -13,6 +13,14 @@ import net.minecraft.world.World;
 
 import java.util.Random;
 
+/**
+ * Crimson or warped nylium: netherrack with a fungal top.
+ *
+ * <p>1.16's {@code NyliumBlock}: a random tick turns it back to netherrack when the block above stops all
+ * light; it drops netherrack, or itself with Silk Touch. Bone meal grows the forest's plants around it
+ * ({@link NetherVegetation}): crimson roots and fungi on crimson, warped roots, fungi and sprouts on warped,
+ * with a one-in-eight chance of twisting vines.
+ */
 public final class BlockNylium extends Shapes.Plain implements IGrowable {
 
     final NetherWood wood;

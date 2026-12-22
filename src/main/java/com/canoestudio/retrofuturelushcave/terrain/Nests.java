@@ -10,11 +10,22 @@ import net.minecraft.world.World;
 
 import java.util.Random;
 
+/**
+ * The bees of a bee nest 1.18's trees put down (BeehiveDecorator), in the nest a backport registers under
+ * {@code bee_nest} (Buzzy Bees Backport's). Without one the nest is air ({@link StateMap}).
+ *
+ * <p>Vanilla stores 2 or 3 bees, each a compound holding only the bee's entity id, {@code random.nextInt(599)}
+ * ticks into its stay and not carrying nectar (600 ticks' minimum stay): {@code BeehiveBlockEntity.storeBee}'s
+ * format, which the backport's hive reads. The terrain core draws those numbers from the feature's random as
+ * vanilla does and keeps its own sequence, but does not hand them over; these come from a random seeded by the
+ * nest's position (vanilla's nest position itself is not reproducible, see the core's Trees).
+ */
 final class Nests {
 
     private Nests() {
     }
 
+    /** The nest's tile entity with its bees, or null when the block has none. */
     @javax.annotation.Nullable
     static TileEntity create(World world, BlockPos pos, IBlockState state) {
         ResourceLocation block = state.getBlock().getRegistryName();

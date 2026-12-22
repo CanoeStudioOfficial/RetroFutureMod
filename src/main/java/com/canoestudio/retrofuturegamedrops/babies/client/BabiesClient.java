@@ -22,11 +22,13 @@ import java.util.HashMap;
 import java.util.Iterator;
 import java.util.Map;
 
+/** Client side of stream 1: item models, the age lock's particles, and (with the switch on) the baby models. */
 @Mod.EventBusSubscriber(modid = RetroFutureGameDrops.MOD_ID, value = Side.CLIENT)
 public final class BabiesClient {
 
     static TextureAtlasSprite glint;
 
+    /** Entity id -> ticks of particles left (26.3's {@code ageLockParticleTimer}, 40 ticks, one every 2). */
     private static final Map<Integer, Integer> TIMERS = new HashMap<Integer, Integer>();
 
     private BabiesClient() {
@@ -48,6 +50,7 @@ public final class BabiesClient {
         }
     }
 
+    /** From {@code AgeLockMessage}, on the network thread. */
     public static void ageLock(final int entityId, final boolean locked, final boolean particles) {
         final Minecraft mc = Minecraft.getMinecraft();
         mc.addScheduledTask(new Runnable() {
@@ -71,6 +74,7 @@ public final class BabiesClient {
         });
     }
 
+    /** {@code AgeableMob.makeAgeLockedParticle}: every other tick, one particle above the mob. */
     @SubscribeEvent
     public static void tick(TickEvent.ClientTickEvent event) {
         if (event.phase != TickEvent.Phase.END || TIMERS.isEmpty()) {

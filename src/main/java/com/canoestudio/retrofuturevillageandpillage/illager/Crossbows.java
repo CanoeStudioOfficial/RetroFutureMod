@@ -12,11 +12,24 @@ import net.minecraftforge.fml.common.registry.ForgeRegistries;
 
 import javax.annotation.Nullable;
 
+/**
+ * The crossbow a pillager carries: whichever mod adds one.
+ *
+ * <h2>Held, never used</h2>
+ * The pillager does its own loading and shooting, with 1.14's timings and aim. The crossbow is only
+ * held and shown, and marked loaded or not so its model shows an arrow - nothing of another mod's
+ * item code ever runs for a mob, so a crossbow written only for players cannot fail on one.
+ *
+ * <p>Future MC, Crossbows Backport and this mod's own crossbow all mark a loaded crossbow with
+ * 1.14's {@code Charged} tag; Spartan Weaponry uses {@code isLoaded}. The pillagers' stand-in uses
+ * {@code Charged} as well.
+ */
 public final class Crossbows {
 
     private Crossbows() {
     }
 
+    /** @return a new crossbow, the first installed in {@code raids.crossbows} */
     public static ItemStack newCrossbow() {
         Item ours = com.canoestudio.retrofuturevillageandpillage.crossbow.CrossbowContent.crossbow;
         for (String name : ModConfig.raids.crossbows) {
@@ -29,6 +42,7 @@ public final class Crossbows {
         return new ItemStack(ours != null ? ours : IllagerContent.pillagerCrossbow);
     }
 
+    /** @return true for anything a pillager will treat as its crossbow */
     public static boolean isCrossbow(ItemStack stack) {
         if (stack.isEmpty()) {
             return false;
@@ -37,6 +51,7 @@ public final class Crossbows {
         return name != null && name.getPath().contains("crossbow");
     }
 
+    /** @return true if this is the pillagers' stand-in crossbow, which a pillager never drops */
     public static boolean isOurs(ItemStack stack) {
         return !stack.isEmpty() && stack.getItem() == IllagerContent.pillagerCrossbow;
     }

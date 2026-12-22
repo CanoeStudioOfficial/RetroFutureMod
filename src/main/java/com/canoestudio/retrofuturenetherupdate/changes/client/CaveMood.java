@@ -22,8 +22,18 @@ import net.minecraftforge.fml.relauncher.ReflectionHelper;
 import java.lang.reflect.Field;
 import java.util.Random;
 
+/**
+ * 1.16's cave mood ({@code MoodSoundAmbience.LEGACY_CAVE_SETTINGS}, every overworld and End biome): darkness around
+ * the player builds up a mood, and at its full the cave sound plays from beyond the dark spot. It replaces 1.12.2's
+ * {@code WorldClient.playMoodSoundAndCheckLight}, which plays the sound at random dark spots every 5 to 15 minutes;
+ * that one is held off by keeping its timer above zero.
+ *
+ * <p>In the nether biomes, while stream M's ambience runs, their own mood sounds play instead (as in 1.16) and this
+ * stays out of the way.
+ */
 public final class CaveMood {
 
+    /** {@code LEGACY_CAVE_SETTINGS}: 6000 ticks, 8 blocks, 2 blocks farther. */
     static final int TICK_DELAY = 6000;
     static final int SEARCH_EXTENT = 8;
     static final double OFFSET = 2.0D;
@@ -79,10 +89,12 @@ public final class CaveMood {
         }
     }
 
+    /** {@link SmallChanges#caveMood}, with 1.16's cave delay. */
     static float mood(float moodiness, int skyLight, int blockLight) {
         return com.canoestudio.retrofuturenetherupdate.changes.SmallChanges.caveMood(moodiness, skyLight, blockLight, TICK_DELAY);
     }
 
+    /** Whether stream M's nether ambience (with its own mood) plays in this biome. */
     static boolean netherAmbience(Biome biome) {
         if (!ModConfig.music.enabled || !ModConfig.music.biomeAmbience) {
             return false;

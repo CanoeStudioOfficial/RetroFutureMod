@@ -11,6 +11,10 @@ import net.minecraft.client.renderer.entity.layers.LayerRenderer;
 import net.minecraft.util.ResourceLocation;
 import net.minecraftforge.fml.client.registry.RenderingRegistry;
 
+/**
+ * Client side of stream R: 1.16.5's {@code StriderRenderer}: the warm or cold texture, shaking while cold, half size
+ * for a baby, and the saddle drawn as a second model over it.
+ */
 public final class StriderClient {
 
     private static final ResourceLocation WARM = tex("strider");
@@ -58,6 +62,7 @@ public final class StriderClient {
         }
     }
 
+    /** 1.16's {@code SaddleLayer}: the same model drawn again over it with the saddle texture. */
     static final class Saddle implements LayerRenderer<EntityStrider> {
         private final Render renderer;
         private final ModelStrider model = new ModelStrider();

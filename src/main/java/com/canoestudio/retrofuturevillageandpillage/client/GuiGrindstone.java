@@ -10,6 +10,13 @@ import net.minecraft.util.ResourceLocation;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
+/**
+ * The grindstone screen, using 1.14's own background.
+ *
+ * <p>The crossed-out marker beside the result slot is part of that background and is drawn only when
+ * something is in the inputs but nothing will come of it - which is how a player finds out that two
+ * different items, or a plain unenchanted one, produce nothing.
+ */
 @SideOnly(Side.CLIENT)
 public class GuiGrindstone extends GuiContainer {
 
@@ -23,6 +30,7 @@ public class GuiGrindstone extends GuiContainer {
         this.playerInventory = playerInventory;
     }
 
+    /** Container screens have to render their own tooltips - see the note on the furnace screen. */
     @Override
     public void drawScreen(int mouseX, int mouseY, float partialTicks) {
         drawDefaultBackground();

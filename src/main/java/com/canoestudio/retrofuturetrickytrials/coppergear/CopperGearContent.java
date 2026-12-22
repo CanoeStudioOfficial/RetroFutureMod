@@ -45,14 +45,37 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * Stream 20: 1.21.9's copper tools and items.
+ *
+ * <ul>
+ *   <li><b>Copper nugget</b> (9 from an ingot and back).</li>
+ *   <li><b>Copper tools</b>: sword, pickaxe, axe, shovel, hoe of 1.21.9's {@code ToolMaterial.COPPER}: 190 uses,
+ *       speed 5, +1 damage (stone's damage and attack speeds), enchantability 13, stone's mining level.</li>
+ *   <li><b>Copper armor</b>: 1.21.9's {@code ArmorMaterials.COPPER}: durability 11 (121/176/165/143), defense
+ *       2/4/3/1, no toughness, enchantability 8, {@code item.armor.equip_copper}.</li>
+ *   <li><b>Copper horse armor</b>: protection 4; found, not crafted (chests that hold iron horse armor).</li>
+ *   <li><b>Copper torch</b> (light 14, green flame), <b>copper lantern</b> (light 15), <b>copper bars</b> and
+ *       <b>copper chain</b>; bars, chains and lanterns in four oxidation stages and waxed.</li>
+ *   <li>Every copper tool, armor piece and the horse armor smelt to one nugget (0.1 experience).</li>
+ *   <li>Mobs wearing copper: {@link CopperGearHooks}.</li>
+ * </ul>
+ *
+ * <p>The copper ingot is Caves &amp; Cliffs' (Rule 1): its item when it is installed, else the copper stream's copy
+ * ({@code retrofuturetrickytrials:copper_ingot}). With neither (Caves &amp; Cliffs absent and the copper stream switched
+ * off) the items exist but nothing made from ingots can be crafted; the log says so.
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureTrickyTrials.MOD_ID)
 public final class CopperGearContent {
 
+    /** The three shapes that oxidize, by their unaffected name. */
     public static final String[] SHAPES = {"copper_bars", "copper_chain", "copper_lantern"};
     public static final String[] TOOLS = {"copper_sword", "copper_pickaxe", "copper_axe", "copper_shovel", "copper_hoe"};
     public static final String[] ARMOR = {"copper_helmet", "copper_chestplate", "copper_leggings", "copper_boots"};
 
+    /** Every block of this stream, by name. */
     public static final Map<String, Block> BLOCKS = new LinkedHashMap<String, Block>();
+    /** Every item of this stream (block items included), by name. */
     public static final Map<String, Item> ITEMS = new LinkedHashMap<String, Item>();
 
     public static Item.ToolMaterial toolMaterial;
@@ -69,10 +92,12 @@ public final class CopperGearContent {
         return ModConfig.copperGear.enabled;
     }
 
+    /** A shape's name at a stage, waxed or not: {@code waxed_weathered_copper_chain}. */
     public static String name(String shape, int stage, boolean waxed) {
         return (waxed ? "waxed_" : "") + Owners.OXIDATION[stage] + shape;
     }
 
+    /** The copper ingot: Caves &amp; Cliffs' if installed, else the copper stream's copy; null if neither. */
     @Nullable
     public static Item ingot() {
         return Owners.item(Owners.CAVES_AND_CLIFFS, "copper_ingot");
@@ -123,11 +148,11 @@ public final class CopperGearContent {
         }
         IForgeRegistry<Item> r = event.getRegistry();
         // ToolMaterial.COPPER (1.21.9): incorrect_for_copper_tool is stone's, 190 uses, speed 5, +1 damage, 13.
-        toolMaterial = EnumHelper.addToolMaterial("RETROFUTURETRICKYTRIALS_COPPER", 1, 190, 5.0F, 1.0F, 13);
+        toolMaterial = EnumHelper.addToolMaterial("TRICKYTRIALSBACKPORT_COPPER", 1, 190, 5.0F, 1.0F, 13);
         // ArmorMaterials.COPPER: durability 11, defense boots 1, leggings 3, chestplate 4, helmet 2, enchantability 8.
-        armorMaterial = EnumHelper.addArmorMaterial("RETROFUTURETRICKYTRIALS_COPPER", RetroFutureTrickyTrials.MOD_ID + ":copper", 11,
+        armorMaterial = EnumHelper.addArmorMaterial("TRICKYTRIALSBACKPORT_COPPER", RetroFutureTrickyTrials.MOD_ID + ":copper", 11,
                 new int[] {1, 3, 4, 2}, 8, Content.sound("item.armor.equip_copper"), 0.0F);
-        horseArmorType = EnumHelper.addHorseArmor("RETROFUTURETRICKYTRIALS_COPPER",
+        horseArmorType = EnumHelper.addHorseArmor("TRICKYTRIALSBACKPORT_COPPER",
                 RetroFutureTrickyTrials.MOD_ID + ":textures/entity/horse/armor/horse_armor_copper.png", 4);
 
         for (Block b : BLOCKS.values()) {
@@ -157,6 +182,7 @@ public final class CopperGearContent {
         return item;
     }
 
+    /** Copper horse armor: protection 4, one to a stack. */
     public static final class ItemCopperHorseArmor extends Item {
         public ItemCopperHorseArmor() {
             setMaxStackSize(1);
@@ -251,6 +277,7 @@ public final class CopperGearContent {
     // ---------------------------------------------------------------------------------------------
     // Loot
 
+    /** 1.21.9's chests with copper horse armor beside iron horse armor, with its weight there. */
     static final Map<String, Integer> HORSE_ARMOR_CHESTS = new LinkedHashMap<String, Integer>();
 
     static {
@@ -264,6 +291,7 @@ public final class CopperGearContent {
         HORSE_ARMOR_CHESTS.put("minecraft:chests/village_blacksmith", 1);
     }
 
+    /** @return the loot tables copper horse armor was added to, for the self-test */
     public static final List<String> LOOT_ADDED = new ArrayList<String>();
 
     @SubscribeEvent

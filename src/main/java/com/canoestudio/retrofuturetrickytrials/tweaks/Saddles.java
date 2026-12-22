@@ -47,9 +47,22 @@ import java.util.Arrays;
 import java.util.HashSet;
 import java.util.Set;
 
+/**
+ * 1.21.6's saddle and horse changes, the 1.21.5 saddle Thorns, and the witch's redstone of 1.21:
+ * <ul>
+ *   <li>the saddle recipe (3 leather around an iron ingot) and the lead's (5 string, no slimeball);</li>
+ *   <li>1-5 leather where dungeon, desert and jungle temple and stronghold corridor chests had a saddle;</li>
+ *   <li>shears take off a mob's horse armor or carpet, else its saddle, when nobody rides it and the player is not
+ *       sneaking (leads first: see {@link Leads});</li>
+ *   <li>horses, donkeys and mules eat carrots exactly as apples;</li>
+ *   <li>Thorns on a horse's saddle hurts its attackers;</li>
+ *   <li>witches always drop 4-8 redstone in a pool of its own (Looting adds 0-1), no longer one of their 1-3 rolls.</li>
+ * </ul>
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureTrickyTrials.MOD_ID)
 public final class Saddles {
 
+    /** The chests whose saddle 1.21.6 turned into 1-5 leather. */
     static final Set<ResourceLocation> SADDLE_CHESTS = new HashSet<ResourceLocation>(Arrays.asList(
             new ResourceLocation("chests/simple_dungeon"), new ResourceLocation("chests/desert_pyramid"),
             new ResourceLocation("chests/jungle_temple"), new ResourceLocation("chests/stronghold_corridor")));
@@ -165,6 +178,7 @@ public final class Saddles {
         return (e instanceof EntitySkeletonHorse || e instanceof EntityZombieHorse) && ((AbstractHorse) e).isTame();
     }
 
+    /** 1.21.6's {@code AbstractHorse.handleEating} for a carrot: an apple's 3 health, 60 ticks of growth, 3 temper. */
     public static boolean eatCarrot(AbstractHorse horse) {
         boolean ate = false;
         if (horse.getHealth() < horse.getMaxHealth()) {
@@ -185,6 +199,10 @@ public final class Saddles {
         return ate;
     }
 
+    /**
+     * 1.21.6's {@code Entity.attemptToShearEquipment}: the first shearable piece in slot order (body armor or carpet
+     * before the saddle) drops where a rider would sit.
+     */
     public static boolean shearEquipment(EntityLiving mob, EntityPlayer player, ItemStack shears, EnumHand hand) {
         ItemStack taken = ItemStack.EMPTY;
         SoundEvent sound = null;
@@ -226,6 +244,7 @@ public final class Saddles {
         return true;
     }
 
+    /** Thorns on a horse's saddle (1.21.5): the saddle slot is equipment, so its Thorns answers attackers. */
     @SubscribeEvent
     public static void onHurt(LivingHurtEvent event) {
         EntityLivingBase mob = event.getEntityLiving();

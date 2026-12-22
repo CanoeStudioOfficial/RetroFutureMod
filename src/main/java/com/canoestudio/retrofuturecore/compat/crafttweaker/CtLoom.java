@@ -11,6 +11,11 @@ import stanhebben.zenscript.annotations.ZenMethod;
 
 import java.util.function.Predicate;
 
+/**
+ * {@code mods.retrofuture.Loom}: the banner patterns Village &amp; Pillage Backport's loom offers. A pattern is its
+ * 1.12.2 name ({@code creeper}, {@code stripe_top}) or its short name ({@code cre}, {@code ts}), any mod's included.
+ * Changes apply as the script runs.
+ */
 @ZenRegister
 @ZenClass("mods.retrofuture.Loom")
 public final class CtLoom {
@@ -20,6 +25,7 @@ public final class CtLoom {
     private CtLoom() {
     }
 
+    /** Offers a pattern: in the free list, or, with {@code item}, for that item in the pattern slot. */
     @ZenMethod
     public static void add(String pattern, @Optional IIngredient item) {
         if (pattern == null || pattern.isEmpty()) {
@@ -31,6 +37,7 @@ public final class CtLoom {
                 () -> RecipeTweaks.LOOM_PATTERNS.add(entry));
     }
 
+    /** Takes a pattern off the loom, free or not. */
     @ZenMethod
     public static void remove(String pattern) {
         if (pattern == null || pattern.isEmpty()) {
@@ -42,6 +49,7 @@ public final class CtLoom {
         Ct.now(SYSTEM, "remove " + pattern, () -> RecipeTweaks.LOOM_PATTERNS.remove(filter));
     }
 
+    /** Takes every pattern off; patterns added after this stay. */
     @ZenMethod
     public static void removeAll() {
         Ct.now(SYSTEM, "remove all", RecipeTweaks.LOOM_PATTERNS::removeAll);

@@ -2,7 +2,7 @@
 	{
 		"modid": "retrofuturecore",
 		"name": "RetroFutureCore",
-		"version": "1.8.0",
+		"version": "1.9.1",
 		"mcversion": "1.12.2",
 		"description": "Coremod launch infrastructure and neutral APIs for RetroFuture modules.",
 		"authorList": ["Canoe Studio"]
@@ -10,7 +10,7 @@
 	{
 		"modid": "retrofutureupdateaquatic",
 		"name": "RetroFuture+ Update Aquatic",
-		"version": "1.5.0",
+		"version": "1.6.1",
 		"mcversion": "1.12.2",
 		"description": "Update Aquatic theme module for RetroFuture.",
 		"authorList": ["Canoe Studio"]
@@ -18,7 +18,7 @@
 	{
 		"modid": "retrofuturevillageandpillage",
 		"name": "RetroFuture+ Village & Pillage",
-		"version": "2.9.0",
+		"version": "2.11.0",
 		"mcversion": "1.12.2",
 		"description": "Village and Pillage theme module for RetroFuture.",
 		"authorList": ["Canoe Studio"]
@@ -26,7 +26,7 @@
 	{
 		"modid": "retrofuturenetherupdate",
 		"name": "RetroFuture+ Nether Update",
-		"version": "1.4.0",
+		"version": "1.5.1",
 		"mcversion": "1.12.2",
 		"description": "Nether Update theme module for RetroFuture.",
 		"authorList": ["Canoe Studio"]
@@ -34,7 +34,7 @@
 	{
 		"modid": "retrofuturebuzzybees",
 		"name": "RetroFuture+ Buzzy Bees",
-		"version": "1.4.0",
+		"version": "1.4.3",
 		"mcversion": "1.12.2",
 		"description": "Buzzy Bees theme module for RetroFuture.",
 		"authorList": ["Canoe Studio"]
@@ -42,7 +42,7 @@
 	{
 		"modid": "retrofuturelushcave",
 		"name": "RetroFuture+ Lush Caves",
-		"version": "1.4.0",
+		"version": "1.5.1",
 		"mcversion": "1.12.2",
 		"description": "Caves and Cliffs theme module for RetroFuture.",
 		"authorList": ["Canoe Studio"]
@@ -50,7 +50,7 @@
 	{
 		"modid": "retrofuturethewildupdate",
 		"name": "RetroFuture+ The Wild Update",
-		"version": "1.4.0",
+		"version": "1.4.3",
 		"mcversion": "1.12.2",
 		"description": "The Wild Update theme module for RetroFuture.",
 		"authorList": ["Canoe Studio"]
@@ -58,7 +58,7 @@
 	{
 		"modid": "retrofuturetrailsandtales",
 		"name": "RetroFuture+ Trails & Tales",
-		"version": "1.2.0",
+		"version": "1.3.0",
 		"mcversion": "1.12.2",
 		"description": "Trails & Tales theme module for RetroFuture.",
 		"authorList": ["Canoe Studio"]
@@ -66,7 +66,7 @@
 	{
 		"modid": "retrofuturetrickytrials",
 		"name": "RetroFuture+ Tricky Trials",
-		"version": "1.3.0",
+		"version": "1.4.1",
 		"mcversion": "1.12.2",
 		"description": "Tricky Trials theme module for RetroFuture.",
 		"authorList": ["Canoe Studio"]
@@ -74,7 +74,7 @@
 	{
 		"modid": "retrofuturegamedrops",
 		"name": "RetroFuture+ Game Drops",
-		"version": "1.3.0",
+		"version": "1.4.0",
 		"mcversion": "1.12.2",
 		"description": "Game Drops theme module for RetroFuture.",
 		"authorList": ["Canoe Studio"]

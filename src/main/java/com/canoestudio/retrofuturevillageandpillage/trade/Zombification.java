@@ -21,6 +21,33 @@ import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 
+/**
+ * Carries a villager's working life through zombification and back out the other side.
+ *
+ * <h2>What 1.12.2 loses and 1.14 keeps</h2>
+ * 1.12.2 hands over almost nothing. {@code EntityZombie.onKillEntity} copies the profession, whether
+ * it was a child and whether it had AI, and that is the lot; {@code finishConversion} then builds a
+ * brand new villager from those scraps. The career is re-rolled, the trades are gone, and everything
+ * this mod tracks - level, experience, demand, gossip - goes with them.
+ *
+ * <p>1.14 moves the whole villager across. {@code ZombieVillagerEntity} holds the offers, the
+ * experience, the villager data and the gossip while it is a zombie, and hands them all back when it
+ * is cured. That is what makes curing worth doing: the librarian you cure is the same librarian,
+ * with the same book, now selling it cheaper.
+ *
+ * <p>So the same is done here. Neither half of the conversion has an event, but each leaves a
+ * window: the villager dies immediately before the zombie spawns in its place, and the zombie is
+ * still standing there when the cured villager appears. The record rides on the zombie's own saved
+ * data in between, so it survives the world being saved and reloaded mid-conversion - which, at five
+ * minutes a cure, is not a rare case.
+ *
+ * <h2>Rows of villagers</h2>
+ * Players cure for the discount, so they keep villagers in cells a block apart and cure the whole
+ * row at once. Each half of the conversion therefore picks the closest candidate, not the first one
+ * in reach: the zombie stands up exactly where the villager died, and the cured villager appears
+ * exactly where the zombie stood. Taking the first one in reach let a cured villager pick up its
+ * neighbour's record, and the neighbour then came out of its own cure with a fresh set of trades.
+ */
 public final class Zombification {
 
     private static final String ROOT = "retrofuturevillageandpillage";
@@ -31,12 +58,20 @@ public final class Zombification {
 
     private static final int TAG_COMPOUND = 10;
 
+    /** How far the zombie may spawn from where the villager died, in blocks. */
     private static final double HANDOVER_RANGE = 2.0D;
 
+    /**
+     * How far a cured villager may stand from a zombie that is still alive, in blocks. Vanilla
+     * removes the zombie first and spawns the villager on its exact spot, so this is only for a mod
+     * that cures in the other order.
+     */
     private static final double SAME_SPOT = 0.1D;
 
+    /** How long a snapshot waits to be claimed. The spawn follows the death in the same tick. */
     private static final long HANDOVER_TICKS = 5L;
 
+    /** Villagers that have just died, waiting to see whether a zombie stands up in their place. */
     private static final List<Snapshot> PENDING = new ArrayList<Snapshot>();
 
     private static final class Snapshot {
@@ -57,6 +92,7 @@ public final class Zombification {
             this.data = data;
         }
 
+        /** @return the squared distance to the zombie, or -1 if it is out of reach */
         double distanceTo(EntityZombieVillager zombie) {
             if (zombie.world.provider.getDimension() != this.dimension) {
                 return -1.0D;
@@ -71,6 +107,14 @@ public final class Zombification {
         }
     }
 
+    /**
+     * Takes a copy of everything worth keeping the moment a villager dies.
+     *
+     * <p>Taken on every villager death rather than only on the ones that turn, because at this point
+     * there is no way to know: the zombie decides whether to convert after the kill, and by the time
+     * it has, the villager is gone from the world entirely. A copy that nobody claims is dropped a
+     * few ticks later.
+     */
     @SubscribeEvent
     public void onVillagerDeath(LivingDeathEvent event) {
         if (!(event.getEntityLiving() instanceof EntityVillager) || event.getEntityLiving().world.isRemote) {
@@ -84,6 +128,13 @@ public final class Zombification {
         PENDING.add(new Snapshot(villager, snapshot(villager)));
     }
 
+    /**
+     * A zombie villager has appeared: if a villager just died where it is standing, it is that one.
+     *
+     * <p>Highest priority, so it is marked as a converted villager before Infernal Mobs, Scaling
+     * Health and Champions decide what to make of it - see {@link ConvertedVillagers}. That happens
+     * again each time it is loaded, for the mods that roll again then.
+     */
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public void onZombieJoin(EntityJoinWorldEvent event) {
         if (event.getWorld().isRemote || !(event.getEntity() instanceof EntityZombieVillager)) {
@@ -124,6 +175,13 @@ public final class Zombification {
         }
     }
 
+    /**
+     * A villager appearing on top of a converting zombie villager is that zombie being cured.
+     *
+     * <p>There is no event for it; see {@link ReputationEvents#onEntityJoin}, which credits the cure
+     * afterwards. Highest priority so the villager is itself again before any other mod looks at
+     * it, and EagleMixins sees a librarian it has already rolled.
+     */
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public void onVillagerJoin(EntityJoinWorldEvent event) {
         if (event.getWorld().isRemote || !(event.getEntity() instanceof EntityVillager)) {
@@ -140,10 +198,17 @@ public final class Zombification {
         ConvertedVillagers.keepOrdinary(villager);
     }
 
+    /** @return true if this is a zombie villager holding the record of the villager it was */
     public static boolean isCarrying(Entity entity) {
         return entity instanceof EntityZombieVillager && entity.getEntityData().hasKey(CARRIED, TAG_COMPOUND);
     }
 
+    /**
+     * Gives a cured villager back the life it had before it was bitten.
+     *
+     * <p>Done before {@link ReputationEvents} adds the gossip for the cure, so the discount lands on
+     * the trades it was earned against rather than on a fresh set.
+     */
     static void restore(EntityVillager villager, EntityZombieVillager zombie) {
         NBTTagCompound carried = zombie.getEntityData().getCompoundTag(CARRIED);
         if (carried.getSize() == 0) {
@@ -187,6 +252,7 @@ public final class Zombification {
         return data;
     }
 
+    /** Drops snapshots nobody came for. */
     private static void expire(long now) {
         for (Iterator<Snapshot> it = PENDING.iterator(); it.hasNext(); ) {
             if (now - it.next().at > HANDOVER_TICKS) {
@@ -195,6 +261,14 @@ public final class Zombification {
         }
     }
 
+    /**
+     * @return the converting zombie villager this one was just cured out of, if any
+     *
+     * <p>Vanilla removes the zombie and then spawns the villager on its exact spot, so the zombie is
+     * the one already marked dead, still in its chunk's entity list until the end of the tick. In a
+     * row of villagers being cured together the neighbours are converting too, a block away; they
+     * are still alive, and a live one only counts if it stands on the very same spot.
+     */
     @Nullable
     static EntityZombieVillager convertingUnder(EntityVillager villager) {
         AxisAlignedBB box = villager.getEntityBoundingBox().grow(1.0D);

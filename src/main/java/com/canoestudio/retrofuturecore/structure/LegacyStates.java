@@ -8,8 +8,13 @@ import java.util.TreeMap;
 
 import javax.annotation.Nullable;
 
+/**
+ * The Flattening table read forwards: a 1.12.2 block state's name today, with its properties as 1.13 wrote them
+ * (client.modernpacks.ModernBlockModels reads a modern pack's block states by it). Since 1.8.0.
+ */
 public final class LegacyStates {
 
+    /** A block state by today's name: {@code minecraft:white_wool}, its properties. */
     public static final class Modern {
         public final String name;
         public final Map<String, String> props;
@@ -25,6 +30,11 @@ public final class LegacyStates {
     private LegacyStates() {
     }
 
+    /**
+     * @param legacyName a 1.12.2 block, as {@code minecraft:wool}
+     * @param props all its properties, as {@code IBlockState.getProperties} names them
+     * @return the state it became, or null when the table has no such state
+     */
     @Nullable
     public static Modern modern(String legacyName, Map<String, String> props) {
         if ("minecraft:double_plant".equals(legacyName) && "upper".equals(props.get("half"))) {
@@ -40,6 +50,7 @@ public final class LegacyStates {
         return index().get(key(legacyName, props));
     }
 
+    /** 1.12.2's {@code double_plant} variants and the blocks they became. */
     private static final Map<String, String> DOUBLE_PLANT_TOPS = new java.util.HashMap<String, String>();
 
     static {
@@ -51,11 +62,22 @@ public final class LegacyStates {
         DOUBLE_PLANT_TOPS.put("paeonia", "minecraft:peony");
     }
 
+    /**
+     * @param legacyName a 1.12.2 item, as {@code minecraft:dye}
+     * @return today's name of that item and metadata ({@code minecraft:bone_meal}), or null when its name and metadata
+     *         did not change
+     */
     @Nullable
     public static String modernItem(String legacyName, int meta) {
         return ModernItems.modernName(legacyName, meta);
     }
 
+    /**
+     * @param modernName today's block, as {@code minecraft:oak_planks}
+     * @param modernProps the properties asked for (others any)
+     * @return the 1.12.2 blocks it was, each with the properties every matching 1.12.2 state of it shares
+     *         ({@code minecraft:planks} {@code variant=oak}); empty when 1.12.2 had no such block
+     */
     public static Map<String, Map<String, String>> legacyBlocks(String modernName, Map<String, String> modernProps) {
         Map<String, Map<String, String>> out = new java.util.LinkedHashMap<String, Map<String, String>>();
         for (Flattening.Entry e : Flattening.entries(modernName)) {
@@ -79,11 +101,13 @@ public final class LegacyStates {
         return out;
     }
 
+    /** @return {id, meta} of the 1.12.2 item today's {@code modernName} was, or null when its name and metadata did not change */
     @Nullable
     public static Object[] legacyItem(String modernName) {
         return ModernItems.legacy(modernName);
     }
 
+    /** @return the properties of today's block's default state (1.16.5's), or an empty map */
     public static Map<String, String> defaults(String modernName) {
         return Flattening.defaults(modernName);
     }

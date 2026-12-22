@@ -18,11 +18,29 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicInteger;
 
+/**
+ * 1.14's four crossbow advancements. They are this mod's own, so 1.14's {@code shot_crossbow} and
+ * {@code killed_by_crossbow} triggers are kept here instead: each advancement has one impossible
+ * criterion, granted from code.
+ *
+ * <ul>
+ *   <li><b>Ol' Betsy</b> - fire a crossbow.</li>
+ *   <li><b>Who's the Pillager Now?</b> - kill a pillager with one.</li>
+ *   <li><b>Two Birds, One Arrow</b> - kill two phantoms with one shot. 1.12.2 has no phantom, so
+ *       this needs a mod that adds one (anything registered as {@code phantom}).</li>
+ *   <li><b>Arbalistic</b> - kill five different kinds of mob with one shot.</li>
+ * </ul>
+ *
+ * <p>"One shot" is everything one pull of the trigger let go - all three arrows of a Multishot,
+ * however many each pierces, and a rocket's blast. Each projectile carries the number of the shot it
+ * belongs to.
+ */
 public final class CrossbowAdvancements {
 
     private static final String SHOT = RetroFutureVillageAndPillage.MOD_ID + ":CrossbowShot";
     private static final AtomicInteger SHOTS = new AtomicInteger();
 
+    /** Each player's latest shot, and what it has killed. */
     private static final Map<UUID, Kills> KILLS = new HashMap<UUID, Kills>();
 
     private static final class Kills {

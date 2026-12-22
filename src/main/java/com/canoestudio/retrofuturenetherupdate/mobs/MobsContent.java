@@ -8,6 +8,19 @@ import com.canoestudio.retrofuturenetherupdate.common.Sounds;
 import net.minecraft.util.SoundEvent;
 import net.minecraftforge.common.MinecraftForge;
 
+/**
+ * Stream Z: zombie pigmen become 1.16's zombified piglins and stay the same entity.
+ *
+ * <p>Vanilla's {@code minecraft:zombie_pigman} keeps its id, class, loot table (already 1.16's) and spawn egg, so
+ * every world, spawner and other mod that names it keeps working. What changes:
+ * <ul>
+ *   <li>the name, through 1.12.2's own key {@code entity.PigZombie.name} in this mod's {@code en_us.lang};</li>
+ *   <li>the model and texture (client, {@code mobs.client});</li>
+ *   <li>the sounds (patch P1 answers the sound getters with the events below);</li>
+ *   <li>1.16's anger rules ({@link Anger}, {@link ZombifiedPiglins}, {@link HurtByTargetGoal}), set up when a
+ *       pigman joins a world, with patch P1 switching 1.12.2's own anger code off.</li>
+ * </ul>
+ */
 public final class MobsContent {
 
     static final SoundEvent AMBIENT = Sounds.event("entity.zombified_piglin.ambient");

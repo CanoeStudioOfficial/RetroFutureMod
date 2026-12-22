@@ -25,13 +25,24 @@ import net.minecraft.world.World;
 
 import java.util.Random;
 
+/**
+ * A candle, plain or dyed: one to four in a block, each lit one giving light 3. Lit with flint and steel, a
+ * fire charge or a burning arrow ({@link CandleEvents}), put out with an empty hand. Needs something under
+ * it that holds up its middle; drops as many candles as it holds; pistons break it.
+ *
+ * <p>Waterloggable (1.18.2), through Backport Core's {@link Waterloggable}: placed into a water source it keeps
+ * the water and is unlit (candles are always placed unlit); water coming in puts a lit one out; a waterlogged one
+ * cannot be lit ({@link BlockAbstractCandle#canLight(IBlockAccess, BlockPos, IBlockState)}). Candle cakes hold none.
+ */
 public class BlockCandle extends BlockAbstractCandle implements Waterloggable {
 
     public static final PropertyInteger CANDLES = PropertyInteger.create("candles", 1, 4);
 
+    /** 1.18's shapes for one to four candles. */
     private static final AxisAlignedBB[] BOXES = {
             box(7, 0, 7, 9, 6, 9), box(5, 0, 6, 11, 6, 9), box(5, 0, 6, 10, 6, 11), box(5, 0, 5, 11, 6, 10)};
 
+    /** 1.18's flame positions for one to four candles. */
     private static final Vec3d[][] WICKS = {
             {new Vec3d(0.5, 0.5, 0.5)},
             {new Vec3d(0.375, 0.44, 0.5), new Vec3d(0.625, 0.5, 0.44)},
@@ -46,6 +57,7 @@ public class BlockCandle extends BlockAbstractCandle implements Waterloggable {
         setDefaultState(this.blockState.getBaseState().withProperty(CANDLES, 1).withProperty(LIT, false));
     }
 
+    /** 1.18 candles give no enchanting power; with Quark, ours stand in for its candles and give what its do. */
     @Override
     public float getEnchantPowerBonus(World world, BlockPos pos) {
         return QuarkCandles.enchantPower();
@@ -93,6 +105,7 @@ public class BlockCandle extends BlockAbstractCandle implements Waterloggable {
     // ---------------------------------------------------------------------------------------------
     // Support
 
+    /** @return whether the block below holds up the middle of its top face, as current Java asks */
     static boolean supported(IBlockAccess world, BlockPos pos) {
         BlockPos below = pos.down();
         IBlockState state = world.getBlockState(below);
@@ -157,6 +170,7 @@ public class BlockCandle extends BlockAbstractCandle implements Waterloggable {
         return 0;
     }
 
+    /** 1.18.2's {@code placeLiquid}: water coming into a lit candle puts it out. */
     @Override
     public void onWaterChanged(World world, BlockPos pos, IBlockState state, boolean hasWater) {
         if (hasWater && !world.isRemote && state.getValue(LIT)) {

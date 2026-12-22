@@ -10,6 +10,10 @@ import net.minecraft.util.SoundEvent;
 import net.minecraft.world.World;
 import net.minecraftforge.fml.common.ObfuscationReflectionHelper;
 
+/**
+ * A dropped netherite spear: 1.21.11's {@code fireResistant()}. It never burns, ignores fire damage and floats up
+ * through lava as 1.16's fire-resistant items do (the same rule as Nether Update Backport's netherite drops).
+ */
 public final class EntityFireproofItem extends EntityItem {
 
     public EntityFireproofItem(World world) {

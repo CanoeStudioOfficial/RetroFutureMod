@@ -2,9 +2,6 @@
  "variants": {
   "normal": {
    "model": "retrofuturecore:modern/cartography_table"
-  },
-  "inventory": {
-   "model": "retrofuturecore:modern/cartography_table"
   }
  }
 }

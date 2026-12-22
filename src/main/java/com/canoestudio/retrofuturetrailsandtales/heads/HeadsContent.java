@@ -33,9 +33,22 @@ import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Stream Hd: the piglin head and mob heads on note blocks.
+ *
+ * <ul>
+ *   <li>{@link BlockPiglinHead} / {@link ItemPiglinHead}: standing and wall piglin head, worn on the head;
+ *       its ears flap while it is powered, or worn by a walking mob (client).</li>
+ *   <li>A piglin - Nether Update's, found by its registry name - killed by a charged creeper's explosion
+ *       drops one ({@link #onDrops}), once per creeper, as every 1.12.2 head drop is.</li>
+ *   <li>{@link NoteBlockHeads}: a head on a note block plays its mob's sound.</li>
+ *   <li>A dispenser puts the piglin head on the mob or armor stand in front of it, or fails (1.20).</li>
+ * </ul>
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureTrailsAndTales.MOD_ID)
 public final class HeadsContent {
 
+    /** Nether Update's piglin; only an adult one drops the head. */
     public static final ResourceLocation PIGLIN = new ResourceLocation(Owners.NETHER_UPDATE, "piglin");
 
     private static final List<SoundEvent> SOUNDS = new ArrayList<SoundEvent>();
@@ -46,7 +59,9 @@ public final class HeadsContent {
     public static final SoundEvent IMITATE_ENDER_DRAGON = event("block.note_block.imitate.ender_dragon");
     public static final SoundEvent IMITATE_PIGLIN = event("block.note_block.imitate.piglin");
 
+    /** Null when the stream is off. */
     public static BlockPiglinHead head;
+    /** Null when the stream is off. */
     public static ItemPiglinHead headItem;
 
     private HeadsContent() {
@@ -115,6 +130,13 @@ public final class HeadsContent {
         }
     }
 
+    /**
+     * 1.20's {@code Piglin.dropCustomDeathLoot}: a piglin (an adult: 1.20 drops no loot for babies) killed by
+     * a charged creeper that has dropped no head yet drops a piglin head, and the creeper counts it.
+     *
+     * @param key the dead entity's registry name, null for an unregistered one
+     * @return the head to drop, or null
+     */
     @Nullable
     public static EntityItem headDrop(EntityLivingBase dead, @Nullable ResourceLocation key, DamageSource source) {
         if (headItem == null || key == null || !PIGLIN.equals(key) || dead.isChild()) {
@@ -137,6 +159,10 @@ public final class HeadsContent {
 
     // --- the dispenser ---------------------------------------------------------------------------
 
+    /**
+     * 1.20's head behavior: put it on the first mob or armor stand in front that can wear it, or fail
+     * (the failure click, the head stays in the dispenser).
+     */
     static final IBehaviorDispenseItem EQUIP = new BehaviorDefaultDispenseItem() {
         private boolean success;
 

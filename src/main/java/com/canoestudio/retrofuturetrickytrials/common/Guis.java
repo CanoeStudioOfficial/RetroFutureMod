@@ -12,8 +12,15 @@ import javax.annotation.Nullable;
 import java.util.HashMap;
 import java.util.Map;
 
+/**
+ * The mod's one GUI handler. A stream registers its container factory here (server and client) and, from
+ * its client class, its screen factory; the gui id is the stream's row number in {@code docs/PLAN.md}.
+ *
+ * <p>Factories return {@code Object} so no client type appears in a signature a server loads.
+ */
 public final class Guis implements IGuiHandler {
 
+    /** Makes a container or a screen for a block position. */
     public interface Factory {
         @Nullable
         Object create(EntityPlayer player, World world, BlockPos pos);
@@ -25,6 +32,7 @@ public final class Guis implements IGuiHandler {
     private Guis() {
     }
 
+    /** Called once from the mod's init. */
     public static void init() {
         NetworkRegistry.INSTANCE.registerGuiHandler(RetroFutureTrickyTrials.instance, new Guis());
     }
@@ -33,6 +41,7 @@ public final class Guis implements IGuiHandler {
         SERVER.put(id, factory);
     }
 
+    /** From a client class only. */
     public static void screen(int id, Factory factory) {
         CLIENT.put(id, factory);
     }

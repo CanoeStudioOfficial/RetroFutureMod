@@ -11,8 +11,15 @@ import net.minecraft.client.resources.I18n;
 import net.minecraftforge.client.event.GuiScreenEvent;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 
+/**
+ * 1.15's Hardcore death screen: "Spectate World" and "Title Screen" (1.12.2: "Spectate World" and "Delete World", or
+ * "Leave Server" on a server). 1.15's Title Screen leaves the world and opens the title screen at once, with no
+ * question; 1.12.2's second button opened the title screen without leaving the world, and never deleted anything.
+ * The world is deleted by hand from the world list, as in 1.15.
+ */
 public final class HardcoreDeathScreen {
 
+    /** The second button of 1.12.2's death screen. */
     static final int SECOND_BUTTON = 1;
 
     static boolean on(GuiGameOver screen) {

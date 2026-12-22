@@ -4,6 +4,11 @@ import net.minecraft.entity.SharedMonsterAttributes;
 import net.minecraft.entity.ai.EntityMoveHelper;
 import net.minecraft.util.math.MathHelper;
 
+/**
+ * 1.14.4's dolphin movement controller: turns 10 degrees a tick toward the target, pitches up to 5 a
+ * tick (within 85 either way) and swims along its pitch; a little lift in water, which travel's sink
+ * balances while the dolphin has no target.
+ */
 final class DolphinMoveHelper extends EntityMoveHelper {
 
     private final EntityDolphin dolphin;

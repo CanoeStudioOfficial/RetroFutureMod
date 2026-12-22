@@ -20,6 +20,26 @@ import java.util.UUID;
 
 import javax.annotation.Nullable;
 
+/**
+ * What a villager thinks of each player, and what that is worth at the till.
+ *
+ * <h2>1.14's reputation, in the villager's own data</h2>
+ * 1.14 keeps this in a {@code GossipManager} per villager: a map of player to a map of
+ * {@link GossipType} to how much of it has accrued. Reputation for a player is the weighted sum,
+ * and a villager offers a discount proportional to it. Everything the player does around villagers
+ * feeds it - trading, hurting one, killing one, curing one of zombiehood - and it wears off daily
+ * and spreads between villagers who talk to each other.
+ *
+ * <p>Stored here in the same compound the rest of this mod's villager data lives in, keyed by player
+ * UUID and gossip name, which is close enough to 1.14's own save shape to read at a glance:
+ * <pre>
+ *   Gossip: { "&lt;player-uuid&gt;": { trading: 8, major_positive: 20 } }
+ * </pre>
+ *
+ * <p>Only the villager holds it, and it dies with the villager - which is 1.14's behaviour and the
+ * reason curing one zombie villager does not make a whole village cheap on its own. It spreads
+ * because villagers repeat it to each other, and only the part worth repeating.
+ */
 public final class Gossip {
 
     private static final String ROOT = "retrofuturevillageandpillage";
@@ -31,10 +51,13 @@ public final class Gossip {
 
     private static final String LAST_GOSSIP = "LastGossip";
 
+    /** 1.14's minute between any one villager's conversations. */
     private static final long GOSSIP_COOLDOWN = 1200L;
 
+    /** How many opinions 1.14 draws from a partner per meeting. */
     private static final int DRAWS_PER_MEETING = 10;
 
+    /** 1.14 decays gossip once a day, measured in game time rather than by the clock. */
     private static final long DECAY_INTERVAL = 24000L;
 
     private Gossip() {
@@ -63,6 +86,12 @@ public final class Gossip {
         return gossip.getCompoundTag(key);
     }
 
+    /**
+     * Adds to one kind of opinion, up to that kind's ceiling.
+     *
+     * <p>1.14's {@code add}: the value is capped at the type's maximum rather than the addition
+     * being refused, so a player who keeps trading stays at the cap rather than drifting past it.
+     */
     public static void add(EntityVillager villager, UUID player, GossipType type, int amount) {
         if (!ModConfig.pricing.gossipEnabled || amount <= 0) {
             return;
@@ -74,6 +103,12 @@ public final class Gossip {
         mine.setInteger(type.id, updated);
     }
 
+    /**
+     * @return true if any player ever cured this villager
+     *
+     * <p>Curing is the only thing that gives major positive gossip, and that kind never decays, so
+     * a cured villager carries it for good.
+     */
     public static boolean wasCured(EntityVillager villager) {
         NBTTagCompound gossip = root(villager).getCompoundTag(GOSSIP);
         for (String player : gossip.getKeySet()) {
@@ -84,6 +119,11 @@ public final class Gossip {
         return false;
     }
 
+    /**
+     * @return how well this villager thinks of the player, as 1.14's weighted total
+     *
+     * <p>Signed: positive earns a discount, negative costs extra.
+     */
     public static int reputation(EntityVillager villager, EntityPlayer player) {
         if (!ModConfig.pricing.gossipEnabled) {
             return 0;
@@ -99,6 +139,29 @@ public final class Gossip {
         return total;
     }
 
+    /**
+     * @return what a reputation is worth on one trade - negative for a discount, positive for the
+     * surcharge a villager puts on someone it has reason to dislike
+     *
+     * <h2>Both directions, and why</h2>
+     * 1.14's {@code updateSpecialPrices} is a single line per offer - {@code -floor(reputation *
+     * offer.getPriceMultiplier())} - and it is signed on purpose. The {@code Math.max(0, ...)} that
+     * stops prices falling below base applies to the demand term alone and never to this one.
+     *
+     * <h2>Per trade, not per villager</h2>
+     * The multiplier is the offer's own, the same one demand uses, so standing counts four times as
+     * much on a premium trade as on an ordinary one. Watching you murder a neighbour is -125: seven
+     * more wheat at 0.05, twenty-five more emeralds for an enchanted book at 0.2. Curing a villager
+     * is +125 and worth the same the other way.
+     *
+     * <p>Float arithmetic, as 1.14 has it, and not for show: in doubles {@code -125 * 0.2} can land
+     * a hair under -25 and floor to -26.
+     *
+     * <p>1.14 also discounts for Hero of the Village here. That effect is part of raids, which
+     * 1.12.2 has none of, so there is nothing to read and the branch simply does not exist.
+     *
+     * @param multiplier the trade's price multiplier - see {@link PriceEngine#multiplierFor}
+     */
     public static int specialPriceFor(int reputation, double multiplier) {
         if (reputation == 0) {
             return 0;
@@ -107,6 +170,13 @@ public final class Gossip {
         return -MathHelper.floor((float) reputation * (float) multiplier);
     }
 
+    /**
+     * Wears opinions down once a day, dropping any that reach nothing.
+     *
+     * <p>Called from the villager's own tick. 1.14 does the same on a 24000 tick timer held on the
+     * villager, which means an unloaded villager does not decay while nobody is watching - time
+     * passing is not what fades a memory here, the villager living through it is.
+     */
     public static void decayIfDue(EntityVillager villager) {
         if (!ModConfig.pricing.gossipEnabled) {
             return;
@@ -153,6 +223,28 @@ public final class Gossip {
         }
     }
 
+    /**
+     * Two villagers meeting and swapping news, 1.14's {@code ShareItemsTask} gossip.
+     *
+     * <h2>When</h2>
+     * 1.14 villagers gossip when one walks up to another - within {@code sqrt 5}, a little over two
+     * blocks - and only if neither has gossiped in the last minute. Both are then marked, so a pair
+     * that just talked does not talk again straight away, and neither does either of them with
+     * anyone else. Here it is checked on every poll against whoever is standing that close, which is
+     * the same rule without 1.14's walking-up step.
+     *
+     * <h2>What is said</h2>
+     * The villager running the check hears from its partner, as in 1.14 - one direction per meeting.
+     * It is not told everything: 1.14 draws ten times from the partner's opinions, weighted by how
+     * much each is worth, and passes on only what was drawn. A strong grudge is almost certain to
+     * come up; a passing remark about one trade may not. See {@link #hear} for how much of each
+     * survives the retelling.
+     *
+     * <h2>The golem</h2>
+     * 1.14 asks for a golem from the same place, needing five eligible villagers rather than the
+     * three a frightened one needs, and it asks whether or not there was anything to say. Villagers
+     * standing about talking is how a peaceful village gets its golem.
+     */
     public static void meet(EntityVillager villager, Random random) {
         if (!ModConfig.pricing.gossipEnabled || !ModConfig.pricing.gossipSpreads) {
             return;
@@ -179,6 +271,13 @@ public final class Gossip {
                 villager, com.canoestudio.retrofuturevillageandpillage.home.GolemSpawner.GOSSIP_REQUIREMENT);
     }
 
+    /**
+     * 1.14's {@code transferFrom}: ten weighted draws, with replacement, from the teller's opinions.
+     *
+     * <p>Each opinion's weight is what it is worth on a price, {@code |value * weight|}, so a killing
+     * at 25 major-negative (worth 125) is drawn far more often than two points of trading. An
+     * opinion drawn more than once is still only passed on once.
+     */
     private static void hearFrom(EntityVillager listener, EntityVillager teller, Random random) {
         List<UUID> players = new ArrayList<UUID>();
         List<GossipType> types = new ArrayList<GossipType>();
@@ -259,6 +358,11 @@ public final class Gossip {
         return willing.isEmpty() ? null : willing.get(random.nextInt(willing.size()));
     }
 
+    /**
+     * Drops everything this villager holds against one player, leaving any goodwill alone.
+     *
+     * @return true if there was a grudge to drop
+     */
     public static boolean forgive(EntityVillager villager, UUID player) {
         NBTTagCompound tag = root(villager);
         if (!tag.hasKey(GOSSIP, TAG_COMPOUND)) {
@@ -288,6 +392,7 @@ public final class Gossip {
         return held;
     }
 
+    /** Takes on a retold opinion if it is stronger than the one already held. */
     private static void hear(EntityVillager villager, UUID player, GossipType type, int amount) {
         NBTTagCompound mine = about(villager, player);
 
@@ -305,6 +410,7 @@ public final class Gossip {
         }
     }
 
+    /** @return true if this villager holds any opinion at all, so the cheap case stays cheap. */
     public static boolean isEmpty(EntityVillager villager) {
         NBTTagCompound tag = root(villager);
         if (!tag.hasKey(GOSSIP, TAG_COMPOUND)) {

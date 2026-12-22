@@ -14,6 +14,13 @@ import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
+/**
+ * The client half of the bamboo stream: item models and the panda's renderer.
+ *
+ * <p>Kept in a class of its own under {@code client/} for the reason given on
+ * {@link com.canoestudio.retrofuturevillageandpillage.client.ClientSetup}: a server must never be asked to load
+ * any of these types. FML subscribes this class on the client only.
+ */
 @SideOnly(Side.CLIENT)
 @Mod.EventBusSubscriber(modid = RetroFutureVillageAndPillage.MOD_ID, value = Side.CLIENT)
 public final class BambooClient {
@@ -21,6 +28,7 @@ public final class BambooClient {
     private BambooClient() {
     }
 
+    /** Called from {@code ClientSetup.init}, during pre-initialization. */
     public static void init() {
         if (BambooContent.enabled()) {
             RenderingRegistry.registerEntityRenderingHandler(EntityPanda.class, RenderPanda::new);

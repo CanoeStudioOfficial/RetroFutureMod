@@ -35,6 +35,31 @@ import java.util.List;
 import java.util.Map;
 import java.util.Random;
 
+/**
+ * Writes what a world's overworld generation decides, in the format of Core's vanilla oracles
+ * ({@code tools/vanilla-oracle/Oracle1132}, {@code Oracle1144}), so {@code compare_overworld.py} can hold every
+ * backport's seed parity against vanilla's own code.
+ *
+ * <p>Run with {@code -Dretrofuturecore.seeddump=<folder>}: once the server has started, the overworld's seed is
+ * written to {@code <folder>/seed_<seed>.txt}; add {@code -Dretrofuturecore.seeddump.stop=true} to stop the
+ * server afterwards, and {@code -Dretrofuturecore.seeddump.center=<x>,<z>} (blocks, multiples of 64) to move the
+ * biome maps' window off 0, 0. A dev tool: nothing runs without the property.
+ *
+ * <p>What it writes, all asked of the generators the world really uses (so every mod's changes count):
+ * <ul>
+ *   <li>{@code biomeid} lines: each registered biome's numeric id and registry name;</li>
+ *   <li>{@code biome4}: the 1:4 biome map (the layer structures and strongholds read) over blocks
+ *       -1024..1023; {@code block4}: the block-scale biome at every 4th block of the same area;</li>
+ *   <li>{@code start <kind> <chunkX> <chunkZ>}: every structure start over blocks -4096..4095, asked of the
+ *       chunk generator's own structure generators, Core's {@link ScatteredStructure}s and Village &amp;
+ *       Pillage's outposts; temples are named by the piece their start builds;</li>
+ *   <li>{@code stronghold}: all strongholds, in placement order;</li>
+ *   <li>{@code spawnbiome}: the biome search at the start of spawn placement; {@code spawn}: the world's
+ *       actual spawn;</li>
+ *   <li>{@code slime}: the slime chunks of the biome map's area, by vanilla 1.12.2's own
+ *       {@code Chunk.getRandomWithSeed}.</li>
+ * </ul>
+ */
 public final class OverworldDump {
 
     public static final String PROPERTY = "retrofuturecore.seeddump";
@@ -44,6 +69,7 @@ public final class OverworldDump {
     private OverworldDump() {
     }
 
+    /** Server started: dump if asked. */
     public static void serverStarted(MinecraftServer server) {
         String dir = System.getProperty(PROPERTY);
         if (dir == null || dir.isEmpty()) {
@@ -174,6 +200,11 @@ public final class OverworldDump {
         }
     }
 
+    /**
+     * MapGenStronghold.generatePositions' loop (1.12.2's ring math, the search 1.13+ picks with), written out, with
+     * each search's centre and number of matching cells, in Oracle1165OW's "strongholdtrace" format: where two worlds'
+     * stronghold lists part, the first line whose count differs names the search.
+     */
     static void strongholdTrace(World world, List<Biome> allowed, PrintWriter w) {
         Random random = new Random();
         random.setSeed(world.getSeed());
@@ -214,12 +245,14 @@ public final class OverworldDump {
         }
     }
 
+    /** @return the biome window's center, from {@code retrofuturecore.seeddump.center}, else 0, 0 */
     static int[] center() {
         String c = System.getProperty(PROPERTY + ".center", "0,0");
         String[] p = c.split(",");
         return new int[]{Integer.parseInt(p[0].trim()), Integer.parseInt(p[1].trim())};
     }
 
+    /** The structure generators the overworld really uses, by the name the oracles give their starts. */
     static Map<String, MapGenStructure> generators(WorldServer world) throws Exception {
         Map<String, MapGenStructure> out = new LinkedHashMap<String, MapGenStructure>();
         IChunkGenerator generator = world.getChunkProvider().chunkGenerator;
@@ -254,6 +287,7 @@ public final class OverworldDump {
         return out;
     }
 
+    /** A generator that has not generated anything yet has no world; give it this one. */
     private static void prepare(MapGenStructure gen, World world) throws Exception {
         Field f = ReflectionHelper.findField(net.minecraft.world.gen.MapGenBase.class, "world", "field_75039_c");
         if (f.get(gen) == null) {
@@ -261,6 +295,7 @@ public final class OverworldDump {
         }
     }
 
+    /** Village & Pillage keeps its outposts outside the chunk generator (no Core registry in its Core version). */
     private static MapGenStructure villageAndPillageOutposts(World world) {
         try {
             Class<?> c = Class.forName("com.canoestudio.retrofuturevillageandpillage.village.modern.MapGenOutpost");
@@ -277,6 +312,7 @@ public final class OverworldDump {
         return null;
     }
 
+    /** 1.12.2's one temple generator: the kind is the piece its start builds. */
     static String templeKind(StructureStart start) {
         List<StructureComponent> pieces = start == null ? new ArrayList<StructureComponent>() : start.getComponents();
         for (StructureComponent p : pieces) {

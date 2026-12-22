@@ -18,12 +18,23 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * 1.21.11's Debug key binds ({@code Options.keyDebug*}, category {@code key.category.minecraft.debug}): F3 itself (the
+ * modifier and the overlay) and each F3 combination of the newest installed version's map are key binds on the Key
+ * Binds screen, rebound there like any other. Patch P30 reads the modifier, overlay and crash keys from here, and
+ * P7's hook turns a rebound combination's key back into the one the map knows.
+ *
+ * <p>The debug binds conflict with none (they are only read while F3 is held, and vanilla's own share keys: F3 for
+ * the modifier and the overlay, C for the crash and Copy Location), so Strafe Left on A does not mark F3 + A red.
+ */
 @SideOnly(Side.CLIENT)
 public final class DebugBindings {
 
     public static final String CATEGORY = "key.category.minecraft.debug";
+    /** F3 + F6's key code. */
     public static final int OPTIONS = 64;
 
+    /** Vanilla's names for the combinations' keys, by 1.12.2's key code of their default. */
     static final Map<Integer, String> NAMES = new LinkedHashMap<Integer, String>();
 
     static {
@@ -50,15 +61,18 @@ public final class DebugBindings {
     private static KeyBinding modifier;
     private static KeyBinding overlay;
     private static KeyBinding crash;
+    /** The combinations' binds by their default key code. */
     private static final Map<Integer, KeyBinding> COMBOS = new LinkedHashMap<Integer, KeyBinding>();
 
     private DebugBindings() {
     }
 
+    /** @return true once the binds are registered (1.21.11 is installed) */
     public static boolean active() {
         return modifier != null;
     }
 
+    /** From Core's client init, after every backport's pre-init: registers the binds when 1.21.11 is installed. */
     static void register() {
         if (!VanillaRevisions.debugKeyBinds(Presentation.newest(com.canoestudio.retrofuturecore.presentation.LookArea.DEBUG)) || modifier != null) {
             return;
@@ -80,6 +94,7 @@ public final class DebugBindings {
         return k;
     }
 
+    /** @return the binds, for the client self-test */
     public static List<KeyBinding> binds() {
         List<KeyBinding> out = new ArrayList<KeyBinding>();
         if (modifier != null) {
@@ -89,18 +104,25 @@ public final class DebugBindings {
         return out;
     }
 
+    /** P30: the key F3 stands for as the modifier. */
     static int modifierKey(int vanilla) {
         return modifier == null ? vanilla : modifier.getKeyCode();
     }
 
+    /** P30: the key F3 stands for as the overlay toggle. */
     static int overlayKey(int vanilla) {
         return overlay == null ? vanilla : overlay.getKeyCode();
     }
 
+    /** P30: the key C stands for in F3 + C's crash. */
     static int crashKey(int vanilla) {
         return crash == null ? vanilla : crash.getKeyCode();
     }
 
+    /**
+     * @return the key the F3 map knows for a pressed key: the default of the bind now on it, the key itself when no
+     *         bind uses it, or -1 when it is a bind's default that has been moved elsewhere
+     */
     public static int translate(int pressed) {
         if (modifier == null) {
             return pressed;
@@ -113,6 +135,7 @@ public final class DebugBindings {
         return COMBOS.containsKey(pressed) ? -1 : pressed;
     }
 
+    /** @return "F3 + F6" as the binds stand ({@code [F3+F6]} in the debug screen's "To edit" line) */
     static String comboName(int defaultCode) {
         int mod = modifierKey(Keyboard.KEY_F3);
         KeyBinding b = COMBOS.get(defaultCode);
@@ -120,6 +143,7 @@ public final class DebugBindings {
         return GameSettings.getKeyDisplayString(mod) + "+" + GameSettings.getKeyDisplayString(key);
     }
 
+    /** The debug binds' context: always active, conflicting with no other bind. */
     static final IKeyConflictContext DEBUG = new IKeyConflictContext() {
         @Override
         public boolean isActive() {

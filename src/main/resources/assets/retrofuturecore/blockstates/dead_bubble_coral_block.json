@@ -2,9 +2,6 @@
  "variants": {
   "normal": {
    "model": "retrofuturecore:modern/dead_bubble_coral_block"
-  },
-  "inventory": {
-   "model": "retrofuturecore:modern/dead_bubble_coral_block"
   }
  }
 }

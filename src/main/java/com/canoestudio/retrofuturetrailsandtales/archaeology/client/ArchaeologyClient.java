@@ -25,6 +25,10 @@ import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.fml.client.registry.ClientRegistry;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 
+/**
+ * Stream A's client side: the pot and suspicious-block renderers, the pot item's renderer, the brush's
+ * {@code brushing} model property and first-person brushing motion, and the two effect packets.
+ */
 public final class ArchaeologyClient {
 
     private ArchaeologyClient() {
@@ -40,6 +44,7 @@ public final class ArchaeologyClient {
         MinecraftForge.EVENT_BUS.register(new ArchaeologyClient());
     }
 
+    /** Called from the item registry event's end: the items exist by then. */
     @SubscribeEvent
     public void registerModels(net.minecraftforge.client.event.ModelRegistryEvent event) {
         if (ArchaeologyContent.potItem != null) {
@@ -90,6 +95,7 @@ public final class ArchaeologyClient {
 
     // --- first-person brushing -------------------------------------------------------------------
 
+    /** 1.20's {@code applyBrushTransform}: the brush sweeps back and forth once per stroke. */
     @SubscribeEvent
     public void renderHand(RenderSpecificHandEvent event) {
         Minecraft mc = Minecraft.getMinecraft();

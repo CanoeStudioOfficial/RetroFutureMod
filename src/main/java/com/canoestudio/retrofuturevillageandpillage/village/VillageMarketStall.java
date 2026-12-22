@@ -14,12 +14,28 @@ import javax.annotation.Nullable;
 import java.util.List;
 import java.util.Random;
 
+/**
+ * An open market stall: two posts, a striped awning, and a workstation under it.
+ *
+ * <h2>Why an open building as well as a closed one</h2>
+ * 1.14's villages are not all houses - a good deal of their character comes from job sites out in
+ * the open, worked at from the street. A village made only of closed workshops reads as a housing
+ * estate, and hides the very blocks this is all meant to put on show.
+ *
+ * <p>Cheaper than a workshop in every sense: three by two, no door, no villager of its own. It does
+ * not enlarge the village the way a workshop does, which is the point - stalls fill in a village
+ * rather than inflating it.
+ *
+ * <p>The awning takes its two colours from the piece's own layout roll, so stalls in one village
+ * differ from each other but each one stays the colour it was built.
+ */
 public class VillageMarketStall extends VillageWorkstationPiece {
 
     private static final int WIDTH = 3;
     private static final int HEIGHT = 5;
     private static final int DEPTH = 2;
 
+    /** The awnings 1.14 uses on its stalls: a plain white and a colour beside it. */
     private static final EnumDyeColor[] AWNINGS = {
             EnumDyeColor.WHITE,
             EnumDyeColor.YELLOW,

@@ -11,6 +11,15 @@ import net.minecraftforge.fml.common.registry.ForgeRegistries;
 
 import java.util.function.BooleanSupplier;
 
+/**
+ * Recipe condition {@code retrofuturenetherupdate:items}: true when every item named exists.
+ *
+ * <pre>    "conditions": [{"type": "retrofuturenetherupdate:items", "items": ["retrofuturenetherupdate:blackstone"]}]</pre>
+ *
+ * <p>Every recipe the generators write carries it, listing each of this mod's items the recipe uses or
+ * makes. A stream switched off registers nothing, so its recipes, and other streams' recipes that use its
+ * items, are skipped quietly instead of failing to parse. Declared in {@code recipes/_factories.json}.
+ */
 public final class StreamCondition implements IConditionFactory {
 
     @Override

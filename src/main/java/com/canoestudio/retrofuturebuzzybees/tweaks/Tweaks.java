@@ -60,9 +60,20 @@ import java.util.Collections;
 import java.util.Map;
 import java.util.WeakHashMap;
 
+/**
+ * Stream X: 1.15's smaller changes to blocks, items and mobs, each behind its own {@code tweaks} switch.
+ * The player-facing rules (beds, game rules, Creative eating) are in {@link PlayerTweaks}, the dispensers in
+ * {@link DispenserTweaks}, the bell in {@link BellRedstone}. The ones that need a bytecode patch
+ * ({@code docs/PATCHES.md}, P2-P5) have their hooks in {@link CraftingShift}, {@link ElytraStart},
+ * {@link DispensedFireworks} and {@link ShoulderParrots}; the advancements are {@link AdvancementTweaks}.
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureBuzzyBees.MOD_ID)
 public final class Tweaks {
 
+    /**
+     * How deep each world is in populating chunks: animals joining then are generation spawns. A depth, not a flag:
+     * populating one chunk can populate a neighbor, whose end must not end the outer one.
+     */
     private static final Map<World, Integer> POPULATING = Collections.synchronizedMap(new WeakHashMap<World, Integer>());
 
     static boolean isPopulating(World world) {
@@ -76,6 +87,7 @@ public final class Tweaks {
         return ModConfig.tweaks.enabled;
     }
 
+    /** From the mod's init, after every registry (dispenser behaviors wrap the bee stream's). */
     public static void init() {
         if (!on()) {
             return;
@@ -116,6 +128,11 @@ public final class Tweaks {
         }
     }
 
+    /**
+     * Village &amp; Pillage's scaffolding burns for 50 ticks, as in 1.14; 1.15-pre1 made it 400, two items. Runs
+     * after V&amp;P's own fuel handler (setting a burn time cancels the event, hence receiveCanceled), and only
+     * raises it, so a pack that made it burn longer keeps that.
+     */
     @SubscribeEvent(priority = EventPriority.LOW, receiveCanceled = true)
     public static void scaffoldingFuel(FurnaceFuelBurnTimeEvent event) {
         ItemStack stack = event.getItemStack();
@@ -131,6 +148,13 @@ public final class Tweaks {
 
     private static final Method CAN_TRIGGER_WALKING = ReflectionHelper.findMethod(Entity.class, "canTriggerWalking", "func_70041_e_");
 
+    /**
+     * 1.12.2's {@code Entity.move} calls {@code onEntityWalk} only for entities that make steps, so guardians, elder
+     * guardians, squid, silverfish, endermites and bats never take magma damage. 1.15 (19w34a) calls it for anything
+     * on the ground that isn't sneaking. This runs the magma block's own {@code onEntityWalk} for those mobs (fire
+     * immunity and Frost Walker still protect them), and only for them, so no one is hurt twice. Shulkers are left out
+     * as in 1.15. Only magma: the other blocks' walk effects stay as 1.12.2 has them.
+     */
     @SubscribeEvent
     public static void magmaUnderStepless(LivingEvent.LivingUpdateEvent event) {
         EntityLivingBase living = event.getEntityLiving();
@@ -153,6 +177,7 @@ public final class Tweaks {
         }
     }
 
+    /** Wet sponge in the Nether: dry at once, with a hiss and a puff (1.15's {@code WetSpongeBlock}). */
     @SubscribeEvent
     public static void placed(BlockEvent.PlaceEvent event) {
         if (!on()) {
@@ -188,6 +213,7 @@ public final class Tweaks {
         }
     }
 
+    /** Turns the rails placed in this world this tick (also called by the self-test). */
     public static void facePendingRails(World world) {
         java.util.List<Object[]> mine = new java.util.ArrayList<Object[]>();
         synchronized (RAILS) {
@@ -205,6 +231,7 @@ public final class Tweaks {
         }
     }
 
+    /** A straight rail that connected to nothing turns to run the way the player looked (1.15). */
     static void faceRail(World world, BlockPos pos, EnumFacing facing) {
         IBlockState now = world.getBlockState(pos);
         if (!(now.getBlock() instanceof BlockRailBase)) {
@@ -226,6 +253,7 @@ public final class Tweaks {
         }
     }
 
+    /** Large ferns drop wheat seeds 1 in 8, like tall grass (1.15). */
     @SubscribeEvent
     public static void drops(BlockEvent.HarvestDropsEvent event) {
         if (!on() || !ModConfig.tweaks.fernSeeds || event.isSilkTouching()) {
@@ -239,6 +267,7 @@ public final class Tweaks {
         }
     }
 
+    /** A zombie-kind's spawn egg on an adult of its kind makes a baby (1.15). */
     @SubscribeEvent
     public static void spawnEgg(PlayerInteractEvent.EntityInteract event) {
         if (!on() || !ModConfig.tweaks.spawnEggBabies || !(event.getTarget() instanceof EntityZombie)) {
@@ -284,6 +313,7 @@ public final class Tweaks {
         POPULATING.computeIfPresent(event.getWorld(), (world, depth) -> depth > 1 ? depth - 1 : null);
     }
 
+    /** Animals spawned with a new chunk are sometimes babies (1.15's group spawns): 5% or 10% by kind; ocelots too, as {@link #naturalOcelot} has them in the regular cycle. */
     @SubscribeEvent
     public static void joined(EntityJoinWorldEvent event) {
         if (!on() || !ModConfig.tweaks.babyAnimals || event.getWorld().isRemote || !isPopulating(event.getWorld())) {
@@ -299,6 +329,13 @@ public final class Tweaks {
         }
     }
 
+    /**
+     * Ocelots as minecraft.wiki describes current Java: groups of 1 to 3 where a biome lists them (1.12.2's jungle
+     * says 1 to 1), and 5% babies (1.15-pre4 put ocelots with the other baby animals). Run in post-init so biome mods
+     * have added their spawns. 1.12.2's regular spawn cycle sizes its packs itself; the counts matter to anything
+     * that reads them, such as chunk generation.
+     */
+    /** After every mod's post-init. */
     public static void loadComplete() {
         if (on() && ModConfig.tweaks.dispensers) {
             DispenserTweaks.registerBuckets();
@@ -320,6 +357,10 @@ public final class Tweaks {
         }
     }
 
+    /**
+     * The regular spawn cycle (not chunk generation, which {@link #joined} covers, and not spawners): an ocelot is a
+     * baby 5% of the time. Forge's special-spawn event comes before {@code onInitialSpawn}, which keeps the age.
+     */
     @SubscribeEvent
     public static void naturalOcelot(LivingSpawnEvent.SpecialSpawn event) {
         World world = event.getWorld();

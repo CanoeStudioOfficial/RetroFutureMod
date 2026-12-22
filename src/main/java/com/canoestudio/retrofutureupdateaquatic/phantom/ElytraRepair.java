@@ -16,6 +16,17 @@ import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.relauncher.Side;
 import org.apache.commons.lang3.StringUtils;
 
+/**
+ * 1.13: phantom membrane repairs the elytra in an anvil, and leather no longer does.
+ *
+ * <p>1.12.2's elytra names leather in its own {@code getIsRepairable}; without patching it, the anvil's Forge
+ * event answers first. Membrane gets vanilla's repair exactly ({@code ContainerRepair.updateRepairOutput}): each
+ * membrane mends a quarter of the durability and costs a level, renaming costs one more, the prior-work penalty
+ * of both items is added, and the result's penalty doubles plus one. Leather on an elytra gives nothing.
+ *
+ * <p>One difference: the event does not say who is at the anvil, so a repair costing 40 levels or more is refused
+ * for everyone, where vanilla still lets a creative player take it.
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureUpdateAquatic.MOD_ID)
 public final class ElytraRepair {
 
@@ -47,6 +58,10 @@ public final class ElytraRepair {
         event.setMaterialCost(repair.materials);
     }
 
+    /**
+     * Cancels the event, and clears the anvil's output too: a cancelled event leaves the last result in place,
+     * so leather swapped straight in for membrane would otherwise take the membrane repair.
+     */
     private static void refuse(AnvilUpdateEvent event) {
         event.setCanceled(true);
         if (FMLCommonHandler.instance().getEffectiveSide() == Side.CLIENT) {
@@ -61,6 +76,7 @@ public final class ElytraRepair {
         }
     }
 
+    /** Clears an anvil's output if it is the anvil holding exactly these two stacks. */
     public static void clearOutput(Container container, ItemStack left, ItemStack right) {
         if (container instanceof ContainerRepair && container.getSlot(0).getStack() == left && container.getSlot(1).getStack() == right) {
             ContainerRepair anvil = (ContainerRepair) container;
@@ -70,6 +86,7 @@ public final class ElytraRepair {
         }
     }
 
+    /** An anvil result: the item, its cost in levels and how many material items it uses. */
     static final class Repair {
         final ItemStack output;
         final int levels;
@@ -82,6 +99,11 @@ public final class ElytraRepair {
         }
     }
 
+    /**
+     * Vanilla's anvil repair of {@code left} with {@code right} as its material, renamed to {@code name}.
+     *
+     * @return the result, or null when nothing would change or it is too expensive
+     */
     static Repair repair(ItemStack left, ItemStack right, String name) {
         ItemStack out = left.copy();
         int step = Math.min(out.getItemDamage(), out.getMaxDamage() / 4);

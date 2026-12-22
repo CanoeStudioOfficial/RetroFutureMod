@@ -26,6 +26,17 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
 
+/**
+ * 1.13's {@code /team} as 26.3 has it (setting {@code commands.modernSyntax}; permission level 2), over 1.12.2's
+ * scoreboard teams, which {@code /scoreboard teams} still changes: {@code list [<team>]}, {@code add <team>
+ * [<displayName>]}, {@code remove}, {@code empty}, {@code join <team> [<members>]}, {@code leave <members>} and
+ * {@code modify <team> <option> <value>} (collisionRule, color, deathMessageVisibility, displayName, friendlyFire,
+ * nametagVisibility, prefix, seeFriendlyInvisibles, suffix). 26.3's messages and results.
+ *
+ * <p>Text (display names, prefixes, suffixes) is a JSON text component or plain words; 1.12.2 keeps it as a string,
+ * formatting codes included, and limits it as {@code /scoreboard teams} does: team names 16 characters, display names
+ * 32, prefixes and suffixes 16 (1.12.2's client reads no more).
+ */
 public final class TeamCommand extends CommandBase {
 
     private static final String[] OPTIONS = {"collisionRule", "color", "deathMessageVisibility", "displayName", "friendlyFire",
@@ -282,6 +293,7 @@ public final class TeamCommand extends CommandBase {
         Responses.result(sender, result);
     }
 
+    /** 26.3's {@code TeamArgument}: "Unknown team '%s'". */
     private static ScorePlayerTeam team(Scoreboard board, String name) throws CommandException {
         ScorePlayerTeam team = board.getTeam(name);
         if (team == null) {
@@ -290,6 +302,10 @@ public final class TeamCommand extends CommandBase {
         return team;
     }
 
+    /**
+     * A text argument from word {@code from} on: a JSON text component, or the words as they are. 1.12.2 stores the
+     * text with its formatting codes.
+     */
     static String text(String[] args, int from, int max, String tooLong) throws CommandException {
         String raw = buildString(args, from);
         String text;
@@ -308,6 +324,7 @@ public final class TeamCommand extends CommandBase {
         return text;
     }
 
+    /** 26.3's {@code PlayerTeam.getFormattedDisplayName}: [name] in the team's color, its id on hover. */
     static ITextComponent formatted(ScorePlayerTeam team) {
         ITextComponent out = new TextComponentString("[" + team.getDisplayName() + "]");
         out.getStyle().setInsertion(team.getName())
@@ -318,6 +335,7 @@ public final class TeamCommand extends CommandBase {
         return out;
     }
 
+    /** The command's own entity as a score holder ("No relevant score holders could be found" without one). */
     private static Object selfHolder(ICommandSender sender) throws CommandException {
         Entity self = sender.getCommandSenderEntity();
         if (self == null) {
@@ -326,6 +344,10 @@ public final class TeamCommand extends CommandBase {
         return self;
     }
 
+    /**
+     * 26.3's {@code ScoreHolderArgument.scoreHolders()}: each word a selector (its entities), {@code *} (every name on
+     * the scoreboard) or a name.
+     */
     private static List<Object> members(MinecraftServer server, ICommandSender sender, Scoreboard board, String[] args, int from) throws CommandException {
         List<Object> out = new ArrayList<Object>();
         for (int i = from; i < args.length; i++) {
@@ -344,6 +366,7 @@ public final class TeamCommand extends CommandBase {
         return out;
     }
 
+    /** 1.12.2's scoreboard name: a player's name, another entity's UUID. */
     private static String holderName(Object member) {
         if (member instanceof EntityPlayer) {
             return ((EntityPlayer) member).getName();

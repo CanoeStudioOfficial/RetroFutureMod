@@ -18,10 +18,16 @@ import net.minecraftforge.fml.common.gameevent.TickEvent;
 
 import java.util.UUID;
 
+/**
+ * The attributes Forge has an event for: putting them on entities, scale and step height each tick, the
+ * interaction ranges' creative bonus and block reach, jumps, falls and mining speed.
+ */
 final class AttributeEvents {
 
+    /** Today's {@code minecraft:creative_mode_block_range} (+0.5) and {@code minecraft:creative_mode_entity_range} (+2). */
     static final UUID CREATIVE_BLOCK = UUID.nameUUIDFromBytes("minecraft:creative_mode_block_range".getBytes());
     static final UUID CREATIVE_ENTITY = UUID.nameUUIDFromBytes("minecraft:creative_mode_entity_range".getBytes());
+    /** Block interaction range's change, handed to Forge's own {@code generic.reachDistance}, which the game reads. */
     static final UUID FORGE_REACH = UUID.nameUUIDFromBytes("retrofuturecore:block_interaction_range".getBytes());
 
     @SubscribeEvent
@@ -41,6 +47,7 @@ final class AttributeEvents {
         }
     }
 
+    /** Creative's bonus on both ranges, and block range's change passed on to Forge's reach attribute. */
     static void ranges(EntityPlayer player) {
         boolean creative = player.capabilities.isCreativeMode;
         IAttributeInstance block = player.getEntityAttribute(CoreAttributes.BLOCK_INTERACTION_RANGE);
@@ -79,6 +86,7 @@ final class AttributeEvents {
         }
     }
 
+    /** Jump strength: what the jump's upward speed is (Jump Boost still adds its 0.1 a level); none at 0. */
     @SubscribeEvent
     public void jump(LivingEvent.LivingJumpEvent event) {
         EntityLivingBase entity = event.getEntityLiving();
@@ -103,6 +111,7 @@ final class AttributeEvents {
         entity.motionY += strength - CoreAttributes.JUMP_STRENGTH.getDefaultValue();
     }
 
+    /** Safe fall distance and fall damage multiplier, as changes from the falls 1.12.2's own code works out. */
     @SubscribeEvent
     public void fall(LivingFallEvent event) {
         EntityLivingBase entity = event.getEntityLiving();
@@ -123,6 +132,12 @@ final class AttributeEvents {
         }
     }
 
+    /**
+     * Mining efficiency, submerged mining speed and block break speed, put into 1.12.2's mining speed where today's
+     * {@code Player.getDestroySpeed} has them: efficiency added to a tool's speed with Efficiency's bonus, before
+     * Haste and Mining Fatigue; the break speed multiplied after; under water the submerged speed in place of 1.12.2's
+     * fifth (Aqua Affinity makes it whole).
+     */
     @SubscribeEvent(priority = EventPriority.LOW)
     public void breakSpeed(PlayerEvent.BreakSpeed event) {
         EntityPlayer player = event.getEntityPlayer();

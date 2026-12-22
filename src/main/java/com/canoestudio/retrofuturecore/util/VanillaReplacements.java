@@ -15,6 +15,12 @@ import java.util.Map;
 import java.util.TreeMap;
 import java.util.function.Function;
 
+/**
+ * Mods can replace a vanilla block, item or entity under its own id (Forge's registry override). The backports build
+ * on vanilla's (the spawner, chests, the furnace, pistons, villagers and so on), so a replaced one can act differently
+ * with them. At load complete this logs one line per mod that replaced any, naming them. The backports' own
+ * replacements are left out. Information, not an error.
+ */
 public final class VanillaReplacements {
 
     private VanillaReplacements() {
@@ -48,8 +54,7 @@ public final class VanillaReplacements {
                 continue;
             }
             Class<?> c = classOf.apply(e.getValue());
-            if (c == null || ModOwner.isPlatform(c.getName()) || c.getName().startsWith("com.canoestudio.")
-                    || c.getName().startsWith("com.canoestudio.retrofuturecore.")) {
+            if (c == null || ModOwner.isPlatform(c.getName()) || c.getName().startsWith("com.canoestudio.")) {
                 continue;
             }
             ModContainer mod = ModOwner.containerOfClassName(c.getName());

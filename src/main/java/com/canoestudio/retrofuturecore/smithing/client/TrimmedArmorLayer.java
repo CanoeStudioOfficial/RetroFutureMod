@@ -17,6 +17,15 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 
 import java.lang.reflect.Method;
 
+/**
+ * A biped armor layer that draws each piece as 1.20's {@code HumanoidArmorLayer.renderArmorPiece}: the armor, then
+ * its trim, then the enchantment glint over both.
+ *
+ * <p>The armor itself is still drawn by vanilla's own {@code LayerArmorBase.renderArmorLayer} (so whatever other
+ * mods change in it, custom armor textures and models included, stays), with its glint held back; this layer draws
+ * the trim and then the glint. It takes over only a renderer's plain armor layer: vanilla's, or one that only
+ * picks other armor models (the zombie's, the armor stand's), whose models it reuses.
+ */
 @SideOnly(Side.CLIENT)
 final class TrimmedArmorLayer extends LayerBipedArmor {
 
@@ -33,6 +42,7 @@ final class TrimmedArmorLayer extends LayerBipedArmor {
         ObfuscationReflectionHelper.setPrivateValue(LayerArmorBase.class, this, true, "field_177193_i");
     }
 
+    /** @return true for vanilla's armor layer, or a subclass that only overrides which models it uses */
     static boolean canReplace(LayerBipedArmor layer) {
         if (method() == null) {
             return false;
@@ -75,6 +85,9 @@ final class TrimmedArmorLayer extends LayerBipedArmor {
                         headPitch, scale, slot);
             } catch (ReflectiveOperationException e) {
                 throw new RuntimeException("Armor trims: renderArmorLayer", e);
+            }
+            if (com.canoestudio.retrofuturecore.worn.client.WornEquipment.babyDone()) {
+                continue;
             }
             ItemStack stack = entity.getItemStackFromSlot(slot);
             if (!(stack.getItem() instanceof ItemArmor) || ((ItemArmor) stack.getItem()).getEquipmentSlot() != slot) {

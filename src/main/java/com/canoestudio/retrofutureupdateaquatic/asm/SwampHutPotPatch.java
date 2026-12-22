@@ -10,6 +10,15 @@ import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
 import org.objectweb.asm.tree.VarInsnNode;
 
+/**
+ * The witch hut's flower pot holds a red mushroom (1.13, 17w47a).
+ *
+ * <p>1.12.2's {@code ComponentScatteredFeaturePieces.SwampHut.addComponentParts} places
+ * {@code FLOWER_POT.withProperty(CONTENTS, MUSHROOM_RED)}, but a pot's plant lives in its tile entity (the property is
+ * only the drawn state), so the pot is empty. Right after the {@code setBlockState} call that follows
+ * {@code Blocks.FLOWER_POT}, this adds {@code MechanicsHooks.swampHutPot(this, world, box)}, which puts a red
+ * mushroom in the hut's empty pots.
+ */
 public final class SwampHutPotPatch implements IClassTransformer {
 
     private static final String TARGET = "net.minecraft.world.gen.structure.ComponentScatteredFeaturePieces$SwampHut";

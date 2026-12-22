@@ -39,6 +39,21 @@ import net.minecraft.world.World;
 import javax.annotation.Nullable;
 import java.util.List;
 
+/**
+ * 1.17's axolotl: an amphibious animal that swims freely, crawls slowly on land and dries out there, hunts
+ * fish and squid, fights guardians and drowned beside the player and heals whoever lands the kill, plays dead
+ * when hurt, and is carried in a bucket.
+ *
+ * <h2>From a brain to goals</h2>
+ * 1.17's axolotl is driven by a brain (activities, memories, sensors); 1.12.2 has goals. The same behavior
+ * is kept as goals ({@link AxolotlGoals}) plus three counters on the entity, counted in
+ * {@link #updateAITasks()} so they never depend on which goal happens to be asked:
+ * <ul>
+ *   <li>{@code playDeadTicks} - the {@code PLAY_DEAD_TICKS} memory;</li>
+ *   <li>{@code huntingCooldown} - {@code HAS_HUNTING_COOLDOWN}, two minutes after every fight;</li>
+ *   <li>the target scan once a second - the attackables sensor.</li>
+ * </ul>
+ */
 public class EntityAxolotl extends EntityAnimal {
 
     private static final java.lang.reflect.Field LOOK_HELPER = net.minecraftforge.fml.relauncher.ReflectionHelper.findField(EntityLiving.class, "lookHelper", "field_70749_g"); // (dev name, obfuscated name): Forge picks by environment
@@ -47,18 +62,25 @@ public class EntityAxolotl extends EntityAnimal {
     private static final DataParameter<Boolean> PLAYING_DEAD = EntityDataManager.createKey(EntityAxolotl.class, DataSerializers.BOOLEAN);
     private static final DataParameter<Boolean> FROM_BUCKET = EntityDataManager.createKey(EntityAxolotl.class, DataSerializers.BOOLEAN);
 
+    /** Five minutes out of water before it starts taking damage. */
     public static final int MAX_AIR = 6000;
+    /** What a splash of water gives back. */
     private static final int REHYDRATE_AIR = 1800;
     private static final int PLAY_DEAD_TICKS = 200;
     private static final int HUNTING_COOLDOWN = 2400;
     private static final int REGENERATION_MAX = 2400;
     private static final int REGENERATION_STEP = 100;
 
+    /** 1.17's {@code DamageSource.DRY_OUT}; its death message is the vanilla key {@code death.attack.dryout}. */
     public static final DamageSource DRY_OUT = new DamageSource("dryout");
 
     private int playDeadTicks;
     private int huntingCooldown;
 
+    /**
+     * The model's part rotations as last drawn (ten parts, x y z each), which 1.17 keeps on the entity so each
+     * frame eases from the last. Plain numbers, so the server loads this class without any client type.
+     */
     public final float[] modelRotations = new float[30];
     public boolean modelRotationsSet;
 
@@ -140,6 +162,7 @@ public class EntityAxolotl extends EntityAnimal {
         return this.playDeadTicks;
     }
 
+    /** Starts (or, with 0, ends) playing dead; the synced flag follows on the next AI tick. */
     public void setPlayDeadTicks(int ticks) {
         this.playDeadTicks = ticks;
     }
@@ -192,6 +215,11 @@ public class EntityAxolotl extends EntityAnimal {
         return 0.0F;
     }
 
+    /**
+     * 1.17's {@code BodyRotationControl} with the axolotl's {@code getMaxHeadYRot() = 1}: the body keeps within a degree
+     * of the head. 1.12's body helper lets the head turn 75 degrees from the body, and the model turns its body by that
+     * gap around a pivot 5 pixels behind the entity, so a watching axolotl was drawn swung off its hitbox.
+     */
     @Override
     protected EntityBodyHelper createBodyHelper() {
         return new BodyHelper(this);
@@ -202,6 +230,7 @@ public class EntityAxolotl extends EntityAnimal {
         return 1;
     }
 
+    /** Dries out: out of water and rain its air runs down, and at the end it loses a heart a second. */
     @Override
     public void onEntityUpdate() {
         int air = this.getAir();
@@ -219,10 +248,12 @@ public class EntityAxolotl extends EntityAnimal {
         }
     }
 
+    /** A splash of water gives back a minute and a half. */
     public void rehydrate() {
         this.setAir(Math.min(this.getAir() + REHYDRATE_AIR, MAX_AIR));
     }
 
+    /** 1.17's swimming: pushed along its heading, up and down as the move helper asks, 0.9 drag, no sinking. */
     @Override
     public void travel(float strafe, float vertical, float forward) {
         if (this.isServerWorld() && this.isInWater()) {
@@ -261,12 +292,14 @@ public class EntityAxolotl extends EntityAnimal {
         }
     }
 
+    /** Set by the attack goal while it runs, so a dead target is only dropped here when no fight will end on it. */
     boolean isFighting;
 
     public boolean isFighting() {
         return this.isFighting;
     }
 
+    /** @return the nearest mob within 8 blocks, in water and in sight, that axolotls attack right now */
     @Nullable
     public EntityLivingBase findTarget() {
         if (!AxolotlTargets.any()) {
@@ -290,6 +323,7 @@ public class EntityAxolotl extends EntityAnimal {
         return best;
     }
 
+    /** One time in three, a hit taken in water that leaves it alive makes it play dead for ten seconds. */
     @Override
     public boolean attackEntityFrom(DamageSource source, float amount) {
         float health = this.getHealth();
@@ -312,10 +346,15 @@ public class EntityAxolotl extends EntityAnimal {
         return hit;
     }
 
+    /** 1.17's reach for its bite, squared. */
     double attackReachSq(EntityLivingBase target) {
         return 1.5D + target.width * 2.0D;
     }
 
+    /**
+     * The end of a fight. A target that died to a player still within 20 blocks earns that player the
+     * axolotl's help; every fight is followed by two minutes without hunting.
+     */
     void onStopAttacking(@Nullable EntityLivingBase target) {
         this.huntingCooldown = HUNTING_COOLDOWN;
         if (target == null || target.isEntityAlive()) {
@@ -329,6 +368,7 @@ public class EntityAxolotl extends EntityAnimal {
         }
     }
 
+    /** Regeneration, five seconds more each time up to two minutes, and Mining Fatigue taken away. */
     public void applySupportingEffects(EntityPlayer player) {
         PotionEffect regeneration = player.getActivePotionEffect(MobEffects.REGENERATION);
         int duration = regeneration != null ? regeneration.getDuration() : 0;
@@ -347,6 +387,7 @@ public class EntityAxolotl extends EntityAnimal {
         return AxolotlContent.isBreedingItem(stack);
     }
 
+    /** A bucket fed to it is handed back as a bucket of water (any other item's own container, if it has one). */
     @Override
     protected void consumeItemFromStack(EntityPlayer player, ItemStack stack) {
         if (player.capabilities.isCreativeMode) {
@@ -371,6 +412,7 @@ public class EntityAxolotl extends EntityAnimal {
         }
     }
 
+    /** One time in 1200 the baby is blue; otherwise it takes after one parent. It never despawns. */
     @Override
     public EntityAgeable createChild(EntityAgeable mate) {
         EntityAxolotl baby = new EntityAxolotl(this.world);
@@ -387,6 +429,7 @@ public class EntityAxolotl extends EntityAnimal {
 
     // --- spawning --------------------------------------------------------------------------------------
 
+    /** What a natural group shares: its two colors, and how many have spawned (from the third on, babies). */
     public static final class GroupData implements IEntityLivingData {
         final AxolotlVariant[] types;
         int size;
@@ -415,6 +458,7 @@ public class EntityAxolotl extends EntityAnimal {
         return data;
     }
 
+    /** 1.17's rule: in water, with clay right below. Where that may be is {@link AxolotlHabitat}'s. */
     @Override
     public boolean getCanSpawnHere() {
         BlockPos pos = new BlockPos(this.posX, this.getEntityBoundingBox().minY, this.posZ);
@@ -426,6 +470,7 @@ public class EntityAxolotl extends EntityAnimal {
         return this.world.checkNoEntityCollision(this.getEntityBoundingBox(), this);
     }
 
+    /** As 1.17: a wild axolotl despawns as monsters do; one from a bucket, bred or named stays. */
     @Override
     protected boolean canDespawn() {
         return !this.isFromBucket() && !this.hasCustomName();
@@ -433,6 +478,7 @@ public class EntityAxolotl extends EntityAnimal {
 
     // --- buckets ---------------------------------------------------------------------------------------
 
+    /** A bucket of water on a living axolotl scoops it up; the bucket keeps its color, age, health and name. */
     @Override
     public boolean processInteract(EntityPlayer player, EnumHand hand) {
         ItemStack held = player.getHeldItem(hand);
@@ -448,6 +494,9 @@ public class EntityAxolotl extends EntityAnimal {
         ItemStack filled = new ItemStack(AxolotlContent.bucket);
         this.writeBucketData(filled);
         Advancements.grant(player, "husbandry/axolotl_in_a_bucket");
+        if (player instanceof net.minecraft.entity.player.EntityPlayerMP) {
+            com.canoestudio.retrofuturecore.advancement.ModernTriggers.filledBucket((net.minecraft.entity.player.EntityPlayerMP) player, filled);
+        }
         if (player.capabilities.isCreativeMode) {
             // Current Java: creative keeps the water bucket and always gets the filled one as well.
             if (!player.inventory.addItemStackToInventory(filled)) {
@@ -465,6 +514,7 @@ public class EntityAxolotl extends EntityAnimal {
         return true;
     }
 
+    /** Current Java's bucket data: name, health, the flags a command can set, then color, age and cooldown. */
     public void writeBucketData(ItemStack bucket) {
         if (this.hasCustomName()) {
             bucket.setStackDisplayName(this.getCustomNameTag());
@@ -497,6 +547,7 @@ public class EntityAxolotl extends EntityAnimal {
         }
     }
 
+    /** Sets up an axolotl just let out of a bucket, before it joins the world. An empty bucket tag gives lucy. */
     public void readBucketData(ItemStack bucket) {
         NBTTagCompound tag = bucket.getTagCompound();
         if (tag != null) {
@@ -537,6 +588,7 @@ public class EntityAxolotl extends EntityAnimal {
 
     // --- sounds and loot -------------------------------------------------------------------------------
 
+    /** Silent while playing dead. */
     @Override
     public void playLivingSound() {
         if (!this.isPlayingDead()) {
@@ -569,6 +621,7 @@ public class EntityAxolotl extends EntityAnimal {
         return AxolotlContent.splash;
     }
 
+    /** Axolotls drop nothing but experience. */
     @Override
     @Nullable
     protected ResourceLocation getLootTable() {
@@ -577,6 +630,11 @@ public class EntityAxolotl extends EntityAnimal {
 
     // --- movement and looking --------------------------------------------------------------------------
 
+    /**
+     * 1.17's {@code SmoothSwimmingMoveControl(85, 10, 0.1, 0.5, no gravity)}: turns at most 10 degrees a tick
+     * toward the next path point; in water it pitches toward it (at most 85 degrees) and swims along its pitch
+     * at a tenth of the asked speed, on land it walks at half. Still while playing dead.
+     */
     static final class MoveHelper extends EntityMoveHelper {
         private final EntityAxolotl axolotl;
 
@@ -631,7 +689,16 @@ public class EntityAxolotl extends EntityAnimal {
         }
     }
 
+    /**
+     * 1.17's {@code SmoothSwimmingLookControl}: the head turns toward what it looks at (aimed a little past it,
+     * +20 yaw and +10 pitch), pitch eases back to level without a path, and the body follows the head once they
+     * are more than {@code maxTurn} apart. Still while playing dead.
+     *
+     * <p>1.12.2's look helper keeps its state private, so this one keeps its own copy.
+     */
+    /** 1.17's {@code BodyRotationControl}, for a mob whose head may turn {@link #MAX_HEAD_YAW} from its body. */
     static final class BodyHelper extends EntityBodyHelper {
+        /** 1.17's {@code Axolotl.getMaxHeadYRot()}. */
         static final float MAX_HEAD_YAW = 1.0F;
         private final EntityLiving mob;
         private int headStableTime;
@@ -666,6 +733,7 @@ public class EntityAxolotl extends EntityAnimal {
             }
         }
 
+        /** 1.17's {@code Mth.rotateIfNecessary}: {@code angle} moved to within {@code max} of {@code target}. */
         static float rotateIfNecessary(float angle, float target, float max) {
             float gap = MathHelper.wrapDegrees(target - angle);
             float clamped = MathHelper.clamp(gap, -max, max);

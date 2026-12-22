@@ -27,6 +27,22 @@ import java.util.List;
 import java.util.Map;
 import java.util.Random;
 
+/**
+ * The ice caves in newly generated chunks, over a chunk's population window, in 26.4's order (Pre-Release 1,
+ * {@code worldgen/biome/ice_caves.json}):
+ * <ol>
+ *   <li><b>Bands</b> ({@code overworld/ice_cave_bands}, before deepslate): by the {@code ice_cave_gradient} noise,
+ *       calcite from -0.6 to -0.5, packed ice to 0.2, calcite to 0.3, packed ice to 0.5, calcite to 0.7, stone or
+ *       deepslate outside. Calcite is Caves &amp; Cliffs'; without it, packed ice. They come after 1.12's ores and take
+ *       them, as 26.4's bands come before its ores.</li>
+ *   <li>Local modifications: {@code large_icicle} (48-64 tries), packed ice spikes as large dripstone.</li>
+ *   <li>Underground ores: the 21 {@code ice_cave_ore_*} placements, each ore in a size-20 stone (or deepslate) blob.</li>
+ *   <li>Underground decoration: {@code snow_layers}, {@code ice_crystals}, {@code icicle_cluster}, {@code ice_crevasse}.</li>
+ * </ol>
+ * Every feature keeps its 26.4 counts, sizes and heights (proportional in a 0-255 world, as the sulfur caves). Its
+ * placements check the biome at their origin, as 26.4's {@code biome} modifier. Writes stay inside the four chunks
+ * 1.12.2 guarantees around the window; a feature reaching past them is cut there (26.4's region is 3x3 chunks).
+ */
 public final class IceCavesGen implements IWorldGenerator {
 
     @Override
@@ -40,6 +56,7 @@ public final class IceCavesGen implements IWorldGenerator {
         populate(world, chunkX, chunkZ);
     }
 
+    /** @return how many blocks the bands changed */
     public static int populate(World world, int chunkX, int chunkZ) {
         int x0 = chunkX * 16 + 8, z0 = chunkZ * 16 + 8;
         boolean any = false;
@@ -100,6 +117,7 @@ public final class IceCavesGen implements IWorldGenerator {
         return changed;
     }
 
+    /** 26.4's {@code ice_cave_bands}: null keeps the stone. */
     @Nullable
     static IBlockState band(double v, IBlockState packed, IBlockState calcite) {
         if (v >= -0.6000000238418579D && v <= -0.5D) {
@@ -117,6 +135,7 @@ public final class IceCavesGen implements IWorldGenerator {
         return v >= 0.5D && v <= 0.699999988079071D ? calcite : null;
     }
 
+    /** What 26.4's material rule and its stone features would have made: stone, deepslate, tuff, dirt, gravel, ores. */
     static boolean replaceable(IBlockState state) {
         Block b = state.getBlock();
         if (b == Blocks.STONE || b == Blocks.DIRT || b == Blocks.GRAVEL || b instanceof net.minecraft.block.BlockOre
@@ -166,6 +185,7 @@ public final class IceCavesGen implements IWorldGenerator {
         return s.getBlock().getRegistryName() != null && path.equals(s.getBlock().getRegistryName().getPath());
     }
 
+    /** {@code #stone_ore_replaceables}: stone, granite, diorite, andesite (1.12.2's stone and its variants). */
     static boolean stoneLike(IBlockState s) {
         if (s.getBlock() != Blocks.STONE) {
             return false;
@@ -175,6 +195,7 @@ public final class IceCavesGen implements IWorldGenerator {
                 || t == BlockStone.EnumType.ANDESITE;
     }
 
+    /** {@code #base_stone_overworld}. */
     static boolean baseStone(IBlockState s) {
         return stoneLike(s) || is(s, "deepslate") || is(s, "tuff");
     }
@@ -185,6 +206,7 @@ public final class IceCavesGen implements IWorldGenerator {
 
     // ------------------------------------------------------------------------------------------------- the features
 
+    /** One population's features, writing only inside the four guaranteed chunks. */
     static final class Gen {
         final World world;
         final int minX, minZ;
@@ -205,6 +227,7 @@ public final class IceCavesGen implements IWorldGenerator {
                     && p.getY() >= this.bottom && p.getY() <= this.top;
         }
 
+        /** Outside the area: stone, which every feature treats as solid and none replaces. */
         IBlockState get(BlockPos p) {
             return inside(p) ? this.world.getBlockState(p) : Blocks.BEDROCK.getDefaultState();
         }
@@ -239,6 +262,7 @@ public final class IceCavesGen implements IWorldGenerator {
             return min >= max ? min : min + this.rand.nextInt(max - min + 1);
         }
 
+        /** {@code TrapezoidHeight} with plateau 0. */
         int trapezoid(int min, int max) {
             int range = max - min;
             if (range <= 0) {
@@ -248,6 +272,7 @@ public final class IceCavesGen implements IWorldGenerator {
             return min + this.rand.nextInt(topWidth + 1) + this.rand.nextInt(side + 1);
         }
 
+        /** {@code TrapezoidInt} with plateau 0 as {@code offset}'s x and z: -n to n. */
         int offsetTri(int n) {
             return trapezoid(-n, n);
         }
@@ -260,6 +285,7 @@ public final class IceCavesGen implements IWorldGenerator {
             return new BlockPos(x0 + this.rand.nextInt(16), y, z0 + this.rand.nextInt(16));
         }
 
+        /** {@code environment_scan} down through air, up to {@code steps}: the target's position, or null. */
         @Nullable
         BlockPos scanDown(BlockPos from, int steps, java.util.function.Predicate<IBlockState> target) {
             BlockPos.MutableBlockPos m = new BlockPos.MutableBlockPos(from);
@@ -278,6 +304,7 @@ public final class IceCavesGen implements IWorldGenerator {
 
         // ---- snow layers and crystals --------------------------------------------------------------------------
 
+        /** {@code snow_layers}: 16-24 anchors x 32, offset -4..4, down to a solid block through air, one up. */
         void snowLayers(int x0, int z0) {
             int anchors = uniform(16, 24);
             IBlockState snow = Blocks.SNOW_LAYER.getDefaultState();
@@ -297,6 +324,7 @@ public final class IceCavesGen implements IWorldGenerator {
             }
         }
 
+        /** {@code ice_crystals}: 48-64 anchors x 2, offset -2..2, onto packed ice, facing up. */
         void crystals(int x0, int z0) {
             int anchors = uniform(48, 64);
             IBlockState crystal = IceCavesContent.iceCrystal.getDefaultState().withProperty(BlockIceCrystal.FACING, EnumFacing.UP);
@@ -318,6 +346,10 @@ public final class IceCavesGen implements IWorldGenerator {
 
         // ---- icicle clusters -----------------------------------------------------------------------------------
 
+        /**
+         * {@code icicle_cluster}: 24-64 tries; {@code speleothem_cluster} on ceilings only, radius 6, height 3-5,
+         * density 0.3-0.7, search 32, columns only under packed ice (no replaceables), bases attached, no water.
+         */
         void icicleClusters(int x0, int z0) {
             int tries = uniform(24, 64);
             for (int t = 0; t < tries; t++) {
@@ -390,6 +422,7 @@ public final class IceCavesGen implements IWorldGenerator {
             grow(start, available);
         }
 
+        /** {@code growSpeleothem} with {@code set_attached}: only under packed ice (the base block). */
         void grow(BlockPos start, int length) {
             if (length <= 0 || get(start.up()).getBlock() != Blocks.PACKED_ICE) {
                 return;
@@ -416,6 +449,7 @@ public final class IceCavesGen implements IWorldGenerator {
 
         // ---- large icicles -------------------------------------------------------------------------------------
 
+        /** {@code large_icicle}: 48-64 tries of {@code large_speleothem} in packed ice, large dripstone's numbers. */
         void largeIcicles(int x0, int z0) {
             int tries = uniform(48, 64);
             for (int t = 0; t < tries; t++) {
@@ -589,6 +623,7 @@ public final class IceCavesGen implements IWorldGenerator {
 
         // ---- ores ----------------------------------------------------------------------------------------------
 
+        /** The 21 {@code ice_cave_ore_*} placements, in 26.4's order (counts, rarities and heights as vanilla's ores). */
         void ores(int x0, int z0) {
             String coal = "minecraft:coal_ore", iron = "minecraft:iron_ore", gold = "minecraft:gold_ore", red = "minecraft:redstone_ore";
             String diamond = "minecraft:diamond_ore", lapis = "minecraft:lapis_ore", copper = "retrofuturelushcave:copper_ore";
@@ -620,6 +655,7 @@ public final class IceCavesGen implements IWorldGenerator {
         static final int U = 0, T = 1;
         static final int BOTTOM = -1000, TOP = 1000;
 
+        /** A 26.4 height anchor: {@code above_bottom} offsets from BOTTOM, {@code below_top} from TOP, else absolute. */
         int anchor(int v) {
             if (v >= BOTTOM - 200 && v <= BOTTOM + 200) {
                 return y(-64 + (v - BOTTOM));
@@ -635,6 +671,7 @@ public final class IceCavesGen implements IWorldGenerator {
             return kind == T ? trapezoid(a, b) : uniform(a, b);
         }
 
+        /** count (or rarity 1/n when {@code rarity}, or 0-1 when -1), in_square, height, biome. */
         int tries(int count, boolean rarity) {
             if (rarity) {
                 return this.rand.nextFloat() < 1.0F / count ? 1 : 0;
@@ -670,6 +707,7 @@ public final class IceCavesGen implements IWorldGenerator {
             }
         }
 
+        /** The host: stone where stone was, deepslate where deepslate, and ice or calcite to stone (deepslate under 4). */
         @Nullable
         IBlockState hostTarget(IBlockState s, int y) {
             IBlockState deep = deepslate();
@@ -704,6 +742,7 @@ public final class IceCavesGen implements IWorldGenerator {
             IBlockState replace(IBlockState state, int y);
         }
 
+        /** {@code OreFeature}: 1.12.2's and 26.x's blob shape, with the air-exposure discard. @return whether it placed any */
         boolean blob(BlockPos pos, int size, float discard, Target target) {
             float f = this.rand.nextFloat() * (float) Math.PI;
             double x1 = pos.getX() + 8 + MathHelper.sin(f) * size / 8.0F, x2 = pos.getX() + 8 - MathHelper.sin(f) * size / 8.0F;
@@ -761,6 +800,7 @@ public final class IceCavesGen implements IWorldGenerator {
 
         // ---- crevasses -----------------------------------------------------------------------------------------
 
+        /** {@code ice_crevasse}: 16 tries, 24 above the bottom to 64 below the top, down through air (8) onto carvable. */
         void crevasses(int x0, int z0) {
             for (int t = 0; t < 16; t++) {
                 BlockPos p = square(x0, z0, uniform(this.bottom + 24, this.top - 64));
@@ -801,6 +841,7 @@ public final class IceCavesGen implements IWorldGenerator {
             return (long) x << 32 | (z & 0xFFFFFFFFL);
         }
 
+        /** {@code findCarvableSurface}: from y + range/2 down to y - range/2... the first carvable block under air. */
         @Nullable
         Object[] surface(BlockPos center, int range) {
             BlockPos start = center.up(range / 2);
@@ -931,6 +972,7 @@ public final class IceCavesGen implements IWorldGenerator {
             }
         }
 
+        /** {@code #blocks_fluid_flow}: blocks movement, or a sign. */
         boolean barrier(BlockPos p) {
             IBlockState s = get(p);
             return s.getMaterial().blocksMovement() || s.getBlock() instanceof net.minecraft.block.BlockSign;
@@ -984,6 +1026,7 @@ public final class IceCavesGen implements IWorldGenerator {
         }
     }
 
+    /** {@code #ice_crevasse_replaceables}: stone and its variants, deepslate, tuff, calcite, packed ice. */
     static boolean carvable(IBlockState s) {
         return stoneLike(s) || is(s, "deepslate") || is(s, "tuff") || iceOrCalcite(s);
     }
@@ -993,6 +1036,7 @@ public final class IceCavesGen implements IWorldGenerator {
         return toMin + t * (toMax - toMin);
     }
 
+    /** {@code SpeleothemUtils.getSpeleothemHeight}. */
     static double spikeHeight(double distance, double radius, double scale, double bluntness) {
         if (distance < bluntness) {
             distance = bluntness;

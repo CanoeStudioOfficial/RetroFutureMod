@@ -25,12 +25,25 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 
+/**
+ * 1.21.11's spears in chest loot, each where 1.21.11 has it and in the table that owns that chest here:
+ * <ul>
+ * <li>Village weaponsmith: an iron spear (weight 5) and a copper spear (7), beside the iron sword. 1.12.2's one
+ * village smith chest ({@code minecraft:chests/village_blacksmith}) and Village &amp; Pillage's weaponsmith.</li>
+ * <li>End city treasure: a diamond spear (3), enchanted at levels 20-39 as the diamond sword there.</li>
+ * <li>Bastion treasure (Nether Update): two diamond spears (6 each), one 80-100% worn and randomly enchanted, as the two
+ * diamond swords.</li>
+ * <li>Buried treasure (an iron spear, 1) and ocean ruins (a stone spear, 2) are Update Aquatic's: its tables hold an
+ * empty entry of that weight named for the spear, which becomes the spear.</li>
+ * </ul>
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureTrickyTrials.MOD_ID)
 public final class SpearLoot {
 
     private static final LootCondition[] NONE = new LootCondition[0];
     private static final String[] POOLS = {"main", "pool0", "pool1", "pool2", "pool3", "pool4", "barter"};
 
+    /** The tables spears went into, for the self-test. */
     public static final List<String> ADDED = new ArrayList<String>();
 
     private SpearLoot() {
@@ -79,6 +92,7 @@ public final class SpearLoot {
         }
     }
 
+    /** Update Aquatic's empty entry named for the spear, replaced by the spear at its weight. */
     private static boolean fillPlaceholder(LootTable table, SpearTier tier) {
         String placeholder = "minecraft:" + tier.itemName;
         LootPool pool = poolWith(table, placeholder);
@@ -115,6 +129,10 @@ public final class SpearLoot {
         return null;
     }
 
+    /**
+     * 1.12.2's {@code enchant_randomly} with every enchantment a spear takes: 1.12.2's asks each enchantment's type,
+     * and the melee ones (1.21.11's {@code enchantable/melee_weapon}) fit swords only.
+     */
     static final class EnchantRandomly extends LootFunction {
         EnchantRandomly() {
             super(NONE);

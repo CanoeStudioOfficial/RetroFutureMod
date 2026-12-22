@@ -9,6 +9,22 @@ import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
 import org.objectweb.asm.tree.VarInsnNode;
 
+/**
+ * Patch P123 (docs/PATCHES.md): Core's light engine ({@code light/LightEngine}), server worlds, {@code
+ * lighting.engine}. Each hook does nothing while the engine is off.
+ * <ul>
+ *   <li>{@code World.checkLightFor} starts with {@code if (LightEngine.check(this, type, pos)) return true;} (one
+ *       branch, an {@code F_SAME} frame at the head);</li>
+ *   <li>{@code Chunk.getLightFor} and {@code Chunk.getLightSubtracted} start with {@code LightEngine.read(this)};</li>
+ *   <li>{@code SPacketChunkData(Chunk, int)} starts with {@code LightEngine.send(chunk)}, before its super call (a
+ *       static call on an argument only);</li>
+ *   <li>{@code AnvilChunkLoader.saveChunk} starts with {@code LightEngine.save(world)};</li>
+ *   <li>{@code PlayerChunkMapEntry.sendToPlayers} starts with {@code if (LightEngine.holdSend(this)) return false;}
+ *       (one branch at the head, like the first): a chunk whose light is still pending waits a tick or more for the
+ *       light thread instead of the server thread working it.</li>
+ * </ul>
+ * Straight-line code but the first; no frame changes.
+ */
 public final class LightEngineTransformer implements IClassTransformer {
 
     static final String PATCH = "P123";

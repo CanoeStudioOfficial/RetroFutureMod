@@ -23,14 +23,31 @@ import net.minecraftforge.fml.common.registry.EntityEntryBuilder;
 
 import javax.annotation.Nullable;
 
+/**
+ * Phantoms, the phantom membrane and Slow Falling.
+ *
+ * <ul>
+ *   <li>{@link EntityPhantom}: the mob, registered as {@code phantom} (other mods of the family find it by
+ *       that name: cats scare it, a crossbow advancement counts it).</li>
+ *   <li>{@link Insomnia}: the "time since rest" statistic and the spawner that uses it.</li>
+ *   <li>{@code phantom_membrane}: the phantom's drop, which brews Slow Falling and repairs the elytra
+ *       ({@link ElytraRepair}).</li>
+ *   <li>{@link PotionSlowFalling} and its two potions (1:30 and 4:00); splash, lingering and tipped arrow forms
+ *       come from vanilla's own conversions.</li>
+ * </ul>
+ * Off ({@code phantoms.enabled}), nothing is registered and every handler does nothing.
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureUpdateAquatic.MOD_ID)
 public final class PhantomContent {
 
+    /** This stream's block of entity ids (20-24). */
     public static final int PHANTOM_ENTITY_ID = 20;
 
+    /** 1.14.4's spawn egg colors. */
     public static final int EGG_PRIMARY = 0x43518A;
     public static final int EGG_SECONDARY = 0x88FF00;
 
+    /** 1.14.4: Slow Falling lasts 1:30, its long form 4:00. */
     public static final int SLOW_FALLING_TICKS = 1800;
     public static final int LONG_SLOW_FALLING_TICKS = 4800;
 

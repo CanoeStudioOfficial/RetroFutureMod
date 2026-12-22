@@ -6,6 +6,7 @@ import java.util.List;
 import static com.canoestudio.retrofuturelushcave.terrain.core.BlockCodes.*;
 import static com.canoestudio.retrofuturelushcave.terrain.core.Decorator.*;
 
+/** The amethyst geode (CavePlacements / CaveFeatures AMETHYST_GEODE, GeodeFeature) as 1.18.2 places it. */
 final class Geodes {
     private Geodes() {
     }
@@ -13,10 +14,12 @@ final class Geodes {
     static final int AMETHYST_BLOCK = register("amethyst_block");
     static final int BUDDING_AMETHYST = register("budding_amethyst");
     static final int SMOOTH_BASALT = register("smooth_basalt");
+    /** Direction.values() order. */
     static final String[] DIRECTION_NAMES = {"down", "up", "north", "south", "west", "east"};
     static final int[] DX = {0, 0, 0, 0, -1, 1};
     static final int[] DY = {-1, 1, 0, 0, 0, 0};
     static final int[] DZ = {0, 0, -1, 1, 0, 0};
+    /** Inner placements (small, medium, large bud, cluster) by facing and waterlogged: [kind][facing * 2 + wet]. */
     static final int[][] PLACEMENTS = new int[4][12];
 
     static {
@@ -36,10 +39,12 @@ final class Geodes {
             RARITY, 24, IN_SQUARE, HEIGHT_UNIFORM, -58, 30, BIOME));
     }
 
+    /** 1.20's Mth.invSqrt(double) (exact) or 1.18.2's Mth.fastInvSqrt. */
     static double invSqrt(boolean exact, double x) {
         return exact ? 1.0D / Math.sqrt(x) : fastInvSqrt(x);
     }
 
+    /** Mth.fastInvSqrt(double). */
     static double fastInvSqrt(double x) {
         double d0 = 0.5D * x;
         long i = Double.doubleToRawLongBits(x);
@@ -48,6 +53,7 @@ final class Geodes {
         return x * (1.5D - d0 * x * x);
     }
 
+    /** BlockTags.GEODE_INVALID_BLOCKS: bedrock, water, lava, ice, packed ice, blue ice. */
     private static boolean invalid(int code) {
         if (code == BEDROCK || code == WATER || code == LAVA || code == ICE || code == PACKED_ICE) {
             return true;
@@ -56,6 +62,10 @@ final class Geodes {
         return n.equals("blue_ice") || n.equals("water") || n.equals("lava");
     }
 
+    /**
+     * GeodeFeature with AMETHYST_GEODE's configuration. Its NormalNoise (a LegacyRandomSource on the world seed,
+     * first octave -4, one amplitude) is the same at every placement, so it is made once.
+     */
     static final class Geode implements Feature {
         private static final double FILLING = 1.7D;
         private static final double INNER = 2.2D;
@@ -69,6 +79,7 @@ final class Geodes {
         private static final double NOISE_MULTIPLIER = 0.05D;
 
         private final DoubleNoise noise;
+        /** A bound on |noise * NOISE_MULTIPLIER|, with a margin, for skipping positions that cannot reach the outer layer. */
         private final double noiseBound;
         private final int[] px = new int[4];
         private final int[] py = new int[4];

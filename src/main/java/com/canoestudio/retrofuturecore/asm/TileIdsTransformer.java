@@ -8,6 +8,11 @@ import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
 import org.objectweb.asm.tree.VarInsnNode;
 
+/**
+ * Patch P97 (docs/PATCHES.md): tile entity ids follow their blocks' renames. {@code TileEntity.create(World,
+ * NBTTagCompound)} starts with {@code TileIds.rename(nbt)}, which rewrites the saved {@code id} of a supplied block's
+ * tile when its block was renamed between Core's copy and its owner's (supply/tile/TileIds). No branch, so no frame.
+ */
 public final class TileIdsTransformer implements IClassTransformer {
 
     static final String PATCH = "P97";

@@ -12,8 +12,17 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.WeakHashMap;
 
+/**
+ * 1.20.3's {@code BatModel} (23w43a, reshaped to Bedrock's in 23w44a): the same parts, cubes, texture offsets (32 x 32)
+ * and pivots, posed by 1.20.3's keyframe animations, flying or resting. A resting bat's head follows its look
+ * ({@code applyHeadRotation}); the animations turn it and the body upside down.
+ *
+ * <p>1.20.3's {@code Bat.setupAnimationStates} switches the two animations' clocks each tick by
+ * {@code isResting}; 1.12.2's bat has no clocks, so this keeps them per bat on the client.
+ */
 public class ModelBat120 extends ModelBase {
 
+    /** A bat's two animation clocks, 1.20.3's {@code flyAnimationState} and {@code restAnimationState}. */
     static final class Clocks {
         final AnimationClock fly = new AnimationClock();
         final AnimationClock rest = new AnimationClock();

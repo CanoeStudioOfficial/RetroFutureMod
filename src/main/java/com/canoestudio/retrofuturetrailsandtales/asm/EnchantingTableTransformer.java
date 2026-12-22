@@ -12,6 +12,13 @@ import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
 import org.objectweb.asm.tree.VarInsnNode;
 
+/**
+ * P13, 1.20's enchanting table. In {@code ContainerEnchantment.onCraftMatrixChanged}, just before
+ * {@code this.rand.setSeed(this.xpSeed)}, the bookshelf power local becomes
+ * {@code EnchantingTables.power(power, this.world, this.position)} (load, call, store into the same local: no new
+ * local, no jump). In {@code BlockEnchantmentTable.randomDisplayTick} (client) the one {@code World.isAirBlock} call
+ * becomes {@code EnchantingTables.particlesPass(world, pos)} (same stack).
+ */
 public final class EnchantingTableTransformer implements IClassTransformer {
 
     static final String PATCH = "P13";

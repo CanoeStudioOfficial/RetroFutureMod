@@ -12,6 +12,13 @@ import org.objectweb.asm.tree.MethodNode;
 import org.objectweb.asm.tree.TryCatchBlockNode;
 import org.objectweb.asm.tree.VarInsnNode;
 
+/**
+ * Patch P130 (docs/PATCHES.md): structure spacing's feature gate. In each {@code WorldGenerator} class named with
+ * {@code spacing.FeatureGates.target} (other mods' structure features), {@code generate(World, Random, BlockPos)} is
+ * renamed and a new one in its place asks {@code FeatureGates.begin(this, world, pos)} first: false returns false
+ * without building, true runs the original and passes its result through {@code FeatureGates.end}. The original's
+ * code and frames are untouched; only the new method has a branch, with frames of its own.
+ */
 public final class FeatureGateTransformer implements IClassTransformer {
 
     static final String PATCH = "P130";

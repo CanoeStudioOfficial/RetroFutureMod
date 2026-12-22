@@ -46,25 +46,52 @@ import java.util.Set;
 import java.util.WeakHashMap;
 import java.util.function.Predicate;
 
+/**
+ * 1.21's wind burst: the explosion of a wind charge, the breeze's charge, the mace's Wind Burst and the
+ * Wind Charged effect. It breaks and damages nothing; it knocks entities back and triggers blocks.
+ *
+ * <h2>What it does</h2>
+ * <ul>
+ *   <li><b>Knockback</b> by vanilla explosion's rule: every entity within twice the radius is pushed from
+ *       the center, by (1 - distance / (2 radius)) times how much of it the burst can see, times the
+ *       burst's knockback; Blast Protection reduces it. Creative players flying and spectators are left
+ *       alone.</li>
+ *   <li><b>Blocks</b> reached by vanilla explosion's rays (only barrier and bedrock stop them): wooden
+ *       doors, trapdoors and fence gates flip unless powered by redstone; buttons press; levers flip;
+ *       chorus flowers and decorated pots break; lit candles go out. Iron doors and trapdoors are not
+ *       moved, and neither is anything in {@link #isImmovable}. Blocks a later stream makes openable by
+ *       wind (copper doors) join with {@link #openable}.</li>
+ *   <li><b>Fall damage</b> (players): after a burst launches a player, only the part of the next fall
+ *       that ends below the burst counts. Landing at least 7 blocks away vertically from a wind charge's
+ *       burst fires {@link #FALL_AFTER_WIND_CHARGE} (<i>Who Needs Rockets?</i>).</li>
+ *   <li><b>Gust particles</b> for every player within 64 blocks (one packet).</li>
+ * </ul>
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureTrickyTrials.MOD_ID)
 public final class WindBurst {
 
+    /** {@code retrofuturetrickytrials:fall_after_wind_charge}: landing after a wind charge launched you. */
     public static final ValueTrigger FALL_AFTER_WIND_CHARGE = new ValueTrigger(Content.id("fall_after_wind_charge"), "min_height");
 
+    /** Village &amp; Pillage's bell, by name: the mod is optional. */
     static final String BELL = "retrofuturevillageandpillage:bell";
 
+    /** Blocks that open like wooden doors though their material is metal (copper doors and trapdoors). */
     private static final Set<Block> OPENABLE = Collections.synchronizedSet(new HashSet<Block>());
 
+    /** A player's last launch by a burst, until they land. */
     private static final Map<EntityPlayer, Launch> LAUNCHES = new WeakHashMap<EntityPlayer, Launch>();
 
     private WindBurst() {
     }
 
+    /** One burst's settings. */
     public static final class Settings {
         final float radius;
         final float knockback;
         final boolean large;
         final SoundEvent sound;
+        /** True for a wind charge (player's or breeze's): counts for the advancement. */
         final boolean windCharge;
         @Nullable final Predicate<Entity> ignore;
 
@@ -79,14 +106,21 @@ public final class WindBurst {
         }
     }
 
+    /** Registers a metal block that wind opens, like 1.21's copper doors and trapdoors. */
     public static void openable(Block block) {
         OPENABLE.add(block);
     }
 
+    /** Barrier and bedrock, as 1.21's {@code blocks_wind_charge_explosions}: they stop the rays. */
     public static boolean isImmovable(IBlockState state) {
         return state.getBlock() == Blocks.BARRIER || state.getBlock() == Blocks.BEDROCK;
     }
 
+    /**
+     * Sets off a burst. Server side only; does nothing on a client.
+     *
+     * @param source the entity bursting (the charge), never pushed; may be null
+     */
     public static void burst(World world, @Nullable Entity source, double x, double y, double z, Settings s) {
         if (world.isRemote) {
             return;
@@ -136,10 +170,15 @@ public final class WindBurst {
             entity.velocityChanged = true;
             if (entity instanceof EntityPlayerMP && push > 0.0) {
                 trackImpulse((EntityPlayer) entity, y, s.windCharge);
+                com.canoestudio.retrofuturecore.advancement.ModernTriggers.explosionHit((EntityPlayerMP) entity, source);
             }
         }
     }
 
+    /**
+     * Vanilla explosion's rays: the blocks a burst of this radius reaches. As 1.21's wind charges, the rays
+     * lose 0.225 a step and pass through every block but barrier and bedrock.
+     */
     static Set<BlockPos> rayBlocks(World world, double x, double y, double z, float radius) {
         Set<BlockPos> out = new LinkedHashSet<BlockPos>();
         Random random = world.rand;
@@ -183,6 +222,11 @@ public final class WindBurst {
         return out;
     }
 
+    /**
+     * What a burst does to one block it reaches.
+     *
+     * @param doors lower halves of doors this burst has already flipped: a door is two blocks, flipped once
+     */
     static void affect(World world, BlockPos pos, Set<BlockPos> doors) {
         IBlockState state = world.getBlockState(pos);
         Block block = state.getBlock();
@@ -254,6 +298,12 @@ public final class WindBurst {
         }
     }
 
+    /**
+     * Remembers that something launched a player from height {@code y}: until they land, only the part of
+     * their fall below {@code y} counts. The mace's smash attack uses this too.
+     *
+     * @param windCharge true if a wind charge did it, which counts for <i>Who Needs Rockets?</i>
+     */
     public static void trackImpulse(EntityPlayer player, double y, boolean windCharge) {
         if (player instanceof EntityPlayerMP) {
             synchronized (LAUNCHES) {
@@ -262,6 +312,7 @@ public final class WindBurst {
         }
     }
 
+    /** @return true while a burst's launch is still in the air (for the tests) */
     public static boolean launched(EntityPlayer player) {
         synchronized (LAUNCHES) {
             return LAUNCHES.containsKey(player);

@@ -18,6 +18,14 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
+/**
+ * 26.3's {@code /swing [<targets> [mainhand|offhand [<animation> [<duration>]]]]} (permission level 2): every living
+ * entity among the targets swings an arm, seen by everyone tracking it and by a player swinging itself. With no
+ * targets, the command's own entity swings its main hand. {@code animation} is {@code none}, {@code whack} (the
+ * default) or {@code stab}; {@code duration} is a time of at least one tick (default 6), shortened by Haste and
+ * lengthened by Mining Fatigue as 26.3's {@code getModifiedSwingDuration}. A player's attack strength is not reset.
+ * 26.3's messages: "Made %s swing an arm", "Made %s entities swing their arms", and the error when none is living.
+ */
 public final class SwingCommand extends CommandBase {
 
     @Override
@@ -100,6 +108,10 @@ public final class SwingCommand extends CommandBase {
         return Collections.emptyList();
     }
 
+    /**
+     * False: 1.12.2's handler would otherwise run the command once per entity a selector matches, and 26.3 answers once
+     * for all of them ("Made 3 entities swing their arms"). {@code getEntityList} reads the selector instead.
+     */
     @Override
     public boolean isUsernameIndex(String[] args, int index) {
         return false;

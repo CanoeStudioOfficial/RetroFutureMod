@@ -6,6 +6,11 @@ import net.minecraftforge.fml.common.network.simpleimpl.IMessage;
 import net.minecraftforge.fml.common.network.simpleimpl.IMessageHandler;
 import net.minecraftforge.fml.common.network.simpleimpl.MessageContext;
 
+/**
+ * Client to server, packet id 110: the attack button with a spear in the main hand (1.21.11's
+ * {@code ServerboundPlayerActionPacket.Action.STAB}). Carries nothing; the server checks the spear and the attack
+ * charge (5 ticks' leeway, as 1.21.11 allows) and jabs.
+ */
 public final class SpearJabMessage implements IMessage {
 
     public SpearJabMessage() {

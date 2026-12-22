@@ -14,6 +14,12 @@ import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 
 import com.canoestudio.retrofuturebuzzybees.RetroFutureBuzzyBees;
 
+/**
+ * Stream H: the honey bottle, honeycomb, honey block and honeycomb block.
+ *
+ * <p>Registered only when {@code honey.enabled} is on. Other streams reach these by name
+ * ({@code Owners.ours("honey_bottle")}), never through this class.
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureBuzzyBees.MOD_ID)
 public final class HoneyContent {
 
@@ -32,7 +38,9 @@ public final class HoneyContent {
     public static final SoundEvent CORAL_PLACE = sound("block.coral_block.place");
     public static final SoundEvent CORAL_STEP = sound("block.coral_block.step");
 
+    /** 1.15's {@code SoundType.HONEY}. */
     public static final SoundType HONEY = new SoundType(1.0F, 1.0F, HONEY_BREAK, HONEY_STEP, HONEY_PLACE, HONEY_HIT, HONEY_FALL);
+    /** 1.13's {@code SoundType.CORAL}, the honeycomb block's. */
     public static final SoundType CORAL = new SoundType(1.0F, 1.0F, CORAL_BREAK, CORAL_STEP, CORAL_PLACE, CORAL_HIT, CORAL_FALL);
 
     public static BlockHoney honeyBlock;
@@ -49,6 +57,7 @@ public final class HoneyContent {
         return event;
     }
 
+    /** @return true if this stream registered its content */
     public static boolean on() {
         return honeyBlock != null;
     }

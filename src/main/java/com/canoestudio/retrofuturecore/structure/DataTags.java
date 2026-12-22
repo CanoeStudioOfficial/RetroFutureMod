@@ -18,6 +18,16 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+/**
+ * Today's tags ({@code data/<ns>/tags/<registry>/<path>.json}) as {@link DataStructures} reads them: every copy of a
+ * tag on the class path and in the structure packs, merged in that order ({@code "replace": true} starts over), with
+ * {@code #tag} entries and {@code {"id": ..., "required": false}} entries. Core ships 26.3's biome tags
+ * ({@code #minecraft:is_ocean}, {@code #minecraft:has_structure/...}); a biome tag also has the members backports gave
+ * {@link BiomeLocate#tag}. Since 1.6.0 the files are read by {@link TagFiles}, as every registry's tags are, and
+ * {@link Tags#biome} hands these out as biomes.
+ *
+ * @since 1.4.5
+ */
 public final class DataTags {
 
     private static final Map<String, Set<String>> CACHE = new HashMap<String, Set<String>>();
@@ -25,6 +35,7 @@ public final class DataTags {
     private DataTags() {
     }
 
+    /** Drops every tag read, so the next ask reads the files again; {@link Tags} too. */
     public static void clear() {
         synchronized (DataTags.class) {
             CACHE.clear();
@@ -32,10 +43,16 @@ public final class DataTags {
         Tags.filesChanged();
     }
 
+    /**
+     * @param registry today's tag folder, {@code worldgen/biome} or {@code worldgen/structure}
+     * @param tag      {@code #minecraft:is_ocean} or {@code minecraft:is_ocean}
+     * @return the tag's ids, today's form, nested tags resolved; empty for an unknown tag
+     */
     public static synchronized Set<String> members(String registry, String tag) {
         return Collections.unmodifiableSet(resolve(registry, StructureLocate.normalize(strip(tag)), new HashSet<String>()));
     }
 
+    /** @return true if some file (or, for biomes, a backport) has this tag */
     public static synchronized boolean exists(String registry, String tag) {
         String id = StructureLocate.normalize(strip(tag));
         if ("worldgen/biome".equals(registry) && !BiomeLocate.members(id).isEmpty()) {
@@ -44,6 +61,9 @@ public final class DataTags {
         return DataPacks.exists(TagFiles.path(registry, id));
     }
 
+    /**
+     * A structure's {@code biomes}: one id, a {@code #tag}, or a list of ids, each in today's form.
+     */
     public static Set<String> biomes(JsonElement json) {
         Set<String> out = new LinkedHashSet<String>();
         if (json == null) {

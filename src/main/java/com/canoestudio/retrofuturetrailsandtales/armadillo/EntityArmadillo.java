@@ -43,14 +43,29 @@ import net.minecraftforge.fml.common.ObfuscationReflectionHelper;
 import javax.annotation.Nullable;
 import java.util.List;
 
+/**
+ * 1.20.5's armadillo (current Java where they differ).
+ *
+ * <p>12 health, speed 0.14, 0.7 x 0.65, eyes at 0.26 (a baby is 0.6 the size, eyes at 0.21875). Floats. Bred
+ * and tempted with spider eyes. What it does is its {@link ArmadilloBrain}: it strolls, looks around, follows a
+ * player holding spider eyes, and when something scares it - an undead mob, a sprinting or riding player, or
+ * whoever hurt it, within 7 blocks across and 2 up or down - it rolls up into its shell, peeks out now and
+ * then, and unrolls about 3 seconds after the danger is gone. Rolled up it takes {@code (damage - 1) / 2}, does
+ * not turn, cannot be fed, and spiders stop avoiding it.
+ *
+ * <p>An adult sheds a scute every 5-10 minutes ({@code gameplay/armadillo_shed}); brushing an adult gives one
+ * at once ({@code brush/armadillo}) and costs the brush 16 durability.
+ */
 public class EntityArmadillo extends EntityAnimal {
 
     public static final float WIDTH = 0.7F;
     public static final float HEIGHT = 0.65F;
     public static final float EYE_HEIGHT = 0.26F;
+    /** Current Java's baby eye height (1.20.5 scaled the adult's). */
     public static final float BABY_EYE_HEIGHT = 0.21875F;
     public static final float BABY_SCALE = 0.6F;
     public static final float MAX_HEAD_ROTATION_EXTENT = 32.5F;
+    /** Entity event: peek out of the shell (1.20.5's 64), which plays the peek animation and sound on clients. */
     public static final byte EVENT_PEEK = 64;
 
     public static final ResourceLocation SHED_LOOT = new ResourceLocation(
@@ -102,6 +117,7 @@ public class EntityArmadillo extends EntityAnimal {
         return isChild() ? BABY_EYE_HEIGHT : EYE_HEIGHT;
     }
 
+    /** 1.20.5's {@code getAgeScale}: a baby is 0.6 the size (1.12.2's default is half). */
     @Override
     public void setScaleForAge(boolean child) {
         setScale(child ? BABY_SCALE : 1.0F);
@@ -138,6 +154,7 @@ public class EntityArmadillo extends EntityAnimal {
         return this.inStateTicks;
     }
 
+    /** @return ticks until this armadillo next sheds a scute (counted down by its server tick) */
     public int scuteTime() {
         return this.scuteTime;
     }
@@ -146,10 +163,12 @@ public class EntityArmadillo extends EntityAnimal {
         this.scuteTime = ticks;
     }
 
+    /** @return true while 1.20's panic behavior runs (environmental damage) */
     public boolean isPanicking() {
         return this.brain.panicking;
     }
 
+    /** @return ticks left of the remembered danger, 0 when none */
     public int dangerTicks() {
         return this.brain.danger;
     }
@@ -166,6 +185,7 @@ public class EntityArmadillo extends EntityAnimal {
         super.notifyDataManagerChange(key);
     }
 
+    /** 1.20.5's {@code rollUp}: stops, forgets love, the roll sound, rolling. */
     public void rollUp() {
         if (!isScared()) {
             stopInPlace();
@@ -176,6 +196,7 @@ public class EntityArmadillo extends EntityAnimal {
         }
     }
 
+    /** 1.20.5's {@code rollOut}: the unroll-finish sound, idle. */
     public void rollOut() {
         if (isScared()) {
             Vibrations.entity(this, GameEvent.ENTITY_ACTION);
@@ -184,6 +205,7 @@ public class EntityArmadillo extends EntityAnimal {
         }
     }
 
+    /** 1.20's {@code Mob.stopInPlace}. */
     private void stopInPlace() {
         getNavigator().clearPath();
         getMoveHelper().setMoveTo(this.posX, this.posY, this.posZ, 0.0D);
@@ -196,10 +218,15 @@ public class EntityArmadillo extends EntityAnimal {
         this.motionZ = 0.0D;
     }
 
+    /** 1.20.5's {@code canStayRolledUp}: not panicking, in a liquid, leashed, riding or ridden. */
     public boolean canStayRolledUp() {
         return !isPanicking() && !isInWater() && !isInLava() && !getLeashed() && !isRiding() && !isBeingRidden();
     }
 
+    /**
+     * 1.20.5's {@code isScaredBy}: within 7 blocks across and 2 up or down of its box, an undead mob, whoever
+     * hurt it last, or a player (not a spectator) who is sprinting or riding.
+     */
     public boolean isScaredBy(EntityLivingBase e) {
         if (!getEntityBoundingBox().grow(7.0D, 2.0D, 7.0D).intersects(e.getEntityBoundingBox())) {
             return false;
@@ -231,6 +258,7 @@ public class EntityArmadillo extends EntityAnimal {
         this.inStateTicks++;
     }
 
+    /** 1.20's {@code Mob.clampHeadRotationToBody} with the armadillo's limit (none while rolled up). */
     private void clampHeadRotationToBody() {
         float max = getMaxHeadYRot();
         float head = this.rotationYawHead;
@@ -239,6 +267,7 @@ public class EntityArmadillo extends EntityAnimal {
         this.rotationYawHead = head + diff - clamped;
     }
 
+    /** 1.20.5's {@code getMaxHeadYRot}: 32 degrees, none while rolled up. */
     public int getMaxHeadYRot() {
         return isScared() ? 0 : 32;
     }
@@ -298,10 +327,12 @@ public class EntityArmadillo extends EntityAnimal {
         super.updateAITasks();
     }
 
+    /** 1.20.5: 5 to 10 minutes. */
     private int pickNextScuteDropTime() {
         return this.rand.nextInt(6000) + 6000;
     }
 
+    /** @return true if the table gave anything, each stack dropped where the armadillo stands */
     private boolean dropLoot(ResourceLocation table, @Nullable EntityPlayer player) {
         if (!(this.world instanceof WorldServer)) {
             return false;
@@ -343,6 +374,7 @@ public class EntityArmadillo extends EntityAnimal {
         return super.attackEntityFrom(source, amount);
     }
 
+    /** 1.20's {@code actuallyHurt}: hurt by a living thing it rolls up; by fire, lava and the like it unrolls. */
     @Override
     protected void damageEntity(DamageSource source, float amount) {
         super.damageEntity(source, amount);
@@ -365,6 +397,10 @@ public class EntityArmadillo extends EntityAnimal {
         return !stack.isEmpty() && stack.getItem() == Items.SPIDER_EYE;
     }
 
+    /**
+     * Current Java's {@code mobInteract}: a brush sheds a scute from an adult (16 durability); rolled up, nothing
+     * else; otherwise feeding and breeding as any animal, with the armadillo's eating sound.
+     */
     @Override
     public boolean processInteract(EntityPlayer player, EnumHand hand) {
         ItemStack stack = player.getHeldItem(hand);
@@ -386,6 +422,12 @@ public class EntityArmadillo extends EntityAnimal {
         return result;
     }
 
+    /**
+     * 1.20.5's {@code brushOffScute}: an adult drops the {@code brush/armadillo} loot (a scute) and plays the
+     * brush sound. Also called by the dispenser's brush.
+     *
+     * @return false for a baby
+     */
     public boolean brushOffScute(@Nullable EntityPlayer player) {
         if (isChild()) {
             return false;
@@ -403,6 +445,7 @@ public class EntityArmadillo extends EntityAnimal {
         return other instanceof EntityArmadillo && !isScared() && !((EntityArmadillo) other).isScared() && super.canMateWith(other);
     }
 
+    /** 1.20's {@code Animal.spawnChildFromBreeding}, as 1.12.2's {@code EntityAIMate.spawnBaby} does it. */
     void spawnChildFromBreeding(EntityArmadillo partner) {
         EntityAgeable child = createChild(partner);
         BabyEntitySpawnEvent event = new BabyEntitySpawnEvent(this, partner, child);
@@ -447,6 +490,10 @@ public class EntityArmadillo extends EntityAnimal {
 
     // ------------------------------------------------------------------ spawning
 
+    /**
+     * 1.20.5's {@code checkArmadilloSpawnRules}: on {@code armadillo_spawnable_on} (grass, the badlands
+     * terracottas, red sand, coarse dirt) with light above 8.
+     */
     @Override
     public boolean getCanSpawnHere() {
         BlockPos pos = new BlockPos(MathHelper.floor(this.posX), MathHelper.floor(getEntityBoundingBox().minY), MathHelper.floor(this.posZ));
@@ -454,6 +501,7 @@ public class EntityArmadillo extends EntityAnimal {
                 && getBlockPathWeight(pos) >= 0.0F && this.world.getBlockState(pos.down()).canEntitySpawn(this);
     }
 
+    /** 1.20.5's {@code armadillo_spawnable_on} tag. */
     public static boolean isSpawnableOn(IBlockState state) {
         Block b = state.getBlock();
         if (b == Blocks.GRASS || b == Blocks.HARDENED_CLAY) {
@@ -530,17 +578,20 @@ public class EntityArmadillo extends EntityAnimal {
 
     // ------------------------------------------------------------------ head and body
 
+    /** 1.20's {@code Mth.rotateIfNecessary}: {@code current} turned just enough to be within {@code max} of target. */
     static float rotateIfNecessary(float current, float target, float max) {
         float diff = MathHelper.wrapDegrees(target - current);
         float clamped = MathHelper.clamp(diff, -max, max);
         return target - clamped;
     }
 
+    /** 1.20's {@code Mth.rotateTowards}. */
     static float rotateTowards(float from, float to, float maxDelta) {
         float diff = MathHelper.wrapDegrees(to - from);
         return from + MathHelper.clamp(diff, -maxDelta, maxDelta);
     }
 
+    /** 1.20's {@code LookControl}, with the armadillo's head limit. */
     static final class ArmadilloLook extends EntityLookHelper {
         private final EntityArmadillo mob;
         private float yMaxRotSpeed;
@@ -618,6 +669,7 @@ public class EntityArmadillo extends EntityAnimal {
         }
     }
 
+    /** 1.20's {@code BodyRotationControl} with the armadillo's head limit, idle while it is rolled up. */
     static final class ArmadilloBodyHelper extends net.minecraft.entity.EntityBodyHelper {
         private final EntityArmadillo mob;
         private int headStableTime;

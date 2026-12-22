@@ -11,20 +11,29 @@ import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
+/**
+ * The Look &amp; Feel page's switches taking effect at once. Most parts ask their version every frame
+ * ({@link Presentation#newest(LookArea)}); what was read once is read again here: the panorama choice, and the
+ * resources (vanilla's replaced textures, its wording, the modern textures) when a part that serves them changed.
+ */
 @SideOnly(Side.CLIENT)
 public final class LookFeelClient {
 
+    /** For the self-tests: how many resource reloads a look change asked for. */
     public static volatile int reloads;
 
+    /** Set by a caller whose own reload follows at once (the Resource Packs screen's Done after a pack change). */
     private static boolean skipNext;
 
     private String state = state();
     private String resources = resources();
 
+    /** The next look change reads no resources: the caller reloads them itself, right after it, with the new packs. */
     public static void skipNextReload() {
         skipNext = true;
     }
 
+    /** @return every switch and the newest look, as one string */
     static String state() {
         StringBuilder b = new StringBuilder();
         b.append(CoreConfig.lookAndFeel.newerLook).append(' ').append(CoreConfig.lookAndFeel.newestLook);
@@ -34,6 +43,7 @@ public final class LookFeelClient {
         return b.toString();
     }
 
+    /** @return what the resource packs serve: the versions of the parts that replace vanilla's files */
     static String resources() {
         StringBuilder b = new StringBuilder();
         for (LookArea a : new LookArea[] {LookArea.STARTUP, LookArea.TITLE, LookArea.MENUS, LookArea.TOASTS, LookArea.INVENTORY,

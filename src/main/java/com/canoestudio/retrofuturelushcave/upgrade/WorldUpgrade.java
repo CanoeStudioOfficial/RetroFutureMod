@@ -25,6 +25,17 @@ import java.util.WeakHashMap;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+/**
+ * Upgrading an existing 0-255 world to y -64..319, the way 1.18 upgraded old worlds: {@code /cavesandcliffs
+ * upgradeworld} marks the world, and on its next load it switches. Every chunk the world had then is an old chunk; each
+ * gets its part below y 0 when it first loads ({@code terrain.ModernGenerator#upgradeChunk}), and new chunks next to
+ * old ones blend toward them.
+ *
+ * <p>The state is the world's {@code data/retrofuturelushcave_upgrade.dat}: {@code State} (pending or upgraded),
+ * then for an upgraded world which chunks are old and which of those are upgraded, one bit per chunk per region file.
+ * It is written in place of nothing else, so stopping the game at any point leaves either the old world or the
+ * upgraded one.
+ */
 public final class WorldUpgrade {
 
     public static final String FILE = RetroFutureLushCave.MOD_ID + "_upgrade.dat";
@@ -35,17 +46,23 @@ public final class WorldUpgrade {
     private static final Map<World, WorldUpgrade> WORLDS = new WeakHashMap<>();
 
     private final File file;
+    /** Per region (x << 32 | z): 1024 bits, chunk (x & 31) + (z & 31) * 32. */
     private final Map<Long, long[]> old = new HashMap<>();
     private final Map<Long, long[]> done = new HashMap<>();
     private int oldCount;
     private int doneCount;
     private boolean dirty;
+    /**
+     * Another mod's world type (RTG, OTG: {@code height.otherWorldTypes}) with y -64..319: its own generator makes every
+     * chunk from y 0 up, so every chunk is old and gets 1.18's part below 0 as it is made or first loads.
+     */
     private boolean hybrid;
 
     private WorldUpgrade(File file) {
         this.file = file;
     }
 
+    /** The upgraded world's state, or null for a world that is not an upgraded one. Server side. */
     @Nullable
     public static synchronized WorldUpgrade of(World world) {
         return world == null || world.isRemote ? null : WORLDS.get(world);
@@ -68,14 +85,20 @@ public final class WorldUpgrade {
         return bits != null && (bits[b >> 6] & 1L << b) != 0;
     }
 
+    /** Whether the chunk existed when the world was upgraded (BlendingData's old noise). */
     public boolean isOld(int cx, int cz) {
         return hybrid || get(old, cx, cz);
     }
 
+    /**
+     * Whether this world keeps another mod's generator (RTG, OTG) from y 0 up: every chunk gets 1.18's part below 0,
+     * and that generator places its structures as before (no structure guard).
+     */
     public boolean hybrid() {
         return hybrid;
     }
 
+    /** Whether new worlds of this type get y -64..319 under their own terrain ({@code height.otherWorldTypes}). */
     public static boolean hybridType(@Nullable WorldType type) {
         if (type == null || type == WorldType.DEFAULT || type == HeightContent.worldType()) {
             return false;
@@ -88,6 +111,10 @@ public final class WorldUpgrade {
         return false;
     }
 
+    /**
+     * A new world of a {@link #hybridType} (no region files yet), from {@code HeightHooks.worldConstructed}: it runs from
+     * y -64 to 319 under its own terrain from the start.
+     */
     public static void startHybrid(World world, File dir) {
         // Its part below 0 is 1.18's terrain, with the newer biomes the installed backports have, as a new world's.
         com.canoestudio.retrofuturelushcave.terrain.ModernTerrain.chooseModern(dir);
@@ -102,10 +129,12 @@ public final class WorldUpgrade {
                 + "gets 1.18's as it is made.", world.getWorldInfo().getTerrainType().getName());
     }
 
+    /** Whether the chunk is an old one that has not had its part below y 0 yet. */
     public boolean pending(int cx, int cz) {
         return (hybrid || get(old, cx, cz)) && !get(done, cx, cz);
     }
 
+    /** The chunk got its part below y 0 (or never will: no bedrock at y 0); saved with the world. */
     public void markDone(int cx, int cz) {
         long r = region(cx, cz);
         long[] bits = done.get(r);
@@ -121,6 +150,7 @@ public final class WorldUpgrade {
         }
     }
 
+    /** Whether any old chunk lies within r chunks of cx, cz. */
     public boolean oldWithin(int cx, int cz, int r) {
         if (hybrid) {
             return true;
@@ -146,6 +176,10 @@ public final class WorldUpgrade {
     // ---------------------------------------------------------------------------------------------
     // The switch, at load
 
+    /**
+     * From the end of the overworld's constructor ({@code HeightHooks.worldConstructed}), before its height is read:
+     * a world marked by the command switches to y -64..319 now; an upgraded world gets its state.
+     */
     public static void worldConstructed(World world, File dir, WorldInfo info) {
         File file = new File(new File(dir, "data"), FILE);
         NBTTagCompound tag = read(file);
@@ -211,6 +245,12 @@ public final class WorldUpgrade {
         }
     }
 
+    /**
+     * A world converted from Farmer's Future Delight ({@code upgrade.ffd.FfdConversion}), whose chunks are full height
+     * already: it becomes an upgraded world whose every chunk is old and done. New chunks blend toward the old ones and
+     * no new structure reaches into them, as after the command; none is given a part below 0. Before the overworld's
+     * height is read (the same constructor call), so the switch below finds it upgraded.
+     */
     public static void convertedFullHeight(File dir) {
         File file = new File(new File(dir, "data"), FILE);
         WorldUpgrade up = new WorldUpgrade(file);
@@ -230,6 +270,7 @@ public final class WorldUpgrade {
         }
     }
 
+    /** Why a marked world cannot switch now (the command checked the same when it was asked), or null. */
     @Nullable
     private static String refusalAtLoad(File dir, WorldInfo info) {
         String why = refusal();
@@ -247,6 +288,11 @@ public final class WorldUpgrade {
         return null;
     }
 
+    /**
+     * Why no world can be upgraded in this game, or null: extended height must be on (no Cubic Chunks, Caves Not
+     * Cliffs, Farmer's Future Delight, other Alfheim or Phosphor versions; see {@code docs/EXTENDED_HEIGHT.md}), and
+     * the structure guard patched.
+     */
     @Nullable
     public static String refusal() {
         if (Loader.isModLoaded("cubicchunks")) {
@@ -278,6 +324,7 @@ public final class WorldUpgrade {
         writeAtomic(new File(new File(dir, "data"), HeightHooks.DATA_FILE), tag);
     }
 
+    /** Every chunk in the region files: the region header's location table. */
     private void scan(File regions) {
         String[] names = regions.list();
         if (names == null) {
@@ -317,6 +364,7 @@ public final class WorldUpgrade {
     // ---------------------------------------------------------------------------------------------
     // Saving
 
+    /** From WorldEvent.Save and Unload: the upgraded chunks, when any changed. */
     public synchronized void save() {
         if (!dirty) {
             return;
@@ -392,6 +440,7 @@ public final class WorldUpgrade {
         }
     }
 
+    /** Writes a temporary file and moves it over the old one, so a crash leaves one or the other whole. */
     static boolean writeAtomic(File file, NBTTagCompound tag) {
         File tmp = new File(file.getParentFile(), file.getName() + ".tmp");
         try {
@@ -408,11 +457,13 @@ public final class WorldUpgrade {
         }
     }
 
+    /** Whether the world is marked for the switch at its next load. */
     static boolean isPending(File dir) {
         NBTTagCompound tag = read(new File(new File(dir, "data"), FILE));
         return tag != null && PENDING.equals(tag.getString("State"));
     }
 
+    /** Marks the world for the switch at its next load. */
     static boolean markPending(File dir) {
         NBTTagCompound tag = new NBTTagCompound();
         tag.setString("State", PENDING);
@@ -420,11 +471,13 @@ public final class WorldUpgrade {
         return writeAtomic(new File(new File(dir, "data"), FILE), tag);
     }
 
+    /** Clears a pending request. */
     static boolean cancel(File dir) {
         File f = new File(new File(dir, "data"), FILE);
         return isPending(dir) && f.delete();
     }
 
+    /** Whether the overworld is extended now (a Caves &amp; Cliffs world, or one upgraded earlier). */
     static boolean extendedNow(World overworld) {
         return Heights.isExtended(overworld);
     }

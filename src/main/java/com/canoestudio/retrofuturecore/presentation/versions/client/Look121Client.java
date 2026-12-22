@@ -19,15 +19,27 @@ import net.minecraftforge.common.MinecraftForge;
 
 import java.util.regex.Pattern;
 
+/**
+ * The client side of {@code versions.Look121}: 1.21's look and feel that Backport Core owns since 1.4.7 (moved out of
+ * Tricky Trials Backport, whose {@code lookfeel.client} had them).
+ *
+ * <p>Each handler is gated by its own version or option ({@code Presentation.isAtLeast}, {@code isShown()}), and
+ * left off while an older Tricky Trials jar that still runs its copy is on the class path ({@link LegacyCopies}). The
+ * fog and F3 steps keep Tricky Trials' version and name, so an older jar's copy is left out; its loading screen
+ * drawer, registered after this one, replaces it with the same screen.
+ */
 public final class Look121Client {
 
+    /** Tricky Trials Backport 1.0.1's package of these handlers (gone from 1.0.2). */
     static final String LEGACY = "com.canoestudio.retrofuturetrickytrials.lookfeel.client.";
 
+    /** 1.12.2's {@code RenderGlobal.getDebugInfoEntities}: "E: 3/93, B: 0, I: 0". */
     private static final Pattern ENTITY_B = Pattern.compile(", B: \\d+");
 
     private Look121Client() {
     }
 
+    /** From Backport Core's client pre-init, before any backport's client code. */
     static void init() {
         handler("FramerateLimiter", new FramerateLimiter());
         handler("HighContrastOutline", new HighContrastOutline());
@@ -50,6 +62,7 @@ public final class Look121Client {
         });
     }
 
+    /** Registers Core's copy of a handler unless an older Tricky Trials jar still has its own. */
     private static void handler(String legacyName, Object handler) {
         if (LegacyCopies.coreRuns(LEGACY + legacyName)) {
             MinecraftForge.EVENT_BUS.register(handler);

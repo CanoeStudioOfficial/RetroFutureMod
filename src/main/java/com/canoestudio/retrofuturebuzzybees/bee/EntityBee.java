@@ -53,6 +53,18 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.UUID;
 
+/**
+ * The bee, from 1.16.5's {@code BeeEntity} (1.15's bee with 1.16's neutral-mob anger), rewritten for
+ * 1.12.2's AI.
+ *
+ * <h2>Goals, by priority</h2>
+ * 0 sting, 1 enter the hive, 2 breed, 3 follow a flower, 4 pollinate, 5 follow the parent, find a hive,
+ * go to the hive, 6 go back to a remembered flower, 7 grow crops, 8 wander, 9 swim. Targets: 1 revenge
+ * (calling hive mates), 2 the player it is angry at, 3 forget a dead target.
+ *
+ * <p>Timers and bookkeeping run on the entity tick, never inside a goal's {@code shouldExecute} (a goal
+ * behind another holding the movement bit is never asked). Goal lists are filled once, in the constructor.
+ */
 public class EntityBee extends EntityAnimal {
 
     private static final DataParameter<Byte> FLAGS = EntityDataManager.createKey(EntityBee.class, DataSerializers.BYTE);
@@ -62,6 +74,7 @@ public class EntityBee extends EntityAnimal {
     private static final int FLAG_HAS_STUNG = 4;
     private static final int FLAG_NECTAR = 8;
 
+    /** Anger lasts a random 20-39 seconds (1.16's neutral mobs). */
     public static final int ANGER_MIN = 400;
     public static final int ANGER_MAX = 780;
 
@@ -215,6 +228,7 @@ public class EntityBee extends EntityAnimal {
         setAngerTime(ANGER_MIN + this.rand.nextInt(ANGER_MAX - ANGER_MIN + 1));
     }
 
+    /** 1.16's {@code resetTargets}: calm down completely. */
     public void stopBeingAngry() {
         setRevengeTarget(null);
         this.angerTarget = null;
@@ -222,6 +236,7 @@ public class EntityBee extends EntityAnimal {
         setAngerTime(0);
     }
 
+    /** 1.16's {@code IAngerable.updateAnger}, once a tick on the server. */
     private void updateAnger() {
         EntityLivingBase target = getAttackTarget();
         if ((target == null || !target.isEntityAlive()) && this.angerTarget != null) {
@@ -283,11 +298,13 @@ public class EntityBee extends EntityAnimal {
         return this.numCropsGrownSincePollination;
     }
 
+    /** Leaving the hive with honey made: the nectar is gone. */
     public void onHoneyDelivered() {
         setHasNectar(false);
         this.numCropsGrownSincePollination = 0;
     }
 
+    /** Time spent in the hive counts toward growing up and the breeding cooldown (1.15). */
     public void catchUpAfterHive(int ticksInHive) {
         int age = getGrowingAge();
         if (age < 0) {
@@ -314,6 +331,7 @@ public class EntityBee extends EntityAnimal {
         return te instanceof TileEntityBeehive && ((TileEntityBeehive) te).isNearFire();
     }
 
+    /** 1.15's {@code canEnterHive}: tired, rain, night, or carrying nectar - unless kept out, busy or angry. */
     boolean wantsToEnterHive() {
         if (this.stayOutOfHiveCountdown > 0 || this.pollinateGoal.isPollinating() || hasStung() || getAttackTarget() != null) {
             return false;
@@ -327,10 +345,12 @@ public class EntityBee extends EntityAnimal {
         return this.world.isBlockLoaded(pos) && BeeFlowers.isFlower(this.world.getBlockState(pos));
     }
 
+    /** Block to block, as 1.15's {@code isCloserThan}. */
     boolean isWithin(BlockPos pos, int distance) {
         return pos.distanceSq(new BlockPos(this)) < (double) distance * distance;
     }
 
+    /** From the block's middle to the bee itself. */
     boolean isNearCentre(BlockPos pos, double distance) {
         return pos.distanceSq(this.posX - 0.5D, this.posY - 0.5D, this.posZ - 0.5D) < distance * distance;
     }
@@ -339,6 +359,7 @@ public class EntityBee extends EntityAnimal {
         return !isWithin(pos, 32);
     }
 
+    /** Heads toward a far position in short random hops (1.15's {@code pathfindRandomlyTowards}). */
     void pathRandomlyTowards(BlockPos target) {
         Vec3d goal = new Vec3d(target.getX() + 0.5D, target.getY() + 0.5D, target.getZ() + 0.5D);
         BlockPos here = new BlockPos(this);
@@ -372,6 +393,7 @@ public class EntityBee extends EntityAnimal {
         this.rollAmount = isRolling() ? Math.min(1.0F, this.rollAmount + 0.2F) : Math.max(0.0F, this.rollAmount - 0.24F);
     }
 
+    /** @return the roll toward a close target, for the model */
     public float getRollAmount(float partialTicks) {
         return this.rollAmountO + (this.rollAmount - this.rollAmountO) * partialTicks;
     }
@@ -562,6 +584,7 @@ public class EntityBee extends EntityAnimal {
     // Movement helpers
     // ===================================================================================================
 
+    /** 1.15's {@code FlyingMovementController(bee, 20, true)}: flies to its target and hovers when idle. */
     static final class BeeFlyHelper extends EntityMoveHelper {
         BeeFlyHelper(EntityLiving entity) {
             super(entity);
@@ -598,6 +621,7 @@ public class EntityBee extends EntityAnimal {
         }
     }
 
+    /** Does not turn to look around while angry (1.15). */
     static final class BeeLookHelper extends EntityLookHelper {
         private final EntityBee bee;
 
@@ -618,6 +642,7 @@ public class EntityBee extends EntityAnimal {
     // Goals
     // ===================================================================================================
 
+    /** A goal that never runs while the bee is angry (1.15's {@code PassiveGoal}). */
     abstract class PassiveGoal extends EntityAIBase {
         abstract boolean canBeeUse();
 
@@ -679,6 +704,10 @@ public class EntityBee extends EntityAnimal {
         }
     }
 
+    /**
+     * Follows a player holding a flower within 10 blocks, stopping 2.5 away (1.15's {@code TemptGoal} at 1.25
+     * speed). Our own: 1.12.2's tempt goal only takes walking mobs.
+     */
     final class FlowerTemptGoal extends EntityAIBase {
         private final EntityBee bee;
         @Nullable
@@ -729,6 +758,7 @@ public class EntityBee extends EntityAnimal {
         }
     }
 
+    /** Looks up a hive with room within 20 blocks, every 200 ticks while homeless and wanting home. */
     final class LocateHiveGoal extends PassiveGoal {
         @Override
         boolean canBeeUse() {
@@ -776,6 +806,7 @@ public class EntityBee extends EntityAnimal {
         }
     }
 
+    /** Flies to its hive: hops while far, a direct path within 16 blocks, gives up on a stuck path. */
     final class GoToHiveGoal extends PassiveGoal {
         private int travellingTicks = EntityBee.this.world.rand.nextInt(10);
         private final List<BlockPos> blacklist = new ArrayList<BlockPos>();
@@ -878,11 +909,13 @@ public class EntityBee extends EntityAnimal {
         }
     }
 
+    /** @return true if a path ends at (next to) this block */
     static boolean reaches(Path path, BlockPos pos) {
         PathPoint end = path.getFinalPathPoint();
         return end != null && Math.abs(end.x - pos.getX()) <= 1 && Math.abs(end.y - pos.getY()) <= 1 && Math.abs(end.z - pos.getZ()) <= 1;
     }
 
+    /** Goes back to the flower it remembers, after 2400 ticks without nectar. */
     final class GoToKnownFlowerGoal extends PassiveGoal {
         private int travellingTicks = EntityBee.this.world.rand.nextInt(10);
 
@@ -929,6 +962,7 @@ public class EntityBee extends EntityAnimal {
         }
     }
 
+    /** With nectar and a hive, about one try in 30 ticks to grow a crop 1-2 blocks below, 10 per load. */
     final class GrowCropGoal extends PassiveGoal {
         @Override
         boolean canBeeUse() {
@@ -954,6 +988,7 @@ public class EntityBee extends EntityAnimal {
         }
     }
 
+    /** One growth attempt: the crop 1, then 2, blocks below the bee. */
     void growBelow() {
         BlockPos here = new BlockPos(this);
         for (int i = 1; i <= 2; i++) {
@@ -968,6 +1003,7 @@ public class EntityBee extends EntityAnimal {
         }
     }
 
+    /** Finds a flower within 5 blocks, hovers over it for 400 ticks and takes its nectar. */
     final class PollinateGoal extends PassiveGoal {
         private int successfulPollinatingTicks;
         private int lastSoundPlayedTick;
@@ -1097,6 +1133,7 @@ public class EntityBee extends EntityAnimal {
             return (EntityBee.this.rand.nextFloat() * 2.0F - 1.0F) * 0.33333334F;
         }
 
+        /** 1.15's search order: the bee's own level first, outward in rings, then up and down alternately. */
         @Nullable
         private BlockPos findFlower(int range) {
             BlockPos here = new BlockPos(EntityBee.this);
@@ -1117,6 +1154,7 @@ public class EntityBee extends EntityAnimal {
         }
     }
 
+    /** Flies to random air nearby, heading home when more than 22 blocks from its hive. */
     final class WanderGoal extends EntityAIBase {
         WanderGoal() {
             setMutexBits(1);
@@ -1152,6 +1190,7 @@ public class EntityBee extends EntityAnimal {
         }
     }
 
+    /** Revenge, calling every bee in range that can see the attacker (1.15's {@code AngerGoal}). */
     static final class HurtByTargetGoal extends EntityAIHurtByTarget {
         private final EntityBee bee;
 
@@ -1173,6 +1212,7 @@ public class EntityBee extends EntityAnimal {
         }
     }
 
+    /** Goes for the player it is angry at (1.15's {@code AttackPlayerGoal}). */
     static final class AngryAtPlayerGoal extends EntityAINearestAttackableTarget<EntityPlayer> {
         private final EntityBee bee;
 
@@ -1200,6 +1240,7 @@ public class EntityBee extends EntityAnimal {
         }
     }
 
+    /** Forgets a player it was angry at who died (1.16's {@code ResetAngerGoal}). */
     static final class ForgetDeadTargetGoal extends EntityAIBase {
         private final EntityBee bee;
 

@@ -21,9 +21,18 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * 1.19's keyframe animations ({@code AnimationDefinition}, {@code KeyframeAnimations}) for our models.
+ *
+ * <p>The keyframes themselves are data: {@code tools/frogs/generate.py} reads 1.19.2's animation definitions
+ * into {@code assets/retrofuturethewildupdate/animations/<entity>.json}, already in model units (positions in pixels
+ * with y flipped, rotations in radians, scales as the amount added to 1), as 1.19's {@code posVec},
+ * {@code degreeVec} and {@code scaleVec} make them. Interpolation is linear or Catmull-Rom, as 1.19's.
+ */
 @SideOnly(Side.CLIENT)
 public final class Keyframes {
 
+    /** One bone's channel: position, rotation or scale keyframes. */
     static final class Channel {
         final String bone;
         final int target; // 0 position, 1 rotation, 2 scale
@@ -40,6 +49,7 @@ public final class Keyframes {
         }
     }
 
+    /** One animation. */
     public static final class Definition {
         final float length;
         final boolean looping;
@@ -57,6 +67,7 @@ public final class Keyframes {
     private Keyframes() {
     }
 
+    /** @return the animations in {@code animations/<file>.json}, read once (empty if missing) */
     public static Map<String, Definition> load(String file) {
         Map<String, Definition> cached = CACHE.get(file);
         if (cached != null) {
@@ -98,6 +109,7 @@ public final class Keyframes {
         return done;
     }
 
+    /** 1.19's {@code HierarchicalModel.animate}: advances the clock and, if it runs, applies the animation. */
     public static void animate(Map<String, Part> parts, AnimationClock clock, Definition def, float ageInTicks, float speed) {
         if (def == null) {
             return;
@@ -108,6 +120,7 @@ public final class Keyframes {
         }
     }
 
+    /** 1.19's {@code KeyframeAnimations.animate}, at full strength. */
     static void apply(Map<String, Part> parts, Definition def, long millis) {
         float seconds = millis / 1000.0F;
         float elapsed = def.looping ? seconds % def.length : seconds;
@@ -170,6 +183,7 @@ public final class Keyframes {
         return f < 0.0F ? 0.0F : f > 1.0F ? 1.0F : f;
     }
 
+    /** 1.19's {@code Mth.catmullrom}. */
     static float catmullrom(float t, float p0, float p1, float p2, float p3) {
         return 0.5F * (2.0F * p1 + (p2 - p0) * t + (2.0F * p0 - 5.0F * p1 + 4.0F * p2 - p3) * t * t
                 + (3.0F * p1 - p0 - 3.0F * p2 + p3) * t * t * t);

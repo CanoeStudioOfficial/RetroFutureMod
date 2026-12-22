@@ -15,6 +15,12 @@ import net.minecraft.world.World;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
+/**
+ * 26.4's ice ball ({@code IceBall}, a {@code ThrowableBallProjectile}): 0.25 x 0.25, gravity 0.03 (1.12.2's throwable
+ * default). On an entity it deals {@code ceil(speed x 1.3)} as thrown damage ({@code BASE_DAMAGE = 1.3}); it does not
+ * freeze. On any hit it breaks with {@code entity.ice_ball.break} (volume 0.5, pitch {@code 0.4 / (r x 0.4 + 0.8)})
+ * and 8 item particles of the ice ball.
+ */
 public class EntityIceBall extends EntityThrowable {
 
     public static final float BASE_DAMAGE = 1.3F;
@@ -31,6 +37,7 @@ public class EntityIceBall extends EntityThrowable {
         super(world, x, y, z);
     }
 
+    /** {@code getDamage}: from the speed at impact. */
     public int damage() {
         double speed = Math.sqrt(this.motionX * this.motionX + this.motionY * this.motionY + this.motionZ * this.motionZ);
         return MathHelper.ceil(MathHelper.clamp(speed * BASE_DAMAGE, 0.0D, Integer.MAX_VALUE));

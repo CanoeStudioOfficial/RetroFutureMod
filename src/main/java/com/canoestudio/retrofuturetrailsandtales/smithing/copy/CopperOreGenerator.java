@@ -1,4 +1,4 @@
-// Copied from TrickyTrialsBackport/src/main/java/com/canoestudio/trickytrialsbackport/copper/CopperOreGenerator.java by tools/smithing/copy_from_owner.py; edit the owner's file, not this one.
+// Copied from RetroFutureTrickyTrials/src/main/java/com/canoestudio/retrofuturetrickytrials/copper/CopperOreGenerator.java by tools/smithing/copy_from_owner.py; edit the owner's file, not this one.
 package com.canoestudio.retrofuturetrailsandtales.smithing.copy;
 
 import com.canoestudio.retrofuturecore.worldgen.FlatWorlds;
@@ -17,6 +17,16 @@ import net.minecraftforge.fml.common.IWorldGenerator;
 
 import java.util.Random;
 
+/**
+ * Our copy of Caves &amp; Cliffs' copper ore veins, registered only with the copies: {@code veinsPerChunk} veins
+ * (6) of up to {@code veinSize} (10), evenly between {@code minY} and {@code maxY} (1-96), in the
+ * Overworld's stone (granite, diorite and andesite included), in superflat only with {@code decoration} (ores are
+ * decoration there, as 1.12's). Its deepslate copper ore
+ * is not copied: without that mod there is no deepslate. Placed inside the population window.
+ *
+ * <p>A vein is a line of overlapping blobs: a random direction and length from the vein size, with a
+ * blob radius that swells toward the middle (the same shape as the owner's).
+ */
 public final class CopperOreGenerator implements IWorldGenerator {
 
     @Override
@@ -32,6 +42,7 @@ public final class CopperOreGenerator implements IWorldGenerator {
         }
     }
 
+    /** Places one vein centered near {@code at}; @return how many blocks it set */
     public static int vein(World world, Random random, BlockPos at, int size) {
         Block ore = Owners.ourBlock("copper_ore");
         if (ore == null || size <= 0) {

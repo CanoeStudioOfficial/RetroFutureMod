@@ -10,6 +10,23 @@ import org.objectweb.asm.tree.VarInsnNode;
 
 import java.util.List;
 
+/**
+ * Patch P46 (docs/PATCHES.md): 1.18's Simulation Distance ({@code simulation/SimulationDistance}). Four calls, each
+ * exactly once in its method, or the class is left alone:
+ * <ul>
+ * <li>{@code World.updateEntityWithOptionalForce}: the result of the private {@code isAreaLoaded(IIIIIIZ)Z} passes
+ * through {@code entityArea(Z, World, Entity)} (the call stays; parameters 0 and 1 are loaded after it).</li>
+ * <li>{@code World.updateEntities}: {@code isBlockLoaded(BlockPos, Z)} before a block entity's tick becomes
+ * {@code tileLoaded(World, BlockPos, Z)}.</li>
+ * <li>{@code WorldServer.tickUpdates}: {@code isAreaLoaded(BlockPos, BlockPos)} becomes
+ * {@code scheduledTickLoaded(World, BlockPos, BlockPos)}.</li>
+ * <li>{@code WorldServer.updateBlocks}: Forge's {@code getPersistentChunkIterable(Iterator)} becomes
+ * {@code randomTickChunks(World, Iterator)}, and {@code WorldProvider.canDoLightning(Chunk)} becomes
+ * {@code lightning(WorldProvider, Chunk)}. Without that one lightning call (another mod changed it) random ticks keep
+ * 1.12.2's 128 blocks of a player, so lightning never reaches farther than before.</li>
+ * </ul>
+ * Every change keeps the stack as it was and adds no branch, so the frames stay valid.
+ */
 public final class SimulationTransformer implements IClassTransformer {
 
     static final String PATCH = "P46";
@@ -18,6 +35,7 @@ public final class SimulationTransformer implements IClassTransformer {
     private static final String WORLD_SERVER = "net.minecraft.world.WorldServer";
     private static final String HOOKS = "com/canoestudio/retrofuturecore/simulation/SimulationDistance";
     private static final String POS = "Lnet/minecraft/util/math/BlockPos;";
+    /** {@code SimulationDistance.LIGHTNING_HOOKED}. */
     private static final String LIGHTNING_HOOKED = "retrofuturecore.p46.lightning";
 
     private static boolean worldDone;
@@ -98,6 +116,12 @@ public final class SimulationTransformer implements IClassTransformer {
         return Asm.write(node);
     }
 
+    /**
+     * Waiting ticks kept by chunk ({@code simulation/HeldTicks}): {@code tickUpdates}' one {@code scheduleUpdate(pos,
+     * block, 0)} (the put-back of a tick that could not run) becomes {@code HeldTicks.requeue(this, pos, block, 0)}, and
+     * each answer of {@code getPendingBlockUpdates(StructureBoundingBox, boolean)} passes through {@code
+     * HeldTicks.withHeld}, so a chunk's save still has them. Both or neither: anything unexpected leaves 1.12.2's put-back.
+     */
     private static void heldTicks(ClassNode node, MethodNode ticks) {
         String box = "Lnet/minecraft/world/gen/structure/StructureBoundingBox;";
         MethodNode pending = Asm.method(node, "getPendingBlockUpdates", "func_175712_a", "(" + box + "Z)Ljava/util/List;");
@@ -136,6 +160,7 @@ public final class SimulationTransformer implements IClassTransformer {
     static final String HELD = "P91";
     private static final String HELD_WHAT = "waiting ticks kept by chunk (WorldServer.tickUpdates, getPendingBlockUpdates)";
 
+    /** Applied once both classes are; a class that cannot be patched leaves the whole patch skipped. */
     private static void done() {
         if (failure == null && worldDone && worldServerDone) {
             Asm.applied(PATCH, WHAT);

@@ -8,11 +8,18 @@ import net.minecraft.client.renderer.GLAllocation;
 import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.client.renderer.Tessellator;
 
+/**
+ * A model part as 1.20's {@code ModelPart} has it: a pose (position and rotation) it returns to each frame, a
+ * scale, and {@code skipDraw} (its own cubes hidden, its children still drawn), none of which 1.12.2's
+ * {@link ModelRenderer} has. Drawn the same way - moved to its pivot, turned Z then Y then X, then scaled -
+ * with its cubes in one display list and its children inside its transform.
+ */
 public final class AnimatedPart extends ModelRenderer {
 
     public float xScale = 1.0F;
     public float yScale = 1.0F;
     public float zScale = 1.0F;
+    /** 1.20's {@code skipDraw}. */
     public boolean skipDraw;
 
     private float initialX;
@@ -27,6 +34,7 @@ public final class AnimatedPart extends ModelRenderer {
         super(model, name);
     }
 
+    /** Sets the part's pivot and rotation (radians) and remembers them as the pose to reset to. */
     public AnimatedPart pose(float x, float y, float z, float xRot, float yRot, float zRot) {
         this.initialX = x;
         this.initialY = y;
@@ -38,6 +46,7 @@ public final class AnimatedPart extends ModelRenderer {
         return this;
     }
 
+    /** 1.20's {@code resetPose}. */
     public void reset() {
         this.rotationPointX = this.initialX;
         this.rotationPointY = this.initialY;

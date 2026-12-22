@@ -11,6 +11,14 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
+/**
+ * 1.14's panda model, box for box: a 13x10x9 head with its muzzle and ears, a 19x26x13 body turned
+ * on its side, and four 6x9x6 legs, on a 64x64 texture.
+ *
+ * <p>The poses - head shaking when unhappy, the sneeze, sitting up to eat, cowering, lying on its
+ * back and rolling - are 1.14's {@code setupAnim}, numbers included. The whole-body turns that go
+ * with sitting, lying back and rolling are the renderer's: see {@link RenderPanda}.
+ */
 @SideOnly(Side.CLIENT)
 public class ModelPanda extends ModelQuadruped {
 
@@ -40,6 +48,12 @@ public class ModelPanda extends ModelQuadruped {
         this.leg4 = leg(5.5F, -9.0F);
     }
 
+    /**
+     * 1.14.4's {@code PandaModel.render} (read from its client jar): a baby's head is scaled by 0.5555555 and moved by
+     * (0, 23 * scale, 0.3), its body and legs scaled to 1/3 and moved down by 49 * scale. 1.12's {@code ModelQuadruped}
+     * would use its defaults instead (full-size head moved by (0, 8, 4), body at 1/2), which left a baby's head
+     * floating in front of its body.
+     */
     @Override
     public void render(Entity entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw,
                        float headPitch, float scale) {
@@ -152,6 +166,7 @@ public class ModelPanda extends ModelQuadruped {
         }
     }
 
+    /** Interpolates an angle the short way round. */
     private static float rotlerp(float from, float to, float amount) {
         float delta = to - from;
         while (delta < -(float) Math.PI) {

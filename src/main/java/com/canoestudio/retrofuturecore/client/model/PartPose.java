@@ -3,6 +3,7 @@ package com.canoestudio.retrofuturecore.client.model;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
+/** 26.3's {@code PartPose}: offset (1.12's rotation point), rotations in radians, and scale. */
 @SideOnly(Side.CLIENT)
 public final class PartPose {
 

@@ -15,6 +15,7 @@ import net.minecraftforge.fml.client.registry.ClientRegistry;
 import net.minecraftforge.fml.client.registry.RenderingRegistry;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 
+/** The copper golem stream's client side, from the mod's pre-init on a client only. */
 public final class CopperGolemClient {
 
     private CopperGolemClient() {
@@ -31,6 +32,7 @@ public final class CopperGolemClient {
     }
 
     public static final class Events {
+        /** The chest and statue items are drawn by their own renderer ({@code builtin/entity} models). */
         @SubscribeEvent
         public void models(ModelRegistryEvent event) {
             CopperGolemRenderers.Items items = new CopperGolemRenderers.Items();

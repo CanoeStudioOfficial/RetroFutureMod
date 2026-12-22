@@ -13,6 +13,17 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 
 import java.util.Random;
 
+/**
+ * 1.21.5's bush ({@code BushBlock}) and firefly bush ({@code FireflyBushBlock}): bone meal grows one more beside it,
+ * on the first free side (in a shuffled order) where one could stand.
+ *
+ * <ul>
+ *   <li>Bush: replaceable, a 16-wide, 13-high outline, tinted by the grass color, dropped only to shears or Silk
+ *       Touch.</li>
+ *   <li>Firefly bush: light level 2, a full-block outline, always drops itself; at night it buzzes when the sky is
+ *       open above it, and fireflies drift around it wherever the light is 13 or lower.</li>
+ * </ul>
+ */
 public class BlockBushPlant extends BlockVegetation implements IGrowable {
 
     private final boolean fireflies;
@@ -49,6 +60,7 @@ public class BlockBushPlant extends BlockVegetation implements IGrowable {
         }
     }
 
+    /** {@code FireflyBushBlock.animateTick}. */
     @Override
     @SideOnly(Side.CLIENT)
     public void randomDisplayTick(IBlockState state, World world, BlockPos pos, Random rand) {

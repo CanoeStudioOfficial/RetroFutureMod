@@ -18,6 +18,16 @@ import java.util.Map;
 import java.util.Set;
 import java.util.WeakHashMap;
 
+/**
+ * Gives a water source to every {@link Waterloggable.Need#REQUIRED} block placed without one.
+ *
+ * <p>Today's kelp, seagrass and bubble columns are always water: their water is part of the block, so a
+ * command that sets kelp in the air makes a water source there, and kelp put into falling water turns it
+ * into a source. Here the water is Fluidlogged API's and is kept only where there was some, so a block placed
+ * in the air, or in water that is not a source, is given a source once the tick that placed it is over.
+ * Waiting until then matters: while the block is being set, the water it replaces has not been moved into
+ * it yet. Placed into a source, as every placement by hand and by generation is, there is nothing to do.
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureUpdateAquatic.MOD_ID)
 public final class RequiredWater {
 
@@ -26,6 +36,7 @@ public final class RequiredWater {
     private RequiredWater() {
     }
 
+    /** Checks the block at a position at the end of this world tick. Server thread only. */
     public static void check(World world, BlockPos pos) {
         Set<BlockPos> set = PENDING.get(world);
         if (set == null) {
@@ -35,6 +46,11 @@ public final class RequiredWater {
         set.add(pos.toImmutable());
     }
 
+    /**
+     * Does the waiting checks of a world now.
+     *
+     * @return how many blocks were given water
+     */
     public static int flush(World world) {
         Set<BlockPos> set = PENDING.remove(world);
         if (set == null) {

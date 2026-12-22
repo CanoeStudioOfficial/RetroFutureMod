@@ -11,9 +11,20 @@ import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 
 import javax.annotation.Nullable;
 
+/**
+ * The few things foxes and berries need from game-wide events.
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureVillageAndPillage.MOD_ID)
 public final class FoxEvents {
 
+    /**
+     * The entity a bush is hurting right now, for the length of that one call.
+     *
+     * <p>1.14 gives a player pricked by a bush its own scratchy hurt sound. 1.12.2 picks a player's hurt
+     * sound without a hook, and plays it with no entity attached, so the only way to know a given
+     * {@code entity.player.hurt} is the bush's is that it is played during the bush's damage call -
+     * which runs on one thread, start to finish, before anything else can play a sound.
+     */
     @Nullable
     private static Entity pricking;
 
@@ -22,6 +33,7 @@ public final class FoxEvents {
     private FoxEvents() {
     }
 
+    /** Deals a bush's damage, with 1.14's hurt sound for players. */
     static void hurtByThorns(Entity entity) {
         pricking = entity;
         try {

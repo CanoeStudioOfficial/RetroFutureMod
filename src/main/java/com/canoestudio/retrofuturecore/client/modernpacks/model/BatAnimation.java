@@ -8,6 +8,7 @@ import com.canoestudio.retrofuturecore.client.anim.AnimationChannel.Interpolatio
 import com.canoestudio.retrofuturecore.client.anim.AnimationChannel.Targets;
 import com.canoestudio.retrofuturecore.client.anim.AnimationDefinition.Builder;
 
+/** 26.3's {@code BatAnimation} (1.20.3's bat), transcribed from the jar: resting and flying. */
 public final class BatAnimation {
 
    private BatAnimation() {

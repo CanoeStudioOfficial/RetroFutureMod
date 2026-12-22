@@ -24,6 +24,36 @@ import java.util.Set;
 import java.util.WeakHashMap;
 import java.util.function.Consumer;
 
+/**
+ * 1.21's trial chambers: structure set {@code trial_chambers} (its {@code random_spread} grid, read from vanilla's file
+ * by {@link ChamberSettings}), the jigsaw structure of {@link ChamberLayout}, valid where the stub's noise biome is in
+ * {@code #has_structure/trial_chambers} ({@link ChamberBiomes}). Built from the populate step by Backport Core's
+ * scattered driver, so it works on any terrain.
+ *
+ * <p>Heights (decided 2026-11-07): in a world that goes down to y -64 (Caves &amp; Cliffs' extended height) the
+ * structure is where 1.21 puts it. In a world that starts at y 0 the start height is mapped proportionally,
+ * {@code (y + 64) * 256 / 384}: 1.21's y -40 to -20 become y 16 to 29, and the whole layout moves with the start, so
+ * it is still vanilla's piece for piece.
+ *
+ * <p>The mapping squeezes 1.21's depth but not the layout, so a tall layout started high can reach y 60 and more,
+ * where 1.21's never come near the surface. Where its top would reach the bare terrain's ground (or a sea bed) less
+ * than {@value #COVER} blocks over it, or its {@code encapsulate} rock would rise over the ground or a sea bed, the
+ * whole layout goes down until it does not ({@link #bury}): flat land near sea level, as Realistic Terrain Generation
+ * makes, otherwise showed its top floor in the grass, and seas its rock as grassy islands (TT 1.1.6). 1.21's
+ * chambers, at y -40 to -20, never show from the surface. A layout too tall to go under the ground there at all (a sea
+ * bed, or low land over a tall layout) does not start; generation,
+ * {@code /locate} and the explorer map all ask {@link #canStartAt}, so they agree.
+ *
+ * <p>Every world, extended or not (TT 1.3.0): in a world that goes below y 0 (Caves &amp; Cliffs' extended height on its
+ * own type, and on Default, Biomes O' Plenty, RTG, OTG and the rest it extends) the start is 1.21's, y -40 to -20, but
+ * a tall layout there could still reach a sea bed or low land, where it stood as a bare tuff box in the sea or on the
+ * grass. It goes down the same way ({@link #bury}, no lower than 1.21's {@code dimension_padding} over the world's
+ * bottom), and does not start where it would still show. In a world that starts at y 0 chambers do not start in an ocean,
+ * river or other water biome, and where the terrain cannot be predicted not with any piece under one ({@link #watery}).
+ *
+ * <p>Where a piece still meets open space (a cave or an aquifer), 1.21's {@code encapsulate} wraps it in rock
+ * ({@link ChamberShell}), under the ground only.
+ */
 public final class TrialChambersStructure extends ScatteredStructure {
 
     public static final String SAVE_NAME = "TTB_TrialChambers";
@@ -35,6 +65,7 @@ public final class TrialChambersStructure extends ScatteredStructure {
         this.range = 9;
     }
 
+    /** @return how far 1.21's heights move in this world: 0 where it goes down to y -64, else the proportional shift */
     public static int shift(World world, int startY121) {
         int min = WorldHeights.minY(world);
         if (min <= ChamberLayout.MIN_Y) {
@@ -45,6 +76,7 @@ public final class TrialChambersStructure extends ScatteredStructure {
         return mapped - startY121;
     }
 
+    /** 1.21's stub for this chunk, from a fresh start random, or null. */
     public static ChamberLayout.Stub stub(World world, int chunkX, int chunkZ) {
         Random random = StructureRandoms.start(world.getSeed(), chunkX, chunkZ);
         return ChamberLayout.stub(world.getSeed(), chunkX, chunkZ, random);
@@ -64,6 +96,7 @@ public final class TrialChambersStructure extends ScatteredStructure {
                 && !exposed(world, chunkX, chunkZ) && !watery(world, chunkX, chunkZ);
     }
 
+    /** @return whether 1.21 would place chambers starting in this chunk by its biome alone, before the ground is asked (for the self-tests) */
     public static boolean biomeAllows(World world, int chunkX, int chunkZ) {
         ChamberLayout.Stub stub = stub(world, chunkX, chunkZ);
         if (stub == null) {
@@ -73,6 +106,13 @@ public final class TrialChambersStructure extends ScatteredStructure {
         return ChamberBiomes.valid(world, new BlockPos(p.getX(), p.getY() + shift(world, stub.startY), p.getZ()));
     }
 
+    /**
+     * @return whether chambers starting in this chunk are refused for water: in a world that starts at y 0, where they
+     *         start in an ocean, river or other water biome (Forge's {@code OCEAN}, {@code RIVER} or {@code WATER}
+     *         type, so other mods' seas count too: sea beds there are within a few dozen blocks of the chambers, and
+     *         terrain raised over them would show); and wherever the terrain cannot be predicted, where any piece is
+     *         in such a biome. Elsewhere {@link #bury} keeps them under every sea bed and lake.
+     */
     public static boolean watery(World world, int chunkX, int chunkZ) {
         boolean known = TerrainHeights.forWorld(world) != null;
         boolean extended = extended(world);
@@ -89,10 +129,12 @@ public final class TrialChambersStructure extends ScatteredStructure {
         return !known && overWater(world, layout(world, chunkX, chunkZ), 0);
     }
 
+    /** @return true where the world builds below y 0 (Caves &amp; Cliffs' extended height on any world type, and the like) */
     public static boolean extended(World world) {
         return WorldHeights.minY(world) < 0;
     }
 
+    /** @return whether any piece's middle lies in an ocean, river or other water biome */
     static boolean overWater(World world, List<ChamberPiece> pieces, int dy) {
         for (ChamberPiece piece : pieces) {
             StructureBoundingBox b = piece.getBoundingBox();
@@ -110,6 +152,7 @@ public final class TrialChambersStructure extends ScatteredStructure {
                 || net.minecraftforge.common.BiomeDictionary.hasType(biome, net.minecraftforge.common.BiomeDictionary.Type.WATER));
     }
 
+    /** True while this places starts (iterating its start map), during which a new chunk must not add to the map. */
     private boolean building;
 
     @Override
@@ -122,8 +165,13 @@ public final class TrialChambersStructure extends ScatteredStructure {
         }
     }
 
+    /** How far, in chunks, a start's pieces and the terrain's 12-block reach around them go from its start chunk. */
     private static final int REACH_CHUNKS = 10;
 
+    /**
+     * Backport Core's terrain adaptation planner: every start whose box, grown by 12 blocks, reaches chunk (cx, cz),
+     * laid out (and kept) as the populate step will lay it out. Loads no chunks.
+     */
     public void startsNear(World world, int cx, int cz, Consumer<StructureStart> out) {
         this.world = world;
         if (!ChambersContent.generates()) {
@@ -167,6 +215,12 @@ public final class TrialChambersStructure extends ScatteredStructure {
         return new Start(this.world, chunkX, chunkZ);
     }
 
+    /**
+     * The starts whose box reaches each chunk, for {@link #isInsideStructure}. 1.12.2's walks every start this world
+     * has loaded, for every mob spawn attempt ({@link ChambersContent.Events#potentialSpawns}), which was 3.6% of the
+     * server thread while flying into new chunks (2026-12-01 Spark profile). 1.12.2 never takes a start out of the
+     * map or changes its box once it is in, so new ones are added when the map grows.
+     */
     private final Long2ObjectOpenHashMap<StructureStart[]> startsByChunk = new Long2ObjectOpenHashMap<StructureStart[]>();
     private final Set<StructureStart> indexed = Collections.newSetFromMap(new IdentityHashMap<StructureStart, Boolean>());
 
@@ -194,6 +248,7 @@ public final class TrialChambersStructure extends ScatteredStructure {
         }
     }
 
+    /** 1.12.2's {@code MapGenStructure.isInsideStructure}, from the starts whose box reaches the position's chunk. */
     @Override
     public synchronized boolean isInsideStructure(BlockPos pos) {
         if (this.world == null) {
@@ -217,6 +272,7 @@ public final class TrialChambersStructure extends ScatteredStructure {
         return false;
     }
 
+    /** The pieces of the chambers starting in this chunk, at this world's heights. Loads nothing. */
     public static List<ChamberPiece> layout(World world, int chunkX, int chunkZ) {
         Random random = StructureRandoms.start(world.getSeed(), chunkX, chunkZ);
         ChamberLayout.Stub stub = ChamberLayout.stub(world.getSeed(), chunkX, chunkZ, random);
@@ -234,6 +290,10 @@ public final class TrialChambersStructure extends ScatteredStructure {
         return pieces;
     }
 
+    /**
+     * @return how far the layout starting in this chunk is moved up from 1.21's heights: {@link #shift}, then down
+     *         under the ground ({@link #bury}); 0 without a start
+     */
     public static int moved(World world, int chunkX, int chunkZ) {
         Random random = StructureRandoms.start(world.getSeed(), chunkX, chunkZ);
         ChamberLayout.Stub stub = ChamberLayout.stub(world.getSeed(), chunkX, chunkZ, random);
@@ -244,7 +304,11 @@ public final class TrialChambersStructure extends ScatteredStructure {
         return dy + fit(world, chunkX, chunkZ, ChamberLayout.assemble(stub, random), dy)[0];
     }
 
+    /** @return whether the layout starting in this chunk would break through the ground even moved down ({@link #bury}) */
     public static boolean exposed(World world, int chunkX, int chunkZ) {
+        if (todaysTerrain(world)) {
+            return false;
+        }
         Random random = StructureRandoms.start(world.getSeed(), chunkX, chunkZ);
         ChamberLayout.Stub stub = ChamberLayout.stub(world.getSeed(), chunkX, chunkZ, random);
         if (stub == null) {
@@ -258,6 +322,7 @@ public final class TrialChambersStructure extends ScatteredStructure {
         return fit[1] != 0;
     }
 
+    /** The last layouts' fits per world, as {@link #bury} gives them: a start is asked about, then laid out. */
     private static final Fits FITS = new Fits();
 
     private static final class Fits {
@@ -283,7 +348,20 @@ public final class TrialChambersStructure extends ScatteredStructure {
         }
     }
 
+    /**
+     * @return true where the ground is today's and wraps the chambers itself (a data pack's world, or Caves &amp;
+     *         Cliffs' 1.18 terrain with its whole depth): they lie where today's do, and nothing is moved or refused, as
+     *         1.21 asks the ground nothing. Asking it there took up to 0.7 s a layout on the server thread.
+     */
+    static boolean todaysTerrain(World world) {
+        return extended(world) && (com.canoestudio.retrofuturecore.worldgen.pack.host.PackWorlds.makes(world)
+                || ChamberShell.terrainEncapsulates(world));
+    }
+
     private static int[] fit(World world, int chunkX, int chunkZ, List<ChamberPiece> pieces, int dy) {
+        if (todaysTerrain(world)) {
+            return new int[] {0, 0};
+        }
         int[] fit = FITS.cached(world, chunkX, chunkZ);
         if (fit == null) {
             fit = bury(world, pieces, dy);
@@ -292,11 +370,17 @@ public final class TrialChambersStructure extends ScatteredStructure {
         return fit;
     }
 
+    /** Blocks of ground kept over every piece of a layout moved to this world's heights. */
     public static final int COVER = 6;
 
+    /** {@link #bury}'s coarse grid in a world that goes below y 0, and how far under its lowest corner a column is surely covered. */
     static final int COARSE = 8;
     static final int COARSE_MARGIN = 16;
 
+    /**
+     * @return the lowest floor at the corners of the {@link #COARSE} grid cell holding (x, z), less the corners' spread
+     *         (highest less lowest): on steep ground a column inside the cell can dip well under every corner
+     */
     private static int coarseFloor(TerrainHeights terrain, Map<Long, Integer> cache, int x, int z) {
         int gx = Math.floorDiv(x, COARSE) * COARSE;
         int gz = Math.floorDiv(z, COARSE) * COARSE;
@@ -317,8 +401,17 @@ public final class TrialChambersStructure extends ScatteredStructure {
         return low - (high - low);
     }
 
+    /** Where the terrain cannot be predicted, how far under the sea's surface the ground is assumed to be. */
     static final int UNKNOWN_GROUND_BELOW_SEA = 8;
 
+    /**
+     * @return how much further down (zero or less) a layout moved by {@code dy} must go for every piece to have
+     *         {@link #COVER} blocks of the bare terrain over it and its whole {@link ChamberShell} under the ground
+     *         (the shell reaches about five blocks past every piece, sideways too: over a sea bed or a slope it built
+     *         a mound, and over a shallow sea an island), never below a block over the world's bottom; then 1 if a
+     *         piece still reaches the ground there or the shell rises over it, else 0. {0, 0} where the terrain cannot
+     *         be predicted in a world that starts at y 0
+     */
     static int[] bury(World world, List<ChamberPiece> pieces, int dy) {
         final TerrainHeights terrain = TerrainHeights.forWorld(world);
         final boolean extended = extended(world);
@@ -367,12 +460,16 @@ public final class TrialChambersStructure extends ScatteredStructure {
     }
 
     public static final class Start extends StructureStart {
+        /** For loading. */
         public Start() {
         }
 
         Start(World world, int chunkX, int chunkZ) {
             super(chunkX, chunkZ);
-            this.components.addAll(layout(world, chunkX, chunkZ));
+            // A data pack's world decides itself where they start; one that begins at y 0 may have no room for them there.
+            if (extended(world) || !com.canoestudio.retrofuturecore.worldgen.pack.host.PackWorlds.makes(world) || !exposed(world, chunkX, chunkZ)) {
+                this.components.addAll(layout(world, chunkX, chunkZ));
+            }
             updateBoundingBox();
         }
 
@@ -383,9 +480,13 @@ public final class TrialChambersStructure extends ScatteredStructure {
                     box.maxX, Math.max(box.maxY, WorldHeights.maxYExclusive(world) - 1), box.maxZ);
             try (AutoCloseable full = WorldHeights.enterFullHeight()) {
                 QuietGen.run(world, () -> {
+                    // A data pack's terrain has the rock around them already.
+                    boolean wrapped = com.canoestudio.retrofuturecore.worldgen.pack.host.PackWorlds.makes(world);
                     // 1.12.2's terrain got the shell in its primer (ChamberShell.PrimerShell); a 1.18 terrain that
                     // does not encapsulate gets it here, before the pieces.
-                    if (ChamberShell.modern(world) && !ChamberShell.terrainEncapsulates(world)) {
+                    if (wrapped) {
+                        // nothing to add
+                    } else if (ChamberShell.modern(world) && !ChamberShell.terrainEncapsulates(world)) {
                         // Under the ground only: the chambers are buried (bury), and where the terrain differs a
                         // little from its prediction the rock would stand in the sea as a bare island.
                         ChamberShell.wrap(world, this.components, chunk, true);
@@ -409,6 +510,7 @@ public final class TrialChambersStructure extends ScatteredStructure {
             }
         }
 
+        /** @return the pieces, start piece first */
         public List<StructureComponent> pieces() {
             return this.components;
         }

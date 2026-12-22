@@ -28,9 +28,26 @@ import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.common.gameevent.TickEvent;
 
+/**
+ * What other mobs and the player get from this stream, added from events, never from inside a goal.
+ *
+ * <ul>
+ *   <li>Zombies of every kind (husks, zombie villagers, zombie pigmen, and any drowned that is a zombie)
+ *       seek and stomp turtle eggs (1.14.4: goal priority 4, 3 blocks up or down).</li>
+ *   <li>Baby turtles out of the water are hunted by zombies except zombie pigmen (target priority 5), skeletons
+ *       of every kind (3), wild wolves (4), wild ocelots (1), and Village &amp; Pillage's stray cats (1) and
+ *       foxes (4) when it is installed, all as 1.14.4.</li>
+ *   <li>The turtle shell gives its wearer Water Breathing for 10 seconds, refreshed every tick while their
+ *       head is out of the water, as today.</li>
+ * </ul>
+ *
+ * Goals go on as the mob joins the world (before it first ticks, so never while its goal list is being
+ * run), and only once per mob.
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureUpdateAquatic.MOD_ID)
 public final class TurtleEvents {
 
+    /** Water Breathing from the shell: today's 200 ticks, no particles. */
     public static final int SHELL_BREATHING_TICKS = 200;
 
     private static final ResourceLocation VP_CAT = new ResourceLocation(Owners.VILLAGE_AND_PILLAGE, "cat");
@@ -48,6 +65,7 @@ public final class TurtleEvents {
         addGoals((EntityCreature) event.getEntity());
     }
 
+    /** Adds this stream's goals to a mob that should have them; does nothing if it has them already. */
     public static void addGoals(EntityCreature mob) {
         if (huntsBabyTurtles(mob) || seeksEggs(mob)) {
             return;
@@ -84,12 +102,14 @@ public final class TurtleEvents {
         return false;
     }
 
+    /** 1.14.4's {@code NearestAttackableTargetGoal<TurtleEntity>(mob, 10, checkSight, false, TARGET_DRY_BABY)}. */
     public static final class BabyTurtleTarget extends EntityAINearestAttackableTarget<EntityTurtle> {
         BabyTurtleTarget(EntityCreature mob, boolean checkSight) {
             super(mob, EntityTurtle.class, 10, checkSight, false, EntityTurtle.TARGET_DRY_BABY);
         }
     }
 
+    /** 1.14.4's {@code NonTamedTargetGoal<TurtleEntity>(mob, false, TARGET_DRY_BABY)}. */
     public static final class WildBabyTurtleTarget extends EntityAITargetNonTamed<EntityTurtle> {
         WildBabyTurtleTarget(EntityTameable mob) {
             super(mob, EntityTurtle.class, false, EntityTurtle.TARGET_DRY_BABY);
@@ -104,6 +124,7 @@ public final class TurtleEvents {
         shellTick(event.player);
     }
 
+    /** Today's {@code turtleHelmetTick}: worn on the head with the eyes out of water. */
     public static void shellTick(EntityPlayer player) {
         ItemStack head = player.getItemStackFromSlot(EntityEquipmentSlot.HEAD);
         if (!head.isEmpty() && head.getItem() == TurtleContent.turtleHelmet() && !player.isInsideOfMaterial(Material.WATER)) {
@@ -111,11 +132,13 @@ public final class TurtleEvents {
         }
     }
 
+    /** @return true if the mob has been given a baby turtle target */
     public static boolean huntsBabyTurtles(Entity mob) {
         return mob instanceof EntityCreature && (hasGoal(((EntityCreature) mob).targetTasks, BabyTurtleTarget.class)
                 || hasGoal(((EntityCreature) mob).targetTasks, WildBabyTurtleTarget.class));
     }
 
+    /** @return true if the mob has been given the egg-stomping goal */
     public static boolean seeksEggs(Entity mob) {
         return mob instanceof EntityCreature && hasGoal(((EntityCreature) mob).tasks, BreakEggGoal.class);
     }

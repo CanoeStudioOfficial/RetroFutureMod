@@ -14,6 +14,27 @@ import org.objectweb.asm.tree.VarInsnNode;
 
 import java.util.List;
 
+/**
+ * Patch P79 (docs/PATCHES.md): gliding while looking straight up no longer turns the position into NaN.
+ *
+ * <p>{@code EntityLivingBase.travel}'s elytra branch adds a climb while the pitch is below 0, dividing by the look's
+ * horizontal length {@code d6} with no test:
+ * <pre>
+ *     if (f &lt; 0.0F) {                      // 1.16.5: if (f &lt; 0.0F &amp;&amp; d1 &gt; 0.0D)
+ *         double d10 = d8 * -sin(f) * 0.04D;
+ *         this.motionX -= vec3d.x * d10 / d6;
+ *         this.motionZ -= vec3d.z * d10 / d6;
+ *     }</pre>
+ * Vanilla's sine table never gives a cosine of exactly 0 at pitch -90, so {@code d6} stays a tiny non-zero number.
+ * OptiFine's Fast Math table is rounded, and there {@code cos(90)} is exactly 0: at pitch -90 with any horizontal
+ * speed the motion becomes {@code 0 / 0}, the position NaN, and the server kicks the player with "Invalid move player
+ * packet received". 1.16.5 (and every version since) tests {@code d1 > 0} there, as the other two divisions by it in
+ * the branch already do in 1.12.2.
+ *
+ * <p>The patch adds that test: after the branch's {@code fload f; fconst_0; fcmpg; ifge END}, a
+ * {@code dload d6; dconst_0; dcmpl; ifle END} to the same label. It only changes what happens when {@code d6} is 0
+ * (or NaN), where 1.12.2's answer is NaN; every other flight is vanilla's to the bit.
+ */
 public final class ElytraLookUpTransformer implements IClassTransformer {
 
     static final String PATCH = "P79";
@@ -95,6 +116,7 @@ public final class ElytraLookUpTransformer implements IClassTransformer {
         return Asm.write(node);
     }
 
+    /** The next real instruction after this one, past labels, line numbers and frames; null at the end. */
     private static AbstractInsnNode real(AbstractInsnNode insn) {
         if (insn == null) {
             return null;

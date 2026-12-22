@@ -12,6 +12,15 @@ import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import java.lang.reflect.Field;
 import java.util.Arrays;
 
+/**
+ * 22w11a: axolotls hunt tadpoles. 1.19 adds the tadpole to {@code #axolotl_hunt_targets}, so a tadpole is prey
+ * like a fish: attacked in water, then two minutes of hunting cooldown.
+ *
+ * <p>The axolotl is Caves &amp; Cliffs Backport's, whose hunt targets are its config list
+ * {@code axolotls.huntTargets} of registry names. The tadpole is added to that list when C&amp;C is installed,
+ * by reflection (this mod never links against C&amp;C), and again after C&amp;C's config screen re-reads the
+ * list from its file.
+ */
 public final class AxolotlPrey {
 
     static final String CONFIG = "com.canoestudio.retrofuturelushcave.ModConfig";
@@ -19,12 +28,14 @@ public final class AxolotlPrey {
     private AxolotlPrey() {
     }
 
+    /** Called from the frogs' init, once the tadpole is registered. */
     public static void init() {
         if (Loader.isModLoaded(Owners.CAVES_AND_CLIFFS) && add()) {
             MinecraftForge.EVENT_BUS.register(new Events());
         }
     }
 
+    /** @return true if the tadpole is in C&amp;C's hunt targets now */
     public static boolean add() {
         String tadpole = Content.id("tadpole").toString();
         try {
@@ -47,6 +58,7 @@ public final class AxolotlPrey {
         }
     }
 
+    /** C&amp;C's config screen syncs its fields from the file on the change event; the list is topped up after. */
     public static final class Events {
 
         @SubscribeEvent

@@ -36,13 +36,44 @@ import java.util.Random;
 import java.util.Set;
 import java.util.UUID;
 
+/**
+ * The trial spawner: 1.21's {@code TrialSpawner}, {@code TrialSpawnerStateData} and the state machine of
+ * {@code TrialSpawnerState}, with the same numbers and the same NBT names.
+ *
+ * <h2>How a trial runs</h2>
+ * <ul>
+ *   <li>Waiting for players, it looks every second for players in survival or adventure within
+ *       {@code required_player_range} (14) blocks that it can see; finding one, it becomes active.</li>
+ *   <li>Active, it spawns {@code total_mobs + total_mobs_added_per_player x (players - 1)} mobs, at most
+ *       {@code simultaneous_mobs + ...} alive at once, one every {@code ticks_between_spawn}; a mob dead,
+ *       unloaded or more than 47 blocks away no longer counts. Each player it sees joins the trial.</li>
+ *   <li>With every mob of the wave dead it waits two seconds, opens, and ejects one loot table's roll per
+ *       player who took part, every 1.5 seconds, then cools down for {@code target_cooldown_length}
+ *       (30 minutes).</li>
+ *   <li>A player with Bad Omen (theirs turned into Trial Omen, 15 minutes per level) or Trial Omen makes
+ *       it ominous: its mobs vanish, the ominous config takes over, and while active it drops ominous item
+ *       spawners above players and mobs every 8 seconds. After the cooldown it turns normal again.</li>
+ * </ul>
+ *
+ * <h2>Configs</h2>
+ * {@code normal_config} and {@code ominous_config} are the names of configs in vanilla's
+ * {@code trial_spawner/} data ({@link SpawnerConfig#named}), or configs written inline. Stream 10's trial
+ * chambers name one pool's pair, as vanilla's structures do; a player-placed spawner has the empty
+ * default, and a spawn egg sets its mob.
+ */
 public class TileEntityTrialSpawner extends TileEntity implements ITickable {
 
     public static final int DETECT_PLAYER_SPAWN_BUFFER = 40;
     private static final int MAX_MOB_TRACKING_DISTANCE = 47;
     private static final float DELAY_BEFORE_EJECT_AFTER_KILLING_LAST_MOB = 40.0F;
     private static final int TIME_BETWEEN_EACH_EJECTION = 30;
+    /**
+     * Marks a mob this spawner made, in its Forge entity data, which a copy of the mob keeps: {@code Pos} (the
+     * spawner), {@code Dim} and {@code Mob} (the UUID the spawner tracks). Mods that replace mobs on spawn (Special
+     * Mobs) cancel the join and add a copy with a new UUID; the copy hands the spawner its new UUID.
+     */
     static final String MOB_TAG = RetroFutureTrickyTrials.MOD_ID + ":trial_spawner";
+    /** How long a mob whose join was cancelled holds its place, waiting for a replacement. */
     private static final int REPLACEMENT_WAIT = 600;
 
     // Full config.
@@ -54,6 +85,7 @@ public class TileEntityTrialSpawner extends TileEntity implements ITickable {
     // State data.
     final Set<UUID> detectedPlayers = new HashSet<UUID>();
     final Set<UUID> currentMobs = new HashSet<UUID>();
+    /** Tracked mobs whose join was cancelled, to the time they stop waiting for a replacement. Not saved. */
     private final Map<UUID, Long> awaitingReplacement = new HashMap<UUID, Long>();
     long cooldownEndsAt;
     long nextMobSpawnsAt;
@@ -90,6 +122,12 @@ public class TileEntityTrialSpawner extends TileEntity implements ITickable {
         return this.ominous;
     }
 
+    /**
+     * Sets the spawner's configs by name, as a trial chamber does: for example
+     * {@code minecraft:trial_chamber/melee/zombie/normal} and {@code .../ominous}.
+     *
+     * @return false when either name has no config
+     */
     public boolean configure(String normalConfig, String ominousConfig) {
         SpawnerConfig n = SpawnerConfig.named(normalConfig);
         SpawnerConfig o = SpawnerConfig.named(ominousConfig);
@@ -120,10 +158,12 @@ public class TileEntityTrialSpawner extends TileEntity implements ITickable {
         return this.isOminous;
     }
 
+    /** For tests, as vanilla's own: spawn in peaceful and without the mob-spawning rule. */
     public void overridePeacefulAndMobSpawnRule() {
         this.overridePeacefulAndMobSpawnRule = true;
     }
 
+    /** For tests, as vanilla's {@code EntitySelector.onlySelectPlayers}: only these count as players. */
     public void onlySelectPlayers(@Nullable List<? extends EntityPlayer> players) {
         this.onlyPlayers = players;
     }
@@ -175,6 +215,9 @@ public class TileEntityTrialSpawner extends TileEntity implements ITickable {
 
     private void applyOminous() {
         IBlockState state = this.world.getBlockState(this.pos);
+        if (!(state.getBlock() instanceof BlockTrialSpawner)) {
+            return;
+        }
         this.world.setBlockState(this.pos, state.withProperty(BlockTrialSpawner.OMINOUS, true), 3);
         TrialMessage.send(this.world, this.pos, TrialMessage.BECOME_OMINOUS, 1);
         this.isOminous = true;
@@ -373,6 +416,7 @@ public class TileEntityTrialSpawner extends TileEntity implements ITickable {
         return this.nextSpawnData;
     }
 
+    /** The mob shown spinning inside: the next one to spawn. On the server only its presence matters. */
     @Nullable
     public Entity getOrCreateDisplayEntity(TrialSpawnerPhase phase) {
         if (!phase.hasSpinningMob()) {
@@ -448,6 +492,7 @@ public class TileEntityTrialSpawner extends TileEntity implements ITickable {
         return null;
     }
 
+    /** 1.21's {@code PlayerDetector.NO_CREATIVE_PLAYERS}. */
     private List<UUID> detect(World world, boolean lineOfSight) {
         List<UUID> out = new ArrayList<UUID>();
         double range = this.requiredPlayerRange;
@@ -464,12 +509,16 @@ public class TileEntityTrialSpawner extends TileEntity implements ITickable {
         return out;
     }
 
+    /** Sight from {@code from} to the center of {@code target}: nothing in between, or the target itself. */
+    /** Set while this posts {@code SpecialSpawn}, which has no spawner to name it (1.21.11's {@code TRIAL_SPAWNER}). */
     private static boolean specialSpawning;
 
+    /** @return true while a trial spawner is asking {@code SpecialSpawn}, so natural-spawn listeners can tell it apart */
     public static boolean spawning() {
         return specialSpawning;
     }
 
+    /** Posts {@code SpecialSpawn} as the trial spawner does (no spawner); public for the self-test. */
     public static boolean specialSpawn(EntityLiving mob, World world, double x, double y, double z) {
         specialSpawning = true;
         try {
@@ -508,6 +557,7 @@ public class TileEntityTrialSpawner extends TileEntity implements ITickable {
         this.cooldownEndsAt = world.getTotalWorldTime() + this.ominous.ticksBetweenItemSpawners();
     }
 
+    /** Equipment a mob picked up (drop chance above 1) falls when it vanishes, as in 1.21. */
     private static void dropPreservedEquipment(EntityLiving mob) {
         float[] hands = DropChances.hands(mob);
         float[] armor = DropChances.armor(mob);
@@ -525,6 +575,7 @@ public class TileEntityTrialSpawner extends TileEntity implements ITickable {
     // Spawning and rewards
     // ------------------------------------------------------------------------------------------
 
+    /** Spawns one mob; true when it counts as spawned (it joined, or a cancelled join waits for a replacement). */
     private boolean spawnMob(WorldServer world) {
         Random random = world.rand;
         SpawnData data = getOrCreateNextSpawnData(random);
@@ -585,6 +636,7 @@ public class TileEntityTrialSpawner extends TileEntity implements ITickable {
         // A cancelled join still counts: it waits for a replacement (or gives the spawn back after REPLACEMENT_WAIT).
         if (world.spawnEntity(entity)) {
             this.awaitingReplacement.remove(id);
+            data.spawnRiders(entity);
         }
         int flame = this.isOminous ? 1 : 0;
         TrialMessage.send(world, this.pos, TrialMessage.SPAWN_PARTICLES, flame);
@@ -592,6 +644,10 @@ public class TileEntityTrialSpawner extends TileEntity implements ITickable {
         return true;
     }
 
+    /**
+     * A mob carrying this spawner's mark joined. If it is a copy of a tracked mob (a new UUID for one whose join was
+     * cancelled, or that died as the copy came), the spawner tracks the copy in its place.
+     */
     void mobJoined(Entity mob, UUID was) {
         UUID id = mob.getUniqueID();
         if (id.equals(was) || !this.currentMobs.contains(was)) {
@@ -620,6 +676,7 @@ public class TileEntityTrialSpawner extends TileEntity implements ITickable {
         TrialMessage.send(world, this.pos, TrialMessage.EJECT_ITEM, 0);
     }
 
+    /** 1.21's {@code DefaultDispenseItemBehavior.spawnItem} upward from 1.2 blocks above the block's bottom. */
     static void spawnItemUp(World world, ItemStack stack, BlockPos pos) {
         double x = pos.getX() + 0.5;
         double y = pos.getY() + 1.2 - 0.125;
@@ -716,6 +773,7 @@ public class TileEntityTrialSpawner extends TileEntity implements ITickable {
     // Spawn egg
     // ------------------------------------------------------------------------------------------
 
+    /** A spawn egg's mob for both configs, as 1.21's {@code overrideEntityToSpawn}. */
     public void overrideEntityToSpawn(String entityId) {
         resetData();
         this.normal = this.normal.withSpawning(entityId);
@@ -752,7 +810,8 @@ public class TileEntityTrialSpawner extends TileEntity implements ITickable {
             SpawnerConfig named = SpawnerConfig.named(tag.getString(key));
             if (named == null) {
                 RetroFutureTrickyTrials.LOGGER.warn("Trial spawner config {} not found", tag.getString(key));
-                return SpawnerConfig.DEFAULT;
+                // The name is kept, so the spawner works again once the pack that has it is back.
+                return SpawnerConfig.missing(tag.getString(key));
             }
             return named;
         }
@@ -796,6 +855,7 @@ public class TileEntityTrialSpawner extends TileEntity implements ITickable {
         return tag;
     }
 
+    /** As 1.21: the client gets the next mob (to show it) and, while active, when it spawns (for the spin). */
     @Override
     public NBTTagCompound getUpdateTag() {
         NBTTagCompound tag = super.writeToNBT(new NBTTagCompound());

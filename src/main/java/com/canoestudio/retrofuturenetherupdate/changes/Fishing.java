@@ -38,6 +38,16 @@ import java.util.Map;
 import java.util.Random;
 import java.util.WeakHashMap;
 
+/**
+ * 1.16's fishing (20w12a, 20w13a): treasure comes only from open water, and lily pads are junk, not treasure.
+ *
+ * <p>1.16.5's {@code FishingBobberEntity} keeps an {@code openWater} flag: true while nothing bites, and while a
+ * fish is on its way or nibbling it stays true only if the bobber has not been out of water for 10 ticks and
+ * every layer from 1 below to 2 above the bobber, 5 by 5 around it, is all water sources without collision
+ * ("inside") or all air and lily pads ("above"), with no inside layer over an above one. The treasure entry of
+ * {@code gameplay/fishing} has the {@code in_open_water} condition. Here the flag is worked out each tick after
+ * the hook's own tick, for every hook in a server world, and the condition reads it.
+ */
 public final class Fishing {
 
     static final ResourceLocation JUNK = new ResourceLocation("minecraft", "gameplay/fishing/junk");
@@ -47,6 +57,7 @@ public final class Fishing {
     private static final Field CAUGHT_DELAY = ReflectionHelper.findField(EntityFishHook.class, "ticksCaughtDelay", "field_146040_ay");
     private static final Field STATE = ReflectionHelper.findField(EntityFishHook.class, "currentState", "field_190627_av");
 
+    /** Server hooks and their 1.16 state. */
     private static final Map<EntityFishHook, Water> HOOKS = Collections.synchronizedMap(new WeakHashMap<EntityFishHook, Water>());
 
     static final class Water {
@@ -62,6 +73,7 @@ public final class Fishing {
         LootConditionManager.registerCondition(new InOpenWater.Serializer());
     }
 
+    /** @return 1.16's {@code isOpenWaterFishing}: true for a hook this does not follow */
     public static boolean openWater(Entity hook) {
         Water w = hook instanceof EntityFishHook ? HOOKS.get(hook) : null;
         return w == null || w.open;
@@ -92,6 +104,7 @@ public final class Fishing {
         }
     }
 
+    /** 1.16.5's {@code FishingBobberEntity.tick}, the part in the bobbing state. */
     static void update(EntityFishHook hook, Water w) {
         try {
             if (!"BOBBING".equals(((Enum<?>) STATE.get(hook)).name())) {
@@ -115,6 +128,7 @@ public final class Fishing {
     private static final int ABOVE = 1;
     private static final int INSIDE = 2;
 
+    /** 1.16.5's {@code calculateOpenWater}. */
     static boolean calculateOpenWater(World world, BlockPos pos) {
         int type = INVALID;
         for (int dy = -1; dy <= 2; dy++) {
@@ -146,6 +160,7 @@ public final class Fishing {
         return type == -1 ? INVALID : type;
     }
 
+    /** 1.16.5's {@code getOpenWaterTypeForBlock}: air or lily pad above, a still water block without collision inside. */
     static int block(World world, BlockPos p) {
         IBlockState state = world.getBlockState(p);
         if (state.getBlock().isAir(state, world, p) || state.getBlock() == Blocks.WATERLILY) {
@@ -160,6 +175,7 @@ public final class Fishing {
 
     // ---- loot tables -----------------------------------------------------------------------------------------
 
+    /** Lily pads leave the treasure for the junk (weight 17), and treasure gets the open water condition. */
     @SubscribeEvent
     public void loot(LootTableLoadEvent event) {
         if (!active()) {
@@ -187,6 +203,11 @@ public final class Fishing {
         }
     }
 
+    /**
+     * {@code retrofuturenetherupdate:in_open_water}: 1.16's {@code entity_properties} of "this" with
+     * {@code fishing_hook.in_open_water}, true when the looted entity is a hook fishing in open water. With the
+     * setting off it always holds.
+     */
     public static final class InOpenWater implements LootCondition {
 
         @Override
@@ -216,10 +237,12 @@ public final class Fishing {
 
     // ---- for the self-test -------------------------------------------------------------------------------------
 
+    /** Follows a hook as if it had just joined a server world. */
     public static void follow(EntityFishHook hook) {
         HOOKS.put(hook, new Water());
     }
 
+    /** Runs one tick of the open water rule for a followed hook. */
     public static void tickForTest(EntityFishHook hook) {
         Water w = HOOKS.get(hook);
         if (w != null) {

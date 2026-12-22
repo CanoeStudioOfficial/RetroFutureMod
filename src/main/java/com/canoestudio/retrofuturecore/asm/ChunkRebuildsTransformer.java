@@ -8,6 +8,22 @@ import org.objectweb.asm.tree.MethodNode;
 
 import java.util.List;
 
+/**
+ * Patch P17 (docs/PATCHES.md): changed chunks near the camera are rebuilt on the chunk builder threads instead of
+ * on the render thread, unless the player changed them. Which ones are built at once follows current vanilla's
+ * "Chunk Builder" setting of 1.18.2 on ({@code CoreConfig.rendering.blockUpdates}).
+ *
+ * <p>In {@code RenderGlobal.setupTerrain}, the one {@code 768.0D} (the squared distance under which 1.12.2 builds a
+ * changed chunk at once) passes through {@code render.client.ChunkRebuildHooks.nearbyDistanceSq}, and the result of
+ * the one {@code renderChunk.needsImmediateUpdate()} call there and the one in {@code updateChunks} passes through
+ * {@code ChunkRebuildHooks.needsImmediateUpdate(boolean)}. Each hook takes one value and returns one of the same
+ * type, reads no local and adds no branch, so the class keeps its frames. The original constant and calls stay
+ * where they were, so another mod's mixin that targets them (a redirect or constant change) still finds them.
+ *
+ * <p>Only {@code RenderGlobal} is touched, a client-only class a dedicated server never loads; this class names
+ * client types only as strings. OptiFine, Celeritas, Vintagium and Nothirium replace {@code setupTerrain} (and thread
+ * the rebuilds themselves); their shape is not vanilla's, so the patch is skipped with one log line.
+ */
 public final class ChunkRebuildsTransformer implements IClassTransformer {
 
     static final String PATCH = "P17";

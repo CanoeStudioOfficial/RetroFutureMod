@@ -23,6 +23,15 @@ import java.util.Map;
 import java.util.Random;
 import java.util.Set;
 
+/**
+ * 1.19.2's {@code SculkSpreader}: charges ("cursors") that creep through sculk from where a mob died near a
+ * catalyst, turning blocks into sculk, laying veins and growing sensors and shriekers as they are spent.
+ *
+ * <p>Two kinds, as vanilla's: the catalyst's (growth costs 10, no growth within 4 blocks of the catalyst, decay
+ * 1 in 10, extra decay 1 in 5) and world generation's (50, 1, 5, 10; also replaces the deepslate building blocks,
+ * and its shriekers can summon). Saved as 1.19 saves it: a {@code cursors} list of {@code pos} (int array),
+ * {@code charge}, {@code decay_delay}, {@code update_delay} and {@code facings} (direction names).
+ */
 public class SculkSpreader {
 
     public static final int MAX_GROWTH_RATE_RADIUS = 24;
@@ -120,6 +129,12 @@ public class SculkSpreader {
         }
     }
 
+    /**
+     * One step for every cursor, then cursors on the same block merge (up to 1000), and the charge particles are
+     * sent (1.19's level event 3006).
+     *
+     * @param origin the catalyst (or the feature's origin)
+     */
     public void updateCursors(World world, BlockPos origin, Random random, boolean spreadVeins) {
         if (this.cursors.isEmpty()) {
             return;
@@ -166,7 +181,9 @@ public class SculkSpreader {
         this.cursors = kept;
     }
 
+    /** One charge on its way. */
     public static class ChargeCursor {
+        /** The 18 neighbors that share a face or an edge (no corners). */
         private static final List<BlockPos> NON_CORNER_NEIGHBORS = new ArrayList<BlockPos>(18);
 
         static {

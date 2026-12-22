@@ -24,6 +24,15 @@ import net.minecraft.world.WorldServer;
 import javax.annotation.Nullable;
 import java.util.Random;
 
+/**
+ * The sculk shrieker: 1.19.2's {@code SculkShriekerBlock}. Collision half a block high, hardness 3, resistance 3;
+ * with Silk Touch drops itself, otherwise 5 experience.
+ *
+ * <p>{@code shrieking} for 90 ticks after a player steps on it or a nearby sculk sensor clicked because of one
+ * ({@link TileSculkShrieker}); {@code can_summon} only for shriekers made by world generation (placed and
+ * catalyst-grown ones never summon). Breaking a shrieking one still gives its response. It holds a water source
+ * ({@link Waterloggable}, with Fluidlogged API).
+ */
 public class BlockSculkShrieker extends Block implements Waterloggable {
 
     public static final PropertyBool SHRIEKING = PropertyBool.create("shrieking");
@@ -45,6 +54,7 @@ public class BlockSculkShrieker extends Block implements Waterloggable {
         stepOn(world, pos, entity);
     }
 
+    /** 1.19's {@code stepOn}; also reached for sneaking players (see SculkContent). */
     static void stepOn(World world, BlockPos pos, Entity entity) {
         if (world instanceof WorldServer) {
             EntityPlayerMP player = TileSculkShrieker.tryGetPlayer(entity);
@@ -84,6 +94,7 @@ public class BlockSculkShrieker extends Block implements Waterloggable {
         return COLLIDER;
     }
 
+    /** 1.19's {@code ItemBlockRenderTypes}: cutout, so the open parts of its textures are see-through, not black. */
     @Override
     @net.minecraftforge.fml.relauncher.SideOnly(net.minecraftforge.fml.relauncher.Side.CLIENT)
     public net.minecraft.util.BlockRenderLayer getRenderLayer() {
@@ -124,6 +135,7 @@ public class BlockSculkShrieker extends Block implements Waterloggable {
         return this.getDefaultState().withProperty(SHRIEKING, (meta & 1) != 0).withProperty(CAN_SUMMON, (meta & 2) != 0);
     }
 
+    /** The item places a shrieker that cannot summon, whatever state it was picked from. */
     @Override
     public int damageDropped(IBlockState state) {
         return 0;

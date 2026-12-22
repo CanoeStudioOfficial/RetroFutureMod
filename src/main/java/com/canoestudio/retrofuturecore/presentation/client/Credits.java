@@ -27,13 +27,26 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 
+/**
+ * The End credits' text as 1.17's {@code WinScreen} reads it, once a backport supplies {@code texts/credits.json}
+ * (Core ships no Mojang text): the End Poem when it is the poem's turn, then the credits file's sections, then
+ * {@code texts/postcredits.txt} (when supplied) as the poem is read. 1.12.2's screen draws and scrolls them; Core only
+ * fills its {@code lines} before its {@code initGui}, which then keeps them.
+ * <p>
+ * Each section (26.3's {@code addCreditsFile}): a white {@code ============} line, the section's name in yellow and
+ * another {@code ============}, all centered, two empty lines; each discipline's name centered in yellow (when it has
+ * one) and two empty lines; each title in grey, its names in white under it, two empty lines. 1.12.2's own
+ * {@code credits.txt} lines are followed by an empty line each; the JSON's are not.
+ */
 @SideOnly(Side.CLIENT)
 public final class Credits {
 
     static final String CREDITS = "texts/credits.json";
     static final String POSTCREDITS = "texts/postcredits.txt";
+    /** 1.12.2's column ({@code GuiWinGame}): the lines are wrapped to it and centered in it. */
     static final int WIDTH = 274;
 
+    /** For the client self-test: the lines Core gave the last credits screen. */
     public static volatile List<String> lastLines;
 
     @SubscribeEvent
@@ -57,6 +70,7 @@ public final class Credits {
         }
     }
 
+    /** @return the screen's lines ("[C]" before a centered one), or null when the credits file can't be read */
     static List<String> build(Minecraft mc, boolean poem) {
         List<String> lines = new ArrayList<String>();
         try {
@@ -74,6 +88,7 @@ public final class Credits {
         return lines;
     }
 
+    /** 1.12.2's (and 26.3's) {@code addPoemFile}: the player's name, the obfuscated words, eight empty lines after. */
     static void poem(Minecraft mc, List<String> lines, String path) throws Exception {
         String token = "" + TextFormatting.WHITE + TextFormatting.OBFUSCATED + TextFormatting.GREEN + TextFormatting.AQUA;
         Random random = new Random(8124371L);
@@ -108,6 +123,7 @@ public final class Credits {
         }
     }
 
+    /** 26.3's {@code addCreditsFile} over the parsed file. */
     static void add(JsonArray sections, List<String> lines) {
         String heading = TextFormatting.WHITE + "============";
         for (JsonElement s : sections) {

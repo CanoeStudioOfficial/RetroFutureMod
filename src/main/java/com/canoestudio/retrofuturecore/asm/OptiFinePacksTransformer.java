@@ -7,6 +7,13 @@ import org.objectweb.asm.tree.ClassNode;
 import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
 
+/**
+ * Patch P137: OptiFine reads a modern resource pack through Core's view. OptiFine's {@code Config.getResourcePacks}
+ * takes the picked packs from the pack list, not from the resource manager where the view stands in for the pack, so
+ * it read a 1.13 to 26.x pack's connected and custom textures as written (today's block names, the files' later
+ * names) and matched nothing. Each return passes the array through {@code ModernPacks.forOptiFine}, which puts each
+ * pack's view in its place. Same stack (an array in, an array out), so the frames stay valid.
+ */
 public final class OptiFinePacksTransformer implements IClassTransformer {
 
     static final String PATCH = "P137";
@@ -55,6 +62,11 @@ public final class OptiFinePacksTransformer implements IClassTransformer {
     private static final String LISTING = "OptiFine lists a modern resource pack's optifine/ files as mcpatcher/ (ResUtils.collectFiles)";
     private static final String LIST_DESC = "(Lnet/minecraft/client/resources/IResourcePack;[Ljava/lang/String;[Ljava/lang/String;[Ljava/lang/String;)[Ljava/lang/String;";
 
+    /**
+     * {@code collectFiles(pack, prefixes, suffixes, defaultPaths)} lists a file pack's zip or folder itself, under the
+     * prefixes OptiFine 1.12.2 knows ({@code mcpatcher/}). At its head (where only its parameters are on the frame) a
+     * modern view's own list is worked out, and each return hands that list back in place of the one found.
+     */
     private static byte[] listing(byte[] bytes) {
         ClassNode node = Asm.read(bytes);
         MethodNode method = null;

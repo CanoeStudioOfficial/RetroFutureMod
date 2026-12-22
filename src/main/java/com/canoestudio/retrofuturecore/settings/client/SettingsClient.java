@@ -34,12 +34,17 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Set;
 
+/**
+ * The client half of the settings screen: what the server last said, Mod Options' Config buttons, applying the
+ * screen's changes, and the restart line on the title and pause screens.
+ */
 @SideOnly(Side.CLIENT)
 public final class SettingsClient {
 
     private static Map<String, String[]> serverValues;
     private static boolean serverCanEdit;
     private static boolean waitingForServer;
+    /** The open screen, told when the server answers. */
     static SettingsScreen open;
 
     private SettingsClient() {
@@ -51,11 +56,13 @@ public final class SettingsClient {
 
     // --- the server ------------------------------------------------------------------------------------------
 
+    /** @return whether the game is connected to a server that is not this game's own */
     public static boolean remote() {
         Minecraft mc = Minecraft.getMinecraft();
         return mc.world != null && !mc.isSingleplayer();
     }
 
+    /** Asks the server for its values (the screen opening on a remote server). */
     static void askServer() {
         serverValues = null;
         serverCanEdit = false;
@@ -63,6 +70,7 @@ public final class SettingsClient {
         SettingsNetwork.requestValues();
     }
 
+    /** @return the server's values, or null when it has not answered (or has no Core) */
     static Map<String, String[]> serverValues() {
         return serverValues;
     }
@@ -115,6 +123,10 @@ public final class SettingsClient {
 
     // --- applying ---------------------------------------------------------------------------------------------
 
+    /**
+     * Applies the screen's changes: this game's own settings to its files, and on a remote server the server's
+     * settings to the server (an operator's only).
+     */
     static void apply(Map<SettingsModel.Entry, String[]> changes) {
         Map<SettingsModel.Entry, String[]> local = new LinkedHashMap<SettingsModel.Entry, String[]>();
         Map<String, String[]> toServer = new LinkedHashMap<String, String[]>();
@@ -139,6 +151,7 @@ public final class SettingsClient {
         }
     }
 
+    /** @return how many saved changes wait for a restart of this game */
     public static int waitingForRestart() {
         int n = 0;
         for (SettingsModel.Page page : SettingsModel.pages()) {
@@ -153,6 +166,7 @@ public final class SettingsClient {
 
     // --- Mod Options ------------------------------------------------------------------------------------------
 
+    /** Points every listed mod's Config button at Core's screen, on that mod's page. */
     static void takeOverConfigButtons() {
         BiMap<ModContainer, IModGuiFactory> factories;
         try {
@@ -180,6 +194,7 @@ public final class SettingsClient {
         }
     }
 
+    /** Mod Options' Config button for one mod. */
     static final class Factory implements IModGuiFactory {
         private final String modid;
 
@@ -225,6 +240,7 @@ public final class SettingsClient {
             waitingForServer = false;
         }
 
+        /** "Restart the game to apply 2 changes." at the foot of the title and pause screens. */
         @SubscribeEvent(priority = EventPriority.LOW)
         public void onDraw(GuiScreenEvent.DrawScreenEvent.Post event) {
             GuiScreen gui = event.getGui();
@@ -240,6 +256,7 @@ public final class SettingsClient {
         }
     }
 
+    /** @return the family member's short name, or the mod's own name */
     static String modName(String modid) {
         if (com.canoestudio.retrofuturecore.settings.LookFeelPage.ID.equals(modid)) {
             return I18n.format("retrofuturecore.settings.look.page");

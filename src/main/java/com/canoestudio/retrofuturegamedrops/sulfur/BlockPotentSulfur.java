@@ -27,10 +27,23 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 
 import java.util.Random;
 
+/**
+ * Potent sulfur (26.2): sulfur's numbers, gold on maps, and a block entity that does the work.
+ *
+ * <h2>States (26.3's {@code PotentSulfurBlock})</h2>
+ * Worked out on placement and whenever a neighbor changes: {@code dry} without a water source right above;
+ * with one, {@code continuous} over a lava source, {@code dormant} (or {@code erupting}, kept) over a magma
+ * block, else {@code wet}. A block that newly becomes a geyser restarts its countdown.
+ *
+ * <h2>Water</h2>
+ * A water source above means a still water block or water kept in a block (Backport Core, with Fluidlogged
+ * API), as 26.3 reads the fluid state there.
+ */
 public class BlockPotentSulfur extends Block implements ITileEntityProvider {
 
     public static final PropertyEnum<PotentState> STATE = PropertyEnum.create("potent_sulfur_state", PotentState.class);
 
+    /** Up to this many water blocks above make a pool (26.3's {@code ALLOWED_WATER_BLOCKS_ABOVE}). */
     public static final int WATER_BLOCKS = 4;
 
     public BlockPotentSulfur(SoundType sound) {
@@ -66,6 +79,7 @@ public class BlockPotentSulfur extends Block implements ITileEntityProvider {
 
     // ------------------------------------------------------------------------------- state
 
+    /** @return whether the position holds a still water source (a water block, or water kept in a block) */
     static boolean isWaterSource(IBlockAccess world, BlockPos pos) {
         return com.canoestudio.retrofuturecore.waterlog.Waterlogging.hasWaterSource(world, pos);
     }
@@ -74,6 +88,7 @@ public class BlockPotentSulfur extends Block implements ITileEntityProvider {
         return (state.getBlock() == Blocks.LAVA || state.getBlock() == Blocks.FLOWING_LAVA) && state.getValue(BlockLiquid.LEVEL) == 0;
     }
 
+    /** 26.3's {@code validBlockState}. */
     public IBlockState validState(IBlockState state, IBlockAccess world, BlockPos pos) {
         if (!isWaterSource(world, pos.up())) {
             return state.withProperty(STATE, PotentState.DRY);
@@ -113,6 +128,7 @@ public class BlockPotentSulfur extends Block implements ITileEntityProvider {
         }
     }
 
+    /** Sets the valid state; @return whether it changed (the change calls {@link #onBlockAdded} itself) */
     private boolean refresh(World world, BlockPos pos, IBlockState state) {
         if (world.isRemote) {
             return false;
@@ -126,6 +142,7 @@ public class BlockPotentSulfur extends Block implements ITileEntityProvider {
         return false;
     }
 
+    /** 26.3's {@code onPlace}: an eruption starts with a block event (the clients' plume clock), its sound and a game event. */
     void started(World world, BlockPos pos, IBlockState state) {
         PotentState s = state.getValue(STATE);
         if (world.isRemote || !s.erupts()) {

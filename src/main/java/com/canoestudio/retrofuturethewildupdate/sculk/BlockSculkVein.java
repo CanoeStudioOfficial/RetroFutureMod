@@ -38,8 +38,26 @@ import java.util.EnumSet;
 import java.util.Random;
 import java.util.Set;
 
+/**
+ * The sculk vein: a thin layer on any of the six faces of its block, as 1.19's multiface {@code SculkVeinBlock}.
+ *
+ * <h2>Faces in a tile entity</h2>
+ * Six booleans make 64 states, and 1.12.2's metadata holds 16, so the faces live in {@link TileSculkVein} (a byte,
+ * one bit per {@link EnumFacing#getIndex()}, under {@code Faces}, the layout asked of Backport Core as request 3)
+ * and come back through {@link #getActualState}. Everything that reads or writes faces goes through
+ * {@link #faces} and {@link #set}.
+ *
+ * <p>Water (with Fluidlogged API): a vein holds a water source ({@link Waterloggable}), spreads and regrows into
+ * water sources as 1.19's does ({@link #waterSource}), and a vein that loses its last face leaves its water behind.
+ * Without Fluidlogged API veins never enter water, since they could not keep it.
+ *
+ * <p>No collision; hardness 0.2; destroyed by pistons; with Silk Touch drops one vein per face, otherwise nothing.
+ * Charges travelling through a vein turn the blocks it sits on into sculk (the vein then retreats from every face
+ * that now touches sculk).
+ */
 public class BlockSculkVein extends Block implements SculkBehaviour, Waterloggable {
 
+    /** By {@link EnumFacing#getIndex()}: down, up, north, south, west, east. */
     public static final PropertyBool[] FACES = {
             PropertyBool.create("down"), PropertyBool.create("up"), PropertyBool.create("north"),
             PropertyBool.create("south"), PropertyBool.create("west"), PropertyBool.create("east")};
@@ -52,6 +70,7 @@ public class BlockSculkVein extends Block implements SculkBehaviour, Waterloggab
 
     public static final int ALL = 63;
 
+    /** True while {@link #set} places a vein whose faces it is about to give it (no faceless check needed). */
     private static boolean placingWithFaces;
 
     private final VeinSpreader veinSpreader = new VeinSpreader(VeinSpreader.DEFAULT_SPREAD_ORDER);
@@ -109,15 +128,23 @@ public class BlockSculkVein extends Block implements SculkBehaviour, Waterloggab
         return set;
     }
 
+    /** @return the faces of the vein at a position (0 when it is not a vein) */
     public static int faces(IBlockAccess world, BlockPos pos) {
         TileEntity te = world.getTileEntity(pos);
         return te instanceof TileSculkVein ? ((TileSculkVein) te).faces() : 0;
     }
 
+    /** 1.19's {@code MultifaceBlock.availableFaces}: a vein's faces, an empty set for anything else. */
     public static Set<EnumFacing> availableFaces(IBlockAccess world, BlockPos pos, IBlockState state) {
         return isVein(state) ? unpack(faces(world, pos)) : EnumSet.noneOf(EnumFacing.class);
     }
 
+    /**
+     * 1.19's {@code MultifaceBlock.updateShape} for a neighbor that changed without telling it (world generation): the
+     * faces whose support is gone are dropped, and a vein left with none becomes its water or air.
+     *
+     * @return true if the vein changed
+     */
     public static boolean dropUnsupported(World world, BlockPos pos, int flags) {
         int mask = faces(world, pos);
         if (mask == 0 || !isVein(world.getBlockState(pos))) {
@@ -132,11 +159,18 @@ public class BlockSculkVein extends Block implements SculkBehaviour, Waterloggab
         return kept != mask && set(world, pos, kept, flags);
     }
 
+    /** 1.19's {@code MultifaceBlock.canAttachTo}: the support's touching face is full. */
     public static boolean canAttachTo(IBlockAccess world, EnumFacing face, BlockPos support) {
         IBlockState s = world.getBlockState(support);
         return s.getBlockFaceShape(world, support, face.getOpposite()) == BlockFaceShape.SOLID;
     }
 
+    /**
+     * Makes the block at a position a vein with exactly these faces (air when none).
+     *
+     * @param flags {@link World#setBlockState(BlockPos, IBlockState, int)}'s
+     * @return true if anything changed
+     */
     public static boolean set(World world, BlockPos pos, int mask, int flags) {
         BlockSculkVein vein = SculkContent.veinBlock();
         if (mask == 0) {
@@ -176,6 +210,11 @@ public class BlockSculkVein extends Block implements SculkBehaviour, Waterloggab
         return true;
     }
 
+    /** 1.19's {@code SculkVeinBlock.regrow}: a vein on every listed face that can hold one. */
+    /**
+     * @return true for a water source block a vein or a growth may take, keeping the water: 1.19's {@code
+     * is(Blocks.WATER) && isSource()}. Always false without Fluidlogged API, where nothing could keep it.
+     */
     public static boolean waterSource(World world, BlockPos pos) {
         if (!Waterlogging.isAvailable()) {
             return false;
@@ -194,6 +233,7 @@ public class BlockSculkVein extends Block implements SculkBehaviour, Waterloggab
         return mask != 0 && set(world, pos, mask, 3);
     }
 
+    /** 1.19's {@code hasSubstrateAccess}: a vein that sits on a block sculk can replace. */
     public static boolean hasSubstrateAccess(World world, IBlockState state, BlockPos pos) {
         if (!isVein(state)) {
             return false;
@@ -302,6 +342,14 @@ public class BlockSculkVein extends Block implements SculkBehaviour, Waterloggab
         return new TileSculkVein();
     }
 
+    /**
+     * Takes the vein's tile entity away as {@code World.removeTileEntity} does, but leaves the world's tile entity
+     * list to drop it in its batched pass at the start of the next tile entity update ({@code
+     * markTileEntityForRemoval}, what chunk unloading uses) instead of searching the whole list now. A charge
+     * spreading through a sculk patch removes thousands of veins, and with every vein a tile entity each removal
+     * searched every tile entity loaded: most of a deep dark's generation time. The tile entity is invalidated and
+     * off its chunk at once, as before; one still waiting to join the world (none on its chunk yet) goes the vanilla way.
+     */
     @Override
     public void breakBlock(World world, BlockPos pos, IBlockState state) {
         if (!world.isRemote) {
@@ -366,6 +414,7 @@ public class BlockSculkVein extends Block implements SculkBehaviour, Waterloggab
         return BlockRenderLayer.CUTOUT;
     }
 
+    /** Any block placed against a vein takes its place (the vein item adds a face instead, in {@link ItemSculkVein}). */
     @Override
     public boolean isReplaceable(IBlockAccess world, BlockPos pos) {
         return true;
@@ -377,6 +426,7 @@ public class BlockSculkVein extends Block implements SculkBehaviour, Waterloggab
         return EnumPushReaction.DESTROY;
     }
 
+    /** 1.19's {@code updateShape}: a face whose support is gone goes; with none left the vein goes (no drop). */
     @Override
     @SuppressWarnings("deprecation")
     public void neighborChanged(IBlockState state, World world, BlockPos pos, Block block, BlockPos from) {
@@ -395,6 +445,12 @@ public class BlockSculkVein extends Block implements SculkBehaviour, Waterloggab
         }
     }
 
+    /**
+     * A vein placed without faces (1.12.2's {@code /setblock} gives the default state, and faces live only in the
+     * tile entity's {@code Faces} byte) is checked a tick later, after {@code /setblock}'s data tag has been read:
+     * if it still has none, it goes, as 1.19's {@code canSurvive} and {@code updateShape} have no faceless vein.
+     * Otherwise it would draw 1.19's no-face model, all six faces, as a cube.
+     */
     @Override
     public void onBlockAdded(World world, BlockPos pos, IBlockState state) {
         if (!world.isRemote && !placingWithFaces) {
@@ -421,6 +477,7 @@ public class BlockSculkVein extends Block implements SculkBehaviour, Waterloggab
         return true;
     }
 
+    /** Silk Touch: one vein per face (1.19's loot table); anything else: nothing. */
     @Override
     public void harvestBlock(World world, EntityPlayer player, BlockPos pos, IBlockState state, @Nullable TileEntity te, ItemStack stack) {
         player.addStat(StatList.getBlockStats(this));

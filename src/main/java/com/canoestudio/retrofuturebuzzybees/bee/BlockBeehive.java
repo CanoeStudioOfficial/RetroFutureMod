@@ -48,6 +48,13 @@ import javax.annotation.Nullable;
 import java.util.List;
 import java.util.Random;
 
+/**
+ * The bee nest and the beehive, from 1.16.5's {@code BeehiveBlock}: one class, {@link #nest} telling them
+ * apart (a nest drops nothing without Silk Touch; a hive drops itself empty).
+ *
+ * <p>Metadata holds only the facing. The honey level is the tile entity's, read into {@code honey_level} by
+ * {@link #getActualState}; change it only through {@link TileEntityBeehive#setHoneyLevel}.
+ */
 public class BlockBeehive extends Block {
 
     public static final PropertyDirection FACING = BlockHorizontal.FACING;
@@ -104,6 +111,7 @@ public class BlockBeehive extends Block {
         return te instanceof TileEntityBeehive ? (TileEntityBeehive) te : null;
     }
 
+    /** @return the honey level at a position, 0 if it is not a hive */
     public static int honeyLevel(IBlockAccess world, BlockPos pos) {
         TileEntityBeehive hive = hive(world, pos);
         return hive == null ? 0 : hive.getHoneyLevel();
@@ -119,6 +127,11 @@ public class BlockBeehive extends Block {
 
     // ---- harvesting honey ----
 
+    /**
+     * 1.19's {@code BeehiveBlock.use} posts {@code fluid_pickup} from the player when a bottle takes the honey, for
+     * Backport Core's sensors (silent unless a backport with game events is installed). Core's click comparison is
+     * told, so it doesn't also post the hive's change.
+     */
     static void bottled(World world, BlockPos pos, EntityPlayer player) {
         if (GameEvents.active()) {
             GameEvents.emit(world, GameEvent.FLUID_PICKUP, pos, GameEventContext.of(player));
@@ -180,6 +193,7 @@ public class BlockBeehive extends Block {
         return true;
     }
 
+    /** 3 honeycombs, dropped at the hive (shears by hand or from a dispenser). */
     public static void dropHoneycomb(World world, BlockPos pos) {
         Item honeycomb = Owners.ours("honeycomb");
         if (honeycomb != null) {
@@ -187,6 +201,7 @@ public class BlockBeehive extends Block {
         }
     }
 
+    /** Empties the hive's honey and lets the bees out for this reason, setting them on the player if not calm. */
     public static void takeHoney(World world, IBlockState state, BlockPos pos, @Nullable EntityPlayer player, TileEntityBeehive.Release reason) {
         resetHoney(world, pos);
         TileEntityBeehive hive = hive(world, pos);
@@ -202,6 +217,7 @@ public class BlockBeehive extends Block {
         }
     }
 
+    /** Every bee within 8 blocks (6 up and down) without a target turns on a random nearby player. */
     static void angerNearbyBees(World world, BlockPos pos) {
         AxisAlignedBB box = new AxisAlignedBB(pos).grow(8.0D, 6.0D, 8.0D);
         List<EntityBee> bees = world.getEntitiesWithinAABB(EntityBee.class, box);
@@ -243,9 +259,14 @@ public class BlockBeehive extends Block {
                 }
                 angerNearbyBees(world, pos);
             }
+            if (player instanceof EntityPlayerMP) {
+                // Today's BeehiveBlock.playerDestroy: the bees still inside (none once they flew out).
+                com.canoestudio.retrofuturecore.advancement.ModernTriggers.beeNestDestroyed((EntityPlayerMP) player, state, tool, hive == null ? 0 : hive.getBeeCount());
+            }
         }
     }
 
+    /** @return this block as an item carrying the hive's bees and honey level (Silk Touch, Creative) */
     public ItemStack withContents(@Nullable TileEntityBeehive hive) {
         ItemStack stack = new ItemStack(this);
         if (hive != null && (!hive.isEmpty() || hive.getHoneyLevel() > 0)) {
@@ -257,6 +278,7 @@ public class BlockBeehive extends Block {
         return stack;
     }
 
+    /** Creative: a hive with bees or honey drops itself with them, as 1.15. */
     @Override
     public void onBlockHarvested(World world, BlockPos pos, IBlockState state, EntityPlayer player) {
         if (!world.isRemote && player.capabilities.isCreativeMode && world.getGameRules().getBoolean("doTileDrops")) {
@@ -284,6 +306,7 @@ public class BlockBeehive extends Block {
         return false;
     }
 
+    /** Explosions let the bees out (1.15's TNT, creeper and wither rule). */
     @Override
     public void onBlockExploded(World world, BlockPos pos, Explosion explosion) {
         TileEntityBeehive hive = hive(world, pos);
@@ -293,6 +316,7 @@ public class BlockBeehive extends Block {
         super.onBlockExploded(world, pos, explosion);
     }
 
+    /** Fire next to the hive throws the bees out (1.15's {@code updatePostPlacement}). */
     @Override
     @SuppressWarnings("deprecation")
     public void neighborChanged(IBlockState state, World world, BlockPos pos, Block neighbor, BlockPos from) {
@@ -326,6 +350,7 @@ public class BlockBeehive extends Block {
 
     // ---- looks ----
 
+    /** A full hive drips honey from its underside when the block below leaves room (1.15). */
     @Override
     @SideOnly(Side.CLIENT)
     public void randomDisplayTick(IBlockState state, World world, BlockPos pos, Random rand) {

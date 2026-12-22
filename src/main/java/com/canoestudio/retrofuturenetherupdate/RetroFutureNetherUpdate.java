@@ -14,6 +14,23 @@ import net.minecraftforge.fml.common.event.FMLServerStartingEvent;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
+/**
+ * Nether Update Backport: Minecraft 1.16's nether blocks, mobs and items for 1.12.2.
+ *
+ * <h2>Layout</h2>
+ * One package per stream of content (see {@code docs/PLAN.md}): each registers its own blocks, items,
+ * entities and sounds from its own {@code @Mod.EventBusSubscriber} class, behind its own config
+ * category's {@code enabled} switch. {@code common} holds what several streams share. This class only
+ * calls each stream's lifecycle hooks, one line per stream.
+ *
+ * <h2>Behavior source</h2>
+ * Current Java Edition as minecraft.wiki describes it, with 1.14.4's decompiled code for the numbers the
+ * wiki leaves out (1.16.5's for 1.16 content). Where today's game differs from 1.16, today's wins.
+ *
+ * <h2>Name</h2>
+ * The display name is not final. It is substituted from {@code gradle.properties} ({@code mod_name}) at
+ * build time; never write it anywhere else. The mod id is permanent.
+ */
 @Mod(
         modid = RetroFutureNetherUpdate.MOD_ID,
         name = RetroFutureNetherUpdate.MOD_NAME,
@@ -21,17 +38,21 @@ import org.apache.logging.log4j.Logger;
         acceptedMinecraftVersions = "[1.12.2]",
         // Loaded before quark, so recipes are listed first: its trapdoor recipe takes any planks, and listed
         // ahead of this mod's it turned this mod's planks into oak trapdoors instead of their own.
-        // Newer releases, read by Forge's update check and Backport Core's settings screen.
-        dependencies = "required-after:retrofuturecore@[1.8.0,);after:golems;before:quark"
+        dependencies = "required-after:retrofuturecore@[1.9.1,);after:golems;before:quark"
 )
 public final class RetroFutureNetherUpdate {
 
     public static final String MOD_ID = "retrofuturenetherupdate";
     public static final String MOD_NAME = "RetroFuture Nether Update";
-    public static final String VERSION = "1.4.0";
+    public static final String VERSION = "1.5.1";
 
     public static final Logger LOGGER = LogManager.getLogger(MOD_NAME);
 
+    /**
+     * How much room each nether biome takes: this mod's lines in Backport Core's one {@code biomes.weights} list (Core
+     * 1.6.0), in the Nether tab of Core's Biome Weights page. Core read this mod's own list, from before, across once.
+     * The 1.16 nether reads them as before ({@code BiomeContent.weights}).
+     */
     public static final BiomeWeights BIOME_WEIGHTS = BiomeWeights.of(MOD_ID)
             .register("nether_wastes", 1.0D, "minecraft:netherrack", BiomeWeights.Dimension.NETHER)
             .register("crimson_forest", 1.0D, "retrofuturenetherupdate:crimson_nylium", BiomeWeights.Dimension.NETHER)
@@ -58,7 +79,10 @@ public final class RetroFutureNetherUpdate {
         // 1.16's overworld structure placement numbers, for Backport Core's table (seed parity with 1.16.5).
         com.canoestudio.retrofuturenetherupdate.worldgen.Placement116.register();
         NetworkHandler.init();
+        com.canoestudio.retrofuturenetherupdate.changes.VanillaSounds.init();
         com.canoestudio.retrofuturenetherupdate.lookfeel.LookAndFeel.preInit();
+        // Today's triggers pack advancements may use; Backport Core tests their conditions.
+        com.canoestudio.retrofuturecore.advancement.ModernTrigger.handles("minecraft:shot_crossbow", "minecraft:target_hit");
         com.canoestudio.retrofuturenetherupdate.common.Triggers.init();
         // Family Rule 1: this mod's blocks are claimed here, before any registry event. Claimed only inside the
         // block registry event, a mod that copies one (Trails & Tales' chain) and happened to load first saw no
@@ -124,6 +148,11 @@ public final class RetroFutureNetherUpdate {
         }
     }
 
+    /**
+     * Starts the headless self-test when a test build asks for one ({@code -Pselftest=<stream>}).
+     *
+     * <p>Reached by name, so a release jar - which has no test classes - never links against them.
+     */
     @Mod.EventHandler
     public void serverStarted(FMLServerStartedEvent event) {
         String selftest = System.getProperty(MOD_ID + ".selftest");

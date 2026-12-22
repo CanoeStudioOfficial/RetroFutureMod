@@ -16,6 +16,17 @@ import net.minecraft.util.ResourceLocation;
 import java.util.HashMap;
 import java.util.Map;
 
+/**
+ * Standing and wall signs with both faces, in place of vanilla's renderer, this mod's wood sign renderer
+ * and Village & Pillage's: vanilla's model and placement, the wood's texture, and each face's text
+ * ({@link SignTextRenderer}) - the back turned half a turn about the board's middle, as 1.20's
+ * {@code SignRenderer.translateSignText}.
+ *
+ * <p>Textures: vanilla's {@code textures/entity/sign.png}; this mod's woods' {@code entity/signs/<wood>};
+ * Village & Pillage's five woods' {@code retrofuturevillageandpillage:textures/entity/signs/<wood>.png}, the wood
+ * read from the block's name ({@code spruce_sign}, {@code spruce_wall_sign}). A sign block of any other mod
+ * that uses vanilla's tile draws with vanilla's texture, as vanilla's renderer drew it.
+ */
 public class StandardSignRenderer extends TileEntitySpecialRenderer<TileEntitySign> {
 
     private static final ResourceLocation VANILLA = new ResourceLocation("textures/entity/sign.png");
@@ -82,6 +93,7 @@ public class StandardSignRenderer extends TileEntitySpecialRenderer<TileEntitySi
         }
     }
 
+    /** The board texture for a sign block (also the edit screen's). */
     public static ResourceLocation texture(Block block) {
         ResourceLocation t = TEXTURES.get(block);
         if (t == null) {

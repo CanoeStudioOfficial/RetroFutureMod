@@ -2,9 +2,6 @@
  "variants": {
   "normal": {
    "model": "retrofuturecore:modern/deepslate_coal_ore"
-  },
-  "inventory": {
-   "model": "retrofuturecore:modern/deepslate_coal_ore"
   }
  }
 }

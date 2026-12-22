@@ -12,6 +12,16 @@ import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
 import org.objectweb.asm.tree.VarInsnNode;
 
+/**
+ * Patch P122 (docs/PATCHES.md): the mushroom blocks, the mushroom stem, farmland and the dirt path in 1.13's creative
+ * menu and under their 1.13 names ({@code creative.MushroomBlocks}). Two heads in {@code ItemBlock}:
+ * <ul>
+ *   <li><b>P122-sub</b>, {@code getSubItems}: {@code if (MushroomBlocks.subItems(this, tab, items)) return;}</li>
+ *   <li><b>P122-name</b>, {@code getTranslationKey(ItemStack)}: {@code String k = MushroomBlocks.translationKey(this,
+ *       stack); if (k != null) return k;}</li>
+ * </ul>
+ * Both hooks answer for those four blocks' items only and leave every other item block to vanilla.
+ */
 public final class ItemBlockTransformer implements IClassTransformer {
 
     static final String PATCH = "P122";

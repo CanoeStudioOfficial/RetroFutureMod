@@ -21,6 +21,36 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
+/**
+ * Registers stream F's content: 1.14's three new flowers, the four dyes that stopped being other
+ * things, suspicious stew, leather horse armor and the Globe banner pattern.
+ *
+ * <h2>What lives where</h2>
+ * Blocks and items are created here and nowhere else, so everything else in this package can treat
+ * a null field as "this is switched off" - which is what {@code flora.enabled} does: with it off
+ * none of the registration methods below registers anything, every field stays null, and the
+ * handlers that read them (mooshrooms, sign dyeing, wither roses, worldgen) each check
+ * {@link #enabled()} before touching a field.
+ *
+ * <h2>The dyes</h2>
+ * 1.14 split white, black, brown and blue dye off from bone meal, ink sacs, cocoa beans and lapis
+ * lazuli, which in 1.12.2 <em>are</em> those dyes. This mod adds the four dyes as items of their own
+ * and leaves the old four exactly as they were - bone meal still grows things, an ink sac is still
+ * black dye to every 1.12.2 recipe - so nothing that worked before stops working.
+ *
+ * <p>The new dyes join the ore dictionary under {@code dyeWhite}, {@code dyeBlack}, {@code dyeBrown}
+ * and {@code dyeBlue}, and under {@code dye}. Forge has already rewritten every vanilla shaped and
+ * shapeless recipe that took a dye to take the ore dictionary name instead, and most mods write
+ * theirs that way too, so that one line is what makes stained glass, wool, terracotta, concrete
+ * powder, beds and other mods' recipes accept them. The handful of vanilla recipes that look for
+ * {@code Items.DYE} by hand - leather armor dyeing, firework stars, banner patterns - are covered
+ * by {@link ModernDyeRecipe}.
+ *
+ * <h2>Registry names</h2>
+ * 1.14's own, under this mod's domain: {@code retrofuturevillageandpillage:cornflower},
+ * {@code retrofuturevillageandpillage:white_dye}, {@code retrofuturevillageandpillage:suspicious_stew} and so on. Changing
+ * any of them deletes the item from every world that has it.
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureVillageAndPillage.MOD_ID)
 public final class FloraContent {
 
@@ -46,21 +76,26 @@ public final class FloraContent {
     public static SoundEvent mooshroomMilk;
     public static SoundEvent mooshroomSuspiciousMilk;
 
+    /** Every item this class registered, for the client to give models to. */
     private static final List<Item> ITEMS = new ArrayList<Item>();
 
+    /** Every block that is drawn from a model, for the same reason. */
     private static final List<Block> BLOCKS = new ArrayList<Block>();
 
     private FloraContent() {
     }
 
+    /** @return true if stream F's content is registered in this game */
     public static boolean enabled() {
         return ModConfig.flora.enabled;
     }
 
+    /** @return the items registered here, in registration order. Empty when switched off. */
     public static List<Item> items() {
         return Collections.unmodifiableList(ITEMS);
     }
 
+    /** @return the blocks registered here. Empty when switched off. */
     public static List<Block> blocks() {
         return Collections.unmodifiableList(BLOCKS);
     }

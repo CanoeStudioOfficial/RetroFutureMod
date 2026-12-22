@@ -27,8 +27,10 @@ import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 
 import java.util.Random;
 
+/** Stream Gs on the client: the two entity renderers, the glowing sign renderer, the glow and ink particles. */
 public final class GlowSquidClient {
 
+    /** The frame's two looks, loaded as item models so the game loads and stitches them like any other. */
     static final ResourceLocation FRAME = Content.id("glow_item_frame_entity"), FRAME_MAP = Content.id("glow_item_frame_entity_map");
     static final ModelResourceLocation FRAME_MODEL = new ModelResourceLocation(FRAME, "inventory");
     static final ModelResourceLocation FRAME_MAP_MODEL = new ModelResourceLocation(FRAME_MAP, "inventory");
@@ -40,6 +42,7 @@ public final class GlowSquidClient {
     private GlowSquidClient() {
     }
 
+    /** From {@code ClientSetup.init}, in pre-init, when the stream is on. */
     public static void init() {
         MinecraftForge.EVENT_BUS.register(new GlowSquidClient());
         RenderingRegistry.registerEntityRenderingHandler(EntityGlowSquid.class, new IRenderFactory<EntityGlowSquid>() {
@@ -75,6 +78,7 @@ public final class GlowSquidClient {
         }
     }
 
+    /** One glow particle; called by the glow squid every client tick. */
     public static void glowParticle(World world, double x, double y, double z) {
         Minecraft mc = Minecraft.getMinecraft();
         if (glowSprite == null || mc.world != world || mc.gameSettings.particleSetting == 2 && RANDOM.nextInt(10) != 0
@@ -84,6 +88,7 @@ public final class GlowSquidClient {
         mc.effectRenderer.addEffect(new ParticleGlow(world, x, y, z, glowSprite));
     }
 
+    /** A squirt of glowing ink, as current Java's squid: thirty particles thrown out behind the squid. */
     public static void ink(final double x, final double y, final double z, final float pitch, final float yaw) {
         final Minecraft mc = Minecraft.getMinecraft();
         mc.addScheduledTask(new Runnable() {

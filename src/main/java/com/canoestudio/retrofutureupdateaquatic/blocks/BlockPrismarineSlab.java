@@ -14,8 +14,26 @@ import net.minecraft.world.World;
 
 import java.util.Random;
 
+/**
+ * One of 1.13's prismarine slabs, in 1.12.2's two-block form (the family's slab pattern, as Village &amp;
+ * Pillage's building slabs).
+ *
+ * <h2>Two blocks per slab</h2>
+ * 1.12.2 has no {@code type=double} slab state: a slab and the full block two of them make are separate
+ * blocks, and {@link net.minecraft.item.ItemSlab} swaps one for the other when a second slab is placed on
+ * the first. So each slab registers {@link Half} and {@link Double}; the double has no item and drops two
+ * halves, as vanilla's do.
+ *
+ * <h2>The one-value variant</h2>
+ * {@link BlockSlab} insists on a variant property ({@code ItemSlab} compares it before joining two slabs),
+ * so these have one with a single value, {@code variant=default}. The blockstate files list it.
+ *
+ * <p>{@link #isDouble()} is answered by the subclass rather than read from a field, because
+ * {@code BlockSlab}'s constructor calls it before any field of this class is assigned.
+ */
 public abstract class BlockPrismarineSlab extends BlockSlab implements com.canoestudio.retrofuturecore.waterlog.Waterloggable {
 
+    /** 1.13: a half slab holds water, a double one (a full block) does not. */
     @Override
     public boolean canHoldWater(IBlockState state, net.minecraft.world.IBlockAccess world, net.minecraft.util.math.BlockPos pos) {
         return !isDouble();
@@ -23,6 +41,7 @@ public abstract class BlockPrismarineSlab extends BlockSlab implements com.canoe
 
     public static final PropertyEnum<Variant> VARIANT = PropertyEnum.create("variant", Variant.class);
 
+    /** The only variant there is. */
     public enum Variant implements IStringSerializable {
         DEFAULT;
 
@@ -32,6 +51,7 @@ public abstract class BlockPrismarineSlab extends BlockSlab implements com.canoe
         }
     }
 
+    /** The half slab every one of these drops and is picked as; set once both exist. */
     Block half;
 
     BlockPrismarineSlab(IBlockState base) {
@@ -95,6 +115,7 @@ public abstract class BlockPrismarineSlab extends BlockSlab implements com.canoe
         return new ItemStack(this.half);
     }
 
+    /** The slab itself. */
     public static final class Half extends BlockPrismarineSlab {
         Half(IBlockState base) {
             super(base);
@@ -107,6 +128,7 @@ public abstract class BlockPrismarineSlab extends BlockSlab implements com.canoe
         }
     }
 
+    /** Two slabs stacked into one block space. */
     public static final class Double extends BlockPrismarineSlab {
         Double(IBlockState base, Half half) {
             super(base);

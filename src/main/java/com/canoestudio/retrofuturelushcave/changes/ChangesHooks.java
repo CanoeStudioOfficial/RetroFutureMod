@@ -18,9 +18,15 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.IBlockAccess;
 import net.minecraftforge.common.IPlantable;
 
+/**
+ * What the "Other Changes" patches ({@code height.asm.ChangesTransformer}) call. Each gives back 1.12.2's value with
+ * its setting off.
+ */
 public final class ChangesHooks {
 
+    /** 1.12.2's minecart gravity per tick. */
     public static final double CART_GRAVITY = 0.03999999910593033D;
+    /** 1.17's minecart gravity in water ({@code AbstractMinecart.tick}: -0.005). */
     public static final double CART_WATER_GRAVITY = 0.005D;
 
     private ChangesHooks() {
@@ -108,6 +114,7 @@ public final class ChangesHooks {
 
     // ------------------------------------------------------------------------------------------
 
+    /** The longest name the server takes from an anvil: 50 from 1.17 (ServerGamePacketListenerImpl), 35 before. */
     public static int anvilNameLimit() {
         return ModConfig.changes.anvilNames ? 50 : 35;
     }
@@ -116,11 +123,14 @@ public final class ChangesHooks {
     // 1.18.2's Gui.renderHearts draws them as WITHERED under Wither and as ABSORBING otherwise (Poison too); Forge's
     // 1.12.2 renderHealth adds Poison's and Wither's offsets to ABSORBING's, where icons.png is empty.
 
+    /** icons.png's heart columns ({@code Gui.HeartType} of 1.18.2: x = 16 + index * 18, half hearts 9 further). */
     public static final int ABSORBING = 16 + 8 * 18;
     public static final int WITHERED = 16 + 6 * 18;
+    /** Where Forge's renderHealth draws absorption under Poison (MARGIN 16 + 36) and Wither (16 + 72). */
     public static final int POISONED_ABSORPTION = 16 + 36 + 144;
     public static final int WITHERED_ABSORPTION = 16 + 72 + 144;
 
+    /** The texture x of an absorption heart (full or half) as 1.17 draws it, from the one 1.12.2's Forge computed. */
     public static int absorptionU(int u) {
         if (u == POISONED_ABSORPTION || u == POISONED_ABSORPTION + 9) {
             return ABSORBING + (u - POISONED_ABSORPTION);
@@ -134,8 +144,10 @@ public final class ChangesHooks {
     // ------------------------------------------------------------------------------------------
     // Sprinting (1.18, 21w38a/21w41a): a horizontal collision stops sprinting only when it is not minor.
 
+    /** 1.18.2's LocalPlayer.isHorizontalCollisionMinor: under 8 degrees (0.13962634F radians). */
     public static final double MINOR_ANGLE = 0.13962634F;
 
+    /** 1.18.2's isHorizontalCollisionMinor, from the input (strafe, forward, yaw) and the movement that resulted. */
     public static boolean isMinor(float strafe, float forward, float yaw, double dx, double dz) {
         double f = yaw * ((float) Math.PI / 180F);
         double sin = Math.sin(f);

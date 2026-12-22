@@ -14,6 +14,12 @@ import net.minecraftforge.fml.common.eventhandler.Event;
 import net.minecraftforge.fml.common.eventhandler.EventPriority;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 
+/**
+ * Where squid spawn, 1.18's {@code WaterAnimal.checkSurfaceWaterAnimalSpawnRules}: from 13 below sea level up to sea
+ * level (y 50 to 63), with water below and a water block above. 1.12.2's squid take y 46 to 62 and look at nothing
+ * else. Glow squid have their own rule (dark water below y 30, {@code glowsquid}); Update Aquatic Backport's fish and
+ * dolphins are that mod's. Natural spawning and spawners both ask, as in 1.18.2.
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureLushCave.MOD_ID)
 public final class SquidSpawns {
 
@@ -31,6 +37,7 @@ public final class SquidSpawns {
         event.setResult(ok ? Event.Result.ALLOW : Event.Result.DENY);
     }
 
+    /** 1.18.2's rule for a squid at this block. */
     public static boolean canSpawnAt(World world, BlockPos pos) {
         int sea = world.getSeaLevel();
         return pos.getY() >= sea - 13 && pos.getY() <= sea && world.getBlockState(pos.down()).getMaterial() == Material.WATER

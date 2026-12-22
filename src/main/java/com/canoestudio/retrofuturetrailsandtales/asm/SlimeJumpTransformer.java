@@ -9,6 +9,11 @@ import org.objectweb.asm.tree.FieldInsnNode;
 import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
 
+/**
+ * P11, Jump Boost on slimes and magma cubes (1.20): the one {@code this.motionY = v} in {@code EntitySlime.jump} and
+ * {@code EntityMagmaCube.jump} becomes {@code MechanicsHooks.slimeJump(this, v)} (same stack: the entity and a double
+ * consumed).
+ */
 public final class SlimeJumpTransformer implements IClassTransformer {
 
     static final String PATCH = "P11";

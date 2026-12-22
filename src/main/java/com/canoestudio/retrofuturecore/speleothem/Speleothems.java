@@ -10,6 +10,11 @@ import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.common.registry.EntityEntry;
 import net.minecraftforge.fml.common.registry.EntityEntryBuilder;
 
+/**
+ * Registers what {@link BlockSpeleothem}s need: the falling segment ({@code retrofuturecore:falling_speleothem}, Core's
+ * entity id 2: the boats have 0 and 1) and the events. Always registered: an entity entry costs nothing, and a world's falling segments must
+ * load wherever they were saved.
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureCore.MOD_ID)
 public final class Speleothems {
 

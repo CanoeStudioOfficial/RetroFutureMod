@@ -16,21 +16,39 @@ import net.minecraft.world.World;
 import javax.annotation.Nullable;
 import java.util.List;
 
+/**
+ * 1.14's afternoon gathering: grown villagers meet at the bell.
+ *
+ * <p>From 15:00 to 17:00 (ticks 9000 to 11000) a villager heads for the nearest bell within 48
+ * blocks, the village's meeting point, and spends the rest of the window near it: drifting around
+ * within 8 blocks of the bell, now and then walking up to another villager to mingle, the way 1.14's
+ * {@code meet} activity does with {@code StayNearPointTask}, {@code WorkTask} and
+ * {@code CongregateTask}. Gossip spreads when villagers meet face to face, so this is also when news
+ * gets round the village fastest.
+ *
+ * <p>A villager that cannot find a bell, or cannot get to one, carries on wandering, as in the game.
+ */
 public class EntityAIGatherAtBell extends EntityAIBase {
 
+    /** 1.14's meeting point search range. */
     private static final int SEARCH_RADIUS = 48;
 
+    /** {@code StayNearPointTask}'s completion range: close enough to count as at the meeting. */
     private static final int NEAR = 6;
 
+    /** {@code WorkTask}: how far from the bell a villager drifts, and how often it picks a new spot. */
     private static final int DRIFT = 8;
     private static final int DRIFT_EVERY = 180;
 
+    /** {@code CongregateTask}: within 4 of the bell, 1 in 100 per tick, a villager within ~5.7. */
     private static final double MINGLE_FROM_BELL = 4.0D;
     private static final double MINGLE_REACH_SQ = 32.0D;
     private static final int MINGLE_TICKS = 60;
 
+    /** Ticks between bell searches when none was found, so a bell-less village costs almost nothing. */
     private static final int SEARCH_COOLDOWN = 200;
 
+    /** Path attempts that may fail before the villager gives the meeting up for the afternoon. */
     private static final int MAX_FAILED_PATHS = 3;
 
     private static final double SPEED = 0.5D;
@@ -52,6 +70,7 @@ public class EntityAIGatherAtBell extends EntityAIBase {
         this.setMutexBits(3);
     }
 
+    /** @return true during the afternoon gathering window */
     public static boolean isGatherTime(World world) {
         long time = world.getWorldTime() % 24000L;
         return time >= ModConfig.homes.gatherStartTime && time < ModConfig.homes.gatherEndTime;
@@ -142,6 +161,7 @@ public class EntityAIGatherAtBell extends EntityAIBase {
         }
     }
 
+    /** Walks to within {@link #NEAR} of the bell, if any path gets that close. */
     private boolean walkToBell() {
         Path path = WorkPathing.pathTo(this.villager, this.bell);
         if (path == null) {

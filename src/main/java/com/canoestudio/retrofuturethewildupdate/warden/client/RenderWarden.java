@@ -16,6 +16,7 @@ import org.lwjgl.opengl.GL11;
 import java.util.List;
 import java.util.function.Function;
 
+/** 1.19.2's {@code WardenRenderer}: the model, shadow 0.9, and five glowing layers. */
 public class RenderWarden extends RenderLiving<EntityWarden> {
 
     private static ResourceLocation tex(String name) {
@@ -28,6 +29,7 @@ public class RenderWarden extends RenderLiving<EntityWarden> {
     private static final ResourceLocation PULSATING_1 = tex("warden_pulsating_spots_1");
     private static final ResourceLocation PULSATING_2 = tex("warden_pulsating_spots_2");
 
+    /** How bright a layer is, from the warden, the partial tick and its age in ticks. */
     interface Alpha {
         float apply(EntityWarden warden, float partialTicks, float ageInTicks);
     }
@@ -42,6 +44,7 @@ public class RenderWarden extends RenderLiving<EntityWarden> {
         addLayer(new Emissive(HEART, (w, p, a) -> w.getHeartAnimation(p), m -> m.heartLayer));
     }
 
+    /** The GL state before the layers, which each layer puts back; null outside {@link #renderLayers}. */
     private LayerGlState beforeLayers;
 
     @Override
@@ -61,6 +64,11 @@ public class RenderWarden extends RenderLiving<EntityWarden> {
         }
     }
 
+    /**
+     * 1.19's {@code WardenEmissiveLayer}: some parts drawn again with another texture, translucent, full bright and
+     * unshaded, at the layer's brightness. Each state is forced and put back as it was ({@link LayerGlState}), so the
+     * layer draws the same in another mod's HUD portrait and leaves that HUD's state alone.
+     */
     final class Emissive implements LayerRenderer<EntityWarden> {
         private final ResourceLocation texture;
         private final Alpha alpha;

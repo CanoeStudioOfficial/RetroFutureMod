@@ -26,12 +26,21 @@ import net.minecraft.entity.EntitySpawnPlacementRegistry;
 
 import javax.annotation.Nullable;
 
+/**
+ * The trident, its four enchantments, the thrown trident and the drowned.
+ *
+ * <p>Registers the item, the enchantments (on a trident-only enchantment type), the two entities (ids
+ * 25 and 26 of this mod), the drowned's loot table and in-water spawn placement; {@link #init} adds the
+ * drowned to the spawn lists once every biome exists. Off ({@code trident.enabled}), nothing is
+ * registered and everything here does nothing.
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureUpdateAquatic.MOD_ID)
 public final class TridentContent {
 
     public static final int TRIDENT_ENTITY_ID = 25;
     public static final int DROWNED_ENTITY_ID = 26;
 
+    /** 1.14.4's drowned spawn egg colors. */
     public static final int EGG_PRIMARY = 0x8FF1D7;
     public static final int EGG_SECONDARY = 0x799C65;
 
@@ -87,6 +96,10 @@ public final class TridentContent {
         trident = Content.item(event.getRegistry(), "trident", new ItemTrident());
     }
 
+    /**
+     * These enchantments go by vanilla's ids ({@code minecraft:riptide}), as current Java lists them: a world saved
+     * with this mod's old ids keeps its enchanted items.
+     */
     @SubscribeEvent
     public static void remapEnchantments(RegistryEvent.MissingMappings<Enchantment> event) {
         java.util.List<String> names = java.util.Arrays.asList("riptide", "loyalty", "impaling", "channeling");
@@ -106,7 +119,7 @@ public final class TridentContent {
         if (!enabled()) {
             return;
         }
-        tridentType = EnumHelper.addEnchantmentType("RETROFUTUREUPDATEAQUATIC_TRIDENT", item -> item instanceof ItemTrident);
+        tridentType = EnumHelper.addEnchantmentType("UPDATEAQUATICBACKPORT_TRIDENT", item -> item instanceof ItemTrident);
         loyalty = enchantment(event, "loyalty", EnchantmentTrident.Kind.LOYALTY);
         riptide = enchantment(event, "riptide", EnchantmentTrident.Kind.RIPTIDE);
         impaling = enchantment(event, "impaling", EnchantmentTrident.Kind.IMPALING);
@@ -146,6 +159,7 @@ public final class TridentContent {
         LootTableList.register(EntityDrowned.LOOT_TABLE);
     }
 
+    /** From the mod's init: the spawn lists, once every mod's biomes are registered and typed. */
     public static void init() {
         DrownedSpawning.addSpawns();
     }
@@ -172,10 +186,12 @@ public final class TridentContent {
         return level(channeling, stack);
     }
 
+    /** 1.14.4's {@code DamageSource.causeTridentDamage}: death messages "death.attack.trident". */
     public static DamageSource tridentDamage(Entity trident, Entity thrower) {
         return new EntityDamageSourceIndirect("trident", trident, thrower).setProjectile();
     }
 
+    /** @return true if a packet can be sent to this player (a real connection, not a fake or test player) */
     public static boolean connected(EntityPlayerMP player) {
         return !(player instanceof FakePlayer) && player.connection != null
                 && player.connection.getNetworkManager() != null

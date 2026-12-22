@@ -16,10 +16,23 @@ import javax.annotation.Nullable;
 import java.util.Collections;
 import java.util.List;
 
+/**
+ * 1.13's {@code /experience} (and {@code /xp}) as 26.3 has it, beside 1.12.2's {@code /xp <amount>[L] [<player>]}
+ * (setting {@code commands.modernSyntax}):
+ * <ul>
+ * <li>{@code add <targets> <amount> [points|levels]}: points by default; a negative amount takes points or levels
+ * away.</li>
+ * <li>{@code set <targets> <amount> [points|levels]}: 0 or more; points must stay under what the current level needs
+ * ("Cannot set experience points above the maximum points for the player's current level").</li>
+ * <li>{@code query <target> points|levels}.</li>
+ * </ul>
+ * 26.3's messages and results. A first word other than add, set or query runs 1.12.2's command unchanged.
+ */
 public final class ExperienceCommand extends CommandXP {
 
     private final String name;
 
+    /** @param name {@code experience} or {@code xp}: Core registers both, as 26.3's {@code xp} redirects. */
     public ExperienceCommand(String name) {
         this.name = name;
     }
@@ -95,6 +108,7 @@ public final class ExperienceCommand extends CommandXP {
         tracker.send(sender, this, invalid, true, key + ".single", key + ".multiple", who -> new Object[] {amount, who});
     }
 
+    /** The {@code points|levels} word (a literal in 26.3). */
     private boolean levels(String word, ICommandSender sender) throws CommandException {
         if ("levels".equals(word)) {
             return true;
@@ -105,6 +119,10 @@ public final class ExperienceCommand extends CommandXP {
         throw new WrongUsageException(getUsage(sender));
     }
 
+    /**
+     * 26.3's {@code Player.giveExperiencePoints}: a negative amount takes points away, dropping levels as needed.
+     * 1.12.2's {@code addExperience} only counts up.
+     */
     static void givePoints(EntityPlayer player, int amount) {
         if (amount >= 0) {
             player.addExperience(amount);

@@ -12,6 +12,18 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 
 import java.lang.reflect.Field;
 
+/**
+ * Mirrors the villager's left arm, as 1.14's model does.
+ *
+ * <p>The folded arms are three boxes: right arm, left arm, and the forearms across the front. Both
+ * arms read the same patch of the texture. 1.14 draws the left one mirrored, so whatever is on the
+ * outside of one sleeve is on the outside of the other; 1.12.2's model does not, and an outfit drawn
+ * for 1.14 shows its left sleeve inside out - the detail meant for the outer side facing the body.
+ *
+ * <p>The box is swapped for 1.14's in the model the renderer already uses, which keeps any other
+ * mod's wrapping of the renderer intact. Only the plain villager model, recognised by its three arm
+ * boxes in 1.12.2's places, is changed.
+ */
 @SideOnly(Side.CLIENT)
 final class VillagerArms {
 

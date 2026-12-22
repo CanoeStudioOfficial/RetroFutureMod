@@ -15,6 +15,13 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.IBlockAccess;
 import net.minecraft.world.World;
 
+/**
+ * A coral fan on the side of a block, from 1.14.4's {@code DeadCoralWallFanBlock} and
+ * {@code CoralWallFanBlock}. {@link #FACING} points away from the block it hangs on.
+ *
+ * <p>It has no item of its own: placing a fan item against a side places this ({@link ItemCoralFan}), and it
+ * drops (with Silk Touch) and picks as the floor fan.
+ */
 public class BlockCoralWallFan extends BlockCoral {
 
     public static final PropertyDirection FACING = PropertyDirection.create("facing", EnumFacing.Plane.HORIZONTAL);
@@ -34,6 +41,10 @@ public class BlockCoralWallFan extends BlockCoral {
         return this.container(FACING);
     }
 
+    /**
+     * Meta 0-3: the facing. Bit 4 is the {@code waterlogged} flag without Fluidlogged API; with it, the flag is
+     * ignored (see {@code common.LegacyWater}).
+     */
     @Override
     @SuppressWarnings("deprecation")
     public IBlockState getStateFromMeta(int meta) {
@@ -45,6 +56,7 @@ public class BlockCoralWallFan extends BlockCoral {
         return state.getValue(FACING).getHorizontalIndex() | PseudoWater.waterloggedBit(state, 4);
     }
 
+    /** @return true if the block behind (opposite FACING) has a solid face toward this */
     @Override
     public boolean hasSupport(IBlockAccess world, BlockPos pos, IBlockState state) {
         EnumFacing facing = state.getValue(FACING);

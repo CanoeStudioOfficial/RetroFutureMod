@@ -51,6 +51,26 @@ import java.util.Map;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.DoubleSupplier;
 
+/**
+ * The debug screen's parts 1.12.2 has no lines for, each its own Debug Options entry ({@link DebugEntries}), as the
+ * version that added it words it:
+ *
+ * <ul>
+ *   <li><b>tps</b> (1.21.9, {@code DebugEntryTps}): "Integrated server @ 4.2/50.0 ms, 23 tx, 412 rx" (the server's
+ *       smoothed tick time, the target, and the packets sent and received a second, smoothed as 1.14's
+ *       {@code Connection.tickSecond}), or "\"brand\" server, ..." on another server, with "(frozen)", "(frozen -
+ *       stepping)" or "(sprinting)" from {@code /tick}.</li>
+ *   <li><b>looking_at_fluid</b> (1.21.9): "Targeted Fluid: x, y, z", the fluid as 1.13 names it (water, flowing_water,
+ *       ..., minecraft:empty for a block without one) and its state ({@code falling}, {@code level}).</li>
+ *   <li><b>looking_at_entity</b> (1.21.9): "Targeted Entity" and its id. 1.12.2 has no entity type tags, so
+ *       {@code looking_at_entity_tags} (26.1) is not listed.</li>
+ *   <li><b>sound_mood</b> (1.21.9): "Sounds: playing/channels + streaming/channels", with "(Mood n%)" when a backport
+ *       supplies the cave mood ({@link #setMood}).</li>
+ *   <li><b>heightmap</b> (1.21.11): the client's ("CH S: M:") and the server's ("SH S: O: M: ML:") heights at the camera's
+ *       column, read from the blocks as 1.13's heightmaps define them.</li>
+ *   <li><b>detailed_memory</b> (26.1): the heap and non-heap use, initial, used, committed and maximum.</li>
+ * </ul>
+ */
 @SideOnly(Side.CLIENT)
 public final class DebugParts {
 
@@ -65,11 +85,13 @@ public final class DebugParts {
     private static Field playingSounds;
     private static Field soundManager;
 
+    /** For the client self-test: edits made. */
     public static volatile int edits;
 
     private DebugParts() {
     }
 
+    /** For a backport with 1.16's cave mood: its value now, 0 to 1 (null: no mood, the line has none). */
     public static void setMood(@Nullable DoubleSupplier supplier) {
         mood = supplier;
     }
@@ -112,6 +134,7 @@ public final class DebugParts {
         block(lines.right, memoryLine(MEMORY.getHeapMemoryUsage(), "heap"), memoryLine(MEMORY.getNonHeapMemoryUsage(), "non-heap"));
     }
 
+    /** Adds lines at a column's end, after a separator, so no earlier part claims them. */
     private static void block(List<String> column, String... add) {
         if (!column.isEmpty() && !"".equals(column.get(column.size() - 1))) {
             column.add("");
@@ -150,6 +173,7 @@ public final class DebugParts {
         return String.format(Locale.ROOT, "\"%s\" server%s, %.0f tx, %.0f rx", brand, status, averageSent, averageReceived);
     }
 
+    /** Counts the packets the client's connection sends and receives. */
     public static final class PacketCounter extends ChannelDuplexHandler {
         @Override
         public void channelRead(ChannelHandlerContext ctx, Object msg) throws Exception {
@@ -206,6 +230,7 @@ public final class DebugParts {
 
     // ---- what the camera looks at
 
+    /** {@code DebugEntryLookingAt.FluidStateInfo}: the camera's pick with fluids, 20 blocks. */
     static List<String> fluidLines(Minecraft mc, float partialTicks) {
         List<String> out = new ArrayList<String>();
         Entity camera = mc.getRenderViewEntity();
@@ -247,6 +272,7 @@ public final class DebugParts {
         return (b ? TextFormatting.GREEN : TextFormatting.RED) + String.valueOf(b);
     }
 
+    /** {@code DebugEntryLookingAtEntity}: the entity under the crosshair. */
     static List<String> entityLines(Minecraft mc) {
         List<String> out = new ArrayList<String>();
         // 26.3's crosshairPickEntity is any entity under the crosshair; 1.12.2's pointedEntity only living ones and frames.
@@ -262,6 +288,7 @@ public final class DebugParts {
 
     // ---- heightmaps
 
+    /** {@code DebugEntryHeightmap}: 1.13's heightmap types read from the blocks at the camera's column. */
     static List<String> heightmapLines(Minecraft mc) {
         List<String> out = new ArrayList<String>();
         Entity camera = mc.getRenderViewEntity();
@@ -292,6 +319,10 @@ public final class DebugParts {
         return out;
     }
 
+    /**
+     * @return one above the highest block of each type at (x, z) in the chunk, 0 for none: WORLD_SURFACE (not air),
+     *         OCEAN_FLOOR (blocks motion), MOTION_BLOCKING (blocks motion or holds a fluid), MOTION_BLOCKING_NO_LEAVES
+     */
     static int[] heights(Chunk chunk, int x, int z) {
         int[] out = new int[4];
         boolean[] found = new boolean[4];
@@ -318,6 +349,7 @@ public final class DebugParts {
 
     // ---- memory
 
+    /** {@code DebugEntryDetailedMemory.printMemoryUsage}. */
     static String memoryLine(MemoryUsage usage, String type) {
         return String.format(Locale.ROOT, "Memory (%s): i=%03dMiB u=%03dMiB c=%03dMiB m=%03dMiB", type, mib(usage.getInit()), mib(usage.getUsed()),
                 mib(usage.getCommitted()), mib(usage.getMax()));
@@ -327,6 +359,7 @@ public final class DebugParts {
         return bytes / 1024L / 1024L;
     }
 
+    /** Forge's handlers; public for the event bus. */
     public static final class Events {
         @SubscribeEvent
         public void onConnect(FMLNetworkEvent.ClientConnectedToServerEvent event) {
@@ -340,6 +373,7 @@ public final class DebugParts {
             }
         }
 
+        /** 1.14's {@code Connection.tickSecond}: every 20 ticks, each average keeps three quarters of itself. */
         @SubscribeEvent
         public void onTick(TickEvent.ClientTickEvent event) {
             if (event.phase != TickEvent.Phase.END || Minecraft.getMinecraft().getConnection() == null) {
@@ -352,6 +386,7 @@ public final class DebugParts {
             }
         }
 
+        /** {@code Mth.lerp(delta, start, end)}. */
         private static float lerp(float delta, float start, float end) {
             return start + delta * (end - start);
         }

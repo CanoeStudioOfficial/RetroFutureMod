@@ -27,6 +27,19 @@ import net.minecraftforge.fml.common.ObfuscationReflectionHelper;
 
 import java.util.Random;
 
+/**
+ * What players and lightning do to this mod's copper, as Caves &amp; Cliffs does to its own (it handles its
+ * blocks; this handles only blocks registered under this mod's id, so nothing happens twice).
+ *
+ * <ul>
+ *   <li><b>Right click</b> (current Java): honeycomb waxes copper (one used); an axe takes the wax off first,
+ *       otherwise scrapes off one stage of oxidation (one durability). A door's two halves change together.
+ *       The arm swings and nothing else happens.</li>
+ *   <li><b>Lightning</b>: a real bolt striking our copper (or a lightning rod standing on it) turns that block
+ *       back to unaffected, then walks 3-5 random paths of 1-8 steps through touching copper, scraping one
+ *       stage off each of our blocks it reaches.</li>
+ * </ul>
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureTrickyTrials.MOD_ID)
 public final class CopperEvents {
 
@@ -41,6 +54,11 @@ public final class CopperEvents {
         return !stack.isEmpty() && (stack.getItem() instanceof ItemAxe || stack.getItem().getToolClasses(stack).contains("axe"));
     }
 
+    /**
+     * Before the default priority, and it cancels: Backport Core's oxidation table is shared, so Caves &amp; Cliffs'
+     * own handler (default priority, not receiving canceled events) also knows our blocks, and it changes only the
+     * clicked block, which leaves a door's other half mismatched and broken.
+     */
     @SubscribeEvent(priority = EventPriority.HIGH)
     public static void rightClick(PlayerInteractEvent.RightClickBlock event) {
         if (!CopperContent.enabled()) {
@@ -126,11 +144,13 @@ public final class CopperEvents {
         cleanCopper(world, clean, world.rand);
     }
 
+    /** Any mod's lightning rod (Caves &amp; Cliffs' is {@code lightning_rod}). */
     static boolean isRod(IBlockState state) {
         return state.getBlock().getRegistryName() != null
                 && "lightning_rod".equals(state.getBlock().getRegistryName().getPath());
     }
 
+    /** Turns a struck copper block of ours back to unaffected and scrapes a stage off a random walk around it. */
     public static void cleanCopper(World world, BlockPos pos, Random rand) {
         IBlockState state = world.getBlockState(pos);
         if (Weathering.stage(state.getBlock()) < 0 || !ours(state.getBlock())) {
@@ -150,6 +170,7 @@ public final class CopperEvents {
         }
     }
 
+    /** One step: up to 10 tries at a random touching block; the first copper one (ours) loses a stage. */
     private static BlockPos step(World world, BlockPos from, Random rand) {
         for (int i = 0; i < 10; i++) {
             BlockPos p = from.add(rand.nextInt(3) - 1, rand.nextInt(3) - 1, rand.nextInt(3) - 1);

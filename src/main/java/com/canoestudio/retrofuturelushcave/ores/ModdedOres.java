@@ -19,8 +19,20 @@ import java.util.IdentityHashMap;
 import java.util.Locale;
 import java.util.Map;
 
+/**
+ * The overworld ores: every block state under an {@code ore*} ore dictionary name, less Nether and End ores. Built on
+ * first use (world generation runs after post-init, so every mod's names are in), and again after any name is added.
+ *
+ * <p>Nether and End ores are those under an {@code oreNether*} or {@code oreEnd*} name, vanilla's quartz ore, and
+ * blocks whose registry name says nether or end ({@code nether_*}, {@code *_end_*}, {@code endore}...). A block that is
+ * both (a mod listing its Nether ore under {@code oreCopper} too) counts as Nether or End.
+ *
+ * <p>Ores named in {@code deepslate.moddedOresInclude} count too, with no ore dictionary name (the same states that
+ * get deepslate forms: full blocks of rock, no Nether or End ores).
+ */
 public final class ModdedOres {
 
+    /** Block to a mask of its ore metadata (bit m = metadata m is an ore). */
     @Nullable
     private static volatile Map<Block, Integer> ores;
     private static boolean listening;
@@ -28,6 +40,7 @@ public final class ModdedOres {
     private ModdedOres() {
     }
 
+    /** Whether the state is an overworld ore. */
     public static boolean isOre(IBlockState state) {
         Map<Block, Integer> map = ores;
         if (map == null) {
@@ -46,6 +59,7 @@ public final class ModdedOres {
         return (mask >>> (meta & 15) & 1) != 0;
     }
 
+    /** How many blocks have an ore state (for the log and the self-test). */
     public static int blockCount() {
         Map<Block, Integer> map = ores;
         return (map == null ? build() : map).size();
@@ -139,6 +153,7 @@ public final class ModdedOres {
                 || path.startsWith("endore") || path.startsWith("ore_end") || path.startsWith("oreend");
     }
 
+    /** A name added after the list was built (late registration, the self-test's stand-ins) rebuilds it. */
     public static final class Listener {
         @SubscribeEvent
         public void registered(OreDictionary.OreRegisterEvent event) {

@@ -17,6 +17,11 @@ import net.minecraft.util.ResourceLocation;
 
 import javax.annotation.Nullable;
 
+/**
+ * The piglin head drawn as 1.20's {@code SkullBlockRenderer.renderSkull} draws it, in 1.12.2's skull
+ * renderer's GL setup: standing at the block's center, or on a wall a quarter block out from it, the
+ * powered animation passed to the ears.
+ */
 public class RenderPiglinHead extends TileEntitySpecialRenderer<TilePiglinHead> {
 
     public static final ResourceLocation TEXTURE =
@@ -24,6 +29,7 @@ public class RenderPiglinHead extends TileEntitySpecialRenderer<TilePiglinHead> 
 
     static final ModelPiglinHead MODEL = new ModelPiglinHead();
 
+    /** The living entity being drawn now (set around each entity render), so the item renderer can skip a worn head. */
     @Nullable
     static EntityLivingBase drawing;
 
@@ -55,6 +61,12 @@ public class RenderPiglinHead extends TileEntitySpecialRenderer<TilePiglinHead> 
         }
     }
 
+    /**
+     * Draws the head with its texture already bound.
+     *
+     * @param facing   {@code UP} for a standing head, else the direction a wall head looks
+     * @param rotation degrees, for a standing head
+     */
     static void renderHead(float x, float y, float z, EnumFacing facing, float rotation, float animation) {
         GlStateManager.pushMatrix();
         GlStateManager.disableCull();
@@ -72,10 +84,12 @@ public class RenderPiglinHead extends TileEntitySpecialRenderer<TilePiglinHead> 
         GlStateManager.popMatrix();
     }
 
+    /** 1.20's {@code RotationSegment.convertToDegrees(convertToSegment(facing.getOpposite()))}. */
     static float wallRotation(EnumFacing facing) {
         return facing.getOpposite().getHorizontalAngle();
     }
 
+    /** The item: a standing head turned to face the viewer, as 1.12.2 draws its skull items. */
     public static final class ItemRenderer extends TileEntityItemStackRenderer {
         @Override
         public void renderByItem(ItemStack stack, float partialTicks) {

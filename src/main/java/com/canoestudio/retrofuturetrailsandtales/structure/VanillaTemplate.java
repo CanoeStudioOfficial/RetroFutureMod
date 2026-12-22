@@ -21,8 +21,18 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+/**
+ * A structure file's blocks in the order 1.20's {@code StructureTemplate} keeps them ({@code loadPalette} and
+ * {@code buildInfoList}): the full blocks, then the other blocks without data, then the blocks with data, each sorted by
+ * y, then x, then z. The order is what a {@code capped} processor's shuffle picks from, so this is read from the file
+ * itself (Backport Core's {@code ModernTemplate} keeps jigsaws and structure blocks apart and does not need the order).
+ *
+ * <p>"Full" is 1.20's {@code !hasDynamicShape() && isCollisionShapeFullBlock}: {@link #full} answers it by today's
+ * block name and properties for every block the archaeology structures' files have, and by name pattern for the rest.
+ */
 public final class VanillaTemplate {
 
+    /** One block of the file: its position in the file, today's name and properties, and its data, if any. */
     public static final class Block {
         public final BlockPos local;
         public final String name;
@@ -41,6 +51,7 @@ public final class VanillaTemplate {
     private static final Map<ResourceLocation, VanillaTemplate> CACHE = new HashMap<ResourceLocation, VanillaTemplate>();
 
     public final ResourceLocation id;
+    /** Palette 0's blocks in 1.20's order (the archaeology structures' files have one palette). */
     public final List<Block> blocks;
 
     private VanillaTemplate(ResourceLocation id, List<Block> blocks) {
@@ -48,6 +59,11 @@ public final class VanillaTemplate {
         this.blocks = blocks;
     }
 
+    /**
+     * @param id the file's id as {@code ModernTemplate.load} takes it ({@code assets/<ns>/structures/<path>.nbt}, or
+     *           {@code structure/})
+     * @return the template; an empty one, logged, if the file is missing
+     */
     public static synchronized VanillaTemplate load(ResourceLocation id) {
         VanillaTemplate known = CACHE.get(id);
         if (known != null) {
@@ -132,6 +148,7 @@ public final class VanillaTemplate {
 
     // ---- 1.20's "full block" test
 
+    /** Blocks whose collision shape is not a full cube (or that have a dynamic shape), by today's name. */
     private static final Set<String> NOT_FULL = new HashSet<String>(Arrays.asList(
             "minecraft:air", "minecraft:cave_air", "minecraft:void_air", "minecraft:water", "minecraft:lava",
             "minecraft:ladder", "minecraft:campfire", "minecraft:soul_campfire", "minecraft:cauldron", "minecraft:water_cauldron",
@@ -150,11 +167,13 @@ public final class VanillaTemplate {
             "minecraft:short_grass", "minecraft:grass", "minecraft:tall_grass", "minecraft:fern", "minecraft:large_fern",
             "minecraft:dead_bush", "minecraft:bubble_column", "minecraft:fire", "minecraft:soul_fire", "minecraft:barrier"));
 
+    /** Name endings of block families whose collision is never (or not always) a full cube. */
     private static final String[] NOT_FULL_SUFFIXES = {"_stairs", "_wall", "_fence", "_fence_gate", "_pane", "_carpet", "_button",
             "_pressure_plate", "_trapdoor", "_door", "_sign", "_banner", "_bed", "_candle", "candle", "_head", "_skull", "_sapling",
             "_flower", "_tulip", "_mushroom", "_coral", "_coral_fan", "_shulker_box", "shulker_box", "_rail", "_cake", "_bars",
             "_lantern", "_campfire"};
 
+    /** 1.20's {@code !state.getBlock().hasDynamicShape() && state.isCollisionShapeFullBlock(...)}. */
     public static boolean full(String name, Map<String, String> props) {
         String n = full(name);
         if (n.endsWith("_slab")) {

@@ -8,6 +8,10 @@ import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.entity.Entity;
 import net.minecraft.util.math.MathHelper;
 
+/**
+ * 1.17's goat model: its boxes, texture offsets and pivots, and the way it draws a kid (head at 0.6, body at
+ * half size). The horns are separate parts, hidden on kids and on a goat that has lost one.
+ */
 public class ModelGoat extends ModelBase {
 
     private final ModelRenderer head, leftHorn, rightHorn, nose, body;

@@ -19,11 +19,15 @@ import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.common.registry.GameRegistry;
 import net.minecraftforge.oredict.ShapedOreRecipe;
 
+/**
+ * Stream 6: the crafter ({@code crafter}) and <i>Crafters Crafting Crafters</i>. Gui id 6 (its row).
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureTrickyTrials.MOD_ID)
 public final class CrafterContent {
 
     public static final int GUI = 6;
 
+    /** {@code retrofuturetrickytrials:crafter_crafted}: what a crafter made, for players within 17 blocks. */
     public static final ItemTrigger CRAFTED = new ItemTrigger(Content.id("crafter_crafted"));
 
     public static Block crafter;

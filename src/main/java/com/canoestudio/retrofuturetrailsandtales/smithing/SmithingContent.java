@@ -34,6 +34,21 @@ import java.util.List;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
 
+/**
+ * Stream Sm: 1.20's smithing templates and armor trims.
+ *
+ * <ul>
+ * <li>The seventeen templates ({@link Templates}), each duplicating with 7 diamonds and its block, as 1.20.6's
+ * recipes; a block another family mod owns (cobbled deepslate, blackstone) is used when that mod is installed, and
+ * the recipe is left out without it.</li>
+ * <li>Backport Core does the smithing ({@code smithing.SmithingTemplates}) and the trims ({@code smithing.ArmorTrims}):
+ * this registers the netherite upgrade template, the sixteen patterns and 1.20's ten materials.</li>
+ * <li>The table: this mod's 1.20 container ({@link ContainerSmithing}) on whichever smithing table is in the game -
+ * Village &amp; Pillage's, Nether Update's copy, or this mod's own copy ({@link BlockSmithingTable}) when neither
+ * is installed ({@link SmithingTables}).</li>
+ * <li>Where templates are found: {@link SmithingLoot}. The copper and amethyst it needs: {@code smithing.copy}.</li>
+ * </ul>
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureTrailsAndTales.MOD_ID)
 public final class SmithingContent {
 
@@ -49,10 +64,12 @@ public final class SmithingContent {
         return ModConfig.smithing.enabled;
     }
 
+    /** Our copy of the smithing table: only without Village &amp; Pillage (its owner) and Nether Update (which copies it). */
     public static boolean registersTable() {
         return enabled() && !Loader.isModLoaded(Owners.NETHER_UPDATE) && Owners.shouldRegisterCopy("smithing_table");
     }
 
+    /** From the mod's pre-init. */
     public static void preInit() {
         if (!enabled()) {
             return;
@@ -65,6 +82,7 @@ public final class SmithingContent {
         com.canoestudio.retrofuturetrailsandtales.smithing.copy.AmethystCopies.preInit();
     }
 
+    /** From the mod's init. */
     public static void init() {
         if (enabled()) {
             NetworkRegistry.INSTANCE.registerGuiHandler(RetroFutureTrailsAndTales.instance, new SmithingGui());
@@ -74,6 +92,7 @@ public final class SmithingContent {
         com.canoestudio.retrofuturetrailsandtales.smithing.copy.AmethystCopies.init();
     }
 
+    /** From the mod's post-init: every netherite mod's ingot gets the ore name the netherite material reads. */
     public static void postInit() {
         if (enabled()) {
             SmithingUpgrades.registerIngots();
@@ -155,6 +174,12 @@ public final class SmithingContent {
     // Materials
     // ---------------------------------------------------------------------------------------------
 
+    /**
+     * 1.20's {@code TrimMaterials}, in its order, with its colors: the item in the addition slot and the palette.
+     * Iron, gold, diamond and netherite take their {@code _darker} palette on armor of their own kind. Copper and
+     * amethyst are any mod's by ore name (Caves &amp; Cliffs' first, our copies without it); netherite is any netherite
+     * mod's ingot, as Backport Core finds them.
+     */
     static void registerMaterials() {
         material("quartz", item(Items.QUARTZ, 0), 0xE3D4C4, stacks(Items.QUARTZ, 0));
         material("iron", item(Items.IRON_INGOT, 0), 0xECECEC, stacks(Items.IRON_INGOT, 0))

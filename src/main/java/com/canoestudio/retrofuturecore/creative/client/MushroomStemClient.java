@@ -13,6 +13,12 @@ import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
+/**
+ * The mushroom block stacks' item models, as 1.13's items look: the brown and red blocks at meta 0 (the stack
+ * creative, silk touch and {@code /give} make) the cap skin on every side, the stem (meta 15) the stem skin on every
+ * side. 1.12.2 gives a model to meta 14 only, so meta 0 drew the missing model. Names: {@code creative.MushroomBlocks}.
+ * Since Core 1.7.0.
+ */
 @SideOnly(Side.CLIENT)
 @Mod.EventBusSubscriber(modid = RetroFutureCore.MOD_ID, value = Side.CLIENT)
 public final class MushroomStemClient {

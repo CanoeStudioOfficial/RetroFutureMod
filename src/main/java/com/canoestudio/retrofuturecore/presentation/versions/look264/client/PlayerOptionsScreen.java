@@ -9,6 +9,10 @@ import net.minecraft.util.text.TextComponentTranslation;
 
 import java.util.Collections;
 
+/**
+ * 26.4's Player Options for one player: Mute / Unmute (hide or show their chat messages, with 26.4's feedback line and
+ * tooltip) and Done. Friend requests and Report need Mojang's services and are left out.
+ */
 public class PlayerOptionsScreen extends GuiScreen {
 
     private final GuiScreen parent;

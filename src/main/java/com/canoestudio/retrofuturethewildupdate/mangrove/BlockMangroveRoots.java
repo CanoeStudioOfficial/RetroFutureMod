@@ -22,11 +22,25 @@ import net.minecraftforge.common.property.IUnlistedProperty;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
+/**
+ * Mangrove roots and muddy mangrove roots.
+ *
+ * <h2>Mangrove roots</h2>
+ * 1.19: wood material (axe), hardness and resistance 0.7, podzol map color, see-through like leaves
+ * (cutout), never suffocating or blocking sight, and two roots stacked hide the faces between them
+ * (vertically only). They still conduct redstone and hold blocks as a full block, as 1.19's do.
+ * They hold water ({@link Waterloggable}, with Fluidlogged API), and a tree grown in water keeps it around them.
+ * The destroy crack covers every layer of the model, as 1.19's does ({@link RootsCrack}).
+ *
+ * <h2>Muddy mangrove roots</h2>
+ * A rotated pillar of dirt material (shovel), hardness 0.7: mud and roots, crafted shapeless.
+ */
 public final class BlockMangroveRoots {
 
     private BlockMangroveRoots() {
     }
 
+    /** {@code mangrove_roots}. */
     public static class Roots extends Block implements Waterloggable {
 
         public Roots(SoundType sound) {
@@ -65,6 +79,10 @@ public final class BlockMangroveRoots {
             return new ExtendedBlockState(this, new IProperty<?>[0], new IUnlistedProperty<?>[]{RootsCrack.VIEW});
         }
 
+        /**
+         * The crack pass reads the block through the client world, the chunk render through a chunk cache: only the
+         * crack pass gets a {@link RootsCrack.View}, which has the model draw the crack's quads.
+         */
         @Override
         public IBlockState getExtendedState(IBlockState state, IBlockAccess world, BlockPos pos) {
             RootsCrack.Viewer viewer = RootsCrack.viewer;
@@ -96,6 +114,7 @@ public final class BlockMangroveRoots {
         }
     }
 
+    /** {@code muddy_mangrove_roots}. */
     public static class Muddy extends BlockRotatedPillar {
 
         public Muddy(SoundType sound) {

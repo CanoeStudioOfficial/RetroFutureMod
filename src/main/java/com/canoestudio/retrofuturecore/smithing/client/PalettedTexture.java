@@ -14,6 +14,10 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 
 import java.io.IOException;
 
+/**
+ * One worn trim texture (pattern x layer x palette), built from the grayscale pattern when first bound and again at
+ * each resource reload (the texture manager reloads every texture it holds).
+ */
 @SideOnly(Side.CLIENT)
 final class PalettedTexture extends AbstractTexture {
 
@@ -25,6 +29,7 @@ final class PalettedTexture extends AbstractTexture {
         this.palette = palette;
     }
 
+    /** Registers the texture under {@code id} unless it is already there. */
     static void ensure(ResourceLocation id, ResourceLocation source, ResourceLocation palette) {
         TextureManager textures = Minecraft.getMinecraft().getTextureManager();
         ITextureObject existing = textures.getTexture(id);

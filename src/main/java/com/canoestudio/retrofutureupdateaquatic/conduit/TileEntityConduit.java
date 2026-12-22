@@ -31,10 +31,28 @@ import java.util.List;
 import java.util.Random;
 import java.util.UUID;
 
+/**
+ * The conduit's tile entity, 1.14.4's {@code ConduitTileEntity} line for line.
+ *
+ * <h2>Every 40 ticks of world time</h2>
+ * <ul>
+ *   <li>Active if the 3x3x3 around it (its own block included) is all water, and at least 16 of the 42
+ *       frame positions - three 5x5 rings, one in each plane through the conduit - hold prismarine (any
+ *       of the three), or sea lanterns. 42 is a full frame: the eye opens and it hunts.</li>
+ *   <li>Active, on the server: Conduit Power (13 s, ambient) to every player within
+ *       {@code frame / 7 * 16} blocks who is in water or rain; with a full frame, 4 magic damage to one
+ *       hostile mob in water or rain within 8 blocks, kept as the target until it dies or leaves.</li>
+ * </ul>
+ * Both sides run the check (the client draws from it); sounds come from the server, particles from the
+ * client. The target goes to the client through the tile entity's update packet.
+ */
 public class TileEntityConduit extends TileEntity implements ITickable {
 
+    /** Frame size at which the conduit is active. */
     public static final int MIN_FRAME = 16;
+    /** A full frame: the eye opens and the conduit attacks. */
     public static final int FULL_FRAME = 42;
+    /** Conduit Power's length, 13 s, refreshed every 2 s. */
     public static final int EFFECT_TICKS = 260;
 
     public int ticksExisted;
@@ -120,6 +138,7 @@ public class TileEntityConduit extends TileEntity implements ITickable {
         }
     }
 
+    /** @return true if the frame offset (dx, dy, dz) is one of the 42 positions that count */
     public static boolean isFramePosition(int dx, int dy, int dz) {
         int ax = Math.abs(dx);
         int ay = Math.abs(dy);
@@ -128,6 +147,7 @@ public class TileEntityConduit extends TileEntity implements ITickable {
                 && (dx == 0 && (ay == 2 || az == 2) || dy == 0 && (ax == 2 || az == 2) || dz == 0 && (ax == 2 || ay == 2));
     }
 
+    /** @return true for prismarine (plain, bricks or dark) and sea lanterns */
     public static boolean isFrameBlock(IBlockState state) {
         return state.getBlock() == Blocks.PRISMARINE || state.getBlock() == Blocks.SEA_LANTERN;
     }
@@ -159,6 +179,7 @@ public class TileEntityConduit extends TileEntity implements ITickable {
         return this.frame.size() >= MIN_FRAME;
     }
 
+    /** @return the effect radius for the last frame count: 16 per 7 frame blocks */
     public int range() {
         return this.frame.size() / 7 * 16;
     }
@@ -240,6 +261,7 @@ public class TileEntityConduit extends TileEntity implements ITickable {
         return list.size() == 1 ? list.get(0) : null;
     }
 
+    /** Client only: nautilus particles drift from frame blocks to the conduit, and around the target. */
     private void spawnParticles() {
         Random random = this.world.rand;
         float bob = MathHelper.sin((this.ticksExisted + 35) * 0.1F) / 2.0F + 0.5F;
@@ -272,10 +294,12 @@ public class TileEntityConduit extends TileEntity implements ITickable {
         return this.active;
     }
 
+    /** @return true with a full frame: the eye is drawn open */
     public boolean isEyeOpen() {
         return this.eyeOpen;
     }
 
+    /** @return the frame blocks found by the last check, for tests */
     public List<BlockPos> frame() {
         return Collections.unmodifiableList(this.frame);
     }
@@ -292,6 +316,7 @@ public class TileEntityConduit extends TileEntity implements ITickable {
         this.active = active;
     }
 
+    /** 1.14.4's rotation, in radians for the cage (the closed shell takes the same number as degrees). */
     public float getActiveRotation(float partialTicks) {
         return (this.activeRotation + partialTicks) * -0.0375F;
     }
@@ -300,6 +325,7 @@ public class TileEntityConduit extends TileEntity implements ITickable {
         this.world.playSound(null, this.pos, sound, SoundCategory.BLOCKS, 1.0F, 1.0F);
     }
 
+    /** Runs the 40-tick check now, as the tick would; for tests. */
     public void checkNow() {
         this.setActive(this.shouldBeActive());
         if (!this.world.isRemote && this.isActive()) {

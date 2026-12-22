@@ -24,9 +24,35 @@ import java.util.List;
 import java.util.Random;
 import java.util.Set;
 
+/**
+ * 1.19's mangrove and tall mangrove trees: roots arching down from a raised trunk, branching logs, a loose
+ * canopy, vines, hanging propagules and now and then a bee nest.
+ *
+ * <p>The rules and numbers are 1.19's {@code TreeFeatures.MANGROVE} and {@code TALL_MANGROVE}, rewritten
+ * for 1.12.2's world: an upwards-branching trunk (2+0..1+0..4 logs, tall 4+0..1+0..9; a branch from 50% of
+ * logs), random-spread foliage (70 tries within 2 blocks across and 1 up or down of each branch end), the
+ * mangrove root placer (trunk raised 1-3 blocks, tall 3-7; roots grow down and out until they reach
+ * ground, at most 15 long, skewing outwards past 5 blocks; in mud they become muddy roots), moss carpet on
+ * half the roots' tops (Caves &amp; Cliffs' carpet, when installed), vines on 12.5% of leaf sides, hanging
+ * propagules under 14% of leaves with two air blocks below, and a bee nest on 1% of trees (Buzzy Bees',
+ * when installed; empty, since its bees are its own).
+ *
+ * <p>Like 1.19's, a tree whose roots find no ground within reach is not placed at all; anything else
+ * places what fits.
+ *
+ * <p>Water (with Fluidlogged API): roots placed where there is any water hold a source (1.19's {@code
+ * RootPlacer}: {@code FluidTags.WATER}), leaves keep a water source they are placed into (its {@code
+ * FoliagePlacer}: a source only), and logs replace water as 1.19's do. Without Fluidlogged API every one of them
+ * replaces the water.
+ */
 public class WorldGenMangroveTree extends WorldGenAbstractTree {
 
     private final boolean tall;
+    /**
+     * Block flags exactly as {@code setBlockAndNotifyAdequately} uses them: 3 for a grown tree; for generation 2, plus
+     * 16 when Forge's {@code fixVanillaCascading} is on, so the blocks placed in water notify no neighbors and load no
+     * further chunks.
+     */
     private final int flags;
 
     public WorldGenMangroveTree(boolean notify, boolean tall) {
@@ -106,6 +132,7 @@ public class WorldGenMangroveTree extends WorldGenAbstractTree {
 
     // --- 1.19's block checks ------------------------------------------------------------------
 
+    /** {@code TreeFeature.validTreePos}: air, leaves, replaceable plants, water. */
     static boolean validTreePos(World world, BlockPos pos) {
         IBlockState state = world.getBlockState(pos);
         Block block = state.getBlock();
@@ -116,11 +143,13 @@ public class WorldGenMangroveTree extends WorldGenAbstractTree {
         return material == Material.VINE || block == Blocks.WATER || block == Blocks.FLOWING_WATER;
     }
 
+    /** {@code #mangrove_logs_can_grow_through}. */
     private static boolean logsGrowThrough(Block block) {
         return block == Blocks.VINE || isOurs(block, "mud", "muddy_mangrove_roots", "mangrove_roots", "mangrove_leaves",
                 "mangrove_log", "mangrove_propagule") || isCavesAndCliffs(block, "moss_carpet");
     }
 
+    /** {@code #mangrove_roots_can_grow_through}. */
     private static boolean rootsGrowThrough(Block block) {
         return block == Blocks.VINE || block == Blocks.SNOW_LAYER
                 || isOurs(block, "mud", "muddy_mangrove_roots", "mangrove_roots", "mangrove_propagule")
@@ -154,6 +183,7 @@ public class WorldGenMangroveTree extends WorldGenAbstractTree {
         return validTreePos(world, pos) || rootsGrowThrough(world.getBlockState(pos).getBlock());
     }
 
+    /** {@code TwoLayersFeatureSize(limit, 0, 2)}: the trunk's first blocks need no room around them. */
     private int maxFreeHeight(World world, int height, BlockPos trunk) {
         int limit = this.tall ? 3 : 2;
         for (int y = 0; y <= height + 1; y++) {
@@ -171,6 +201,7 @@ public class WorldGenMangroveTree extends WorldGenAbstractTree {
 
     // --- roots -------------------------------------------------------------------------------
 
+    /** @return every root position in placing order, or null if the roots cannot reach ground */
     private static List<BlockPos> simulateRoots(World world, Random random, BlockPos sapling, BlockPos trunk) {
         for (BlockPos p = sapling; p.getY() < trunk.getY(); p = p.up()) {
             if (!canPlaceRoot(world, p)) {

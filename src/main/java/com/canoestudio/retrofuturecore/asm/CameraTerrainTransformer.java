@@ -9,6 +9,17 @@ import org.objectweb.asm.tree.ClassNode;
 
 import java.util.List;
 
+/**
+ * Patch P18 (docs/PATCHES.md): in third person, the terrain's visibility search starts at the camera, as 1.14's
+ * {@code WorldRenderer.setupTerrain} starts it at {@code ActiveRenderInfo.getBlockPos()}, instead of at the
+ * player's eyes.
+ *
+ * <p>One change to {@code RenderGlobal.setupTerrain}: the block it builds from the view entity's eye height (the
+ * method's one {@code getEyeHeight()} call, then {@code new BlockPos(DDD)}) passes through
+ * {@code pose.client.ClientHooks.terrainStart(BlockPos)}, which returns it unchanged in first person. The hook
+ * takes and returns the value already on the stack, reads no local and adds no branch, so the class keeps its
+ * frames.
+ */
 public final class CameraTerrainTransformer implements IClassTransformer {
 
     static final String PATCH = "P18";
@@ -40,6 +51,7 @@ public final class CameraTerrainTransformer implements IClassTransformer {
         return Asm.write(node);
     }
 
+    /** @return the {@code BlockPos(DDD)} constructor the eye height goes into, if it is the next call */
     private static MethodInsnNode nextBlockPos(AbstractInsnNode from) {
         for (AbstractInsnNode insn = from.getNext(); insn != null; insn = insn.getNext()) {
             if (insn instanceof MethodInsnNode) {

@@ -31,6 +31,23 @@ import net.minecraft.world.World;
 
 import java.util.Random;
 
+/**
+ * The chiseled bookshelf.
+ *
+ * <h2>1.20's rules</h2>
+ * <ul>
+ *   <li>Faces the player who placed it; only that face takes books.</li>
+ *   <li>The face is two rows of three slots. Clicking a slot with a book puts one in; clicking a full slot
+ *       takes its book out (into the hand, or dropped if there is no room). Clicking an empty slot with
+ *       anything else does nothing at all (it doesn't place the held block either).</li>
+ *   <li>A comparator reads the slot last touched, 1-6.</li>
+ *   <li>Breaking it drops the books; the shelf itself only with Silk Touch. No enchanting power.</li>
+ * </ul>
+ *
+ * <h2>Slots in the state</h2>
+ * The six {@code slot_N_occupied} properties are worked out from the tile ({@link #getActualState}); only
+ * the facing is saved in metadata. They have 1.20's names, so 1.20's multipart blockstate fits as it is.
+ */
 public class BlockChiseledBookshelf extends Block implements ITileEntityProvider {
 
     public static final PropertyDirection FACING = BlockHorizontal.FACING;
@@ -120,6 +137,13 @@ public class BlockChiseledBookshelf extends Block implements ITileEntityProvider
 
     // ---------------------------------------------------------------------------------------------
 
+    /**
+     * 1.20's {@code getHitSlot}: where on the front face the click landed. Across the face, from the
+     * viewer's left: under 6/16 is the first column, under 11/16 the second, else the third; the top half is
+     * the first row.
+     *
+     * @return 0-5, or -1 if the click was not on the front
+     */
     public static int slotAt(EnumFacing front, EnumFacing clicked, float hitX, float hitY, float hitZ) {
         if (clicked != front) {
             return -1;
@@ -212,6 +236,7 @@ public class BlockChiseledBookshelf extends Block implements ITileEntityProvider
         super.breakBlock(world, pos, state);
     }
 
+    /** Only Silk Touch gives the shelf back. */
     @Override
     public Item getItemDropped(IBlockState state, Random rand, int fortune) {
         return Items.AIR;

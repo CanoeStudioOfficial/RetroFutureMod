@@ -9,6 +9,7 @@ import com.canoestudio.retrofuturecore.client.model.PartDefinition;
 import com.canoestudio.retrofuturecore.client.model.PartPose;
 import com.canoestudio.retrofutureupdateaquatic.turtle.EntityTurtle;
 
+/** 26.3's {@code BabyTurtleModel} with {@code TurtleModel.setupAnim} (laying an egg is 1.13's digging). */
 public final class BabyTurtleModel extends BabyModel<EntityTurtle> {
 
     private final ModelPart head;

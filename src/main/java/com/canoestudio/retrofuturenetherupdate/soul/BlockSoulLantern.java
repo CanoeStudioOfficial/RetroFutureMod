@@ -20,6 +20,13 @@ import net.minecraft.world.World;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
+/**
+ * The soul lantern: a lantern giving light 10, standing on a block or hanging under one.
+ *
+ * <p>1.16's {@code LanternBlock}: placed hanging when put against a ceiling (or when nothing below holds it),
+ * standing otherwise; it needs a centre to rest on or hang from (a full face, a fence or wall post, a chain's
+ * end) and breaks when that goes. Its own block, not Village &amp; Pillage's lantern (that is 1.14's).
+ */
 public final class BlockSoulLantern extends Block implements Waterloggable {
 
     public static final PropertyBool HANGING = PropertyBool.create("hanging");
@@ -52,6 +59,7 @@ public final class BlockSoulLantern extends Block implements Waterloggable {
         return state.getValue(HANGING) ? 1 : 0;
     }
 
+    /** @return true if the block on that side gives a lantern something to rest on or hang from */
     static boolean supports(IBlockAccess world, BlockPos pos, EnumFacing towards) {
         BlockPos at = pos.offset(towards);
         BlockFaceShape shape = world.getBlockState(at).getBlockFaceShape(world, at, towards.getOpposite());

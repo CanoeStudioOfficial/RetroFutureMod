@@ -21,8 +21,21 @@ import net.minecraft.world.World;
 import javax.annotation.Nullable;
 import java.util.Random;
 
+/**
+ * 1.21.9's copper chest ({@code CopperChestBlock}, {@code WeatheringCopperChestBlock}): a chest of copper, hardness 3,
+ * resistance 6, copper sounds, mined with a pickaxe. The unwaxed ones oxidize; honeycomb waxes them and an axe
+ * scrapes them ({@link CopperGolemEvents}). Copper chests of any stage join each other, never a wooden chest.
+ *
+ * <h2>Two halves, one block</h2>
+ * 1.21 joins copper chests of different stages and makes both halves the least oxidized one (unwaxed when only one
+ * was waxed); after that, whenever one half changes (oxidation, scraping, waxing, lightning) the other copies it.
+ * 1.12.2's chest code joins only identical blocks, so the same rule keeps them identical: {@link ItemCopperChest}
+ * places the least oxidized block on both sides, and {@link #neighborChanged} makes a half follow its partner. A
+ * double chest ages from one half only (1.21's: not the {@code right} one) and never while anyone has it open.
+ */
 public class BlockCopperChest extends BlockChest implements Waterloggable {
 
+    /** 0 unaffected to 3 oxidized. */
     public final int stage;
     public final boolean waxed;
 
@@ -47,6 +60,7 @@ public class BlockCopperChest extends BlockChest implements Waterloggable {
         return new TileEntityCopperChest();
     }
 
+    /** 1.21's {@code requiresCorrectToolForDrops}: a pickaxe, or nothing drops (1.12.2's wood material would not ask). */
     @Override
     public boolean canHarvestBlock(IBlockAccess world, BlockPos pos, EntityPlayer player) {
         ItemStack held = player.getHeldItemMainhand();
@@ -60,6 +74,7 @@ public class BlockCopperChest extends BlockChest implements Waterloggable {
         return held.getItem().getHarvestLevel(held, "pickaxe", player, state) >= getHarvestLevel(state);
     }
 
+    /** Mined as slowly by hand as any block that needs a tool (Forge would ask the wood material instead). */
     @Override
     public float getPlayerRelativeBlockHardness(IBlockState state, EntityPlayer player, World world, BlockPos pos) {
         float hardness = state.getBlockHardness(world, pos);
@@ -69,10 +84,12 @@ public class BlockCopperChest extends BlockChest implements Waterloggable {
         return player.getDigSpeed(state, pos) / hardness / (canHarvestBlock(world, pos, player) ? 30.0F : 100.0F);
     }
 
+    /** @return whether a block is any copper chest (1.21's {@code #copper_chests}) */
     public static boolean isCopperChest(Block block) {
         return block instanceof BlockCopperChest;
     }
 
+    /** 1.12.2's rule (at most two chests side by side) for copper chests of every stage. */
     @Override
     public boolean canPlaceBlockAt(World world, BlockPos pos) {
         if (!world.getBlockState(pos).getBlock().isReplaceable(world, pos)) {
@@ -91,6 +108,7 @@ public class BlockCopperChest extends BlockChest implements Waterloggable {
         return n <= 1;
     }
 
+    /** @return the side the other half of this chest is on, or null for a single chest */
     @Nullable
     public static EnumFacing partnerSide(IBlockAccess world, BlockPos pos) {
         for (EnumFacing side : EnumFacing.Plane.HORIZONTAL) {
@@ -107,6 +125,10 @@ public class BlockCopperChest extends BlockChest implements Waterloggable {
         return side == null ? null : pos.offset(side);
     }
 
+    /**
+     * 1.21's {@code getLeastOxidizedChestOfConnectedBlocks}: the block both halves become, the least oxidized of the
+     * two, unwaxed when only one of them is waxed.
+     */
     public static BlockCopperChest leastOxidized(BlockCopperChest a, BlockCopperChest b) {
         BlockCopperChest x = a;
         BlockCopperChest y = b;
@@ -121,6 +143,7 @@ public class BlockCopperChest extends BlockChest implements Waterloggable {
         return c.waxed ? CopperGolemContent.CHESTS[0][c.stage] : c;
     }
 
+    /** Makes the chest at {@code pos} (and its partner, if any) the given block, keeping facings and contents. */
     static void setChestBlock(World world, BlockPos pos, BlockCopperChest to, int flags) {
         IBlockState state = world.getBlockState(pos);
         if (state.getBlock() != to) {
@@ -128,6 +151,7 @@ public class BlockCopperChest extends BlockChest implements Waterloggable {
         }
     }
 
+    /** A half follows its partner when the partner turns into another copper chest (1.21's {@code updateShape}). */
     @Override
     public void neighborChanged(IBlockState state, World world, BlockPos pos, Block blockIn, BlockPos fromPos) {
         super.neighborChanged(state, world, pos, blockIn, fromPos);
@@ -140,6 +164,10 @@ public class BlockCopperChest extends BlockChest implements Waterloggable {
         }
     }
 
+    /**
+     * A copper chest turning into another (aging, scraping, waxing) keeps its contents and tile entity: 1.12.2 calls
+     * this for every block change, and a chest's would drop everything.
+     */
     @Override
     public void breakBlock(World world, BlockPos pos, IBlockState state) {
         if (isCopperChest(world.getBlockState(pos).getBlock())) {
@@ -174,6 +202,7 @@ public class BlockCopperChest extends BlockChest implements Waterloggable {
         return te instanceof TileEntityCopperChest && ((TileEntityCopperChest) te).numPlayersUsing > 0;
     }
 
+    /** 1.21's {@code ChestBlock.isChestBlockedAt}: a block above that stops the lid, or a sitting cat. */
     public static boolean isChestBlockedAt(World world, BlockPos pos) {
         BlockPos up = pos.up();
         if (world.getBlockState(up).doesSideBlockChestOpening(world, up, EnumFacing.DOWN)) {

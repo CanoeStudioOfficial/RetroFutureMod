@@ -11,6 +11,12 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * 1.12.2 has room for 4,096 block ids (and 32,000 item ids). Past that Forge stops at startup with "Invalid id 4096 -
+ * maximum id range exceeded", and the backports add many blocks. At load complete this logs how many are used and
+ * which mods use the most: a warning from 90%, an info line below. JEID or REID lift the block limit.
+ * {@code -Dretrofuturecore.check.blocklimit=N} pretends the limit is N (for testing the warning).
+ */
 public final class IdUsage {
 
     static final int BLOCK_LIMIT = 4096;
@@ -40,6 +46,7 @@ public final class IdUsage {
         });
     }
 
+    /** "modid (mod id, Name version, jar) 312, ..." for the mods with the most blocks. Used by CrashCheck too. */
     static String topBlocks(int n) {
         Map<String, Integer> counts = new HashMap<String, Integer>();
         for (ResourceLocation key : ForgeRegistries.BLOCKS.getKeys()) {

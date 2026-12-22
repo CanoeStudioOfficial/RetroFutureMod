@@ -15,6 +15,17 @@ import net.minecraftforge.fml.common.eventhandler.Event;
 
 import java.util.Random;
 
+/**
+ * 1.20's desert well ({@code DesertWellFeature}) in place of 1.12.2's: its basin is a block deeper, sand under the water
+ * cross, and two suspicious sand with the desert well table, one under a random block of the cross and one under that.
+ *
+ * <p>1.12.2's desert decoration asks the {@code DESERT_WELL} event, then draws its 1-in-1000 chance and position from
+ * the decoration random. This denies the event and makes the same draws itself, so every later draw of the chunk's
+ * decoration (fossils) is what it was; the well is then 1.20's. The suspicious sand picks come from a random of the
+ * well's own position, so they draw nothing from the decoration random either (1.20 draws them from its feature
+ * random, which has no counterpart in 1.12.2's terrain). Caves &amp; Cliffs' 1.18 terrain places its own wells
+ * ({@code docs/streams/structures.md}).
+ */
 public final class DesertWells {
 
     private DesertWells() {
@@ -27,6 +38,7 @@ public final class DesertWells {
     static final IBlockState SLAB = Blocks.STONE_SLAB.getDefaultState().withProperty(BlockStoneSlab.VARIANT, BlockStoneSlab.EnumType.SAND);
     static final IBlockState WATER = Blocks.WATER.getDefaultState();
 
+    /** 1.12.2's {@code BiomeDesert.decorate} well step, with 1.20's well. */
     public static void decorate(DecorateBiomeEvent.Decorate event) {
         if (event.getType() != DecorateBiomeEvent.Decorate.EventType.DESERT_WELL || event.getResult() == Event.Result.DENY) {
             return;
@@ -44,6 +56,7 @@ public final class DesertWells {
         }
     }
 
+    /** {@code DesertWellFeature.place}. */
     public static boolean place(World world, BlockPos origin) {
         BlockPos pos = origin.up();
         while (world.isAirBlock(pos) && pos.getY() > 2) {

@@ -10,6 +10,13 @@ import net.minecraft.util.math.RayTraceResult;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 
+/**
+ * 1.13's turtle navigator: a swimmer's path following, on land as in water, over
+ * {@link TurtleNodeProcessor}'s walk-and-swim paths.
+ *
+ * <p>While travelling the open sea a turtle only picks water to head for; otherwise anything with a block
+ * under it.
+ */
 public class TurtleNavigator extends PathNavigate {
 
     public TurtleNavigator(EntityLiving entity, World world) {
@@ -33,6 +40,7 @@ public class TurtleNavigator extends PathNavigate {
         return new Vec3d(this.entity.posX, this.entity.posY + this.entity.height * 0.5D, this.entity.posZ);
     }
 
+    /** 1.13 {@code SwimmerPathNavigator.tick}: no ground snapping of the next point, as a swimmer. */
     @Override
     public void onUpdateNavigation() {
         ++this.totalTicks;
@@ -48,6 +56,7 @@ public class TurtleNavigator extends PathNavigate {
         }
     }
 
+    /** 1.13 {@code SwimmerPathNavigator.pathFollow}, with Forge's MC-94054 centering fix. */
     @Override
     protected void pathFollow() {
         if (this.currentPath == null) {

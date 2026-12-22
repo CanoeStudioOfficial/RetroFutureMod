@@ -10,6 +10,15 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 
 import javax.annotation.Nullable;
 
+/**
+ * Stands in for one vanilla tab in {@code CreativeTabs.CREATIVE_TAB_ARRAY}, at the same index (the constructor
+ * takes the slot). It looks and behaves as the original - every question is passed to it - and lists the
+ * original's items, then moves the backports' to their places ({@link CreativeTabsClient#arrange}).
+ *
+ * <p>The original stays what {@code CreativeTabs.BUILDING_BLOCKS} and every item's tab are, so
+ * {@code Item.isInCreativeTab} and {@code getSubItems} are asked with the original: the listing is the
+ * original's own.
+ */
 @SideOnly(Side.CLIENT)
 public final class VanillaTab extends CreativeTabs {
 
@@ -27,6 +36,7 @@ public final class VanillaTab extends CreativeTabs {
         }
     }
 
+    /** @return the vanilla tab this lists */
     public CreativeTabs original() {
         return this.original;
     }
@@ -88,6 +98,7 @@ public final class VanillaTab extends CreativeTabs {
         return this.original.getRelevantEnchantmentTypes();
     }
 
+    /** A mod adding a type to the tab it found in the array adds it to vanilla's tab. */
     @Override
     public CreativeTabs setRelevantEnchantmentTypes(EnumEnchantmentType... types) {
         if (this.original != null) {

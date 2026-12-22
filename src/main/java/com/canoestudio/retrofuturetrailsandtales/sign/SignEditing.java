@@ -23,8 +23,23 @@ import net.minecraft.world.World;
 
 import java.util.UUID;
 
+/**
+ * The server's side of editing a sign, as 1.20's {@code SignBlockEntity} and {@code SignBlock}.
+ *
+ * <ul>
+ *   <li>{@link #open}: the player may edit this face; the client is sent the sign and told to open the
+ *       editor for that face (1.20's {@code ServerPlayer.openTextEdit}).</li>
+ *   <li>{@link #update}: text from the editor, accepted only from the player who may edit, while the sign
+ *       is not waxed and they are within 8 blocks (1.20's {@code updateSignText}); each line keeps its
+ *       old style, its formatting codes are stripped.</li>
+ *   <li>{@link #runCommands}: the click commands of one face (1.20 runs a face's own).</li>
+ * </ul>
+ * A sign placed from an item opens vanilla's editor (vanilla's {@code openEditSign} marks the placer); the
+ * client swaps in our screen, whose text arrives here as a front update that vanilla's mark allows.
+ */
 public final class SignEditing {
 
+    /** 1.20's {@code ServerboundSignUpdatePacket} reads lines of at most 384 characters. */
     public static final int MAX_LINE = 384;
 
     private SignEditing() {
@@ -45,6 +60,7 @@ public final class SignEditing {
         }
     }
 
+    /** 1.20's {@code otherPlayerIsEditingSign}, with its tick's clearing of a gone or far editor done here. */
     public static boolean otherPlayerEditing(TileEntitySign sign, EntityPlayer player) {
         SignData d = SignSides.data(sign);
         if (d != null && d.editor != null) {
@@ -65,6 +81,7 @@ public final class SignEditing {
         return player.getDistanceSqToCenter(sign.getPos()) > SignSides.EDIT_DISTANCE_SQ;
     }
 
+    /** @return true if the text was taken */
     public static boolean update(EntityPlayerMP player, BlockPos pos, boolean front, String[] lines) {
         World world = player.world;
         if (!world.isBlockLoaded(pos)) {
@@ -100,12 +117,14 @@ public final class SignEditing {
         return true;
     }
 
+    /** Saves and sends the sign to everyone watching it. */
     public static void changed(TileEntitySign sign) {
         sign.markDirty();
         IBlockState state = sign.getWorld().getBlockState(sign.getPos());
         sign.getWorld().notifyBlockUpdate(sign.getPos(), state, state, 3);
     }
 
+    /** @return true if a line of this face has a click command (each is run, as 1.20's {@code executeClickCommandsIfPresent}) */
     public static boolean runCommands(final TileEntitySign sign, final EntityPlayer player, boolean front) {
         boolean any = false;
         for (ITextComponent line : SignSides.lines(sign, front)) {

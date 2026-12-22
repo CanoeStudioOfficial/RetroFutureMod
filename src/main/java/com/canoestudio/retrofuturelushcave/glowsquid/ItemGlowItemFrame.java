@@ -10,6 +10,10 @@ import net.minecraft.util.EnumHand;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
+/**
+ * Hangs a glow item frame. Vanilla's hanging-entity item only knows how to make paintings and item frames,
+ * so this repeats its placement rule for our entity: on the side of a block, where the frame fits.
+ */
 public class ItemGlowItemFrame extends Item {
 
     public ItemGlowItemFrame() {

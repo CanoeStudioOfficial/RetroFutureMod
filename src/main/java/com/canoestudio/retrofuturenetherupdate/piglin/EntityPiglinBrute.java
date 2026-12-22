@@ -26,6 +26,17 @@ import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * The piglin brute (1.16.2): 1.16.5's {@code PiglinBruteEntity} and {@code PiglinBruteBrain}.
+ *
+ * <ul>
+ *   <li>50 health, speed 0.35, attack 7, a golden axe; 20 experience.</li>
+ *   <li>Always hostile: attacks any player within 12 blocks it can see, gold armor or not, anyone it is angry at, and
+ *       wither skeletons; never barters, picks up nothing but golden axes; does not zombify any slower.</li>
+ *   <li>Stays near where it spawned (its home): walks back from up to 100 blocks off, potters about within 5.</li>
+ *   <li>Spawns only in bastion remnants (stream X, through {@link BastionMobs}); despawns in peaceful.</li>
+ * </ul>
+ */
 public class EntityPiglinBrute extends AbstractPiglin {
 
     private boolean fighting;
@@ -69,6 +80,7 @@ public class EntityPiglinBrute extends AbstractPiglin {
         return super.onInitialSpawn(difficulty, data);
     }
 
+    /** 1.16's {@code PiglinBruteBrain.initMemories}: home is where it spawned. */
     public void setHome(BlockPos home) {
         this.memories.set(Mem.HOME, home);
         this.homeDimension = this.world.provider.getDimension();
@@ -84,6 +96,7 @@ public class EntityPiglinBrute extends AbstractPiglin {
         return false;
     }
 
+    /** Despawns in peaceful, as a 1.16 monster that does not say otherwise. */
     @Override
     public void onUpdate() {
         super.onUpdate();
@@ -92,6 +105,7 @@ public class EntityPiglinBrute extends AbstractPiglin {
         }
     }
 
+    /** Picks up golden axes only. */
     @Override
     protected void updateEquipmentIfNeeded(EntityItem item) {
         if (item.getItem().getItem() == Items.GOLDEN_AXE) {
@@ -181,6 +195,7 @@ public class EntityPiglinBrute extends AbstractPiglin {
         }
     }
 
+    /** {@code PiglinBruteBrain.findNearestValidAttackTarget}: anger, then a player within 12, then a nemesis. */
     @Nullable
     public EntityLivingBase findNearestValidAttackTarget() {
         EntityLivingBase angry = entityByUuid(this.memories.<java.util.UUID>get(Mem.ANGRY_AT));
@@ -200,6 +215,7 @@ public class EntityPiglinBrute extends AbstractPiglin {
                 && new Vec3d(home).distanceTo(getPositionVector()) < range;
     }
 
+    /** {@code WalkTowardsPosTask(HOME, 0.6, 2, 100)}: head home from up to 100 blocks, at most every 80 ticks. */
     private boolean walkTowardsHome() {
         if (!homeWithin(100.0)) {
             return false;
@@ -212,6 +228,7 @@ public class EntityPiglinBrute extends AbstractPiglin {
         return true;
     }
 
+    /** {@code WorkTask(HOME, 0.6, 5)}: within 5 of home, stroll somewhere near, at most every 180 ticks. */
     private boolean work() {
         if (!homeWithin(5.0)) {
             return false;

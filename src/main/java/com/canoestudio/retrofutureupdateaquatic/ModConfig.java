@@ -8,6 +8,20 @@ import net.minecraftforge.fml.client.event.ConfigChangedEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 
+/**
+ * Configuration: one category per stream, each with an {@code enabled} switch.
+ *
+ * <h2>Rules for streams</h2>
+ * <ul>
+ *   <li>A stream edits only inside its own category class.</li>
+ *   <li>Category classes extend {@code Object} directly. Forge 1.12 crashes at startup ("Unknown type")
+ *       on a category class that extends another one.</li>
+ *   <li>{@code enabled} is read once, during registration, and needs a restart: switching a stream off
+ *       means its blocks and items are never registered, so a world that has them loses them.</li>
+ *   <li>A changed default never reaches an installed game (Forge keeps the value in the file), so a
+ *       default that must change gets a new key.</li>
+ * </ul>
+ */
 @Config(modid = RetroFutureUpdateAquatic.MOD_ID, name = RetroFutureUpdateAquatic.MOD_ID)
 public final class ModConfig {
 
@@ -101,9 +115,9 @@ public final class ModConfig {
     // ------------------------------------------------------------------------------------------
 
     public static final class Woodset {
-        // No "enabled" since 1.3.1: these blocks are RetroFutureCore's (its shared blocks), in every game.
+        // No "enabled" since 1.3.1: these blocks are Backport Core's (its shared blocks), in every game.
 
-        // RetroFutureCore strips the logs; Village & Pillage has the same switch, and either one off turns it off.
+        // Backport Core strips the logs; Village & Pillage has the same switch, and either one off turns it off.
         @Config.Comment("Right-clicking a log with any axe strips it.")
         @Config.LangKey("config.retrofutureupdateaquatic.woodset.axeStripping")
         public boolean axeStripping = true;
@@ -119,6 +133,11 @@ public final class ModConfig {
         @Config.Comment("Kelp and seagrass generate in oceans and rivers in newly generated chunks.")
         @Config.LangKey("config.retrofutureupdateaquatic.kelp.generate")
         public boolean generate = true;
+
+        @Config.Comment({"Kelp and seagrass sway, as in 1.13 (animated textures). Off, they stand still, which is faster",
+                "on some graphics cards. Client only."})
+        @Config.LangKey("config.retrofutureupdateaquatic.kelp.animated")
+        public boolean animated = true;
     }
 
     public static final class Coral {
@@ -472,6 +491,7 @@ public final class ModConfig {
 
     // ------------------------------------------------------------------------------------------
 
+    /** Saves edits made in the in-game config screen. */
     @Mod.EventBusSubscriber(modid = RetroFutureUpdateAquatic.MOD_ID)
     public static final class EventHandler {
         private EventHandler() {

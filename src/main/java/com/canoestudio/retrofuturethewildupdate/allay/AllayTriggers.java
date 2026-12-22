@@ -28,6 +28,15 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+/**
+ * 1.19's two allay triggers, under our names:
+ * <ul>
+ *   <li>{@code retrofuturethewildupdate:thrown_item_picked_up_by_player} ({@code item}, {@code entity}: the
+ *       thrower's entity id), for <i>You've Got a Friend in Me</i>;</li>
+ *   <li>{@code retrofuturethewildupdate:allay_drop_item_on_block} ({@code item}, {@code block}), for
+ *       <i>Birthday Song</i>.</li>
+ * </ul>
+ */
 public final class AllayTriggers {
 
     public static final Trigger THROWN_ITEM_PICKED_UP = new Trigger("thrown_item_picked_up_by_player");
@@ -92,11 +101,13 @@ public final class AllayTriggers {
             return new Instance(this.id, item, block, entity);
         }
 
+        /** An allay dropped an item on a block (the block under where it threw it). */
         public void trigger(EntityPlayerMP player, BlockPos pos, ItemStack stack) {
             Block block = player.world.getBlockState(pos).getBlock();
             this.fire(player, stack, block, null);
         }
 
+        /** A player picked up an item something threw. */
         public void trigger(EntityPlayerMP player, ItemStack stack, @Nullable Entity thrower) {
             this.fire(player, stack, null, thrower);
         }

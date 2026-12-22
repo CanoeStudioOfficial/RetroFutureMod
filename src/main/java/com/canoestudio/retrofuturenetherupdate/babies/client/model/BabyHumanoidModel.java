@@ -24,14 +24,23 @@ import net.minecraft.util.math.MathHelper;
 
 import com.google.common.collect.ImmutableSet;
 
+/**
+ * 26.3's baby piglins on {@code HumanoidModel.setupAnim}: {@code BabyPiglinModel} with {@code PiglinModel}'s arm
+ * poses (dancing, melee, crossbow, admiring), {@code BabyZombifiedPiglinModel} with
+ * {@code AnimationUtils.animateZombieArms}, both with {@code AbstractPiglinModel}'s ear flap at 5 degrees, and the
+ * baby piglin armor meshes, which pose themselves the same way. 1.12 has no swimming, elytra or spear poses; arms
+ * hold items with the {@code ITEM} pose.
+ */
 public final class BabyHumanoidModel extends BabyModel<EntityLiving> implements HeadedModel {
 
+    /** Which of 26.3's two baby piglin models this is. */
     public enum Kind {
         PIGLIN, ZOMBIFIED_PIGLIN
     }
 
     private static final CubeDeformation BABY_PIGLIN_ARMOR_DEFORMATION = new CubeDeformation(0.7F);
     private static final PartPose BABY_PIGLIN_ARMOR_ARM_OFFSET = new PartPose(0.5F, -0.5F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F);
+    /** {@code AbstractPiglinModel.BABY_EAR_ANGLE_IN_DEGREES}. */
     private static final float BABY_EAR_ANGLE = 5.0F * RAD;
 
     private final Kind kind;
@@ -59,10 +68,12 @@ public final class BabyHumanoidModel extends BabyModel<EntityLiving> implements 
         leftEar = head.getChild("left_ear");
     }
 
+    /** 26.3's {@code BabyPiglinModel} or {@code BabyZombifiedPiglinModel} (one mesh); both render translucent. */
     public static BabyHumanoidModel create(Kind kind) {
         return new BabyHumanoidModel(createPiglinLayer(), kind, true);
     }
 
+    /** {@code AbstractPiglinModel.createBabyArmorMeshSet}: the model for one slot, earless. */
     public static BabyHumanoidModel armor(EntityEquipmentSlot slot, Kind kind) {
         MeshDefinition mesh = createBabyArmorMesh(BABY_PIGLIN_ARMOR_DEFORMATION, BABY_PIGLIN_ARMOR_ARM_OFFSET);
         PartDefinition root = mesh.getRoot();
@@ -96,6 +107,7 @@ public final class BabyHumanoidModel extends BabyModel<EntityLiving> implements 
         return side == EnumHandSide.LEFT ? leftArm : rightArm;
     }
 
+    /** 26.3's {@code BabyPiglinModel.createBodyLayer}, which {@code BabyZombifiedPiglinModel} uses. */
     static LayerDefinition createPiglinLayer() {
         MeshDefinition mesh = new MeshDefinition();
         PartDefinition root = mesh.getRoot();
@@ -124,6 +136,7 @@ public final class BabyHumanoidModel extends BabyModel<EntityLiving> implements 
         return LayerDefinition.create(mesh, 64, 64);
     }
 
+    /** 26.3's {@code HumanoidModel.createBabyArmorMesh}, part names as the jar has them. */
     private static MeshDefinition createBabyArmorMesh(CubeDeformation g, PartPose armOffset) {
         MeshDefinition mesh = new MeshDefinition();
         PartDefinition root = mesh.getRoot();
@@ -233,6 +246,7 @@ public final class BabyHumanoidModel extends BabyModel<EntityLiving> implements 
         }
     }
 
+    /** {@code PiglinModel.setupAnim} after its super call. */
     private void piglinPose(EntityLiving e, PiglinAction action, EnumHandSide mainArm, float ageInTicks) {
         boolean right = mainArm == EnumHandSide.RIGHT;
         if (action == PiglinAction.DANCING) {
@@ -287,6 +301,7 @@ public final class BabyHumanoidModel extends BabyModel<EntityLiving> implements 
         return side == mainArm ? e.getHeldItemMainhand() : e.getHeldItemOffhand();
     }
 
+    /** {@code ArmPose.EMPTY} or {@code ArmPose.ITEM}. */
     private static void poseArm(ModelPart arm, boolean holding) {
         if (holding) {
             arm.xRot = arm.xRot * 0.5F - (float) (Math.PI / 10);
@@ -294,6 +309,7 @@ public final class BabyHumanoidModel extends BabyModel<EntityLiving> implements 
         arm.yRot = 0.0F;
     }
 
+    /** {@code HumanoidModel.setupAttackAnimation}: a plain swing. */
     private void setupAttackAnimation(EntityLiving e, EnumHandSide mainArm) {
         float swing = swingProgress;
         if (swing <= 0.0F) {
@@ -321,6 +337,7 @@ public final class BabyHumanoidModel extends BabyModel<EntityLiving> implements 
         attackArm.zRot += sin(swing * (float) Math.PI) * -0.4F;
     }
 
+    /** {@code AnimationUtils.animateZombieArms} for a baby: arms raised only with nothing in the main hand. */
     private void animateZombieArms(EntityLiving e) {
         float swing = swingProgress;
         boolean aggressive = e instanceof EntityZombie && ((EntityZombie) e).isArmsRaised();
@@ -338,6 +355,7 @@ public final class BabyHumanoidModel extends BabyModel<EntityLiving> implements 
         leftArm.zRot = 0.0F;
     }
 
+    /** {@code AnimationUtils.swingWeaponDown}, with its {@code bobArms}. */
     private void swingWeaponDown(EnumHandSide mainArm, float attackTime, float ageInTicks) {
         float attack2 = sin(attackTime * (float) Math.PI);
         float attack = sin((1.0F - (1.0F - attackTime) * (1.0F - attackTime)) * (float) Math.PI);

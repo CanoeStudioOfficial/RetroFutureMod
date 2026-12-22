@@ -101,7 +101,6 @@ gui.retrofuturelushcave.loadwarning.backup=먼저 월드 전체를 %s에 복사�
 gui.retrofuturelushcave.loadwarning.backupdone=바뀌기 전의 월드는 %s에 복사되어 있습니다
 gui.retrofuturelushcave.loadwarning.continue=계속
 gui.retrofuturelushcave.loadwarning.dontshow=이 월드에서 다시 표시하지 않기
-
 # --- copper ---
 advancements.retrofuturelushcave.lightning_rod_with_villager_no_fire.description=주민의 감전 사고를 화재 없이 막으세요
 advancements.retrofuturelushcave.lightning_rod_with_villager_no_fire.title=번개 멈춰!
@@ -165,7 +164,6 @@ tile.retrofuturelushcave.weathered_cut_copper_stairs.name=녹슨 깎인 구리 �
 subtitles.retrofuturelushcave.item.axe.scrape=도끼로 긁어냄
 subtitles.retrofuturelushcave.item.axe.wax_off=밀랍칠을 벗김
 subtitles.retrofuturelushcave.item.honeycomb.wax_on=밀랍칠함
-
 # --- amethyst ---
 advancements.retrofuturelushcave.spyglass_at_dragon.description=망원경으로 엔더 드래곤을 바라보세요
 advancements.retrofuturelushcave.spyglass_at_dragon.title=비행기인가?
@@ -187,7 +185,6 @@ subtitles.retrofuturelushcave.item.spyglass.stop_using=망원경을 축소함
 subtitles.retrofuturelushcave.item.spyglass.use=망원경을 확장함
 key.retrofuturelushcave.spyglassZoom=망원경으로 확대
 key.categories.retrofuturelushcave=Caves & Cliffs Backport
-
 # --- dripstone ---
 entity.retrofuturelushcave.falling_stalactite.name=뾰족한 점적석
 tile.retrofuturelushcave.dripstone_block.name=점적석 블록
@@ -244,7 +241,6 @@ subtitles.retrofuturelushcave.item.bucket.fill_axolotl=아홀로틀이 양동이
 # --- music ---
 item.retrofuturelushcave.music_disc_otherside.name=음반
 item.record.retrofuturelushcave.otherside.desc=Lena Raine - otherside
-
 # --- powdersnow ---
 advancements.retrofuturelushcave.walk_on_powder_snow_with_leather_boots.description=가루눈 위를 걸으세요... 빠지지 않고요
 advancements.retrofuturelushcave.walk_on_powder_snow_with_leather_boots.title=토끼처럼 가볍게
@@ -292,7 +288,6 @@ tile.retrofuturelushcave.yellow_candle.name=노란색 초
 tile.retrofuturelushcave.yellow_candle_cake.name=노란색 초를 꽂은 케이크
 subtitles.retrofuturelushcave.block.cake.add_candle=케이크에 초를 꽂음
 subtitles.retrofuturelushcave.block.candle.crackle=초가 타닥거림
-
 # --- glowsquid ---
 advancements.retrofuturelushcave.make_a_sign_glow.description=표지판의 글자가 빛나게 만드세요
 advancements.retrofuturelushcave.make_a_sign_glow.title=밝은 말 고운 말
@@ -322,7 +317,6 @@ advancements.retrofuturelushcave.play_jukebox_in_meadows.title=사운드 오브 
 advancements.retrofuturelushcave.trade_at_world_height.description=건축 높이 제한에서 주민과 거래하세요
 advancements.retrofuturelushcave.trade_at_world_height.title=최고의 거래
 tile.retrofuturelushcave.light.name=빛
-
 # --- height ---
 generator.cavesandcliffs=Caves & Cliffs
 retrofuturelushcave.customize.title=월드 사용자 지정: Caves & Cliffs
@@ -361,7 +355,6 @@ retrofuturelushcave.customize.weights=생물 군계 빈도
 retrofuturelushcave.customize.weights.sub=각 백포트의 생물 군계가 생성되는 빈도이며, 모든 월드에 적용됩니다.
 retrofuturelushcave.customize.weights.open=생물 군계 빈도...
 retrofuturelushcave.customize.weights.info=RetroFutureCore의 '생물 군계 빈도' 페이지를 엽니다. 이 가중치는 패밀리 전체가 공유하는 하나의 목록이며 모든 월드에 적용됩니다.
-
 # --- common ---
 config.retrofuturelushcave.deepslate=심층암과 돌
 config.retrofuturelushcave.deepslate.tooltip=심층암과 그 블록 세트, 방해석, 응회암, 매끄러운 현무암, 심층암 광석과 원석.
@@ -685,7 +678,6 @@ config.retrofuturelushcave.changes.experienceOrbs=경험치 구슬 합치기
 config.retrofuturelushcave.changes.experienceOrbs.tooltip=같은 크기의 경험치 구슬이 하나로 합쳐지고(1.17) 경험치를 한 개씩 주며, 구슬이 죽은 플레이어를 더 이상 따라가지 않습니다.
 config.retrofuturelushcave.changes.snowSpawns=눈 위의 토끼와 늑대
 config.retrofuturelushcave.changes.snowSpawns.tooltip=토끼는 잔디 블록, 눈, 눈 블록, 모래 위에, 늑대는 잔디 블록, 눈, 눈 블록 위에 생성됩니다(1.18).
-
 # --- sounds ---
 subtitles.retrofuturelushcave.item.bone_meal.use=뼛가루가 바스락거림
 subtitles.retrofuturelushcave.item.dye.use=염료를 묻힘

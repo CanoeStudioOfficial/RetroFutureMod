@@ -8,8 +8,17 @@ import net.minecraft.util.EnumFacing;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
+/**
+ * 1.19.2's {@code MultifaceSpreader} with the sculk vein's spreader config ({@code SculkVeinSpreaderConfig}): from
+ * each face of a source, veins spread to the same block (another face), along the same plane into the next block,
+ * or wrapped around the edge of the supporting block.
+ *
+ * <p>The vein's faces live in its tile entity, so this works on positions rather than states; a source's faces
+ * are read once, before anything is placed, as vanilla reads them from the source state it was handed.
+ */
 public final class VeinSpreader {
 
+    /** 1.19's {@code SpreadType}: where a face can spread to, from {@code pos} toward {@code dir}, off {@code face}. */
     public enum Type {
         SAME_POSITION {
             @Override
@@ -58,6 +67,12 @@ public final class VeinSpreader {
         this.types = types;
     }
 
+    /**
+     * Spreads from every face of the block at {@code pos} (from every side when it is not a vein) toward every
+     * direction.
+     *
+     * @return how many faces were placed
+     */
     public long spreadAll(World world, BlockPos pos, boolean worldGen) {
         IBlockState source = world.getBlockState(pos);
         boolean other = !BlockSculkVein.isVein(source);
@@ -75,6 +90,12 @@ public final class VeinSpreader {
         return placed;
     }
 
+    /**
+     * 1.19's {@code spreadFromFaceTowardRandomDirection}: from one face of the vein at {@code pos}, toward the first
+     * direction (in shuffled order) it can spread to. Used by the deep dark's {@code sculk_vein} feature (stream DD).
+     *
+     * @return true if a face was placed
+     */
     public boolean spreadFromFaceTowardRandomDirection(World world, BlockPos pos, EnumFacing face, java.util.Random random) {
         IBlockState source = world.getBlockState(pos);
         boolean other = !BlockSculkVein.isVein(source);
@@ -111,6 +132,7 @@ public final class VeinSpreader {
         return stateCanBeReplaced(world, source, to, face, at) && isValidStateForPlacement(world, at, to, face);
     }
 
+    /** {@code MultifaceBlock.isValidStateForPlacement}: the face is free and the block behind it holds a vein. */
     static boolean isValidStateForPlacement(World world, IBlockState at, BlockPos pos, EnumFacing face) {
         if (BlockSculkVein.isVein(at) && BlockSculkVein.has(BlockSculkVein.faces(world, pos), face)) {
             return false;
@@ -118,6 +140,7 @@ public final class VeinSpreader {
         return BlockSculkVein.canAttachTo(world, face, pos.offset(face));
     }
 
+    /** {@code SculkVeinSpreaderConfig.stateCanBeReplaced}. */
     private static boolean stateCanBeReplaced(World world, BlockPos source, BlockPos to, EnumFacing face, IBlockState at) {
         Block behind = world.getBlockState(to.offset(face)).getBlock();
         if (behind == SculkContent.sculkBlock() || behind == SculkContent.catalystBlock() || behind == Blocks.PISTON_EXTENSION) {

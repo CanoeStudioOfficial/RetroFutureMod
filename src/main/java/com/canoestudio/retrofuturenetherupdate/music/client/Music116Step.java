@@ -17,6 +17,12 @@ import net.minecraft.world.WorldProviderHell;
 import net.minecraft.world.biome.Biome;
 import net.minecraftforge.common.BiomeDictionary;
 
+/**
+ * 1.16's music choice as Backport Core's "1.16" music step: 1.16.5's {@code Minecraft.getSituationalMusic} with
+ * Forge 1.12.2's per-dimension music first, the nether biomes' tracks ({@link MusicChoice}), and 1.16's game music
+ * that no longer cuts off another track (20w17a). Core's ticker (1.16.5's {@code MusicManager}) plays it; this class
+ * only reads the situation from the client.
+ */
 final class Music116Step implements GameMusic.Step {
 
     @Override
@@ -55,6 +61,7 @@ final class Music116Step implements GameMusic.Step {
         return MusicChoice.inWorld(ownTrack, dimension, endBoss, creativeFlying, biome);
     }
 
+    /** 1.16.5's {@code player.isUnderWater()} in a biome of the ocean or river category. */
     static boolean underWater(Minecraft mc) {
         if (!mc.player.isInsideOfMaterial(Material.WATER)) {
             return false;

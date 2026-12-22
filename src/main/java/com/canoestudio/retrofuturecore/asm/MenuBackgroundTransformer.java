@@ -5,6 +5,26 @@ import org.objectweb.asm.Opcodes;
 import org.objectweb.asm.tree.ClassNode;
 import org.objectweb.asm.tree.MethodNode;
 
+/**
+ * Patches P31 and P32 (docs/PATCHES.md). Each only changes who answers an existing call (an instance call becomes a
+ * static call with the same arguments, the receiver first; a static call another static call), so no local is read and
+ * the stack map frames stay as they were.
+ * <ul>
+ *   <li>P31, 1.20.5's menu backgrounds ({@code presentation.client.MenuBackground}):
+ *     <ul>
+ *       <li>{@code GuiScreen.drawBackground(I)V}: its one {@code tessellator.draw()} (the dirt) becomes
+ *           {@code PresentationHooks.menuDirt(tessellator)};</li>
+ *       <li>{@code GuiScreen.drawWorldBackground(I)V}: its one {@code drawGradientRect} (the gradient over the world)
+ *           becomes {@code menuWorldGradient(screen, ...)};</li>
+ *       <li>{@code GuiSlot.drawScreen(IIF)V}: its one {@code drawContainerBackground(tessellator)}, its two
+ *           {@code overlayBackground(...)} and its one {@code getMaxScroll()} become {@code listBackground},
+ *           {@code listOverlay} and {@code listMaxScroll}.</li>
+ *     </ul>
+ *     GuiScreen and GuiSlot are patched apart: either can be skipped and the other still applies.</li>
+ *   <li>P32, 1.20.2's Narrator Hotkey: {@code Minecraft.dispatchKeypresses()V}'s one {@code GuiScreen.isCtrlKeyDown()}
+ *       (the narrator's Ctrl + B) becomes {@code PresentationHooks.narratorCtrl()}.</li>
+ * </ul>
+ */
 public final class MenuBackgroundTransformer implements IClassTransformer {
 
     static final String MENU = "P31";

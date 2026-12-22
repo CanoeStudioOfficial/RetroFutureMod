@@ -32,17 +32,37 @@ import javax.annotation.Nullable;
 import java.lang.reflect.Field;
 import java.util.UUID;
 
+/**
+ * A thrown trident, ported from 1.14.4's {@code TridentEntity} onto 1.12.2's arrow.
+ *
+ * <ul>
+ *   <li>8 damage, plus Impaling against aquatic mobs. It hits one entity, then bounces off and falls;
+ *       it sticks in blocks like an arrow and is picked up by its thrower (or anyone, if nobody threw it).</li>
+ *   <li><b>Loyalty</b>: four ticks after it lands or once it has hit something, it flies back to its
+ *       thrower through blocks, faster with each level, and a Loyalty trident a player can pick up never
+ *       despawns. It also comes back from the void, as in current Java.</li>
+ *   <li><b>Channeling</b>: a hit in a thunderstorm on an entity under open sky calls down lightning.</li>
+ *   <li>Water slows it far less than an arrow (1.14.4's drag 0.99 instead of 0.6).</li>
+ * </ul>
+ *
+ * <p>1.12.2's arrow keeps its in-ground timer private and moves with fixed water drag, so this class
+ * corrects the drag after the arrow's tick, resets the despawn timer by reflection, and does the
+ * returning flight itself (1.14's no-clip flight, which the 1.12.2 arrow does not have).
+ */
 public class EntityTrident extends EntityArrow implements IEntityAdditionalSpawnData {
 
     private static final DataParameter<Byte> LOYALTY = EntityDataManager.createKey(EntityTrident.class, DataSerializers.BYTE);
     private static final DataParameter<Boolean> FOIL = EntityDataManager.createKey(EntityTrident.class, DataSerializers.BOOLEAN);
 
+    /** 1.14.4's thrown damage. */
     public static final float THROWN_DAMAGE = 8.0F;
 
+    /** {@code EntityArrow.ticksInGround}: the arrow despawns when it reaches 1200. */
     private static Field ticksInGround;
 
     private ItemStack thrownStack = ItemStack.EMPTY;
     private boolean dealtDamage;
+    /** 1.14.4's no-clip state: flying back to the thrower, through blocks. */
     private boolean returning;
     public int returningTicks;
     @Nullable
@@ -78,6 +98,7 @@ public class EntityTrident extends EntityArrow implements IEntityAdditionalSpawn
         return this.dataManager.get(LOYALTY);
     }
 
+    /** @return true if the thrown trident was enchanted, for the renderer's glint */
     public boolean isFoil() {
         return this.dataManager.get(FOIL);
     }
@@ -98,6 +119,7 @@ public class EntityTrident extends EntityArrow implements IEntityAdditionalSpawn
         return this.thrownStack;
     }
 
+    /** @return the thrower: the shooting entity, or on a server the entity saved by id after a reload */
     @Nullable
     public Entity getOwner() {
         if (this.shootingEntity == null && this.ownerId != null && this.world instanceof WorldServer) {
@@ -161,6 +183,7 @@ public class EntityTrident extends EntityArrow implements IEntityAdditionalSpawn
         }
     }
 
+    /** The returning flight: 1.14.4's arrow tick with no clip - no block hits, no gravity, drag 0.99. */
     private void returningTick() {
         if (!this.world.isRemote) {
             this.setFlag(6, this.isGlowing());
@@ -211,6 +234,7 @@ public class EntityTrident extends EntityArrow implements IEntityAdditionalSpawn
         }
     }
 
+    /** Current Java: a Loyalty trident thrown into the void comes back instead of being lost. */
     @Override
     protected void outOfWorld() {
         Entity owner = this.getOwner();
@@ -221,6 +245,7 @@ public class EntityTrident extends EntityArrow implements IEntityAdditionalSpawn
         super.outOfWorld();
     }
 
+    /** Once it has hit something it passes through everything until it is picked up. */
     @Override
     @Nullable
     protected Entity findEntityOnPath(Vec3d start, Vec3d end) {
@@ -260,6 +285,9 @@ public class EntityTrident extends EntityArrow implements IEntityAdditionalSpawn
             if (this.world.canSeeSky(at)) {
                 EntityLightningBolt bolt = new EntityLightningBolt(this.world, at.getX() + 0.5D, at.getY(), at.getZ() + 0.5D, false);
                 Channeling.remember(bolt, owner instanceof EntityPlayerMP ? (EntityPlayerMP) owner : null);
+                if (owner instanceof EntityPlayerMP) {
+                    com.canoestudio.retrofuturecore.advancement.ModernTriggers.lightningCause(bolt, (EntityPlayerMP) owner);
+                }
                 this.world.addWeatherEffect(bolt);
                 sound = TridentSounds.TRIDENT_THUNDER;
                 volume = 5.0F;
@@ -268,11 +296,13 @@ public class EntityTrident extends EntityArrow implements IEntityAdditionalSpawn
         this.playSound(sound, volume, 1.0F);
     }
 
+    /** The arrow's block-hit sound becomes the trident's. */
     @Override
     public void playSound(SoundEvent sound, float volume, float pitch) {
         super.playSound(sound == SoundEvents.ENTITY_ARROW_HIT ? TridentSounds.TRIDENT_HIT_GROUND : sound, volume, pitch);
     }
 
+    /** Only its thrower picks it up (or anyone, when nobody threw it); a returning one too. */
     @Override
     public void onCollideWithPlayer(EntityPlayer player) {
         Entity owner = this.getOwner();

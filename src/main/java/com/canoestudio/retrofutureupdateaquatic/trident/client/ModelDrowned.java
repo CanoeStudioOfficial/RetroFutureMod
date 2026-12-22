@@ -8,10 +8,15 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.util.math.MathHelper;
 
+/**
+ * 1.14.4's {@code DrownedModel}: a zombie with its own right arm and leg texture areas, the trident thrown
+ * from a raised arm, and the swimming stroke.
+ */
 final class ModelDrowned extends ModelZombie {
 
     private float swimAnimation;
 
+    /** The body and its outer layer: 64x64 texture with the drowned's own right limbs. */
     ModelDrowned(float scale, float yOffset) {
         super(scale, false);
         this.bipedRightArm = new ModelRenderer(this, 32, 48);
@@ -22,6 +27,7 @@ final class ModelDrowned extends ModelZombie {
         this.bipedRightLeg.setRotationPoint(-1.9F, 12.0F + yOffset, 0.0F);
     }
 
+    /** Armor: the zombie's armor model, posed as the drowned. */
     ModelDrowned(float scale, boolean armor) {
         super(scale, armor);
     }
@@ -52,6 +58,7 @@ final class ModelDrowned extends ModelZombie {
         copyModelAngles(this.bipedHead, this.bipedHeadwear);
     }
 
+    /** 1.14.4's {@code BipedModel.func_205060_a}: the shortest turn from one angle toward another. */
     private static float lerpAngle(float from, float to, float t) {
         float diff = (to - from) % ((float) Math.PI * 2F);
         if (diff < -(float) Math.PI) {

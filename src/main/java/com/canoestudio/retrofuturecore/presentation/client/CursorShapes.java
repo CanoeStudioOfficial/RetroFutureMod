@@ -28,10 +28,36 @@ import org.lwjgl.input.Mouse;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 
+/**
+ * 1.21.9's cursor shapes (25w35a; Mouse Settings' Allow Cursor Changes, {@link Look121#ALLOW_CURSOR_CHANGES}): the
+ * mouse pointer becomes a pointing hand over buttons and other clickable parts of a screen, an I-beam over text fields,
+ * a left-right arrow while a slider is dragged, and "not allowed" over a greyed-out widget. 26.3's model, frame by frame:
+ * {@code GuiGraphicsExtractor} starts each frame at the default cursor, the widgets drawn under the mouse call
+ * {@code requestCursor} (the last one wins), and {@code Gui} hands the result to {@code Window.selectCursor}, which
+ * changes the OS cursor only when it differs. With no screen open nothing asks, so the game gets the arrow back (hidden
+ * while the mouse is grabbed). The shapes are the system's own ({@link CursorBackend}).
+ *
+ * <p>What asks, as in 26.3 ({@code requestCursor} callers):
+ * <ul>
+ * <li>{@code AbstractButton}: every {@link GuiButton} under the mouse, mods' subclasses included (patch P92 puts the
+ * call at the start of each {@code drawButton}): hand, "not allowed" when disabled. Recipe slots (26.3's
+ * {@code RecipeButton} is a plain widget) and the selected recipe book tab ({@code RecipeBookTabButton}) keep the
+ * arrow.</li>
+ * <li>{@code AbstractSliderButton}: a button with a slider's dragging flag: hand, left-right arrow while dragged.</li>
+ * <li>{@code EditBox}: a visible {@link GuiTextField}: I-beam, "not allowed" when not editable (P92).</li>
+ * <li>{@code AbstractScrollArea}: a {@link GuiSlot}'s scroll bar: hand, up-down arrow while dragged (P92).</li>
+ * <li>Text with a click event: chat (with Shift, text with an insertion too) and written books.</li>
+ * <li>{@code CreativeModeInventoryScreen}: the tabs not selected; the scroll bar (hand, up-down arrow while dragged,
+ * "not allowed" when the tab cannot scroll).</li>
+ * <li>{@code EnchantmentScreen}: an enchantment the player can take.</li>
+ * </ul>
+ * Screens that draw their own clickable parts ask through {@link #request(Shape)}.
+ */
 @SideOnly(Side.CLIENT)
 @Mod.EventBusSubscriber(modid = RetroFutureCore.MOD_ID, value = Side.CLIENT)
 public final class CursorShapes {
 
+    /** 26.3's {@code CursorTypes}, with each one's GLFW and Windows ({@code IDC_*}) system cursor. */
     public enum Shape {
         ARROW(0x36001, 32512),
         IBEAM(0x36002, 32513),
@@ -51,26 +77,33 @@ public final class CursorShapes {
         }
     }
 
+    /** This frame's cursor so far (26.3's {@code pendingCursor}). */
     private static Shape pending = Shape.ARROW;
+    /** Whether this frame asks at all: the option is on and the look has it. Set at the frame's start. */
     private static boolean asking;
+    /** The cursor last given to the window (26.3's {@code Window.currentCursor}). */
     private static Shape current = Shape.ARROW;
 
+    /** For the client self-test: the cursor each frame ended with, and how many times the window's cursor changed. */
     public static volatile Shape lastFrame = Shape.ARROW;
     public static volatile int changes;
 
     private CursorShapes() {
     }
 
+    /** @return true where this frame's widgets change the cursor: Allow Cursor Changes is on, and the look has it (1.21.9) */
     public static boolean enabled() {
         return Look121.ALLOW_CURSOR_CHANGES.isShown() && Look121.ALLOW_CURSOR_CHANGES.get();
     }
 
+    /** For a screen that draws its own clickable parts: this frame's cursor, as 26.3's {@code requestCursor}. */
     public static void request(Shape shape) {
         if (asking) {
             pending = shape;
         }
     }
 
+    /** @return the window's cursor now */
     public static Shape current() {
         return current;
     }
@@ -84,11 +117,13 @@ public final class CursorShapes {
         }
     }
 
+    /** A frame's start (26.3's new {@code GuiGraphicsExtractor}): the default cursor, and whether widgets ask. */
     public static void beginFrame(boolean ask) {
         pending = Shape.ARROW;
         asking = ask;
     }
 
+    /** A frame's end (26.3's {@code applyCursor}): the window gets what was asked for, the arrow if nothing asked. */
     public static void endFrame() {
         Shape shape = asking ? pending : Shape.ARROW;
         asking = false;
@@ -96,6 +131,7 @@ public final class CursorShapes {
         select(shape);
     }
 
+    /** 26.3's {@code Window.selectCursor}: the window's cursor changes only when it differs. */
     static void select(Shape shape) {
         if (shape != current && CursorBackend.select(shape)) {
             current = shape;
@@ -103,6 +139,7 @@ public final class CursorShapes {
         }
     }
 
+    /** Puts the arrow back now (the self-test's end, the backend giving up). */
     public static void reset() {
         pending = Shape.ARROW;
         select(Shape.ARROW);
@@ -110,6 +147,7 @@ public final class CursorShapes {
 
     // ---- P92's hooks ----
 
+    /** P92: the start of every {@code drawButton(Minecraft, int, int, float)}, {@code this} and the mouse first. */
     public static void button(Object self, int mouseX, int mouseY) {
         if (!asking || !(self instanceof GuiButton)) {
             return;
@@ -121,6 +159,7 @@ public final class CursorShapes {
         }
     }
 
+    /** @return the cursor 26.3 asks for over this button with the mouse here, or null for none */
     public static Shape buttonShape(GuiButton b, int mouseX, int mouseY) {
         if (!b.visible || mouseX < b.x || mouseY < b.y || mouseX >= b.x + b.width || mouseY >= b.y + b.height) {
             return null;
@@ -138,6 +177,7 @@ public final class CursorShapes {
         return Boolean.TRUE.equals(sliderDragging(b)) ? Shape.RESIZE_EW : Shape.POINTING_HAND;
     }
 
+    /** P92: the start of {@code GuiTextField.drawTextBox()}, with its private {@code isEnabled}. */
     public static void textField(GuiTextField field, boolean editable) {
         if (!asking || !field.getVisible()) {
             return;
@@ -154,6 +194,11 @@ public final class CursorShapes {
         }
     }
 
+    /**
+     * P92: the start of {@code GuiSlot.drawScreen}: its scroll bar (6 wide at {@code getScrollBarX()}, top to bottom,
+     * drawn only when the list scrolls) and whether it is being dragged (a click on the bar sets
+     * {@code scrollMultiplier} below 0 and holds {@code initialClickY} at 0 or more).
+     */
     public static void list(GuiSlot list, boolean visible, int mouseX, int mouseY, int barX, int initialClickY, float scrollMultiplier) {
         if (!asking || !visible || list.getMaxScroll() <= 0) {
             return;
@@ -163,6 +208,7 @@ public final class CursorShapes {
         }
     }
 
+    /** After each screen's own drawing: the parts 26.3 asks for that 1.12.2 draws inside a screen's own code. */
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public static void onDrawScreen(GuiScreenEvent.DrawScreenEvent.Post event) {
         if (!asking) {
@@ -192,6 +238,7 @@ public final class CursorShapes {
         }
     }
 
+    /** 26.3's chat and book text: a click event; with Shift in chat, an insertion. */
     static boolean clickable(Style style, boolean insertions) {
         return style.getClickEvent() != null || insertions && style.getInsertion() != null;
     }
@@ -200,6 +247,7 @@ public final class CursorShapes {
     private static Field scrolling;
     private static boolean creativeFailed;
 
+    /** 26.3's tabs (not the selected one) and scroll bar ({@code insideScrollbar}: 175, 18, 14 by 112). */
     private static void creative(GuiContainerCreative screen, int mouseX, int mouseY) {
         if (creativeFailed) {
             return;
@@ -233,6 +281,7 @@ public final class CursorShapes {
         }
     }
 
+    /** 26.3's enchantment rows (108 by 19 from 60, 14), only one the player can take (lapis, levels, or creative). */
     private static void enchanting(GuiEnchantment screen, int mouseX, int mouseY) {
         ContainerEnchantment container = (ContainerEnchantment) screen.inventorySlots;
         net.minecraft.entity.player.EntityPlayer player = Minecraft.getMinecraft().player;
@@ -256,6 +305,7 @@ public final class CursorShapes {
 
     // ---- sliders ----
 
+    /** The slider's dragging flag by class: vanilla's two, Forge's, Core's and most mods' ({@code dragging}). */
     private static final ClassValue<Field> DRAGGING = new ClassValue<Field>() {
         @Override
         protected Field computeValue(Class<?> type) {
@@ -276,6 +326,7 @@ public final class CursorShapes {
         }
     };
 
+    /** @return whether this slider is being dragged, or null when the button is not a slider */
     static Boolean sliderDragging(GuiButton b) {
         Field f = DRAGGING.get(b.getClass());
         if (f == null) {
@@ -288,6 +339,7 @@ public final class CursorShapes {
         }
     }
 
+    /** Which system cursors this game draws with: for the log and the self-test. */
     public static String backend() {
         return CursorBackend.describe();
     }

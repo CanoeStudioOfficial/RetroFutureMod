@@ -18,10 +18,36 @@ import java.lang.reflect.Method;
 import java.util.Map;
 import java.util.WeakHashMap;
 
+/**
+ * Keeps Village Names from giving this mod's villagers 1.12.2 jobs and trades.
+ *
+ * <h2>What it did</h2>
+ * Every time a villager joins the world (spawning, and every chunk load after), Village Names checks
+ * its trade list and, if the list is empty, runs vanilla's {@code populateBuyingList}. In 1.14 a villager
+ * without a job has no trades, so this mod keeps those lists empty on purpose. Vanilla's method then
+ * gave such a villager a random 1.12.2 career (when it had none) and that career's trades: a jobless
+ * villager selling arrows, or a nitwit selling beef, and one that could look employed to everything
+ * after it.
+ *
+ * <p>So for a villager this mod keeps out of work, its career, level and empty list are noted before any
+ * other mod sees it join, and put back after every other mod has. Villagers with jobs are left alone:
+ * their lists are not empty, so Village Names does not touch them, and their trades are this mod's.
+ * Only active when Village Names is installed.
+ *
+ * <h2>Its "Modern Villager Trades"</h2>
+ * Village Names also rewrites a vanilla villager's trade list into its own take on 1.14's, one career level at a
+ * time: on every villager update (and every right-click), when the level stored in its own
+ * {@code ModularSkin} capability is below the villager's career level, it raises that stored level by one and
+ * matches, inserts and erases entries by position. Run over this mod's 1.14 lists it duplicated trades or erased
+ * them all, and a villager with an empty list ignores a right-click: no trade window. This mod already gives
+ * villagers 1.14's trades, so before Village Names looks, its stored level is raised to the career level, which
+ * tells it the trades are already modern. Its names, skins and everything else keep working.
+ */
 public final class VillageNamesCompat {
 
     public static final String MOD_ID = "villagenames";
 
+    /** A jobless villager as it was before the other mods saw it join: career id and career level. */
     private final Map<EntityVillager, int[]> before = new WeakHashMap<EntityVillager, int[]>();
 
     public static void register() {
@@ -31,6 +57,10 @@ public final class VillageNamesCompat {
         }
     }
 
+    /**
+     * HIGH, not HIGHEST: this mod's own HIGHEST handlers run first, so a cured villager already has its
+     * old trades back (Zombification) and is not mistaken for a jobless one. Village Names acts at NORMAL.
+     */
     @SubscribeEvent(priority = EventPriority.HIGH)
     public void beforeOthers(EntityJoinWorldEvent event) {
         if (event.getWorld().isRemote || !(event.getEntity() instanceof EntityVillager)) {
@@ -65,6 +95,7 @@ public final class VillageNamesCompat {
         }
     }
 
+    /** Before Village Names' own villager update (NORMAL), which is where it reworks trade lists. */
     @SubscribeEvent(priority = EventPriority.HIGH)
     public void beforeUpdate(LivingEvent.LivingUpdateEvent event) {
         if (event.getEntityLiving() instanceof EntityVillager && !event.getEntityLiving().world.isRemote) {
@@ -72,6 +103,7 @@ public final class VillageNamesCompat {
         }
     }
 
+    /** Its right-click handler runs the same rework. */
     @SubscribeEvent(priority = EventPriority.HIGH)
     public void beforeInteract(PlayerInteractEvent.EntityInteract event) {
         if (event.getTarget() instanceof EntityVillager && !event.getWorld().isRemote) {
@@ -79,11 +111,13 @@ public final class VillageNamesCompat {
         }
     }
 
+    /** Village Names' ModularSkin capability and its level accessors; resolved on first use, null if not found. */
     private Capability<?> skin;
     private Method getLevel;
     private Method setLevel;
     private boolean resolved;
 
+    /** Raises Village Names' stored profession level to the villager's career level, so it leaves the trades alone. */
     private void markTradesModern(EntityVillager villager) {
         if (!this.resolved) {
             this.resolved = true;
@@ -115,6 +149,7 @@ public final class VillageNamesCompat {
         }
     }
 
+    /** @return true for a villager this mod keeps without trades: out of work, a nitwit, or a child */
     private static boolean jobless(EntityVillager villager) {
         return villager.isChild() || Employment.isUnemployed(villager) || Employment.isNitwit(villager)
                 || TradeTables.careerKey(villager) == null;

@@ -14,6 +14,7 @@ import net.minecraftforge.fml.client.registry.RenderingRegistry;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
+/** Renderers for frogs (1.19's model, animations and three textures, shadow 0.3) and tadpoles (shadow 0.14). */
 @SideOnly(Side.CLIENT)
 public final class FrogClient {
 
@@ -22,6 +23,7 @@ public final class FrogClient {
     private FrogClient() {
     }
 
+    /** From the client's pre-init. */
     public static void init() {
         if (!FrogContent.enabled()) {
             return;
@@ -37,6 +39,27 @@ public final class FrogClient {
 
         @Override
         protected ResourceLocation getEntityTexture(EntityFrog entity) {
+            String pack = entity.packVariant();
+            if (pack != null) {
+                // A data pack's new variant (Backport Core 1.9.0's frog_variant).
+                com.canoestudio.retrofuturecore.datapack.registry.MobVariants.Variant v =
+                        com.canoestudio.retrofuturecore.datapack.registry.MobVariants.get(
+                                com.canoestudio.retrofuturecore.datapack.registry.MobVariants.Kind.FROG, pack);
+                ResourceLocation t = v == null ? null : v.texture("adult");
+                if (t != null) {
+                    return t;
+                }
+            } else if (com.canoestudio.retrofuturecore.datapack.registry.MobVariants.packChanged(
+                    com.canoestudio.retrofuturecore.datapack.registry.MobVariants.Kind.FROG)) {
+                // One of the three, its texture changed by a pack (a minecraft: one is this mod's copy, kept).
+                com.canoestudio.retrofuturecore.datapack.registry.MobVariants.Variant v =
+                        com.canoestudio.retrofuturecore.datapack.registry.MobVariants.get(
+                                com.canoestudio.retrofuturecore.datapack.registry.MobVariants.Kind.FROG, entity.getVariant().id);
+                ResourceLocation t = v == null ? null : v.texture("adult");
+                if (t != null && !"minecraft".equals(t.getNamespace())) {
+                    return t;
+                }
+            }
             return entity.getVariant().texture;
         }
     }
@@ -52,6 +75,7 @@ public final class FrogClient {
         }
     }
 
+    /** 1.19's {@code TadpoleModel}: a 3 x 2 x 3 body and a flat tail that wags, faster out of water. */
     public static class ModelTadpole extends ModelBase {
         private final Part body;
         private final Part tail;

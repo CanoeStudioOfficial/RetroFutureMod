@@ -1,5 +1,6 @@
 package com.canoestudio.retrofuturelushcave.terrain.core;
 
+/** 1.18's BlendedNoise for the overworld (the "base 3D noise"): xz and y scale 1, factors 80 and 160, cells 4x8x4. */
 public final class BlendedNoise {
     private static final int CELL_WIDTH = 4;
     private static final int CELL_HEIGHT = 8;
@@ -35,6 +36,7 @@ public final class BlendedNoise {
     private FloatNoise maxFloats;
     private FloatNoise mainFloats;
 
+    /** Makes {@link #computeF} available. */
     void withFloats() {
         double smear = 684.412D * 0.125D * 8.0D;
         minFloats = FloatNoise.blended(minLimit, smear, (double) 0.99998474F);
@@ -42,6 +44,7 @@ public final class BlendedNoise {
         mainFloats = FloatNoise.blended(main, smear / 160.0D, 12.75D);
     }
 
+    /** 26.3's BlendedNoise(0.25, 0.125, 80, 160, 8) at a noise corner (x and z multiples of 4, y of 8). */
     float computeF(int x, int y, int z) {
         double xz = 684.412D * 0.25D;
         double ys = 684.412D * 0.125D;

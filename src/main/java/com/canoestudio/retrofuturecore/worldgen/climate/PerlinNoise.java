@@ -1,7 +1,9 @@
 package com.canoestudio.retrofuturecore.worldgen.climate;
 
+/** 1.18's PerlinNoise over a Xoroshiro source: a stack of octaves, each seeded by its name. */
 final class PerlinNoise {
     private static final double ROUND_OFF = 3.3554432E7D;
+    /** Below this, wrap() is the identity (the floor it takes is 0), with a wide safety margin. */
     private static final double NO_WRAP = 1.0E7D;
 
     private final double maxValue;
@@ -11,6 +13,7 @@ final class PerlinNoise {
     private final double[] usedInputFactor;
     private final double[] usedValueFactor;
 
+    /** PerlinNoise.create(random, firstOctave, amplitudes). */
     PerlinNoise(Xoroshiro random, int firstOctave, double[] amplitudes) {
         int count = amplitudes.length;
         ImprovedNoise[] levels = new ImprovedNoise[count];

@@ -7,6 +7,23 @@ import java.util.Set;
 
 import static com.canoestudio.retrofuturelushcave.terrain.core.BlockCodes.*;
 
+/**
+ * 1.18.2's decoration (ChunkGenerator.applyBiomeDecoration) for one chunk on its 3x3 Region, after every chunk of
+ * the region has been filled, surfaced and carved (and decorated already where its turn came first: features
+ * write into neighbors, so the order chunks are decorated in matters, in vanilla as here).
+ *
+ * <p>The loop is vanilla's: a WorldgenRandom over Xoroshiro (XoroRandom), setDecorationSeed(world seed, chunk
+ * min x, min z); per step, the union over every biome stored in the 3x3 chunks of that biome's features for the
+ * step, as indices into the step's global order (FeatureTables.STEPS, BiomeSource.featuresPerStep), sorted; each
+ * placed with setFeatureSeed(decoration seed, index, step) through its placement modifiers, in the order vanilla's
+ * lazy streams run them (each position goes all the way through the remaining modifiers and the feature before
+ * the next one is drawn). Structure pieces, which vanilla places first in each step, are not here yet.
+ *
+ * <p>Features not ported yet are skipped. A subset decorates exactly as vanilla does with the rest disabled (each
+ * feature's random is its own), which is how the checks test each stream; {@link #only} restricts to one.
+ *
+ * One instance per thread.
+ */
 public final class Decorator {
     private static final int MIN_Y = OverworldNoise.MIN_Y;
     private static final int HEIGHT = OverworldNoise.HEIGHT;
@@ -16,18 +33,23 @@ public final class Decorator {
     private final long zoomSeed;
     private final BiomeSource biomes;
     private final XoroRandom random = new XoroRandom(0L);
+    /** Per step, per index: the ported feature, or null. */
     private final Placed[][] features = new Placed[STEPS][];
+    /** Per biome, per step: the indices of its features. */
     private final int[][][] biomeSteps;
+    /** Per biome: every feature it has, any step (BiomeGenerationSettings.hasFeature), by Placed.id. */
     private final boolean[][] biomeHas;
     private Set<String> only;
     private final PaleGarden pale;
     private TreeGate treeGate;
+    /** While a TREES or CACTUS feature runs under a gate: its kind, asked per column ({@link TreeGate#allowsAt}). */
     private int positionKind;
     private final int[] gateAnswers = new int[TreeGate.KINDS];
     private final byte[] stored = new byte[1536];
     private final boolean[] present = new boolean[256];
     private final boolean[] chosen = new boolean[512];
 
+    /** Every placed feature the overworld's biomes list (ported or not) with these editions, by name, any step. */
     public static java.util.Set<String> placedFeatureNames(int editions) {
         java.util.Set<String> names = new java.util.HashSet<>();
         for (String[] step : steps(editions)) {
@@ -36,6 +58,10 @@ public final class Decorator {
         return names;
     }
 
+    /**
+     * 26.3's dappled forest's features per step, less its vegetal step. Not reached: the biome exists only with
+     * Editions.GAME_DROPS, whose worlds take every biome's list from FeatureTables263 (the vegetal step included).
+     */
     private static final String[][] DAPPLED_FOREST = {
         {},
         {"lake_lava_underground", "lake_lava_surface"},
@@ -49,6 +75,10 @@ public final class Decorator {
         {"glow_lichen"},
         {"freeze_top_layer"}};
 
+    /**
+     * 26.2's sulfur caves' features per step (Editions.GAME_DROPS). Its springs, pools and spikes are Game Drops'
+     * own, placed at population; here they are names no step order holds, so they are left out.
+     */
     private static final String[][] SULFUR_CAVES = {
         {},
         {"lake_lava_underground", "lake_lava_surface", "rooted_sulfur_spring", "sulfur_pool"},
@@ -62,6 +92,11 @@ public final class Decorator {
         {"glow_lichen", "patch_tall_grass_2"},
         {"freeze_top_layer"}};
 
+    /**
+     * 26.4's ice caves' features per step (Editions.DEEP_FREEZE). Its large icicles, ice_cave_ore_* ores, snow layers,
+     * crystals, icicle clusters and crevasses are Game Drops' own, placed at population; here they are names no step
+     * order holds, so they are left out.
+     */
     private static final String[][] ICE_CAVES = {
         {},
         {"lake_lava_underground", "lake_lava_surface"},
@@ -75,10 +110,14 @@ public final class Decorator {
         {},
         {"freeze_top_layer"}};
 
+    /**
+     * The bit of a biome in a chunk's biome mask: 64 on the void's, 65 to 67 on three nether biomes' (never stored).
+     */
     private static int bit(int biome) {
         return biome < 64 ? biome : biome == 64 ? 0 : Biomes.NETHER_WASTES + biome - 65;
     }
 
+    /** FeatureSorter's per-step order for the editions' biomes. */
     static String[][] steps(int editions) {
         if ((editions & Editions.GAME_DROPS) != 0) {
             // 26.3's order (its sulfur caves' and dappled forest's features hold their indexes, placed or not).
@@ -117,6 +156,10 @@ public final class Decorator {
         }
     }
 
+    /**
+     * A biome's placed features per step (the deep dark's are 1.19.2's or, with the cherry grove, 1.20.1's; with the
+     * pale garden every biome's are 1.21.4's).
+     */
     static String[][] biomeFeatures(int biome, int editions) {
         if ((editions & Editions.GAME_DROPS) != 0 && biome != Biomes.ICE_CAVES) {
             // 26.3's lists for every biome.
@@ -251,6 +294,7 @@ public final class Decorator {
         }
     }
 
+    /** The ported placed features' names, in step and index order (for the oracle's -Dfeatures). */
     public java.util.List<String> ported() {
         java.util.List<String> names = new java.util.ArrayList<>();
         for (Placed[] step : features) {
@@ -263,16 +307,31 @@ public final class Decorator {
         return names;
     }
 
+    /** Runs only the named placed features (null: every ported one), as VanillaFeatureDump's -Dfeatures does. */
     public void only(Set<String> names) {
         only = names;
     }
 
     private int rules = Rules.V118;
 
+    /**
+     * The newest installed version whose changes to 1.18.2's own features apply ({@link Rules}): with Wild Update
+     * Backport 1.19.2's, Trails &amp; Tales 1.20.1's, Tricky Trials 1.21.11's. 1.18.2's by default.
+     */
     public void rules(int version) {
         rules = version;
     }
 
+    /**
+     * Asked at most once per decorated chunk and kind, when the chunk has a feature of that kind to place: false
+     * leaves out that chunk's features of the kind ({@link #TREES}: every surface tree feature, huge mushrooms
+     * included, not the azalea tree; {@link #CACTUS}: the cactus patches). Every feature keeps its own seed, so the
+     * rest of the chunk is exactly as without a gate. The game answers it for a mod that grows its own trees
+     * instead (Dynamic Trees), or its own granite, diorite and andesite ({@link #GRANITE}, {@link #DIORITE},
+     * {@link #ANDESITE}: the two ore features of each, for Quark's stone revamp), or where another mod's biome decorates
+     * the chunk ({@link #PLANTS}: the surface plants, flowers, grass, berries, bamboo, vines, lily pads, mossy
+     * boulders; not the sea's). Null: everything, as vanilla.
+     */
     public interface TreeGate {
         int TREES = 1;
         int CACTUS = 2;
@@ -284,19 +343,43 @@ public final class Decorator {
 
         boolean allows(int cx, int cz, int kind);
 
+        /**
+         * Asked for each {@link #TREES}, {@link #CACTUS} or {@link #PLANTS} feature where it is placed, once {@link #allows} let the
+         * chunk have them, with the 1.18 biome its biome filter read there: false leaves that one out (Dynamic Trees,
+         * by that biome, as its own trees pick theirs). The feature's later draws in the chunk are then not the same
+         * as without it.
+         */
         default boolean allowsAt(int x, int z, int biome, int kind) {
             return true;
         }
 
+        /**
+         * Asked by a tree that a mod grows its own version of ({@link Trees.Handed}: the cherry, mangrove and pale oak,
+         * Dynamic Trees - Backport's species) where it would be placed: true takes it over (the mod grows its own
+         * there later), and the 1.18 tree is not placed. Called from the pipeline's threads.
+         *
+         * @param species the mod's species ({@code dtbackport:cherry})
+         */
         default boolean hand(String species, int x, int y, int z) {
             return false;
         }
 
+        /**
+         * As {@link #hand}, for the azalea tree of a root system ({@link Trees.RootSystem}): true takes over the tree
+         * and its roots. The mod grows its tree later and, only where it grew, lays the rooted dirt from {@code rootY}
+         * up to the tree and the hanging roots under {@code rootY}; where it refuses, nothing is placed.
+         *
+         * @param rootY the root system's origin, the air under the lush cave's ceiling
+         */
         default boolean handRooted(String species, int x, int y, int z, int rootY) {
             return false;
         }
     }
 
+    /**
+     * Places the structures of a decoration step, before the step's features (ChunkGenerator.applyBiomeDecoration).
+     * Called for every step of every chunk decorated whole, on the thread that decorates it.
+     */
     public interface StructureStep {
         void step(Region region, int cx, int cz, int step, long decorationSeed);
     }
@@ -307,6 +390,7 @@ public final class Decorator {
         this.structures = structures;
     }
 
+    /** The decorator running on this thread, for the trees that ask its gate ({@link Trees.Handed}). */
     static final ThreadLocal<Decorator> CURRENT = new ThreadLocal<Decorator>();
 
     TreeGate gate() {
@@ -317,12 +401,18 @@ public final class Decorator {
         treeGate = gate;
     }
 
+    /**
+     * A newer version's tree selector for one of 1.18.2's tree features, as another backport gives it (1.21.5's
+     * fallen trees and leaf litter, from Tricky Trials): its entries in order, each a chance and either one of
+     * 1.18.2's entries ({@link #TERRAIN}: in their order, with their chances) or a fallen tree (its index, 0 to 7).
+     */
     public static final class ModernTrees {
         public static final int TERRAIN = -1;
         final float[] chances;
         final int[] fallen;
         final boolean litter;
 
+        /** @param litter the selector's trees (not its fallen trees or huge mushrooms) drop leaf litter */
         public ModernTrees(float[] chances, int[] fallen, boolean litter) {
             this.chances = chances.clone();
             this.fallen = fallen.clone();
@@ -330,6 +420,14 @@ public final class Decorator {
         }
     }
 
+    /**
+     * Gives 1.18.2's tree features a newer version's selectors (keyed by the 1.18.2 placed feature's name): a fallen
+     * tree picked leaves a {@link Marks#FALLEN} request at its position, a tree that drops leaf litter a
+     * {@link Marks#LITTER} request at its foot once it stands. The placements (count, square, filters) stay 1.18.2's.
+     * Never called for a world without that backport, so its decoration stays exactly 1.18.2's.
+     *
+     * @return the names that did not match 1.18.2's entries (left as they were)
+     */
     public java.util.List<String> modernTrees(Map<String, ModernTrees> selectors) {
         java.util.List<String> skipped = new java.util.ArrayList<>();
         for (Map.Entry<String, ModernTrees> e : selectors.entrySet()) {
@@ -363,6 +461,7 @@ public final class Decorator {
 
     private Region region;
 
+    /** Decorates the region's center chunk. */
     public void decorate(Region region) {
         CURRENT.set(this);
         try {
@@ -468,21 +567,27 @@ public final class Decorator {
     static final int HEIGHTMAP_OCEAN_FLOOR = 7;
     static final int SURFACE_THRESHOLD_OCEAN_FLOOR = 8;
     static final int HEIGHT_VERY_BIASED = 9;
+    /** HeightmapPlacement, argument: Region's heightmap type, or WG_OCEAN_FLOOR / WG_WORLD_SURFACE. */
     static final int HEIGHTMAP = 10;
+    /** A Modifier from Placed.mods, argument: its index. */
     static final int CUSTOM = 11;
 
+    /** CountPlacement over PlacementUtils.countExtra: arguments base, total weight (1 / chance), extra. */
     static final int COUNT_EXTRA = 12;
+    /** SurfaceWaterDepthFilter, argument: max depth (live WORLD_SURFACE - OCEAN_FLOOR). */
     static final int WATER_DEPTH = 13;
 
     static final int WG_OCEAN_FLOOR = 4;
     static final int WG_WORLD_SURFACE = 5;
 
+    /** A placed feature: its placement modifiers as ops (opcode, then its arguments) and its feature. */
     static final class Placed {
         final String name;
         final int[] ops;
         final Feature feature;
         Modifier[] mods = new Modifier[0];
         int id;
+        /** 0, or the {@link TreeGate} kind that may leave this feature out. */
         int kind;
 
         Placed(String name, Feature feature, int... ops) {
@@ -491,16 +596,19 @@ public final class Decorator {
             this.ops = ops;
         }
 
+        /** The modifiers CUSTOM ops refer to, by index. */
         Placed mods(Modifier... mods) {
             this.mods = mods;
             return this;
         }
     }
 
+    /** A placement modifier that is not an op: it calls next.at(x, y, z) for each position it gives. */
     interface Modifier {
         void apply(Region region, XoroRandom random, Next next, int x, int y, int z);
     }
 
+    /** The rest of a placed feature's modifiers after a Modifier. */
     static final class Next {
         Decorator decorator;
         Placed placed;
@@ -512,10 +620,12 @@ public final class Decorator {
     }
 
     interface Feature {
+        /** ConfiguredFeature.place at x, y, z (Feature.place's ensureCanWrite of the origin included). */
         boolean place(Region region, XoroRandom random, int x, int y, int z);
     }
 
 
+    /** PlacedFeature.placeWithContext: each modifier's positions flow lazily through the rest, depth first. */
     private void run(Placed p, int at, int x, int y, int z) {
         int[] ops = p.ops;
         if (at == ops.length) {
@@ -617,10 +727,12 @@ public final class Decorator {
         }
     }
 
+    /** UniformHeight.sample (anchors already resolved). */
     private int uniformHeight(int i, int j) {
         return i > j ? i : random.between(i, j);
     }
 
+    /** VeryBiasedToBottomHeight.sample (Mth.nextInt: min when min >= max). */
     private int veryBiasedHeight(int i, int j, int inner) {
         if (j - i - inner + 1 <= 0) {
             return i;
@@ -634,6 +746,7 @@ public final class Decorator {
         return min >= max ? min : random.nextInt(max - min + 1) + min;
     }
 
+    /** TrapezoidHeight.sample. */
     private int trapezoidHeight(int i, int j, int plateau) {
         if (i > j) {
             return i;
@@ -649,6 +762,7 @@ public final class Decorator {
 
     // ---- biomes ----
 
+    /** BiomeManager.getBiome over the region's stored biomes (quart y clamped to the world). */
     int zoomedBiome(int x, int y, int z) {
         int i = x - 2;
         int j = y - 2;
@@ -689,6 +803,10 @@ public final class Decorator {
     static final int RULE_STONE_ORE_REPLACEABLES = 1;
     static final int RULE_DEEPSLATE_ORE_REPLACEABLES = 2;
 
+    /**
+     * TagMatchTest on base_stone_overworld, stone_ore_replaceables, deepslate_ore_replaceables (the jar's block tags);
+     * tuff in both, sorted by height in {@link Ore#canPlace}.
+     */
     static boolean matches(int rule, int code) {
         switch (rule) {
             case RULE_NATURAL_STONE:
@@ -700,6 +818,7 @@ public final class Decorator {
         }
     }
 
+    /** Feature.ORE with an OreConfiguration: targets (rule, code pairs), size, discard chance on air exposure. */
     static final class Ore implements Feature {
         final int[] targets;
         final int size;
@@ -820,6 +939,7 @@ public final class Decorator {
             return placed > 0;
         }
 
+        /** OreFeature.canPlaceOre. */
         private boolean canPlace(Region level, XoroRandom random, int state, int rule, int x, int y, int z) {
             if (!matches(rule, state)) {
                 return false;
@@ -839,6 +959,7 @@ public final class Decorator {
         }
     }
 
+    /** Feature.isAdjacentToAir. */
     static boolean adjacentToAir(Region level, int x, int y, int z) {
         return isAir(level.get(x, y - 1, z)) || isAir(level.get(x, y + 1, z)) || isAir(level.get(x, y, z - 1))
             || isAir(level.get(x, y, z + 1)) || isAir(level.get(x - 1, y, z)) || isAir(level.get(x + 1, y, z));

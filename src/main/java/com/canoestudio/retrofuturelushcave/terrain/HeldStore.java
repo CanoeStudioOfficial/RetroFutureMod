@@ -26,6 +26,24 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
 
+/**
+ * The pipeline's {@link Pipeline.Store} for a world: the chunks held ahead of the explored area that decoration has
+ * written into, in region files of their own ({@code <world>/retrofuturelushcave_terrain/r.x.z.mca}, deflated as
+ * 1.12's are), plus the one piece of decoration state that is not a chunk's ({@code state.dat}: glow lichen's
+ * direction order). With them a world stopped and started again decorates the chunks beyond its explored area as one
+ * that never stopped.
+ *
+ * <p>Writes go to one writer thread (deflating 230 KB takes a few milliseconds); a load of a chunk still waiting to
+ * be written gets the waiting bytes. A chunk that settles (nothing reads it again) gets a one-byte entry in place of
+ * its data, so the sectors are used again and the files stay about the size of the area held at once.
+ *
+ * <p>Crashes: the pipeline's decoration journal ({@link Journal}, in {@code journal/}) is written ahead of everything
+ * that depends on it: an entry waits for the record its chunk carries, and the game's save of a chunk waits for the
+ * journal ({@link #beforeChunkSave}). A world save closes a journal segment ({@link #checkpoint}); a segment is
+ * deleted once the entries of that save are written and every chunk that settled during it is in the game's region
+ * files (until then only the records give such a chunk back). After a crash {@link #recover} replays what is left.
+ * A settled chunk's entry is forgotten only once the game has the chunk.
+ */
 final class HeldStore implements Pipeline.Store {
 
     private static final byte[] FORGOTTEN = {0};
@@ -33,8 +51,14 @@ final class HeldStore implements Pipeline.Store {
     private final WorldServer world;
     private final File dir;
     private final Map<Long, RegionFile> regions = new HashMap<>();
+    /** Regions found without a file: only {@link #region} creates one, so none is looked for on disk again. */
     private final java.util.Set<Long> noFile = new java.util.HashSet<>();
+    /**
+     * Set by {@link #close}: no region file is opened or kept after it. The world still saves and reads a few chunks
+     * after its Unload event; a file reopened then was never closed, and Windows would not let the world be deleted.
+     */
     private volatile boolean closed;
+    /** Bytes handed to the writer and not yet written, by chunk. */
     private final Map<Long, byte[]> pending = new HashMap<>();
     private final ExecutorService writer = Executors.newSingleThreadExecutor(r -> {
         Thread t = new Thread(r, "Caves & Cliffs held chunks");
@@ -43,13 +67,25 @@ final class HeldStore implements Pipeline.Store {
     });
     private boolean failed;
 
+    /** The decoration journal. */
     final Journal journal;
-    private List<byte[]> pendingRecords;
+    /** Records found on disk when the world loaded, replayed by {@link #recover} (then null). */
+    /** Records on disk to replay ({@link #recover}), counted when opened; 0 when there are none. */
+    private int pendingRecords;
+    /** The game's region files of this world's chunks. */
     private final File chunkRegions;
+    /**
+     * Per journal segment, the chunks that settled while it was written and that it (or this store's entry) must
+     * give back until the game has them on disk: the key, and 1 if this store holds an entry to forget then.
+     */
     private final TreeMap<Integer, List<long[]>> released = new TreeMap<>();
+    /** The oldest segment still on disk. */
     private int oldest;
+    /** The last segment whose world save's entries are all written (set by the writer thread). */
     private volatile int checkpointWritten = -1;
+    /** The number of the last journal record when the world was last saved (state.dat). */
     private long savedLsn;
+    /** Region headers read while pruning, by region key (1024 offsets each, null for no file). */
     private final Map<Long, int[]> headers = new HashMap<>();
 
     HeldStore(WorldServer world, File worldDir) {
@@ -62,30 +98,43 @@ final class HeldStore implements Pipeline.Store {
         this.chunkRegions = new File(folder == null ? worldDir : new File(worldDir, folder), "region");
     }
 
+    /**
+     * Reads the journal left on disk and has the pipeline journal its finishes, numbered after every record and
+     * entry there may be. Once, after {@link #loadState} and before the first chunk is finished.
+     */
     void open(Pipeline pipeline) {
+        // Counted and numbered here, read again one at a time by recover(): a long session can leave 100 MB of them.
+        long[] seen = {0, 0};
         try {
-            pendingRecords = journal.read();
+            journal.read(r -> {
+                seen[0]++;
+                seen[1] = Math.max(seen[1], Journal.last(java.util.Collections.singletonList(r)));
+            });
         } catch (IOException e) {
             RetroFutureLushCave.LOGGER.error("Could not read the terrain journal in {}.", dir, e);
-            pendingRecords = new ArrayList<>();
         }
+        pendingRecords = (int) seen[0];
         // Every segment on disk is replayed, then deleted, by recover().
         oldest = journal.segment();
-        pipeline.setLog(journal, Math.max(savedLsn, Journal.last(pendingRecords)));
-        if (pendingRecords.isEmpty()) {
-            pendingRecords = null;
+        pipeline.setLog(journal, Math.max(savedLsn, seen[1]));
+        if (pendingRecords == 0) {
             journal.deleteBelow(oldest);
         }
     }
 
+    /**
+     * After a crash (records on disk): puts the held chunks back as the last record left them, writes them, and
+     * deletes the old segments. Once, before the first chunk is finished or the world saved; nothing without records.
+     */
     void recover(Pipeline pipeline) {
-        List<byte[]> records = pendingRecords;
-        if (records == null) {
+        int records = pendingRecords;
+        if (records == 0) {
             return;
         }
-        pendingRecords = null;
+        pendingRecords = 0;
         long t = System.nanoTime();
-        int applied = pipeline.replay(records);
+        int below = oldest;
+        int applied = pipeline.replay(each -> journal.read(each, below));
         headers.clear();
         int dropped = pipeline.dropSettled(this::durable);
         int saved = pipeline.saveHeld();
@@ -94,14 +143,19 @@ final class HeldStore implements Pipeline.Store {
         journal.deleteBelow(oldest);
         RetroFutureLushCave.LOGGER.info("1.18 terrain of {}: the last session did not stop cleanly; {} of {} "
                 + "decoration journal records replayed onto the chunks held ahead of the explored area ({} written, {} "
-                + "settled) in {} ms.", world.getWorldInfo().getWorldName(), applied, records.size(), saved, dropped,
+                + "settled) in {} ms.", world.getWorldInfo().getWorldName(), applied, records, saved, dropped,
                 (System.nanoTime() - t) / 1000000L);
     }
 
+    /** The game is about to write a chunk: every journal record handed over so far goes first. */
     void beforeChunkSave() {
         journal.await(journal.submitted());
     }
 
+    /**
+     * The world saved (the held chunks were just handed over): closes the journal segment, and deletes the
+     * segments nothing needs any more.
+     */
     void checkpoint() {
         final int closed = journal.rotate();
         writer.execute(() -> checkpointWritten = closed);
@@ -140,6 +194,7 @@ final class HeldStore implements Pipeline.Store {
         }
     }
 
+    /** Whether the game has written chunk cx, cz to its region file (pending writes do not count). */
     boolean durable(int cx, int cz) {
         long k = key(cx >> 5, cz >> 5);
         int[] offsets = headers.get(k);
@@ -170,6 +225,7 @@ final class HeldStore implements Pipeline.Store {
         return (long) cx << 32 | (cz & 0xFFFFFFFFL);
     }
 
+    /** The region file holding chunk cx, cz, or null if it does not exist and create is false. */
     private RegionFile region(int cx, int cz, boolean create) {
         long k = key(cx >> 5, cz >> 5);
         synchronized (regions) {
@@ -294,6 +350,7 @@ final class HeldStore implements Pipeline.Store {
         });
     }
 
+    /** An upgraded world's old chunks still to get their part below y 0 (they go through the pipeline), or null. */
     java.util.function.BiPredicate<Integer, Integer> upgrading;
 
     @Override
@@ -301,6 +358,7 @@ final class HeldStore implements Pipeline.Store {
         return world.getChunkProvider().isChunkGeneratedAt(cx, cz) && (upgrading == null || !upgrading.test(cx, cz));
     }
 
+    /** Waits until every write handed over so far is done. */
     void flush() {
         try {
             Future<?> f = writer.submit(() -> { });
@@ -310,6 +368,7 @@ final class HeldStore implements Pipeline.Store {
         }
     }
 
+    /** Writes what is waiting, then closes the files (after the world's last save: its chunks are on disk). */
     void close() {
         flush();
         // Forge posts WorldEvent.Unload before the world flushes its chunk writes: wait for them here, so the chunks
@@ -340,6 +399,7 @@ final class HeldStore implements Pipeline.Store {
         }
     }
 
+    /** A held chunk read after {@link #close}: its region file is opened for the read and closed again. */
     private byte[] readClosed(int cx, int cz) {
         File f = new File(dir, "r." + (cx >> 5) + "." + (cz >> 5) + ".mca");
         if (!f.isFile()) {

@@ -22,6 +22,11 @@ import net.minecraft.world.World;
 
 import java.util.Random;
 
+/**
+ * A wool or concrete slab. A half slab holds 8 colors (metadata: color index, 8 = top); the double slab holds all 16
+ * (metadata = dye color) and drops two halves of its color. 1.12.2 has no {@code type=double}, so the double is its
+ * own block, as the family's other slabs. Half slabs are waterloggable, as 26.x's; the double is not.
+ */
 public abstract class BlockSoftSlab extends BlockSlab implements Waterloggable {
 
     private static EnumDyeColor[] pending;
@@ -123,6 +128,7 @@ public abstract class BlockSoftSlab extends BlockSlab implements Waterloggable {
                 | (state.getValue(HALF) == EnumBlockHalf.TOP ? 8 : 0);
     }
 
+    /** The item's metadata is the dye's; vanilla's placement then picks the half. */
     @Override
     @SuppressWarnings("deprecation")
     public IBlockState getStateForPlacement(World world, BlockPos pos, net.minecraft.util.EnumFacing facing, float hitX,
@@ -148,6 +154,7 @@ public abstract class BlockSoftSlab extends BlockSlab implements Waterloggable {
         return this.base.getMapColor(this.base.getStateFromMeta(state.getValue(this.color).getMetadata()), world, pos);
     }
 
+    /** The half slab of the same material and color, as an item. */
     abstract Half halfFor(EnumDyeColor c);
 
     @Override
@@ -165,6 +172,7 @@ public abstract class BlockSoftSlab extends BlockSlab implements Waterloggable {
         return new ItemStack(halfFor(state.getValue(this.color)), 1, damageDropped(state));
     }
 
+    /** A half slab. */
     public static final class Half extends BlockSoftSlab {
         Double full;
 
@@ -189,11 +197,13 @@ public abstract class BlockSoftSlab extends BlockSlab implements Waterloggable {
             }
         }
 
+        /** @return whether this half slab has this color */
         boolean has(EnumDyeColor c) {
             return SoftColors.indexOf(this.colors, c) >= 0;
         }
     }
 
+    /** Two halves of one color in one space. */
     public static final class Double extends BlockSoftSlab {
         final Half[] halves;
 

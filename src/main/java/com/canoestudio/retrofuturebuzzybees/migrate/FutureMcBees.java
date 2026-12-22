@@ -27,6 +27,15 @@ import java.util.List;
 import java.util.Map;
 import java.util.WeakHashMap;
 
+/**
+ * Carries bees and honey across when a world the other bee mod was removed from loads.
+ *
+ * <p>Backport Core turns that mod's nests and hives into ours and gives them fresh tile entities, but it
+ * only moves items. Its hives save bees almost as ours do ({@code Bees} with {@code EntityData},
+ * {@code TicksInHive}, {@code MinOccupationTicks}; {@code HoneyLevel}; {@code FlowerPos}), so after Core's
+ * pass this copies them into our tile entity, the bees renamed to ours. Free-flying bees of that mod, which
+ * vanilla drops on loading because nothing can read them, are respawned as ours at the end of the tick.
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureBuzzyBees.MOD_ID)
 public final class FutureMcBees {
 
@@ -40,6 +49,7 @@ public final class FutureMcBees {
         return ModConfig.compat.convertRemoved && !Loader.isModLoaded(FutureMcTable.FUTURE_MC);
     }
 
+    /** After Backport Core's conversion of the same chunk (it runs at normal priority). */
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void loaded(ChunkDataEvent.Load event) {
         if (!active() || event.getWorld() == null || event.getWorld().isRemote) {
@@ -79,6 +89,7 @@ public final class FutureMcBees {
         }
     }
 
+    /** Copies their hive's bees, honey and flower into ours. */
     public static void fillHive(TileEntityBeehive ours, NBTTagCompound theirs) {
         NBTTagCompound tag = ours.writeToNBT(new NBTTagCompound());
         NBTTagList bees = new NBTTagList();
@@ -96,6 +107,7 @@ public final class FutureMcBees {
         ours.readFromNBT(tag);
     }
 
+    /** Their bee's saved data as ours: the same vanilla fields and 1.15's own names for the rest. */
     static NBTTagCompound asOurBee(NBTTagCompound theirs) {
         NBTTagCompound bee = theirs.copy();
         bee.setString("id", Content.id("bee").toString());

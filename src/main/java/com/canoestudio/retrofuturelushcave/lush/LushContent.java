@@ -36,6 +36,11 @@ import java.util.Random;
 import java.util.function.Function;
 import java.util.function.Predicate;
 
+/**
+ * Stream L: moss and moss carpet, azaleas, their leaves and tree, potted azaleas, rooted dirt, hanging roots,
+ * the spore blossom, cave vines and glow berries, big and small dripleaf and glow lichen. The caves themselves
+ * are {@link LushCaveGenerator} over {@link LushRegions}; hoes, flower pots and fuel are {@link LushEvents}.
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureLushCave.MOD_ID)
 public final class LushContent {
 
@@ -52,13 +57,16 @@ public final class LushContent {
     public static BlockBigDripleaf bigDripleaf;
     public static BlockBigDripleaf.Stem bigDripleafStem;
     public static BlockSmallDripleaf smallDripleaf;
+    /** The four glow lichen blocks, in {@link BlockGlowLichen#NAMES} order; the first carries the item. */
     public static BlockGlowLichen[] glowLichen;
     public static Item glowBerries;
     public static SoundEvent pickBerries, tiltDown, tiltUp, crop;
 
     private static final List<Block> ALL = new ArrayList<Block>();
+    /** The blocks that have an item of their own, in creative order. */
     private static final List<Block> WITH_ITEM = new ArrayList<Block>();
 
+    /** Every block name this stream registers, for Core's ownership table. */
     public static final String[] BLOCK_NAMES = {"moss_block", "moss_carpet", "azalea", "flowering_azalea", "azalea_leaves",
             "flowering_azalea_leaves", "potted_azalea_bush", "potted_flowering_azalea_bush", "rooted_dirt", "hanging_roots",
             "spore_blossom", "cave_vines", "cave_vines_plant", "big_dripleaf", "big_dripleaf_stem", "small_dripleaf",
@@ -75,6 +83,7 @@ public final class LushContent {
         return Collections.unmodifiableList(ALL);
     }
 
+    /** From the mod's pre-init: tells Core which blocks are ours (or, switched off, that nobody provides them). */
     public static void preInit() {
         Owners.declare(enabled(), BLOCK_NAMES);
     }
@@ -179,6 +188,7 @@ public final class LushContent {
         r.register(sr);
     }
 
+    /** From the mod's init: events, what burns, and the caves. */
     public static void init() {
         if (!enabled()) {
             return;
@@ -207,6 +217,7 @@ public final class LushContent {
         net.minecraft.entity.monster.EntityEnderman.setCarriable(moss, true);
     }
 
+    /** 1.18.2's wandering trader: small dripleaf, rooted dirt and moss blocks, two for an emerald, five times each. */
     static void traderTrades() {
         for (final Block b : Arrays.asList(smallDripleaf, rootedDirt, moss)) {
             TradeRegistry.addTraderTrade(TradeRegistry.TraderPool.ORDINARY, new TradeRegistry.TraderTrade() {
@@ -218,6 +229,11 @@ public final class LushContent {
         }
     }
 
+    /**
+     * Buzzy Bees Backport's bees (its {@code api.BeeFlowers}, by reflection): flowering azaleas and their leaves are
+     * flowers (1.17's {@code flowers} tag), and a pollinating bee gives cave vines berries (1.17's
+     * {@code bee_growables}; 1.18.2's bee bone-meals them).
+     */
     static void bees() {
         if (!net.minecraftforge.fml.common.Loader.isModLoaded("retrofuturebuzzybees")) {
             return;

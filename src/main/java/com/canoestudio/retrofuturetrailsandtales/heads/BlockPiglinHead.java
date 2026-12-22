@@ -18,6 +18,14 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.IBlockAccess;
 import net.minecraft.world.World;
 
+/**
+ * The piglin head, standing and on a wall, as one block the way 1.12.2's skull is one block: {@link #FACING}
+ * is {@code up} for a standing head (its 16-step rotation is in {@link TilePiglinHead}) or the direction a
+ * wall head looks.
+ *
+ * <p>1.20's {@code SkullBlock}/{@code PiglinWallSkullBlock}: strength 1, stone sounds, destroyed by pistons,
+ * the piglin's wider shape (10 x 8 x 10 standing, 10 x 8 x 8 on a wall), no occlusion.
+ */
 public class BlockPiglinHead extends BlockContainer {
 
     public static final PropertyDirection FACING = PropertyDirection.create("facing", f -> f != EnumFacing.DOWN);

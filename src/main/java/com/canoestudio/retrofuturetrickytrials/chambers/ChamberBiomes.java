@@ -11,11 +11,28 @@ import javax.annotation.Nullable;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 
+/**
+ * 1.21's {@code Structure.isValidBiome} for trial chambers: the noise biome of the stub's quart must be in
+ * {@code #has_structure/trial_chambers} (every overworld biome but the deep dark).
+ *
+ * <ul>
+ *   <li>Caves &amp; Cliffs' 1.18 terrain has three-dimensional noise biomes. Its generator keeps its terrain core's
+ *       {@code BiomeSource} behind {@code biomes3d}, reached by reflection as Wild Update's ancient cities reach it
+ *       (Backport Core has no public way yet); the quart's biome name is checked against the tag.</li>
+ *   <li>1.12.2's terrain has one biome per column, all of them in the tag (oceans, rivers, beaches and mushroom
+ *       fields included), so any overworld biome passes, except where Wild Update's deep dark is at the stub (its
+ *       {@code DeepDark.at}, found by name when it is installed).</li>
+ * </ul>
+ */
 final class ChamberBiomes {
 
     private ChamberBiomes() {
     }
 
+    /**
+     * @param world the world
+     * @param pos the stub at this world's heights (1.21's own in a world that goes down to y -64)
+     */
     static boolean valid(World world, BlockPos pos) {
         String noise = noiseBiome(world, pos.getX() >> 2, pos.getY() >> 2, pos.getZ() >> 2);
         if (noise != null) {
@@ -33,6 +50,7 @@ final class ChamberBiomes {
     @Nullable
     private static Method deepDarkAt;
 
+    /** Wild Update's {@code DeepDark.at(World, BlockPos)}, where installed. */
     static boolean deepDark(World world, BlockPos pos) {
         synchronized (ChamberBiomes.class) {
             if (!deepDarkLooked) {
@@ -59,6 +77,7 @@ final class ChamberBiomes {
     private static Field biomes3d, source;
     private static Method sourceBiome, biomeName;
 
+    /** @return the 1.18 terrain's noise biome at a quart ("minecraft:..."), or null in a world without it */
     @Nullable
     static String noiseBiome(World world, int qx, int qy, int qz) {
         if (!(world instanceof WorldServer)) {

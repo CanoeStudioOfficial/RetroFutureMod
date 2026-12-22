@@ -24,9 +24,27 @@ import java.util.List;
 import java.util.Map;
 import java.util.WeakHashMap;
 
+/**
+ * 1.18's local mob cap, {@code LocalMobCapCalculator} of 1.18.2: besides the world's cap, every player has a cap of
+ * their own for each mob category, the category's number (70 monsters, 10 animals, 15 ambient, 5 water creatures).
+ * A mob counts toward the cap of each player within 128 blocks (horizontally) of its chunk's center, and a chunk is
+ * spawned in only while one of the players within 128 blocks of its center has room in that category. A chunk with
+ * no player that close is not spawned in at all. Spectators neither count nor are counted for.
+ *
+ * <p>As in 1.18.2's {@code NaturalSpawner}, the counts are taken when a tick's spawning starts (here: the first spawn
+ * list the tick asks for), from the loaded mobs that the world's own cap counts (1.12.2's {@code countEntities(type,
+ * true)}: not persistent), and every mob that joins the world in that tick is added. Each chunk is decided once per
+ * category and tick, before its groups are spawned, so a group already started finishes, as in 1.18.2.
+ *
+ * <p>1.12.2's {@code WorldEntitySpawner} asks {@code WorldServer.getSpawnListEntryForTypeAt} and {@code
+ * canCreatureTypeSpawnHere} for what may spawn at a place, and both fire Forge's {@code PotentialSpawns}; a chunk
+ * whose players are all full gets an empty list, so nothing spawns there. The world's own cap, the spawn heights
+ * (the extended-height patch of {@code WorldEntitySpawner}) and everything else of the spawner stay as they are.
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureLushCave.MOD_ID)
 public final class LocalMobCap {
 
+    /** 1.18.2's {@code ChunkMap.playerIsCloseEnoughForSpawning}: within 128 blocks of the chunk's center. */
     public static final double RANGE_SQ = 16384.0D;
 
     private static final Map<World, State> STATES = new WeakHashMap<World, State>();
@@ -34,6 +52,7 @@ public final class LocalMobCap {
     private LocalMobCap() {
     }
 
+    /** One tick's counts in one world. */
     private static final class State {
         final long tick;
         final EnumCreatureType[] types = EnumCreatureType.values();
@@ -59,6 +78,7 @@ public final class LocalMobCap {
             }
         }
 
+        /** 1.18.2's {@code addMob}: the mob counts for every player near its chunk. */
         void add(Entity e) {
             if (!(e instanceof EntityLiving) || e.isDead || this.players.isEmpty()) {
                 return;
@@ -82,6 +102,7 @@ public final class LocalMobCap {
             }
         }
 
+        /** 1.18.2's {@code getPlayersCloseForSpawning}. */
         List<EntityPlayer> near(int cx, int cz) {
             Long key = key(cx, cz);
             List<EntityPlayer> out = this.near.get(key);
@@ -104,6 +125,7 @@ public final class LocalMobCap {
             return out;
         }
 
+        /** 1.18.2's {@code canSpawn}: one player near the chunk with room in the category is enough. */
         boolean canSpawn(EnumCreatureType type, int cx, int cz) {
             int i = type.ordinal();
             if (i >= this.types.length) {
@@ -139,15 +161,18 @@ public final class LocalMobCap {
         return s;
     }
 
+    /** @return whether 1.18's local cap lets this category spawn in this chunk now */
     public static boolean canSpawn(WorldServer world, EnumCreatureType type, int chunkX, int chunkZ) {
         return state(world).canSpawn(type, chunkX, chunkZ);
     }
 
+    /** @return how many mobs of a category count toward a player's own cap now */
     public static int count(WorldServer world, EntityPlayer player, EnumCreatureType type) {
         int[] c = state(world).counts.get(player);
         return c == null ? 0 : c[type.ordinal()];
     }
 
+    /** Forgets this tick's counts, so they are taken again (for the self-test, which changes them within a tick). */
     public static void forget(World world) {
         STATES.remove(world);
     }
@@ -164,6 +189,7 @@ public final class LocalMobCap {
         }
     }
 
+    /** A mob that joins while a tick's counts are kept (one the spawner just made) counts at once. */
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void join(EntityJoinWorldEvent event) {
         World world = event.getWorld();

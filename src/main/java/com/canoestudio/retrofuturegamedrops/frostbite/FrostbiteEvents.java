@@ -30,6 +30,20 @@ import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 
 import java.util.List;
 
+/**
+ * The frostbite stream's work outside its classes:
+ * <ul>
+ *   <li>26.4's freezing conversions ({@code Zombie}'s new tracker): a zombie in powder snow, wearing no leather, for
+ *       140 ticks starts a 300-tick conversion into a frostbite (level event 1056); a husk becomes a zombie (1041) and
+ *       Update Aquatic's drowned a zombie (1058) the same way. Leaving the snow resets it. Powder snow is Caves &amp;
+ *       Cliffs' (any mod's {@code powder_snow}); equipment and the ability to pick up loot carry over.</li>
+ *   <li>Frostbites call frostbites as reinforcements ({@code this.getType()}).</li>
+ *   <li>{@code canBeAffected}: Freezing never lands on what can't freeze ({@code #immune_to_freezing}); when it does it
+ *       plays {@code event.mob_effect.freezing} ({@code withSoundOnAdded}).</li>
+ *   <li>In Caves &amp; Cliffs' 1.18 terrain, its frozen peaks, jagged peaks and snowy slopes spawn frostbites (25, 10,
+ *       10) and strays (95), by the generator's biome.</li>
+ * </ul>
+ */
 public final class FrostbiteEvents {
 
     public static final int FREEZING_TICKS = 140;
@@ -76,6 +90,7 @@ public final class FrostbiteEvents {
         data.setTag(TAG, f);
     }
 
+    /** {@code isInPowderSnow}: a powder snow block inside the entity's box. */
     static boolean inPowderSnow(EntityLivingBase e) {
         AxisAlignedBB box = e.getEntityBoundingBox().shrink(0.001D);
         for (BlockPos p : BlockPos.getAllInBoxMutable(new BlockPos(MathHelper.floor(box.minX), MathHelper.floor(box.minY), MathHelper.floor(box.minZ)),
@@ -97,6 +112,7 @@ public final class FrostbiteEvents {
         return false;
     }
 
+    /** The zombie to a frostbite; a husk or drowned to a zombie. */
     static void convert(EntityZombie from, boolean toFrostbite) {
         World world = from.world;
         EntityZombie to = toFrostbite ? new EntityFrostbite(world) : new EntityZombie(world);

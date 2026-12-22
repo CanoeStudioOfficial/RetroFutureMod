@@ -10,6 +10,14 @@ import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
 import org.objectweb.asm.tree.TypeInsnNode;
 
+/**
+ * Patch P95 (docs/PATCHES.md): water does not wash away a dry door, standing sign, ladder or sugar cane, as in 1.12.2
+ * ({@code BlockDynamicLiquid.isBlocked}) and current Java. Fluidlogged API 3.3.3's flow ({@code
+ * ISpecializedFluidNeighborInfo$Vanilla.canDisplaceI}) has vanilla's check the wrong way round: those four answer
+ * "displaceable". Its own list waterlogs doors, signs and ladders, so that only shows for one that holds no water: a
+ * family door, a vanilla door under {@code waterlogging.vanillaBlocks} VANILLA or SNEAK, and sugar cane. The patch turns that one {@code
+ * return true} into {@code return false}; every other block is answered as before.
+ */
 public final class FluidDisplaceTransformer implements IClassTransformer {
 
     static final String PATCH = "P95";
@@ -62,6 +70,7 @@ public final class FluidDisplaceTransformer implements IClassTransformer {
         return basicClass;
     }
 
+    /** @return the next instruction that is not a label, frame or line number */
     private static AbstractInsnNode next(AbstractInsnNode insn) {
         AbstractInsnNode n = insn.getNext();
         while (n != null && n.getOpcode() < 0) {

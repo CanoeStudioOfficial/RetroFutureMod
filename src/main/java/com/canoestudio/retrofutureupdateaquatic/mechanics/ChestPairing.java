@@ -24,8 +24,31 @@ import net.minecraftforge.items.VanillaDoubleChestItemHandler;
 
 import javax.annotation.Nullable;
 
+/**
+ * 1.13's chest pairing (patch P11, {@code asm/ChestPairingPatch}): which chest a chest is joined to is stored, as
+ * 1.13's {@code type} property (single, left, right) stores it, instead of 1.12.2's "any chest of the same kind beside
+ * it". So two single chests can stand side by side (place the second while sneaking), and a chest can be placed beside
+ * a double chest or between two chests and stays single.
+ *
+ * <p>Stored in the chest tile entity's Forge data ({@code getTileData()}, saved with it and sent to clients with the
+ * chunk) under {@link #KEY}: -1 single, else the {@link EnumFacing#getIndex() index} of the direction to the other
+ * half. Backport Core's structures store it from the files' {@code type}. A chest without it (from before this, or placed by
+ * another structure or a command) pairs as
+ * 1.12.2 would, with a neighbor of the same kind that has no stored pairing either and pairs back; the server then
+ * stores that. A stored pairing counts only while the other half stores the way back to it.
+ *
+ * <p>Placement is 1.13's {@code ChestBlock.getStateForPlacement}: the chest faces the player; placed while sneaking
+ * against the side of a single chest it joins that chest (taking its facing); placed while sneaking otherwise it stays
+ * single; placed normally it joins a single chest of the same kind on its left or right that faces the same way.
+ * Breaking a half leaves the other single.
+ *
+ * <p>Only vanilla's chest and trapped chest (and their own tile entity class) are handled; another mod's chest
+ * subclass keeps 1.12.2's rules. Off ({@code mechanics.chestPairing}), everything is 1.12.2's, stored pairings are
+ * kept but not used.
+ */
 public final class ChestPairing {
 
+    /** The stored pairing, in the tile entity's Forge data. */
     public static final String KEY = "UpdateAquaticChestPair";
     private static final byte SINGLE = -1;
 
@@ -35,8 +58,10 @@ public final class ChestPairing {
     private static final AxisAlignedBB EAST = new AxisAlignedBB(0.0625D, 0.0D, 0.0625D, 1.0D, 0.875D, 0.9375D);
     private static final AxisAlignedBB ALONE = new AxisAlignedBB(0.0625D, 0.0D, 0.0625D, 0.9375D, 0.875D, 0.9375D);
 
+    /** 1.12.2's order of looking at neighbors for an unstored chest (its tile entity's: west, east, north, south). */
     private static final EnumFacing[] LEGACY_ORDER = {EnumFacing.WEST, EnumFacing.EAST, EnumFacing.NORTH, EnumFacing.SOUTH};
 
+    /** The partner chosen when a chest is placed, from {@code getStateForPlacement} to {@code onBlockPlacedBy}. */
     private static final ThreadLocal<Pending> PENDING = new ThreadLocal<Pending>();
 
     private static final class Pending {
@@ -59,10 +84,12 @@ public final class ChestPairing {
         return ModConfig.mechanics.chestPairing;
     }
 
+    /** Vanilla's chest or trapped chest, with the setting on. */
     public static boolean handles(Block block) {
         return on() && (block == Blocks.CHEST || block == Blocks.TRAPPED_CHEST);
     }
 
+    /** A vanilla chest tile entity in a world, on a vanilla chest block, with the setting on. */
     public static boolean handles(TileEntityChest chest) {
         if (!on() || chest.getClass() != TileEntityChest.class || chest.getWorld() == null) {
             return false;
@@ -80,6 +107,7 @@ public final class ChestPairing {
         return tile != null && tile.getClass() == TileEntityChest.class ? (TileEntityChest) tile : null;
     }
 
+    /** @return the stored pairing: null unknown, {@link #SINGLE}, or a facing index */
     @Nullable
     public static Byte stored(TileEntityChest chest) {
         NBTTagCompound data = chest.getTileData();
@@ -93,6 +121,10 @@ public final class ChestPairing {
 
     // ---------------------------------------------------------------------------------------- the pairing
 
+    /**
+     * @return the direction from the chest at {@code pos} to the other half of its double chest, or null when it is
+     * single (or not a handled chest)
+     */
     @Nullable
     public static EnumFacing partner(IBlockAccess world, BlockPos pos) {
         Block block = world.getBlockState(pos).getBlock();
@@ -140,6 +172,7 @@ public final class ChestPairing {
         return null;
     }
 
+    /** Sets both halves' pairing (or one chest single) and tells clients, comparators and caches. */
     private static void join(World world, BlockPos pos, @Nullable EnumFacing partner) {
         Block block = world.getBlockState(pos).getBlock();
         TileEntityChest chest = chestAt(world, pos, block);
@@ -177,6 +210,7 @@ public final class ChestPairing {
 
     // ------------------------------------------------------------------------------------ BlockChest hooks
 
+    /** {@code getStateForPlacement}: 1.13's facing and partner (the partner kept for {@link #placed}). */
     public static IBlockState placement(BlockChest block, World world, BlockPos pos, EnumFacing clicked, EntityLivingBase placer) {
         EnumFacing facing = placer.getHorizontalFacing().getOpposite();
         EnumFacing partner = null;
@@ -199,6 +233,7 @@ public final class ChestPairing {
         return block.getDefaultState().withProperty(BlockChest.FACING, facing);
     }
 
+    /** 1.13's {@code getDirectionToAttach}: the facing of a single chest of this kind on that side, else null. */
     @Nullable
     private static EnumFacing attachable(World world, BlockPos pos, EnumFacing side, Block block) {
         BlockPos at = pos.offset(side);
@@ -209,6 +244,7 @@ public final class ChestPairing {
         return state.getValue(BlockChest.FACING);
     }
 
+    /** {@code onBlockPlacedBy}: stores the pairing chosen at placement, and names the chest as 1.12.2 does. */
     public static void placed(BlockChest block, World world, BlockPos pos, IBlockState state, EntityLivingBase placer, ItemStack stack) {
         Pending pending = PENDING.get();
         PENDING.remove();
@@ -238,10 +274,15 @@ public final class ChestPairing {
         }
     }
 
+    /** {@code canPlaceBlockAt}: anywhere the block can go (1.12.2 refused beside a double chest or two chests). */
     public static boolean canPlace(World world, BlockPos pos) {
         return world.getBlockState(pos).getBlock().isReplaceable(world, pos);
     }
 
+    /**
+     * Run first in {@code breakBlock}: the other half becomes single. The chunk already holds the new block here, so
+     * the pairing is read from the tile entity, which is still there.
+     */
     public static void broken(BlockChest block, World world, BlockPos pos) {
         if (!handles(block) || world.isRemote) {
             return;
@@ -259,6 +300,7 @@ public final class ChestPairing {
         }
     }
 
+    /** {@code getBoundingBox}: the box reaches toward the other half only. */
     public static AxisAlignedBB box(IBlockAccess world, BlockPos pos) {
         EnumFacing partner = partner(world, pos);
         if (partner == null) {
@@ -276,6 +318,7 @@ public final class ChestPairing {
         }
     }
 
+    /** {@code getContainer}: this chest's inventory, joined to its other half's only (1.12.2's order of halves). */
     @Nullable
     public static ILockableContainer container(BlockChest block, World world, BlockPos pos, boolean allowBlocking) {
         TileEntity tile = world.getTileEntity(pos);
@@ -302,6 +345,7 @@ public final class ChestPairing {
         return container;
     }
 
+    /** 1.12.2's private {@code isBlocked}: a block above that stops the lid, or a cat sitting on it. */
     private static boolean blocked(World world, BlockPos pos) {
         if (world.getBlockState(pos.up()).doesSideBlockChestOpening(world, pos.up(), EnumFacing.DOWN)) {
             return true;
@@ -317,6 +361,11 @@ public final class ChestPairing {
 
     // ------------------------------------------------------------------------------- TileEntityChest hooks
 
+    /**
+     * {@code TileEntityChest.getAdjacentChest(side)}: the other half if it is on that side, else null. This is what fills
+     * the {@code adjacentChestXNeg/XPos/ZNeg/ZPos} fields every reader uses (the renderer, the lid, other mods). Tells
+     * the other half, as 1.12.2's {@code setNeighbor} does, to look again if it saw something else there.
+     */
     @Nullable
     public static TileEntityChest adjacent(TileEntityChest chest, EnumFacing side) {
         World world = chest.getWorld();
@@ -352,11 +401,13 @@ public final class ChestPairing {
         return other;
     }
 
+    /** Added {@code TileEntityChest.getUpdatePacket}: the update tag (with the pairing) for clients, when handled. */
     @Nullable
     public static SPacketUpdateTileEntity updatePacket(TileEntityChest chest) {
         return handles(chest) ? new SPacketUpdateTileEntity(chest.getPos(), 0, chest.getUpdateTag()) : null;
     }
 
+    /** Added {@code TileEntityChest.onDataPacket}: takes the pairing from the server's update and looks again. */
     public static void dataPacket(TileEntityChest chest, SPacketUpdateTileEntity packet) {
         NBTTagCompound tag = packet.getNbtCompound();
         NBTTagCompound forge = tag.getCompoundTag("ForgeData");
@@ -377,6 +428,7 @@ public final class ChestPairing {
         chest.updateContainingBlockInfo();
     }
 
+    /** Forge's {@code VanillaDoubleChestItemHandler.get}: the item handler of the double chest by the stored pairing. */
     @Nullable
     public static VanillaDoubleChestItemHandler itemHandler(TileEntityChest chest) {
         World world = chest.getWorld();

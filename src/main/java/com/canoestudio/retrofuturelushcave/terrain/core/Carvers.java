@@ -6,12 +6,36 @@ import java.util.List;
 
 import static com.canoestudio.retrofuturelushcave.terrain.core.BlockCodes.*;
 
+/**
+ * 1.18.2's overworld carvers (NoiseBasedChunkGenerator.applyCarvers, GenerationStep.Carving.AIR): CAVE,
+ * CAVE_EXTRA_UNDERGROUND and CANYON with data/worldgen/Carvers' configurations, started from every chunk within 8
+ * of the one being carved. Runs in place on a chunk after SurfaceBuilder, and needs nothing of its neighbors'
+ * blocks: carving only ever writes the chunk being carved.
+ *
+ * <p>Every overworld biome lists the same three carvers in the same order (BiomeDefaultFeatures
+ * .addDefaultCarversAndLakes from OverworldBiomes.globalOverworldGeneration; the oracle checks it), so the start
+ * chunk's carver biome never changes the result and is not looked up.
+ *
+ * <p>A carver's path (its tunnels, rooms, every radius and step) depends only on the start chunk and the world
+ * seed; the chunk being carved only cuts tunnels short (canReach) and clips ellipsoids to itself. So each start
+ * chunk's paths are recorded once and replayed for every chunk that can see them, in vanilla's order: start
+ * chunk by start chunk, carver by carver, cave by cave, room before its tunnels, a branching tunnel's two branches
+ * where it branches. canReach is tested where vanilla tests it, and ellipsoids are clipped as vanilla clips them;
+ * a tunnel whose recorded ellipsoids (its branches' included) all miss the chunk's bounds is skipped, which
+ * changes nothing because carveEllipsoid returns without effect for each of them.
+ *
+ * One instance per thread.
+ */
 public final class Carvers {
     private static final int MIN_Y = OverworldNoise.MIN_Y;
     private static final int HEIGHT = OverworldNoise.HEIGHT;
+    /** WorldGenerationContext's min gen y + 1. */
     private static final int LOWEST_CARVED = MIN_Y + 1;
+    /** min gen y + gen depth - 1 - 7 (not upgrading). */
     private static final int HIGHEST_CARVED = MIN_Y + HEIGHT - 1 - 7;
+    /** lava_level aboveBottom(8) of all three. */
     private static final int LAVA_LEVEL = MIN_Y + 8;
+    /** (getRange() * 2 - 1) * 16. */
     private static final int RANGE_BLOCKS = 112;
 
     private static final int CAVE = 0;
@@ -19,6 +43,7 @@ public final class Carvers {
     private static final int CANYON = 2;
     private static final float[] PROBABILITY = {0.15F, 0.07F, 0.01F};
 
+    /** 1.19's mud, in 1.19's #dirt and so carved (only 1.19's mangrove swamp has it). */
     private static final int MUD = BlockCodes.register("mud");
     private static final boolean[] REPLACEABLE = new boolean[Math.max(256, MUD + 1)];
 
@@ -36,6 +61,7 @@ public final class Carvers {
     private final long seed;
     private final ChunkFiller.Aquifer aquifer;
     private final SurfaceBuilder surface;
+    /** What a carved block becomes in 1.12 terrain (LegacyCaves), or null for 1.18's aquifer and surface. */
     private final Hook hook;
     private final LegacyRandom random = new LegacyRandom(0L);
 
@@ -65,14 +91,22 @@ public final class Carvers {
         this.hook = null;
     }
 
+    /** True for the block codes 1.18's carvers may carve (WorldCarver's replaceable tag). */
     static boolean replaceable(int code) {
         return code < REPLACEABLE.length && REPLACEABLE[code];
     }
 
+    /** What a carved block becomes, when the carvers cut 1.12 terrain (docs/CAVE_OVERRIDE.md). */
     interface Hook {
+        /** AIR, WATER or LAVA, or a negative value to leave the block (an aquifer barrier). */
         int carved(int x, int y, int z);
     }
 
+    /**
+     * Carvers for caves in 1.12 terrain (LegacyCaves): the same paths, with the hook deciding each carved block. The
+     * exposed dirt under grass a carver removes becomes GRASS_BLOCK, which the caller maps to the 1.12 biome's top
+     * block.
+     */
     Carvers(long seed, Hook hook) {
         this.seed = seed;
         this.aquifer = null;
@@ -80,6 +114,7 @@ public final class Carvers {
         this.hook = hook;
     }
 
+    /** Carves a chunk of 1.12 terrain (hook constructor) up to y highest. */
     void carveLegacy(int cx, int cz, char[] blocks, int highest) {
         this.highest = highest;
         this.extra = null;
@@ -90,13 +125,22 @@ public final class Carvers {
         }
     }
 
+    /**
+     * Carves chunk cx, cz in blocks (ChunkFiller's layout), which ChunkFiller.fill and SurfaceBuilder.build made.
+     */
     public void carve(int cx, int cz, char[] blocks) {
         carve(cx, cz, blocks, false, null);
     }
 
+    /** The highest y carved: HIGHEST_CARVED, or -1 in an old chunk being upgraded. */
     private int highest = HIGHEST_CARVED;
+    /** Blender.addAroundOldChunksCarvingMaskFilter's filter, or null. */
     private Blending.CarveMask extra;
 
+    /**
+     * carve for an upgraded world: upgrading, the chunk is an old one getting its part below y 0 (WorldCarver's
+     * gen depth is then BelowZeroRetrogen's 64, and it carves up to y -1); extra, the filter around old chunks.
+     */
     public void carve(int cx, int cz, char[] blocks, boolean upgrading, Blending.CarveMask extra) {
         this.highest = upgrading ? MIN_Y + 64 - 1 : HIGHEST_CARVED;
         this.extra = extra;
@@ -108,6 +152,7 @@ public final class Carvers {
         }
     }
 
+    /** The cave settings the recorded paths were made with (docs/CAVE_WEIGHTS.md). */
     private CaveSettings settings = CaveSettings.VANILLA;
 
     private void carveChunk(int cx, int cz, char[] blocks) {
@@ -140,17 +185,21 @@ public final class Carvers {
 
     // ---- recording ----
 
+    /** One ellipsoid run: a room (one ellipsoid, no canReach) or a tunnel (steps, maybe two branches at its end). */
     static final class Path {
         final boolean canyon;
         final boolean room;
+        /** CAVE's floor level (the skip checker), or the canyon's width factors. */
         final double floor;
         final float[] widths;
         final int end;
         final float thickness;
         int count;
+        /** Per step: x, y, z, horizontal radius, vertical radius, step index. */
         double[] steps = new double[6 * 8];
         Path branchA;
         Path branchB;
+        /** Over the steps and the branches': the x and z range in which carveEllipsoid's bounds test can pass. */
         double loX = Double.POSITIVE_INFINITY;
         double hiX = Double.NEGATIVE_INFINITY;
         double loZ = Double.POSITIVE_INFINITY;
@@ -222,6 +271,7 @@ public final class Carvers {
         return paths;
     }
 
+    /** CaveWorldCarver.carve. */
     private static void cave(List<Path> out, LegacyRandom r, int sx, int sz, int minY, int maxY) {
         int i = RANGE_BLOCKS;
         int j = r.nextInt(r.nextInt(r.nextInt(15) + 1) + 1);
@@ -262,6 +312,7 @@ public final class Carvers {
         return f;
     }
 
+    /** CaveWorldCarver.createTunnel, recorded. */
     private static Path tunnel(long seed, double x, double y, double z, double hm, double vm, float thickness,
                                float yaw, float pitch, int start, int end, double yScale, double floor) {
         LegacyRandom random = new LegacyRandom(seed);
@@ -300,6 +351,7 @@ public final class Carvers {
         return p;
     }
 
+    /** CanyonWorldCarver.carve and doCarve, recorded. */
     private static void canyon(List<Path> out, LegacyRandom r, int sx, int sz, int minY, int maxY) {
         int i = RANGE_BLOCKS;
         double d0 = (double) ((sx << 4) + r.nextInt(16));
@@ -381,6 +433,7 @@ public final class Carvers {
         }
     }
 
+    /** WorldCarver.canReach for the chunk being carved. */
     private boolean canReach(double x, double z, int j, int end, float thickness) {
         double d2 = x - midX;
         double d3 = z - midZ;
@@ -389,6 +442,7 @@ public final class Carvers {
         return d2 * d2 + d3 * d3 - d4 * d4 <= d5 * d5;
     }
 
+    /** WorldCarver.carveEllipsoid. */
     private void carveEllipsoid(Path p, double x, double y, double z, double hr, double vr) {
         double d2 = 16.0D + hr * 2.0D;
         if (Math.abs(x - midX) > d2 || Math.abs(z - midZ) > d2) {
@@ -437,6 +491,7 @@ public final class Carvers {
         return dx * dx + dy * dy + dz * dz >= 1.0D;
     }
 
+    /** WorldCarver.carveBlock; returns the column's grass flag. */
     private boolean carveBlock(int column, int x, int y, int z, boolean grass) {
         char[] b = blocks;
         int at = column + y;

@@ -18,6 +18,37 @@ import org.objectweb.asm.tree.VarInsnNode;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Patches P12 to P26 (docs/PATCHES.md), stream C: 1.16's smaller changes to how existing things behave, the low
+ * impact half of the 2026-11-16 audit. Every hook is in {@code changes.SmallHooks} and reads its setting on each
+ * call, so a switched-off change runs vanilla's code. Each patch is skipped, with a warning, when its method is
+ * not of the expected shape.
+ *
+ * <ul>
+ *   <li><b>P12</b>, {@code BlockSkull}: the wither patterns' soul sand matcher also takes soul soil.</li>
+ *   <li><b>P13</b>, {@code WalkNodeProcessor.getPathNodeType} (the answer of {@code checkNeighborBlocks}): magma next
+ *       to a walkable node is a fire danger.</li>
+ *   <li><b>P14</b>, {@code EnumEnchantmentType.DIGGER}: hoes take Efficiency, Fortune and Silk Touch; and
+ *       {@code ItemHoe} gets a {@code getItemEnchantability} (its material's), so the table enchants it.</li>
+ *   <li><b>P15</b>, {@code Enchantment.canApply}: Curse of Vanishing goes on compasses.</li>
+ *   <li><b>P16</b>, {@code EntityParrot}: 1.16's imitation rate, on its own and on a shoulder.</li>
+ *   <li><b>P17</b>, {@code EntityPotion.isWaterSensitiveEntity}: snow golems too.</li>
+ *   <li><b>P18</b>, {@code AbstractHorse.canBeLeashedTo}: undead horses can be leashed.</li>
+ *   <li><b>P19</b>, {@code BlockWall.canConnectTo}: walls connect to panes and iron bars (and so they to walls).</li>
+ *   <li><b>P20</b>, {@code BlockFurnace.breakBlock}: the output's XP comes out with the items.</li>
+ *   <li><b>P21</b>, {@code BlockFarmland} and {@code BlockGrassPath}: a {@code causesSuffocation} of their own.</li>
+ *   <li><b>P22</b>, {@code EntityGhast.getSoundVolume}: 5, not 10.</li>
+ *   <li><b>P23</b>, {@code ItemArmorStand.onItemUse}: grass or snow it is placed in stays.</li>
+ *   <li><b>P24</b>, {@code EntityAIHurtByTarget.shouldExecute}: with {@code universalAnger}, a player's hit is
+ *       left to the anger reset.</li>
+ *   <li><b>P25</b>, {@code Entity.move}: climbing counts as steps on every climbable block, not ladders only.</li>
+ *   <li><b>P26</b>, {@code EnchantmentThorns.onUserHurt}: 1.16.2's armor wear (2 on a hit, none on a miss).</li>
+ *   <li><b>P27</b>, {@code BlockLadder.canAttachTo} and {@code BlockTripWireHook.canPlaceBlockOnSide}: power
+ *       sources are no longer refused.</li>
+ *   <li><b>P28</b>, {@code BlockGrass.updateTick} and {@code BlockMycelium.updateTick}: a full block of water above
+ *       turns them to dirt.</li>
+ * </ul>
+ */
 public final class SmallChangesTransformer implements IClassTransformer {
 
     private static final String HOOKS = "com/canoestudio/retrofuturenetherupdate/changes/SmallHooks";
@@ -31,6 +62,7 @@ public final class SmallChangesTransformer implements IClassTransformer {
     private static final String D_BLOCK = "Lnet/minecraft/block/Block;";
     private static final String D_STACK = "Lnet/minecraft/item/ItemStack;";
 
+    /** Set once each patch is in; the self-test reads them. */
     public static volatile boolean appliedP12;
     public static volatile boolean appliedP13;
     public static volatile boolean appliedP14;
@@ -40,14 +72,18 @@ public final class SmallChangesTransformer implements IClassTransformer {
     public static volatile boolean appliedP18;
     public static volatile boolean appliedP19;
     public static volatile boolean appliedP20;
+    /** P14's second half: {@code ItemHoe.getItemEnchantability}. */
     public static volatile boolean appliedP14Hoe;
+    /** P21 has two classes; one count per class patched. */
     public static volatile int appliedP21;
     public static volatile boolean appliedP22;
     public static volatile boolean appliedP23;
     public static volatile boolean appliedP24;
     public static volatile boolean appliedP25;
     public static volatile boolean appliedP26;
+    /** P27 has two classes; one count per class patched. */
     public static volatile int appliedP27;
+    /** P28 has two classes; one count per class patched. */
     public static volatile int appliedP28;
 
     @Override
@@ -212,6 +248,7 @@ public final class SmallChangesTransformer implements IClassTransformer {
 
     // P14 ---------------------------------------------------------------------------------------------------
 
+    /** The enum constant whose test is {@code item instanceof ItemTool} is DIGGER; the others are left alone. */
     private static byte[] enchantmentType(String name, byte[] bytes) {
         ClassNode node = AsmUtil.read(bytes);
         MethodNode m = AsmUtil.method(node, "canEnchantItem", "func_77557_a", "(Lnet/minecraft/item/Item;)Z");
@@ -239,6 +276,11 @@ public final class SmallChangesTransformer implements IClassTransformer {
         return AsmUtil.write(node);
     }
 
+    /**
+     * 1.16's hoe is a {@code TieredItem}: its enchantability is its tier's. 1.12.2's {@code ItemHoe} keeps
+     * {@code Item}'s 0, which the enchanting table takes as "cannot be enchanted". Named as the class's own
+     * {@code onItemUse} shows the environment to be.
+     */
     private static byte[] hoe(byte[] bytes) {
         ClassNode node = AsmUtil.read(bytes);
         MethodNode use = null;
@@ -398,6 +440,10 @@ public final class SmallChangesTransformer implements IClassTransformer {
 
     // P21 ---------------------------------------------------------------------------------------------------
 
+    /**
+     * Adds {@code causesSuffocation(IBlockState)}, named as the class's own {@code isFullCube} override shows the
+     * environment to be (MCP or SRG).
+     */
     private static byte[] suffocation(String name, byte[] bytes) {
         ClassNode node = AsmUtil.read(bytes);
         MethodNode full = AsmUtil.method(node, "isFullCube", "func_149686_d", "(" + D_STATE + ")Z");
@@ -514,6 +560,7 @@ public final class SmallChangesTransformer implements IClassTransformer {
 
     // P27 ---------------------------------------------------------------------------------------------------
 
+    /** The one {@code IBlockState.canProvidePower()} call of the attach check becomes {@code SmallHooks.attachRefusesPower}. */
     private static byte[] attach(byte[] bytes, String cls, String mcp, String srg, String desc) {
         ClassNode node = AsmUtil.read(bytes);
         MethodNode m = AsmUtil.method(node, mcp, srg, desc);
@@ -536,6 +583,7 @@ public final class SmallChangesTransformer implements IClassTransformer {
 
     // P28 ---------------------------------------------------------------------------------------------------
 
+    /** {@code updateTick}'s head: {@code if (SmallHooks.drown(world, pos)) return;}. */
     private static byte[] drown(String name, byte[] bytes) {
         ClassNode node = AsmUtil.read(bytes);
         MethodNode m = AsmUtil.method(node, "updateTick", "func_180650_b", "(" + D_WORLD + D_POS + D_STATE + "Ljava/util/Random;)V");
@@ -556,6 +604,7 @@ public final class SmallChangesTransformer implements IClassTransformer {
 
     // P25 ---------------------------------------------------------------------------------------------------
 
+    /** {@code if (block != Blocks.LADDER) d16 = 0}: the comparison becomes {@code SmallHooks.climbable(block, LADDER)}. */
     private static byte[] entity(byte[] bytes) {
         ClassNode node = AsmUtil.read(bytes);
         MethodNode m = AsmUtil.method(node, "move", "func_70091_d", "(Lnet/minecraft/entity/MoverType;DDD)V");
@@ -616,6 +665,7 @@ public final class SmallChangesTransformer implements IClassTransformer {
         return out;
     }
 
+    /** @return the previous real instruction (labels, lines and frames skipped) */
     private static AbstractInsnNode previous(AbstractInsnNode i) {
         AbstractInsnNode p = i.getPrevious();
         while (p != null && p.getOpcode() < 0) {
@@ -624,6 +674,7 @@ public final class SmallChangesTransformer implements IClassTransformer {
         return p;
     }
 
+    /** @return the next real instruction */
     private static AbstractInsnNode next(AbstractInsnNode i) {
         AbstractInsnNode n = i.getNext();
         while (n != null && n.getOpcode() < 0) {

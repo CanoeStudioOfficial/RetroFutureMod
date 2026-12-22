@@ -13,6 +13,18 @@ import net.minecraft.util.text.TextComponentString;
 import net.minecraft.world.WorldServer;
 
 
+/**
+ * {@code /wanderingtrader status | spawn [x y z] | timer <ticks>} - the trader by hand.
+ *
+ * <ul>
+ *   <li>{@code status}: the countdown and chance, then every loaded trader - where, how long it has
+ *       left, whether it is invisible, what it holds, its llamas, and anything hunting it.</li>
+ *   <li>{@code spawn}: what the timer does when its rolls succeed, at a position (yours by default):
+ *       a bell nearby if there is one, a spot within the radius, two llamas. The trader leaves on the
+ *       usual clock.</li>
+ *   <li>{@code timer}: sets the countdown, so the next real attempt comes sooner.</li>
+ * </ul>
+ */
 public final class TraderCommand extends CommandBase {
 
     @Override

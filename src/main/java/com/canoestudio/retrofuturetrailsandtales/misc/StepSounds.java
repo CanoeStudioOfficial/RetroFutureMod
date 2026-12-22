@@ -27,6 +27,18 @@ import java.util.Arrays;
 import java.util.HashSet;
 import java.util.Set;
 
+/**
+ * 1.20's step sounds for players (patch P2, 1.20.6's {@code Player.playStepSound} and {@code Entity}'s
+ * {@code getPrimaryStepSoundBlockPos}, {@code playCombinationStepSounds}, {@code playMuffledStepSound}): with a
+ * {@code #combination_step_sound_blocks} block on top of the one walked on (carpets, moss carpet, snow, nether sprouts
+ * and the roots) both play, the top one at 0.15 of its volume and the one below muffled (0.05, pitch 0.8); with an
+ * {@code #inside_step_sound_blocks} block there (powder snow, sculk vein, glow lichen, lily pad, small amethyst bud,
+ * pink petals) only that one plays. 1.12.2 played the block below a carpet, and only snow layers on top.
+ *
+ * <p>Other mods' copies of the tagged blocks match by their modern id as the registry path (Caves &amp; Cliffs' moss
+ * carpet, Nether Update's sprouts and roots ...). Every entity that is not a player goes to its own
+ * {@code playStepSound}, as in 1.20.6.
+ */
 public final class StepSounds {
 
     private static final Set<String> COMBINATION = new HashSet<String>(Arrays.asList("moss_carpet",
@@ -37,11 +49,13 @@ public final class StepSounds {
     private static MethodHandle own;
     private static boolean broken;
 
+    /** For the self-test: the last combination played ({@code top>below}), or null. */
     public static volatile String lastCombination;
 
     private StepSounds() {
     }
 
+    /** @return true while 1.20's step sounds are on */
     public static boolean enabled() {
         return ModConfig.misc.enabled && ModConfig.misc.stepSounds && Presentation.isAtLeast("1.20");
     }
@@ -59,6 +73,7 @@ public final class StepSounds {
         return id != null && set.contains(id.getPath());
     }
 
+    /** P2: {@code Entity.move}'s step sound. */
     public static void playStepSound(Entity entity, BlockPos pos, Block block) {
         if (entity instanceof EntityPlayer && enabled()) {
             BlockPos above = pos.up();
@@ -82,8 +97,15 @@ public final class StepSounds {
         callOwn(entity, pos, block);
     }
 
+    /** For the self-test: the block of the last muffled underwater step, or null. */
     public static volatile Block lastUnderwater;
 
+    /**
+     * P2, {@code Entity.move}'s swim sound, which 1.12.2 plays in water instead of a step. 1.20.6's
+     * {@code Player.playStepSound} plays the swim sound and the block's step muffled (0.05 of its volume, pitch 0.8),
+     * reached only while the player walks on the bottom ({@code Entity.vibrationAndSoundEffectsFromBlock}: on the
+     * ground or a ladder). Swimming above the bottom plays the swim sound alone, as before.
+     */
     public static void swimSound(Entity entity, SoundEvent sound, float volume, float pitch) {
         entity.playSound(sound, volume, pitch);
         if (!(entity instanceof EntityPlayer) || !enabled()) {

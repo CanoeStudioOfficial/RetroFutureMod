@@ -16,8 +16,14 @@ import net.minecraftforge.fml.common.gameevent.TickEvent;
 
 import java.util.Iterator;
 
+/**
+ * Client side of 1.20.5's effect particles: keeps the lists the server sends, and draws one particle as 1.20.6's
+ * {@code SpellParticle.MobEffectProvider} does ({@code entity_effect}: 1.12.2's spell particle, given the color and
+ * alpha after it is made, so its speed is 1.20.6's (1, 1, 1) and not the color, as 1.12.2's {@code mobSpell} takes it).
+ */
 public final class EffectParticlesClient {
 
+    /** Particles drawn, and the last one's color, for the client test. */
     public static int drawn;
     public static int lastColor;
 
@@ -39,6 +45,7 @@ public final class EffectParticlesClient {
         }
     }
 
+    /** From the network thread. */
     public static void schedule(final int entityId, final EffectParticles.Synced synced) {
         Minecraft.getMinecraft().addScheduledTask(new Runnable() {
             @Override
@@ -48,6 +55,7 @@ public final class EffectParticlesClient {
         });
     }
 
+    /** A new entity under an old id (it came back into view, or a player respawned) starts with no list. */
     @SubscribeEvent
     public void joined(EntityJoinWorldEvent event) {
         if (event.getWorld().isRemote) {
@@ -62,6 +70,7 @@ public final class EffectParticlesClient {
         }
     }
 
+    /** Lists of entities no longer in the client's world are dropped every five seconds. */
     @SubscribeEvent
     public void tick(TickEvent.ClientTickEvent event) {
         if (event.phase != TickEvent.Phase.END || ++this.ticks % 100 != 0) {
@@ -91,6 +100,7 @@ public final class EffectParticlesClient {
         EffectParticles.clientLists().clear();
     }
 
+    /** 1.20.6's {@code addParticle} for an {@code entity_effect}: within 32 blocks and the particle setting. */
     public static void spawn(double x, double y, double z, int argb) {
         Minecraft mc = Minecraft.getMinecraft();
         if (!shown(mc, x, y, z)) {
@@ -106,6 +116,7 @@ public final class EffectParticlesClient {
         lastColor = argb;
     }
 
+    /** 1.12.2's {@code RenderGlobal} rule for a particle that doesn't ignore range. */
     private static boolean shown(Minecraft mc, double x, double y, double z) {
         Entity view = mc.getRenderViewEntity();
         if (view == null || mc.world == null || mc.effectRenderer == null) {

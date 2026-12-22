@@ -32,6 +32,22 @@ import java.util.List;
 import java.util.Random;
 import java.util.Set;
 
+/**
+ * Cherry leaves.
+ *
+ * <h2>1.20's rules where 1.12.2's differ</h2>
+ * <ul>
+ *   <li><b>Decay distance 7.</b> 1.12.2's leaves decay unless a log is within 4; a cherry tree's hanging
+ *       leaves can be 6 from the nearest log, so these decay only when no log is reachable through
+ *       leaves within 6 steps (1.20's {@code distance=7}).</li>
+ *   <li><b>Drops</b> ({@code blocks/cherry_leaves} in 1.20.6): a sapling at 5% (6.25%, 8.33%, 10% with
+ *       Fortune), 1-2 sticks at 2% (2.2%, 2.5%, 3.3%, 10%), no apples; itself with shears or Silk Touch.</li>
+ *   <li><b>Falling petals</b> under leaves with no full block below, one time in ten (client).</li>
+ *   <li><b>Waterlogged</b> ({@link Waterloggable}, as every 1.19+ leaf), with Fluidlogged API; dry without it.
+ *       Placed by a growing tree into a water source, they keep it.</li>
+ * </ul>
+ * Fancy and fast graphics follow vanilla's own leaves, which the game switches with the option.
+ */
 public class BlockCherryLeaves extends BlockLeaves implements Waterloggable {
 
     private static final float[] SAPLING = {0.05F, 0.0625F, 0.083333336F, 0.1F};
@@ -71,6 +87,7 @@ public class BlockCherryLeaves extends BlockLeaves implements Waterloggable {
         return meta;
     }
 
+    /** Placed by a player: never decays (1.20's {@code persistent=true}). */
     @Override
     @SuppressWarnings("deprecation")
     public IBlockState getStateForPlacement(World world, BlockPos pos, EnumFacing facing, float hitX, float hitY, float hitZ,
@@ -125,6 +142,7 @@ public class BlockCherryLeaves extends BlockLeaves implements Waterloggable {
         }
     }
 
+    /** @return true if a log is reachable from here through leaves in at most 6 steps (1.20's distance < 7) */
     static boolean reachesLog(World world, BlockPos start) {
         Set<BlockPos> seen = new HashSet<BlockPos>();
         Deque<BlockPos> frontier = new ArrayDeque<BlockPos>();
@@ -193,6 +211,7 @@ public class BlockCherryLeaves extends BlockLeaves implements Waterloggable {
         }
     }
 
+    /** A full collision box: water neither runs out of waterlogged leaves nor in (26.3's canPassThroughWall). */
     @Override
     public Boolean waterFlowsThrough(IBlockState state, net.minecraft.world.IBlockAccess world, BlockPos pos,
                                      net.minecraft.util.EnumFacing side) {

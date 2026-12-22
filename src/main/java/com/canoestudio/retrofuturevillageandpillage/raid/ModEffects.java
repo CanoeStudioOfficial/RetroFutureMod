@@ -18,13 +18,22 @@ import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Bad Omen, Raid Omen and Hero of the Village.
+ *
+ * <p>Registered whatever raid system is in use, so a world that has had them never finds an effect
+ * missing. Bad Omen from other mods counts too - Deeper Depths and Raids Backport each register one -
+ * so an omen picked up from any of them starts this mod's raids.
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureVillageAndPillage.MOD_ID)
 public final class ModEffects {
 
+    /** Current Java's colours for the three. */
     private static final int BAD_OMEN_COLOUR = 0x0B6138;
     private static final int RAID_OMEN_COLOUR = 0xDE4058;
     private static final int HERO_COLOUR = 0x44FF44;
 
+    /** Other mods' Bad Omen, which this mod's raids accept as their own. */
     private static final ResourceLocation[] OTHER_BAD_OMENS = {
             new ResourceLocation("deeperdepths", "bad_omen"),
             new ResourceLocation("raids", "bad_omen")
@@ -48,6 +57,7 @@ public final class ModEffects {
         event.getRegistry().registerAll(badOmen, raidOmen, heroOfTheVillage);
     }
 
+    /** @return the Bad Omen this entity has, from whichever mod, or null */
     @Nullable
     public static PotionEffect badOmenOn(EntityLivingBase entity) {
         for (Potion omen : badOmens()) {
@@ -59,6 +69,7 @@ public final class ModEffects {
         return null;
     }
 
+    /** Takes every mod's Bad Omen off: it has been turned into a raid. */
     public static void clearBadOmen(EntityLivingBase entity) {
         for (Potion omen : badOmens()) {
             entity.removePotionEffect(omen);
@@ -84,6 +95,10 @@ public final class ModEffects {
         return badOmens;
     }
 
+    /**
+     * An effect drawn from its own icon, as 1.14 draws every effect, rather than from vanilla's
+     * shared sheet of them, which has no room for more.
+     */
     static final class Effect extends Potion {
 
         private final ResourceLocation icon;
@@ -96,6 +111,7 @@ public final class ModEffects {
             this.icon = new ResourceLocation(RetroFutureVillageAndPillage.MOD_ID, "textures/mob_effect/" + name + ".png");
         }
 
+        /** Drawing on the client only; the server never loads these. */
         @Override
         @SideOnly(Side.CLIENT)
         public boolean hasStatusIcon() {

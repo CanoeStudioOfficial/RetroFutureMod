@@ -1,5 +1,13 @@
 package com.canoestudio.retrofuturelushcave.terrain.core;
 
+/**
+ * 1.18.2's overworld MultiNoiseBiomeSource.getNoiseBiome(quartX, quartY, quartZ, sampler) on the noise router's
+ * climate functions (Climate.Sampler: temperature, vegetation, continents, erosion, depth, ridges at the quart's
+ * block corner, each cast to float and quantized). Answers from a cold search; see Climate on ties.
+ *
+ * Climate columns are kept by quart position, direct-mapped 128x128 like ColumnCache, so neighboring chunks and
+ * the surface's look-ups around a chunk reuse them. One instance per thread.
+ */
 public final class BiomeSource {
     private static final int BITS = 7;
     private static final int SIZE = 1 << BITS;
@@ -14,12 +22,20 @@ public final class BiomeSource {
     private final boolean[] present = new boolean[SIZE * SIZE];
     private final Climate.Column[] cached = new Climate.Column[SIZE * SIZE];
     private final double[] offsets = new double[SIZE * SIZE];
+    /** Per column, its five quantized climate values (temperature, humidity, continents, erosion, weirdness). */
     private final long[] climates = new long[SIZE * SIZE * 5];
+    /** Per column, the biome at each quart y of the world (-16..79), or -1 until asked. */
     private final byte[] stored = new byte[SIZE * SIZE * QUARTS_Y];
     private final double[] column = new double[OverworldNoise.COL_SIZE];
+    /** The column cache's blender generation each slot was computed under (blended offsets differ per chunk). */
     private final int[] generations = new int[SIZE * SIZE];
+    /**
+     * An upgraded world's biomes that are not the climate's (Pipeline.Upgrades): per chunk, its stored quarts
+     * (fillChunk's layout) as blending and the upgrade made them. Null in every other world.
+     */
     java.util.Map<Long, byte[]> overrides;
 
+    /** The overriding quarts of the chunk holding quart qx, qz, or null. */
     private byte[] override(int qx, int qz) {
         java.util.Map<Long, byte[]> o = overrides;
         return o == null ? null : o.get((long) (qx >> 2) << 32 | ((qz >> 2) & 0xFFFFFFFFL));
@@ -66,6 +82,10 @@ public final class BiomeSource {
         return slot;
     }
 
+    /**
+     * The climate target at a quart position (Climate.Sampler.sample: the six quantized values in Mojang's order and
+     * offset 0), into out (7 longs): what a TerraBlender region's own parameter list is searched with.
+     */
     public void target(int qx, int qy, int qz, long[] out) {
         int slot = slot(qx, qz);
         int at = slot * 5;
@@ -78,6 +98,7 @@ public final class BiomeSource {
         out[Climate.OFFSET] = 0L;
     }
 
+    /** The biome id at a quart position (any y: the depth function goes on past the world's height). */
     public int biome(int qx, int qy, int qz) {
         if (overrides != null && qy >= MIN_QUART_Y && qy < MIN_QUART_Y + QUARTS_Y) {
             byte[] o = override(qx, qz);
@@ -90,6 +111,9 @@ public final class BiomeSource {
         return climate.biome(cached[slot], depth);
     }
 
+    /**
+     * ChunkAccess.getNoiseBiome: the biome a chunk stores at a quart, quart y clamped to the world's height.
+     */
     public int stored(int qx, int qy, int qz) {
         if (overrides != null) {
             byte[] o = override(qx, qz);
@@ -101,10 +125,15 @@ public final class BiomeSource {
         return storedInSlot(slot(qx, qz), qy);
     }
 
+    /**
+     * The cache slot holding quart column qx, qz, computing it if needed. It stays valid until a look-up of a
+     * column 128 quarts away in x or z (direct-mapped).
+     */
     public int slotOf(int qx, int qz) {
         return slot(qx, qz);
     }
 
+    /** stored() for a column already in the given slot. */
     public int storedInSlot(int slot, int qy) {
         int y = qy < MIN_QUART_Y ? 0 : qy >= MIN_QUART_Y + QUARTS_Y ? QUARTS_Y - 1 : qy - MIN_QUART_Y;
         int at = slot * QUARTS_Y + y;
@@ -117,6 +146,10 @@ public final class BiomeSource {
         return b;
     }
 
+    /**
+     * The chunk's stored biomes, as ChunkAccess.fillBiomesFromNoise writes them: out[(qx * 4 + qz) * 96 + qy + 16]
+     * for the chunk's quarts qx, qz in 0..3 and quart y -16..79.
+     */
     public void fillChunk(int cx, int cz, byte[] out) {
         byte[] o = override(cx << 2, cz << 2);
         if (o != null && o != out) {

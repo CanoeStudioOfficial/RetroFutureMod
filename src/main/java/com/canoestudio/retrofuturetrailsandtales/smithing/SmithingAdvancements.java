@@ -7,6 +7,15 @@ import net.minecraft.entity.player.EntityPlayerMP;
 
 import javax.annotation.Nullable;
 
+/**
+ * 1.20's two trim advancements, whose {@code recipe_crafted} triggers 1.12.2 lacks: their criteria are
+ * {@code minecraft:impossible} and granted here when a trimmed piece is taken from the table.
+ * <ul>
+ * <li><i>Crafting a New Look</i> ({@code adventure/trim_with_any_armor_pattern}): any trim.</li>
+ * <li><i>Smithing with Style</i> ({@code adventure/trim_with_all_exclusive_armor_patterns}): one criterion per
+ * exclusive pattern (spire, snout, rib, ward, silence, vex, tide, wayfinder), all required.</li>
+ * </ul>
+ */
 final class SmithingAdvancements {
 
     private SmithingAdvancements() {

@@ -5,7 +5,6 @@ import com.canoestudio.retrofuturetrickytrials.common.Content;
 import com.canoestudio.retrofuturetrickytrials.creaking.EntityCreaking;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.client.renderer.OpenGlHelper;
 import net.minecraft.client.renderer.entity.RenderLiving;
 import net.minecraft.client.renderer.entity.RenderManager;
@@ -13,6 +12,11 @@ import net.minecraft.client.renderer.entity.layers.LayerRenderer;
 import net.minecraft.util.ResourceLocation;
 import org.lwjgl.opengl.GL11;
 
+/**
+ * 1.21.11's {@code CreakingRenderer}: the model, shadow 0.6, and the glowing eyes (the head in the eyes texture,
+ * drawn full bright and additive) while the creaking is active. A twitching creaking draws no death tilt and no
+ * red tint, and its eyes flicker instead.
+ */
 public final class RenderCreaking extends RenderLiving<EntityCreaking> {
 
     static final ResourceLocation TEXTURE = Content.id("textures/entity/creaking/creaking.png");

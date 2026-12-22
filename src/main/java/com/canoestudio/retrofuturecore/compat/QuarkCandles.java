@@ -15,6 +15,11 @@ import java.util.Map;
 
 import javax.annotation.Nullable;
 
+/**
+ * The backports' candles in place of Quark's, whose candle Backport Core hides beside them: influence on Quark's
+ * matrix enchanting (patch P21) and the enchanting power Quark gives its own candles. Everything is read from
+ * Quark's own settings, by reflection, so its config file still decides; nothing here runs without Quark.
+ */
 public final class QuarkCandles {
 
     private static boolean looked;
@@ -52,6 +57,7 @@ public final class QuarkCandles {
         }
     }
 
+    /** P21, from the start of Quark's {@code TileMatrixEnchanter.getEnchantPowerAt}: a dyed candle's influences. */
     @SuppressWarnings("unchecked")
     public static void influence(Map<Enchantment, Integer> influences, World world, BlockPos pos) {
         look();
@@ -82,6 +88,10 @@ public final class QuarkCandles {
         }
     }
 
+    /**
+     * The enchanting power Quark gives one of its candles (half a bookshelf by default), or 0 without Quark or with
+     * its candles switched off. For the backports' candle blocks' {@code getEnchantPowerBonus}.
+     */
     public static float enchantPower() {
         look();
         if (enchantPower == null) {
@@ -98,6 +108,10 @@ public final class QuarkCandles {
         }
     }
 
+    /**
+     * How many candles Quark's tallow recipe (string over two tallow) makes, or 0 when it has none: without Quark,
+     * with its candles switched off, or with its tallow switched off (which also takes its recipes away).
+     */
     public static int tallowCandles() {
         look();
         if (enchantPower == null) {
@@ -114,6 +128,7 @@ public final class QuarkCandles {
         }
     }
 
+    /** The dye of a candle block named {@code <color>_candle} by any mod but Quark itself, or null. */
     @Nullable
     static EnumDyeColor color(Block block) {
         Object known;

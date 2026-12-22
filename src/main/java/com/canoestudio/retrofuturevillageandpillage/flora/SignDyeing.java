@@ -17,6 +17,21 @@ import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.oredict.DyeUtils;
 
+/**
+ * Right-clicking a sign with a dye recolors its text, as 1.14's {@code SignBlock.onBlockActivated}.
+ *
+ * <p>Any dye: 1.12.2's dye items, the four new ones, and other mods' that are in the ore dictionary
+ * as dyes. The dye is spent unless the player is in creative, and only when the color actually
+ * changes - dyeing a red sign red costs nothing. The player must be allowed to edit the world there.
+ *
+ * <p>Works on any sign whose tile entity is a {@code TileEntitySign}, which covers 1.12.2's sign
+ * and the wood signs of mods that build on it. The color is drawn by
+ * {@code flora.client.TileEntityDyedSignRenderer} for 1.12.2's own sign; a mod drawing its own reads
+ * {@link SignColor#textColor}.
+ *
+ * <p>Cancelled on both sides so the dye is not also used on the block (bone meal, cocoa beans),
+ * and so the client swings its arm. The server still hears the click: Forge sends it first.
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureVillageAndPillage.MOD_ID)
 public final class SignDyeing {
 

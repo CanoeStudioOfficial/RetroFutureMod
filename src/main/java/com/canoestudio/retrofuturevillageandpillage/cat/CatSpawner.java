@@ -26,14 +26,43 @@ import java.util.Map;
 import java.util.Set;
 import java.util.WeakHashMap;
 
+/**
+ * Where cats come from: 1.14's {@code CatSpawner}, run on the overworld.
+ *
+ * <h2>The rule</h2>
+ * Once a minute (1200 ticks), if animals and mob spawning are on, one random player is picked and a
+ * spot is chosen 8 to 31 blocks away from them on each horizontal axis, at the player's own height.
+ * If the ground there would take an animal:
+ * <ul>
+ *   <li><b>In a village</b> - one with more than four occupied homes within 48 blocks of the spot, and
+ *       fewer than five cats within 48 blocks across and 8 up or down - a stray cat appears, of a
+ *       random coat (black only on a full moon).</li>
+ *   <li><b>In a witch hut</b> with no cat within 16 blocks across, a black cat appears, and stays.</li>
+ * </ul>
+ *
+ * <h2>"Occupied homes"</h2>
+ * 1.14 counts beds that a villager has claimed. This mod keeps those claims on the villagers
+ * ({@link HomeSite}), so villagers near the spot are asked which beds are theirs. With this mod's homes
+ * turned off ({@code homes.enabled}) no villager claims a bed, and 1.12.2's own door village is
+ * asked instead: its door count stands in for its homes, which is what a door village's doors are.
+ *
+ * <p>Whether the spot is in a village at all is {@link RaidVillages#isVillage}'s answer - the same one
+ * raids use.
+ *
+ * <h2>Witch huts</h2>
+ * 1.12.2 files witch huts with desert and jungle temples as {@code Temple}; a temple in a swamp is a
+ * witch hut. Structures from other mods are not found.
+ */
 public final class CatSpawner {
 
     private static final int INTERVAL = 1200;
 
+    /** 1.14's limits. */
     private static final int HOMES_NEEDED = 4;
     private static final int VILLAGE_CAT_LIMIT = 5;
     private static final double HOME_RANGE = 48.0D;
 
+    /** How far a villager may sleep from where it stands, so its bed is not missed. */
     private static final double CLAIM_REACH = 48.0D;
 
     private final Map<World, Integer> countdown = new WeakHashMap<World, Integer>();
@@ -57,6 +86,7 @@ public final class CatSpawner {
         tick(world);
     }
 
+    /** One attempt, as 1.14 makes every minute. @return the cat, or null if none appeared */
     @Nullable
     static EntityCat tick(WorldServer world) {
         EntityPlayer player = randomPlayer(world);
@@ -68,6 +98,7 @@ public final class CatSpawner {
         return trySpawnAt(world, new BlockPos(player).add(dx, 0, dz));
     }
 
+    /** The second half of an attempt, at a chosen spot. Package-visible for the headless test. */
     @Nullable
     static EntityCat trySpawnAt(WorldServer world, BlockPos pos) {
         if (!world.isAreaLoaded(pos.add(-10, -10, -10), pos.add(10, 10, 10))) {
@@ -109,6 +140,7 @@ public final class CatSpawner {
         return cat;
     }
 
+    /** Beds claimed by villagers within 48 blocks of the spot - 1.14's occupied homes. */
     static int occupiedHomes(World world, BlockPos pos) {
         if (!ModConfig.homes.enabled) {
             Village village = world.getVillageCollection().getNearestVillage(pos, 32);
@@ -126,6 +158,7 @@ public final class CatSpawner {
         return beds.size();
     }
 
+    /** @return true if the position is inside a witch hut: a vanilla temple, in a swamp */
     static boolean isWitchHut(World world, BlockPos pos) {
         if (!(world instanceof WorldServer)) {
             return false;

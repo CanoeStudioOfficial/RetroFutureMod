@@ -1,5 +1,6 @@
 package com.canoestudio.retrofuturelushcave.terrain.core;
 
+/** 1.18's NormalNoise: two octave stacks, the second sampled slightly scaled. */
 public final class DoubleNoise {
     private static final double INPUT_FACTOR = 1.0181268882175227D;
 
@@ -7,17 +8,20 @@ public final class DoubleNoise {
     private final OctaveNoise second;
     private final double valueFactor;
     private final double maxValue;
+    /** This noise as 26.3 computes it, in floats; null unless {@link #withFloats} made it. */
     FloatNoise floats;
 
     public DoubleNoise(Xoroshiro random, int firstOctave, double... amplitudes) {
         this(OctaveNoise.create(random, firstOctave, amplitudes), OctaveNoise.create(random, firstOctave, amplitudes), amplitudes);
     }
 
+    /** Adds {@link #floats}, for a world with 26.3's float terrain ({@link OverworldNoise#floats}). */
     DoubleNoise withFloats(int firstOctave, double[] amplitudes) {
         floats = FloatNoise.normal(first, second, firstOctave, amplitudes);
         return this;
     }
 
+    /** NormalNoise.create over a LegacyRandomSource (GeodeFeature). */
     public DoubleNoise(LegacyRandom random, int firstOctave, double... amplitudes) {
         this(OctaveNoise.create(random, firstOctave, amplitudes), OctaveNoise.create(random, firstOctave, amplitudes), amplitudes);
     }

@@ -28,6 +28,13 @@ import net.minecraftforge.oredict.OreDictionary;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Stream C: the cherry wood set, cherry leaves and saplings, and pink petals.
+ *
+ * <p>Map colors are 1.20's: cherry planks and stripped wood {@code TERRACOTTA_WHITE}, bark
+ * {@code TERRACOTTA_GRAY}, leaves {@code COLOR_PINK}. 1.12.2 names those {@link MapColor#WHITE_STAINED_HARDENED_CLAY},
+ * {@link MapColor#GRAY_STAINED_HARDENED_CLAY} and {@link MapColor#PINK}.
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureTrailsAndTales.MOD_ID)
 public final class CherryContent {
 
@@ -39,6 +46,7 @@ public final class CherryContent {
     static final SoundType SAPLING_SOUND = WoodKind.soundType(RetroFutureTrailsAndTales.MOD_ID, SOUNDS, "block.cherry_sapling", 1.0F, 1.0F);
     static final SoundType PETALS_SOUND = WoodKind.soundType(RetroFutureTrailsAndTales.MOD_ID, SOUNDS, "block.pink_petals", 1.0F, 1.0F);
 
+    /** Null when the stream is off. */
     public static WoodSet set;
     public static BlockCherryLeaves leaves;
     public static BlockCherrySapling sapling;
@@ -52,6 +60,12 @@ public final class CherryContent {
         return ModConfig.cherry.enabled;
     }
 
+    /** Pre-init: tell Backport Core which blocks this mod ships first. */
+    /**
+     * Init: 26.3's {@code cherry_checked} and {@code cherry_bees_005}, which Game Drops Backport's camps grow in their
+     * jigsaw pools, are this mod's worldgen cherry where a cherry sapling would survive (the bee nest needs a bee
+     * backport and is left out, as everywhere in this mod). Registered at init, after the camps' preInit fallback.
+     */
     public static void init() {
         if (!enabled()) {
             return;

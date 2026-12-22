@@ -13,6 +13,11 @@ import net.minecraftforge.common.util.Constants;
 
 import javax.annotation.Nullable;
 
+/**
+ * 1.21.5's {@code TestBlockEntity}: the test block's {@code mode}, {@code message} and {@code powered}, under those
+ * keys, plus whether it was triggered (not saved). Setting the mode sets the block's {@code mode} too. Since Core
+ * 1.8.0.
+ */
 public class TileEntityTestBlock extends TileEntity {
 
     private TestBlockMode mode;
@@ -85,6 +90,7 @@ public class TileEntityTestBlock extends TileEntity {
         return this.triggered;
     }
 
+    /** 1.21.5's {@code reset}: not triggered; a start block stops giving its signal. */
     public void reset() {
         this.triggered = false;
         if (this.mode == TestBlockMode.START && this.world != null) {
@@ -93,6 +99,10 @@ public class TileEntityTestBlock extends TileEntity {
         }
     }
 
+    /**
+     * 1.21.5's {@code trigger}: a start block powers its neighbors and logs its message; a log block logs; any other
+     * is marked triggered.
+     */
     public void trigger() {
         if (this.mode == TestBlockMode.START && this.world != null) {
             setPowered(true);
@@ -106,6 +116,7 @@ public class TileEntityTestBlock extends TileEntity {
         }
     }
 
+    /** 1.21.5's {@code log}: {@code Test <mode> (at <pos>): <message>}, unless the message is blank. */
     public void log() {
         if (!this.message.trim().isEmpty()) {
             RetroFutureCore.LOGGER.info("Test {} (at {}): {}", this.mode.getName(), this.pos, this.message);
@@ -133,6 +144,7 @@ public class TileEntityTestBlock extends TileEntity {
         readFromNBT(pkt.getNbtCompound());
     }
 
+    /** A mode change keeps the tile entity: only another block replaces it. */
     @Override
     public boolean shouldRefresh(World world, BlockPos pos, IBlockState oldState, IBlockState newState) {
         return oldState.getBlock() != newState.getBlock();

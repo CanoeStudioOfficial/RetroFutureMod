@@ -1,10 +1,13 @@
 package com.canoestudio.retrofuturecore.structure;
 
 import com.canoestudio.retrofuturecore.RetroFutureCore;
+import com.canoestudio.retrofuturecore.datapack.component.Nbt;
 import com.canoestudio.retrofuturecore.util.BlockStates;
 import com.canoestudio.retrofuturecore.waterlog.Waterloggable;
 import com.canoestudio.retrofuturecore.waterlog.Waterlogging;
 
+import com.google.gson.JsonArray;
+import com.google.gson.JsonObject;
 import net.minecraft.block.Block;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.entity.Entity;
@@ -42,24 +45,105 @@ import java.util.Map;
 import java.util.Random;
 import java.util.Set;
 
+/**
+ * A structure file of 1.13 or any later Minecraft, read into 1.12.2 blocks as it is placed.
+ *
+ * <h2>Files</h2>
+ * Mojang's own {@code .nbt} files, unchanged: drop {@code data/minecraft/structure/shipwreck/*.nbt}
+ * from a client jar into {@code assets/<yourmod>/structures/shipwreck/} and
+ * {@link #load load("yourmod:shipwreck/rightsideup_full")}. Every format since 1.13 reads: one
+ * palette or several ({@code palettes}, as shipwrecks have one per wood), {@code Name}/{@code Properties}
+ * or 26.1's {@code id}/{@code properties}, and today's renamed blocks (see {@link ModernPalette}).
+ * Files saved by 1.12.2 itself (DataVersion below 1451) read too.
+ *
+ * <h2>Blocks</h2>
+ * Each palette entry becomes a 1.12.2 state through {@link ModernPalette}, once, the first time the
+ * template is placed. Three kinds of block never go into the world as themselves:
+ * <ul>
+ * <li>structure blocks in data mode are {@link #dataMarkers() markers}: the structure's own code
+ * decides what goes there (a chest, a drowned). Other structure blocks and structure voids are left
+ * out.</li>
+ * <li>jigsaw blocks ({@code minecraft:jigsaw}, and Core's {@code retrofuturecore:jigsaw} in a file a 1.12.2 structure
+ * block saved) are {@link #jigsaws() connectors}, placed as their final state (or kept: {@link TemplatePlacement#keepJigsaws}).</li>
+ * </ul>
+ *
+ * <h2>Placing</h2>
+ * {@link #place} follows today's {@code StructureTemplate.placeInWorld}: mirror, then rotation around
+ * the pivot, integrity, processors, tile entities, entities. It is written for world generation: give
+ * it the chunk being populated as the {@link TemplatePlacement#clip clip} and it places that chunk's
+ * part only, never loading a neighbor. Blocks that pop off without their support (a torch whose wall
+ * is in the next chunk) are written in anyway, and no item drops while it places.
+ */
 public final class ModernTemplate {
 
-    private static final Map<ResourceLocation, ModernTemplate> CACHE = new HashMap<ResourceLocation, ModernTemplate>();
+    /** How many blocks the loaded templates may have together: about a tenth of the memory the game may use. */
+    private static final long MOST_BLOCKS = Math.max(1000000L, Runtime.getRuntime().maxMemory() / 1000L);
+    /** The loaded ones, the one asked for longest ago first; it is let go when they have too many blocks together. */
+    private static final Map<ResourceLocation, ModernTemplate> CACHE = new LinkedHashMap<ResourceLocation, ModernTemplate>(64, 0.75F, true);
+    private static long blocksLoaded;
+    /** What laying out a structure needs of each template, kept. */
+    private static final Map<ResourceLocation, Frame> FRAMES = new HashMap<ResourceLocation, Frame>();
+    /** Templates read from the world's own files, or missing from every jar: read again by the next Generate. */
     private static final Set<ResourceLocation> FROM_WORLD = new LinkedHashSet<ResourceLocation>();
 
+    /** 1.13's first data version (17w47a): the Flattening. Files below it use 1.12.2's names. */
     private static final int FLATTENING = 1451;
 
     private final ResourceLocation id;
     private final int dataVersion;
     private final BlockPos size;
+    /** Palettes: for each, the name and properties of every entry. */
     private final List<String[]> names = new ArrayList<String[]>();
     private final List<List<Map<String, String>>> props = new ArrayList<List<Map<String, String>>>();
-    private final List<Entry> blocks = new ArrayList<Entry>();
+    private final PackedBlocks blocks = new PackedBlocks();
     private final List<EntityEntry> entities = new ArrayList<EntityEntry>();
     private final List<DataMarker> markers = new ArrayList<DataMarker>();
     private final List<Jigsaw> jigsaws = new ArrayList<Jigsaw>();
+    /** Per palette, its entries resolved; filled on first placement. */
     @Nullable
     private ModernPalette.Resolved[][] resolved;
+
+    /** A template without its blocks: how large it is and where another piece may join on. */
+    static final class Frame {
+        final BlockPos size;
+        /** As today's StructureTemplate keeps blocks with data: by y, then x, then z. */
+        final List<Jigsaw> jigsaws;
+
+        Frame(ModernTemplate t) {
+            this.size = t.size;
+            List<Jigsaw> sorted = new ArrayList<Jigsaw>(t.jigsaws);
+            sorted.sort(java.util.Comparator.<Jigsaw>comparingInt(j -> j.pos.getY()).thenComparingInt(j -> j.pos.getX()).thenComparingInt(j -> j.pos.getZ()));
+            this.jigsaws = Collections.unmodifiableList(sorted);
+        }
+
+        StructureBoundingBox box(BlockPos origin, TemplatePlacement placement) {
+            return boundingBox(this.size, origin, placement);
+        }
+    }
+
+    /** @return the frame of a template, reading its file only the first time */
+    static Frame frame(ResourceLocation id) {
+        synchronized (CACHE) {
+            Frame known = FRAMES.get(id);
+            if (known != null) {
+                return known;
+            }
+        }
+        Frame out = new Frame(load(id));
+        synchronized (CACHE) {
+            FRAMES.put(id, out);
+        }
+        return out;
+    }
+
+    /** Lets go of the templates asked for longest ago, never of the last one. Call with the lock of {@link #CACHE}. */
+    private static void makeRoom() {
+        java.util.Iterator<ModernTemplate> it = CACHE.values().iterator();
+        while (blocksLoaded > MOST_BLOCKS && CACHE.size() > 1 && it.hasNext()) {
+            blocksLoaded -= it.next().blocks.size();
+            it.remove();
+        }
+    }
 
     private static final class Entry {
         final BlockPos pos;
@@ -71,6 +155,68 @@ public final class ModernTemplate {
             this.pos = pos;
             this.state = state;
             this.nbt = nbt;
+        }
+    }
+
+    /**
+     * The file's blocks in its order, 12 bytes each, and those with data apart: as objects they took 50, and a pack can
+     * have tens of millions.
+     */
+    private static final class PackedBlocks implements Iterable<Entry> {
+        private long[] positions = new long[16];
+        private int[] states = new int[16];
+        private final Map<Integer, NBTTagCompound> data = new HashMap<Integer, NBTTagCompound>();
+        private int size;
+
+        void add(BlockPos pos, int state, @Nullable NBTTagCompound nbt) {
+            if (this.size == this.states.length) {
+                resize(this.size * 2);
+            }
+            this.positions[this.size] = pos.toLong();
+            this.states[this.size] = state;
+            if (nbt != null) {
+                this.data.put(this.size, nbt);
+            }
+            this.size++;
+        }
+
+        private void resize(int length) {
+            this.positions = java.util.Arrays.copyOf(this.positions, length);
+            this.states = java.util.Arrays.copyOf(this.states, length);
+        }
+
+        /** The last block is in. */
+        void trim() {
+            resize(Math.max(1, this.size));
+        }
+
+        int size() {
+            return this.size;
+        }
+
+        boolean isEmpty() {
+            return this.size == 0;
+        }
+
+        @Override
+        public java.util.Iterator<Entry> iterator() {
+            return new java.util.Iterator<Entry>() {
+                private int at;
+
+                @Override
+                public boolean hasNext() {
+                    return this.at < PackedBlocks.this.size;
+                }
+
+                @Override
+                public Entry next() {
+                    if (this.at >= PackedBlocks.this.size) {
+                        throw new java.util.NoSuchElementException();
+                    }
+                    int i = this.at++;
+                    return new Entry(BlockPos.fromLong(PackedBlocks.this.positions[i]), PackedBlocks.this.states[i], PackedBlocks.this.data.get(i));
+                }
+            };
         }
     }
 
@@ -86,7 +232,9 @@ public final class ModernTemplate {
         }
     }
 
+    /** A structure block in data mode: a spot the structure's code fills ("chest", "drowned"). */
     public static final class DataMarker {
+        /** Position in the template, before rotation. */
         public final BlockPos pos;
         public final String metadata;
 
@@ -96,15 +244,22 @@ public final class ModernTemplate {
         }
     }
 
+    /** A jigsaw block: where another piece may join on. Read for jigsaw assembly. */
     public static final class Jigsaw {
+        /** Position in the template, before rotation. */
         public final BlockPos pos;
+        /** The face that points at the next piece, before rotation. */
         public final EnumFacing front;
+        /** Which way is up for the joined piece (1.16+; up for side-facing 1.14 jigsaws), before rotation. */
         public final EnumFacing top;
         public final String name;
         public final String target;
         public final String pool;
+        /** "rollable" or "aligned" (1.16+); for older files, "aligned" facing sideways, else "rollable", as today's game reads them. */
         public final String joint;
+        /** The block the jigsaw becomes, as today's game writes a state. */
         public final String finalState;
+        /** 1.20.3+'s {@code placement_priority} and {@code selection_priority}; 0 in older files. */
         public final int placementPriority;
         public final int selectionPriority;
 
@@ -164,8 +319,9 @@ public final class ModernTemplate {
                 this.jigsaws.add(jigsaw(pos, this.props.get(0).get(state), nbt));
                 continue;
             }
-            this.blocks.add(new Entry(pos, state, nbt));
+            this.blocks.add(pos, state, nbt);
         }
+        this.blocks.trim();
 
         NBTTagList entityList = tag.getTagList("entities", Constants.NBT.TAG_COMPOUND);
         for (int i = 0; i < entityList.tagCount(); i++) {
@@ -227,6 +383,13 @@ public final class ModernTemplate {
 
     // ---- loading
 
+    /**
+     * @param id {@code yourmod:shipwreck/rightsideup_full}, read from
+     *           {@code assets/yourmod/structures/shipwreck/rightsideup_full.nbt} (or today's folder name,
+     *           {@code structure/}), else today's datapack place, {@code data/yourmod/structure/...} (or
+     *           {@code structures/}) in a jar or a structure pack ({@link DataPacks})
+     * @return the template; an empty one, logged, if the file is missing or unreadable
+     */
     public static ModernTemplate load(ResourceLocation id) {
         synchronized (CACHE) {
             ModernTemplate known = CACHE.get(id);
@@ -234,7 +397,30 @@ public final class ModernTemplate {
                 return known;
             }
         }
-        ModernTemplate template = null;
+        boolean[] fromWorld = {false};
+        NBTTagCompound tag = file(id, fromWorld);
+        ModernTemplate template;
+        if (tag == null) {
+            RetroFutureCore.LOGGER.error("Structure {} is missing; it will be left out.", id);
+            template = new ModernTemplate(id, new NBTTagCompound());
+            fromWorld[0] = true;
+        } else {
+            template = read(id, tag);
+        }
+        synchronized (CACHE) {
+            ModernTemplate before = CACHE.put(id, template);
+            blocksLoaded += template.blocks.size() - (before == null ? 0 : before.blocks.size());
+            makeRoom();
+            if (fromWorld[0]) {
+                FROM_WORLD.add(id);
+            }
+        }
+        return template;
+    }
+
+    /** The file {@link #load} reads, or null. @param fromWorld set when it is one of the open world's own */
+    @Nullable
+    private static NBTTagCompound file(ResourceLocation id, boolean[] fromWorld) {
         for (String place : new String[] {"/assets/%s/structures/", "/assets/%s/structure/", "data/%s/structure/", "data/%s/structures/"}) {
             String path = String.format(place, id.getNamespace()) + id.getPath() + ".nbt";
             // Today's datapack layout (data/) is read from a jar or a structure pack (DataPacks).
@@ -242,46 +428,116 @@ public final class ModernTemplate {
             if (in == null) {
                 continue;
             }
-            try {
-                template = read(id, CompressedStreamTools.readCompressed(in));
+            try (InputStream closed = in) {
+                return CompressedStreamTools.readCompressed(closed);
             } catch (Exception e) {
                 RetroFutureCore.LOGGER.error("Could not read structure file {}.", path, e);
-            } finally {
-                try {
-                    in.close();
-                } catch (Exception ignored) {
-                    // nothing to do
-                }
             }
             break;
         }
-        boolean fromWorld = false;
-        if (template == null) {
-            // A template saved in this world (a 1.12.2 structure block, a world data pack): read for a jigsaw block.
-            java.io.File file = WorldFiles.template(id);
-            if (file != null) {
-                try (InputStream in = new java.io.FileInputStream(file)) {
-                    template = read(id, CompressedStreamTools.readCompressed(in));
-                    fromWorld = true;
-                } catch (Exception e) {
-                    RetroFutureCore.LOGGER.error("Could not read structure file {}.", file, e);
-                }
+        // A template saved in this world (a 1.12.2 structure block, a world data pack): read for a jigsaw block.
+        java.io.File file = WorldFiles.template(id);
+        if (file != null) {
+            try (InputStream in = new java.io.FileInputStream(file)) {
+                fromWorld[0] = true;
+                return CompressedStreamTools.readCompressed(in);
+            } catch (Exception e) {
+                RetroFutureCore.LOGGER.error("Could not read structure file {}.", file, e);
             }
         }
-        if (template == null) {
-            RetroFutureCore.LOGGER.error("Structure {} is missing; it will be left out.", id);
-            template = new ModernTemplate(id, new NBTTagCompound());
-            fromWorld = true;
-        }
-        synchronized (CACHE) {
-            CACHE.put(id, template);
-            if (fromWorld) {
-                FROM_WORLD.add(id);
-            }
-        }
-        return template;
+        return null;
     }
 
+    /**
+     * A template's file as JSON with today's block names, for the packs' features. An entity's tag is its SNBT
+     * ({@code snbt}) with the file's {@code DataVersion}. Since 1.9.0.
+     *
+     * @return null for a missing file
+     */
+    @Nullable
+    public static JsonObject today(ResourceLocation id) {
+        NBTTagCompound tag = file(id, new boolean[1]);
+        if (tag == null) {
+            return null;
+        }
+        ModernTemplate t = read(id, tag);
+        JsonObject out = new JsonObject();
+        out.add("size", list(t.size.getX(), t.size.getY(), t.size.getZ()));
+        JsonArray palettes = new JsonArray();
+        for (int p = 0; p < t.names.size(); p++) {
+            JsonArray palette = new JsonArray();
+            for (int i = 0; i < t.names.get(p).length; i++) {
+                palette.add(t.today(t.names.get(p)[i], t.props.get(p).get(i)));
+            }
+            palettes.add(palette);
+        }
+        out.add("palettes", palettes);
+        JsonArray blocks = new JsonArray();
+        NBTTagList in = tag.getTagList("blocks", Constants.NBT.TAG_COMPOUND);
+        for (int i = 0; i < in.tagCount(); i++) {
+            NBTTagCompound b = in.getCompoundTagAt(i);
+            JsonObject block = new JsonObject();
+            block.add("pos", Nbt.toJson(b.getTag("pos")));
+            block.addProperty("state", b.getInteger("state"));
+            if (b.hasKey("nbt", Constants.NBT.TAG_COMPOUND)) {
+                JsonObject data = Nbt.toJson(b.getCompoundTag("nbt")).getAsJsonObject();
+                if (t.dataVersion > 0) {
+                    data.addProperty("DataVersion", t.dataVersion);
+                }
+                block.add("nbt", data);
+            }
+            blocks.add(block);
+        }
+        out.add("blocks", blocks);
+        JsonArray entities = new JsonArray();
+        for (EntityEntry e : t.entities) {
+            JsonObject entity = new JsonObject();
+            JsonArray pos = new JsonArray();
+            pos.add(e.pos.x);
+            pos.add(e.pos.y);
+            pos.add(e.pos.z);
+            entity.add("pos", pos);
+            entity.add("blockPos", list(e.blockPos.getX(), e.blockPos.getY(), e.blockPos.getZ()));
+            JsonObject data = new JsonObject();
+            data.addProperty("snbt", e.nbt.toString());
+            data.addProperty("DataVersion", t.dataVersion);
+            entity.add("nbt", data);
+            entities.add(entity);
+        }
+        out.add("entities", entities);
+        return out;
+    }
+
+    public static JsonArray list(int x, int y, int z) {
+        JsonArray out = new JsonArray();
+        out.add(x);
+        out.add(y);
+        out.add(z);
+        return out;
+    }
+
+    private JsonObject today(String name, Map<String, String> props) {
+        Map<String, String> p = new LinkedHashMap<String, String>(props);
+        if (this.dataVersion > 0 && this.dataVersion < FLATTENING) {
+            LegacyStates.Modern m = LegacyStates.modern(name, p);
+            if (m != null) {
+                name = m.name;
+                p = m.props;
+            }
+        } else {
+            name = Flattening.upgrade(name, p, this.dataVersion);
+        }
+        JsonObject out = new JsonObject();
+        out.addProperty("id", name);
+        JsonObject all = new JsonObject();
+        for (Map.Entry<String, String> e : p.entrySet()) {
+            all.addProperty(e.getKey(), e.getValue());
+        }
+        out.add("properties", all);
+        return out;
+    }
+
+    /** @return a template read from structure NBT you already have (not cached) */
     public static ModernTemplate read(ResourceLocation id, NBTTagCompound tag) {
         return new ModernTemplate(id, tag);
     }
@@ -292,10 +548,12 @@ public final class ModernTemplate {
         return this.id;
     }
 
+    /** @return true for a missing file, or one with no blocks and no entities */
     public boolean isEmpty() {
         return this.blocks.isEmpty() && this.entities.isEmpty() && this.markers.isEmpty() && this.jigsaws.isEmpty();
     }
 
+    /** @return the size before rotation */
     public BlockPos size() {
         return this.size;
     }
@@ -304,6 +562,7 @@ public final class ModernTemplate {
         return this.dataVersion;
     }
 
+    /** @return how many palettes the file has (1 for most; shipwrecks have several) */
     public int palettes() {
         return Math.max(1, this.names.size());
     }
@@ -316,6 +575,7 @@ public final class ModernTemplate {
         return Collections.unmodifiableList(this.jigsaws);
     }
 
+    /** @return every block name of the file that nothing provides here, for tests and logs */
     public Set<String> unresolvedBlocks() {
         Set<String> out = new LinkedHashSet<String>();
         ModernPalette.Resolved[][] all = resolved();
@@ -336,6 +596,10 @@ public final class ModernTemplate {
         return out;
     }
 
+    /**
+     * @return the block a palette entry of the given template position becomes, before any
+     * processor, or null for a position the file does not fill
+     */
     @Nullable
     public TemplateBlock blockAt(BlockPos local, int palette) {
         for (Entry entry : this.blocks) {
@@ -346,6 +610,10 @@ public final class ModernTemplate {
         return null;
     }
 
+    /**
+     * Every block of the file in one palette, before any processor: its position in the template and
+     * the block. Jigsaw blocks, structure blocks and structure voids are not among them. Since 1.1.0.
+     */
     public void forEachBlock(int palette, java.util.function.BiConsumer<BlockPos, TemplateBlock> action) {
         int p = Math.min(Math.max(palette, 0), palettes() - 1);
         for (Entry entry : this.blocks) {
@@ -355,6 +623,7 @@ public final class ModernTemplate {
 
     // ---- geometry: today's StructureTemplate.transform
 
+    /** @return where a template position ends up, relative to the origin */
     public static BlockPos transform(BlockPos local, Mirror mirror, Rotation rotation, BlockPos pivot) {
         int x = local.getX();
         int y = local.getY();
@@ -384,6 +653,7 @@ public final class ModernTemplate {
         }
     }
 
+    /** @return where an entity's template position ends up, relative to the origin */
     public static Vec3d transform(Vec3d local, Mirror mirror, Rotation rotation, BlockPos pivot) {
         double x = local.x;
         double y = local.y;
@@ -413,21 +683,33 @@ public final class ModernTemplate {
         }
     }
 
+    /** @return a template position in the world */
     public static BlockPos worldPos(BlockPos origin, BlockPos local, TemplatePlacement placement) {
         return transform(local, placement.mirror, placement.rotation, placement.pivot).add(origin);
     }
 
+    /** @return the box this template fills in the world */
     public StructureBoundingBox boundingBox(BlockPos origin, TemplatePlacement placement) {
-        if (this.size.getX() <= 0 || this.size.getY() <= 0 || this.size.getZ() <= 0) {
+        return boundingBox(this.size, origin, placement);
+    }
+
+    private static StructureBoundingBox boundingBox(BlockPos size, BlockPos origin, TemplatePlacement placement) {
+        if (size.getX() <= 0 || size.getY() <= 0 || size.getZ() <= 0) {
             return new StructureBoundingBox(origin, origin);
         }
         BlockPos a = worldPos(origin, BlockPos.ORIGIN, placement);
-        BlockPos b = worldPos(origin, this.size.add(-1, -1, -1), placement);
+        BlockPos b = worldPos(origin, size.add(-1, -1, -1), placement);
         return new StructureBoundingBox(a, b);
     }
 
     // ---- placing
 
+    /**
+     * Places the template, or the part of it inside the placement's clip.
+     *
+     * @param origin where the template's corner (0, 0, 0) goes, before rotation around the pivot
+     * @return how many blocks were placed
+     */
     public int place(World world, BlockPos origin, TemplatePlacement placement) {
         // Today's StructureTemplate.placeInWorld counts jigsaw blocks among the palette's blocks, so a template
         // of nothing but jigsaws (bastion/blocks/gold, for one) still places their final states.
@@ -477,19 +759,167 @@ public final class ModernTemplate {
         }
 
         if (placement.entities) {
-            for (EntityEntry entry : this.entities) {
-                BlockPos blockPos = worldPos(origin, entry.blockPos, placement);
-                if (clip != null && !clip.isVecInside(blockPos)) {
-                    continue;
-                }
-                Vec3d pos = transform(entry.pos, placement.mirror, placement.rotation, placement.pivot)
-                        .add(origin.getX(), origin.getY(), origin.getZ());
-                spawn(world, entry.nbt, pos, blockPos, placement);
-            }
+            spawnAll(world, origin, placement);
         }
         return placed;
     }
 
+    private void spawnAll(World world, BlockPos origin, TemplatePlacement placement) {
+        StructureBoundingBox clip = placement.clip;
+        for (EntityEntry entry : this.entities) {
+            BlockPos blockPos = worldPos(origin, entry.blockPos, placement);
+            if (clip != null && !clip.isVecInside(blockPos)) {
+                continue;
+            }
+            Vec3d pos = transform(entry.pos, placement.mirror, placement.rotation, placement.pivot)
+                    .add(origin.getX(), origin.getY(), origin.getZ());
+            spawn(world, entry.nbt, pos, blockPos, placement);
+        }
+    }
+
+    /** The blocks of one palette in the order today's game places them, jigsaws among them. */
+    private static final class Ordered {
+        final BlockPos local;
+        @Nullable
+        final Entry entry;
+        @Nullable
+        final Jigsaw jigsaw;
+
+        Ordered(BlockPos local, @Nullable Entry entry, @Nullable Jigsaw jigsaw) {
+            this.local = local;
+            this.entry = entry;
+            this.jigsaw = jigsaw;
+        }
+    }
+
+    @Nullable
+    private volatile Ordered[][] ordered;
+
+    /** Today's {@code buildInfoList}: full blocks, then the others, then those with data; each by y, x, z. */
+    private Ordered[] ordered(int palette) {
+        Ordered[][] all = this.ordered;
+        if (all == null) {
+            all = new Ordered[palettes()][];
+            this.ordered = all;
+        }
+        Ordered[] known = all[palette];
+        if (known != null) {
+            return known;
+        }
+        List<Ordered> full = new ArrayList<Ordered>();
+        List<Ordered> other = new ArrayList<Ordered>();
+        List<Ordered> data = new ArrayList<Ordered>();
+        for (Entry e : this.blocks) {
+            IBlockState state = e.nbt != null ? null : block(e, palette).state();
+            (e.nbt != null ? data : state == null || state.isFullCube() ? full : other).add(new Ordered(e.pos, e, null));
+        }
+        for (Jigsaw j : this.jigsaws) {
+            data.add(new Ordered(j.pos, null, j));
+        }
+        java.util.Comparator<Ordered> byPlace = java.util.Comparator.<Ordered>comparingInt(o -> o.local.getY())
+                .thenComparingInt(o -> o.local.getX()).thenComparingInt(o -> o.local.getZ());
+        full.sort(byPlace);
+        other.sort(byPlace);
+        data.sort(byPlace);
+        full.addAll(other);
+        full.addAll(data);
+        known = full.toArray(new Ordered[0]);
+        all[palette] = known;
+        return known;
+    }
+
+    /** Water a piece was placed into: today's {@code lockedFluids} and {@code toFill}. */
+    private static final class Water {
+        final java.util.Set<BlockPos> locked = new java.util.HashSet<BlockPos>();
+        final List<BlockPos> toFill = new ArrayList<BlockPos>();
+    }
+
+    private static final EnumFacing[] FLOWS_FROM = {EnumFacing.UP, EnumFacing.NORTH, EnumFacing.EAST, EnumFacing.SOUTH, EnumFacing.WEST};
+
+    /**
+     * 26.4's {@code StructureTemplate.placeInWorld} for a data pack's pool element: every block through the processors
+     * in their order, then those that look at the whole piece, then placed, then water let in from beside.
+     *
+     * @return how many blocks were placed
+     */
+    int placeElement(World world, BlockPos origin, TemplatePlacement placement, List<ModernProcessors.Step> steps) {
+        StructureBoundingBox clip = placement.clip;
+        int placed = 0;
+        if (!placement.noBlocks) {
+            boolean whole = false;
+            for (ModernProcessors.Step s : steps) {
+                whole |= s.wholePiece();
+            }
+            int palette = palettes() == 1 ? 0 : new Random(positionSeed(origin)).nextInt(palettes());
+            List<ModernProcessors.Placing> all = new ArrayList<ModernProcessors.Placing>();
+            for (Ordered o : ordered(palette)) {
+                BlockPos pos = worldPos(origin, o.local, placement);
+                if (clip != null && !whole && (pos.getX() < clip.minX || pos.getX() > clip.maxX || pos.getZ() < clip.minZ || pos.getZ() > clip.maxZ)) {
+                    continue;
+                }
+                TemplateBlock b = o.entry != null ? block(o.entry, palette) : placement.keepJigsaws ? kept(o.jigsaw) : finalState(o.jigsaw);
+                if (b == null) {
+                    continue;
+                }
+                ModernProcessors.Placing p = new ModernProcessors.Placing(o.local, pos, b);
+                boolean keep = true;
+                for (ModernProcessors.Step s : steps) {
+                    if (!s.process(world, p)) {
+                        keep = false;
+                        break;
+                    }
+                }
+                if (keep) {
+                    all.add(p);
+                }
+            }
+            for (ModernProcessors.Step s : steps) {
+                s.finish(world, origin, all);
+            }
+            Water water = placement.keepWater ? new Water() : null;
+            boolean restoring = world.restoringBlockSnapshots;
+            world.restoringBlockSnapshots = true;
+            try {
+                for (ModernProcessors.Placing p : all) {
+                    if ((clip == null || clip.isVecInside(p.pos)) && !world.isOutsideBuildHeight(p.pos)
+                            && set(world, p.pos, p.block, placement, water)) {
+                        placed++;
+                    }
+                }
+                if (water != null) {
+                    fill(world, water, placement.flags);
+                }
+            } finally {
+                world.restoringBlockSnapshots = restoring;
+            }
+        }
+        if (placement.entities) {
+            spawnAll(world, origin, placement);
+        }
+        return placed;
+    }
+
+    /** Blocks that can hold water take it from a source above or beside them, as long as any does. */
+    private static void fill(World world, Water water, int flags) {
+        boolean filled = true;
+        while (filled && !water.toFill.isEmpty()) {
+            filled = false;
+            for (java.util.Iterator<BlockPos> it = water.toFill.iterator(); it.hasNext(); ) {
+                BlockPos pos = it.next();
+                for (EnumFacing side : FLOWS_FROM) {
+                    BlockPos from = pos.offset(side);
+                    if (world.isBlockLoaded(from) && !water.locked.contains(from) && Waterlogging.hasWaterSource(world, from)) {
+                        Waterlogging.setWater(world, pos, true, flags);
+                        filled = true;
+                        it.remove();
+                        break;
+                    }
+                }
+            }
+        }
+    }
+
+    /** @return the jigsaw block itself, its data kept (today's {@code keepJigsaws}) */
     private static TemplateBlock kept(Jigsaw jigsaw) {
         Map<String, String> p = new LinkedHashMap<String, String>();
         p.put("orientation", jigsaw.front.getName() + "_" + jigsaw.top.getName());
@@ -505,6 +935,10 @@ public final class ModernTemplate {
         return new TemplateBlock("minecraft:jigsaw", p, r.state, tile, false);
     }
 
+    /**
+     * Today's {@code JigsawReplacementProcessor}: the jigsaw's {@code final_state}, read as today's game writes a state
+     * (or as 1.12.2 names a block, for one typed into a jigsaw in this game); a structure void places nothing.
+     */
     @Nullable
     private static TemplateBlock finalState(Jigsaw jigsaw) {
         Map<String, String> p = new LinkedHashMap<String, String>();
@@ -522,6 +956,7 @@ public final class ModernTemplate {
         return new TemplateBlock(n, p, r.state, r.tile, r.water);
     }
 
+    /** @return true for a jigsaw block: today's, or Core's own as a 1.12.2 structure block saves it */
     static boolean isJigsaw(String name) {
         return "minecraft:jigsaw".equals(name) || "retrofuturecore:jigsaw".equals(name);
     }
@@ -532,11 +967,16 @@ public final class ModernTemplate {
         String name = entry.state < this.names.get(p).length ? this.names.get(p)[entry.state] : "minecraft:air";
         Map<String, String> props = entry.state < this.props.get(p).size()
                 ? this.props.get(p).get(entry.state) : Collections.<String, String>emptyMap();
+        if (this.dataVersion >= FLATTENING) {
+            // As today's game loads an older file: its processors' rules name a 1.16 file's grass_path dirt_path.
+            name = Flattening.upgrade(ModernPalette.full(name), props, this.dataVersion);
+        }
         ModernPalette.Resolved r = entry.state < all[p].length ? all[p][entry.state] : new ModernPalette.Resolved(null, null, false);
         NBTTagCompound tile = merge(entry.nbt, r.tile);
         return new TemplateBlock(name, new LinkedHashMap<String, String>(props), r.state, tile, r.water);
     }
 
+    /** Today's gravity processor, where the placement follows the ground: the block's height above it. */
     private static BlockPos onSurface(BlockPos pos, BlockPos local, TemplatePlacement placement) {
         if (placement.surface == null) {
             return pos;
@@ -544,6 +984,10 @@ public final class ModernTemplate {
         return new BlockPos(pos.getX(), placement.surface.applyAsInt(pos.getX(), pos.getZ()) + placement.surfaceOffset + local.getY(), pos.getZ());
     }
 
+    /**
+     * @param from where the block lands before any gravity: what the processors see, as today's do
+     * @param pos where it goes
+     */
     private boolean place(World world, BlockPos from, BlockPos pos, TemplateBlock block, TemplatePlacement placement) {
         if (placement.ignoreAir && "minecraft:air".equals(block.name())) {
             return false;
@@ -559,16 +1003,26 @@ public final class ModernTemplate {
                 return false;
             }
         }
+        return set(world, pos, b, placement, null);
+    }
+
+    /**
+     * @param water the piece's water, for a data pack's piece: a source already there stays in a block that can hold
+     *              it, whatever the block was. Null for the older placement, and for {@code ignore_waterlogging}
+     */
+    private boolean set(World world, BlockPos pos, TemplateBlock b, TemplatePlacement placement, @Nullable Water water) {
         IBlockState base = b.state();
         if (base == null) {
             return false;
         }
+        boolean source = water != null && Waterlogging.hasWaterSource(world, pos);
         IBlockState state = base.withMirror(placement.mirror).withRotation(placement.rotation);
         NBTTagCompound tile = b.tile();
 
         TileEntity old = world.getTileEntity(pos);
         if (old != null) {
-            if (old instanceof IInventory) {
+            // While a chunk is decorated nothing can drop from it, and a loot chest would roll its loot to be emptied.
+            if (old instanceof IInventory && !(world instanceof DecorationRegion)) {
                 ((IInventory) old).clear();
             }
             world.setBlockState(pos, Blocks.BARRIER.getDefaultState(), 4 | Waterlogging.REMOVE_WATER);
@@ -576,7 +1030,8 @@ public final class ModernTemplate {
 
         Block kind = state.getBlock();
         boolean required = kind instanceof Waterloggable && ((Waterloggable) kind).waterNeed(state) == Waterloggable.Need.REQUIRED;
-        boolean wet = b.water() || required || (placement.keepWater && old == null && Waterlogging.hasWaterSource(world, pos));
+        boolean wet = b.water() || required || source
+                || (water == null && placement.keepWater && old == null && Waterlogging.hasWaterSource(world, pos));
         boolean done = state.getMaterial().isLiquid() || !wet
                 ? Waterlogging.placeDry(world, pos, state, placement.flags)
                 : Waterlogging.placeWithWater(world, pos, state, placement.flags) || world.getBlockState(pos) == state;
@@ -589,6 +1044,14 @@ public final class ModernTemplate {
         if (!done) {
             return false;
         }
+        if (water != null) {
+            if (b.water() || required || state.getBlock() instanceof net.minecraft.block.BlockLiquid
+                    && state.getValue(net.minecraft.block.BlockLiquid.LEVEL) == 0) {
+                water.locked.add(pos);
+            } else if (!source && !state.getMaterial().isLiquid() && Waterlogging.canHoldWater(state, world, pos)) {
+                water.toFill.add(pos);
+            }
+        }
         if (tile != null) {
             TileEntity te = world.getTileEntity(pos);
             if (te != null) {
@@ -597,18 +1060,50 @@ public final class ModernTemplate {
                 tile.setInteger("z", pos.getZ());
                 if (tile.hasKey("LootTable", Constants.NBT.TAG_STRING)) {
                     tile.setString("LootTable", ModernPalette.lootTable(tile.getString("LootTable")));
+                    if (placement.lootSeeds && tile.getLong("LootTableSeed") == 0L) {
+                        tile.setLong("LootTableSeed", StructureSteps.lootSeed(world, pos));
+                    }
                 }
-                // Today's stacks with components first (ModernNbt), then counts, names, signs (both sides), bees
-                // and sherds as the tile reads them (ModernTileData, which also reads front_text).
-                fixItems(tile);
-                com.canoestudio.retrofuturecore.supply.tile.ModernTileData.upgrade(tile, te, this.dataVersion);
-                te.readFromNBT(tile);
+                if (this.dataVersion >= FLATTENING || this.dataVersion <= 0) {
+                    BlockNbt.load(te, tile, null, this.dataVersion, false);
+                } else {
+                    fixItems(tile);
+                    com.canoestudio.retrofuturecore.supply.tile.ModernTileData.upgrade(tile, te, this.dataVersion);
+                    te.readFromNBT(tile);
+                }
                 te.mirror(placement.mirror);
                 te.rotate(placement.rotation);
                 te.markDirty();
             }
         }
+        if (b.props().containsKey("type")) {
+            pairChest(world, pos, b.name(), b.props(), placement.mirror, placement.rotation);
+        }
         return true;
+    }
+
+    /**
+     * Today's chest halves ({@code type}: single, left, right) as Update Aquatic Backport stores them (its
+     * {@code ChestPairing}): the direction to the other half, -1 for a single chest. Without it, it would join any two
+     * chests side by side, or neither, by which was asked about first. Nothing else reads the tag.
+     */
+    public static void pairChest(World world, BlockPos pos, String name, java.util.Map<String, String> props, Mirror mirror, Rotation rotation) {
+        if (!"minecraft:chest".equals(name) && !"minecraft:trapped_chest".equals(name)) {
+            return;
+        }
+        String type = props.containsKey("type") ? props.get("type") : "single";
+        TileEntity te = world.getTileEntity(pos);
+        if (te == null || te.getClass() != net.minecraft.tileentity.TileEntityChest.class) {
+            return;
+        }
+        byte pair = -1;
+        EnumFacing facing = EnumFacing.byName(props.containsKey("facing") ? props.get("facing") : "north");
+        if (!"single".equals(type) && facing != null && facing.getAxis().isHorizontal()) {
+            EnumFacing other = "left".equals(type) ? facing.rotateY() : facing.rotateYCCW();
+            pair = (byte) rotation.rotate(mirror.mirror(other)).getIndex();
+        }
+        te.getTileData().setByte("UpdateAquaticChestPair", pair);
+        te.markDirty();
     }
 
     private static void writeRaw(World world, BlockPos pos, IBlockState state, IBlockState was) {
@@ -628,6 +1123,27 @@ public final class ModernTemplate {
     }
 
     private void spawn(World world, NBTTagCompound original, Vec3d pos, BlockPos blockPos, TemplatePlacement placement) {
+        Entity entity = entity(world, original, pos, blockPos, placement.mirror, placement.rotation, this.dataVersion, String.valueOf(this.id));
+        if (entity == null) {
+            return;
+        }
+        if (placement.finalizeEntities && entity instanceof EntityLiving) {
+            float yaw = entity.rotationYaw;
+            com.canoestudio.retrofuturecore.mcfunction.nbt.EntityNbt.initialSpawn((EntityLiving) entity, original);
+            // onInitialSpawn may turn the mob; the structure's facing wins, as today's game keeps it.
+            entity.setLocationAndAngles(pos.x, pos.y, pos.z, yaw, entity.rotationPitch);
+        }
+        world.spawnEntity(entity);
+    }
+
+    /**
+     * A template's entity in its place, not in the world yet. Since 1.9.0.
+     *
+     * @param from where it is from, for the log
+     * @return null for one this game doesn't have
+     */
+    @Nullable
+    public static Entity entity(World world, NBTTagCompound original, Vec3d pos, BlockPos blockPos, Mirror mirror, Rotation rotation, int dataVersion, String from) {
         NBTTagCompound nbt = original.copy();
         NBTTagList list = new NBTTagList();
         list.appendTag(new NBTTagDouble(pos.x));
@@ -637,36 +1153,58 @@ public final class ModernTemplate {
         nbt.removeTag("UUIDMost");
         nbt.removeTag("UUIDLeast");
         nbt.removeTag("UUID");
-        if (nbt.hasKey("TileX")) {
+        if (nbt.hasKey("TileX") || nbt.hasKey("block_pos")) {
             nbt.setInteger("TileX", blockPos.getX());
             nbt.setInteger("TileY", blockPos.getY());
             nbt.setInteger("TileZ", blockPos.getZ());
         }
-        fixItems(nbt);
-        if (nbt.hasKey("id", Constants.NBT.TAG_STRING)) {
+        if (dataVersion >= FLATTENING || dataVersion <= 0) {
+            nbt = com.canoestudio.retrofuturecore.mcfunction.nbt.EntityNbt.toLegacyMob(nbt);
+        } else if (nbt.hasKey("id", Constants.NBT.TAG_STRING)) {
             nbt.setString("id", ModernPalette.entity(nbt.getString("id")));
+        }
+        fixItems(nbt);
+        boolean hanging = com.canoestudio.retrofuturecore.entity.HangingRules.handles(ModernPalette.full(original.getString("id")));
+        if (hanging) {
+            if (!nbt.hasKey("id", Constants.NBT.TAG_STRING)) {
+                return null;
+            }
+            // By the block it is in and the side it faces: its own position is on the edge of two blocks.
+            nbt.setInteger("TileX", blockPos.getX());
+            nbt.setInteger("TileY", blockPos.getY());
+            nbt.setInteger("TileZ", blockPos.getZ());
+            com.canoestudio.retrofuturecore.entity.HangingRules.setFacing(nbt, rotation.rotate(
+                    mirror.mirror(com.canoestudio.retrofuturecore.entity.HangingRules.facing(nbt))));
         }
         Entity entity;
         try {
             entity = EntityList.createEntityFromNBT(nbt, world);
         } catch (RuntimeException e) {
-            RetroFutureCore.LOGGER.warn("Structure {} has an entity 1.12.2 could not read: {}", this.id, nbt.getString("id"), e);
-            return;
+            RetroFutureCore.LOGGER.warn("Structure {} has an entity 1.12.2 could not read: {}", from, nbt.getString("id"), e);
+            return null;
         }
-        if (entity == null) {
-            return;
+        // A leash knot hangs too, and faces nowhere: 1.12.2 cannot turn it.
+        if (entity == null || hanging || entity instanceof net.minecraft.entity.EntityHanging) {
+            return entity;
         }
-        float yaw = entity.getMirroredYaw(placement.mirror);
-        yaw = yaw + (entity.rotationYaw - entity.getRotatedYaw(placement.rotation));
+        float yaw = entity.getMirroredYaw(mirror);
+        yaw = yaw + (entity.rotationYaw - entity.getRotatedYaw(rotation));
         entity.setLocationAndAngles(pos.x, pos.y, pos.z, yaw, entity.rotationPitch);
-        if (placement.finalizeEntities && entity instanceof EntityLiving) {
-            ((EntityLiving) entity).onInitialSpawn(world.getDifficultyForLocation(new BlockPos(entity)), null);
-            // onInitialSpawn may turn the mob; the structure's facing wins, as today's game keeps it.
-            entity.setLocationAndAngles(pos.x, pos.y, pos.z, yaw, entity.rotationPitch);
-        }
-        world.spawnEntity(entity);
+        return entity;
     }
 
+    /** Gives a new block entity today's data: its items, signs, bees and mobs put as this game reads them. Since 1.9.0. */
+    public static void fill(TileEntity te, NBTTagCompound tag, int dataVersion) {
+        fixItems(tag);
+        com.canoestudio.retrofuturecore.supply.tile.ModernTileData.upgrade(tag, te, dataVersion);
+        te.readFromNBT(tag);
+    }
+
+    /**
+     * Item stacks in tile and entity data: 1.20.5 renamed {@code Count} to {@code count}, and its stacks
+     * ({@code id}, {@code count}, {@code components}) are read as 1.12.2's ({@link ModernNbt#toLegacyStack}, since
+     * 1.6.0). Stacks of items 1.12.2 does not have come out empty, as any unknown item does.
+     */
     private static void fixItems(NBTTagCompound tag) {
         if (tag.hasKey("Items", Constants.NBT.TAG_LIST)) {
             NBTTagList items = tag.getTagList("Items", Constants.NBT.TAG_COMPOUND);
@@ -718,6 +1256,7 @@ public final class ModernTemplate {
         return out;
     }
 
+    /** A file 1.12.2 (or earlier) saved: its names are this game's own. */
     private static ModernPalette.Resolved legacy(String name, Map<String, String> props) {
         Block block = Block.getBlockFromName(name);
         if (block == null) {
@@ -734,23 +1273,36 @@ public final class ModernTemplate {
         return "minecraft:air".equals(name) || "minecraft:cave_air".equals(name) || "minecraft:void_air".equals(name);
     }
 
+    /**
+     * Today's {@code Mth.getSeed}: a block position's own random seed. Inlined: 1.12.2's
+     * {@code MathHelper.getPositionRandom} is client-only.
+     */
     static long positionSeed(BlockPos pos) {
         long l = (long) (pos.getX() * 3129871) ^ (long) pos.getZ() * 116129781L ^ (long) pos.getY();
         l = l * l * 42317861L + l * 11L;
         return l >> 16;
     }
 
+    /** Drops every loaded template, so a resource reload or a test reads files again. */
     public static void clearCache() {
         synchronized (CACHE) {
             CACHE.clear();
+            FRAMES.clear();
+            blocksLoaded = 0L;
             FROM_WORLD.clear();
         }
     }
 
+    /**
+     * Drops the templates read from the world's files (and the ones no file had), and the pools, so a jigsaw block's
+     * Generate sees structures saved since. Since 1.4.5.
+     */
     public static void forgetWorldTemplates() {
         synchronized (CACHE) {
             for (ResourceLocation id : FROM_WORLD) {
-                CACHE.remove(id);
+                ModernTemplate t = CACHE.remove(id);
+                blocksLoaded -= t == null ? 0 : t.blocks.size();
+                FRAMES.remove(id);
             }
             FROM_WORLD.clear();
         }

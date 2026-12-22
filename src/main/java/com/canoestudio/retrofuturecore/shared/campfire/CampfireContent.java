@@ -25,11 +25,30 @@ import java.util.function.Consumer;
 import java.util.function.IntSupplier;
 import java.util.function.Supplier;
 
+/**
+ * 1.14's campfire, Backport Core's since 1.5.1 ({@code retrofuturecore:campfire}; docs/SHARED_BLOCKS.md): Village &amp;
+ * Pillage Backport's block, tile entity, cooking and smoke, moved here unchanged, because Buzzy Bees Backport needs it
+ * too (a lit campfire under a hive calms bees) and kept its own copy, {@code retrofuturebuzzybees:campfire}, whenever V&amp;P
+ * was absent. A world that had either one opened with the other stopped at Forge's missing-blocks prompt.
+ *
+ * <h2>Older names</h2>
+ * Blocks and items: Core owns {@code campfire} in the ownership table, so {@code ownership.CopyRemapping} renames
+ * {@code retrofuturevillageandpillage:campfire} and {@code retrofuturebuzzybees:campfire} to Core's (same states, same metadata: lit,
+ * signal fire, facing). Tile entities have no missing-mapping event in 1.12.2, so each old tile entity id is registered
+ * here with a subclass ({@link Legacy}) that loads what was cooking and saves under Core's id from then on.
+ *
+ * <h2>Settings</h2>
+ * Cook time and the extra and excluded foods stay in V&amp;P's and Buzzy Bees' configs ({@code campfire.*}); each mod
+ * hands its values here with {@link #settings}. V&amp;P's win when both are installed. With neither, 1.14's defaults.
+ *
+ * @since 1.5.1
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureCore.MOD_ID)
 public final class CampfireContent {
 
     public static final ResourceLocation ID = new ResourceLocation(RetroFutureCore.MOD_ID, "campfire");
 
+    /** Older tile entity ids, each loaded as Core's ({@link Legacy}). */
     public static final String[] OLD_MODS = {"retrofuturevillageandpillage", "retrofuturebuzzybees"};
 
     @Nullable
@@ -38,6 +57,7 @@ public final class CampfireContent {
     @Nullable
     public static SoundEvent crackle;
 
+    /** Whether Core registers the campfire in this game; false beside an older V&P or Buzzy Bees (shared/SharedBlocks). */
     private static boolean active = true;
 
     private static final Map<String, Settings> SETTINGS = new LinkedHashMap<String, Settings>();
@@ -49,10 +69,12 @@ public final class CampfireContent {
     private CampfireContent() {
     }
 
+    /** From SharedBlocks.preInit. */
     public static void setActive(boolean registering) {
         active = registering;
     }
 
+    /** @return true if Core registers the campfire in this game */
     public static boolean active() {
         return active;
     }
@@ -71,6 +93,7 @@ public final class CampfireContent {
         }
     }
 
+    /** A mod's campfire settings, read each time they are used. Call from pre-init. */
     public static synchronized void settings(String modId, IntSupplier cookTime, Supplier<String[]> extraFoods,
                                              Supplier<String[]> excludedFoods) {
         SETTINGS.put(modId, new Settings(cookTime, extraFoods, excludedFoods));
@@ -85,6 +108,15 @@ public final class CampfireContent {
         return SETTINGS.isEmpty() ? null : SETTINGS.values().iterator().next();
     }
 
+    /**
+     * @return true if a mod keeps the campfire's settings (Village &amp; Pillage or Buzzy Bees); false: 1.14's defaults
+     * @since 1.9.0
+     */
+    public static boolean hasSettings() {
+        return current() != null;
+    }
+
+    /** @return ticks food takes to cook (1.14: 600) */
     public static int cookTime() {
         Settings s = current();
         return s == null ? 600 : s.cookTime.getAsInt();
@@ -100,6 +132,7 @@ public final class CampfireContent {
         return s == null ? new String[0] : s.excludedFoods.get();
     }
 
+    /** V&amp;P's "interact with campfire" statistic, awarded when a player puts food on one. */
     public static void cookStat(Consumer<EntityPlayer> award) {
         cookStat = award;
     }
@@ -112,6 +145,7 @@ public final class CampfireContent {
 
     // ---- network: the dowsing burst
 
+    /** From Core's pre-init, both sides. */
     public static void initNetwork() {
         channel = NetworkRegistry.INSTANCE.newSimpleChannel("retrofuturecore_fire");
         channel.registerMessage(PacketCampfireDowse.Handler.class, PacketCampfireDowse.class, 0, Side.CLIENT);
@@ -137,9 +171,11 @@ public final class CampfireContent {
 
         GameRegistry.registerTileEntity(TileEntityCampfire.class, ID);
         for (String mod : OLD_MODS) {
-            Class<? extends TileEntityCampfire> legacy = mod.equals("retrofuturevillageandpillage") ? LegacyVillagerBackport.class
+            Class<? extends TileEntityCampfire> legacy = mod.equals("retrofuturevillageandpillage") ? LegacyRetroFutureVillageAndPillage.class
                     : LegacyBuzzyBees.class;
-            GameRegistry.registerTileEntity(legacy, new ResourceLocation(mod, "campfire"));
+            // Straight to the tile registry: GameRegistry's prefix check warns "Potentially Dangerous alternative prefix"
+            // for every alias that isn't Core's, and these old mods' ids are deliberate (old worlds' tiles).
+            net.minecraft.tileentity.TileEntity.register(new ResourceLocation(mod, "campfire").toString(), legacy);
         }
     }
 
@@ -153,6 +189,7 @@ public final class CampfireContent {
         event.getRegistry().register(item);
     }
 
+    /** 1.14's recipe: three sticks and a coal or charcoal over three logs. */
     @SubscribeEvent
     public static void registerRecipes(RegistryEvent.Register<net.minecraft.item.crafting.IRecipe> event) {
         if (campfire == null) {
@@ -174,6 +211,10 @@ public final class CampfireContent {
         event.getRegistry().register(crackle);
     }
 
+    /**
+     * A campfire saved under an older id ({@code retrofuturevillageandpillage:campfire}, {@code retrofuturebuzzybees:campfire}): loads
+     * as Core's, contents and all, and is saved under Core's id, so the next load makes Core's own class.
+     */
     public static class Legacy extends TileEntityCampfire {
         @Override
         public NBTTagCompound writeToNBT(NBTTagCompound compound) {
@@ -183,7 +224,8 @@ public final class CampfireContent {
         }
     }
 
-    public static final class LegacyVillagerBackport extends Legacy {
+    /** One class per older id: 1.12.2's tile entity registry maps each class to a single name. */
+    public static final class LegacyRetroFutureVillageAndPillage extends Legacy {
     }
 
     public static final class LegacyBuzzyBees extends Legacy {

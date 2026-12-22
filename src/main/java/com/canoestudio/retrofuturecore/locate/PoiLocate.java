@@ -46,16 +46,46 @@ import java.util.Set;
 import java.util.TreeSet;
 import java.util.function.Predicate;
 
+/**
+ * Today's {@code /locate poi}: points of interest by 26.3's type ids and tags, and today's search
+ * ({@code PoiManager.findClosestWithType(type, origin, 256, ANY)}).
+ *
+ * <h2>Types</h2>
+ * A point of interest is a block state, as today's ({@code PoiTypes}: each type is a set of states). 1.12.2 keeps no
+ * record of them, so a type here is a predicate over block states. Every one of 26.3's types is known (suggested,
+ * searchable) whether or not its block exists in this game; Core matches each to its blocks by registry name:
+ * <ul>
+ *   <li>{@code minecraft:home}: the head half of any bed ({@link BlockBed}), as today's every bed's head;</li>
+ *   <li>{@code minecraft:nether_portal}: 1.12.2's {@code minecraft:portal};</li>
+ *   <li>every other type: a block under today's vanilla name ({@code blast_furnace}, {@code lodestone},
+ *       {@code exposed_lightning_rod}, ...), all its states, in {@code minecraft:} or a family backport's namespace
+ *       ({@link Family#MEMBERS}): 1.12.2's brewing stand and cauldron, Village &amp; Pillage's workstations and bell,
+ *       Buzzy Bees' nests and hives, Nether Update's lodestone, Caves &amp; Cliffs' lightning rod and cauldrons.</li>
+ * </ul>
+ * Other mods' blocks are no point of interest unless a mod says so with {@link #register}. Tags ({@link #tag}) are
+ * 26.3's three, and whatever a backport adds.
+ *
+ * <h2>Search</h2>
+ * Today's {@code getInRange}: the chunks within 17 of the origin's ({@code floorDiv(256, 16) + 1}), the records in
+ * them within 256 blocks on x and z and 256 in three dimensions, the nearest by {@code distSqr} wins. Today's index
+ * covers every saved chunk, loaded or not; here a loaded chunk's sections are read (only those whose palette holds a
+ * wanted state), and an unloaded one's from its save (the region file, or the copy still waiting to be written). Saved
+ * chunks are read once and kept until the chunk loads, the only way their blocks can change.
+ * Ties go to the first found: chunks z then x, sections bottom up, blocks y, z, x.
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureCore.MOD_ID)
 public final class PoiLocate {
 
+    /** 26.3's {@code LocateCommand.POI_SEARCH_RADIUS}. */
     public static final int RADIUS = 256;
 
+    /** 26.3's point of interest types ({@code PoiTypes}). */
     public static final List<String> TODAY = Collections.unmodifiableList(Arrays.asList(
             "armorer", "bee_nest", "beehive", "butcher", "cartographer", "cleric", "farmer", "fisherman", "fletcher",
             "home", "leatherworker", "librarian", "lightning_rod", "lodestone", "mason", "meeting", "nether_portal",
             "shepherd", "test_instance", "toolsmith", "weaponsmith"));
 
+    /** What the search found: where, and which type. */
     public static final class Found {
         public final BlockPos pos;
         public final String id;
@@ -71,6 +101,7 @@ public final class PoiLocate {
         }
     }
 
+    /** One point of interest of a saved chunk. */
     private static final class Record {
         final BlockPos pos;
         final String id;
@@ -82,14 +113,18 @@ public final class PoiLocate {
     }
 
     private static final Set<String> IDS = new LinkedHashSet<String>();
+    /** Type id to its matchers, in registration order. */
     private static final Map<String, List<Predicate<IBlockState>>> MATCHERS = new LinkedHashMap<String, List<Predicate<IBlockState>>>();
+    /** Block path (no namespace) to the type it names, for {@code minecraft:} and family blocks. */
     private static final Map<String, String> BY_NAME = new HashMap<String, String>();
     private static final Map<String, Set<String>> TAGS = new LinkedHashMap<String, Set<String>>();
     private static final Set<String> NAMESPACES = new HashSet<String>();
 
+    /** State to its type, or {@link #NONE}; cleared when a registration changes. */
     private static final Map<IBlockState, String> TYPE_OF = new IdentityHashMap<IBlockState, String>();
     private static final String NONE = "";
 
+    /** Dimension to saved (unloaded) chunk to its points of interest. */
     private static final Map<Integer, Map<Long, List<Record>>> SAVED = new HashMap<Integer, Map<Long, List<Record>>>();
 
     private static Field paletteField;
@@ -148,6 +183,10 @@ public final class PoiLocate {
 
     // ---- registering
 
+    /**
+     * Adds block states to a type ({@code minecraft:} if no namespace); a new id becomes a new type. A state two
+     * types claim belongs to the first registered (today's game refuses such a state outright).
+     */
     public static synchronized void register(String id, Predicate<IBlockState> matches) {
         String key = StructureLocate.normalize(id);
         IDS.add(key);
@@ -160,12 +199,14 @@ public final class PoiLocate {
         TYPE_OF.clear();
     }
 
+    /** Every state of these blocks is a point of interest of this type. */
     public static void register(String id, Block... blocks) {
         final Set<Block> set = Collections.newSetFromMap(new IdentityHashMap<Block, Boolean>());
         set.addAll(Arrays.asList(blocks));
         register(id, state -> set.contains(state.getBlock()));
     }
 
+    /** A tag of types and tags ({@code #minecraft:village}); adds to the tag if it exists. */
     public static synchronized void tag(String tag, String... members) {
         String key = StructureLocate.normalize(tag.startsWith("#") ? tag : "#" + tag);
         Set<String> set = TAGS.get(key);
@@ -180,19 +221,23 @@ public final class PoiLocate {
 
     // ---- asking
 
+    /** @return every type id, sorted */
     public static synchronized List<String> ids() {
         return new ArrayList<String>(new TreeSet<String>(IDS));
     }
 
+    /** @return every tag ({@code #} included), sorted */
     public static synchronized List<String> tags() {
         return new ArrayList<String>(new TreeSet<String>(TAGS.keySet()));
     }
 
+    /** @return whether an id or {@code #tag} names a type or tag */
     public static synchronized boolean known(String key) {
         String k = StructureLocate.normalize(key);
         return k.startsWith("#") ? TAGS.containsKey(k) : IDS.contains(k);
     }
 
+    /** @return the types an id or tag stands for (a tag's members, nested tags followed) */
     public static synchronized Set<String> members(String key) {
         Set<String> out = new LinkedHashSet<String>();
         collect(StructureLocate.normalize(key), out, new HashSet<String>());
@@ -212,6 +257,7 @@ public final class PoiLocate {
         }
     }
 
+    /** @return the type a block state is a point of interest of, or null */
     @Nullable
     public static synchronized String typeOf(IBlockState state) {
         String type = TYPE_OF.get(state);
@@ -246,6 +292,11 @@ public final class PoiLocate {
 
     // ---- searching
 
+    /**
+     * Today's {@code findClosestWithType(type, origin, 256, ANY)}.
+     *
+     * @return the nearest point of interest of the id or any of the tag's types, or null
+     */
     @Nullable
     public static Found nearest(WorldServer world, BlockPos origin, String key) {
         Set<String> wanted = members(key);
@@ -274,6 +325,7 @@ public final class PoiLocate {
         return search.best == null ? null : new Found(search.best, search.bestId);
     }
 
+    /** The running minimum, today's {@code getInRange} filter and {@code min(distSqr)}. */
     private static final class Search {
         final BlockPos origin;
         final Set<String> wanted;
@@ -331,6 +383,7 @@ public final class PoiLocate {
         }
     }
 
+    /** False when the section's palette holds no wanted state (a palette may hold states no longer placed). */
     private static boolean mayHold(BlockStateContainer data, Set<String> wanted) {
         if (paletteField == null) {
             return true;
@@ -363,6 +416,7 @@ public final class PoiLocate {
         return true;
     }
 
+    /** A saved chunk's points of interest, read once until the chunk loads. */
     private static List<Record> saved(WorldServer world, int cx, int cz) {
         int dim = world.provider.getDimension();
         long key = ChunkPos.asLong(cx, cz);
@@ -499,6 +553,7 @@ public final class PoiLocate {
         }
     }
 
+    /** Forgets every saved chunk read (the self-tests, after writing a chunk's save by hand). */
     public static void forgetSaved() {
         SAVED.clear();
     }

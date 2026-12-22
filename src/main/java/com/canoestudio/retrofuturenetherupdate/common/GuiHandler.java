@@ -5,8 +5,10 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import net.minecraftforge.fml.common.network.IGuiHandler;
 
+/** The mod's screens, by id. Client screens are made by name-free calls into client classes. */
 public final class GuiHandler implements IGuiHandler {
 
+    /** The smithing table copy's upgrade screen. */
     public static final int SMITHING = 0;
 
     @Override

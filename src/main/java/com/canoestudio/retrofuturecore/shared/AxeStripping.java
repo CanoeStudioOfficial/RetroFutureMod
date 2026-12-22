@@ -23,6 +23,28 @@ import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 
 import javax.annotation.Nullable;
 
+/**
+ * 1.14's axe stripping: right-click a log with an axe and it becomes the stripped log.
+ *
+ * <h2>From 1.14.4's {@code AxeItem.onItemUse}</h2>
+ * The log keeps its axis; bark (vanilla's {@code axis=none} log, 1.14's {@code oak_wood}) becomes
+ * stripped wood. {@code item.axe.strip} plays at the block, the axe takes one point of damage, and the
+ * arm swings. It runs on both sides as 1.14's does: the client predicts the swing and hears the sound
+ * at once, the server changes the block and damages the axe.
+ *
+ * <h2>Which axes, which logs</h2>
+ * Any {@link ItemAxe}, or any item that says it is an axe ({@code getToolClasses} contains
+ * {@code "axe"}), so modded axes and multi-tools strip too. Only logs this package has a stripped
+ * form of - vanilla's ten - are stripped; another mod's log is left to that mod.
+ *
+ * <h2>Living with other stripping mods</h2>
+ * Future MC and Quark strip logs too. This listens at {@link EventPriority#LOW} and does not receive
+ * cancelled events, so if one of them handled the click first, nothing happens here; and once a log
+ * is stripped by either, it is no longer a vanilla log, so the other finds nothing to do. Either way
+ * one click strips one log once. With Future MC's stripped logs hidden in favor of these
+ * (Village &amp; Pillage's {@code compat.futureMcDuplicates}), Future MC's own stripping still makes its own; that is Future
+ * MC's handler, and this one does not fight it.
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureCore.MOD_ID)
 public final class AxeStripping {
 
@@ -60,11 +82,16 @@ public final class AxeStripping {
         event.setCancellationResult(EnumActionResult.SUCCESS);
     }
 
+    /** @return true for any axe, vanilla or modded */
     public static boolean isAxe(ItemStack stack) {
         return !stack.isEmpty()
                 && (stack.getItem() instanceof ItemAxe || stack.getItem().getToolClasses(stack).contains("axe"));
     }
 
+    /**
+     * @return the stripped form of a vanilla log or bark block, keeping its axis, or null if this
+     * block has none here
+     */
     @Nullable
     public static IBlockState stripped(IBlockState state) {
         BlockPlanks.EnumType type;

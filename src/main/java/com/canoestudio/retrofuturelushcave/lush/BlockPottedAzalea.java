@@ -20,6 +20,13 @@ import net.minecraft.util.math.RayTraceResult;
 import net.minecraft.world.IBlockAccess;
 import net.minecraft.world.World;
 
+/**
+ * A flower pot holding an azalea or a flowering azalea.
+ *
+ * <p>1.12 keeps a pot plant in the pot tile entity and only accepts its own list of plants, so these are
+ * blocks of their own with no tile entity: {@link LushEvents} swaps an empty vanilla pot for one when an
+ * azalea is used on it, and using this block gives the azalea back and leaves the vanilla pot.
+ */
 public class BlockPottedAzalea extends Block {
 
     private static final AxisAlignedBB BOX = new AxisAlignedBB(0.3125, 0, 0.3125, 0.6875, 0.375, 0.6875);

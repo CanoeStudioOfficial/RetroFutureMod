@@ -54,6 +54,22 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Random;
 
+/**
+ * Core's decorated pot and suspicious sand and gravel, with Trails &amp; Tales' metadata and tile keys.
+ * <ul>
+ * <li><b>Decorated pot</b> (facing, cracked): today's model and four faces ({@code sherds}: back, left, right, front;
+ * a face's pattern by the sherd's name), holding one stack ({@code item}) or a loot table, which fills when it is
+ * used or broken. Using it with an item puts one in (the same item only, up to a stack); it wobbles and plays
+ * today's sounds. A sword, axe, pickaxe, shovel or hoe shatters it into bricks (no sherd items without Trails &amp;
+ * Tales); anything else breaks it into a pot with its faces. What it holds spills either way.</li>
+ * <li><b>Suspicious sand and gravel</b> (dusted): keep their {@code LootTable}, {@code LootTableSeed}, {@code item} and
+ * {@code hit_direction}. Without Trails &amp; Tales there is no brush: broken, they drop their loot (today's drop
+ * nothing; their loot is the point of the block). With nothing below they break, dropping nothing, as today's do
+ * when they land.</li>
+ * </ul>
+ *
+ * @since 1.6.0
+ */
 public final class SuppliedArchaeology {
 
     private SuppliedArchaeology() {
@@ -176,6 +192,7 @@ public final class SuppliedArchaeology {
             return super.eventReceived(state, world, pos, id, param);
         }
 
+        /** Today's {@code #breaks_decorated_pots}: the player's tool decides between shattering and the pot itself. */
         static boolean shatters(ItemStack tool) {
             Item i = tool.getItem();
             return i instanceof ItemSword || i instanceof ItemTool || i instanceof ItemHoe;
@@ -205,6 +222,7 @@ public final class SuppliedArchaeology {
             world.setBlockToAir(pos);
         }
 
+        /** Broken without a player (an explosion, a piston): the pot itself and what it holds. */
         @Override
         public void breakBlock(World world, BlockPos pos, IBlockState state) {
             TileEntity te = world.getTileEntity(pos);
@@ -271,6 +289,7 @@ public final class SuppliedArchaeology {
         }
     }
 
+    /** A face's item when the pot shatters: today's sherd if this game has one, a brick otherwise. */
     static ItemStack sherd(String id) {
         if (!"minecraft:brick".equals(id)) {
             ItemStack s = ModernItems.stack(id);
@@ -281,6 +300,7 @@ public final class SuppliedArchaeology {
         return new ItemStack(Items.BRICK);
     }
 
+    /** The pot's item, its faces under {@code BlockEntityTag} (copied into the tile when it is placed), as Trails &amp; Tales'. */
     public static ItemStack potItem(Item pot, String[] sherds) {
         ItemStack stack = new ItemStack(pot);
         if (!PotTile.allBricks(sherds)) {
@@ -291,11 +311,17 @@ public final class SuppliedArchaeology {
         return stack;
     }
 
+    /** @return the faces of a pot item, back, left, right, front */
     public static String[] sherds(ItemStack stack) {
         NBTTagCompound be = stack.getSubCompound("BlockEntityTag");
         return be == null ? PotTile.BRICKS.clone() : PotTile.read(be);
     }
 
+    /**
+     * Trails &amp; Tales' pot keys: {@code sherds} (four item ids, left out when all are bricks), {@code item}, or
+     * {@code LootTable} and {@code LootTableSeed}. Sherd ids are kept as written, so a face Core cannot show (an
+     * unknown pattern) is still there for Trails &amp; Tales.
+     */
     public static final class PotTile extends TileEntity {
         static final String[] BRICKS = {"minecraft:brick", "minecraft:brick", "minecraft:brick", "minecraft:brick"};
         public String[] sherds = BRICKS.clone();
@@ -303,6 +329,7 @@ public final class SuppliedArchaeology {
         @Nullable
         private ResourceLocation lootTable;
         private long lootTableSeed;
+        /** Client: the last wobble (0 a good one, 1 a refusal) and when it started; -1 none. */
         public int wobble = -1;
         public long wobbleStart;
         @Nullable
@@ -340,6 +367,7 @@ public final class SuppliedArchaeology {
             return s != null && s.getBlock() instanceof Pot ? s.getValue(Pot.FACING) : EnumFacing.NORTH;
         }
 
+        /** Today's {@code unpackLootTable}: the loot table's first stack becomes what the pot holds. */
         void unpack(@Nullable EntityPlayer player) {
             if (this.lootTable == null || !(this.world instanceof WorldServer)) {
                 return;
@@ -424,6 +452,7 @@ public final class SuppliedArchaeology {
         }
     }
 
+    /** The pot's item: keeps its faces; burns as nothing. */
     public static final class PotItem extends ItemBlock {
         public PotItem(Pot pot) {
             super(pot);
@@ -489,6 +518,7 @@ public final class SuppliedArchaeology {
             world.scheduleUpdate(pos, this, 2);
         }
 
+        /** Today's: with nothing to rest on it falls and breaks on landing, dropping nothing. */
         @Override
         public void updateTick(World world, BlockPos pos, IBlockState state, Random rand) {
             if (!world.isRemote && pos.getY() > 0 && BlockFalling.canFallThrough(world.getBlockState(pos.down()))) {
@@ -500,6 +530,7 @@ public final class SuppliedArchaeology {
             }
         }
 
+        /** Broken: its item, or its loot table's first stack, as a brush would have uncovered. */
         @Override
         public void breakBlock(World world, BlockPos pos, IBlockState state) {
             TileEntity te = world.getTileEntity(pos);
@@ -513,6 +544,7 @@ public final class SuppliedArchaeology {
         }
     }
 
+    /** Trails &amp; Tales' keys: {@code LootTable}, {@code LootTableSeed}, {@code item}, {@code hit_direction}. */
     public static final class BrushableTile extends TileEntity {
         @Nullable
         private ResourceLocation lootTable;
@@ -576,6 +608,7 @@ public final class SuppliedArchaeology {
             return oldState.getBlock() != newState.getBlock();
         }
 
+        /** For the self-test: the loot table still to roll, or null. */
         @Nullable
         public ResourceLocation lootTable() {
             return this.lootTable;

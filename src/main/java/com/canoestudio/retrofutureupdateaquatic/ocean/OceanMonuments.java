@@ -12,13 +12,28 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 
+/**
+ * Vanilla's ocean monument, placed by 1.13's biome rule.
+ *
+ * <p>1.12.2 only builds a monument on vanilla's deep ocean, with nothing but vanilla's water biomes for
+ * 29 blocks around; with deep oceans split by temperature it would hardly ever find one. 1.14.4's
+ * {@code OceanMonumentStructure} asks instead that the center be any deep ocean and the surroundings any
+ * ocean or river, both squares measured from the chunk's block (9, 9). Everything else - the spacing (32 chunks, 5 apart), the seed, the structure, its
+ * guardians and its saved name ("Monument") - is vanilla's own, so existing monuments are untouched.
+ *
+ * <p>Where the terrain does not follow the biome map, the monument also needs deep water where it stands (Backport
+ * Core's {@link MonumentTerrain}, from Core 1.4.5): in Realistic Terrain Generation worlds, whose terrain is built
+ * apart from the biome map, the biome rule alone put monuments on land and in lakes.
+ */
 final class OceanMonuments extends StructureOceanMonument {
 
+    /** Vanilla's defaults; the overworld generator always builds the monument with them. */
     private static final int SPACING = 32, SEPARATION = 5;
 
     private final List<Biome> spawnBiomes = new ArrayList<Biome>();
     private final List<Biome> waterBiomes = new ArrayList<Biome>();
 
+    /** False once an older Backport Core turned out to have no {@link MonumentTerrain}. */
     private static boolean coreTerrain = true;
 
     OceanMonuments() {

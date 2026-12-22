@@ -15,11 +15,16 @@ import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.common.network.FMLNetworkEvent;
 
+/**
+ * Stream I's client side: the recovery compass's needle, the goat horn's {@code tooting} model, the last death
+ * location from the server, and Swift Sneak's sneaking speed.
+ */
 public final class ItemsClient {
 
     private ItemsClient() {
     }
 
+    /** Called from {@code ClientSetup} in pre-init. */
     public static void init() {
         if (!ItemsContent.enabled()) {
             return;
@@ -47,6 +52,12 @@ public final class ItemsClient {
         RecoveryCompassAngle.lastDeath = null;
     }
 
+    /**
+     * 1.19's {@code LocalPlayer.aiStep}: sneaking input is scaled by {@code clamp(0.3 + 0.15 * Swift Sneak, 0, 1)}
+     * instead of 1.12.2's fixed 0.3. This event runs right after 1.12.2 applied its 0.3 and before an item in use
+     * slows the input further, the same place in the order as 1.19's. Movement is the client's, as in vanilla, so
+     * the server takes it as it is.
+     */
     @SubscribeEvent
     public void input(InputUpdateEvent event) {
         MovementInput input = event.getMovementInput();

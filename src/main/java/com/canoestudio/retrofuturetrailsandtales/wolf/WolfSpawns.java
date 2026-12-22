@@ -14,8 +14,22 @@ import javax.annotation.Nullable;
 import java.util.HashMap;
 import java.util.Map;
 
+/**
+ * Where wolves spawn: 1.20.5's biome builders ({@code OverworldBiomes}) and spawn rule.
+ *
+ * <ul>
+ *   <li>1.12.2 already has 1.20's wolves in every taiga (8, 4-4) and the forest (5, 4-4). 1.20 adds the savanna
+ *       plateau (8, 4-8), the sparse jungle - 1.12.2's jungle edge (8, 2-4) - and the wooded badlands - 1.12.2's
+ *       mesa plateau F (2, 4-8); the grove (1, 1-1) is Caves &amp; Cliffs' biome and gets its wolves when it has
+ *       none. A biome with 1.18's name gets 1.20's entry too when it has no wolves, so 1.18-style terrain needs no
+ *       code of its own. Others call {@link #addSpawns(Biome)} or read {@link #forBiomePath(String)}.</li>
+ *   <li>The spawn rule is 1.20.5's {@code checkWolfSpawnRules}: on {@code #wolves_spawnable_on} (grass, snow,
+ *       snow blocks, coarse dirt, podzol) with a raw light above 8.</li>
+ * </ul>
+ */
 public final class WolfSpawns {
 
+    /** {weight, min, max} */
     public static final int[] TAIGA = {8, 4, 4};
     public static final int[] FOREST = {5, 4, 4};
     public static final int[] SAVANNA_PLATEAU = {8, 4, 8};
@@ -45,6 +59,7 @@ public final class WolfSpawns {
     private WolfSpawns() {
     }
 
+    /** @return {weight, min, max} for a biome path, or null where 1.20 adds none to 1.12.2's */
     @Nullable
     public static int[] forBiomePath(String path) {
         return BY_PATH.get(path);
@@ -56,6 +71,7 @@ public final class WolfSpawns {
         }
     }
 
+    /** Adds 1.20's wolves to this biome when it is one of 1.20's wolf biomes and has no wolves yet. */
     public static void addSpawns(Biome biome) {
         if (!WolfContent.enabled() || biome.getRegistryName() == null) {
             return;
@@ -72,6 +88,7 @@ public final class WolfSpawns {
         biome.getSpawnableList(EnumCreatureType.CREATURE).add(new Biome.SpawnListEntry(EntityWolf.class, spawn[0], spawn[1], spawn[2]));
     }
 
+    /** 1.20.5's {@code #wolves_spawnable_on}. */
     public static boolean isSpawnableOn(IBlockState state) {
         if (state.getBlock() == Blocks.GRASS || state.getBlock() == Blocks.SNOW_LAYER || state.getBlock() == Blocks.SNOW) {
             return true;
@@ -83,6 +100,7 @@ public final class WolfSpawns {
         return false;
     }
 
+    /** 1.20.5's {@code checkWolfSpawnRules}. */
     public static boolean canSpawnAt(World world, BlockPos pos) {
         return isSpawnableOn(world.getBlockState(pos.down())) && world.getLight(pos) > 8;
     }

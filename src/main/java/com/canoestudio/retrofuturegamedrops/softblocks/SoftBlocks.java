@@ -37,11 +37,25 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * Stream 6 (26.3): wool and concrete stairs and slabs in 16 colors, cushions and the straw bed. Everything is
+ * registered from here, behind {@code softBlocks.enabled}.
+ *
+ * <h2>Other family mods (Rule 2)</h2>
+ * <ul>
+ *   <li>Village &amp; Pillage's stonecutter cuts concrete into these stairs (1) and slabs (2) by itself: it reads the
+ *       crafting recipes of every {@code BlockStairs} and {@code BlockSlab} made from one rock block.</li>
+ *   <li>Village &amp; Pillage's composter takes straw beds (26.3: 85%).</li>
+ *   <li>Wool shapes dampen vibrations (Wild Update's sculk, through Backport Core's game events) once Core lets a mod
+ *       add to {@code #dampens_vibrations} (docs/CORE_REQUESTS.md).</li>
+ * </ul>
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureGameDrops.MOD_ID)
 public final class SoftBlocks {
 
     public static final String[] MATERIALS = {"wool", "concrete"};
 
+    /** Before the sound fields: they add themselves to it. */
     private static final List<SoundEvent> SOUNDS = new ArrayList<SoundEvent>();
 
     public static final SoundEvent cushionPlace = sound("entity.cushion.place");
@@ -50,11 +64,14 @@ public final class SoftBlocks {
     public static final SoundEvent cushionGetUp = sound("entity.cushion.get_up");
     public static final SoundEvent strawBedBreakLeave = sound("block.straw_bed.break_leave");
     public static final SoundEvent strawBedBreak = sound("block.straw_bed.break");
+    /** 26.4 Release Candidate 1: the sound set's break sound is break again ({@code block_sound_set/straw_bed.json}). */
     public static final SoundType STRAW_BED = new SoundType(1.0F, 1.0F, strawBedBreak,
             sound("block.straw_bed.step"), sound("block.straw_bed.place"), sound("block.straw_bed.hit"),
             sound("block.straw_bed.fall"));
 
+    /** material -> its stairs blocks (2 colors each), in dye order */
     public static final Map<String, BlockSoftStairs[]> STAIRS = new LinkedHashMap<String, BlockSoftStairs[]>();
+    /** material -> its two half slabs (8 colors each) */
     public static final Map<String, BlockSoftSlab.Half[]> SLABS = new LinkedHashMap<String, BlockSoftSlab.Half[]>();
     public static final Map<String, BlockSoftSlab.Double> DOUBLE_SLABS = new LinkedHashMap<String, BlockSoftSlab.Double>();
     public static BlockStrawBed strawBed;
@@ -90,10 +107,12 @@ public final class SoftBlocks {
         return material.equals("wool") ? Blocks.WOOL : Blocks.CONCRETE;
     }
 
+    /** @return the stairs block that has this color */
     public static BlockSoftStairs stairs(String material, EnumDyeColor c) {
         return STAIRS.get(material)[c.getMetadata() / 2];
     }
 
+    /** @return the half slab that has this color */
     public static BlockSoftSlab.Half slab(String material, EnumDyeColor c) {
         return SLABS.get(material)[c.getMetadata() / 8];
     }
@@ -144,6 +163,11 @@ public final class SoftBlocks {
         }
     }
 
+    /**
+     * 26.3's name of every color, for structures, tags, loot and recipes read from newer files. Backport Core finds a
+     * block by its own registry name, and a block here holds several colors under its first one's ({@link SoftColors}):
+     * without this {@code minecraft:gray_wool_slab} is no block at all, and a double light gray slab a single one.
+     */
     private static void modernNames() {
         for (String mat : MATERIALS) {
             for (EnumDyeColor c : EnumDyeColor.values()) {
@@ -263,6 +287,7 @@ public final class SoftBlocks {
         recipe(r, "straw_bed", new ShapedOreRecipe(null, new ItemStack(strawBed.item, 4), "XXX", 'X', Blocks.HAY_BLOCK));
     }
 
+    /** The wool stairs (or slabs) of every color but {@code c}, as one ingredient. */
     private static net.minecraft.item.crafting.Ingredient others(EnumDyeColor c, boolean stairs) {
         List<ItemStack> list = new ArrayList<ItemStack>();
         for (EnumDyeColor o : EnumDyeColor.values()) {
@@ -273,6 +298,7 @@ public final class SoftBlocks {
         return net.minecraft.item.crafting.Ingredient.fromStacks(list.toArray(new ItemStack[0]));
     }
 
+    /** Forge's dye ore names: {@code dyeWhite}, {@code dyeLightGray}, ... (a dye's ore id is 15 - its color). */
     static String dyeOre(EnumDyeColor c) {
         String[] names = {"Black", "Red", "Green", "Brown", "Blue", "Purple", "Cyan", "LightGray", "Gray", "Pink",
                 "Lime", "Yellow", "LightBlue", "Magenta", "Orange", "White"};
@@ -288,9 +314,11 @@ public final class SoftBlocks {
         r.register(recipe);
     }
 
+    /** 26.3's {@code sleep_in_straw_bed}: counted instead of {@code sleep_in_bed} when the bed is a straw bed. */
     public static net.minecraft.stats.StatBase sleepInStrawBed;
     public static final String SLEEP_STAT = "stat." + RetroFutureGameDrops.MOD_ID + ".sleepInStrawBed";
 
+    /** Init: the straw bed statistic, and the hand-offs to other family mods. */
     public static void init() {
         if (!enabled()) {
             return;
@@ -305,7 +333,7 @@ public final class SoftBlocks {
                 RetroFutureGameDrops.LOGGER.warn("Could not add the straw bed to the composter.", e);
             }
         }
-        // #dampens_vibrations: wool stairs and slabs (26.3), through RetroFutureCore 1.4.4's GameEventTags.
+        // #dampens_vibrations: wool stairs and slabs (26.3), through Backport Core 1.4.4's GameEventTags.
         for (Block block : BLOCKS) {
             if (block.getDefaultState().getMaterial() == net.minecraft.block.material.Material.CLOTH && block != strawBed) {
                 com.canoestudio.retrofuturecore.gameevent.GameEventTags.addDampener(block);
@@ -313,6 +341,7 @@ public final class SoftBlocks {
         }
     }
 
+    /** The lightning-proof time of a dropped cushion: 20 ticks, then the item is ordinary again. */
     static void unprotectLater(EntityItem item) {
         synchronized (UNPROTECT) {
             UNPROTECT.add(item);

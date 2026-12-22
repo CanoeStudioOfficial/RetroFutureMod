@@ -18,6 +18,17 @@ import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 
 import java.util.Map;
 
+/**
+ * Client-only setup. A dedicated server never loads this class: the mod class reaches it through a
+ * no-argument call, which names no client type.
+ *
+ * <ul>
+ *   <li>A model for every item model request in {@link Content#itemModels()} - by exact name, never by
+ *       walking the model registry's keys, which some performance mods bake lazily.</li>
+ *   <li>One model name per multipart block ({@link Content#multipart}).</li>
+ *   <li>Properties left out of variant names ({@link Content#ignore}).</li>
+ * </ul>
+ */
 public final class ClientSetup {
 
     private ClientSetup() {
@@ -63,6 +74,11 @@ public final class ClientSetup {
         }
     }
 
+    /**
+     * A test build's client test, reached by name (a release has no test classes): {@code runClient -Pclienttest=darkness}
+     * (or {@code rootscrack}),
+     * or a file {@code selftest-darkness} in the game directory (a test instance, whose JVM arguments the launcher keeps).
+     */
     private static void clientTest() {
         String test = System.getProperty(com.canoestudio.retrofuturethewildupdate.RetroFutureWildUpdate.MOD_ID + ".clienttest");
         if (test == null && new java.io.File(net.minecraft.client.Minecraft.getMinecraft().gameDir, "selftest-darkness").isFile()) {

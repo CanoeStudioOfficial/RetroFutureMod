@@ -26,10 +26,23 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
+/**
+ * 1.20.5's {@code RecoverWorldDataScreen} (24w05a), as 1.20.6 has it: "Failed to load world", the folder's issues
+ * (the state of level.dat and of level.dat_old: their time and what reading them threw), Report a Bug, Attempt to
+ * Restore (only when level.dat fails and level.dat_old reads; otherwise its tooltip says "No state to recover from
+ * available") and Back, in one centered column with 8 pixels between rows.
+ *
+ * <p>Attempt to Restore makes a backup first (Backport Core's {@link WorldBackups#backup}, 1.13's Make Backup) and
+ * shows the backup toast, then moves level.dat aside as {@code level.dat_corrupted_<date>} and level.dat_old into its
+ * place: "Recovery done" / "Recovery was successful!" (Continue opens the world, Back goes back), or "Failed to recover
+ * from previous state.".
+ */
 @SideOnly(Side.CLIENT)
 public class RecoverWorldDataScreen extends GuiScreen implements GuiYesNoCallback {
 
+    /** 1.20.6's bug tracker link. */
     public static final String BUG_TRACKER = "https://aka.ms/snapshotbugs?ref=game";
+    /** 1.20.6's {@code WorldSelectionList.DATE_FORMAT}. */
     static final DateTimeFormatter DATE = DateTimeFormatter.ofLocalizedDateTime(FormatStyle.SHORT).withZone(ZoneId.systemDefault());
 
     private static final int SPACING = 8;
@@ -64,6 +77,7 @@ public class RecoverWorldDataScreen extends GuiScreen implements GuiYesNoCallbac
         return TextFormatting.BOLD + I18n.format("recover_world.title");
     }
 
+    /** 1.20.6's {@code buildInfo}: one file's line. */
     private String info(boolean old, @Nullable Exception issue) {
         if (old && issue instanceof FileNotFoundException) {
             return "";
@@ -115,6 +129,7 @@ public class RecoverWorldDataScreen extends GuiScreen implements GuiYesNoCallbac
         }
     }
 
+    /** The link screen's answer: Open opens the bug tracker (Copy to Clipboard copied it already). */
     @Override
     public void confirmClicked(boolean result, int id) {
         if (result) {
@@ -144,6 +159,7 @@ public class RecoverWorldDataScreen extends GuiScreen implements GuiYesNoCallbac
         }
     }
 
+    /** 1.20.6's {@code attemptRestore}. */
     public void attemptRestore() {
         final Minecraft mc = this.mc;
         Exception level = LevelData.issue(this.folder, false);
@@ -166,6 +182,7 @@ public class RecoverWorldDataScreen extends GuiScreen implements GuiYesNoCallbac
         }
     }
 
+    /** 1.20.6's {@code EditWorldScreen.makeBackupAndShowToast}. */
     static boolean backupWithToast(Minecraft mc, File saves, String folderName) {
         try {
             long size = WorldBackups.backup(saves, folderName, WorldBackups.backupsDir());

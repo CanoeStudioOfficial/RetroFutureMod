@@ -24,6 +24,19 @@ import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 
+/**
+ * The vault: 1.21's {@code VaultBlockEntity} with its server, shared and client data, and the
+ * {@code VaultState} machine, with the same numbers and NBT names.
+ *
+ * <ul>
+ *   <li>Inactive (light 6), it lights up (12) when a player who hasn't opened it comes within 4 blocks, and
+ *       goes out when none is left within 4.5; while lit it shows an item from its loot table, a new one
+ *       every second.</li>
+ *   <li>Its key (a trial key; an ominous trial key for the ominous vault) unlocks it once per player, ever:
+ *       it rolls its loot table with the player's luck and ejects the items one per second. The last 128
+ *       players are remembered.</li>
+ * </ul>
+ */
 public class TileEntityVault extends TileEntity implements ITickable {
 
     private static final int MAX_REWARD_PLAYERS = 128;
@@ -58,11 +71,13 @@ public class TileEntityVault extends TileEntity implements ITickable {
         return this.config;
     }
 
+    /** Sets what the vault gives and takes ({@link VaultSettings#normal}, {@link VaultSettings#ominous}). */
     public void setConfig(VaultSettings config) {
         this.config = config;
         markDirty();
     }
 
+    /** For tests: only these count as players nearby. */
     public void onlySelectPlayers(@Nullable List<? extends EntityPlayer> players) {
         this.onlyPlayers = players;
     }
@@ -92,6 +107,10 @@ public class TileEntityVault extends TileEntity implements ITickable {
         return state.getBlock() instanceof BlockVault ? state.getValue(BlockVault.STATE) : VaultPhase.INACTIVE;
     }
 
+    /**
+     * Whether this is an ominous vault. The block's metadata holds its facing and phase; the
+     * {@code ominous} state (fixed for a vault's life) is kept here and shown by the block's actual state.
+     */
     public boolean ominousFlag() {
         return this.ominous;
     }
@@ -107,6 +126,7 @@ public class TileEntityVault extends TileEntity implements ITickable {
         }
     }
 
+    /** As trial chambers' ominous vault: the ominous state, key and loot table. */
     public void makeOminous() {
         setConfig(VaultSettings.ominous());
         setOminous(true);
@@ -246,6 +266,7 @@ public class TileEntityVault extends TileEntity implements ITickable {
     // Keys
     // ------------------------------------------------------------------------------------------
 
+    /** 1.21's {@code tryInsertKey}, from a right click with an item while active. */
     public void tryInsertKey(WorldServer world, EntityPlayer player, ItemStack held) {
         VaultPhase phase = getPhase();
         if (!canEjectReward(phase)) {
@@ -337,6 +358,7 @@ public class TileEntityVault extends TileEntity implements ITickable {
         }
     }
 
+    /** Players nearby who haven't opened the vault (1.21's {@code INCLUDING_CREATIVE_PLAYERS}, no sight needed). */
     private void updateConnectedPlayersWithinRange(WorldServer world, double range) {
         Set<UUID> found = new LinkedHashSet<UUID>();
         List<? extends EntityPlayer> players = this.onlyPlayers != null ? this.onlyPlayers : world.playerEntities;

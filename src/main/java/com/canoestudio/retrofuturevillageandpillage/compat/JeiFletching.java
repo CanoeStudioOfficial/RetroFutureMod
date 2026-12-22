@@ -34,12 +34,18 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
+/**
+ * JEI pages for the stonecutter and both fletching table tabs: Saw and Arrows.
+ *
+ * <p>Vanilla JEI on 1.14+ shows stonecutting; the fletching table's two tabs are this mod's own and get one page each.
+ */
 final class JeiFletching {
 
     static final String STONECUTTING = RetroFutureVillageAndPillage.MOD_ID + ".stonecutting";
     static final String SAW = RetroFutureVillageAndPillage.MOD_ID + ".fletching_saw";
     static final String ARROWS = RetroFutureVillageAndPillage.MOD_ID + ".fletching_arrows";
 
+    /** Future MC's own stonecutter page. Its icon is its catalyst, Future MC's stonecutter. */
     static final String FUTURE_MC_STONECUTTING = "container.jei.futuremc.stonecutter.name";
 
     private static final ResourceLocation CRAFTING = new ResourceLocation("textures/gui/container/crafting_table.png");
@@ -51,6 +57,7 @@ final class JeiFletching {
         return ForgeRegistries.BLOCKS.getValue(new ResourceLocation(RetroFutureVillageAndPillage.MOD_ID, name));
     }
 
+    /** @return the fletching tables that open this mod's screen: ours, and Future MC's when it is installed */
     private static List<ItemStack> fletchingTables() {
         List<ItemStack> out = new ArrayList<ItemStack>();
         Block ours = ours("fletching_table");
@@ -64,6 +71,11 @@ final class JeiFletching {
         return out;
     }
 
+    /**
+     * @return whether Future MC's stonecutter page should go: ours is shown and theirs is hidden. The page names no
+     * icon, so JEI draws its first catalyst, and a hidden one is skipped - the tab showed only an "S". It would only
+     * be a second, partial list for a block that can no longer be crafted, as with the smithing table.
+     */
     static boolean futureMcStonecutterRedundant() {
         Block theirs = ForgeRegistries.BLOCKS.getValue(new ResourceLocation(FutureMc.MOD_ID, "stonecutter"));
         return stonecutterShown() && FutureMc.isLoaded() && theirs != null && FutureMc.isHidden(theirs);
@@ -191,6 +203,7 @@ final class JeiFletching {
         }
     }
 
+    /** One input, an arrow, one output. */
     static final class CutCategory implements IRecipeCategory<Wrapper> {
 
         private final String uid;
@@ -252,6 +265,7 @@ final class JeiFletching {
         }
     }
 
+    /** Tip, shaft and feather in a column, an arrow, the result. */
     static final class ArrowCategory implements IRecipeCategory<Wrapper> {
 
         private final IDrawable background;

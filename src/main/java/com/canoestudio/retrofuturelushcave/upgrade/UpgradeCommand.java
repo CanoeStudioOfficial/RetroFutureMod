@@ -20,8 +20,14 @@ import java.nio.file.StandardCopyOption;
 import java.util.Collections;
 import java.util.List;
 
+/**
+ * {@code /cavesandcliffs upgradeworld [confirm|cancel|status]}: upgrades this 0-255 world to y -64..319 on its next
+ * load, the way 1.18 upgraded old worlds ({@link WorldUpgrade}). Operators of level 4 (the server console, a single
+ * player with cheats on).
+ */
 public final class UpgradeCommand extends CommandBase {
 
+    /** Where level.dat is copied before the world is marked. */
     public static final String BACKUP = "level.dat.before-extended-height";
     private static final long CONFIRM_MILLIS = 60_000L;
 
@@ -110,6 +116,7 @@ public final class UpgradeCommand extends CommandBase {
         this.askedAt = System.currentTimeMillis();
     }
 
+    /** Why this world can't be upgraded, or null. */
     @Nullable
     private static String refusal(WorldServer overworld, File dir) {
         if (WorldUpgrade.of(overworld) != null) {

@@ -19,6 +19,13 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
 
+/**
+ * 1.21.5's {@code GameTestInstance} ({@code data/<ns>/test_instance/<path>.json}): a {@code block_based} test, run by the
+ * test blocks of its structure, or a {@code function} test (only {@code minecraft:always_pass}, as the game has
+ * outside its development builds), with its {@code TestData}: environment, structure, {@code max_ticks},
+ * {@code setup_ticks}, {@code required}, {@code rotation}, {@code manual_only}, {@code max_attempts},
+ * {@code required_successes} and {@code sky_access}. Since Core 1.8.0.
+ */
 public final class GameTestInstance {
 
     public static final ResourceLocation ALWAYS_PASS = new ResourceLocation("minecraft", "always_pass");
@@ -54,6 +61,7 @@ public final class GameTestInstance {
         this.skyAccess = skyAccess;
     }
 
+    /** Reads one file; throws on a bad one. */
     static GameTestInstance read(ResourceLocation id, JsonObject o, java.util.function.Function<ResourceLocation, TestEnvironment> environments) {
         String type = new ResourceLocation(o.get("type").getAsString()).toString();
         ResourceLocation function = null;
@@ -90,6 +98,7 @@ public final class GameTestInstance {
         return v;
     }
 
+    /** Today's {@code Rotation} names. */
     public static Rotation rotation(String name) {
         switch (name) {
             case "none": return Rotation.NONE;
@@ -153,6 +162,7 @@ public final class GameTestInstance {
         return this.environment;
     }
 
+    /** 1.21.5's {@code run}: a function test calls its function; a block-based one is run by its test blocks. */
     void run(GameTestHelper helper) {
         if (this.function != null) {
             if (!ALWAYS_PASS.equals(this.function)) {
@@ -164,6 +174,7 @@ public final class GameTestInstance {
         runBlockBased(helper);
     }
 
+    /** 1.21.5's {@code BlockBasedTestInstance.run}. */
     private static void runBlockBased(GameTestHelper helper) {
         BlockPos start = findStartBlock(helper);
         TileEntityTestBlock startBlock = helper.getTestBlock(start);
@@ -221,6 +232,7 @@ public final class GameTestInstance {
         return out;
     }
 
+    /** 1.21.5's {@code describe}: type, function (for a function test), structure and batch, one row each. */
     public ITextComponent describe() {
         ITextComponent out = row("test_instance.description.type",
                 new TextComponentTranslation(this.function != null ? "test_instance.type.function" : "test_instance.type.block_based"));

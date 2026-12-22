@@ -36,33 +36,62 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+/**
+ * Stream Fm: this mod's entries in Backport Core's tables for the other mod that adds some of 1.16's blocks
+ * ({@code futuremc}, 0.2.21), so a world can move over and duplicates stay out of sight (Rule 3). Quiet compat: no
+ * user-facing text names that mod.
+ *
+ * <h2>What it registers in a game</h2>
+ * Read from its jar and from a world it was installed in: {@code ancient_debris}, {@code chain}, {@code
+ * netherite_block}, {@code soul_soil}, {@code soul_fire_lantern}, {@code soul_fire_torch}, the netherite items and
+ * {@code record_pigstep}. Its blackstone set and nether gold ore register only in a development game. It also adds
+ * Village &amp; Pillage's lantern, smithing table and stone brick walls, which this mod copies when that mod is absent
+ * ({@code owned}); those copies pair with its blocks too.
+ *
+ * <ul>
+ *   <li>Blocks and items of the same names stand in for theirs. {@code soul_fire_lantern} is our {@code
+ *       soul_lantern}, {@code soul_fire_torch} our {@code soul_torch} (both 1.12.2 torches, same facings) and {@code
+ *       record_pigstep} our {@code music_disc_pigstep}.</li>
+ *   <li>Their metadata meanings are in {@code migration/futuremc_states.json} ({@code tools/futuremc/states.py}).</li>
+ *   <li>With both installed, {@code compat.duplicates} picks which blocks and items stay visible.</li>
+ *   <li>Ancient debris: only the visible one generates (theirs has its own world generator, which is taken out
+ *       when ours is kept), and the hidden debris smelts into the visible scrap, so debris already in a world
+ *       stays useful.</li>
+ * </ul>
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureNetherUpdate.MOD_ID)
 public final class FutureMcPairs {
 
+    /** Their block's name to ours, where both are the same block under the same name. */
     static final List<String> SAME_BLOCKS = Collections.unmodifiableList(Arrays.asList(
             "ancient_debris", "chain", "netherite_block", "soul_soil",
             // Village & Pillage's, which this mod copies only when that mod is absent.
             "lantern", "smithing_table", "stone_brick_wall", "mossy_stone_brick_wall"));
 
+    /** {their block, our block} where the names differ. */
     static final String[][] RENAMED_BLOCKS = {
             {"soul_fire_lantern", "soul_lantern"},
             {"soul_fire_torch", "soul_torch"},
     };
 
+    /** Items without a block, the same name in both. */
     static final List<String> SAME_ITEMS = Collections.unmodifiableList(Arrays.asList(
             "netherite_ingot", "netherite_scrap",
             "netherite_sword", "netherite_shovel", "netherite_pickaxe", "netherite_axe", "netherite_hoe",
             "netherite_helmet", "netherite_chestplate", "netherite_leggings", "netherite_boots"));
 
+    /** {their item, our item} where the names differ. */
     static final String[][] RENAMED_ITEMS = {
             {"record_pigstep", "music_disc_pigstep"},
     };
 
+    /** Their ancient debris generator, by class name (it is only ever looked up, never linked against). */
     static final String THEIR_DEBRIS_GENERATOR = "thedarkcolour.futuremc.world.gen.feature.AncientDebrisWorldGen";
 
     private FutureMcPairs() {
     }
 
+    /** @return every {our block, their block} pair */
     public static List<String[]> blockPairs() {
         List<String[]> pairs = new ArrayList<String[]>();
         for (String name : SAME_BLOCKS) {
@@ -74,6 +103,7 @@ public final class FutureMcPairs {
         return pairs;
     }
 
+    /** @return every {our item, their item} pair of items without a block */
     public static List<String[]> itemPairs() {
         List<String[]> pairs = new ArrayList<String[]>();
         for (String name : SAME_ITEMS) {
@@ -85,6 +115,7 @@ public final class FutureMcPairs {
         return pairs;
     }
 
+    /** From the mod's pre-init. */
     public static void preInit() {
         FutureMcTable.Contributor table = FutureMcTable.contributor(RetroFutureNetherUpdate.MOD_ID, () -> ModConfig.compat.convertRemoved);
         for (String[] pair : RENAMED_BLOCKS) {
@@ -114,6 +145,7 @@ public final class FutureMcPairs {
                 THEIR_DEBRIS_GENERATOR);
     }
 
+    /** @return the items without a block that {@code compat.duplicates} hides, all of them */
     public static List<Item> itemsToHide() {
         List<Item> hide = new ArrayList<Item>();
         DuplicateBlocks.Keep keep = ModConfig.compat.duplicates;
@@ -129,6 +161,7 @@ public final class FutureMcPairs {
         }
         return hide;
     }
+    /** @return the item registered under exactly this mod id and name, or null */
     @Nullable
     static Item item(String modId, String name) {
         ResourceLocation key = new ResourceLocation(modId, name);
@@ -143,6 +176,10 @@ public final class FutureMcPairs {
         return block == null || block == Blocks.AIR || !key.equals(block.getRegistryName()) ? null : block;
     }
 
+    /**
+     * From the mod's post-init, after Backport Core's (which removes the hidden items' smelting and the hidden
+     * mod's debris generator): the hidden debris smelts into the visible scrap.
+     */
     public static void postInit() {
         DuplicateBlocks.Keep keep = ModConfig.compat.duplicates;
         if (keep == DuplicateBlocks.Keep.BOTH || !Loader.isModLoaded(FutureMcTable.FUTURE_MC)) {

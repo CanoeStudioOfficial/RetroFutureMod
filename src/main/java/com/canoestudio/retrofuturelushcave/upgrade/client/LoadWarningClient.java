@@ -21,9 +21,15 @@ import java.io.File;
 import java.util.Collections;
 import java.util.List;
 
+/**
+ * The world list's entries ask first ({@link LoadWarningScreen}) when this mod would change their world as it opens.
+ * Each entry of a new world list is swapped for one that checks {@link LoadChanges} before vanilla's own join (its
+ * version question included), on a double-click, the Play Selected World button or the entry's arrow alike.
+ */
 @SideOnly(Side.CLIENT)
 public final class LoadWarningClient {
 
+    /** For the client test: entries swapped so far. */
     public static volatile int swapped;
 
     @SubscribeEvent
@@ -54,6 +60,7 @@ public final class LoadWarningClient {
         }
     }
 
+    /** A world list entry that asks first when this mod would change its world. */
     public static final class Entry extends GuiListWorldSelectionEntry {
 
         private final GuiListWorldSelection list;
@@ -77,6 +84,7 @@ public final class LoadWarningClient {
             return level == null ? null : level.getParentFile();
         }
 
+        /** What would change in this world as it opens (translation keys), and whether the screen comes up. */
         public List<String> changes() {
             File dir = dir();
             WorldInfo info = this.format.getWorldInfo(this.summary.getFileName());

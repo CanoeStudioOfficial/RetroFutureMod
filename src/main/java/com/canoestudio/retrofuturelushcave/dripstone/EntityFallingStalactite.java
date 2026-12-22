@@ -7,6 +7,11 @@ import net.minecraft.entity.Entity;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.world.World;
 
+/**
+ * A falling stalactite segment saved by 1.1.7 or older ({@code retrofuturelushcave:falling_stalactite}). Since 1.2.0
+ * stalactites fall as Backport Core's {@link EntityFallingSpeleothem}; one of these loaded from an old world turns into
+ * that on its first tick, with its segment, place, speed, fall time and damage, and nothing else ever makes one.
+ */
 public class EntityFallingStalactite extends Entity {
 
     private int meta;
@@ -36,6 +41,7 @@ public class EntityFallingStalactite extends Entity {
         this.world.spawnEntity(now);
     }
 
+    /** @return Core's falling segment carrying everything this one had */
     public EntityFallingSpeleothem replacement() {
         IBlockState state = DripstoneContent.pointed.getStateFromMeta(this.meta);
         EntityFallingSpeleothem now = new EntityFallingSpeleothem(this.world, this.posX, this.posY, this.posZ, state);
@@ -51,6 +57,7 @@ public class EntityFallingStalactite extends Entity {
         return now;
     }
 
+    /** 1.1.7's fields: {@code Thickness} (the segment's metadata), {@code Time}, {@code FallHurtAmount}, {@code FallHurtMax}. */
     @Override
     protected void readEntityFromNBT(NBTTagCompound tag) {
         this.meta = tag.getInteger("Thickness");

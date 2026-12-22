@@ -1,5 +1,15 @@
 package com.canoestudio.retrofuturelushcave.terrain.core;
 
+/**
+ * 1.18.2's spawn point search on the climate ({@code Climate.SpawnFinder}, which {@code MinecraftServer.setInitialSpawn}
+ * starts from): the block x, z nearest 0, 0 whose climate best fits {@code OverworldBiomeBuilder.spawnTarget}, inland
+ * and away from the rivers' weirdness band. The world spawn is then the first spawnable block of the chunk holding
+ * it, or of the chunks spiralling out from it (done on the real chunks, by the caller).
+ *
+ * <p>With {@link Editions#PALE} the fitness is 1.21.4's: the climate's fit times 2048 squared plus the squared
+ * distance (1.18.2 adds a distance penalty that grows with the fourth power). With {@link Editions#DEEP_FREEZE} the
+ * climate's fit takes 26.4's Climate.Parameter.distance (a value at a range's max is 1 away) over its five parameters.
+ */
 public final class SpawnSearch {
 
     private static final long[][] TARGETS;
@@ -28,6 +38,7 @@ public final class SpawnSearch {
         this.columns = columns;
     }
 
+    /** The climate spawn position: {x, z} in blocks (vanilla's y is 0). */
     public int[] find() {
         bestX = 0;
         bestZ = 0;
@@ -59,6 +70,7 @@ public final class SpawnSearch {
         }
     }
 
+    /** getSpawnPositionAndFitness: the distance penalty plus the best target's fitness, sampled at quart y 0. */
     long fitness(int x, int z) {
         long squared = (long) x * (long) x + (long) z * (long) z;
         long distance;

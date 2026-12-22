@@ -18,6 +18,11 @@ import javax.vecmath.Matrix4f;
 import java.util.Collections;
 import java.util.List;
 
+/**
+ * The trident item model: the flat icon in inventories, on the ground and in item frames, the 3D model
+ * everywhere else, as 1.14.4's item renderer chooses between {@code trident} and {@code trident_in_hand}.
+ * While being thrown it switches to {@code trident_throwing}, which points the spear up for a raised arm.
+ */
 final class TridentBakedModel implements IBakedModel {
 
     private final IBakedModel flat;

@@ -2,9 +2,6 @@
  "variants": {
   "normal": {
    "model": "retrofuturecore:modern/resin_block"
-  },
-  "inventory": {
-   "model": "retrofuturecore:modern/resin_block"
   }
  }
 }

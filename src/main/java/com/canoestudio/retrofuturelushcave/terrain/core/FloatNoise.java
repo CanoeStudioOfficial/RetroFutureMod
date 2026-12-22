@@ -1,11 +1,17 @@
 package com.canoestudio.retrofuturelushcave.terrain.core;
 
+/**
+ * 26.3's NoiseStack: the same Perlin octaves as {@link DoubleNoise} and {@link BlendedNoise} (same seeds, same
+ * permutations), summed in floats with 26.3's amplitudes and in its order. A value differs from the double one in
+ * about its seventh digit.
+ */
 final class FloatNoise {
     private static final double INPUT_FACTOR = 1.0181268882175227D;
 
     private final ImprovedNoise[] layers;
     private final double[] frequency;
     private final float[] amplitude;
+    /** The blended terrain noise's y smear per layer, or null. */
     private final double[] smear;
 
     private FloatNoise(ImprovedNoise[] layers, double[] frequency, float[] amplitude, double[] smear) {
@@ -15,6 +21,7 @@ final class FloatNoise {
         this.smear = smear;
     }
 
+    /** NormalNoise.createParity(firstOctave, modifiers).create: both stacks' octaves in turn, lowest first. */
     static FloatNoise normal(OctaveNoise first, OctaveNoise second, int firstOctave, double[] modifiers) {
         int count = modifiers.length;
         int min = Integer.MAX_VALUE;
@@ -52,6 +59,7 @@ final class FloatNoise {
         return new FloatNoise(layers, frequency, amplitude, null);
     }
 
+    /** NormalNoise.buildOctaves: each octave's amplitude. */
     private static double[] octaves(double base, double[] modifiers) {
         int count = modifiers.length;
         double amplitude = base * (Math.pow(0.5D, (double) (-(count - 1))) / (Math.pow(0.5D, (double) (-count)) - 1.0D));
@@ -63,6 +71,7 @@ final class FloatNoise {
         return out;
     }
 
+    /** NormalNoise.computeNormalizationFactor. */
     private static double normalization(double[] octave) {
         double target = 0.0D;
         double variance = 0.0D;
@@ -75,6 +84,7 @@ final class FloatNoise {
         return input == 0.0D ? 0.0D : target * 0.3333333333333333D / (input * Math.sqrt(2.0D));
     }
 
+    /** BlendedNoise.createFbm: octaves from the highest frequency (1) down, each half the last's and twice its weight. */
     static FloatNoise blended(ImprovedNoise[] fromTop, double smearY, double value) {
         int count = fromTop.length;
         double[] frequency = new double[count];
@@ -92,6 +102,7 @@ final class FloatNoise {
         return new FloatNoise(fromTop, frequency, amplitude, smear);
     }
 
+    /** NoiseStack.get at a point. */
     float get(double x, double y, double z) {
         float sum = 0.0F;
         ImprovedNoise[] layers = this.layers;
@@ -102,6 +113,10 @@ final class FloatNoise {
         return sum;
     }
 
+    /**
+     * NoiseStack.addToVolume at one block: the scale is multiplied by the octave's frequency first, which can round
+     * the position differently from {@link #get}.
+     */
     float at(int x, int y, int z, double xzScale, double yScale) {
         float sum = 0.0F;
         ImprovedNoise[] layers = this.layers;

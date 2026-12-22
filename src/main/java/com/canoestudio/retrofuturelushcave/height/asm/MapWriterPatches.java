@@ -8,6 +8,10 @@ import org.objectweb.asm.tree.MethodNode;
 import static com.canoestudio.retrofuturelushcave.height.asm.Asm.*;
 import static com.canoestudio.retrofuturelushcave.height.asm.ModCompatPatches.own;
 
+/**
+ * MapWriter 2.8.17 and 2.8.18: its copies of chunks hold 16 sections, its drawing stops at y 0, and the height it shades
+ * by is the alpha byte of the map picture (see {@code client.MapClientHooks}).
+ */
 final class MapWriterPatches {
 
     private static final String REGION = "mapwriter.region.";
@@ -58,6 +62,7 @@ final class MapWriterPatches {
         }
     }
 
+    /** {@code MwChunk}: a chunk's copy, and the chunks MapWriter saves of its own. */
     static final class ChunkCopyPatch extends MapPatch {
         ChunkCopyPatch() {
             super(REGION + "MwChunk", "MapWriterChunk");

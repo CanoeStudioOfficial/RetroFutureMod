@@ -23,8 +23,18 @@ import java.util.HashSet;
 import java.util.Locale;
 import java.util.Set;
 
+/**
+ * Where villagers find out about raids, raiders and heroes.
+ *
+ * <h2>Raiders by name</h2>
+ * Several mods add pillagers and ravagers, and none of them share a class. 1.14 decides who is a
+ * raider by a tag of entity types; this does the same by registry name, ignoring whose mod it is: a
+ * {@code pillager} is a pillager whether it is Raids Backport's or anybody else's. 1.12.2's own
+ * illagers carry their old names ({@code vindication_illager} and so on), so both spellings count.
+ */
 public final class Raids {
 
+    /** Whose raids villagers live through - see {@code compat.raids}. */
     public enum Source {
         AUTO,
         OURS,
@@ -32,12 +42,14 @@ public final class Raids {
         NONE
     }
 
+    /** 1.14's {@code #raiders} tag, under every name the 1.12.2 mods use for its members. */
     private static final Set<String> RAIDER_NAMES = new HashSet<String>(Arrays.asList(
             "pillager", "ravager", "witch",
             "vindicator", "vindication_illager",
             "evoker", "evocation_illager",
             "illusioner", "illusion_illager"));
 
+    /** Every Hero of the Village effect a mod might grant. The first one registered is used. */
     private static final ResourceLocation[] HERO_EFFECTS = {
             new ResourceLocation("minecraft", "hero_of_the_village"),
             new ResourceLocation(RetroFutureVillageAndPillage.MOD_ID, "hero_of_the_village"),
@@ -52,12 +64,14 @@ public final class Raids {
 
     private static boolean ownRaids;
 
+    /** Read once, the first time a hero is asked about; potions are all registered by then. */
     @Nullable
     private static Potion[] heroEffects;
 
     @Nullable
     private static Set<String> extraRaiders;
 
+    /** Picks the raid system. Run in postInit, once every mod has loaded its classes. */
     public static void init() {
         Source source = ModConfig.compat.raids;
         boolean installed = Loader.isModLoaded(RaidsBackportRaids.MOD_ID);
@@ -79,6 +93,7 @@ public final class Raids {
         }
     }
 
+    /** @return true when this mod runs the raids itself */
     public static boolean usingOwnRaids() {
         return ownRaids;
     }
@@ -87,10 +102,17 @@ public final class Raids {
         return view;
     }
 
+    /** @return true when Raids Backport is the raid system in use */
     public static boolean usingRaidsBackport() {
         return raidsBackport != null;
     }
 
+    /**
+     * @return true if this mob is one of 1.14's raiders, whatever mod it comes from
+     *
+     * <p>A raider in the tag sense: true for a vindicator out on its own as much as for one in a
+     * raid, which is what 1.14's bell and villagers go by.
+     */
     public static boolean isRaider(Entity entity) {
         ResourceLocation name = EntityList.getKey(entity);
         if (name == null) {
@@ -101,6 +123,12 @@ public final class Raids {
         return RAIDER_NAMES.contains(path) || extras().contains(name.toString()) || view.inRaid(entity);
     }
 
+    /**
+     * @return how close this mob has to be to frighten a villager, or 0 if this class says nothing
+     *
+     * <p>1.14's distances for the two raiders 1.12.2 never had. The others keep their own entries
+     * in {@code PanicWatch}.
+     */
     public static double frightRange(Entity entity) {
         ResourceLocation name = EntityList.getKey(entity);
         if (name == null) {
@@ -121,6 +149,7 @@ public final class Raids {
         return 0.0D;
     }
 
+    /** @return this player's Hero of the Village amplifier, or -1 if they are not a hero */
     public static int heroLevel(EntityPlayer player) {
         for (Potion effect : heroEffects()) {
             PotionEffect active = player.getActivePotionEffect(effect);
@@ -131,6 +160,12 @@ public final class Raids {
         return -1;
     }
 
+    /**
+     * 1.14's hero discount: 30% off, plus 6.25% a level, of the trade's base price, and always at
+     * least one.
+     *
+     * @return the discount as a negative number, or 0 for a player who is not a hero
+     */
     public static int heroDiscount(EntityPlayer player, int basePrice) {
         if (!ModConfig.raids.heroDiscount) {
             return 0;
@@ -145,10 +180,25 @@ public final class Raids {
         return -Math.max(discount, 1);
     }
 
+    /** @return true if another mod already gives heroes gifts for this career */
     static boolean othersGiveGiftsFor(@Nullable VillagerRegistry.VillagerCareer career) {
         return raidsBackport != null && career != null && raidsBackport.givesGiftsFor(career);
     }
 
+    /**
+     * Takes Raids Backport's own hero discount off the trades it has just priced.
+     *
+     * <h2>Why</h2>
+     * It would otherwise be counted twice - once by it, once by this mod - and only its half would
+     * be charged without being shown, because it draws its prices on the vanilla trade screen this
+     * mod replaces. It also works the discount out from whatever the price is at that moment, which
+     * by then already includes demand and reputation; 1.14 takes it from the base price.
+     *
+     * <p>Raids Backport sets its discount from this same event, which fires every time the trade
+     * list is read - so it is cleared here every time too, last of all. Only when this mod is the
+     * one pricing trades: with demand pricing off, Raids Backport's discount is the only one there is
+     * and is left alone.
+     */
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public void onTradeOffers(MerchantTradeOffersEvent event) {
         if (raidsBackport == null || event.getList() == null
@@ -188,6 +238,7 @@ public final class Raids {
         return extraRaiders;
     }
 
+    /** Forgets the extra raider list, so a config change in game takes effect. */
     public static void reloadConfig() {
         extraRaiders = null;
     }

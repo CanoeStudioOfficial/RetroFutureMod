@@ -20,6 +20,7 @@ import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.relauncher.Side;
 
+/** The cube's renderer, the bucket's model and the goo a landing cube splashes (26.3's {@code sulfur_cube_goo}). */
 @Mod.EventBusSubscriber(modid = RetroFutureGameDrops.MOD_ID, value = Side.CLIENT)
 public final class SulfurCubeClient {
 
@@ -46,6 +47,7 @@ public final class SulfurCubeClient {
         }
     }
 
+    /** 26.3's {@code AbstractCubeMob.tick}: 16 goo particles per block of width, in a ring around the cube. */
     private static void landing(EntitySulfurCube cube) {
         if (goo == null) {
             return;
@@ -61,6 +63,7 @@ public final class SulfurCubeClient {
         }
     }
 
+    /** 26.3's {@code BreakingItemParticle} with the goo sprite: 1.12.2's item-breaking particle. */
     private static final class Goo extends ParticleBreaking {
         Goo(World world, double x, double y, double z) {
             super(world, x, y, z, Items.SLIME_BALL);

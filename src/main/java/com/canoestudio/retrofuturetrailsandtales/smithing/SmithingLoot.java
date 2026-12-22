@@ -22,6 +22,21 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * Where 1.20 puts its templates: each in a pool of its own added to the structure's loot table, with 1.20.6's
+ * weights (an empty entry against the template) and counts.
+ *
+ * <p>Structures 1.12.2 has get theirs always: desert pyramid (dune), jungle temple (wild), nether fortress (rib),
+ * end city (spire), stronghold corridor and library (eye), woodland mansion (vex), elder guardian (tide). The rest
+ * go into their owner's table when the owner is installed: Village &amp; Pillage's pillager outpost (sentry),
+ * Update Aquatic's shipwrecks (coast), Nether Update's bastions (snout, netherite upgrade), Wild Update's ancient
+ * city (ward, silence). Trail ruins' four are archaeology's (stream A).
+ *
+ * <p><b>Fallback loot</b> (Decided 3), only while that owner is absent, at the same odds, in the nearest 1.12.2
+ * structure: sentry in woodland mansions (the illagers' other home), coast in dungeons, snout and the netherite
+ * upgrade in nether fortresses (the Nether's one structure), ward and silence in abandoned mineshafts (deep
+ * underground). With the owner installed, only vanilla's sources.
+ */
 final class SmithingLoot {
 
     private static final class Drop {
@@ -38,6 +53,7 @@ final class SmithingLoot {
         }
     }
 
+    /** Loot table to the pools added to it; each pool is a list (one template, or ward and silence together). */
     private static final Map<ResourceLocation, List<List<Drop>>> POOLS = new LinkedHashMap<ResourceLocation, List<List<Drop>>>();
 
     private SmithingLoot() {
@@ -102,6 +118,7 @@ final class SmithingLoot {
         pools.add(pool);
     }
 
+    /** @return the pools added to that table, for the self-test */
     static int poolsFor(ResourceLocation table) {
         List<List<Drop>> pools = POOLS.get(table);
         return pools == null ? 0 : pools.size();

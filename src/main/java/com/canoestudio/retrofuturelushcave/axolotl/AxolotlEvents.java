@@ -23,6 +23,10 @@ import net.minecraftforge.fml.common.gameevent.TickEvent;
 
 import com.google.common.base.Predicate;
 
+/**
+ * What the rest of the world does about axolotls: natural spawning each world tick, the mobs they fight
+ * fighting back, nobody attacking one that plays dead, and splashes of water keeping them wet.
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureLushCave.MOD_ID)
 public final class AxolotlEvents {
 
@@ -36,6 +40,7 @@ public final class AxolotlEvents {
         }
     }
 
+    /** No mob keeps (or takes) a target that is playing dead. */
     @SubscribeEvent
     public static void onSetAttackTarget(LivingSetAttackTargetEvent event) {
         EntityLivingBase target = event.getTarget();
@@ -47,6 +52,11 @@ public final class AxolotlEvents {
         }
     }
 
+    /**
+     * Current Java: guardians, elder guardians and drowned attack axolotls. The mobs in {@code hostileTargets}
+     * get one more target goal as they join the world (not while any goal runs, so no task list is edited
+     * under its own loop).
+     */
     @SubscribeEvent
     public static void onJoin(EntityJoinWorldEvent event) {
         Entity entity = event.getEntity();
@@ -66,6 +76,7 @@ public final class AxolotlEvents {
         mob.targetTasks.addTask(3, new EntityAINearestAttackableTarget<EntityAxolotl>(mob, EntityAxolotl.class, 10, true, false, awake));
     }
 
+    /** A splash water bottle wets every axolotl within its reach. */
     @SubscribeEvent
     public static void onPotionImpact(ProjectileImpactEvent.Throwable event) {
         if (!AxolotlContent.enabled() || !(event.getThrowable() instanceof EntityPotion) || event.getThrowable().world.isRemote) {

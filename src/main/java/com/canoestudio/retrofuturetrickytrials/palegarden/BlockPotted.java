@@ -34,10 +34,18 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Random;
 
+/**
+ * A flower pot holding one of this mod's plants (1.13's {@code potted_*} blocks).
+ *
+ * <p>1.12.2's pot refuses anything not on its own list, so right-clicking an empty vanilla pot with one
+ * of our plants is caught by {@link Events} first and the pot becomes this block. Right-clicking it
+ * empty-handed gives the plant back and leaves an empty vanilla pot (1.14's rule); breaking it drops both.
+ */
 public class BlockPotted extends Block {
 
     private static final AxisAlignedBB AABB = new AxisAlignedBB(0.3125D, 0.0D, 0.3125D, 0.6875D, 0.375D, 0.6875D);
 
+    /** plant item -> its potted block */
     private static final Map<Item, BlockPotted> BY_PLANT = new HashMap<Item, BlockPotted>();
 
     private Item plant;
@@ -47,6 +55,7 @@ public class BlockPotted extends Block {
         setHardness(0.0F);
     }
 
+    /** Links this pot with its plant's item; call once the item exists. */
     public BlockPotted setPlant(Item plant) {
         this.plant = plant;
         BY_PLANT.put(plant, this);
@@ -132,6 +141,7 @@ public class BlockPotted extends Block {
         return new ItemStack(this.plant);
     }
 
+    /** Putting our plants into vanilla's empty pot. */
     @Mod.EventBusSubscriber(modid = RetroFutureTrickyTrials.MOD_ID)
     public static final class Events {
         private Events() {

@@ -8,6 +8,12 @@ import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
 import org.objectweb.asm.tree.VarInsnNode;
 
+/**
+ * Patch P136 (docs/PATCHES.md): Fancy Block Particles' place animation keeps the placed block's light ({@code
+ * compat/client/FbpPlaceLight}). {@code com.TominoCZ.FBP.block.FBPAnimationDummyBlock} gets Forge's position-aware
+ * {@code getLightValue} and {@code getLightOpacity}, each {@code return FbpPlaceLight.x(this, state, world, pos);}.
+ * Straight-line methods: no frames.
+ */
 public final class FbpPlaceLightTransformer implements IClassTransformer {
 
     static final String PATCH = "P136";

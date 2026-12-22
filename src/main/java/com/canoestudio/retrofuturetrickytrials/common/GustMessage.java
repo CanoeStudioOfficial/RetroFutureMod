@@ -5,6 +5,12 @@ import net.minecraftforge.fml.common.network.simpleimpl.IMessage;
 import net.minecraftforge.fml.common.network.simpleimpl.IMessageHandler;
 import net.minecraftforge.fml.common.network.simpleimpl.MessageContext;
 
+/**
+ * Server to client: a wind burst went off here; draw its gust. Packet id 0 (common's block).
+ *
+ * <p>The handler names no client type: it hands plain numbers to {@code common.client.ClientGust}, which
+ * only a client ever loads.
+ */
 public final class GustMessage implements IMessage {
 
     double x;

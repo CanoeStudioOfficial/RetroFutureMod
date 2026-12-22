@@ -16,6 +16,10 @@ import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.BooleanSupplier;
 
+/**
+ * Block behavior newer than 1.12.2 that only a patch can reach, switched on by the backport whose version made the
+ * change. With no switch registered, or every one off, vanilla 1.12.2's behavior is kept.
+ */
 public final class BlockRules {
 
     private static final List<BooleanSupplier> TORCHES_ON_PANES = new CopyOnWriteArrayList<BooleanSupplier>();
@@ -23,10 +27,15 @@ public final class BlockRules {
     private BlockRules() {
     }
 
+    /**
+     * 1.14 (1.14.3-pre3): torches and redstone torches stand on glass panes and iron bars (any
+     * {@code BlockPane}), as today's panes support a torch at their center. Patch P35. Call in pre-init.
+     */
     public static void torchesOnPanes(BooleanSupplier on) {
         TORCHES_ON_PANES.add(on);
     }
 
+    /** @return true while some backport has torches on panes switched on */
     public static boolean torchesOnPanes() {
         for (BooleanSupplier on : TORCHES_ON_PANES) {
             if (on.getAsBoolean()) {
@@ -36,6 +45,12 @@ public final class BlockRules {
         return false;
     }
 
+    /**
+     * P35: the body of the {@code canPlaceTorchOnTop} the patch adds to {@code BlockPane}. Off, it answers as
+     * Forge's {@code Block.canPlaceTorchOnTop} does (the method the pane inherited), line for line.
+     *
+     * <p>Public only because patched vanilla code calls it; not for backports to call.
+     */
     public static boolean torchOnPane(Block block, IBlockState state, IBlockAccess world, BlockPos pos) {
         if (torchesOnPanes()) {
             return true;
@@ -52,6 +67,7 @@ public final class BlockRules {
                 && !exception(block);
     }
 
+    /** {@code Block.isExceptionBlockForAttaching}. */
     private static boolean exception(Block b) {
         return b instanceof BlockShulkerBox || b instanceof BlockLeaves || b instanceof BlockTrapDoor || b == Blocks.BEACON
                 || b == Blocks.CAULDRON || b == Blocks.GLASS || b == Blocks.GLOWSTONE || b == Blocks.ICE

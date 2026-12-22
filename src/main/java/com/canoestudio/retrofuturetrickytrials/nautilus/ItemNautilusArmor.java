@@ -12,6 +12,10 @@ import net.minecraft.util.math.BlockPos;
 
 import java.util.List;
 
+/**
+ * Nautilus armor (1.21.11's {@code Item.Properties.nautilusArmor}): one to a stack, no durability, put on a tamed
+ * adult nautilus or zombie nautilus by use, through its inventory, or by a dispenser.
+ */
 public class ItemNautilusArmor extends Item {
 
     public final NautilusArmorTier tier;
@@ -27,6 +31,7 @@ public class ItemNautilusArmor extends Item {
         return EnumRarity.COMMON;
     }
 
+    /** 1.21's {@code EquipmentDispenseItemBehavior}: onto a nautilus in front that can take it, else dropped. */
     static final BehaviorDefaultDispenseItem DISPENSE = new BehaviorDefaultDispenseItem() {
         @Override
         protected ItemStack dispenseStack(IBlockSource source, ItemStack stack) {

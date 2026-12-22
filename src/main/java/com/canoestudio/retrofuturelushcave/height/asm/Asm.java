@@ -15,8 +15,15 @@ import org.objectweb.asm.tree.VarInsnNode;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * The pattern language the patches are written in. A pattern is a run of consecutive real instructions (labels,
+ * line numbers and frames between them are skipped); members match by MCP name (dev) or SRG name (an instance), plus
+ * descriptor. Nothing here loads a class. The plain helpers underneath (matching a name, finding a method, the next
+ * real instruction, reading and writing classes) are Backport Core's {@link AsmUtil}.
+ */
 public final class Asm {
 
+    /** Where every patched site calls. */
     public static final String HEIGHTS = "com/canoestudio/retrofuturelushcave/height/Heights";
     public static final String LAYOUT = "com/canoestudio/retrofuturelushcave/height/HeightLayout";
     public static final String HOOKS = "com/canoestudio/retrofuturelushcave/height/HeightHooks";
@@ -25,15 +32,22 @@ public final class Asm {
     public static final String WORLD = "net/minecraft/world/World";
     public static final String WORLD_DESC = "Lnet/minecraft/world/World;";
 
+    /**
+     * True in a real instance, where Minecraft's members have SRG names; false in the dev environment (MCP names).
+     * Set by the loading plugin from FML's {@code runtimeDeobfuscationEnabled}; matching accepts either, this only
+     * picks the name of a member a patch emits.
+     */
     public static volatile boolean srg = true;
 
     private Asm() {
     }
 
+    /** The emitted name of a member: SRG in an instance, MCP in dev. */
     public static String n(String mcp, String srg) {
         return Asm.srg ? srg : mcp;
     }
 
+    /** One instruction test. */
     public interface P {
         boolean m(AbstractInsnNode n);
     }
@@ -42,6 +56,7 @@ public final class Asm {
         return n -> n.getOpcode() == opcode;
     }
 
+    /** An int load of a given local, or of any local when {@code var < 0}. */
     public static P iload(final int var) {
         return n -> n.getOpcode() == Opcodes.ILOAD && (var < 0 || ((VarInsnNode) n).var == var);
     }
@@ -54,6 +69,7 @@ public final class Asm {
         return n -> n.getOpcode() == Opcodes.ISTORE && (var < 0 || ((VarInsnNode) n).var == var);
     }
 
+    /** An int constant, in whatever form javac chose. */
     public static P icst(final int value) {
         return n -> {
             Integer v = intValue(n);
@@ -74,10 +90,12 @@ public final class Asm {
                 && (desc == null || desc.equals(((MethodInsnNode) n).desc));
     }
 
+    /** {@code BlockPos.getY()} through any owner (BlockPos, MutableBlockPos, Vec3i). */
     public static P getY() {
         return invoke(Opcodes.INVOKEVIRTUAL, "getY", "func_177956_o", "()I");
     }
 
+    /** One of the zero-compare jumps. */
     public static P zeroJump() {
         return n -> {
             int o = n.getOpcode();
@@ -107,10 +125,12 @@ public final class Asm {
         return AsmUtil.method(node, mcp, srg, desc);
     }
 
+    /** The next real instruction after {@code n}, or null. */
     public static AbstractInsnNode next(AbstractInsnNode n) {
         return AsmUtil.next(n);
     }
 
+    /** The real instruction {@code k} steps after {@code n} (0 is {@code n}). */
     public static AbstractInsnNode at(AbstractInsnNode n, int k) {
         AbstractInsnNode i = n;
         for (int s = 0; s < k && i != null; s++) {
@@ -119,6 +139,7 @@ public final class Asm {
         return i;
     }
 
+    /** Every place in the method where the pattern starts; each result is the pattern's first instruction. */
     public static List<AbstractInsnNode> find(MethodNode m, P... pattern) {
         List<AbstractInsnNode> out = new ArrayList<AbstractInsnNode>();
         if (m == null) {
@@ -144,6 +165,7 @@ public final class Asm {
         return out;
     }
 
+    /** Replaces one instruction by a list (which may be empty). */
     public static void replace(MethodNode m, AbstractInsnNode n, InsnList with) {
         m.instructions.insertBefore(n, with);
         m.instructions.remove(n);
@@ -173,19 +195,23 @@ public final class Asm {
         return new MethodInsnNode(Opcodes.INVOKESTATIC, HOOKS, name, desc, false);
     }
 
+    /** {@code HeightLayout.slot(int)}: replaces {@code iconst_4; ishr} on a y. */
     public static MethodInsnNode slot() {
         return layout("slot", "(I)I");
     }
 
+    /** Pushes the world, then calls a {@code (World)I} method of Heights on it. */
     public static InsnList worldInt(InsnList pushWorld, String heightsMethod) {
         pushWorld.add(heights(heightsMethod, "(" + WORLD_DESC + ")I"));
         return pushWorld;
     }
 
+    /** {@code aload 0} */
     public static InsnList self() {
         return list(new VarInsnNode(Opcodes.ALOAD, 0));
     }
 
+    /** {@code aload 0; getfield owner.name} */
     public static InsnList selfField(String owner, String name, String desc) {
         return list(new VarInsnNode(Opcodes.ALOAD, 0), new FieldInsnNode(Opcodes.GETFIELD, owner, name, desc));
     }
@@ -194,6 +220,7 @@ public final class Asm {
         return new InsnNode(opcode);
     }
 
+    /** The comparing jump that replaces a zero-compare jump ({@code IFLT} becomes {@code IF_ICMPLT}, ...). */
     public static int twoOperand(int zeroJump) {
         switch (zeroJump) {
             case Opcodes.IFLT:
@@ -213,11 +240,16 @@ public final class Asm {
     // Rewrites shared by the patches. None adds a jump or changes the stack at a jump target.
     // ------------------------------------------------------------------------------------------
 
+    /**
+     * Turns a compare-with-zero jump ({@code y < 0}) into a compare with the value {@code push} leaves on the stack
+     * ({@code y < minY}): the pushed value goes in front of the jump, which becomes its two-operand form.
+     */
     public static void compareWith(MethodNode m, AbstractInsnNode zeroJump, InsnList push) {
         m.instructions.insertBefore(zeroJump, push);
         ((org.objectweb.asm.tree.JumpInsnNode) zeroJump).setOpcode(twoOperand(zeroJump.getOpcode()));
     }
 
+    /** Replaces {@code iconst_4; ishr} (starting at {@code iconst4}) with {@code HeightLayout.slot(int)}. */
     public static void shiftToSlot(MethodNode m, AbstractInsnNode iconst4) {
         AbstractInsnNode ishr = next(iconst4);
         if (ishr == null || ishr.getOpcode() != Opcodes.ISHR) {

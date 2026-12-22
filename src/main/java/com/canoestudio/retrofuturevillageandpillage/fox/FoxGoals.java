@@ -47,6 +47,18 @@ import javax.annotation.Nullable;
 import java.util.List;
 import java.util.UUID;
 
+/**
+ * The fox's goals, one class each, after 1.14's {@code Fox} inner goals.
+ *
+ * <h2>Mutex bits</h2>
+ * 1.12.2's goals exclude one another by bits where 1.14 uses flags: 1 is moving, 2 looking and 4
+ * jumping or swimming. Each goal below carries the bits of the flags 1.14 gave it.
+ *
+ * <h2>Timers</h2>
+ * Two goals count down inside {@code shouldExecute} as 1.14's do (sleep and shelter). That is only
+ * safe because nothing that outranks them holds their bits for long - a goal blocked by a
+ * higher-priority one is never asked, so its timer just pauses, which is the behavior wanted here.
+ */
 final class FoxGoals {
 
     private static final int MOVE = 1;
@@ -58,6 +70,10 @@ final class FoxGoals {
 
     // ------------------------------------------------------------------------------ shared tests
 
+    /**
+     * What wakes a fox, or keeps it awake: anything within 12 blocks that is not another fox, a tamed
+     * pet, a player it trusts, a sneaking or sleeping one, or one in creative or spectator mode.
+     */
     static boolean alertable(EntityFox fox, EntityLivingBase other) {
         if (other == fox || !other.isEntityAlive() || other instanceof EntityFox) {
             return false;
@@ -87,17 +103,20 @@ final class FoxGoals {
         return !near.isEmpty();
     }
 
+    /** Somewhere to sleep: out of the sky, on ground an animal would walk on. */
     static boolean hasShelter(EntityFox fox) {
         BlockPos pos = new BlockPos(fox.posX, fox.getEntityBoundingBox().minY, fox.posZ);
         return !fox.world.canSeeSky(pos) && fox.getBlockPathWeight(pos) >= 0.0F;
     }
 
+    /** Prey worth stalking: chickens and rabbits. */
     static boolean stalkable(@Nullable Entity entity) {
         return entity instanceof EntityChicken || entity instanceof EntityRabbit;
     }
 
     // ------------------------------------------------------------------------------ priority 0-3
 
+    /** Swims, and drops every pose on entering water. */
     static final class Float extends EntityAISwimming {
         private final EntityFox fox;
 
@@ -113,6 +132,7 @@ final class FoxGoals {
         }
     }
 
+    /** Two seconds with its face in the snow after a pounce lands in a snow layer. */
     static final class Faceplant extends EntityAIBase {
         private final EntityFox fox;
         private int countdown;
@@ -162,6 +182,10 @@ final class FoxGoals {
         }
     }
 
+    /**
+     * Running from players (that are not sneaking, not trusted, and not in creative or spectator),
+     * untamed wolves and polar bears - unless the fox is defending its player.
+     */
     static final class Avoid<T extends Entity> extends EntityAIAvoidEntity<T> {
 
         Avoid(final EntityFox fox, Class<T> type, float distance, double farSpeed, double nearSpeed) {
@@ -187,6 +211,7 @@ final class FoxGoals {
 
     // ------------------------------------------------------------------------------ priority 4-5
 
+    /** Walking up on prey, then crouching within 6 blocks, ready to pounce. */
     static final class StalkPrey extends EntityAIBase {
         private final EntityFox fox;
 
@@ -243,6 +268,11 @@ final class FoxGoals {
         }
     }
 
+    /**
+     * The pounce: from a full crouch with nothing overhead, a leap of 0.9 up and 0.8 across toward the
+     * prey, biting it on the way down if it is within 2 blocks. Landing in a snow layer face first
+     * ends it in a face-plant. Cannot be interrupted once airborne.
+     */
     static final class Pounce extends EntityAIBase {
         private final EntityFox fox;
 
@@ -333,6 +363,10 @@ final class FoxGoals {
         }
     }
 
+    /**
+     * Breeding on sweet berries, as {@code EntityAIMate} does, plus 1.14's trust: the cub trusts the
+     * players who fed each parent.
+     */
     static final class Breed extends EntityAIBase {
         private final EntityFox fox;
         private final double speed;
@@ -437,6 +471,10 @@ final class FoxGoals {
         }
     }
 
+    /**
+     * By day, a fox in the open looks for somewhere out of the sky within 10 blocks, every five seconds
+     * - and at once in a thunderstorm. Not in a village, where foxes wander through at night instead.
+     */
     static final class SeekShelter extends EntityAIBase {
         private final EntityFox fox;
         private final double speed;
@@ -503,6 +541,7 @@ final class FoxGoals {
 
     // ------------------------------------------------------------------------------ priority 6-8
 
+    /** The bite. Not from a sitting, sleeping, crouching or face-planted fox. */
     static final class Bite extends EntityAIAttackMelee {
         private final EntityFox fox;
 
@@ -533,6 +572,10 @@ final class FoxGoals {
         }
     }
 
+    /**
+     * Sleeping through the day: once standing still, with no sky overhead and nothing alarming within
+     * 12 blocks, after a random wait of up to 7 seconds.
+     */
     static final class Sleep extends EntityAIBase {
         private final EntityFox fox;
         private int countdown;
@@ -607,6 +650,10 @@ final class FoxGoals {
         }
     }
 
+    /**
+     * Wandering through a village at night. 1.14 tries now and then rather than every tick, and so
+     * does this - the underlying 1.12.2 goal plans a path each time it is asked.
+     */
     static final class StrollThroughVillage extends EntityAIMoveThroughVillage {
         private final EntityFox fox;
 
@@ -638,6 +685,13 @@ final class FoxGoals {
 
     // ------------------------------------------------------------------------------ priority 9-12
 
+    /**
+     * Walking to a ripe sweet berry bush within 12 blocks, sniffing on the way, and picking it after
+     * two seconds there. Either mod's bush will do.
+     *
+     * <p>1.12.2's goal targets the block a mob stands on, so the destination is the ground under the
+     * bush and the bush is the block above it.
+     */
     static final class EatBerries extends EntityAIMoveToBlock {
         private final EntityFox fox;
         private int ticksWaited;
@@ -697,6 +751,7 @@ final class FoxGoals {
             }
         }
 
+        /** The same picking, for another mod's bush with an {@code age} of 0 to 3. */
         private ItemStack pickOther(World world, BlockPos at, IBlockState state, boolean mouthEmpty) {
             PropertyInteger age = ageProperty(state);
             Item berries = FoxContent.futureMcBerries();
@@ -721,6 +776,7 @@ final class FoxGoals {
 
     private static final ResourceLocation FUTURE_MC_BUSH = new ResourceLocation("futuremc", "sweet_berry_bush");
 
+    /** @return a sweet berry bush's age, from either mod, or -1 for anything else */
     static int ripeAge(IBlockState state) {
         Block block = state.getBlock();
         if (block == FoxContent.bush && block != null) {
@@ -743,6 +799,10 @@ final class FoxGoals {
         return null;
     }
 
+    /**
+     * Trotting over to an item within 8 blocks, now and then, when the mouth is empty and nothing is
+     * chasing or being chased. Picking it up is the pick-up-loot check every mob has.
+     */
     static final class SearchForItems extends EntityAIBase {
         private final EntityFox fox;
 
@@ -801,6 +861,7 @@ final class FoxGoals {
         }
     }
 
+    /** Sitting down for a few seconds now and then, looking around. */
     static final class PerchAndSearch extends EntityAIBase {
         private final EntityFox fox;
         private double relX;
@@ -859,6 +920,14 @@ final class FoxGoals {
 
     // ------------------------------------------------------------------------------ targets
 
+    /**
+     * Going after whatever last hurt a trusted player (or any trusted mob), unless it is trusted itself.
+     * Checked one tick in ten, and once per hit.
+     *
+     * <p>1.14 also asks that the attacker has hurt something lately. 1.12.2 only records that for
+     * players - a mob's own attacks never set it - so here the hit on the trusted player is that
+     * evidence, as it always is in 1.14 too.
+     */
     static final class DefendTrusted extends EntityAINearestAttackableTarget<EntityLivingBase> {
         private final EntityFox fox;
         private EntityLivingBase trustedLastHurtBy;

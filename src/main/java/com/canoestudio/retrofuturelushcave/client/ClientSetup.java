@@ -15,6 +15,16 @@ import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 
 import java.util.Map;
 
+/**
+ * Client-only setup. A dedicated server never loads this class: the mod class reaches it through a
+ * no-argument call, which names no client type.
+ *
+ * <ul>
+ *   <li>A model for every item model request in {@link Content#itemModels()} - by exact name, never by
+ *       walking the model registry's keys, which some performance mods bake lazily.</li>
+ *   <li>One model name per multipart block ({@link Content#multipart}).</li>
+ * </ul>
+ */
 public final class ClientSetup {
 
     private ClientSetup() {
@@ -59,7 +69,7 @@ public final class ClientSetup {
         com.canoestudio.retrofuturelushcave.music.client.MusicClient.init();
         if ("lookfeel".equals(System.getProperty(RetroFutureLushCave.MOD_ID + ".clienttest"))) {
             // A test build's client test (runClient -Pclienttest=lookfeel), reached by name: a release has no test classes.
-            // 1.17's and 1.18's look and feel is RetroFutureCore's since 1.1.5 (versions.Look118); the test checks it with this mod.
+            // 1.17's and 1.18's look and feel is Backport Core's since 1.1.5 (versions.Look118); the test checks it with this mod.
             try {
                 Class.forName("com.canoestudio.retrofuturelushcave.selftest.LookFeelClientSelfTest")
                         .getMethod("start", String.class).invoke(null, "lookfeel");

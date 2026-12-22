@@ -12,6 +12,19 @@ import net.minecraft.util.math.MathHelper;
 import java.util.HashMap;
 import java.util.Map;
 
+/**
+ * 1.20.5's {@code ArmadilloModel}: the same parts, cubes, texture offsets (64 x 64), pivots and rotations.
+ *
+ * <p>Rolled up ({@code shouldHideInShell}) the body's own cubes, the hind legs and the tail are hidden and the
+ * ball cube shown; otherwise the head follows the look, clamped to 25 degrees down, 22.5 up and 32.5 aside.
+ * Then 1.20.5's keyframe animations: the walk by the limb swing (speed 16.5, strength x 2.5), and rolling out,
+ * rolling up and peeking by their clocks. A baby is drawn at 0.6 size, 16.02 pixels down
+ * ({@code AgeableHierarchicalModel(0.6, 16.02)}).
+ *
+ * <p>Built with {@code baby}, 26.1's {@code BabyArmadilloModel} instead: its own parts (64 x 64, for
+ * {@code armadillo_baby.png}) and animations ({@code BabyArmadilloAnimation}), drawn at full size, walking only
+ * while out of its shell (26.3's {@code ArmadilloModel}).
+ */
 public class ModelArmadillo extends ModelBase {
 
     private static final float BABY_SCALE = 0.6F;
@@ -29,6 +42,7 @@ public class ModelArmadillo extends ModelBase {
     private final AnimatedPart head;
     private final AnimatedPart tail;
     private final Map<String, AnimatedPart> parts = new HashMap<String, AnimatedPart>();
+    /** 26.1's baby model: no baby scale, the baby animations. */
     private final boolean baby;
 
     public ModelArmadillo() {
@@ -93,10 +107,12 @@ public class ModelArmadillo extends ModelBase {
         return p;
     }
 
+    /** 1.20's {@code texOffs(u, v).addBox(x, y, z, w, h, d, new CubeDeformation(grow))}. */
     private static void box(AnimatedPart part, int u, int v, float x, float y, float z, int w, int h, int d, float grow) {
         part.cubeList.add(new ModelBox(part, u, v, x, y, z, w, h, d, grow));
     }
 
+    /** 26.3's {@code texOffs(u, v).mirror().addBox(x, y, z, w, h, d)}. */
     private static void mirrored(AnimatedPart part, int u, int v, float x, float y, float z, int w, int h, int d) {
         part.cubeList.add(new ModelBox(part, u, v, x, y, z, w, h, d, 0.0F, true));
     }

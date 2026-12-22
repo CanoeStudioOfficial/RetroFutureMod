@@ -49,14 +49,34 @@ import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * 1.17's changes to things 1.12.2 already has, each behind its own switch in the {@code blocks} category:
+ *
+ * <ul>
+ *   <li>a shovel makes a path from dirt, coarse dirt, podzol, mycelium and rooted dirt, not only grass;</li>
+ *   <li>a shulker hit by another shulker's bullet may leave a new shulker behind;</li>
+ *   <li>zombies, husks, zombie villagers, polar bears and guardians that die burning drop their food cooked;</li>
+ *   <li>pufferfish gives Poison II instead of Poison IV;</li>
+ *   <li>llamas leave players alone in Peaceful;</li>
+ *   <li>infested blocks mine faster with a pickaxe, and infested cobblestone takes half as long as
+ *       cobblestone (the others already do);</li>
+ *   <li>endermen can pick up rooted dirt.</li>
+ * </ul>
+ *
+ * All of it is events and public vanilla calls; nothing here replaces a vanilla block or patches a class.
+ */
 public final class VanillaChanges {
 
+    /** {@code EntityShulker.tryTeleportToNewPosition}, protected. */
     private static Method shulkerTeleport;
 
+    /** Set if that method cannot be reached, so the failure is logged once. */
     private static boolean teleportBroken;
 
+    /** Shulkers hit by a bullet this tick, settled when the tick ends. */
     private final List<BulletHit> hits = new ArrayList<BulletHit>();
 
+    /** From the mod's init: the changes that are settings on vanilla objects rather than events. */
     static void init() {
         if (ModConfig.blocks.infestedBlocks) {
             // Makes a pickaxe the tool that speeds this up; the block still needs no tool to break.
@@ -70,6 +90,7 @@ public final class VanillaChanges {
 
     // ---- dirt paths ----
 
+    /** @return whether 1.17 lets a shovel flatten this block and 1.12.2 does not */
     public static boolean flattens(IBlockState state) {
         Block block = state.getBlock();
         // Blocks.DIRT is dirt, coarse dirt and podzol.
@@ -132,6 +153,11 @@ public final class VanillaChanges {
         }
     }
 
+    /**
+     * Settles the bullet hits of the tick. It waits for the tick's end because the damage event comes before
+     * the shulker's own reaction: one at low health may teleport away by itself, and then, as in current Java,
+     * the bullet does nothing more.
+     */
     @SubscribeEvent
     public void serverTick(TickEvent.ServerTickEvent event) {
         if (event.phase == TickEvent.Phase.END) {
@@ -139,6 +165,7 @@ public final class VanillaChanges {
         }
     }
 
+    /** Public for the self-test, which has no tick between a hit and its checks. */
     public void settleHits() {
         if (this.hits.isEmpty()) {
             return;
@@ -150,6 +177,7 @@ public final class VanillaChanges {
         }
     }
 
+    /** Current Java's {@code Shulker.hitByShulkerBullet}. */
     private static void duplicate(BulletHit hit) {
         EntityShulker shulker = hit.shulker;
         BlockPos attached = shulker.getAttachmentPos();
@@ -179,6 +207,7 @@ public final class VanillaChanges {
         world.spawnEntity(born);
     }
 
+    /** @return whether the shulker found a new place and went there */
     private static boolean teleport(EntityShulker shulker) {
         BlockPos before = shulker.getAttachmentPos();
         try {
@@ -252,6 +281,7 @@ public final class VanillaChanges {
 
     // ---- infested blocks ----
 
+    /** Infested cobblestone shares the others' hardness (0.75) in 1.12.2; 1.17 gives it 1, half of cobblestone's 2. */
     @SubscribeEvent
     public void breakSpeed(PlayerEvent.BreakSpeed event) {
         IBlockState state = event.getState();

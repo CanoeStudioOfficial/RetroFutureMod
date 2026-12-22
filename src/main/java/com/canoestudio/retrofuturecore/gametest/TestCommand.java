@@ -38,6 +38,16 @@ import java.util.Optional;
 import java.util.TreeSet;
 import java.util.regex.Pattern;
 
+/**
+ * 1.21.5's {@code /test} (permission level 2): {@code run <tests> [numberOfTimes [untilFailed [rotationSteps
+ * [testsPerRow]]]]}, {@code runmultiple <tests> [amount]}, {@code runthese|runclosest|runthat [numberOfTimes
+ * [untilFailed]]}, {@code runfailed [onlyRequiredTests [numberOfTimes [untilFailed [rotationSteps [testsPerRow]]]]]},
+ * {@code verify <tests>}, {@code locate <tests>}, {@code resetclosest|resetthese|resetthat},
+ * {@code clearthat|clearthese|clearall [radius]}, {@code stop}, {@code pos [var]}, {@code create <id> [width [height
+ * depth]]} and, as today's development builds have them, {@code export <test>} and
+ * {@code exportclosest|exportthese|exportthat}. {@code <tests>} is a resource selector: {@code *} and {@code ?} match
+ * within an id, the namespace defaults to {@code minecraft}. Since Core 1.8.0.
+ */
 public final class TestCommand extends CommandBase {
 
     public static final int TEST_NEARBY_SEARCH_RADIUS = 15;
@@ -217,6 +227,7 @@ public final class TestCommand extends CommandBase {
         return new ResourceLocation(ns, path);
     }
 
+    /** Today's {@code ResourceSelectorArgument}: the tests whose ids match, {@code *} and {@code ?} as wildcards. */
     static List<GameTestInstance> select(String selector) throws CommandException {
         int colon = selector.indexOf(':');
         String ns = colon < 0 ? "minecraft" : selector.substring(0, colon);
@@ -471,6 +482,7 @@ public final class TestCommand extends CommandBase {
         return 1;
     }
 
+    /** 1.21.5's {@code trackAndStartRunner}: says when each batch starts and, when all are done, how they went. */
     public static int trackAndStartRunner(ICommandSender sender, GameTestRunner runner) {
         runner.addListener(new GameTestRunner.BatchListener() {
             @Override
@@ -489,6 +501,7 @@ public final class TestCommand extends CommandBase {
         return 1;
     }
 
+    /** 1.21.5's {@code TestSummaryDisplayer}. */
     static final class SummaryDisplayer implements GameTestInfo.GameTestListener {
         private final ICommandSender sender;
         private final MultipleTestTracker tracker;
@@ -596,6 +609,10 @@ public final class TestCommand extends CommandBase {
         success(sender, broadcast, null, key, args);
     }
 
+    /**
+     * Today's {@code sendSuccess}: to the source (when command feedback is on), and with {@code broadcast} to the other
+     * operators as an admin line, as 1.12.2's {@code notifyCommandListener} sends it.
+     */
     static void success(ICommandSender sender, boolean broadcast, @Nullable TextFormatting color, String key, Object... args) {
         if (broadcast) {
             // Flag 1: not back to the sender (it gets the colored line below), except the server's log.
@@ -617,6 +634,7 @@ public final class TestCommand extends CommandBase {
         }
     }
 
+    /** Today's {@code sendFailure}: red, to the source only. */
     static void failure(ICommandSender sender, ITextComponent message) {
         message.getStyle().setColor(TextFormatting.RED);
         sender.sendMessage(message);

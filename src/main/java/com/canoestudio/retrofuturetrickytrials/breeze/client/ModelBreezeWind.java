@@ -4,6 +4,7 @@ import net.minecraft.client.model.ModelBase;
 import net.minecraft.client.model.ModelRenderer;
 import net.minecraft.entity.Entity;
 
+/** The breeze's tornado: three stacked layers on the 128x128 wind texture, each swaying its own way. */
 public final class ModelBreezeWind extends ModelBase {
 
     final ModelRenderer bottom;

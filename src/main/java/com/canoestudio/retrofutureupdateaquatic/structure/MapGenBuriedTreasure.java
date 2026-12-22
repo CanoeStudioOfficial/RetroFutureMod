@@ -10,15 +10,23 @@ import net.minecraft.world.gen.structure.StructureStart;
 import javax.annotation.Nullable;
 import java.util.Random;
 
+/**
+ * Buried treasure: every chunk a candidate (spacing 1, separation 0, salt 0), kept with chance 0.01 seeded
+ * by salt 10387320 (1.13's {@code BuriedTreasureStructure}; today's {@code legacy_type_2} reducer is the same
+ * roll), on beaches by the biome at the version's point ({@link StructureBiomes#middle}); the chest goes at
+ * block (9, 9) of the chunk.
+ */
 public class MapGenBuriedTreasure extends ScatteredStructure {
 
     static final float FREQUENCY = 0.01F;
+    /** {@code StructurePlacement.legacyArbitrarySaltProbabilityReducer}'s fixed salt. */
     private static final int REDUCER_SALT = 10387320;
 
     public MapGenBuriedTreasure() {
         super(StructureContent.BURIED_TREASURE_SAVE, new ScatteredPlacement(1, 0, 0));
     }
 
+    /** Today's {@code legacy_type_2}: {@code setLargeFeatureWithSalt(seed, x, z, 10387320).nextFloat() < 0.01}. */
     public static boolean frequencyRoll(long seed, int chunkX, int chunkZ) {
         Random random = new Random(chunkX * 341873128712L + chunkZ * 132897987541L + seed + REDUCER_SALT);
         return random.nextFloat() < FREQUENCY;
@@ -34,6 +42,7 @@ public class MapGenBuriedTreasure extends ScatteredStructure {
         return new Start(chunkX, chunkZ);
     }
 
+    /** The chest's column ((9, 9) in the chunk), as today's locator reports it, rather than the chunk's middle. */
     @Nullable
     @Override
     public BlockPos nearest(World world, BlockPos from, int radiusChunks) {
@@ -46,6 +55,7 @@ public class MapGenBuriedTreasure extends ScatteredStructure {
 
     public static class Start extends StructureStart {
 
+        /** For loading. */
         public Start() {
         }
 

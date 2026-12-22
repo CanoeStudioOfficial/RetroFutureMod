@@ -49,15 +49,34 @@ import java.util.Collections;
 import java.util.List;
 import java.util.UUID;
 
+/**
+ * 1.16.5's {@code AbstractPiglinEntity}, the base of piglins and piglin brutes, with the parts of 1.16's brain
+ * both use.
+ *
+ * <h2>The brain</h2>
+ * 1.12.2 has no brains, so this is the brain's machinery, run from the entity's own server tick
+ * ({@link #updateAITasks}) rather than from AI goals: {@link Memories} with their expiry; the shared sensors (living
+ * entities and players within 16 blocks, seen or not, every 20 ticks); and 1.16's {@code WalkToTargetTask} and
+ * {@code LookTask}, which carry out the walk and look targets the behaviors choose. The behaviors themselves are the
+ * subclasses' ({@code PiglinTasks}, {@code PiglinBruteBrain}). The 1.12.2 goal list holds only what every 1.16 mob
+ * does outside its brain: floating in water, and 1.16's {@code InteractWithDoorTask} as the door goal.
+ *
+ * <h2>Zombification</h2>
+ * Outside the nether (not when immune or AI-less) it shakes, and after 300 ticks becomes vanilla's zombie pigman
+ * (1.16's zombified piglin, which stream Z restyles), keeping its equipment, age, name and persistence, with
+ * 10 s of Nausea. 1.12.2 has no conversion event for other mods to cancel.
+ */
 public abstract class AbstractPiglin extends EntityCreature implements IMob {
 
     private static final DataParameter<Boolean> IMMUNE_TO_ZOMBIFICATION = EntityDataManager.createKey(AbstractPiglin.class, DataSerializers.BOOLEAN);
+    /** 1.16's {@code MobEntity.isAggressive}, which 1.12.2 lacks: set while it has an attack target. */
     private static final DataParameter<Boolean> AGGRESSIVE = EntityDataManager.createKey(AbstractPiglin.class, DataSerializers.BOOLEAN);
 
     public final Memories memories = new Memories();
 
     protected int timeInOverworld;
 
+    /** 1.16's brain sensors scan every 20 ticks, each starting at a random point. */
     private int livingScan;
     private int playerScan;
 
@@ -101,8 +120,10 @@ public abstract class AbstractPiglin extends EntityCreature implements IMob {
 
     protected abstract boolean canHunt();
 
+    /** @return the zombified piglin's conversion sound for this kind */
     protected abstract SoundEvent convertedSound();
 
+    /** The brain's tick: 1.16's {@code Brain.tick}, then the subclass's {@code updateActivity}. */
     protected abstract void tickBrain();
 
     public boolean isAdult() {
@@ -156,14 +177,18 @@ public abstract class AbstractPiglin extends EntityCreature implements IMob {
         }
     }
 
+    /** @return true outside the nether (1.16's dimensions that are not piglin-safe), unless immune or AI-less */
     public boolean isConverting() {
-        return this.world.provider.getDimensionType() != DimensionType.NETHER && !isImmuneToZombification() && !isAIDisabled();
+        return !isImmuneToZombification() && !isAIDisabled()
+                && com.canoestudio.retrofuturecore.worldgen.pack.host.PackWorlds.allows(this.world, getPosition(), "gameplay/piglins_zombify", "!piglin_safe",
+                        this.world.provider.getDimensionType() != DimensionType.NETHER);
     }
 
     public int timeInOverworld() {
         return this.timeInOverworld;
     }
 
+    /** 1.16's {@code convertTo(ZOMBIFIED_PIGLIN, true)}: same place, equipment, age, name; 10 s of Nausea. */
     protected EntityPigZombie finishConversion() {
         EntityPigZombie zombie = new EntityPigZombie(this.world);
         zombie.copyLocationAndAnglesFrom(this);
@@ -193,15 +218,18 @@ public abstract class AbstractPiglin extends EntityCreature implements IMob {
         return zombie;
     }
 
+    /** @return the drop chance 1.12.2 keeps for a slot (2 is a guaranteed drop) */
     public float dropChance(EntityEquipmentSlot slot) {
         return slot.getSlotType() == EntityEquipmentSlot.Type.HAND ? this.inventoryHandsDropChances[slot.getIndex()]
                 : this.inventoryArmorDropChances[slot.getIndex()];
     }
 
+    /** 1.16's {@code setGuaranteedDrop}. */
     public void setGuaranteedDrop(EntityEquipmentSlot slot) {
         setDropChance(slot, 2.0F);
     }
 
+    /** 1.16's {@code setItemSlotAndDropWhenKilled}. */
     protected void setItemSlotAndDropWhenKilled(EntityEquipmentSlot slot, ItemStack stack) {
         setItemStackToSlot(slot, stack);
         setGuaranteedDrop(slot);
@@ -228,6 +256,7 @@ public abstract class AbstractPiglin extends EntityCreature implements IMob {
         sense(all, visible);
     }
 
+    /** The subclass's own sensor, run right after the living-entities scan with its results. */
     protected abstract void sense(List<EntityLivingBase> nearby, List<EntityLivingBase> visible);
 
     private void scanPlayers() {
@@ -250,10 +279,15 @@ public abstract class AbstractPiglin extends EntityCreature implements IMob {
         this.memories.set(Mem.NEAREST_VISIBLE_TARGETABLE_PLAYER, nearestTargetable);
     }
 
+    /** @return the living entities seen at the last scan (1.16's VISIBLE_LIVING_ENTITIES) */
     public List<EntityLivingBase> visibleLiving() {
         return this.visibleLiving == null ? Collections.<EntityLivingBase>emptyList() : this.visibleLiving;
     }
 
+    /**
+     * 1.16's {@code Sensor.isEntityTargetable}: within 16 blocks (less for a sneaking or invisible one, unless it is
+     * the attack target) and in line of sight.
+     */
     public boolean isTargetable(EntityLivingBase e) {
         if (e == this || !e.isEntityAlive() || e instanceof EntityPlayer && ((EntityPlayer) e).isSpectator()) {
             return false;
@@ -265,6 +299,7 @@ public abstract class AbstractPiglin extends EntityCreature implements IMob {
         return getDistanceSq(e) <= range * range && canEntityBeSeen(e);
     }
 
+    /** 1.16's {@code LivingEntity.getVisibilityPercent}, without mob heads. */
     static double visibility(EntityLivingBase e) {
         double d = 1.0;
         if (e.isSneaking()) {
@@ -285,6 +320,7 @@ public abstract class AbstractPiglin extends EntityCreature implements IMob {
         return d;
     }
 
+    /** 1.16's {@code EntityPredicates.ATTACK_ALLOWED}: anything but creative or spectator players, or any player in peaceful. */
     public static boolean isAttackAllowed(@Nullable EntityLivingBase e) {
         if (!(e instanceof EntityPlayer)) {
             return e != null;
@@ -318,16 +354,19 @@ public abstract class AbstractPiglin extends EntityCreature implements IMob {
     private Object lookTarget;
     private int lookTicks;
 
+    /** 1.16's {@code BrainUtil.setWalkAndLookTargetMemories} for an entity. */
     public void setWalkAndLook(Entity target, float speed, int closeEnough) {
         setWalkTarget(target, speed, closeEnough);
         setLookTarget(target);
     }
 
+    /** As {@link #setWalkAndLook(Entity, float, int)} for a block position. */
     public void setWalkAndLook(BlockPos target, float speed, int closeEnough) {
         setWalkTarget(target, speed, closeEnough);
         setLookTarget(new Vec3d(target).add(0.5, 0.5, 0.5));
     }
 
+    /** @param target an entity or a {@link BlockPos} */
     public void setWalkTarget(Object target, float speed, int closeEnough) {
         if (!target.equals(this.walkTarget)) {
             this.walkLastPos = null;
@@ -347,6 +386,7 @@ public abstract class AbstractPiglin extends EntityCreature implements IMob {
         getNavigator().clearPath();
     }
 
+    /** @param target an entity or a {@link Vec3d} */
     public void setLookTarget(Object target) {
         if (!target.equals(this.lookTarget)) {
             // 1.16's LookTask(45, 90): one look lasts 45 to 90 ticks.
@@ -364,6 +404,7 @@ public abstract class AbstractPiglin extends EntityCreature implements IMob {
         return this.lookTarget;
     }
 
+    /** 1.16's {@code RunAwayTask.alreadyWalkingAwayFromPosWithSameSpeed}. */
     public boolean isWalkingAwayFrom(Vec3d danger, float speed) {
         BlockPos t = walkPos();
         if (t == null || this.walkSpeed != speed) {
@@ -396,6 +437,7 @@ public abstract class AbstractPiglin extends EntityCreature implements IMob {
         return manhattan <= this.walkClose;
     }
 
+    /** 1.16's {@code WalkToTargetTask}: paths to the walk target, re-paths when it moves 2 blocks, gives up when stuck. */
     private void tickWalk() {
         if (this.walkTarget == null) {
             return;
@@ -445,6 +487,7 @@ public abstract class AbstractPiglin extends EntityCreature implements IMob {
         return path != null && getNavigator().setPath(path, this.walkSpeed);
     }
 
+    /** 1.16's {@code LookTask}: looks at the look target until it is out of sight, gone, or 45-90 ticks have passed. */
     private void tickLook() {
         if (this.lookTarget == null) {
             return;
@@ -469,11 +512,13 @@ public abstract class AbstractPiglin extends EntityCreature implements IMob {
     // Fighting (EntityMob's melee hit, 1.16's ranges)
     // ---------------------------------------------------------------------------------------------
 
+    /** 1.16's {@code BrainUtil.isWithinMeleeAttackRange}. */
     public boolean isWithinMeleeAttackRange(EntityLivingBase target) {
         double reach = this.width * 2.0F * this.width * 2.0F + target.width;
         return getDistanceSq(target.posX, target.posY, target.posZ) <= reach;
     }
 
+    /** {@code EntityMob.attackEntityAsMob}: the held weapon's damage and knockback, fire aspect, shield disabling by axes. */
     @Override
     public boolean attackEntityAsMob(Entity target) {
         float damage = (float) getEntityAttribute(SharedMonsterAttributes.ATTACK_DAMAGE).getAttributeValue();
@@ -512,6 +557,7 @@ public abstract class AbstractPiglin extends EntityCreature implements IMob {
         return hit;
     }
 
+    /** @return true when the main hand holds a tool or weapon (1.16's {@code isHoldingMeleeWeapon}: a tiered item) */
     public boolean isHoldingMeleeWeapon() {
         net.minecraft.item.Item item = getHeldItemMainhand().getItem();
         return item instanceof ItemSword || item instanceof ItemTool || item instanceof net.minecraft.item.ItemHoe;
@@ -576,6 +622,7 @@ public abstract class AbstractPiglin extends EntityCreature implements IMob {
         return (float) d;
     }
 
+    /** 1.16's {@code canReplaceEqualItem}: the less damaged one, or the one with tags beyond damage. */
     protected boolean canReplaceEqualItem(ItemStack candidate, ItemStack current) {
         if (candidate.getItemDamage() < current.getItemDamage() || candidate.hasTagCompound() && !current.hasTagCompound()) {
             return true;
@@ -599,6 +646,7 @@ public abstract class AbstractPiglin extends EntityCreature implements IMob {
     // Spawning, saving, sounds
     // ---------------------------------------------------------------------------------------------
 
+    /** 1.16's {@code checkPiglinSpawnRules}: anywhere but on nether wart blocks; no light rule. */
     @Override
     public boolean getCanSpawnHere() {
         BlockPos below = new BlockPos(this).down();

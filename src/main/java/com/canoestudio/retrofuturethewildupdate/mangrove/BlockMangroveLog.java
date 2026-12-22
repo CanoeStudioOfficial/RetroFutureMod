@@ -8,10 +8,26 @@ import net.minecraft.block.state.IBlockState;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.IBlockAccess;
 
+/**
+ * Mangrove log, mangrove wood, stripped mangrove log and stripped mangrove wood.
+ *
+ * <p>All four extend vanilla's {@link BlockLog}, so leaves next to them do not decay, breaking one starts
+ * nearby leaves decaying, and every mod that looks for logs finds them. 1.19 puts all four in its
+ * {@code logs} tag, as here.
+ *
+ * <p>One property, {@code axis} ({@code x}, {@code y}, {@code z}, and 1.12.2's {@code none}, which nothing
+ * in survival reaches), in vanilla logs' metadata bits 2-3.
+ *
+ * <p>1.19's numbers: hardness 2 and blast resistance 2 (vanilla log's); map color red, except the
+ * unstripped log's bark sides, which are podzol (1.12.2's {@link MapColor#OBSIDIAN}). 1.19's mangrove
+ * wood block is red all round.
+ */
 public class BlockMangroveLog extends BlockLog {
 
+    /** True for the wood blocks, which show bark (or stripped bark) on every face. */
     public final boolean wood;
 
+    /** True for the stripped log and the stripped wood. */
     public final boolean stripped;
 
     public BlockMangroveLog(boolean wood, boolean stripped) {

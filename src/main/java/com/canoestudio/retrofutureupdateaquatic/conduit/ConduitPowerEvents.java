@@ -12,9 +12,23 @@ import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 
+/**
+ * What Conduit Power does, on both sides (the client predicts breath and digging for its own player):
+ *
+ * <ul>
+ *   <li><b>Breath</b>: as Water Breathing, the air supply does not drop underwater - and, as today's Java
+ *       (1.21.4), it refills there, 4 a tick as on land since 1.13. 1.12.2 lowers air after the living
+ *       update event, so the event adds back the one it is about to take.</li>
+ *   <li><b>Mining speed</b>: as Haste of the same level, 20% per level, the stronger of the two used and
+ *       never both (1.14.4's {@code EffectUtils.getMiningSpeedup}).</li>
+ * </ul>
+ * Seeing underwater is the client's ({@code ConduitClient}). 1.14's faster arm swing with Haste has no
+ * hook in 1.12.2 and is left out.
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureUpdateAquatic.MOD_ID)
 public final class ConduitPowerEvents {
 
+    /** 1.14.4's {@code LivingEntity.determineNextAir}: air refills 4 a tick. */
     static final int REFILL = 4;
 
     private ConduitPowerEvents() {

@@ -62,6 +62,28 @@ import java.lang.reflect.Field;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Stream W: wolves (1.20.5's wolf armor, wolf variants and tamed-wolf changes).
+ *
+ * <p>1.12.2's own {@code EntityWolf} stays the wolf; everything 1.20.5 adds is kept in {@link WolfData} and done
+ * from events, so nothing replaces or patches the vanilla class.
+ *
+ * <ul>
+ *   <li>Item {@code wolf_armor} ({@link ItemWolfArmor}): six armadillo scutes, dyeable in the grid
+ *       ({@link RecipeWolfArmorDye}) and washed in a cauldron.</li>
+ *   <li>The owner of a tamed adult wolf puts it on, takes it off with shears (not while cursed with binding, unless
+ *       in creative) and, with the wolf sitting, repairs it with a scute: an eighth of its durability each.</li>
+ *   <li>Worn, it absorbs all damage but {@link WolfArmor#BYPASSES_WOLF_ARMOR}, cracking in three stages, and
+ *       drops when the wolf dies.</li>
+ *   <li>Variants ({@link WolfVariant}): a new wolf takes its biome's; a pup one parent's at random; a wolf saved
+ *       before this mod stays pale.</li>
+ *   <li>Tamed wolves (1.20.5): 40 health (a tamed wolf from an older world has its health doubled once, as 1.20.5's
+ *       {@code FixWolfHealth} does), food heals twice its hunger value, whining below 20 health, and damage from
+ *       mobs is no longer halved first - which also leaves a snow golem's snowball with only its knockback.</li>
+ *   <li>Spawning ({@link WolfSpawns}).</li>
+ *   <li>Advancements <i>Good as New</i>, <i>Shear Brilliance</i> and <i>The Whole Pack</i>, under husbandry.</li>
+ * </ul>
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureTrailsAndTales.MOD_ID)
 public final class WolfContent {
 
@@ -77,14 +99,18 @@ public final class WolfContent {
     public static final ResourceLocation REMOVE_WOLF_ARMOR = Content.id("husbandry/remove_wolf_armor");
     public static final ResourceLocation WHOLE_PACK = Content.id("husbandry/whole_pack");
 
+    /** 1.20.5's {@code TAME_HEALTH}. */
     public static final float TAME_HEALTH = 40.0F;
 
     private static final Field LAST_DAMAGE = ReflectionHelper.findField(EntityLivingBase.class, "lastDamage", "field_110153_bc");
 
+    /** Null when the stream is off. */
     public static Item wolfArmor;
 
+    /** The wolf whose armor just absorbed a hit: its hurt sound is 1.20.5's armor damage sound. Server thread. */
     @Nullable
     private static EntityWolf armorHurt;
+    /** The living entity being updated, when it is a wolf: its pant may be 1.20.5's whine. Server thread. */
     @Nullable
     private static EntityWolf updating;
 
@@ -101,12 +127,15 @@ public final class WolfContent {
         return e;
     }
 
+    /** Pre-init: the wolf data capability. */
     public static void preInit() {
         if (enabled()) {
             WolfData.register();
+            WolfHooks.registerVariants();
         }
     }
 
+    /** Init: spawns, which need every biome registered. */
     public static void init() {
         if (enabled()) {
             WolfSpawns.addAll();
@@ -171,7 +200,11 @@ public final class WolfContent {
         if (data.variant == null) {
             // Spawned (not yet in a chunk): 1.20.5's finalizeSpawn picks by biome. Loaded from a chunk without a
             // variant: saved before this mod, so pale, as 1.20.5's default.
-            data.variant = wolf.addedToChunk ? WolfVariant.PALE : WolfVariant.forBiome(wolf.world.getBiome(new BlockPos(wolf)));
+            if (wolf.addedToChunk) {
+                data.variant = WolfVariant.PALE;
+            } else {
+                WolfHooks.pickSpawnVariant(wolf, data);
+            }
         }
         WolfArmor.updateModifier(wolf, data);
         tamedHealth(wolf, data);
@@ -204,6 +237,11 @@ public final class WolfContent {
         }
     }
 
+    /**
+     * 1.20.5's 40 tamed health. 1.12.2 sets a tamed wolf's base to 20 whenever it is tamed or loaded; it is set back
+     * to 40 here, and the first time a wolf gets it, its health is doubled: 1.12.2's taming leaves it at 20 (1.20.5
+     * sets 40) and a wolf from an older world keeps its share (1.20.5's {@code FixWolfHealth}).
+     */
     static void tamedHealth(EntityWolf wolf, WolfData data) {
         if (!wolf.isTamed()) {
             return;
@@ -237,6 +275,15 @@ public final class WolfContent {
         }
     }
 
+    /**
+     * 1.20.5's {@code Wolf.hurt} and {@code actuallyHurt}.
+     *
+     * <p>1.12.2's wolf first turns damage from any mob (not a player or an arrow) into {@code (d + 1) / 2}; 1.20.5
+     * dropped that. This is the first point after it, so the amount is turned back: on a fresh hit 1.12.2 has
+     * just stored the halved amount as {@code lastDamage} and reset the hurt timer, and the real damage is
+     * {@code 2h - 1}; within the hurt cooldown only the excess over the last hit arrives, the difference of two
+     * halved amounts, so it is doubled.
+     */
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public static void hurt(LivingHurtEvent event) {
         if (!(event.getEntityLiving() instanceof EntityWolf) || event.getEntityLiving().world.isRemote) {
@@ -276,6 +323,7 @@ public final class WolfContent {
         }
     }
 
+    /** 1.20.5's sound choices that 1.12.2 makes inside the wolf: the armor's hurt sound, and whining below 20. */
     @SubscribeEvent
     public static void sound(PlaySoundAtEntityEvent event) {
         if (FMLCommonHandler.instance().getEffectiveSide() != Side.SERVER) {
@@ -290,6 +338,7 @@ public final class WolfContent {
         }
     }
 
+    /** The armor drops on death (1.20's body slot drops it for sure), with mob loot on. */
     @SubscribeEvent
     public static void drops(LivingDropsEvent event) {
         if (!(event.getEntityLiving() instanceof EntityWolf) || event.getEntityLiving().world.isRemote) {
@@ -310,6 +359,7 @@ public final class WolfContent {
 
     // ------------------------------------------------------------------ interaction
 
+    /** 1.20.5's {@code Wolf.mobInteract} for a tamed wolf: feeding, armor on, shears, scute repair. */
     @SubscribeEvent(priority = EventPriority.HIGH)
     public static void interact(PlayerInteractEvent.EntityInteract event) {
         if (!(event.getTarget() instanceof EntityWolf)) {
@@ -391,6 +441,7 @@ public final class WolfContent {
         event.setCancellationResult(EnumActionResult.SUCCESS);
     }
 
+    /** 1.20.5's cauldron washes the dye off wolf armor, one level of water each. */
     @SubscribeEvent
     public static void cauldron(PlayerInteractEvent.RightClickBlock event) {
         ItemStack stack = event.getItemStack();
@@ -413,16 +464,21 @@ public final class WolfContent {
 
     // ------------------------------------------------------------------ taming, breeding, spawning
 
+    /** The Whole Pack: taming each variant once. Lowest priority: by now nothing has stopped the taming. */
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void tamed(AnimalTameEvent event) {
         if (event.getAnimal() instanceof EntityWolf && event.getTamer() instanceof EntityPlayerMP) {
             WolfData data = WolfData.of((EntityWolf) event.getAnimal());
             if (data != null) {
-                grant(event.getTamer(), WHOLE_PACK, data.variantOrPale().id());
+                grant(event.getTamer(), WHOLE_PACK, data.variantIdOrPale());
             }
         }
     }
 
+    /**
+     * 1.20.5's {@code Wolf.getBreedOffspring}: the pup takes one parent's variant at random, and a tamed pup one
+     * parent's collar color and full tamed health.
+     */
     @SubscribeEvent
     public static void baby(BabyEntitySpawnEvent event) {
         if (!(event.getChild() instanceof EntityWolf) || !(event.getParentA() instanceof EntityWolf)
@@ -438,7 +494,7 @@ public final class WolfContent {
         if (data == null || da == null || db == null) {
             return;
         }
-        data.variant = a.getRNG().nextBoolean() ? da.variantOrPale() : db.variantOrPale();
+        data.setVariantId(a.getRNG().nextBoolean() ? da.variantIdOrPale() : db.variantIdOrPale());
         if (pup.isTamed()) {
             pup.setCollarColor(a.getRNG().nextBoolean() ? a.getCollarColor() : b.getCollarColor());
             pup.getEntityAttribute(SharedMonsterAttributes.MAX_HEALTH).setBaseValue(TAME_HEALTH);
@@ -447,6 +503,11 @@ public final class WolfContent {
         }
     }
 
+    /**
+     * 1.20.5's spawn rule ({@link WolfSpawns#canSpawnAt}) in place of 1.12.2's grass-only one, for natural,
+     * chunk-generation and spawner spawns alike; the rest of the check (its light-based path weight off grass,
+     * the block's own rule, room to stand) is 1.12.2's, as 1.20's is the same.
+     */
     @SubscribeEvent
     public static void checkSpawn(LivingSpawnEvent.CheckSpawn event) {
         if (!enabled() || !(event.getEntity() instanceof EntityWolf) || event.getResult() != Event.Result.DEFAULT) {
@@ -477,6 +538,7 @@ public final class WolfContent {
         }
     }
 
+    /** For the self-test. */
     public static Capability<WolfData> capability() {
         return WolfData.CAPABILITY;
     }

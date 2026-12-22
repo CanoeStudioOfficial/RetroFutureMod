@@ -15,6 +15,25 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Patches PA1-PA10 (docs/PATCHES.md, "Attributes"): today's entity attributes read where today's game reads them
+ * ({@code attribute.CoreAttributes}). One transformer for the stream, one patch id per place; every hook returns
+ * 1.12.2's own value while the attribute is at its default.
+ *
+ * <ul>
+ *   <li>PA1 {@code Entity.setSize}: the size asked for, at the entity's scale.</li>
+ *   <li>PA2 every {@code getEyeHeight()}: worked out at the unscaled height, then scaled once.</li>
+ *   <li>PA3 {@code EntityLivingBase.travel}: gravity's constants (0.08, the elytra's -0.08 and 0.06, lava's and
+ *       water's 0.02).</li>
+ *   <li>PA4 {@code EntityLivingBase.travel}: water movement efficiency with Depth Strider.</li>
+ *   <li>PA5 {@code EntityLivingBase.decreaseAirSupply}: the oxygen bonus.</li>
+ *   <li>PA6 {@code EnchantmentProtection.getFireTimeForEntity}: burning time.</li>
+ *   <li>PA7 {@code BlockSoulSand.onEntityCollision}: movement efficiency.</li>
+ *   <li>PA8 {@code NetHandlerPlayServer.processUseEntity}: the server's entity reach.</li>
+ *   <li>PA9 {@code EntityRenderer.getMouseOver} (client): the entity reach.</li>
+ *   <li>PA10 {@code MovementInputFromOptions.updatePlayerMoveState} (client): sneaking speed.</li>
+ * </ul>
+ */
 public final class AttributesTransformer implements IClassTransformer {
 
     static final String HOOKS = "com/canoestudio/retrofuturecore/attribute/AttributeHooks";
@@ -63,6 +82,7 @@ public final class AttributesTransformer implements IClassTransformer {
         return false;
     }
 
+    /** PA1 on Entity, plus PA2 on Entity's own {@code getEyeHeight}. */
     private static byte[] entity(byte[] bytes) {
         ClassNode node = Asm.read(bytes);
         MethodNode size = Asm.method(node, "setSize", "func_70105_a", "(FF)V");
@@ -93,6 +113,7 @@ public final class AttributesTransformer implements IClassTransformer {
         return changed ? Asm.write(node) : bytes;
     }
 
+    /** PA2 on any other class declaring {@code getEyeHeight()F} (vanilla's mobs and modded ones). */
     private static byte[] eyes(byte[] bytes) {
         ClassNode node;
         try {
@@ -135,6 +156,7 @@ public final class AttributesTransformer implements IClassTransformer {
         return any;
     }
 
+    /** PA3, PA4, PA5 on EntityLivingBase (after Core's own P1, which takes water's 0.02 through a hook). */
     private static byte[] living(byte[] bytes) {
         ClassNode node = Asm.read(bytes);
         boolean changed = false;
@@ -214,6 +236,7 @@ public final class AttributesTransformer implements IClassTransformer {
         return changed ? Asm.write(node) : bytes;
     }
 
+    /** PA6. */
     private static byte[] fire(byte[] bytes) {
         ClassNode node = Asm.read(bytes);
         MethodNode m = Asm.method(node, "getFireTimeForEntity", "func_92093_a", "(L" + ELB + ";I)I");
@@ -231,6 +254,7 @@ public final class AttributesTransformer implements IClassTransformer {
         return Asm.write(node);
     }
 
+    /** PA7. */
     private static byte[] soulSand(byte[] bytes) {
         ClassNode node = Asm.read(bytes);
         MethodNode m = Asm.method(node, "onEntityCollision", "func_180634_a",
@@ -250,6 +274,7 @@ public final class AttributesTransformer implements IClassTransformer {
         return Asm.write(node);
     }
 
+    /** PA8. */
     private static byte[] serverReach(byte[] bytes) {
         ClassNode node = Asm.read(bytes);
         MethodNode m = Asm.method(node, "processUseEntity", "func_147340_a", "(Lnet/minecraft/network/play/client/CPacketUseEntity;)V");
@@ -270,6 +295,7 @@ public final class AttributesTransformer implements IClassTransformer {
         return Asm.write(node);
     }
 
+    /** PA9. */
     private static byte[] clientReach(byte[] bytes) {
         ClassNode node = Asm.read(bytes);
         MethodNode m = Asm.method(node, "getMouseOver", "func_78473_a", "(F)V");
@@ -292,6 +318,7 @@ public final class AttributesTransformer implements IClassTransformer {
         return Asm.write(node);
     }
 
+    /** PA10. */
     private static byte[] sneaking(byte[] bytes) {
         ClassNode node = Asm.read(bytes);
         MethodNode m = Asm.method(node, "updatePlayerMoveState", "func_78898_a", "()V");

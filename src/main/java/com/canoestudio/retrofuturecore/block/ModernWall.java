@@ -22,6 +22,28 @@ import net.minecraft.world.World;
 import javax.annotation.Nullable;
 import java.util.List;
 
+/**
+ * A wall of one of our blocks, with 1.16+'s sides (**now:** current Java): each side is none, low or
+ * tall, and the post shows unless the wall runs straight through.
+ *
+ * <ul>
+ *   <li>A side connects to walls (ours and 1.12's), fence gates, panes and iron bars, and solid faces.</li>
+ *   <li>A side is tall when the block above has a solid bottom or is a wall connected the same way. Under a honey
+ *       block (26.4's {@code #wall_side_shape_override}) its shape decides: its collision before 26.4 (low sides,
+ *       the post kept), its outline from 26.4 (tall sides, no post on a straight run).</li>
+ *   <li>The post is dropped only on a straight run with matching sides and nothing above that needs it
+ *       (a wall post, a torch, a lantern, a sign or a banner).</li>
+ * </ul>
+ * Vanilla's {@link BlockWall} has a fixed cobblestone variant, so this is its own block. It reports the
+ * same face shapes, so 1.12's cobblestone walls connect to ours as well. Everything is worked out in
+ * {@link #getActualState}; metadata is always 0.
+ *
+ * <p>The family's one wall class (moved here from Caves &amp; Cliffs Backport's {@code BlockCCWall}): deepslate,
+ * tuff, resin brick and every later wall look and join alike. Use 1.16+'s multipart blockstate (vanilla's
+ * {@code <name>_wall.json}: {@code up}, and {@code north}/{@code east}/{@code south}/{@code west} as none, low or
+ * tall). A wall moved onto this class from 1.12.2's {@code BlockWall} keeps its saved blocks (both store
+ * metadata 0).
+ */
 public class ModernWall extends Block implements Waterloggable {
 
     public enum Side implements IStringSerializable {
@@ -48,6 +70,7 @@ public class ModernWall extends Block implements Waterloggable {
     private static final double POST_LO = 4 / 16.0, POST_HI = 12 / 16.0;
     private static final double SIDE_LO = 5 / 16.0, SIDE_HI = 11 / 16.0;
     private static final double LOW_TOP = 14 / 16.0;
+    /** Entities cannot step or jump over a wall: its collision is a block and a half tall, as vanilla's. */
     private static final double COLLISION_TOP = 1.5;
 
     public ModernWall(IBlockState full) {
@@ -75,6 +98,24 @@ public class ModernWall extends Block implements Waterloggable {
         return 0;
     }
 
+    @Override
+    public IBlockState withRotation(IBlockState state, net.minecraft.util.Rotation rotation) {
+        IBlockState out = state;
+        for (EnumFacing f : EnumFacing.HORIZONTALS) {
+            out = out.withProperty(side(rotation.rotate(f)), state.getValue(side(f)));
+        }
+        return out;
+    }
+
+    @Override
+    public IBlockState withMirror(IBlockState state, net.minecraft.util.Mirror mirror) {
+        IBlockState out = state;
+        for (EnumFacing f : EnumFacing.HORIZONTALS) {
+            out = out.withProperty(side(mirror.mirror(f)), state.getValue(side(f)));
+        }
+        return out;
+    }
+
     public static PropertyEnum<Side> side(EnumFacing f) {
         switch (f) {
             case NORTH:
@@ -91,6 +132,7 @@ public class ModernWall extends Block implements Waterloggable {
     // ---------------------------------------------------------------------------------------------
     // Connections
 
+    /** @return whether this wall at {@code pos} joins what is on its {@code facing} side */
     protected boolean connects(IBlockAccess world, BlockPos pos, EnumFacing facing) {
         BlockPos other = pos.offset(facing);
         IBlockState state = world.getBlockState(other);
@@ -119,6 +161,10 @@ public class ModernWall extends Block implements Waterloggable {
         return actualState(state, world, pos, sideShapeOutline());
     }
 
+    /**
+     * {@link #getActualState} with a {@link #sideShapeOverride} block above tested by its outline ({@code outline},
+     * 26.4) or its collision (before 26.4).
+     */
     public IBlockState actualState(IBlockState state, IBlockAccess world, BlockPos pos, boolean outline) {
         IBlockState above = world.getBlockState(pos.up());
         boolean aboveSolid = above.getBlockFaceShape(world, pos.up(), EnumFacing.DOWN) == BlockFaceShape.SOLID;
@@ -155,6 +201,7 @@ public class ModernWall extends Block implements Waterloggable {
         return state.withProperty(UP, post);
     }
 
+    /** The volumes vanilla tests a block above against: the post's center column and each side's half. */
     private static final AxisAlignedBB POST_TEST = new AxisAlignedBB(7 / 16.0, 0, 7 / 16.0, 9 / 16.0, 1, 9 / 16.0);
 
     private static AxisAlignedBB sideTest(EnumFacing f) {
@@ -171,22 +218,34 @@ public class ModernWall extends Block implements Waterloggable {
         }
     }
 
+    /**
+     * @return true for a block above whose shape, not its bottom face, decides a wall's sides: 26.4's
+     * {@code #wall_side_shape_override} (the honey block, by name, whichever mod adds it)
+     */
     public static boolean sideShapeOverride(IBlockState above) {
         net.minecraft.util.ResourceLocation name = above.getBlock().getRegistryName();
         return name != null && "honey_block".equals(name.getPath());
     }
 
+    /**
+     * @return true when a {@link #sideShapeOverride} block above is tested by its outline: the installed backports reach
+     * 26.4 (Pre-Release 2). Before that by its collision, as vanilla's walls test every block (honey's is a pixel in on
+     * each side, so a wall under it stays low and keeps its post).
+     */
     public static boolean sideShapeOutline() {
         return com.canoestudio.retrofuturecore.presentation.Presentation.installedNewest().isAtLeast(SIDE_SHAPE_OVERRIDE_SINCE);
     }
 
+    /** The version whose walls take a tagged block's outline (26.4 Pre-Release 2's {@code wall_side_shape_override}). */
     public static final String SIDE_SHAPE_OVERRIDE_SINCE = "26.4";
 
+    /** @return true when {@code shape}'s bottom face (a box resting on y 0) covers {@code test} seen from below */
     private static boolean covers(@Nullable AxisAlignedBB shape, AxisAlignedBB test) {
         return shape != null && shape.minY <= 0 && shape.maxY > 0
                 && shape.minX <= test.minX && shape.maxX >= test.maxX && shape.minZ <= test.minZ && shape.maxZ >= test.maxZ;
     }
 
+    /** @return true for what stands on a wall's post: another post, torches, lanterns, signs, banners, end rods */
     protected boolean needsPost(IBlockAccess world, BlockPos abovePos, IBlockState above, IBlockState aboveActual) {
         Block b = above.getBlock();
         if (b instanceof ModernWall) {

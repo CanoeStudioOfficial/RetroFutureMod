@@ -12,9 +12,17 @@ import com.canoestudio.retrofuturecore.structure.LegacyStates;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
+/**
+ * A modern pack's OptiFine {@code .properties} (connected textures, custom item textures, colormaps ...) with today's
+ * names put back as 1.12.2's: blocks by the Flattening table ({@code oak_planks} is {@code planks:variant=oak}), items
+ * by the item table ({@code red_dye} is {@code dye} with damage 1), textures by 1.12.2's names ({@code block/oak_planks}
+ * is {@code blocks/planks_oak}). A connected texture keyed by its file name gets that name as {@code matchTiles}, 1.12.2's.
+ * Everything else is kept as it is.
+ */
 @SideOnly(Side.CLIENT)
 final class OptiFineProperties {
 
+    /** Block lists: OptiFine's connected textures, colormaps, emissive blocks, natural textures. */
     private static final Set<String> BLOCK_KEYS = new LinkedHashSet<>(java.util.Arrays.asList(
             "matchBlocks", "connectBlocks", "blocks"));
     private static final Set<String> TILE_KEYS = new LinkedHashSet<>(java.util.Arrays.asList("matchTiles", "connectTiles"));
@@ -22,6 +30,11 @@ final class OptiFineProperties {
     private OptiFineProperties() {
     }
 
+    /**
+     * @param path the file's path under the namespace ({@code optifine/ctm/glass/glass.properties})
+     * @param text the file
+     * @param line the pack's release line (which later names its files may use)
+     */
     static String translate(String path, String text, int line) {
         List<String> out = new ArrayList<>();
         Map<String, String> keys = new LinkedHashMap<>();
@@ -78,6 +91,7 @@ final class OptiFineProperties {
         return String.join("\n", out);
     }
 
+    /** {@code oak_planks minecraft:stone_bricks:x=y} -> {@code planks:variant=oak stonebrick:variant=stonebrick} */
     static String blocks(String value) {
         List<String> out = new ArrayList<>();
         for (String spec : value.split("\\s+")) {
@@ -122,6 +136,7 @@ final class OptiFineProperties {
         return String.join(" ", out);
     }
 
+    /** {@code red_dye minecraft:diamond_sword} -> {@code dye diamond_sword}, with each item's 1.12.2 damage */
     static String items(String value, Map<String, Integer> metas) {
         List<String> out = new ArrayList<>();
         for (String spec : value.split("\\s+")) {
@@ -143,6 +158,7 @@ final class OptiFineProperties {
         return String.join(" ", out);
     }
 
+    /** Tile and texture names: today's vanilla textures as 1.12.2's ({@code block/oak_planks} or {@code oak_planks}). */
     static String tiles(String value, int line) {
         List<String> out = new ArrayList<>();
         for (String t : value.split("\\s+")) {
@@ -173,6 +189,7 @@ final class OptiFineProperties {
         return legacy != null ? ns + legacy : t;
     }
 
+    /** A CIT texture or model path: {@code item/diamond_sword} -> {@code items/diamond_sword}; the folder's own files as they are. */
     private static String texture(String value, int line) {
         String v = value.endsWith(".png") ? value.substring(0, value.length() - 4) : value;
         if (v.indexOf('/') < 0 || v.startsWith("./")) {

@@ -15,12 +15,46 @@ import net.minecraftforge.event.terraingen.WorldTypeEvent;
 
 import java.util.Random;
 
+/**
+ * Puts 1.13's ocean temperatures into the biome map, through Forge's biome generation event.
+ *
+ * <h2>How 1.13 does it</h2>
+ * Beside the land layers runs an ocean temperature map: improved noise sampled once per 256 blocks
+ * ({@code OceanLayer}: above 0.4 warm, above 0.2 lukewarm, below -0.4 frozen, below -0.2 cold, else
+ * normal), zoomed six times to the biome map's 4-block scale. At the very end, after rivers are mixed in,
+ * {@code MixOceansLayer} gives every ocean cell the temperature under it, with two exceptions within 8
+ * cells (32 blocks) of land: warm becomes lukewarm and frozen becomes cold, so warm and frozen water never
+ * touch a coast. Deep oceans take the deep form of their temperature, except warm, which stays a
+ * (shallow) warm ocean: 1.13 never generated its deep warm ocean, and today's game has removed it.
+ *
+ * <h2>How this does it</h2>
+ * The same two layers, appended to whatever map the world type built: 1.12.2's final map is the same
+ * river-mixed map 1.13 mixes oceans into, so nothing else in the chain changes and other mods' changes
+ * to it survive. Only vanilla's own ocean, deep ocean and frozen ocean cells are replaced; other mods'
+ * ocean biomes are left as they are, and count as ocean (not land) for the coast rule. The block-scale map
+ * is rebuilt from the result with vanilla's Voronoi zoom so the two always agree; if another mod has
+ * replaced that layer with its own, its output is mixed the same way at block scale instead.
+ *
+ * <h2>Biome weights</h2>
+ * Backport Core's {@code biomes.weights} lines for the seven biomes move the temperature thresholds
+ * ({@link OceanWeights}): shallow cells read one set, deep cells another. With every weight at 1 there is one
+ * temperature map with 1.13's thresholds, exactly as before.
+ *
+ * <p>In Biomes O' Plenty's world type the temperature comes from BoP's climate instead of the noise
+ * ({@link BopClimate}), so oceans follow its latitude bands or zones. The weights work there too: BoP's
+ * heat is made continuous and its cuts move until each band has its weight-1 share of the map times its
+ * weight, so a band grows or shrinks only into the heat beside it. With every weight at 1 BoP's map is
+ * exactly as before.</p>
+ */
 final class OceanLayers {
 
+    /** Temperature codes in the private map. */
     static final int WARM = 1, LUKEWARM = 2, NORMAL = 3, COLD = 4, FROZEN = 5;
 
+    /** 1.14.4's seeds: the temperature layer's context, its zooms and the mixing layer's. */
     private static final long TEMPERATURE_SEED = 2L, ZOOM_SEED = 2001L, MIX_SEED = 100L;
 
+    /** Zoom steps from the 256-block temperature cells to the biome map's 4-block cells. */
     private static final int ZOOMS = 6;
 
     private OceanLayers() {
@@ -76,6 +110,7 @@ final class OceanLayers {
         RetroFutureUpdateAquatic.LOGGER.debug("Ocean temperatures added to the biome map ({})", event.getWorldType().getName());
     }
 
+    /** The biome ids the mixing layer reads and writes, resolved once per world. */
     static final class Ids {
         final int ocean = Biome.getIdForBiome(Biomes.OCEAN);
         final int deepOcean = Biome.getIdForBiome(Biomes.DEEP_OCEAN);
@@ -88,6 +123,7 @@ final class OceanLayers {
         final int frozen = Biome.getIdForBiome(OceanContent.frozen());
         final int deepFrozen = Biome.getIdForBiome(OceanContent.deepFrozen());
 
+        /** Per biome id: 0 land, 1 another mod's ocean, 2 vanilla shallow ocean, 3 vanilla deep ocean. */
         private final byte[] kinds = new byte[256];
 
         Ids() {
@@ -111,6 +147,7 @@ final class OceanLayers {
             return id >= 0 && id < this.kinds.length ? this.kinds[id] : classify(id);
         }
 
+        /** @return 1.14.4's MixOceansLayer result for an ocean cell of this kind and temperature */
         int mixed(int land, int temperature, boolean nearLand) {
             if (nearLand) {
                 if (temperature == WARM) {
@@ -136,9 +173,14 @@ final class OceanLayers {
         }
     }
 
+    /**
+     * 1.14.4's OceanLayer: the temperature of each 256-block cell, from improved noise seeded by the world seed; under
+     * biome weights other than 1, at {@link OceanWeights}' thresholds.
+     */
     static final class Temperature extends GenLayer {
 
         private ImprovedNoise noise = new ImprovedNoise(new Random(0L));
+        /** Warm, lukewarm, cold and frozen thresholds, or null for 1.13's. */
         private final double[] thresholds;
 
         Temperature(long seed) {
@@ -181,6 +223,7 @@ final class OceanLayers {
             return t < -0.2D ? COLD : NORMAL;
         }
 
+        /** {@link #classify(double)} at other thresholds: warm, lukewarm, cold, frozen. */
         static int classify(double t, double[] th) {
             if (t > th[0]) {
                 return WARM;
@@ -195,9 +238,11 @@ final class OceanLayers {
         }
     }
 
+    /** 1.14.4's MixOceansLayer over a finished map; {@code scale} 1 at the 4-block map, 4 at block scale. */
     static final class Mix extends GenLayer {
 
         private final GenLayer temperature;
+        /** The deep cells' temperatures: the same layer as {@link #temperature} unless the biome weights differ. */
         private final GenLayer deepTemperature;
         private final int scale;
         private final Ids ids;
@@ -261,6 +306,7 @@ final class OceanLayers {
         }
     }
 
+    /** 1.14.4's ImprovedNoiseGenerator (Ken Perlin's improved noise), as OceanLayer samples it. */
     static final class ImprovedNoise {
 
         private static final int[][] GRADIENTS = {{1, 1, 0}, {-1, 1, 0}, {1, -1, 0}, {-1, -1, 0}, {1, 0, 1}, {-1, 0, 1},

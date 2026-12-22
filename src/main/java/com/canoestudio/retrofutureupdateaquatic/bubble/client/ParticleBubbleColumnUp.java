@@ -8,6 +8,11 @@ import net.minecraft.world.World;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
+/**
+ * 1.14.4's {@code BubbleColumnUpParticle}: a bubble that rises (+0.005 a tick, 0.85 drag) for 40 to 200
+ * ticks and pops when it leaves the water. Drawn with 1.12.2's own bubble (particle sheet index 32), the
+ * texture 1.13's {@code bubble_column_up} uses too.
+ */
 @SideOnly(Side.CLIENT)
 public class ParticleBubbleColumnUp extends Particle {
 

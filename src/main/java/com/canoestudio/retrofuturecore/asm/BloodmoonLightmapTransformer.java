@@ -15,6 +15,17 @@ import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
 import org.objectweb.asm.tree.VarInsnNode;
 
+/**
+ * Patch P65B: Bloodmoon's lightmap tint on an {@code updateLightmap} whose locals are not where Bloodmoon expects them.
+ *
+ * <p>Bloodmoon (lumien) puts {@code r = ClientBloodmoonHandler.INSTANCE.manipulateRed(i, r)} (and green, blue) after the
+ * method's first {@code istore 23}, with red, green and blue in slots 21, 22 and 23: Forge's compile. Cleanroom's
+ * compile has them in 23, 24 and 25, so Bloodmoon reads a float as an int and the class fails to verify
+ * ({@code VerifyError: Bad local variable type}, the game crashes at startup). Registered after every coremod's
+ * transformer, this finds the three colors where the method packs them into {@code lightmapColors[i]}
+ * ({@code 0xFF000000 | r << 16 | g << 8 | b}) and moves Bloodmoon's three calls after the last of their stores, on those
+ * slots. Where Bloodmoon got them right it changes nothing.
+ */
 public final class BloodmoonLightmapTransformer implements IClassTransformer {
 
     static final String PATCH = "P65B";
@@ -23,6 +34,7 @@ public final class BloodmoonLightmapTransformer implements IClassTransformer {
     private static final String HANDLER = "lumien/bloodmoon/client/ClientBloodmoonHandler";
     private static final String[] CALLS = {"manipulateRed", "manipulateGreen", "manipulateBlue"};
 
+    /** One of Bloodmoon's calls: getstatic INSTANCE, iload i, iload x, invokevirtual, istore x. */
     private static final class Call {
         final AbstractInsnNode[] insns;
         final int color;
@@ -40,6 +52,11 @@ public final class BloodmoonLightmapTransformer implements IClassTransformer {
     private static final String FOUNDATION = "top.outlands.foundation.TransformerDelegate";
     private static boolean explicit;
 
+    /**
+     * Cleanroom (Foundation): an explicit transformer of EntityRenderer, which Foundation runs after the whole chain
+     * of transformers, Bloodmoon's included. Called from the coremod: on Cleanroom EntityRenderer loads before mods are
+     * built.
+     */
     public static void registerEarly() {
         try {
             Class<?> delegate = Class.forName(FOUNDATION, false, BloodmoonLightmapTransformer.class.getClassLoader());
@@ -70,6 +87,10 @@ public final class BloodmoonLightmapTransformer implements IClassTransformer {
         }
     }
 
+    /**
+     * Forge: adds this transformer behind every coremod's (Bloodmoon's among them), on the client with Bloodmoon.
+     * Called while mods are built: Forge makes EntityRenderer later, in Minecraft.init.
+     */
     public static void register() {
         if (explicit || !net.minecraftforge.fml.common.Loader.isModLoaded("bloodmoon")) {
             return;
@@ -175,6 +196,10 @@ public final class BloodmoonLightmapTransformer implements IClassTransformer {
         return out;
     }
 
+    /**
+     * @return the {@code iload r} that starts {@code r << 16 | g << 8 | b} ahead of an {@code iastore} (red, green and
+     *         blue's slots into {@code rgb}), or null
+     */
     private static AbstractInsnNode pack(MethodNode method, int[] rgb) {
         for (AbstractInsnNode insn = method.instructions.getFirst(); insn != null; insn = insn.getNext()) {
             if (insn.getOpcode() != Opcodes.IASTORE) {
@@ -214,6 +239,7 @@ public final class BloodmoonLightmapTransformer implements IClassTransformer {
         return false;
     }
 
+    /** @return whether {@code insn} lies between {@code from} and {@code to} */
     private static boolean after(AbstractInsnNode insn, AbstractInsnNode from, AbstractInsnNode to) {
         for (AbstractInsnNode n = from.getNext(); n != null && n != to; n = n.getNext()) {
             if (n == insn) {

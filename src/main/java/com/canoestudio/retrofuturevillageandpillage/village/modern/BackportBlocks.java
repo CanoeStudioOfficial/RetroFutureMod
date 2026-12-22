@@ -11,22 +11,55 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * The real block, from a backport mod, for 1.14 blocks a village uses that 1.12.2 does not have.
+ *
+ * <p>The structure files carry each block's 1.14 name beside the stand-in 1.12.2 block the converter
+ * chose (stripped logs as logs, blue ice as packed ice, smooth sandstone as cut sandstone). This
+ * mod's own 1.14 block is placed first: its building blocks (slabs, stairs, walls, smooth blocks and
+ * wood signs, while {@code building.enabled} is on). Stripped logs and wood, wood trapdoors, buttons
+ * and pressure plates, blue ice and sea pickles are Backport Core's since 2.8.1 (Core 1.5.1's shared
+ * blocks), and are placed first in the same way. Only where the family's is missing is Future MC's, Oceanic Expanse's, Quark's or
+ * Farmer's Future Delight's used instead, and only with {@code villages.backportBlocks} on. A block
+ * nobody provides gets the stand-in, as before.
+ *
+ * <h2>A sea pickle with nobody to provide one</h2>
+ * 1.14's villages have one: two dry pickles on a terracotta stand in a desert house
+ * ({@code desert_small_house_8} and its zombie twin). Dry, they give no light. Backport Core 1.5.1 has
+ * sea pickles in every game; beside an older Update Aquatic (before 1.3.1), which keeps its own, that
+ * one is placed. With Future MC's kept ({@code compat.futureMcDuplicates}
+ * {@code KEEP_FUTURE_MC}), {@code FutureMc.preferred} then swaps this mod's block for its Future MC twin.
+ *
+ * <p>A backport block is given the 1.14 properties it understands, then the converted 1.12.2 ones (a
+ * button's {@code facing} is only right in the converted form), then any fixed ones the table names.
+ * A property or value the block does not have is skipped, so one table entry fits several mods.
+ */
 final class BackportBlocks {
 
     private static final String VB = "retrofuturevillageandpillage:";
 
+    /** Backport Core, which has the blocks two backports need (its shared blocks, since 1.5.1). */
     private static final String BC = "retrofuturecore:";
 
+    /** Update Aquatic Backport, whose sea pickle an older version (before 1.3.1) keeps. */
     private static final String UA = "retrofutureupdateaquatic:";
 
     private static final String[] WOODS = {"oak", "spruce", "birch", "jungle", "acacia", "dark_oak"};
 
+    /**
+     * 1.14 blocks this mod adds itself, placed whatever {@code villages.backportBlocks} says: that
+     * setting is about borrowing other mods' blocks, and these are not borrowed. Each still goes
+     * through {@code FutureMc.preferred} afterwards, so with Future MC's kept, its twin is placed.
+     * A block switched off in this mod's config is not registered, and the converted names - Future
+     * MC's, then air - are used as before.
+     */
     private static final Map<String, String> OWN = new HashMap<String, String>();
 
     static {
         OWN.put("campfire", "retrofuturecore:campfire");
     }
 
+    /** 1.14 block name, with {@code #double} for a double slab, to the blocks to try in order. */
     private static final Map<String, List<Option>> TABLE = new HashMap<String, List<Option>>();
 
     static {
@@ -105,6 +138,10 @@ final class BackportBlocks {
     private BackportBlocks() {
     }
 
+    /**
+     * @param source 1.14 block name, e.g. {@code minecraft:stripped_spruce_log}
+     * @return the backport mod's state for it, or null to place the converted 1.12.2 block
+     */
     @Nullable
     static IBlockState resolve(String source, NBTTagCompound sourceProps, NBTTagCompound props) {
         if (source.startsWith("minecraft:")) {
@@ -150,6 +187,7 @@ final class BackportBlocks {
         return null;
     }
 
+    /** @return true for this mod's own blocks and the family's: tried before any other mod's */
     private static boolean family(String name) {
         return name.startsWith(VB) || name.startsWith(BC) || name.startsWith(UA);
     }
@@ -171,6 +209,7 @@ final class BackportBlocks {
         TABLE.put(source, options);
     }
 
+    /** Adds a name only if no line above has it, for the long tail no 1.14 village uses today. */
     private static void addIfAbsent(String source, String name) {
         if (!TABLE.containsKey(source)) {
             add(source, name);

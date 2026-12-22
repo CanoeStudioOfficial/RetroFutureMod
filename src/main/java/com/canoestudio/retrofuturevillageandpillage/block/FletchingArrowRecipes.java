@@ -31,13 +31,38 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 
+/**
+ * The fletching table's Arrows tab: a tip, a shaft and a feather make arrows.
+ *
+ * <p>Vanilla's fletching table does nothing in any version, so all of this is the mod's own. It follows vanilla
+ * where vanilla has an answer: tipped arrows take any potion as vanilla's lingering potion recipe does (water makes
+ * Arrows of Splashing), and copy the potion the same way.
+ *
+ * <p>Two kinds of recipe, with one rule each:
+ *
+ * <ul>
+ *   <li><b>Arrows from scratch</b> (tip, shaft and feather, no arrow going in) make {@code fletchingArrowYield}
+ *       times the crafting table's count: flint, a stick and a feather make 8 at the default 2.</li>
+ *   <li><b>Arrows made from arrows</b> (arrows plus one other item) never make more arrows than go in, and take half
+ *       the other item per arrow, rounded up. Vanilla's spectral arrow (4 dust and 1 arrow for 2) becomes 1 dust and 1
+ *       arrow for 1. Tipped arrows are their own rule: a potion or splash potion and 4 arrows make 4 tipped, a
+ *       lingering potion and 8 arrows make 8, as vanilla's recipe.</li>
+ * </ul>
+ *
+ * <p>Other mods' arrows are read from their crafting recipes and follow the same two rules.
+ *
+ * <p>Scripts' changes ({@code mods.retrofuture.FletchingArrows}) are kept by Backport Core. An added recipe is checked
+ * before the table's own. Tipped arrows are one rule, which a script removes as {@code <minecraft:tipped_arrow>}.
+ */
 public final class FletchingArrowRecipes {
 
     public static final int TIP = 0;
     public static final int SHAFT = 1;
     public static final int FEATHER = 2;
 
+    /** Arrows a drinkable or splash potion tips. */
     public static final int TIPPED_PER_POTION = 4;
+    /** Arrows a lingering potion tips, as vanilla's crafting recipe. */
     public static final int TIPPED_PER_LINGERING = 8;
 
     private static final List<TweakArrowRecipe> OWN = new ArrayList<TweakArrowRecipe>();
@@ -45,6 +70,7 @@ public final class FletchingArrowRecipes {
     private static int tweaksBuiltAt;
     private static boolean tippedRule;
 
+    /** The tipped arrow rule as removes see it. */
     private static final TweakArrowRecipe TIPPED_RULE = new TweakArrowRecipe(
             Ingredient.fromItems(Items.POTIONITEM, Items.SPLASH_POTION, Items.LINGERING_POTION), 1,
             Ingredient.fromItems(Items.ARROW), TIPPED_PER_POTION, null, 0,
@@ -53,6 +79,7 @@ public final class FletchingArrowRecipes {
     private FletchingArrowRecipes() {
     }
 
+    /** What one craft takes and makes. */
     public static final class Match {
         public final ItemStack output;
         public final int tip;
@@ -67,6 +94,7 @@ public final class FletchingArrowRecipes {
         }
     }
 
+    /** Thrown away on world start, with the saws' lists. */
     public static synchronized void invalidate() {
         built = false;
     }
@@ -75,6 +103,7 @@ public final class FletchingArrowRecipes {
         return RecipeTweaks.FLETCHING_ARROW_RECIPES;
     }
 
+    /** @return the recipe these three stacks make, or null */
     @Nullable
     public static synchronized Match match(ItemStack tip, ItemStack shaft, ItemStack feather) {
         build();
@@ -106,6 +135,7 @@ public final class FletchingArrowRecipes {
         return new Match(recipe.output.copy(), recipe.tipCount, recipe.shaftCount, recipe.featherCount);
     }
 
+    /** @return the recipes in the table besides tipped arrows, scripts' additions first */
     public static synchronized List<TweakArrowRecipe> recipes() {
         build();
         List<TweakArrowRecipe> out = new ArrayList<TweakArrowRecipe>(tweaks().added());
@@ -113,11 +143,18 @@ public final class FletchingArrowRecipes {
         return out;
     }
 
+    /** @return true if the table tips arrows */
     public static synchronized boolean tipsArrows() {
         build();
         return tippedRule;
     }
 
+    /**
+     * @return how many arrows this potion tips, or 0 if it is not a potion the table takes
+     *
+     * <p>Mundane, thick and awkward potions would make arrows that do nothing, so they are refused. Water is kept:
+     * vanilla's lingering recipe makes Arrows of Splashing from it.
+     */
     public static int tippedCount(ItemStack potion) {
         Item item = potion.getItem();
         if (!(item instanceof ItemPotion)) {
@@ -134,6 +171,7 @@ public final class FletchingArrowRecipes {
         return TIPPED_PER_POTION;
     }
 
+    /** As vanilla's tipped arrow recipe: the potion type, plus any effects of its own. */
     public static ItemStack tipped(ItemStack potion, int count) {
         ItemStack arrows = new ItemStack(Items.TIPPED_ARROW, count);
         PotionUtils.addPotionToItemStack(arrows, PotionUtils.getPotionFromItem(potion));
@@ -146,6 +184,7 @@ public final class FletchingArrowRecipes {
         return arrows;
     }
 
+    /** @return what is left of a used tip: a glass bottle for a drinkable or splash potion, as drinking leaves */
     public static ItemStack leftover(ItemStack tip) {
         Item item = tip.getItem();
         if (item instanceof ItemPotion && !(item instanceof ItemLingeringPotion)) {
@@ -157,6 +196,11 @@ public final class FletchingArrowRecipes {
         return ItemStack.EMPTY;
     }
 
+    /**
+     * Which of the three slots shift-clicking this stack goes to.
+     *
+     * @return {@link #TIP}, {@link #SHAFT} or {@link #FEATHER}, or -1 when no recipe takes it
+     */
     public static synchronized int slotFor(ItemStack stack) {
         if (stack.isEmpty()) {
             return -1;
@@ -251,6 +295,7 @@ public final class FletchingArrowRecipes {
         return Math.max(1, Math.min(64, Math.round(count * yield)));
     }
 
+    /** An item, or anything the ore dictionary lists under the name. */
     private static Ingredient anyOf(Item item, String ore) {
         List<ItemStack> stacks = new ArrayList<ItemStack>();
         stacks.add(new ItemStack(item));
@@ -264,6 +309,19 @@ public final class FletchingArrowRecipes {
         return Ingredient.fromStacks(stacks.toArray(new ItemStack[0]));
     }
 
+    /**
+     * Reads one crafting recipe making a modded arrow, in one of the two arrow shapes.
+     *
+     * <ul>
+     *   <li>Three single ingredients: in a 1x3 column they are tip, shaft and feather from the top, as vanilla's
+     *       arrow; otherwise the one taking a feather is the feather and the one taking a stick the shaft.</li>
+     *   <li>Arrows plus one other item, any number of each: the item is the tip, the arrows the shaft. It never makes
+     *       more arrows than go in, and takes half the item, rounded up; the yield setting does not apply.</li>
+     * </ul>
+     *
+     * <p>Any other recipe with an arrow in it is skipped, so no shape can turn arrows into more arrows. Public for
+     * the self-test.
+     */
     @Nullable
     public static TweakArrowRecipe read(IRecipe recipe, float yield) {
         ItemStack output = recipe.getRecipeOutput();
@@ -359,6 +417,7 @@ public final class FletchingArrowRecipes {
         return false;
     }
 
+    /** {@code tip+shaft*n+feather=output*n}; {@code -} for no feather; items as {@code modid:name[:meta]} or {@code ore:name}. */
     @Nullable
     public static TweakArrowRecipe parseLine(String line) {
         String[] sides = line.trim().split("=");
@@ -446,6 +505,7 @@ public final class FletchingArrowRecipes {
         return new Counted(Ingredient.fromStacks(new ItemStack(item, 1, meta)), count);
     }
 
+    /** {@code /backporttweaks fletchingarrows}: every recipe, or those whose tip, shaft or feather takes an item. */
     public static List<String> probe(String[] args) {
         List<String> out = new ArrayList<String>();
         ItemStack filter = args.length > 0 ? RecipeTweaks.stack(args[0]) : ItemStack.EMPTY;

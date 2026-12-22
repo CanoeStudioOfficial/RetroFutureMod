@@ -4,6 +4,12 @@ import net.minecraft.client.particle.Particle;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.world.World;
 
+/**
+ * 1.14.4's nautilus particle: the enchanting table's "fly towards a position" particle with 1.18's
+ * nautilus sprite. It starts at {@code (x, y, z) + motion} and drifts to {@code (x, y, z)}, sinking a
+ * little at the end. 1.12.2's own enchanting particle is the same motion, but it draws from the old
+ * particle sheet and cannot take a sprite, so the motion is copied here.
+ */
 public class ParticleNautilus extends Particle {
 
     private final double coordX;
@@ -34,6 +40,7 @@ public class ParticleNautilus extends Particle {
         this.setParticleTexture(sprite);
     }
 
+    /** The block atlas, where the sprite is stitched. */
     @Override
     public int getFXLayer() {
         return 1;

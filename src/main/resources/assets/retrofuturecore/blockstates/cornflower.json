@@ -2,9 +2,6 @@
  "variants": {
   "normal": {
    "model": "retrofuturecore:modern/cornflower"
-  },
-  "inventory": {
-   "model": "retrofuturecore:modern/cornflower"
   }
  }
 }

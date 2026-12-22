@@ -32,6 +32,22 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+/**
+ * 1.19.4's High Contrast ({@link Presentation#HIGH_CONTRAST}): vanilla's built-in {@code high_contrast} resource pack,
+ * from the newest installed version that has its art ({@link com.canoestudio.retrofuturecore.presentation.Contribution#highContrast}).
+ *
+ * <p>A pack of the {@code minecraft} domain in the client's default packs, right above Core's {@link VanillaAssetPack},
+ * answering only while the option is on. It serves every file of the version's pack under its own path (menu
+ * backgrounds, separators, the icon sprites Core draws), and 1.12.2's {@code textures/gui/widgets.png} sheet made from
+ * the sheet below it with the pack's sprites put in their 1.12.2 places: {@code button_disabled}, {@code button} and
+ * {@code button_highlighted} at y 46, 66 and 86 (200 by 20); the language button (a 20 wide button with
+ * {@code icon/language} centered, as 26.3's {@code SpriteIconButton}) at 0, 106 and hovered at 0, 126; the lock buttons
+ * at 0 and 20 across, 146, 166 and 186 down. Everything else on the sheet (the hotbar) stays the sheet's below.
+ *
+ * <p>26.3 puts the pack above the player's packs; 1.12.2's default packs are below them, so here a player's own pack
+ * still wins, as over every other vanilla asset. Turning it on or off reloads the textures it touches, not every
+ * resource (26.3 reloads the packs).
+ */
 @SideOnly(Side.CLIENT)
 public final class HighContrastPack implements IResourcePack {
 
@@ -39,18 +55,22 @@ public final class HighContrastPack implements IResourcePack {
     static final String WIDGETS = "textures/gui/widgets.png";
     private static final Set<String> DOMAINS = Collections.singleton("minecraft");
     private static boolean installed;
+    /** The composed sheet, made once per pack folder and base sheet. */
     @Nullable
     private static byte[] widgets;
     @Nullable
     private static ResourceLocation widgetsFrom;
+    /** Every texture path served since the last reload, to load again when the option goes off. */
     private static final Set<String> SERVED = Collections.synchronizedSet(new HashSet<String>());
     private static Field textureMap;
 
+    /** For the client self-test: sheets composed. */
     public static volatile int composed;
 
     private HighContrastPack() {
     }
 
+    /** Puts the pack into the client's default packs, last (above {@link VanillaAssetPack}). From Core's construction. */
     @SuppressWarnings("unchecked")
     public static synchronized void install() {
         if (installed) {
@@ -67,6 +87,7 @@ public final class HighContrastPack implements IResourcePack {
         }
     }
 
+    /** @return true while the pack answers: the option on and a version's art installed */
     public static boolean active() {
         return Presentation.HIGH_CONTRAST.isShown() && Presentation.HIGH_CONTRAST.get() && Presentation.highContrastPack() != null;
     }
@@ -158,6 +179,7 @@ public final class HighContrastPack implements IResourcePack {
         }
     }
 
+    /** The sheet below this pack: the newest installed version's, else 1.12.2's own. */
     private static BufferedImage baseSheet() throws IOException {
         ResourceLocation rl = new ResourceLocation(WIDGETS);
         IResourcePack below = VanillaAssetPack.INSTANCE.resourceExists(rl) ? VanillaAssetPack.INSTANCE
@@ -167,6 +189,7 @@ public final class HighContrastPack implements IResourcePack {
         }
     }
 
+    /** The pack's sprites by name ({@code widget/button}), those it has. */
     static Map<String, BufferedImage> sprites(ResourceLocation folder) throws IOException {
         Map<String, BufferedImage> out = new java.util.HashMap<String, BufferedImage>();
         for (String name : new String[] {"widget/button", "widget/button_disabled", "widget/button_highlighted", "icon/language",
@@ -180,6 +203,10 @@ public final class HighContrastPack implements IResourcePack {
         return out;
     }
 
+    /**
+     * 1.12.2's sheet with the sprites in their places, at the base sheet's scale (a 512 wide sheet takes each sprite
+     * doubled, nearest neighbor). Places with no sprite keep the base's pixels.
+     */
     static BufferedImage compose(BufferedImage base, Map<String, BufferedImage> sprites) {
         int scale = Math.max(1, base.getWidth() / 256);
         BufferedImage out = new BufferedImage(base.getWidth(), base.getHeight(), BufferedImage.TYPE_INT_ARGB);
@@ -211,6 +238,10 @@ public final class HighContrastPack implements IResourcePack {
         g.drawImage(sprite, x * scale, y * scale, sprite.getWidth() * scale, sprite.getHeight() * scale, null);
     }
 
+    /**
+     * A 20 by 20 button with an icon: the button sprite's left and right 10 columns (as 1.12.2 draws a button from its
+     * two halves; the sprite's border is 3) and the icon centered as 26.3's {@code SpriteIconButton} centers it.
+     */
     @Nullable
     static BufferedImage iconButton(@Nullable BufferedImage button, @Nullable BufferedImage icon) {
         if (button == null || icon == null) {
@@ -227,6 +258,10 @@ public final class HighContrastPack implements IResourcePack {
 
     // ---- Reloading ----
 
+    /**
+     * Loads again every loaded texture this pack serves or served: on toggling the option, and once every mod has loaded
+     * (the game's first resource load ran before the backports said which pack they have).
+     */
     @SuppressWarnings("unchecked")
     static void reloadTextures() {
         Minecraft mc = Minecraft.getMinecraft();

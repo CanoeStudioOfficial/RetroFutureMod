@@ -29,14 +29,33 @@ import java.util.Random;
 import java.util.Set;
 import java.util.WeakHashMap;
 
+/**
+ * Where 1.12.2 generates loot, and how each reaches the modifiers. All at the lowest priority, so modifiers see what
+ * every other mod's handler made.
+ *
+ * <ul>
+ * <li>{@link LootTableLoadEvent}: each table loaded from a jar becomes a {@link ModifiedLootTable}. That covers chests
+ * and other containers ({@code fillInventory}), mob deaths ({@code EntityLiving.dropLoot}), fishing
+ * ({@code EntityFishHook}) and every mod that rolls a table through the loot table manager.</li>
+ * <li>{@link BlockEvent.HarvestDropsEvent}: block drops, which 1.12.2 makes in code ({@code Block.getDrops}).</li>
+ * <li>{@link LivingDropsEvent}: a mob's drops when no wrapped table made them (it drops in code, or its table is
+ * missing or another mod's own class).</li>
+ * </ul>
+ *
+ * @since 1.6.0
+ */
 final class LootHooks {
 
+    /** Mobs whose death loot a wrapped table already modified, until their drop event. */
     private static final Set<Entity> TABLE_RAN = Collections.newSetFromMap(new WeakHashMap<Entity, Boolean>());
     private static boolean loggedOwnClass;
 
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public void onTableLoad(LootTableLoadEvent event) {
         LootTable table = event.getTable();
+        if (table != null) {
+            PackLootTables.afterAdditions(table);
+        }
         if (table == null || table == LootTable.EMPTY_LOOT_TABLE || table instanceof ModifiedLootTable) {
             return;
         }
@@ -144,6 +163,7 @@ final class LootHooks {
         return true;
     }
 
+    /** A wrapped table's context, its source told by how it was called. */
     static LootModifierContext tableContext(ResourceLocation id, Random rand, LootContext context, boolean filling) {
         Entity looted = context.getLootedEntity();
         Entity p = context.getKillerPlayer();
@@ -167,6 +187,7 @@ final class LootHooks {
         return new LootModifierContext(source, id, context, rand, null, null, tool, 0, false);
     }
 
+    /** A wrapped table generated a mob's loot: its drop event leaves the drops alone. */
     static void tableRan(LootContext context) {
         Entity looted = context.getLootedEntity();
         if (looted instanceof EntityLivingBase) {

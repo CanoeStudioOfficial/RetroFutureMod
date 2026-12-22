@@ -8,6 +8,7 @@ import net.minecraft.world.World;
 
 import java.util.Random;
 
+/** Client side of {@code CreakingFxMessage}: the trail and block crumble particles. */
 public final class CreakingParticles {
 
     private static final ParticleDigging.Factory DIGGING = new ParticleDigging.Factory();
@@ -15,6 +16,7 @@ public final class CreakingParticles {
     private CreakingParticles() {
     }
 
+    /** From the network thread: spawn on the client thread. */
     public static void schedule(final byte kind, final int color, final int count, final int stateId, final double[] data) {
         final Minecraft mc = Minecraft.getMinecraft();
         mc.addScheduledTask(new Runnable() {
@@ -38,6 +40,7 @@ public final class CreakingParticles {
         }
     }
 
+    /** {@code block_crumble}: terrain particles that do not move, living 1-10 ticks. */
     static void crumble(Minecraft mc, World world, int count, int stateId, double[] d) {
         if (d.length < 6) {
             return;
@@ -56,6 +59,7 @@ public final class CreakingParticles {
         }
     }
 
+    /** 1.21.4's {@code TrailParticle}: glides to its target, arriving as it dies; full bright, size 0.26. */
     static final class Trail extends Particle {
         private final double tx;
         private final double ty;
@@ -79,6 +83,7 @@ public final class CreakingParticles {
             setParticleTextureIndex(0);
         }
 
+        /** {@code ARGB.scaleRGB}: a channel times a factor, clamped to 255. */
         private static float scale(int channel, float f) {
             return MathHelper.clamp((int) (channel * f), 0, 255) / 255.0F;
         }

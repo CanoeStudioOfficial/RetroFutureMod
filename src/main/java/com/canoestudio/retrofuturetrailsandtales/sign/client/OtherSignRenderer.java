@@ -17,11 +17,22 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * Other mods' signs with a renderer of their own (Decided 6's limit, closed): their renderer still draws the board and
+ * the front text; this wraps it and adds what it cannot know about, in vanilla's sign layout (where 1.12.2's renderer
+ * and every mod copying it puts the text): the back face's text ({@link SignTextRenderer}, turned half a turn as 1.20's
+ * {@code translateSignText}), and, on a glowing front, the front text again glowing over theirs (1.20's outline and
+ * full-bright text). A sign whose own renderer lays its board out differently gets the text in vanilla's place.
+ *
+ * <p>Wrapped once, on the first client tick (after every mod's own binding): every {@code TileEntitySign} subclass
+ * bound to a renderer that is not this mod's.
+ */
 @SideOnly(Side.CLIENT)
 public final class OtherSignRenderer extends TileEntitySpecialRenderer<TileEntitySign> {
 
     private final TileEntitySpecialRenderer<TileEntitySign> theirs;
 
+    /** For the client self-test: the tile classes wrapped. */
     public static final List<String> WRAPPED = new ArrayList<String>();
 
     OtherSignRenderer(TileEntitySpecialRenderer<TileEntitySign> theirs) {

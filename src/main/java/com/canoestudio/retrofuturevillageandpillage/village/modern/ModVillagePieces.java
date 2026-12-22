@@ -27,16 +27,54 @@ import java.util.Map;
 import java.util.Random;
 import java.util.Set;
 
+/**
+ * Other mods' village buildings, in 1.14 villages.
+ *
+ * <h2>Why they went missing</h2>
+ * Mods add buildings to 1.12.2 villages through Forge's village hook: each registers a creation
+ * handler, and the village layout draws from their pieces alongside vanilla's houses. RLCraft's own
+ * village houses arrive that way (Recurrent Complex structures marked "vanilla"), and so does
+ * Waystones' village waystone. 1.14 villages are assembled from 1.14's building pools instead, which
+ * never ask those handlers anything - so without this, a 1.14 village has none of them.
+ *
+ * <h2>What this does</h2>
+ * Once the 1.14 village is laid out, it finds plots beside its streets and asks the handlers for
+ * buildings to put there, exactly as a 1.12.2 road would: the handler builds its piece from a
+ * position and facing at the road's edge, refuses if it would overlap anything already in the
+ * village, and the piece levels itself onto the ground when it is placed. Each piece is the mod's
+ * own, so it builds, fills its chests and spawns its villagers as it would anywhere.
+ *
+ * <ul>
+ * <li><b>How many:</b> as many as the mods' pieces would make up in a 1.12.2 village of the same
+ * number of houses - their share of the total piece weight, vanilla's houses being the rest - and
+ * never more than {@code villages.maxModPieces}. Each piece's own limit still applies, and a piece
+ * that cannot be placed does not count.</li>
+ * <li><b>The waystone:</b> Waystones' piece, if Waystones rolls one for the village (its own
+ * "Generate in Villages" chance), is placed first and on the plot nearest the town centre, where the
+ * bell is.</li>
+ * <li><b>The stand-in village:</b> handlers expect a 1.12.2 village start, so they get one, built for
+ * the village's position. It only answers their questions - the biome, the village type, whether it
+ * is infested - and is never placed.</li>
+ * </ul>
+ *
+ * <p>Draws from its own random, seeded from the world and the village's chunk, so the 1.14 layout
+ * is unchanged by whatever the handlers do and a seed gives the same village every time.
+ */
 final class ModVillagePieces {
 
+    /** The total weight of vanilla's nine house pieces, which mod pieces compete with in 1.12.2. */
     private static final int VANILLA_WEIGHT = 4 + 20 + 20 + 3 + 15 + 3 + 3 + 15 + 8;
 
+    /** Plots tried per piece before giving up on it. */
     private static final int TRIES = 48;
 
+    /** Spacing between candidate plots along a street's side. */
     private static final int STEP = 3;
 
+    /** Most the ground may rise and fall across a building's footprint. */
     private static final int MAX_SLOPE = 3;
 
+    /** Most a building's ground may sit above or below the street it stands beside. */
     private static final int MAX_STREET_GAP = 4;
 
     private static final Set<Class<?>> FAILED = Collections.synchronizedSet(new HashSet<Class<?>>());
@@ -157,6 +195,7 @@ final class ModVillagePieces {
     // Placing
     // ---------------------------------------------------------------------------------------------
 
+    /** A spot at a street's edge, and the way a building there faces away from the street. */
     private static final class Plot {
         final int x;
         final int y;
@@ -171,6 +210,10 @@ final class ModVillagePieces {
         }
     }
 
+    /**
+     * Plots along every side of every street and of the town centre, one block out from its edge,
+     * facing away from it - the position and facing a 1.12.2 road hands a house beside it.
+     */
     private static List<Plot> plots(List<StructureComponent> components, TerrainHeights heights) {
         List<Plot> plots = new ArrayList<Plot>();
         for (int i = 0; i < components.size(); i++) {
@@ -210,6 +253,10 @@ final class ModVillagePieces {
         });
     }
 
+    /**
+     * Asks the handler to build its piece at the first plot it accepts. Handlers check for overlap
+     * against the list themselves, which holds the 1.14 village's own pieces too.
+     */
     private static boolean place(StructureVillagePieces.PieceWeight weight, VillagerRegistry.IVillageCreationHandler handler,
                                  StructureVillagePieces.Start start, List<StructureComponent> components,
                                  List<Plot> plots, Ground ground, Random random, boolean anywhere) {
@@ -240,6 +287,18 @@ final class ModVillagePieces {
         return false;
     }
 
+    /**
+     * Whether a building's footprint is fit to build on, judged from the predicted terrain before
+     * anything is placed.
+     *
+     * <p>A 1.12.2 village piece levels itself to the average ground height under it when it is
+     * built, and Recurrent Complex fills dirt down to the ground beneath. On ground that falls away
+     * steeply - Dregora's terraced badlands and mountainsides - that average leaves one side buried
+     * and the other standing on a wall of dirt. On a lake the average is the water's surface, and
+     * the building floats. 1.12.2's own villages have the same weakness; they are just rarely built
+     * on ground this rough. So a plot is only taken if its ground is dry, rises and falls by no more
+     * than {@value #MAX_SLOPE} blocks, and sits within {@value #MAX_STREET_GAP} of the street.
+     */
     private static final class Ground {
         private final TerrainHeights heights;
 
@@ -274,6 +333,7 @@ final class ModVillagePieces {
         }
     }
 
+    /** 1.12.2's weighted pick, honouring each piece's limit. */
     private static StructureVillagePieces.PieceWeight pick(List<StructureVillagePieces.PieceWeight> weights, Random random) {
         List<StructureVillagePieces.PieceWeight> open = new ArrayList<StructureVillagePieces.PieceWeight>();
         int total = 0;
@@ -319,6 +379,10 @@ final class ModVillagePieces {
         return handler.getClass().getName().toLowerCase(Locale.ROOT).contains("waystone");
     }
 
+    /**
+     * The names a handler's pieces can be excluded by: its mod's id, the mod id with the piece's
+     * class name, and for Recurrent Complex the structure's own name.
+     */
     static List<String> names(VillagerRegistry.IVillageCreationHandler handler) {
         List<String> names = new ArrayList<String>();
         String mod = modIdOf(handler.getClass());
@@ -375,6 +439,7 @@ final class ModVillagePieces {
         return type.getName();
     }
 
+    /** @return the jar or folder a class was loaded from, as a canonical path */
     static File jarOf(Class<?> type) throws Exception {
         String path = type.getName().replace('.', '/') + ".class";
         java.net.URL url = type.getClassLoader().getResource(path);
@@ -393,6 +458,7 @@ final class ModVillagePieces {
         }
     }
 
+    /** Logs the pieces on offer once, with the names the exclusion list accepts. */
     private static void listOnce(Map<Class<?>, VillagerRegistry.IVillageCreationHandler> handlers) {
         if (listed) {
             return;
@@ -406,6 +472,7 @@ final class ModVillagePieces {
         RetroFutureVillageAndPillage.LOGGER.info("Other mods' village pieces joining 1.14 villages ({}): {}", lines.size(), lines);
     }
 
+    /** The 1.12.2 village start the handlers are given, standing for the 1.14 village. */
     private static final class StandIn extends StructureVillagePieces.Start {
 
         StandIn(World world, Random random, int x, int z, int size) {

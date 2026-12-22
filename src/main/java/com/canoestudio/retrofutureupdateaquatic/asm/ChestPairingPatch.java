@@ -12,6 +12,22 @@ import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
 import org.objectweb.asm.tree.VarInsnNode;
 
+/**
+ * P11: chests pair by a stored pairing, as 1.13's do (hooks: {@code mechanics/ChestPairing}). Each method that 1.12.2
+ * pairs chests in starts with {@code if (ChestPairing.handles(this)) return ChestPairing.<hook>(...);}, so with the
+ * setting off, or for another mod's chest subclass, 1.12.2's own code runs:
+ *
+ * <ul>
+ *   <li>{@code BlockChest}: {@code getStateForPlacement}, {@code onBlockPlacedBy}, {@code canPlaceBlockAt},
+ *       {@code getContainer} (inventories, hoppers, comparators), {@code getBoundingBox}; {@code onBlockAdded} returns
+ *       at once (1.12.2 turned neighbor chests to line up); {@code breakBlock} first calls {@code ChestPairing.broken}.</li>
+ *   <li>{@code TileEntityChest}: {@code getAdjacentChest} (which fills the {@code adjacentChest*} fields the renderer, the
+ *       lid and other mods read); and two methods are added, {@code getUpdatePacket} and {@code onDataPacket}, which send
+ *       the pairing to clients when it changes.</li>
+ *   <li>Forge's {@code VanillaDoubleChestItemHandler.get} (the chest's item handler capability).</li>
+ * </ul>
+ * Each head adds one branch, with its frame (the method's starting frame).
+ */
 public final class ChestPairingPatch implements IClassTransformer {
 
     private static final String HOOKS = "com/canoestudio/retrofutureupdateaquatic/mechanics/ChestPairing";
@@ -41,6 +57,7 @@ public final class ChestPairingPatch implements IClassTransformer {
         return bytes;
     }
 
+    /** {@code if (ChestPairing.handles(arg0)) return hook(args);} at the head of a method. */
     private static void head(MethodNode m, String gateDesc, int[] loads, int[] loadOps, String hook, String hookDesc, int ret) {
         LabelNode vanilla = new LabelNode();
         InsnList list = new InsnList();

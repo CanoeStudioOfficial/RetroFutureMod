@@ -10,6 +10,17 @@ import org.objectweb.asm.tree.VarInsnNode;
 
 import java.util.List;
 
+/**
+ * Patches P80-P83 (docs/PATCHES.md): the vibration sources 1.12.2 fires no event for. Each adds one straight-line
+ * call into {@code gameevent/GameEventHooks}:
+ * <ul>
+ *   <li>P80 {@code Entity.updateFallState}: first line {@code GameEventHooks.landed(this, onGround, state)};</li>
+ *   <li>P81 {@code BlockCauldron.fillWithRain}: its one {@code World.setBlockState(pos, state, flags)} becomes
+ *       {@code GameEventHooks.rainFill(world, pos, state, flags)} (same stack, same result);</li>
+ *   <li>P82 {@code World.destroyBlock}: first line {@code GameEventHooks.blockDestroyed(this, pos)};</li>
+ *   <li>P83 {@code EntityLivingBase.resetActiveHand}: first line {@code GameEventHooks.stoppedUsing(this)}.</li>
+ * </ul>
+ */
 public final class GameEventSourcesTransformer implements IClassTransformer {
 
     static final String HOOKS = "com/canoestudio/retrofuturecore/gameevent/GameEventHooks";
@@ -41,6 +52,7 @@ public final class GameEventSourcesTransformer implements IClassTransformer {
         return basicClass;
     }
 
+    /** Puts a hook call (its arguments loaded as the opcode/local pairs given) before the method's first instruction. */
     private static byte[] head(byte[] bytes, String patch, String what, String mcp, String srg, String desc, String hook, String hookDesc,
                                int... loads) {
         ClassNode node = Asm.read(bytes);

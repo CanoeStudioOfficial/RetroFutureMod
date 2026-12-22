@@ -25,6 +25,29 @@ import java.util.IdentityHashMap;
 import java.util.Iterator;
 import java.util.Set;
 
+/**
+ * The overworld generation rules every version from 1.13 on shares, which no single backport owns, applied by
+ * the newest installed version ({@link StructurePlacements#newest()}). With only Core installed none applies
+ * and worlds generate exactly as 1.12.2's.
+ *
+ * <ul>
+ *   <li><b>Hills layer seeding</b> (1.13+): 1.12.2's {@code GenLayerHills.initWorldGenSeed} seeds only its
+ *       biome parent, so the two zoom layers of its river noise run with world seed 0. That noise decides
+ *       which areas become rare variants (sunflower plains, tall birch forest, gravelly mountains, ice spikes
+ *       and the like) and some hills; 1.13's layer contexts all get the world seed. Found by running
+ *       vanilla 1.12.2 and 1.13.2 side by side ({@code tools/vanilla-oracle}).</li>
+ *   <li><b>1.15's block-scale biome</b> (1.15+): the Voronoi layer gives way to {@link FuzzyZoomLayer}.</li>
+ *   <li><b>1.16's neighbor rules</b> in the biome layers (1.16+, patches P10 and P11): badlands plateaus are
+ *       their own kind, and mountains no longer turn into mountain edge.</li>
+ *   <li><b>Temples</b> (1.13+): {@link ModernTemples}, four grids.</li>
+ *   <li><b>Monuments</b> (1.13+): {@link ModernMonument}, the squares from block (9, 9).</li>
+ *   <li><b>Stronghold biomes</b> (1.13+): 1.12.2 allows every biome above sea level; each version's
+ *       registered rulings ({@code strongholdBiome}) change that list (1.13 adds the mushroom field shore,
+ *       1.16 leaves out the biomes its overworld biome source cannot make, the bamboo jungles).</li>
+ * </ul>
+ * The strongholds' and spawn point's biome search is patch P8 ({@link WorldgenHooks#findBiomePosition}), the
+ * villages' biome point patch P9.
+ */
 public final class ModernWorldgen {
 
     private static final Field PARENT = ReflectionHelper.findField(GenLayer.class, "parent", "field_75909_a");
@@ -36,6 +59,10 @@ public final class ModernWorldgen {
         MinecraftForge.TERRAIN_GEN_BUS.register(ModernWorldgen.class);
     }
 
+    /**
+     * After every other change to the map (Village &amp; Pillage's stack at HIGH, Update Aquatic's ocean mixing at
+     * LOW): the 1.15 zoom must replace the Voronoi layer the ocean mixing built, not be mixed over at block scale.
+     */
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void onInitBiomeGens(WorldTypeEvent.InitBiomeGens event) {
         // The layers read this for every cell; the version is complete once a world is made.
@@ -59,6 +86,12 @@ public final class ModernWorldgen {
         }
     }
 
+    /**
+     * Seeds the river noise of every vanilla hills layer in the map with the world seed. It walks the whole
+     * map, so it finds them under other mods' wrapping layers too.
+     *
+     * @return how many it seeded
+     */
     static int seedHillsRiverNoise(GenLayer[] layers, long seed) {
         Set<Object> seen = Collections.newSetFromMap(new IdentityHashMap<Object, Boolean>());
         Deque<GenLayer> todo = new ArrayDeque<GenLayer>();
@@ -99,6 +132,7 @@ public final class ModernWorldgen {
         return seeded;
     }
 
+    /** After every backport's own generators: only vanilla's own are replaced. */
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void onInitMapGen(InitMapGenEvent event) {
         if (!StructurePlacements.isAtLeast("1.13")) {
@@ -125,6 +159,7 @@ public final class ModernWorldgen {
         }
     }
 
+    /** Applies the registered rulings to a stronghold generator's biome list (positions are placed later). */
     static void strongholdBiomes(MapGenStronghold stronghold) {
         for (Iterator<Biome> it = stronghold.allowedBiomes.iterator(); it.hasNext(); ) {
             if (Boolean.FALSE.equals(StructurePlacements.strongholdBiome(it.next()))) {

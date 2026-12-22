@@ -31,12 +31,33 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 
 import java.util.Random;
 
+/**
+ * Core's decorative blocks, one class per shape. Each has today's numbers from {@link SuppliedTable} and no behavior,
+ * and the same metadata layout as the family's blocks of that shape (a rotated pillar's axis, vanilla's stairs, a half
+ * slab with {@code half} and {@code variant=default} beside a {@code _double_slab}), so a world's blocks rename to the
+ * owning backport's and back without changing.
+ *
+ * @since 1.5.0
+ */
 public final class SuppliedShapes {
 
     private SuppliedShapes() {
     }
 
+    /** @return a new block of the row's shape; for a slab, the half (see {@link #doubleSlab}) */
     static Block create(SuppliedTable.Row row) {
+        switch (row.name) {
+            case "target":
+                return setup(new Target(row), row);
+            case "deepslate_redstone_ore":
+                return setup(new RedstoneOre(row), row);
+            case "heavy_core":
+                return setup(new HeavyCore(row), row);
+            case "hanging_roots":
+                return setup(new WetPlant(row), row);
+            default:
+                break;
+        }
         switch (row.shape) {
             case "grate":
                 return setup(new Grate(row), row);
@@ -67,7 +88,7 @@ public final class SuppliedShapes {
             case "leaves":
                 return setup(new Leaves(row), row);
             case "plant":
-                return setup(new Plant(row), row);
+                return setup(row.name.endsWith("_sapling") ? new Sapling(row) : new Plant(row), row);
             case "carpet":
                 return setup(new Carpet(row), row);
             case "pane":
@@ -116,6 +137,7 @@ public final class SuppliedShapes {
         }
     }
 
+    /** Today's sound type: Core's own when 1.12.2 has none ({@link SuppliedSounds}), else 1.12.2's of that name. */
     static SoundType sound(SuppliedTable.Row row) {
         SoundType modern = SuppliedSounds.type(row.modernSound);
         return modern != null ? modern : sound(row.sound);
@@ -203,11 +225,13 @@ public final class SuppliedShapes {
         }
     }
 
+    /** @return the row's box in blocks, or the full block */
     static AxisAlignedBB box(SuppliedTable.Row row) {
         float[] b = row.box;
         return b == null ? Block.FULL_BLOCK_AABB : new AxisAlignedBB(b[0] / 16, b[1] / 16, b[2] / 16, b[3] / 16, b[4] / 16, b[5] / 16);
     }
 
+    /** What every supplied block drops: the row's drop, as a block Core supplies; else itself. */
     static Item drop(SuppliedTable.Row row, Block self) {
         if (!"self".equals(row.drop) && !"none".equals(row.drop)) {
             Block other = SuppliedBlocks.block(row.drop);
@@ -218,6 +242,7 @@ public final class SuppliedShapes {
         return "none".equals(row.drop) ? net.minecraft.init.Items.AIR : SuppliedBlocks.itemOf(self);
     }
 
+    /** A full block. */
     public static class Cube extends Block {
         final SuppliedTable.Row row;
 
@@ -233,6 +258,7 @@ public final class SuppliedShapes {
         }
     }
 
+    /** A see-through full block that holds water: today's copper grates. Faces between two of the same are hidden. */
     public static class Grate extends Cube implements Waterloggable {
         Grate(SuppliedTable.Row row) {
             super(row);
@@ -270,6 +296,7 @@ public final class SuppliedShapes {
         }
     }
 
+    /** A block along an axis: deepslate, logs. */
     public static class Pillar extends BlockRotatedPillar {
         final SuppliedTable.Row row;
         private final MapColor color;
@@ -301,6 +328,7 @@ public final class SuppliedShapes {
         }
     }
 
+    /** Today's chain: a thin pillar, 3 pixels across. */
     public static class Chain extends Pillar implements Waterloggable {
         private static final AxisAlignedBB Y = new AxisAlignedBB(6.5 / 16, 0, 6.5 / 16, 9.5 / 16, 1, 9.5 / 16);
         private static final AxisAlignedBB Z = new AxisAlignedBB(6.5 / 16, 6.5 / 16, 0, 9.5 / 16, 9.5 / 16, 1);
@@ -365,6 +393,7 @@ public final class SuppliedShapes {
         }
     }
 
+    /** Stairs. Made from a plain stand-in of the full block, which gives them their numbers. */
     public static class Stairs extends BlockStairs implements Waterloggable {
         final SuppliedTable.Row row;
 
@@ -381,6 +410,7 @@ public final class SuppliedShapes {
         }
     }
 
+    /** The family's one-value slab variant. */
     public enum Variant implements IStringSerializable {
         DEFAULT;
 
@@ -392,8 +422,13 @@ public final class SuppliedShapes {
 
     public static final PropertyEnum<Variant> VARIANT = PropertyEnum.create("variant", Variant.class);
 
+    /**
+     * A slab, as the family has them: {@code <name>_slab} is the half ({@code half} at meta 8), {@code <name>_double_slab}
+     * the double, which drops two halves.
+     */
     public abstract static class Slab extends BlockSlab implements Waterloggable {
         final SuppliedTable.Row row;
+        /** For the double: its half. */
         private final Slab half;
 
         Slab(SuppliedTable.Row row, Slab half) {
@@ -461,6 +496,7 @@ public final class SuppliedShapes {
         }
     }
 
+    /** The half slab, the one with an item. */
     public static class HalfSlab extends Slab {
         HalfSlab(SuppliedTable.Row row) {
             super(row, null);
@@ -472,6 +508,7 @@ public final class SuppliedShapes {
         }
     }
 
+    /** The double slab. */
     public static class DoubleSlab extends Slab {
         DoubleSlab(SuppliedTable.Row row, Slab half) {
             super(row, half);
@@ -485,6 +522,7 @@ public final class SuppliedShapes {
 
     // ---- 1.5.0 slice 3: the rest of the shapes today's structures use
 
+    /** A wall: Core's {@link com.canoestudio.retrofuturecore.block.ModernWall}, the family's one wall class. */
     public static class Wall extends com.canoestudio.retrofuturecore.block.ModernWall {
         final SuppliedTable.Row row;
 
@@ -521,6 +559,27 @@ public final class SuppliedShapes {
         }
     }
 
+    /** A door's item, named as its block is ({@code tile.retrofuturecore.<name>}, as every supplied block's). */
+    static final class DoorItem extends net.minecraft.item.ItemDoor {
+        private final Block door;
+
+        DoorItem(Block door) {
+            super(door);
+            this.door = door;
+        }
+
+        @Override
+        public String getTranslationKey() {
+            return this.door.getTranslationKey();
+        }
+
+        @Override
+        public String getTranslationKey(net.minecraft.item.ItemStack stack) {
+            return this.door.getTranslationKey();
+        }
+    }
+
+    /** A door. Its item is an ItemDoor ({@link SuppliedBlocks#itemOf}); the top half drops nothing. */
     public static class Door extends net.minecraft.block.BlockDoor {
         final SuppliedTable.Row row;
 
@@ -528,6 +587,12 @@ public final class SuppliedShapes {
             super(material(row.material));
             this.row = row;
             setSoundType(sound(row));
+        }
+
+        /** 1.12.2's doors take their item's name; these have their own, as every supplied block. */
+        @Override
+        public String getLocalizedName() {
+            return net.minecraft.util.text.translation.I18n.translateToLocal(getTranslationKey() + ".name");
         }
 
         @Override
@@ -563,6 +628,7 @@ public final class SuppliedShapes {
         }
     }
 
+    /** A button. Today's {@code face=floor|ceiling} is 1.12.2's {@code facing=up|down} ({@link SuppliedBlocks#props}). */
     public static class Button extends net.minecraft.block.BlockButton {
         final SuppliedTable.Row row;
 
@@ -605,6 +671,7 @@ public final class SuppliedShapes {
         }
     }
 
+    /** A lantern, standing or hanging (meta 1), as the family's. */
     public static class Lantern extends Block implements Waterloggable {
         public static final net.minecraft.block.properties.PropertyBool HANGING = net.minecraft.block.properties.PropertyBool.create("hanging");
         private static final AxisAlignedBB STANDING = new AxisAlignedBB(5 / 16D, 0, 5 / 16D, 11 / 16D, 9 / 16D, 11 / 16D);
@@ -670,15 +737,44 @@ public final class SuppliedShapes {
         }
     }
 
-    public static class Leaves extends Cube {
+    /**
+     * Leaves that never decay here. They remember today's {@code persistent} as 1.12.2 does (meta 4 is "not decayable",
+     * 8 "to be checked"), so those of a tree decay once their owner is installed and those of a build do not.
+     */
+    public static class Leaves extends Cube implements Waterloggable {
         Leaves(SuppliedTable.Row row) {
             super(row);
             setLightOpacity(1);
+            setDefaultState(this.blockState.getBaseState().withProperty(net.minecraft.block.BlockLeaves.DECAYABLE, false));
+        }
+
+        @Override
+        protected BlockStateContainer createBlockState() {
+            return new BlockStateContainer(this, net.minecraft.block.BlockLeaves.DECAYABLE);
+        }
+
+        @Override
+        @SuppressWarnings("deprecation")
+        public IBlockState getStateFromMeta(int meta) {
+            return getDefaultState().withProperty(net.minecraft.block.BlockLeaves.DECAYABLE, (meta & 4) == 0);
+        }
+
+        /** A player's are persistent. */
+        @Override
+        public IBlockState getStateForPlacement(World world, BlockPos pos, EnumFacing facing, float hitX, float hitY, float hitZ, int meta,
+                                                net.minecraft.entity.EntityLivingBase placer) {
+            return getDefaultState();
+        }
+
+        /** A full collision box: water neither runs out of waterlogged leaves nor in. */
+        @Override
+        public Boolean waterFlowsThrough(IBlockState state, IBlockAccess world, BlockPos pos, EnumFacing side) {
+            return false;
         }
 
         @Override
         public int getMetaFromState(IBlockState state) {
-            return 4;
+            return state.getValue(net.minecraft.block.BlockLeaves.DECAYABLE) ? 0 : 4;
         }
 
         @Override
@@ -701,6 +797,7 @@ public final class SuppliedShapes {
         }
     }
 
+    /** A plant drawn as a cross: no collision, today's outline, stays wherever a structure puts it. */
     public static class Plant extends net.minecraft.block.BlockBush {
         final SuppliedTable.Row row;
 
@@ -732,6 +829,163 @@ public final class SuppliedShapes {
         }
     }
 
+    /** Today's hanging roots hold water. */
+    public static class WetPlant extends Plant implements Waterloggable {
+        WetPlant(SuppliedTable.Row row) {
+            super(row);
+        }
+    }
+
+    /** A sapling that does not grow; it keeps its stage for its owner. */
+    public static class Sapling extends Plant {
+        Sapling(SuppliedTable.Row row) {
+            super(row);
+            setDefaultState(this.blockState.getBaseState().withProperty(net.minecraft.block.BlockSapling.STAGE, 0));
+        }
+
+        @Override
+        protected BlockStateContainer createBlockState() {
+            return new BlockStateContainer(this, net.minecraft.block.BlockSapling.STAGE);
+        }
+
+        @Override
+        @SuppressWarnings("deprecation")
+        public IBlockState getStateFromMeta(int meta) {
+            return getDefaultState().withProperty(net.minecraft.block.BlockSapling.STAGE, meta & 1);
+        }
+
+        @Override
+        public int getMetaFromState(IBlockState state) {
+            return state.getValue(net.minecraft.block.BlockSapling.STAGE);
+        }
+    }
+
+    /** The target gives the signal it was placed with until its tick, as after a hit. It does not answer to arrows. */
+    public static class Target extends Cube {
+        public static final net.minecraft.block.properties.PropertyInteger POWER = net.minecraft.block.properties.PropertyInteger.create("power", 0, 15);
+
+        Target(SuppliedTable.Row row) {
+            super(row);
+            setDefaultState(this.blockState.getBaseState().withProperty(POWER, 0));
+        }
+
+        @Override
+        protected BlockStateContainer createBlockState() {
+            return new BlockStateContainer(this, POWER);
+        }
+
+        @Override
+        @SuppressWarnings("deprecation")
+        public IBlockState getStateFromMeta(int meta) {
+            return getDefaultState().withProperty(POWER, meta & 15);
+        }
+
+        @Override
+        public int getMetaFromState(IBlockState state) {
+            return state.getValue(POWER);
+        }
+
+        @Override
+        @SuppressWarnings("deprecation")
+        public boolean canProvidePower(IBlockState state) {
+            return true;
+        }
+
+        @Override
+        @SuppressWarnings("deprecation")
+        public int getWeakPower(IBlockState state, IBlockAccess world, BlockPos pos, EnumFacing side) {
+            return state.getValue(POWER);
+        }
+
+        @Override
+        public void onBlockAdded(World world, BlockPos pos, IBlockState state) {
+            if (state.getValue(POWER) != 0) {
+                world.scheduleUpdate(pos, this, 20);
+            }
+        }
+
+        @Override
+        public void updateTick(World world, BlockPos pos, IBlockState state, Random rand) {
+            if (state.getValue(POWER) != 0) {
+                world.setBlockState(pos, state.withProperty(POWER, 0), 3);
+            }
+        }
+    }
+
+    /** Deepslate redstone ore: light only while lit; a random tick puts it out, as today. */
+    public static class RedstoneOre extends Cube {
+        public static final net.minecraft.block.properties.PropertyBool LIT = net.minecraft.block.properties.PropertyBool.create("lit");
+
+        RedstoneOre(SuppliedTable.Row row) {
+            super(row);
+            setTickRandomly(true);
+            setDefaultState(this.blockState.getBaseState().withProperty(LIT, false));
+        }
+
+        @Override
+        protected BlockStateContainer createBlockState() {
+            return new BlockStateContainer(this, LIT);
+        }
+
+        @Override
+        @SuppressWarnings("deprecation")
+        public IBlockState getStateFromMeta(int meta) {
+            return getDefaultState().withProperty(LIT, (meta & 1) != 0);
+        }
+
+        @Override
+        public int getMetaFromState(IBlockState state) {
+            return state.getValue(LIT) ? 1 : 0;
+        }
+
+        @Override
+        @SuppressWarnings("deprecation")
+        public int getLightValue(IBlockState state) {
+            return state.getValue(LIT) ? super.getLightValue(state) : 0;
+        }
+
+        @Override
+        public void updateTick(World world, BlockPos pos, IBlockState state, Random rand) {
+            if (state.getValue(LIT)) {
+                world.setBlockState(pos, state.withProperty(LIT, false), 3);
+            }
+        }
+    }
+
+    /** The heavy core: half a block each way, and it holds water. */
+    public static class HeavyCore extends Cube implements Waterloggable {
+        private static final AxisAlignedBB SHAPE = new AxisAlignedBB(0.25D, 0.0D, 0.25D, 0.75D, 0.5D, 0.75D);
+
+        HeavyCore(SuppliedTable.Row row) {
+            super(row);
+        }
+
+        @Override
+        @SuppressWarnings("deprecation")
+        public AxisAlignedBB getBoundingBox(IBlockState state, IBlockAccess world, BlockPos pos) {
+            return SHAPE;
+        }
+
+        @Override
+        @SuppressWarnings("deprecation")
+        public boolean isOpaqueCube(IBlockState state) {
+            return false;
+        }
+
+        @Override
+        @SuppressWarnings("deprecation")
+        public boolean isFullCube(IBlockState state) {
+            return false;
+        }
+
+        @Override
+        @SuppressWarnings("deprecation")
+        public BlockFaceShape getBlockFaceShape(IBlockAccess world, IBlockState state, BlockPos pos, EnumFacing face) {
+            return face == EnumFacing.DOWN ? BlockFaceShape.CENTER_BIG : BlockFaceShape.UNDEFINED;
+        }
+    }
+
+    /** A carpet: one pixel tall. */
     public static class Carpet extends Cube {
         Carpet(SuppliedTable.Row row) {
             super(row);
@@ -762,6 +1016,7 @@ public final class SuppliedShapes {
         }
     }
 
+    /** Bars: today's copper bars, on 1.12.2's pane. */
     public static class Pane extends net.minecraft.block.BlockPane implements Waterloggable {
         final SuppliedTable.Row row;
 
@@ -778,6 +1033,7 @@ public final class SuppliedShapes {
         }
     }
 
+    /** See-through blocks: tinted glass. Faces between two of the same are hidden. */
     public static class Glass extends Cube {
         Glass(SuppliedTable.Row row) {
             super(row);

@@ -17,6 +17,26 @@ import net.minecraftforge.event.entity.ProjectileImpactEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 
+/**
+ * What reaches a campfire from outside it: projectiles.
+ *
+ * <h2>Projectiles</h2>
+ * <ul>
+ * <li>A <b>burning arrow</b> lights an unlit campfire it hits (1.14's {@code onProjectileHit}).</li>
+ * <li>A <b>small fireball</b> - a blaze's, or a fire charge from a dispenser - does too, as in current
+ * Java, but only a player's or with {@code mobGriefing} on.</li>
+ * <li>A <b>splash or lingering water bottle</b> puts out a lit campfire where it lands: the block it
+ * hit, the space in front of the face it hit, and the four spaces around that - the same spots 1.12.2's
+ * own water bottle already checks for fire.</li>
+ * </ul>
+ * All three are events rather than overrides, because the projectiles are vanilla's.
+ *
+ * <h2>Hay bales</h2>
+ * Nothing to do: 1.12.2's own {@code BlockHay.onFallenUpon} already multiplies fall damage by 0.2,
+ * exactly as 1.14's {@code HayBlock.fallOn} does. An earlier draft
+ * applied the cut again from {@code LivingFallEvent} and so cut it twice; the test that caught it now
+ * checks vanilla's number instead.
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureCore.MOD_ID)
 public final class CampfireEvents {
 

@@ -21,9 +21,24 @@ import java.lang.reflect.Field;
 import java.util.List;
 import java.util.Random;
 
+/**
+ * The one owner of the in-game music: which track the situation asks for, edited by each installed version in
+ * order (1.13's underwater music, 1.16's nether biomes and its gentler switching), and the ticker that plays it.
+ *
+ * <p>A backport adds its version's step from client code:
+ * <pre>{@code
+ * GameMusic.add("1.13", "under water", s -> { if (underwater(s.mc)) s.choose(new GameMusic.Track(UNDER_WATER, 12000, 24000, true)); });
+ * }</pre>
+ * The choice starts as 1.12.2's own ({@code Minecraft.getAmbientMusicType}, Forge's per-dimension music included,
+ * each track replacing a different one, as 1.12.2's do). Once any step is registered, Core's ticker takes the place
+ * of vanilla's ({@code Minecraft.musicTicker}) on the first client tick: 1.16.5's {@code MusicManager.tick}, which is
+ * 1.12.2's with each track saying whether it cuts off a different one. With no step, vanilla's ticker stays. A
+ * ticker another mod put there is left alone (logged).
+ */
 @SideOnly(Side.CLIENT)
 public final class GameMusic {
 
+    /** 1.16's {@code Music}: a sound event, the wait before it, and whether it stops a different track playing. */
     public static final class Track {
         public final SoundEvent event;
         public final int minDelay;
@@ -47,8 +62,10 @@ public final class GameMusic {
         }
     }
 
+    /** What a step sees, and the choice it may change. */
     public static final class Situation {
         public final Minecraft mc;
+        /** 1.12.2's own choice, before any step. */
         public final MusicTicker.MusicType vanilla;
         private Track choice;
         private final CoreTicker ticker;
@@ -68,11 +85,13 @@ public final class GameMusic {
             this.choice = track;
         }
 
+        /** @return true when this event's track is the one playing (1.13's "keep the underwater music going") */
         public boolean isPlaying(SoundEvent event) {
             return this.ticker != null && this.ticker.isPlaying(event);
         }
     }
 
+    /** One version's change to the choice. */
     public interface Step {
         void choose(Situation situation);
     }
@@ -82,14 +101,20 @@ public final class GameMusic {
     @Nullable
     private static volatile SoundEvent underWater;
 
+    /**
+     * 1.13's {@code music.under_water}, from the version that ships its tracks. Later versions' music rules ask
+     * for it (1.16.5's {@code getSituationalMusic} still plays it under water in an ocean or river).
+     */
     public static void setUnderWater(SoundEvent event) {
         underWater = event;
     }
 
+    /** @return 1.13's underwater music event, or null while no installed version has registered it */
     @Nullable
     public static SoundEvent underWater() {
         return underWater;
     }
+    /** For the client self-test. */
     public static volatile String lastChoice;
 
     private GameMusic() {
@@ -103,20 +128,24 @@ public final class GameMusic {
         return STEPS;
     }
 
+    /** 1.12.2's music types as tracks: each replaces a different track (1.12.2's ticker always stops it). */
     public static Track legacy(MusicTicker.MusicType type) {
         return new Track(type.getMusicLocation(), type.getMinDelay(), type.getMaxDelay(), true);
     }
 
+    /** @return the track the newest installed version asks for now */
     public static Track situational(Minecraft mc, @Nullable CoreTicker ticker) {
         MusicTicker.MusicType vanilla = mc.getAmbientMusicType();
         Situation s = new Situation(mc, vanilla, legacy(vanilla), ticker);
         for (Step step : STEPS.steps()) {
             step.choose(s);
         }
+        com.canoestudio.retrofuturecore.worldgen.pack.host.client.PackSounds.music(s);
         lastChoice = s.choice.toString();
         return s.choice;
     }
 
+    /** Installs Core's ticker on the first client tick, once a step exists. */
     public static final class Events {
         @SubscribeEvent
         public void onTick(TickEvent.ClientTickEvent event) {
@@ -132,6 +161,7 @@ public final class GameMusic {
         }
     }
 
+    /** @return true when Core's ticker is in place */
     static boolean install(Minecraft mc) {
         try {
             Field field = ReflectionHelper.findField(Minecraft.class, "musicTicker", "mcMusicTicker", "field_147126_aw");
@@ -153,6 +183,7 @@ public final class GameMusic {
         }
     }
 
+    /** 1.16.5's {@code MusicManager}. */
     public static final class CoreTicker extends MusicTicker {
         private final Minecraft mc;
         private final Random random = new Random();
@@ -188,6 +219,7 @@ public final class GameMusic {
             }
         }
 
+        /** 1.21.6's {@code MusicManager.tick}: each wait is Music Frequency's ({@link MusicClient#delay}). */
         private void update1216() {
             Track music = situational(this.mc, this);
             if (this.current != null) {
@@ -206,6 +238,7 @@ public final class GameMusic {
             }
         }
 
+        /** Music Frequency changed: the next wait is drawn again ({@code MusicManager.setMinutesBetweenSongs}). */
         void frequencyChanged() {
             Track music = situational(this.mc, this);
             this.nextSongDelay = MusicClient.delay(music.minDelay, music.maxDelay, this.random);
@@ -218,11 +251,13 @@ public final class GameMusic {
             this.nextSongDelay = Integer.MAX_VALUE;
         }
 
+        /** Vanilla calls this for nothing in 1.12.2; another mod might. */
         @Override
         public void playMusic(MusicTicker.MusicType type) {
             play(legacy(type));
         }
 
+        /** Stops the track playing now (1.16.5's {@code stopPlaying}). */
         public void stopMusic() {
             if (this.current != null) {
                 this.mc.getSoundHandler().stopSound(this.current);
@@ -240,11 +275,13 @@ public final class GameMusic {
             return this.current;
         }
 
+        /** The menu-music swap ({@link MenuMusicPlayer}) tells the ticker which sound it is really playing. */
         void setCurrent(ISound sound) {
             this.current = sound;
         }
     }
 
+    /** @return the track Core's ticker is playing now, or null (none, or vanilla's ticker is in place) */
     @Nullable
     public static ISound currentTrack(Minecraft mc) {
         MusicTicker ticker = mc.getMusicTicker();
@@ -255,6 +292,7 @@ public final class GameMusic {
         return null;
     }
 
+    /** Music Frequency's listener: a running ticker draws its next wait again. */
     static void frequencyChanged() {
         MusicTicker ticker = Minecraft.getMinecraft().getMusicTicker();
         if (ticker instanceof CoreTicker) {
@@ -262,6 +300,7 @@ public final class GameMusic {
         }
     }
 
+    /** For tests: the names of the steps at the newest version. */
     public static List<String> names() {
         return STEPS.names(com.canoestudio.retrofuturecore.presentation.Presentation.newest(com.canoestudio.retrofuturecore.presentation.LookArea.MUSIC));
     }

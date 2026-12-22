@@ -47,9 +47,31 @@ import net.minecraftforge.fml.relauncher.Side;
 
 import java.util.List;
 
+/**
+ * The water stream's client side. FML registers this class on the client only; nothing a server runs
+ * names it.
+ *
+ * <ul>
+ *   <li><b>Texture</b>: 1.13's gray water texture in place of 1.12.2's blue one ({@link WaterTexturePack}),
+ *       put in before the block atlas is first stitched, while biome colors are on. Forge's water fluid
+ *       gets 1.13's default blue as its color, so tanks and pipes that draw it with the fluid's color are
+ *       not gray - except while the block models bake ({@link #fluidColorWhileBaking}).</li>
+ *   <li><b>Fog</b>, 1.14.4's {@code FogRenderer}: under water the fog is exponential-squared (density 0.05,
+ *       clearing to 0.02 over 30 seconds under water, 0.005 thicker in swamps), colored by the biome's water
+ *       fog color (blending over 5 seconds as the biome changes), darker below y=32 as all fog is, and
+ *       brightened the longer the head stays under. Respiration and Water Breathing no longer clear it.</li>
+ *   <li><b>Ambience</b>, 1.14.4's {@code UnderwaterAmbientSoundHandler}: sounds on going under and coming
+ *       up, the loop, and a 1% chance a tick of an addition (1 in 10 of those rare, 1 in 100 ultra rare).</li>
+ *   <li><b>Air bar</b> while air refills above water ({@link GradualAir}): 1.13 shows the bubbles whenever
+ *       air is not full, where 1.12.2 shows them only under water.</li>
+ *   <li><b>Floating items</b> on the client's own copies ({@link FloatingItems}).</li>
+ *   <li><b>Shallow-water jump</b> ({@link ShallowWater}), where 1.12.2 moves the player.</li>
+ * </ul>
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureUpdateAquatic.MOD_ID, value = Side.CLIENT)
 public final class WaterClient {
 
+    /** 1.14.4's {@code counterInWater}: ticks under water, 0 to 600. */
     private static int counterInWater;
     private static boolean wasEyesInWater;
     private static EntityPlayerSP tracked;
@@ -59,11 +81,16 @@ public final class WaterClient {
     private static int waterFogColor = -1;
     private static long waterFogUpdateTime = -1L;
 
+    /** The color overrides the chunks on screen were drawn with. */
     private static String[] drawnOverrides = ModConfig.water.colorOverrides.clone();
 
     private WaterClient() {
     }
 
+    /**
+     * Draws the chunks again when the color overrides change in game, so the water shows its new color at once.
+     * Low priority: after {@code ModConfig}'s handler has read the new values.
+     */
     @SubscribeEvent(priority = EventPriority.LOW)
     public static void onConfigChanged(net.minecraftforge.fml.client.event.ConfigChangedEvent.OnConfigChangedEvent event) {
         if (!RetroFutureUpdateAquatic.MOD_ID.equals(event.getModID())
@@ -97,6 +124,7 @@ public final class WaterClient {
 
     // ---------------------------------------------------------------------------------- texture
 
+    /** Fired during pre-initialization, after resources are first loaded and before the block atlas is stitched. */
     @SubscribeEvent
     public static void models(ModelRegistryEvent event) {
         if (!WaterColors.active()) {
@@ -125,10 +153,18 @@ public final class WaterClient {
         }
     }
 
+    /** Forge's water fluid's color while 1.13's texture is in place, outside model baking. */
     private static final int FLUID_COLOR = 0xFF000000 | WaterColors.DEFAULT_WATER;
 
     private static boolean waterTextureInPlace;
 
+    /**
+     * White while the block models bake. With Fluidlogged API, water in the world is drawn by its fluid model
+     * ({@code BakedModelFluid}), which bakes the fluid's color into every vertex and is then tinted by the biome as
+     * well: with 1.13's blue there, every water block was the biome color times blue again, far darker than 1.13.
+     * Baking with white leaves the biome tint alone, as vanilla's water renderer does. Every reload stitches the
+     * block atlas before it bakes, so this runs before each bake.
+     */
     @SubscribeEvent
     public static void fluidColorWhileBaking(TextureStitchEvent.Pre event) {
         if (waterTextureInPlace && event.getMap() == Minecraft.getMinecraft().getTextureMapBlocks()) {
@@ -136,6 +172,7 @@ public final class WaterClient {
         }
     }
 
+    /** After the models are baked: the blue back, for tanks, pipes and anything else that draws the fluid. */
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void fluidColorAfterBaking(ModelBakeEvent event) {
         if (waterTextureInPlace) {
@@ -143,6 +180,11 @@ public final class WaterClient {
         }
     }
 
+    /**
+     * 1.12.2's cauldron models draw their water with {@code blocks/water_still} and no tint, and nothing colors the
+     * cauldron: with 1.13's gray texture its water was gray. 1.13 tints it by the biome's water color. The water quad
+     * of every filled cauldron model (whatever pack supplies it) gets tint 0, and {@link #cauldronColors} colors it.
+     */
     @SubscribeEvent
     public static void cauldronWater(ModelBakeEvent event) {
         if (!waterTextureInPlace) {
@@ -158,16 +200,47 @@ public final class WaterClient {
         }
     }
 
+    /**
+     * Fluidlogged API draws water and lava with its own baked model ({@code BakedModelFluid}), which asks for ambient
+     * occlusion: with smooth lighting, water darkened toward every shore and wall in a gradient. Vanilla's fluid
+     * renderer (1.12.2's, and 1.13's onward) lights fluids flat, with no ambient occlusion, so vanilla's fluid models
+     * baked by Fluidlogged API are wrapped to say no. Without Fluidlogged API there is no such model and nothing changes.
+     */
     @SubscribeEvent(priority = EventPriority.LOWEST) // after Fluidlogged API puts its models in (at LOW)
     public static void flatFluids(ModelBakeEvent event) {
-        for (net.minecraft.client.renderer.block.model.ModelResourceLocation key : new java.util.ArrayList<>(event.getModelRegistry().getKeys())) {
+        if (!net.minecraftforge.fml.common.Loader.isModLoaded("fluidlogged_api")) {
+            return;
+        }
+        // Only the fluid blocks' own model names. Never getObject over getKeys(): VintageFix bakes each model on its
+        // first getObject, so a walk over every key bakes the whole game's models at startup and holds them in memory.
+        java.util.Set<net.minecraft.client.renderer.block.model.ModelResourceLocation> keys = new java.util.LinkedHashSet<>();
+        net.minecraft.client.renderer.block.statemap.BlockStateMapper mapper =
+                event.getModelManager().getBlockModelShapes().getBlockStateMapper();
+        for (net.minecraft.block.Block block : net.minecraftforge.fml.common.registry.ForgeRegistries.BLOCKS) {
+            try {
+                if (block instanceof net.minecraft.block.BlockLiquid) {
+                    // Fluidlogged API bakes vanilla-style liquids under "<block>#fluid"
+                    keys.add(new net.minecraft.client.renderer.block.model.ModelResourceLocation(block.getRegistryName(), "fluid"));
+                    keys.addAll(mapper.getVariants(block).values());
+                } else if (block instanceof net.minecraftforge.fluids.IFluidBlock) {
+                    keys.addAll(mapper.getVariants(block).values());
+                }
+            } catch (RuntimeException e) {
+                // a modded fluid block with a broken state mapper keeps its own model
+            }
+        }
+        int wrapped = 0;
+        for (net.minecraft.client.renderer.block.model.ModelResourceLocation key : keys) {
             net.minecraft.client.renderer.block.model.IBakedModel model = event.getModelRegistry().getObject(key);
             if (model != null && FLUIDLOGGED_MODEL.equals(model.getClass().getName()) && vanillaFluid(model)) {
                 event.getModelRegistry().putObject(key, new FlatFluid(model));
+                wrapped++;
             }
         }
+        RetroFutureUpdateAquatic.LOGGER.info("Fluid models lit flat: {} of {} fluid model names", wrapped, keys.size());
     }
 
+    /** Vanilla's water or lava, by the sprite (Fluidlogged API's model keys don't name the fluid). */
     private static boolean vanillaFluid(net.minecraft.client.renderer.block.model.IBakedModel model) {
         net.minecraft.client.renderer.texture.TextureAtlasSprite sprite = model.getParticleTexture();
         String name = sprite == null ? "" : sprite.getIconName();
@@ -176,12 +249,14 @@ public final class WaterClient {
 
     static final String FLUIDLOGGED_MODEL = "git.jbredwards.fluidlogged_api.mod.client.model.BakedModelFluid";
 
+    /** A fluid model lit flat, as vanilla's fluid renderer lights fluids; everything else is the wrapped model's. */
     public static final class FlatFluid extends net.minecraftforge.client.model.BakedModelWrapper<net.minecraft.client.renderer.block.model.IBakedModel> {
 
         FlatFluid(net.minecraft.client.renderer.block.model.IBakedModel model) {
             super(model);
         }
 
+        /** @return the model this wraps (Fluidlogged API's) */
         public net.minecraft.client.renderer.block.model.IBakedModel wrapped() {
             return this.originalModel;
         }
@@ -197,6 +272,7 @@ public final class WaterClient {
         }
     }
 
+    /** The cauldron's water: the biome's water color (1.13's), only on the tint {@link #cauldronWater} gives it. */
     @SubscribeEvent
     public static void cauldronColors(net.minecraftforge.client.event.ColorHandlerEvent.Block event) {
         event.getBlockColors().registerBlockColorHandler((state, world, pos, tint) -> {
@@ -208,6 +284,7 @@ public final class WaterClient {
         }, net.minecraft.init.Blocks.CAULDRON);
     }
 
+    /** A cauldron model whose water quads carry tint 0; everything else is the wrapped model's. */
     static final class TintedCauldron extends net.minecraftforge.client.model.BakedModelWrapper<net.minecraft.client.renderer.block.model.IBakedModel> {
 
         private final java.util.Map<net.minecraft.util.EnumFacing, List<net.minecraft.client.renderer.block.model.BakedQuad>> sided =
@@ -226,7 +303,7 @@ public final class WaterClient {
             if (cached == null) {
                 cached = new java.util.ArrayList<>();
                 for (net.minecraft.client.renderer.block.model.BakedQuad q : this.originalModel.getQuads(state, side, rand)) {
-                    boolean water = !q.hasTintIndex() && q.getSprite() != null && "minecraft:blocks/water_still".equals(q.getSprite().getIconName());
+                    boolean water = q.getTintIndex() != 0 && q.getSprite() != null && "minecraft:blocks/water_still".equals(q.getSprite().getIconName());
                     cached.add(water ? new net.minecraft.client.renderer.block.model.BakedQuad(q.getVertexData(), 0, q.getFace(), q.getSprite(),
                             q.shouldApplyDiffuseLighting(), q.getFormat()) : q);
                 }
@@ -294,6 +371,10 @@ public final class WaterClient {
         }
     }
 
+    /**
+     * After the movement keys are read and before the player's jump is handled: a normal jump where 1.13
+     * makes one. Vanilla then adds its swim-up boost for the same tick, so the jump gives that back.
+     */
     @SubscribeEvent
     public static void input(InputUpdateEvent event) {
         EntityPlayer player = event.getEntityPlayer();
@@ -316,6 +397,7 @@ public final class WaterClient {
 
     // ---------------------------------------------------------------------------------- fog
 
+    /** 1.14.4's {@code ClientPlayerEntity.getWaterBrightness}: 0 to 1 over 30 seconds under water. */
     private static float waterBrightness(Entity entity) {
         if (entity != tracked || !eyesInWater(entity)) {
             return 0.0F;
@@ -332,6 +414,10 @@ public final class WaterClient {
         return entity instanceof EntityLivingBase && ((EntityLivingBase) entity).isPotionActive(MobEffects.BLINDNESS);
     }
 
+    /**
+     * The fog color under water. A step of Backport Core's fog pipeline ({@code lookfeel.client.UnderwaterFogStep},
+     * version 1.13), so later versions' fog changes run after it.
+     */
     public static void fogColor(FogPipeline.Colors event) {
         if (!fogOn()) {
             return;
@@ -366,7 +452,6 @@ public final class WaterClient {
         g /= 255.0F;
         b /= 255.0F;
 
-        // Darker deeper down: below y=32 in the overworld, as all of vanilla's fog.
         // Darker deeper down, relative to the bottom of this world: an extended world reaches down to y -64, so
         // using the bare eye height would fade the fog to black as soon as the head is below y 0.
         double dark = (eye.y - WorldHeights.minY(world)) * world.provider.getVoidFogYFactor();
@@ -411,6 +496,7 @@ public final class WaterClient {
         return from + t * (to - from);
     }
 
+    /** The fog density under water: a step of Backport Core's fog pipeline, as {@link #fogColor}. */
     public static void fogDensity(FogPipeline.Density event) {
         if (!fogOn() || event.state.getMaterial() != Material.WATER) {
             return;
@@ -439,7 +525,7 @@ public final class WaterClient {
 
     @SubscribeEvent
     public static void airBar(RenderGameOverlayEvent.Post event) {
-        // RetroFutureCore draws the whole bar, refill included, while it shows 1.21.2's bubbles: no second row over it.
+        // Backport Core draws the whole bar, refill included, while it shows 1.21.2's bubbles: no second row over it.
         if (event.getType() != RenderGameOverlayEvent.ElementType.AIR || !airOn()
                 || com.canoestudio.retrofuturecore.hud.HudCompat.coreDrawsAir()
                 || !com.canoestudio.retrofuturecore.CoreConfig.lookAndFeel.airAfterSurfacing) {

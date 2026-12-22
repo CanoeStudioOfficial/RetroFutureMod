@@ -34,6 +34,11 @@ import java.util.HashSet;
 import java.util.Random;
 import java.util.Set;
 
+/**
+ * The happy ghast's movement and behavior, 1.21.11's {@code Ghast.GhastMoveControl}, {@code RandomFloatAroundGoal},
+ * {@code HappyGhast.HappyGhastLookControl}, {@code HappyGhastFloatGoal}, {@code TemptGoal.ForNonPathfinders},
+ * {@code FlyingMoveControl} and the ghastling's brain ({@code HappyGhastAi}), on 1.12.2's goals and helpers.
+ */
 final class GhastAi {
 
     private GhastAi() {
@@ -43,6 +48,7 @@ final class GhastAi {
     // Goals
     // ------------------------------------------------------------------------------------------
 
+    /** 1.21's adult goals: float (3), tempt (4), float around (5). */
     static void adultGoals(EntityHappyGhast ghast) {
         clear(ghast);
         ghast.tasks.addTask(3, new FloatGoal(ghast));
@@ -50,6 +56,7 @@ final class GhastAi {
         ghast.tasks.addTask(5, new RandomFloatAroundGoal(ghast, 16));
     }
 
+    /** A ghastling has no goals: its brain runs from {@link Brain} instead. */
     static void babyGoals(EntityHappyGhast ghast) {
         clear(ghast);
         ghast.tasks.addTask(0, new Brain(ghast));
@@ -61,6 +68,7 @@ final class GhastAi {
         }
     }
 
+    /** What tempts it: snowballs, and harnesses too for an adult without one. */
     static boolean tempts(EntityHappyGhast ghast, ItemStack stack) {
         if (stack.isEmpty()) {
             return false;
@@ -88,6 +96,7 @@ final class GhastAi {
         return best;
     }
 
+    /** 1.21's {@code HappyGhastFloatGoal}: jumps out of water and lava, unless on its still timeout. */
     static final class FloatGoal extends EntityAIBase {
         private final EntityHappyGhast ghast;
 
@@ -109,6 +118,7 @@ final class GhastAi {
         }
     }
 
+    /** 1.21's {@code TemptGoal.ForNonPathfinders}: flies at a random point on the line to the player's eyes. */
     static final class TemptGoal extends EntityAIBase {
         private final EntityHappyGhast ghast;
         private final double speed;
@@ -159,6 +169,7 @@ final class GhastAi {
         }
     }
 
+    /** 1.21's {@code Ghast.RandomFloatAroundGoal}: a new spot when there is none, it is reached, or it is 60 away. */
     static final class RandomFloatAroundGoal extends EntityAIBase {
         private final EntityHappyGhast ghast;
         private final int distanceToBlocks;
@@ -252,6 +263,7 @@ final class GhastAi {
     // Controls
     // ------------------------------------------------------------------------------------------
 
+    /** Blocks the adult keeps away from (1.21's {@code happy_ghast_avoids}; the family's copies when installed). */
     private static Set<Block> avoids;
 
     static Set<Block> avoids() {
@@ -271,6 +283,11 @@ final class GhastAi {
         return avoids;
     }
 
+    /**
+     * 1.21's {@code GhastMoveControl} (careful): every 2-6 ticks a push of flying speed x 5/3 toward the wanted spot,
+     * if the spot and everything a block around it is clear of solid blocks, fluids and avoided blocks, and the way
+     * there is clear; stopped in place while on its still timeout.
+     */
     static final class MoveHelper extends EntityMoveHelper {
         private final EntityHappyGhast ghast;
         private int floatDuration;
@@ -339,6 +356,7 @@ final class GhastAi {
             return true;
         }
 
+        /** 1.21's {@code blockTraversalPossible}; {@code sweep} null for the check around the destination. */
         private boolean clearAt(World world, BlockPos pos, @Nullable AxisAlignedBB sweep, boolean inWater, boolean inLava) {
             IBlockState state = world.getBlockState(pos);
             if (state.getBlock().isAir(state, world, pos)) {
@@ -364,6 +382,10 @@ final class GhastAi {
         }
     }
 
+    /**
+     * 1.21's {@code HappyGhastLookControl}: on its still timeout it squares up to the nearest quarter turn (so it is
+     * a level platform), else faces what it was told to look at for 2 ticks, else the way it moves.
+     */
     static final class LookHelper extends EntityLookHelper {
         private final EntityHappyGhast ghast;
         private double wantedX;
@@ -426,6 +448,7 @@ final class GhastAi {
         }
     }
 
+    /** 1.21's {@code Ghast.faceMovementDirection}, without an attack target. */
     static void faceMovementDirection(EntityLiving mob) {
         EntityLivingBase target = mob.getAttackTarget();
         if (target == null) {
@@ -437,6 +460,7 @@ final class GhastAi {
         }
     }
 
+    /** 1.21's {@code FlyingMoveControl(mob, 180, true)}: turns up to 90 degrees a tick, hovers when it has nowhere to go. */
     static final class BabyMoveHelper extends EntityMoveHelper {
         private static final float MAX_TURN = 180.0F;
 
@@ -484,10 +508,17 @@ final class GhastAi {
     // The ghastling's brain
     // ------------------------------------------------------------------------------------------
 
+    /** 1.21's {@code followable_friendly_mobs}, by registry path (vanilla's and the family's). */
     static final Set<String> FOLLOWABLE = ImmutableSet.of("armadillo", "bee", "camel", "cat", "chicken", "cow", "donkey", "fox",
             "goat", "happy_ghast", "horse", "skeleton_horse", "llama", "mule", "ocelot", "panda", "parrot", "pig", "polar_bear",
             "rabbit", "sheep", "sniffer", "strider", "villager", "wolf");
 
+    /**
+     * {@code HappyGhastAi} as one goal: core (swim; panic at 2x for 100-120 ticks after a hurt; look at the look target
+     * for 45-90 ticks; walk to the walk target; the temptation cooldown) and idle in order (follow a snowball at 1.25 to 3
+     * blocks; follow the nearest visible player, then the nearest visible adult friendly mob, from 3 to 16 blocks at
+     * 1.1; else fly to a random spot within 10 at 1.0, or to the look target).
+     */
     static final class Brain extends EntityAIBase {
         private final EntityHappyGhast ghast;
         private long now;
@@ -610,6 +641,7 @@ final class GhastAi {
             }
         }
 
+        /** BabyFollowAdult(3..16): from 3 to 17 blocks away. */
         private boolean followable(Entity e) {
             double d = this.ghast.getDistance(e);
             return d < 17.0D && d >= 3.0D;
@@ -691,6 +723,7 @@ final class GhastAi {
             this.repath = 0;
         }
 
+        /** MoveToTargetSink: path to the walk target, drop it once within reach or when no path is found. */
         private void moveToTarget() {
             if (!this.hasWalk()) {
                 return;
@@ -726,11 +759,17 @@ final class GhastAi {
         return id != null && FOLLOWABLE.contains(id.getPath()) && (!(e instanceof EntityAgeable) || !((EntityAgeable) e).isChild());
     }
 
+    /** 1.21's {@code panic_causes}: what hurts it from outside, not starving, drowning or the void. */
     static boolean causesPanic(DamageSource source) {
         return source != DamageSource.OUT_OF_WORLD && source != DamageSource.STARVE && source != DamageSource.DROWN
                 && source != DamageSource.IN_WALL && source != DamageSource.CRAMMING && source != DamageSource.GENERIC;
     }
 
+    /**
+     * 1.21's {@code AirAndWaterRandomPos.getPos}: ten tries at a spot up to {@code horizontal} away within 90 degrees of
+     * where it looks, {@code vertical} up or down plus {@code yOffset}, moved up out of solid blocks, kept within home;
+     * the best by path weight.
+     */
     private static final WalkNodeProcessor NODES = new WalkNodeProcessor();
 
     @Nullable

@@ -21,6 +21,25 @@ import net.minecraft.world.storage.loot.conditions.LootConditionManager;
 import javax.annotation.Nullable;
 import java.util.Random;
 
+/**
+ * The chests: 1.16.5's five tables (four bastion ones and the ruined portal's), written as 1.12.2 tables by
+ * {@code tools/structure/generate.py}, plus today's lodestones in ruined portal chests (current Java; no weight 1.16 had
+ * changed since). The files' {@code LootTable} names point at them through {@link ModernPalette#lootTable}.
+ *
+ * <p>A 1.12.2 table that names an item nobody registers fails as a whole, and these name other streams' items and
+ * other mods' (Village &amp; Pillage's crossbow and bell). So such an entry names a vanilla stand-in and three small
+ * extensions do the rest, by name, when the table is rolled:
+ * <ul>
+ *   <li>{@code retrofuturenetherupdate:item_exists} (condition): true if one of {@code items} is registered, so an item
+ *       nobody adds drops out of the pool, as if 1.16's table did not have it;</li>
+ *   <li>{@code retrofuturenetherupdate:set_item} (function): the first of {@code items} that is registered;</li>
+ *   <li>{@code retrofuturenetherupdate:enchant_randomly} (function): 1.16's {@code enchant_randomly} from a list by name
+ *       (Soul Speed is stream L's).</li>
+ * </ul>
+ * And {@code retrofuturenetherupdate:advancement_event} (a pool condition that is always false): fires the
+ * {@code common.Triggers} event for the player the chest is opened by, which <i>War Pigs</i> waits for, as 1.16's
+ * {@code player_generates_container_loot} does. It draws nothing from the random, so the loot is the same.
+ */
 public final class StructureLoot {
 
     public static final String[] TABLES = {"bastion_bridge", "bastion_hoglin_stable", "bastion_other", "bastion_treasure", "ruined_portal"};
@@ -54,6 +73,7 @@ public final class StructureLoot {
         return LootFunctions.array(values);
     }
 
+    /** Condition: one of these items is registered. */
     public static final class ItemExists implements LootCondition {
         final String[] items;
 
@@ -83,6 +103,7 @@ public final class StructureLoot {
         }
     }
 
+    /** Pool condition, always false: fires an advancement event for the player the loot is rolled for. */
     public static final class AdvancementEvent implements LootCondition {
         final String event;
 

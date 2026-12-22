@@ -9,6 +9,7 @@ import com.canoestudio.retrofuturecore.client.model.PartDefinition;
 import com.canoestudio.retrofuturecore.client.model.PartPose;
 import com.canoestudio.retrofuturebuzzybees.bee.EntityBee;
 
+/** 26.3's {@code BabyBeeModel} with {@code BeeModel.setupAnim}. */
 public final class BabyBeeModel extends BabyModel<EntityBee> {
 
     private final ModelPart bone;

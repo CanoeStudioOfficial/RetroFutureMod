@@ -11,6 +11,13 @@ import net.minecraft.util.BlockRenderLayer;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
+/**
+ * Draws what a villager is holding up, in front of its folded arms.
+ *
+ * <p>1.12.2's villager model has no hands to hold anything in, so it never drew a held item. This is
+ * the game's own held-item layer for villagers: the item sits forward of the arms and is drawn the
+ * way an item lying on the ground is, which is what gives it its size and angle.
+ */
 @SideOnly(Side.CLIENT)
 public final class LayerVillagerHeldItem implements LayerRenderer<EntityVillager> {
 

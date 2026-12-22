@@ -41,17 +41,36 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
+/**
+ * The client side of {@code versions.Look113}: 1.13's look and feel that Backport Core owns since 1.4.7 (moved out of
+ * Update Aquatic Backport's {@code lookfeel.client}).
+ * <ul>
+ *   <li>F3 + C copies the location as a {@code /tp} command and F3 + I the targeted block or entity as a
+ *       {@code /setblock} or {@code /summon} command (1.14.4's {@code KeyboardHandler}, the same as 1.13's), written
+ *       so 1.12.2's own commands accept them;</li>
+ *   <li>F3 (18w22c to 1.13.1): the integrated server's tick time and packets, the dimension and its forced chunks,
+ *       "Looking at block" and "Looking at liquid" (20 blocks), and the right column's "Targeted Block", "Targeted
+ *       Fluid" and "Targeted Entity" sections;</li>
+ *   <li>Biome Blend: the colors' square follows the option, and a change rebuilds the chunks.</li>
+ * </ul>
+ * An older Update Aquatic jar's copies: its F3 keys replace Core's (same keys), its F3 step of the same name is left
+ * out, and while it still has {@code water.BiomeBlend} Core's patch P68 is off and that jar sets its own radius.
+ */
 @SideOnly(Side.CLIENT)
 public final class Look113Client {
 
+    /** For the client self-test. */
     public static volatile String lastClipboard;
+    /** For the client self-test. */
     public static volatile int debugEdits;
 
+    /** The older Update Aquatic jar's Biome Blend hook (its patch is {@code asm.BiomeBlendPatch}). */
     static final String LEGACY_BLEND = "com.canoestudio.retrofutureupdateaquatic.water.BiomeBlend";
 
     private Look113Client() {
     }
 
+    /** From Backport Core's client pre-init, before any backport's client code. */
     static void init() {
         Contribution v113 = Presentation.core("1.13");
         v113.debugKey(Keyboard.KEY_C, "debug.copy_location.help", Look113Client::copyLocation);
@@ -64,10 +83,15 @@ public final class Look113Client {
 
     // ---- Biome Blend ----
 
+    /** @return the radius the colors use now: the option while it shows, else 1.12.2's 3x3 */
     static int wantedRadius() {
         return Look113.BIOME_BLEND.isShown() ? Look113.biomeBlendRadius() : 1;
     }
 
+    /**
+     * As 1.13's, a change rebuilds the chunks. While an older Update Aquatic jar patches the colors itself (P68 is off),
+     * that jar's own radius is the one read, and it rebuilds them.
+     */
     static void blendChanged() {
         if (!LegacyCopies.coreRuns(LEGACY_BLEND)) {
             return;
@@ -86,6 +110,7 @@ public final class Look113Client {
 
     // ---- F3 + C and F3 + I ----
 
+    /** F3 + C: the player's position and look as a teleport command. Holding F3 + C still crashes the game, as 1.12.2's. */
     static boolean copyLocation() {
         EntityPlayerSP player = Minecraft.getMinecraft().player;
         if (player == null || player.hasReducedDebug()) {
@@ -96,10 +121,16 @@ public final class Look113Client {
         return true;
     }
 
+    /** {@code /tp @s x y z yaw pitch} (1.13.0's form; 1.13.1's {@code /execute in} has no 1.12.2 command). */
     public static String locationCommand(double x, double y, double z, float yaw, float pitch) {
         return String.format(Locale.ROOT, "/tp @s %.2f %.2f %.2f %.2f %.2f", x, y, z, yaw, pitch);
     }
 
+    /**
+     * F3 + I: the targeted block or entity as a command that recreates it, with its data when the player may use
+     * commands. Without Shift, 1.13 asks the server for the data; 1.12.2 has no packet for that, so the server's
+     * copy is read only in singleplayer (on the server thread), and a multiplayer client copies its own data.
+     */
     static boolean inspect() {
         Minecraft mc = Minecraft.getMinecraft();
         EntityPlayerSP player = mc.player;
@@ -159,6 +190,7 @@ public final class Look113Client {
         return true;
     }
 
+    /** 1.14.4 {@code copyCreateBlockCommand}, in 1.12.2's {@code /setblock x y z id state replace {nbt}} syntax. */
     public static String blockCommand(IBlockState state, BlockPos pos, @Nullable NBTTagCompound nbt) {
         StringBuilder b = new StringBuilder();
         b.append(String.format(Locale.ROOT, "/setblock %d %d %d %s %s", pos.getX(), pos.getY(), pos.getZ(),
@@ -173,6 +205,7 @@ public final class Look113Client {
         return b.toString();
     }
 
+    /** 1.14.4 {@code copyCreateEntityCommand}. */
     public static String entityCommand(ResourceLocation id, double x, double y, double z, @Nullable NBTTagCompound nbt) {
         if (nbt == null) {
             return String.format(Locale.ROOT, "/summon %s %.2f %.2f %.2f", id, x, y, z);
@@ -184,6 +217,7 @@ public final class Look113Client {
         return String.format(Locale.ROOT, "/summon %s %.2f %.2f %.2f %s", id, x, y, z, nbt);
     }
 
+    /** The state as 1.12.2's commands read it: {@code facing=north,half=top}, or {@code default}. */
     @SuppressWarnings({"rawtypes", "unchecked"})
     static String properties(IBlockState state) {
         StringBuilder b = new StringBuilder();
@@ -277,6 +311,11 @@ public final class Look113Client {
         debugEdits++;
     }
 
+    /**
+     * 1.13's {@code NetworkManager} packet averages ({@code tick}: {@code lerp(0.75, count, average)} each client
+     * tick), counted by a small handler put into the connection's pipeline when it opens. Core's own counter, read
+     * only by Core's F3 step (an older Update Aquatic jar's counter keeps its own name in the pipeline).
+     */
     static final class Packets extends io.netty.channel.ChannelDuplexHandler {
         static final String NAME = "retrofuturecore:packets";
         static volatile float sent;
@@ -302,6 +341,7 @@ public final class Look113Client {
         }
     }
 
+    /** Forge's events: the packet counter, and the Biome Blend radius kept equal to the option. */
     public static final class Events {
         @SubscribeEvent
         public void onConnect(FMLNetworkEvent.ClientConnectedToServerEvent event) {

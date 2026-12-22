@@ -26,12 +26,30 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 
+/**
+ * Lightning and copper, at the moment a bolt joins the world (1.12 posts {@code EntityJoinWorldEvent}
+ * from {@code addWeatherEffect}; no patch needed).
+ *
+ * <ul>
+ *   <li><b>Rods</b>: natural lightning (from a thunderstorm, not commands or tridents, as in Java) goes to
+ *       the nearest lightning rod within 128 blocks that is the top block of its column and has rain on it.
+ *       The bolt is cancelled and a new one made above the rod. The fire the cancelled bolt already lit
+ *       (1.12 lights it in the bolt's constructor) is put out.</li>
+ *   <li><b>Cleaning</b>: any real bolt striking unwaxed copper (a lightning rod is copper since 1.21.9) turns
+ *       that block back to unaffected; on unwaxed or waxed copper it then walks 3-5 random paths of 1-8
+ *       steps through touching copper, scraping one stage off each block it reaches.</li>
+ *   <li><b>Surge Protector</b>: a rod struck with a villager within 30 blocks and no fire lit grants it to
+ *       players within 30 blocks.</li>
+ * </ul>
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureLushCave.MOD_ID)
 public final class Lightning {
 
     public static final int ROD_RANGE = 128;
 
+    /** Set while we add our own redirected bolt, so it is not redirected again. */
     private static boolean redirecting;
+    /** For tests: treat the next bolts as natural ones. */
     static boolean forceNatural;
 
     private Lightning() {
@@ -46,6 +64,7 @@ public final class Lightning {
         }
     }
 
+    /** @return whether the bolt being added comes from a thunderstorm's random strike */
     private static boolean natural() {
         if (forceNatural) {
             return true;
@@ -88,6 +107,10 @@ public final class Lightning {
         strike(world, at, bolt);
     }
 
+    /**
+     * 1.17's {@code LightningRodBlock.onProjectileHit}: in a thunderstorm, a Channeling trident (Update Aquatic
+     * Backport's) that hits a lightning rod under open sky calls lightning down onto the rod, with the trident's thunder.
+     */
     @SubscribeEvent
     public static void tridentHit(net.minecraftforge.event.entity.ProjectileImpactEvent.Arrow event) {
         net.minecraft.entity.projectile.EntityArrow arrow = event.getArrow();
@@ -112,6 +135,7 @@ public final class Lightning {
         }
     }
 
+    /** @return whether this is Update Aquatic Backport's trident with Channeling */
     static boolean channeling(Entity projectile) {
         net.minecraft.enchantment.Enchantment channeling = net.minecraftforge.fml.common.registry.ForgeRegistries.ENCHANTMENTS.getValue(
                 new net.minecraft.util.ResourceLocation("minecraft", "channeling"));
@@ -128,6 +152,7 @@ public final class Lightning {
         }
     }
 
+    /** Update Aquatic's record of who called a bolt (for Very Very Frightening), when it is there. */
     private static void rememberCaster(EntityLightningBolt bolt, @Nullable Entity owner) {
         if (!(owner instanceof net.minecraft.entity.player.EntityPlayerMP)) {
             return;
@@ -142,6 +167,7 @@ public final class Lightning {
         }
     }
 
+    /** What a bolt does to the block it hits; {@code at} is that block. */
     static void strike(World world, BlockPos at, @Nullable Entity bolt) {
         IBlockState hit = world.getBlockState(at);
         if (hit.getBlock() instanceof BlockLightningRod) {
@@ -152,6 +178,10 @@ public final class Lightning {
         cleanCopper(world, at, world.rand);
     }
 
+    /**
+     * Turns a struck unwaxed copper block back to unaffected and scrapes a stage off a random walk around it; struck
+     * waxed copper stays as it is but still starts the walks (1.21.11 {@code LightningBolt.clearCopperOnLightningStrike}).
+     */
     public static void cleanCopper(World world, BlockPos pos, Random rand) {
         IBlockState state = world.getBlockState(pos);
         boolean unwaxed = Weathering.stage(state.getBlock()) >= 0;
@@ -174,6 +204,7 @@ public final class Lightning {
         }
     }
 
+    /** One step: up to 10 tries at a random touching block; the first copper one loses a stage. */
     @Nullable
     private static BlockPos step(World world, BlockPos from, Random rand) {
         for (int i = 0; i < 10; i++) {
@@ -190,6 +221,7 @@ public final class Lightning {
         return null;
     }
 
+    /** @return the nearest rod within range that tops its column and has rain falling on it, or null */
     @Nullable
     public static BlockPos findRod(World world, BlockPos strike) {
         BlockPos best = null;

@@ -30,11 +30,25 @@ import java.util.Map;
 import java.util.Random;
 import java.util.Set;
 
+/**
+ * 1.20's archaeology processors, worked out the way 1.20's {@code StructureTemplate.processBlockInfos} does: every block
+ * of the file through each processor's {@code processBlock}, then each processor's {@code finalizeProcessing} over the
+ * whole list. Only {@code capped} has a list step: it shuffles the indices of the whole processed list with the random
+ * {@code RandomSource.create(seed).forkPositional().at(piece position)} and lets its delegate change up to
+ * {@code limit} blocks. So which gravel or sand becomes suspicious depends on the whole file, not on the chunk being
+ * built, and is worked out here in full for every chunk (the result is the same each time).
+ *
+ * <p>Backport Core places the files and their per-block {@code rule} processors (with the same per-position random, so
+ * gravel turns to dirt where 1.20 turns it); it skips {@code capped}. {@link #place} then puts the suspicious blocks
+ * this works out into the chunk, by name ({@code retrofuturetrailsandtales:suspicious_gravel}, {@code LootTable} and
+ * {@code LootTableSeed} in its tile entity).
+ */
 public final class Archaeology {
 
     private Archaeology() {
     }
 
+    /** A processed block: where it goes, today's name and properties, its data. */
     public static final class Info {
         public final BlockPos pos;
         public final String name;
@@ -60,10 +74,13 @@ public final class Archaeology {
         }
     }
 
+    /** One processor of a list. */
     public interface Step {
+        /** {@code processBlock}; null drops the block. */
         @Nullable
         Info process(Info original, Info current);
 
+        /** {@code finalizeProcessing}. */
         default List<Info> finish(long worldSeed, BlockPos position, List<Info> originals, List<Info> processed) {
             return processed;
         }
@@ -71,6 +88,7 @@ public final class Archaeology {
 
     // ---- the processors
 
+    /** A rule's input test. */
     interface Test {
         boolean test(Info block, Random random);
     }
@@ -90,6 +108,7 @@ public final class Archaeology {
         }
     }
 
+    /** {@code RuleProcessor}: one random per block from its position; the first rule that matches. */
     public static final class RuleStep implements Step {
         final List<Rule> rules;
 
@@ -117,6 +136,7 @@ public final class Archaeology {
         }
     }
 
+    /** {@code CappedProcessor}: at most {@code limit} of the list changed by the delegate, in a shuffled order. */
     public static final class CappedStep implements Step {
         final Step delegate;
         final int min;
@@ -164,6 +184,7 @@ public final class Archaeology {
         }
     }
 
+    /** {@code BlockIgnoreProcessor}. */
     public static Step ignore(String... names) {
         Set<String> set = new HashSet<String>();
         for (String n : names) {
@@ -172,6 +193,7 @@ public final class Archaeology {
         return (original, current) -> set.contains(current.name) ? null : current;
     }
 
+    /** A rule step of one block-match rule: {@code block} becomes {@code output} with a loot table (1.20's ocean ruins). */
     public static Step blockToLoot(String block, String output, String lootTable) {
         String b = VanillaTemplate.full(block);
         List<Rule> rules = Collections.singletonList(new Rule((info, r) -> info.name.equals(b), VanillaTemplate.full(output),
@@ -184,6 +206,11 @@ public final class Archaeology {
     private static final Map<ResourceLocation, List<Step>> LISTS = new HashMap<ResourceLocation, List<Step>>();
     private static final Set<String> REPORTED = new HashSet<String>();
 
+    /**
+     * A processor list file, {@code assets/<this mod>/worldgen/processor_list/<path>.json} for {@code minecraft:<path>},
+     * as steps. Processors with no list step and no effect on what {@code capped} sees are kept as they are (rules);
+     * anything else unknown is skipped with a warning.
+     */
     public static synchronized List<Step> list(ResourceLocation id) {
         List<Step> known = LISTS.get(id);
         if (known != null) {
@@ -204,6 +231,7 @@ public final class Archaeology {
         return steps;
     }
 
+    /** @return true if the list has a {@code capped} processor, the only one Backport Core leaves to us */
     public static boolean hasListStep(ResourceLocation id) {
         for (Step s : list(id)) {
             if (s instanceof CappedStep) {
@@ -308,6 +336,7 @@ public final class Archaeology {
         }
     }
 
+    /** A block tag, from {@code assets/<this mod>/tags/blocks/<path>.json} (vanilla's file, copied). */
     static Set<String> tag(String id) {
         Set<String> out = new HashSet<String>();
         String path = id.substring(id.indexOf(':') + 1);
@@ -341,6 +370,14 @@ public final class Archaeology {
 
     // ---- working it out
 
+    /**
+     * {@code StructureTemplate.processBlockInfos} for one placed file.
+     *
+     * @param before the steps a pool element or piece puts ahead of the list (structure block ignore, jigsaw
+     *               replacement, integrity); applied in order
+     * @param steps  the processor list
+     * @return the processed blocks, in the file's order
+     */
     public static List<Info> process(VanillaTemplate template, BlockPos position, TemplatePlacement placement, long worldSeed,
                                      List<Step> before, List<Step> steps) {
         List<Info> originals = new ArrayList<Info>();
@@ -377,6 +414,7 @@ public final class Archaeology {
         return processed;
     }
 
+    /** The suspicious blocks among the processed ones. */
     public static List<Info> suspicious(List<Info> processed) {
         List<Info> out = new ArrayList<Info>();
         for (Info i : processed) {
@@ -387,6 +425,7 @@ public final class Archaeology {
         return out;
     }
 
+    /** {@code SinglePoolElement}'s own processors ahead of its list: structure blocks left out, jigsaws to their final state. */
     public static final Step STRUCTURE_BLOCK = ignore("minecraft:structure_block");
 
     public static final Step JIGSAW_REPLACEMENT = (original, current) -> {
@@ -419,6 +458,7 @@ public final class Archaeology {
     private static Block suspiciousGravel;
     private static boolean looked;
 
+    /** Trails &amp; Tales' blocks, by name; null while archaeology is off. */
     @Nullable
     static synchronized Block block(boolean gravel) {
         if (!looked) {
@@ -435,12 +475,19 @@ public final class Archaeology {
         return b == null || b == Blocks.AIR ? null : b;
     }
 
+    /** 1.20's archaeology tables, as this mod names them. */
     public static ResourceLocation table(String vanilla) {
         ResourceLocation v = new ResourceLocation(vanilla);
         return "minecraft".equals(v.getNamespace()) && v.getPath().startsWith("archaeology/")
                 ? new ResourceLocation(RetroFutureTrailsAndTales.MOD_ID, v.getPath()) : v;
     }
 
+    /**
+     * Sets one suspicious block, as 1.20's template sets it: the block (flags 2, no neighbor updates) and its
+     * {@code LootTable} and {@code LootTableSeed}.
+     *
+     * @return true if it was set
+     */
     public static boolean set(World world, BlockPos pos, boolean gravel, ResourceLocation table, long seed) {
         Block block = block(gravel);
         if (block == null) {
@@ -452,6 +499,12 @@ public final class Archaeology {
         return loot(world, pos, table, seed);
     }
 
+    /**
+     * 1.20's world generation places blocks without {@code onPlace}, so a suspicious block it puts over air gets no
+     * tick and stays until a neighbor changes. 1.12.2's {@code onBlockAdded} schedules the block's fall check; this
+     * takes that one tick back out. {@code getPendingBlockUpdates} hands over the whole column's ticks, so every other
+     * one is put back as it was.
+     */
     static void unschedule(World world, BlockPos pos) {
         if (!(world instanceof net.minecraft.world.WorldServer)) {
             return;
@@ -471,6 +524,16 @@ public final class Archaeology {
         }
     }
 
+    /**
+     * 1.20's world generation schedules no tick for the blocks a structure places, so its sand and gravel over air or
+     * water stay put until the world runs and a neighbor changes. 1.12.2's {@code onBlockAdded} schedules the fall of
+     * every falling block a structure sets outside the generator's own decoration (Backport Core's scattered driver and
+     * this mod's generators run as world generators), and a plain gravel block that falls takes the suspicious one beside
+     * it along. This takes back the pending ticks of the falling blocks inside {@code box} (both corners included); every
+     * other tick of those columns is put back as it was.
+     *
+     * @param box a piece's box clipped to the populate step's box
+     */
     public static void unscheduleFalling(World world, @Nullable StructureBoundingBox box) {
         if (box == null || !(world instanceof net.minecraft.world.WorldServer)) {
             return;
@@ -492,6 +555,7 @@ public final class Archaeology {
         }
     }
 
+    /** @return the part of {@code a} inside {@code b}, or null when they do not meet */
     @Nullable
     public static StructureBoundingBox clip(StructureBoundingBox a, StructureBoundingBox b) {
         if (!a.intersectsWith(b)) {
@@ -515,6 +579,11 @@ public final class Archaeology {
         return true;
     }
 
+    /**
+     * Puts the suspicious blocks of a processed file that fall inside {@code clip} into the world.
+     *
+     * @return how many were set
+     */
     public static int place(World world, List<Info> processed, StructureBoundingBox clip) {
         int n = 0;
         for (Info i : suspicious(processed)) {

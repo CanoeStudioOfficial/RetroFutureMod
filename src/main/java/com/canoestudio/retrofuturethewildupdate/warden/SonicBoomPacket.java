@@ -13,10 +13,16 @@ import net.minecraftforge.fml.common.network.simpleimpl.MessageContext;
 
 import java.util.function.Consumer;
 
+/**
+ * Packet 40: the sonic boom's line of particles. 1.19 sends one {@code sonic_boom} particle at each whole block along
+ * the line from the warden's chest to the target's eyes (and 6 past it), each to the players within 32 blocks of it;
+ * this sends the line once to every player within 32 blocks of any point on it.
+ */
 public class SonicBoomPacket implements IMessage {
 
     public Vec3d from = Vec3d.ZERO;
     public Vec3d dir = Vec3d.ZERO;
+    /** Particles at {@code from + dir * i} for i = 1 .. count - 1. */
     public int count;
 
     public SonicBoomPacket() {
@@ -61,6 +67,7 @@ public class SonicBoomPacket implements IMessage {
         buf.writeShort(Math.min(this.count, Short.MAX_VALUE));
     }
 
+    /** Hands the packet to the client's particle code; the client sets {@link #client} in its pre-init. */
     public static class Handler implements IMessageHandler<SonicBoomPacket, IMessage> {
         public static Consumer<SonicBoomPacket> client = packet -> {
         };

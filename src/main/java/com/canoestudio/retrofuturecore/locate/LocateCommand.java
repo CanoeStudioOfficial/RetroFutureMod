@@ -26,12 +26,32 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 
+/**
+ * {@code /locate}, today's command in place of 1.12.2's ({@code CommandLocate}, replaced under the same name). Only
+ * today's two forms: 1.12.2's names ({@code /locate Stronghold}) and 1.13-1.18's bare ids are gone, as in today's game.
+ *
+ * <ul>
+ *   <li>{@code /locate structure <id>} and {@code /locate structure #<tag>}: today's form, over every structure the
+ *       installed backports register with {@link StructureLocate}. Today's reply: "The nearest minecraft:shipwreck
+ *       is at [x, ~, z] (n blocks away)", the coordinates green, a click puts {@code /tp @s x ~ z} in the chat box.
+ *       A tag names what it found: "#minecraft:village (minecraft:village_plains)".</li>
+ *   <li>{@code /locate biome <id>} and {@code /locate biome #<tag>}: today's biome form over {@link BiomeLocate}'s ids
+ *       ("The nearest minecraft:cherry_grove is at [x, y, z] (n blocks away)", with the height and the distance in
+ *       three dimensions, as today's).</li>
+ *   <li>{@code /locate poi <id>} and {@code /locate poi #<tag>}: today's point of interest form over {@link PoiLocate}
+ *       ("The nearest minecraft:home is at [x, ~, z] (n blocks away)"), 256 blocks around the source.</li>
+ * </ul>
+ * Search and position are today's ({@link StructureLocate}, {@link BiomeLocate}). The reply is sent only to the one who asked,
+ * following the {@code sendCommandFeedback} rule, as today's {@code sendSuccess(..., false)}.
+ */
 public final class LocateCommand extends CommandBase {
 
     static final String STRUCTURE = "structure";
     static final String BIOME = "biome";
     static final String POI = "poi";
+    /** Today's registry name for point of interest types. */
     static final String POI_REGISTRY = "minecraft:point_of_interest_type";
+    /** Today's registry name for biomes, as its "not found" messages name it. */
     static final String BIOME_REGISTRY = "minecraft:worldgen/biome";
 
     @Override
@@ -80,6 +100,7 @@ public final class LocateCommand extends CommandBase {
         throw new WrongUsageException(getUsage(sender));
     }
 
+    /** Today's {@code locateBiome}: ResourceOrTagArgument's messages for an unknown id or tag. */
     private static void locateBiome(MinecraftServer server, ICommandSender sender, WorldServer world, BlockPos from, String key)
             throws CommandException {
         boolean tag = key.startsWith("#");
@@ -99,6 +120,10 @@ public final class LocateCommand extends CommandBase {
         reply(server, sender, from, found.pos, name, true, "commands.locate.biome.success");
     }
 
+    /**
+     * Today's {@code locatePoi}: from the block the source is in ({@code BlockPos.containing}), 256 blocks around it
+     * ({@link PoiLocate}); the distance shown is horizontal and the height "~", as the structure form's.
+     */
     private static void locatePoi(MinecraftServer server, ICommandSender sender, WorldServer world, String key)
             throws CommandException {
         boolean tag = key.startsWith("#");
@@ -145,6 +170,10 @@ public final class LocateCommand extends CommandBase {
         reply(server, sender, from, found, name, false, "commands.locate.structure.success");
     }
 
+    /**
+     * Today's {@code showLocateResult}: for a structure the horizontal distance and "~" for the height, for a biome
+     * ({@code includeY}) the distance in three dimensions and the height found.
+     */
     private static void reply(MinecraftServer server, ICommandSender sender, BlockPos from, BlockPos found, String name,
                               boolean includeY, String successKey) {
         double dx = found.getX() - from.getX();
@@ -166,6 +195,7 @@ public final class LocateCommand extends CommandBase {
         }
     }
 
+    /** Today's {@code CommandSource.acceptsSuccess}: the console always, a command block if it tracks output, else the game rule. */
     private static boolean acceptsSuccess(MinecraftServer server, ICommandSender sender) {
         if (sender instanceof MinecraftServer) {
             return true;
@@ -199,10 +229,28 @@ public final class LocateCommand extends CommandBase {
         return Collections.emptyList();
     }
 
+    /**
+     * Today's resource-location completion ({@code SharedSuggestionProvider.filterResources}), fitted to 1.12.2's Tab.
+     * Today's game shows a list to pick from; 1.12.2's client instead writes the common prefix of everything the
+     * server sends back (sorted), then cycles through it. So the matches are tiered, each tier only when the one
+     * before has none:
+     * <ol>
+     *   <li>ids whose path starts with what is typed ({@code mon} -> {@code minecraft:monument}), or with a ':'
+     *       typed, whose full name does;</li>
+     *   <li>ids it matches after a '_' ({@code plains} -> {@code minecraft:village_plains}), when their common prefix
+     *       still holds what was typed ({@code portal} -> {@code minecraft:ruined_portal}; {@code pyramid} would
+     *       become a bare {@code minecraft:}, so it gets nothing);</li>
+     *   <li>ids whose namespace starts with it.</li>
+     * </ol>
+     * Today's game lists namespace matches beside path matches, so {@code m} there lists every id; here that would
+     * turn {@code m} into {@code minecraft:}. Tags only once a '#' is typed: the client sorts what it gets, so on an
+     * empty word a tag would always be the first thing Tab writes.
+     */
     static List<String> completeIds(String typed) {
         return completeIds(typed, StructureLocate.ids(), StructureLocate.tags());
     }
 
+    /** {@link #completeIds(String)} over any sorted ids and tags (the biome form's). */
     static List<String> completeIds(String typed, List<String> ids, List<String> tags) {
         String lower = typed.toLowerCase(Locale.ROOT);
         boolean tag = lower.startsWith("#");
@@ -239,6 +287,7 @@ public final class LocateCommand extends CommandBase {
         return namespace;
     }
 
+    /** Today's {@code SharedSuggestionProvider.matchesSubStr}: at the start, or right after a '_'. */
     static boolean matchesSubStr(String input, String s) {
         for (int i = 0; !s.startsWith(input, i); i++) {
             i = s.indexOf('_', i);

@@ -39,8 +39,14 @@ import java.util.List;
 import java.util.Map;
 import java.util.WeakHashMap;
 
+/**
+ * What dripstone does outside its own blocks: drips landing in cauldrons and lava buckets on vanilla's cauldron. The
+ * stalagmite and falling stalactite damage and tridents breaking pointed dripstone are Backport Core's
+ * ({@code speleothem.SpeleothemEvents}). Registered on the event bus only when the stream is on.
+ */
 public final class DripstoneEvents {
 
+    /** Drips on their way down, per world: {cauldron position, world time they land}. Server thread only; lost on a restart. */
     private static final Map<World, List<long[]>> DRIPS = new WeakHashMap<World, List<long[]>>();
 
     // ------------------------------------------------------------------------------- drips
@@ -72,6 +78,12 @@ public final class DripstoneEvents {
         DRIPS.remove(event.getWorld());
     }
 
+    /**
+     * Lands every drip that is due (or every one, for tests): the cauldron looks up for its stalactite again
+     * and takes what it drips now.
+     *
+     * @return how many cauldrons changed
+     */
     public static int landDrips(World world, boolean all) {
         List<long[]> drips = DRIPS.get(world);
         if (drips == null || drips.isEmpty()) {
@@ -119,6 +131,7 @@ public final class DripstoneEvents {
 
     // ------------------------------------------------------------------------------- lava into a cauldron
 
+    /** A bucket of lava on vanilla's cauldron, whatever is in it, makes a lava cauldron. */
     @SubscribeEvent
     public void onRightClick(PlayerInteractEvent.RightClickBlock event) {
         ItemStack held = event.getItemStack();

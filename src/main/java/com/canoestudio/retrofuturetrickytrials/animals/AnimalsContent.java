@@ -34,6 +34,12 @@ import net.minecraftforge.oredict.ShapelessOreRecipe;
 
 import javax.annotation.Nullable;
 
+/**
+ * Stream 16: 1.21.5's farm animal variants. Warm and cold cows, pigs and chickens on vanilla's own entities (an
+ * {@link AnimalData} capability, saved in the entity's NBT through patch P18, drawn by our renderers), sheep colors by
+ * biome, the blue and brown eggs and their thrown egg (entity {@code egg}, id 40), and wolf voices. Packet 80
+ * ({@link AnimalVariantMessage}) carries a variant to clients.
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureTrickyTrials.MOD_ID)
 public final class AnimalsContent {
 
@@ -55,18 +61,22 @@ public final class AnimalsContent {
         return enabled() && ModConfig.animals.coloredEggs;
     }
 
+    /** @return the egg a chicken of this variant lays, or null for temperate (1.12.2's egg) or without the eggs */
     @Nullable
     public static Item egg(FarmVariant v) {
         return v == FarmVariant.COLD ? blueEgg : v == FarmVariant.WARM ? brownEgg : null;
     }
 
+    /** From the mod's pre-init. */
     public static void preInit() {
         if (enabled()) {
             AnimalData.register();
+            FarmAnimals.registerVariants();
             WolfVoice.registerSounds();
         }
     }
 
+    /** From the mod's init: the dispenser throws the eggs, as it throws 1.12.2's. */
     public static void init() {
         if (!eggs()) {
             return;
@@ -104,6 +114,10 @@ public final class AnimalsContent {
                 .build());
     }
 
+    /**
+     * 1.21.5's cake and pumpkin pie take {@code #eggs}. 1.12.2's recipes take its egg; ours are the same recipes with
+     * a blue or brown egg in its place.
+     */
     @SubscribeEvent
     public static void registerRecipes(RegistryEvent.Register<IRecipe> event) {
         if (!eggs()) {
@@ -131,11 +145,17 @@ public final class AnimalsContent {
         Entity target = event.getTarget();
         if (enabled() && FarmAnimals.kindOf(target) != null && event.getEntityPlayer() instanceof EntityPlayerMP
                 && AnimalData.of(target) != null) {
-            NetworkHandler.channel.sendTo(new AnimalVariantMessage(target.getEntityId(), FarmAnimals.variant(target)),
+            NetworkHandler.channel.sendTo(new AnimalVariantMessage(target.getEntityId(), FarmAnimals.variantId(target)),
                     (EntityPlayerMP) event.getEntityPlayer());
         }
     }
 
+    /**
+     * A spawn egg used on an animal of its own kind: 1.21.5's {@code AgeableMob.mobInteract} breeds it with itself
+     * ({@code getBreedOffspring(level, this)}), so the baby has the animal's variant. 1.12.2 makes that baby with
+     * {@code createChild} and fires no {@link BabyEntitySpawnEvent}, so the animal is remembered here, before it
+     * handles the click, and the baby that joins the world in that click takes its variant.
+     */
     @Nullable
     private static Entity eggParent;
 
@@ -175,6 +195,11 @@ public final class AnimalsContent {
         }
     }
 
+    /**
+     * 1.21.5's {@code gameplay/chicken_lay}: a warm chicken lays a brown egg and a cold one a blue egg. 1.12.2's
+     * chicken lays when its timer runs out on its living update, which comes after this event in the same tick: a
+     * warm or cold chicken about to lay lays ours and restarts the timer, so 1.12.2's never lays.
+     */
     @SubscribeEvent
     public static void livingUpdate(LivingEvent.LivingUpdateEvent event) {
         if (!eggs() || !ModConfig.animals.chickenVariants || !(event.getEntityLiving() instanceof EntityChicken)) {

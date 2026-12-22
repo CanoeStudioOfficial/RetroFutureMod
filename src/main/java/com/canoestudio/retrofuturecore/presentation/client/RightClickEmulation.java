@@ -18,6 +18,17 @@ import org.lwjgl.input.Mouse;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 
+/**
+ * 26.3's Right Click Emulation ({@link Presentation#CTRL_CLICK_RIGHT_CLICK}, macOS only; SDL's
+ * {@code SDL_MAC_CTRL_CLICK_EMULATE_RIGHT_CLICK}): a left click with Control held is a right click, and its release
+ * the right button's, wherever Control is by then.
+ *
+ * <p>1.12.2 reads each mouse event in {@code Minecraft.runTickMouse}, which first posts Forge's cancellable
+ * {@link MouseEvent}. Such a left click is cancelled there and played again as the right button: in a world the
+ * key bindings of button 1 ({@code KeyBinding.setKeyBindState} and {@code onTick}, as vanilla's loop does); on a screen
+ * {@code mouseClicked} and {@code mouseReleased} with button 1, its {@code eventButton} set as
+ * {@code GuiScreen.handleMouseInput} sets it, so dragging is a right drag.
+ */
 @SideOnly(Side.CLIENT)
 public final class RightClickEmulation {
 
@@ -31,6 +42,7 @@ public final class RightClickEmulation {
     private static Method mouseReleased;
     private static boolean failed;
 
+    /** For the client self-test: clicks turned into right clicks. */
     public static volatile int emulated;
 
     @SubscribeEvent(priority = EventPriority.HIGH)
@@ -69,6 +81,7 @@ public final class RightClickEmulation {
         return Presentation.CTRL_CLICK_RIGHT_CLICK.isShown() && Presentation.CTRL_CLICK_RIGHT_CLICK.get();
     }
 
+    /** {@code GuiScreen.handleMouseInput} for button 1. */
     private static void screen(GuiScreen gui, boolean down) {
         try {
             if (mouseClicked == null) {

@@ -9,11 +9,20 @@ import org.objectweb.asm.tree.InsnNode;
 import org.objectweb.asm.tree.MethodNode;
 import org.objectweb.asm.tree.VarInsnNode;
 
+/**
+ * Patch P2 (docs/PATCHES.md): dead bushes stand on farmland, grass, mycelium and the rest of 1.21.5's
+ * {@code #dry_vegetation_may_place_on}.
+ *
+ * <p>Head of {@code BlockDeadBush.canSustainBush}: {@code if (FloraHooks.deadBushSoil(state)) return true;}. Every
+ * placement and survival check of the dead bush ends there (Forge's {@code canSustainPlant} asks it too), and
+ * farmland under a dead bush stays farmland, as under a crop.
+ */
 public final class DeadBushSoilTransformer implements IClassTransformer {
 
     private static final String TARGET = "net.minecraft.block.BlockDeadBush";
     private static final String DESC = "(Lnet/minecraft/block/state/IBlockState;)Z";
 
+    /** Set once the class has been patched; the self-test reads it. */
     public static volatile boolean applied;
 
     @Override

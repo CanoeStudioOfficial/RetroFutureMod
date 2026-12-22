@@ -22,11 +22,19 @@ import org.lwjgl.opengl.GL11;
 
 import javax.annotation.Nullable;
 
+/**
+ * The outline of a {@code ShapedBlock}: every edge of its shape, as today's {@code LevelRenderer.renderHitOutline},
+ * in place of 1.12.2's one box. Through Forge's {@code DrawBlockHighlightEvent} (OptiFine keeps the event's call in
+ * its {@code EntityRenderer}). Low priority, so a handler that draws its own outline (1.21.2's high contrast outline)
+ * cancels first and this one stays out of its way; such a handler draws a shaped block's edges with {@link #drawEdges}.
+ */
 @SideOnly(Side.CLIENT)
 public final class ShapeOutlines {
 
+    /** For tests and a look in game: shaped outlines drawn. */
     public static volatile int drawn;
 
+    /** Called once by Core on the client. */
     public static void register() {
         net.minecraftforge.common.MinecraftForge.EVENT_BUS.register(new ShapeOutlines());
     }
@@ -67,11 +75,17 @@ public final class ShapeOutlines {
         drawn++;
     }
 
+    /** The shaped block's outline at {@code pos}, or {@code null} when the block there is not a {@code ShapedBlock}. */
     @Nullable
     public static Shape outline(World world, BlockPos pos) {
         return ShapedBlocks.outlineAt(world, pos);
     }
 
+    /**
+     * Draws the shape's edges at {@code pos} as lines, the camera at ({@code camX}, {@code camY}, {@code camZ}), in the
+     * GL state the caller set (line width, blend, no texture). Drawn a hair closer to the camera, as today's line layer
+     * ({@code VIEW_OFFSET_Z_LAYERING}), so the lines win over the block's own faces without 1.12.2's grown box.
+     */
     public static void drawEdges(Shape shape, BlockPos pos, double camX, double camY, double camZ, float r, float g, float b, float a) {
         final double ox = pos.getX() - camX;
         final double oy = pos.getY() - camY;

@@ -12,6 +12,17 @@ import org.objectweb.asm.tree.VarInsnNode;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Patch P33 (docs/PATCHES.md): 1.14's crouching eyes. 1.12.2's {@code EntityPlayer.getEyeHeight} lowers the eyes
+ * 0.08 when the sneak key is down or the player is 1.65 tall; 1.14 sets them by pose, 1.27 when crouching, key or
+ * no key (a player held crouched under a 1.5-block ceiling has the key up).
+ *
+ * <p>The method's first instruction hands the player to {@code pose.MovementHooks.eyesFor(this)}, and each
+ * {@code FRETURN} first passes the value through {@code MovementHooks.eyeHeight(value)}, which returns it unchanged
+ * unless a backport has turned on the short crouch ({@code PoseRules.shortCrouch}) and the player is in its 1.5
+ * box. {@code this} is read only at the start: Mojang's shipped class marks it unusable at the return (its frame
+ * there is {@code [top, float]}).
+ */
 public final class EyeHeightTransformer implements IClassTransformer {
 
     static final String PATCH = "P33";

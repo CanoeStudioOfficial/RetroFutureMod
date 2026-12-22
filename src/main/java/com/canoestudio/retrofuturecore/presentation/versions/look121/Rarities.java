@@ -11,6 +11,13 @@ import javax.annotation.Nullable;
 import java.util.IdentityHashMap;
 import java.util.Map;
 
+/**
+ * 1.21.2's item rarities for the vanilla items 1.12.2 has (1.21.11's {@code Items}, the items whose rarity is not
+ * Common), and 1.21's rule for enchanted items: Common and Uncommon become Rare, Rare becomes Epic.
+ *
+ * <p>1.12.2 rated nearly everything Common: golden apples Rare and Epic, music discs Rare, enchanted books
+ * Uncommon, anything enchanted Rare. The client shows these in tooltips ({@code look121.client.ItemRarityTooltips}).
+ */
 public final class Rarities {
 
     private static final Map<Item, EnumRarity> BASE = new IdentityHashMap<Item, EnumRarity>();
@@ -42,6 +49,10 @@ public final class Rarities {
         }
     }
 
+    /**
+     * @return 1.21.11's rarity of a vanilla 1.12.2 item stack, or null for an item this table does not rate (another
+     * mod's, which keeps its own)
+     */
     @Nullable
     public static EnumRarity of(ItemStack stack) {
         if (stack.isEmpty() || stack.getItem().getRegistryName() == null

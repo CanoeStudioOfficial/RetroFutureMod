@@ -12,6 +12,15 @@ import java.lang.reflect.Field;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
+/**
+ * 1.16's sound types for nether blocks 1.12.2 already has (20w06a): {@code SoundType.NETHERRACK},
+ * {@code NETHER_BRICKS}, {@code NETHER_ORE}, {@code BONE_BLOCK}, {@code SOUL_SAND}, {@code NETHER_WART} and
+ * {@code WART_BLOCK}, set on vanilla's blocks.
+ *
+ * <p>1.12.2's stone slab is one block for all its kinds, so the nether brick slab gets its sounds from the method
+ * {@code asm.StoneSlabTransformer} adds ({@link #slabSound}). 1.12.2's
+ * seeds play no sound when planted, so nether wart's planting sound is not heard (its break sound is).
+ */
 public final class BlockSounds {
 
     private static final Field SOUND = ReflectionHelper.findField(Block.class, "blockSoundType", "field_149762_H");
@@ -29,6 +38,7 @@ public final class BlockSounds {
     private static SoundType soulSand;
     private static SoundType wartBlock;
 
+    /** From pre-init: sound types need their events before the sound registry event. */
     static void preInit() {
         netherrack = Sounds.type("netherrack");
         netherBricks = Sounds.type("nether_bricks");
@@ -40,6 +50,7 @@ public final class BlockSounds {
                 Sounds.event("item.nether_wart.plant"), SoundEvents.BLOCK_STONE_HIT, SoundEvents.BLOCK_STONE_FALL);
     }
 
+    /** From init: every block is registered, and another mod's replacement of one is the block set. */
     static void init() {
         TYPES.put(Blocks.NETHERRACK, netherrack);
         TYPES.put(Blocks.NETHER_BRICK, netherBricks);
@@ -60,6 +71,17 @@ public final class BlockSounds {
         }
     }
 
+    /** {@code BlockStoneSlab}'s sound by state: 1.16's nether brick slab sounds as nether bricks (off with Core's newer sounds). */
+    public static SoundType slabSound(Block block, net.minecraft.block.state.IBlockState state) {
+        if (!TYPES.isEmpty() && state.getBlock() instanceof net.minecraft.block.BlockStoneSlab
+                && state.getValue(net.minecraft.block.BlockStoneSlab.VARIANT) == net.minecraft.block.BlockStoneSlab.EnumType.NETHERBRICK
+                && com.canoestudio.retrofuturecore.sound.ModernSounds.on()) {
+            return netherBricks;
+        }
+        return block.getSoundType();
+    }
+
+    /** @return the sound type each block is given, for the self-test */
     public static Map<Block, SoundType> types() {
         return TYPES;
     }

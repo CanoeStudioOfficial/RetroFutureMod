@@ -13,6 +13,25 @@ import org.objectweb.asm.tree.VarInsnNode;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Patch P47 (docs/PATCHES.md): 1.19.3's creative tabs ({@code creative.client.ModernTabs}). In
+ * {@code GuiContainerCreative}:
+ * <ul>
+ *   <li>{@code initGui}: its one {@code CREATIVE_TAB_ARRAY.length} becomes {@code CreativeScreenHooks.tabCount(array)}
+ *       and its one {@code CREATIVE_TAB_ARRAY[i]} becomes {@code openTab(array, i)} (an instruction replaced by a
+ *       static call taking and leaving the same stack);</li>
+ *   <li>{@code drawScreen} and {@code drawGuiContainerBackgroundLayer}: their one {@code Arrays.copyOfRange} each (the
+ *       page's tabs) becomes {@code tabsOnPage} with the same arguments;</li>
+ *   <li>{@code drawGuiContainerBackgroundLayer}: its one {@code getTabPage()} (whether the open tab is on the page shown)
+ *       becomes {@code pageOf(tab)}, the page the hooks give it;</li>
+ *   <li>{@code renderToolTip}: its one {@code Item.getCreativeTab()} (the search tab's tooltip) becomes
+ *       {@code searchTooltipTab(item)};</li>
+ *   <li>{@code isMouseOverTab}, {@code renderCreativeInventoryHoveringText} and {@code drawTab}: the whole body becomes
+ *       one call to the hook of that name, which runs 1.12.2's own code until 1.19.3's tabs are on. The new bodies are
+ *       straight-line, so they need no stack map frames.</li>
+ * </ul>
+ * Every shape is checked first: one mismatch and the class is left as it was.
+ */
 public final class CreativeTabsTransformer implements IClassTransformer {
 
     static final String PATCH = "P47";
@@ -78,6 +97,10 @@ public final class CreativeTabsTransformer implements IClassTransformer {
         return Asm.write(node);
     }
 
+    /**
+     * @return the instructions right after each {@code GETSTATIC CreativeTabs.CREATIVE_TAB_ARRAY} that are
+     * {@code opcode}, or (opcode -1) each {@code AALOAD} right after that field and an {@code ILOAD}
+     */
     private static List<AbstractInsnNode> afterArray(MethodNode method, int opcode) {
         List<AbstractInsnNode> out = new ArrayList<AbstractInsnNode>();
         for (AbstractInsnNode insn : method.instructions.toArray()) {
@@ -111,6 +134,7 @@ public final class CreativeTabsTransformer implements IClassTransformer {
         return n;
     }
 
+    /** The whole body becomes {@code return Hooks.name(this, tab[, mouseX, mouseY])}. */
     private static void replaceBody(MethodNode method, String hook, String desc, boolean mouse, int returnOp) {
         method.instructions.clear();
         method.tryCatchBlocks.clear();

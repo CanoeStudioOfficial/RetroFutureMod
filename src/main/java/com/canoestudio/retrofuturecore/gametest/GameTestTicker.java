@@ -10,6 +10,11 @@ import javax.annotation.Nullable;
 import java.util.Collection;
 import java.util.concurrent.CopyOnWriteArrayList;
 
+/**
+ * 1.21.5's {@code GameTestTicker}: ticks every running test once per server tick, after the worlds and players (today's
+ * {@code tickChildren} order: the end of the server tick here), and not while {@code /tick freeze} holds the game.
+ * Since Core 1.8.0.
+ */
 public final class GameTestTicker {
 
     public static final GameTestTicker SINGLETON = new GameTestTicker();
@@ -49,6 +54,7 @@ public final class GameTestTicker {
         this.runner = runner;
     }
 
+    /** @return whether tests are running */
     public boolean running() {
         return !this.testInfos.isEmpty();
     }
@@ -81,6 +87,7 @@ public final class GameTestTicker {
         tick();
     }
 
+    /** Forgets everything when a server stops. */
     public void reset() {
         this.testInfos.clear();
         this.runner = null;

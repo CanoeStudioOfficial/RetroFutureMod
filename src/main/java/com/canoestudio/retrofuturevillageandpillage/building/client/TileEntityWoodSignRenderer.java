@@ -20,6 +20,21 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 
 import java.util.List;
 
+/**
+ * Draws the five new wood signs, with 1.14's textures.
+ *
+ * <h2>Why not vanilla's renderer with another texture</h2>
+ * Vanilla's sign renderer decides whether a sign is standing by comparing its block to
+ * {@code Blocks.STANDING_SIGN}, so it would draw every one of these as a wall sign, floating where
+ * the post should be. This is that renderer with the comparison made an {@code instanceof} and the
+ * texture read from the block's wood - otherwise line for line the same, text and all.
+ *
+ * <h2>The editing screen</h2>
+ * {@link GuiEditSign} makes the same comparison when it turns the sign to face the player, so for a
+ * standing sign it applies the wall rotation for the sign's metadata instead of the standing one.
+ * Undoing that here is simpler than replacing the screen: when the screen draws a standing sign, this
+ * rotates it by the wall angle the screen used, which leaves it facing front as an oak sign does.
+ */
 @SideOnly(Side.CLIENT)
 public final class TileEntityWoodSignRenderer extends TileEntitySpecialRenderer<TileEntityWoodSign> {
 
@@ -96,6 +111,7 @@ public final class TileEntityWoodSignRenderer extends TileEntitySpecialRenderer<
         }
     }
 
+    /** Vanilla's wall-sign angle for a facing's metadata: north 0, south 180, west 90, east -90. */
     private static float wallAngle(int meta) {
         switch (meta) {
             case 2:
@@ -109,6 +125,13 @@ public final class TileEntityWoodSignRenderer extends TileEntitySpecialRenderer<
         }
     }
 
+    /**
+     * @return true when the sign editing screen is drawing this sign
+     *
+     * <p>The screen always draws at this one fixed offset. A sign in the world behind the screen would
+     * only be passed the same numbers with the camera at exactly those fractions of a block from it,
+     * and even then the cost is that one frame's sign turned on its post.
+     */
     private static boolean inEditScreen(double x, double y, double z) {
         return Minecraft.getMinecraft().currentScreen instanceof GuiEditSign
                 && x == -0.5D && y == -0.75D && z == -0.5D;

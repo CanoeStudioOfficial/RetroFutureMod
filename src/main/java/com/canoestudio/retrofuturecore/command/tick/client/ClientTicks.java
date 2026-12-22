@@ -23,6 +23,20 @@ import net.minecraftforge.fml.common.network.FMLNetworkEvent;
 
 import java.lang.reflect.Field;
 
+/**
+ * {@code /tick} on the client, as 26.3's client follows the server: the client's {@link TickRateManager} ticks
+ * with every unpaused client tick, the game's timer runs at the server's rate when it is slower than 20 per second
+ * ({@code Minecraft.getTickTargetMillis}), and while frozen, what 26.3 holds still holds still: entities and block
+ * entities (P39, shared with the server), particles, ambient particles, the clock and the day (P40), and each
+ * frozen entity and every block entity draws at the end of its last tick ({@code DeltaTracker}'s partial tick
+ * of 1 for them, P40), so nothing jitters between ticks.
+ *
+ * <p>26.3 asks for the tick length every frame ({@code DeltaTracker.Timer.advanceGameTime}), so with no world (the
+ * title screen and its menus) the game is back at 20 per second on the very next frame; this does the same at the
+ * start of every frame. And 26.3 gives a screen its mouse and keys every frame (GLFW callbacks), where 1.12.2 does
+ * it once a tick ({@code GuiScreen.handleInput} in {@code runTick}): while the client ticks slower than 20 per
+ * second, an open screen also gets its input every frame, so menus answer as fast as ever.
+ */
 public final class ClientTicks {
 
     private static final float DEFAULT_TICK_MILLIS = 50.0F;
@@ -37,10 +51,12 @@ public final class ClientTicks {
         TickHooks.paused = () -> Minecraft.getMinecraft().isGamePaused();
     }
 
+    /** A packet's work, on the client thread. */
     public static void schedule(Runnable task) {
         Minecraft.getMinecraft().addScheduledTask(task);
     }
 
+    /** 26.3's {@code Minecraft.getTickTargetMillis(50)}: never faster than 20 per second, and 50 ms while frozen. */
     public static float tickTargetMillis(boolean inWorld, TickRateManager manager) {
         if (inWorld && manager.runsNormally()) {
             return Math.max(DEFAULT_TICK_MILLIS, manager.millisecondsPerTick());
@@ -48,6 +64,7 @@ public final class ClientTicks {
         return DEFAULT_TICK_MILLIS;
     }
 
+    /** The game timer's tick length now (for the client self-test). */
     public static float timerTickLength() {
         try {
             return tickLength().getFloat(timer());
@@ -70,10 +87,15 @@ public final class ClientTicks {
         return tickLength;
     }
 
+    /** Whether an open screen gets its input every frame: only while the client ticks slower than 20 per second. */
     public static boolean screenInputEachFrame(boolean inWorld, boolean screenOpen, TickRateManager manager) {
         return screenOpen && tickTargetMillis(inWorld, manager) > DEFAULT_TICK_MILLIS;
     }
 
+    /**
+     * The start of every frame: the timer's tick length for the state now, and while the client ticks slower than
+     * 20 per second, the open screen's mouse and keys ({@code runTick}'s {@code handleInput}, with its crash report).
+     */
     static void frame() {
         syncTimer();
         Minecraft mc = Minecraft.getMinecraft();
@@ -111,6 +133,7 @@ public final class ClientTicks {
         return !Ticks.client().runsNormally();
     }
 
+    /** {@code effectRenderer.updateEffects()} in {@code Minecraft.runTick}: particles wait while frozen. */
     public static void updateParticles(ParticleManager particles) {
         if (!frozen()) {
             particles.updateEffects();
@@ -123,6 +146,12 @@ public final class ClientTicks {
     private static Field[] settleFields;
     private static boolean settleBroken;
 
+    /**
+     * 26.3 draws a frozen game's particles where they stopped. 1.12.2 draws each between its last two places by the
+     * frame's partial tick, so a particle moving when the game froze went back and forth over the same few frames
+     * (Dynamic Trees' potion sparkles, falling leaves). Each particle's last place becomes where it is now: it holds
+     * still, and the camera, which still moves, keeps its own partial tick.
+     */
     @SuppressWarnings("unchecked")
     private static void settle(ParticleManager particles) {
         if (settleBroken) {
@@ -157,28 +186,33 @@ public final class ClientTicks {
         }
     }
 
+    /** {@code world.doVoidFogParticles(x, y, z)} (26.3's {@code animateTick}): ambient particles wait while frozen. */
     public static void animateTick(WorldClient world, int x, int y, int z) {
         if (!frozen()) {
             world.doVoidFogParticles(x, y, z);
         }
     }
 
+    /** {@code setTotalWorldTime} in {@code WorldClient.tick}: the clock waits while frozen (26.3's {@code tickTime}). */
     public static void setTotalWorldTime(World world, long time) {
         if (!frozen()) {
             world.setTotalWorldTime(time);
         }
     }
 
+    /** {@code setWorldTime} in {@code WorldClient.tick}. */
     public static void setWorldTime(World world, long time) {
         if (!frozen()) {
             world.setWorldTime(time);
         }
     }
 
+    /** The head of {@code RenderManager.renderEntityStatic}: a frozen entity draws where its last tick left it. */
     public static float entityPartialTicks(Entity entity, float partialTicks) {
         return Ticks.client().isEntityFrozen(entity) ? 1.0F : partialTicks;
     }
 
+    /** The head of {@code TileEntityRendererDispatcher.render(te, partialTicks, destroyStage)}. */
     public static float tilePartialTicks(TileEntity tile, float partialTicks) {
         return frozen() ? 1.0F : partialTicks;
     }

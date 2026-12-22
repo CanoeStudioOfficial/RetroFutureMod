@@ -2,6 +2,7 @@ package com.canoestudio.retrofuturethewildupdate.warden;
 
 import net.minecraft.util.SoundEvent;
 
+/** 1.19's {@code AngerLevel}: calm below 40, agitated from 40, angry from 80, each with its ambient and listening sound. */
 public enum AngerLevel {
     CALM(0),
     AGITATED(40),

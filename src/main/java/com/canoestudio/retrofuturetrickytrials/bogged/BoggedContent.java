@@ -23,10 +23,18 @@ import net.minecraftforge.fml.common.registry.ForgeRegistries;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Stream 4: the bogged ({@code bogged}, entity id 10), with its spawn egg and loot table.
+ *
+ * <p>Spawning (1.21's swamp and mangrove swamp lists): bogged in groups of 4 at weight 30, and the
+ * skeleton's weight there lowered from 100 to 70. Vanilla's two swamps, and Wild Update's mangrove swamp
+ * when it is installed. Behind {@code bogged.spawn}.
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureTrickyTrials.MOD_ID)
 public final class BoggedContent {
 
     public static final int BOGGED_ID = 10;
+    /** 1.21's spawn egg colors. */
     public static final int EGG_PRIMARY = 0x8A9C72;
     public static final int EGG_SECONDARY = 0x314D1B;
 
@@ -69,6 +77,7 @@ public final class BoggedContent {
                 .build());
     }
 
+    /** From post-init, once every mod's biomes exist. */
     public static void postInit() {
         if (!enabled() || !ModConfig.bogged.spawn) {
             return;
@@ -84,6 +93,7 @@ public final class BoggedContent {
         }
     }
 
+    /** Vanilla's swamp and swamp hills, and Wild Update's mangrove swamp when it is installed. */
     public static List<Biome> swamps() {
         List<Biome> out = new ArrayList<Biome>();
         out.add(Biomes.SWAMPLAND);

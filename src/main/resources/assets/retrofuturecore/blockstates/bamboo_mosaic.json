@@ -2,9 +2,6 @@
  "variants": {
   "normal": {
    "model": "retrofuturecore:modern/bamboo_mosaic"
-  },
-  "inventory": {
-   "model": "retrofuturecore:modern/bamboo_mosaic"
   }
  }
 }

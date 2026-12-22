@@ -31,13 +31,31 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * Trims on Varied Commodities' skirts. A skirt is ten pleated segments around the waist, every one drawn with the same
+ * 4 by 9 texels of the leggings texture (the leg's front), so a trim painted there would repeat ten times around. Each
+ * pattern has a skirt picture of its own instead, the skirt unrolled: 40 by 9 texels, four for each segment, the front
+ * in the middle, in the trim palette's key grays like the armor patterns
+ * ({@code <pattern namespace>:textures/trims/models/skirt/<pattern>.png}, else the same path under
+ * {@code retrofuturecore}). The skirt is drawn again as the skirt's own model draws it, each segment's texture coordinates
+ * moved onto its slice of the picture. A pattern with no skirt picture draws nothing on a skirt.
+ */
 @SideOnly(Side.CLIENT)
 final class SkirtTrim {
 
     static final String MODEL = "noppes.vc.client.ModelSkirtArmor";
+    /** Segments around the skirt, and texels of the picture for each. */
     static final int SEGMENTS = 10, SLICE = 4, WIDTH = SEGMENTS * SLICE, HEIGHT = 9;
+    /** The leggings texture's texels the segments are drawn with: u 4 to 8, v 20 to 29 of 64 by 32. */
     private static final float U0 = 4.0F, V0 = 20.0F;
+    /**
+     * Which slice of the picture each segment draws (the skirt model draws segment 0 first). Seen from the front, the
+     * segments run right to left as they are drawn and the edge between segments 2 and 3 is the front middle; so
+     * segment i takes slice 7 - i: the picture's middle (slices 4 and 5 meeting) is the front, read left to right, and
+     * its two ends meet at the back.
+     */
     private static final int[] SLICE_OF = new int[SEGMENTS];
+    /** Columns the picture is turned by before drawing (see {@link #rolled}). */
     static final int ROLL = 2;
 
     static {
@@ -74,6 +92,10 @@ final class SkirtTrim {
         return false;
     }
 
+    /**
+     * Draws the trim on a skirt, as {@code ModelSkirtArmor.render} draws the skirt.
+     * @return false when it cannot (the caller then goes on as for any other model)
+     */
     static boolean draw(ModelBiped skirt, Entity entity, ItemStack stack, ArmorTrims.Trim trim, float limbSwing,
                         float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch, float scale) {
         if (failed) {
@@ -134,6 +156,11 @@ final class SkirtTrim {
         return true;
     }
 
+    /**
+     * {@code ModelRenderer.render} for one segment, its quads drawn with their texture coordinates moved from the
+     * leggings texels onto one slice of the picture: u' = (u * width - U0 + slice * SLICE) / WIDTH,
+     * v' = (v * height - V0) / HEIGHT.
+     */
     private static void piece(ModelRenderer r, float scale, int slice, int texWidth, int texHeight)
             throws ReflectiveOperationException {
         if (r.isHidden || !r.showModel) {
@@ -179,6 +206,7 @@ final class SkirtTrim {
 
     private static final Map<Class<?>, Field> QUAD = new HashMap<Class<?>, Field>();
 
+    /** A box's quads: the skirt's planes keep theirs in a field of their own ({@code quad}). */
     private static TexturedQuad[] quads(ModelBox box) throws ReflectiveOperationException {
         Class<?> c = box.getClass();
         Field f = QUAD.get(c);
@@ -204,6 +232,7 @@ final class SkirtTrim {
     @Nullable
     private static Field boxQuads;
 
+    /** The pattern's skirt picture in the material's colors, made once; null when the pattern has none. */
     @Nullable
     private static ResourceLocation baked(ArmorTrims.Trim trim, ItemStack stack) {
         ResourceLocation palette = trim.material.paletteFor(stack);
@@ -230,6 +259,10 @@ final class SkirtTrim {
         return id;
     }
 
+    /**
+     * The picture turned {@link #ROLL} columns, so that its middle lands on the skirt's front middle: the segments
+     * overlap, and the one seen square from the front shows its slice from about two texels in.
+     */
     private static BufferedImage rolled(BufferedImage img) {
         int w = img.getWidth(), h = img.getHeight();
         int roll = ROLL * w / WIDTH;

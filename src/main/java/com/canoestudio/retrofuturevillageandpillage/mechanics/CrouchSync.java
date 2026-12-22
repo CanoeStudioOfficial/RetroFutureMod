@@ -18,10 +18,20 @@ import net.minecraftforge.fml.common.network.simpleimpl.IMessageHandler;
 import net.minecraftforge.fml.common.network.simpleimpl.MessageContext;
 import net.minecraftforge.fml.relauncher.Side;
 
+/**
+ * The short crouch and crawling have to be the same on the server and on each player's own client, which both work
+ * the pose out (a 1.5 box on one side and 1.65 on the other is a player the server keeps pulling back). The server's
+ * {@link ModConfig.Mechanics#shortCrouch} and {@link ModConfig.Mechanics#crawling} count: they are sent to each player
+ * who joins, and again if they change. A client on a server without this mod never hears them and keeps 1.12.2's
+ * crouch, with no crawling from this mod. The packet is the short crouch's boolean, then (since 2.8.2) crawling's: a
+ * 2.8.1 client reads the first and ignores the rest.
+ */
 public final class CrouchSync {
 
+    /** Network id, after the 1.14 completion streams' 10-19. */
     public static final int PACKET_ID = 20;
 
+    /** Client side: what the server said; null when not connected to a server that runs this mod. */
     private static volatile Boolean serverSays;
     private static volatile Boolean serverCrawls;
 
@@ -39,6 +49,7 @@ public final class CrouchSync {
         NetworkHandler.channel().registerMessage(Handler.class, Packet.class, PACKET_ID, Side.CLIENT);
     }
 
+    /** @return the short crouch on this thread's side: the server's setting, and on a client what the server sent */
     static boolean active() {
         if (FMLCommonHandler.instance().getEffectiveSide().isServer()) {
             return ModConfig.mechanics.shortCrouch;
@@ -47,6 +58,7 @@ public final class CrouchSync {
         return says != null && says;
     }
 
+    /** @return crawling on this thread's side: the server's setting, and on a client what the server sent */
     static boolean crawling() {
         if (FMLCommonHandler.instance().getEffectiveSide().isServer()) {
             return ModConfig.mechanics.crawling;
@@ -68,6 +80,7 @@ public final class CrouchSync {
             }
         }
 
+        /** Once a second: a changed setting reaches everyone. */
         @SubscribeEvent
         public void onServerTick(TickEvent.ServerTickEvent event) {
             if (event.phase != TickEvent.Phase.END) {

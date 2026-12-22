@@ -101,7 +101,6 @@ gui.retrofuturelushcave.loadwarning.backup=Сначала весь мир коп
 gui.retrofuturelushcave.loadwarning.backupdone=Мир до изменений скопирован в %s
 gui.retrofuturelushcave.loadwarning.continue=Продолжить
 gui.retrofuturelushcave.loadwarning.dontshow=Больше не показывать для этого мира
-
 # --- copper ---
 advancements.retrofuturelushcave.lightning_rod_with_villager_no_fire.description=Защитите крестьянина от удара молнии, не допустив пожара
 advancements.retrofuturelushcave.lightning_rod_with_villager_no_fire.title=Куда молния бьёт дважды
@@ -165,7 +164,6 @@ tile.retrofuturelushcave.weathered_cut_copper_stairs.name=Состаренные
 subtitles.retrofuturelushcave.item.axe.scrape=Скрежет топора
 subtitles.retrofuturelushcave.item.axe.wax_off=Воск счищен
 subtitles.retrofuturelushcave.item.honeycomb.wax_on=Воск нанесён
-
 # --- amethyst ---
 advancements.retrofuturelushcave.spyglass_at_dragon.description=Взгляните на Эндер-дракона через подзорную трубу
 advancements.retrofuturelushcave.spyglass_at_dragon.title=Это самолёт?
@@ -187,7 +185,6 @@ subtitles.retrofuturelushcave.item.spyglass.stop_using=Подзорная тру
 subtitles.retrofuturelushcave.item.spyglass.use=Подзорная труба раскладывается
 key.retrofuturelushcave.spyglassZoom=Приблизить подзорной трубой
 key.categories.retrofuturelushcave=Caves & Cliffs Backport
-
 # --- dripstone ---
 entity.retrofuturelushcave.falling_stalactite.name=Капельник
 tile.retrofuturelushcave.dripstone_block.name=Натёчный камень
@@ -244,7 +241,6 @@ subtitles.retrofuturelushcave.item.bucket.fill_axolotl=Аксолотль пой
 # --- music ---
 item.retrofuturelushcave.music_disc_otherside.name=Пластинка
 item.record.retrofuturelushcave.otherside.desc=Лена Рейн — otherside
-
 # --- powdersnow ---
 advancements.retrofuturelushcave.walk_on_powder_snow_with_leather_boots.description=Походите по рыхлому снегу... не проваливаясь
 advancements.retrofuturelushcave.walk_on_powder_snow_with_leather_boots.title=Прыткий как заяц
@@ -292,7 +288,6 @@ tile.retrofuturelushcave.yellow_candle.name=Жёлтая свеча
 tile.retrofuturelushcave.yellow_candle_cake.name=Торт с жёлтой свечой
 subtitles.retrofuturelushcave.block.cake.add_candle=Свеча воткнута
 subtitles.retrofuturelushcave.block.candle.crackle=Свеча потрескивает
-
 # --- glowsquid ---
 advancements.retrofuturelushcave.make_a_sign_glow.description=Сделайте текст на табличке светящимся
 advancements.retrofuturelushcave.make_a_sign_glow.title=Чтенье — свет!
@@ -322,7 +317,6 @@ advancements.retrofuturelushcave.play_jukebox_in_meadows.title=Играй, га�
 advancements.retrofuturelushcave.trade_at_world_height.description=Поторгуйтесь с крестьянином на самой высокой точке мира
 advancements.retrofuturelushcave.trade_at_world_height.title=Звёздный торговец
 tile.retrofuturelushcave.light.name=Свет
-
 # --- height ---
 generator.cavesandcliffs=Caves & Cliffs
 retrofuturelushcave.customize.title=Настройка мира: Caves & Cliffs
@@ -361,7 +355,6 @@ retrofuturelushcave.customize.weights=Частота биомов
 retrofuturelushcave.customize.weights.sub=Как часто генерируются биомы каждого бэкпорта, для всех миров.
 retrofuturelushcave.customize.weights.open=Частота биомов...
 retrofuturelushcave.customize.weights.info=Открывает страницу «Частота биомов» RetroFutureCore. Эти веса образуют единый список семейства и действуют во всех мирах.
-
 # --- common ---
 config.retrofuturelushcave.deepslate=Глубинный сланец и камень
 config.retrofuturelushcave.deepslate.tooltip=Глубинный сланец и блоки из него, кальцит, туф, гладкий базальт, сланцевые руды и рудные металлы.
@@ -685,7 +678,6 @@ config.retrofuturelushcave.changes.experienceOrbs=Слияние сфер опы
 config.retrofuturelushcave.changes.experienceOrbs.tooltip=Сферы опыта одного размера сливаются в одну (1.17), которая отдаёт опыт по одной сфере, и сферы больше не следуют за погибшими игроками.
 config.retrofuturelushcave.changes.snowSpawns=Кролики и волки на снегу
 config.retrofuturelushcave.changes.snowSpawns.tooltip=Кролики появляются на блоках дёрна, снегу, снежных блоках и песке, волки — на блоках дёрна, снегу и снежных блоках (1.18).
-
 # --- sounds ---
 subtitles.retrofuturelushcave.item.bone_meal.use=Шуршание костной муки
 subtitles.retrofuturelushcave.item.dye.use=Краситель нанесён

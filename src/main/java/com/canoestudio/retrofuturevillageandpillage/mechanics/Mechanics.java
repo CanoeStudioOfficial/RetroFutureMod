@@ -58,10 +58,17 @@ import java.util.Map;
 import java.util.Random;
 import java.util.Set;
 
+/**
+ * 1.14's changes to things 1.12.2 already has (and 1.18's illagers), each behind its setting in
+ * {@link ModConfig.Mechanics}. Everything here is an event or a task added to a mob; the three that need a patch (the
+ * crouch's eyes, map icons and torches on panes) are Backport Core's, switched on from {@link #preInit}.
+ */
 public final class Mechanics {
 
+    /** 1.14's {@code leaves} loot table: the stick entry's {@code table_bonus} chances by Fortune level. */
     static final float[] STICK_CHANCES = {0.02F, 0.022222222F, 0.025F, 0.033333335F, 0.1F};
 
+    /** TNT explosions running right now (between Detonate and the end of the tick), by the positions they break. */
     private static final Map<Explosion, Set<BlockPos>> TNT = new IdentityHashMap<Explosion, Set<BlockPos>>();
 
     private static Method canDespawn;
@@ -69,6 +76,7 @@ public final class Mechanics {
     private Mechanics() {
     }
 
+    /** Pre-init, both sides. */
     public static void preInit() {
         MinecraftForge.EVENT_BUS.register(new Mechanics());
         com.canoestudio.retrofuturevillageandpillage.block.ModStats.register();
@@ -106,16 +114,19 @@ public final class Mechanics {
         Cartography.preInit();
     }
 
+    /** Init, both sides, once sounds are registered. */
     public static void init() {
         if (ModConfig.mechanics.parrotsImitateRaiders) {
             MechanicsSounds.registerImitations();
         }
     }
 
+    /** @return this mod's crawling switch: the server's, which a client is told when it joins (see CrouchSync) */
     public static boolean crawling() {
         return CrouchSync.crawling();
     }
 
+    /** @return the short crouch's switch: the server's, which a client is told when it joins (see CrouchSync) */
     public static boolean crouch() {
         return CrouchSync.active();
     }
@@ -154,6 +165,7 @@ public final class Mechanics {
         return false;
     }
 
+    /** @return true if the mob is in a raid that is still going: 1.14's {@code hasActiveRaid} */
     static boolean inActiveRaid(EntityLiving mob) {
         RaidView view = Raids.view();
         if (!view.inRaid(mob)) {
@@ -163,6 +175,10 @@ public final class Mechanics {
         return raid == null || raid.isActive();
     }
 
+    /**
+     * 1.14's {@code VindicatorEntity.updateAITasks}: while it stands where a raid is, its path may run through wooden
+     * doors (which the door goal then breaks). Here only on the difficulties the door can break on.
+     */
     @SubscribeEvent
     public void onLivingUpdate(LivingEvent.LivingUpdateEvent event) {
         EntityLivingBase entity = event.getEntityLiving();
@@ -187,6 +203,10 @@ public final class Mechanics {
     // Explosions: TNT drops everything
     // ------------------------------------------------------------------------------------------------
 
+    /**
+     * 1.14 (19w11a): blocks broken by TNT and TNT minecarts all drop ({@code tnt_explosion_drop_decay} false). Lowest
+     * priority, so the list is what other mods left. The chance itself is set as each block drops, below.
+     */
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public void onDetonate(ExplosionEvent.Detonate event) {
         if (event.getWorld().isRemote || !ModConfig.mechanics.tntDropsAll) {
@@ -215,6 +235,7 @@ public final class Mechanics {
         return ObfuscationReflectionHelper.<Float, Explosion>getPrivateValue(Explosion.class, explosion, "field_77280_f");
     }
 
+    /** Lowest priority: after any mod that changes the drops, before they are rolled against the chance. */
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public void onHarvestTnt(BlockEvent.HarvestDropsEvent event) {
         if (TNT.isEmpty() || event.getHarvester() != null) {
@@ -233,6 +254,11 @@ public final class Mechanics {
     // Leaves drop sticks
     // ------------------------------------------------------------------------------------------------
 
+    /**
+     * 1.14 (18w43a): oak, spruce, birch, jungle, acacia and dark oak leaves drop 1 or 2 sticks, 2% of the time, more with
+     * Fortune ({@link #STICK_CHANCES}), on decay too, never when sheared (1.12.2's shears take the leaves before any
+     * drops) or broken with Silk Touch. Other mods' leaves keep their own drops.
+     */
     @SubscribeEvent
     public void onHarvestLeaves(BlockEvent.HarvestDropsEvent event) {
         if (!ModConfig.mechanics.leavesDropSticks || event.isSilkTouching() || event.getWorld().isRemote) {
@@ -256,6 +282,10 @@ public final class Mechanics {
     // Deaths: discs, wolves
     // ------------------------------------------------------------------------------------------------
 
+    /**
+     * 1.14: a creeper killed by any skeleton drops a disc ({@code AbstractSkeletonEntity}). 1.12.2's creeper checks for
+     * {@code EntitySkeleton} only, so strays and wither skeletons gave nothing; those get it here.
+     */
     @SubscribeEvent
     public void onDrops(LivingDropsEvent event) {
         EntityLivingBase dead = event.getEntityLiving();
@@ -272,6 +302,11 @@ public final class Mechanics {
         }
     }
 
+    /**
+     * 1.14 (19w11a): a hit from a tamed wolf counts as its owner's: {@code LivingEntity.hurt} sets
+     * {@code lastHurtByPlayer} to the owner, where 1.12.2 sets {@code attackingPlayer} to null. So a mob a wolf kills
+     * drops what only player kills drop.
+     */
     @SubscribeEvent(priority = EventPriority.HIGH)
     public void onDeath(LivingDeathEvent event) {
         EntityLivingBase dead = event.getEntityLiving();
@@ -300,6 +335,7 @@ public final class Mechanics {
     // Fuel, chorus flowers, spawning
     // ------------------------------------------------------------------------------------------------
 
+    /** 1.14 (18w43a): a dead bush burns for 100 ticks, half an item. */
     @SubscribeEvent
     public void onFuel(FurnaceFuelBurnTimeEvent event) {
         if (ModConfig.mechanics.deadBushFuel && event.getBurnTime() < 0
@@ -308,6 +344,7 @@ public final class Mechanics {
         }
     }
 
+    /** 1.14 (18w43a): an arrow breaks a chorus flower it hits, and the flower drops ({@code ChorusFlowerBlock.onProjectileHit}). */
     @SubscribeEvent
     public void onArrow(ProjectileImpactEvent.Arrow event) {
         RayTraceResult hit = event.getRayTraceResult();
@@ -324,6 +361,10 @@ public final class Mechanics {
         }
     }
 
+    /**
+     * 1.14: {@code NaturalSpawner} refuses a mob that would despawn the moment it spawned, more than 128 blocks from
+     * every player ({@code removeWhenFarAway}). 1.12.2 spawns it and {@code despawnEntity} removes it the next tick.
+     */
     @SubscribeEvent
     public void onCheckSpawn(LivingSpawnEvent.CheckSpawn event) {
         if (!ModConfig.mechanics.refuseInstantDespawns || event.isSpawner() || event.getWorld().isRemote

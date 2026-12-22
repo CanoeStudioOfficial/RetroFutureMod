@@ -27,18 +27,34 @@ import javax.annotation.Nullable;
 import java.util.List;
 import java.util.Random;
 
+/**
+ * A decorated pot's four faces and its one stack: 1.20.4's {@code DecoratedPotBlockEntity}.
+ *
+ * <h2>NBT (1.20.4's names)</h2>
+ * {@code sherds}: four item ids, back, left, right, front ({@code minecraft:brick} for a plain face), left
+ * out when all four are bricks; {@code item}: the stack inside; {@code LootTable}/{@code LootTableSeed}
+ * for a pot a structure fills (rolled when it is first opened or emptied, as a chest's).
+ * The item form keeps the faces under {@code BlockEntityTag}, which 1.12.2 copies into the tile entity on
+ * placement.
+ *
+ * <h2>Hoppers</h2>
+ * One slot: an empty pot takes any stack, a filled one only more of the same item, up to its stack size.
+ */
 public class TileDecoratedPot extends TileEntity {
 
     public static final String TAG_SHERDS = "sherds";
     public static final String TAG_ITEM = "item";
+    /** Block event id for a wobble; its parameter is the {@link Wobble} ordinal. */
     public static final int EVENT_POT_WOBBLES = 1;
 
+    /** Back, left, right, front, as 1.20's {@code PotDecorations.ordered()}. */
     private final Item[] sherds = {Items.BRICK, Items.BRICK, Items.BRICK, Items.BRICK};
     private ItemStack item = ItemStack.EMPTY;
     @Nullable
     private ResourceLocation lootTable;
     private long lootTableSeed;
 
+    /** Client: when the last wobble started, and which. */
     public long wobbleStartedAtTick;
     @Nullable
     public Wobble lastWobble;
@@ -118,6 +134,7 @@ public class TileDecoratedPot extends TileEntity {
 
     // --- faces -----------------------------------------------------------------------------------
 
+    /** @return back, left, right, front (bricks for plain faces) */
     public Item[] sherds() {
         return this.sherds.clone();
     }
@@ -136,6 +153,7 @@ public class TileDecoratedPot extends TileEntity {
                 ? state.getValue(BlockDecoratedPot.FACING) : EnumFacing.NORTH;
     }
 
+    /** @return the pot as an item with these faces (1.20's {@code createDecoratedPotItem}) */
     public static ItemStack potItem(Item pot, Item[] sherds) {
         ItemStack stack = new ItemStack(pot);
         if (!allBricks(sherds)) {
@@ -163,6 +181,7 @@ public class TileDecoratedPot extends TileEntity {
         return list;
     }
 
+    /** Reads a {@code sherds} list into back, left, right, front; unknown or missing ids are bricks. */
     static Item[] readSherds(NBTTagCompound tag) {
         Item[] out = {Items.BRICK, Items.BRICK, Items.BRICK, Items.BRICK};
         NBTTagList list = tag.getTagList(TAG_SHERDS, 8);
@@ -196,6 +215,7 @@ public class TileDecoratedPot extends TileEntity {
         }
     }
 
+    /** Vanilla's container signal for one slot of one stack. */
     public int comparatorSignal() {
         ItemStack stack = getTheItem();
         if (stack.isEmpty()) {

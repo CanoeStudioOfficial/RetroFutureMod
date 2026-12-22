@@ -24,6 +24,19 @@ import net.minecraft.world.World;
 
 import java.util.Random;
 
+/**
+ * A lectern: holds one book for anyone to read, and reports how far through it they are.
+ *
+ * <h2>What it is for</h2>
+ * A librarian's workstation, and the only block in 1.14 that turns reading into a redstone signal.
+ * A comparator beside one reads the open page, and every page turn sends a brief pulse - which is
+ * what lets a book be used as a selector rather than just decoration.
+ *
+ * <h2>Three properties in four bits</h2>
+ * Facing, whether a book is on it, and whether it is pulsing: four directions times two times two is
+ * exactly sixteen, which is all the metadata 1.12.2 has. It fits with nothing to spare, which is why
+ * facing is stored as a horizontal index rather than a full one.
+ */
 public class BlockLectern extends BlockWorkstationShaped {
 
     public static final PropertyBool HAS_BOOK = PropertyBool.create("has_book");
@@ -32,6 +45,7 @@ public class BlockLectern extends BlockWorkstationShaped {
     private static final int META_HAS_BOOK = 4;
     private static final int META_POWERED = 8;
 
+    /** How long the pulse lasts. Two ticks is enough for a repeater to catch, and is 1.14's. */
     private static final int PULSE_TICKS = 2;
 
     public BlockLectern(Material material, SoundType sound, float hardness, AxisAlignedBB shape) {
@@ -80,6 +94,12 @@ public class BlockLectern extends BlockWorkstationShaped {
         return new TileEntityLectern();
     }
 
+    /**
+     * Right-click puts a book on, or opens the one already there.
+     *
+     * <p>An empty lectern with an empty hand does nothing at all, rather than opening a blank screen -
+     * the block is only interactive once there is something to read.
+     */
     @Override
     public boolean onBlockActivated(World world, BlockPos pos, IBlockState state, EntityPlayer player,
                                     EnumHand hand, EnumFacing facing, float hitX, float hitY, float hitZ) {
@@ -107,6 +127,7 @@ public class BlockLectern extends BlockWorkstationShaped {
         return item == Items.WRITABLE_BOOK || item == Items.WRITTEN_BOOK;
     }
 
+    /** @return true if the book went on the stand */
     public static boolean tryPlaceBook(World world, BlockPos pos, IBlockState state, ItemStack stack) {
         if (state.getValue(HAS_BOOK).booleanValue()) {
             return false;
@@ -132,6 +153,12 @@ public class BlockLectern extends BlockWorkstationShaped {
         notifyBelow(world, pos, state);
     }
 
+    /**
+     * Flicks the signal on, and schedules it back off.
+     *
+     * <p>Deliberately a pulse rather than a level: a page turn is an event, and a lectern that stayed
+     * powered would say "a page was turned once" forever.
+     */
     public static void pulse(World world, BlockPos pos, IBlockState state) {
         setPowered(world, pos, state, true);
         world.scheduleUpdate(pos, state.getBlock(), PULSE_TICKS);
@@ -146,6 +173,10 @@ public class BlockLectern extends BlockWorkstationShaped {
         notifyBelow(world, pos, state);
     }
 
+    /**
+     * The signal comes out of the bottom, as 1.14's does - so a lectern can sit on top of the circuit
+     * it drives without the wire being visible beside it.
+     */
     private static void notifyBelow(World world, BlockPos pos, IBlockState state) {
         world.notifyNeighborsOfStateChange(pos.down(), state.getBlock(), false);
     }
@@ -170,6 +201,7 @@ public class BlockLectern extends BlockWorkstationShaped {
         super.breakBlock(world, pos, state);
     }
 
+    /** Dropped just in front of the stand rather than inside it, so it is easy to see and pick up. */
     private static void dropBook(World world, BlockPos pos, IBlockState state) {
         TileEntity tile = world.getTileEntity(pos);
         if (!(tile instanceof TileEntityLectern)) {

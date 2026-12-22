@@ -21,17 +21,35 @@ import org.lwjgl.input.Keyboard;
 import javax.annotation.Nullable;
 import java.lang.ref.WeakReference;
 
+/**
+ * 1.21.9's chat changes ({@code ChatScreen}, {@code ChatComponent}, {@code LocalPlayer.handlePortalTransitionEffect}):
+ *
+ * <ul>
+ *   <li>Chat drafts: an unsent message is kept when another screen takes the chat's place, and, with Save Unsent
+ *       Chats on, when the chat is closed with Escape. The next time chat opens (plainly, or with "/" for a draft
+ *       that is a command) the draft is back, gray until edited; Backspace on an untouched draft clears it. Sending
+ *       a message, or closing an empty chat, drops it.</li>
+ *   <li>Standing in a nether portal no longer closes the chat.</li>
+ *   <li>A chat open when the player changes dimension opens again, with its text, once the new world is shown.</li>
+ * </ul>
+ * Only 1.12.2's own chat screen ({@code GuiChat} itself, not subclasses such as the multiplayer bed screen).
+ */
 @SideOnly(Side.CLIENT)
 public final class ChatDrafts {
 
+    /** {@code ChatFormatting.GRAY}: an untouched draft's color. */
     private static final int DRAFT_COLOR = 0xAAAAAA;
+    /** {@code GuiTextField}'s default text color. */
     private static final int TEXT_COLOR = 0xE0E0E0;
 
     @Nullable
     private String draft;
+    /** Set by the key that is closing the chat: Escape or Enter; null means another screen interrupted it. */
     @Nullable
     private Rules.ChatExit closing;
+    /** The chat screen showing a restored, untouched draft. */
     private WeakReference<GuiChat> draftScreen = new WeakReference<GuiChat>(null);
+    /** The text of a chat a dimension change interrupted, to open again after it. */
     @Nullable
     private String preserved;
 
@@ -54,6 +72,7 @@ public final class ChatDrafts {
         }
     }
 
+    /** @return true while 1.12.2's player is standing in a nether portal ({@code Entity.inPortal}, protected) */
     private static boolean inPortal(Minecraft mc) {
         if (mc.player == null) {
             return false;
@@ -66,6 +85,7 @@ public final class ChatDrafts {
         }
     }
 
+    /** @return true for vanilla's chat screen while the game looks like 1.21.9 (Core's Look &amp; Feel page): else 1.12.2's chat */
     private static boolean plainChat(@Nullable GuiScreen screen) {
         return screen != null && screen.getClass() == GuiChat.class && com.canoestudio.retrofuturecore.presentation.Features.on(com.canoestudio.retrofuturecore.presentation.Feature.CHAT_DRAFTS);
     }

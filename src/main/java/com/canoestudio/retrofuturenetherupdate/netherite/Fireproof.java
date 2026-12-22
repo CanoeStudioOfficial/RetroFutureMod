@@ -20,8 +20,18 @@ import net.minecraft.world.World;
 
 import java.util.UUID;
 
+/**
+ * Netherite's items: everything here drops as an {@link EntityFireproofItem} (1.16's {@code fireResistant}).
+ *
+ * <p>Tools use 1.16's {@code ItemTier.NETHERITE} (level 4, 2031 uses, speed 9, damage bonus 4, enchantability
+ * 15), which with 1.12.2's own tool classes gives 1.16's numbers: sword 8, pickaxe 6, axe 10 (speed 1.0),
+ * shovel 6.5. The hoe's attack speed would be 5 in 1.12.2's formula (bonus - 3 + 4) and is put back to 1.16's 4.
+ * Armor is 1.16's {@code ArmorMaterial.NETHERITE} plus its knockback resistance of 0.1 per piece, which 1.12.2's
+ * armor material has no field for.
+ */
 public final class Fireproof {
 
+    /** 1.16's armor knockback modifier ids, one per slot (vanilla's ARMOR_MODIFIER_UUID_PER_SLOT). */
     private static final UUID[] KNOCKBACK = {
             UUID.fromString("845DB27C-C624-495F-8C9F-6020A9A58B6B"), UUID.fromString("D8499B04-0E66-4726-AB29-64469D734E0D"),
             UUID.fromString("9F3D476D-C118-4544-8365-64846904B48E"), UUID.fromString("2AD3F246-FEE1-4E67-B886-69FD380BB150")};
@@ -33,6 +43,7 @@ public final class Fireproof {
         return new EntityFireproofItem(world, location, stack);
     }
 
+    /** Scrap and the ingot. */
     public static class Plain extends Item {
         private final boolean beacon;
 
@@ -56,6 +67,7 @@ public final class Fireproof {
         }
     }
 
+    /** Ancient debris and the netherite block as items. */
     public static class DebrisItem extends ItemBlock {
         DebrisItem(Block block) {
             super(block);

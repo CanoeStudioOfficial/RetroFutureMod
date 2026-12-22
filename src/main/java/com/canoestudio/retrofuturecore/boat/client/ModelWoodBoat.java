@@ -8,6 +8,13 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
+/**
+ * 1.20's boat, chest boat, raft and chest raft models in 1.12.2 model parts.
+ *
+ * <p>The boat's hull and paddles are vanilla 1.12.2's own (1.20's boat model is the same); 1.20's raft is a
+ * flat two-layer deck with its paddles further in; the chest parts (bottom, lid, lock) sit at the back.
+ * Chest models use a 128x128 texture, the others 128x64.
+ */
 @SideOnly(Side.CLIENT)
 public class ModelWoodBoat extends ModelBase {
 

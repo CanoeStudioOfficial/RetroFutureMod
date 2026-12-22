@@ -10,6 +10,7 @@ import com.canoestudio.retrofuturecore.client.model.PartDefinition;
 import com.canoestudio.retrofuturecore.client.model.PartPose;
 import com.canoestudio.retrofuturevillageandpillage.fox.EntityFox;
 
+/** 26.3's {@code BabyFoxModel} with {@code FoxModel.setupAnim}. */
 public final class BabyFoxModel extends BabyModel<EntityFox> {
 
     public final ModelPart head;

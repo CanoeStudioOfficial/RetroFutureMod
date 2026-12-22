@@ -7,8 +7,15 @@ import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.nbt.NBTTagList;
 import net.minecraft.util.text.TextFormatting;
 
+/**
+ * 1.14's ominous banner, which raid and patrol captains wear.
+ *
+ * <p>Every pattern it uses is already in 1.12.2: rhombus, bottom stripe, centre stripe, border,
+ * middle stripe, top half and roundel, on white, by their 1.12.2 hash names.
+ */
 public final class OminousBanner {
 
+    /** Marks a banner as ominous, so it is recognised whatever name a player gives it. */
     public static final String TAG = "retrofuturevillageandpillage:ominous";
 
     private OminousBanner() {
@@ -44,6 +51,7 @@ public final class OminousBanner {
         return !stack.isEmpty() && stack.hasTagCompound() && stack.getTagCompound().getBoolean(TAG);
     }
 
+    /** Banner colours are saved as dye damage in 1.12.2, not as 1.14's colour id. */
     private static void add(NBTTagList patterns, String pattern, EnumDyeColor colour) {
         NBTTagCompound entry = new NBTTagCompound();
         entry.setString("Pattern", pattern);

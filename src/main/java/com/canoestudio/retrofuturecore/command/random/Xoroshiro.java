@@ -4,6 +4,10 @@ import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 
+/**
+ * 1.18's {@code XoroshiroRandomSource} (Xoroshiro128++) and the {@code RandomSupport} seeding 26.3's random
+ * sequences use, bit for bit. (Caves &amp; Cliffs Backport's terrain has its own copy.)
+ */
 public final class Xoroshiro {
 
     static final long GOLDEN_RATIO_64 = -7046029254386353131L;
@@ -27,6 +31,10 @@ public final class Xoroshiro {
         return v ^ v >>> 31;
     }
 
+    /**
+     * 26.3's {@code RandomSequence.createSequence}: {@code upgradeSeedTo128bitUnmixed(seed)}, xor the MD5 of the
+     * sequence's id when it is included ({@code seedFromHashOf}), then {@code mixed()}.
+     */
     public static Xoroshiro forSequence(long seed, String idOrNull) {
         long lo = seed ^ SILVER_RATIO_64;
         long hi = lo + GOLDEN_RATIO_64;

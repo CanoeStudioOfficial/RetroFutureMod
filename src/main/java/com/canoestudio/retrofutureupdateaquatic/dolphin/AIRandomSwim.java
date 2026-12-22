@@ -8,6 +8,7 @@ import net.minecraft.util.math.Vec3d;
 
 import javax.annotation.Nullable;
 
+/** 1.14.4's {@code RandomSwimmingGoal}: wander to a random spot within 10 (7 up or down) that is water. */
 final class AIRandomSwim extends EntityAIWander {
 
     AIRandomSwim(EntityCreature creature, double speed, int chance) {

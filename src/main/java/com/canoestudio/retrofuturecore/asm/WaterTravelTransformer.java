@@ -13,6 +13,21 @@ import org.objectweb.asm.tree.VarInsnNode;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Patch P1 (docs/PATCHES.md): a living entity's movement in water, 1.13's way for players.
+ *
+ * <p>Three additions to {@code EntityLivingBase.travel}, each a call into {@code pose.MovementHooks}, which
+ * returns vanilla's own value for every entity no backport rule claims:
+ * <ol>
+ *   <li>at the start: {@code MovementHooks.beforeTravel(this)} - where 1.14's {@code PlayerEntity.travel}
+ *       turns a swimming player's vertical motion toward the look before moving;</li>
+ *   <li>after the one {@code getWaterSlowDown()} call: {@code MovementHooks.waterSlowDown(value, this)} -
+ *       1.13's 0.9 slowdown while sprinting;</li>
+ *   <li>the water branch's {@code motionY -= 0.02D} (the second of the method's two {@code 0.02D}
+ *       constants; the first is lava's) takes its constant from {@code MovementHooks.waterGravity(this)} -
+ *       1.13's lighter pull, and none while sprinting.</li>
+ * </ol>
+ */
 public final class WaterTravelTransformer implements IClassTransformer {
 
     static final String PATCH = "P1";

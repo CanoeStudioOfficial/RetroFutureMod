@@ -34,20 +34,41 @@ import java.util.Map;
 import java.util.Set;
 import java.util.function.Consumer;
 
+/**
+ * The Game Rules screen, which 1.12.2 never had, as the newest installed version draws it:
+ * <ul>
+ *   <li>1.16 ({@code EditGameRulesScreen}, 20w20a's Create World button): "Edit Game Rules" at y 20, the rules in a
+ *       list from y 43 to 32 above the bottom, under their categories (bold, yellow), Done and Cancel at the bottom.
+ *       A row is the rule's name (wrapped at 170, two lines at most) with an ON/OFF button or a 44-wide number box at
+ *       its right; its tooltip is the rule's id in yellow, its description and "Default: x" in gray.</li>
+ *   <li>1.20.5 ({@code HeaderAndFooterLayout}): a 33-high header and footer around the list.</li>
+ *   <li>26.1 ({@code AbstractGameRulesScreen}): the header is 36 high and holds a search box under the title
+ *       ("Search...", matching a rule's id, name, category or description); categories are also underlined.</li>
+ *   <li>26.3 ({@code InWorldGameRulesScreen}, from World Options): the server's own rules, fetched ("Retrieving game
+ *       rules...") and changed with Done; leaving with changes asks first.</li>
+ * </ul>
+ * Rules are 1.12.2's and the backports' (see {@link GameRuleTable}), under 26.3's names and categories, in 26.3's
+ * order. On Create World the list is 1.12.2's rules and those of the installed backports, at their defaults.
+ * Since Core 1.4.4.
+ */
 @SideOnly(Side.CLIENT)
 public final class GameRulesScreen extends GuiScreen {
 
+    /** 26.x: {@code AbstractGameRulesScreen.RuleList.ITEM_HEIGHT}. */
     static final int ROW = 24;
     private static final int DONE = 0;
     private static final int CANCEL = 1;
 
+    /** For the client self-test: the screens that sent changes. */
     public static volatile int sent;
 
     private final GuiScreen parent;
     private final boolean inWorld;
     @Nullable
     private final Consumer<Map<String, String>> onDone;
+    /** 1.12.2 names to stored values, as the screen opened. */
     private final Map<String, String> initial = new LinkedHashMap<String, String>();
+    /** 1.12.2 names to stored values, as edited. */
     final Map<String, String> values = new LinkedHashMap<String, String>();
     private final List<GameRuleTable.Rule> rules = new ArrayList<GameRuleTable.Rule>();
     private final Set<String> invalid = new HashSet<String>();
@@ -69,6 +90,10 @@ public final class GameRulesScreen extends GuiScreen {
         this.onDone = onDone;
     }
 
+    /**
+     * Create World's screen: 1.12.2's rules and the installed backports', with {@code chosen} (1.12.2 names to
+     * values) over their defaults. {@code onDone} gets every rule's value when Done is pressed.
+     */
     public static GameRulesScreen forNewWorld(GuiScreen parent, Map<String, String> chosen, Consumer<Map<String, String>> onDone) {
         GameRulesScreen screen = new GameRulesScreen(parent, false, onDone);
         GameRules vanilla = new GameRules();
@@ -98,14 +123,20 @@ public final class GameRulesScreen extends GuiScreen {
         return screen;
     }
 
+    /** 26.3's in-world screen (World Options' Game Rules...): the server's rules, changed there on Done. */
     public static GameRulesScreen inWorld(GuiScreen parent) {
         return new GameRulesScreen(parent, true, null);
     }
 
+    /**
+     * @return whether this game shows the Game Rules screen (1.16's look or newer) and, in a world, whether the
+     *     server can be asked (it runs Core)
+     */
     public static boolean available() {
         return Presentation.isAtLeast(LookArea.MENUS, "1.16");
     }
 
+    /** @return whether the player may change the server's game rules (26.3's {@code COMMANDS_GAMEMASTER}: level 2) */
     public static boolean permitted(Minecraft mc) {
         return mc.player != null && mc.player.getPermissionLevel() >= 2;
     }
@@ -169,6 +200,7 @@ public final class GameRulesScreen extends GuiScreen {
         updateDone();
     }
 
+    /** 26.3's {@code onGameRuleValuesUpdated}: the server's answer (once). */
     void received(GameRulesNetwork.Values answer) {
         if (this.received || this.mc.currentScreen != this) {
             return;
@@ -190,6 +222,7 @@ public final class GameRulesScreen extends GuiScreen {
         updateDone();
     }
 
+    /** 26.x's {@code RuleList.populateChildren}: the matching rules under their categories, both in 26.3's order. */
     void populate() {
         this.list.entries.clear();
         this.invalid.clear();
@@ -219,6 +252,7 @@ public final class GameRulesScreen extends GuiScreen {
         }
     }
 
+    /** 26.1's {@code matchesFilter}: the id (1.12.2's or 26.3's), the name, the category or the description. */
     static boolean matches(GameRuleTable.Rule rule, String lower) {
         if (lower.isEmpty()) {
             return true;
@@ -229,6 +263,10 @@ public final class GameRulesScreen extends GuiScreen {
                 || I18n.hasKey(rule.descriptionKey()) && I18n.format(rule.descriptionKey()).toLowerCase(Locale.ROOT).contains(lower);
     }
 
+    /**
+     * 26.3's yellow id: the rule's 1.21.11 name while {@code /gamerule} shows them ({@code GameRuleNames}); the two
+     * fire rules keep theirs, as the screen edits them as two switches, not 26.1's radius.
+     */
     static String shownId(GameRuleTable.Rule rule) {
         String current = com.canoestudio.retrofuturecore.gamerules.GameRuleNames.currentOf(rule.id);
         if (current == null || com.canoestudio.retrofuturecore.gamerules.GameRuleNames.FIRE.equals(current)
@@ -260,6 +298,7 @@ public final class GameRulesScreen extends GuiScreen {
         }
     }
 
+    /** Done: Create World keeps the values; in a world, the changed rules go to the server. */
     void done() {
         if (!this.invalid.isEmpty()) {
             return;
@@ -276,6 +315,7 @@ public final class GameRulesScreen extends GuiScreen {
         this.mc.displayGuiScreen(this.parent);
     }
 
+    /** Cancel or Esc: 26.3's {@code onClose}, which asks first in a world when there are changes. */
     void close() {
         if (this.inWorld && !changed().isEmpty()) {
             this.mc.displayGuiScreen(new GuiYesNo((result, id) -> this.mc.displayGuiScreen(result ? this.parent : this),
@@ -285,6 +325,7 @@ public final class GameRulesScreen extends GuiScreen {
         }
     }
 
+    /** @return the rules whose value differs from the one the screen opened with */
     public Map<String, String> changed() {
         Map<String, String> out = new LinkedHashMap<String, String>();
         for (Map.Entry<String, String> e : this.values.entrySet()) {
@@ -315,6 +356,7 @@ public final class GameRulesScreen extends GuiScreen {
         }
     }
 
+    /** 26.1's {@code filterGameRules}: the list again, scrolled to the top. */
     public void setFilter(String text) {
         if (this.search != null && !this.search.getText().equals(text)) {
             this.search.setText(text);
@@ -405,6 +447,7 @@ public final class GameRulesScreen extends GuiScreen {
         }
     }
 
+    /** {@code LoadingDotsText}: a frame every 300 ms. */
     static String dots(long millis) {
         String[] frames = {"O o o", "o O o", "o o O", "o O o"};
         return frames[(int) (millis / 300L % frames.length)];
@@ -429,6 +472,7 @@ public final class GameRulesScreen extends GuiScreen {
         return this.received;
     }
 
+    /** @return each row as the screen shows it: "# Category", "Name = value" */
     public List<String> rows() {
         List<String> out = new ArrayList<String>();
         for (IEntry entry : this.list.entries) {
@@ -437,6 +481,7 @@ public final class GameRulesScreen extends GuiScreen {
         return out;
     }
 
+    /** Sets a rule as clicking or typing would (the shown value: "true"/"false" or a number). */
     public boolean set(String id, String shown) {
         for (IEntry entry : this.list.entries) {
             if (entry instanceof RuleEntry && ((RuleEntry) entry).rule.id.equals(id)) {
@@ -517,6 +562,7 @@ public final class GameRulesScreen extends GuiScreen {
         }
     }
 
+    /** 26.x's {@code CategoryRuleEntry}: the category's name, centered, bold and yellow (26.1: underlined too). */
     final class CategoryEntry implements IEntry {
         final GameRuleTable.Category category;
 
@@ -553,6 +599,7 @@ public final class GameRulesScreen extends GuiScreen {
         }
     }
 
+    /** 26.x's {@code GameRuleEntry}: the name at the left, the control 45 from the right. */
     abstract class RuleEntry implements IEntry {
         final GameRuleTable.Rule rule;
         final List<String> label;
@@ -566,6 +613,7 @@ public final class GameRulesScreen extends GuiScreen {
             return this.rule.shown(GameRulesScreen.this.values.get(this.rule.id));
         }
 
+        /** The id in yellow, the description (wrapped at 150), "Default: x" in gray. */
         List<String> tooltip() {
             List<String> out = new ArrayList<String>();
             out.add(TextFormatting.YELLOW + shownId(this.rule));
@@ -607,6 +655,7 @@ public final class GameRulesScreen extends GuiScreen {
         }
     }
 
+    /** 26.x's {@code BooleanRuleEntry}: an ON/OFF button, 44 wide. */
     final class BooleanEntry extends RuleEntry {
         final GuiButton button = new GuiButton(100, 0, 0, 44, 20, "");
 
@@ -639,6 +688,7 @@ public final class GameRulesScreen extends GuiScreen {
         }
     }
 
+    /** 26.x's {@code IntegerRuleEntry}: a 44-wide box, its text red while the value is not a valid number. */
     final class NumberEntry extends RuleEntry {
         final GuiTextField field;
 

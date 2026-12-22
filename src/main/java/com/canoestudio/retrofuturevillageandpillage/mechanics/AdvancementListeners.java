@@ -102,6 +102,18 @@ public final class AdvancementListeners {
         }
     }
 
+    /** Before an advancement and its children leave the list: players stop listening for them. */
+    public static void removed(MinecraftServer server, Advancement advancement) {
+        for (Advancement child : advancement.getChildren()) {
+            removed(server, child);
+        }
+        for (PlayerAdvancements advancements : players(server)) {
+            for (Map.Entry<String, Criterion> e : advancement.getCriteria().entrySet()) {
+                unlisten(advancements, advancement, e.getKey(), e.getValue().getCriterionInstance());
+            }
+        }
+    }
+
     /** Every player's advancements the server holds: online players, and fake players other mods made. */
     @SuppressWarnings("unchecked")
     private static List<PlayerAdvancements> players(MinecraftServer server) {

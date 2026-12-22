@@ -2,18 +2,29 @@ package com.canoestudio.retrofuturenetherupdate.biome;
 
 import java.util.Random;
 
+/**
+ * 1.16.5's noise, ported line for line so a seed gives the same values: {@code ImprovedNoiseGenerator},
+ * {@code OctavesNoiseGenerator} and {@code MaxMinNoiseMixer}. 1.12.2's own Perlin classes differ (other
+ * gradients, other octave scaling), so the multi-noise biome source and the 1.16 surface builders need these.
+ *
+ * <p>{@code java.util.Random} stands in for 1.16's {@code SharedSeedRandom}: that class only counts calls, and
+ * its {@code consumeCount(n)} is n single steps of the same generator, which {@link #skip} reproduces.
+ */
 public final class Noise {
 
     private Noise() {
     }
 
+    /** One {@code ImprovedNoiseGenerator} sample for a fresh random of this seed (for the self-test's cross-check). */
     public static double improved(long seed, double x, double y, double z) {
         return new Improved(new Random(seed)).noise(x, y, z, 0.0D, 0.0D);
     }
 
+    /** 1.16's {@code SimplexNoiseGenerator.GRADIENT}. */
     private static final int[][] GRADIENT = {{1, 1, 0}, {-1, 1, 0}, {1, -1, 0}, {-1, -1, 0}, {1, 0, 1}, {-1, 0, 1}, {1, 0, -1},
             {-1, 0, -1}, {0, 1, 1}, {0, -1, 1}, {0, 1, -1}, {0, -1, -1}, {1, 1, 0}, {0, -1, 1}, {-1, 1, 0}, {0, -1, -1}};
 
+    /** {@code SharedSeedRandom.consumeCount}: each step is one {@code next(bits)} of the generator. */
     static void skip(Random rand, int steps) {
         for (int i = 0; i < steps; i++) {
             rand.nextInt();
@@ -46,6 +57,7 @@ public final class Noise {
         return lerp(tz, lerp2(tx, ty, a, b, c, d), lerp2(tx, ty, e, f, g, h));
     }
 
+    /** 1.16's {@code ImprovedNoiseGenerator}. */
     static final class Improved {
         private final byte[] p = new byte[256];
         final double xo;
@@ -118,12 +130,14 @@ public final class Noise {
         }
     }
 
+    /** 1.16's {@code OctavesNoiseGenerator}. */
     static final class Octaves {
         private final Improved[] levels;
         private final double[] amplitudes;
         private final double lowestFreqValueFactor;
         private final double lowestFreqInputFactor;
 
+        /** From a set of octaves, as {@code new OctavesNoiseGenerator(random, IntStream / List)}. */
         static Octaves ofOctaves(Random rand, int... octaves) {
             int first = octaves[0];
             int last = octaves[0];
@@ -139,6 +153,7 @@ public final class Noise {
             return new Octaves(rand, -i, amps);
         }
 
+        /** As {@code OctavesNoiseGenerator.create(random, firstOctave, amplitudes)}. */
         Octaves(Random rand, int firstOctave, double[] amplitudes) {
             this.amplitudes = amplitudes;
             Improved first = new Improved(rand);
@@ -189,6 +204,7 @@ public final class Noise {
             return total;
         }
 
+        /** {@code getSurfaceNoiseValue(x, y, yScale, yMax)}: the surface depth noise. */
         double surface(double x, double y, double yScale, double yMax) {
             return getValue(x, y, 0.0D, yScale, yMax);
         }
@@ -198,6 +214,7 @@ public final class Noise {
         }
     }
 
+    /** 1.16's {@code MaxMinNoiseMixer}: two octave noises summed, scaled to a standard deviation near 1/6. */
     static final class MaxMin {
         private final double valueFactor;
         private final Octaves first;

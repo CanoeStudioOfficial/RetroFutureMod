@@ -20,9 +20,15 @@ import net.minecraftforge.client.event.RenderLivingEvent;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 
+/**
+ * Powder snow on the client: the white fog with the camera inside the block, and skeletons turning into strays
+ * shaking (the frost overlay and frozen mobs shaking are Backport Core's). Registered from {@code ClientSetup} only when
+ * the stream is on.
+ */
 public final class PowderSnowClient {
 
 
+    /** What the shake added to the body yaw in Pre, taken back in Post. */
     private float shake;
 
     private PowderSnowClient() {
@@ -32,6 +38,7 @@ public final class PowderSnowClient {
         MinecraftForge.EVENT_BUS.register(new PowderSnowClient());
     }
 
+    /** From the network thread: applied on the client thread, to the entity if the client has it. */
     public static void receive(final int entityId, final int ticks, final int flags) {
         final Minecraft mc = Minecraft.getMinecraft();
         mc.addScheduledTask(new Runnable() {
@@ -47,6 +54,7 @@ public final class PowderSnowClient {
         });
     }
 
+    /** The powder snow fog color of Java. */
     @SubscribeEvent
     public void fogColor(EntityViewRenderEvent.FogColors event) {
         if (event.getState().getBlock() instanceof BlockPowderSnow) {
@@ -56,6 +64,7 @@ public final class PowderSnowClient {
         }
     }
 
+    /** The powder snow fog of Java: linear, from the eye to 2 blocks. */
     @SubscribeEvent
     public void fogDensity(EntityViewRenderEvent.FogDensity event) {
         if (event.getState().getBlock() instanceof BlockPowderSnow) {
@@ -67,6 +76,7 @@ public final class PowderSnowClient {
         }
     }
 
+    /** The shake of Java: the body swings by cos(age * 3.25) * pi * 0.4 degrees. */
     @SubscribeEvent
     public void shakeStart(RenderLivingEvent.Pre<EntityLivingBase> event) {
         EntityLivingBase e = event.getEntity();

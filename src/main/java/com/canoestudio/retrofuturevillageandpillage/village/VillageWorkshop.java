@@ -15,6 +15,23 @@ import javax.annotation.Nullable;
 import java.util.List;
 import java.util.Random;
 
+/**
+ * A one-room workshop with a door, a window and somebody's job inside it.
+ *
+ * <h2>Shape</h2>
+ * Five by five, flat-roofed, built from the same cobblestone-and-planks vocabulary as vanilla's own
+ * small house - and through {@code getBiomeSpecificBlockState}, so it turns to sandstone in a desert
+ * and spruce in a taiga along with everything around it. A pack that swaps village materials through
+ * Forge's terrain-gen event gets this building swapped with the rest.
+ *
+ * <p>The workstation sits at the back wall facing the door, with the villager beside it. That is
+ * deliberately the arrangement 1.14 uses in its own job-site houses: you see what the building is
+ * for from the doorway.
+ *
+ * <p>It has a door, which matters for more than access - 1.12.2 counts doors to decide how large a
+ * village is and how many villagers it supports, so a workshop enlarges the village that contains it
+ * rather than just occupying space in it.
+ */
 public class VillageWorkshop extends VillageWorkstationPiece {
 
     private static final int WIDTH = 5;

@@ -15,6 +15,12 @@ import net.minecraftforge.common.IPlantable;
 
 import java.util.Random;
 
+/**
+ * The pale moss block: 1.21.4's {@code BonemealableFeaturePlacerBlock} with {@code pale_moss_patch_bonemeal}.
+ * Strength 0.1, moss sounds, broken by pistons. Bone meal on it, with air above, spreads a small patch of pale
+ * moss with carpets and grass ({@link PaleGardenFeatures#mossPatch}). It is in modern {@code #dirt}, so
+ * saplings, grass and flowers grow on it.
+ */
 public class BlockPaleMoss extends Block implements IGrowable {
 
     public BlockPaleMoss() {

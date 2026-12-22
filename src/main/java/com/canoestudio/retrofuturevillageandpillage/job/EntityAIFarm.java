@@ -22,6 +22,31 @@ import net.minecraftforge.common.IPlantable;
 
 import javax.annotation.Nullable;
 
+/**
+ * A farmer tending its fields: harvesting ripe crops and replanting empty farmland.
+ *
+ * <p>Takes the place of 1.12.2's {@code EntityAIHarvestFarmland}, keeping its walking and its
+ * planting, and changing when and where it farms to 1.14's rules:
+ * <ul>
+ * <li><b>During work hours only.</b> 1.14 farms as part of the farmer's working day; 1.12.2 farmed at
+ * any hour, all night included.</li>
+ * <li><b>Around its composter.</b> 1.14 farms the farmland near the farmer's job site - it strolls
+ * between farmland within four blocks of itself while within six of the composter, so roughly ten
+ * blocks of it. 1.12.2 farmed any field within sixteen blocks of wherever it stood, which in a large
+ * village meant everyone's fields. The reach is {@code jobs.farmRadius}.</li>
+ * <li><b>Harvests while it has room.</b> 1.14 harvests whenever the farmer has an empty slot or a
+ * seed stack to add to. 1.12.2 stopped harvesting once a farmer had "enough" food, and never started
+ * again until it gave some away.</li>
+ * <li><b>Looks more often.</b> 1.12.2 searched for work every ten to twenty seconds; 1.14.3 made
+ * farmers "spend more time farming", and this searches every two to four.</li>
+ * </ul>
+ * A farmer whose career has no workstation registered still farms, at any hour, wherever it is - the
+ * same fail-open rule as the rest of the job system. With {@code jobs.modernFarming} off it farms as
+ * 1.12.2's did.
+ *
+ * <p>Plants with the planting sound 1.14's farmers make. Harvesting needs nothing extra: crops are
+ * broken with {@code destroyBlock}, which plays the crop's own break sound.
+ */
 public class EntityAIFarm extends EntityAIMoveToBlock {
 
     private static final int SEARCH = 16;
@@ -36,6 +61,7 @@ public class EntityAIFarm extends EntityAIMoveToBlock {
     private boolean hasRoom;
     private int task = NONE;
 
+    /** The composter this farmer works from, or null to farm anywhere. */
     @Nullable
     private BlockPos site;
 
@@ -115,6 +141,7 @@ public class EntityAIFarm extends EntityAIMoveToBlock {
         this.runDelay = 10;
     }
 
+    /** Plants the first thing in its inventory that grows here, in 1.12.2's order of preference. */
     private boolean plant(World world, BlockPos pos) {
         InventoryBasic inventory = this.villager.getVillagerInventory();
 
@@ -191,6 +218,7 @@ public class EntityAIFarm extends EntityAIMoveToBlock {
                 && Math.abs(farmland.getY() - this.site.getY()) <= 4;
     }
 
+    /** 1.14's test: an empty slot, or a seed stack the harvest's seeds can join. */
     private static boolean hasRoom(InventoryBasic inventory) {
         for (int i = 0; i < inventory.getSizeInventory(); i++) {
             ItemStack stack = inventory.getStackInSlot(i);

@@ -7,6 +7,7 @@ import net.minecraft.world.World;
 import javax.annotation.Nullable;
 import java.util.UUID;
 
+/** Workstation tickets: {@link PoiTickets} for {@link PoiTickets.Kind#JOB}. */
 public final class JobSiteTickets {
 
     private JobSiteTickets() {
@@ -33,10 +34,12 @@ public final class JobSiteTickets {
         PoiTickets.releaseBlock(PoiTickets.Kind.JOB, world, pos);
     }
 
+    /** Self-test hook; see {@link PoiTickets#reloadForTest}. */
     public static void reloadForTest(World world) {
         PoiTickets.reloadForTest(world);
     }
 
+    /** Self-test hook; see {@link PoiTickets#forgetForTest}. */
     public static void forgetForTest(World world) {
         PoiTickets.forgetForTest(world);
     }

@@ -2,9 +2,6 @@
  "variants": {
   "normal": {
    "model": "retrofuturecore:modern/copper_grate"
-  },
-  "inventory": {
-   "model": "retrofuturecore:modern/copper_grate"
   }
  }
 }

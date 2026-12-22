@@ -13,6 +13,21 @@ import org.objectweb.asm.tree.VarInsnNode;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Four small patches (docs/PATCHES.md P13 to P16), each skipped on its own when its instruction is not
+ * found exactly once:
+ *
+ * <ul>
+ *   <li>P13 {@code ItemStack.attemptDamageItem}: its one {@code getMaxDamage()} becomes
+ *       {@code MechanicsHooks.breakAbove(this)}, so an item breaks on the use that brings it to its durability.</li>
+ *   <li>P14 {@code EntityMinecart.moveAlongTrack}: its one {@code instanceof EntityLivingBase} (the passenger who
+ *       pushes a still cart) becomes {@code MechanicsHooks.steersCart(passenger)}: players only.</li>
+ *   <li>P15 {@code BlockLever}: gets a {@code randomDisplayTick} calling {@code mechanics/client/LeverParticles}
+ *       (client only; the method runs only on a client, so a server never loads that class).</li>
+ *   <li>P16 {@code ItemMap.updateMapData}: its one {@code Chunk.getHeightValue(int, int)} becomes
+ *       {@code MechanicsHooks.mapHeight(chunk, x, z)}: maps show the highest block.</li>
+ * </ul>
+ */
 public final class SmallMechanicsPatch implements IClassTransformer {
 
     private static final String HOOKS = LeafDecayPatch.HOOKS;

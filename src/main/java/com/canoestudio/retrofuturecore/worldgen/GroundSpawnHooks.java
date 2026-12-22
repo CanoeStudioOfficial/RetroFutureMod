@@ -16,22 +16,40 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
+/**
+ * Patch P37's hooks (asm/GroundSpawnTransformer): 1.13's on-ground spawn spot holds no fluid.
+ *
+ * <p>1.12.2 asks only that the two blocks a mob stands in are not liquid material. A block that holds water (kelp,
+ * seagrass, any block Fluidlogged API waterlogs) is not, so mobs that spawn on the ground (at chunk generation every
+ * animal, Lycanites' included) were placed on the sea floor. Current Java's {@code NaturalSpawner.isValidEmptySpawnBlock}
+ * also asks for an empty fluid state.
+ */
 public final class GroundSpawnHooks {
 
     private GroundSpawnHooks() {
     }
 
+    /** The feet block: vanilla's answer, and no water held there. */
     public static boolean feet(boolean valid, World world, BlockPos pos) {
         return valid && !Waterlogging.hasWater(world, pos);
     }
 
+    /** The head block (the one above the feet): vanilla's answer, and no water held there. */
     public static boolean head(boolean valid, World world, BlockPos pos) {
         return valid && !Waterlogging.hasWater(world, pos.up());
     }
 
+    /** P124: each mob class's box (width, height) as its constructor sets it; built once from the spawn list entry. */
     private static final Map<Class<?>, float[]> SIZES = new ConcurrentHashMap<Class<?>, float[]>();
     private static final float[] UNKNOWN = new float[0];
 
+    /**
+     * P124 (asm/WorldGenSpawnRoomTransformer), in place of {@code performWorldGenSpawning}'s spot check: vanilla's
+     * answer, and false when the mob's box, standing in the middle of the spot, hits a block (current Java's {@code
+     * noCollision}). A wide mob (a horse is 1.4 blocks) no longer starts inside a hill step or a tree trunk and
+     * suffocates, and the spawner moves on to the next spot as it does for any refused spot. Blocks in chunks that are
+     * not loaded count as empty, so the check never generates a chunk.
+     */
     public static boolean worldGenSpot(EntityLiving.SpawnPlacementType type, World world, BlockPos pos, Biome.SpawnListEntry entry) {
         if (!WorldEntitySpawner.canCreatureTypeSpawnAtLocation(type, world, pos)) {
             return false;
@@ -54,6 +72,7 @@ public final class GroundSpawnHooks {
         return size;
     }
 
+    /** @return true if a box this size, standing at this spot, overlaps a block's collision box in a loaded chunk */
     static boolean collides(World world, double x, double y, double z, float width, float height) {
         double half = width / 2.0D;
         AxisAlignedBB box = new AxisAlignedBB(x - half, y, z - half, x + half, y + height, z + half);

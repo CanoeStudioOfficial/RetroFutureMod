@@ -13,6 +13,12 @@ import net.minecraft.world.IBlockAccess;
 import java.util.Random;
 import java.util.function.Supplier;
 
+/**
+ * An ore block dropping an item, with 1.12's (and current Java's) two Fortune rules:
+ * {@link Bonus#MULTIPLY} (coal, lapis, diamond, emerald, the raw ores: the count is multiplied by a random
+ * 1 to fortune + 1, weighted toward 1) and {@link Bonus#ADD} (redstone: 0 to fortune extra).
+ * Experience is dropped only when the drop is not the block itself.
+ */
 public class BlockCCOre extends BlockBasic {
 
     public enum Bonus {
@@ -25,11 +31,15 @@ public class BlockCCOre extends BlockBasic {
     private final Bonus bonus;
     private final int xpMin, xpMax;
 
+    /**
+     * @param drop what it drops, or a supplier returning null to drop itself (raw ore drops switched off)
+     */
     public BlockCCOre(MapColor color, SoundType sound, Supplier<Item> drop, int meta, int min, int max, Bonus bonus,
                       int xpMin, int xpMax) {
         this(color, sound, 4.5F, 3.0F, drop, meta, min, max, bonus, xpMin, xpMax);
     }
 
+    /** With its own hardness and blast resistance (Java units); the other constructor is a deepslate ore's 4.5 / 3. */
     public BlockCCOre(MapColor color, SoundType sound, float hardness, float resistance, Supplier<Item> drop, int meta,
                       int min, int max, Bonus bonus, int xpMin, int xpMax) {
         super(Material.ROCK, color, sound, hardness, resistance);

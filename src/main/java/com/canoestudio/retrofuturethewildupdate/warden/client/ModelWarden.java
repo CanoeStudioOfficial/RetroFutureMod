@@ -17,6 +17,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+/** 1.19.2's {@code WardenModel}: its parts, walk and idle motion, tendrils, and the six keyframe animations. */
 public class ModelWarden extends ModelBase {
 
     private static final float DEG = (float) (Math.PI / 180.0D);

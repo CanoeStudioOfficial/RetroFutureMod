@@ -12,6 +12,12 @@ import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.common.eventhandler.EventPriority;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 
+/**
+ * 1.17: iron ore and gold ore drop raw iron and raw gold, with Fortune's ore formula (as current Java),
+ * and still drop themselves with Silk Touch. Config {@code deepslate.rawOreDrops}.
+ *
+ * <p>Runs early so that auto-smelting and ore-doubling handlers later in the chain see the raw ore.
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureLushCave.MOD_ID)
 public final class RawOreDrops {
 

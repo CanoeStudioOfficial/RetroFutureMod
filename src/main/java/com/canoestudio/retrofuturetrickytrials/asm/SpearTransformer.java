@@ -10,6 +10,23 @@ import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
 import org.objectweb.asm.tree.VarInsnNode;
 
+/**
+ * Patches P20 and P21 (docs/PATCHES.md), for the spear stream.
+ *
+ * <ul>
+ *   <li><b>P20</b>: before every return of {@code EntityZombie.setEquipmentBasedOnDifficulty} and
+ *       {@code EntityPigZombie.setEquipmentBasedOnDifficulty}: {@code SpearEvents.spawnWeapon(this, difficulty)},
+ *       which turns some of the weapons just rolled into spears as 1.21.11 rolls them. Off, it changes nothing.</li>
+ *   <li><b>P21</b> (client): at the head of {@code ModelBiped.setRotationAngles}
+ *       {@code SpearModelHooks.pre(this, entity)}, and before every return {@code SpearModelHooks.post(this)} (the entity is
+ *       stashed by {@code pre}: Mojang's frames drop the parameter before the returns), and before every return of
+ *       {@code ModelZombie.setRotationAngles} and {@code ModelZombieVillager.setRotationAngles}
+ *       {@code SpearModelHooks.zombieArms(this)}:
+ *       the spear's third-person arm; and in {@code LayerHeldItem.renderHeldItem}, before the draw,
+ *       {@code SpearModelHooks.heldItem(entity, stack, transformType)}: the held spear's own third-person movement; the same
+ *       in Mo' Bends' {@code LayerCustomHeldItem.renderHeldItem}, which takes the vanilla layer's place.</li>
+ * </ul>
+ */
 public final class SpearTransformer implements IClassTransformer {
 
     private static final String EQUIP_DESC = "(Lnet/minecraft/world/DifficultyInstance;)V";
@@ -18,8 +35,10 @@ public final class SpearTransformer implements IClassTransformer {
     private static final String HELD_DESC = "(Lnet/minecraft/entity/EntityLivingBase;Lnet/minecraft/item/ItemStack;"
             + "Lnet/minecraft/client/renderer/block/model/ItemCameraTransforms$TransformType;Lnet/minecraft/util/EnumHandSide;)V";
     private static final String MODEL_HOOKS = "com/canoestudio/retrofuturetrickytrials/spear/client/SpearModelHooks";
+    /** Mo' Bends' stand-in for {@code LayerHeldItem}: a private {@code renderHeldItem} with the same arguments. */
     private static final String MO_BENDS_HELD_ITEM = "goblinbob.mobends.standard.client.renderer.entity.layers.LayerCustomHeldItem";
 
+    /** Set once each class has been patched; the self-test reads them. */
     public static volatile boolean zombie;
     public static volatile boolean pigZombie;
     public static volatile boolean heldItem;
@@ -84,6 +103,7 @@ public final class SpearTransformer implements IClassTransformer {
         return AsmUtil.write(node);
     }
 
+    /** P21's zombie part: {@code SpearModelHooks.zombieArms(this)} before every return (only {@code this}, no frames). */
     private static byte[] zombieModel(String target, byte[] bytes) {
         ClassNode node = AsmUtil.read(bytes);
         MethodNode m = AsmUtil.method(node, "setRotationAngles", "func_78087_a", MODEL_DESC);
@@ -101,6 +121,11 @@ public final class SpearTransformer implements IClassTransformer {
         return AsmUtil.write(node);
     }
 
+    /**
+     * P21's item part: in {@code LayerHeldItem.renderHeldItem}, before {@code Minecraft.getMinecraft()} fetches the item
+     * renderer for the draw, {@code SpearModelHooks.heldItem(entity, stack, transformType)}. Locals 1-3 are read by the
+     * draw right after, so they are live there; the side (local 4) is not, so the hook takes the transform type.
+     */
     private static byte[] heldItem(String target, byte[] bytes) {
         ClassNode node = AsmUtil.read(bytes);
         MethodNode m = AsmUtil.method(node, "renderHeldItem", "func_188358_a", HELD_DESC);

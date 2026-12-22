@@ -29,6 +29,16 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 
+/**
+ * The mace (1.21): 6 attack damage, 0.6 attack speed, 500 durability, repaired with breeze rods.
+ *
+ * <h2>Smash attack</h2>
+ * A hit after falling more than 1.5 blocks (not while gliding) adds 4 damage per block for the first 3
+ * blocks, 2 per block for the next 5 and 1 per block after that, plus Density's 0.5 per block per level
+ * ({@link MaceEvents#onHurt}). After the hit ({@link #hitEntity}) the wielder stops falling: no fall damage
+ * for that fall, and the smash knocks back every other living thing within 3.5 blocks of the target
+ * (harder after 5 blocks). Wind Burst then launches the wielder up.
+ */
 public final class ItemMace extends Item {
 
     static final int DURABILITY = 500;
@@ -36,6 +46,7 @@ public final class ItemMace extends Item {
     static final double SPEED = 0.6;
     static final float SMASH_FALL = 1.5F;
     static final double SMASH_REACH = 3.5;
+    /** Wind Burst's knockback multiplier per level (1.21.11's lookup; beyond III, 1.5 + 0.35 a level). */
     static final float[] WIND_BURST = {1.2F, 1.75F, 2.2F};
 
     public ItemMace() {
@@ -72,6 +83,7 @@ public final class ItemMace extends Item {
         return rod != null && repair.getItem() == rod;
     }
 
+    /** At the enchanting table also Smite, Bane of Arthropods and Fire Aspect, as 1.21's tags allow. */
     @Override
     public boolean canApplyAtEnchantingTable(ItemStack stack, Enchantment enchantment) {
         return MaceEvents.acceptsOnMace(enchantment) || super.canApplyAtEnchantingTable(stack, enchantment);
@@ -90,10 +102,12 @@ public final class ItemMace extends Item {
         return true;
     }
 
+    /** @return true if this attacker's hit is a smash attack */
     static boolean canSmash(EntityLivingBase attacker) {
         return attacker.fallDistance > SMASH_FALL && !attacker.isElytraFlying();
     }
 
+    /** The smash's bonus damage for a fall, before Density. */
     static float smashBonus(float fall) {
         if (fall <= 3.0F) {
             return 4.0F * fall;
@@ -143,6 +157,7 @@ public final class ItemMace extends Item {
         return true;
     }
 
+    /** 1.21's smash knockback: everything living within 3.5 blocks of the target but the two of them and the wielder's own. */
     static void knockback(World world, EntityLivingBase attacker, EntityLivingBase target, float fall) {
         for (EntityLivingBase e : world.getEntitiesWithinAABB(EntityLivingBase.class, target.getEntityBoundingBox().grow(SMASH_REACH))) {
             if (e == attacker || e == target || e.isOnSameTeam(attacker) || e instanceof EntityArmorStand && ((EntityArmorStand) e).hasMarker()
@@ -163,6 +178,7 @@ public final class ItemMace extends Item {
         }
     }
 
+    /** For the anvil: every enchantment a mace takes (see {@link MaceEvents#acceptsOnMace}). */
     static boolean takes(Enchantment e) {
         return MaceEvents.acceptsOnMace(e) || e == Enchantments.UNBREAKING || e == Enchantments.MENDING || e == Enchantments.VANISHING_CURSE;
     }

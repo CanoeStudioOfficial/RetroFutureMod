@@ -1,5 +1,10 @@
 package com.canoestudio.retrofuturelushcave.terrain.core;
 
+/**
+ * The per-column (2D) values of the noise router, kept by quart position (4x4 blocks), which is the resolution
+ * Mojang's flat caches sample them at. They depend only on the seed and the position, so a value computed for
+ * one chunk is reused by its neighbors. Direct-mapped: 128x128 quarts (512x512 blocks). One instance per thread.
+ */
 public final class ColumnCache {
     private static final int BITS = 7;
     private static final int SIZE = 1 << BITS;
@@ -35,6 +40,7 @@ public final class ColumnCache {
     private static final int BLEND_SIZE = 1 << BLEND_BITS;
     private static final int BLEND_MASK = BLEND_SIZE - 1;
     private Blending.Blender blender;
+    /** Bumped whenever the blender changes; 0 while none is set ({@link BiomeSource} keys its columns with it). */
     private int generation;
     private int nextGeneration = 1;
     private final long[] blendKeys = new long[BLEND_SIZE * BLEND_SIZE];
@@ -43,6 +49,10 @@ public final class ColumnCache {
     private final int[] blendSurface = new int[BLEND_SIZE * BLEND_SIZE];
     private final double[] blendOut = new double[2];
 
+    /**
+     * While a chunk with a Blender is produced (null after): every column value is the blended one, as 1.18's
+     * NoiseChunk wraps BlendAlpha and BlendOffset for every density function it computes for that chunk.
+     */
     public void setBlender(Blending.Blender blender) {
         if (blender == this.blender) {
             return;
@@ -55,6 +65,7 @@ public final class ColumnCache {
         java.util.Arrays.fill(blendPresent, false);
     }
 
+    /** The current blender's generation (0 for none). */
     public int generation() {
         return generation;
     }
@@ -75,6 +86,7 @@ public final class ColumnCache {
         return slot;
     }
 
+    /** Copies the column values of the quart holding block x, z into out (OverworldNoise.COL_* indexes). */
     public void get(int x, int z, double[] out) {
         if (blender != null) {
             int slot = blendSlot(x >> 2, z >> 2);
@@ -85,6 +97,7 @@ public final class ColumnCache {
         System.arraycopy(values, slot * OverworldNoise.COL_SIZE, out, 0, OverworldNoise.COL_SIZE);
     }
 
+    /** NoiseChunk.preliminarySurfaceLevel. */
     public int preliminarySurfaceLevel(int x, int z) {
         if (blender != null) {
             int slot = blendSlot(x >> 2, z >> 2);

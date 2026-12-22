@@ -9,6 +9,11 @@ import net.minecraft.util.math.Vec3d;
 
 import javax.annotation.Nullable;
 
+/**
+ * 1.13's {@code RandomSwimmingGoal} for fish: now and then (1 in 40 checks) swim to a random point within
+ * 10 blocks across and 7 up or down that is water, trying up to 11 points. A schooling fish with a
+ * leader does not wander.
+ */
 final class EntityAIFishSwim extends EntityAIWander {
 
     private final EntityAbstractFish fish;

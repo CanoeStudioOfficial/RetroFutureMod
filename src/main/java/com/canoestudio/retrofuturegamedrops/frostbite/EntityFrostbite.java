@@ -37,6 +37,23 @@ import net.minecraft.world.biome.Biome;
 
 import javax.annotation.Nullable;
 
+/**
+ * 26.4's frostbite ({@code Frostbite extends RangedZombie extends Zombie}), on 1.12.2's zombie.
+ *
+ * <h2>Numbers (26.4 Pre-Release 1)</h2>
+ * <ul>
+ *   <li>24 health, speed 0.21 (a baby's +50%), the zombie's 35 follow range, 3 attack damage and 2 armor; the
+ *       zombie's size, baby chance, reinforcements (frostbites) and burning in daylight.</li>
+ *   <li>25% spawn holding an ice ball (no sword or shovel). With one, it throws ice balls at a target within 16
+ *       blocks ({@link EntityAIFrostbiteAttack}: ranged from 5 blocks out until 3); without one, melee only. A melee
+ *       hit gives 3 s of Freezing.</li>
+ *   <li>Immune to Freezing (undead; Backport Core's freeze ticks). In water 600 ticks with its eyes under, then 300
+ *       more, it becomes a zombie (keeping its equipment), not a drowned.</li>
+ *   <li>Drops 0-2 rotten flesh and 0-3 ice balls, each +0-1 per Looting level.</li>
+ *   <li>Spawns as cold variants do ({@code checkColdVariantSpawnRules}): a monster's rules, and with the sky in view
+ *       (through powder snow) except in ice caves.</li>
+ * </ul>
+ */
 public class EntityFrostbite extends EntityZombie implements IRangedAttackMob {
 
     public static final ResourceLocation LOOT = new ResourceLocation("retrofuturegamedrops", "entities/frostbite");
@@ -75,6 +92,7 @@ public class EntityFrostbite extends EntityZombie implements IRangedAttackMob {
         getEntityAttribute(SharedMonsterAttributes.MOVEMENT_SPEED).setBaseValue(0.21D);
     }
 
+    /** {@code populateDefaultEquipmentSlots}: 25% an ice ball in the main hand, and nothing else. */
     @Override
     protected void setEquipmentBasedOnDifficulty(DifficultyInstance difficulty) {
         if (this.rand.nextFloat() > 0.75F && FrostbiteContent.iceBall != null) {
@@ -118,6 +136,7 @@ public class EntityFrostbite extends EntityZombie implements IRangedAttackMob {
         return FrostbiteContent.step;
     }
 
+    /** A melee hit gives Freezing for 60 ticks. */
     @Override
     public boolean attackEntityAsMob(Entity target) {
         boolean hit = super.attackEntityAsMob(target);
@@ -127,6 +146,7 @@ public class EntityFrostbite extends EntityZombie implements IRangedAttackMob {
         return hit;
     }
 
+    /** {@code RangedZombie.performRangedAttack}: velocity 1.6, the difficulty's uncertainty, the ice ball's arc. */
     @Override
     public void attackEntityWithRangedAttack(EntityLivingBase target, float distanceFactor) {
         EntityIceBall ball = new EntityIceBall(this.world, this);
@@ -145,10 +165,12 @@ public class EntityFrostbite extends EntityZombie implements IRangedAttackMob {
     public void setSwingingArms(boolean swinging) {
     }
 
+    /** {@code RangedZombie.canHoldRangedWeapon}: an ice ball in the main hand. */
     public boolean holdsIceBall() {
         return FrostbiteContent.iceBall != null && getHeldItemMainhand().getItem() == FrostbiteContent.iceBall;
     }
 
+    /** {@code getAttackIntervalMin/Max}, in ticks: Easy 60/60, Normal 20/40, Hard 15/30. */
     public int intervalMin() {
         EnumDifficulty d = this.world.getDifficulty();
         return (int) (20.0F * (d == EnumDifficulty.EASY ? 3.0F : d == EnumDifficulty.HARD ? 0.75F : 1.0F));
@@ -220,11 +242,16 @@ public class EntityFrostbite extends EntityZombie implements IRangedAttackMob {
 
     // ---- spawning --------------------------------------------------------------------------------------------------
 
+    /** {@code Monster.checkColdVariantSpawnRules}. */
     @Override
     public boolean getCanSpawnHere() {
         return super.getCanSpawnHere() && coldVariantSky(this.world, new BlockPos(this));
     }
 
+    /**
+     * The cold variants' extra rule (frostbites and, in 26.4, strays): in ice caves nothing more; elsewhere the sky in
+     * view from the top of the powder snow column the mob stands in.
+     */
     public static boolean coldVariantSky(World world, BlockPos pos) {
         Biome biome = UndergroundBiomes.biomeAt(world, pos);
         if (biome != null && ICE_CAVES.equals(biome.getRegistryName())) {

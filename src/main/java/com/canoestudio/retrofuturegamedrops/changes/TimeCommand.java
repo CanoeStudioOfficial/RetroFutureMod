@@ -20,6 +20,25 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 
+/**
+ * 26.1's {@code /time} on world clocks ({@link WorldClocks}), in place of 1.12.2's (same name). Its forms:
+ * <pre>
+ * time [of &lt;clock&gt;] set &lt;time&gt;|&lt;time marker&gt;
+ * time [of &lt;clock&gt;] add &lt;time&gt;
+ * time [of &lt;clock&gt;] pause|resume
+ * time [of &lt;clock&gt;] rate &lt;rate&gt;
+ * time [of &lt;clock&gt;] query time|&lt;timeline&gt; [repetition]
+ * time query gametime
+ * </pre>
+ * {@code set day}, {@code noon}, {@code night} and {@code midnight} are time markers now: the clock goes forward to the
+ * next one (an error if it is already there), where 1.12.2 set the time back to that tick of day 0. A time takes
+ * 26.x's units ({@code 1d}, {@code 20s}, {@code 5t}). Without {@code of}, the clock is the sender's dimension's
+ * ({@code minecraft:overworld}, {@code minecraft:the_end} in the End; the Nether has none). Messages are 26.1's.
+ *
+ * <p>1.12.2's {@code query daytime} and {@code query day}, gone from 26.1, still answer (as {@code query minecraft:day}
+ * and {@code query minecraft:day repetition}) so old command blocks keep working; they are not suggested. While the
+ * setting is off, this is 1.12.2's own command.
+ */
 public final class TimeCommand extends CommandBase {
 
     private final CommandTime vanilla = new CommandTime();
@@ -174,6 +193,7 @@ public final class TimeCommand extends CommandBase {
 
     // ------------------------------------------------------------------------------------------
 
+    /** 26.1's {@code DimensionType.defaultClock}: the overworld's clock, the End's own, none for the Nether. */
     static String defaultClock(World world) throws CommandException {
         int dim = world.provider.getDimension();
         if (dim == 1) {
@@ -199,11 +219,17 @@ public final class TimeCommand extends CommandBase {
         return null;
     }
 
+    /** {@code ClockTimeMarker.durationToNext}. */
     static long durationToNext(long from, long to) {
         long d = to - from;
         return d > 0 ? d : WorldClocks.DAY_PERIOD + d;
     }
 
+    /**
+     * 26.x's {@code TimeArgument}: a number with an optional unit, {@code d} (24000), {@code s} (20) or {@code t}.
+     *
+     * @param lenient true: a word that is no time gives null (then it is a marker); false: an error
+     */
     @Nullable
     static Integer parseTime(String s, int min, boolean lenient) throws CommandException {
         int unit = 1;

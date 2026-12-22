@@ -13,6 +13,13 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 import javax.annotation.Nullable;
 import java.util.List;
 
+/**
+ * An armor trim smithing template (Flow, Bolt): "Smithing Template" with 1.21's four lines below it.
+ *
+ * <p>{@code DecorContent} registers each pattern with Core's {@code ArmorTrims}, which applies the trim at the smithing
+ * table and draws it from {@code retrofuturetrickytrials:textures/trims/models/armor/<pattern>[_leggings].png}. The
+ * smithing table is Trails &amp; Tales'; without it the template does nothing, but duplicates.
+ */
 public class ItemTrimTemplate extends Item {
 
     private final String pattern;
@@ -21,6 +28,7 @@ public class ItemTrimTemplate extends Item {
         this.pattern = pattern;
     }
 
+    /** @return the trim pattern's name, such as {@code flow} */
     public String pattern() {
         return this.pattern;
     }

@@ -27,6 +27,10 @@ import net.minecraftforge.fml.client.registry.RenderingRegistry;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.common.gameevent.TickEvent;
 
+/**
+ * The nautilus stream's client side, from the mod's pre-init on a client only: the renderers, the inventory screen,
+ * the inventory key while riding (packet 115), the riding sound and Breath of the Nautilus's icon.
+ */
 public final class NautilusClient {
 
     static final ResourceLocation BREATH_ICON = Content.id("textures/mob_effect/breath_of_the_nautilus.png");
@@ -49,6 +53,7 @@ public final class NautilusClient {
         MinecraftForge.EVENT_BUS.register(new Events());
     }
 
+    /** Breath of the Nautilus's 18 x 18 icon, then the inventory sheet bound again for the effects after it. */
     public static void drawIcon(int x, int y, float alpha) {
         Minecraft mc = Minecraft.getMinecraft();
         GlStateManager.enableBlend();
@@ -75,6 +80,7 @@ public final class NautilusClient {
             }
         }
 
+        /** 1.21.11: the inventory key while riding a tamed nautilus opens its inventory instead. */
         @SubscribeEvent
         public void openGui(GuiOpenEvent event) {
             if (!(event.getGui() instanceof GuiInventory) && !(event.getGui() instanceof GuiContainerCreative)) {
@@ -89,6 +95,10 @@ public final class NautilusClient {
         }
     }
 
+    /**
+     * 1.21.11's {@code RidingEntitySoundInstance} for {@code entity.nautilus.riding}: looping, everywhere at once,
+     * heard only under water, 5 times the nautilus's speed up to full.
+     */
     static final class RidingSound extends MovingSound {
         private final EntityPlayerSP player;
         private final EntityAbstractNautilus nautilus;

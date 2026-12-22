@@ -31,6 +31,13 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 
 import java.util.Random;
 
+/**
+ * The vault block: {@code facing} (toward the player who placed it), {@code vault_state} and
+ * {@code ominous}; light 6 inactive, 12 otherwise. Hardness and blast resistance 50, mined with a
+ * pickaxe, drops nothing, never pushed. Its 32 states don't fit 16 metadata values: the facing and
+ * the phase are the metadata, and {@code ominous}, which never changes once a vault is made, is kept by
+ * its tile entity and shown through {@link #getActualState}.
+ */
 public class BlockVault extends Block {
 
     public static final PropertyDirection FACING = BlockHorizontal.FACING;
@@ -95,6 +102,10 @@ public class BlockVault extends Block {
         return state.withRotation(mirror.toRotation(state.getValue(FACING)));
     }
 
+    /**
+     * Placing {@code ominous=true} (as a structure does) makes an ominous vault: the flag, the ominous
+     * trial key and the ominous reward table.
+     */
     @Override
     public TileEntity createTileEntity(World world, IBlockState state) {
         TileEntityVault vault = new TileEntityVault();
@@ -136,6 +147,7 @@ public class BlockVault extends Block {
         return BlockRenderLayer.CUTOUT;
     }
 
+    /** 1.21's {@code useItemOn}: any item, while active, is tried as the key. */
     @Override
     public boolean onBlockActivated(World world, BlockPos pos, IBlockState state, EntityPlayer player, EnumHand hand, EnumFacing facing,
                                     float hitX, float hitY, float hitZ) {

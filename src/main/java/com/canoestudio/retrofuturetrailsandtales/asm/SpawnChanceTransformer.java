@@ -8,6 +8,11 @@ import org.objectweb.asm.tree.ClassNode;
 import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
 
+/**
+ * P6, 1.20.5's creature spawn chance at chunk generation in the badlands: {@code WorldEntitySpawner.performWorldGenSpawning}'s
+ * one {@code biome.getSpawningChance()} becomes {@code WolfHooks.spawningChance(biome)} (same stack: a biome in, a float
+ * out), which answers 0.03 for the badlands, 0.04 for the wooded badlands and the biome's own value elsewhere.
+ */
 public final class SpawnChanceTransformer implements IClassTransformer {
 
     static final String PATCH = "P6";

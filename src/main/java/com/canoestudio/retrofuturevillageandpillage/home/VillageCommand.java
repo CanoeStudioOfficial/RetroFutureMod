@@ -19,10 +19,24 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 
+/**
+ * {@code /village} - draws the village you are standing in.
+ *
+ * <p>Puts a box round every bed within range, green where a villager has claimed one and red where
+ * it is going spare, with a white box containing the lot. Everything it draws is read from the same
+ * index and the same claims the villagers use, so the picture is what they see rather than a second
+ * opinion assembled for the occasion.
+ *
+ * <p>The counts printed alongside are the ones that decide behaviour: beds against villagers tells
+ * you whether the village can grow, and how many villagers are eligible for a golem tells you why
+ * one has or has not appeared.
+ */
 public final class VillageCommand extends CommandBase {
 
+    /** How far out to look when the command is given no radius of its own. */
     private static final int DEFAULT_RADIUS = 64;
 
+    /** How long the client keeps the outline up, in seconds. */
     private static final int SHOW_FOR = 60;
 
     @Override
@@ -35,6 +49,12 @@ public final class VillageCommand extends CommandBase {
         return "/village [radius] - draws the beds and villagers around you";
     }
 
+    /**
+     * Available to everyone.
+     *
+     * <p>It reads state and draws lines for the player who asked; there is nothing here worth
+     * restricting, and a debug view that needs operator rights is no use on somebody else's server.
+     */
     @Override
     public int getRequiredPermissionLevel() {
         return 0;

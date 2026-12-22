@@ -8,21 +8,49 @@ import net.minecraftforge.fml.common.registry.ForgeRegistries;
 
 import javax.annotation.Nullable;
 
+/**
+ * Who owns a block that more than one mod of this family needs.
+ *
+ * <h2>The rule</h2>
+ * The mod that shipped a block first owns it. When the owner is installed this mod registers nothing
+ * for that block and uses the owner's; when it is not, this mod registers its own copy under its own
+ * id, with the same states and metadata, so the owner can later rename it in place.
+ *
+ * <h2>What this mod owns</h2>
+ * Everything 1.17 and 1.18 added. Nothing here is copied from another family mod: what we need from
+ * them (honeycomb, basalt, tropical fish buckets) is looked up by name and used only when installed.
+ * Backport Core's {@code BlockOwnership} table is told about our blocks for the later updates that copy
+ * them.
+ */
 public final class Owners {
 
+    /** 1.13: tropical fish buckets (axolotl breeding), the drowned (copper drops), fish (axolotl prey). */
     public static final String UPDATE_AQUATIC = "retrofutureupdateaquatic";
 
+    /** 1.14: the composter, stonecutter and blast furnace, foxes. */
     public static final String VILLAGE_AND_PILLAGE = "retrofuturevillageandpillage";
 
+    /** 1.15: honeycomb, which waxes copper and makes candles. */
     public static final String BUZZY_BEES = "retrofuturebuzzybees";
 
+    /** 1.16: basalt, smelted into our smooth basalt. */
     public static final String NETHER_UPDATE = "retrofuturenetherupdate";
 
+    /** Game Drops Backport: 26.x's drops (26.1's baby models follow its settings). */
     public static final String GAME_DROPS = "retrofuturegamedrops";
 
     private Owners() {
     }
 
+    /**
+     * Tells Core's ownership table about one stream's blocks, from pre-init: they are ours, and we register them
+     * exactly while the stream is on (Core 1.3.0's per-name {@code provides}). With the stream off, Core answers
+     * "nobody provides them" and later updates register their own copies; turned on again in a world that has
+     * those copies, Core renames them to ours ({@code ownership.CopyRemapping}).
+     *
+     * <p>Core's table lists tuff and the copper set for us already; a later update's claim never takes our names,
+     * whatever the load order.
+     */
     public static void declare(boolean enabled, String... names) {
         String us = com.canoestudio.retrofuturelushcave.RetroFutureLushCave.MOD_ID;
         for (String n : names) {
@@ -36,10 +64,15 @@ public final class Owners {
         com.canoestudio.retrofuturecore.ownership.BlockOwnership.provides(us, () -> enabled, names);
     }
 
+    /** @return true if the owning mod is installed, so its block is used and ours is never registered */
     public static boolean present(String owner) {
         return Loader.isModLoaded(owner);
     }
 
+    /**
+     * @return the block registered under {@code owner:name} if the owner is installed, else ours under
+     * this mod's id; null if neither exists (the stream that would register ours is switched off)
+     */
     @Nullable
     public static Block block(String owner, String name) {
         ResourceLocation id = present(owner) ? new ResourceLocation(owner, name) : Content.id(name);
@@ -47,6 +80,7 @@ public final class Owners {
         return block == null || !id.equals(block.getRegistryName()) ? null : block;
     }
 
+    /** @return the item for {@code name} the same way as {@link #block}, or null */
     @Nullable
     public static Item item(String owner, String name) {
         ResourceLocation id = present(owner) ? new ResourceLocation(owner, name) : Content.id(name);
@@ -54,12 +88,18 @@ public final class Owners {
         return item == null || !id.equals(item.getRegistryName()) ? null : item;
     }
 
+    /**
+     * Looks up another stream's item by name, so streams never link against each other's classes.
+     *
+     * @return this mod's item {@code name}, or null when its stream is switched off
+     */
     @Nullable
     public static Item ours(String name) {
         Item item = ForgeRegistries.ITEMS.getValue(Content.id(name));
         return item == null || !Content.id(name).equals(item.getRegistryName()) ? null : item;
     }
 
+    /** As {@link #ours(String)}, for blocks. */
     @Nullable
     public static Block ourBlock(String name) {
         Block block = ForgeRegistries.BLOCKS.getValue(Content.id(name));

@@ -6,6 +6,11 @@ import net.minecraft.tileentity.TileEntitySign;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
+/**
+ * A hanging sign's tile: vanilla's sign tile (so editing and the sign packets work unchanged) plus whether
+ * a ceiling sign hangs by a V of chains ({@code attached}), which its metadata has no room for. Saved, and
+ * sent with the sign's update packet, which is its whole save.
+ */
 public class TileHangingSign extends TileEntitySign {
 
     private boolean attached;

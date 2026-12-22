@@ -80,6 +80,15 @@ public final class AbandonedCampStructure extends ScatteredStructure {
             total += v.weight;
         }
         IntBinaryOperator surface = surface(world);
+        if (com.canoestudio.retrofuturecore.worldgen.pack.host.PackWorlds.makes(world)) {
+            // A data pack's world decides itself which one starts, by its own biomes.
+            ScatteredStructure own = ScatteredStructure.of(world, CampsContent.KIND);
+            String id = own == null ? null : own.ruledStart(world, chunkX, chunkZ);
+            CampSettings.Variant v = id == null ? null : s.variant("minecraft:" + id);
+            Random random = StructureRandoms.start(world.getSeed(), chunkX, chunkZ);
+            CampLayout.Stub stub = v == null ? null : CampLayout.stub(v, chunkX, chunkZ, random, surface, (x, z) -> true);
+            return stub == null ? null : new Choice(v, stub, random);
+        }
         while (!options.isEmpty()) {
             int choice = pick.nextInt(total);
             int index = 0;

@@ -9,6 +9,13 @@ import net.minecraftforge.fml.common.Loader;
 
 import javax.annotation.Nullable;
 
+/**
+ * Every wood 1.20 gives a hanging sign, and where its stripped log comes from (family Rule 2: hanging signs
+ * are 1.20's, so this mod adds them for other mods' woods too).
+ *
+ * <p>A wood whose mod is not installed (crimson and warped without Nether Update, mangrove without Wild
+ * Update) or whose stream is switched off (cherry, bamboo) gets no hanging sign at all.
+ */
 public enum HangingWood {
     OAK("oak", "hanging_sign", null, 0),
     SPRUCE("spruce", "hanging_sign", null, 1),
@@ -21,12 +28,16 @@ public enum HangingWood {
     CRIMSON("crimson", "nether_wood_hanging_sign", Owners.NETHER_UPDATE, -1),
     WARPED("warped", "nether_wood_hanging_sign", Owners.NETHER_UPDATE, -1),
     MANGROVE("mangrove", "hanging_sign", Owners.WILD_UPDATE, -1),
+    /** 26.3's poplar, Game Drops Backport's wood (its request 1). */
     POPLAR("poplar", "hanging_sign", Owners.GAME_DROPS, -1);
 
     public final String name;
+    /** 1.20's sound set: "hanging_sign" gives block.hanging_sign.break and the rest. */
     public final String soundSet;
+    /** The family mod that adds this wood, or null for vanilla's and ours. */
     @Nullable
     public final String mod;
+    /** 1.12.2's planks metadata for vanilla woods, else -1. */
     private final int vanillaMeta;
 
     HangingWood(String name, String soundSet, @Nullable String mod, int vanillaMeta) {
@@ -36,6 +47,7 @@ public enum HangingWood {
         this.vanillaMeta = vanillaMeta;
     }
 
+    /** @return true if this wood exists in this game, so its hanging signs are registered */
     public boolean present() {
         if (this == CHERRY) {
             return ModConfig.cherry.enabled;
@@ -46,6 +58,13 @@ public enum HangingWood {
         return this.mod == null || Loader.isModLoaded(this.mod);
     }
 
+    /**
+     * What the recipe takes: 1.20's stripped log of this wood from whichever mod has it. For vanilla woods:
+     * Backport Core's (its shared blocks, from Core 1.5.1), else an older Village & Pillage's, else an older Update
+     * Aquatic's copy, else this mod's own copy.
+     *
+     * @return the ingredient stack, or null when the wood's mod lacks it (no recipe)
+     */
     @Nullable
     public ItemStack log() {
         switch (this) {

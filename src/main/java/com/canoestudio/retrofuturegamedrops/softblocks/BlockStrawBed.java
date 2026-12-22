@@ -30,10 +30,21 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 import java.util.List;
 import java.util.Random;
 
+/**
+ * 26.3's straw bed ({@code StrawBedBlock}, {@code straw_bed_rule}): a two-block bed 4 pixels high (5 with the
+ * pillow). In the Overworld it lets a player sleep when it is dark, never sets the spawn point and breaks when the
+ * sleeper gets up; where a bed explodes (the Nether, the End) using it only breaks it. Either way nothing drops.
+ *
+ * <p>It uses vanilla's bed properties ({@link BlockBed#PART}, {@link BlockBed#OCCUPIED}) and answers
+ * {@link #isBed}, so 1.12.2's own sleeping code (and Forge's {@code setBedOccupied}) works on it. It is not a
+ * {@link BlockBed}, so villagers and cats (Village &amp; Pillage) never take it for one. Spawn and breaking on
+ * waking are in {@link StrawBedSleep}.
+ */
 public class BlockStrawBed extends BlockHorizontal {
 
     private static final AxisAlignedBB FOOT = new AxisAlignedBB(0, 0, 0, 1, 0.25, 1);
     private static final AxisAlignedBB HEAD = new AxisAlignedBB(0, 0, 0, 1, 0.3125, 1);
+    /** The pillow by the head part's facing: the half toward the head end. */
     private static final AxisAlignedBB[] PILLOW = {
             new AxisAlignedBB(0, 0, 0.5, 1, 0.3125, 1), // south
             new AxisAlignedBB(0, 0, 0, 0.5, 0.3125, 1), // west
@@ -56,6 +67,7 @@ public class BlockStrawBed extends BlockHorizontal {
         return new BlockStateContainer(this, FACING, BlockBed.PART, BlockBed.OCCUPIED);
     }
 
+    /** The other half: from the foot toward the head, from the head back. */
     public static BlockPos other(IBlockState state, BlockPos pos) {
         EnumFacing f = state.getValue(FACING);
         return state.getValue(BlockBed.PART) == BlockBed.EnumPartType.FOOT ? pos.offset(f) : pos.offset(f.getOpposite());
@@ -101,6 +113,7 @@ public class BlockStrawBed extends BlockHorizontal {
         return true;
     }
 
+    /** 26.3's {@code getSleepStat}: a night in a straw bed counts as one, not as a night in a bed. */
     static void countSleep(EntityPlayer player) {
         if (player instanceof net.minecraft.entity.player.EntityPlayerMP && SoftBlocks.sleepInStrawBed != null) {
             player.addStat(net.minecraft.stats.StatList.SLEEP_IN_BED, -1);
@@ -117,6 +130,10 @@ public class BlockStrawBed extends BlockHorizontal {
         return null;
     }
 
+    /**
+     * 26.4 Release Candidate 1's {@code destroyBed} ({@code destroyOnUse} and {@code destroyOnLeave}): the break_leave
+     * sound, then the head goes with no particles and no drop; the foot goes with it.
+     */
     void breakBed(World world, BlockPos head) {
         world.playSound(null, head, SoftBlocks.strawBedBreakLeave, SoundCategory.BLOCKS, 1.0F, 1.0F);
         world.setBlockToAir(head);
@@ -259,6 +276,7 @@ public class BlockStrawBed extends BlockHorizontal {
         return meta;
     }
 
+    /** As 1.12.2's bed: a rotated structure turns both halves, so each still points at the other. */
     @Override
     @SuppressWarnings("deprecation")
     public IBlockState withRotation(IBlockState state, net.minecraft.util.Rotation rot) {

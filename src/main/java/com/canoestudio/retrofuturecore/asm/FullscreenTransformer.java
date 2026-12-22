@@ -13,6 +13,12 @@ import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
 import org.objectweb.asm.tree.VarInsnNode;
 
+/**
+ * Patch P42 (docs/PATCHES.md): 26.1's borderless fullscreen. {@code Minecraft.toggleFullscreen} starts with
+ * {@code if (BorderlessFullscreen.borderlessToggle(this)) return;} (one branch, an {@code F_SAME} frame at the head,
+ * where the only local is {@code this}). Applied only to 1.12.2's own method, recognized by its single
+ * {@code Display.setFullscreen(Z)V} call; any other shape (a launcher's or Cleanroom's own) is left alone.
+ */
 public final class FullscreenTransformer implements IClassTransformer {
 
     static final String PATCH = "P42";

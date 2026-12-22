@@ -9,6 +9,13 @@ import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
+/**
+ * 1.21.2's item rarities ({@link Rarities}) in tooltips: the name line takes the color of the item's 1.21.11 rarity.
+ *
+ * <p>1.12.2's {@code GuiScreen.getItemToolTip} puts the old rarity's color in front of the name after this event;
+ * a color code later in a line wins, so the new color goes right in front of the name (before any italic of a
+ * renamed item). The item's own rarity is not changed: other mods asking for it get 1.12.2's.
+ */
 @SideOnly(Side.CLIENT)
 public final class ItemRarityTooltips {
 

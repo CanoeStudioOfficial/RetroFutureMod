@@ -28,11 +28,25 @@ import java.util.List;
 import java.util.Random;
 import java.util.Set;
 
+/**
+ * The four biomes' features, and nether wastes' 1.16 additions, from 1.16.5's {@code BiomeMaker},
+ * {@code Features} and the feature classes. 1.12.2's own nether decoration (fire, glowstone, nether mushrooms,
+ * quartz, magma, open and closed lava springs) already matches 1.16's for every biome and keeps running, except
+ * where {@link BiomeContent} turns a piece of it off for a biome that 1.16 leaves it out of.
+ *
+ * <h2>Never cascading</h2>
+ * Population of chunk (x, z) may touch only the four chunks (x..x+1, z..z+1). Every feature starts at the chunk
+ * origin + 8 + 0..15, and every block read or written goes through {@link Region}, which reads outside the four
+ * chunks as bedrock (what every feature here treats as "leave alone") and drops writes there. The few 1.16
+ * features wider than 8 blocks (large basalt columns, wide deltas) are clipped at that edge. Placement uses flag
+ * 2: no neighbor updates, so nothing reaches past the edge either.
+ */
 public final class NetherDecorator {
 
     private NetherDecorator() {
     }
 
+    /** The four chunks a population may touch, x and z from {@code min} (inclusive) to {@code min + 32}. */
     public static final class Region {
         final World world;
         final int minX;
@@ -62,32 +76,41 @@ public final class NetherDecorator {
             return inside(p) && this.world.isAirBlock(p);
         }
 
+        /**
+         * @return true if a block may be placed here: inside, and not on the region's outer ring, since placing a
+         * block reads its neighbors (observers, liquids mixing, fire) and those must be inside too
+         */
         public boolean writable(BlockPos p) {
             return p.getX() > this.minX && p.getX() < this.minX + 31 && p.getZ() > this.minZ && p.getZ() < this.minZ + 31
                     && p.getY() >= 0 && p.getY() < 256;
         }
 
+        /** Places a block without neighbor or observer updates (flags 2 | 16), or drops it where not writable. */
         public void set(BlockPos p, IBlockState state) {
             if (writable(p)) {
                 this.world.setBlockState(p, state, 2 | 16);
             }
         }
 
+        /** World.getHeight: the top block's y + 1 in the column (the nether's bedrock roof: 128). */
         public int height(int x, int z) {
             return this.world.getHeight(x, z);
         }
     }
 
+    /** A feature placed at one position; returns whether it placed anything (as 1.16's {@code Feature.place}). */
     public interface Feature {
         boolean place(Region r, Random rand, BlockPos pos);
     }
 
+    /** @return a pillar block's state standing upright (1.12.2's {@code BlockRotatedPillar} defaults to X) */
     static IBlockState upright(IBlockState state) {
         return state.getPropertyKeys().contains(BlockRotatedPillar.AXIS) ? state.withProperty(BlockRotatedPillar.AXIS, EnumFacing.Axis.Y) : state;
     }
 
     // ------------------------------------------------------------------------------------------
 
+    /** Decorates the populated area of chunk (chunkX, chunkZ) as the given biome. */
     public static void decorate(NetherBiomes.Kind kind, World world, Random rand, int chunkX, int chunkZ) {
         if (!NetherBiomes.decorates(world)) {
             return;
@@ -166,6 +189,7 @@ public final class NetherDecorator {
         }
     }
 
+    /** Other streams' blocks, by name; null (or false) when that stream is switched off. */
     public static final class Blocks16 {
         IBlockState basalt;
         IBlockState blackstone;
@@ -208,12 +232,14 @@ public final class NetherDecorator {
     // Placements
     // ------------------------------------------------------------------------------------------
 
+    /** {@code .squared()} then a range: x and z in the chunk, then y from minY to minY + range - 1, in 1.16's order. */
     private static BlockPos squared(Random rand, BlockPos origin, int minY, int range) {
         int x = rand.nextInt(16);
         int z = rand.nextInt(16);
         return origin.add(x, minY + rand.nextInt(range), z);
     }
 
+    /** {@code .range(height).squared().count(count)}: each try at x, z in the chunk and y from 0 to height - 1. */
     private static void ranged(Region r, Random rand, BlockPos origin, int count, int height, Feature f) {
         for (int i = 0; i < count; i++) {
             int x = rand.nextInt(16);
@@ -223,6 +249,10 @@ public final class NetherDecorator {
         }
     }
 
+    /**
+     * 1.16's {@code CountMultilayerPlacement}: count tries on the topmost floor of random columns, then count on the
+     * floor below that, and so on until a layer places nothing.
+     */
     public static void multilayer(Region r, Random rand, BlockPos origin, int count, Feature f) {
         List<BlockPos> list = new ArrayList<BlockPos>();
         int layer = 0;
@@ -269,6 +299,7 @@ public final class NetherDecorator {
         return m == Material.AIR || m == Material.WATER || m == Material.LAVA;
     }
 
+    /** WorldGenMinable over netherrack, positions as 1.12.2's own ores take them (it adds 8 itself). */
     private static void ore(Region r, Random rand, BlockPos origin, IBlockState state, int size, int count, int minY, int range) {
         WorldGenMinable gen = new WorldGenMinable(state, size, BlockMatcher.forBlock(Blocks.NETHERRACK));
         BlockPos corner = origin.add(-8, 0, -8);
@@ -277,10 +308,12 @@ public final class NetherDecorator {
         }
     }
 
+    /** {@code ORE_GRAVEL_NETHER}: 2 veins of 33 at y 5-41, in every biome but basalt deltas. */
     private static void gravelOre(Region r, Random rand, BlockPos origin) {
         ore(r, rand, origin, Blocks.GRAVEL.getDefaultState(), 33, 2, 5, 37);
     }
 
+    /** {@code BROWN_MUSHROOM_NORMAL} (1 in 4) and {@code RED_MUSHROOM_NORMAL} (1 in 8), y up to twice the top. */
     private static void defaultMushrooms(Region r, Random rand, BlockPos origin) {
         mushroom(r, rand, origin, 4, new WorldGenBush(Blocks.BROWN_MUSHROOM));
         mushroom(r, rand, origin, 8, new WorldGenBush(Blocks.RED_MUSHROOM));
@@ -304,6 +337,7 @@ public final class NetherDecorator {
     // Features
     // ------------------------------------------------------------------------------------------
 
+    /** {@code RandomPatchFeature} without projection: 64 tries within 7 across and 3 up or down. */
     private static boolean patch(Region r, Random rand, BlockPos pos, IBlockState state, Block onlyOn) {
         if (state == null) {
             return false;
@@ -324,6 +358,7 @@ public final class NetherDecorator {
         return block instanceof BlockBush ? ((BlockBush) block).canBlockStay(world, p, state) : block.canPlaceBlockAt(world, p);
     }
 
+    /** {@code PATCH_SOUL_FIRE}: the fire placement (1 to 10 tries, y 4-123) of patches on soul soil only. */
     private static void firePatches(Region r, Random rand, BlockPos origin, IBlockState fire, IBlockState soil) {
         int n = rand.nextInt(rand.nextInt(10) + 1) + 1;
         for (int i = 0; i < n; ++i) {
@@ -331,6 +366,7 @@ public final class NetherDecorator {
         }
     }
 
+    /** {@code SPRING_DELTA}, 16 per chunk at y 4-123, in place of the open springs 1.16 leaves out of deltas. */
     private static void deltaSprings(Region r, Random rand, BlockPos origin, Blocks16 b) {
         Set<Block> valid = new HashSet<Block>(Arrays.asList(Blocks.NETHERRACK, Blocks.SOUL_SAND, Blocks.GRAVEL, Blocks.MAGMA));
         if (b.blackstone != null) {
@@ -341,6 +377,7 @@ public final class NetherDecorator {
         }
     }
 
+    /** 1.16's {@code SpringFeature} for lava. */
     public static boolean spring(Region r, Random rand, BlockPos pos, Set<Block> valid, boolean needsBlockBelow, int rockCount, int holeCount) {
         if (!valid.contains(r.block(pos.up()))) {
             return false;
@@ -372,6 +409,7 @@ public final class NetherDecorator {
         return false;
     }
 
+    /** 1.16's {@code BasaltPillarFeature}: hangs from a ceiling down to the floor, with a ragged base. */
     public static boolean basaltPillar(Region r, Random rand, BlockPos pos, IBlockState basalt) {
         if (!r.isAir(pos) || r.isAir(pos.up())) {
             return false;
@@ -434,6 +472,7 @@ public final class NetherDecorator {
         return false;
     }
 
+    /** {@code FeatureSpread.of(base, spread).sample}. */
     private static int spread(Random rand, int base, int spread) {
         return spread == 0 ? base : base + rand.nextInt(spread + 1);
     }
@@ -442,6 +481,7 @@ public final class NetherDecorator {
             Blocks.MAGMA, Blocks.SOUL_SAND, Blocks.NETHER_BRICK, Blocks.NETHER_BRICK_FENCE, Blocks.NETHER_BRICK_STAIRS, Blocks.NETHER_WART,
             Blocks.CHEST, Blocks.MOB_SPAWNER));
 
+    /** 1.16's {@code BasaltColumnFeature}, reach and height as {@code FeatureSpread}s. */
     public static boolean basaltColumns(Region r, Random rand, BlockPos pos, int reachBase, int reachSpread, int heightBase, int heightSpread,
                                  IBlockState basalt) {
         int sea = 32;
@@ -536,6 +576,10 @@ public final class NetherDecorator {
         return Math.abs(a.getX() - b.getX()) + Math.abs(a.getY() - b.getY()) + Math.abs(a.getZ() - b.getZ());
     }
 
+    /**
+     * 1.16's {@code BlockPos.withinManhattan}: every offset within the box, nearest (Manhattan) first, in vanilla's
+     * order inside each distance.
+     */
     public static List<BlockPos> withinManhattan(BlockPos c, int xs, int ys, int zs) {
         List<BlockPos> out = new ArrayList<BlockPos>();
         int max = xs + ys + zs;
@@ -560,6 +604,7 @@ public final class NetherDecorator {
     private static final Set<Block> DELTA_CANNOT_REPLACE = new HashSet<Block>(Arrays.asList(Blocks.BEDROCK, Blocks.NETHER_BRICK,
             Blocks.NETHER_BRICK_FENCE, Blocks.NETHER_BRICK_STAIRS, Blocks.NETHER_WART, Blocks.CHEST, Blocks.MOB_SPAWNER));
 
+    /** 1.16's {@code BasaltDeltasStructure} with {@code DELTA}'s config: lava pools (3-7 across) with magma rims (0-2). */
     public static boolean delta(Region r, Random rand, BlockPos pos) {
         IBlockState contents = Blocks.LAVA.getDefaultState();
         IBlockState rim = Blocks.MAGMA.getDefaultState();
@@ -604,6 +649,7 @@ public final class NetherDecorator {
         return true;
     }
 
+    /** 1.16's {@code NetherackBlobReplacementStructure}: radius 3-7 (Manhattan) of netherrack turned into a block. */
     public static boolean replaceBlob(Region r, Random rand, BlockPos pos, IBlockState with) {
         BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos(pos.getX(), Math.max(1, Math.min(255, pos.getY())), pos.getZ());
         boolean found = false;
@@ -635,6 +681,10 @@ public final class NetherDecorator {
         return placed;
     }
 
+    /**
+     * 1.16's {@code TwistingVineFeature} (spread 8, height 4, length up to 8), through the region: its 8-block spread
+     * reaches the region's edge, which stream F's version (written for bone meal) does not guard.
+     */
     public static boolean twistingVines(Region r, Random rand, BlockPos pos, Blocks16 b) {
         if (invalidTwisting(r, pos, b)) {
             return false;
@@ -667,6 +717,7 @@ public final class NetherDecorator {
         return true;
     }
 
+    /** {@code MathHelper.nextInt(random, min, max)}. */
     private static int nextInt(Random rand, int min, int max) {
         return min >= max ? min : rand.nextInt(max - min + 1) + min;
     }
@@ -690,6 +741,7 @@ public final class NetherDecorator {
         return below != Blocks.NETHERRACK && below != Owners.ourBlock("warped_nylium") && below != Owners.ourBlock("warped_wart_block");
     }
 
+    /** 1.16's {@code WeepingVineFeature}: a clump of nether wart on the ceiling, with weeping vines hanging from it. */
     public static boolean weepingVines(Region r, Random rand, BlockPos pos) {
         if (!r.isAir(pos)) {
             return false;

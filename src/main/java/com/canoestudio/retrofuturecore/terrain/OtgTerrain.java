@@ -14,6 +14,22 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Random;
 
+/**
+ * Terrain heights in an Open Terrain Generator world.
+ *
+ * <p>OTG builds a chunk's terrain in {@code ChunkProviderOTG}: noise, water, then the biome's
+ * surface blocks ({@code generateTerrainA}), and only after that caves, ravines and structures. Its
+ * own "height in an unloaded chunk" answer, {@code OTGChunkGenerator.getHighestBlockYInUnloadedChunk},
+ * cannot be used here: it runs the world's own terrain provider, whose last step prepares structures
+ * - villages among them - so asking it during a village layout re-enters the layout and clears the
+ * chunk buffer the chunk being generated is still using. Its column cache also stores an empty array
+ * in place of the real one, so a second question about the same column fails.
+ *
+ * <p>So this keeps a second terrain provider, built from the world's own settings and seed, and asks
+ * it only for {@code generateTerrainA}: the same noise, water and surface the chunk will get, with
+ * none of the structure side effects. Those are private to OTG, so they are reached by reflection;
+ * if a later version moves them, villages in its worlds stay OTG's own.
+ */
 public final class OtgTerrain implements ColumnTerrain {
 
     static final String GENERATOR = "com.pg85.otg.forge.generator.OTGChunkGenerator";
@@ -23,6 +39,7 @@ public final class OtgTerrain implements ColumnTerrain {
     private static final String CHUNK_BUFFER = "com.pg85.otg.forge.generator.ForgeChunkBuffer";
     private static final String CHUNK_COORDINATE = "com.pg85.otg.util.ChunkCoordinate";
 
+    /** A layout spans up to about 13 chunks each way; this holds all of one. */
     private static final int CACHED_CHUNKS = 400;
 
     private final Object provider;
@@ -32,6 +49,7 @@ public final class OtgTerrain implements ColumnTerrain {
     private final Method coordinate;
     private final Method primer;
 
+    /** Set on a thread while it samples OTG's terrain. */
     private static final ThreadLocal<Boolean> SAMPLING = new ThreadLocal<Boolean>();
 
     private final Map<Long, int[]> chunks = new LinkedHashMap<Long, int[]>(64, 0.75F, true) {
@@ -55,6 +73,7 @@ public final class OtgTerrain implements ColumnTerrain {
         return generator != null && GENERATOR.equals(generator.getClass().getName());
     }
 
+    /** @return a reader for this world's terrain, or null if OTG's internals could not be reached */
     @Nullable
     public static OtgTerrain of(World world, IChunkGenerator generator) {
         try {

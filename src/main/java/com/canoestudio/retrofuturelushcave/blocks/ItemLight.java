@@ -24,6 +24,11 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 
 import javax.annotation.Nullable;
 
+/**
+ * The light item. Its level is kept where Java Edition keeps it, in {@code BlockStateTag.level}
+ * ({@code /give @p retrofuturelushcave:light 1 0 {BlockStateTag:{level:"7"}}}); without it the level is 15.
+ * It is in no creative tab, as 1.12.2's barrier: commands and pick block give it.
+ */
 public final class ItemLight extends ItemBlock {
 
     public ItemLight(Block block) {
@@ -38,6 +43,7 @@ public final class ItemLight extends ItemBlock {
         });
     }
 
+    /** @return the level this stack places: {@code BlockStateTag.level} when it is 0-15, else 15 */
     public static int level(ItemStack stack) {
         NBTTagCompound tag = stack.getSubCompound("BlockStateTag");
         if (tag != null && tag.hasKey("level")) {
@@ -58,6 +64,7 @@ public final class ItemLight extends ItemBlock {
         return 15;
     }
 
+    /** Writes a level on a stack as Java Edition does: nothing for 15, the default. */
     public static ItemStack withLevel(ItemStack stack, int level) {
         if (level != 15) {
             stack.getOrCreateSubCompound("BlockStateTag").setString("level", String.valueOf(level));
@@ -70,6 +77,10 @@ public final class ItemLight extends ItemBlock {
         return EnumRarity.EPIC;
     }
 
+    /**
+     * Places beside a clicked light block instead of into it, and never into another light block: a light
+     * block gives way to every block but its own kind.
+     */
     @Override
     public EnumActionResult onItemUse(EntityPlayer player, World world, BlockPos pos, EnumHand hand, EnumFacing facing,
                                       float hitX, float hitY, float hitZ) {

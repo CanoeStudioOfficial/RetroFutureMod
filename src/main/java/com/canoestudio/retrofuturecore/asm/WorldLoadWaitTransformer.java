@@ -4,6 +4,12 @@ import net.minecraft.launchwrapper.IClassTransformer;
 import org.objectweb.asm.tree.ClassNode;
 import org.objectweb.asm.tree.MethodNode;
 
+/**
+ * Patch P100 (docs/PATCHES.md): while a singleplayer world loads, 1.20's {@code Minecraft.doWorldLoad} redraws the
+ * loading screen every 16 ms ({@code Thread.sleep(16L)} in its wait loop), so the chunk grid fills chunk by chunk;
+ * 1.12.2's {@code launchIntegratedServer} sleeps 200 ms between frames. Its one constant 200L goes through
+ * {@code PresentationHooks.worldLoadWait(long)}.
+ */
 public final class WorldLoadWaitTransformer implements IClassTransformer {
 
     static final String PATCH = "P100";

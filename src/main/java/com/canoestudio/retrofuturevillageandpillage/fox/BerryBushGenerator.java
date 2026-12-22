@@ -17,6 +17,30 @@ import java.util.HashSet;
 import java.util.Random;
 import java.util.Set;
 
+/**
+ * Sweet berry bush patches in taigas, at 1.14's rates.
+ *
+ * <h2>1.14's numbers</h2>
+ * An ordinary taiga tries one patch per chunk; a snowy taiga one patch in twelve chunks. Each patch
+ * picks a column in the chunk and a height anywhere from bedrock to twice the surface - 1.14's
+ * "heightmap double" placement - and then makes 64 attempts within 7 blocks across and 3 up or down,
+ * each placing a ripe bush where there is air above grass, dirt or podzol. Because the height is
+ * drawn up to twice the surface, roughly half the patches start in the sky and place nothing; that is
+ * why 1.14's bushes are scattered rather than everywhere, and it is copied as it is.
+ *
+ * <p>1.14.4 put none in giant tree taigas; current Java does, rarely, so they share the snowy taiga's
+ * one in twelve.
+ *
+ * <h2>Which biomes</h2>
+ * Anything the Forge biome dictionary calls {@code CONIFEROUS}, which is every vanilla taiga and the
+ * taigas of Biomes O' Plenty, OTG presets and the like. Snowy ones ({@code SNOWY}) and the vanilla
+ * giant (redwood) taigas use the rare rate.
+ *
+ * <h2>Chunk edges</h2>
+ * Patch columns are picked in the square starting 8 blocks into the chunk, as vanilla decoration
+ * does, so the 7-block spread stays within the four chunks population is allowed to touch. Bushes are placed without neighbor updates
+ * and need no support beyond the block under them, which is already generated.
+ */
 public class BerryBushGenerator implements IWorldGenerator {
 
     private static final int ATTEMPTS = 64;
@@ -54,6 +78,7 @@ public class BerryBushGenerator implements IWorldGenerator {
         }
     }
 
+    /** @return true for snowy taigas and the vanilla giant ones, which get the rare rate */
     static boolean rare(Biome biome) {
         return FoxContent.isSnowy(biome) || biome == Biomes.REDWOOD_TAIGA || biome == Biomes.REDWOOD_TAIGA_HILLS
                 || biome == Biomes.MUTATED_REDWOOD_TAIGA || biome == Biomes.MUTATED_REDWOOD_TAIGA_HILLS;
@@ -68,6 +93,7 @@ public class BerryBushGenerator implements IWorldGenerator {
         return set.contains(String.valueOf(biome.getRegistryName()));
     }
 
+    /** One 1.14 patch: a random column and a height up to twice the surface, then 64 tries around it. */
     static int patch(World world, Random random, int baseX, int baseZ) {
         // A column in the 16x16 square population decorates, which starts 8 blocks into this chunk;
         // the 7-block spread around it then stays inside the 2x2 chunks that are loaded.

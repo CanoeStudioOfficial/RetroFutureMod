@@ -34,6 +34,13 @@ import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.Map;
 
+/**
+ * Renderers of Core's supplied tile blocks, the family's own ported here: Tricky Trials' copper chest (1.21's chest
+ * model and 1.15+ texture layout, each half a model of its own), Trails &amp; Tales' decorated pot, Village &amp;
+ * Pillage's bell body and lectern book, and Tricky Trials' shelf items, simplified. Textures are 26.3's.
+ *
+ * @since 1.6.0
+ */
 @SideOnly(Side.CLIENT)
 public final class SuppliedTileRenderers {
 
@@ -62,6 +69,7 @@ public final class SuppliedTileRenderers {
         SINGLE, LEFT, RIGHT
     }
 
+    /** 1.21.11's {@code ChestModel}, 64x64 per half. */
     static final class ChestModel extends ModelBase {
         final ModelRenderer bottom;
         final ModelRenderer lid;
@@ -116,6 +124,7 @@ public final class SuppliedTileRenderers {
         return tex("entity/chest/" + CHEST_STAGES[stage] + (half == Half.LEFT ? "_left" : half == Half.RIGHT ? "_right" : ""));
     }
 
+    /** 1.21's lid easing. */
     static float ease(float open) {
         float f = 1.0F - open;
         return 1.0F - f * f * f;
@@ -252,6 +261,7 @@ public final class SuppliedTileRenderers {
             }
         }
 
+        /** A sherd's pattern by its name ({@code minecraft:archer_pottery_sherd} is the archer pattern), whoever's sherd it is. */
         static ResourceLocation pattern(String sherd) {
             ResourceLocation cached = PATTERNS.get(sherd);
             if (cached != null) {

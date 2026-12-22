@@ -15,6 +15,11 @@ import javax.annotation.Nullable;
 import java.util.Collections;
 import java.util.List;
 
+/**
+ * 1.15's {@code /spectate [<target> [<player>]]}, as 26.3 has it (permission level 2): a player in spectator mode
+ * watches through the target's eyes, as clicking it does; with no target, stops. Lightning (no client tracks it,
+ * as 26.3's tracking range 0) cannot be spectated.
+ */
 public final class SpectateCommand extends CommandBase {
 
     @Override

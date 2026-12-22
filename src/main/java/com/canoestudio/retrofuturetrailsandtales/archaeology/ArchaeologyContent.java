@@ -51,6 +51,16 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * Stream A: the brush, suspicious sand and gravel, the twenty pottery sherds, the decorated pot, the six
+ * archaeology loot tables and the advancements <i>Respecting the Remnants</i> and <i>Careful
+ * Restoration</i>.
+ *
+ * <h2>For structures</h2>
+ * The suspicious blocks are {@code retrofuturetrailsandtales:suspicious_sand} and {@code suspicious_gravel};
+ * a structure places one and writes {@code LootTable} (one of {@link ArchaeologyLoot#TABLES}, or any table)
+ * and {@code LootTableSeed} into its tile entity's NBT, by name, with no link to this class.
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureTrailsAndTales.MOD_ID)
 public final class ArchaeologyContent {
 
@@ -76,11 +86,13 @@ public final class ArchaeologyContent {
     static final SoundEvent BRUSH_SAND_COMPLETED = event("item.brush.brushing.sand.complete");
     static final SoundEvent BRUSH_GRAVEL_COMPLETED = event("item.brush.brushing.gravel.complete");
 
+    /** All null when the stream is off. */
     public static BlockSuspicious suspiciousSand;
     public static BlockSuspicious suspiciousGravel;
     public static BlockDecoratedPot decoratedPot;
     public static ItemBrush brush;
     public static Item potItem;
+    /** Sherd name ("angler") to item. */
     public static final Map<String, Item> SHERD_ITEMS = new LinkedHashMap<String, Item>();
 
     private ArchaeologyContent() {
@@ -183,6 +195,7 @@ public final class ArchaeologyContent {
         }
     }
 
+    /** A player rolled a suspicious block's loot table: the table's criterion of <i>Respecting the Remnants</i>. */
     static void lootGenerated(EntityPlayerMP player, ResourceLocation table) {
         if (RetroFutureTrailsAndTales.MOD_ID.equals(table.getNamespace()) && table.getPath().startsWith("archaeology/")) {
             grant(player, SALVAGE_SHERD, table.getPath().substring("archaeology/".length()));
@@ -226,6 +239,10 @@ public final class ArchaeologyContent {
 
     // --- pots shattering -------------------------------------------------------------------------
 
+    /**
+     * Breaking a pot with a pot-breaking tool cracks it first (vanilla's {@code playerWillDestroy}), so its
+     * break effect is the shatter and its drops are the sherds. Lowest priority, after anything that cancels.
+     */
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void onBreak(BlockEvent.BreakEvent event) {
         IBlockState state = event.getState();
@@ -237,6 +254,7 @@ public final class ArchaeologyContent {
         }
     }
 
+    /** Arrows, snowballs, eggs, fireballs, wither skulls and tridents shatter pots (1.20's impact projectiles). */
     @SubscribeEvent
     public static void onProjectileImpact(ProjectileImpactEvent event) {
         RayTraceResult ray = event.getRayTraceResult();
@@ -262,6 +280,7 @@ public final class ArchaeologyContent {
         return entry != null && entry.getRegistryName() != null && "trident".equals(entry.getRegistryName().getPath());
     }
 
+    /** Vanilla's {@code Projectile.mayInteract}: a player's may edit there; a mob's only with mob griefing on. */
     static boolean mayInteract(Entity projectile, World world, BlockPos pos) {
         Entity owner = null;
         if (projectile instanceof EntityArrow) {
@@ -280,6 +299,13 @@ public final class ArchaeologyContent {
 
     // --- placing them (for this mod's structure stream) -------------------------------------------
 
+    /**
+     * Places suspicious sand ({@code gravel} false) or gravel holding a loot table, with the given flags.
+     * Other streams and mods can do the same by name: the block, then {@code LootTable}/{@code LootTableSeed}
+     * in its tile entity's NBT.
+     *
+     * @return false when the stream is off or the block could not be set
+     */
     public static boolean placeSuspicious(World world, BlockPos pos, boolean gravel, ResourceLocation table, long seed, int flags) {
         Block block = gravel ? suspiciousGravel : suspiciousSand;
         if (block == null || !world.setBlockState(pos, block.getDefaultState(), flags)) {
@@ -293,6 +319,7 @@ public final class ArchaeologyContent {
         return false;
     }
 
+    /** @return this mod's sherd item for a name such as "angler", or null */
     public static Item sherd(String name) {
         return SHERD_ITEMS.get(name);
     }

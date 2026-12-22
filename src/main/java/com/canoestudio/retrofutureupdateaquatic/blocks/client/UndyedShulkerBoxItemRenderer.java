@@ -6,6 +6,10 @@ import net.minecraft.client.renderer.tileentity.TileEntityItemStackRenderer;
 import net.minecraft.client.renderer.tileentity.TileEntityRendererDispatcher;
 import net.minecraft.item.ItemStack;
 
+/**
+ * Draws the undyed shulker box item the way vanilla draws the dyed ones: its tile entity, through the
+ * dispatcher, which picks {@link UndyedShulkerBoxRenderer}. Vanilla's item renderer would draw it purple.
+ */
 public final class UndyedShulkerBoxItemRenderer extends TileEntityItemStackRenderer {
 
     private final TileEntityUndyedShulkerBox box = new TileEntityUndyedShulkerBox();

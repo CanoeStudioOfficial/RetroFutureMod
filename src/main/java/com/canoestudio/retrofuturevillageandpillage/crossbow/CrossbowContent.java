@@ -23,6 +23,15 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 
 import javax.annotation.Nullable;
 
+/**
+ * The player's crossbow: the item, its three enchantments and the projectiles it fires.
+ *
+ * <h2>Stepping aside</h2>
+ * Future MC and Crossbows Backport can each add a crossbow of their own. When one does, this one
+ * is not registered at all (unless {@code compat.crossbow} says otherwise), so a pack never has two:
+ * everything here is then null, and pillagers, outposts and fletchers use theirs. The recipe and the
+ * advancements carry a {@link CrossbowCondition} so they go with it.
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureVillageAndPillage.MOD_ID)
 public final class CrossbowContent {
 
@@ -30,6 +39,7 @@ public final class CrossbowContent {
         AUTO, OURS, OFF
     }
 
+    /** Network ids within this mod; the pillager and ravager have 100 and 101. */
     private static final int ARROW_ID = 102;
     private static final int SPECTRAL_ARROW_ID = 103;
     private static final int FIREWORK_ID = 104;
@@ -46,6 +56,7 @@ public final class CrossbowContent {
     private CrossbowContent() {
     }
 
+    /** @return true if this mod adds the crossbow in this game - fixed for the whole session */
     public static boolean enabled() {
         switch (ModConfig.compat.crossbow) {
             case OURS:
@@ -88,6 +99,7 @@ public final class CrossbowContent {
         }
     }
 
+    /** @return the level of one of this mod's crossbow enchantments on a stack, 0 when it has none */
     public static int level(@Nullable Enchantment enchantment, net.minecraft.item.ItemStack stack) {
         return enchantment == null ? 0 : net.minecraft.enchantment.EnchantmentHelper.getEnchantmentLevel(enchantment, stack);
     }
@@ -105,6 +117,10 @@ public final class CrossbowContent {
         event.getRegistry().register(crossbow);
     }
 
+    /**
+     * These enchantments go by vanilla's ids ({@code minecraft:quick_charge}), as current Java lists them: a world saved
+     * with this mod's old ids keeps its enchanted items.
+     */
     @SubscribeEvent
     public static void remapEnchantments(RegistryEvent.MissingMappings<Enchantment> event) {
         java.util.List<String> names = java.util.Arrays.asList("quick_charge", "multishot", "piercing");
@@ -124,7 +140,7 @@ public final class CrossbowContent {
         if (!enabled()) {
             return;
         }
-        EnumEnchantmentType type = EnumHelper.addEnchantmentType("RETROFUTUREVILLAGEANDPILLAGE_CROSSBOW",
+        EnumEnchantmentType type = EnumHelper.addEnchantmentType("VILLAGERBACKPORT_CROSSBOW",
                 item -> item instanceof ItemCrossbow);
         // Enchanted books of the three show in Combat with the bow's, as in vanilla.
         CreativePlacement.addEnchantmentType(net.minecraft.creativetab.CreativeTabs.COMBAT, type);

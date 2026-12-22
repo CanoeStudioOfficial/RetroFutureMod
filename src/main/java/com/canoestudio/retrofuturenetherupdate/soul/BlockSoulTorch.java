@@ -12,6 +12,13 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 
 import java.util.Random;
 
+/**
+ * The soul torch: a torch giving light 10 with a blue soul flame.
+ *
+ * <p>1.12.2's torch is one block for the floor and the wall (its {@code facing}), where 1.16 splits it into
+ * {@code soul_torch} and {@code soul_wall_torch}; this follows 1.12.2's torch, so everything vanilla's torch
+ * does (placement, popping off, the five facings) is the same. Particles at vanilla's torch positions.
+ */
 public final class BlockSoulTorch extends BlockTorch {
 
     BlockSoulTorch() {

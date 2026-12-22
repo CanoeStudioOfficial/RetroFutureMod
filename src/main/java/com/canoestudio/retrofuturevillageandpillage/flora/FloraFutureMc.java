@@ -25,22 +25,47 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
+/**
+ * Living alongside Future MC, which adds the same three flowers, the same four dyes and suspicious
+ * stew.
+ *
+ * <p>Follows {@code compat.futureMcDuplicates}, the setting that already decides between the two
+ * mods' workstations:
+ * <ul>
+ * <li><b>KEEP_OURS</b> (the default): Future MC's copies leave the creative menu and JEI, and lose
+ * their crafting recipes. Each gains a one-for-one recipe into this mod's copy, so a Future MC
+ * flower picked in the wild, or a dye already in a chest, is never stranded. Future MC's flowers
+ * still generate - its worldgen has no switch this mod can reach - and they work anywhere ours
+ * do as stew ingredients and mooshroom food.</li>
+ * <li><b>KEEP_FUTURE_MC</b>: the reverse. This mod's flowers, dyes and stew leave the menus, their
+ * recipes are not registered, its flowers stop generating and bone meal stops growing them, and
+ * each gains a recipe into Future MC's copy. Brown mooshrooms, leather horse armor, the Globe
+ * pattern and sign dyeing stay, since Future MC has none of them; a brown mooshroom's stew is
+ * still this mod's.</li>
+ * <li><b>SHOW_BOTH</b>: nothing is hidden.</li>
+ * </ul>
+ * Without Future MC none of this does anything. Its items are found by name - {@code futuremc:dye}
+ * meta 0 to 3 is white, blue, brown and black - so this needs nothing from it at compile time.
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureVillageAndPillage.MOD_ID)
 public final class FloraFutureMc {
 
     private FloraFutureMc() {
     }
 
+    /** @return true if this mod's flowers, dyes and stew are the hidden half */
     public static boolean oursHidden() {
         return FutureMc.isLoaded() && ModConfig.compat.futureMcDuplicates == FutureMc.Duplicates.KEEP_FUTURE_MC
                 && !pairs().isEmpty();
     }
 
+    /** @return true if Future MC's copies are the hidden half */
     public static boolean theirsHidden() {
         return FutureMc.isLoaded() && ModConfig.compat.futureMcDuplicates == FutureMc.Duplicates.KEEP_OURS
                 && !pairs().isEmpty();
     }
 
+    /** @return {ours, theirs} for every item both mods have; empty without Future MC */
     public static List<ItemStack[]> pairs() {
         if (!FloraContent.enabled() || !FutureMc.isLoaded() || FloraContent.cornflower == null) {
             return Collections.emptyList();
@@ -80,6 +105,7 @@ public final class FloraFutureMc {
         return item == null || item == Items.AIR ? null : new ItemStack(item, 1, meta);
     }
 
+    /** @return the stacks to keep out of JEI */
     public static List<ItemStack> hiddenStacks() {
         List<ItemStack> hidden = new ArrayList<ItemStack>();
         int side = oursHidden() ? 0 : theirsHidden() ? 1 : -1;
@@ -91,6 +117,12 @@ public final class FloraFutureMc {
         return hidden;
     }
 
+    /**
+     * Hides one half of each pair from the creative menu, removes the hidden half's recipes and adds
+     * the conversion recipes.
+     *
+     * <p>Lowest priority: every mod's items and recipes are registered by now, this mod's included.
+     */
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void onRecipes(RegistryEvent.Register<IRecipe> event) {
         boolean ours = oursHidden();

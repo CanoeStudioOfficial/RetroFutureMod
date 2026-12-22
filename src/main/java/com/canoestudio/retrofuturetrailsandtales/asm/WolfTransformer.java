@@ -10,6 +10,17 @@ import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
 import org.objectweb.asm.tree.VarInsnNode;
 
+/**
+ * P5, 1.20.5's wolf variant in spawn packs and in the entity's own tag ({@code wolf.WolfHooks}):
+ * <ul>
+ *   <li>{@code EntityWolf.readEntityFromNBT} / {@code writeEntityToNBT}: first line, {@code WolfHooks.readNbt(this, tag)}
+ *       / {@code writeNbt(this, tag)};</li>
+ *   <li>adds {@code onInitialSpawn} (1.12.2's {@code EntityWolf} has none): {@code return
+ *       WolfHooks.initialSpawn(this, super.onInitialSpawn(difficulty, data));}. Named as the class names its own methods
+ *       (MCP in dev, SRG in a real instance); skipped if the class already has one (another coremod added it).</li>
+ * </ul>
+ * No jump anywhere; parameters are read on the first line only.
+ */
 public final class WolfTransformer implements IClassTransformer {
 
     static final String PATCH = "P5";

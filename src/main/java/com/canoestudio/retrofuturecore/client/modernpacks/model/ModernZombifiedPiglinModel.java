@@ -7,6 +7,11 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
+/**
+ * 26.3's {@code AdultZombifiedPiglinModel} (1.16's zombified piglin) as a 1.12 {@link ModelZombie}: the player mesh
+ * without hat or jacket (sleeves and pants kept), a piglin head with snout, tusks and ears that sway, on the
+ * zombie's pose. Still a {@code ModelBiped}, so held items, heads and armor sit where 1.12 puts them.
+ */
 @SideOnly(Side.CLIENT)
 public final class ModernZombifiedPiglinModel extends ModelZombie {
 
@@ -40,6 +45,7 @@ public final class ModernZombifiedPiglinModel extends ModelZombie {
         bipedLeftLeg = limb(16, 48, -2.0F, 0.0F, 1.9F, 12.0F, 0, 48);
     }
 
+    /** An arm or leg (4x12x4) at its pivot, with its sleeve or pants a quarter pixel out. */
     private ModelRenderer limb(int u, int v, float x0, float y0, float px, float py, int overlayU, int overlayV) {
         ModelRenderer limb = new ModelRenderer(this, u, v);
         limb.addBox(x0, y0, -2.0F, 4, 12, 4, 0.0F);

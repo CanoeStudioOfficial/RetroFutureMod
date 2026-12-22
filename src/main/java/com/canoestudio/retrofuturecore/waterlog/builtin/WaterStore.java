@@ -32,8 +32,14 @@ import java.util.function.Supplier;
 
 import javax.annotation.Nullable;
 
+/**
+ * Where the built-in waterlogging lives: a {@link ChunkWater} per chunk, as a Forge chunk capability saved under
+ * Fluidlogged API's own key, and an index per world by chunk position, which any thread can read (the client's chunk
+ * render threads see the world through a {@link ChunkCache}, or OptiFine's wrapper of one).
+ */
 public final class WaterStore {
 
+    /** Fluidlogged API's chunk capability key: the same saved entry, read and written by either. */
     public static final ResourceLocation KEY = new ResourceLocation("fluidlogged_api", "fluid_states");
 
     @CapabilityInject(ChunkWater.class)
@@ -41,12 +47,19 @@ public final class WaterStore {
 
     private static final Map<World, Map<Long, ChunkWater>> WORLDS = new WeakHashMap<World, Map<Long, ChunkWater>>();
 
+    /** The last world asked for (weakly) and its index, read as one. */
     private static volatile Object[] last = new Object[2];
 
+    /** Worlds already unloaded: asked again (a late render thread), they get an empty index that is not kept. */
     private static final Set<World> UNLOADED = Collections.newSetFromMap(new WeakHashMap<World, Boolean>());
 
+    /** The client's world, for a block access that names none (set by the client side). */
     static volatile Supplier<World> clientWorld;
 
+    /**
+     * Client side only: where a block access that names no world reads from. The supplier answers null on any thread but
+     * the client's own (its main thread, chunk render threads).
+     */
     public static void setClientWorld(Supplier<World> world) {
         clientWorld = world;
     }
@@ -72,6 +85,7 @@ public final class WaterStore {
         MinecraftForge.EVENT_BUS.register(new Events());
     }
 
+    /** @return the world's index, made when first asked */
     static Map<Long, ChunkWater> index(World world) {
         Object[] hit = last;
         if (hit[0] != null && ((WeakReference<?>) hit[0]).get() == world) {
@@ -93,21 +107,25 @@ public final class WaterStore {
         }
     }
 
+    /** @return the chunk's store, or null when the chunk is not loaded */
     @Nullable
     public static ChunkWater of(World world, int chunkX, int chunkZ) {
         return index(world).get(ChunkPos.asLong(chunkX, chunkZ));
     }
 
+    /** @return the store of the chunk holding the position, or null when that chunk is not loaded */
     @Nullable
     public static ChunkWater of(World world, BlockPos pos) {
         return of(world, pos.getX() >> 4, pos.getZ() >> 4);
     }
 
+    /** @return the chunk's own store (attached to every chunk while the built-in waterlogging is on) */
     @Nullable
     public static ChunkWater of(Chunk chunk) {
         return CAPABILITY == null ? null : chunk.getCapability(CAPABILITY, null);
     }
 
+    /** @return whether the position holds built-in water, read from any block access */
     public static boolean has(IBlockAccess access, BlockPos pos) {
         World world = worldOf(access);
         if (world == null) {
@@ -117,6 +135,7 @@ public final class WaterStore {
         return water != null && water.has(pos);
     }
 
+    /** @return the world a block access reads, or null when it cannot be told */
     @Nullable
     public static World worldOf(IBlockAccess access) {
         if (access instanceof World) {
@@ -146,6 +165,7 @@ public final class WaterStore {
         return client != null ? client.get() : null;
     }
 
+    /** The first field (walking up the class) holding a World, a ChunkCache, or another block access. */
     private static Field[] path(Class<?> type) {
         Field fallback = null;
         for (Class<?> c = type; c != null && c != Object.class; c = c.getSuperclass()) {
@@ -170,6 +190,7 @@ public final class WaterStore {
         return NO_PATH;
     }
 
+    /** Attaches each chunk's store, and keeps each world's index of its loaded chunks. */
     public static final class Events {
 
         @SubscribeEvent
@@ -203,6 +224,11 @@ public final class WaterStore {
             });
         }
 
+        /**
+         * A full-chunk packet for a chunk the client already holds (a big {@code /fill}, an explosion) makes a new
+         * Chunk with an empty store, and no watch event follows: the old store's water carries over. Changes sent
+         * before that packet are already in it.
+         */
         @SubscribeEvent(priority = EventPriority.HIGHEST)
         public void load(ChunkEvent.Load event) {
             Chunk chunk = event.getChunk();
@@ -210,6 +236,7 @@ public final class WaterStore {
             if (water != null && chunk.getWorld() != null) {
                 ChunkWater before = index(chunk.getWorld()).put(ChunkPos.asLong(chunk.x, chunk.z), water);
                 if (before != null && before != water && chunk.getWorld().isRemote) {
+                    before.answeredAll();
                     water.copyFrom(before);
                 }
             }

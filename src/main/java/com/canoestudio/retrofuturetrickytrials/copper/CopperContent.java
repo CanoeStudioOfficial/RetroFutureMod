@@ -38,18 +38,37 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * Stream 2: 1.21's copper blocks, and copies of Caves &amp; Cliffs' 1.17 copper when it is absent.
+ *
+ * <h2>1.21's blocks</h2>
+ * Chiseled copper, copper grates, copper bulbs, copper doors and copper trapdoors, each in four stages and
+ * waxed: 40 blocks, aging, waxing and scraping as all copper does.
+ *
+ * <h2>The copies (Rule 1)</h2>
+ * Caves &amp; Cliffs owns copper. Without it, this registers its copper ore, raw copper and its block, the
+ * copper ingot and its 32 copper blocks plus 8 double slabs, under the same names, states and metadata
+ * (checked against its published table, {@code caves-and-cliffs-copper-states.md}), with its ore
+ * generation (stone only: deepslate is its) and smelting. With it, none of these exist here and every
+ * recipe takes its blocks. All or nothing: the copies are one set.
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureTrickyTrials.MOD_ID)
 public final class CopperContent {
 
+    /** {@code retrofuturetrickytrials:lighten_up}: an axe scraped a lit exposed, weathered or oxidized bulb (1.21's Lighten Up). */
     public static final ItemTrigger LIGHTEN_UP = new ItemTrigger(Content.id("lighten_up"));
 
+    /** Caves &amp; Cliffs' four shapes; the full block's name comes from {@link CopperStage#blockName()}. */
     public static final String[] OWNED_SHAPES = {"block", "cut_copper", "cut_copper_stairs", "cut_copper_slab"};
+    /** 1.21's five. */
     public static final String[] SHAPES = {"chiseled_copper", "copper_grate", "copper_bulb", "copper_door", "copper_trapdoor"};
 
+    /** Every block this stream registers, by name. */
     public static final Map<String, Block> BLOCKS = new LinkedHashMap<String, Block>();
     private static final Map<String, Block> DOUBLES = new LinkedHashMap<String, Block>();
     private static final List<Block> ALL = new ArrayList<Block>();
 
+    /** True when the copies are registered (Caves &amp; Cliffs absent). */
     public static boolean copies;
     @Nullable public static Item copperIngot;
     @Nullable public static Item rawCopper;
@@ -65,11 +84,13 @@ public final class CopperContent {
         return Collections.unmodifiableList(ALL);
     }
 
+    /** Caves &amp; Cliffs' name of one of its shapes at a stage. */
     public static String ownedName(String shape, CopperStage stage, boolean waxed) {
         String base = "block".equals(shape) ? stage.blockName() : stage.prefix + shape;
         return waxed ? "waxed_" + base : base;
     }
 
+    /** A 1.21 shape's name at a stage: {@code waxed_weathered_copper_bulb}. */
     public static String name(String shape, CopperStage stage, boolean waxed) {
         return (waxed ? "waxed_" : "") + stage.name(shape);
     }
@@ -160,6 +181,7 @@ public final class CopperContent {
         RetroFutureTrickyTrials.LOGGER.info("Registered {} copper blocks ({}).", ALL.size(), copies ? "with copies of the 1.17 set" : "1.21's only");
     }
 
+    /** One shape's four stages and their waxed forms. */
     private static void chain(String shape, boolean owned) {
         Block[] chain = new Block[4];
         for (CopperStage stage : CopperStage.values()) {
@@ -217,6 +239,7 @@ public final class CopperContent {
         Weathering.addOwnersBlocks();
     }
 
+    /** The owner's block or our copy, by Caves &amp; Cliffs' name. */
     @Nullable
     static Block owned(String name) {
         return Owners.block(name);
@@ -265,6 +288,7 @@ public final class CopperContent {
         }
     }
 
+    /** Caves &amp; Cliffs' recipes for its copper, for our copies. */
     private static void copyRecipes(IForgeRegistry<IRecipe> r) {
         ItemStack ingot = new ItemStack(copperIngot);
         shaped(r, "copper_block", new ItemStack(BLOCKS.get("copper_block")), "XXX", "XXX", "XXX", 'X', ingot);
@@ -304,6 +328,7 @@ public final class CopperContent {
         r.register(sr);
     }
 
+    /** Smelting and the copies' ore generation, from the mod's init. */
     public static void init() {
         if (!enabled() || !copies) {
             return;

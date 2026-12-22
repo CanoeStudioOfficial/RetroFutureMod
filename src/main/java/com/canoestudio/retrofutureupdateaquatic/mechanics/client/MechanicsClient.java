@@ -26,6 +26,12 @@ import org.lwjgl.opengl.GL11;
 
 import java.util.List;
 
+/**
+ * The mechanics stream's client side: the floor and ceiling item frame's renderer, and 1.13's shaped outline around
+ * the block looked at ({@link BlockShape}). The outline is drawn as vanilla's box is (black at 40%, 2 pixels wide, no
+ * depth writes, pulled toward the camera as 1.14.4's is); a block {@link BlockShape} has no shape for keeps
+ * vanilla's box.
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureUpdateAquatic.MOD_ID, value = Side.CLIENT)
 public final class MechanicsClient {
 

@@ -12,6 +12,10 @@ import net.minecraft.item.ItemStack;
 
 import java.util.Set;
 
+/**
+ * Takes the hidden half of every duplicated pair ({@link DuplicateBlocks}) out of JEI's item list, every
+ * subtype of it: JEI lists an item with no creative tab anyway. Only JEI loads this class.
+ */
 @JEIPlugin
 public final class HiddenDuplicatesJei implements IModPlugin {
 

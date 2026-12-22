@@ -13,6 +13,10 @@ import net.minecraftforge.fml.common.network.simpleimpl.MessageContext;
 import net.minecraftforge.fml.common.network.simpleimpl.SimpleNetworkWrapper;
 import net.minecraftforge.fml.relauncher.Side;
 
+/**
+ * Freeze ticks' channel: an entity's counter and whether it is freezing, sent when that changes, not every tick
+ * (vanilla's {@code DATA_TICKS_FROZEN} entity data, made cheap: the client counts between packets).
+ */
 public final class FreezeNetwork {
 
     public static final String CHANNEL = "retrofuturecore_frz";
@@ -51,6 +55,7 @@ public final class FreezeNetwork {
         channel.sendTo(msg, player);
     }
 
+    /** Server to client: entity id, ticks (0-140), flags. */
     public static final class Packet implements IMessage {
 
         int entityId;
@@ -80,6 +85,7 @@ public final class FreezeNetwork {
             buf.writeByte(this.flags);
         }
 
+        /** Names no client type: the work is in the client class, which only a client loads. */
         public static final class Handler implements IMessageHandler<Packet, IMessage> {
             @Override
             public IMessage onMessage(final Packet message, MessageContext ctx) {

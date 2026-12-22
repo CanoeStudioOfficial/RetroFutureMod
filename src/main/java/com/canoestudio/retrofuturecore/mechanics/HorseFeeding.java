@@ -19,15 +19,25 @@ import net.minecraftforge.fml.relauncher.ReflectionHelper;
 
 import java.lang.reflect.Method;
 
+/**
+ * 1.16's horse feeding (26.3's {@code AbstractHorse.fedFood}): a horse, donkey or mule given its food it will not eat
+ * (full health, temper at its most) ignores it. 1.12.2's {@code processInteract} made an untamed one angry (the angry
+ * call and a rear, each time) and put the player on a tamed one. Food is used up only when eaten, as 26.3. With a 1.16
+ * or later backport installed, as the family's other version changes follow the newest installed backport. No patch:
+ * the interaction runs here in place of vanilla's for its food, through vanilla's own {@code handleEating}; everything
+ * else (saddles, armor, chests, sneaking, riding) is vanilla's.
+ */
 public final class HorseFeeding {
 
     private static final Method HANDLE_EATING = ReflectionHelper.findMethod(AbstractHorse.class, "handleEating", "func_190678_b",
             EntityPlayer.class, ItemStack.class);
 
+    /** @return true with a 1.16 or later backport installed */
     public static boolean active() {
         return Presentation.installedNewest().isAtLeast("1.16");
     }
 
+    /** @return true for the food 1.12.2's {@code handleEating} knows */
     static boolean food(ItemStack stack) {
         Item item = stack.getItem();
         return item == Items.WHEAT || item == Items.SUGAR || item == Item.getItemFromBlock(Blocks.HAY_BLOCK)
@@ -53,6 +63,11 @@ public final class HorseFeeding {
         event.setCancellationResult(EnumActionResult.SUCCESS);
     }
 
+    /**
+     * Feeds the horse its food 26.3's way: vanilla's {@code handleEating}, the stack shrunk only when it ate.
+     *
+     * @return false when vanilla's interaction runs instead (sneaking at a tamed horse, a ridden horse)
+     */
     public static boolean feed(AbstractHorse horse, EntityPlayer player, ItemStack stack) {
         if (!horse.isChild() && (horse.isTame() && player.isSneaking() || horse.isBeingRidden())) {
             return false; // vanilla's inventory screen, or the rider's interaction

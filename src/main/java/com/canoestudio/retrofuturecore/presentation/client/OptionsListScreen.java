@@ -21,11 +21,20 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * One of the options screens later versions added, built by Core in 1.14's layout ({@code AccessibilityScreen},
+ * {@code MouseSettingsScreen}): the title at y 20, two columns of 150-wide buttons from {@code height / 6}
+ * every 24 pixels, Done below at {@code height / 6 + 144} (lower when there are more than six rows). It holds
+ * vanilla's own settings that the version moved there, then the backports' options, each after the entry
+ * it names ({@link PresentationOption#after}) or at the end.
+ */
 @SideOnly(Side.CLIENT)
 public class OptionsListScreen extends GuiScreen {
 
+    /** 1.14.4's Accessibility Settings, as far as 1.12.2 has the settings: narrator, subtitles, chat opacity, Auto-Jump. */
     public static final GameSettings.Options[] ACCESSIBILITY = {
             GameSettings.Options.NARRATOR, GameSettings.Options.SHOW_SUBTITLES, GameSettings.Options.CHAT_OPACITY, GameSettings.Options.AUTO_JUMP};
+    /** 1.14.4's Mouse Settings, as far as 1.12.2 has them: sensitivity, invert, touchscreen. */
     public static final GameSettings.Options[] MOUSE = {
             GameSettings.Options.SENSITIVITY, GameSettings.Options.INVERT_MOUSE, GameSettings.Options.TOUCHSCREEN};
 
@@ -34,6 +43,7 @@ public class OptionsListScreen extends GuiScreen {
     private final OptionScreen screen;
     private final GameSettings.Options[] vanilla;
     private String title = "";
+    /** The scrolling list, when the buttons do not fit on the screen (null: they do). */
     @Nullable
     private OptionRowList list;
     private final List<GuiButton> rowButtons = new ArrayList<GuiButton>();
@@ -45,25 +55,40 @@ public class OptionsListScreen extends GuiScreen {
         this.vanilla = vanilla.clone();
     }
 
+    /** @return Core's Accessibility Settings screen */
     public static OptionsListScreen accessibility(GuiScreen parent) {
         return new OptionsListScreen(parent, "options.accessibility.title", OptionScreen.ACCESSIBILITY, ACCESSIBILITY);
     }
 
+    /** 1.18's Controls (after Mouse Settings... and Key Binds...): Auto-Jump, with the toggles before it. */
     public static final GameSettings.Options[] CONTROLS = {GameSettings.Options.AUTO_JUMP};
 
+    /**
+     * 1.21.11's order of Controls' options ({@code ControlsScreen.options}) by name: vanilla's settings and the
+     * options named after them, whichever mod registers them; others follow.
+     */
     static final String[] CONTROLS_ORDER = {"toggle_crouch", "toggle_sprint", "toggle_attack", "toggle_use", "AUTO_JUMP",
             "sprint_window", "quit_shortcuts", "ctrl_click_emulates_right_click", "operator_items_tab"};
 
+    /** @return Core's Controls screen (1.18 and later; before, Options opens 1.12.2's own) */
     public static OptionsListScreen controls(GuiScreen parent) {
         return new OptionsListScreen(parent, "controls.title", OptionScreen.CONTROLS, CONTROLS);
     }
 
+    /** 1.18's Online Options, as far as 1.12.2 has them: Realms Notifications. */
     public static final GameSettings.Options[] ONLINE = {GameSettings.Options.REALMS_NOTIFICATIONS};
 
+    /**
+     * @return Core's Online Options (1.18, from Options' "Online..."): the Realms section with Realms Notifications.
+     *         26.3's Servers section (Allow Server Listing) is left out: the setting travels in the client information
+     *         packet of 1.18 and later, which 1.12.2's has no field for, so no server could read it. Friends List and
+     *         Xbox Settings are Mojang's online services.
+     */
     public static OptionsListScreen online(GuiScreen parent) {
         return new OptionsListScreen(parent, "options.online.title", OptionScreen.ONLINE, ONLINE);
     }
 
+    /** @return Core's Mouse Settings screen */
     public static OptionsListScreen mouse(GuiScreen parent) {
         return new OptionsListScreen(parent, "options.mouse_settings.title", OptionScreen.MOUSE, MOUSE);
     }
@@ -142,6 +167,7 @@ public class OptionsListScreen extends GuiScreen {
         this.buttonList.add(new GuiButton(200, this.width / 2 - 100, doneY, I18n.format("gui.done")));
     }
 
+    /** 1.16.4's AccessibilityOptionsScreen.createFooter: the guide and Done side by side at the bottom. */
     private void addFooter() {
         GuiButton guide = new OptionWidgets.Action(this.width / 2 - 155, this.height - 27, 150, I18n.format("options.accessibility.link"),
                 () -> MenuScreens.confirmLink(this, GUIDE_URL));
@@ -153,6 +179,10 @@ public class OptionsListScreen extends GuiScreen {
         }
     }
 
+    /**
+     * More buttons than the screen holds (the whole family on a small window): they scroll, as every options screen
+     * does from 1.16 ({@code OptionsList} from y 32 to 32 above the bottom, rows 25 tall), Done or the footer below.
+     */
     private void scrolling(List<GuiButton> entries, boolean footer) {
         List<net.minecraft.client.gui.GuiOptionsRowList.Row> rows = new ArrayList<net.minecraft.client.gui.GuiOptionsRowList.Row>();
         int left = this.width / 2 - 155;
@@ -185,6 +215,7 @@ public class OptionsListScreen extends GuiScreen {
         }
     }
 
+    /** @return the buttons in the scrolling list, or null when the screen does not scroll */
     @Nullable
     public List<GuiButton> rowButtons() {
         return this.list == null ? null : this.rowButtons;
@@ -214,6 +245,10 @@ public class OptionsListScreen extends GuiScreen {
         }
     }
 
+    /**
+     * Puts the entries named in {@code order} (a vanilla name, or an option id's path) first, in that order; the rest
+     * keep theirs after them. {@code entries} and {@code keys} run in step.
+     */
     static void order(List<GuiButton> entries, List<String> keys, String[] order) {
         List<GuiButton> e = new ArrayList<GuiButton>();
         List<String> k = new ArrayList<String>();
@@ -235,6 +270,7 @@ public class OptionsListScreen extends GuiScreen {
         keys.addAll(k);
     }
 
+    /** 1.16.4's Accessibility Guide. */
     static final String GUIDE_URL = "https://aka.ms/MinecraftJavaAccessibility";
 
 

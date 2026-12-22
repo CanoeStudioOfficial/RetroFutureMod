@@ -12,6 +12,16 @@ import net.minecraft.util.math.MathHelper;
 import java.util.HashMap;
 import java.util.Map;
 
+/**
+ * 1.20's {@code CamelModel}: the same parts, cubes, texture offsets (128 x 128), pivots and 0.05 grown saddle
+ * and bridle, with 1.20's keyframe animations (walk by the limb swing at 2x, strength 2.5x; then sit, sit pose,
+ * stand up, idle and dash by their clocks), the head turned within 30 degrees and tipped back as the dash cools
+ * down, the saddle and bridle shown when saddled and the reins when also ridden, and a baby at 0.45 size moved
+ * down 29.35 pixels ({@code 1.834375} blocks after scaling).
+ *
+ * <p>Built with {@code baby}, 26.1's {@code BabyCamelModel} instead: its own parts (64 x 64, for
+ * {@code camel_baby.png}) and animations ({@code CamelBabyAnimation}), drawn at full size and never saddled.
+ */
 public class ModelCamel extends ModelBase {
 
     private static final float MAX_WALK_ANIMATION_SPEED = 2.0F;
@@ -25,6 +35,7 @@ public class ModelCamel extends ModelBase {
     private final AnimatedPart[] saddleParts;
     private final AnimatedPart[] ridingParts;
     private final Map<String, AnimatedPart> parts = new HashMap<String, AnimatedPart>();
+    /** 26.1's baby model: no baby scale, the baby animations. */
     private final boolean baby;
 
     public ModelCamel() {
@@ -99,6 +110,7 @@ public class ModelCamel extends ModelBase {
         return p;
     }
 
+    /** 1.20's {@code texOffs(u, v)[.mirror()].addBox(x, y, z, w, h, d, new CubeDeformation(grow))}. */
     private static void box(AnimatedPart part, int u, int v, float x, float y, float z, int w, int h, int d, float grow,
                             boolean mirror) {
         part.cubeList.add(new ModelBox(part, u, v, x, y, z, w, h, d, grow, mirror));
@@ -140,6 +152,7 @@ public class ModelCamel extends ModelBase {
         animate(camel.dashAnimation, CamelAnimations.CAMEL_DASH, ageInTicks);
     }
 
+    /** 1.20: within 30 degrees aside and -25 to 45 up and down; tipped up to 45 degrees back by the dash cooldown. */
     private void applyHeadRotation(EntityCamel camel, float yaw, float pitch, float ageInTicks) {
         yaw = MathHelper.clamp(yaw, -30.0F, 30.0F);
         pitch = MathHelper.clamp(pitch, -25.0F, 45.0F);

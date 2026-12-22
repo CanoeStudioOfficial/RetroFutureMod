@@ -15,11 +15,20 @@ import net.minecraftforge.common.util.Constants;
 
 import javax.annotation.Nullable;
 
+/**
+ * Today's {@code JigsawBlockEntity}: the jigsaw's name, target, pool, final state, joint and priorities, saved under
+ * 26.x's keys ({@code name}, {@code target}, {@code pool}, {@code final_state}, {@code joint},
+ * {@code placement_priority}, {@code selection_priority}). A 1.12.2 structure block saves them with the block, and
+ * {@code ModernTemplate} reads them back as the template's jigsaws.
+ *
+ * @since 1.4.5
+ */
 public class TileEntityJigsaw extends TileEntity {
 
     public static final String EMPTY = "minecraft:empty";
     public static final String DEFAULT_FINAL_STATE = "minecraft:air";
 
+    /** Today's {@code JigsawBlockEntity.JointType}. */
     public enum Joint {
         ROLLABLE("rollable"),
         ALIGNED("aligned");
@@ -34,6 +43,7 @@ public class TileEntityJigsaw extends TileEntity {
             return this.name;
         }
 
+        /** @return the joint of this name, or {@code fallback} */
         public static Joint byName(String name, Joint fallback) {
             for (Joint j : values()) {
                 if (j.name.equals(name)) {
@@ -43,6 +53,7 @@ public class TileEntityJigsaw extends TileEntity {
             return fallback;
         }
 
+        /** {@code StructureTemplate.getDefaultJointType}: aligned facing sideways, rollable facing up or down. */
         public static Joint defaultFor(EnumFacing front) {
             return front.getAxis().isHorizontal() ? ALIGNED : ROLLABLE;
         }
@@ -52,6 +63,7 @@ public class TileEntityJigsaw extends TileEntity {
     private String target = EMPTY;
     private String pool = EMPTY;
     private String finalState = DEFAULT_FINAL_STATE;
+    /** Null when loaded without one: then the block's facing decides, once the world is there. */
     @Nullable
     private Joint joint = Joint.ROLLABLE;
     private int placementPriority;
@@ -116,6 +128,7 @@ public class TileEntityJigsaw extends TileEntity {
         this.selectionPriority = selectionPriority;
     }
 
+    /** @return the block's orientation, or {@code north_up} without a world */
     public FrontAndTop orientation() {
         if (this.world != null) {
             IBlockState state = this.world.getBlockState(this.pos);
@@ -137,6 +150,7 @@ public class TileEntityJigsaw extends TileEntity {
         return tag;
     }
 
+    /** Writes the jigsaw's own keys, as today's {@code saveAdditional}. */
     public NBTTagCompound writeFields(NBTTagCompound tag) {
         tag.setString("name", this.name);
         tag.setString("target", this.target);
@@ -161,6 +175,7 @@ public class TileEntityJigsaw extends TileEntity {
         this.selectionPriority = tag.getInteger("selection_priority");
     }
 
+    /** {@code Identifier.CODEC}: a missing or malformed id reads as {@code minecraft:empty}. */
     private static String id(NBTTagCompound tag, String key) {
         if (!tag.hasKey(key, Constants.NBT.TAG_STRING)) {
             return EMPTY;
@@ -195,6 +210,12 @@ public class TileEntityJigsaw extends TileEntity {
         return oldState.getBlock() != newState.getBlock();
     }
 
+    /**
+     * Today's {@code JigsawBlockEntity.generate}: the pool laid out from the block in front of this one, as
+     * {@code JigsawPlacement.generateJigsaw} does, and placed.
+     *
+     * @return whether anything was placed
+     */
     public boolean generate(World world, int levels, boolean keepJigsaws) {
         BlockPos position = this.pos.offset(front());
         return ModernJigsaw.generate(world, new ResourceLocation(this.pool), this.target, levels, position, keepJigsaws);

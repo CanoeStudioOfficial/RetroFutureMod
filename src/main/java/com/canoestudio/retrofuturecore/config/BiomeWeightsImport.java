@@ -16,8 +16,24 @@ import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Moves each backport's own {@code biomes.weights} list into Core's one list ({@link BiomeWeights}), once.
+ *
+ * <p>Until Core 1.6.0, Caves &amp; Cliffs, Wild Update, Trails &amp; Tales, Tricky Trials, Game Drops and Nether Update each had
+ * {@code biomes.weights} in their own config, as {@code biome=number}. From the versions in {@link #OWNERS} they read
+ * Core's list instead and no longer declare their key. The first time Core loads beside such a version while that
+ * mod's {@code .cfg} still has the old key, every line is written into {@code config/retrofuturecore.cfg} as
+ * {@code modid:biome=number} (replacing that biome's line), and the old key is then removed from the backport's file.
+ * The removed key is the record that it was read: it never happens twice, and a value set in Core's list afterwards
+ * is never overwritten.
+ *
+ * <p>Beside an older version of a backport (which still reads its own list) nothing is moved; that happens when the
+ * backport is updated. Both files are edited here, in Core's constructor, before Forge first reads either of them
+ * (Core constructs before every backport, which all require it).
+ */
 public final class BiomeWeightsImport {
 
+    /** Each backport that had its own list, and its first version that reads Core's. */
     static final String[][] OWNERS = {
             {"retrofuturelushcave", "1.3.0"},
             {"retrofuturethewildupdate", "1.3.0"},
@@ -27,14 +43,20 @@ public final class BiomeWeightsImport {
             {"retrofuturenetherupdate", "1.3.0"},
     };
 
+    /**
+     * Owners whose old list skipped a line with a namespace ({@code retrofuturenetherupdate:crimson_forest=2} did nothing
+     * in Nether Update's): such a line is not carried over, so nothing starts counting that did not before.
+     */
     static final java.util.Set<String> NAMESPACE_SKIPPED = java.util.Collections.singleton("retrofuturenetherupdate");
 
+    /** Where {@code @Config} put the old key: every category sits under {@code general}. */
     static final String CATEGORY = "general.biomes";
     static final String KEY = "weights";
 
     private BiomeWeightsImport() {
     }
 
+    /** From Core's constructor, after {@link ConfigImport#importOnce()}. */
     public static void run() {
         File dir = Loader.instance().getConfigDir();
         if (dir == null) {
@@ -50,6 +72,7 @@ public final class BiomeWeightsImport {
         run(dir, ready);
     }
 
+    /** @return whether a backport at {@code version} reads Core's list (its own key is gone) */
     public static boolean readsCore(@Nullable String version, String since) {
         if (version == null || version.isEmpty()) {
             return false;
@@ -57,6 +80,11 @@ public final class BiomeWeightsImport {
         return new ComparableVersion(version).compareTo(new ComparableVersion(since)) >= 0;
     }
 
+    /**
+     * Moves the old lists of {@code modids} found in {@code dir} into {@code dir/retrofuturecore.cfg}.
+     *
+     * @return the mods whose list was moved
+     */
     public static List<String> run(File dir, List<String> modids) {
         List<String> moved = new ArrayList<String>();
         List<File> sources = new ArrayList<File>();
@@ -95,6 +123,7 @@ public final class BiomeWeightsImport {
         return moved;
     }
 
+    /** @return the old list in a backport's file, or null when the file or the key is not there */
     @Nullable
     static String[] oldList(File file) {
         if (!file.isFile()) {
@@ -113,6 +142,7 @@ public final class BiomeWeightsImport {
         }
     }
 
+    /** @return Core's list as its file has it, else its defaults */
     private static String[] coreList(File file) {
         if (file.isFile()) {
             try {
@@ -127,6 +157,10 @@ public final class BiomeWeightsImport {
         return CoreConfig.biomes.weights.clone();
     }
 
+    /**
+     * @return Core's {@code lines} with each {@code biome=number} of one backport's old list set as
+     *         {@code modid:biome=number} (a namespace in the old line is dropped: the old lists ignored it)
+     */
     public static String[] merge(String[] lines, String modid, String[] old) {
         String[] out = lines;
         boolean skipNamespaced = NAMESPACE_SKIPPED.contains(modid);

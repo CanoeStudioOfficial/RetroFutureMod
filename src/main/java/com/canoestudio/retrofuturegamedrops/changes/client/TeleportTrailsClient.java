@@ -9,8 +9,14 @@ import net.minecraft.world.World;
 
 import java.util.Random;
 
+/**
+ * The client's side of {@link TeleportTrails}: 26.3's {@code LevelEventHandler} cases 2018 (an enderman's box,
+ * 0.6 by 2.9) and 2016/2017 ({@code singleBlockTeleportationParticles}), 128 portal particles at random points
+ * between the two positions.
+ */
 public final class TeleportTrailsClient {
 
+    /** 26.3's {@code EntityTypes.ENDERMAN} size. */
     private static final float ENDERMAN_WIDTH = 0.6F;
     private static final float ENDERMAN_HEIGHT = 2.9F;
 
@@ -29,6 +35,7 @@ public final class TeleportTrailsClient {
         });
     }
 
+    /** @return how many particles were asked for (always 128) */
     public static int spawn(World world, byte kind, BlockPos from, BlockPos to) {
         Random random = world.rand;
         for (int i = 0; i < 128; i++) {

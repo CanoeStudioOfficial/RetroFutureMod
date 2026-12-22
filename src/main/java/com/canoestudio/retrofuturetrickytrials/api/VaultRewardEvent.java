@@ -8,6 +8,11 @@ import net.minecraftforge.fml.common.eventhandler.Event;
 
 import java.util.List;
 
+/**
+ * A player unlocked a vault with its key and its loot table was rolled. The list is what the vault will eject, one item
+ * per second; add, remove or change stacks. An empty list keeps the key and lets the player try again, as a vault does
+ * when its table gives nothing. Fired on {@code MinecraftForge.EVENT_BUS}, server side.
+ */
 public class VaultRewardEvent extends Event {
 
     private final WorldServer world;
@@ -42,10 +47,12 @@ public class VaultRewardEvent extends Event {
         return this.ominous;
     }
 
+    /** @return the loot table rolled */
     public String getLootTable() {
         return this.lootTable;
     }
 
+    /** @return the items to eject, a list you may change */
     public List<ItemStack> getItems() {
         return this.items;
     }

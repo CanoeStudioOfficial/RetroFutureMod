@@ -20,6 +20,27 @@ import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 import java.util.UUID;
 
+/**
+ * What a 1.20 sign keeps that 1.12.2's {@code TileEntitySign} has no room for, as a capability on every
+ * sign tile (vanilla's, ours, hanging signs, Village & Pillage's and any other mod's that extends it).
+ *
+ * <h2>Storage</h2>
+ * Forge saves a tile's capabilities under {@code ForgeCaps}, and a sign's update packet is its whole save,
+ * so this reaches clients whenever the sign loads or changes, with no packet of ours. The tag mirrors
+ * 1.20's {@code SignBlockEntity}:
+ * <pre>
+ *   retrofuturetrailsandtales:sign {
+ *     front_text: {has_glowing_text}             // front lines stay in vanilla's Text1-4; front color: below
+ *     back_text:  {messages: [4 x JSON], color, has_glowing_text}
+ *     is_waxed
+ *   }
+ * </pre>
+ * The front color is Village & Pillage's: its sign dyeing (1.14) keeps the color in the tile's Forge data
+ * under {@code retrofuturevillageandpillage:Color}, which this mod's wood sign renderer already reads. Using the same
+ * key means a sign dyed before keeps its color and both mods' renderers agree ({@link SignSides#color}).
+ *
+ * <p>{@link #editor} (1.20's {@code playerWhoMayEdit}) is not saved, as in 1.20.
+ */
 public final class SignData {
 
     public static final ResourceLocation KEY = Content.id("sign");
@@ -35,6 +56,7 @@ public final class SignData {
     public boolean backGlowing;
     public boolean waxed;
 
+    /** The one player who may send this sign new text, until they do; null for nobody. */
     @Nullable
     public UUID editor;
 
@@ -94,6 +116,11 @@ public final class SignData {
         this.waxed = tag.getBoolean("is_waxed");
     }
 
+    /**
+     * Selectors, scores and other entity text on the back resolved as the sign loads, as the front's are
+     * (1.12.2's {@code TileEntitySign.readFromNBT}; 1.20.6's {@code SignBlockEntity.loadLines} does both faces): the
+     * same sender (the sign, permission level 2), on a server world only, as 1.20.6.
+     */
     void resolve(final net.minecraft.tileentity.TileEntitySign sign) {
         final net.minecraft.world.World world = sign.getWorld();
         if (world == null || world.isRemote || world.getMinecraftServer() == null) {
@@ -140,8 +167,10 @@ public final class SignData {
         resolvedLoads++;
     }
 
+    /** For the self-test: how many loads resolved a back face. */
     public static volatile int resolvedLoads;
 
+    /** Attached to each sign tile by {@link SignsContent#attach}. */
     static final class Provider implements ICapabilitySerializable<NBTTagCompound> {
         final SignData data = new SignData();
         @Nullable

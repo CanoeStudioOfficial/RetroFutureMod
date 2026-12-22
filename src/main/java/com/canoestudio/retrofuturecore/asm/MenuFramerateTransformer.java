@@ -11,6 +11,11 @@ import org.objectweb.asm.tree.MethodNode;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Patch P22 (docs/PATCHES.md): menus without a world run at 60 frames a second from 1.21.2
+ * ({@code FramerateLimitTracker}'s out-of-level menu limit); 1.12.2's {@code Minecraft.getLimitFramerate} holds them
+ * at 30. Its constant 30 goes through {@code PresentationHooks.menuFramerate(int)}.
+ */
 public final class MenuFramerateTransformer implements IClassTransformer {
 
     static final String PATCH = "P22";

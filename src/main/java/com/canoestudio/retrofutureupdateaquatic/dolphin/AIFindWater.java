@@ -6,6 +6,7 @@ import net.minecraft.entity.ai.EntityAIBase;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 
+/** 1.14.4's {@code FindWaterGoal}: on the ground out of water, head for any water within 2 blocks. */
 final class AIFindWater extends EntityAIBase {
 
     private final EntityDolphin dolphin;

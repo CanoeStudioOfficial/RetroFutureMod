@@ -17,6 +17,21 @@ import net.minecraftforge.fml.common.network.simpleimpl.IMessage;
 import net.minecraftforge.fml.common.network.simpleimpl.IMessageHandler;
 import net.minecraftforge.fml.common.network.simpleimpl.MessageContext;
 
+/**
+ * Server to client, packet id 66: the overworld runs from y -64 to 319 though its world type is another mod's (RTG,
+ * OTG with {@code height.otherWorldTypes}, or one upgraded by {@code /cavesandcliffs upgradeworld}). A Caves &amp; Cliffs
+ * world needs none: the client sees its world type in the join and respawn packets.
+ *
+ * <p>Sent once per connection, as the player's connection starts (FML's ServerConnectionFromClientEvent, in
+ * PlayerList.initializeConnectionToPlayer before the join packet). The client keeps it until it disconnects
+ * ({@link HeightHooks#serverOverworldExtended}), so every overworld client world it makes on that server (the login,
+ * a portal, a respawn from another dimension) is extended when it is made, before any chunk arrives. A respawn sends
+ * the overworld's chunks before the player joins the world (PlayerList.recreatePlayerEntity, with another player near
+ * the spawn), so a later notice would come too late for them.
+ *
+ * <p>Also sent when the player joins the overworld, for a client that got its world first some other way (the client
+ * then extends its current world: {@code height.client.ClientHeight}).
+ */
 public class HeightPacket implements IMessage {
 
     private int min;
@@ -57,6 +72,7 @@ public class HeightPacket implements IMessage {
         }
     }
 
+    /** Whether players of this world need the packet: an extended overworld that is not a Caves &amp; Cliffs one. */
     static boolean needed(World world) {
         return world != null && !world.isRemote && world.provider.getDimension() == 0 && Heights.isExtended(world)
                 && world.getWorldInfo().getTerrainType() != HeightContent.worldType();
@@ -76,6 +92,7 @@ public class HeightPacket implements IMessage {
         private Events() {
         }
 
+        /** The connection starts (server thread, before the join packet): told once, for the whole connection. */
         @SubscribeEvent
         public static void onConnection(FMLNetworkEvent.ServerConnectionFromClientEvent event) {
             if (!(event.getHandler() instanceof NetHandlerPlayServer)) {
@@ -99,11 +116,13 @@ public class HeightPacket implements IMessage {
             }
         }
 
+        /** A new connection: whatever the last server said no longer holds (it says so again, after this). */
         @SubscribeEvent
         public static void onConnect(FMLNetworkEvent.ClientConnectedToServerEvent event) {
             HeightHooks.serverOverworldExtended = false;
         }
 
+        /** The client left the server: the next one says for itself. */
         @SubscribeEvent
         public static void onDisconnect(FMLNetworkEvent.ClientDisconnectionFromServerEvent event) {
             HeightHooks.serverOverworldExtended = false;

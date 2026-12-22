@@ -9,6 +9,7 @@ import net.minecraftforge.registries.IForgeRegistry;
 import java.util.ArrayList;
 import java.util.List;
 
+/** The frog stream's sound events (current Java's sounds.json) and the froglight and frogspawn sound types. */
 public final class FrogSounds {
 
     private static final List<SoundEvent> ALL = new ArrayList<SoundEvent>();
@@ -29,7 +30,9 @@ public final class FrogSounds {
     public static final SoundEvent BUCKET_FILL_TADPOLE = make("item.bucket.fill_tadpole");
     public static final SoundEvent FROGSPAWN_HATCH = make("block.frogspawn.hatch");
 
+    /** 1.19's {@code SoundType.FROGLIGHT}. */
     public static final SoundType FROGLIGHT = type("froglight");
+    /** 1.19's {@code SoundType.FROGSPAWN}. */
     public static final SoundType FROGSPAWN = type("frogspawn");
 
     private FrogSounds() {
@@ -53,6 +56,7 @@ public final class FrogSounds {
         }
     }
 
+    /** @return every sound event of this stream, for the tests */
     public static List<SoundEvent> all() {
         return ALL;
     }

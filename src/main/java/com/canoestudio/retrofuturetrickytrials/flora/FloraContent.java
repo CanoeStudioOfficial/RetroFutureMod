@@ -30,6 +30,23 @@ import java.lang.reflect.Method;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
+/**
+ * Stream 15: 1.21.5's spring plants.
+ *
+ * <ul>
+ *   <li>Bush and firefly bush ({@link BlockBushPlant}), short and tall dry grass ({@link BlockDryGrass}), the cactus
+ *       flower ({@link BlockCactusFlower}), wildflowers and leaf litter ({@link BlockSegmented}, added to in place by
+ *       {@link ItemSegmented}).</li>
+ *   <li>Where they grow: {@link FloraFeatures} (every placed feature, for any terrain to call) and {@link FloraGen}
+ *       (1.12.2's decoration: new chunks only), fallen trees ({@link FallenTrees}).</li>
+ *   <li>1.21.5's changes to vanilla blocks, by bytecode patches ({@code asm}, {@link FloraHooks}): cacti grow
+ *       flowers; dead bushes stand on farmland and every {@code #dry_vegetation_may_place_on} block; sand and dead
+ *       bushes make their desert sounds.</li>
+ * </ul>
+ *
+ * <p>Map colors are 1.21.5's by 1.12.2's names: {@code PLANT} is {@code FOLIAGE}, {@code COLOR_YELLOW},
+ * {@code COLOR_PINK} and {@code COLOR_BROWN} are {@code YELLOW}, {@code PINK} and {@code BROWN}.
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureTrickyTrials.MOD_ID)
 public final class FloraContent {
 
@@ -46,6 +63,7 @@ public final class FloraContent {
     public static final SoundEvent DRY_GRASS = Content.sound("block.dry_grass.ambient");
     public static final SoundEvent SAND_IDLE = Content.sound("block.sand.idle");
 
+    /** Null when the stream is off. */
     public static BlockBushPlant bush;
     public static BlockBushPlant fireflyBush;
     public static BlockCactusFlower cactusFlower;
@@ -63,6 +81,7 @@ public final class FloraContent {
         return ModConfig.flora.enabled;
     }
 
+    /** Pre-init: this mod ships these first (1.21.5), so it owns them in Backport Core's table. */
     public static void preInit() {
         if (enabled()) {
             BlockOwnership.declare(RetroFutureTrickyTrials.MOD_ID, "bush", "firefly_bush", "cactus_flower", "short_dry_grass",
@@ -70,6 +89,10 @@ public final class FloraContent {
         }
     }
 
+    /**
+     * Post-init: leaf litter smelts from any leaves ({@code #leaves}: every {@code treeLeaves} ore, so other mods'
+     * leaves too, registered by now), and compost chances go to Village &amp; Pillage's composter.
+     */
     public static void postInit() {
         if (!enabled()) {
             return;
@@ -83,6 +106,10 @@ public final class FloraContent {
         beeFlowers();
     }
 
+    /**
+     * Buzzy Bees' {@code BeeFlowers}: wildflowers and the cactus flower are flowers to bees and bee food, as 1.21.5's
+     * {@code #bee_attractive} and {@code #bee_food} list them.
+     */
     private static void beeFlowers() {
         final Block flower = cactusFlower;
         final Block patch = wildflowers;
@@ -172,6 +199,10 @@ public final class FloraContent {
         event.getRegistry().register(new ShapelessOreRecipe(id, out, recipe).setRegistryName(id));
     }
 
+    /**
+     * The composter is Village &amp; Pillage's 1.14 block (Rule 2): with it installed, every plant here composts at
+     * 30%; without it, nothing composts.
+     */
     private static void compost() {
         if (!Loader.isModLoaded(Owners.VILLAGE_AND_PILLAGE) || COMPOST.isEmpty()) {
             return;

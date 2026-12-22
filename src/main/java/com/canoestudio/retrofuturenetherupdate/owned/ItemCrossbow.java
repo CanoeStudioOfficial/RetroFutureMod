@@ -34,12 +34,41 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 
+/**
+ * Village &amp; Pillage's crossbow, copied for a game without it (Rule 1): 1.14's crossbow, with current Java's
+ * durability. Its four advancements stay Village &amp; Pillage's; the copy has none.
+ *
+ * <p>Original description follows.
+ *
+ * <p>1.14's crossbow, with current Java's durability.
+ *
+ * <h2>Loading and firing</h2>
+ * Hold use to load: a second and a quarter, a quarter less for each level of Quick Charge. Letting go
+ * once it is drawn loads it, and it stays loaded - in a chest, in another slot, through a relog -
+ * until the next use fires it. It loads an arrow (any kind, from anywhere in the inventory) or a
+ * firework rocket held in either hand; a creative player needs no ammunition.
+ *
+ * <p>What is loaded is kept on the stack in 1.14's own tags, {@code Charged} and
+ * {@code ChargedProjectiles}, so a crossbow carried out of this mod into a world with Future MC or
+ * Crossbows Backport reads the same way to them.
+ *
+ * <h2>The enchantments</h2>
+ * Multishot loads three of the one arrow and fires them ten degrees apart; only the middle one can be
+ * picked up again. Piercing sends arrows through that many targets more. Unbreaking and Mending
+ * apply as to any tool; the bow's own enchantments do not.
+ *
+ * <h2>Use time</h2>
+ * 1.14 lets a crossbow be held drawn indefinitely and loads it on release. 1.12.2 finishes any use
+ * when its time runs out, before release, so the use time here is effectively endless, as the bow's
+ * is, and the draw is measured from it.
+ */
 public final class ItemCrossbow extends Item {
 
     private static final String CHARGED = "Charged";
     private static final String PROJECTILES = "ChargedProjectiles";
     private static final int USE_TIME = 72000;
 
+    /** Arrow and rocket speeds, and the spread of 1.14's crossbow. */
     private static final float ARROW_SPEED = 3.15F;
     private static final float FIREWORK_SPEED = 1.6F;
     private static final float INACCURACY = 1.0F;
@@ -122,6 +151,7 @@ public final class ItemCrossbow extends Item {
         return USE_TIME;
     }
 
+    /** The bow's pose while drawing, the nearest 1.12.2 has to 1.14's own. */
     @Override
     public EnumAction getItemUseAction(ItemStack stack) {
         return EnumAction.BOW;
@@ -132,11 +162,13 @@ public final class ItemCrossbow extends Item {
         return 1;
     }
 
+    /** Loading and firing change the stack's tags; neither should look like swapping items. */
     @Override
     public boolean shouldCauseReequipAnimation(ItemStack oldStack, ItemStack newStack, boolean slotChanged) {
         return slotChanged || oldStack.getItem() != newStack.getItem();
     }
 
+    /** 1.14's {@code getChargeTime}: 25 ticks, five fewer for each level of Quick Charge. */
     public static int chargeTicks(ItemStack stack) {
         return Math.max(0, 25 - 5 * OwnedContent.level(OwnedContent.quickCharge, stack));
     }
@@ -148,6 +180,10 @@ public final class ItemCrossbow extends Item {
     // ---------------------------------------------------------------------------------------------
     // Loading
 
+    /**
+     * 1.14's ammunition: an arrow or rocket in either hand, else the first arrow in the inventory.
+     * Rockets are only ever taken from a hand.
+     */
     private static ItemStack findAmmo(EntityLivingBase user) {
         for (EnumHand hand : new EnumHand[]{EnumHand.OFF_HAND, EnumHand.MAIN_HAND}) {
             ItemStack held = user.getHeldItem(hand);
@@ -167,6 +203,7 @@ public final class ItemCrossbow extends Item {
         return ItemStack.EMPTY;
     }
 
+    /** Takes one piece of ammunition (none in creative) and loads it, three times over with Multishot. */
     private static boolean load(EntityLivingBase user, ItemStack crossbow) {
         boolean creative = user instanceof EntityPlayer && ((EntityPlayer) user).capabilities.isCreativeMode;
         ItemStack ammo = findAmmo(user);
@@ -230,6 +267,7 @@ public final class ItemCrossbow extends Item {
     // ---------------------------------------------------------------------------------------------
     // Firing
 
+    /** 1.14's {@code fireProjectiles}: everything loaded, the second and third ten degrees either side. */
     private static void fire(World world, EntityLivingBase shooter, ItemStack crossbow, float speed, float inaccuracy) {
         List<ItemStack> loaded = projectiles(crossbow);
         tag(crossbow).setTag(PROJECTILES, new NBTTagList());
@@ -243,6 +281,7 @@ public final class ItemCrossbow extends Item {
         }
 
         if (shooter instanceof EntityPlayerMP) {
+            com.canoestudio.retrofuturecore.advancement.ModernTriggers.item((EntityPlayerMP) shooter, "minecraft:shot_crossbow", crossbow);
             net.minecraft.stats.StatBase stat = StatList.getObjectUseStats(crossbow.getItem());
             if (stat != null) {
                 ((EntityPlayerMP) shooter).addStat(stat);
@@ -272,6 +311,10 @@ public final class ItemCrossbow extends Item {
         world.playSound(null, shooter.posX, shooter.posY, shooter.posZ, OwnedContent.CROSSBOW_SHOOT, SoundCategory.PLAYERS, 1.0F, pitch);
     }
 
+    /**
+     * An arrow of the kind loaded. Vanilla's three kinds are this mod's own subclasses, which know how
+     * to pierce; another mod's arrow is made by its own item and flies as it always does.
+     */
     public static EntityArrow arrow(World world, EntityLivingBase shooter, ItemStack crossbow, ItemStack ammo) {
         Item item = ammo.getItem();
         EntityArrow arrow;
@@ -294,6 +337,10 @@ public final class ItemCrossbow extends Item {
         return arrow;
     }
 
+    /**
+     * Where the shooter is looking, turned by an angle about the shooter's own up - so a multishot's
+     * side arrows spread across the crosshair however steeply it is aimed, as 1.14's do.
+     */
     private static Vec3d spread(EntityLivingBase shooter, float angle) {
         Vec3d look = shooter.getLook(1.0F);
         if (angle == 0.0F) {
@@ -304,6 +351,7 @@ public final class ItemCrossbow extends Item {
         return look.scale(Math.cos(radians)).add(up.crossProduct(look).scale(Math.sin(radians)));
     }
 
+    /** {@code Entity.getVectorForRotation}, which is protected. */
     private static Vec3d direction(float pitch, float yaw) {
         float cosYaw = MathHelper.cos(-yaw * 0.017453292F - (float) Math.PI);
         float sinYaw = MathHelper.sin(-yaw * 0.017453292F - (float) Math.PI);
@@ -312,6 +360,7 @@ public final class ItemCrossbow extends Item {
         return new Vec3d(sinYaw * cosPitch, sinPitch, cosYaw * cosPitch);
     }
 
+    /** 1.14's three shot pitches: the middle at 1, the sides a little higher, one more than the other. */
     private static float[] pitches(Random random) {
         boolean high = random.nextBoolean();
         return new float[]{1.0F, sidePitch(high, random), sidePitch(!high, random)};

@@ -9,6 +9,18 @@ import net.minecraft.world.chunk.storage.ExtendedBlockStorage;
 import net.minecraft.world.gen.ChunkGeneratorOverworld;
 import net.minecraft.world.gen.IChunkGenerator;
 
+/**
+ * The "Caves & Cliffs" world type ({@code cavesandcliffs}): an overworld from y -64 to 319.
+ *
+ * <p>The terrain is 1.18.2's ({@code terrain.ModernGenerator}), with the vanilla preset and modded biome settings the
+ * world's generator options hold ({@code terrain.WorldOptions}; Create World's Customize button). A Caves & Cliffs
+ * world created before the 1.18 terrain existed keeps the terrain it was made with: vanilla 1.12's (same seed, same
+ * biomes, same structures as the Default type) with solid stone from y -1 down to bedrock at y -64
+ * ({@link Generator}).
+ *
+ * <p>With Cubic Chunks installed the coremod is off, and {@code cubic.CubicWorldType} (this type made cubic) is
+ * registered in its place: the same terrain, in Cubic Chunks' cubes.
+ */
 public class WorldTypeCavesAndCliffs extends WorldType {
 
     public static final String NAME = "cavesandcliffs";
@@ -33,6 +45,7 @@ public class WorldTypeCavesAndCliffs extends WorldType {
         return modern != null ? modern : super.getBiomeProvider(world);
     }
 
+    /** Create World's Customize button: the vanilla presets and the modded biomes ({@code client.CustomizeWorldScreen}). */
     @Override
     public boolean isCustomizable() {
         return true;
@@ -44,6 +57,7 @@ public class WorldTypeCavesAndCliffs extends WorldType {
         com.canoestudio.retrofuturelushcave.client.CustomizeWorldScreen.open(mc, guiCreateWorld);
     }
 
+    /** Vanilla's overworld generator, then the sections below y 0. */
     static final class Generator extends ChunkGeneratorOverworld {
         private final World world;
         private boolean checked;
@@ -74,6 +88,10 @@ public class WorldTypeCavesAndCliffs extends WorldType {
         }
     }
 
+    /**
+     * Fills y -64..-1 of a freshly generated chunk: bedrock at -64, stone above. Written straight into the four
+     * sections (slots 20-23); their sky light stays 0, which is right under solid stone, so no relight is needed.
+     */
     static void fillBelowZero(Chunk chunk, boolean sky) {
         ExtendedBlockStorage[] sections = chunk.getBlockStorageArray();
         IBlockState stone = Blocks.STONE.getDefaultState();

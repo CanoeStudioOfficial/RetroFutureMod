@@ -18,6 +18,21 @@ import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.util.List;
 
+/**
+ * Realistic Terrain Generation (the original 6.x and the Unofficial fork, both modid {@code rtg}).
+ *
+ * <h2>Biomes</h2>
+ * RTG builds every column from a "realistic biome" registered for the column's biome; a biome nobody registered
+ * becomes RTG's patch biome (plains by default), terrain, surface and biome id alike. So without a registration
+ * this mod's oceans are put in the biome map and then turned into plains. {@link #postInit} registers one for each
+ * of them ({@link RtgOceans}, the only class that links against RTG), before RTG locks its list at load complete.
+ *
+ * <h2>Where the biome is read</h2>
+ * RTG then "repairs" the map per chunk: oceans along coasts become beach or land to match its terrain, and the
+ * chunk keeps the repaired biomes. The biome provider still answers with the unrepaired map, so a structure that
+ * asks it puts a shipwreck where RTG made a beach. {@link #biomeAt} reads the repaired biome from RTG's landscape
+ * instead (cached by RTG, and reused when the chunk is made). Everything here but the registration is reflection.
+ */
 public final class RtgCompat {
 
     public static final String MODID = "rtg";
@@ -31,6 +46,7 @@ public final class RtgCompat {
     private RtgCompat() {
     }
 
+    /** Post-init: RTG registers its own biomes in its post-init and locks the list at load complete. */
     public static void postInit() {
         if (!Loader.isModLoaded(MODID) || !OceanContent.enabled()) {
             return;
@@ -54,10 +70,15 @@ public final class RtgCompat {
         return generator != null && GENERATOR.equals(generator.getClass().getName()) ? generator : null;
     }
 
+    /** @return true if this world's chunks come from RTG */
     public static boolean handles(World world) {
         return generator(world) != null;
     }
 
+    /**
+     * @return the biome RTG gives this column once its chunk is made (after its coast repair), without making the
+     * chunk; null outside RTG worlds or if its landscape cannot be read
+     */
     @Nullable
     public static Biome biomeAt(World world, int x, int z) {
         IChunkGenerator generator = failed ? null : generator(world);

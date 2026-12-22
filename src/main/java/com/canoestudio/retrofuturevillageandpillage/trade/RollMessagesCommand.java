@@ -20,10 +20,18 @@ import javax.annotation.Nullable;
 import java.util.Collections;
 import java.util.List;
 
+/**
+ * {@code /rollmessages on|off}: whether this player is told what a villager's new book trades rolled.
+ *
+ * <p>Per player, and open to everyone. The "Rolled:" line is clickable to run {@code off}, so a player
+ * who is not rerolling anything can be rid of it in one click without needing to be an operator - and
+ * without switching it off for every other player on the server, which is what the config does.
+ */
 public final class RollMessagesCommand extends CommandBase {
 
     public static final String NAME = "rollmessages";
 
+    /** Kept in the persisted tag so it survives death, as a player's own setting should. */
     private static final String HIDDEN = "retrofuturevillageandpillage:hideBookRolls";
 
     @Override
@@ -75,6 +83,7 @@ public final class RollMessagesCommand extends CommandBase {
         return args.length == 1 ? getListOfStringsMatchingLastWord(args, "on", "off") : Collections.<String>emptyList();
     }
 
+    /** @return true unless this player has turned the messages off for themselves */
     public static boolean wantsMessages(EntityPlayer player) {
         return !persisted(player).getBoolean(HIDDEN);
     }

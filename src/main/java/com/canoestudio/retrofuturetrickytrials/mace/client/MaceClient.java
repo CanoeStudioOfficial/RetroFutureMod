@@ -25,6 +25,14 @@ import javax.annotation.Nullable;
 import javax.vecmath.Matrix4f;
 import java.util.List;
 
+/**
+ * The mace in first person with Item My Hold - Reforged. Its pose for a weapon (and the original mod's: a mace is a
+ * weapon with an attack damage, held as the swords and tools are) is made for vanilla's handheld transform. The
+ * mace's own first-person display (scale 0.9, moved to the middle) was made for the plain hand, and under that pose
+ * the head filled the screen, off to the right. With the mod installed the mace takes an iron sword's first-person
+ * transform, so it is held as the swords, pickaxes and other tools are. Without it nothing changes, and a resource
+ * pack's own {@code mace.json} or {@code handheld_mace.json} keeps the display it was written with.
+ */
 public final class MaceClient {
 
     private MaceClient() {

@@ -82,31 +82,25 @@ public class GuiLoom extends GuiContainer {
     private static final int BANNER_HEIGHT = 40;
     private static final float BANNER_SHEET = 64.0F;
 
-    /** How many rows the whole list of designs comes to. */
-    private final int totalRows = (BannerPatterns.freeCount() + COLUMNS - 1) / COLUMNS;
-
-    /** Rows that do not fit, which is how far the scrollbar has to move. */
-    private final int hiddenRows = Math.max(this.totalRows - ROWS, 1);
-
     private final ContainerLoom loom;
     private final InventoryPlayer playerInventory;
 
     private final ResourceLocation[] previews = new ResourceLocation[BannerPatterns.count()];
     private ResourceLocation resultTexture;
 
-    /** The next preview to build, one per tick. Starts past {@code BASE}, which is never shown. */
-    private int nextPreview = 1;
+    /** The designs on offer, as positions in {@link BannerPatterns}: the free ones, or the pattern item's. */
+    private int[] offered = new int[0];
 
     private ItemStack lastBanner = ItemStack.EMPTY;
     private ItemStack lastDye = ItemStack.EMPTY;
     private ItemStack lastPattern = ItemStack.EMPTY;
 
     private boolean showList;
-    private boolean showSingle;
     private boolean bannerFull;
 
     private float scroll;
-    private int firstVisible = 1;
+    /** The first design shown, counted in {@link #offered}: always the start of a row. */
+    private int firstVisible;
     private boolean dragging;
 
     public GuiLoom(InventoryPlayer playerInventory, ContainerLoom container) {
@@ -130,19 +124,29 @@ public class GuiLoom extends GuiContainer {
     public void updateScreen() {
         super.updateScreen();
 
-        if (this.nextPreview >= this.previews.length) {
+        int next = 0;
+        for (int position : this.offered) {
+            if (position < this.previews.length && this.previews[position] == null) {
+                next = position;
+                break;
+            }
+        }
+        if (next == 0) {
             return;
         }
 
-        BannerPattern pattern = BannerPatterns.byIndex(this.nextPreview);
+        BannerPattern pattern = BannerPatterns.byIndex(next);
         String id = "b" + PREVIEW_BASE.getDyeDamage()
                 + pattern.getHashname() + PREVIEW_PATTERN.getDyeDamage();
 
-        this.previews[this.nextPreview] = BannerTextures.BANNER_DESIGNS.getResourceLocation(id,
+        this.previews[next] = BannerTextures.BANNER_DESIGNS.getResourceLocation(id,
                 Lists.newArrayList(BannerPattern.BASE, pattern),
                 Lists.newArrayList(PREVIEW_BASE, PREVIEW_PATTERN));
+    }
 
-        this.nextPreview++;
+    /** Rows that do not fit, which is how far the scrollbar has to move; 0 when they all do. */
+    private int hiddenRows() {
+        return Math.max((this.offered.length + COLUMNS - 1) / COLUMNS - ROWS, 0);
     }
 
     /**
@@ -183,10 +187,12 @@ public class GuiLoom extends GuiContainer {
                 || !ItemStack.areItemStacksEqual(dyeStack, this.lastDye)
                 || !ItemStack.areItemStacksEqual(patternStack, this.lastPattern)) {
 
-            this.showList = !bannerStack.isEmpty() && !dyeStack.isEmpty()
-                    && patternStack.isEmpty() && !this.bannerFull;
-            this.showSingle = !this.bannerFull && !patternStack.isEmpty()
-                    && !bannerStack.isEmpty() && !dyeStack.isEmpty();
+            this.offered = this.loom.selectable();
+            this.showList = this.offered.length > 0;
+            if (this.firstVisible >= this.offered.length) {
+                this.firstVisible = 0;
+                this.scroll = 0.0F;
+            }
         }
 
         this.lastBanner = bannerStack.copy();
@@ -226,7 +232,7 @@ public class GuiLoom extends GuiContainer {
         // The handle has a greyed-out twin beside it in the texture, used when there is no list.
         int handle = (int) (SCROLL_TRAVEL * this.scroll);
         drawTexturedModalRect(left + SCROLL_X, top + GRID_Y + handle,
-                SCROLL_TEXTURE_X + (this.showList ? 0 : SCROLL_WIDTH), 0,
+                SCROLL_TEXTURE_X + (this.showList && hiddenRows() > 0 ? 0 : SCROLL_WIDTH), 0,
                 SCROLL_WIDTH, SCROLL_HEIGHT);
 
         drawResult(left, top);
@@ -266,7 +272,7 @@ public class GuiLoom extends GuiContainer {
         if (this.showList) {
             int last = this.firstVisible + VISIBLE;
 
-            for (int i = this.firstVisible; i < last && i <= BannerPatterns.freeCount(); i++) {
+            for (int i = this.firstVisible; i < last && i < this.offered.length; i++) {
                 int cell = i - this.firstVisible;
                 int x = left + GRID_X + cell % COLUMNS * CELL;
                 int y = top + GRID_Y + cell / COLUMNS * CELL;
@@ -275,22 +281,15 @@ public class GuiLoom extends GuiContainer {
                 this.mc.getTextureManager().bindTexture(TEXTURE);
 
                 int v = this.ySize;
-                if (i == this.loom.getSelected()) {
+                if (this.offered[i] == this.loom.getSelected()) {
                     v += CELL;
                 } else if (mouseX >= x && mouseY >= y && mouseX < x + CELL && mouseY < y + CELL) {
                     v += CELL * 2;
                 }
 
                 drawTexturedModalRect(x, y, 0, v, CELL, CELL);
-                drawPreview(i, x + 4, y + 2);
+                drawPreview(this.offered[i], x + 4, y + 2);
             }
-        } else if (this.showSingle) {
-            int x = left + GRID_X;
-            int y = top + GRID_Y;
-
-            this.mc.getTextureManager().bindTexture(TEXTURE);
-            drawTexturedModalRect(x, y, 0, this.ySize, CELL, CELL);
-            drawPreview(this.loom.getSelected(), x + 4, y + 2);
         }
     }
 
@@ -315,7 +314,7 @@ public class GuiLoom extends GuiContainer {
         if (this.showList) {
             int last = this.firstVisible + VISIBLE;
 
-            for (int i = this.firstVisible; i < last; i++) {
+            for (int i = this.firstVisible; i < last && i < this.offered.length; i++) {
                 int cell = i - this.firstVisible;
                 int x = this.guiLeft + GRID_X + cell % COLUMNS * CELL;
                 int y = this.guiTop + GRID_Y + cell / COLUMNS * CELL;
@@ -327,10 +326,10 @@ public class GuiLoom extends GuiContainer {
                 // Applied here as well as sent, so the choice highlights and the preview updates
                 // immediately rather than after the round trip. The server's answer replaces both a
                 // moment later either way.
-                if (this.loom.enchantItem(this.mc.player, i)) {
+                if (this.loom.enchantItem(this.mc.player, this.offered[i])) {
                     this.mc.getSoundHandler().playSound(
                             PositionedSoundRecord.getMasterRecord(ModSounds.loomSelectPattern, 1.0F));
-                    this.mc.playerController.sendEnchantPacket(this.loom.windowId, i);
+                    this.mc.playerController.sendEnchantPacket(this.loom.windowId, this.offered[i]);
                     return;
                 }
             }
@@ -349,7 +348,7 @@ public class GuiLoom extends GuiContainer {
 
     @Override
     protected void mouseClickMove(int mouseX, int mouseY, int mouseButton, long timeSinceClick) {
-        if (this.dragging && this.showList) {
+        if (this.dragging && this.showList && hiddenRows() > 0) {
             // The handle is grabbed by its middle, so the pointer is offset by half its height.
             int top = this.guiTop + GRID_Y;
             setScroll((mouseY - top - SCROLL_HEIGHT / 2.0F) / SCROLL_TRAVEL);
@@ -363,14 +362,14 @@ public class GuiLoom extends GuiContainer {
         super.handleMouseInput();
 
         int wheel = Mouse.getEventDWheel();
-        if (wheel != 0 && this.showList) {
-            setScroll(this.scroll - Integer.signum(wheel) / (float) this.hiddenRows);
+        if (wheel != 0 && this.showList && hiddenRows() > 0) {
+            setScroll(this.scroll - Integer.signum(wheel) / (float) hiddenRows());
         }
     }
 
     /** Moves the list, which always lands on a whole row - the designs never sit half-shown. */
     private void setScroll(float value) {
         this.scroll = MathHelper.clamp(value, 0.0F, 1.0F);
-        this.firstVisible = 1 + (int) (this.scroll * this.hiddenRows + 0.5D) * COLUMNS;
+        this.firstVisible = (int) (this.scroll * hiddenRows() + 0.5D) * COLUMNS;
     }
 }

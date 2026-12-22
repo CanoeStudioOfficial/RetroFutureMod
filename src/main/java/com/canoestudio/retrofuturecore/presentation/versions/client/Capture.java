@@ -13,6 +13,7 @@ import java.awt.image.BufferedImage;
 import java.io.File;
 import java.nio.ByteBuffer;
 
+/** Saves what the bound framebuffer holds as a PNG: the client self-test's look at screens it cannot see. */
 @SideOnly(Side.CLIENT)
 final class Capture {
 

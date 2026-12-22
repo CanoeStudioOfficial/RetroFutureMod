@@ -22,13 +22,21 @@ import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import java.util.HashMap;
 import java.util.Map;
 
+/**
+ * Right-clicking one of this mod's logs with an axe strips it (1.13's rule), keeping its axis.
+ *
+ * <p>Only for this mod's own blocks: other mods' stripping handlers look up their own logs, so the
+ * handlers never compete for the same block. Streams add their pairs with {@link #add}.
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureTrailsAndTales.MOD_ID)
 public final class AxeStripping {
 
+    /** 1.13's {@code item.axe.strip}; 1.12.2 has no stripping sound. */
     public static final SoundEvent STRIP = event("item.axe.strip");
 
     private static final Map<Block, Block> PAIRS = new HashMap<Block, Block>();
 
+    /** Rules that need the whole state (vanilla logs keep their wood in metadata); null means "not mine". */
     private static final java.util.List<java.util.function.Function<IBlockState, IBlockState>> RULES =
             new java.util.ArrayList<java.util.function.Function<IBlockState, IBlockState>>();
 
@@ -45,10 +53,12 @@ public final class AxeStripping {
         PAIRS.putAll(pairs);
     }
 
+    /** Adds a stripping rule for states a block-to-block pair cannot express. */
     public static void addRule(java.util.function.Function<IBlockState, IBlockState> rule) {
         RULES.add(rule);
     }
 
+    /** @return the stripped form of a state, or null if no rule of ours strips it */
     @javax.annotation.Nullable
     public static IBlockState stripped(IBlockState state) {
         Block stripped = PAIRS.get(state.getBlock());

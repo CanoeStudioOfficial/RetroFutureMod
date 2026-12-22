@@ -6,6 +6,8 @@ import com.canoestudio.retrofuturelushcave.common.Owners;
 import com.canoestudio.retrofuturelushcave.height.Heights;
 import com.canoestudio.retrofuturelushcave.terrain.ModernGenerator;
 import com.google.common.base.Predicate;
+import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
+import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import net.minecraft.block.Block;
 import net.minecraft.block.state.IBlockState;
@@ -34,23 +36,70 @@ import java.util.Map;
 import java.util.Random;
 import java.util.Set;
 
+/**
+ * Stream O2: other mods' ores in the lower half of a Caves &amp; Cliffs world, as 1.18 moved vanilla's.
+ *
+ * <p>{@code Chunk.populate} calls {@link #generateWorld} instead of Forge's {@code GameRegistry.generateWorld} (the
+ * height coremod's Chunk patch). In a Caves &amp; Cliffs overworld it runs every mod's {@code IWorldGenerator} as Forge
+ * does, same order, same random, and while one runs:
+ * <ul>
+ *   <li>an ore ({@link ModdedOres}) the generator sets at y 0 to 63 is set at {@code 2y - 64} instead (the World patch's
+ *       {@code setBlockState} asks {@link #setBlockPos}); 64 and above stay;</li>
+ *   <li>its stone check ({@code Block.isReplaceableOreGen}, which {@code WorldGenMinable} and most mods' vein code ask;
+ *       patched to call {@link #isReplaceableOreGen}) is answered at that target height too, where deepslate and tuff
+ *       count as stone. An ore whose target fails the check is not placed; a non-ore placement still needs the check
+ *       to pass where it is, at every position the run checked (not only the last), and is never moved;</li>
+ *   <li>only positions in the four chunks population may write (the chunk and its +x, +z neighbors, vanilla's +8
+ *       offset) move; anything a generator places beyond them is left as the mod placed it.</li>
+ * </ul>
+ * Then, so each block of rock keeps the mod's own density in a band twice as tall, every generator that has placed a
+ * moved ore runs a second time for the chunk with a random of its own, and from that run only the moved ores are kept:
+ * everything else it would set, and every entity it would spawn, is dropped. A generator that throws in that second
+ * run is left out of it from then on (logged once); the first run is Forge's own and throws as it would.
+ *
+ * <p>Not moved: Nether and End ores, every non-ore block, generators of this mod family ({@code com.canoestudio}),
+ * other dimensions, Default and other worlds (Forge's own method runs), and worlds in Cubic Chunks (no coremod).
+ */
 public final class OreHeights {
 
+    /** The ore band's top (exclusive): y 0 to 63 stretches to -64 to 63. */
     public static final int SEAM = 64;
+    /** Added to the chunk seed of the second run. */
     private static final long SECOND_RUN_SALT = 0x5DEECE66DL * 0x9E3779B97F4A7C15L;
+    /** {@code World.setBlockState} returns false at once for a position outside the world. */
     private static final BlockPos DROP = new BlockPos(0, -1 << 20, 0);
 
+    /**
+     * One thread's remapped run. Per thread: Multi-Core Chunks runs world generators on a worldgen thread while the
+     * server thread may run others, and one run's state must not reach the other's writes.
+     */
     private static final class Run {
+        /** The world whose generators run under the remap, else null (read by every patched setBlockState). */
         @Nullable
         World active;
+        /** 1 for the generators' own run, 2 for the second run. */
         int pass;
         int minX, minZ;
         @Nullable
         IWorldGenerator running;
         boolean moved;
+        /** The last stone check's position (as a long) and what it found where it was and at the target. */
         long checkedPos;
         boolean checked, checkedHere, checkedThere;
+        /**
+         * Every position of this generator run whose stone check passed only for its target, not for its own block. A
+         * generator may check a list of positions and set them later (Bedrock Ores: the bedrock at y 0-2, whose targets
+         * at -64 to -60 are the real bedrock), so the last check alone can't tell; anything but a moved ore set at one of
+         * these is dropped.
+         */
         LongOpenHashSet onlyThere = new LongOpenHashSet();
+        /**
+         * The block each stone check of this generator run found, by position. A generator may write a block straight
+         * into the chunk's storage, past {@code World.setBlockState} (The Titans Port's vein code does for a chunk not
+         * yet populated): {@link #sweep} finds those writes by what changed and gives them what setBlockState would.
+         */
+        Long2ObjectOpenHashMap<IBlockState> checkedStates = new Long2ObjectOpenHashMap<IBlockState>();
+        /** The last {@link #setBlockPos} moved an ore: {@link #placedState} picks the block. */
         boolean placing;
     }
 
@@ -60,9 +109,12 @@ public final class OreHeights {
             return new Run();
         }
     };
+    /** Remapped runs in progress on any thread: while 0, every patched site returns at once without a lookup. */
     private static final java.util.concurrent.atomic.AtomicInteger RUNS = new java.util.concurrent.atomic.AtomicInteger();
 
+    /** Generators that have placed an ore the remap moved: they run again for the doubling. */
     private static final Set<IWorldGenerator> ORE_GENERATORS = Collections.synchronizedSet(Collections.newSetFromMap(new IdentityHashMap<IWorldGenerator, Boolean>()));
+    /** Generators that threw in a second run: never run twice again. */
     private static final Set<IWorldGenerator> BROKEN = Collections.synchronizedSet(Collections.newSetFromMap(new IdentityHashMap<IWorldGenerator, Boolean>()));
     private static final Map<IWorldGenerator, Boolean> FAMILY = Collections.synchronizedMap(new IdentityHashMap<IWorldGenerator, Boolean>());
 
@@ -75,7 +127,10 @@ public final class OreHeights {
     private static Block deepslate, tuff;
     private static boolean stonesLooked;
 
+    /** For the self-test and the census: ores moved and placed by the second run since start. */
     public static long movedOres, secondRunOres, droppedOres;
+    /** For the self-test: blocks written past setBlockState that {@link #sweep} put right. */
+    public static long swept;
 
     private OreHeights() {
     }
@@ -83,6 +138,7 @@ public final class OreHeights {
     // ---------------------------------------------------------------------------------------------
     // Running the generators
 
+    /** In place of {@code GameRegistry.generateWorld}, from the patched {@code Chunk.populate}. */
     public static void generateWorld(int chunkX, int chunkZ, World world, IChunkGenerator chunkGenerator, IChunkProvider chunkProvider) {
         List<IWorldGenerator> generators = applies(world, chunkGenerator) ? generators() : null;
         if (generators == null) {
@@ -113,6 +169,8 @@ public final class OreHeights {
         // A generator may populate another chunk (a nested run): that run gets a set of its own.
         LongOpenHashSet onlyThereBefore = r.onlyThere;
         r.onlyThere = new LongOpenHashSet();
+        Long2ObjectOpenHashMap<IBlockState> checkedBefore = r.checkedStates;
+        r.checkedStates = new Long2ObjectOpenHashMap<IBlockState>();
         try {
             for (IWorldGenerator generator : generators) {
                 fmlRandom.setSeed(chunkSeed);
@@ -123,6 +181,7 @@ public final class OreHeights {
                 }
                 begin(r, world, 1, generator, chunkX, chunkZ);
                 generator.generate(fmlRandom, chunkX, chunkZ, world, chunkGenerator, chunkProvider);
+                sweep(r, world);
                 if (r.moved) {
                     ORE_GENERATORS.add(generator);
                 }
@@ -136,6 +195,7 @@ public final class OreHeights {
                 begin(r, world, 2, generator, chunkX, chunkZ);
                 try {
                     generator.generate(fmlRandom, chunkX, chunkZ, world, chunkGenerator, chunkProvider);
+                    sweep(r, world);
                 } catch (RuntimeException | LinkageError e) {
                     BROKEN.add(generator);
                     RetroFutureLushCave.LOGGER.warn("Modded ore heights: {} threw when run a second time for chunk {}, {}; "
@@ -150,6 +210,7 @@ public final class OreHeights {
             r.minZ = minZBefore;
             r.moved = movedBefore;
             r.onlyThere = onlyThereBefore;
+            r.checkedStates = checkedBefore;
             r.checked = false;
             r.placing = false;
             RUNS.decrementAndGet();
@@ -163,10 +224,67 @@ public final class OreHeights {
         r.moved = false;
         r.checked = false;
         r.onlyThere.clear();
+        r.checkedStates.clear();
         r.minX = chunkX << 4;
         r.minZ = chunkZ << 4;
     }
 
+    /**
+     * After a generator run: every checked position whose block changed was written past {@code World.setBlockState}
+     * (it sends each of its own writes elsewhere or drops them, so none of them lands at a checked position unmoved,
+     * except a non-ore of the first run whose check passed where it is). Each gets what {@link #setBlockPos} would have
+     * given it: an ore goes back to the block it replaced and is set at its remapped height if that is stone, else
+     * dropped; any other block goes back unless the first run's check passed where it is. Without this, an ore whose
+     * check passed only for its target (water over a deep ocean floor at y 40, stone at y 16) stayed in the water.
+     */
+    private static void sweep(Run r, World world) {
+        if (r.checkedStates.isEmpty()) {
+            return;
+        }
+        r.active = null;
+        try {
+            BlockPos.MutableBlockPos at = new BlockPos.MutableBlockPos();
+            LongOpenHashSet placedHere = new LongOpenHashSet();
+            for (Long2ObjectMap.Entry<IBlockState> e : r.checkedStates.long2ObjectEntrySet()) {
+                long key = e.getLongKey();
+                if (placedHere.contains(key)) {
+                    continue;
+                }
+                at.setPos(BlockPos.fromLong(key));
+                IBlockState was = e.getValue();
+                IBlockState now = world.getBlockState(at);
+                if (now == was) {
+                    continue;
+                }
+                if (ModdedOres.isOre(now)) {
+                    world.setBlockState(at.toImmutable(), was, 2);
+                    r.moved = true;
+                    BlockPos to = target(at);
+                    if (stoneAt(r, world, to, null)) {
+                        world.setBlockState(to, placed(now, world.getBlockState(to)), 2);
+                        placedHere.add(to.toLong());
+                        if (r.pass == 2) {
+                            secondRunOres++;
+                        } else {
+                            movedOres++;
+                        }
+                        r.active = null;
+                    } else {
+                        droppedOres++;
+                    }
+                    swept++;
+                } else if (r.pass == 2 || r.onlyThere.contains(key)) {
+                    world.setBlockState(at.toImmutable(), was, 2);
+                    swept++;
+                }
+            }
+        } finally {
+            r.checkedStates.clear();
+            r.active = world;
+        }
+    }
+
+    /** A Caves &amp; Cliffs overworld with 1.18 terrain, extended to -64, with the setting on. */
     public static boolean applies(World world, @Nullable IChunkGenerator generator) {
         return ModConfig.height.moddedOreHeights && generator instanceof ModernGenerator && !world.isRemote
                 && world.provider.getDimension() == 0 && Heights.minY(world) <= -SEAM;
@@ -177,12 +295,13 @@ public final class OreHeights {
         if (f == null) {
             // The self-test's stand-in mods are "other mods".
             String name = generator.getClass().getName();
-            f = name.startsWith("com.exiledradio.") && !name.contains(".selftest.");
+            f = name.startsWith("com.canoestudio.") && !name.contains(".selftest.");
             FAMILY.put(generator, f);
         }
         return f;
     }
 
+    /** Forge's sorted generator list, or null when it cannot be read (then Forge's own method runs). */
     @Nullable
     @SuppressWarnings("unchecked")
     private static List<IWorldGenerator> generators() {
@@ -213,6 +332,11 @@ public final class OreHeights {
     // ---------------------------------------------------------------------------------------------
     // The patched sites
 
+    /**
+     * {@code World.setBlockState(pos, state, flags)}, first thing: the position to set instead. Outside a remapped run
+     * this returns {@code pos} at once. {@link #DROP} (far below the world) makes vanilla's own range check return
+     * false.
+     */
     public static BlockPos setBlockPos(World world, BlockPos pos, IBlockState state) {
         if (RUNS.get() == 0) {
             return pos;
@@ -239,7 +363,10 @@ public final class OreHeights {
                 movedOres++;
             }
             r.placing = true;
-            return target(pos);
+            BlockPos to = target(pos);
+            // What lands there now is this run's own placement, not a write to find.
+            r.checkedStates.remove(to.toLong());
+            return to;
         }
         if (r.pass == 2) {
             return DROP;
@@ -248,6 +375,9 @@ public final class OreHeights {
         return inside && (memo && !r.checkedHere || r.onlyThere.contains(pos.toLong())) ? DROP : pos;
     }
 
+    /**
+     * {@code World.setBlockState}, right after {@link #setBlockPos}: the state to set, at the position it returned.
+     */
     public static IBlockState placedState(World world, BlockPos at, IBlockState state) {
         if (RUNS.get() == 0) {
             return state;
@@ -266,6 +396,11 @@ public final class OreHeights {
         }
     }
 
+    /**
+     * The one place that chooses the block of an ore set at its remapped height, over the block it replaces: its
+     * deepslate form (stream O1, {@link com.canoestudio.retrofuturelushcave.deepslate.ModdedOres#deepslateForm})
+     * where it replaces deepslate or tuff, as 1.18's ores do; otherwise, or when it has none, the ore itself.
+     */
     public static IBlockState placed(IBlockState ore, IBlockState replaced) {
         if (!stonesLooked) {
             stonesLooked = true;
@@ -280,6 +415,7 @@ public final class OreHeights {
         return form != null ? form : ore;
     }
 
+    /** {@code Block.isReplaceableOreGen}'s body ({@code target.apply(state)}), answered for the remap too. */
     public static boolean isReplaceableOreGen(IBlockState state, IBlockAccess access, BlockPos pos, Predicate<IBlockState> target) {
         boolean here = target.apply(state);
         if (RUNS.get() == 0) {
@@ -298,6 +434,9 @@ public final class OreHeights {
         r.checkedPos = pos.toLong();
         r.checkedHere = here;
         r.checkedThere = there;
+        if (!r.checkedStates.containsKey(r.checkedPos)) {
+            r.checkedStates.put(r.checkedPos, state);
+        }
         if (there && !here) {
             r.onlyThere.add(r.checkedPos);
         } else if (here) {
@@ -306,6 +445,7 @@ public final class OreHeights {
         return r.pass == 2 ? there : here || there;
     }
 
+    /** Whether an ore may replace the block at {@code at}: the generator's own test, or a deep stone. */
     private static boolean stoneAt(Run r, World world, BlockPos at, @Nullable Predicate<IBlockState> test) {
         World was = r.active;
         r.active = null;
@@ -336,6 +476,7 @@ public final class OreHeights {
         return dx >= 0 && dx < 32 && dz >= 0 && dz < 32;
     }
 
+    /** y 0 to 63 to y -64 to 62. */
     public static int targetY(int y) {
         return 2 * y - SEAM;
     }
@@ -344,10 +485,15 @@ public final class OreHeights {
         return new BlockPos(pos.getX(), targetY(pos.getY()), pos.getZ());
     }
 
+    /** Whether a remapped run is in progress on this thread (for tests). */
     public static boolean running() {
         return RUNS.get() != 0 && RUN.get().active != null;
     }
 
+    /**
+     * Whether this thread is in the second run of {@code world}'s generators, whose entities are not added. For mods
+     * that hold spawned entities past the run (Multi-Core Chunks' population guard), so they can drop them too.
+     */
     public static boolean secondRun(World world) {
         if (RUNS.get() == 0) {
             return false;
@@ -356,6 +502,7 @@ public final class OreHeights {
         return r.pass == 2 && r.active != null && r.active == world;
     }
 
+    /** Entities a generator spawns in the second run are not added. */
     public static final class Entities {
         @SubscribeEvent(priority = EventPriority.HIGHEST)
         public void join(EntityJoinWorldEvent event) {

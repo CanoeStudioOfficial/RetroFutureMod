@@ -1,5 +1,13 @@
 package com.canoestudio.retrofuturelushcave.terrain.core;
 
+/**
+ * 26.3's overworld noise router (NoiseRouterData), in floats and in its order of operations: what
+ * {@link OverworldNoise} answers with in a world that has it ({@link OverworldNoise#floats}).
+ *
+ * <p>1.18.2's terrain is computed in doubles, 26.3's in floats. The shape is the same, but a block whose density is
+ * within a rounding error of 0 can be rock in one and air in the other: about one column in ten thousand differs
+ * somewhere, one in seventy thousand at the surface. One such block under a village's jigsaw moves every piece after it.
+ */
 final class FloatTerrain {
     private final OverworldNoise n;
     private final boolean amplified;
@@ -13,15 +21,18 @@ final class FloatTerrain {
         return v < min ? min : Math.min(v, max);
     }
 
+    /** LerpFunction: the ends exactly. */
     private static float lerp(float alpha, float first, float second) {
         return alpha == 0.0F ? first : alpha == 1.0F ? second : first + alpha * (second - first);
     }
 
+    /** yClampedGradient. */
     private static float gradient(int y, int from, int to, float fromValue, float toValue) {
         float factor = (toValue - fromValue) / (float) (to - from);
         return fromValue + (float) (Math.max(from, Math.min(to, y)) - from) * factor;
     }
 
+    /** mappedNoise: remap(noise, -1, 1, min, max). */
     private static float mapped(float noise, float min, float max) {
         float factor = (max - min) / 2.0F;
         float offset = min - -1.0F * factor;
@@ -61,6 +72,7 @@ final class FloatTerrain {
         return lerp(bottom, amplified ? 0.4F : 0.1171875F, lerp(top, -0.078125F, v));
     }
 
+    /** preliminarySurfaceLevel: findTopSurface, down from the height the gradient alone puts the ground at. */
     int preliminarySurface(float offset, float factor) {
         float bound = clamp((0.2734375F / factor - offset) * -128.0F + 128.0F, -40.0F, 320.0F);
         for (int y = (int) Math.floor((double) (bound / 8.0F)) * 8; y >= -64; y -= 8) {
@@ -120,6 +132,7 @@ final class FloatTerrain {
         return v * (thickness * thickness * thickness);
     }
 
+    /** The density under the interpolator, slid, before its 0.64; the cave settings as {@link OverworldNoise#mainDensity}. */
     float mainDensity(int x, int y, int z, float sloped, CaveSettings caves) {
         boolean vanilla = caves.noiseVanilla();
         float closeSpaghetti = vanilla ? 0.0F : (float) (OverworldNoise.CLOSE * caves.closed(CaveSettings.SPAGHETTI, y));
@@ -163,6 +176,7 @@ final class FloatTerrain {
             : thickness + Math.max(Math.abs(ridgeA), Math.abs(ridgeB)) * 1.5F;
     }
 
+    /** The interpolated density (its 0.64 already in) squeezed, against the noodle caves. */
     static float finalDensity(float main, float noodle) {
         float c = clamp(main, -1.0F, 1.0F);
         return Math.min(c / 2.0F - c * c * c / 24.0F, noodle);

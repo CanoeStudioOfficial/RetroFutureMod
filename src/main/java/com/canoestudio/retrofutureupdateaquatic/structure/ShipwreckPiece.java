@@ -17,12 +17,17 @@ import net.minecraft.world.gen.structure.StructureBoundingBox;
 import javax.annotation.Nullable;
 import java.util.Random;
 
+/**
+ * One shipwreck: today's {@code ShipwreckPieces.ShipwreckPiece}. Turned around (4, 0, 15), air and
+ * structure blocks left out; each of the three chest markers gives the chest under it its loot table.
+ */
 public class ShipwreckPiece extends TemplatePiece {
 
     static final BlockPos PIVOT = new BlockPos(4, 0, 15);
 
     private boolean beached;
 
+    /** For loading. */
     public ShipwreckPiece() {
     }
 
@@ -35,6 +40,12 @@ public class ShipwreckPiece extends TemplatePiece {
         return this.beached;
     }
 
+    /**
+     * Today's {@code postProcess} height, worked out at layout from the predicted terrain (the chunks the
+     * ship covers are not built yet). Over the file's unturned footprint from the corner, as today: a sunken
+     * ship sits on the average sea floor ({@code OCEAN_FLOOR_WG}); a beached one is sunk half its height,
+     * plus 0 to 2, below the lowest surface ({@code WORLD_SURFACE_WG}).
+     */
     void settle(TerrainHeights heights, Random random) {
         BlockPos size = template().size();
         int x0 = this.origin.getX();

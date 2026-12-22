@@ -8,6 +8,11 @@ import org.objectweb.asm.tree.FieldInsnNode;
 import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
 
+/**
+ * Patch P25 (docs/PATCHES.md): the clouds' drift follows world time from 1.21.11, the same for every player.
+ * 1.12.2 moves them by {@code RenderGlobal.cloudTickCounter}, a count of this client's ticks; each read of it in
+ * {@code renderClouds} and {@code renderCloudsFancy} goes through {@code PresentationHooks.cloudTicks(int)}.
+ */
 public final class CloudTimeTransformer implements IClassTransformer {
 
     static final String PATCH = "P25";

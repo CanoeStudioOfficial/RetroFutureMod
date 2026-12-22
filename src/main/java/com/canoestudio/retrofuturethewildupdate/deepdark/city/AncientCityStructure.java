@@ -20,6 +20,19 @@ import java.util.List;
 import java.util.Random;
 import java.util.function.Consumer;
 
+/**
+ * 1.19's ancient city: structure set {@code ancient_cities} ({@code RandomSpreadStructurePlacement(24, 8, LINEAR,
+ * 20083232)}), the jigsaw structure of {@link CityLayout} at y -27 (1.19's; moved up by {@link DeepDark#shift} in a
+ * world that starts at y 0), valid where the deep dark is at the stub's position (1.19's {@code Structure.isValidBiome}:
+ * the noise biome of the stub's quart). Built from the populate step by Backport Core's scattered driver.
+ *
+ * <p>Terrain: 1.19 shapes it with {@code beard_box}, a cavern the city's boxes cut out of the noise: air through each
+ * rigid piece's box above its ground, ground under it, falling off past its sides, top and bottom, added to the
+ * terrain's density so that it opens into the caves around it. A terrain that adapts to structures (Backport Core's
+ * {@code TerrainAdaptation}, which {@link #startsNear} plans for) carves it in its own noise, as 1.19 does. Elsewhere
+ * (1.12.2's terrain, which has no density to add it to) {@link Start#generateStructure} carves the same beard into
+ * the blocks before the pieces are placed: {@link CityBeard}.
+ */
 public final class AncientCityStructure extends ScatteredStructure {
 
     public static final String SAVE_NAME = "WUB_AncientCity";
@@ -29,10 +42,12 @@ public final class AncientCityStructure extends ScatteredStructure {
         super(SAVE_NAME, PLACEMENT);
     }
 
+    /** @return the start height in this world: -27, or 32 where the world starts at y 0 */
     public static int startY(World world) {
         return CityLayout.START_Y_119 + DeepDark.shift(world);
     }
 
+    /** The stub 1.19 checks the biome at, or null if there is no start. Draws from a fresh start random. */
     public static CityLayout.Stub stub(World world, int chunkX, int chunkZ) {
         Random random = StructureRandoms.start(world.getSeed(), chunkX, chunkZ);
         return CityLayout.start(new BlockPos(chunkX << 4, startY(world), chunkZ << 4), random);
@@ -47,12 +62,15 @@ public final class AncientCityStructure extends ScatteredStructure {
         return stub != null && DeepDark.noiseAt(world, quartPos(stub.position));
     }
 
+    /** {@code QuartPos.fromBlock}, back to the quart's corner block: where 1.19 samples the noise biome. */
     static BlockPos quartPos(BlockPos p) {
         return new BlockPos(p.getX() >> 2 << 2, p.getY() >> 2 << 2, p.getZ() >> 2 << 2);
     }
 
+    /** How far, in chunks, a city's pieces and their beard reach from its start chunk (116 blocks, 12 more, a piece). */
     private static final int REACH_CHUNKS = 10;
 
+    /** True while this places starts (iterating its start map), during which a new chunk must not add to the map. */
     private boolean building;
 
     @Override
@@ -65,6 +83,11 @@ public final class AncientCityStructure extends ScatteredStructure {
         }
     }
 
+    /**
+     * Backport Core's terrain adaptation planner: every start whose box, grown by 12 blocks, reaches chunk (cx, cz),
+     * laid out (and kept) as the populate step will lay it out. Loads no chunks: the biome check reads the terrain's
+     * noise biome.
+     */
     public void startsNear(World world, int cx, int cz, Consumer<StructureStart> out) {
         this.world = world;
         if (!DeepDarkContent.cities()) {
@@ -100,6 +123,26 @@ public final class AncientCityStructure extends ScatteredStructure {
         }
     }
 
+    /** @return true if this block is in a city's whole box: 1.19's {@code spawn_overrides} there, with no mobs in them */
+    public static boolean insideCity(World world, BlockPos pos) {
+        if (!DeepDarkContent.cities() || world.isRemote) {
+            return false;
+        }
+        ScatteredStructure s = ScatteredStructure.of(world, com.canoestudio.retrofuturecore.structure.Structures.ANCIENT_CITY);
+        return s instanceof AncientCityStructure && ((AncientCityStructure) s).inBox(world, pos);
+    }
+
+    private synchronized boolean inBox(World world, BlockPos pos) {
+        initializeStructureData(world);
+        for (StructureStart start : this.structureMap.values()) {
+            if (start.isSizeableStructure() && start.getBoundingBox().isVecInside(pos)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** Whether a box grown by 12 blocks (the beard's reach) reaches chunk (cx, cz). */
     static boolean reaches(StructureBoundingBox b, int cx, int cz) {
         int x = cx << 4;
         int z = cz << 4;
@@ -112,6 +155,7 @@ public final class AncientCityStructure extends ScatteredStructure {
     }
 
     public static final class Start extends StructureStart {
+        /** For loading. */
         public Start() {
         }
 
@@ -143,6 +187,12 @@ public final class AncientCityStructure extends ScatteredStructure {
         }
     }
 
+    /**
+     * 1.17's {@code StructureTemplate.updateShapeAtEdge}, for the veins and the glow lichen: a neighbor's decoration grew
+     * them on rock this area's pieces and beard have since taken away (the vein or lichen at x 7 of a chunk on rock at
+     * x 8, where this area starts). Each one in the area and the ring around it drops the faces left without support,
+     * as 1.19's multiface blocks do; 26.3 has the beard in the noise, so no rock goes after the lichen grows.
+     */
     static void updateVeinsAtEdges(World world, List<StructureComponent> components, StructureBoundingBox area) {
         int lowY = Integer.MAX_VALUE;
         int highY = Integer.MIN_VALUE;
@@ -174,12 +224,18 @@ public final class AncientCityStructure extends ScatteredStructure {
         }
     }
 
+    /** @return true for Caves &amp; Cliffs' glow lichen (any of its four blocks) */
     static boolean isLichen(net.minecraft.block.state.IBlockState s) {
         net.minecraft.util.ResourceLocation id = s.getBlock().getRegistryName();
         return id != null && com.canoestudio.retrofuturethewildupdate.common.Owners.CAVES_AND_CLIFFS.equals(id.getNamespace())
                 && id.getPath().startsWith("glow_lichen");
     }
 
+    /**
+     * 1.12.2's terrain: each new chunk gets the beard of the cities that reach it in its primer, before the carvers
+     * and before anything is decorated ({@link CityBeard#carvePrimer}). Not in 1.18 terrain, which has no 1.12 primer
+     * for the depths and carves the beard itself.
+     */
     public static final class PrimerBeard {
         @SubscribeEvent
         public void replaceBiomeBlocks(ChunkGeneratorEvent.ReplaceBiomeBlocks event) {
@@ -208,6 +264,7 @@ public final class AncientCityStructure extends ScatteredStructure {
         }
     }
 
+    /** The pieces of the city starting in this chunk. Loads nothing. */
     public static List<CityPiece> layout(World world, int chunkX, int chunkZ) {
         Random random = StructureRandoms.start(world.getSeed(), chunkX, chunkZ);
         return CityLayout.assemble(new BlockPos(chunkX << 4, startY(world), chunkZ << 4), random);

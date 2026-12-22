@@ -10,6 +10,17 @@ import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
 import org.objectweb.asm.tree.VarInsnNode;
 
+/**
+ * Patch P20 (docs/PATCHES.md): Fluidlogged API's water outside y 0-255 in Caves &amp; Cliffs Backport's extended
+ * worlds. Before each return of {@code Chunk(World, int, int)}, a call to {@code
+ * waterlog.fluidlogged.SectionFluidStates.install(this)}, which gives the chunk of an extended world a store with
+ * one container per 16-block section in place of Fluidlogged API's (whose positions keep y in eight bits).
+ *
+ * <p>Fluidlogged API makes its store in its own hook ({@code PluginChunk$Hooks.createCapabilityInstance}) right after
+ * the constructor's {@code super()}, before {@code this.world} is set, so the world is only known at the end of the
+ * constructor. Only applied when both Fluidlogged API and Caves &amp; Cliffs Backport are installed; the hook then
+ * still leaves every chunk of a world without extended height as Fluidlogged API made it.
+ */
 public final class ExtendedFluidStatesTransformer implements IClassTransformer {
 
     static final String PATCH = "P20";
@@ -37,6 +48,7 @@ public final class ExtendedFluidStatesTransformer implements IClassTransformer {
         return patch(basicClass);
     }
 
+    /** The patch itself, whatever is installed (the self-tests run it on Forge's SRG-named class too). */
     public static byte[] patch(byte[] basicClass) {
         ClassNode node = Asm.read(basicClass);
         MethodNode init = Asm.method(node, "<init>", "<init>", DESC);

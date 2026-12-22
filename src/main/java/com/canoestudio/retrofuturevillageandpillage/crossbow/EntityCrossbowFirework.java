@@ -26,6 +26,15 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 import javax.annotation.Nullable;
 import java.util.UUID;
 
+/**
+ * A firework rocket fired from a crossbow: 1.14's rocket "shot at an angle".
+ *
+ * <p>1.12.2's rocket can only rise, speeding up as it goes, and passes through anything in its way;
+ * so this is a rocket of its own. It flies straight at the speed it was shot, with no gravity, for a
+ * normal rocket's lifetime, and goes off when it hits something or its time is up. The blast is
+ * vanilla's: 5 damage plus 2 for each firework star, falling off over five blocks, to everything in
+ * line of sight - the shooter included - and credited to the shooter.
+ */
 public class EntityCrossbowFirework extends Entity implements IProjectile {
 
     private static final DataParameter<ItemStack> ROCKET = EntityDataManager.createKey(EntityCrossbowFirework.class, DataSerializers.ITEM_STACK);
@@ -134,6 +143,7 @@ public class EntityCrossbowFirework extends Entity implements IProjectile {
         }
     }
 
+    /** What lies between here and where it will be next tick: the nearest living thing, else a block. */
     @Nullable
     private RayTraceResult findHit() {
         Vec3d start = new Vec3d(this.posX, this.posY, this.posZ);
@@ -176,6 +186,7 @@ public class EntityCrossbowFirework extends Entity implements IProjectile {
         setDead();
     }
 
+    /** Vanilla's {@code dealExplosionDamage}, credited to the shooter. */
     private void dealExplosionDamage() {
         NBTTagCompound fireworks = getRocket().getSubCompound("Fireworks");
         NBTTagList stars = fireworks == null ? null : fireworks.getTagList("Explosions", 10);

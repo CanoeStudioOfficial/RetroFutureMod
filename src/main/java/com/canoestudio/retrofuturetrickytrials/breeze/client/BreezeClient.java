@@ -7,6 +7,7 @@ import com.canoestudio.retrofuturetrickytrials.breeze.EntityWindCharge;
 
 import net.minecraftforge.fml.client.registry.RenderingRegistry;
 
+/** The breeze stream's renderers; called from the mod's pre-init on a client only. */
 public final class BreezeClient {
 
     private BreezeClient() {

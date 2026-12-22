@@ -19,24 +19,42 @@ import net.minecraftforge.fml.relauncher.Side;
 import java.util.List;
 import java.util.function.Consumer;
 
+/**
+ * The built-in waterlogging's sync: a chunk's water when a player starts watching it, and each change to its
+ * watchers. The client works out the water of what its own player places and breaks ({@link WaterHooks#beforeSet});
+ * for everything else it takes the server's word.
+ *
+ * <p>Water that came is told at once, so it is there before its block. Water that went is told after the block that
+ * replaced it, whose packet goes out with its chunk's next tick: told first, the old block stood dry for a moment.
+ */
 public final class WaterNetwork {
 
     public static final String CHANNEL = "retrofuturecore_water";
 
+    /**
+     * The server's {@code waterlogging.builtIn}, at login. Its own channel, so a client without it (Core 1.7.0) never
+     * gets a message it cannot read.
+     */
     public static final String MODE_CHANNEL = "retrofuturecore_wmode";
 
     private static SimpleNetworkWrapper channel;
     private static SimpleNetworkWrapper mode;
 
+    /** The client's handler: applies a message to the client world (set by the client side). */
     static volatile Consumer<IMessage> client;
 
     private WaterNetwork() {
     }
 
+    /** Client side only: what takes the server's messages. */
     public static void setClient(Consumer<IMessage> handler) {
         client = handler;
     }
 
+    /**
+     * Both channels, and the login message. Called without Fluidlogged API whatever the setting, so a server with it
+     * off still tells its clients, and a client with it off still hears a server with it on.
+     */
     public static synchronized void init() {
         if (channel != null) {
             return;
@@ -49,6 +67,7 @@ public final class WaterNetwork {
         net.minecraftforge.common.MinecraftForge.EVENT_BUS.register(new Login());
     }
 
+    /** Server: tells each player at login whether this server runs the built-in waterlogging. */
     public static final class Login {
         @SubscribeEvent
         public void login(net.minecraftforge.fml.common.gameevent.PlayerEvent.PlayerLoggedInEvent event) {
@@ -59,6 +78,7 @@ public final class WaterNetwork {
         }
     }
 
+    /** The server's {@code waterlogging.builtIn} as it runs (false also when an older backport holds it off). */
     public static final class Mode implements IMessage {
         public boolean on;
 
@@ -88,20 +108,97 @@ public final class WaterNetwork {
         }
     }
 
+    /** Client: forgets the last server's word (on connecting, before the new one speaks). */
     public static void forgetServer() {
         BuiltinWater.serverSaid(null);
     }
 
+    /** @return the bytes one change message takes on the wire, its discriminator included (for the benchmark) */
     public static int changeSize() {
         io.netty.buffer.ByteBuf buf = io.netty.buffer.Unpooled.buffer();
         new Change(BlockPos.ORIGIN, true).toBytes(buf);
         return buf.readableBytes() + 1;
     }
 
+    /** Positions whose water went, each with whether the world's current tick must end once more before it is told. */
+    private static final java.util.Map<World, java.util.Map<BlockPos, Boolean>> GONE =
+            new java.util.WeakHashMap<World, java.util.Map<BlockPos, Boolean>>();
+    /** Worlds in the middle of a tick: a change made now may come after the chunks sent their blocks. */
+    private static final java.util.Set<World> TICKING =
+            java.util.Collections.newSetFromMap(new java.util.WeakHashMap<World, Boolean>());
+
+    /** Server world tick, start. */
+    static void tickStart(World world) {
+        synchronized (GONE) {
+            TICKING.add(world);
+        }
+    }
+
+    /** Server world tick, end: tells the water that went before this tick's block packets. */
+    static void tickEnd(World world) {
+        java.util.List<BlockPos> tell = null;
+        synchronized (GONE) {
+            TICKING.remove(world);
+            java.util.Map<BlockPos, Boolean> gone = GONE.get(world);
+            if (gone == null) {
+                return;
+            }
+            for (java.util.Iterator<java.util.Map.Entry<BlockPos, Boolean>> it = gone.entrySet().iterator(); it.hasNext(); ) {
+                java.util.Map.Entry<BlockPos, Boolean> e = it.next();
+                if (e.getValue()) {
+                    e.setValue(Boolean.FALSE);
+                } else {
+                    if (tell == null) {
+                        tell = new java.util.ArrayList<BlockPos>();
+                    }
+                    tell.add(e.getKey());
+                    it.remove();
+                }
+            }
+            if (gone.isEmpty()) {
+                GONE.remove(world);
+            }
+        }
+        if (tell != null) {
+            for (BlockPos pos : tell) {
+                ChunkWater water = WaterStore.of(world, pos);
+                if (water != null && !water.has(pos)) {
+                    send(world, pos, false);
+                }
+            }
+        }
+    }
+
+    static void unload(World world) {
+        synchronized (GONE) {
+            GONE.remove(world);
+            TICKING.remove(world);
+        }
+    }
+
+    /** Tells every player watching the position's chunk that its water changed: now if it came, after the block if it went. */
     static void sendChange(World world, BlockPos pos, boolean water) {
         if (channel == null || !(world instanceof WorldServer)) {
             return;
         }
+        if (water) {
+            WorldServer server = (WorldServer) world;
+            if (!server.getMinecraftServer().isCallingFromMinecraftThread()) {
+                // Population on another thread (Multi-Core's worldgen thread): FML's packet channel and the player
+                // chunk map are the server thread's, so it sends this at its next tick.
+                BlockPos at = pos.toImmutable();
+                server.addScheduledTask(() -> send(world, at, true));
+                return;
+            }
+            send(world, pos, true);
+            return;
+        }
+        synchronized (GONE) {
+            GONE.computeIfAbsent(world, w -> new java.util.HashMap<BlockPos, Boolean>()).put(pos.toImmutable(), TICKING.contains(world));
+        }
+    }
+
+    private static void send(World world, BlockPos pos, boolean water) {
         PlayerChunkMapEntry entry = ((WorldServer) world).getPlayerChunkMap().getEntry(pos.getX() >> 4, pos.getZ() >> 4);
         if (entry == null || !entry.isSentToPlayers()) {
             return;
@@ -112,6 +209,14 @@ public final class WaterNetwork {
         }
     }
 
+    /** Tells one player a position's water, now. */
+    static void tell(EntityPlayerMP player, BlockPos pos, boolean water) {
+        if (channel != null && player.connection != null && !(player instanceof net.minecraftforge.common.util.FakePlayer)) {
+            channel.sendTo(new Change(pos, water), player);
+        }
+    }
+
+    /** Sends a whole chunk's water to one player (also when it has none: the client may hold an older copy). */
     static void sendChunk(EntityPlayerMP player, Chunk chunk, ChunkWater water) {
         if (channel != null) {
             channel.sendTo(new ChunkData(chunk.x, chunk.z, water.positions()), player);
@@ -133,6 +238,7 @@ public final class WaterNetwork {
         }
     }
 
+    /** One chunk's water, every position. */
     public static final class ChunkData implements IMessage {
         public int chunkX;
         public int chunkZ;
@@ -175,6 +281,7 @@ public final class WaterNetwork {
             }
         }
 
+        /** Puts this message's water into the chunk's store, replacing what it held. */
         public void applyTo(ChunkWater water) {
             water.clear();
             for (int p : this.positions) {
@@ -183,6 +290,7 @@ public final class WaterNetwork {
         }
     }
 
+    /** One position's water came or went. */
     public static final class Change implements IMessage {
         public long pos;
         public boolean water;

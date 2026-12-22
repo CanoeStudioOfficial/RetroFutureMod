@@ -9,10 +9,25 @@ import net.minecraftforge.fml.common.registry.VillagerRegistry;
 
 import java.util.ArrayList;
 
+/**
+ * Only farmers tend crops.
+ *
+ * <p>In the game, farming is the farmer's job alone. 1.12.2 hands its harvesting goal to a villager
+ * once, as it spawns or loads, by profession rather than by career - and its farmer profession also
+ * covers the fisherman, the shepherd and the fletcher. So all four farmed, and a villager that took
+ * up farming later on never started until the world was reloaded.
+ *
+ * <p>Checked on the villager's regular poll, so a change of job is picked up within a second.
+ *
+ * <p>A farmer's goal is this mod's {@link EntityAIFarm}, which farms by 1.14's rules - see there.
+ * One still holding 1.12.2's own goal has it swapped on the same poll.
+ */
 public final class FarmWork {
 
+    /** Where 1.12.2 puts the goal for a grown villager. */
     private static final int PRIORITY = 8;
 
+    /** 1.12.2's walking speed for it. */
     private static final double SPEED = 0.6D;
 
     private FarmWork() {

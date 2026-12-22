@@ -14,6 +14,18 @@ import net.minecraftforge.event.entity.player.PlayerInteractEvent;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 
 
+/**
+ * The "no" a villager gives when it has nothing to trade.
+ *
+ * <p>1.14 answers a right-click from a villager that has no offers, or from a child, by shaking its
+ * head and making the villager's disagreeing noise. That covers nitwits, unemployed villagers and
+ * babies. 1.12.2 does nothing at all for any of them, which reads as the click not having landed.
+ *
+ * <p>The head shake is drawn by the client ({@code HeadShake}), told by a packet, since 1.12.2's
+ * villager has no field to carry it. Every click answers, as in 1.14 and since: each one says no
+ * again and restarts the 40-tick shake, so holding the button down gives a steady string of "no"s
+ * and a head that keeps shaking until it is let go.
+ */
 public final class RefusalHandler {
 
     @SubscribeEvent

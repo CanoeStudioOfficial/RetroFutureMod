@@ -15,6 +15,14 @@ import net.minecraft.util.ResourceLocation;
 import java.util.Collections;
 import java.util.List;
 
+/**
+ * 26.3's {@code /clear [<targets>] [<item>] [<maxCount>]} messages and results over 1.12.2's arguments (setting
+ * {@code commands.modernSyntax}): {@code /clear [<targets>] [<item>] [<data>] [<maxCount>] [<dataTag>]}. Targets may be
+ * several players (one message for all), a max count of 0 only counts, and no items found fails with "No items were
+ * found on player %s". The third word stays 1.12.2's data value (metadata), not 26.3's max count: old command blocks
+ * keep working, and {@code /clear <targets> <item> -1 <maxCount>} gives 26.3's meaning. Item predicates (tags,
+ * components) are not taken yet.
+ */
 public final class ClearCommand extends CommandClearInventory {
 
     @Override
@@ -65,6 +73,7 @@ public final class ClearCommand extends CommandClearInventory {
         tracker.send(sender, this, null, true, key + ".single", key + ".multiple", who -> new Object[] {total, who});
     }
 
+    /** By namespace and path: 1.12.2's one-string constructor drops a one-letter namespace. */
     private static ResourceLocation id(String word) {
         int colon = word.indexOf(':');
         return colon < 0 ? new ResourceLocation("minecraft", word) : new ResourceLocation(word.substring(0, colon), word.substring(colon + 1));

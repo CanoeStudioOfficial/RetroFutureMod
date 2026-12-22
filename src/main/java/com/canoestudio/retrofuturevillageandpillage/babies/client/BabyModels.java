@@ -12,6 +12,13 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 
 import java.lang.reflect.Field;
 
+/**
+ * Whether babies draw 26.1's baby models (the redrawn foxes, cats, pandas and villagers) or this mod's 1.14 ones.
+ *
+ * <p>26.1 belongs to Game Drops Backport, so the new babies come with it: while it is installed they follow its own
+ * {@code babies.enabled} and {@code babies.babyModels} settings, read every frame so its config screen applies at once.
+ * Without it they show only when Core's look reaches 26.1 (a later 26.x backport).
+ */
 @SideOnly(Side.CLIENT)
 public final class BabyModels {
 
@@ -26,6 +33,7 @@ public final class BabyModels {
     private BabyModels() {
     }
 
+    /** @return true when babies draw 26.1's models */
     public static boolean active() {
         if (gameDrops == null) {
             gameDrops = Loader.isModLoaded(GAME_DROPS);
@@ -36,6 +44,10 @@ public final class BabyModels {
         return Presentation.isAtLeast("26.1");
     }
 
+    /**
+     * @return the renderer under a baby wrapper (this mod's, or Game Drops' around vanilla's horses, cows and the
+     *         rest: both have {@code vanilla()}), or {@code render} itself, for adding layers to what adults use
+     */
     public static Render<?> unwrap(Render<?> render) {
         if (render instanceof BabyWrapper) {
             return ((BabyWrapper<?>) render).vanilla();

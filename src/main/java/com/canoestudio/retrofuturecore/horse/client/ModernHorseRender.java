@@ -16,10 +16,19 @@ import net.minecraft.util.ResourceLocation;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
+/**
+ * 1.14.4's horse renderers ({@code AbstractHorseRenderer} and its {@code HorseRenderer}, {@code ChestedHorseRenderer},
+ * {@code UndeadHorseRenderer}) in one: the model, its scale (horse 1.1, mule 0.92, donkey 0.87, skeleton and zombie
+ * horses 1.0), 0.75 shadow, and for the horse its coat and markings as one layered texture, with the armor as a layer
+ * of its own from 1.14 ({@link ModernHorseArmorLayer}) and baked into that texture before, as 1.13 did. {@link HorseLook} draws it in place of vanilla's renderer, whose leash and
+ * shadow still draw, so this one draws no leash.
+ */
 @SideOnly(Side.CLIENT)
 public class ModernHorseRender extends RenderLiving<AbstractHorse> {
 
+    /** 1.12.2's and 1.14's coat order ({@code (variant & 255) % 7}). */
     static final String[] COATS = {"white", "creamy", "chestnut", "brown", "black", "gray", "darkbrown"};
+    /** The markings ({@code ((variant & 0xFF00) >> 8) % 5}); none first. */
     static final String[] MARKINGS = {null, "white", "whitefield", "whitedots", "blackdots"};
 
     private static final Map<String, ResourceLocation> LAYERED = new HashMap<String, ResourceLocation>();
@@ -27,6 +36,9 @@ public class ModernHorseRender extends RenderLiving<AbstractHorse> {
     private final float scale;
     private final ResourceLocation fixed;
 
+    /**
+     * @param fixed the texture of a donkey, mule or undead horse; null for the horse, which takes its coat and markings
+     */
     public ModernHorseRender(RenderManager manager, ModernHorseModel model, float scale, ResourceLocation fixed) {
         super(manager, model, 0.75F);
         this.scale = scale;
@@ -59,6 +71,7 @@ public class ModernHorseRender extends RenderLiving<AbstractHorse> {
         return layered(horse.getHorseVariant(), armor);
     }
 
+    /** The coat with its markings, and the armor when it is baked in (before 1.14's armor layer), as one texture. */
     static ResourceLocation layered(int variant, @Nullable ResourceLocation armor) {
         int coat = (variant & 255) % 7;
         int markings = ((variant & 65280) >> 8) % 5;
@@ -77,6 +90,7 @@ public class ModernHorseRender extends RenderLiving<AbstractHorse> {
         return location;
     }
 
+    /** Vanilla's renderer draws the leash: it runs on after its own drawing is cancelled. */
     @Override
     protected void renderLeash(AbstractHorse entity, double x, double y, double z, float entityYaw, float partialTicks) {
     }

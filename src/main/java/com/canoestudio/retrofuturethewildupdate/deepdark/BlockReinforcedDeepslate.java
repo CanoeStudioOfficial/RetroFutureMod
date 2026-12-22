@@ -16,6 +16,11 @@ import net.minecraft.world.IBlockAccess;
 
 import java.util.Random;
 
+/**
+ * 1.19's reinforced deepslate ({@code Blocks.REINFORCED_DEEPSLATE}): deepslate's map color and sound, strength 55 and
+ * blast resistance 1200, drops nothing ({@code noLootTable}), cannot be pushed ({@code PushReaction.BLOCK}), and is in
+ * {@code #wither_immune} and {@code #dragon_immune}. Breakable in survival, slowly, with any tool.
+ */
 public class BlockReinforcedDeepslate extends Block {
 
     public BlockReinforcedDeepslate() {

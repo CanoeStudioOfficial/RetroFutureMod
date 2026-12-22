@@ -10,10 +10,22 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
+/**
+ * One wood of a backport: its owner's namespace, its name, its map colors and its sounds (modern {@code WoodType} and
+ * {@code BlockSetType} together). A {@link WoodSet} builds every block of it.
+ *
+ * <p>A wood either plays vanilla's wooden sounds ({@link #vanilla}: 1.21.4's pale oak and 26.3's poplar use
+ * {@code BlockSetType}'s defaults, which are 1.12.2's own wood events) or has its own events for every wooden block,
+ * doors and buttons included (1.20's cherry and bamboo). Own events are made here, eagerly, because a block takes its
+ * {@link SoundType} in its constructor and 1.12.2 fires the sound registry event after the block one; the owner
+ * registers {@link #soundEvents()} in its own sound event handler. Every event is named in the owner's namespace.
+ */
 public final class WoodKind {
 
+    /** The owner's mod id: the namespace of every block, item, recipe, sound and sign texture of this wood. */
     public final String namespace;
 
+    /** "cherry", "bamboo": the start of every block's name. */
     public final String name;
 
     public final MapColor planksColor;
@@ -32,10 +44,12 @@ public final class WoodKind {
     public final SoundEvent gateOpen;
     public final SoundEvent gateClose;
 
+    /** True when every sound is vanilla's wood sound: buttons and plates then play vanilla's own clicks. */
     public final boolean vanilla;
 
     private final List<SoundEvent> events = new ArrayList<SoundEvent>();
 
+    /** A wood with vanilla's wooden sounds (1.12.2's door, trapdoor, gate, button and plate events). */
     public WoodKind(String namespace, String name, MapColor planksColor, MapColor barkColor) {
         this.namespace = namespace;
         this.name = name;
@@ -55,6 +69,12 @@ public final class WoodKind {
         this.gateClose = SoundEvents.BLOCK_FENCE_GATE_CLOSE;
     }
 
+    /**
+     * A wood with its own sounds.
+     *
+     * @param soundSet 1.20's sound prefix: "cherry_wood" gives {@code <namespace>:block.cherry_wood.break},
+     *                 {@code block.cherry_wood_door.open} and the rest
+     */
     public WoodKind(String namespace, String name, String soundSet, MapColor planksColor, MapColor barkColor) {
         this.namespace = namespace;
         this.name = name;
@@ -76,6 +96,7 @@ public final class WoodKind {
         this.gateClose = event(b + "_fence_gate.close");
     }
 
+    /** @return {@code <namespace>:<path>} */
     public ResourceLocation id(String path) {
         return new ResourceLocation(this.namespace, path);
     }
@@ -87,10 +108,15 @@ public final class WoodKind {
         return event;
     }
 
+    /** @return every sound event of this wood, for the owner's sound registry handler */
     public List<SoundEvent> soundEvents() {
         return Collections.unmodifiableList(this.events);
     }
 
+    /**
+     * A 1.12.2 sound type of the vanilla shape, from five events {@code <namespace>:<prefix>.break} ... {@code .fall},
+     * each added to {@code sink} for the owner's sound registry handler.
+     */
     public static SoundType soundType(String namespace, List<SoundEvent> sink, String prefix, float volume, float pitch) {
         SoundEvent[] e = new SoundEvent[5];
         String[] parts = {"break", "step", "place", "hit", "fall"};

@@ -16,10 +16,15 @@ import java.util.Collections;
 import java.util.HashSet;
 import java.util.Set;
 
+/**
+ * 1.21.11's {@code worldgen/structure/trial_chambers.json} and {@code worldgen/structure_set/trial_chambers.json}, read
+ * from this jar's copies (written by {@code tools/chambers/generate.py}), so every number is vanilla's file.
+ */
 public final class ChamberSettings {
 
     static final String ROOT = "/assets/" + RetroFutureTrickyTrials.MOD_ID + "/";
 
+    /** The structure's settings. */
     public final ResourceLocation startPool;
     public final int maxDepth;
     public final int maxDistanceHorizontal;
@@ -28,8 +33,11 @@ public final class ChamberSettings {
     public final int startMaxY;
     public final int paddingBottom;
     public final int paddingTop;
+    /** {@code pool_aliases}, in file order (Backport Core resolves them). */
     public final ModernJigsaw.PoolAliases aliases;
+    /** The structure set's grid. */
     public final ScatteredPlacement grid;
+    /** {@code #minecraft:has_structure/trial_chambers}: today's biome names. */
     public final Set<String> biomes;
 
     private static ChamberSettings instance;

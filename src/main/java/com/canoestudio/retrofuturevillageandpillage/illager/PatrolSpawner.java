@@ -19,8 +19,21 @@ import net.minecraftforge.fml.common.gameevent.TickEvent;
 import java.util.List;
 import java.util.Random;
 
+/**
+ * 1.14's {@code PatrolSpawner}: bands of pillagers out on the land, led by a captain carrying the
+ * ominous banner. Killing that captain away from a raid is how a player is meant to come by Bad Omen.
+ *
+ * <p>1.14's numbers: a check every ten to eleven minutes, from the fifth in-game day, by day, one
+ * chance in five; 24 to 48 blocks from a random player who is not in a village; never on mushroom
+ * islands; one pillager more for each step of local difficulty, scattered a few blocks about the
+ * captain. Overworld only, and only with this mod's raids.
+ *
+ * <p>1.15's {@code doPatrolSpawning} game rule (added to every world, on by default): off, no patrol spawns and the
+ * timer stands still, as in 1.15.2's {@code PatrolSpawner.tick}.
+ */
 public final class PatrolSpawner {
 
+    /** 1.15's game rule: false stops patrols spawning. */
     public static final String GAME_RULE = "doPatrolSpawning";
 
     private int cooldown;
@@ -31,10 +44,14 @@ public final class PatrolSpawner {
             GameRules rules = event.getWorld().getGameRules();
             if (!rules.hasRule(GAME_RULE)) {
                 rules.addGameRule(GAME_RULE, "true", GameRules.ValueType.BOOLEAN_VALUE);
+            } else if (!rules.areSameType(GAME_RULE, GameRules.ValueType.BOOLEAN_VALUE)) {
+                // A reopened world reads its rules back without types: make it a true/false rule again, keeping its value.
+                rules.addGameRule(GAME_RULE, rules.getString(GAME_RULE), GameRules.ValueType.BOOLEAN_VALUE);
             }
         }
     }
 
+    /** @return whether the world's rules let patrols spawn: doMobSpawning and doPatrolSpawning */
     public static boolean allowedBy(GameRules rules) {
         return rules.getBoolean("doMobSpawning") && (!rules.hasRule(GAME_RULE) || rules.getBoolean(GAME_RULE));
     }
@@ -79,6 +96,11 @@ public final class PatrolSpawner {
         spawnNear(world, new BlockPos(player), random);
     }
 
+    /**
+     * Sends a patrol out 24 to 48 blocks from a position, as 1.14 does round a player.
+     *
+     * @return how many pillagers it had, 0 if the spot chosen would not do
+     */
     public static int spawnNear(WorldServer world, BlockPos around, Random random) {
         int dx = (24 + random.nextInt(24)) * (random.nextBoolean() ? -1 : 1);
         int dz = (24 + random.nextInt(24)) * (random.nextBoolean() ? -1 : 1);
@@ -88,7 +110,8 @@ public final class PatrolSpawner {
         }
 
         Biome biome = world.getBiome(pos);
-        if (BiomeDictionary.hasType(biome, BiomeDictionary.Type.MUSHROOM)) {
+        if (!com.canoestudio.retrofuturecore.worldgen.pack.host.PackWorlds.allows(world, pos, "gameplay/can_pillager_patrol_spawn", null,
+                !BiomeDictionary.hasType(biome, BiomeDictionary.Type.MUSHROOM))) {
             return 0;
         }
 
@@ -110,6 +133,7 @@ public final class PatrolSpawner {
         return spawned;
     }
 
+    /** 1.14's {@code MOTION_BLOCKING_NO_LEAVES} height: the top block, looking through leaves. */
     private static int groundNoLeaves(World world, BlockPos pos) {
         BlockPos top = world.getHeight(pos);
         while (top.getY() > 0) {

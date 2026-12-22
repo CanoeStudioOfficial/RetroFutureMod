@@ -20,6 +20,18 @@ import javax.annotation.Nullable;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
+/**
+ * 26.1's world clocks ({@code ServerClockManager}) over 1.12.2's world time.
+ *
+ * <ul>
+ *   <li>{@code minecraft:overworld}: its total ticks are 1.12.2's overworld world time, so everything that reads the
+ *       time of day (sky, sleep, mobs, other mods) follows it. Rate and pause are kept here: after each overworld tick
+ *       the one tick 1.12.2 added is replaced by the clock's own advance ({@code partialTick + rate}).</li>
+ *   <li>{@code minecraft:the_end}: 26.1's second clock, which nothing in 1.12.2 reads; counted here.</li>
+ * </ul>
+ * Both advance only while {@code doDaylightCycle} is true (26.x's {@code advance_time}). While a clock is paused or
+ * not at rate 1, players get the time every tick with the client's own advance off, so the sky matches.
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureGameDrops.MOD_ID)
 public final class WorldClocks extends WorldSavedData {
 
@@ -27,6 +39,7 @@ public final class WorldClocks extends WorldSavedData {
     public static final String THE_END = "minecraft:the_end";
     static final String DATA_NAME = RetroFutureGameDrops.MOD_ID + "_world_clocks";
 
+    /** One clock's state (26.1's {@code ClockState}: total ticks, partial tick, rate, paused). */
     public static final class Clock {
         public long totalTicks;
         public float partialTick;
@@ -37,6 +50,7 @@ public final class WorldClocks extends WorldSavedData {
             return !this.paused && this.rate == 1.0F;
         }
 
+        /** {@code ServerClockInstance.tick}: the whole ticks this tick advances. */
         int advance() {
             if (this.paused) {
                 return 0;
@@ -48,6 +62,7 @@ public final class WorldClocks extends WorldSavedData {
         }
     }
 
+    /** 26.1's time markers of {@code minecraft:day}: id, ticks, shown in commands. Period 24000. */
     static final Object[][] DAY_MARKERS = {
             {"minecraft:day", 1000, true}, {"minecraft:noon", 6000, true}, {"minecraft:night", 13000, true},
             {"minecraft:midnight", 18000, true}, {"minecraft:wake_up_from_sleep", 0, false},
@@ -55,6 +70,7 @@ public final class WorldClocks extends WorldSavedData {
     };
     static final int DAY_PERIOD = 24000;
 
+    /** 26.3's timelines, all on the overworld clock: id to period ticks (0 = none). */
     static final Map<String, Integer> TIMELINES = new LinkedHashMap<String, Integer>();
 
     static {
@@ -75,6 +91,7 @@ public final class WorldClocks extends WorldSavedData {
         this(DATA_NAME);
     }
 
+    /** @return this save's clocks (kept with the overworld's data) */
     public static WorldClocks get(MinecraftServer server) {
         MapStorage storage = server.getWorld(0).getMapStorage();
         WorldClocks clocks = (WorldClocks) storage.getOrLoadData(WorldClocks.class, DATA_NAME);
@@ -85,6 +102,7 @@ public final class WorldClocks extends WorldSavedData {
         return clocks;
     }
 
+    /** @return the clock by id, or null; {@code minecraft:} may be left out */
     @Nullable
     public Clock clock(String id) {
         String full = id.indexOf(':') < 0 ? "minecraft:" + id : id;
@@ -94,10 +112,12 @@ public final class WorldClocks extends WorldSavedData {
         return THE_END.equals(full) ? this.end : null;
     }
 
+    /** The overworld clock's total ticks are 1.12.2's world time. */
     public long totalTicks(MinecraftServer server, String clock) {
         return OVERWORLD.equals(clock) ? server.getWorld(0).getWorldTime() : this.end.totalTicks;
     }
 
+    /** {@code setTotalTicks}: 1.12.2's {@code setAllWorldTimes} for the overworld clock (every world, as /time did). */
     public void setTotalTicks(MinecraftServer server, String clock, long ticks) {
         Clock c = clock(clock);
         c.partialTick = 0.0F;
@@ -156,6 +176,7 @@ public final class WorldClocks extends WorldSavedData {
         wasNormal = normal;
     }
 
+    /** Sends every player their world's time now; the client advances it itself only while the clock runs normally. */
     static void sync(MinecraftServer server) {
         WorldClocks clocks = get(server);
         boolean daylight = server.getWorld(0).getGameRules().getBoolean("doDaylightCycle");

@@ -13,6 +13,11 @@ import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.common.registry.EntityEntry;
 import net.minecraftforge.fml.common.registry.EntityEntryBuilder;
 
+/**
+ * Stream H: hoglins and zoglins. Entity ids 10 (hoglin) and 11 (zoglin); spawn eggs in 1.16's colors.
+ *
+ * <p>1.16 spawns hoglins only in crimson forests (stream V registers that spawn with the biome), as vanilla does.
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureNetherUpdate.MOD_ID)
 public final class HoglinContent {
 

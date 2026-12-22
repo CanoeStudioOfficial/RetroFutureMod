@@ -8,6 +8,15 @@ import org.objectweb.asm.tree.MethodNode;
 
 import java.util.List;
 
+/**
+ * Patch P6 (docs/PATCHES.md): the title screen draws the newest installed version's panorama the way 1.13 and
+ * later draw it (sharp, no blur, a slow full turn), and 1.13's overlay in place of 1.12.2's two gradients.
+ *
+ * <p>Three call sites in {@code GuiMainMenu.drawScreen} change owner, nothing else: its one
+ * {@code renderSkybox(mouseX, mouseY, partialTicks)} call and its two {@code drawGradientRect} calls become
+ * static calls into {@code presentation.client.PresentationHooks}, with the menu as the first argument. The
+ * hooks call vanilla's own methods when no backport is installed, so the title screen is 1.12.2's.
+ */
 public final class TitlePanoramaTransformer implements IClassTransformer {
 
     static final String PATCH = "P6";

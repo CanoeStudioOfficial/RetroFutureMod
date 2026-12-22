@@ -17,6 +17,14 @@ import net.minecraft.world.World;
 
 import javax.annotation.Nullable;
 
+/**
+ * 1.21.9's {@code ShelfBlockEntity}: three items, saved as vanilla saves them ({@code Items} with {@code Slot}, and
+ * {@code align_items_to_bottom}), and an inventory for hoppers. Every change is sent to the clients, which draw the
+ * items ({@code ShelfRenderer}).
+ *
+ * <p>It also keeps the shelf's place in a powered row ({@code side_chain}; see {@link ShelfChain}), which vanilla keeps
+ * in the block state.
+ */
 public class TileEntityShelf extends TileEntity implements IInventory {
 
     public static final int MAX_ITEMS = 3;
@@ -45,6 +53,7 @@ public class TileEntityShelf extends TileEntity implements IInventory {
         setChanged(null);
     }
 
+    /** {@code swapItemNoUpdate}: puts a stack in a slot and returns what was there, without telling anyone. */
     public ItemStack swapItemNoUpdate(int slot, ItemStack stack) {
         ItemStack old = this.items.get(slot);
         this.items.set(slot, stack);
@@ -93,16 +102,22 @@ public class TileEntityShelf extends TileEntity implements IInventory {
         readFromNBT(tag);
     }
 
+    /** Power changes swap the metadata under this tile entity; it is only replaced when the block goes. */
     @Override
     public boolean shouldRefresh(World world, BlockPos pos, IBlockState oldState, IBlockState newState) {
         return oldState.getBlock() != newState.getBlock();
     }
 
+    /** {@code setChanged()}: a change of the contents, posting {@code block_activate}. */
     @Override
     public void markDirty() {
         setChanged(ShelfGameEvents.BLOCK_ACTIVATE);
     }
 
+    /**
+     * {@code setChanged(event)}: saved, comparators told, the game event posted (none for null), and the clients sent
+     * the new contents.
+     */
     void setChanged(@Nullable String gameEvent) {
         super.markDirty();
         if (this.world != null && !this.world.isRemote) {

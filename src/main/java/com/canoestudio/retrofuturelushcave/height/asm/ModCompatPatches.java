@@ -18,6 +18,13 @@ import org.objectweb.asm.tree.VarInsnNode;
 
 import static com.canoestudio.retrofuturelushcave.height.asm.Asm.*;
 
+/**
+ * Other mods' own code that assumes y 0-255 (plan {@code docs/streams/moddedores.md}, O3): BuildCraft 8.0.0 (and
+ * 7.99.24.8, same classes), KAGIC X11p13 and Scape and Run: Parasites 1.9.21. One class per target. Every site calls {@code height.compat}'s
+ * {@code BuildCraftHooks} or {@code KagicHooks}, which answer the mod's own value in a world of 0-255, so only a
+ * Caves &amp; Cliffs world sees a change. The patched sites push only the mod's own locals and fields: no Minecraft
+ * member name is emitted. A miss leaves that class as its mod wrote it ({@link ClassPatch#modCompat}).
+ */
 final class ModCompatPatches {
 
     static final String BC_HOOKS = "com/canoestudio/retrofuturelushcave/height/compat/BuildCraftHooks";
@@ -58,6 +65,7 @@ final class ModCompatPatches {
         return null;
     }
 
+    /** The base of every mod-compat patch. */
     abstract static class ModPatch extends ClassPatch {
         ModPatch(String target, String label) {
             super(target, label);
@@ -69,6 +77,10 @@ final class ModCompatPatches {
         }
     }
 
+    /**
+     * {@code buildcraft.builders.tile.TileQuarry}: the mining box bottom BuildCraft clamps to a hard-coded 0 becomes the
+     * world's bottom (B1), and a saved box whose bottom is 0 only because of that clamp is lowered at load (B2).
+     */
     static final class QuarryPatch extends ModPatch {
         QuarryPatch() {
             super("buildcraft.builders.tile.TileQuarry", "BuildCraftQuarry");
@@ -151,6 +163,11 @@ final class ModCompatPatches {
         }
     }
 
+    /**
+     * {@code buildcraft.core.gen.SpringPopulate}: water springs look for bedrock in layers 0-4 of the world (B3).
+     * {@code for (i = 0; i < 5; i++) { pos = new BlockPos(x, i, z); ... y = i > 0 ? i : i - 1; ... }}: both the
+     * searched y and the spring's y are offset by the world's bottom.
+     */
     static final class SpringPopulatePatch extends ModPatch {
         SpringPopulatePatch() {
             super("buildcraft.core.gen.SpringPopulate", "BuildCraftSpringPopulate");
@@ -181,6 +198,10 @@ final class ModCompatPatches {
         }
     }
 
+    /**
+     * {@code mod.akrivus.kagic.blocks.BlockInjector}: the y-5 floor in its three methods becomes the world's bottom + 5
+     * (K1), and the "a seed is already there" 256 becomes 1024 (K2), which a taller world needs to land below the floor.
+     */
     static final class InjectorPatch extends ModPatch {
         InjectorPatch() {
             super("mod.akrivus.kagic.blocks.BlockInjector", "KagicInjector");
@@ -233,6 +254,10 @@ final class ModCompatPatches {
         }
     }
 
+    /**
+     * {@code mod.akrivus.kagic.util.injector.InjectorResult.create}: the depth bonus is {@code min(1, depth / y)}; y
+     * counts as at least 6 (KAGIC's lowest seed in a 0-255 world), so it never divides by 0 or a negative y (K3).
+     */
     static final class InjectorResultPatch extends ModPatch {
         InjectorResultPatch() {
             super("mod.akrivus.kagic.util.injector.InjectorResult", "KagicInjectorResult");
@@ -250,6 +275,7 @@ final class ModCompatPatches {
         }
     }
 
+    /** {@code mod.akrivus.kagic.init.ModEvents.onWorldTick}: meteor rubies fall from the world's top, not 256 (K4). */
     static final class MeteorRubyTickPatch extends ModPatch {
         MeteorRubyTickPatch() {
             super("mod.akrivus.kagic.init.ModEvents", "KagicMeteorRubyTick");
@@ -268,6 +294,7 @@ final class ModCompatPatches {
         }
     }
 
+    /** {@code mod.akrivus.kagic.command.CommandMeteorRuby}: {@code /meteorruby} drops it from the world's top (K4). */
     static final class MeteorRubyCommandPatch extends ModPatch {
         MeteorRubyCommandPatch() {
             super("mod.akrivus.kagic.command.CommandMeteorRuby", "KagicMeteorRubyCommand");
@@ -303,6 +330,19 @@ final class ModCompatPatches {
         }
     }
 
+    /**
+     * Not another mod's code, but patched the same soft way: {@code MapGenStructure.recursiveGenerate} hands each new
+     * structure start to {@code upgrade.StructureGuard}, which empties a start that would lie in or reach into an old
+     * chunk of an upgraded world (1.18 starts no structure in an old chunk). A miss only means no world can be
+     * upgraded this session ({@code /cavesandcliffs upgradeworld} says so).
+     */
+    /**
+     * Open Terrain Generator 1.12 (v9) {@code com.pg85.otg.forge.world.ForgeWorld.getMaterial}: it answers null for y
+     * 256 and up, which its snow and ice pass does not expect (anything built above 255 beside a chunk OTG populates
+     * crashed the server). At the method's start, y &gt;= 256 now returns {@code OtgHooks.above}: the block there as
+     * OTG's material, air where it is not loaded. A 0-255 world never builds there, so nothing changes for it. The
+     * inserted code reads only the method's own parameters and {@code this}.
+     */
     static final class OtgMaterialPatch extends ModPatch {
         static final String OTG_HOOKS = "com/canoestudio/retrofuturelushcave/height/compat/OtgHooks";
 
@@ -368,8 +408,21 @@ final class ModCompatPatches {
         }
     }
 
+    /**
+     * {@code com.dhanantry.scapeandrunparasites.world.SRPWorldEntitySpawner} (Scape and Run: Parasites 1.9.21): SRP's
+     * own spawner, on by default ("Evolution Custom Spawner"), picks each attempt's height in
+     * {@code getRandomChunkPosition}, a copy of vanilla's that draws from 0, so parasites never spawned below y 0. The
+     * draw becomes {@code ParasitesHooks.spawnY}, the same change as vanilla's spawner gets (S1).
+     */
     static final String GC_HOOKS = "micdoodle8/mods/galacticraft/core/TransformerHooks";
 
+    /**
+     * Galacticraft Legacy 4.0.x: its coremod swaps {@code Chunk.populate}'s {@code GameRegistry.generateWorld} for
+     * {@code TransformerHooks.otherModGenerate} (same arguments), which skips space stations and logs a failing
+     * generator, then calls {@code GameRegistry.generateWorld} itself. That inner call goes to {@code OreHeights}, as
+     * {@code Chunk.populate}'s own does without Galacticraft ({@code ChunkPatch.oreHeights}). A miss leaves other mods'
+     * ores in y 0-255 only.
+     */
     static final class GalacticraftGeneratePatch extends ModPatch {
         GalacticraftGeneratePatch() {
             super("micdoodle8.mods.galacticraft.core.TransformerHooks", "GalacticraftOtherModGenerate");
@@ -413,6 +466,10 @@ final class ModCompatPatches {
             }
         }
 
+        /**
+         * SRP 1.10's {@code SRPWorldEntitySpawner}: the draw is {@code 1 + nextInt(max(2, height - 2) - 1 + 1)} and the
+         * ground and water searches start at y 1. Each constant 1 becomes {@code ParasitesHooks.floor(1, world)}.
+         */
         private void applyFloors(ClassNode node) {
             MethodNode draw = method(node, "getRandomChunkPosition", "getRandomChunkPosition",
                     "(" + WORLD_DESC + "II)" + POS);
@@ -448,6 +505,11 @@ final class ModCompatPatches {
         }
     }
 
+    /**
+     * {@code com.dhanantry.scapeandrunparasites.world.SRPWorldParasiteSpawner} (SRP 1.10): the spawner SRP 1.10's world
+     * tick runs. Its {@code getRandomChunkPosition} is the same copy of vanilla's as 1.9.21's old spawner, so it gets
+     * the same {@code ParasitesHooks.spawnY} draw.
+     */
     static final class ParasitesSpawner110Patch extends ParasitesSpawnerPatch {
         ParasitesSpawner110Patch() {
             super("com.dhanantry.scapeandrunparasites.world.SRPWorldParasiteSpawner", "ParasitesSpawner110");
@@ -456,11 +518,30 @@ final class ModCompatPatches {
 
     static final String MOWZIE_HOOKS = "com/canoestudio/retrofuturelushcave/height/compat/MowzieHooks";
 
+    /**
+     * {@code com.bobmowzie.mowziesmobs.server.world.MowzieWorldGenerator} (Mowzie's Mobs 1.5.x): the ground search the
+     * Frostmaw and the Barakoa villages are placed by, {@code findGenHeight}, becomes {@code MowzieHooks.findGenHeight}
+     * (same arguments), which is Mowzie's own search outside a world with 1.18's terrain. The old body stays behind a
+     * frame as unreachable code.
+     */
     static final String RLTWEAKER_HOOKS = "com/canoestudio/retrofuturelushcave/height/compat/RLTweakerHooks";
 
-    static final class RLTweakerRadiusPatch extends ModPatch {
+    /**
+     * RLTweaker 0.7.x {@code com.charles445.rltweaker.util.WorldRadiusUtil} ({@code reducedSearchSize},
+     * {@code lessCollisions}): its two chunk walks pick an entity list by {@code y >> 4} and skip a search below y 0 or
+     * above the lists' count times 16. Each index is lowered by the world's lowest section and both bounds by its bottom
+     * ({@code height.compat.RLTweakerHooks}), so items and players are found again in a world from y -64.
+     *
+     * <p>RLTweaker 0.5.x (RLCraft 2.9.x) and AIReducer 0.3.x have an older copy of the class: its methods are not
+     * static, and it clamps the list index to the lists instead of checking the bounds. Only the index is lowered there.
+     */
+    static class RLTweakerRadiusPatch extends ModPatch {
         RLTweakerRadiusPatch() {
-            super("com.charles445.rltweaker.util.WorldRadiusUtil", "RLTweakerRadius");
+            this("com.charles445.rltweaker.util.WorldRadiusUtil", "RLTweakerRadius");
+        }
+
+        RLTweakerRadiusPatch(String target, String label) {
+            super(target, label);
         }
 
         @Override
@@ -471,7 +552,17 @@ final class ModCompatPatches {
                     {"getEntitiesWithinAABBForEntity", chunk + "Lnet/minecraft/entity/Entity;" + rest}};
             for (String[] t : targets) {
                 MethodNode m = method(node, t[0], t[0], t[1]);
-                if (!site(t[0], m != null && (m.access & Opcodes.ACC_STATIC) != 0)) {
+                if (!site(t[0], m != null)) {
+                    continue;
+                }
+                if ((m.access & Opcodes.ACC_STATIC) == 0) {
+                    for (AbstractInsnNode n : expect(t[0] + ".clampedIndex", m, 2, op(Opcodes.DDIV),
+                            invoke(Opcodes.INVOKESTATIC, "floor", "func_76128_c", "(D)I"), istore(-1))) {
+                        m.instructions.insert(at(n, 1), list(new VarInsnNode(Opcodes.ALOAD, 1),
+                                new MethodInsnNode(Opcodes.INVOKESTATIC, RLTWEAKER_HOOKS, "minSection",
+                                        "(Lnet/minecraft/world/chunk/Chunk;)I", false),
+                                new org.objectweb.asm.tree.InsnNode(Opcodes.ISUB)));
+                    }
                     continue;
                 }
                 for (AbstractInsnNode n : expect(t[0] + ".index", m, 2,
@@ -498,6 +589,21 @@ final class ModCompatPatches {
         }
     }
 
+    /** AIReducer's copy of RLTweaker's entity search (mobs looking for targets). */
+    static final class AIReducerRadiusPatch extends RLTweakerRadiusPatch {
+        AIReducerRadiusPatch() {
+            super("com.charles445.aireducer.util.WorldRadiusUtil", "AIReducerRadius");
+        }
+    }
+
+    /**
+     * RLTweaker 0.7.x {@code com.charles445.rltweaker.hook.HookWorld.getCollisionBoxes} ({@code
+     * patchFasterBlockCollision}, in place of {@code World.getCollisionBoxes}): it reads blocks between y 0 and 255 only
+     * and takes a block's section from the chunk's array at {@code y >> 4}. In a world from y -64 to 319 nothing below
+     * y 0 or above 255 collided: players and mobs walked through blocks and fell through floors there. Its height
+     * bounds become the world's and each section y goes to its slot (the sections below 0 sit at the end of the array);
+     * unchanged in a world of 0-255.
+     */
     static final class RLTweakerCollisionPatch extends ModPatch {
         RLTweakerCollisionPatch() {
             super("com.charles445.rltweaker.hook.HookWorld", "RLTweakerCollision");
@@ -506,6 +612,9 @@ final class ModCompatPatches {
         @Override
         protected void apply(ClassNode node) {
             String desc = "(" + WORLD_DESC + "Lnet/minecraft/entity/Entity;Lnet/minecraft/util/math/AxisAlignedBB;ZLjava/util/List;)Z";
+            if (Asm.method(node, "getCollisionBoxes", "getCollisionBoxes", desc) == null) {
+                return; // 0.5.x: no such option
+            }
             MethodNode m = method(node, "getCollisionBoxes", "getCollisionBoxes", desc);
             if (!site("getCollisionBoxes", m != null && (m.access & Opcodes.ACC_STATIC) != 0)) {
                 return;
@@ -554,6 +663,12 @@ final class ModCompatPatches {
         }
     }
 
+    /**
+     * OTG's {@code ServerTickHandler.tryTeleportPlayer}: a preset's {@code DimensionBelowHeight} and
+     * {@code DimensionAboveHeight} (RLCraft Dregora: below y 0 into the Underneath) count from the world's own bottom
+     * and top, so in a world from y -64 to 319 the player falls through below y -64, not below 0. Unchanged in a world
+     * of 0-255.
+     */
     static final class OtgTeleportPatch extends ModPatch {
         OtgTeleportPatch() {
             super("com.pg85.otg.forge.events.server.ServerTickHandler", "OtgTeleport");
@@ -581,10 +696,17 @@ final class ModCompatPatches {
         return new MethodInsnNode(Opcodes.INVOKESTATIC, LYCANITES_HOOKS, name, desc, false);
     }
 
+    /** Pushes world local {@code var}, then calls a {@code (World)I} method of LycanitesHooks. */
     static org.objectweb.asm.tree.InsnList lycWorld(int var, String hook) {
         return list(new VarInsnNode(Opcodes.ALOAD, var), lycanites(hook, "(" + WORLD_DESC + ")I"));
     }
 
+    /**
+     * {@code com.lycanitesmobs.core.spawner.location.RandomSpawnLocation} (Lycanites Mobs 2.0.8.x), the location most
+     * spawners use ("random"): the height search starts at {@code max(origin - range, 0)} and -1 means no height was
+     * found, so nothing spawned below y 0 (L1). The floor becomes the world's bottom and the "none" value one below it,
+     * in {@code getRandomYCoord} and in {@code getRandomPosition}'s {@code y > -1} test.
+     */
     static final class LycanitesRandomLocationPatch extends ModPatch {
         LycanitesRandomLocationPatch() {
             super("com.lycanitesmobs.core.spawner.location.RandomSpawnLocation", "LycanitesRandomLocation");
@@ -612,6 +734,11 @@ final class ModCompatPatches {
         }
     }
 
+    /**
+     * {@code com.lycanitesmobs.core.spawner.location.BlockSpawnLocation} (Lycanites 2.0.8.x; also the base of the
+     * material location): the block search clamps its lowest y to 0 when no {@code yMin} is set (L2). The 0 becomes
+     * the world's bottom.
+     */
     static final class LycanitesBlockLocationPatch extends ModPatch {
         LycanitesBlockLocationPatch() {
             super("com.lycanitesmobs.core.spawner.location.BlockSpawnLocation", "LycanitesBlockLocation");
@@ -629,6 +756,12 @@ final class ModCompatPatches {
         }
     }
 
+    /**
+     * {@code com.lycanitesmobs.core.entity.BaseCreatureEntity} (Lycanites 2.0.8.x): {@code testLightLevel} answers 0
+     * (dark) for any y below 0, so lit bases below 0 still got Lycanites spawns; {@code getGroundY} and
+     * {@code getWaterSurfaceY} answer 0 for any y at or below 0, which flyers' height above ground reads (L3). Each 0
+     * becomes the world's bottom.
+     */
     static final class LycanitesCreaturePatch extends ModPatch {
         LycanitesCreaturePatch() {
             super("com.lycanitesmobs.core.entity.BaseCreatureEntity", "LycanitesCreature");
@@ -673,6 +806,11 @@ final class ModCompatPatches {
         }
     }
 
+    /**
+     * {@code lumien.bloodmoon.server.BloodmoonSpawner} (Bloodmoon 1.5.x): the extra spawning of a blood moon runs a
+     * copy of vanilla's spawner whose {@code getRandomChunkPosition} draws a height from 0, so blood moon spawns never
+     * reached below y 0. The draw becomes the patched vanilla spawner's ({@code SmallPatches.SpawnerPatch}).
+     */
     static final class BloodmoonSpawnerPatch extends ModPatch {
         BloodmoonSpawnerPatch() {
             super("lumien.bloodmoon.server.BloodmoonSpawner", "BloodmoonSpawner");
@@ -697,11 +835,16 @@ final class ModCompatPatches {
     private static final String RAY_CAST = "(L" + WORLD_CACHE + ";L" + RC_RAYS + "StructurePlaceContext;"
             + "Livorius/ivtoolkit/blocks/IvBlockCollection;Ljava/util/Set;I)Ljava/util/OptionalInt;";
 
+    /** {@code aload 1; getfield WorldCache.world; Heights.<method>(World)I}: a ray's world bottom. */
     static org.objectweb.asm.tree.InsnList rayWorld(String heightsMethod) {
         return worldInt(list(new VarInsnNode(Opcodes.ALOAD, 1),
                 new FieldInsnNode(Opcodes.GETFIELD, WORLD_CACHE, "world", WORLD_DESC)), heightsMethod);
     }
 
+    /**
+     * Recurrent Complex 1.4.8.x {@code RayDynamicPosition.cast}: the "bedrock" position, a fixed y 0, becomes the
+     * world's bottom (RC1).
+     */
     static final class RecurrentComplexBedrockPatch extends ModPatch {
         RecurrentComplexBedrockPatch() {
             super("ivorius.reccomplex.world.gen.feature.structure.generic.placement.rays.RayDynamicPosition",
@@ -718,6 +861,7 @@ final class ModCompatPatches {
         }
     }
 
+    /** {@code RayMove.cast}: a move that ends below y 0 fails; it fails below the world's bottom instead (RC2). */
     static final class RecurrentComplexMovePatch extends ModPatch {
         RecurrentComplexMovePatch() {
             super("ivorius.reccomplex.world.gen.feature.structure.generic.placement.rays.RayMove",
@@ -733,6 +877,10 @@ final class ModCompatPatches {
         }
     }
 
+    /**
+     * {@code GenericPlacer.place}: the heights a structure may take run from y 0 to the top; from the world's bottom
+     * instead (RC3).
+     */
     static final class RecurrentComplexPlacerPatch extends ModPatch {
         RecurrentComplexPlacerPatch() {
             super("ivorius.reccomplex.world.gen.feature.structure.generic.placement.GenericPlacer",
@@ -750,6 +898,10 @@ final class ModCompatPatches {
         }
     }
 
+    /**
+     * {@code StructureGenerator.generate}: a natural structure must start at y 1 or above; one above the world's
+     * bottom instead (RC4). {@code boundingBox}: a placed height below 0 is not taken for the placer's failure (RC7).
+     */
     static final class RecurrentComplexGeneratorPatch extends ModPatch {
         RecurrentComplexGeneratorPatch() {
             super("ivorius.reccomplex.world.gen.feature.StructureGenerator", "RecurrentComplexGenerator");
@@ -777,6 +929,10 @@ final class ModCompatPatches {
         }
     }
 
+    /**
+     * {@code Structures.chunkBoundingBox}: a chunk's write box is vanilla's 2D box, from y 1; with extended height on
+     * it reaches the lowest bottom (RC5), so blocks below y 1 are written.
+     */
     static final class RecurrentComplexChunkBoxPatch extends ModPatch {
         RecurrentComplexChunkBoxPatch() {
             super("ivorius.reccomplex.world.gen.feature.structure.Structures", "RecurrentComplexChunkBox");
@@ -793,6 +949,10 @@ final class ModCompatPatches {
         }
     }
 
+    /**
+     * IvToolkit 1.3.x {@code StructureBoundingBoxes.wholeHeightBoundingBox} (the column Recurrent Complex's placer
+     * reads): from y 1; from one above the world's bottom instead (RC6).
+     */
     static final class IvToolkitWholeHeightPatch extends ModPatch {
         IvToolkitWholeHeightPatch() {
             super("ivorius.ivtoolkit.world.chunk.gen.StructureBoundingBoxes", "IvToolkitWholeHeight");
@@ -812,6 +972,11 @@ final class ModCompatPatches {
     static final String PULSAR_HOOKS = "com/canoestudio/retrofuturelushcave/height/compat/PulsarHooks";
     static final String PULSAR_CONTEXT = "com/sumirelabs/pulsar/util/WorldHeightContext";
 
+    /**
+     * {@code com.sumirelabs.pulsar.util.WorldUtil} (Pulsar Lighting Engine 0.7.x): {@code getHeightContext(World)}
+     * answers Caves &amp; Cliffs' sections in an extended world ({@code PulsarHooks.heightContext}, at each return), so
+     * Pulsar lights y -64 to 319 and finds each section in the right storage slot.
+     */
     static final class PulsarHeightPatch extends ModPatch {
         PulsarHeightPatch() {
             super("com.sumirelabs.pulsar.util.WorldUtil", "PulsarWorldUtil");
@@ -829,6 +994,12 @@ final class ModCompatPatches {
         }
     }
 
+    /**
+     * {@code com.sumirelabs.pulsar.mixin.MixinChunk} (Pulsar 0.7.x), before Mixin merges it into {@code Chunk}: its
+     * {@code getLightFor} and {@code getLightSubtracted} overwrite the patched vanilla ones, and their vanilla-style
+     * path (a chunk whose Pulsar light is not ready) reads {@code storageArrays[y >> 4]}; that shift becomes
+     * {@code HeightLayout.slot(y)}, as in the patched vanilla methods ({@code ChunkPatch}).
+     */
     static final class PulsarChunkPatch extends ModPatch {
         PulsarChunkPatch() {
             super("com.sumirelabs.pulsar.mixin.MixinChunk", "PulsarMixinChunk");
@@ -866,6 +1037,12 @@ final class ModCompatPatches {
         return new MethodInsnNode(Opcodes.INVOKESTATIC, SHADER_HOOKS, name, desc, false);
     }
 
+    /**
+     * {@code com.dhj.actinium.compat.depthsupdate.DepthsUpdateCompat} (Actinium beta 0.1.x): every section bound and
+     * storage index its renderer uses ({@code VintageRenderSectionManager}, {@code WorldSlice},
+     * {@code ClonedChunkSection}, {@code ActiniumWorldRenderer}) comes from here. Each method answers Caves &amp;
+     * Cliffs' heights and slots first; the mod's own body (Depths Update's layout) follows unreachable.
+     */
     static final class ActiniumHeightPatch extends ModPatch {
         ActiniumHeightPatch() {
             super("com.dhj.actinium.compat.depthsupdate.DepthsUpdateCompat", "ActiniumDepthsUpdateCompat");
@@ -901,6 +1078,11 @@ final class ModCompatPatches {
     static final String AUSM_REFLECT = "com/luna/ausm/impl/util/MinecraftReflectionCompat";
     static final String RENDER_CHUNK = "Lnet/minecraft/client/renderer/chunk/RenderChunk;";
 
+    /**
+     * {@code com.luna.ausm.impl.pipeline.PipelineDeferredPassOrchestration3} (AUSM 1.0.9):
+     * {@code scheduleLoadedClientChunkRenderChunksIndexed} finds a loaded chunk's render chunk at frustum y index
+     * {@code slot}; the frustum counts from the world's bottom, so the slot becomes that index.
+     */
     static final class AusmIndexedSchedulePatch extends ModPatch {
         AusmIndexedSchedulePatch() {
             super("com.luna.ausm.impl.pipeline.PipelineDeferredPassOrchestration3", "AusmScheduleIndexed");
@@ -923,6 +1105,11 @@ final class ModCompatPatches {
         }
     }
 
+    /**
+     * {@code com.luna.ausm.impl.pipeline.PipelineDeferredPassOrchestration4} (AUSM 1.0.9):
+     * {@code findRenderChunkForSection} matches a render chunk's {@code y >> 4} against the slot (now its section y),
+     * and {@code shouldScheduleLoadedClientRenderChunk} reads storage at {@code y >> 4} (now the slot of y).
+     */
     static final class AusmSectionPatch extends ModPatch {
         AusmSectionPatch() {
             super("com.luna.ausm.impl.pipeline.PipelineDeferredPassOrchestration4", "AusmSections");
@@ -947,6 +1134,10 @@ final class ModCompatPatches {
         }
     }
 
+    /**
+     * {@code com.luna.ausm.impl.pipeline.compat.NothiriumShadowCoverage} (AUSM 1.0.9, with Nothirium):
+     * {@code requiredDraws} reads a render chunk's storage at {@code origin.y >> 4}: the slot of that y.
+     */
     static final class AusmNothiriumShadowPatch extends ModPatch {
         AusmNothiriumShadowPatch() {
             super("com.luna.ausm.impl.pipeline.compat.NothiriumShadowCoverage", "AusmNothiriumShadow");
@@ -970,11 +1161,17 @@ final class ModCompatPatches {
     // world's own bottom and top.
     // ------------------------------------------------------------------------------------------
 
+    /** The {@code ifge} of a "below 0 means unset" test on a y: becomes {@code y != -1}. */
     static void belowZeroToUnset(MethodNode m, AbstractInsnNode ifge) {
         m.instructions.insertBefore(ifge, new InsnNode(Opcodes.ICONST_M1));
         ((org.objectweb.asm.tree.JumpInsnNode) ifge).setOpcode(Opcodes.IF_ICMPNE);
     }
 
+    /**
+     * {@code vazkii.botania.api.subtile.SubTileFunctional} and {@code SubTileGenerating}: {@code readFromPacketNBT}
+     * dropped a saved pool or spreader below y 0 ({@code y < 0 ? null : pos}), so a flower there lost the binding the
+     * wand gave it at every load and bound to the nearest one again. Botania writes -1 for "none".
+     */
     static final class BotaniaSubTilePatch extends ModPatch {
         BotaniaSubTilePatch(String simpleName) {
             super("vazkii.botania.api.subtile." + simpleName, "Botania" + simpleName);
@@ -990,6 +1187,10 @@ final class ModCompatPatches {
         }
     }
 
+    /**
+     * {@code vazkii.botania.common.item.relic.ItemFlugelEye.onItemUseFinish}: {@code y > -1} before the teleport, so an
+     * eye bound below y 0 did nothing. Becomes {@code y != -1}.
+     */
     static final class BotaniaFlugelEyePatch extends ModPatch {
         BotaniaFlugelEyePatch() {
             super("vazkii.botania.common.item.relic.ItemFlugelEye", "BotaniaFlugelEye");
@@ -1006,6 +1207,10 @@ final class ModCompatPatches {
         }
     }
 
+    /**
+     * {@code vazkii.botania.common.block.tile.TileLightRelay.update}: {@code nextDest.getY() > -1}, so a Luminizer
+     * bound to one below y 0 showed no path and did not carry ender pearls. Becomes {@code != -1}.
+     */
     static final class BotaniaLightRelayPatch extends ModPatch {
         BotaniaLightRelayPatch() {
             super("vazkii.botania.common.block.tile.TileLightRelay", "BotaniaLightRelay");
@@ -1020,6 +1225,11 @@ final class ModCompatPatches {
         }
     }
 
+    /**
+     * {@code vazkii.botania.common.item.lens.LensMine.collideBurst}: a burst whose source is below y 0 counted as
+     * having no spreader ({@code source.getY() < 0}; Botania's sourceless bursts use y -1), so the Lens of the Bore
+     * with warp dropped at the block, not at a spreader below y 0. Becomes {@code == -1}.
+     */
     static final class BotaniaLensMinePatch extends ModPatch {
         BotaniaLensMinePatch() {
             super("vazkii.botania.common.item.lens.LensMine", "BotaniaLensMine");
@@ -1036,6 +1246,10 @@ final class ModCompatPatches {
         }
     }
 
+    /**
+     * {@code vazkii.botania.common.block.decor.BlockModMushroom.canBlockStay}: {@code y >= 0 && y < 256} becomes the
+     * world's bottom and top, so glimmering mushrooms stay below y 0 and above 255.
+     */
     static final class BotaniaMushroomPatch extends ModPatch {
         BotaniaMushroomPatch() {
             super("vazkii.botania.common.block.decor.BlockModMushroom", "BotaniaMushroom");
@@ -1051,6 +1265,12 @@ final class ModCompatPatches {
 
     static final String BOTANIA_HOOKS = "com/canoestudio/retrofuturelushcave/height/compat/BotaniaHooks";
 
+    /**
+     * {@code vazkii.botania.common.block.subtile.functional.SubTileOrechid}: the Orechid turns deepslate into deepslate
+     * ores, as Botania does from 1.18 ({@code BotaniaHooks}). {@code getCoordsToPut} also takes deepslate, and
+     * {@code onUpdate} swaps the ore it rolled for a deepslate one where the block is deepslate. Not a height patch:
+     * it applies in every world.
+     */
     static final class BotaniaOrechidPatch extends ModPatch {
         BotaniaOrechidPatch() {
             super("vazkii.botania.common.block.subtile.functional.SubTileOrechid", "BotaniaOrechid");

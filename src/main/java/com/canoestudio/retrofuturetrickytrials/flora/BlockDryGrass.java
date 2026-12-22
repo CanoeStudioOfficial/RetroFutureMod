@@ -14,6 +14,18 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 
 import java.util.Random;
 
+/**
+ * 1.21.5's short and tall dry grass ({@code ShortDryGrassBlock}, {@code TallDryGrassBlock}, both
+ * {@code DryVegetationBlock}s): they stand on {@code #dry_vegetation_may_place_on} (sand, terracotta, dirt, farmland),
+ * are offset in x, y and z like grass, replaceable, and drop only to shears or Silk Touch.
+ *
+ * <ul>
+ *   <li>Short: 12 wide, 10 high; bone meal turns it into tall dry grass.</li>
+ *   <li>Tall: 14 wide, a full block high; bone meal grows a short one beside it.</li>
+ *   <li>Both: now and then, on sand or terracotta two blocks deep, the wind in the dry grass is heard
+ *       ({@code AmbientDesertBlockSoundsPlayer.playAmbientDryGrassSounds}).</li>
+ * </ul>
+ */
 public class BlockDryGrass extends BlockVegetation implements IGrowable {
 
     private final boolean tall;
@@ -29,6 +41,7 @@ public class BlockDryGrass extends BlockVegetation implements IGrowable {
         return isDryVegetationSoil(state);
     }
 
+    /** Desert, so another mod's sand that answers for desert plants holds dry grass too. */
     @Override
     public EnumPlantType getPlantType(IBlockAccess world, BlockPos pos) {
         return EnumPlantType.Desert;

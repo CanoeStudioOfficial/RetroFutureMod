@@ -35,13 +35,26 @@ import javax.annotation.Nullable;
 import java.util.Arrays;
 import java.util.Locale;
 
+/**
+ * Stream 19: the copper golem (1.21.9). The copper golem ({@code copper_golem}, entity id 50; 51-54 unused), the eight
+ * copper chests and the eight copper golem statues (four stages, each waxed), their recipes, sounds, oxidation and
+ * waxing. No packets (95-99 unused): everything the client draws is synced entity data or block state.
+ *
+ * <p>Behavior is 1.21.11's ({@code CopperGolem}, {@code CopperGolemAi}, {@code TransportItemsBetweenContainers},
+ * {@code CopperChestBlock}, {@code WeatheringCopperChestBlock}, {@code CopperGolemStatueBlock},
+ * {@code WeatheringCopperGolemStatueBlock}, {@code CarvedPumpkinBlock}, {@code OfferFlowerGoal}), decompiled from the
+ * 1.21.11 client jar. Copper blocks and ingots are Caves &amp; Cliffs' when it is installed, the copper stream's copies
+ * otherwise, looked up by name.
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureTrickyTrials.MOD_ID)
 public final class CopperGolemContent {
 
     public static final int COPPER_GOLEM_ID = 50;
+    /** Spawn egg colors: the two commonest of 1.21.9's egg texture (its light and dark copper). */
     public static final int EGG_PRIMARY = 0xE3826C;
     public static final int EGG_SECONDARY = 0x783219;
 
+    /** The weathering state names (1.21's {@code WeatheringCopper.WeatherState}), in stage order. */
     public static final String[] STATE_NAMES = {"unaffected", "exposed", "weathered", "oxidized"};
 
     // Sounds: the golem's by oxidation level (exposed shares the unaffected ones), the chest's and the statue's.
@@ -59,21 +72,28 @@ public final class CopperGolemContent {
     public static final SoundEvent WAX_ON = Content.sound("item.honeycomb.wax_on");
     public static final SoundEvent AXE_SCRAPE = Content.sound("item.axe.scrape");
     public static final SoundEvent AXE_WAX_OFF = Content.sound("item.axe.wax_off");
+    /** Chest open and close sounds by stage: unaffected and exposed share the plain ones (1.21.9). */
     public static final SoundEvent[] CHEST_OPEN = {Content.sound("block.copper_chest.open"), Content.sound("block.copper_chest.open"),
             Content.sound("block.copper_chest_weathered.open"), Content.sound("block.copper_chest_oxidized.open")};
     public static final SoundEvent[] CHEST_CLOSE = {Content.sound("block.copper_chest.close"), Content.sound("block.copper_chest.close"),
             Content.sound("block.copper_chest_weathered.close"), Content.sound("block.copper_chest_oxidized.close")};
 
+    /** 1.21's {@code SoundType.COPPER}, for the chests (the copper stream's events). */
     static final SoundType COPPER_SOUND = Content.soundType("copper", 1.0F, 1.0F);
+    /** 1.21.9's {@code SoundType.COPPER_GOLEM_STATUE}. */
     static final SoundType STATUE_SOUND = Content.soundType("copper_golem_statue", 1.0F, 1.0F);
 
+    /** Map colors by stage: the copper stream's (1.12.2 has no warped colors). */
     static final MapColor[] MAP_COLORS = {MapColor.ADOBE, MapColor.SILVER_STAINED_HARDENED_CLAY, MapColor.CYAN, MapColor.CYAN};
 
+    /** The chest type every copper chest shares, so 1.12.2's chest code joins copper chests only with each other. */
     static BlockChest.Type copperType;
 
+    /** [waxed ? 1 : 0][stage] */
     public static final BlockCopperChest[][] CHESTS = new BlockCopperChest[2][4];
     public static final BlockCopperGolemStatue[][] STATUES = new BlockCopperGolemStatue[2][4];
 
+    /** 1.21's {@code #copper} block tag, by name: the owner's copper blocks or the copper stream's copies. */
     static final String[] COPPER_BLOCKS = {"copper_block", "exposed_copper", "weathered_copper", "oxidized_copper"};
 
     private CopperGolemContent() {
@@ -101,15 +121,22 @@ public final class CopperGolemContent {
         return (waxed ? "waxed_" : "") + prefix(stage) + "copper_golem_statue";
     }
 
+    /** @return the weathering state's saved name, such as "exposed" */
     public static String stateName(int stage) {
         return STATE_NAMES[Math.max(0, Math.min(3, stage))];
     }
 
+    /** @return the stage of a saved weathering state name; 0 for anything unknown (1.21's codec default) */
     public static int stageOf(String name) {
         int i = Arrays.asList(STATE_NAMES).indexOf(name == null ? "" : name.toLowerCase(Locale.ROOT));
         return i < 0 ? 0 : i;
     }
 
+    /**
+     * 1.21's {@code #copper} block tag: the eight full copper blocks.
+     *
+     * @return the stage 0-3 of the copper block, or -1 if this block is not one
+     */
     public static int copperBlockStage(Block block) {
         for (int stage = 0; stage < 4; stage++) {
             if (block == Owners.block(COPPER_BLOCKS[stage]) || block == Owners.block("waxed_" + COPPER_BLOCKS[stage])) {
@@ -119,6 +146,7 @@ public final class CopperGolemContent {
         return -1;
     }
 
+    /** @return the copper ingot: Caves &amp; Cliffs' when installed, else the copper stream's copy (null if neither) */
     @Nullable
     public static Item ingot() {
         return Owners.item(Owners.CAVES_AND_CLIFFS, "copper_ingot");
@@ -129,7 +157,7 @@ public final class CopperGolemContent {
         if (!enabled()) {
             return;
         }
-        copperType = EnumHelper.addEnum(BlockChest.Type.class, "RETROFUTURETRICKYTRIALS_COPPER", new Class<?>[0]);
+        copperType = EnumHelper.addEnum(BlockChest.Type.class, "TRICKYTRIALSBACKPORT_COPPER", new Class<?>[0]);
         for (int w = 0; w < 2; w++) {
             for (int stage = 0; stage < 4; stage++) {
                 CHESTS[w][stage] = Content.block(event.getRegistry(), chestName(stage, w == 1),
@@ -177,6 +205,7 @@ public final class CopperGolemContent {
         }
     }
 
+    /** After the items: the owner's copper ingot and every honeycomb are registered by then. */
     @SubscribeEvent(priority = EventPriority.LOW)
     public static void registerRecipes(RegistryEvent.Register<IRecipe> event) {
         if (!enabled()) {
@@ -206,6 +235,7 @@ public final class CopperGolemContent {
         }
     }
 
+    /** Every item in {@code copper.waxItems} under the ore name honeycomb, as the copper streams do (once each). */
     private static void registerWax() {
         for (String wax : ModConfig.copper.waxItems) {
             Item item = ForgeRegistries.ITEMS.getValue(new ResourceLocation(wax));

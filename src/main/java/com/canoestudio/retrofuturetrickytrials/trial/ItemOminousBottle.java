@@ -23,6 +23,12 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 import javax.annotation.Nullable;
 import java.util.List;
 
+/**
+ * 1.21's ominous bottle: drink it for 100 minutes of Bad Omen, I to V by its metadata (0-4), as 1.21's amplifier
+ * component. The Bad Omen is Village &amp; Pillage's when it is installed (its raids turn it into Raid Omen in a
+ * village), otherwise our copy, which only feeds trials. A lower level than the Bad Omen already held changes
+ * nothing; the same or higher resets it (1.12.2's effect merge is 1.21's here).
+ */
 public final class ItemOminousBottle extends Item {
 
     public static final int LEVELS = 5;

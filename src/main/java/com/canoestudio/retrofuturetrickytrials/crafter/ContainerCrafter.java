@@ -9,12 +9,23 @@ import net.minecraft.inventory.InventoryBasic;
 import net.minecraft.inventory.Slot;
 import net.minecraft.item.ItemStack;
 
+/**
+ * The crafter's screen on the server and the client: its nine slots at 1.21's places (26, 17), the
+ * player's inventory below.
+ *
+ * <h2>Switching slots off</h2>
+ * Clicking an empty grid slot with nothing on the cursor switches it off; clicking a switched-off slot
+ * switches it back on, as 1.21. Container clicks run on both sides (the client predicts, the server
+ * decides), so {@link #slotClick} does it on both. The server tells the client the switched-off slots and
+ * whether the crafter is powered through two window properties.
+ */
 public final class ContainerCrafter extends Container {
 
     static final int PROPERTY_DISABLED = 0;
     static final int PROPERTY_POWERED = 1;
 
     final TileEntityCrafter crafter;
+    /** On a client: the server's switched-off slots and power, from window properties. */
     int clientDisabled;
     boolean clientPowered;
     private int sentDisabled = -1;
@@ -75,6 +86,7 @@ public final class ContainerCrafter extends Container {
         }
     }
 
+    /** @return whether a grid slot is switched off, as this side knows it */
     public boolean disabled(int slot) {
         int mask = this.crafter.getWorld() != null && this.crafter.getWorld().isRemote ? this.clientDisabled : this.crafter.disabled;
         return (mask & (1 << slot)) != 0;

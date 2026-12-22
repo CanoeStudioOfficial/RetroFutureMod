@@ -9,8 +9,13 @@ import java.util.Collections;
 import java.util.HashSet;
 import java.util.Set;
 
+/**
+ * Client side of the stream's two packets. Reached from the packet handlers by calls that name no client
+ * type, so a dedicated server never loads this class.
+ */
 public final class TridentClientPackets {
 
+    /** Ids of zombies and husks the server says are converting underwater: they shake. */
     static final Set<Integer> DROWNING = Collections.synchronizedSet(new HashSet<Integer>());
 
     private TridentClientPackets() {

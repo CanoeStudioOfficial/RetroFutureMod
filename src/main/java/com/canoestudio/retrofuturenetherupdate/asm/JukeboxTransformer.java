@@ -14,11 +14,26 @@ import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
 import org.objectweb.asm.tree.VarInsnNode;
 
+/**
+ * Patch P2 (docs/PATCHES.md): a jukebox playing one of this mod's discs gives 1.16's comparator signal (Pigstep: 13).
+ *
+ * <p>1.12.2's {@code BlockJukebox.getComparatorInputOverride} counts the signal from the disc's item id
+ * ({@code id + 1 - id(record_13)}), right for vanilla's twelve discs only. The head of the method becomes
+ * <pre>
+ * if (MusicHooks.active()) {
+ *     int signal = MusicHooks.jukeboxSignal(world, pos);   // -1 unless the disc is ours
+ *     if (signal >= 0) return signal;
+ * }
+ * ...vanilla's code, untouched
+ * </pre>
+ * so every other disc, and the jukebox with stream M off, is answered by vanilla's code.
+ */
 public final class JukeboxTransformer implements IClassTransformer {
 
     private static final String TARGET = "net.minecraft.block.BlockJukebox";
     private static final String HOOKS = "com/canoestudio/retrofuturenetherupdate/music/MusicHooks";
 
+    /** Set once the class has been patched; the self-test reads it. */
     public static volatile boolean applied;
 
     @Override

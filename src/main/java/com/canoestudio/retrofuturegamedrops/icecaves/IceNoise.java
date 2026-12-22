@@ -4,8 +4,15 @@ import java.util.Map;
 import java.util.Random;
 import java.util.WeakHashMap;
 
+/**
+ * The ice caves' noises: a 2D value noise for the patches' ragged edges, and the bands' 3D gradient
+ * ({@code ice_cave_gradient}: 26.4's first octave -4 and amplitudes 1, 0, 1, so a 16-block octave and a 4-block one;
+ * the sulfur caves' gradient is an octave lower). 26.x's noise library differs from 1.12.2's, so the values are not
+ * vanilla's; the scale keeps the bands' thresholds meaningful.
+ */
 final class IceNoise {
 
+    /** Scales the summed octaves so the bands come out sulfur 38%, cinnabar 38%, stone 24% (2.4 million samples). */
     static final double SCALE = 1.05;
 
     private static final Map<Long, Perlin[]> GRADIENTS = new WeakHashMap<Long, Perlin[]>();
@@ -13,6 +20,7 @@ final class IceNoise {
     private IceNoise() {
     }
 
+    /** 2D value noise, 0 to 1. */
     static double value2(long seed, double x, double z) {
         int x0 = (int) Math.floor(x), z0 = (int) Math.floor(z);
         double fx = smooth(x - x0), fz = smooth(z - z0);
@@ -21,6 +29,7 @@ final class IceNoise {
         return lerp(fz, a, b);
     }
 
+    /** The bands' gradient at a block, centered on 0. */
     static double gradient(long worldSeed, int x, int y, int z) {
         Perlin[] p;
         synchronized (GRADIENTS) {
@@ -51,6 +60,7 @@ final class IceNoise {
         return (h >>> 11) * 0x1.0p-53;
     }
 
+    /** Ken Perlin's improved noise, -1 to 1, with a random offset. */
     static final class Perlin {
         private final int[] perm = new int[512];
         private final double ox, oy, oz;

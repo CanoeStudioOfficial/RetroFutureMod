@@ -35,6 +35,20 @@ import java.util.WeakHashMap;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Consumer;
 
+/**
+ * Underground biomes in 1.12.2's column biomes: a backport's own regions, by column and height, that the debug screen,
+ * grass, foliage and water colors and {@link #biomeAt} read in place of the column's biome. Since Core 1.4.4 (Game Drops
+ * Backport's sulfur caves).
+ *
+ * <p>Since 1.18 a biome is three-dimensional and the client reads it at the block (F3's "Biome:", the 3 by 3 blend of
+ * grass and water colors). 1.12.2's is one per column, so a backport that places a biome under ground registers each
+ * column's span ({@link #set}, server side, while the column's chunk is loaded, usually from population). Spans are
+ * saved with their chunk (its {@code retrofuturecore_underground} array) and sent to every player that sees the chunk,
+ * again when they change. A world nobody registers into costs one map lookup per call.
+ *
+ * <p>Colors: patch P44 makes {@code BiomeColorHelper}'s blend read {@link #colorBiome} (the span's biome where there is
+ * one); {@code water.WaterColors.at} reads {@link #at} first.
+ */
 public final class UndergroundBiomes {
 
     public static final String CHANNEL = "retrofuturecore_ub";
@@ -42,11 +56,15 @@ public final class UndergroundBiomes {
 
     private static SimpleNetworkWrapper channel;
 
+    /** Server: per world, chunk key to its spans (4 ints each: column index z*16+x, from y, to y exclusive, biome id), in order. */
     private static final Map<World, Map<Long, int[]>> SERVER = new WeakHashMap<World, Map<Long, int[]>>();
+    /** Server: chunks whose spans changed this tick, to send again. */
     private static final Map<World, Set<Long>> CHANGED = new WeakHashMap<World, Set<Long>>();
+    /** Client: the current world's chunks. Read from chunk render threads too. */
     private static final Map<Long, int[]> CLIENT = new ConcurrentHashMap<Long, int[]>();
     private static volatile int clientDimension = Integer.MIN_VALUE;
 
+    /** Set by Core's client code: redraws a chunk whose spans arrived. */
     public static volatile Consumer<long[]> redraw = k -> {
     };
 
@@ -60,6 +78,10 @@ public final class UndergroundBiomes {
 
     // ------------------------------------------------------------------------------------------------- the API
 
+    /**
+     * Sets a column's underground biome from {@code fromY} to {@code toYExclusive}, over what spans were there (null
+     * biome: clears the range). Server side; the column's chunk must be loaded (else nothing happens).
+     */
     public static void set(World world, int x, int z, int fromY, int toYExclusive, @Nullable Biome biome) {
         if (world.isRemote || toYExclusive <= fromY) {
             return;
@@ -81,6 +103,7 @@ public final class UndergroundBiomes {
                 spans[n + 1] = fromY;
                 spans[n + 2] = toYExclusive;
                 spans[n + 3] = Biome.getIdForBiome(biome);
+                spans = ordered(spans);
             }
             if (spans.length == 0) {
                 map.remove(key);
@@ -97,6 +120,26 @@ public final class UndergroundBiomes {
         chunk.markDirty();
     }
 
+    /**
+     * Gives a chunk that is being generated all its spans, in place of any kept for it (the world does not have the chunk
+     * yet, so {@link #set} would do nothing). Server side. Since 1.9.0.
+     *
+     * @param spans four ints each: the column {@code z << 4 | x}, the lowest y, the y above the highest, the biome's number
+     */
+    public static void generated(World world, int chunkX, int chunkZ, int[] spans) {
+        synchronized (SERVER) {
+            if (spans.length == 0) {
+                server(world).remove(key(chunkX, chunkZ));
+            } else {
+                server(world).put(key(chunkX, chunkZ), ordered(spans));
+            }
+        }
+    }
+
+    /**
+     * Sets a column's spans of one biome from a mask over the world's height ({@code mask[i]} for y = minY + i): every
+     * run of true is one span; the rest of the column loses that biome's spans. A null mask clears them.
+     */
     public static void setColumn(World world, int x, int z, int minY, @Nullable boolean[] mask, Biome biome) {
         clearBiome(world, x, z, biome);
         if (mask == null) {
@@ -139,6 +182,7 @@ public final class UndergroundBiomes {
         }
     }
 
+    /** @return the underground biome registered at a block, or null (either side; the client knows the chunks it has) */
     @Nullable
     public static Biome at(World world, BlockPos pos) {
         int[] spans;
@@ -157,11 +201,16 @@ public final class UndergroundBiomes {
         return find(spans, pos);
     }
 
+    /** @return the underground biome at a block, else the column's ({@code world.getBiome}) */
     public static Biome biomeAt(World world, BlockPos pos) {
         Biome b = at(world, pos);
         return b != null ? b : world.getBiome(pos);
     }
 
+    /**
+     * Patch P44's hook in {@code BiomeColorHelper.getColorAtPos} (client only; chunk render threads too): the client's
+     * underground biome at the block, else what the access says.
+     */
     public static Biome colorBiome(IBlockAccess access, BlockPos pos) {
         if (!CLIENT.isEmpty()) {
             Biome b = find(CLIENT.get(key(pos.getX() >> 4, pos.getZ() >> 4)), pos);
@@ -172,6 +221,7 @@ public final class UndergroundBiomes {
         return access.getBiome(pos);
     }
 
+    /** @return how many chunks with spans the client holds (tests) */
     public static int clientChunks() {
         return CLIENT.size();
     }
@@ -189,14 +239,43 @@ public final class UndergroundBiomes {
         }
         int column = (pos.getZ() & 15) << 4 | (pos.getX() & 15);
         int y = pos.getY();
-        for (int i = 0; i < spans.length; i += 4) {
-            if (spans[i] == column && y >= spans[i + 1] && y < spans[i + 2]) {
-                return Biome.getBiome(spans[i + 3], null);
+        // The last span that begins at or under the block: they are in order and never overlap.
+        int low = 0;
+        int high = spans.length / 4;
+        while (low < high) {
+            int i = low + high >>> 1;
+            if (spans[i * 4] < column || spans[i * 4] == column && spans[i * 4 + 1] <= y) {
+                low = i + 1;
+            } else {
+                high = i;
             }
         }
-        return null;
+        int at = (low - 1) * 4;
+        return at >= 0 && spans[at] == column && y < spans[at + 2] ? Biome.getBiome(spans[at + 3], null) : null;
     }
 
+    /** @return the spans by column, then from the lowest up (the same array where they are already) */
+    static int[] ordered(int[] spans) {
+        boolean fine = true;
+        for (int i = 4; i < spans.length && fine; i += 4) {
+            fine = spans[i - 4] < spans[i] || spans[i - 4] == spans[i] && spans[i - 3] <= spans[i + 1];
+        }
+        if (fine) {
+            return spans;
+        }
+        Integer[] order = new Integer[spans.length / 4];
+        for (int i = 0; i < order.length; i++) {
+            order[i] = i * 4;
+        }
+        Arrays.sort(order, (a, b) -> spans[a] != spans[b] ? Integer.compare(spans[a], spans[b]) : Integer.compare(spans[a + 1], spans[b + 1]));
+        int[] out = new int[spans.length];
+        for (int i = 0; i < order.length; i++) {
+            System.arraycopy(spans, order[i], out, i * 4, 4);
+        }
+        return out;
+    }
+
+    /** @return the spans with the column's range [from, to) taken out (a span across it splits in two) */
     static int[] cut(int[] spans, int column, int from, int to) {
         List<int[]> out = new ArrayList<int[]>();
         for (int i = 0; i < spans.length; i += 4) {
@@ -246,7 +325,7 @@ public final class UndergroundBiomes {
         if (spans.length == 0) {
             CLIENT.remove(key(cx, cz));
         } else {
-            CLIENT.put(key(cx, cz), spans);
+            CLIENT.put(key(cx, cz), ordered(spans));
         }
         int lo = Integer.MAX_VALUE, hi = Integer.MIN_VALUE;
         for (int i = 0; i < spans.length; i += 4) {
@@ -256,6 +335,7 @@ public final class UndergroundBiomes {
         redraw.accept(new long[] {cx, cz, lo == Integer.MAX_VALUE ? 0 : lo, hi == Integer.MIN_VALUE ? 0 : hi});
     }
 
+    /** The client left its world or unloaded a chunk. */
     public static void clientForget(@Nullable int[] chunk) {
         if (chunk == null) {
             CLIENT.clear();
@@ -265,6 +345,7 @@ public final class UndergroundBiomes {
         }
     }
 
+    /** Server to client: one chunk's spans (all of them; none clears it). */
     public static final class SpansMessage implements IMessage {
         int dimension, cx, cz;
         int[] spans = new int[0];
@@ -321,6 +402,7 @@ public final class UndergroundBiomes {
 
     // ------------------------------------------------------------------------------------------------- events
 
+    /** Forge's events (both sides); registered by Core. */
     public static final class Events {
 
         @SubscribeEvent
@@ -334,7 +416,7 @@ public final class UndergroundBiomes {
                 return;
             }
             synchronized (SERVER) {
-                server(world).put(key(event.getChunk().x, event.getChunk().z), spans);
+                server(world).put(key(event.getChunk().x, event.getChunk().z), ordered(spans));
             }
         }
 
@@ -414,8 +496,14 @@ public final class UndergroundBiomes {
                     continue;
                 }
                 int[] spans = spans(world, cx, cz);
-                entry.sendPacket(channel.getPacketFrom(new SpansMessage(world.provider.getDimension(), cx, cz,
-                        spans == null ? new int[0] : spans)));
+                SpansMessage message = new SpansMessage(world.provider.getDimension(), cx, cz, spans == null ? new int[0] : spans);
+                // One packet each: a sent FMLProxyPacket's buffer is released, so a shared one disconnected
+                // the second player watching the chunk (refCnt: 0).
+                for (net.minecraft.entity.player.EntityPlayer p : world.playerEntities) {
+                    if (p instanceof net.minecraft.entity.player.EntityPlayerMP && entry.containsPlayer((net.minecraft.entity.player.EntityPlayerMP) p)) {
+                        ((net.minecraft.entity.player.EntityPlayerMP) p).connection.sendPacket(channel.getPacketFrom(message));
+                    }
+                }
             }
         }
     }

@@ -11,6 +11,14 @@ import net.minecraftforge.fml.common.network.IGuiHandler;
 
 import javax.annotation.Nullable;
 
+/**
+ * Opens this mod's screens.
+ *
+ * <p>The barrel deliberately does not come through here: it reports itself as a chest-shaped
+ * container, so vanilla's own window handling opens it with no handler involved. The furnaces do,
+ * because they reuse vanilla's container but need their own background - and there is no vanilla
+ * route for that pairing.
+ */
 public class GuiHandler implements IGuiHandler {
 
     public static final int FURNACE = 0;
@@ -95,6 +103,10 @@ public class GuiHandler implements IGuiHandler {
         return null;
     }
 
+    /**
+     * Split out so the client-only screen class is named in a method the server never executes -
+     * the same reason the packet handlers do it.
+     */
     private Object furnaceScreen(TileEntityFurnaceVariant furnace, EntityPlayer player) {
         return new com.canoestudio.retrofuturevillageandpillage.client.GuiFurnaceVariant(player.inventory, furnace);
     }
@@ -110,6 +122,11 @@ public class GuiHandler implements IGuiHandler {
                 new com.canoestudio.retrofuturevillageandpillage.block.ContainerLectern(lectern));
     }
 
+    /**
+     * Both saws, which are the same machine told to work a different material - see
+     * {@code CutterKind}. The block is passed in so the container knows which one to check the
+     * player is still standing at.
+     */
     private com.canoestudio.retrofuturevillageandpillage.block.ContainerStonecutter cutter(
             EntityPlayer player, World world, BlockPos pos,
             com.canoestudio.retrofuturevillageandpillage.block.CutterKind kind, String name) {
@@ -120,6 +137,10 @@ public class GuiHandler implements IGuiHandler {
                                 com.canoestudio.retrofuturevillageandpillage.RetroFutureVillageAndPillage.MOD_ID, name)));
     }
 
+    /**
+     * The fletching table's two tabs. The block is whatever stands there, which is Future MC's fletching table
+     * when that is the one right-clicked (see {@code compat.FutureMc}).
+     */
     private com.canoestudio.retrofuturevillageandpillage.block.ContainerFletchingTable fletching(
             EntityPlayer player, World world, BlockPos pos) {
         return new com.canoestudio.retrofuturevillageandpillage.block.ContainerFletchingTable(

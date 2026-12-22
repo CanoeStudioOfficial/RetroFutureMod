@@ -29,15 +29,43 @@ import net.minecraftforge.fml.relauncher.ReflectionHelper;
 
 import java.lang.reflect.Field;
 
-public class MapGenModernVillage extends MapGenVillage {
+/**
+ * The overworld's village generator, building 1.14 villages.
+ *
+ * <h2>How it gets in</h2>
+ * Forge's {@link InitMapGenEvent} hands every mod the village generator as the overworld generator
+ * is built, and lets it substitute its own. The substitute has to be a {@link MapGenVillage}, which
+ * this is - placement, spacing, {@code /locate}, the "is this chunk a village" test the lake
+ * generator asks, and the saved structure data all keep working through the parent class, so only
+ * what a village <em>is</em> changes. Only vanilla's own generator is replaced; a mod that already
+ * substituted its own keeps it.
+ *
+ * <p>Village spacing is copied from the generator being replaced, so a superflat preset's village
+ * settings still apply.
+ *
+ * <p>A world generator that builds its structure generators without Forge's event offers its village generator
+ * through Backport Core's {@code StructureGenerators} instead (Caves &amp; Cliffs Backport's 1.18 terrain), and this
+ * takes its place there too. Where that generator rules where villages start ({@code StartRules}: 1.18.2's village
+ * set, its biome checks and the type each start is), the start check, the nearest search, {@code /locate} and the
+ * village's type follow it, and the 1.18 terrain is shaped around the houses (1.18's beard_thin, through
+ * {@code TerrainAdaptation}).
+ */
+public class MapGenModernVillage extends MapGenVillage implements com.canoestudio.retrofuturecore.structure.StructureSteps.Finisher {
 
     private static boolean registered;
 
+    /** The generators standing in for a world generator's own (Caves &amp; Cliffs Backport's), by world. */
     private static final java.util.Map<net.minecraft.world.World, MapGenModernVillage> STAND_INS =
             new java.util.WeakHashMap<net.minecraft.world.World, MapGenModernVillage>();
 
+    /** 1.12.2's village spacing in chunks, as copied from the generator replaced. */
     private int spacing = 32;
 
+    /**
+     * Open Terrain Generator's own village generator, when this stands in for it: villages go only
+     * where its biome configs allow, of the kind they name, and fall back to it where 1.14 villages
+     * cannot be laid out. Null in every other world.
+     */
     @javax.annotation.Nullable
     private net.minecraft.world.gen.structure.MapGenStructure otg;
     @javax.annotation.Nullable
@@ -50,6 +78,10 @@ public class MapGenModernVillage extends MapGenVillage {
     private MapGenModernVillage() {
     }
 
+    /**
+     * Stands in for Open Terrain Generator's village generator, keeping its spacing, its biomes and
+     * the village kind each biome config names.
+     */
     @SuppressWarnings("unchecked")
     static MapGenModernVillage forOtg(net.minecraft.world.gen.structure.MapGenStructure otg) throws ReflectiveOperationException {
         MapGenModernVillage village = new MapGenModernVillage();
@@ -87,11 +119,19 @@ public class MapGenModernVillage extends MapGenVillage {
         return village;
     }
 
+    /** @return the 1.14 village kind for a village starting in this biome */
     ModernVillageStart.Type typeAt(net.minecraft.world.biome.Biome biome) {
         ModernVillageStart.Type type = this.otgTypes.get(biome);
         return type != null ? type : ModernVillageStart.Type.of(biome);
     }
 
+    /**
+     * 1.14's {@code VillageFeature.isFeatureChunk}: the region's candidate chunk on 1.12.2's grid (which is
+     * 1.14's: spacing 32, separation 8, salt 10387312), whose biome at the newest installed version's point
+     * (Backport Core's placement table: the block biome at (9, 9) to 1.15, the 1:4 cell at (4x + 2, 4z + 2) from
+     * 1.16) is a village biome. 1.12.2 reads the 1:4 cell at (8, 8) instead, which moves villages near biome
+     * edges off the seed maps. With OTG, its own biome list and 1.12.2's point.
+     */
     @Override
     protected boolean canSpawnStructureAtCoords(int chunkX, int chunkZ) {
         StartRule rule = rule();
@@ -110,6 +150,10 @@ public class MapGenModernVillage extends MapGenVillage {
                 && this.world.getBiomeProvider().areBiomesViable(chunkX * 16 + 8, chunkZ * 16 + 8, 0, this.otgBiomes);
     }
 
+    /**
+     * The village start rule of 1.14 and later, on the vanilla village biomes (Forge's list, with this mod's
+     * snowy tundra): the grid candidate, and the biome at the newest installed version's point.
+     */
     static boolean startsAtModern(net.minecraft.world.World world, int spacing, int chunkX, int chunkZ) {
         if (!isGridCandidate(world, spacing, chunkX, chunkZ)) {
             return false;
@@ -119,6 +163,7 @@ public class MapGenModernVillage extends MapGenVillage {
         return biome != null && MapGenVillage.VILLAGE_SPAWN_BIOMES.contains(biome);
     }
 
+    /** @return true if the chunk is its region's candidate on the village grid (spacing, 8 apart, salt 10387312) */
     static boolean isGridCandidate(net.minecraft.world.World world, int spacing, int chunkX, int chunkZ) {
         int cellX = Math.floorDiv(chunkX, spacing);
         int cellZ = Math.floorDiv(chunkZ, spacing);
@@ -126,6 +171,10 @@ public class MapGenModernVillage extends MapGenVillage {
         return chunkX == cellX * spacing + random.nextInt(spacing - 8) && chunkZ == cellZ * spacing + random.nextInt(spacing - 8);
     }
 
+    /**
+     * @return true if a village starts in this chunk - what 1.14's outposts ask of every chunk within
+     *         ten of their own, to stay out of villages
+     */
     public boolean startsAt(net.minecraft.world.World world, int chunkX, int chunkZ) {
         if (this.world == null) {
             this.world = world;
@@ -133,16 +182,19 @@ public class MapGenModernVillage extends MapGenVillage {
         return canSpawnStructureAtCoords(chunkX, chunkZ);
     }
 
+    /** @return the village grid spacing, in chunks (the world generator's, where it rules villages) */
     public int spacing() {
         StartRule rule = rule();
         return rule != null ? rule.grid().spacing() : this.spacing;
     }
 
+    /** @return the grid villages start on in this world: 1.14's (this generator's spacing), or the world generator's */
     public ScatteredPlacement placement() {
         StartRule rule = rule();
         return rule != null ? rule.grid() : new ScatteredPlacement(this.spacing, 8, 10387312);
     }
 
+    /** @return {@link #placement()} in this world */
     public ScatteredPlacement placement(net.minecraft.world.World world) {
         if (this.world == null) {
             this.world = world;
@@ -150,11 +202,16 @@ public class MapGenModernVillage extends MapGenVillage {
         return placement();
     }
 
+    /**
+     * The world generator's rule for where villages start, where it has one (Caves &amp; Cliffs Backport's 1.18
+     * terrain, through Backport Core's {@code StartRules}: 1.18.2's villages), or null for 1.14's.
+     */
     @javax.annotation.Nullable
     private StartRule rule() {
         return this.world == null || this.otg != null ? null : StartRules.of(this.world, Structures.VILLAGE);
     }
 
+    /** @return the type the world generator's rule names for a start ("village_desert"), or null for none */
     @javax.annotation.Nullable
     private static ModernVillageStart.Type ruledType(StartRule rule, int chunkX, int chunkZ) {
         String id = rule.startAt(chunkX, chunkZ);
@@ -181,6 +238,12 @@ public class MapGenModernVillage extends MapGenVillage {
         return super.getNearestStructurePos(world, pos, findUnexplored);
     }
 
+    /**
+     * Every village whose box (grown by 12 blocks, 1.18's adapt_noise box) reaches a chunk, laid out first if it was
+     * not, for Backport Core's {@code TerrainAdaptation}: a 1.18 generator shapes its terrain around the houses
+     * before the chunk exists. The layout reads only {@code TerrainHeights}, so laying it out early changes nothing.
+     * Loads and generates nothing.
+     */
     void startsNear(net.minecraft.world.World world, int chunkX, int chunkZ,
                     java.util.function.Consumer<StructureStart> out) {
         this.world = world;
@@ -209,6 +272,7 @@ public class MapGenModernVillage extends MapGenVillage {
         }
     }
 
+    /** OTG saves its villages as "OTGVillage"; keeping the name keeps the villages already there. */
     @Override
     public String getStructureName() {
         return this.otg != null ? this.otg.getStructureName() : super.getStructureName();
@@ -227,6 +291,15 @@ public class MapGenModernVillage extends MapGenVillage {
         }
     }
 
+    /**
+     * The 1.14 village type that starts in a chunk, for Backport Core's {@code /locate structure}: the start rule
+     * ({@link #canSpawnStructureAtCoords}) and the type {@link #getStructureStart} gives it, from the biome at
+     * block (9, 9). Villages not yet generated are found too, since the seed and the biome decide both. A village
+     * already generated the 1.12.2 way, before 1.14 villages were switched on, is not one of today's types and is
+     * skipped, as is a start laid out with nothing in it. Loads and generates nothing.
+     *
+     * @return the type, or null where no 1.14 village starts
+     */
     @javax.annotation.Nullable
     public ModernVillageStart.Type startTypeAt(net.minecraft.world.World world, int chunkX, int chunkZ) {
         if (this.world == null) {
@@ -246,6 +319,22 @@ public class MapGenModernVillage extends MapGenVillage {
         return typeAt(world.getBiomeProvider().getBiome(new net.minecraft.util.math.BlockPos((chunkX << 4) + 9, 0, (chunkZ << 4) + 9)));
     }
 
+    /** @return the id of the village with a piece at this position, "" for none, or null in a 1.12.2 one */
+    @javax.annotation.Nullable
+    public String idInside(net.minecraft.world.World world, net.minecraft.util.math.BlockPos pos) {
+        if (this.world == null) {
+            this.world = world;
+        }
+        initializeStructureData(world);
+        StructureStart start = getStructureAt(pos);
+        if (start == null) {
+            return "";
+        }
+        ModernVillageStart.Type type = startTypeAt(world, start.getChunkPosX(), start.getChunkPosZ());
+        return type == null ? null : VillageLocate.id(type);
+    }
+
+    /** @return the overworld's village generator if it is this one and builds 1.14 villages, else null */
     @javax.annotation.Nullable
     public static MapGenModernVillage of(net.minecraft.world.World world) {
         if (ModConfig.villages.style != Style.MODERN || !(world instanceof net.minecraft.world.WorldServer)) {
@@ -315,6 +404,7 @@ public class MapGenModernVillage extends MapGenVillage {
         return village instanceof MapGenModernVillage ? (MapGenModernVillage) village : null;
     }
 
+    /** @return the village generator OTG keeps on its world object, or null */
     @javax.annotation.Nullable
     private static Object otgVillageGenerator(net.minecraft.world.gen.IChunkGenerator generator) {
         try {
@@ -327,6 +417,7 @@ public class MapGenModernVillage extends MapGenVillage {
         }
     }
 
+    /** @return the vanilla overworld generator a terrain mod keeps for its structures, or null */
     @javax.annotation.Nullable
     private static net.minecraft.world.gen.IChunkGenerator innerStructureGenerator(
             @javax.annotation.Nullable net.minecraft.world.gen.IChunkGenerator outer) {
@@ -344,6 +435,7 @@ public class MapGenModernVillage extends MapGenVillage {
         }
     }
 
+    /** 1.12.2's village size setting, which other mods' pieces scale their limits by. */
     private int villageSize() {
         try {
             Field field = ReflectionHelper.findField(MapGenVillage.class, "size", "field_75054_f");
@@ -376,12 +468,13 @@ public class MapGenModernVillage extends MapGenVillage {
                             .getBiome(new net.minecraft.util.math.BlockPos((chunkX << 4) + 9, 0, (chunkZ << 4) + 9));
                     type = typeAt(biome);
                 }
-                // Where the world generator rules starts, the layout is that version's own: its random is the
+                // Where the world generator rules starts, the layout is today's (26.3's): its random is the
                 // chunk's large-feature seed, untouched. 1.12.2's MapGenStructure draws one nextInt from this.rand
                 // before asking for the start, which shifts every pick of the layout away from vanilla's.
                 java.util.Random random = rule != null
                         ? ModernVillageStart.largeFeatureRandom(this.world.getSeed(), chunkX, chunkZ) : this.rand;
-                return new ModernVillageStart(this.world, random, chunkX, chunkZ, heights, type, villageSize(), rule != null);
+                return new ModernVillageStart(this.world, random, chunkX, chunkZ, heights, type, villageSize(),
+                        rule != null ? Layout.V26_3 : Layout.V1_14);
             }
         }
         if (this.otg != null) {
@@ -390,6 +483,13 @@ public class MapGenModernVillage extends MapGenVillage {
         return super.getStructureStart(chunkX, chunkZ);
     }
 
+    /**
+     * Places the chunk's village pieces, then - for villages built 1.12.2's way - the workstations
+     * 1.12.2's houses lack. See {@link com.canoestudio.retrofuturevillageandpillage.village.LegacyHouseWorkstations}.
+     * Then snow over the pieces (1.14's freeze_top_layer, Backport Core's {@code FreezeTopLayer}): 1.12.2's own
+     * snow pass comes later in a Default world but skips every column a lamp lights, and Caves &amp; Cliffs' 1.18
+     * terrain snowed before the village was built.
+     */
     @Override
     public synchronized boolean generateStructure(net.minecraft.world.World world, java.util.Random random,
                                                   net.minecraft.util.math.ChunkPos chunk) {
@@ -418,6 +518,15 @@ public class MapGenModernVillage extends MapGenVillage {
         return placed;
     }
 
+    /** A data pack's world: the workstations of a village built 1.12.2's way, as {@link #generateStructure} adds them. */
+    @Override
+    public void built(net.minecraft.world.World region, StructureStart start, net.minecraft.world.gen.structure.StructureBoundingBox box) {
+        if (ModConfig.villages.legacyHouseWorkstations && !(start instanceof ModernVillageStart)) {
+            com.canoestudio.retrofuturevillageandpillage.village.LegacyHouseWorkstations.furnish(region, start, box);
+        }
+    }
+
+    /** OTG's own village, for where 1.14's cannot be laid out: its generator, with this one's world and random. */
     private StructureStart otgStart(int chunkX, int chunkZ) {
         try {
             Field world = ReflectionHelper.findField(net.minecraft.world.gen.MapGenBase.class, "world", "field_75039_c");
@@ -434,10 +543,13 @@ public class MapGenModernVillage extends MapGenVillage {
     }
 
     public enum Style {
+        /** 1.14's villages, from 1.14's own structure files. */
         MODERN,
+        /** 1.12.2's villages. */
         LEGACY
     }
 
+    /** Registers the saved-data names and the generator swap. Called once, during init. */
     public static void register() {
         if (registered) {
             return;
@@ -516,6 +628,7 @@ public class MapGenModernVillage extends MapGenVillage {
         }
     }
 
+    /** Only with 1.14 villages switched on: in 1.12.2 style OTG's own villages are the right ones. */
     @javax.annotation.Nullable
     private static MapGenModernVillage otgSwap(Object otg) {
         if (ModConfig.villages.style != Style.MODERN) {
@@ -530,6 +643,10 @@ public class MapGenModernVillage extends MapGenVillage {
         }
     }
 
+    /**
+     * A generator another mod has wrapped: the wrapper holds a hook object with a public
+     * {@code base} field naming the generator it stands in front of.
+     */
     private static final class Wrapped {
         private final Object hook;
         private final Field base;

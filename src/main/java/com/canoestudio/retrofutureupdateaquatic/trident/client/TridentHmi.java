@@ -10,9 +10,19 @@ import org.apache.commons.lang3.tuple.Pair;
 import javax.vecmath.Matrix4f;
 import org.lwjgl.util.vector.Vector3f;
 
+/**
+ * Item My Hold - Reforged compatibility for the held trident. That mod draws its own arm in a tool pose and then
+ * draws the item with the model's first-person transform. 1.14.4's trident transform is written for the plain
+ * vanilla hand, so on top of that mod's arm the trident floats off to the side. With the mod installed the
+ * first-person trident takes a transform that puts the shaft in that mod's fist instead: full size, prongs up and
+ * leaning in a little, the grip about a third of the way up the shaft, as modern Java shows it. Without the mod
+ * nothing here runs; while a throw is being charged or during a riptide spin, {@link TridentClient#renderHand}
+ * draws the item itself and keeps the 1.14.4 transform.
+ */
 final class TridentHmi {
 
     static final boolean LOADED = Loader.isModLoaded("itemmyholdreforged");
+    /** Set while {@link TridentClient#renderHand} is drawing the held item (raised throw and riptide). */
     static boolean ownRender;
 
     /**
@@ -33,6 +43,7 @@ final class TridentHmi {
         return new ItemTransformVec3f(new Vector3f(rx, ry, rz), new Vector3f(tx / 16.0F, ty / 16.0F, tz / 16.0F), new Vector3f(scale, scale, scale));
     }
 
+    /** The tool-sized first-person transform, or null when the trident is not drawn that way. */
     static Pair<? extends IBakedModel, Matrix4f> handlePerspective(IBakedModel held, ItemCameraTransforms.TransformType type) {
         if (!LOADED || ownRender) {
             return null;

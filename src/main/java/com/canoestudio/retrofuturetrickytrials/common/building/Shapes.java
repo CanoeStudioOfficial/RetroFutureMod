@@ -13,6 +13,13 @@ import net.minecraftforge.registries.IForgeRegistry;
 
 import javax.annotation.Nullable;
 
+/**
+ * The stairs, slab and wall cut from one block, registered and named the modern way:
+ * {@code <prefix>_stairs}, {@code <prefix>_slab} (+ {@code <prefix>_double_slab}), {@code <prefix>_wall}.
+ *
+ * <p>The base block need not be registered by this mod (a copy's owner may provide the real one); the
+ * shapes copy strength, sound and tool from whatever base they are given.
+ */
 public final class Shapes {
 
     public final String prefix;
@@ -30,6 +37,7 @@ public final class Shapes {
         this.wall = wall;
     }
 
+    /** Registers the asked-for shapes of a base block. */
     public static Shapes register(IForgeRegistry<Block> registry, String prefix, Block base, boolean stairs, boolean slab,
                                   boolean wall) {
         IBlockState state = base.getDefaultState();
@@ -56,6 +64,7 @@ public final class Shapes {
         return new Shapes(prefix, st, half, full, wa);
     }
 
+    /** Registers the items: plain for stairs and wall, the joining {@link ItemSlab} for the slab. */
     public void registerItems(IForgeRegistry<Item> registry) {
         if (this.stairs != null) {
             Content.registerBlockItem(registry, this.stairs);

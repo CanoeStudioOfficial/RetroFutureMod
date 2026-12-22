@@ -35,10 +35,16 @@ import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import java.io.IOException;
 import java.util.Random;
 
+/**
+ * Client parts of the spring plants: the bush's and wildflower stems' grass tint, leaf litter's dry foliage tint
+ * (1.21.5's third color map), the firefly particle and the bushes' and dry grass's ambient sounds.
+ */
 public final class FloraClient {
 
     private static TextureAtlasSprite firefly;
+    /** {@code particles/tinted_leaves.json}: {@code leaf_0} to {@code leaf_11}. */
     private static final TextureAtlasSprite[] LEAF = new TextureAtlasSprite[12];
+    /** {@code DryFoliageColor}'s map; {@code FOLIAGE_DRY_DEFAULT} until it is loaded. */
     private static int[] dryFoliage = new int[0];
     private static final int DRY_DEFAULT = -10732494;
 
@@ -57,6 +63,11 @@ public final class FloraClient {
     // Firefly bush and dry grass (their randomDisplayTick)
     // ===========================================================================================
 
+    /**
+     * {@code FireflyBushBlock.animateTick}: one time in thirty at night (day time 12600 to 23400, as 1.21.11's day
+     * timeline sets {@code firefly_bush_sounds}) under open sky, the buzz; seven times in ten where the light is 13 or
+     * lower, a firefly somewhere within 5 blocks across and 5 up.
+     */
     public static void fireflyBush(World world, BlockPos pos, Random rand) {
         if (rand.nextInt(30) == 0 && night(world) && openAbove(world, pos)) {
             world.playSound(pos.getX() + 0.5D, pos.getY() + 0.5D, pos.getZ() + 0.5D, FloraContent.FIREFLY_BUSH_IDLE,
@@ -78,6 +89,14 @@ public final class FloraClient {
     // Falling leaves (1.21.5's TintedParticleLeavesBlock, through P3)
     // ===========================================================================================
 
+    /**
+     * {@code FallingParticlesLeavesBlock.makeFallingLeavesParticles} with 26.3's chance for every tinted leaves block
+     * ({@link FallingLeaves#CHANCE}): one time in a hundred, when the block below has no full top face, a {@code tinted_leaves}
+     * particle just under the leaves ({@code ParticleUtils.spawnParticleBelow}), colored as the leaves are drawn
+     * ({@code getClientLeafTintColor}: the block color handler's tint 0, or white where there is none).
+     *
+     * @param source the leaves the particle is judged by ({@link FallingLeaves#source})
+     */
     public static void fallingLeaf(IBlockState state, IBlockState source, World world, BlockPos pos, Random rand) {
         if (rand.nextFloat() >= FallingLeaves.CHANCE) {
             return;
@@ -100,6 +119,7 @@ public final class FloraClient {
         lastColor = color;
     }
 
+    /** How many falling leaves this client has made, and the last one's color; the client self-test reads them. */
     public static int spawned;
     public static int lastColor;
 
@@ -111,6 +131,7 @@ public final class FloraClient {
         return time >= 12600L && time < 23401L;
     }
 
+    /** MOTION_BLOCKING_NO_LEAVES at the column is at or below the bush: nothing but leaves over it. */
     private static boolean openAbove(World world, BlockPos pos) {
         int top = world.getPrecipitationHeight(pos).getY();
         BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
@@ -124,6 +145,7 @@ public final class FloraClient {
         return true;
     }
 
+    /** {@code playAmbientDryGrassSounds}: one time in 200 on sand or terracotta two deep, the wind, at the player. */
     public static void dryGrass(World world, BlockPos pos, Random rand) {
         if (rand.nextInt(200) == 0 && dryVegetationSounds(world, pos.down())) {
             EntityPlayer player = Minecraft.getMinecraft().player;
@@ -147,6 +169,7 @@ public final class FloraClient {
     // Colors
     // ===========================================================================================
 
+    /** {@code DryFoliageColor.get}: the color map at the biome's temperature and downfall, as foliage's. */
     static int dryFoliage(Biome biome) {
         if (biome == Biomes.ROOFED_FOREST || biome == Biomes.MUTATED_ROOFED_FOREST || biome == Biomes.SWAMPLAND
                 || biome == Biomes.MUTATED_SWAMPLAND || named(biome, "mangrove_swamp")) {
@@ -172,6 +195,7 @@ public final class FloraClient {
         return biome.getRegistryName() != null && path.equals(biome.getRegistryName().getPath());
     }
 
+    /** {@code BiomeColors.getAverageDryFoliageColor}, over the 3x3 around the block as 1.12.2 averages grass. */
     static int averageDryFoliage(IBlockAccess world, BlockPos pos) {
         int r = 0, g = 0, b = 0, n = 0;
         for (BlockPos.MutableBlockPos p : BlockPos.getAllInBoxMutable(pos.add(-1, 0, -1), pos.add(1, 0, 1))) {
@@ -228,6 +252,11 @@ public final class FloraClient {
     // FireflyParticle
     // ===========================================================================================
 
+    /**
+     * 1.21.11's {@code FireflyParticle}: lives 200-300 ticks, fades in over its first 30% and out over its last half,
+     * glows (its light rises over the first 10% and falls over the last 30%), wanders off in a new direction one tick
+     * in twenty, speeds up sideways when it bumps into something above or below, and goes when it enters a block.
+     */
     static final class Firefly extends Particle {
 
         Firefly(World world, double x, double y, double z, Random rand) {

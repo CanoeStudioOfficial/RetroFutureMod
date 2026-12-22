@@ -37,14 +37,43 @@ import java.util.Map;
 import java.util.Set;
 import java.util.WeakHashMap;
 
+/**
+ * Camels in desert villages: the one place this mod generates camels.
+ *
+ * <h2>What 1.20 does</h2>
+ * Each of 1.20's three desert town centers ({@code village/desert/town_centers/desert_meeting_point_1..3})
+ * has one jigsaw to the {@code village/desert/camel} pool, whose one element ({@code camel_spawn}) places one
+ * camel standing on the floor beside it: so every (non-zombie) desert village has one camel at its center.
+ * The jigsaws: meeting point 1 at (8, 0, 4) facing up with its top south, 2 at (6, 0, 1) top west, 3 at
+ * (7, 0, 8) top north; the camel piece turns to match the top, and its camel stands at its block's corner as
+ * the turn moves it (north 0,0; east 1,0; south 1,1; west 0,1), facing the turn.
+ *
+ * <h2>Here</h2>
+ * Villages are Village &amp; Pillage's. Its 1.14 desert town centers are the same three templates without the
+ * camel jigsaw, so the camel is put where 1.20 puts it. Nothing of that mod is linked against: its villages are
+ * read from the world's saved structure data ({@code Village}, or {@code OTGVillage} with Open Terrain
+ * Generator) - its pieces save their pool, element index, position and rotation - and the element's template
+ * name from its own {@code pools.json}, found by resource name. Anything missing or different is skipped.
+ *
+ * <p>Without it, vanilla 1.12.2's desert villages (start piece {@code ViStart}, type 1, not zombie) get one
+ * camel at a corner of their well, the first corner where it fits.
+ *
+ * <p>Each camel is spawned once, when the chunk whose population area holds its spot is populated (after the
+ * village pieces there are placed), with no random draws, so the same seed gives the same camels. A vanilla well's
+ * camel is placed when the chunk holding the middle of the well is populated instead: which corner it takes depends
+ * on the blocks around the well at that moment, and asked again later (as the village grows) the answer can move to
+ * a corner whose chunk was populated already, which left the village without its camel.
+ * {@link #spawnInChunk} is the entry point for any other terrain generator that populates chunks its own way.
+ */
 public final class CamelVillages {
 
     static final String VP_START = "VBP_ModernVillage";
     static final String VP_PIECE = "VBP_ModernPiece";
-    static final String VP_POOLS = "/assets/villagerbackport/structures/village/pools.json";
+    static final String VP_POOLS = "/assets/retrofuturevillageandpillage/structures/village/pools.json";
     static final String TOWN_CENTERS = "village/desert/town_centers";
     private static final String[] STRUCTURE_NAMES = {"Village", "OTGVillage"};
 
+    /** 1.20's camel jigsaw in each desert meeting point: position and the direction of its top. */
     private static final Map<String, Object[]> JIGSAWS = new HashMap<String, Object[]>();
 
     static {
@@ -53,6 +82,7 @@ public final class CamelVillages {
         JIGSAWS.put("village/desert/town_centers/desert_meeting_point_3", new Object[] {new BlockPos(7, 0, 8), EnumFacing.NORTH});
     }
 
+    /** Village & Pillage's town center templates by element index; empty when it is absent. */
     @Nullable
     private static List<String> townCenters;
 
@@ -66,9 +96,11 @@ public final class CamelVillages {
         }
     }
 
+    /** A camel to place: where, and which way it faces. */
     public static final class Spot {
         public final Vec3d pos;
         public final float yaw;
+        /** The block whose chunk population places the camel. */
         final BlockPos anchor;
 
         Spot(Vec3d pos, float yaw) {
@@ -82,6 +114,7 @@ public final class CamelVillages {
         }
     }
 
+    /** Spawns the camels of every desert village whose camel stands in this chunk's population area. */
     public static void spawnInChunk(World world, int chunkX, int chunkZ) {
         int x0 = (chunkX << 4) + 8;
         int z0 = (chunkZ << 4) + 8;
@@ -94,9 +127,15 @@ public final class CamelVillages {
         }
     }
 
+    /** Per storage, the structure names that had no data on disk: 1.12's MapStorage looks for the file on every ask. */
     private static final Map<MapStorage, Set<String>> NO_FILE = new WeakHashMap<MapStorage, Set<String>>();
     private static java.lang.reflect.Field loadedData;
 
+    /**
+     * The world's saved data of a structure, as {@code getOrLoadData}. A name with no file stays without one until its
+     * generator creates the data, which puts it in the storage's loaded map ({@code setData}): after one miss only
+     * that map is read.
+     */
     @Nullable
     @SuppressWarnings("unchecked")
     static MapGenStructureData structureData(World world, String name) {
@@ -124,6 +163,7 @@ public final class CamelVillages {
         return data;
     }
 
+    /** @return the camel spots of the desert villages that start within two chunks of this one */
     static List<Spot> spotsNear(World world, int chunkX, int chunkZ) {
         List<Spot> spots = new ArrayList<Spot>();
         for (String name : STRUCTURE_NAMES) {
@@ -152,6 +192,7 @@ public final class CamelVillages {
         return spots;
     }
 
+    /** @return the camel spot of a saved village start, or null if it is not a (live) desert village */
     @Nullable
     static Spot spotOf(World world, NBTTagCompound start) {
         String id = start.getString("id");
@@ -176,6 +217,7 @@ public final class CamelVillages {
         return null;
     }
 
+    /** 1.20's camel beside a Village &amp; Pillage desert meeting point. */
     @Nullable
     public static Spot modernSpot(NBTTagCompound piece) {
         List<String> centers = townCenters();
@@ -219,6 +261,7 @@ public final class CamelVillages {
         return new Spot(new Vec3d(camelPiece.getX() + x, camelPiece.getY(), camelPiece.getZ() + z), top.getHorizontalAngle() - 180.0F);
     }
 
+    /** 1.12.2's template rotation of a block offset (about the origin), as Village &amp; Pillage turns its pieces. */
     static BlockPos transform(BlockPos pos, Rotation rotation) {
         switch (rotation) {
             case CLOCKWISE_90:
@@ -232,6 +275,11 @@ public final class CamelVillages {
         }
     }
 
+    /**
+     * A vanilla 1.12.2 desert village: one camel at the first corner of its well (north-west, north-east,
+     * south-east, south-west) where it fits, standing on the ground there; null until the well is placed. Its
+     * anchor is inside the well, so all four corners are loaded when the anchor's chunk is populated.
+     */
     @Nullable
     static Spot wellSpot(World world, NBTTagCompound piece) {
         if (piece.getInteger("HPos") < 0) {
@@ -273,6 +321,10 @@ public final class CamelVillages {
         world.spawnEntity(camel);
     }
 
+    /**
+     * Village &amp; Pillage's desert town center templates, by the element index its pieces save: the
+     * {@code village/desert/town_centers} pool of its {@code pools.json}, read once by resource name.
+     */
     public static synchronized List<String> townCenters() {
         if (townCenters != null) {
             return townCenters;

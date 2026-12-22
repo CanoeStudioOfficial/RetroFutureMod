@@ -2,6 +2,8 @@ package com.canoestudio.retrofuturecore.tag;
 
 import com.canoestudio.retrofuturecore.RetroFutureCore;
 import com.canoestudio.retrofuturecore.CoreConfig;
+import com.canoestudio.retrofuturecore.catalog.At;
+import com.canoestudio.retrofuturecore.catalog.Catalog;
 import com.canoestudio.retrofuturecore.locate.BiomeLocate;
 import com.canoestudio.retrofuturecore.structure.DataPacks;
 import com.canoestudio.retrofuturecore.structure.DataTags;
@@ -11,6 +13,7 @@ import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.oredict.OreDictionary;
 
+import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.EnumMap;
@@ -22,12 +25,30 @@ import java.util.Set;
 import java.util.TreeMap;
 import java.util.TreeSet;
 
+/**
+ * Today's data-driven tags on 1.12.2: {@code data/<ns>/tags/<registry>/<path>.json} with {@code values} and
+ * {@code replace}, {@code #tag} references and {@code {"id": ..., "required": false}} entries, for blocks, items,
+ * entity types, fluids and biomes.
+ *
+ * <pre>
+ * BlockTag logs = Tags.block("minecraft:logs");   // keep it: the same object across reloads
+ * if (logs.contains(world.getBlockState(pos))) { ... }
+ * Tags.item("forge:ingots/iron").contains(stack);
+ * </pre>
+ *
+ * Files are read from every mod jar and from the drop-in packs in {@code config/retrofuturecore/structures/} (see
+ * {@link DataPacks}); a tag is worked out on first use after each load. {@code /reload} and Core's data load at load
+ * complete read everything again. Core ships today's vanilla tags with 1.12.2's ids (tools/tags).
+ *
+ * @since 1.6.0
+ */
 public final class Tags {
 
     static final Object LOCK = new Object();
     private static volatile int generation;
 
     private static final Map<TagRegistry, Map<String, Tag<?>>> HANDLES = new EnumMap<TagRegistry, Map<String, Tag<?>>>(TagRegistry.class);
+    /** Entries code added: registry and tag id to entries. */
     private static final Map<String, List<TagEntry>> ADDED = new HashMap<String, List<TagEntry>>();
     private static Map<String, List<TagEntry>> oreDict;
     private static int oreDictGeneration = -1;
@@ -38,6 +59,7 @@ public final class Tags {
 
     // ---- asking
 
+    /** @param id {@code minecraft:logs} or {@code #minecraft:logs}; no namespace is {@code minecraft:} */
     public static BlockTag block(String id) {
         return (BlockTag) handle(TagRegistry.BLOCK, id);
     }
@@ -58,6 +80,12 @@ public final class Tags {
         return (BiomeTag) handle(TagRegistry.BIOME, id);
     }
 
+    /** An enchantment tag ({@code minecraft:exclusive_set/armor}). Since 1.9.0. */
+    public static EnchantmentTag enchantment(String id) {
+        return (EnchantmentTag) handle(TagRegistry.ENCHANTMENT, id);
+    }
+
+    /** @return the tag handle of any registry, made on first ask */
     @SuppressWarnings("unchecked")
     public static <T> Tag<T> get(TagRegistry registry, String id) {
         return (Tag<T>) handle(registry, id);
@@ -79,6 +107,7 @@ public final class Tags {
                     case ITEM: tag = new ItemTag(rl); break;
                     case ENTITY_TYPE: tag = new EntityTypeTag(rl); break;
                     case FLUID: tag = new FluidTag(rl); break;
+                    case ENCHANTMENT: tag = new EnchantmentTag(rl); break;
                     default: tag = new BiomeTag(rl); break;
                 }
                 map.put(key, tag);
@@ -88,6 +117,10 @@ public final class Tags {
         }
     }
 
+    /**
+     * @return every tag id a file, code or the Ore Dictionary bridge has in this registry, sorted (reads the folders:
+     * not for every tick)
+     */
     public static Set<String> ids(TagRegistry registry) {
         Set<String> out = new TreeSet<String>();
         if (registry == TagRegistry.BIOME) {
@@ -112,6 +145,11 @@ public final class Tags {
 
     // ---- adding from code
 
+    /**
+     * Adds entries to a tag from code, as if a jar's file had them (before the files: a file with
+     * {@code "replace": true} drops them). Entries are written as in a file ({@code "mymod:log@2"},
+     * {@code "#minecraft:logs"}) and are optional. A biome entry goes to {@link BiomeLocate#tag}.
+     */
     public static void add(TagRegistry registry, String tag, String... entries) {
         String id = normalize(tag);
         if (registry == TagRegistry.BIOME) {
@@ -135,26 +173,34 @@ public final class Tags {
 
     // ---- loading
 
+    /** @return the load number; every tag is worked out again once it changes */
     public static int generation() {
         return generation;
     }
 
+    /** Drops every tag's contents, so each is worked out again on its next use. Files are not read again. */
     public static void invalidate() {
         synchronized (LOCK) {
             generation++;
         }
     }
 
+    /** Reads the drop-in packs and every tag again: what {@code /reload} does. */
     public static void reload() {
         DataPacks.scanDropIns();
         DataTags.clear();
     }
 
+    /** The tag files may have changed (Core's data load, {@link #reload}): list them again, and drop every tag. */
     public static void filesChanged() {
         TagFiles.forget();
         invalidate();
     }
 
+    /**
+     * Load complete: works out every tag once, so a missing entry is in the log at startup, not at first use, and
+     * names how many loaded.
+     */
     public static void loadComplete() {
         long start = System.nanoTime();
         filesChanged();
@@ -187,6 +233,7 @@ public final class Tags {
         }
     }
 
+    /** Code's and the Ore Dictionary's entries for one tag. Under {@link #LOCK}. */
     static List<TagEntry> base(TagRegistry registry, String id) {
         String key = registry + " " + id;
         List<TagEntry> out = new ArrayList<TagEntry>();
@@ -212,11 +259,34 @@ public final class Tags {
         return oreDict;
     }
 
+    /**
+     * @return today's name of a data pack entry's vanilla block or item ({@code minecraft:grass} in a 1.20 pack is
+     *         {@code minecraft:short_grass}); null for a jar's or code's entry, an entry with @ or [ ], or an id the
+     *         catalog does not know at the pack's release (a mod's)
+     */
+    @Nullable
+    static String todayName(TagEntry entry, boolean block) {
+        if (!entry.modern()) {
+            return null;
+        }
+        At at = Catalog.at(entry.format);
+        com.canoestudio.retrofuturecore.catalog.Entry e = block ? at.block(entry.id) : at.item(entry.id);
+        return e == null ? null : e.id;
+    }
+
+    /**
+     * {@code namespace:path} as a ResourceLocation. 1.12.2's one-string constructor drops a one-letter namespace
+     * ({@code c:ingots/iron} became {@code minecraft:ingots/iron}), so this splits it itself.
+     */
     static ResourceLocation location(String id) {
         int colon = id.indexOf(':');
         return colon < 0 ? new ResourceLocation("minecraft", id) : new ResourceLocation(id.substring(0, colon), id.substring(colon + 1));
     }
 
+    /**
+     * A backport's own copy of a {@code minecraft:} name 1.12.2 lacks ({@code minecraft:cod} is Update Aquatic's
+     * {@code retrofutureupdateaquatic:cod}): the newest family mod that has the path, then Core. Since 1.7.1.
+     */
     @javax.annotation.Nullable
     static <V extends net.minecraftforge.registries.IForgeRegistryEntry<V>> V family(
             net.minecraftforge.registries.IForgeRegistry<V> registry, String id) {
@@ -230,6 +300,38 @@ public final class Tags {
         }
         ResourceLocation core = new ResourceLocation("retrofuturecore", path);
         return registry.containsKey(core) ? registry.getValue(core) : null;
+    }
+
+    /**
+     * @return 1.12.2's stack for today's item id, as an item tag reads it: {@link ModernItems}, the item of the block
+     *         state it became, or a family mod's or Core's item of that path; EMPTY when nothing has it. Since 1.8.0.
+     */
+    public static net.minecraft.item.ItemStack modernStack(String todayId) {
+        String id = normalize(todayId);
+        net.minecraft.item.ItemStack stack = com.canoestudio.retrofuturecore.structure.ModernItems.stack(id);
+        if (!stack.isEmpty()) {
+            return stack;
+        }
+        for (net.minecraft.block.state.IBlockState state : com.canoestudio.retrofuturecore.structure.ModernPalette.legacyStates(id)) {
+            net.minecraft.item.Item item = net.minecraft.item.Item.getItemFromBlock(state.getBlock());
+            if (item != net.minecraft.init.Items.AIR) {
+                return new net.minecraft.item.ItemStack(item, 1, state.getBlock().damageDropped(state));
+            }
+        }
+        net.minecraft.item.Item own = family(net.minecraftforge.fml.common.registry.ForgeRegistries.ITEMS, id);
+        return own == null ? net.minecraft.item.ItemStack.EMPTY : new net.minecraft.item.ItemStack(own);
+    }
+
+    /** @return a family mod's or Core's enchantment for today's id 1.12.2 lacks ({@code minecraft:swift_sneak}), or null. Since 1.8.0. */
+    @Nullable
+    public static net.minecraft.enchantment.Enchantment familyEnchantment(String todayId) {
+        return family(net.minecraftforge.fml.common.registry.ForgeRegistries.ENCHANTMENTS, normalize(todayId));
+    }
+
+    /** @return a family mod's or Core's potion for today's id 1.12.2 lacks ({@code minecraft:infested}), or null. Since 1.8.0. */
+    @Nullable
+    public static net.minecraft.potion.PotionType familyPotion(String todayId) {
+        return family(net.minecraftforge.fml.common.registry.ForgeRegistries.POTION_TYPES, normalize(todayId));
     }
 
     static String normalize(String id) {
@@ -247,6 +349,7 @@ public final class Tags {
         }
     }
 
+    /** A name added to the Ore Dictionary after a tag was worked out. */
     public static final class OreListener {
         @SubscribeEvent
         public void onOre(OreDictionary.OreRegisterEvent event) {

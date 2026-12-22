@@ -16,14 +16,24 @@ import net.minecraftforge.registries.IForgeRegistryEntry;
 
 import javax.annotation.Nullable;
 
+/**
+ * 1.21's names for items, potions, enchantments and entities, as this game knows them.
+ *
+ * <p>Vanilla's data files (spawner configs, loot tables) name everything {@code minecraft:<name>}. A thing
+ * 1.12.2 has under that name is used as it is; anything newer is looked for under this mod's id (our
+ * other streams), then under each family mod that owns older content, in Rule 1's order. A thing found
+ * nowhere is {@code null}, and the loot entry or spawn that needs it is left out.
+ */
 public final class ModernIds {
 
+    /** Where a 1.21 name is looked for after {@code minecraft}, in order. */
     private static final String[] NAMESPACES = {Content.MOD_ID, Owners.VILLAGE_AND_PILLAGE, Owners.UPDATE_AQUATIC,
             Owners.BUZZY_BEES, Owners.NETHER_UPDATE, Owners.CAVES_AND_CLIFFS, Owners.WILD_UPDATE, Owners.TRAILS_AND_TALES};
 
     private ModernIds() {
     }
 
+    /** @return a stack of one of the item a 1.21 id names, or null if this game has none */
     @Nullable
     public static ItemStack stack(String id) {
         ResourceLocation rl = new ResourceLocation(id);
@@ -51,6 +61,7 @@ public final class ModernIds {
         return find(ForgeRegistries.POTION_TYPES, new ResourceLocation(id));
     }
 
+    /** @return the registry name this game spawns a 1.21 entity id under, or null */
     @Nullable
     public static ResourceLocation entity(String id) {
         ResourceLocation rl = new ResourceLocation(id);

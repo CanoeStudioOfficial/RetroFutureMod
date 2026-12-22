@@ -25,12 +25,27 @@ import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 
 import java.util.Random;
 
+/**
+ * 1.13's smaller changes to existing blocks that events can make:
+ *
+ * <ul>
+ *   <li>flowing water and lava no longer spread on random ticks (17w50a): 1.12.2 random-ticks both, which runs their
+ *       spreading at random as well as when a neighbor changes;</li>
+ *   <li>Silk Touch on a snow layer drops the layer itself, one per layer (17w48a; current Java);</li>
+ *   <li>a 2 x 2 spruce grown from saplings turns the ground around it to podzol (1.13; 1.14.4's
+ *       {@code MegaPineTree.place} ends with {@code generateSaplings}, which 1.12.2 runs only in world generation).</li>
+ *   <li>infested blocks break instantly and wear no tool (1.13's {@code SilverfishBlock}: strength 0, resistance 0.75).
+ *       1.17 made them take half their host block's time, which Caves &amp; Cliffs Backport does: with 1.17 or later
+ *       installed they are left alone.</li>
+ * </ul>
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureUpdateAquatic.MOD_ID)
 public final class BlockChanges {
 
     private BlockChanges() {
     }
 
+    /** Init, once every backport has said its version: infested blocks' 1.13 hardness. */
     public static void init() {
         if (infestedInstant()) {
             // setHardness keeps the resistance (3.75, 0.75 to explosions), as 1.13's strength(0.0F, 0.75F) has it.
@@ -38,18 +53,20 @@ public final class BlockChanges {
         }
     }
 
+    /** @return true when infested blocks get 1.13's hardness: the setting on and nothing from 1.17 on installed */
     public static boolean infestedInstant() {
         return ModConfig.mechanics.infestedBlocks
                 && !com.canoestudio.retrofuturecore.presentation.Presentation.installedNewest().isAtLeast("1.17");
     }
 
+    /** Pre-init, before any chunk counts its randomly ticking blocks. */
     public static void preInit() {
         if (ModConfig.mechanics.liquidsSpreadOnUpdate) {
             Blocks.FLOWING_WATER.setTickRandomly(false);
             Blocks.FLOWING_LAVA.setTickRandomly(false);
         }
         MinecraftForge.TERRAIN_GEN_BUS.register(Saplings.class);
-        // How Did We Get Here? asks for 1.13's three effects (RetroFutureCore 1.5.0's AllEffects edits the advancement);
+        // How Did We Get Here? asks for 1.13's three effects (Backport Core 1.5.0's AllEffects edits the advancement);
         // each counts only while its stream registered it.
         for (String name : new String[] {"slow_falling", "conduit_power", "dolphins_grace"}) {
             final net.minecraft.util.ResourceLocation id = com.canoestudio.retrofutureupdateaquatic.common.VanillaIds.id(name);
@@ -71,6 +88,7 @@ public final class BlockChanges {
         event.setDropChance(1.0F);
     }
 
+    /** On Forge's terrain bus, where the sapling event is posted. */
     public static final class Saplings {
 
         private Saplings() {

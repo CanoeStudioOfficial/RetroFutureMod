@@ -15,9 +15,21 @@ import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Keeps vanilla's oak-only wooden recipes from taking nether planks.
+ *
+ * <p>Forge turns every vanilla recipe that takes "planks of any kind" into one that takes the
+ * {@code plankWood} ore name, which these planks have (so sticks, crafting tables, chests and wooden tools
+ * take them, as in 1.16). But some of those recipes make an oak thing that 1.16 gives a crimson and warped
+ * version of: a sign, a trapdoor, a button. Vanilla's recipes come first, so crimson planks would make oak
+ * signs. Those few recipes are narrowed in place, keeping their names and recipe-book unlocks, the way
+ * Village &amp; Pillage narrows the sign recipe for its own woods: every slot that takes nether planks gets
+ * the same ingredient without them.
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureNetherUpdate.MOD_ID)
 public final class OakRecipes {
 
+    /** 1.12.2's names for the vanilla recipes that make a thing 1.16 also makes from nether wood. */
     private static final String[] NAMES = {"sign", "trapdoor", "wooden_button", "wooden_pressure_plate", "wooden_door",
             "fence", "fence_gate", "oak_wooden_slab", "oak_stairs", "boat"};
 
@@ -69,6 +81,7 @@ public final class OakRecipes {
         return false;
     }
 
+    /** An ingredient minus some items. */
     static final class Without extends Ingredient {
         private final Ingredient base;
         private final List<ItemStack> excluded;

@@ -15,8 +15,14 @@ import net.minecraft.world.IBlockAccess;
 
 import javax.annotation.Nullable;
 
+/**
+ * 1.14.4's swim node processor as it is for dolphins: water, plus the air just above water ("breach"
+ * in 1.14.4, which 1.12.2 has no node type for; it is {@link PathNodeType#OPEN} here) at a cost of 8
+ * more, so a path may cross the surface but prefers to stay under it.
+ */
 final class DolphinNodeProcessor extends NodeProcessor {
 
+    /** 1.14.4 adds this to every node that has no water in it. */
     private static final float OUT_OF_WATER_COST = 8.0F;
 
     @Override
@@ -61,14 +67,20 @@ final class DolphinNodeProcessor extends NodeProcessor {
         return isSwimmable(world, pos, state) ? PathNodeType.WATER : PathNodeType.BLOCKED;
     }
 
+    /**
+     * Water a mob can move through, 1.14.4's water fluid that allows movement: a water block, or a waterlogged
+     * block whose material does not block movement (kelp, seagrass, living coral; not a conduit or a slab).
+     */
     static boolean isSwimmable(IBlockAccess world, BlockPos pos, IBlockState state) {
         return Waterlogging.hasWater(world, pos) && !state.getMaterial().blocksMovement();
     }
 
+    /** {@link #isSwimmable(IBlockAccess, BlockPos, IBlockState)} for the block at a position. */
     static boolean isSwimmable(IBlockAccess world, BlockPos pos) {
         return isSwimmable(world, pos, world.getBlockState(pos));
     }
 
+    /** Air directly above water. */
     private static boolean isBreach(IBlockAccess world, BlockPos pos, IBlockState state) {
         return state.getMaterial() == Material.AIR && isSwimmable(world, pos.down());
     }
@@ -95,6 +107,7 @@ final class DolphinNodeProcessor extends NodeProcessor {
         return point;
     }
 
+    /** 1.14.4's {@code isFree}: every block the mob would fill is water, or one is air just above water. */
     private PathNodeType free(int x, int y, int z) {
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
         for (int i = x; i < x + this.entitySizeX; ++i) {

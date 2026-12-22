@@ -8,6 +8,10 @@ import org.objectweb.asm.tree.ClassNode;
 import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
 
+/**
+ * P14, 1.20.5's hoppers under full blocks: {@code TileEntityHopper.pullItems}'s one
+ * {@code getCaptureItems(world, x, y, z)} becomes {@code SmallTweaks.captureItems(world, x, y, z)} (same stack).
+ */
 public final class HopperTransformer implements IClassTransformer {
 
     static final String PATCH = "P14";

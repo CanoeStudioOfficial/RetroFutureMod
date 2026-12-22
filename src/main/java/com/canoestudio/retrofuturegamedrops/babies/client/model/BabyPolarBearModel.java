@@ -2,6 +2,7 @@ package com.canoestudio.retrofuturegamedrops.babies.client.model;
 
 import net.minecraft.entity.monster.EntityPolarBear;
 
+/** 26.3's {@code BabyPolarBearModel} with {@code PolarBearModel.setupAnim} (standing up). */
 public final class BabyPolarBearModel extends BabyQuadrupedModel<EntityPolarBear> {
 
     public BabyPolarBearModel() {

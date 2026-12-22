@@ -10,9 +10,18 @@ import net.minecraftforge.fml.common.network.simpleimpl.IMessage;
 import net.minecraftforge.fml.common.network.simpleimpl.IMessageHandler;
 import net.minecraftforge.fml.common.network.simpleimpl.MessageContext;
 
+/**
+ * Server to client: one of 1.21's trial level events, with its number and data, to players within 64
+ * blocks as vanilla sends level events. Packet id 35 (the trials block).
+ *
+ * <p>The client plays the sound and draws the particles, as 1.21's {@code LevelEventHandler} does; the
+ * handler hands plain values to {@code trial.client.TrialFx}, which only a client loads.
+ */
 public final class TrialMessage implements IMessage {
 
+    /** A mob spawned: flames at the spawner. */
     public static final int SPAWN_PARTICLES = 3011;
+    /** A mob spawned: sound and flames where it stands. */
     public static final int SPAWN_MOB = 3012;
     public static final int DETECT_PLAYER = 3013;
     public static final int EJECT_ITEM = 3014;

@@ -6,6 +6,10 @@ import net.minecraftforge.fml.common.network.simpleimpl.IMessage;
 import net.minecraftforge.fml.common.network.simpleimpl.IMessageHandler;
 import net.minecraftforge.fml.common.network.simpleimpl.MessageContext;
 
+/**
+ * Server to client, packet id 30: an entity's freeze ticks and whether it is freezing or shaking. Sent when
+ * either changes, not every tick: the client counts the ticks itself in between.
+ */
 public class PacketFreeze implements IMessage {
 
     private int entityId;
@@ -35,6 +39,7 @@ public class PacketFreeze implements IMessage {
         buf.writeByte(this.flags);
     }
 
+    /** Names no client type: the work is in the client class, which only a client loads. */
     public static final class Handler implements IMessageHandler<PacketFreeze, IMessage> {
         @Override
         public IMessage onMessage(PacketFreeze message, MessageContext ctx) {

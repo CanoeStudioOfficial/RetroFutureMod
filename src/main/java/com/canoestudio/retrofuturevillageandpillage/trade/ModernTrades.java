@@ -30,14 +30,54 @@ import java.util.List;
 import java.util.Map;
 import java.util.Random;
 
+/**
+ * 1.14's trade tables, in 1.12.2's items.
+ *
+ * <h2>Source</h2>
+ * {@code VillagerTrades} from the 1.14.4 sources, entry for entry and in the same order, with the
+ * few later changes minecraft.wiki documents for current Java applied on top: the librarian's
+ * bookshelf is 9 emeralds for one rather than 6 for three, an enchanted fishing rod is stocked 3
+ * like every other piece of enchanted gear.
+ *
+ * <h2>Versions</h2>
+ * Rows carry the version they belong to ({@link TradeVersion}, the newest installed backport's): 1.15's bookshelf
+ * price (19w45a), 1.17's mason's dripstone, 1.21's cartographer, 26.1's master librarian candles, cake price and iron
+ * sword stock, 26.4's cake, iron sword and freezing arrows. Enchanted
+ * books and gear follow the version too ({@link EnchantedTrades}).
+ *
+ * <h2>Picking</h2>
+ * Each level is a pool, and a villager reaching that level takes two different trades from it at
+ * random - 1.14's {@code addTrades(offers, pool, 2)}. A pool of two or fewer is taken whole. That is
+ * the whole reason two 1.14 farmers can sell different things, where 1.12.2's career lists give
+ * every farmer the same trades in the same order.
+ *
+ * <h2>Items 1.12.2 does not have</h2>
+ * A 1.14 item with a 1.12.2 equivalent uses it: cod is raw fish, white dye is bone meal, the stained
+ * terracottas are one block's metadata. One with no equivalent at all - the crossbow, the campfire,
+ * the lantern, sweet berries, the turtle scute - is looked up by name from the mods that commonly
+ * add it, and drops out of its pool when none of them is installed, so the villager simply picks
+ * from what is left. Nothing here needs another mod.
+ *
+ * <p>1.14's own white, black, brown and blue dyes, suspicious stew, leather horse armor and Globe
+ * banner pattern come from this mod's flora package. With it switched off, a shepherd takes 1.12.2's
+ * bone meal and the rest for those colors, the leatherworker's horse armor drops out of its pool,
+ * and the cartographer sells one of this mod's other four patterns in place of the Globe.
+ */
 public final class ModernTrades {
 
+    /** 1.14 takes this many trades from a level's pool. */
     private static final int TRADES_PER_LEVEL = 2;
 
+    /** 1.14's stock for an ordinary trade, the {@code MerchantOffer} constructor's default. */
     private static final int STOCK = 12;
 
+    /** Stock for enchanted tools, weapons and armour. */
     private static final int GEAR_STOCK = 3;
 
+    /**
+     * 26.4's {@code #tradeable} additions, Game Drops Backport's potions: the fletcher's tipped arrows take them. Under
+     * {@code minecraft:} as current Java names them, and under Game Drops' own id from a jar before that.
+     */
     private static final List<String> FREEZING_POTIONS = Arrays.asList("minecraft:freezing", "minecraft:long_freezing",
             "retrofuturegamedrops:freezing", "retrofuturegamedrops:long_freezing");
     /**
@@ -47,9 +87,11 @@ public final class ModernTrades {
     private static final List<String> BACKPORT_POTIONS = Arrays.asList("slow_falling", "long_slow_falling", "turtle_master",
             "long_turtle_master", "strong_turtle_master", "wind_charged", "weaving", "oozing", "infested");
 
+    /** The candles a master librarian sells, by name: Deeper Depths', then Caves &amp; Cliffs Backport's. */
     private static final String[] YELLOW_CANDLES = {"deeperdepths:yellow_candle", "retrofuturelushcave:yellow_candle"};
     private static final String[] RED_CANDLES = {"deeperdepths:red_candle", "retrofuturelushcave:red_candle"};
 
+    /** Career key ("profession registry name/career name") to its five levels of pools. */
     private static final Map<String, Trade[][]> TABLES = new HashMap<String, Trade[][]>();
 
     static {
@@ -59,23 +101,36 @@ public final class ModernTrades {
     private ModernTrades() {
     }
 
+    /** One entry in a level's pool. */
     interface Trade {
 
+        /** @return false when the item this trade needs does not exist in this game */
         boolean available();
 
+        /**
+         * @param villager the villager, or null when another mod asks for an example of the trade
+         *                 (JEI Villagers does, with a stand-in merchant)
+         * @return the trade, or null if it cannot be made here (a map to a structure that does not exist)
+         */
         @Nullable
         MerchantRecipe offer(@Nullable EntityVillager villager, Random random);
     }
 
+    /** @return true if the career has a 1.14 table */
     public static boolean has(String careerKey) {
         return TABLES.containsKey(careerKey);
     }
 
+    /** @return how many levels the career's table defines, or 0 if it has none */
     public static int levels(String careerKey) {
         Trade[][] tiers = TABLES.get(careerKey);
         return tiers == null ? 0 : tiers.length;
     }
 
+    /**
+     * @return the career's 1.14 table in the shape Forge's careers use, every pool entry as its own
+     * trade, for mods that read careers to list what villagers sell. Null if the career has no table.
+     */
     @Nullable
     public static List<List<EntityVillager.ITradeList>> asCareerTrades(String careerKey) {
         Trade[][] tiers = TABLES.get(careerKey);
@@ -104,6 +159,12 @@ public final class ModernTrades {
         return out;
     }
 
+    /**
+     * Adds one level's trades to a list, picking as 1.14 does.
+     *
+     * @param tier the level, 1 to 5
+     * @return how many trades were added
+     */
     public static int addTier(String careerKey, int tier, EntityVillager villager, MerchantRecipeList list, Random random) {
         Trade[][] tiers = TABLES.get(careerKey);
         if (tiers == null || tier < 1 || tier > tiers.length) {
@@ -122,8 +183,10 @@ public final class ModernTrades {
         // another. A shuffle is the same draw. 1.14.4 drew two and kept whatever they gave.
         Collections.shuffle(pool, random);
         int added = 0;
+        // A data pack's trade_set amount (Backport Core 1.9.0), else two.
+        int count = com.canoestudio.retrofuturecore.datapack.registry.PackTrades.villagerAmount(careerKey, tier, random, TRADES_PER_LEVEL);
         for (Trade trade : pool) {
-            if (added >= TRADES_PER_LEVEL) {
+            if (added >= count) {
                 break;
             }
             MerchantRecipe recipe = trade.offer(villager, random);
@@ -135,6 +198,11 @@ public final class ModernTrades {
         return added;
     }
 
+    /**
+     * @return a level's pool: this mod's table, then whatever other mods added to it through Backport
+     * Core's {@code TradeRegistry}, then the scripts' changes ({@code mods.retrofuture.VillagerTrades}, Core's
+     * {@code TradeTweaks})
+     */
     private static List<Trade> pool(String careerKey, int tier, Trade[] own) {
         List<TradeRegistry.VillagerTrade> base = new ArrayList<TradeRegistry.VillagerTrade>();
         for (final Trade trade : own) {
@@ -171,6 +239,10 @@ public final class ModernTrades {
         return pool;
     }
 
+    /**
+     * {@code /backporttweaks villagertrades [career] [level]}: the careers with tables, or one example of each
+     * trade a career's pools can offer now (a trade a script removed shows nothing).
+     */
     public static List<String> probe(String[] args) {
         List<String> out = new ArrayList<String>();
         if (args.length == 0) {
@@ -206,6 +278,7 @@ public final class ModernTrades {
         return out;
     }
 
+    /** {@code 12 x minecraft:wheat + nothing -> minecraft:emerald}, as the probes print a trade. */
     public static String describe(MerchantRecipe recipe) {
         return com.canoestudio.retrofuturecore.tweak.RecipeTweaks.describe(recipe.getItemToBuy())
                 + (recipe.hasSecondItemToBuy() ? " + " + com.canoestudio.retrofuturecore.tweak.RecipeTweaks.describe(
@@ -404,6 +477,7 @@ public final class ModernTrades {
         return new ItemStack(Items.DYE, count, colour.getDyeDamage());
     }
 
+    /** Fixed stacks, always available. */
     private abstract static class Fixed implements Trade {
         @Override
         public boolean available() {
@@ -411,6 +485,7 @@ public final class ModernTrades {
         }
     }
 
+    /** {@code EmeraldForItemsTrade}: the player hands over goods for one emerald. */
     private static Trade buy(Item item, int count, int stock) {
         return buy(new ItemStack(item, count), stock);
     }
@@ -428,6 +503,7 @@ public final class ModernTrades {
         };
     }
 
+    /** {@code ItemsForEmeraldsTrade}: emeralds for goods. */
     private static Trade sell(Item item, int emeralds, int count, int stock) {
         return sell(new ItemStack(item, count), emeralds, stock);
     }
@@ -447,6 +523,7 @@ public final class ModernTrades {
         };
     }
 
+    /** {@code ItemsForEmeraldsAndItemsTrade}: goods plus emeralds for other goods. */
     private static Trade convert(final ItemStack given, final int emeralds, final ItemStack result, final int stock) {
         return new Fixed() {
             @Override
@@ -456,10 +533,15 @@ public final class ModernTrades {
         };
     }
 
+    /**
+     * {@code EnchantedItemForEmeraldsTrade}: an item enchanted at a level from 5 to 19, priced at the
+     * base plus that level, capped at a stack.
+     */
     private static Trade enchanted(final Item item, final int basePrice) {
         return enchanted(item, basePrice, GEAR_STOCK);
     }
 
+    /** An enchanted item stocked {@code stock}: 26.1 to 26.3 stock the weaponsmith's iron sword 12, 26.4 3 again. */
     private static Trade enchanted(final Item item, final int basePrice, final int stock) {
         return new Fixed() {
             @Override
@@ -469,6 +551,10 @@ public final class ModernTrades {
         };
     }
 
+    /**
+     * {@code EnchantedBookForEmeraldsTrade}, or with trades.modernEnchantedTrades 26.1's enchanted book trade
+     * ({@link EnchantedTrades#book}). 1.12.2's own librarian trade is 1.14's formula.
+     */
     private static Trade enchantedBook() {
         final EntityVillager.ITradeList vanilla = new EntityVillager.ListEnchantedBookForEmeralds();
         return new Fixed() {
@@ -482,6 +568,7 @@ public final class ModernTrades {
         };
     }
 
+    /** {@code EmeraldForMapTrade}: emeralds and a compass for a map to the nearest such structure. */
     private static Trade map(final int emeralds, final String structure, final MapDecoration.Type type) {
         return new Fixed() {
             @Override
@@ -507,10 +594,12 @@ public final class ModernTrades {
     // Current Java's cartographer (1.21.5)
     // ---------------------------------------------------------------------------------------------
 
+    /** @return the trades, each offered only while trades.modernCartographer is off (1.14's table) */
     private static Trade[] legacy(Trade... trades) {
         return switched(false, trades);
     }
 
+    /** @return the trades, each offered only while trades.modernCartographer is on */
     private static Trade[] modern(Trade... trades) {
         return switched(true, trades);
     }
@@ -537,6 +626,10 @@ public final class ModernTrades {
         return out;
     }
 
+    /**
+     * Today's {@code TypeSpecificTrade.oneTradeInBiomes(TreasureMapForEmeralds(8, ...))}: 8 emeralds and a compass for
+     * a map to the nearest such structure, sold only by cartographers of the listed biomes.
+     */
     private static Trade biomeMap(final String structure, final String name, final String icon, final String... types) {
         final Trade map = locatedMap(8, structure, name, icon);
         return new Trade() {
@@ -556,6 +649,11 @@ public final class ModernTrades {
         };
     }
 
+    /**
+     * Today's {@code TreasureMapForEmeralds} for a structure found through Backport Core's {@code /locate} registry
+     * (this mod's villages, Core's temples, Tricky Trials Backport's trial chambers): offered only when an installed
+     * mod has registered the structure, and only if one is found within today's 100 regions.
+     */
     private static Trade locatedMap(final int emeralds, final String structure, final String name, final String icon) {
         return new Trade() {
             @Override
@@ -590,6 +688,7 @@ public final class ModernTrades {
         };
     }
 
+    /** Today's expert cartographer banners: 2 emeralds each, each color sold in the biomes listed (VillagerTrades). */
     private static Trade[] biomeBanners() {
         Object[][] colors = {
                 {EnumDyeColor.BLUE, "snow", "taiga"}, {EnumDyeColor.WHITE, "snow", "plains"},
@@ -616,6 +715,7 @@ public final class ModernTrades {
         return trades;
     }
 
+    /** Runs a vanilla trade and returns what it added, or null if it added nothing. */
     @Nullable
     private static MerchantRecipe single(EntityVillager.ITradeList trade, EntityVillager villager, Random random) {
         MerchantRecipeList scratch = new MerchantRecipeList();
@@ -627,6 +727,7 @@ public final class ModernTrades {
         return recipe(recipe.getItemToBuy(), recipe.getSecondItemToBuy(), recipe.getItemToSell(), STOCK);
     }
 
+    /** {@code DyedArmorForEmeraldsTrade}: leather armour in one to three dyes mixed. */
     private static Trade dyed(final Item armour, final int emeralds) {
         return new Fixed() {
             @Override
@@ -649,6 +750,7 @@ public final class ModernTrades {
         };
     }
 
+    /** The crafting grid's dye mix, as 1.12.2's {@code RecipesArmorDyes} and 1.14 both do it. */
     private static int mix(List<EnumDyeColor> dyes) {
         int[] sum = new int[3];
         int brightest = 0;
@@ -677,6 +779,7 @@ public final class ModernTrades {
         return (r << 16) + (g << 8) + b;
     }
 
+    /** {@code ItemWithPotionForEmeraldsAndItemsTrade}: five arrows and two emeralds for five tipped. */
     private static Trade tippedArrows() {
         return new Fixed() {
             @Override
@@ -705,6 +808,13 @@ public final class ModernTrades {
         };
     }
 
+    /**
+     * {@code EmeraldForVillageTypeItemTrade}: one boat of the village's wood for an emerald.
+     *
+     * <p>1.14 reads the villager's type, fixed by the biome it was born in. 1.12.2 villagers have no
+     * type, so the biome it stands in when it reaches Master decides instead - for a villager that
+     * has lived in its village all along, the same answer.
+     */
     private static Trade boatForVillage() {
         return new Fixed() {
             @Override
@@ -730,6 +840,7 @@ public final class ModernTrades {
         };
     }
 
+    /** One entry per colour, each its own pool entry, as 1.14 lists them. */
     private static Trade[] everyColour(Block block, int emeralds, int count, int stock) {
         Trade[] trades = new Trade[16];
         for (EnumDyeColor colour : EnumDyeColor.values()) {
@@ -752,6 +863,7 @@ public final class ModernTrades {
         return trades;
     }
 
+    /** Beds in sixteen colours. The bed item's metadata is its colour. */
     private static Trade[] beds() {
         Trade[] trades = new Trade[16];
         for (EnumDyeColor colour : EnumDyeColor.values()) {
@@ -760,6 +872,7 @@ public final class ModernTrades {
         return trades;
     }
 
+    /** Banners in sixteen colours. The banner item's metadata is the dye damage of its base. */
     private static Trade[] banners() {
         Trade[] trades = new Trade[16];
         for (EnumDyeColor colour : EnumDyeColor.values()) {
@@ -768,10 +881,16 @@ public final class ModernTrades {
         return trades;
     }
 
+    /** The armourer's, weaponsmith's and toolsmith's bell, which is this mod's own block. */
     private static Trade bell() {
         return optionalSell(36, 1, STOCK, "retrofuturevillageandpillage:bell");
     }
 
+    /**
+     * The master cartographer's Globe banner pattern, 8 emeralds. With the flora package switched off
+     * there is no Globe, and one of this mod's four other patterns stands in, so a master is never
+     * left with nothing to sell.
+     */
     private static Trade bannerPattern() {
         return new Trade() {
             @Override
@@ -797,6 +916,11 @@ public final class ModernTrades {
         };
     }
 
+    /**
+     * {@code EmeraldForItemsTrade} for one of the four colors 1.14 gave a dye item of its own: that
+     * item when the flora package is on, 1.12.2's bone meal, ink sac, cocoa beans or lapis otherwise.
+     * Looked up when offered, since the table is built before items exist.
+     */
     private static Trade buyDye(final EnumDyeColor colour, final int count, final int stock) {
         return new Fixed() {
             @Override
@@ -824,6 +948,11 @@ public final class ModernTrades {
         }
     }
 
+    /**
+     * {@code SuspiciousStewForEmeraldTrade}: one emerald for a stew with a hidden effect. Each of the
+     * six is its own entry in the expert farmer's pool, with 1.14's trade durations (which are not the
+     * flowers' durations). Falls back to Future MC's stew, plain, when the flora package is off.
+     */
     private static Trade stew(final String effect, final int ticks) {
         return new Trade() {
             @Override
@@ -850,6 +979,7 @@ public final class ModernTrades {
         };
     }
 
+    /** {@code DyedArmorForEmeraldsTrade} for leather horse armor, which only the flora package adds. */
     private static Trade dyedHorseArmor(final int emeralds) {
         return new Trade() {
             @Override
@@ -878,6 +1008,7 @@ public final class ModernTrades {
     // Items another mod may add
     // ---------------------------------------------------------------------------------------------
 
+    /** A trade on an item looked up by name, the first of the candidates that exists. */
     private abstract static class Optional implements Trade {
         private final String[] candidates;
 
@@ -910,10 +1041,12 @@ public final class ModernTrades {
         return out.toArray(new String[0]);
     }
 
+    /** The trade, from that version's table on. */
     private static Trade from(TradeVersion since, Trade trade) {
         return between(since, null, trade);
     }
 
+    /** The trade in the tables of {@code since} up to, not including, {@code until} (null: every later one). */
     private static Trade between(final TradeVersion since, @Nullable final TradeVersion until, final Trade trade) {
         return new Trade() {
             @Override
@@ -930,6 +1063,7 @@ public final class ModernTrades {
         };
     }
 
+    /** A trade offered only when none of the named items exist - the fallback for a missing one. */
     private static Trade unless(final Trade trade, final String... absent) {
         return new Trade() {
             @Override
@@ -972,6 +1106,10 @@ public final class ModernTrades {
         };
     }
 
+    /**
+     * Buying sweet berries: this mod's own, or Future MC's when that is the copy kept - whichever
+     * {@code FoxContent.berries()} says is in use, so a villager never asks for the hidden one.
+     */
     private static Trade sweetBerriesBuy(final int count, final int stock) {
         return new Optional() {
             @Override

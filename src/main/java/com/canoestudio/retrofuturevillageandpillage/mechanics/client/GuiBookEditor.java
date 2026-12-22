@@ -24,6 +24,19 @@ import org.lwjgl.input.Keyboard;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * The book and quill editor as 1.14 (18w43a) rewrote it ({@code BookEditScreen}): a cursor that moves with the arrow
+ * keys, Home and End (Ctrl for the page) and the mouse; Shift and dragging select; Ctrl+A, C, X and V; Ctrl+Backspace
+ * and Ctrl+Delete take a word; a double click selects a word and a third the page; Page Up and Page Down turn pages;
+ * and a book holds 100 pages (1.12.2: 50).
+ *
+ * <p>It edits and signs exactly as 1.12.2's {@code GuiScreenBook} does, with the same {@code MC|BEdit} and
+ * {@code MC|BSign} messages, so a server needs nothing to accept it. A page holds what fits in the 116 x 128 text
+ * area, under 256 characters.
+ *
+ * <p>Sign names the book on the editor's own page as 1.14 does; at 1.21.6 or later (Core's menus look) it opens
+ * {@link GuiBookSign} instead, as 1.21.6 does.
+ */
 @SideOnly(Side.CLIENT)
 public class GuiBookEditor extends GuiScreen {
 
@@ -63,6 +76,7 @@ public class GuiBookEditor extends GuiScreen {
         this(player, book, Presentation.isAtLeast(LookArea.MENUS, "1.21.6"));
     }
 
+    /** @param signScreen true to sign on 1.21.6's separate screen, false on the editor's page (1.14) */
     public GuiBookEditor(EntityPlayer player, ItemStack book, boolean signScreen) {
         this.player = player;
         this.book = book;
@@ -178,15 +192,18 @@ public class GuiBookEditor extends GuiScreen {
         this.updateButtons();
     }
 
+    /** 1.21.6's signing screen signs here: the same {@code MC|BSign} as the editor's own page. */
     void sign(String title) {
         this.title = title;
         this.send(true);
     }
 
+    /** @return the player's name (the session's, for an editor opened without a player) */
     private String owner() {
         return this.player != null ? this.player.getName() : this.mc.getSession().getUsername();
     }
 
+    /** 1.12.2's {@code sendBookToServer}: trailing empty pages dropped, then {@code MC|BEdit} or {@code MC|BSign}. */
     private void send(boolean sign) {
         if (!this.modified && !sign) {
             return;
@@ -223,10 +240,15 @@ public class GuiBookEditor extends GuiScreen {
         this.modified = true;
     }
 
+    /** @return true if the text fits a page: under 256 characters and 14 lines (1.14's 128 / 9) */
     private boolean fits(String text) {
         return text.length() < MAX_PAGE_LENGTH && lines(text).size() * LINE_HEIGHT <= TEXT_HEIGHT;
     }
 
+    /**
+     * The page cut into lines, as [start, end) character ranges: at each newline (left out of the line), and where the
+     * next character would pass 116 pixels, after the last space if the line has one.
+     */
     List<int[]> lines(String text) {
         List<int[]> out = new ArrayList<int[]>();
         int start = 0;
@@ -270,6 +292,7 @@ public class GuiBookEditor extends GuiScreen {
         return this.text().substring(this.selectionStart(), this.selectionEnd());
     }
 
+    /** Replaces the selection (or inserts at the cursor), as far as the page has room. */
     private void insert(String what) {
         String text = this.text();
         int from = this.selectionStart();
@@ -310,6 +333,7 @@ public class GuiBookEditor extends GuiScreen {
         this.cursor = this.anchor = from;
     }
 
+    /** 1.14's {@code getWordPosition}: the next word boundary in that direction. */
     private int word(int from, int dir) {
         String text = this.text();
         int i = from;
@@ -338,6 +362,7 @@ public class GuiBookEditor extends GuiScreen {
         }
     }
 
+    /** @return the line holding a character index (a line's end belongs to it unless the next line starts there) */
     private int lineOf(List<int[]> lines, int index) {
         for (int i = 0; i < lines.size(); i++) {
             int[] l = lines.get(i);
@@ -349,6 +374,7 @@ public class GuiBookEditor extends GuiScreen {
         return lines.size() - 1;
     }
 
+    /** @return the character index nearest a pixel x on a line */
     private int indexAt(String text, int[] line, int x) {
         int best = line[0];
         for (int i = line[0]; i <= line[1]; i++) {
@@ -487,6 +513,7 @@ public class GuiBookEditor extends GuiScreen {
         this.updateButtons();
     }
 
+    /** @return the character index under the mouse, or -1 outside the text */
     private int indexAtMouse(int mouseX, int mouseY) {
         int left = (this.width - 192) / 2 + 36;
         int top = TEXT_TOP;
@@ -610,6 +637,7 @@ public class GuiBookEditor extends GuiScreen {
         GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
     }
 
+    /** For the client self-test: the open page's text, the page count and the selection. */
     public String pageText() {
         return this.text();
     }
@@ -626,6 +654,7 @@ public class GuiBookEditor extends GuiScreen {
         return this.selectionEnd();
     }
 
+    /** For the client self-test: the book being edited, and whether Sign opens 1.21.6's screen. */
     public ItemStack book() {
         return this.book;
     }
@@ -634,14 +663,17 @@ public class GuiBookEditor extends GuiScreen {
         return this.signScreen;
     }
 
+    /** For the client self-test: the editor's Sign button. */
     public void pressSign() {
         this.actionPerformed(this.signButton);
     }
 
+    /** For the client self-test: a key press, as LWJGL would deliver it. */
     public void press(char typedChar, int keyCode) throws java.io.IOException {
         this.keyTyped(typedChar, keyCode);
     }
 
+    /** For the client self-test: a left click on a character of the open page, by its line and pixel. */
     public void clickText(int line, int x) throws java.io.IOException {
         this.mouseClicked((this.width - 192) / 2 + 36 + x, TEXT_TOP + line * LINE_HEIGHT + 1, 0);
     }
@@ -651,6 +683,7 @@ public class GuiBookEditor extends GuiScreen {
         return false;
     }
 
+    /** The book's page arrows, from its own texture, as 1.12.2's private {@code NextPageButton}. */
     static final class PageButton extends GuiButton {
         private final boolean forward;
 

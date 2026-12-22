@@ -8,6 +8,7 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.util.math.MathHelper;
 
+/** 1.14's {@code RavagerModel}, box for box, with its bite, stun and roar animations. */
 public final class ModelRavager extends ModelBase {
 
     private final ModelRenderer head;

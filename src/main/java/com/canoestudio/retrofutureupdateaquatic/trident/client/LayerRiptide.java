@@ -10,6 +10,7 @@ import net.minecraft.client.renderer.entity.layers.LayerRenderer;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.util.ResourceLocation;
 
+/** 1.14.4's {@code SpinAttackEffectLayer}: three turning rings of water around a player in a Riptide spin. */
 final class LayerRiptide implements LayerRenderer<EntityLivingBase> {
 
     private static final ResourceLocation TEXTURE = new ResourceLocation("retrofutureupdateaquatic", "textures/entity/trident_riptide.png");

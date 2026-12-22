@@ -19,6 +19,12 @@ import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 
+/**
+ * Vanilla's creative order, as data: Minecraft 1.19.2's tabs in their order (the last version with 1.12's tab set,
+ * which lists every tab in item registry order), with each later item where Mojang's later registry puts it, and
+ * the table that turns a 1.12.2 stack into today's item id. Both files are built by
+ * {@code tools/creative/build_tables.py}. Common code: a backport asks it for an item's tab on either side.
+ */
 public final class VanillaOrder {
 
     private static final String ORDER = "/assets/retrofuturecore/creative/vanilla_order.txt";
@@ -34,23 +40,34 @@ public final class VanillaOrder {
     private VanillaOrder() {
     }
 
+    /** @return the item's place in vanilla's creative order, or -1 if vanilla has no such item */
     public static int position(String modernId) {
         load();
         Integer p = positions.get(modernId);
         return p == null ? -1 : p;
     }
 
+    /**
+     * @return the item's spot in vanilla's order counted in 1.19.2's items (an item added later sits a fraction after
+     * the 1.19.2 item before it), so a distance between two items is the number of 1.19.2 items between them; NaN if
+     * vanilla has no such item
+     */
     public static double key(String modernId) {
         load();
         Double k = keys.get(modernId);
         return k == null ? Double.NaN : k;
     }
 
+    /** @return true if the item is found by what follows it (the first of a run), not by what comes before */
     public static boolean placedBefore(String modernId) {
         load();
         return before.contains(modernId);
     }
 
+    /**
+     * @return the item's tab in 1.19.2 (for a newer item, the tab Core gives it), or null if it has none or vanilla
+     * has no such item
+     */
     @Nullable
     public static CreativeTabs tab(String modernId) {
         load();
@@ -58,6 +75,7 @@ public final class VanillaOrder {
         return name == null ? null : byName(name);
     }
 
+    /** @return a vanilla tab's name in the tables ({@code BUILDING_BLOCKS}...), on either side */
     public static String nameOf(CreativeTabs tab) {
         for (String name : new String[]{"BUILDING_BLOCKS", "DECORATIONS", "REDSTONE", "TRANSPORTATION", "MISC", "FOOD",
                 "TOOLS", "COMBAT", "BREWING"}) {
@@ -84,6 +102,10 @@ public final class VanillaOrder {
         }
     }
 
+    /**
+     * @return today's id of a vanilla 1.12.2 stack ({@code minecraft:stone} at metadata 1 is {@code minecraft:granite};
+     * a spawn egg is its mob's egg), or null for another mod's item
+     */
     @Nullable
     public static String modernId(ItemStack stack) {
         Item item = stack.getItem();
@@ -105,6 +127,10 @@ public final class VanillaOrder {
         return plain != null ? plain : key;
     }
 
+    /**
+     * @return today's spawn egg of a vanilla 1.12.2 mob, by its name today ({@code minecraft:zombie_pigman} lays
+     * {@code minecraft:zombified_piglin_spawn_egg}), or null for another mod's mob
+     */
     @Nullable
     public static String modernEggId(ResourceLocation entity) {
         if (!"minecraft".equals(entity.getNamespace())) {

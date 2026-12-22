@@ -11,6 +11,10 @@ import net.minecraftforge.fml.relauncher.ReflectionHelper;
 
 import java.lang.reflect.Method;
 
+/**
+ * Stands in for vanilla's renderer of one mob: babies go to the 26.3 baby renderer while
+ * {@link BabyModels#active} (read every frame), everything else to vanilla's renderer untouched.
+ */
 public final class BabyWrapper<T extends EntityLiving> extends Render<T> {
 
     private static Method getEntityTexture;

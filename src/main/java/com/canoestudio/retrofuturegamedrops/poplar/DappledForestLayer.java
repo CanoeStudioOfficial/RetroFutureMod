@@ -21,9 +21,37 @@ import java.lang.reflect.Field;
 import java.util.IdentityHashMap;
 import java.util.Map;
 
+/**
+ * Places the dappled forest on 1.12.2's biome layers where 26.3 places it: plains of the cool climate.
+ *
+ * <h2>Why this way</h2>
+ * 26.3 put the dappled forest in {@code OverworldBiomeBuilder.MIDDLE_BIOMES_VARIANT[1][0]}: the variant (weirdness above
+ * 0) of the cool temperature band's driest slot, where plains grow otherwise, so dappled forests are plains ground
+ * beside taigas, snowy plains and old growth forests. 1.12.2's biome layers have that band too: {@code GenLayerBiome}
+ * draws each cool cell (climate 3, beside the icy one) from the cool list, forest, extreme hills, taiga or plains. So
+ * (decision 1 of the plan, Tricky Trials' pale garden pattern) a cool cell that {@code GenLayerBiome} made plains
+ * becomes a dappled forest one time in {@link #CHANCE}, for weirdness's half and the driest of plains' two humidity
+ * slots. The plains of the warm and desert climates stay plains. Everything else is untouched, so 1.12.2's map is the
+ * same around it; the dappled forest then passes through vanilla's own zooms, edges, rivers and shores as any biome.
+ * {@code biomes.weights}' {@code dappled_forest} scales the one in {@link #CHANCE} ({@link BiomeWeights#hit}): at 1 the
+ * layer draws exactly what it always did.
+ * Chunks already generated keep their biome.
+ *
+ * <h2>How</h2>
+ * Forge's {@link WorldTypeEvent.InitBiomeGens} hands over the final layers, last of all handlers, so other mods' rebuilt
+ * stacks (Village &amp; Pillage's 1.14 layers) and wrappers (Update Aquatic's oceans, the cherry grove, the pale garden)
+ * are in. Every {@code GenLayer} field is walked down to vanilla's {@link GenLayerBiome}, and each layer reading it
+ * is given {@link Dappled} in its place, which reads the biome and the climate it came from at the same
+ * cells. A world type with no {@code GenLayerBiome} (a single biome world, other mods' own generators) gets none.
+ *
+ * <p>Caves &amp; Cliffs' 1.18 terrain places biomes by climate and does not use these layers; it can place
+ * {@code retrofuturegamedrops:dappled_forest} where 26.3 does and decorate it through {@link PoplarFeatures#vegetation}.
+ */
 public final class DappledForestLayer {
 
+    /** A cool plains cell in this many becomes dappled forest. */
     static final int CHANCE = 3;
+    /** {@code GenLayerBiome}'s climate for the cool list. */
     static final int COOL = 3;
 
     private static Field parent;
@@ -32,6 +60,7 @@ public final class DappledForestLayer {
     private DappledForestLayer() {
     }
 
+    /** Pre-init: the event is on Forge's terrain bus, which annotations do not reach. */
     public static void register() {
         MinecraftForge.TERRAIN_GEN_BUS.register(DappledForestLayer.class);
     }
@@ -58,6 +87,11 @@ public final class DappledForestLayer {
         RetroFutureGameDrops.LOGGER.debug("No GenLayerBiome in {}'s biome layers: no dappled forest.", event.getWorldType().getName());
     }
 
+    /**
+     * Finds vanilla's {@link GenLayerBiome} below the final layers, through every {@code GenLayer} field of every layer
+     * (vanilla's {@code parent}, {@link GenLayerRiverMix}'s biome input, and other mods' wrappers), and puts
+     * {@link Dappled} in its place wherever a layer reads it.
+     */
     static boolean insert(GenLayer[] tops, BiomeDappledForest dappled, long seed) throws IllegalAccessException {
         Map<GenLayer, Boolean> seen = new IdentityHashMap<GenLayer, Boolean>();
         java.util.ArrayDeque<GenLayer> todo = new java.util.ArrayDeque<GenLayer>();
@@ -110,6 +144,7 @@ public final class DappledForestLayer {
 
     private static final Map<Class<?>, java.util.List<Field>> FIELDS = new java.util.HashMap<Class<?>, java.util.List<Field>>();
 
+    /** Every instance field of a layer class and its superclasses that can hold a {@link GenLayer}. */
     private static synchronized java.util.List<Field> layerFields(Class<?> cls) {
         java.util.List<Field> list = FIELDS.get(cls);
         if (list == null) {
@@ -127,6 +162,7 @@ public final class DappledForestLayer {
         return list;
     }
 
+    /** {@link GenLayerBiome}'s output, with one cool plains cell in {@link #CHANCE} made dappled forest. */
     static final class Dappled extends GenLayer {
         private final GenLayer biomes;
         @Nullable
@@ -135,6 +171,7 @@ public final class DappledForestLayer {
         private final int dappled;
         private final double weight;
 
+        /** @param biomes {@link GenLayerBiome} in a world (any layer in the self-test) */
         Dappled(GenLayer biomes, @Nullable GenLayer climate, int dappled, double weight) {
             super(26300L);
             this.biomes = biomes;
@@ -145,6 +182,7 @@ public final class DappledForestLayer {
             this.weight = weight;
         }
 
+        /** One cool plains cell's roll, after {@code initChunkSeed}: at weight 1 the one draw it always made. */
         private boolean roll() {
             boolean rolled = nextInt(CHANCE) == 0;
             if (this.weight == 1.0D) {

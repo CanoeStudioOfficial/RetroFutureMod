@@ -8,6 +8,11 @@ import net.minecraft.util.ResourceLocation;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
+/**
+ * Trial Omen and (without Village &amp; Pillage) our copy of Bad Omen: neutral effects that do nothing by
+ * themselves; trial spawners read them. Each draws 1.21's own icon, as 1.12.2's shared effect sheet has
+ * no room for more.
+ */
 public final class TrialEffect extends Potion {
 
     private final ResourceLocation icon;

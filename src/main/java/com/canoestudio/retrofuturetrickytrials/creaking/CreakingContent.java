@@ -23,10 +23,16 @@ import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.common.registry.EntityEntry;
 import net.minecraftforge.fml.common.registry.EntityEntryBuilder;
 
+/**
+ * Stream 13: the creaking ({@code creaking}, entity id 35), its spawn egg, sounds, loot table and the
+ * advancement <i>Heart Transplanter</i>. The heart it belongs to is stream 12's; the creaking plugs into it
+ * through {@link CreakingHeartHook}. Packet 65 ({@link CreakingFxMessage}) carries its particles.
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureTrickyTrials.MOD_ID)
 public final class CreakingContent {
 
     public static final int CREAKING_ID = 35;
+    /** 1.21.4's spawn egg colors (the creaking's gray and orange). */
     public static final int EGG_PRIMARY = EntityCreaking.CREAKING_GRAY;
     public static final int EGG_SECONDARY = EntityCreaking.CREAKING_ORANGE;
 
@@ -44,6 +50,7 @@ public final class CreakingContent {
     public static final SoundEvent HEART_HURT = Content.sound("block.creaking_heart.hurt");
     public static final SoundEvent HEART_SPAWN = Content.sound("block.creaking_heart.spawn");
 
+    /** 1.21.6's <i>Heart Transplanter</i>: placing a heart that wakes or sleeps between its logs, or the log that completes one. */
     public static final ItemTrigger HEART_TRANSPLANTED = new ItemTrigger(Content.id("heart_transplanted"));
 
     private CreakingContent() {
@@ -53,6 +60,7 @@ public final class CreakingContent {
         return ModConfig.creaking.enabled;
     }
 
+    /** From the mod's pre-init. */
     public static void preInit() {
         if (enabled()) {
             HEART_TRANSPLANTED.register();
@@ -90,6 +98,10 @@ public final class CreakingContent {
         }
     }
 
+    /**
+     * The advancement's three criteria: a heart placed awake or dormant, or a pale oak log placed in line with a
+     * heart of the same axis that has another such log on its far side.
+     */
     public static boolean transplants(World world, BlockPos pos, IBlockState placed) {
         if (placed.getBlock() instanceof BlockCreakingHeart) {
             return placed.getValue(BlockCreakingHeart.STATE) != BlockCreakingHeart.State.UPROOTED;

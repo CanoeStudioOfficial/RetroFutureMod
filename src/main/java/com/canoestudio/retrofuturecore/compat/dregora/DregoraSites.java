@@ -41,6 +41,16 @@ import net.minecraftforge.event.world.WorldEvent;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.common.gameevent.TickEvent;
 
+/**
+ * The Brutal Tower and the ruined cities of RLCraft Dregora, in its worlds of another world type (Caves &amp; Cliffs):
+ * built from the preset's own BO4 files ({@link Bo4}) in the biomes {@link DregoraBiomes} adds, as the OTG preset
+ * builds them in its Abyssal Rift and city biomes. One site at most per region, in a spot of its biome; the branch tree
+ * is laid out once per site (OTG's rotations, weighted and chance branches; no collision solving, these structures
+ * are grids) and each chunk takes its own blocks as it is generated, before it is populated.
+ *
+ * <p>The tower stands on the world's floor as the preset's stands on its own, and the void under it leads to the
+ * Underneath as the preset's DimensionBelow does: falling out of the overworld takes the player there.
+ */
 public final class DregoraSites {
     enum Kind {
         TOWER("abyssal_tower", DregoraOverlay.REGION, 0x5DEECE66DL),
@@ -60,20 +70,24 @@ public final class DregoraSites {
             return this == TOWER ? DregoraBiomes.isAbyssal(b) : DregoraBiomes.isCity(b);
         }
 
+        /** Where the site's ground is, from its base: the first block above it. */
         int groundAbove() {
             // The city's tiles have their street floors 16 above the base; the tower's basin rim tops out about 64 up.
             return this == TOWER ? 64 : 17;
         }
 
+        /** Blocks over which the land around the site ramps down (or up) to its ground. */
         int margin() {
             return this == TOWER ? 56 : 64;
         }
 
+        /** Caves this far under the ground are filled, so the streets do not open onto them. */
         int depth() {
             return this == TOWER ? 16 : 12;
         }
     }
 
+    /** One branch of a site, placed. */
     static final class Part {
         final String name;
         final int ox;
@@ -104,9 +118,12 @@ public final class DregoraSites {
         final Kind kind;
         final long seed;
         final List<Part> parts = new ArrayList<>();
+        /** Chunk columns the site covers (key x, z), cleared above {@link #clearFrom}. */
         final Set<Long> columns = new HashSet<>();
         int clearFrom;
+        /** The first block above the site's ground (terrain adaptation). */
         int groundY;
+        /** The site as a structure start for terrain adaptation, made when first asked for. */
         @Nullable
         StructureStart start;
         int minCX = Integer.MAX_VALUE;
@@ -134,6 +151,7 @@ public final class DregoraSites {
 
     // ---- rotation, as OTG's BO4s do it
 
+    /** A justified block's x, z turned {@code rot} quarter turns (OTG: x' = z, z' = 15 - x each). */
     static int[] rotate(int x, int z, int rot) {
         for (int i = 0; i < rot; i++) {
             int nx = z;
@@ -221,6 +239,12 @@ public final class DregoraSites {
         return site;
     }
 
+    /**
+     * Which sites a world builds, kept with the world. A site is decided the first time it is planned: it is built only
+     * if none of its chunks exist yet, so a world explored before (an older version, or before Dregora's sites) never
+     * gets a tower or city cut off by ground that was already there. Once allowed it stays allowed, as its chunks fill
+     * in over later sessions.
+     */
     public static final class Decisions extends net.minecraft.world.storage.WorldSavedData {
         static final String NAME = "retrofuturecore_dregora_sites";
         private static final int MARGIN = 4;
@@ -371,6 +395,7 @@ public final class DregoraSites {
         }
     }
 
+    /** The branch a line spawns, or -1: a weighted line draws one by weight, a plain one takes the first that rolls. */
     private static int choose(Bo4.BranchLine l, Random rand) {
         if (l.weighted) {
             double sum = 0;
@@ -402,6 +427,11 @@ public final class DregoraSites {
 
     // ---- terrain adaptation
 
+    /**
+     * Caves &amp; Cliffs' 1.18 terrain levels itself to the sites as it is filled ({@link TerrainAdaptation.Kind#PLATEAU}):
+     * flat ground at the city's street level and at the tower's basin rim, ramping back to the land around over a wide
+     * margin, in place of the square pits and cut walls the sites leave in terrain made without them in mind.
+     */
     static void registerTerrainAdaptation() {
         for (final Kind kind : Kind.values()) {
             TerrainAdaptation.register(kind == Kind.TOWER ? "dregora:brutal_tower" : "dregora:city", TerrainAdaptation.Kind.PLATEAU,
@@ -439,6 +469,7 @@ public final class DregoraSites {
         }
     }
 
+    /** A site's parts, for terrain adaptation only (the site builds itself: {@link #build(World, Chunk)}). */
     private static final class SiteStart extends StructureStart {
         void add(StructureComponent c) {
             this.components.add(c);
@@ -450,6 +481,7 @@ public final class DregoraSites {
         }
     }
 
+    /** One part's footprint, levelled at the site's ground. */
     private static final class SitePiece extends StructureComponent implements TerrainAdaptation.PlateauPiece {
         private final int ground;
         private final Kind kind;
@@ -626,6 +658,7 @@ public final class DregoraSites {
         chunk.addTileEntity(pos, te);
     }
 
+    /** A material as the preset writes it (OTG's names, ids and metadata), through OTG's own reader; null to skip. */
     @Nullable
     static IBlockState state(String material) {
         synchronized (STATES) {

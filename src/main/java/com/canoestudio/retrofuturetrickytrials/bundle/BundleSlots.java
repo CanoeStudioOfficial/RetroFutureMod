@@ -5,15 +5,18 @@ import net.minecraft.inventory.Slot;
 import net.minecraft.item.ItemStack;
 import net.minecraftforge.items.ItemHandlerHelper;
 
+/** 1.21's {@code Slot} helpers that 1.12.2's slots lack, in 1.12.2's slot calls. */
 final class BundleSlots {
 
     private BundleSlots() {
     }
 
+    /** {@code Slot.allowModification}: the player may take from it and put its own item back. */
     static boolean allowModification(Slot slot, EntityPlayer player) {
         return slot.canTakeStack(player) && slot.isItemValid(slot.getStack());
     }
 
+    /** {@code Slot.safeTake}: up to {@code max} of {@code count}, the whole stack only from a take-only slot. */
     static ItemStack safeTake(Slot slot, int count, int max, EntityPlayer player) {
         if (!slot.canTakeStack(player)) {
             return ItemStack.EMPTY;
@@ -32,6 +35,7 @@ final class BundleSlots {
         return slot.onTake(player, taken);
     }
 
+    /** {@code Slot.safeInsert}: puts what fits of the stack into the slot (shrinking it). @return the rest */
     static ItemStack safeInsert(Slot slot, ItemStack stack) {
         if (stack.isEmpty() || !slot.isItemValid(stack)) {
             return stack;

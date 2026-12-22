@@ -23,6 +23,11 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 
 import java.util.Random;
 
+/**
+ * Deepslate redstone ore: one block with a {@code lit} property, as current Java has it (1.12 uses two
+ * blocks). Touching, walking on or right-clicking it lights it (light 9, red particles); a random tick
+ * puts it out. Drops 4-5 redstone, Fortune adding 0 to its level, 1-5 experience.
+ */
 public class BlockDeepslateRedstoneOre extends BlockCCOre {
 
     public static final PropertyBool LIT = PropertyBool.create("lit");
@@ -110,6 +115,7 @@ public class BlockDeepslateRedstoneOre extends BlockCCOre {
         }
     }
 
+    /** A dust particle just outside each face that is not covered. */
     private static void particles(World world, BlockPos pos) {
         if (!world.isRemote) {
             return;

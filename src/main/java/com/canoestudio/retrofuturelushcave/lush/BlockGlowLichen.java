@@ -34,6 +34,18 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Random;
 
+/**
+ * Glow lichen: a thin growth on any of the six faces of its space, each needing a solid face behind it; light
+ * 7; replaceable; dropped only for shears (one per face); bone meal spreads it to a neighboring face.
+ *
+ * <h2>Four blocks, one item</h2>
+ * Six faces are 64 combinations and 1.12 gives a block 16 metadata values. So there are four blocks that
+ * differ in whether they have the up and the down face ({@code glow_lichen}, {@code glow_lichen_up},
+ * {@code glow_lichen_down}, {@code glow_lichen_up_down}), each keeping its four side faces in metadata. No
+ * tile entity: lichen is on most cave walls. Everything outside this class goes through {@link #of(int)} and
+ * {@link #faces(IBlockState)}, which speak in one six-bit face mask (bit = {@link EnumFacing#getIndex()}),
+ * and all four share the item of the first.
+ */
 public class BlockGlowLichen extends BlockLushPlant implements IGrowable, IShearable, Waterloggable {
 
     public static final PropertyBool NORTH = PropertyBool.create("north");
@@ -43,8 +55,10 @@ public class BlockGlowLichen extends BlockLushPlant implements IGrowable, IShear
     private static final PropertyBool[] SIDES = {NORTH, SOUTH, WEST, EAST};
     private static final EnumFacing[] SIDE_FACES = {EnumFacing.NORTH, EnumFacing.SOUTH, EnumFacing.WEST, EnumFacing.EAST};
 
+    /** The four blocks, indexed by (down ? 1 : 0) | (up ? 2 : 0). Filled as they are constructed. */
     private static final BlockGlowLichen[] BLOCKS = new BlockGlowLichen[4];
 
+    /** The registry name of each of the four, in {@link #BLOCKS} order. */
     public static final String[] NAMES = {"glow_lichen", "glow_lichen_down", "glow_lichen_up", "glow_lichen_up_down"};
 
     private static final AxisAlignedBB[] FACE_BOXES = new AxisAlignedBB[6];
@@ -60,6 +74,7 @@ public class BlockGlowLichen extends BlockLushPlant implements IGrowable, IShear
 
     private final int vertical;
 
+    /** @param index 0-3, the place in {@link #NAMES} */
     public BlockGlowLichen(int index) {
         super(Material.VINE, MapColor.CYAN, SoundType.PLANT, 0.2F);
         this.vertical = index;
@@ -71,10 +86,12 @@ public class BlockGlowLichen extends BlockLushPlant implements IGrowable, IShear
     // ---------------------------------------------------------------------------------------------
     // Faces
 
+    /** @return whether the four blocks are registered (the lush stream is on) */
     public static boolean registered() {
         return BLOCKS[0] != null;
     }
 
+    /** @return the state with exactly these faces, or air for none; only while {@link #registered()} */
     public static IBlockState of(int mask) {
         mask &= 63;
         if (mask == 0) {
@@ -87,6 +104,7 @@ public class BlockGlowLichen extends BlockLushPlant implements IGrowable, IShear
         return s;
     }
 
+    /** @return the six-bit face mask of a state; 0 if it is not glow lichen */
     public static int faces(IBlockState state) {
         if (!(state.getBlock() instanceof BlockGlowLichen)) {
             return 0;
@@ -104,6 +122,7 @@ public class BlockGlowLichen extends BlockLushPlant implements IGrowable, IShear
         return (mask & (1 << face.getIndex())) != 0;
     }
 
+    /** @return true if lichen in {@code pos} can hold on to the block on its {@code face} side */
     public static boolean supported(World world, BlockPos pos, EnumFacing face) {
         BlockPos behind = pos.offset(face);
         return world.getBlockState(behind).getBlockFaceShape(world, behind, face.getOpposite()) == BlockFaceShape.SOLID;
@@ -162,6 +181,7 @@ public class BlockGlowLichen extends BlockLushPlant implements IGrowable, IShear
         return faces(state) != 0;
     }
 
+    /** As an item it can go wherever one of the six neighbors offers a solid face ({@link ItemGlowLichen}). */
     @Override
     public boolean canPlaceBlockAt(World world, BlockPos pos) {
         if (!world.getBlockState(pos).getBlock().isReplaceable(world, pos)) {
@@ -185,6 +205,7 @@ public class BlockGlowLichen extends BlockLushPlant implements IGrowable, IShear
         return 7;
     }
 
+    /** A face whose support goes is lost; the last one takes the block with it. */
     @Override
     public void neighborChanged(IBlockState state, World world, BlockPos pos, Block block, BlockPos from) {
         int mask = faces(state), keep = 0;
@@ -259,6 +280,11 @@ public class BlockGlowLichen extends BlockLushPlant implements IGrowable, IShear
     // ---------------------------------------------------------------------------------------------
     // Spreading
 
+    /**
+     * Every way this lichen could spread by one face, as {position, face} pairs: for each face it has and each
+     * direction along that face, another face of its own space, the same face of the next space over, or the
+     * face around the corner.
+     */
     public static List<Object[]> spreads(World world, BlockPos pos, int mask) {
         List<Object[]> out = new ArrayList<Object[]>();
         for (EnumFacing f : EnumFacing.values()) {
@@ -287,16 +313,19 @@ public class BlockGlowLichen extends BlockLushPlant implements IGrowable, IShear
         return out;
     }
 
+    /** 1.18.2's {@code canSpreadInto}: air, lichen, or a water source (which the new lichen keeps). */
     private static boolean open(IBlockState s) {
         return s.getBlock() == Blocks.AIR || s.getBlock() instanceof BlockGlowLichen
                 || (s.getBlock() == Blocks.WATER || s.getBlock() == Blocks.FLOWING_WATER) && s.getValue(BlockLiquid.LEVEL) == 0;
     }
 
+    /** @return true if the space is air, a water source or lichen without that face, and the face has something to hold */
     public static boolean canAdd(World world, BlockPos pos, EnumFacing face) {
         IBlockState s = world.getBlockState(pos);
         return pos.getY() > 0 && pos.getY() < 256 && open(s) && !has(faces(s), face) && supported(world, pos, face);
     }
 
+    /** Adds one face to whatever lichen is (or is not yet) at a position. */
     public static void add(World world, BlockPos pos, EnumFacing face, int flags) {
         world.setBlockState(pos, of(faces(world.getBlockState(pos)) | (1 << face.getIndex())), flags);
     }

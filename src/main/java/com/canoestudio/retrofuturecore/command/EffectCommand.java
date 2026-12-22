@@ -21,6 +21,18 @@ import javax.annotation.Nullable;
 import java.util.Collections;
 import java.util.List;
 
+/**
+ * 1.13's {@code /effect} as 26.3 has it, beside 1.12.2's (setting {@code commands.modernSyntax}):
+ * <ul>
+ * <li>{@code /effect give <targets> <effect> [<seconds>|infinite] [<amplifier>] [<hideParticles>]}: seconds 1 to
+ * 1000000 (30 by default; an instant effect takes them as ticks, 1 by default), amplifier 0 to 255.</li>
+ * <li>{@code /effect clear [<targets>] [<effect>]}: no targets is the command's own entity.</li>
+ * </ul>
+ * 26.3's messages, errors and result (the number of entities changed). Any other first word, or a line that only the
+ * old form reads (a player named {@code give} or {@code clear}), runs 1.12.2's command unchanged.
+ *
+ * <p>{@code infinite} stores {@link InfiniteEffects#INFINITE}, which never counts down (patch P134).
+ */
 public final class EffectCommand extends CommandEffect {
 
     static final int MAX_SECONDS = 1000000;
@@ -48,6 +60,7 @@ public final class EffectCommand extends CommandEffect {
         }
     }
 
+    /** A player named {@code give} or {@code clear}, and an effect (or {@code clear}) after it. */
     private static boolean oldFormReads(MinecraftServer server, ICommandSender sender, String[] args) {
         if (args.length < 2) {
             return false;
@@ -134,6 +147,7 @@ public final class EffectCommand extends CommandEffect {
         sender.setCommandStat(CommandResultStats.Type.QUERY_RESULT, count);
     }
 
+    /** 26.3's {@code addEffect}: counts a target only when the effect is new to it or changes what it has. */
     private static int give(List<Entity> targets, Potion potion, int duration, int amplifier, boolean particles) {
         int count = 0;
         for (Entity entity : targets) {
@@ -158,6 +172,7 @@ public final class EffectCommand extends CommandEffect {
         return count;
     }
 
+    /** 26.3's {@code removeAllEffects} / {@code removeEffect}: counts the targets that lost something. */
     private static int clear(List<Entity> targets, @Nullable Potion potion) {
         int count = 0;
         for (Entity entity : targets) {
@@ -183,6 +198,7 @@ public final class EffectCommand extends CommandEffect {
         return count;
     }
 
+    /** 26.3's {@code ResourceArgument} for a mob effect: "Can't find element '%s' of type 'minecraft:mob_effect'". */
     private static Potion effectArg(String word) throws CommandException {
         Potion potion = effect(word);
         if (potion == null) {
@@ -191,6 +207,10 @@ public final class EffectCommand extends CommandEffect {
         return potion;
     }
 
+    /**
+     * An effect by today's name ({@code speed}, {@code minecraft:darkness}), a family mod's old one
+     * ({@code retrofuturethewildupdate:darkness}), another mod's {@code modid:name}, or 1.12.2's number.
+     */
     @Nullable
     private static Potion effect(String word) {
         try {
@@ -204,11 +224,13 @@ public final class EffectCommand extends CommandEffect {
         return EffectIds.resolve(word);
     }
 
+    /** By namespace and path: 1.12.2's one-string constructor drops a one-letter namespace. */
     private static ResourceLocation id(String word) {
         int colon = word.indexOf(':');
         return colon < 0 ? new ResourceLocation("minecraft", word) : new ResourceLocation(word.substring(0, colon), word.substring(colon + 1));
     }
 
+    /** The effect names Tab offers: today's ids ({@code minecraft:darkness}, not a family mod's old one). */
     private static java.util.Collection<?> effectNames() {
         return EffectIds.names();
     }

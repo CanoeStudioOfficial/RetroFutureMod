@@ -19,6 +19,25 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * 1.13's debug stick, from 1.14.4's {@code DebugStickItem}.
+ *
+ * <p>For a creative player allowed to use command blocks: attacking a block selects its next property
+ * (sneaking, the previous one), using it on a block sets the selected property to its next value
+ * (sneaking, the previous one) without updating neighbors. Each says what it did above the hotbar. The
+ * selection is kept per block type in the stick's {@code DebugProperty} tag. Nobody else can do anything
+ * with it, and no one breaks blocks while holding it. As in vanilla it is in no 1.12.2 creative tab: it comes
+ * from commands, or from 1.19.3's Operator Utilities tab where the newer tabs show it.
+ *
+ * <p>Moved from Update Aquatic Backport ({@code retrofutureupdateaquatic:debug_stick}) in Core 1.5.1; see
+ * {@link DebugStick} for the rename.
+ *
+ * <h2>Stored properties only</h2>
+ * 1.12.2 blocks keep their state in 4 bits of metadata, and many of their properties (fence connections,
+ * a door's hinge in its lower half, ...) are worked out from the neighbors when drawn and never stored. Such
+ * a property would snap back the moment it was set, so the stick offers only the properties of the clicked
+ * state that survive the metadata round trip.
+ */
 public final class ItemDebugStick extends Item {
 
     ItemDebugStick() {
@@ -50,6 +69,7 @@ public final class ItemDebugStick extends Item {
         return false;
     }
 
+    /** Attacking ({@code use} false, from {@link DebugStick}) or using the stick on a block, server side. */
     void handleClick(EntityPlayer player, IBlockState state, World world, BlockPos pos, boolean use, ItemStack stack) {
         if (!player.canUseCommandBlock()) {
             return;
@@ -81,6 +101,7 @@ public final class ItemDebugStick extends Item {
         player.sendStatusMessage(new TextComponentTranslation(getTranslationKey() + suffix, args), true);
     }
 
+    /** @return the state's properties, in vanilla's order (by name), that its metadata can hold every step of */
     public static List<IProperty<?>> storedProperties(IBlockState state) {
         List<IProperty<?>> out = new ArrayList<IProperty<?>>();
         Block block = state.getBlock();
@@ -112,6 +133,7 @@ public final class ItemDebugStick extends Item {
         return state.withProperty(property, adjacent(new ArrayList<T>(property.getAllowedValues()), state.getValue(property), backwards));
     }
 
+    /** 1.14's {@code Util.getElementAfter} / {@code getElementBefore}: wraps around; null starts at an end. */
     static <T> T adjacent(List<T> values, T current, boolean backwards) {
         int i = current == null ? -1 : values.indexOf(current);
         if (backwards) {

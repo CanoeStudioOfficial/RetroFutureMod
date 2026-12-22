@@ -22,10 +22,23 @@ import net.minecraftforge.registries.IForgeRegistry;
 
 import javax.annotation.Nullable;
 
+/**
+ * Stream 1: 1.21's tuff blocks, and a copy of 1.17's tuff when its owner (Caves &amp; Cliffs) is absent.
+ *
+ * <ul>
+ *   <li>Tuff stairs, slab and wall; polished tuff and its three shapes; chiseled tuff; tuff bricks and
+ *       their three shapes; chiseled tuff bricks.</li>
+ *   <li>Three sound types, as 1.21: tuff (tuff, its shapes, chiseled tuff), polished tuff (and its
+ *       shapes), tuff bricks (and theirs, and chiseled tuff bricks).</li>
+ *   <li>Crafting as 1.21.11; a 1.14 stonecutter derives its cuts from these recipes by itself.</li>
+ * </ul>
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureTrickyTrials.MOD_ID)
 public final class TuffContent {
 
+    /** Our tuff, when we register the copy; null when Caves &amp; Cliffs provides it or the stream is off. */
     @Nullable public static Block tuff;
+    /** The tuff every shape is cut from: ours, or an unregistered twin standing in for the owner's. */
     private static Block tuffModel;
 
     public static Block polishedTuff;
@@ -121,6 +134,7 @@ public final class TuffContent {
         shaped(registry, "chiseled_tuff_bricks", new ItemStack(chiseledTuffBricks), "#", "#", '#', brickShapes.slab);
     }
 
+    /** Vanilla's three shape recipes: 6 to 4 stairs, 3 to 6 slabs, 6 to 6 walls. */
     private static void shapes(IForgeRegistry<IRecipe> registry, Block base, Shapes s) {
         shaped(registry, s.prefix + "_stairs", new ItemStack(s.stairs, 4), "#  ", "## ", "###", '#', base);
         shaped(registry, s.prefix + "_slab", new ItemStack(s.slab, 6), "###", '#', base);

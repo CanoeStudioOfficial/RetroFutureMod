@@ -28,12 +28,27 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 
 import java.util.Random;
 
+/**
+ * Core's soul and copper torches and soul campfire.
+ * <ul>
+ * <li><b>Torches</b>: 1.12.2's torch with today's light (soul 10, copper 14), model and flame. One block for the floor
+ * and the wall, as 1.12.2's torch and the family's soul and copper torches are: today's {@code soul_wall_torch} and
+ * {@code copper_wall_torch} are this block with their facing ({@code ModernPalette}). So it is placed facing the way
+ * the structure says, gives light and pops off without support, all 1.12.2's torch code.</li>
+ * <li><b>Soul campfire</b> (Nether Update's layout: facing, lit, signal fire; its tile keys {@code Items},
+ * {@code CookingTimes}, {@code CookingTotalTimes}): Core's campfire (shared/campfire, every behavior of it) with
+ * light 10, two points of fire damage and today's soul look; drops soul soil when some mod has it.</li>
+ * </ul>
+ *
+ * @since 1.6.0
+ */
 public final class SuppliedLights {
 
     private SuppliedLights() {
     }
 
     public static final class Torch extends BlockTorch {
+        /** True for the soul torch's flame, false for the copper torch's. */
         public final boolean soul;
 
         public Torch(boolean soul) {
@@ -85,6 +100,7 @@ public final class SuppliedLights {
             }
         }
 
+        /** Today's: one soul soil, Core's or a backport's, when this game has it. */
         @Override
         public void getDrops(NonNullList<ItemStack> drops, IBlockAccess world, BlockPos pos, IBlockState state, int fortune) {
             Block soil = SuppliedBlocks.block("soul_soil");
@@ -110,6 +126,7 @@ public final class SuppliedLights {
         }
     }
 
+    /** Nether Update's {@code soul_campfire} tile: Core's campfire tile, which has the same keys. */
     public static final class SoulCampfireTile extends TileEntityCampfire {
     }
 }

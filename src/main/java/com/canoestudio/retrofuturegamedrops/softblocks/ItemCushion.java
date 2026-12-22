@@ -17,6 +17,11 @@ import net.minecraft.util.math.AxisAlignedBB;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
+/**
+ * The cushion item, one metadata per color (the dye's). Used on the top of a block, it places a cushion there, at the
+ * height of the face clicked, turned the way the player faces (26.3's {@code CushionItem}). Stacks to 16 and burns for
+ * 50 ticks, as a wool slab.
+ */
 public class ItemCushion extends Item {
 
     ItemCushion() {

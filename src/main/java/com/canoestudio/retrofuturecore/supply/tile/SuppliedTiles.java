@@ -25,8 +25,28 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
 
+/**
+ * The supplied blocks with a tile entity, and the torches (Core 1.6.0): which class each shape is, each tile's id, and
+ * the tile id renames between Core's copies and their owners' ({@link TileIds}, patch P97).
+ *
+ * <h2>Tile ids</h2>
+ * Each owner's tile has its own id, so Core has one tile class per owner tile, saved as
+ * {@code retrofuturecore:supplied/<owner>/<the owner's id>} ({@code retrofuturecore:supplied/retrofuturevillageandpillage/barrel}). Every
+ * one is registered in every game, so a world that holds one always loads it. Each reads and writes its owner's keys.
+ * <ul>
+ * <li>The owner's tile is not registered (the owner is absent or its blocks are off): the owner's saved tiles load as
+ * Core's.</li>
+ * <li>The owner's tile is registered and Core supplies none of the blocks that use it: Core's saved tiles load as the
+ * owner's, as their blocks become the owner's ({@code SuppliedBlocks.missingBlocks}).</li>
+ * </ul>
+ * When Core still supplies some of an owner tile's blocks (Trails &amp; Tales without Nether Update has no crimson
+ * hanging sign), both ids stay as they are.
+ *
+ * @since 1.6.0
+ */
 public final class SuppliedTiles {
 
+    /** One owner tile and Core's class for it. */
     public static final class Kind {
         public final ResourceLocation core;
         public final ResourceLocation owner;
@@ -76,10 +96,12 @@ public final class SuppliedTiles {
         KINDS.put(k.owner.toString(), k);
     }
 
+    /** @return every owner tile Core has a class for, by the owner's id */
     public static Map<String, Kind> kinds() {
         return Collections.unmodifiableMap(KINDS);
     }
 
+    /** @return true for a shape this class builds */
     public static boolean handles(String shape) {
         switch (shape) {
             case "sign":
@@ -104,6 +126,7 @@ public final class SuppliedTiles {
         }
     }
 
+    /** The owner tile a row's block uses, or null (torches have none). */
     @Nullable
     public static Kind kindOf(SuppliedTable.Row row) {
         String owner;
@@ -147,17 +170,17 @@ public final class SuppliedTiles {
 
     // ---- blocks
 
+    /** @return a new block for a row this class handles (unregistered, without the row's numbers), or null */
     @Nullable
     public static Block create(SuppliedTable.Row row, SoundType sound) {
         Kind kind = kindOf(row);
         Block b;
         switch (row.shape) {
             case "sign":
-                b = "retrofuturetrickytrials".equals(row.owner) ? new SuppliedSigns.Standing(supplier(kind))
-                        : new SuppliedSigns.WetStanding(supplier(kind));
+                b = new SuppliedSigns.WetStanding(supplier(kind));
                 break;
             case "wall_sign":
-                b = "retrofuturetrickytrials".equals(row.owner) ? new SuppliedSigns.Wall(supplier(kind)) : new SuppliedSigns.WetWall(supplier(kind));
+                b = new SuppliedSigns.WetWall(supplier(kind));
                 break;
             case "hanging_sign":
                 b = new SuppliedSigns.Ceiling(sound, row.owner != null);
@@ -225,6 +248,13 @@ public final class SuppliedTiles {
         };
     }
 
+    /**
+     * The item of one of Core's tile blocks, or null to take an {@code ItemBlock}; a wall sign's is its floor sign's
+     * (so none of its own).
+     *
+     * @param blocks every block Core registered, by path
+     * @return the item, {@link #NO_ITEM} for none, or null
+     */
     @Nullable
     public static Item item(SuppliedTable.Row row, Block block, Function<String, Block> blocks) {
         switch (row.shape) {
@@ -247,13 +277,19 @@ public final class SuppliedTiles {
         }
     }
 
+    /** {@link #item}'s answer for a block with no item of its own. */
     public static final Item NO_ITEM = new Item();
 
+    /** @return the floor block a wall sign drops and picks as (its item is the floor sign's), or null */
     @Nullable
     public static String floorOf(SuppliedTable.Row row) {
         return "wall_sign".equals(row.shape) || "wall_hanging_sign".equals(row.shape) ? row.drop : null;
     }
 
+    /**
+     * Tile data for properties a structure's state has that 1.12.2's block keeps in its tile (as the owner does): a
+     * hanging sign's {@code attached}, a hive's {@code honey_level}.
+     */
     @Nullable
     public static NBTTagCompound tileFromProps(Block block, Map<String, String> props) {
         if (block instanceof SuppliedSigns.Ceiling && props.containsKey("attached")) {
@@ -275,6 +311,7 @@ public final class SuppliedTiles {
 
     // ---- tile ids
 
+    /** Every one of Core's tile classes under its id, in every game, once. */
     public static synchronized void registerTiles() {
         if (registered) {
             return;
@@ -285,6 +322,7 @@ public final class SuppliedTiles {
         }
     }
 
+    /** At load complete, when every mod's tiles are in: which saved ids load as which ({@link TileIds}). */
     public static void renames() {
         RegistryNamespaced<ResourceLocation, Class<? extends TileEntity>> reg = registry();
         Map<Kind, Boolean> supplies = new LinkedHashMap<Kind, Boolean>();

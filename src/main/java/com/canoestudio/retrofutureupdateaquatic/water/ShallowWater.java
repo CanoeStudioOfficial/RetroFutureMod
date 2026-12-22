@@ -14,10 +14,23 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 import net.minecraftforge.fluids.IFluidBlock;
 
+/**
+ * The jump out of shallow water (1.13: "pressing jump in flowing water at level 1, 2 and 3 now does normal
+ * jumps instead of swimming up").
+ *
+ * <p>1.14.4's {@code LivingEntity.livingTick} jumps normally when the entity stands on the ground and is
+ * submerged no deeper than 0.4 blocks, and swims up otherwise. 1.12.2 swims up whenever any water touches
+ * the feet, so a player standing in a thin layer of flowing water cannot jump onto the next block.
+ * {@link #submergedHeight} is 1.14.4's {@code submergedHeight}; the client applies the jump
+ * ({@code client/WaterClient}), where 1.12.2 moves the player.
+ */
 public final class ShallowWater {
 
+    /** 1.14.4's limit for a normal jump. */
     public static final double JUMP_DEPTH = 0.4D;
+    /** 1.14.4's jump cooldown, in ticks. */
     public static final int JUMP_TICKS = 10;
+    /** 1.12.2's {@code handleJumpWater}: what vanilla adds on top of a jump while in water. */
     public static final double SWIM_UP = 0.03999999910593033D;
 
     private ShallowWater() {
@@ -27,6 +40,10 @@ public final class ShallowWater {
         return WaterContent.enabled() && WaterContent.config().shallowJump;
     }
 
+    /**
+     * @return how far above the bottom of the entity's box the highest water surface it touches is (0 when
+     * none), as 1.14.4's {@code handleFluidAcceleration} works it out
+     */
     public static double submergedHeight(Entity entity) {
         AxisAlignedBB box = entity.getEntityBoundingBox().shrink(0.001D);
         World world = entity.world;
@@ -57,6 +74,10 @@ public final class ShallowWater {
         return depth;
     }
 
+    /**
+     * @return the water at a position as a water block's state: the block itself if it is water, the water kept
+     * in it if it is waterlogged, or null if there is none
+     */
     @javax.annotation.Nullable
     static IBlockState water(World world, BlockPos pos) {
         IBlockState state = world.getBlockState(pos);
@@ -66,11 +87,15 @@ public final class ShallowWater {
         if (!Waterlogging.hasWater(world, pos)) {
             return null;
         }
-        // Fluidlogged API keeps flowing water too; RetroFutureCore's own waterlogging keeps only sources.
+        // Fluidlogged API keeps flowing water too; Backport Core's own waterlogging keeps only sources.
         return Waterlogging.isFluidloggedApi() ? FluidloggedAccess.fluidState(world, pos, state)
                 : net.minecraft.init.Blocks.WATER.getDefaultState();
     }
 
+    /**
+     * @param state the water there, as {@link #water} gives it
+     * @return the height of a water block's surface inside its own space, 1.14.4's {@code getActualHeight}
+     */
     static double surfaceHeight(World world, BlockPos pos, IBlockState state) {
         if (Waterlogging.hasWater(world, pos.up())) {
             return 1.0D;
@@ -92,6 +117,10 @@ public final class ShallowWater {
         return 1.0D;
     }
 
+    /**
+     * @return true if 1.13 would jump normally here: on the ground, in water no deeper than
+     * {@link #JUMP_DEPTH}, not flying or riding
+     */
     public static boolean canJumpNormally(EntityPlayer player) {
         if (!player.onGround || !player.isInWater() || player.isInLava() || player.capabilities.isFlying || player.isRiding()) {
             return false;

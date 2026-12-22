@@ -10,6 +10,22 @@ import org.lwjgl.opengl.GL14;
 import java.lang.reflect.Field;
 import java.lang.reflect.Modifier;
 
+/**
+ * The GL state a glowing or translucent entity layer changes, read before the layer, so the layer can set what it needs
+ * and leave everything as it found it.
+ *
+ * <p>{@code GlStateManager} skips a call when its cache already holds the value. Mods that draw a mob in their HUD
+ * with raw {@code GL11} calls (Damage Indicators' portrait) leave that cache different from GL, so a plain
+ * {@code GlStateManager.enableBlend()} can do nothing: the layer then draws with blending off and its transparent
+ * texels come out black. Ending a layer with a fixed {@code enableLighting()} is worse: the HUD mod turns lighting off
+ * again behind the cache, the cache still says on, the hotbar's own {@code enableLighting()} is skipped, and its blocks
+ * draw flat.
+ *
+ * <p>So every state a layer sets is forced (set to the other value first, so the cached call always reaches GL), and
+ * {@link #restore()} puts back both what GL had and what the cache had, even where those differed: the mod that drew
+ * the mob then sees the state exactly as a mob without these layers would leave it. The cache is read by reflection,
+ * found by shape (an int capability and a boolean), not by field name; if that fails the cache is taken to match GL.
+ */
 public final class LayerGlState {
 
     private final boolean blend;
@@ -44,10 +60,15 @@ public final class LayerGlState {
         this.lightY = OpenGlHelper.lastBrightnessY;
     }
 
+    /** The state now, in GL and in GlStateManager's cache. */
     public static LayerGlState capture() {
         return new LayerGlState();
     }
 
+    /**
+     * Back to the captured state, in GL and in GlStateManager's cache, and the color to white as vanilla's layers leave
+     * it (GL's current color is undefined after a draw with a color array, so it is not read).
+     */
     public void restore() {
         blendFunc(this.srcRgb, this.dstRgb, this.srcAlpha, this.dstAlpha);
         blend(this.cachedBlend);
@@ -70,6 +91,7 @@ public final class LayerGlState {
         color(1.0F, 1.0F, 1.0F, 1.0F);
     }
 
+    /** GL only, behind the cache: how the caller had it. */
     private static void raw(int capability, boolean on) {
         if (on) {
             GL11.glEnable(capability);
@@ -124,11 +146,14 @@ public final class LayerGlState {
         GlStateManager.color(r, g, b, a);
     }
 
+    /** GlStateManager's cached values for lighting, blend, alpha test and the depth mask. */
     private static final class Cache {
         static Object lighting;
         static Object blend;
         static Object alpha;
+        /** BooleanState's own boolean. */
         static Field on;
+        /** The state object holding the depth test; its one boolean is the depth mask. */
         static Object depth;
         static Field depthMask;
 
@@ -195,6 +220,7 @@ public final class LayerGlState {
             }
         }
 
+        /** A BooleanState's capability: an object with exactly one int and one boolean field; else -1. */
         private static int capability(Object o) throws IllegalAccessException {
             Field[] fields = o.getClass().getDeclaredFields();
             int instance = 0;

@@ -7,6 +7,10 @@ import net.minecraft.server.MinecraftServer;
 
 import java.util.Locale;
 
+/**
+ * 26.3's {@code ServerTickRateManager}: freezing, stepping and sprinting, each change sent to every client
+ * ({@link TickNetwork}). The server loop asks it through {@link TickHooks}.
+ */
 public final class ServerTickRateManager extends TickRateManager {
 
     private final MinecraftServer server;
@@ -118,6 +122,7 @@ public final class ServerTickRateManager extends TickRateManager {
         TickNetwork.sendStep(player, this);
     }
 
+    /** For the self-tests: the sprint's remaining ticks. */
     public long remainingSprintTicks() {
         return remainingSprintTicks;
     }

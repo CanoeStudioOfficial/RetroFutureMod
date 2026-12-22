@@ -21,6 +21,11 @@ import net.minecraft.util.ResourceLocation;
 import java.util.EnumMap;
 import java.util.Map;
 
+/**
+ * The copper chest's and statue's renderers (1.21.11's {@code ChestRenderer} with the copper materials, and
+ * {@code CopperGolemStatueBlockRenderer}), and their items' ({@code ChestSpecialRenderer},
+ * {@code CopperGolemStatueSpecialRenderer}).
+ */
 public final class CopperGolemRenderers {
 
     static final String[] CHEST_TEXTURES = {"copper", "copper_exposed", "copper_weathered", "copper_oxidized"};
@@ -45,11 +50,13 @@ public final class CopperGolemRenderers {
         GlStateManager.matrixMode(5888);
     }
 
+    /** 1.21's lid easing: {@code 1 - (1 - open)^3}. */
     static float ease(float open) {
         float f = 1.0F - open;
         return 1.0F - f * f * f;
     }
 
+    /** Each half draws itself (1.21's left and right models); a double chest opens as far as its more open half. */
     public static final class Chest extends TileEntitySpecialRenderer<TileEntityCopperChest> {
         private final Map<ModelCopperChest.Kind, ModelCopperChest> models = new EnumMap<ModelCopperChest.Kind, ModelCopperChest>(ModelCopperChest.Kind.class);
 
@@ -128,6 +135,7 @@ public final class CopperGolemRenderers {
         GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
     }
 
+    /** The statue: its pose's model in its stage's texture, facing its way. */
     public static final class Statue extends TileEntitySpecialRenderer<TileEntityCopperGolemStatue> {
         private final Map<BlockCopperGolemStatue.Pose, ModelCopperGolemStatue> models = new EnumMap<BlockCopperGolemStatue.Pose, ModelCopperGolemStatue>(
                 BlockCopperGolemStatue.Pose.class);
@@ -174,6 +182,7 @@ public final class CopperGolemRenderers {
         }
     }
 
+    /** The items: a closed single chest facing south, and the statue in its item's pose. */
     public static final class Items extends TileEntityItemStackRenderer {
         private final Map<ModelCopperChest.Kind, ModelCopperChest> chest = new EnumMap<ModelCopperChest.Kind, ModelCopperChest>(ModelCopperChest.Kind.class);
         private final Map<BlockCopperGolemStatue.Pose, ModelCopperGolemStatue> statues = new EnumMap<BlockCopperGolemStatue.Pose, ModelCopperGolemStatue>(

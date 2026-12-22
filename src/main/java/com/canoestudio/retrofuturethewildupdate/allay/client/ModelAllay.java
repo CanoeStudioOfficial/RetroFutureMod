@@ -11,6 +11,11 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
+/**
+ * Current Java's {@code AllayModel}: 32 x 32 texture, a head, a body with an inner layer, two arms and two
+ * flat wings; flapping, idle bobbing, arms raised while holding an item, and the jukebox dance (sway,
+ * head tilt and a double spin every 55 ticks).
+ */
 @SideOnly(Side.CLIENT)
 public class ModelAllay extends ModelBase {
 
@@ -125,6 +130,7 @@ public class ModelAllay extends ModelBase {
         this.leftArm.rotateAngleY = -0.27925268F * holding;
     }
 
+    /** Current Java's {@code translateToHand}: the held item sits between the hands. */
     void translateToHand(float scale) {
         this.root.postRender(scale);
         this.body.postRender(scale);

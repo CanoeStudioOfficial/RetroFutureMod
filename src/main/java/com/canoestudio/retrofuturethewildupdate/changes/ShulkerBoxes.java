@@ -14,6 +14,14 @@ import java.util.List;
 import java.util.Map;
 import java.util.WeakHashMap;
 
+/**
+ * 1.19.3's shulker box tells its neighbors whenever its lid starts or stops moving ({@code doNeighborUpdates}: when
+ * it starts opening or closing and when it is fully open or closed), so a torch or other attached block on a face that
+ * no longer supports it (patch P7 gives the open box 1.19.3's support faces) pops off. 1.12.2's never told them.
+ *
+ * <p>Every shulker box tile is remembered when Forge gathers its capabilities; each server world tick compares each
+ * loaded box's animation status with the last one seen.
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureWildUpdate.MOD_ID)
 public final class ShulkerBoxes {
 

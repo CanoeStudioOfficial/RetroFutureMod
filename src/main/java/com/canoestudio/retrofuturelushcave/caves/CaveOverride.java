@@ -31,16 +31,32 @@ import java.util.Arrays;
 import java.util.IdentityHashMap;
 import java.util.Map;
 
+/**
+ * The 1.12.2 overrides (docs/CAVE_OVERRIDE.md). Caves: 1.18's caves in place of 1.12's in worlds with 1.12 terrain,
+ * carved into the 1.12 chunk by {@link LegacyCaves} where vanilla's MapGenCaves would run (see
+ * {@link CaveWeights.OldCaves}). Surface: a new Default world is made as a Caves &amp; Cliffs world.
+ *
+ * <p>Both are decided when the overworld is made and saved in {@code data/retrofuturelushcave_overrides.dat}, so
+ * a world keeps what it was made with: an existing world keeps 1.12 caves unless {@code overrideExistingWorlds} is
+ * on, and the master switch off turns the caves override off everywhere.
+ */
 public final class CaveOverride {
 
     private static final String FILE = RetroFutureLushCave.MOD_ID + "_overrides.dat";
 
+    /** Per world folder: whether the world was made with the caves override. */
     private static final Map<String, Boolean> MADE_WITH_CAVES = new java.util.concurrent.ConcurrentHashMap<>();
+    /** Self-tests: the choice in place of the saved one, or null. */
     private static volatile Boolean forced;
 
     private CaveOverride() {
     }
 
+    /**
+     * Server overworld being constructed (height.HeightHooks.worldConstructed), before its world type is read for its
+     * height, biome provider and generator. Reads or makes the world's choice; a new Default world with the surface
+     * override becomes a Caves &amp; Cliffs world here.
+     */
     public static void worldConstructed(World world, File dir, WorldInfo info) {
         NBTTagCompound tag = choice(dir, info);
         WorldType ours = HeightContent.worldType();
@@ -50,6 +66,7 @@ public final class CaveOverride {
         }
     }
 
+    /** True when 1.18 caves replace 1.12's in this world's new chunks. */
     public static boolean active(World world) {
         if (world == null || world.isRemote) {
             return false;
@@ -72,6 +89,11 @@ public final class CaveOverride {
         return made || c.overrideExistingWorlds;
     }
 
+    /**
+     * The Create New World notice for a new world of this type (caves.client.OverrideNotice): the lang key of what the
+     * overrides will change, or null when they change nothing (the Caves &amp; Cliffs type, Superflat, Debug, or every
+     * override off). Surface wins: a Default world made as a Caves &amp; Cliffs world has 1.18 caves anyway.
+     */
     public static String createNoticeKey(WorldType type) {
         WorldType ours = HeightContent.worldType();
         if (type == null || type == ours || type == WorldType.FLAT || type == WorldType.DEBUG_ALL_BLOCK_STATES) {
@@ -87,6 +109,11 @@ public final class CaveOverride {
         return null;
     }
 
+    /**
+     * What the overrides would change in the new chunks of this existing world, as one lang key, or null for nothing:
+     * for the load confirmation (upgrade.LoadChanges). Only the caves override with overrideExistingWorlds can change
+     * an existing world; Surface never does. Reads the saved choice and writes nothing.
+     */
     public static String loadChange(File worldDir, WorldInfo info) {
         ModConfig.Caves c = ModConfig.caves;
         if (worldDir == null || !c.override112Caves || !c.overrideExistingWorlds
@@ -103,10 +130,16 @@ public final class CaveOverride {
         return made ? null : RetroFutureLushCave.MOD_ID + ".loadchange.caves";
     }
 
+    /** Self-tests: the caves choice in place of the world's saved one (null: the saved one again). */
     public static void forceForTest(Boolean caves) {
         forced = caves;
     }
 
+    /**
+     * The world's saved choice, made now when it has none: a world without region files is new and takes the
+     * switches; an existing one keeps 1.12 caves and its surface. Usually made from the overworld's construction;
+     * from the first carve when the height patches are off.
+     */
     private static synchronized NBTTagCompound choice(File dir, WorldInfo info) {
         File file = new File(new File(dir, "data"), FILE);
         NBTTagCompound tag = read(file);
@@ -134,12 +167,19 @@ public final class CaveOverride {
         long seed;
         LegacyCaves caves;
         final char[] blocks = new char[Pipeline.VOLUME];
+        /** The primer's codes at y 0..255, index (x * 16 + z) * 256 + y. */
         final char[] before = new char[16 * 16 * 256];
         final Map<IBlockState, Character> codes = new IdentityHashMap<>();
+        /** The neighbor chunks' planes beside this chunk's sides (LegacyCaves.carve's outside). */
         final char[][] outside = new char[4][16 * 256];
         final char[][] sides = new char[4][];
     }
 
+    /**
+     * Per world, the blocks each recent chunk's carve changed on its outer ring, with what they were, for
+     * {@link #populate}. Recent chunks only: a chunk populates soon after its neighbors are made; one that waits
+     * longer (unloaded at the edge of the explored area) loses its record and keeps its carve as it is.
+     */
     private static final Map<World, Map<Long, Ring>> RINGS = new java.util.WeakHashMap<>();
     private static final int RING_CHUNKS = 8192;
 
@@ -183,6 +223,7 @@ public final class CaveOverride {
         return (long) cx << 32 | (cz & 0xFFFFFFFFL);
     }
 
+    /** The loaded, already generated chunk cx, cz, or null. Never loads or generates one. */
     private static Chunk loaded(World world, int cx, int cz) {
         if (world.getChunkProvider() instanceof net.minecraft.world.gen.ChunkProviderServer) {
             return ((net.minecraft.world.gen.ChunkProviderServer) world.getChunkProvider()).getLoadedChunk(cx, cz);
@@ -190,6 +231,12 @@ public final class CaveOverride {
         return null;
     }
 
+    /**
+     * The neighbor chunks' columns beside this chunk's sides, as block codes (LegacyCaves.carve's outside). Water or lava
+     * the neighbor's own carve made (its ring record) reads as air: only original water and lava (lakes, rivers, the
+     * sea) stop this chunk's carve at the side. Counting the neighbor's cave water and lava too walled every cave pool
+     * and lava lake that crossed a chunk side with a line of stone along the chunk grid.
+     */
     private static void readSides(Work w, World world, int cx, int cz) {
         int[][] off = {{-1, 0}, {1, 0}, {0, -1}, {0, 1}};
         Map<Long, Ring> rings;
@@ -231,6 +278,15 @@ public final class CaveOverride {
         }
     }
 
+    /**
+     * The rule across chunk sides once both chunks are there: a chunk's carve sees a neighbor only if that neighbor was
+     * generated first and is still loaded, and a neighbor is sometimes made while the chunk itself is still being made.
+     * When chunk cx, cz populates, it and its +x and +z neighbors all exist: along those two sides, a block a carve
+     * changed (its ring record) that is still open (air, water or lava) and lies beside water or lava the other chunk's
+     * carve did not make goes back to what that carve found; where both carves opened the two blocks and only one holds
+     * fluid (each chunk's aquifer reads its own 1.12 surface, which differs across the side), the fluid one goes back.
+     * Before anything decorates the chunk.
+     */
     @SubscribeEvent
     public static void populate(PopulateChunkEvent.Pre event) {
         World world = event.getWorld();
@@ -250,6 +306,7 @@ public final class CaveOverride {
         seam(world, rings, cx, cz, cx, cz + 1);
     }
 
+    /** One side between chunk a (west or north) and chunk b (east or south). */
     private static void seam(World world, Map<Long, Ring> rings, int ax, int az, int bx, int bz) {
         Ring ra;
         Ring rb;
@@ -308,6 +365,7 @@ public final class CaveOverride {
     private static final int MIN_Y = -64;
     private static final int HEIGHT = 384;
 
+    /** Carves chunk cx, cz of 1.12 terrain with 1.18's caves, as the switches say. */
     public static void carve(World world, int cx, int cz, ChunkPrimer primer) {
         ModConfig.Caves c = ModConfig.caves;
         if (!c.overrideNoiseCaves && !c.overrideCarvers) {
@@ -384,6 +442,10 @@ public final class CaveOverride {
         }
     }
 
+    /**
+     * The block code a 1.12 block carves as: the codes 1.18's carvers replace for the blocks 1.12's carvers replace,
+     * fluids and ice as themselves, and BEDROCK (never carved) for anything else, other mods' blocks included.
+     */
     private static char code(Work w, IBlockState state) {
         Character known = w.codes.get(state);
         if (known != null) {

@@ -17,14 +17,24 @@ import net.minecraftforge.event.entity.player.PlayerInteractEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 
+/**
+ * Stream I: iron golems crack as they lose health and are repaired with iron ingots, as 1.15's
+ * {@code IronGolemEntity}.
+ *
+ * <p>Works on every {@code EntityIronGolem}: built by players, spawned by villages (Village &amp; Pillage's
+ * golem spawner makes vanilla golems, so its golems need nothing more) or by other mods. Done with events,
+ * so the golem class itself is untouched.
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureBuzzyBees.MOD_ID)
 public final class GolemRepair {
 
+    /** Health healed by one iron ingot: four bring a golem from 1 to its full 100. */
     public static final float INGOT_HEAL = 25.0F;
 
     public static final SoundEvent GOLEM_DAMAGE = sound("entity.iron_golem.damage");
     public static final SoundEvent GOLEM_REPAIR = sound("entity.iron_golem.repair");
 
+    /** 1.15's crack stages: none down to 75% health, then low, medium below 50%, high below 25%. */
     public enum Cracks {
         NONE, LOW, MEDIUM, HIGH;
 
@@ -60,6 +70,7 @@ public final class GolemRepair {
         event.getRegistry().registerAll(GOLEM_DAMAGE, GOLEM_REPAIR);
     }
 
+    /** The crack sound when a hit takes the golem into a new stage. */
     @SubscribeEvent
     public static void damaged(LivingDamageEvent event) {
         EntityLivingBase golem = event.getEntityLiving();
@@ -73,6 +84,7 @@ public final class GolemRepair {
         }
     }
 
+    /** An iron ingot heals 25; refused at full health, kept in Creative. */
     @SubscribeEvent
     public static void interact(PlayerInteractEvent.EntityInteract event) {
         if (!ModConfig.golems.enabled || !(event.getTarget() instanceof EntityIronGolem)) {
@@ -90,6 +102,7 @@ public final class GolemRepair {
         }
     }
 
+    /** @return true if the golem was healed (on the client: if it would be) */
     public static boolean repair(EntityIronGolem golem, EntityPlayer player, ItemStack ingot) {
         if (golem.getHealth() >= golem.getMaxHealth() || !golem.isEntityAlive()) {
             return false;

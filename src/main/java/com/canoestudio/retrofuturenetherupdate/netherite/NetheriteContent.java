@@ -33,14 +33,24 @@ import net.minecraftforge.registries.IForgeRegistry;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
+/**
+ * Stream N: ancient debris, netherite scrap and ingots, the netherite block, netherite tools and armor.
+ *
+ * <p>Numbers from 1.16.5: ancient debris 30/1200 and the netherite block 50/1200 (both diamond pickaxe, so
+ * explosions never break them); the netherite block is a beacon base and the ingot a beacon payment. Upgrades
+ * from diamond go through the smithing table (Backport Core's {@link SmithingUpgrades}, read by Village &amp;
+ * Pillage's table, or this mod's identical copy of it when Village &amp; Pillage is absent: {@code owned}).
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureNetherUpdate.MOD_ID)
 public final class NetheriteContent {
 
     public static final String[] NAMES = {"ancient_debris", "netherite_block"};
 
-    public static final Item.ToolMaterial TOOLS = EnumHelper.addToolMaterial("RETROFUTURENETHERUPDATE_NETHERITE", 4, 2031, 9.0F, 4.0F, 15);
+    /** 1.16's NETHERITE tier: level 4, 2031 uses, speed 9, damage bonus 4, enchantability 15. */
+    public static final Item.ToolMaterial TOOLS = EnumHelper.addToolMaterial("NETHERUPDATEBACKPORT_NETHERITE", 4, 2031, 9.0F, 4.0F, 15);
 
-    public static final ItemArmor.ArmorMaterial ARMOR = EnumHelper.addArmorMaterial("RETROFUTURENETHERUPDATE_NETHERITE",
+    /** 1.16's NETHERITE armor: durability factor 37, 3/6/8/3, enchantability 15, toughness 3. */
+    public static final ItemArmor.ArmorMaterial ARMOR = EnumHelper.addArmorMaterial("NETHERUPDATEBACKPORT_NETHERITE",
             RetroFutureNetherUpdate.MOD_ID + ":netherite", 37, new int[] {3, 6, 8, 3}, 15,
             Sounds.event("item.armor.equip_netherite"), 3.0F);
 
@@ -49,6 +59,7 @@ public final class NetheriteContent {
     public static Item scrap;
     public static Item ingot;
 
+    /** diamond piece -> netherite piece, in 1.16's order */
     private static final Map<Item, Item> UPGRADES = new LinkedHashMap<Item, Item>();
 
     private NetheriteContent() {
@@ -121,6 +132,7 @@ public final class NetheriteContent {
                 .tracker(64, 20, true).build());
     }
 
+    /** Called from init: the smithing upgrades, for whichever smithing table reads Backport Core's registry. */
     public static void init() {
         if (!enabled()) {
             return;
@@ -130,6 +142,7 @@ public final class NetheriteContent {
         }
     }
 
+    /** @return the netherite piece a diamond piece upgrades to, or null */
     public static Item upgradeOf(Item diamond) {
         return UPGRADES.get(diamond);
     }

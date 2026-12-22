@@ -19,14 +19,32 @@ import org.lwjgl.opengl.GL11;
 
 import java.lang.reflect.Method;
 
+/**
+ * 1.21.11's Improved Transparency ({@link Presentation#IMPROVED_TRANSPARENCY}) as far as 1.12.2's pipeline allows.
+ *
+ * <p>1.12.2's {@code EntityRenderer.renderWorldPass} draws particles (writing depth), then rain and snow (not writing
+ * depth), then the translucent layer (water, ice, stained glass, slime; not writing depth either), then the clouds when
+ * the camera is above them. So rain and snow between the camera and a lake or a window are drawn first and the water or
+ * glass is blended over them: they look as if behind it. Vanilla's Improved Transparency (Fabulous! before it) draws
+ * each of these into a target of its own and blends them by depth ({@code shaders/post/transparency.json}).
+ *
+ * <p>Here, at the end of the world (Forge's {@code RenderWorldLastEvent}, lowest priority, after every other mod's
+ * drawing there), the translucent layer is drawn once more into the depth buffer only, and the rain and snow once more
+ * over it: what is in front of a translucent surface is drawn over it, what is behind it stays behind (it fails the
+ * depth test), and nothing changes where nothing translucent is. It runs only while rain or snow is falling. Particles
+ * and clouds keep 1.12.2's order: particles already write depth (only their soft edges cut into water behind them), and
+ * the clouds are drawn after the translucent layer when the camera is above them. See {@code docs/PRESENTATION.md}.
+ */
 @SideOnly(Side.CLIENT)
 public final class ImprovedTransparency {
 
+    /** For the client self-test: frames that drew the second weather pass. */
     public static volatile int frames;
 
     private static Method renderRainSnow;
     private static boolean broken;
 
+    /** @return true while it draws: the option shown and on, a world with rain or snow falling */
     public static boolean active(Minecraft mc, float partialTicks) {
         return !broken && Presentation.IMPROVED_TRANSPARENCY.isShown() && Presentation.IMPROVED_TRANSPARENCY.get() && mc.world != null
                 && mc.getRenderViewEntity() != null && mc.world.getRainStrength(partialTicks) > 0.0F;

@@ -35,25 +35,48 @@ import java.util.List;
 import java.util.Map;
 import java.util.WeakHashMap;
 
+/**
+ * Trims on Modded Armor, on armor that draws its own model: the trim painted onto that model's own faces. For each
+ * texel of a face that takes the trim, a ray from the middle of the body part's vanilla armor box through the texel's
+ * point on the face finds the point of vanilla's armor box behind it, and that point's texel of the trim (vanilla's own
+ * layout for the head, body, arms and legs) colors it. So the pattern lies where vanilla's would, on the armor's own
+ * surfaces, with no shell around them.
+ *
+ * <p>The texels go into a texture in the armor's own layout (its texture's size), made once per model, trim and armor
+ * texture. Each frame the model the armor was drawn with is drawn again with that texture, as vanilla draws leather's
+ * overlay, so the trim moves with whatever moves the model: its own animation, or Mo' Bends' bent limbs (Mo' Bends
+ * draws the item's model through a wrapper of its own, the limbs cut in two).
+ *
+ * <p>Which surfaces take it ({@link TrimModelRules}): only where the armor itself is drawn (the armor texture is opaque
+ * at that texel: a hat's invisible head box takes nothing), on the boxes of the body parts themselves, not on what
+ * hangs from them (horns, teeth, spikes, fins, crests), and never on a flat plane (a tassel, a cape). A model's rules
+ * add or remove boxes by name.
+ */
 @SideOnly(Side.CLIENT)
 final class ProjectedTrim {
 
+    /** A box thinner than this (model pixels) on any side is a flat plane. */
     private static final float FLAT = 0.01F;
 
     private enum Part { HEAD, BODY, RIGHT_ARM, LEFT_ARM, RIGHT_LEG, LEFT_LEG }
 
+    /** Each model's baked trim textures, by trim, palette and armor texture (null: none could be made). */
     private static final Map<ModelBiped, Map<String, ResourceLocation>> BAKED = new WeakHashMap<ModelBiped, Map<String, ResourceLocation>>();
     private static final List<ResourceLocation> MADE = new ArrayList<ResourceLocation>();
     private static int made;
     private static final Map<ResourceLocation, BufferedImage> IMAGES = new HashMap<ResourceLocation, BufferedImage>();
+    /** Each child renderer's chain from its top part (the top part first). */
     private static final Map<ModelRenderer, List<ModelRenderer>> PARENTS = new WeakHashMap<ModelRenderer, List<ModelRenderer>>();
+    /** Each model's renderers by name: its fields, and the body parts by their rule names. */
     private static final Map<ModelBiped, Map<ModelRenderer, String>> NAMES = new WeakHashMap<ModelBiped, Map<ModelRenderer, String>>();
+    /** Vanilla's armor boxes: index 0 at 1.0 (helmet, chestplate, boots), 1 at 0.5 (leggings), by part. */
     private static ModelBox[][] vanilla;
     private static boolean failed;
 
     private ProjectedTrim() {
     }
 
+    /** Forgets the baked textures, images and rules, for a resource reload. */
     static void reset() {
         for (ResourceLocation id : MADE) {
             Minecraft.getMinecraft().getTextureManager().deleteTexture(id);
@@ -71,10 +94,14 @@ final class ProjectedTrim {
         failed = false;
     }
 
+    /** What one bake needs. */
     private static final class Job {
+        /** The trim in its material's colors, in vanilla's armor layout. */
         BufferedImage pattern;
+        /** The armor's own texture (its opaque texels are where the armor is drawn), or null when unread. */
         @Nullable
         BufferedImage armor;
+        /** The baked texture, the armor texture's size. */
         BufferedImage out;
         boolean leggings;
         TrimModelRules.Rules rules;
@@ -84,6 +111,14 @@ final class ProjectedTrim {
 
     private static final java.util.Set<String> REPORTED = new java.util.HashSet<String>();
 
+    /**
+     * Draws the trim over the armor just drawn: the model it was drawn with, posed and showing only this slot's parts,
+     * drawn again with the trim's texture.
+     *
+     * @param geometry the item's own model, whose boxes and texture layout the trim is painted in
+     * @param drawn    the model the armor layer drew: the same, or a wrapper of it (Mo' Bends')
+     * @return false when it cannot (the caller then draws the trim on vanilla's shape instead)
+     */
     static boolean draw(ModelBiped geometry, ModelBase drawn, Entity entity, ItemStack stack, EntityEquipmentSlot slot,
                         ArmorTrims.Trim trim, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw,
                         float headPitch, float scale) {
@@ -119,6 +154,7 @@ final class ProjectedTrim {
         return true;
     }
 
+    /** The model's trim texture for this trim and armor texture, made on first use; null when none can be made. */
     @Nullable
     private static ResourceLocation baked(ModelBiped geometry, Entity entity, ItemStack stack, EntityEquipmentSlot slot,
                                           ArmorTrims.Trim trim) {
@@ -172,6 +208,7 @@ final class ProjectedTrim {
         return id;
     }
 
+    /** Each piece's texture as its layer really bound it (item, damage and slot to the texture), found once. */
     private static final Map<String, ResourceLocation> BOUND = new HashMap<String, ResourceLocation>();
     private static final java.util.Set<String> LOOKED = new java.util.HashSet<String>();
     @Nullable
@@ -181,6 +218,11 @@ final class ProjectedTrim {
         return stack.getItem().getRegistryName() + "@" + stack.getMetadata() + "/" + slot.getName();
     }
 
+    /**
+     * Right after the armor layer drew this piece, while its texture is still bound: which texture that is, once per
+     * piece. Some mods' armor draws with a texture its {@code getArmorTexture} does not name (it answers null, and
+     * Forge's default path is not the one drawn), so the texture to leave clear pixels out by is read from GL.
+     */
     static void noteBound(ItemStack stack, EntityEquipmentSlot slot) {
         String key = boundKey(stack, slot);
         if (!LOOKED.add(key)) {
@@ -205,6 +247,7 @@ final class ProjectedTrim {
         }
     }
 
+    /** {@code LayerArmorBase.getArmorResource}: the armor's own texture for this piece, as its layer binds it. */
     @Nullable
     private static ResourceLocation armorTexture(Entity entity, ItemStack stack, EntityEquipmentSlot slot) {
         if (!(stack.getItem() instanceof ItemArmor)) {
@@ -225,6 +268,7 @@ final class ProjectedTrim {
         }
     }
 
+    /** The model's renderers by name: each ModelRenderer field's own name, and the body parts as the rules name them. */
     private static Map<ModelRenderer, String> names(ModelBiped m) {
         Map<ModelRenderer, String> out = NAMES.get(m);
         if (out != null) {
@@ -262,6 +306,7 @@ final class ProjectedTrim {
     // Baking
     // ---------------------------------------------------------------------------------------------
 
+    /** One renderer's boxes that take the trim, then its children's (projected in its top part's frame). */
     private static void bake(ModelRenderer r, Part part, Job job, boolean top) {
         if (r == null) {
             return;
@@ -296,6 +341,10 @@ final class ProjectedTrim {
         }
     }
 
+    /**
+     * One face, texel by texel of the baked texture: a texel takes the trim's color where the armor's own texture is
+     * opaque and the trim's texel behind its point is too.
+     */
     private static void face(TexturedQuad q, float[] toTop, ModelBox ref, Job job, @Nullable Vec3d middle) {
         PositionTextureVertex va = q.vertexPositions[0];
         PositionTextureVertex vb = q.vertexPositions[1];
@@ -373,6 +422,10 @@ final class ProjectedTrim {
         }
     }
 
+    /**
+     * The point of vanilla's armor box behind {@code p} (both in the part's frame), seen from the box's middle.
+     * @return its texture coordinates (0 to 1), or null for the box's very middle
+     */
     @Nullable
     private static float[] project(Vec3d p, ModelBox ref, int across, boolean positive) {
         TexturedQuad[] faces = quads(ref);
@@ -443,6 +496,7 @@ final class ProjectedTrim {
         return x < lo ? lo : x > hi ? hi : x;
     }
 
+    /** The middle of a box's faces, in its top part's frame. */
     private static Vec3d middle(TexturedQuad[] quads, float[] toTop) {
         double x = 0, y = 0, z = 0;
         int n = 0;
@@ -458,6 +512,7 @@ final class ProjectedTrim {
         return new Vec3d(x / n, y / n, z / n);
     }
 
+    /** A direction turned by the matrix (no move). */
     private static Vec3d rotate(float[] m, Vec3d d) {
         return new Vec3d(m[0] * d.x + m[1] * d.y + m[2] * d.z,
                 m[4] * d.x + m[5] * d.y + m[6] * d.z,
@@ -468,6 +523,11 @@ final class ProjectedTrim {
         return x < 0 ? 0 : x > 0.9999 ? 0.9999 : x;
     }
 
+    /**
+     * The transform from a renderer's own frame to its top part's (for a top part, none): the chain of children
+     * between them, each moved by its rotation point and offset and turned Z, Y, X, as {@code ModelRenderer.render}.
+     * A 3 by 4 matrix, rows.
+     */
     private static float[] toTop(ModelRenderer r) {
         List<ModelRenderer> chain = PARENTS.get(r);
         double[] m = {1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0};
@@ -488,6 +548,7 @@ final class ProjectedTrim {
         return f;
     }
 
+    /** Records every renderer's chain below a top part, before it is baked. */
     static void chains(ModelRenderer top) {
         if (top == null || PARENTS.containsKey(top)) {
             return;
@@ -531,6 +592,7 @@ final class ProjectedTrim {
         }
     }
 
+    /** a * b for 3 by 4 affine matrices. */
     private static double[] mul(double[] a, double[] b) {
         double[] o = new double[12];
         for (int r = 0; r < 3; r++) {

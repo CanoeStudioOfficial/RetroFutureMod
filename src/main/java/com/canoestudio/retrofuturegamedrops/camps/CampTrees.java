@@ -28,6 +28,23 @@ import java.util.Map;
 import java.util.Random;
 import java.util.function.Supplier;
 
+/**
+ * The trees of the camps' {@code feature_pool_element}s ({@code abandoned_camp/trees/*}), 26.3's placed features by
+ * the nearest 1.12.2 tree generator:
+ *
+ * <ul>
+ *   <li>oak, fancy oak, birch, tall ("super") birch, spruce, pine, mega spruce and pine, jungle, mega jungle and
+ *       acacia: 1.12.2's own generators, which make the same shapes; Dynamic Trees' trees where it grows its own in
+ *       the biome. The {@code _bees} variants get 26.3's bee nest
+ *       decorator at post-init ({@link CampBees}) where Buzzy Bees is installed.</li>
+ *   <li>cherry, pale oak and the three poplars: their owners' trees, grown from the owner's sapling (found by today's
+ *       name through Backport Core's palette). The owning stream may register a placer of its own for these feature
+ *       names with {@link JigsawPools#feature}; registered later, it wins. Without the owner, no tree. The
+ *       {@code cherry_bees_005} tree gets its nest as the vanilla {@code _bees} trees do, whoever places it.</li>
+ *   <li>bamboo ({@code bamboo_no_podzol}): 26.3's {@code BambooFeature}, a stalk of 5-16, with the owner's bamboo.</li>
+ * </ul>
+ * Each placer, like the {@code _checked} filters, places nothing where the sapling could not stand.
+ */
 final class CampTrees {
 
     private CampTrees() {
@@ -69,6 +86,7 @@ final class CampTrees {
         JigsawPools.feature("minecraft:bamboo_in_structure", (world, pos, random, feature) -> bamboo(world, pos, random));
     }
 
+    /** {@code would_survive(sapling)}: the ground under the spot takes a sapling. */
     static boolean soil(World world, BlockPos pos) {
         if (!world.isAirBlock(pos) && !world.getBlockState(pos).getBlock().isReplaceable(world, pos)) {
             return false;
@@ -79,6 +97,7 @@ final class CampTrees {
         return b == Blocks.GRASS || b == Blocks.DIRT || b == Blocks.FARMLAND || path.endsWith("moss_block") || path.equals("mud");
     }
 
+    /** The tree, or Dynamic Trees' where it grows its own in the biome (Backport Core's {@code DynamicTrees.grow}). */
     static void grow(World world, BlockPos pos, Random random, String feature, Supplier<WorldGenerator> tree) {
         if (!soil(world, pos)) {
             return;
@@ -95,6 +114,7 @@ final class CampTrees {
         }
     }
 
+    /** Places the owner's sapling (four for a two-by-two tree) and grows it, as bone meal would. */
     static void sapling(String feature, String saplingName, boolean twoByTwo) {
         JigsawPools.feature(feature, (world, pos, random, json) -> growSapling(world, pos, random, saplingName, twoByTwo));
     }
@@ -131,6 +151,7 @@ final class CampTrees {
         }
     }
 
+    /** 26.3's {@code BambooFeature} without podzol: 5-16 stalks, the top three leafed. */
     static void bamboo(World world, BlockPos pos, Random random) {
         if (!world.isAirBlock(pos)) {
             return;

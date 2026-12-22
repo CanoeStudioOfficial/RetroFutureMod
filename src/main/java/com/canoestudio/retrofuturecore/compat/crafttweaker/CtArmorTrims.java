@@ -16,6 +16,10 @@ import stanhebben.zenscript.annotations.ZenMethod;
 import java.util.ArrayList;
 import java.util.Arrays;
 
+/**
+ * {@code mods.retrofuture.ArmorTrims}: Core's trim patterns and materials, which Trails &amp; Tales and Tricky Trials
+ * Backport register. Changes apply as the script runs, before the first resource load stitches the palettes.
+ */
 @ZenRegister
 @ZenClass("mods.retrofuture.ArmorTrims")
 public final class CtArmorTrims {
@@ -25,6 +29,12 @@ public final class CtArmorTrims {
     private CtArmorTrims() {
     }
 
+    /**
+     * A material: {@code item} in the addition slot trims in it.
+     *
+     * @param palette its palette, {@code <ns>:<path>} for {@code <ns>:textures/trims/color_palettes/<path>.png}
+     * @param color   the tooltip color, 0xRRGGBB
+     */
     @ZenMethod
     public static void addMaterial(String id, final IIngredient item, String palette, int color) {
         final ResourceLocation name = id(id);
@@ -56,6 +66,10 @@ public final class CtArmorTrims {
         });
     }
 
+    /**
+     * A pattern: {@code template} in the template slot trims with it. Its textures are
+     * {@code <ns>:textures/trims/models/armor/<path>.png} and {@code <path>_leggings.png}, from a resource pack.
+     */
     @ZenMethod
     public static void addPattern(String id, IItemStack template) {
         final ResourceLocation name = id(id);

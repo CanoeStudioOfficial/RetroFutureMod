@@ -30,6 +30,20 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 import javax.annotation.Nullable;
 import java.util.Random;
 
+/**
+ * The resin clump: 1.21.4's {@code MultifaceBlock} with resin's properties. A thin layer on any of the six
+ * faces of its space, each held by a full face behind it; no collision; replaceable; instant to break; drops
+ * one clump per face with any tool or none; pushed pistons destroy it; lava can set it alight.
+ *
+ * <h2>Four blocks, one item</h2>
+ * Six faces are 64 combinations and 1.12 gives a block 16 metadata values. So there are four blocks that
+ * differ in whether they have the up and the down face ({@code resin_clump}, {@code resin_clump_down},
+ * {@code resin_clump_up}, {@code resin_clump_up_down}), each keeping its four side faces in metadata. Everything
+ * outside this class goes through {@link #of(int)} and {@link #faces(IBlockState)}, which speak in one six-bit
+ * face mask (bit = {@link EnumFacing#getIndex()}); all four share the item of the first.
+ *
+ * <p>Holds a water source, as 1.21.4's: placed in water it keeps it.
+ */
 public class BlockResinClump extends Block implements com.canoestudio.retrofuturecore.waterlog.Waterloggable {
 
     public static final PropertyBool NORTH = PropertyBool.create("north");
@@ -39,10 +53,13 @@ public class BlockResinClump extends Block implements com.canoestudio.retrofutur
     private static final PropertyBool[] SIDES = {NORTH, SOUTH, WEST, EAST};
     private static final EnumFacing[] SIDE_FACES = {EnumFacing.NORTH, EnumFacing.SOUTH, EnumFacing.WEST, EnumFacing.EAST};
 
+    /** The registry name of each of the four, indexed by (down ? 1 : 0) | (up ? 2 : 0). */
     public static final String[] NAMES = {"resin_clump", "resin_clump_down", "resin_clump_up", "resin_clump_up_down"};
 
+    /** The four blocks, in {@link #NAMES} order; filled as they are constructed. */
     private static final BlockResinClump[] BLOCKS = new BlockResinClump[4];
 
+    /** {@code Block.boxZ(16, 0, 1)} turned to each face: one pixel thick. */
     private static final AxisAlignedBB[] FACE_BOXES = new AxisAlignedBB[6];
 
     static {
@@ -57,6 +74,7 @@ public class BlockResinClump extends Block implements com.canoestudio.retrofutur
 
     private final int vertical;
 
+    /** @param index 0-3, the place in {@link #NAMES} */
     public BlockResinClump(int index, SoundType sound) {
         // Material.VINE: replaceable, destroyed by pistons, alight from lava (ignitedByLava), no tool needed.
         super(Material.VINE, MapColor.ORANGE_STAINED_HARDENED_CLAY);
@@ -71,15 +89,18 @@ public class BlockResinClump extends Block implements com.canoestudio.retrofutur
     // ---------------------------------------------------------------------------------------------
     // Faces
 
+    /** @return true once the four blocks exist (the stream is on) */
     public static boolean registered() {
         return BLOCKS[0] != null;
     }
 
+    /** @return the first of the four blocks, whose item is the resin clump; null with the stream off */
     @Nullable
     public static BlockResinClump base() {
         return BLOCKS[0];
     }
 
+    /** @return the state with exactly these faces, or air for none */
     public static IBlockState of(int mask) {
         mask &= 63;
         if (mask == 0) {
@@ -92,6 +113,7 @@ public class BlockResinClump extends Block implements com.canoestudio.retrofutur
         return s;
     }
 
+    /** @return the six-bit face mask of a state; 0 if it is not a resin clump */
     public static int faces(IBlockState state) {
         if (!(state.getBlock() instanceof BlockResinClump)) {
             return 0;
@@ -109,6 +131,10 @@ public class BlockResinClump extends Block implements com.canoestudio.retrofutur
         return (mask & (1 << face.getIndex())) != 0;
     }
 
+    /**
+     * {@code MultifaceBlock.canAttachTo}: the block on the {@code face} side of {@code pos} shows a full face
+     * toward it, or is bark another mod registered ({@link #registerBark}).
+     */
     public static boolean supported(IBlockAccess world, BlockPos pos, EnumFacing face) {
         BlockPos behind = pos.offset(face);
         IBlockState wood = world.getBlockState(behind);
@@ -117,6 +143,7 @@ public class BlockResinClump extends Block implements com.canoestudio.retrofutur
 
     private static final java.util.List<ResinBark> BARKS = new java.util.concurrent.CopyOnWriteArrayList<ResinBark>();
 
+    /** Another mod's wood that holds resin with its bark set in from the block's edge (since 1.3.0). */
     public static void registerBark(ResinBark bark) {
         BARKS.add(bark);
     }
@@ -132,6 +159,7 @@ public class BlockResinClump extends Block implements com.canoestudio.retrofutur
         return null;
     }
 
+    /** @return how many pixels behind its space this clump's {@code face} is drawn: its bark's inset, 0 on a full face */
     public static int inset(IBlockAccess world, BlockPos pos, EnumFacing face) {
         if (BARKS.isEmpty()) {
             return 0;
@@ -145,6 +173,7 @@ public class BlockResinClump extends Block implements com.canoestudio.retrofutur
         return inset == null ? 0 : inset;
     }
 
+    /** Each face's inset, 4 bits a face by {@link EnumFacing#getIndex()}, for the model ({@link #INSETS}). */
     public static int insets(IBlockAccess world, BlockPos pos, int mask) {
         int packed = 0;
         for (EnumFacing f : EnumFacing.values()) {
@@ -155,6 +184,7 @@ public class BlockResinClump extends Block implements com.canoestudio.retrofutur
         return packed;
     }
 
+    /** The faces' insets ({@link #insets}), for the client's model to draw each face flat on its bark. */
     public static final net.minecraftforge.common.property.IUnlistedProperty<Integer> INSETS =
             new net.minecraftforge.common.property.IUnlistedProperty<Integer>() {
                 @Override
@@ -178,6 +208,7 @@ public class BlockResinClump extends Block implements com.canoestudio.retrofutur
                 }
             };
 
+    /** A face's box, moved {@code inset} pixels behind its space. */
     private static AxisAlignedBB box(EnumFacing f, int inset) {
         AxisAlignedBB b = FACE_BOXES[f.getIndex()];
         if (inset == 0) {
@@ -187,6 +218,7 @@ public class BlockResinClump extends Block implements com.canoestudio.retrofutur
         return b.offset(f.getXOffset() * d, f.getYOffset() * d, f.getZOffset() * d);
     }
 
+    /** @return true if a face of resin can be added on {@code face} in {@code pos} (air, or a clump without it) */
     public static boolean canAdd(IBlockAccess world, BlockPos pos, EnumFacing face) {
         IBlockState s = world.getBlockState(pos);
         boolean open = s.getBlock() instanceof BlockResinClump || s.getBlock().isAir(s, world, pos)
@@ -201,6 +233,7 @@ public class BlockResinClump extends Block implements com.canoestudio.retrofutur
                 new net.minecraftforge.common.property.IUnlistedProperty<?>[] {INSETS});
     }
 
+    /** Each face's inset ({@link #INSETS}): a face on set-in bark is drawn on the bark. */
     @Override
     public IBlockState getExtendedState(IBlockState state, IBlockAccess world, BlockPos pos) {
         if (!(state instanceof net.minecraftforge.common.property.IExtendedBlockState)) {
@@ -253,6 +286,7 @@ public class BlockResinClump extends Block implements com.canoestudio.retrofutur
     // ---------------------------------------------------------------------------------------------
     // Block
 
+    /** As an item it goes wherever one of the six neighbors offers a full face ({@link ItemResinClump}). */
     @Override
     public boolean canPlaceBlockAt(World world, BlockPos pos) {
         IBlockState s = world.getBlockState(pos);
@@ -272,6 +306,10 @@ public class BlockResinClump extends Block implements com.canoestudio.retrofutur
         return true;
     }
 
+    /**
+     * {@code updateShape}: a face whose support goes is lost without a drop; when the last one goes the block is
+     * destroyed as vanilla's {@code updateOrDestroy} does, dropping what it had.
+     */
     @Override
     public void neighborChanged(IBlockState state, World world, BlockPos pos, Block block, BlockPos from) {
         int mask = faces(state);
@@ -330,6 +368,7 @@ public class BlockResinClump extends Block implements com.canoestudio.retrofutur
         return box == null ? FULL_BLOCK_AABB : box;
     }
 
+    /** Aimed at by face, so the empty middle of a clump on two faces is not part of it. */
     @Nullable
     @Override
     public RayTraceResult collisionRayTrace(IBlockState state, World world, BlockPos pos, Vec3d start, Vec3d end) {
@@ -362,6 +401,7 @@ public class BlockResinClump extends Block implements com.canoestudio.retrofutur
         return BlockRenderLayer.CUTOUT;
     }
 
+    /** {@code blocks/resin_clump}: one clump per face, with or without a tool. */
     @Override
     public void getDrops(NonNullList<ItemStack> drops, IBlockAccess world, BlockPos pos, IBlockState state, int fortune) {
         int n = Integer.bitCount(faces(state));

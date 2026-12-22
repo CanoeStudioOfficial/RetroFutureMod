@@ -25,6 +25,20 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 
+/**
+ * Vanilla's own assets and text as the newest installed version had them, newest wins, whatever order the mods
+ * load in ({@link com.canoestudio.retrofuturecore.presentation.Contribution#replaceAsset} and {@link
+ * com.canoestudio.retrofuturecore.presentation.Contribution#vanillaText}).
+ *
+ * <p>A resource pack of the {@code minecraft} domain placed right above vanilla's own default pack (and above
+ * Core's texture packs), so a player's own resource packs still win, as they would over vanilla's. Assets are read
+ * from the backports' jars through the class loader. Language files are composed: {@code minecraft:lang/<code>.lang}
+ * is every installed version's file of that language, oldest version first; 1.12.2's {@code Locale} reads the
+ * {@code minecraft} domain before every mod's, and a later line wins, so the newest version's wording stands over
+ * vanilla's and over older versions'.
+ *
+ * <p>Nothing is answered until a version registers something, so with no backport installed every lookup misses.
+ */
 @SideOnly(Side.CLIENT)
 public final class VanillaAssetPack implements IResourcePack {
 
@@ -35,6 +49,7 @@ public final class VanillaAssetPack implements IResourcePack {
     private VanillaAssetPack() {
     }
 
+    /** Puts the pack into the client's default packs, last (above vanilla's). From Core's construction event. */
     @SuppressWarnings("unchecked")
     public static synchronized void install() {
         if (installed) {
@@ -63,6 +78,7 @@ public final class VanillaAssetPack implements IResourcePack {
         return null;
     }
 
+    /** @return the composed language file for this code, or null when no installed version rewords it */
     @Nullable
     public static byte[] composedLang(String code) {
         ByteArrayOutputStream out = new ByteArrayOutputStream();
@@ -152,6 +168,11 @@ public final class VanillaAssetPack implements IResourcePack {
         return RetroFutureCore.MOD_ID + ":vanilla_by_version";
     }
 
+    /**
+     * Once every mod has loaded: the game's resource load ran before the backports' pre-init registered their
+     * vanilla text and assets, so the languages are read again now (only the languages; 1.12.2 reads them once per
+     * load), and any texture Core now serves that was already loaded is read again from its new source.
+     */
     public static void afterLoading(Minecraft mc) {
         if (!installed) {
             return;
@@ -176,6 +197,13 @@ public final class VanillaAssetPack implements IResourcePack {
                 Presentation.vanillaTexts().size(), Presentation.assets().size(), textures);
     }
 
+    /**
+     * Reads the languages again without losing what other mods put into the tables by hand. A language-only reload
+     * empties the client's {@code Locale} map and the {@code LanguageMap}, but runs no other mod's reload listener:
+     * IndustrialCraft 2 (and others) add their keys to those maps from their own listener, so their names would show
+     * as raw keys until the next full reload (F3+T). Every key the reload no longer has is put back as it was; keys
+     * the files have take the files' (newest) text.
+     */
     private static void reloadLanguages(Minecraft mc) {
         Map<String, String> localeBefore = copy(localeMap());
         Map<String, String> languageBefore = copy(languageMap());
@@ -207,6 +235,7 @@ public final class VanillaAssetPack implements IResourcePack {
         return kept;
     }
 
+    /** The client's current {@code Locale} map ({@code I18n.i18nLocale.properties}), or null when it can't be read. */
     @Nullable
     @SuppressWarnings("unchecked")
     private static Map<String, String> localeMap() {
@@ -220,6 +249,7 @@ public final class VanillaAssetPack implements IResourcePack {
         }
     }
 
+    /** {@code LanguageMap}'s map ({@code languageList}), or null when it can't be read. */
     @Nullable
     @SuppressWarnings("unchecked")
     private static Map<String, String> languageMap() {
@@ -233,6 +263,7 @@ public final class VanillaAssetPack implements IResourcePack {
         }
     }
 
+    /** For the self-tests: what the pack serves now, path to source. */
     public static Map<String, ResourceLocation> served() {
         return Presentation.assets();
     }

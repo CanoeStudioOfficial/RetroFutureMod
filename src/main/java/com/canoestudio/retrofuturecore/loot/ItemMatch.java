@@ -9,7 +9,6 @@ import com.google.gson.JsonSyntaxException;
 
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
-import net.minecraft.nbt.JsonToNBT;
 import net.minecraft.nbt.NBTException;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.nbt.NBTUtil;
@@ -24,8 +23,17 @@ import java.util.Collections;
 import java.util.List;
 import java.util.function.Predicate;
 
+/**
+ * Which stacks a remove, replace or multiply touches, and the JSON pieces the built-in modifiers share.
+ *
+ * <p>Item names may be today's ({@code minecraft:red_wool}, through {@link ModernItems}) or 1.12.2's
+ * ({@code minecraft:wool} with {@code "data": 14}). A 1.12.2 name without {@code data} matches every metadata.
+ *
+ * @since 1.6.0
+ */
 public final class ItemMatch implements Predicate<ItemStack> {
 
+    /** Every stack. */
     public static final ItemMatch ANY = new ItemMatch(Collections.<Predicate<ItemStack>>emptyList(), "any");
 
     private final List<Predicate<ItemStack>> anyOf;
@@ -52,16 +60,19 @@ public final class ItemMatch implements Predicate<ItemStack> {
         return false;
     }
 
+    /** @return a match for the item, any metadata */
     public static ItemMatch of(Item item) {
         return new ItemMatch(Collections.<Predicate<ItemStack>>singletonList(s -> s.getItem() == item), String.valueOf(item.getRegistryName()));
     }
 
+    /** @return a match for the stack's item and metadata ({@link OreDictionary#WILDCARD_VALUE} for any) */
     public static ItemMatch of(ItemStack stack) {
         ItemStack copy = stack.copy();
         return new ItemMatch(Collections.<Predicate<ItemStack>>singletonList(s -> OreDictionary.itemMatches(copy, s, false)),
                 copy.getItem().getRegistryName() + ":" + copy.getMetadata());
     }
 
+    /** @return a match for every stack under the ore dictionary name */
     public static ItemMatch ore(String name) {
         return new ItemMatch(Collections.<Predicate<ItemStack>>singletonList(s -> {
             for (ItemStack o : OreDictionary.getOres(name, false)) {
@@ -73,6 +84,11 @@ public final class ItemMatch implements Predicate<ItemStack> {
         }), "ore:" + name);
     }
 
+    /**
+     * {@code "minecraft:rotten_flesh"}, a list of names, or an object with {@code item} or {@code items} (name or
+     * list), {@code data}, {@code ore} and {@code nbt} (an SNBT string the stack's tag must contain). Missing or null:
+     * {@link #ANY}.
+     */
     public static ItemMatch fromJson(@Nullable JsonElement json) {
         if (json == null || json.isJsonNull()) {
             return ANY;
@@ -127,9 +143,14 @@ public final class ItemMatch implements Predicate<ItemStack> {
             // 1.12.2's own name: every metadata, as a 1.12.2 recipe or loot table means it.
             return s -> s.getItem() == legacy;
         }
-        return s -> s.getItem() == want.getItem() && (!want.getHasSubtypes() || s.getMetadata() == want.getMetadata());
+        return s -> s.getItem() == want.getItem() && (!want.getHasSubtypes() || s.getMetadata() == want.getMetadata()) && ModernItems.sameEgg(want, s);
     }
 
+    /**
+     * @param data 1.12.2's metadata, or -1 for the name's own (today's names carry theirs)
+     * @return one of the item, count 1
+     * @throws JsonSyntaxException when no item has the name
+     */
     public static ItemStack stack(String name, int data) {
         Item legacy = Item.REGISTRY.getObject(new ResourceLocation(name));
         if (legacy != null) {
@@ -145,6 +166,7 @@ public final class ItemMatch implements Predicate<ItemStack> {
         return modern;
     }
 
+    /** {@code "minecraft:diamond"} or {@code {"item", "data", "nbt"}}: one stack, count 1. */
     public static ItemStack stack(JsonElement json) {
         if (json.isJsonPrimitive()) {
             return stack(json.getAsString(), -1);
@@ -157,15 +179,20 @@ public final class ItemMatch implements Predicate<ItemStack> {
         return s;
     }
 
+    /** SNBT as a string, or a JSON object read as SNBT. */
     static NBTTagCompound nbt(JsonElement json) {
         String snbt = json.isJsonPrimitive() ? json.getAsString() : json.toString();
         try {
-            return JsonToNBT.getTagFromJson(snbt);
+            return com.canoestudio.retrofuturecore.mcfunction.nbt.Snbt.ofPack(snbt);
         } catch (NBTException e) {
             throw new JsonSyntaxException("Invalid nbt " + snbt + ": " + e.getMessage());
         }
     }
 
+    /**
+     * A count: a number, 1.12.2's {@code {"min", "max"}}, or today's {@code {"type": "minecraft:uniform", "min",
+     * "max"}} or {@code {"type": "minecraft:constant", "value"}}.
+     */
     static RandomValueRange range(@Nullable JsonElement json, float fallback) {
         if (json == null || json.isJsonNull()) {
             return new RandomValueRange(fallback);

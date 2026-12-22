@@ -12,6 +12,11 @@ import net.minecraft.entity.EntityLiving;
 import net.minecraft.util.EnumHandSide;
 import net.minecraft.util.math.MathHelper;
 
+/**
+ * 1.16.5's {@code PiglinModel}: the player model with a piglin's wide head, snout, tusks and flapping ears, and
+ * its poses (dancing, admiring gold held in the off hand, a melee weapon raised high and swung down, a crossbow
+ * held or being loaded), with 1.16's {@code ModelHelper} arm math.
+ */
 public class ModelPiglin extends ModelPlayer {
 
     public final ModelRenderer earRight;
@@ -125,6 +130,7 @@ public class ModelPiglin extends ModelPlayer {
         copyModelAngles(this.bipedHead, this.bipedHeadwear);
     }
 
+    /** 1.16's {@code ModelHelper.animateCrossbowHold}. */
     private void crossbowHold(boolean rightHanded) {
         ModelRenderer main = rightHanded ? this.bipedRightArm : this.bipedLeftArm;
         ModelRenderer other = rightHanded ? this.bipedLeftArm : this.bipedRightArm;
@@ -134,6 +140,7 @@ public class ModelPiglin extends ModelPlayer {
         other.rotateAngleX = -1.5F + this.bipedHead.rotateAngleX;
     }
 
+    /** 1.16's {@code ModelHelper.animateCrossbowCharge}. */
     private void crossbowCharge(boolean rightHanded, float progress) {
         ModelRenderer main = rightHanded ? this.bipedRightArm : this.bipedLeftArm;
         ModelRenderer other = rightHanded ? this.bipedLeftArm : this.bipedRightArm;
@@ -148,6 +155,7 @@ public class ModelPiglin extends ModelPlayer {
         return a + t * (b - a);
     }
 
+    /** 1.16's {@code ModelHelper.swingWeaponDown} and {@code bobArms}. */
     private void swingWeaponDown(EntityLiving mob, float attackTime, float ageInTicks) {
         float f = MathHelper.sin(attackTime * (float) Math.PI);
         float f1 = MathHelper.sin((1.0F - (1.0F - attackTime) * (1.0F - attackTime)) * (float) Math.PI);

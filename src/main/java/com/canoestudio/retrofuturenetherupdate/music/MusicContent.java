@@ -22,11 +22,23 @@ import net.minecraftforge.event.RegistryEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 
+/**
+ * Stream M: the Pigstep disc, 1.16's nether music and the nether biomes' ambience. No entity ids, no packets.
+ *
+ * <p>This class is common: it registers the sound events and the disc, and puts Pigstep in nether fortress chests
+ * until bastions (stream X) exist. Which music plays is {@link MusicChoice}; the playing, and the ambience, are the
+ * client's ({@code music.client}).
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureNetherUpdate.MOD_ID)
 public final class MusicContent {
 
+    /** 1.16's {@code music_disc_pigstep}: comparator signal 13. */
     public static final int PIGSTEP_SIGNAL = 13;
 
+    /**
+     * Pigstep's chance in a fortress chest: one pool rolled once, Pigstep 5 against nothing 84, which is its chance in
+     * a 1.16 bastion's {@code bastion_other} chests (5 of 89).
+     */
     public static final int PIGSTEP_WEIGHT = 5;
     public static final int PIGSTEP_EMPTY_WEIGHT = 84;
     public static final String PIGSTEP_POOL = RetroFutureNetherUpdate.MOD_ID + ":pigstep";
@@ -40,6 +52,7 @@ public final class MusicContent {
         return ModConfig.music.enabled;
     }
 
+    /** Items register before sound events, so the events are made here (see {@link Sounds}). */
     @SubscribeEvent
     public static void registerItems(RegistryEvent.Register<Item> event) {
         if (!enabled()) {
@@ -54,6 +67,7 @@ public final class MusicContent {
                 new ItemMusicDisc(RetroFutureNetherUpdate.MOD_ID + ".pigstep", disc, PIGSTEP_SIGNAL));
     }
 
+    /** Pigstep in nether fortress chests, off by default: 1.16 puts it in bastions only (stream X). */
     @SubscribeEvent
     public static void lootLoad(LootTableLoadEvent event) {
         if (pigstep == null || !ModConfig.music.pigstepInFortresses

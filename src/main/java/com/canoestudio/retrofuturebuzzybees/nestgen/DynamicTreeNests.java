@@ -14,8 +14,15 @@ import net.minecraftforge.fml.common.registry.GameRegistry;
 
 import java.util.Random;
 
+/**
+ * Bee nests on Dynamic Trees' oaks and birches. Dynamic Trees grows its trees from its own world generator (weight
+ * 20), after the populate event the static trees are scanned in, so its trunks are scanned by a generator of their
+ * own that runs after it, with the same biome chances. A trunk is Dynamic Trees' oak or birch branch standing on its
+ * rooty soil, under its leaves. Nothing here runs without Dynamic Trees.
+ */
 public final class DynamicTreeNests implements IWorldGenerator {
 
+    /** After Dynamic Trees' {@code WorldGeneratorTrees} (20). */
     static final int WEIGHT = 1000;
     private static final ResourceLocation OAK = new ResourceLocation("dynamictrees", "oakbranch");
     private static final ResourceLocation BIRCH = new ResourceLocation("dynamictrees", "birchbranch");
@@ -31,6 +38,7 @@ public final class DynamicTreeNests implements IWorldGenerator {
         GameRegistry.registerWorldGenerator(new DynamicTreeNests(), WEIGHT);
     }
 
+    /** The trunks' blocks, found once: the nest scan asks this of every block down every column it reads. */
     private static Block oakBlock;
     private static Block birchBlock;
 
@@ -42,6 +50,7 @@ public final class DynamicTreeNests implements IWorldGenerator {
         return block != net.minecraft.init.Blocks.AIR && (block == oakBlock || block == birchBlock);
     }
 
+    /** Dynamic Trees' rooty dirt (and its grass and podzol looks), sand or water: what its trees stand on. */
     static boolean isRootySoil(Block block) {
         ResourceLocation id = block.getRegistryName();
         return id != null && id.getNamespace().startsWith("dynamictrees") && id.getPath().startsWith("rooty");

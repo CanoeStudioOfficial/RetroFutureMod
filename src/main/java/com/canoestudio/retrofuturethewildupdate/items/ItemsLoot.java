@@ -25,6 +25,17 @@ import java.util.Collections;
 import java.util.HashSet;
 import java.util.Set;
 
+/**
+ * Every loot this stream adds, in one place.
+ *
+ * <ul>
+ *   <li><b>Pillager outposts</b> (Village &amp; Pillage's {@code retrofuturevillageandpillage:chests/pillager_outpost}, by
+ *       name): 1.19's goat horn pool, one roll of 0-1 of a regular goat horn.</li>
+ *   <li><b>Ancient-city loot</b> (echo shards, disc fragments, Swift Sneak books) is in the ancient cities' own chests,
+ *       stream DD's {@code deepdark.AncientCityLoot}; the temporary stronghold and dungeon fallback is gone with them.</li>
+ *   <li>Every table: list-less random enchanting skips Swift Sneak ({@link Discovery}).</li>
+ * </ul>
+ */
 public final class ItemsLoot {
 
     public static final ResourceLocation OUTPOST = new ResourceLocation(Owners.VILLAGE_AND_PILLAGE, "chests/pillager_outpost");

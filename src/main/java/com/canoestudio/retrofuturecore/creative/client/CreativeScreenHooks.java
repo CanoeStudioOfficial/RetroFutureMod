@@ -20,6 +20,14 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
+/**
+ * Patch P47's hooks in {@code GuiContainerCreative} (docs/PATCHES.md): where the creative screen's tabs are, which a
+ * page shows, and how one is drawn. Until 1.19.3's tabs are on ({@link ModernTabs#active}) each runs 1.12.2's own code
+ * line for line, with the eleven added tabs on no page; once on, 1.19.3's: the first page shows {@link ModernTabs}'
+ * tabs with Saved Hotbars, Search and the Survival Inventory in 1.19.3's places, the other pages other mods' tabs as
+ * Forge pages them, and every tab is 26 pixels wide, 27 apart (1.19.3's {@code getTabX}, {@code getTabY},
+ * {@code checkTabClicked}, {@code checkTabHovering} and {@code renderTabButton}).
+ */
 @SideOnly(Side.CLIENT)
 public final class CreativeScreenHooks {
 
@@ -31,10 +39,18 @@ public final class CreativeScreenHooks {
 
     // ---- initGui ----
 
+    /**
+     * {@code initGui}'s {@code CREATIVE_TAB_ARRAY.length}, which counts the pages: the added tabs are on no page of
+     * their own.
+     */
     public static int tabCount(CreativeTabs[] tabs) {
         return tabs.length - ModernTabs.count();
     }
 
+    /**
+     * {@code initGui}'s {@code CREATIVE_TAB_ARRAY[selectedTabIndex]}, the tab the screen opens on: a 1.12.2 tab the
+     * page no longer shows opens 1.19.3's Building Blocks, and the other way round.
+     */
     public static CreativeTabs openTab(CreativeTabs[] tabs, int index) {
         CreativeTabs tab = tabs[index];
         if (!ModernTabs.installed()) {
@@ -52,6 +68,11 @@ public final class CreativeScreenHooks {
 
     // ---- drawScreen and drawGuiContainerBackgroundLayer ----
 
+    /**
+     * Their {@code Arrays.copyOfRange(CREATIVE_TAB_ARRAY, start, end)}, the tabs of the page ({@code start} is 0 on
+     * the first page, {@code page * 10 + 2} on the others). 1.19.3's first page is its tabs with Saved Hotbars,
+     * Search and the inventory; the others are as before (Search and the inventory are drawn there apart).
+     */
     public static Object[] tabsOnPage(Object[] array, int start, int end) {
         Object[] range = Arrays.copyOfRange(array, start, end);
         if (!ModernTabs.installed()) {
@@ -89,6 +110,7 @@ public final class CreativeScreenHooks {
 
     // ---- isMouseOverTab, renderCreativeInventoryHoveringText, drawTab (whole bodies) ----
 
+    /** {@code isMouseOverTab(tab, mouseX, mouseY)}, the mouse relative to the screen's corner. */
     public static boolean isMouseOverTab(GuiContainerCreative gui, CreativeTabs tab, int mouseX, int mouseY) {
         if (!onPage(tab, page())) {
             return false;
@@ -116,6 +138,7 @@ public final class CreativeScreenHooks {
         return mouseX >= x && mouseX <= x + 26 && mouseY >= y && mouseY <= y + 32;
     }
 
+    /** {@code renderCreativeInventoryHoveringText(tab, mouseX, mouseY)}: the tab's name over it. */
     public static boolean renderCreativeInventoryHoveringText(GuiContainerCreative gui, CreativeTabs tab, int mouseX, int mouseY) {
         if (tab instanceof ModernTab && !ModernTabs.active()) {
             return false;
@@ -152,6 +175,7 @@ public final class CreativeScreenHooks {
         return false;
     }
 
+    /** {@code drawTab(tab)}: the tab's sprite (selected or not) and its icon. */
     public static void drawTab(GuiContainerCreative gui, CreativeTabs tab) {
         if (tab instanceof ModernTab && !ModernTabs.active()) {
             return;
@@ -208,6 +232,10 @@ public final class CreativeScreenHooks {
 
     // ---- renderToolTip ----
 
+    /**
+     * The search tab's tooltip names the item's tab ({@code stack.getItem().getCreativeTab()}): with 1.19.3's tabs on,
+     * the first 1.19.3 tab that lists it, as 1.19.3's tooltip names the tabs an item is in.
+     */
     @Nullable
     public static CreativeTabs searchTooltipTab(Item item) {
         if (ModernTabs.active()) {
@@ -221,6 +249,7 @@ public final class CreativeScreenHooks {
 
     // ---- Layout ----
 
+    /** @return whether {@code tab} shows on page {@code page} */
     static boolean onPage(CreativeTabs tab, int page) {
         if (tab == null) {
             return false;
@@ -249,6 +278,10 @@ public final class CreativeScreenHooks {
 
     // ---- Other mods' tabs ----
 
+    /**
+     * @return a tab's index as if the added tabs were not in the array: its own for every tab made before them (all
+     * of them when every mod makes its tabs by load complete), less the added ones before it for a tab made later
+     */
     public static int compact(CreativeTabs tab) {
         int index = tab.getIndex();
         if (index < 12 || !ModernTabs.installed() || tab instanceof ModernTab) {
@@ -264,31 +297,40 @@ public final class CreativeScreenHooks {
         return index - below;
     }
 
+    /**
+     * Forge's {@code getTabPage}, at the tab's {@link #compact} index for a tab made after the added ones. Also
+     * {@code drawGuiContainerBackgroundLayer}'s test of whether the open tab is on the page shown.
+     */
     public static int pageOf(CreativeTabs tab) {
         int c = compact(tab);
         return c == tab.getIndex() ? tab.getTabPage() : (c - 12) / 10 + 1;
     }
 
+    /** Forge's {@code getColumn}, likewise. */
     static int columnOf(CreativeTabs tab) {
         int c = compact(tab);
         return c == tab.getIndex() ? tab.getColumn() : ((c - 12) % 10) % 5;
     }
 
+    /** Forge's {@code isOnTopRow}, likewise. */
     static boolean topOf(CreativeTabs tab) {
         int c = compact(tab);
         return c == tab.getIndex() ? tab.isOnTopRow() : ((c - 12) % 10) < 5;
     }
 
+    /** Forge's {@code isAlignedRight}, likewise. */
     static boolean rightOf(CreativeTabs tab) {
         int c = compact(tab);
         return c == tab.getIndex() ? tab.isAlignedRight() : columnOf(tab) == 5;
     }
 
+    /** @return true for a 1.12.2 item tab (or whatever holds its slot), which 1.19.3's first page replaces */
     static boolean hiddenVanilla(CreativeTabs tab) {
         int i = tab.getIndex();
         return i >= 0 && i < 12 && tab != CreativeTabs.HOTBAR && tab != CreativeTabs.SEARCH && tab != CreativeTabs.INVENTORY;
     }
 
+    /** @return 1.19.3's column: Saved Hotbars 5, Search and the inventory 6 (aligned right); others their own */
     static int column(CreativeTabs tab) {
         if (tab == CreativeTabs.HOTBAR) {
             return 5;
@@ -299,6 +341,7 @@ public final class CreativeScreenHooks {
         return columnOf(tab);
     }
 
+    /** @return true on the top row */
     static boolean row(CreativeTabs tab) {
         if (tab == CreativeTabs.HOTBAR || tab == CreativeTabs.SEARCH) {
             return true;
@@ -316,6 +359,7 @@ public final class CreativeScreenHooks {
         return rightOf(tab);
     }
 
+    /** 1.19.3's {@code getTabX}: 27 apart, the right-aligned ones from the right edge. */
     static int tabX(GuiContainerCreative gui, CreativeTabs tab) {
         int column = column(tab);
         int x = 27 * column;
@@ -325,16 +369,19 @@ public final class CreativeScreenHooks {
         return x;
     }
 
+    /** 1.19.3's {@code getTabY}. */
     static int tabY(GuiContainerCreative gui, CreativeTabs tab) {
         return row(tab) ? -32 : gui.getYSize();
     }
 
+    /** GuiContainer's {@code isPointInRegion}. */
     private static boolean inRegion(GuiContainerCreative gui, int x, int y, int w, int h, int mouseX, int mouseY) {
         int px = mouseX - gui.getGuiLeft();
         int py = mouseY - gui.getGuiTop();
         return px >= x - 1 && px < x + w + 1 && py >= y - 1 && py < y + h + 1;
     }
 
+    /** @return the screen's page (Forge's static {@code tabPage}) */
     static int page() {
         try {
             if (tabPage == null) {

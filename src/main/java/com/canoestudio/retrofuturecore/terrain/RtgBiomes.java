@@ -20,11 +20,36 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
+/**
+ * The family's biomes in Realistic Terrain Generation worlds (RTG 6.1 and its Unofficial fork, both modid
+ * {@code rtg}).
+ *
+ * <h2>Why</h2>
+ * RTG builds each column from a "realistic biome" registered for the column's biome, and a biome nobody registered
+ * becomes its patch biome (plains by default): terrain, surface and the chunk's saved biome alike. A backport's
+ * biome reaches RTG's biome map (RTG fires {@code WorldTypeEvent.InitBiomeGens}) and then comes out as plains.
+ *
+ * <h2>Use</h2>
+ * A backport names, for each surface biome, the vanilla biome whose RTG terrain fits it ({@link Template}), as soon
+ * as the biome is registered: {@code RtgBiomes.register(biome, "FOREST")}. Core hands the list to RTG in its
+ * post-init (before RTG locks it at load complete); a later call goes straight through. Without RTG nothing
+ * happens. Backports that must load with an older Core reach this by name, so the string form takes the template.
+ *
+ * <p>The realistic biome is RTG's own vanilla terrain for the template, with the biome's top and filler blocks
+ * painted by RTG's generic surface and no RTG decorations: RTG then runs the biome's own {@code decorate}, so its
+ * trees and features are the backport's. Ocean templates use RTG's ocean surface and decorations, as RTG's oceans do.
+ *
+ * <h2>Where the biome is read</h2>
+ * RTG repairs its biome map per chunk (coastal ocean becomes beach, and so on) and the chunk keeps the repaired
+ * biome, while the biome provider still answers with the unrepaired map. {@link #biomeAt} reads the repaired biome
+ * from RTG's cached landscape without making the chunk; {@code StructurePlacements.biomeAt(World, ...)} uses it.
+ */
 public final class RtgBiomes {
 
     public static final String MODID = "rtg";
     private static final String GENERATOR = "rtg.world.gen.ChunkGeneratorRTG";
 
+    /** The vanilla biome whose RTG terrain a biome takes. */
     public enum Template {
         OCEAN, DEEP_OCEAN, PLAINS, FOREST, FOREST_HILLS, BIRCH_FOREST, JUNGLE, JUNGLE_HILLS, SWAMP, ROOFED_FOREST
     }
@@ -41,6 +66,7 @@ public final class RtgBiomes {
     private RtgBiomes() {
     }
 
+    /** Asks for this biome to have RTG terrain of this kind in RTG worlds. */
     public static synchronized void register(@Nullable Biome biome, Template template) {
         if (biome == null || template == null || REQUESTED.containsKey(biome)) {
             return;
@@ -53,6 +79,7 @@ public final class RtgBiomes {
         }
     }
 
+    /** {@link #register(Biome, Template)} by the template's name, for callers that reach this by reflection. */
     public static void register(@Nullable Biome biome, String template) {
         try {
             register(biome, Template.valueOf(template.toUpperCase(Locale.ROOT)));
@@ -62,10 +89,12 @@ public final class RtgBiomes {
         }
     }
 
+    /** @return true if a backport asked for this biome (so it is RTG's to build, not the patch biome's) */
     public static synchronized boolean isRequested(Biome biome) {
         return REQUESTED.containsKey(biome);
     }
 
+    /** Core's post-init: every backport has registered its biomes. */
     public static synchronized void postInit() {
         handedOver = true;
         if (!REQUESTED.isEmpty()) {
@@ -97,10 +126,15 @@ public final class RtgBiomes {
         return generator != null && GENERATOR.equals(generator.getClass().getName()) ? generator : null;
     }
 
+    /** @return true if this world's chunks come from RTG */
     public static boolean handles(World world) {
         return generator(world) != null;
     }
 
+    /**
+     * @return the biome RTG gives this column once its chunk is made (after its coast repair), without making the
+     * chunk; null outside RTG worlds or if its landscape cannot be read
+     */
     @Nullable
     public static Biome biomeAt(World world, int x, int z) {
         IChunkGenerator generator = readFailed ? null : generator(world);

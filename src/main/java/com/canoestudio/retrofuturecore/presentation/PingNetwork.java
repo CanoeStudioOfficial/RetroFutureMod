@@ -10,28 +10,37 @@ import net.minecraftforge.fml.relauncher.Side;
 
 import java.util.function.LongConsumer;
 
+/**
+ * 1.20.2's ping request and pong ({@code ServerboundPingRequestPacket}, {@code ClientboundPongResponsePacket}) on Core's
+ * channel {@code retrofuturecore_ping}: the client sends the time, the server sends it straight back, and the F3 + 3 ping
+ * chart logs the difference. Both sides; the client's reply handler is set by its client code. Since Core 1.3.2.
+ */
 public final class PingNetwork {
 
     public static final String CHANNEL = "retrofuturecore_ping";
 
     private static SimpleNetworkWrapper channel;
+    /** The client's pong handler (the time sent); null on a server. */
     public static volatile LongConsumer onPong;
 
     private PingNetwork() {
     }
 
+    /** From Core's pre-init, both sides. */
     public static void init() {
         channel = NetworkRegistry.INSTANCE.newSimpleChannel(CHANNEL);
         channel.registerMessage(PingHandler.class, Ping.class, 0, Side.SERVER);
         channel.registerMessage(PongHandler.class, Pong.class, 1, Side.CLIENT);
     }
 
+    /** Client: asks the server for a pong carrying {@code time}. */
     public static void ping(long time) {
         if (channel != null) {
             channel.sendToServer(new Ping(time));
         }
     }
 
+    /** The request: the client's time in milliseconds. */
     public static final class Ping implements IMessage {
         long time;
 
@@ -53,6 +62,7 @@ public final class PingNetwork {
         }
     }
 
+    /** The answer: the same time, back. */
     public static final class Pong implements IMessage {
         long time;
 
@@ -74,6 +84,7 @@ public final class PingNetwork {
         }
     }
 
+    /** Server: answers at once, on the network thread, as 1.20.2's {@code handlePingRequest}. */
     public static final class PingHandler implements IMessageHandler<Ping, Pong> {
         @Override
         public Pong onMessage(Ping message, MessageContext ctx) {
@@ -81,6 +92,7 @@ public final class PingNetwork {
         }
     }
 
+    /** Client: hands the time to the chart. */
     public static final class PongHandler implements IMessageHandler<Pong, IMessage> {
         @Override
         public IMessage onMessage(Pong message, MessageContext ctx) {

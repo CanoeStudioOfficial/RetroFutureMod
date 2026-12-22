@@ -11,11 +11,20 @@ import javax.annotation.Nullable;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
+/**
+ * The starts of managed sets that really ran in this dimension, and whether they built anything (a mod's own terrain
+ * check can refuse a start: a dud). Saved as {@code data/retrofuturecore_structure_spacing.dat} in the dimension's
+ * folder. {@code /locate} answers from it where land is generated and from the grid beyond.
+ *
+ * @since 1.8.0
+ */
 public final class SpawnLog extends WorldSavedData {
 
     public static final String NAME = "retrofuturecore_structure_spacing";
 
+    /** "set@x,z" -> true (built) or false (dud). */
     private final Map<String, Boolean> starts = new LinkedHashMap<String, Boolean>();
+    /** In the save's own data only: null until decided, then whether spacing runs in this save. */
     @Nullable
     private Boolean enabled;
 
@@ -33,6 +42,11 @@ public final class SpawnLog extends WorldSavedData {
         return data;
     }
 
+    /**
+     * Whether managed sets place their structures in this save. Decided once per save and kept: on for a save whose
+     * first chunk is populated with structure spacing installed (world time 0), off for a save made before, unless
+     * {@code existingWorlds} is on in retrofuturecore.cfg. Every dimension follows the overworld's save.
+     */
     public boolean enabled(World world) {
         SpawnLog save = this.save(world);
         synchronized (save) {
@@ -63,6 +77,7 @@ public final class SpawnLog extends WorldSavedData {
         return set + "@" + chunkX + "," + chunkZ;
     }
 
+    /** @return true where the start built, false where it ran and built nothing, null where it has not run */
     @Nullable
     public synchronized Boolean built(String set, int chunkX, int chunkZ) {
         return this.starts.get(key(set, chunkX, chunkZ));
@@ -75,6 +90,7 @@ public final class SpawnLog extends WorldSavedData {
         }
     }
 
+    /** @return {built, duds} for a set, or for every set when {@code set} is null */
     public synchronized int[] counts(@Nullable String set) {
         int[] out = new int[2];
         for (Map.Entry<String, Boolean> e : this.starts.entrySet()) {

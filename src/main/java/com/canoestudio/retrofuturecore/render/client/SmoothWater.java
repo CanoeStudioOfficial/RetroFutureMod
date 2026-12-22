@@ -18,9 +18,26 @@ import java.lang.invoke.MethodHandles;
 import java.lang.reflect.Field;
 import java.nio.ByteBuffer;
 
+/**
+ * Patch P133 (docs/PATCHES.md): smooth water colors. 1.12.2's {@code BlockFluidRenderer.renderFluid} tints all of a
+ * water block's corners with one color (the Biome Blend average at the block), so where two biomes' water colors
+ * meet the color changes block by block and the 4 by 4 biome cells show as a staircase. Sodium (and Celeritas,
+ * Embeddium) tint each corner with the average of the four blocks around it and let the GPU blend across the face,
+ * which is what this does for the vanilla renderer: after the call, the water's new vertices get their color scaled
+ * by (corner color / block color), so the side shading and any other tint in them stay.
+ *
+ * <p>On only while Video Settings shows Biome Blend and it is not OFF ({@link BiomeBlend#smooth}). OptiFine's
+ * {@code renderFluid} has the same arguments and is patched the same way; its water color is OptiFine's own average
+ * (given Biome Blend's radius by P68b), and the corner ratios here come from {@code BlockColors}, which for water
+ * gives the same biome colors (a Custom Colors water colormap is scaled by the vanilla ratios). Vertex positions are
+ * read through the buffer's translation, which OptiFine's render regions make region-relative. Celeritas, Vintagium
+ * and Nothirium draw water with their own renderer, so this never runs there. Lava and blocks whose color handler
+ * gives one color everywhere are untouched.
+ */
 @SideOnly(Side.CLIENT)
 public final class SmoothWater {
 
+    /** Chunk-sized block grid with a 1-block margin: the 18 by 18 by 18 blocks one chunk build can ask for. */
     private static final int SIDE = 18;
 
     private static final ThreadLocal<State> STATE = ThreadLocal.withInitial(State::new);
@@ -33,6 +50,11 @@ public final class SmoothWater {
     private SmoothWater() {
     }
 
+    /**
+     * At the start of {@code renderFluid}: the buffer's vertex count before the water, and the call's arguments for
+     * {@link #finish}. They are kept here rather than read again at each return because the shipped class's
+     * (ProGuard) stack map frames mark the arguments dead before the last return.
+     */
     public static void begin(IBlockAccess world, IBlockState state, BlockPos pos, BufferBuilder buffer) {
         State s = STATE.get();
         s.start = buffer.getVertexCount();
@@ -42,6 +64,7 @@ public final class SmoothWater {
         s.buffer = buffer;
     }
 
+    /** At each return of {@code renderFluid}: recolors the vertices it added. Returns its result unchanged. */
     public static boolean finish(boolean drawn) {
         State s = STATE.get();
         IBlockAccess world = s.world;
@@ -151,6 +174,7 @@ public final class SmoothWater {
         return MethodHandles.lookup().unreflectGetter(f);
     }
 
+    /** One chunk builder thread's block colors, kept for the chunk it is building. */
     private static final class State {
         int start;
         IBlockAccess world;
@@ -169,6 +193,11 @@ public final class SmoothWater {
         int originZ;
         int radius;
 
+        /**
+         * A new chunk (or a new build of the same chunk, or a new blend) forgets the colors kept so far. The grid sits
+         * on the water's 16-block section, not on the buffer's translation: OptiFine's render regions translate the
+         * buffer to the region, not the section.
+         */
         void prepare(BufferBuilder buffer, int from, BlockPos pos) {
             int x = pos.getX() >> 4 << 4;
             int y = pos.getY() >> 4 << 4;

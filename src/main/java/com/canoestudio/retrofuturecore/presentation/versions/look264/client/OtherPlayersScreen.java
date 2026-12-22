@@ -20,6 +20,12 @@ import java.util.List;
 import java.util.Locale;
 import java.util.UUID;
 
+/**
+ * 26.4's Other Players ({@code SocialInteractionsScreen}, from the pause menu's icon or P): the other players in this
+ * world, from the tab list, with All and Muted tabs and a search box; a player opens Player Options. Friends and
+ * reporting are Mojang's online services, which 1.12.2 does not have, so the Blocked tab and those buttons are left out.
+ * Only in a world others can join ({@code isMultiplayerServer}: a server, or a world opened to LAN).
+ */
 public class OtherPlayersScreen extends GuiScreen {
 
     static final int ROW = 24, WIDTH = 238;
@@ -37,6 +43,7 @@ public class OtherPlayersScreen extends GuiScreen {
         this.parent = parent;
     }
 
+    /** {@code Minecraft.isMultiplayerServer()}: not this client's own world, or one opened to LAN. */
     public static boolean available() {
         Minecraft mc = Minecraft.getMinecraft();
         return mc.player != null && (!mc.isIntegratedServerRunning() || mc.getIntegratedServer() != null && mc.getIntegratedServer().getPublic());
@@ -174,6 +181,7 @@ public class OtherPlayersScreen extends GuiScreen {
         GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
     }
 
+    /** {@code gui.player_interactions.title.full} with the server's name, else the plain title. */
     String title() {
         ServerData data = this.mc.getCurrentServerData();
         if (data != null && data.serverName != null && !data.serverName.isEmpty()) {
@@ -185,6 +193,7 @@ public class OtherPlayersScreen extends GuiScreen {
         return I18n.format("gui.player_interactions.title", "");
     }
 
+    /** The player's face, 16 by 16, with the hat layer, as the tab list draws it. */
     void drawHead(NetworkPlayerInfo info, int x, int y) {
         this.mc.getTextureManager().bindTexture(info.getLocationSkin());
         GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);

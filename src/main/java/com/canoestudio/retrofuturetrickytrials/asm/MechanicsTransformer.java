@@ -22,6 +22,12 @@ import java.util.List;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
+/**
+ * Stream 25's patches P5-P15, P28, P29 and P30 (docs/PATCHES.md), one method each, dispatched by target class. Each only puts a call to
+ * {@code tweaks.MechanicsHooks} (or a sibling) where 1.12.2 has a constant, a call or a test, keeps the stack as it
+ * was, and adds no jump except P6's and the head tests, which jump to a label the method already has or to one with
+ * the method's first frame. A patch whose site is not as expected is skipped and logged.
+ */
 public final class MechanicsTransformer implements IClassTransformer {
 
     private static final String HOOKS = "com/canoestudio/retrofuturetrickytrials/tweaks/MechanicsHooks";
@@ -30,6 +36,7 @@ public final class MechanicsTransformer implements IClassTransformer {
     private static final String SPAWN = "com/canoestudio/retrofuturetrickytrials/tweaks/SpawnChunks";
     private static final String MORE = "com/canoestudio/retrofuturetrickytrials/tweaks/MoreTweaks";
 
+    /** The patches applied so far ("P5", ...); the self-test reads it. */
     public static final Set<String> APPLIED = ConcurrentHashMap.newKeySet();
 
     @Override
@@ -74,6 +81,7 @@ public final class MechanicsTransformer implements IClassTransformer {
     }
 
     interface Patch {
+        /** @return false when the site was not found */
         boolean apply(ClassNode node);
     }
 
@@ -93,6 +101,10 @@ public final class MechanicsTransformer implements IClassTransformer {
         return AsmUtil.write(node);
     }
 
+    /**
+     * Trails &amp; Tales Backport patches the spawn chunk sites itself (its P10) and exposes the radius this mod sets;
+     * its coremod jar is on the class path before any game class loads.
+     */
     static boolean trailsAndTales() {
         return Launch.classLoader != null
                 && Launch.classLoader.getResource("com/canoestudio/retrofuturetrailsandtales/mechanics/SpawnChunks.class") != null;
@@ -108,6 +120,7 @@ public final class MechanicsTransformer implements IClassTransformer {
 
     // P5 ----------------------------------------------------------------------------------------
 
+    /** {@code Entity.getPortalCooldown}'s {@code 300} becomes {@code PortalTravel.cooldown(this)}. */
     private static boolean portalCooldown(ClassNode node) {
         MethodNode m = AsmUtil.method(node, "getPortalCooldown", "func_82147_ab", "()I");
         if (m == null) {
@@ -128,6 +141,10 @@ public final class MechanicsTransformer implements IClassTransformer {
 
     // P6 ----------------------------------------------------------------------------------------
 
+    /**
+     * In {@code EntityLivingBase.attackEntityFrom}, before {@code if (attacker != null) { ... knockBack(...) } else {
+     * ... }}: {@code if (MechanicsHooks.projectileKnockback(this, source, attacker)) goto <after the if-else>}.
+     */
     private static boolean knockback(ClassNode node) {
         MethodNode m = AsmUtil.method(node, "attackEntityFrom", "func_70097_a", "(Lnet/minecraft/util/DamageSource;F)Z");
         if (m == null) {
@@ -179,6 +196,11 @@ public final class MechanicsTransformer implements IClassTransformer {
 
     // P7 ----------------------------------------------------------------------------------------
 
+    /**
+     * {@code EntityCreature.updateLeashedState}'s two {@code 10.0F} become {@code Leads.snapDistance()}, and right after
+     * its {@code super.updateLeashedState()}: {@code if (Leads.creatureLeash(this)) return;} (1.21.6's lead physics). The
+     * jump's target carries {@code F_SAME}: nothing but {@code this} is on the frame there, as at the head.
+     */
     private static boolean leashSnap(ClassNode node) {
         MethodNode m = AsmUtil.method(node, "updateLeashedState", "func_110159_bB", "()V");
         if (m == null) {
@@ -213,6 +235,7 @@ public final class MechanicsTransformer implements IClassTransformer {
 
     // P28 ---------------------------------------------------------------------------------------
 
+    /** {@code RenderLiving.renderLeash}'s rope width {@code 0.025D} (every one) becomes {@code Leads.ropeWidth()}. */
     private static boolean ropeWidth(ClassNode node) {
         MethodNode m = AsmUtil.method(node, "renderLeash", "func_110827_b", "(Lnet/minecraft/entity/EntityLiving;DDDFF)V");
         if (m == null) {
@@ -230,6 +253,7 @@ public final class MechanicsTransformer implements IClassTransformer {
 
     // P29 ---------------------------------------------------------------------------------------
 
+    /** Head of {@code EntityWolf.isBreedingItem}: {@code if (MoreTweaks.wolfBreedingItem(stack)) return true;}. */
     private static boolean wolfFood(ClassNode node) {
         String desc = "(Lnet/minecraft/item/ItemStack;)Z";
         MethodNode m = AsmUtil.method(node, "isBreedingItem", "func_70877_b", desc);
@@ -247,6 +271,10 @@ public final class MechanicsTransformer implements IClassTransformer {
 
     // P30 ---------------------------------------------------------------------------------------
 
+    /**
+     * {@code EntityXPOrb.onUpdate}: its one {@code this.move(type, x, y, z)} becomes {@code MoreTweaks.orbMove(this, type,
+     * x, y, z)} (the same stack), and before its return {@code MoreTweaks.orbLanded(this)}.
+     */
     private static boolean orbBounce(ClassNode node) {
         MethodNode m = AsmUtil.method(node, "onUpdate", "func_70071_h_", "()V");
         if (m == null) {
@@ -272,6 +300,10 @@ public final class MechanicsTransformer implements IClassTransformer {
 
     // P8 ----------------------------------------------------------------------------------------
 
+    /**
+     * {@code ItemDoor.placeDoor}'s four {@code world.getBlockState(p).getBlock() == door}: after each {@code getBlock()}
+     * that is compared with the {@code door} parameter, {@code MechanicsHooks.doorMatch(found, door)}.
+     */
     private static boolean doors(ClassNode node) {
         MethodNode m = AsmUtil.method(node, "placeDoor", "func_179235_a",
                 "(Lnet/minecraft/world/World;Lnet/minecraft/util/math/BlockPos;Lnet/minecraft/util/EnumFacing;Lnet/minecraft/block/Block;Z)V");
@@ -304,6 +336,7 @@ public final class MechanicsTransformer implements IClassTransformer {
 
     // P9 ----------------------------------------------------------------------------------------
 
+    /** Head of {@code BlockFire.updateTick}: {@code if (MechanicsHooks.fireIdle(this, world, pos, rand)) return;} */
     private static boolean fire(ClassNode node) {
         MethodNode m = AsmUtil.method(node, "updateTick", "func_180650_b",
                 "(Lnet/minecraft/world/World;Lnet/minecraft/util/math/BlockPos;Lnet/minecraft/block/state/IBlockState;Ljava/util/Random;)V");
@@ -324,6 +357,11 @@ public final class MechanicsTransformer implements IClassTransformer {
 
     // P10 ---------------------------------------------------------------------------------------
 
+    /**
+     * Heads of {@code EnchantmentProtection.getFireTimeForEntity} and {@code getBlastDamageReduction}:
+     * {@code if (MechanicsHooks.protectionStacks()) return MechanicsHooks.fireTime(living, ticks)} (and
+     * {@code blastKnockback}).
+     */
     private static boolean protection(ClassNode node) {
         MethodNode fire = AsmUtil.method(node, "getFireTimeForEntity", "func_92093_a", "(Lnet/minecraft/entity/EntityLivingBase;I)I");
         MethodNode blast = AsmUtil.method(node, "getBlastDamageReduction", "func_92092_a", "(Lnet/minecraft/entity/EntityLivingBase;D)D");
@@ -351,6 +389,7 @@ public final class MechanicsTransformer implements IClassTransformer {
 
     // P11 ---------------------------------------------------------------------------------------
 
+    /** Head of {@code EntityEnderCrystal.attackEntityFrom}: {@code if (MechanicsHooks.crystalIgnores(source)) return false;} */
     private static boolean crystal(ClassNode node) {
         MethodNode m = AsmUtil.method(node, "attackEntityFrom", "func_70097_a", "(Lnet/minecraft/util/DamageSource;F)Z");
         if (m == null) {
@@ -367,6 +406,7 @@ public final class MechanicsTransformer implements IClassTransformer {
 
     // P12 ---------------------------------------------------------------------------------------
 
+    /** {@code EntityPotion.applySplash}'s {@code this.getDistanceSq(entity)} becomes {@code MechanicsHooks.splashDistanceSq(this, entity)}. */
     private static boolean splash(ClassNode node) {
         MethodNode m = AsmUtil.method(node, "applySplash", "func_190543_a", "(Lnet/minecraft/util/math/RayTraceResult;Ljava/util/List;)V");
         if (m == null) {
@@ -385,6 +425,7 @@ public final class MechanicsTransformer implements IClassTransformer {
 
     // P13 ---------------------------------------------------------------------------------------
 
+    /** Before each return of {@code MapData.updateVisiblePlayers}: {@code MechanicsHooks.hideMapMarkers(this, player)}. */
     private static boolean map(ClassNode node) {
         MethodNode m = AsmUtil.method(node, "updateVisiblePlayers", "func_76191_a",
                 "(Lnet/minecraft/entity/player/EntityPlayer;Lnet/minecraft/item/ItemStack;)V");
@@ -408,6 +449,7 @@ public final class MechanicsTransformer implements IClassTransformer {
 
     // P14 ---------------------------------------------------------------------------------------
 
+    /** {@code Teleporter.placeInPortal}'s {@code world.setBlockState(pos, state)} become {@code MechanicsHooks.platformBlock(world, pos, state)}. */
     private static boolean platform(ClassNode node) {
         MethodNode m = AsmUtil.method(node, "placeInPortal", "func_180266_a", "(Lnet/minecraft/entity/Entity;F)V");
         if (m == null) {
@@ -427,6 +469,7 @@ public final class MechanicsTransformer implements IClassTransformer {
 
     // P15 ---------------------------------------------------------------------------------------
 
+    /** {@code World.isSpawnChunk(x, z)}'s body becomes {@code return SpawnChunks.isSpawnChunk(this, x, z);}. */
     private static boolean spawnChunk(ClassNode node) {
         MethodNode m = AsmUtil.method(node, "isSpawnChunk", "func_72916_c", "(II)Z");
         if (m == null) {
@@ -445,6 +488,7 @@ public final class MechanicsTransformer implements IClassTransformer {
         return true;
     }
 
+    /** {@code MinecraftServer.initialWorldChunkLoad}'s 192, -192 and 625 become {@code SpawnChunks}' sizes. */
     private static boolean spawnArea(ClassNode node) {
         MethodNode m = AsmUtil.method(node, "initialWorldChunkLoad", "func_71222_d", "()V");
         if (m == null) {

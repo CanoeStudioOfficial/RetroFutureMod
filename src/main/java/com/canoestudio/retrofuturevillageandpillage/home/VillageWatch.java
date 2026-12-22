@@ -17,12 +17,28 @@ import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 
+/**
+ * Announces villages as the game works out that it has one.
+ *
+ * <h2>Why this is a poll and not an event</h2>
+ * 1.12.2 grows villages quietly. {@code VillageCollection} decides on its own schedule that a
+ * cluster of doors is a village, adjusts its centre and radius as more are found, and merges or
+ * drops them without telling anybody - there is no event for any of it. So the list is read
+ * periodically and compared with what was there last time.
+ *
+ * <p>Worth reporting because so much depends on it and none of it is visible. Whether a village
+ * exists at all decides breeding and golem spawning, and a player building a village has no way to
+ * tell whether the game agrees with them that they have built one.
+ */
 public final class VillageWatch {
 
+    /** How often the list is read. Villages form over minutes, so this can be lazy. */
     private static final int CHECK_INTERVAL = 200;
 
+    /** How far a player can be from a new village and still be told about it. */
     private static final double TELL_RANGE = 128.0D;
 
+    /** Centres already announced, per dimension, so each village is reported once. */
     private static final Map<Integer, Set<BlockPos>> KNOWN = new HashMap<Integer, Set<BlockPos>>();
 
     private int ticks;
@@ -60,6 +76,13 @@ public final class VillageWatch {
         }
     }
 
+    /**
+     * Says what the game thinks it has found.
+     *
+     * <p>The bed count comes from this mod rather than from the village, because 1.12.2's village
+     * has no idea what a bed is - it counts doors. Reporting both together is the point: a village
+     * of twenty doors and two beds explains a great deal about why nothing is breeding.
+     */
     private void announce(World world, Village village, BlockPos centre) {
         int beds = VillageOutline.bedsAround(world, centre, village.getVillageRadius()).size();
 
@@ -90,6 +113,7 @@ public final class VillageWatch {
         return known;
     }
 
+    /** Villages are found again from scratch on the next load, so nothing should outlive the world. */
     @SubscribeEvent
     public void onWorldUnload(WorldEvent.Unload event) {
         if (!event.getWorld().isRemote) {

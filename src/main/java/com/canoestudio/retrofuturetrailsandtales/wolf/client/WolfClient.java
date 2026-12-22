@@ -24,8 +24,13 @@ import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import java.util.HashMap;
 import java.util.Map;
 
+/**
+ * Client parts of the wolves stream: the wolf renderer, wolf armor's item colors and dyed model, and the wolf
+ * state the server sends.
+ */
 public final class WolfClient {
 
+    /** States that arrived before their wolf: entity id -> (variant, armor). */
     private static final Map<Integer, Object[]> PENDING = new HashMap<Integer, Object[]>();
 
     private WolfClient() {
@@ -40,6 +45,7 @@ public final class WolfClient {
     }
 
     public static final class Events {
+        /** The item shows its overlay only when dyed: 1.20.5 tints it with a transparent color when it is not. */
         @SubscribeEvent
         public void models(ModelRegistryEvent event) {
             if (WolfContent.wolfArmor != null) {
@@ -48,6 +54,7 @@ public final class WolfClient {
             }
         }
 
+        /** 1.20.5's item color: layer 1 (the overlay) in the dyed color. */
         @SubscribeEvent
         public void colors(ColorHandlerEvent.Item event) {
             if (WolfContent.wolfArmor != null) {
@@ -57,7 +64,8 @@ public final class WolfClient {
         }
     }
 
-    public static void state(final int id, final WolfVariant variant, final ItemStack armor) {
+    /** Packet 70, on the network thread. */
+    public static void state(final int id, final String variant, final ItemStack armor) {
         Minecraft.getMinecraft().addScheduledTask(() -> {
             WorldClient world = Minecraft.getMinecraft().world;
             Entity e = world == null ? null : world.getEntityByID(id);
@@ -69,21 +77,29 @@ public final class WolfClient {
         });
     }
 
+    /** A wolf joined the client world: a state that came first is applied now. */
     public static void joined(EntityWolf wolf) {
         Object[] s = PENDING.remove(wolf.getEntityId());
         if (s != null) {
-            apply(wolf, (WolfVariant) s[0], (ItemStack) s[1]);
+            apply(wolf, (String) s[0], (ItemStack) s[1]);
         }
     }
 
-    private static void apply(EntityWolf wolf, WolfVariant variant, ItemStack armor) {
+    private static void apply(EntityWolf wolf, String variant, ItemStack armor) {
         WolfData data = WolfData.of(wolf);
         if (data != null) {
-            data.variant = variant;
+            if (!data.setVariantId(variant)) {
+                data.variant = WolfVariant.PALE;
+                data.packId = null;
+            }
             data.armor = armor;
         }
     }
 
+    /**
+     * Packet 71: 1.20's {@code LivingEntity.breakItem} for the body slot - the armor's break sound and five item
+     * particles from the wolf's eyes.
+     */
     public static void armorBroke(final int id, final ItemStack armor) {
         Minecraft.getMinecraft().addScheduledTask(() -> {
             WorldClient world = Minecraft.getMinecraft().world;

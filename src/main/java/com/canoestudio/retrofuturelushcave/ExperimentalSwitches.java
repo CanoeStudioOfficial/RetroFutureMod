@@ -6,7 +6,7 @@ import java.io.InputStream;
 import java.util.Properties;
 
 /**
- * Experimental switches: on when the JVM property is true, or when config/retrofuture-experimental.properties (in the
+ * Experimental switches: on when the JVM property is true, or when config/backport-experimental.properties (in the
  * game folder) sets the same key to true. Plain Java only: the coremod reads it before Minecraft's classes load.
  */
 public final class ExperimentalSwitches {
@@ -22,7 +22,7 @@ public final class ExperimentalSwitches {
 
     private static Properties load() {
         Properties properties = new Properties();
-        File file = new File("config", "retrofuture-experimental.properties");
+        File file = new File("config", "backport-experimental.properties");
         if (file.isFile()) {
             try (InputStream in = new FileInputStream(file)) {
                 properties.load(in);

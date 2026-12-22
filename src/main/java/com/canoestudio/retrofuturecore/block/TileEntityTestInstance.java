@@ -39,10 +39,18 @@ import java.io.File;
 import java.util.Collections;
 import java.util.function.Consumer;
 
+/**
+ * 1.21.5's {@code TestInstanceBlockEntity}: the test it runs, the structure's size, its rotation, whether entities are
+ * left out, its status (cleared, running, finished) and the error of a failed run, saved under {@code data} as today's
+ * game saves them (the error as text component JSON). The structure sits at {@code (0, 1, 1)} from the block. Since
+ * Core 1.8.0.
+ */
 public class TileEntityTestInstance extends TileEntity {
 
+    /** 1.21.5's {@code STRUCTURE_OFFSET}. */
     public static final BlockPos STRUCTURE_OFFSET = new BlockPos(0, 1, 1);
 
+    /** 1.21.5's {@code TestInstanceBlockEntity.Status}. */
     public enum Status {
         CLEARED("cleared"),
         RUNNING("running"),
@@ -68,6 +76,7 @@ public class TileEntityTestInstance extends TileEntity {
         }
     }
 
+    /** 1.21.5's {@code TestInstanceBlockEntity.Data}. */
     public static final class Data {
         @Nullable
         public final ResourceLocation test;
@@ -141,6 +150,7 @@ public class TileEntityTestInstance extends TileEntity {
     }
 
     private Data data = new Data(null, BlockPos.ORIGIN, Rotation.NONE, false, Status.CLEARED, null);
+    /** What a client can't look up (today's client has the test registry): the test's own rotation, and if it's required. */
     private Rotation clientTestRotation = Rotation.NONE;
     private boolean clientRequired = true;
 
@@ -158,6 +168,7 @@ public class TileEntityTestInstance extends TileEntity {
         return this.data.test;
     }
 
+    /** 1.21.5's {@code getTestName}: the id, or {@code [invalid]}. */
     public ITextComponent getTestName() {
         return this.data.test != null ? new TextComponentString(this.data.test.toString())
                 : new TextComponentTranslation("test_instance_block.invalid");
@@ -176,6 +187,7 @@ public class TileEntityTestInstance extends TileEntity {
         return this.data.size;
     }
 
+    /** The test's own rotation turned by the block's; a client knows only the block's. */
     public Rotation getRotation() {
         if (this.world != null && this.world.isRemote) {
             return this.clientTestRotation.add(this.data.rotation);
@@ -184,6 +196,7 @@ public class TileEntityTestInstance extends TileEntity {
         return (t == null ? Rotation.NONE : t.rotation()).add(this.data.rotation);
     }
 
+    /** 1.21.5's {@code getBeamSections}, as an RGB color: none when cleared. */
     public int beamColor() {
         switch (this.data.status) {
             case RUNNING: return 0x808080;
@@ -220,6 +233,7 @@ public class TileEntityTestInstance extends TileEntity {
         set(this.data.withStatus(Status.RUNNING));
     }
 
+    /** 1.21.5's {@code setChanged}: saved, and every client near is sent the block's data. */
     @Override
     public void markDirty() {
         super.markDirty();
@@ -237,6 +251,7 @@ public class TileEntityTestInstance extends TileEntity {
         return structurePos(this.pos);
     }
 
+    /** The size turned: x and z swap for a quarter turn. */
     public BlockPos getTransformedSize() {
         BlockPos s = getSize();
         Rotation r = getRotation();
@@ -256,6 +271,7 @@ public class TileEntityTestInstance extends TileEntity {
         return new AxisAlignedBB(b.minX, b.minY, b.minZ, b.maxX + 1, b.maxY + 1, b.maxZ + 1);
     }
 
+    /** 1.21.5's {@code getStartCorner}: where the template's (0, 0, 0) goes once turned. */
     public BlockPos getStartCorner() {
         BlockPos s = getSize();
         BlockPos p = getStructurePos();
@@ -269,6 +285,7 @@ public class TileEntityTestInstance extends TileEntity {
 
     // ---- what the screen's buttons do
 
+    /** Reset and Load: barriers taken away, the structure placed again, the status cleared. */
     public void resetTest(Consumer<ITextComponent> out) {
         removeBarriers();
         if (placeStructure()) {
@@ -279,6 +296,12 @@ public class TileEntityTestInstance extends TileEntity {
         set(this.data.withStatus(Status.CLEARED));
     }
 
+    /**
+     * Save Structure: the blocks in the box saved as the test's structure (named as the test names it, else as the
+     * test's id).
+     *
+     * @return the structure's id, or null
+     */
     @Nullable
     public ResourceLocation saveTest(Consumer<ITextComponent> out) {
         GameTestInstance t = testHolder();
@@ -296,11 +319,13 @@ public class TileEntityTestInstance extends TileEntity {
         return id;
     }
 
+    /** Export: saved, then written out as text NBT ({@link TestStructures#export}). @return true on failure */
     public boolean exportTest(Consumer<ITextComponent> out) {
         ResourceLocation id = saveTest(out);
         return id != null && this.world instanceof WorldServer && export((WorldServer) this.world, id, out);
     }
 
+    /** @return true on failure, as today's */
     public static boolean export(WorldServer world, ResourceLocation id, Consumer<ITextComponent> out) {
         File file = TestStructures.export(world, id);
         if (file == null) {
@@ -313,6 +338,7 @@ public class TileEntityTestInstance extends TileEntity {
         return false;
     }
 
+    /** Load and Run: the structure placed and the test started, as {@code /test} runs one. */
     public void runTest(Consumer<ITextComponent> out) {
         if (!(this.world instanceof WorldServer)) {
             return;
@@ -339,6 +365,7 @@ public class TileEntityTestInstance extends TileEntity {
         }
     }
 
+    /** @return whether the test's structure was found and placed */
     public boolean placeStructure() {
         if (!(this.world instanceof WorldServer) || this.data.test == null) {
             return false;
@@ -359,6 +386,7 @@ public class TileEntityTestInstance extends TileEntity {
         }
     }
 
+    /** Barriers around the structure (and over it, unless the test wants the sky). */
     public void encaseStructure() {
         processStructureBoundary(p -> {
             if (!(this.world.getBlockState(p).getBlock() instanceof BlockTestInstance)) {
@@ -375,6 +403,7 @@ public class TileEntityTestInstance extends TileEntity {
         });
     }
 
+    /** 1.21.5's {@code processStructureBoundary}: the sides and the floor one block out, the top too without sky access. */
     public void processStructureBoundary(Consumer<BlockPos> action) {
         StructureBoundingBox b = getStructureBoundingBox();
         GameTestInstance t = testHolder();
@@ -457,6 +486,7 @@ public class TileEntityTestInstance extends TileEntity {
         return oldState.getBlock() != newState.getBlock();
     }
 
+    /** The box and the beam draw far from the block. */
     @SideOnly(Side.CLIENT)
     @Override
     public AxisAlignedBB getRenderBoundingBox() {

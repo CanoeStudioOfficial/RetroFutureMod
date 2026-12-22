@@ -8,6 +8,11 @@ import net.minecraftforge.fml.common.registry.ForgeRegistries;
 
 import javax.annotation.Nullable;
 
+/**
+ * Leaf litter is Tricky Trials' block (1.21.5). The dappled forest's poplars drop it around their foot when Tricky
+ * Trials is installed; without it they drop none (no copy of it is registered here yet: see
+ * {@code docs/CORE_REQUESTS.md}).
+ */
 final class LeafLitter {
 
     private static final ResourceLocation OWNER = new ResourceLocation(Owners.TRICKY_TRIALS, "leaf_litter");
@@ -15,6 +20,7 @@ final class LeafLitter {
     private LeafLitter() {
     }
 
+    /** @return Tricky Trials' leaf litter, or null when it is not in this game */
     @Nullable
     static Block block() {
         if (!Loader.isModLoaded(Owners.TRICKY_TRIALS)) {

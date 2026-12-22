@@ -11,6 +11,7 @@ import com.canoestudio.retrofuturecore.client.model.PartPose;
 
 import net.minecraft.entity.passive.EntityWolf;
 
+/** 26.3's {@code BabyWolfModel} with {@code WolfModel.setupAnim}: tail wag, sitting, begging tilt, shaking dry. */
 public final class BabyWolfModel extends BabyModel<EntityWolf> {
 
     private final ModelPart head;

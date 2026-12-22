@@ -18,6 +18,16 @@ import net.minecraft.entity.player.EntityPlayer;
 
 import java.util.Random;
 
+/**
+ * A slab of one of our blocks, as 1.12 builds slabs: a half block ({@link Half}, top or bottom) and a
+ * separate double block ({@link Double}) that a second slab turns it into; vanilla's {@code ItemSlab}
+ * does the placing. Both copy hardness, resistance and sound from the full block.
+ *
+ * <p>1.12's slab code wants a "variant" property for blocks that hold several slab kinds; ours hold
+ * one, so the property has one value and never shows ({@code variant=default} in blockstate files).
+ *
+ * <p>Registry names: {@code <name>_slab} and {@code <name>_double_slab}, as the family's released mods name them.
+ */
 public abstract class BlockCCSlab extends BlockSlab implements Waterloggable {
 
     public enum Variant implements IStringSerializable {
@@ -46,11 +56,13 @@ public abstract class BlockCCSlab extends BlockSlab implements Waterloggable {
         setDefaultState(state);
     }
 
+    /** A half slab holds water; a double slab is a full block and holds none (1.18.2's {@code SlabBlock}). */
     @Override
     public boolean canHoldWater(IBlockState state, IBlockAccess world, BlockPos pos) {
         return !isDouble();
     }
 
+    /** The half slab: the one with an item. */
     public static class Half extends BlockCCSlab {
         public Half(IBlockState full) {
             super(full);
@@ -62,6 +74,7 @@ public abstract class BlockCCSlab extends BlockSlab implements Waterloggable {
         }
     }
 
+    /** The double slab: two halves in one block, dropping two half slabs. */
     public static class Double extends BlockCCSlab {
         private final Half half;
 

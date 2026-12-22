@@ -9,6 +9,12 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 
 import javax.annotation.Nullable;
 
+/**
+ * The client's previous game mode, as 1.16's {@code MultiPlayerGameMode.previousLocalPlayerMode}: the mode the
+ * player had before the last change. 1.16 also gets it from the server on login (the player's saved
+ * {@code previousPlayerGameType}); 1.12.2's server sends nothing, so it is known from the first change seen in
+ * this session on, and unknown ({@code null}) before.
+ */
 @SideOnly(Side.CLIENT)
 public final class PreviousGameMode {
 

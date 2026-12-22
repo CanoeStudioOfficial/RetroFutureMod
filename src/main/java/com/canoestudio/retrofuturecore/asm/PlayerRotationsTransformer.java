@@ -10,6 +10,16 @@ import org.objectweb.asm.tree.VarInsnNode;
 
 import java.util.List;
 
+/**
+ * Patch P4 (docs/PATCHES.md): a swimming or crawling player's body drawn lying along the look, as 1.14's
+ * {@code PlayerRenderer.applyRotations}.
+ *
+ * <p>One addition to {@code RenderPlayer.applyRotations}: after the {@code super.applyRotations} call of its
+ * last branch (neither sleeping nor gliding, the branch 1.14 adds the swim turn to),
+ * {@code pose.client.ClientHooks.applyRotations(player, partialTicks)}. The turn sits inside the renderer's
+ * own matrix, so the name tag, the shadow and everything drawn outside the model stay where vanilla puts
+ * them.
+ */
 public final class PlayerRotationsTransformer implements IClassTransformer {
 
     static final String PATCH = "P4";

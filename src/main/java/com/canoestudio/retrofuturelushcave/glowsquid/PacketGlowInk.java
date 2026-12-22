@@ -5,6 +5,10 @@ import net.minecraftforge.fml.common.network.simpleimpl.IMessage;
 import net.minecraftforge.fml.common.network.simpleimpl.IMessageHandler;
 import net.minecraftforge.fml.common.network.simpleimpl.MessageContext;
 
+/**
+ * Server to client: a glow squid at this position, tilted this way, squirted ink. 1.12 cannot send a mod's
+ * particle from the server, so the client makes the thirty particles itself.
+ */
 public final class PacketGlowInk implements IMessage {
 
     public double x, y, z;
@@ -39,6 +43,7 @@ public final class PacketGlowInk implements IMessage {
         buf.writeFloat(this.yaw);
     }
 
+    /** Registered for the client side only; names the client class only inside the method a client runs. */
     public static final class Handler implements IMessageHandler<PacketGlowInk, IMessage> {
         @Override
         public IMessage onMessage(PacketGlowInk message, MessageContext ctx) {

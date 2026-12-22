@@ -16,21 +16,52 @@ import java.util.Map;
 import java.util.TreeSet;
 import java.util.concurrent.ConcurrentHashMap;
 
+/**
+ * 1.21.11's game rule names (25w44a's {@code GameRuleRegistryFix}: {@code doDaylightCycle} became
+ * {@code minecraft:advance_time}, and so on) as aliases of 1.12.2's: patch P96 (docs/PATCHES.md) starts each of
+ * {@code GameRules}' name methods ({@code getString}, {@code getBoolean}, {@code getInt}, {@code hasRule},
+ * {@code areSameType}, {@code setOrCreateGameRule}, {@code addGameRule}) with
+ * {@code if (GameRuleNames.isAlias(name)) return GameRuleNames.<method>(this, name, ...);}, and the hook asks the same
+ * {@code GameRules} for the old name. So the rule is stored once, under its old name, and either name reads and sets
+ * that one value: {@code getBoolean("doDaylightCycle")} from any mod or vanilla's own code reads what
+ * {@code /gamerule advance_time false} set, and {@code level.dat}, command blocks and functions keep the old names
+ * (a world still opens without the family, with its values).
+ *
+ * <p>The names are 1.21.11's, unqualified ({@code advance_time}) or qualified ({@code minecraft:advance_time}) as
+ * 26.3's {@code /gamerule} takes them. Two are turned around ({@code raids} is {@code !disableRaids},
+ * {@code elytra_movement_check} is {@code !disableElytraMovementCheck}, and {@code player_movement_check}); one joins
+ * two old rules: {@code fire_spread_radius_around_player} is 0 while {@code doFireTick} is off, -1 while fire ticks
+ * anywhere ({@code allowFireTicksAwayFromPlayer} on, or no Tricky Trials), else the radius (128 by default), stored as
+ * {@link #FIRE_RADIUS_KEY} only once someone sets another radius.
+ *
+ * <p>Typed names always work. What {@code /gamerule} suggests, lists and answers with follows the look version
+ * ({@link #showCurrent()}): from 1.21.11 on, the current name of every rule that has one; an old name stays only when
+ * current Java has no rule for it ({@code spawnChunkRadius}, {@code gameLoopFunction}, other mods' rules), so
+ * {@code doFireTick} and {@code allowFireTicksAwayFromPlayer} show as {@code fire_spread_radius_around_player}.
+ * Since Core 1.6.0.
+ */
 public final class GameRuleNames {
 
+    /** The 1.21.11 look version, which renamed the rules. */
     public static final String SINCE = "1.21.11";
+    /** 26.3's namespace on the qualified names. */
     public static final String NAMESPACE = "minecraft:";
 
     public static final String FIRE = "fire_spread_radius_around_player";
     public static final String DO_FIRE_TICK = "doFireTick";
     public static final String FIRE_AWAY = "allowFireTicksAwayFromPlayer";
+    /** A radius other than 0, -1 and 128, where Core keeps it (in {@code level.dat} too). */
     public static final String FIRE_RADIUS_KEY = "fireSpreadRadiusAroundPlayer";
     public static final int FIRE_DEFAULT = 128;
 
+    /** One current name. */
     public static final class Alias {
+        /** 1.21.11's id, unqualified. */
         public final String current;
+        /** 1.12.2-era name the value is stored under (null for {@link #FIRE}, which has two). */
         @Nullable
         public final String old;
+        /** On means the old rule is false. */
         public final boolean inverted;
 
         Alias(String current, @Nullable String old, boolean inverted) {
@@ -40,9 +71,13 @@ public final class GameRuleNames {
         }
     }
 
+    /** By current name (unqualified and qualified). */
     private static final Map<String, Alias> BY_NAME = new HashMap<String, Alias>();
+    /** Old name to its current one, in GameRuleRegistryFix's order. */
     private static final Map<String, String> CURRENT_OF = new LinkedHashMap<String, String>();
+    /** Mods' own rules that are a current rule under another name (pairing, {@link #pair}). */
     private static final Map<String, String> PAIRED = new ConcurrentHashMap<String, String>();
+    /** Rules another mod added under a current name: the name to the class that added it (for {@link #logCheck}). */
     private static final Map<String, String> ADDED = new ConcurrentHashMap<String, String>();
     private static volatile boolean checked;
 
@@ -136,6 +171,7 @@ public final class GameRuleNames {
     // Names
     // ------------------------------------------------------------------------------------------
 
+    /** @return true while {@code /gamerule} shows 1.21.11's names (the look is 1.21.11 or later, and the setting is on) */
     public static boolean showCurrent() {
         Boolean forced = forcedForTests;
         if (forced != null) {
@@ -147,14 +183,17 @@ public final class GameRuleNames {
     @Nullable
     private static volatile Boolean forcedForTests;
 
+    /** For the self-test: {@link #showCurrent()} answers this (null: as it would). */
     public static void showCurrentForTests(@Nullable Boolean shown) {
         forcedForTests = shown;
     }
 
+    /** P96's test: is this a current name (unqualified or qualified), or a mod's rule paired with one? */
     public static boolean isAlias(@Nullable String name) {
         return name != null && (BY_NAME.containsKey(name) || (!PAIRED.isEmpty() && PAIRED.containsKey(name)));
     }
 
+    /** @return the alias this current name is, or null */
     @Nullable
     public static Alias alias(String name) {
         Alias a = BY_NAME.get(name);
@@ -165,11 +204,13 @@ public final class GameRuleNames {
         return a;
     }
 
+    /** @return the current name (unqualified) of a 1.12.2-era name, or null when current Java has none */
     @Nullable
     public static String currentOf(String old) {
         return CURRENT_OF.get(old);
     }
 
+    /** @return the old name a current one is stored under (itself for any other name; {@link #DO_FIRE_TICK} for fire) */
     public static String storedName(String name) {
         Alias a = alias(name);
         if (a == null) {
@@ -178,6 +219,12 @@ public final class GameRuleNames {
         return a.old != null ? a.old : DO_FIRE_TICK;
     }
 
+    /**
+     * The names {@code /gamerule} suggests and lists for a world's rules: with {@link #showCurrent()}, each old name
+     * that has a current one becomes it (once), and the rest keep their own; without, the old names.
+     *
+     * @param qualified also the {@code minecraft:} forms, as 26.3's command tree has both
+     */
     public static List<String> shownNames(GameRules rules, boolean qualified) {
         TreeSet<String> out = new TreeSet<String>();
         boolean current = showCurrent();
@@ -200,10 +247,15 @@ public final class GameRuleNames {
         return new ArrayList<String>(out);
     }
 
+    /**
+     * @return the name {@code /gamerule} answers with for a typed name: the current one while shown, else the name as
+     *         typed (a turned-around rule's value belongs to its current name, so it is never answered as the old one)
+     */
     public static String shownName(String typed) {
         return showCurrent() ? shownNameAlways(typed) : typed;
     }
 
+    /** @return the current name of any name (old, current, qualified or paired), whatever is shown; else itself */
     public static String shownNameAlways(String typed) {
         Alias a = alias(typed);
         if (a != null) {
@@ -217,14 +269,21 @@ public final class GameRuleNames {
     // Pairing (another mod's own rule that is a current one)
     // ------------------------------------------------------------------------------------------
 
+    /**
+     * Makes another mod's rule {@code modRule} the same rule as the current one {@code current}: from then on
+     * {@code modRule} reads and sets the value stored under {@code current}'s old name, as a current name does. Call
+     * it before the mod adds its rule (pre-init or init). No installed mod needs it today (docs/COMMANDS.md): the ones
+     * that add current rules use their exact 1.21.11 ids, which are aliases already.
+     */
     public static void pair(String modRule, String current, String mod) {
         if (!BY_NAME.containsKey(current) || BY_NAME.containsKey(modRule) || CURRENT_OF.containsKey(modRule)) {
             throw new IllegalArgumentException(modRule + " -> " + current);
         }
         PAIRED.put(modRule, current);
-        RetroFutureCore.LOGGER.info("Backport check: game rule {} ({}) paired with {} ({})", modRule, mod, current, storedName(current));
+        RetroFutureCore.LOGGER.info("RetroFuture check: game rule {} ({}) paired with {} ({})", modRule, mod, current, storedName(current));
     }
 
+    /** @return the mod rules paired with current ones (for the self-test) */
     public static Map<String, String> paired() {
         return Collections.unmodifiableMap(PAIRED);
     }
@@ -280,6 +339,10 @@ public final class GameRuleNames {
         rules.setOrCreateGameRule(a.old, a.inverted ? invert(value) : value);
     }
 
+    /**
+     * A mod adding a rule under a current name (or a paired one): the same rule as the old name, so a world that has
+     * it keeps its value, and one that lacks it gets the old name with the mod's default.
+     */
     public static void addGameRule(GameRules rules, String name, String value, GameRules.ValueType type) {
         Alias a = alias(name);
         String stored = storedName(name);
@@ -296,6 +359,7 @@ public final class GameRuleNames {
         }
     }
 
+    /** The first class on the stack that is not GameRules or this one: who called addGameRule. */
     private static String caller() {
         for (StackTraceElement e : new Throwable().getStackTrace()) {
             String c = e.getClassName();
@@ -306,10 +370,16 @@ public final class GameRuleNames {
         return "unknown";
     }
 
+    /** @return the rules other mods added under a current name, to the class that added each */
     public static Map<String, String> addedUnderCurrentNames() {
         return Collections.unmodifiableMap(ADDED);
     }
 
+    /**
+     * One {@code Backport check} line per game, at the first server start (the worlds are loaded, so every mod has
+     * added its rules): whether the current names are shown, the rules other mods added under a current name (one rule
+     * with the old name), the mod rules paired by hand, and the overworld's rules that keep their own name.
+     */
     public static void logCheck(GameRules rules) {
         if (checked) {
             return;
@@ -326,7 +396,7 @@ public final class GameRuleNames {
             }
         }
         Collections.sort(own);
-        RetroFutureCore.LOGGER.info("Backport check: game rule names: 1.21.11's {}; added by other mods under a current name, one rule with the old name: {};"
+        RetroFutureCore.LOGGER.info("RetroFuture check: game rule names: 1.21.11's {}; added by other mods under a current name, one rule with the old name: {};"
                         + " paired: {}; keeping their own name (current Java has no rule for them): {}. Nothing to do.",
                 showCurrent() ? "shown" : "taken but not shown (look before 1.21.11, or Game Rule Names off)",
                 under.isEmpty() ? "none" : under, PAIRED.isEmpty() ? "none" : PAIRED, own.isEmpty() ? "none" : own);
@@ -346,6 +416,11 @@ public final class GameRuleNames {
     // fire_spread_radius_around_player
     // ------------------------------------------------------------------------------------------
 
+    /**
+     * 26.1's {@code fire_spread_radius_around_player} from 1.12.2's and 1.21.5's rules, as {@code GameRuleRegistryFix}
+     * turns them into it: 0 while {@code doFireTick} is off, -1 (anywhere) while {@code allowFireTicksAwayFromPlayer}
+     * is on or the world lacks it (1.12.2's fire ticks anywhere), else the radius set (128 by default).
+     */
     public static int fireSpreadRadius(GameRules rules) {
         if (!rules.getBoolean(DO_FIRE_TICK)) {
             return 0;
@@ -362,6 +437,7 @@ public final class GameRuleNames {
         return FIRE_DEFAULT;
     }
 
+    /** The old rules for a radius (a value that is not a whole number of -1 or more changes nothing). */
     static void setFireSpreadRadius(GameRules rules, String value) {
         int r;
         try {

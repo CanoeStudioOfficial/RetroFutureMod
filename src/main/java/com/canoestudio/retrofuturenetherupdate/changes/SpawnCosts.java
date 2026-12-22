@@ -24,8 +24,22 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.WeakHashMap;
 
+/**
+ * 1.16.2's spawn costs (20w28a): soul sand valleys and warped forests give some of their mobs a charge, and a natural
+ * spawn is refused when the potential energy it would add to the charges already around exceeds its budget.
+ *
+ * <ul>
+ *   <li>Soul sand valley: skeletons, ghasts, endermen and striders, charge 0.7, budget 0.15.</li>
+ *   <li>Warped forest: endermen, charge 1.0, budget 0.12.</li>
+ * </ul>
+ * As 1.16.5's {@code WorldEntitySpawner}: once per spawn pass the charges of every loaded mob that may despawn (and is
+ * riding nothing), each by the biome it stands in; each natural spawn attempt sums {@code charge / distance} over
+ * them, times its own charge; a spawned mob adds its charge for the rest of the pass. Spawners, eggs and commands
+ * pay nothing, as in 1.16.
+ */
 public final class SpawnCosts {
 
+    /** One mob's cost in one biome. */
     static final class Cost {
         final double charge;
         final double budget;
@@ -40,6 +54,7 @@ public final class SpawnCosts {
     private static final ResourceLocation WARPED_FOREST = Content.id("warped_forest");
     private static final ResourceLocation STRIDER = Content.id("strider");
 
+    /** Per world: the pass the charges were gathered for, and the charges. */
     private final WeakHashMap<World, Pass> passes = new WeakHashMap<World, Pass>();
 
     @Nullable
@@ -60,6 +75,7 @@ public final class SpawnCosts {
             }
         }
 
+        /** {@code MobDensityTracker.getPotentialEnergyChange}. */
         double energyChange(BlockPos pos, double charge) {
             if (charge == 0.0D) {
                 return 0.0D;
@@ -77,6 +93,7 @@ public final class SpawnCosts {
         return ModConfig.changes.enabled && ModConfig.changes.spawnCosts;
     }
 
+    /** @return the cost of this mob at this position (by the biome there), or null */
     @Nullable
     static Cost cost(Entity entity, World world, BlockPos pos) {
         Class<?> c = entity.getClass();
@@ -98,6 +115,7 @@ public final class SpawnCosts {
         return null;
     }
 
+    /** {@code WorldEntitySpawner.createState}: the charges of the mobs already in the world, once per tick. */
     private Pass pass(World world) {
         Pass pass = this.passes.get(world);
         long now = world.getTotalWorldTime();
@@ -124,6 +142,7 @@ public final class SpawnCosts {
         return pass;
     }
 
+    /** {@code EntityDensityManager.canSpawn}, for natural spawns only. */
     @SubscribeEvent(priority = EventPriority.LOW)
     public void checkSpawn(LivingSpawnEvent.CheckSpawn event) {
         World world = event.getWorld();
@@ -149,6 +168,7 @@ public final class SpawnCosts {
         this.lastPos = pos;
     }
 
+    /** {@code EntityDensityManager.afterSpawn}: the mob just let through adds its charge. */
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public void joined(EntityJoinWorldEvent event) {
         if (event.getEntity() != this.lastAllowed || event.isCanceled()) {
@@ -161,10 +181,12 @@ public final class SpawnCosts {
         }
     }
 
+    /** For the self-test: forget this tick's charges, so the next check gathers them again. */
     public void forget(World world) {
         this.passes.remove(world);
     }
 
+    /** For the self-test: the potential change a spawn of this charge would add at this position, this tick. */
     public double energyChange(World world, BlockPos pos, double charge) {
         return pass(world).energyChange(pos, charge);
     }

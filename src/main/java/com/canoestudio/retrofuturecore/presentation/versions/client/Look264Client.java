@@ -35,10 +35,16 @@ import java.lang.reflect.Field;
 import java.util.Collections;
 import java.util.List;
 
+/**
+ * The client side of {@code versions.Look264}: Improved Fog's step, the Repeat Recipe/Trade and Other Players keys, the
+ * recipe book's tooltips, chat muting.
+ */
 public final class Look264Client {
 
+    /** 26.4's {@code keyRepeatRecipeOrTrade}: R, Inventory. */
     public static final KeyBinding REPEAT = new KeyBinding("key.repeatRecipeOrTrade", KeyConflictContext.GUI, Keyboard.KEY_R,
             "key.categories.inventory");
+    /** 26.4's {@code keyOtherPlayers}: P, Multiplayer. */
     public static final KeyBinding OTHER_PLAYERS = new KeyBinding("key.otherPlayers", KeyConflictContext.IN_GAME, Keyboard.KEY_P,
             "key.categories.multiplayer");
 
@@ -61,17 +67,24 @@ public final class Look264Client {
         });
     }
 
+    /** 26.4's Improved Fog, on 1.12.2's linear fog: the clear color the terrain fades into is the sky's own. */
     static void improvedFog(FogPipeline.Colors c) {
-        Minecraft mc = Minecraft.getMinecraft();
-        if (!Look264.IMPROVED_FOG.isShown() || !Look264.IMPROVED_FOG.get() || mc.world == null || c.entity == null
-                || !mc.world.provider.isSurfaceWorld() || c.state.getMaterial() == Material.WATER || c.state.getMaterial() == Material.LAVA
-                || mc.player != null && mc.player.isPotionActive(net.minecraft.init.MobEffects.BLINDNESS)) {
+        if (!improved(c.entity, c.state)) {
             return;
         }
+        Minecraft mc = Minecraft.getMinecraft();
         Vec3d sky = mc.world.getSkyColor(c.entity, (float) c.partialTicks);
         c.red = (float) sky.x;
         c.green = (float) sky.y;
         c.blue = (float) sky.z;
+    }
+
+    /** Whether the fog where this camera is has the sky's own color, so no fog color counts. */
+    public static boolean improved(net.minecraft.entity.Entity entity, net.minecraft.block.state.IBlockState state) {
+        Minecraft mc = Minecraft.getMinecraft();
+        return Look264.IMPROVED_FOG.isShown() && Look264.IMPROVED_FOG.get() && mc.world != null && entity != null
+                && mc.world.provider.isSurfaceWorld() && state.getMaterial() != Material.WATER && state.getMaterial() != Material.LAVA
+                && (mc.player == null || !mc.player.isPotionActive(net.minecraft.init.MobEffects.BLINDNESS));
     }
 
     // ---- Other Players ---------------------------------------------------------------------------------------------
@@ -118,6 +131,11 @@ public final class Look264Client {
         }
     }
 
+    /**
+     * {@code AbstractRecipeBookScreen.tryRepeatLastRecipe}: with the recipe book open and not a spectator, the book's last
+     * clicked recipe is placed again ({@code repeatLastRecipe}), with Shift as many as fit. Not while a text field has
+     * the keyboard (the book's search box).
+     */
     public static boolean repeatLastRecipe(GuiScreen gui, boolean max) {
         Minecraft mc = Minecraft.getMinecraft();
         if (!(gui instanceof IRecipeShownListener) || !(gui instanceof GuiContainer) || mc.player == null || mc.player.isSpectator()) {
@@ -154,6 +172,7 @@ public final class Look264Client {
 
     // ---- recipe book tooltips --------------------------------------------------------------------------------------
 
+    /** 26.4's {@code ItemTabButton} tooltips and the recipe book button's "Recipe Book" ({@code gui.recipebook.tooltip}). */
     @SubscribeEvent
     public void draw(GuiScreenEvent.DrawScreenEvent.Post event) {
         if (!repeatShown() || !(event.getGui() instanceof IRecipeShownListener) || !(event.getGui() instanceof GuiContainer)) {
@@ -184,6 +203,7 @@ public final class Look264Client {
         }
     }
 
+    /** 26.4's names of 1.12.2's five crafting tabs. */
     static String tabName(CreativeTabs tab) {
         if (tab == CreativeTabs.SEARCH) {
             return "gui.recipebook.tab.all";

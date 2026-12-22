@@ -45,10 +45,19 @@ import javax.annotation.Nullable;
 import java.util.List;
 import java.util.UUID;
 
+/**
+ * 1.21.11's {@code AbstractNautilus}: a tamable swimmer that takes a saddle and nautilus armor, carries one rider
+ * underwater with Breath of the Nautilus, and dashes when the rider jumps. Its brain is 1.12.2 goals in the order of
+ * 1.21.11's activities ({@link NautilusAi}).
+ *
+ * <p>The saddle and armor live in a two-slot inventory (slot 0 saddle, slot 1 armor) that the inventory screen shows;
+ * both are mirrored into synced data for the renderer, and the armor's numbers become attribute modifiers.
+ */
 public abstract class EntityAbstractNautilus extends EntityTameable implements IJumpingMount, IInventoryChangedListener {
 
     public static final float WIDTH = 0.875F;
     public static final float HEIGHT = 0.95F;
+    /** 1.21.11's passenger attachment (1.1375 up) less a player's vehicle attachment (0.6) plus 1.12.2's player offset. */
     public static final double MOUNTED_Y_OFFSET = 1.1375D - 0.6D + 0.35D;
     public static final double PASSENGER_ATTACHMENT = 1.1375D;
     public static final int EFFECT_DURATION = 60;
@@ -76,8 +85,10 @@ public abstract class EntityAbstractNautilus extends EntityTameable implements I
     private static final UUID KNOCKBACK_UUID = UUID.fromString("3c4f7b8e-1a2d-4e55-9c61-7d0b2e9a4f13");
 
     int dashCooldown;
+    /** The rider's charged jump, waiting for the next ridden tick on the side that moves the nautilus. */
     float playerJumpPendingScale;
     public InventoryBasic inventory;
+    /** Equip sounds are for changes after the first tick, not for loading. */
     private boolean equipSounds;
 
     // The brain's memories that matter here.
@@ -112,6 +123,7 @@ public abstract class EntityAbstractNautilus extends EntityTameable implements I
     private static final java.lang.reflect.Field LOOK_HELPER =
             net.minecraftforge.fml.relauncher.ReflectionHelper.findField(EntityLiving.class, "lookHelper", "field_70749_g");
 
+    /** EntityLiving's look helper is private and final; 1.21's nautilus has its own. */
     static void setLookHelper(EntityLiving mob, net.minecraft.entity.ai.EntityLookHelper helper) {
         try {
             LOOK_HELPER.set(mob, helper);
@@ -173,6 +185,7 @@ public abstract class EntityAbstractNautilus extends EntityTameable implements I
         return this.world.checkNoEntityCollision(this.getEntityBoundingBox(), this);
     }
 
+    /** 1.21.11's {@code removeWhenFarAway}: always, once nothing made it persistent. */
     @Override
     protected boolean canDespawn() {
         return true;
@@ -199,6 +212,7 @@ public abstract class EntityAbstractNautilus extends EntityTameable implements I
     // Food and taming
     // ------------------------------------------------------------------------------------------
 
+    /** 1.21.11's {@code isFood}: pufferfish to tame a wild adult, else any fish or fish bucket. */
     public boolean isFood(ItemStack stack) {
         return !this.isTamed() && !this.isChild() ? NautilusItems.isTamingItem(stack) : NautilusItems.isFood(stack);
     }
@@ -208,6 +222,7 @@ public abstract class EntityAbstractNautilus extends EntityTameable implements I
         return this.isFood(stack);
     }
 
+    /** 1.21.11's {@code usePlayerItem}: a fish bucket leaves a water bucket. */
     @Override
     protected void consumeItemFromStack(EntityPlayer player, ItemStack stack) {
         if (NautilusItems.isBucketFood(stack)) {
@@ -276,6 +291,7 @@ public abstract class EntityAbstractNautilus extends EntityTameable implements I
         return super.processInteract(player, hand);
     }
 
+    /** 1.21.11's {@code tryToTame}: one in three; hearts or smoke, and the eating sound either way. */
     void tryToTame(EntityPlayer player) {
         if (this.rand.nextInt(3) == 0) {
             this.setTamedBy(player);
@@ -320,6 +336,7 @@ public abstract class EntityAbstractNautilus extends EntityTameable implements I
         this.updateEquipment();
     }
 
+    /** 1.21.11's {@code canUseSlot(SADDLE / BODY)}: an alive, tamed adult. */
     public boolean canUseEquipment() {
         return this.isEntityAlive() && !this.isChild() && this.isTamed();
     }
@@ -348,6 +365,7 @@ public abstract class EntityAbstractNautilus extends EntityTameable implements I
         return stack.getItem() == Items.SADDLE;
     }
 
+    /** Equip on use (1.21.11's {@code Equippable.equipOnInteract}): into an empty slot of a tamed adult. */
     boolean tryEquip(EntityPlayer player, ItemStack stack) {
         int slot = isSaddle(stack) ? SLOT_SADDLE : stack.getItem() instanceof ItemNautilusArmor ? SLOT_ARMOR : -1;
         if (slot < 0 || !this.canUseEquipment() || !this.inventory.getStackInSlot(slot).isEmpty()) {
@@ -364,6 +382,7 @@ public abstract class EntityAbstractNautilus extends EntityTameable implements I
         return true;
     }
 
+    /** Puts a stack into a slot from a dispenser; false if it cannot go there. */
     public boolean dispenseEquip(ItemStack stack) {
         int slot = isSaddle(stack) ? SLOT_SADDLE : stack.getItem() instanceof ItemNautilusArmor ? SLOT_ARMOR : -1;
         if (slot < 0 || !this.canUseEquipment() || !this.inventory.getStackInSlot(slot).isEmpty()) {
@@ -375,6 +394,10 @@ public abstract class EntityAbstractNautilus extends EntityTameable implements I
         return true;
     }
 
+    /**
+     * 1.21.6's {@code attemptToShearEquipment}: the body armor first, then the saddle, dropped at the seat's height,
+     * with the item's unequip sound; one shears damage. Not while ridden.
+     */
     boolean shear(EntityPlayer player, ItemStack shears) {
         if (this.isBeingRidden()) {
             return false;
@@ -415,6 +438,7 @@ public abstract class EntityAbstractNautilus extends EntityTameable implements I
         }
     }
 
+    /** Mirrors the two slots into synced data and the armor's numbers into attribute modifiers. */
     void updateEquipment() {
         if (this.world == null || this.world.isRemote) {
             return;
@@ -458,6 +482,7 @@ public abstract class EntityAbstractNautilus extends EntityTameable implements I
         }
     }
 
+    /** 1.21.11's {@code openCustomInventoryScreen}: a tamed nautilus, when no one else rides it. */
     public void openInventory(EntityPlayer player) {
         if (!this.world.isRemote && (!this.isBeingRidden() || this.isPassenger(player)) && this.isTamed()) {
             Guis.open(NautilusContent.GUI_ID, player, this.world, new BlockPos(this.getEntityId(), 0, 0));
@@ -487,6 +512,7 @@ public abstract class EntityAbstractNautilus extends EntityTameable implements I
         return MOUNTED_Y_OFFSET;
     }
 
+    /** The first passenger steers when it is a player and the nautilus wears a saddle. */
     @Nullable
     @Override
     public Entity getControllingPassenger() {
@@ -495,11 +521,17 @@ public abstract class EntityAbstractNautilus extends EntityTameable implements I
         return this.isSaddled() && first instanceof EntityPlayer ? first : null;
     }
 
+    /**
+     * 1.12.2's {@code EntityLiving.canPassengerSteer} also asks this. With a controlling player (saddled, a player in
+     * front) the rider's client swims it and the server follows its vehicle-move packets; without the override neither
+     * side moved it.
+     */
     @Override
     public boolean canBeSteered() {
         return this.controllingPlayer() != null;
     }
 
+    /** 1.21's {@code Mob.updateControlFlags}: while a player steers, goals that move or look stand down. */
     public boolean isPlayerControlled() {
         return this.controllingPlayer() != null;
     }
@@ -510,6 +542,7 @@ public abstract class EntityAbstractNautilus extends EntityTameable implements I
         return e instanceof EntityPlayer ? (EntityPlayer) e : null;
     }
 
+    /** 1.21.11's {@code isMobControlled}: a mob rides it. */
     public boolean isMobControlled() {
         List<Entity> passengers = this.getPassengers();
         return !passengers.isEmpty() && passengers.get(0) instanceof EntityLiving;
@@ -538,6 +571,7 @@ public abstract class EntityAbstractNautilus extends EntityTameable implements I
         this.travelAs(strafe, vertical, forward, this.getAIMoveSpeed());
     }
 
+    /** One ridden tick: 1.21.11's {@code getRiddenInput}, {@code getRiddenSpeed} and travel, after any pending dash. */
     public void travelRidden(EntityPlayer rider) {
         if (this.playerJumpPendingScale > 0.0F) {
             this.executeRidersJump(this.playerJumpPendingScale, rider);
@@ -547,6 +581,9 @@ public abstract class EntityAbstractNautilus extends EntityTameable implements I
         this.travelAs((float) input.x, (float) input.y, (float) input.z, this.riddenSpeed());
     }
 
+    /**
+     * 1.21.11's {@code getRiddenInput}: strafe as pressed; forward goes where the rider looks (back at half, mirrored).
+     */
     public static Vec3d riddenInput(float strafe, float forward, float pitch) {
         float up = 0.0F;
         float ahead = 0.0F;
@@ -568,6 +605,7 @@ public abstract class EntityAbstractNautilus extends EntityTameable implements I
         return (this.isInWater() ? RIDDEN_SPEED_IN_WATER : RIDDEN_SPEED_ON_LAND) * speed;
     }
 
+    /** 1.21.11's {@code tickRidden}: half way to the rider's yaw each tick, half their pitch. */
     void tickRidden(EntityPlayer rider) {
         float yaw = this.rotationYaw;
         yaw += MathHelper.wrapDegrees(rider.rotationYaw - yaw) * 0.5F;
@@ -575,6 +613,10 @@ public abstract class EntityAbstractNautilus extends EntityTameable implements I
         this.prevRotationYaw = this.renderYawOffset = this.rotationYawHead = yaw;
     }
 
+    /**
+     * 1.21.11's {@code travelInWater}: the input at the given speed, moved, then 0.9 of the motion kept, with no
+     * gravity. Out of water 1.12.2's own travel (gravity and ground friction) at that speed.
+     */
     void travelAs(float strafe, float vertical, float forward, float speed) {
         if (this.isInWater()) {
             // As 1.12.2's own travel: only the side that moves it (the server, or a steering rider's client).
@@ -592,6 +634,7 @@ public abstract class EntityAbstractNautilus extends EntityTameable implements I
         }
     }
 
+    /** 1.12.2's limb swing, which its water travel would have done. */
     private void updateLimbs() {
         this.prevLimbSwingAmount = this.limbSwingAmount;
         double dx = this.posX - this.prevPosX;
@@ -608,6 +651,7 @@ public abstract class EntityAbstractNautilus extends EntityTameable implements I
     // The dash (IJumpingMount)
     // ------------------------------------------------------------------------------------------
 
+    /** From the rider's client when they let go of jump. */
     @Override
     public void setJumpPower(int power) {
         if (this.isSaddled() && this.dashCooldown <= 0) {
@@ -620,6 +664,7 @@ public abstract class EntityAbstractNautilus extends EntityTameable implements I
         return this.isSaddled();
     }
 
+    /** The server hears of the dash: its sound, and the synced dash flag that starts the cooldown everywhere. */
     @Override
     public void handleStartJump(int power) {
         this.playSound(this.getDashSound(), this.getSoundVolume(), 1.0F);
@@ -630,6 +675,7 @@ public abstract class EntityAbstractNautilus extends EntityTameable implements I
     public void handleStopJump() {
     }
 
+    /** 1.21.11's {@code executeRidersJump}: the rider's look x momentum x charge x speed. */
     void executeRidersJump(float scale, EntityPlayer rider) {
         Vec3d look = rider.getLookVec();
         double speed = this.getEntityAttribute(SharedMonsterAttributes.MOVEMENT_SPEED).getAttributeValue();
@@ -665,6 +711,7 @@ public abstract class EntityAbstractNautilus extends EntityTameable implements I
         }
     }
 
+    /** 1.21.11's {@code onSyncedDataUpdated(DASH)}: a cooldown of 40 unless one is running. */
     private void onDashStarted() {
         this.dashCooldown = this.dashCooldown == 0 ? DASH_COOLDOWN_TICKS : this.dashCooldown;
     }
@@ -694,6 +741,7 @@ public abstract class EntityAbstractNautilus extends EntityTameable implements I
         }
     }
 
+    /** Breath of the Nautilus for a player riding it: given when missing, refreshed every 40 ticks, 60 ticks long. */
     void applyEffects() {
         List<Entity> passengers = this.getPassengers();
         if (passengers.isEmpty() || !(passengers.get(0) instanceof EntityPlayer) || NautilusContent.breath == null) {
@@ -735,6 +783,7 @@ public abstract class EntityAbstractNautilus extends EntityTameable implements I
         return !this.isChild() && this.getSaddle().isEmpty() ? LARGE_RESTRICTION_RADIUS : SMALL_RESTRICTION_RADIUS;
     }
 
+    /** 1.21.11's {@code checkRestriction}: a tamed nautilus keeps near where it is, moved when it strays 8 past. */
     void checkRestriction() {
         if (!this.getLeashed() && !this.isBeingRidden() && this.isTamed()) {
             int radius = this.restrictionRadius();
@@ -759,6 +808,7 @@ public abstract class EntityAbstractNautilus extends EntityTameable implements I
         return hurt;
     }
 
+    /** 1.21.11's {@code isAggravated}: angry at someone or attacking. */
     public boolean isAggravated() {
         return this.angryAt != null || this.getAttackTarget() != null;
     }
@@ -813,10 +863,15 @@ public abstract class EntityAbstractNautilus extends EntityTameable implements I
         return null;
     }
 
+    /** For the item check: any of our nautilus armor items. */
     public static boolean isNautilusArmor(Item item) {
         return item instanceof ItemNautilusArmor;
     }
 
+    /**
+     * 1.21.11's {@code #cannot_be_pushed_onto_boats}: a boat bumping into a nautilus does not pick it up. 1.12.2's boat
+     * seats any small enough mob but a water mob or a player.
+     */
     @Override
     protected boolean canBeRidden(Entity vehicle) {
         return !(vehicle instanceof net.minecraft.entity.item.EntityBoat) && super.canBeRidden(vehicle);

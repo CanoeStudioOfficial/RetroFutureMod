@@ -12,6 +12,10 @@ import net.minecraft.client.renderer.entity.layers.LayerRenderer;
 import net.minecraft.entity.monster.EntityIronGolem;
 import net.minecraft.util.ResourceLocation;
 
+/**
+ * The cracks: a layer over whatever renderer draws iron golems (vanilla's, or another mod's replacement if
+ * it still draws a living model), added at init, once the renderers exist.
+ */
 public final class GolemClient {
 
     private static final ResourceLocation[] CRACKS = {

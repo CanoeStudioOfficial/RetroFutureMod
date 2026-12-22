@@ -9,15 +9,21 @@ import net.minecraftforge.fml.relauncher.ReflectionHelper;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 
+/**
+ * Stream 25's shared bits: whether a change is on (the stream's switch and the change's own), and the few private
+ * vanilla fields and methods the changes reach, looked up once by their MCP (dev) or SRG (release) names.
+ */
 public final class Tweaks {
 
     private Tweaks() {
     }
 
+    /** @return the change's own setting, while the stream itself is on */
     public static boolean on(boolean setting) {
         return ModConfig.tweaks.enabled && setting;
     }
 
+    /** @return true for a server world */
     public static boolean server(World world) {
         return world != null && !world.isRemote;
     }
@@ -72,10 +78,12 @@ public final class Tweaks {
 
     private static final Field EXPLODER = field(net.minecraft.world.Explosion.class, "exploder", "field_77283_e");
 
+    /** @return the entity that exploded (1.12.2 keeps it private) */
     public static Entity exploder(net.minecraft.world.Explosion explosion) {
         Object e = get(EXPLODER, explosion);
         return e instanceof Entity ? (Entity) e : null;
     }
 
+    /** {@code Entity.inPortal}: set by {@code setPortal}, read by vanilla's portal countdown. */
     static final Field IN_PORTAL = field(Entity.class, "inPortal", "field_71087_bX");
 }

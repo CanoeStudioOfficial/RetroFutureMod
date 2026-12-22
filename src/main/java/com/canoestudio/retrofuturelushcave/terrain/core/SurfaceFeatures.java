@@ -6,6 +6,7 @@ import java.util.List;
 import static com.canoestudio.retrofuturelushcave.terrain.core.BlockCodes.*;
 import static com.canoestudio.retrofuturelushcave.terrain.core.Decorator.*;
 
+/** Surface features as 1.18.2 places them: icebergs, forest rock, ice spikes and patches, the desert well, blue ice, freeze_top_layer. */
 final class SurfaceFeatures {
     private SurfaceFeatures() {
     }
@@ -40,6 +41,12 @@ final class SurfaceFeatures {
             new Placed("blue_ice", new BlueIce(), COUNT_UNIFORM, 0, 19, IN_SQUARE, HEIGHT_UNIFORM, 30, 61, BIOME));
     }
 
+    /**
+     * SnowAndFreezeFeature over the chunk's 16x16 columns at MOTION_BLOCKING: ice where Biome.shouldFreeze (still
+     * water source, not warm enough to rain at that block, block light below 10, which it always is while
+     * decorating), then a snow layer where Biome.shouldSnow (air, and SnowLayerBlock.canSurvive on the block below,
+     * after the ice), and the block below snowy if it has the property. The biome is the zoomed one at the top block.
+     */
     static final class FreezeTopLayer implements Feature {
         private final Decorator decorator;
 
@@ -75,6 +82,7 @@ final class SurfaceFeatures {
             return true;
         }
 
+        /** SnowLayerBlock.canSurvive on the block below (outside the world: void air). */
         private static boolean snowSurvives(int below) {
             if (below == ICE || below == PACKED_ICE || name(below).equals("barrier")) {
                 return false;
@@ -93,6 +101,7 @@ final class SurfaceFeatures {
         return s == PACKED_ICE || s == SNOW_BLOCK || s == BLUE_ICE;
     }
 
+    /** IcebergFeature at sea level, with its config state (packed or blue ice). */
     static final class Iceberg implements Feature {
         final int state;
 
@@ -490,6 +499,7 @@ final class SurfaceFeatures {
 
     // ---- DesertWellFeature ----
 
+    /** Trails &amp; Tales Backport's suspicious sand (1.20), the desert well's archaeology; plain sand without it. */
     static final int SUSPICIOUS_SAND = register("suspicious_sand[dusted=0]");
 
     static final class DesertWell implements Feature {
@@ -548,6 +558,11 @@ final class SurfaceFeatures {
             return true;
         }
 
+        /**
+         * 1.20.1's DesertWellFeature: the basin a block deeper, sand under the water cross, and two suspicious sand
+         * with the desert well table (one under a random block of the cross, one under that): two Util.getRandom draws
+         * of the feature random. The table and seed go on in ModernGenerator.specials.
+         */
         private boolean place120(Region level, XoroRandom random, int x, int y, int z) {
             for (y = y + 1; isAir(level.get(x, y, z)) && y > -64 + 2; --y) {
             }

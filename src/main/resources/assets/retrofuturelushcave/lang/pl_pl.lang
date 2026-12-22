@@ -101,7 +101,6 @@ gui.retrofuturelushcave.loadwarning.backup=Najpierw cały świat zostanie skopio
 gui.retrofuturelushcave.loadwarning.backupdone=Świat sprzed zmian skopiowano do %s
 gui.retrofuturelushcave.loadwarning.continue=Kontynuuj
 gui.retrofuturelushcave.loadwarning.dontshow=Nie pokazuj więcej dla tego świata
-
 # --- copper ---
 advancements.retrofuturelushcave.lightning_rod_with_villager_no_fire.description=Ochroń osadnika przed porażeniem, nie rozniecając przy tym ognia
 advancements.retrofuturelushcave.lightning_rod_with_villager_no_fire.title=Osadnika grom nie tyka
@@ -165,7 +164,6 @@ tile.retrofuturelushcave.weathered_cut_copper_stairs.name=Zaśniedziałe żłobi
 subtitles.retrofuturelushcave.item.axe.scrape=Siekiera skrobie
 subtitles.retrofuturelushcave.item.axe.wax_off=Skrobanie wosku
 subtitles.retrofuturelushcave.item.honeycomb.wax_on=Woskowanie
-
 # --- amethyst ---
 advancements.retrofuturelushcave.spyglass_at_dragon.description=Spójrz na Smoka Endu przez lunetę
 advancements.retrofuturelushcave.spyglass_at_dragon.title=Czy to samolot?
@@ -187,7 +185,6 @@ subtitles.retrofuturelushcave.item.spyglass.stop_using=Luneta się zsuwa
 subtitles.retrofuturelushcave.item.spyglass.use=Luneta się rozssuwa
 key.retrofuturelushcave.spyglassZoom=Przybliż lunetą
 key.categories.retrofuturelushcave=Caves & Cliffs Backport
-
 # --- dripstone ---
 entity.retrofuturelushcave.falling_stalactite.name=Spiczasty naciek
 tile.retrofuturelushcave.dripstone_block.name=Blok nacieku
@@ -244,7 +241,6 @@ subtitles.retrofuturelushcave.item.bucket.fill_axolotl=Zagarnięcie aksolotla
 # --- music ---
 item.retrofuturelushcave.music_disc_otherside.name=Płyta muzyczna
 item.record.retrofuturelushcave.otherside.desc=Lena Raine — otherside
-
 # --- powdersnow ---
 advancements.retrofuturelushcave.walk_on_powder_snow_with_leather_boots.description=Przejdź się po sypkim śniegu… nie zapadając się
 advancements.retrofuturelushcave.walk_on_powder_snow_with_leather_boots.title=Lekki jak piórko
@@ -292,7 +288,6 @@ tile.retrofuturelushcave.yellow_candle.name=Żółta świeca
 tile.retrofuturelushcave.yellow_candle_cake.name=Ciasto z żółtą świeczką
 subtitles.retrofuturelushcave.block.cake.add_candle=Ciasto plaska
 subtitles.retrofuturelushcave.block.candle.crackle=Świeca trzaska
-
 # --- glowsquid ---
 advancements.retrofuturelushcave.make_a_sign_glow.description=Spraw, by tekst na tabliczce zaczął świecić
 advancements.retrofuturelushcave.make_a_sign_glow.title=Postaw sprawę jasno!
@@ -322,7 +317,6 @@ advancements.retrofuturelushcave.play_jukebox_in_meadows.title=I gra muzyka
 advancements.retrofuturelushcave.trade_at_world_height.description=Dobij targu z osadnikiem, będąc na szczycie świata
 advancements.retrofuturelushcave.trade_at_world_height.title=Kosmiczne ceny
 tile.retrofuturelushcave.light.name=Światło
-
 # --- height ---
 generator.cavesandcliffs=Caves & Cliffs
 retrofuturelushcave.customize.title=Dostosuj świat: Caves & Cliffs
@@ -361,7 +355,6 @@ retrofuturelushcave.customize.weights=Częstość biomów
 retrofuturelushcave.customize.weights.sub=Jak często generują się biomy każdego backportu, w każdym świecie.
 retrofuturelushcave.customize.weights.open=Częstość biomów...
 retrofuturelushcave.customize.weights.info=Otwiera stronę „Częstość biomów” z RetroFutureCore. Te wagi to jedna lista całej rodziny i obowiązują w każdym świecie.
-
 # --- common ---
 config.retrofuturelushcave.deepslate=Łupek i kamień
 config.retrofuturelushcave.deepslate.tooltip=Łupek i bloki z niego, kalcyt, tuf, gładki bazalt, łupkowe złoża i surowe rudy.
@@ -685,7 +678,6 @@ config.retrofuturelushcave.changes.experienceOrbs=Łączenie kul doświadczenia
 config.retrofuturelushcave.changes.experienceOrbs.tooltip=Kule doświadczenia tej samej wielkości łączą się w jedną (1.17), która oddaje doświadczenie po jednej kuli, a kule przestają podążać za martwymi graczami.
 config.retrofuturelushcave.changes.snowSpawns=Króliki i wilki na śniegu
 config.retrofuturelushcave.changes.snowSpawns.tooltip=Króliki pojawiają się na blokach trawy, śniegu, blokach śniegu i piasku, wilki na blokach trawy, śniegu i blokach śniegu (1.18).
-
 # --- sounds ---
 subtitles.retrofuturelushcave.item.bone_meal.use=Mączka kostna chrzęści
 subtitles.retrofuturelushcave.item.dye.use=Barwnik barwi

@@ -22,8 +22,29 @@ import net.minecraftforge.oredict.DyeUtils;
 
 import javax.annotation.Nullable;
 
+/**
+ * Right-clicking a placed sign, as 1.20's {@code SignBlock.use}, on the face toward the player:
+ * <ol>
+ *   <li>its click commands run;</li>
+ *   <li>waxed: the "waxed interact fail" sound and nothing more;</li>
+ *   <li>holding a sign applicator, while the player may build and nobody else is editing: dye recolors the
+ *       face, glow ink makes it glow, an ink sac stops the glow (each only on a face with text, and only if it
+ *       changes anything), honeycomb waxes the sign; the item is used up outside creative;</li>
+ *   <li>otherwise, unless it had commands, the editor opens for that face - if the player may build (not in
+ *       Adventure mode), nobody else is editing and every line is plain text.</li>
+ * </ol>
+ * Sneaking with an item in either hand skips all of it, as for any block. Runs ahead of other handlers and
+ * is cancelled on both sides, so Village & Pillage's front-only dyeing never also runs, and vanilla's
+ * {@code BlockSign} (which would run the front's commands a second time) is never reached.
+ *
+ * <p>1.12.2's dye items: without 1.14's plain dyes (Village & Pillage), all sixteen are dyes, and the ink
+ * sac is also black dye - it stops the glow on a glowing face, else dyes it black. With them, the ink sac,
+ * cocoa beans, lapis and bone meal are what 1.20's are: the ink sac only stops the glow, the others open the
+ * editor like any item.
+ */
 public final class SignInteraction {
 
+    /** What an item does to a sign face (1.20's {@code SignApplicator}s). */
     enum Kind { DYE, GLOW, UNGLOW, WAX }
 
     private SignInteraction() {
@@ -52,6 +73,7 @@ public final class SignInteraction {
         event.setCancellationResult(use((TileEntitySign) tile, player, event.getItemStack()));
     }
 
+    /** The server's half: @return 1.20's result */
     public static EnumActionResult use(TileEntitySign sign, EntityPlayer player, ItemStack held) {
         boolean front = SignSides.isFacingFront(sign, player);
         boolean commands = SignEditing.runCommands(sign, player, front);
@@ -87,6 +109,7 @@ public final class SignInteraction {
         return EnumActionResult.PASS;
     }
 
+    /** @return what the held item does to this face, or null for nothing */
     @Nullable
     static Kind kind(ItemStack held, TileEntitySign sign, boolean front) {
         if (held.isEmpty()) {
@@ -113,6 +136,7 @@ public final class SignInteraction {
         return DyeUtils.isDye(held) ? Kind.DYE : null;
     }
 
+    /** 1.20's {@code canApplyToSign} and {@code tryApplyToSign}: @return true if the sign changed */
     static boolean apply(Kind kind, ItemStack held, TileEntitySign sign, boolean front, EntityPlayer player) {
         World world = sign.getWorld();
         if (kind == Kind.WAX) {

@@ -6,6 +6,11 @@ import com.canoestudio.retrofuturecore.command.tick.TickEvents;
 
 import net.minecraftforge.fml.common.event.FMLServerStartingEvent;
 
+/**
+ * Today's commands that 1.12.2 lacks, each behind its own setting ({@code commands.*}, read when a world loads).
+ * Commands are shared infrastructure, so they live in Core; a command that only makes sense with one backport's
+ * content belongs to that backport. The survey of the rest is {@code family-notes/COMMANDS.md}.
+ */
 public final class ModernCommands {
 
     private ModernCommands() {

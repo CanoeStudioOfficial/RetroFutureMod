@@ -15,6 +15,10 @@ import net.minecraft.world.World;
 import net.minecraft.world.chunk.ChunkPrimer;
 import net.minecraftforge.fluids.FluidRegistry;
 
+/**
+ * {@link Waterlogging} with Fluidlogged API installed: water is a water block, or water Fluidlogged API keeps
+ * beside a block. Only loaded with Fluidlogged API installed.
+ */
 public final class FluidloggedWater implements WaterBackend {
 
     @Override

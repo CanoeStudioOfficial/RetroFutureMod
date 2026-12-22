@@ -21,9 +21,17 @@ import net.minecraft.world.storage.MapData;
 import net.minecraftforge.client.event.RenderItemInFrameEvent;
 import net.minecraftforge.common.MinecraftForge;
 
+/**
+ * Vanilla's item frame renderer with the glow frame's models, and with the item or map in it drawn at
+ * current Java's glow-frame light (block 13, sky 15) whatever the light around it.
+ *
+ * <p>Vanilla's renderer keeps its model names and its item drawing private, so both methods are repeated
+ * here; they differ from vanilla's only in the two models and the light.
+ */
 public class RenderGlowItemFrame extends RenderItemFrame {
 
     private static final ResourceLocation MAP_BACKGROUND = new ResourceLocation("textures/map/map_background.png");
+    /** 1.17's 15728850: block light 13, sky light 15. */
     private static final float GLOW_BLOCK = 210.0F, GLOW_SKY = 240.0F;
 
     private final Minecraft mc = Minecraft.getMinecraft();

@@ -20,6 +20,19 @@ import net.minecraftforge.fml.common.ObfuscationReflectionHelper;
 
 import javax.annotation.Nullable;
 
+/**
+ * Who a mob may pick as a target, as current Java decides it, for 1.12.2's {@code EntityAINearestAttackableTarget}.
+ *
+ * <ul>
+ *   <li>1.18 (21w37a, ravagers 1.18-pre8): illagers and ravagers never target a baby villager ({@code AbstractIllager.canAttack},
+ *       the ravager's own predicate).</li>
+ *   <li>1.14 (19w08a): {@code TargetingConditions} scales a mob's follow range by the target's visibility
+ *       ({@code LivingEntity.getVisibilityPercent}): invisible, 0.7 x its armor cover (at least 0.1); sneaking 0.8;
+ *       wearing the looker's own head 0.5; never under 2 blocks. 1.12.2 does this only for players found through
+ *       {@code getNearestAttackablePlayer}, so guardians (which target any living thing) saw invisible players and
+ *       zombies and illagers saw invisible villagers.</li>
+ * </ul>
+ */
 public final class Targeting {
 
     private static final String TARGET_CLASS = "field_75307_b";
@@ -28,10 +41,15 @@ public final class Targeting {
     private Targeting() {
     }
 
+    /** @return true if a villager target is allowed under {@link ModConfig.Mechanics#illagersSpareBabies} */
     public static boolean sparesBaby(@Nullable EntityLivingBase target) {
         return !(ModConfig.mechanics.illagersSpareBabies && target instanceof EntityVillager && target.isChild());
     }
 
+    /**
+     * @return false if {@link ModConfig.Mechanics#invisibilityHides} is on and the target is too hidden to be noticed
+     * from where the looker stands (1.14's {@code TargetingConditions} range test)
+     */
     public static boolean noticed(EntityLiving looker, @Nullable EntityLivingBase target) {
         if (target == null || !ModConfig.mechanics.invisibilityHides || !target.isInvisible()) {
             return true;
@@ -42,6 +60,7 @@ public final class Targeting {
         return looker.getDistanceSq(target) <= reach * reach;
     }
 
+    /** 1.14's {@code LivingEntity.getVisibilityPercent}. */
     public static double visibility(@Nullable EntityLiving looker, EntityLivingBase target) {
         double d = 1.0D;
         if (target.isSneaking()) {
@@ -67,6 +86,7 @@ public final class Targeting {
         return d;
     }
 
+    /** 1.14's {@code getArmorCoverPercentage}: the share of the four armor slots that hold something. */
     static float armorCover(EntityLivingBase target) {
         int worn = 0;
         int slots = 0;
@@ -79,6 +99,12 @@ public final class Targeting {
         return slots == 0 ? 0.0F : (float) worn / slots;
     }
 
+    /**
+     * Adds a test to every nearest-target task in the list whose target class can hold {@code targetClass}: a villager
+     * task for {@code EntityVillager}, a guardian's any-living task for {@code EntityLivingBase}.
+     *
+     * @return how many tasks were changed
+     */
     public static int restrict(final EntityLiving owner, Class<?> targetClass, final TargetTest test) {
         int changed = 0;
         for (EntityAITasks.EntityAITaskEntry entry : owner.targetTasks.taskEntries) {
@@ -103,10 +129,12 @@ public final class Targeting {
         return changed;
     }
 
+    /** A target test for one looker. */
     public interface TargetTest {
         boolean allows(EntityLiving looker, EntityLivingBase target);
     }
 
+    /** The task's own selector (vanilla's suitability test), then ours. */
     static final class Restricted implements Predicate<Object> {
         private final Predicate<Object> vanilla;
         private final EntityLiving owner;

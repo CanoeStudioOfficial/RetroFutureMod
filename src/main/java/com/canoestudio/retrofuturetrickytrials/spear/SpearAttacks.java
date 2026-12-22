@@ -35,13 +35,29 @@ import java.util.List;
 import java.util.Map;
 import java.util.WeakHashMap;
 
+/**
+ * The spear's two attacks, as 1.21.11's {@code PiercingWeapon} (the jab) and {@code KineticWeapon} (the charge) do
+ * them, and Lunge. Everything here is public so that other code (stream 24's mounted mobs) can use spears the same
+ * way: {@link #jab}, {@link #chargeTick}, {@link #hitsAlong}, {@link #motion}, {@link #lunge}.
+ *
+ * <h2>Speed</h2>
+ * 1.21.11 measures how fast an entity moved over its last tick ({@code getKnownSpeed}, blocks a second). 1.12.2 resets
+ * its own previous positions before a mob's item-use tick runs, so the move is sampled here at the start of each
+ * living entity's update ({@link SpearEvents}) and kept per entity; anything not sampled (a boat, a minecart) uses
+ * its position against last tick's.
+ */
 public final class SpearAttacks {
 
+    /** 1.21.11's {@code damage_type/spear}: "was speared by". */
     public static final String DAMAGE_TYPE = "spear";
 
+    /** entity -> {x, y, z at the last sample, dx, dy, dz over the tick before it} */
     private static final Map<Entity, double[]> MOTION = new WeakHashMap<Entity, double[]>();
+    /** wielder -> targets hit in the current charge, with the world time of their last hit */
     private static final Map<EntityLivingBase, Map<Entity, Long>> STABBED = new WeakHashMap<EntityLivingBase, Map<Entity, Long>>();
+    /** wielder -> world time of the last charge-hit feedback (1.21.11's {@code lastKineticHitFeedbackTime}) */
     private static final Map<EntityLivingBase, Long> FEEDBACK = new WeakHashMap<EntityLivingBase, Long>();
+    /** Vehicles whose charge is faster or slower (1.21.11's {@code Mob.chargeSpeedModifier}), by class. */
     private static final Map<Class<?>, Float> CHARGE_SPEED = new HashMap<Class<?>, Float>();
 
     private SpearAttacks() {
@@ -51,6 +67,7 @@ public final class SpearAttacks {
     // Speed
     // ------------------------------------------------------------------------------------------
 
+    /** Records an entity's position for this tick (called at the start of every living update). */
     public static void sample(Entity e) {
         synchronized (MOTION) {
             double[] m = MOTION.get(e);
@@ -67,12 +84,14 @@ public final class SpearAttacks {
         }
     }
 
+    /** Sets an entity's last move outright (blocks per tick), as if it had just moved so. */
     public static void setMotion(Entity e, double dx, double dy, double dz) {
         synchronized (MOTION) {
             MOTION.put(e, new double[] {e.posX, e.posY, e.posZ, dx, dy, dz});
         }
     }
 
+    /** @return the entity's last move in blocks per tick (1.21.11's {@code getKnownMovement}) */
     public static Vec3d movement(Entity e) {
         synchronized (MOTION) {
             double[] m = MOTION.get(e);
@@ -80,9 +99,16 @@ public final class SpearAttacks {
                 return new Vec3d(m[3], m[4], m[5]);
             }
         }
+        if (e.ticksExisted == 0) {
+            return Vec3d.ZERO; // not ticked yet: its last position may still be 0, 0, 0, a move of thousands of blocks
+        }
         return new Vec3d(e.posX - e.lastTickPosX, e.posY - e.lastTickPosY, e.posZ - e.lastTickPosZ);
     }
 
+    /**
+     * @return 1.21.11's {@code KineticWeapon.getMotion}: blocks a second, a mob riding something taking its root
+     * vehicle's
+     */
     public static Vec3d motion(Entity e) {
         Entity of = e;
         if (!(e instanceof EntityPlayer) && e.isRiding()) {
@@ -91,10 +117,12 @@ public final class SpearAttacks {
         return movement(of).scale(20.0);
     }
 
+    /** Lets a vehicle class charge faster or slower for the mobs riding it (1.21.11's {@code Mob.chargeSpeedModifier}). */
     public static synchronized void setChargeSpeed(Class<? extends Entity> vehicle, float modifier) {
         CHARGE_SPEED.put(vehicle, modifier);
     }
 
+    /** @return the charge speed modifier of the vehicle a mob rides, 1 on foot */
     public static synchronized float chargeSpeed(Entity mob) {
         Entity root = mob.getLowestRidingEntity();
         for (Class<?> c = root.getClass(); root != mob && c != null; c = c.getSuperclass()) {
@@ -125,6 +153,7 @@ public final class SpearAttacks {
         return SpearTier.MAX_REACH * SpearTier.MOB_REACH_FACTOR;
     }
 
+    /** 1.21.11's {@code PiercingWeapon.canHitEntity}. */
     public static boolean canHit(Entity attacker, Entity target) {
         if (target == attacker || target.getIsInvulnerable() || !target.isEntityAlive() || !target.canBeCollidedWith()) {
             return false;
@@ -140,6 +169,11 @@ public final class SpearAttacks {
         return !attacker.isRidingSameEntity(target);
     }
 
+    /**
+     * 1.21.11's {@code ProjectileUtil.getHitEntitiesAlong}: every entity whose box (grown by the hitbox margin) the
+     * look crosses between the minimum and maximum reach - the maximum pushed out by the wielder's move along their
+     * look. A block in the way cuts the line short, and a block nearer than the minimum reach stops it all.
+     */
     public static List<Entity> hitsAlong(final EntityLivingBase attacker) {
         List<Entity> hits = new ArrayList<Entity>();
         Vec3d look = attacker.getLookVec();
@@ -180,10 +214,17 @@ public final class SpearAttacks {
     // Jab
     // ------------------------------------------------------------------------------------------
 
+    /** 1.21.11's {@code Player.cannotAttackWithItem}: a spear jabs only at full charge, the server allowing 5 ticks. */
     public static boolean charged(EntityPlayer player, float leeway) {
         return player.getCooledAttackStrength(leeway) >= 1.0F;
     }
 
+    /**
+     * The jab: everything along the look ({@link #hitsAlong}) for the wielder's attack damage, with knockback, then
+     * Lunge. A player's attack timer starts again.
+     *
+     * @return true if anything was hit
+     */
     public static boolean jab(EntityLivingBase attacker) {
         if (attacker.world.isRemote) {
             return false;
@@ -212,20 +253,30 @@ public final class SpearAttacks {
         return any;
     }
 
+    /** The jab's whoosh, for everyone but the wielder (whose own game plays it). */
     public static void jabSound(EntityLivingBase attacker, SpearTier tier) {
         attacker.world.playSound(attacker instanceof EntityPlayer ? (EntityPlayer) attacker : null, attacker.posX, attacker.posY, attacker.posZ,
                 Content.sound(tier == SpearTier.WOOD ? "item.spear_wood.attack" : "item.spear.attack"), attacker.getSoundCategory(), 1.0F, 1.0F);
     }
 
+    /** The charge's start. */
     public static void useSound(EntityLivingBase user, SpearTier tier) {
         user.world.playSound(user instanceof EntityPlayer ? (EntityPlayer) user : null, user.posX, user.posY, user.posZ,
                 Content.sound(tier == SpearTier.WOOD ? "item.spear_wood.use" : "item.spear.use"), user.getSoundCategory(), 1.0F, 1.0F);
     }
 
+    /** A spear hit's damage source: 1.21.11's {@code spear} damage type. */
     public static DamageSource source(EntityLivingBase attacker) {
         return new EntityDamageSource(DAMAGE_TYPE, attacker);
     }
 
+    /**
+     * 1.21.11's {@code stabAttack}, for players and mobs.
+     *
+     * @param damage    the hit before enchantments
+     * @param strength  a player's attack charge (1 for a charge, which is not scaled)
+     * @return true if it hurt, knocked back or dismounted the target
+     */
     public static boolean stab(EntityLivingBase attacker, EnumHand hand, Entity target, float damage, float strength, boolean dealDamage,
                                boolean knockback, boolean dismount) {
         ItemStack stack = attacker.getHeldItem(hand);
@@ -328,12 +379,19 @@ public final class SpearAttacks {
     // Charge
     // ------------------------------------------------------------------------------------------
 
+    /** A new charge forgets the targets of the last (1.21.11's {@code startUsingItem}). */
     public static void startCharge(EntityLivingBase user) {
         synchronized (STABBED) {
             STABBED.put(user, new HashMap<Entity, Long>());
         }
     }
 
+    /**
+     * 1.21.11's {@code LivingEntity.onKineticHit}: the hit sound and the view's jolt come at most once every 11 ticks a
+     * wielder ({@code gameTime - last > 10}), however many targets or hits.
+     *
+     * @return true if this hit gets its feedback (and records it)
+     */
     public static boolean feedback(EntityLivingBase user, long now) {
         synchronized (FEEDBACK) {
             Long last = FEEDBACK.get(user);
@@ -345,6 +403,7 @@ public final class SpearAttacks {
         }
     }
 
+    /** @return the world time of the wielder's last charge-hit feedback, or -1 */
     public static long lastFeedback(EntityLivingBase user) {
         synchronized (FEEDBACK) {
             Long last = FEEDBACK.get(user);
@@ -352,6 +411,7 @@ public final class SpearAttacks {
         }
     }
 
+    /** @return the world time this charge last hit a target, or -1 */
     public static long lastStab(EntityLivingBase user, Entity target) {
         synchronized (STABBED) {
             Map<Entity, Long> m = STABBED.get(user);
@@ -360,6 +420,7 @@ public final class SpearAttacks {
         }
     }
 
+    /** @return how many living things this charge has hit (for <i>Mob Kabob</i>) */
     public static int stabbedLiving(EntityLivingBase user) {
         synchronized (STABBED) {
             Map<Entity, Long> m = STABBED.get(user);
@@ -376,10 +437,19 @@ public final class SpearAttacks {
         }
     }
 
+    /** The charge's damage before enchantments: the wielder's base attack damage and the closing speed's share. */
     public static float chargeDamage(SpearTier tier, double baseDamage, double relativeSpeed) {
         return (float) baseDamage + (float) MathHelper.floor(relativeSpeed * (double) tier.damageMultiplier);
     }
 
+    /**
+     * One tick of a held charge (1.21.11's {@code KineticWeapon.damageEntities}): after the tier's delay, each target
+     * along the look not hit in the last 10 ticks is dismounted, knocked back and damaged as the wielder's speed and
+     * closing speed allow, for the wielder's base attack damage plus {@code floor(closing speed x multiplier)}.
+     *
+     * @param remaining the use's remaining ticks, as {@code onUsingTick} gets them
+     * @return true if anything was hit
+     */
     public static boolean chargeTick(EntityLivingBase user, ItemStack stack, int remaining) {
         if (user.world.isRemote || !(stack.getItem() instanceof ItemSpear)) {
             return false;
@@ -426,6 +496,7 @@ public final class SpearAttacks {
             }
             if (user instanceof EntityPlayerMP) {
                 SpearContent.MOB_KABOB.trigger((EntityPlayerMP) user, stabbedLiving(user));
+                com.canoestudio.retrofuturecore.advancement.ModernTriggers.spearMobs((EntityPlayerMP) user, stabbedLiving(user));
             }
         }
         return any;
@@ -435,6 +506,13 @@ public final class SpearAttacks {
     // Lunge
     // ------------------------------------------------------------------------------------------
 
+    /**
+     * Lunge after a jab (1.21.11's {@code post_piercing_attack}): not riding, gliding or in water, and a player needs
+     * more than 6 food points (or creative flight). Wears the spear by one, tires by 4 a level, pushes the wielder along their
+     * look's level part by 0.458 a level, and plays the level's lunge sound.
+     *
+     * @return the level that lunged, 0 if none
+     */
     public static int lunge(EntityLivingBase user) {
         if (user.world.isRemote || SpearContent.lunge == null) {
             return 0;
@@ -473,6 +551,7 @@ public final class SpearAttacks {
         return level;
     }
 
+    /** @return the spear in an entity's main hand, or empty */
     public static ItemStack spear(EntityLivingBase e) {
         ItemStack s = e.getHeldItemMainhand();
         return s.getItem() instanceof ItemSpear ? s : ItemStack.EMPTY;

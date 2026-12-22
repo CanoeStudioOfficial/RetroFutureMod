@@ -11,6 +11,18 @@ import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
 import org.objectweb.asm.tree.VarInsnNode;
 
+/**
+ * Patch P3 (docs/PATCHES.md): 1.20.5's effect particles, one per effect in its own color.
+ *
+ * <p>{@code EntityLivingBase.updatePotionEffects} reads the blended color, {@code int i =
+ * dataManager.get(POTION_EFFECTS)}, and draws a swirl while it is above 0. That read becomes
+ * <pre>
+ * int i = EffectParticles.effectColor(dataManager.get(POTION_EFFECTS), this);
+ * </pre>
+ * The hook answers the color unchanged on the server, while the feature is off, and for an entity the server sent no
+ * list for; otherwise it draws 1.20.6's particle itself and answers 0. Two instructions on the stack after the
+ * {@code intValue}: no jump, no new local, no frame changed ({@code this} is read where vanilla reads it next).
+ */
 public final class EffectParticlesTransformer implements IClassTransformer {
 
     static final String PATCH = "P3";
@@ -39,6 +51,10 @@ public final class EffectParticlesTransformer implements IClassTransformer {
         return AsmUtil.write(node);
     }
 
+    /**
+     * @return the {@code Integer.intValue()} of {@code dataManager.get(POTION_EFFECTS)}: GETSTATIC, the
+     * {@code EntityDataManager.get} call, a CHECKCAST to Integer and the unboxing, in that order
+     */
     static AbstractInsnNode colorRead(MethodNode m) {
         for (AbstractInsnNode insn = m.instructions.getFirst(); insn != null; insn = insn.getNext()) {
             if (insn.getOpcode() != Opcodes.GETSTATIC) {
@@ -62,6 +78,7 @@ public final class EffectParticlesTransformer implements IClassTransformer {
         return null;
     }
 
+    /** @return the next real instruction (labels, line numbers and frames skipped), or null */
     private static AbstractInsnNode next(AbstractInsnNode insn) {
         AbstractInsnNode n = insn == null ? null : insn.getNext();
         while (n != null && n.getOpcode() < 0) {

@@ -23,6 +23,16 @@ import java.util.ArrayList;
 import java.util.Map;
 import java.util.WeakHashMap;
 
+/**
+ * 1.13's beacon sounds (18w19a; 1.14.4's {@code BeaconTileEntity}): a working beacon hums every 80 ticks when it
+ * applies its effects, sounds when it starts and stops working (its pyramid or beam completed or broken, or the beacon
+ * broken), and when a player picks its powers. The sounds are 1.13's files.
+ *
+ * <p>1.12.2's beacon updates its level every 80 ticks of world time; after the world's tick on those ticks each loaded
+ * beacon's level ({@code getField(0)}) is compared with the one seen before. A beacon seen for the first time (loaded)
+ * makes no start sound. Powers: a beacon screen whose primary or secondary power changed (1.12.2 sets them when the
+ * player confirms) plays the select sound.
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureUpdateAquatic.MOD_ID)
 public final class BeaconSounds {
 
@@ -69,6 +79,7 @@ public final class BeaconSounds {
         }
     }
 
+    /** One beacon at its 80-tick update. @return the start or stop sound played, or null */
     public static SoundEvent update(TileEntityBeacon beacon) {
         int levels = beacon.getField(0);
         Integer before = LEVELS.put(beacon, levels);

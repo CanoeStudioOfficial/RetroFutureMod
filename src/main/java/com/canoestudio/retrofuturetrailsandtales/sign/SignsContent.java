@@ -19,6 +19,20 @@ import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Stream Sg: 1.20's sign changes, on every sign whose tile is a {@code TileEntitySign}.
+ *
+ * <ul>
+ *   <li>{@link SignData}: back text, per-face glow, waxing, as a capability on each sign tile.</li>
+ *   <li>{@link SignInteraction}: right-clicking a placed sign edits the face toward the player, or dyes,
+ *       glows, un-glows or waxes it.</li>
+ *   <li>{@link SignNetwork}: the editor's packets (ids 30 and 31 of the block 30-34).</li>
+ *   <li>{@code sign.client}: the 1.20 edit screens, and renderers that draw both faces for vanilla's, our
+ *       and Village & Pillage's signs and our hanging signs.</li>
+ * </ul>
+ * Honeycomb (Buzzy Bees) and glow ink (Caves & Cliffs) are found by name: without them there is no waxing
+ * or glowing text, because nothing could be got to do it with.
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureTrailsAndTales.MOD_ID)
 public final class SignsContent {
 
@@ -29,10 +43,16 @@ public final class SignsContent {
     public static final SoundEvent INK_SAC_USE = event("item.ink_sac.use");
     public static final SoundEvent HONEYCOMB_WAX_ON = event("item.honeycomb.wax_on");
 
+    /** Buzzy Bees' honeycomb, found in init; null without it. Tests may swap in a stand-in. */
     @Nullable
     public static Item honeycomb;
+    /** Caves & Cliffs' glow ink sac, found in init; null without it. */
     @Nullable
     public static Item glowInkSac;
+    /**
+     * True when 1.14's plain dyes exist (Village & Pillage's {@code black_dye}): 1.12.2's ink sac, cocoa
+     * beans, lapis and bone meal are then only themselves, as in 1.20, not also dyes.
+     */
     public static boolean modernDyes;
 
     private SignsContent() {

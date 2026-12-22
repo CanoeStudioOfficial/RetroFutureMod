@@ -38,12 +38,36 @@ import net.minecraft.util.ResourceLocation;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
+/**
+ * A resource pack made for 1.13 or later, read as 1.12.2 expects (see docs/RESOURCE_PACKS.md):
+ * <ul>
+ * <li>1.12.2's texture names are answered from the pack's later names ({@link PackNames}), when the pack's file still
+ * fits 1.12.2's models; the pack's own files under 1.12.2's names win;</li>
+ * <li>a backport's block and item textures are answered from the pack's vanilla texture of the same name
+ * ({@link BackportTextures});</li>
+ * <li>{@code lang/<code>.json} is served as {@code lang/<code>.lang}, and {@code sounds.json} with renamed sound events
+ * under 1.12.2's names;</li>
+ * <li>the overlay directories that apply to the pack's newest format are read before the pack's root;</li>
+ * <li>the pack's block states and block models are read as 1.12.2's ({@link ModernBlockModels}), for the blocks it
+ * draws its own way;</li>
+ * <li>shaders and post effects are there for Core only ({@link ModernPacks#shaderFile}): 1.12.2 would read them
+ * wrong;</li>
+ * <li>everything else 1.12.2 reads differently is left out.</li>
+ * </ul>
+ * The pack's own name, metadata and icon are its wrapped pack's.
+ */
 @SideOnly(Side.CLIENT)
 public final class ModernPack extends net.minecraft.client.resources.AbstractResourcePack implements Closeable {
 
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create();
 
+    /** The top-level folders of a namespace a modern pack is read for; anything else (models, blockstates, shaders...) is not. */
     private static final String[] SERVED = {"textures/", "sounds/", "lang/", "texts/"};
+    /**
+     * The textures banner and shield patterns are painted over: 1.12.2 paints into an image of the base's own type, so
+     * a palette PNG (as packs optimized with oxipng ship) turns every dye into its nearest palette color. The masks
+     * themselves are skipped unless 8 bit RGBA.
+     */
     private static final Set<String> PATTERN_BASES = new HashSet<>(java.util.Arrays.asList(
             "entity/banner_base", "entity/shield_base", "entity/shield_base_nopattern"));
     private static final Set<String> SERVED_FILES = new HashSet<>(java.util.Arrays.asList("sounds.json", "font/glyph_sizes.bin"));
@@ -75,6 +99,7 @@ public final class ModernPack extends net.minecraft.client.resources.AbstractRes
         }
     }
 
+    /** @return a modern view of {@code pack}, or null when it is not a pack made for a later version */
     @Nullable
     static ModernPack of(IResourcePack pack, File file) {
         Files files = null;
@@ -109,6 +134,7 @@ public final class ModernPack extends net.minecraft.client.resources.AbstractRes
 
     // ---- lookups ----
 
+    /** @return the file (path in the pack) that answers {@code assets/<ns>/<path>}, overlays first, or null */
     @Nullable
     String find(String ns, String path) {
         String file = "assets/" + ns + "/" + path;
@@ -123,6 +149,7 @@ public final class ModernPack extends net.minecraft.client.resources.AbstractRes
 
     private static final String MODELS = "models/" + ModernBlockModels.PREFIX;
     private static final String ITEM_MODELS = "models/item/";
+    /** OptiFine's folders: connected and custom item textures, colormaps, skies ... */
     private static final String[] OPTIFINE = {"optifine/", "mcpatcher/"};
 
     private static boolean served(String path) {
@@ -140,9 +167,10 @@ public final class ModernPack extends net.minecraft.client.resources.AbstractRes
                 return true;
             }
         }
-        return false;
+        return ModernPacks.readingShaders() && (path.startsWith("shaders/") || path.startsWith("post_effect/"));
     }
 
+    /** What answers a location: a file of the pack, and how it is turned into 1.12.2's. */
     private static final class Answer {
         final String file;
         // r: as is, l: lang json, s: sounds.json, c: rebuilt from a layout, m: pattern mask, a: as RGBA,
@@ -162,6 +190,7 @@ public final class ModernPack extends net.minecraft.client.resources.AbstractRes
         }
     }
 
+    /** Every location a view answers from another file is logged once: at debug, or at info with {@code -Dretrofuturecore.modernpacks.log=true}. */
     private static final boolean LOG = Boolean.getBoolean("retrofuturecore.modernpacks.log");
     private final Set<String> logged = java.util.Collections.synchronizedSet(new HashSet<String>());
 
@@ -273,10 +302,28 @@ public final class ModernPack extends net.minecraft.client.resources.AbstractRes
             String f = texture(ns, path);
             return f == null ? null : new Answer(f, 'r');
         }
+        if (path.startsWith("sounds/") && path.endsWith(".ogg") && !ns.equals("minecraft")) {
+            // A backport's sound: the pack's own file for it, else the pack's vanilla file of the same sound.
+            String f = find(ns, path);
+            if (f != null) {
+                return new Answer(f, 'r');
+            }
+            for (String vanilla : BackportSounds.vanillaNames(ns, path.substring("sounds/".length(), path.length() - ".ogg".length()))) {
+                f = find("minecraft", "sounds/" + vanilla + ".ogg");
+                if (f != null) {
+                    return new Answer(f, 'r');
+                }
+            }
+            return null;
+        }
         String f = find(ns, path);
         return f == null ? null : new Answer(f, 'r');
     }
 
+    /**
+     * @return the pack's later file for 1.12.2 texture {@code name}, served as it is for the later model Core draws
+     *         ({@link ModernModels}), or null
+     */
     @Nullable
     String later(String name) {
         ModernModels.Later l = ModernModels.claimed(name);
@@ -294,6 +341,7 @@ public final class ModernPack extends net.minecraft.client.resources.AbstractRes
         return null;
     }
 
+    /** @return an answer rebuilding 1.12.2 texture {@code name} from the pack's re-laid-out files, when it has them all */
     @Nullable
     private Answer rebuilt(String name) {
         PackNames.Layout layout = PackNames.layout(name);
@@ -330,6 +378,7 @@ public final class ModernPack extends net.minecraft.client.resources.AbstractRes
         return new Answer(first, 'c', layout);
     }
 
+    /** @return the pack's file for a copy's source, under the first of its names the pack has, or null */
     @Nullable
     private String source(PackNames.Copy c) {
         for (String s : c.sources) {
@@ -341,6 +390,7 @@ public final class ModernPack extends net.minecraft.client.resources.AbstractRes
         return null;
     }
 
+    /** @return the pack's file for a 1.12.2 texture or its {@code .mcmeta}, or null */
     @Nullable
     private String texture(String ns, String path) {
         boolean meta = path.endsWith(".png.mcmeta");
@@ -356,6 +406,7 @@ public final class ModernPack extends net.minecraft.client.resources.AbstractRes
                 : find(base.substring(0, base.indexOf(':')), "textures/" + base.substring(base.indexOf(':') + 1) + ".png");
     }
 
+    /** @return {@code namespace:name} of the pack's image that serves texture {@code ns:name}, or null */
     @Nullable
     private String textureBase(String ns, String name) {
         if (!ns.equals("minecraft")) {
@@ -392,6 +443,7 @@ public final class ModernPack extends net.minecraft.client.resources.AbstractRes
         return null;
     }
 
+    /** @return {@code minecraft:name} when the pack has vanilla texture {@code name} (a later version's name) and it fits */
     @Nullable
     private String vanillaBase(String name) {
         if (find("minecraft", "textures/" + name + ".png") == null) {
@@ -404,6 +456,7 @@ public final class ModernPack extends net.minecraft.client.resources.AbstractRes
 
     private volatile Set<String> fontPages;
 
+    /** @return the unicode pages ({@code font/unicode_page_XX}) rebuilt from the pack's font: those it draws and has no file for */
     private Set<String> fontPages() {
         Set<String> p = fontPages;
         if (p == null) {
@@ -421,22 +474,28 @@ public final class ModernPack extends net.minecraft.client.resources.AbstractRes
 
     // ---- block states and models ----
 
+    /** Block state files (1.12.2's) -> whether the pack draws a block of it its own way. */
     private final Map<String, Boolean> customizes = new java.util.concurrent.ConcurrentHashMap<>();
+    /** Models ({@link ModernBlockModels#ref}) -> whether the pack has it or a parent of it. */
     private final Map<String, Boolean> modelOwned = new java.util.concurrent.ConcurrentHashMap<>();
 
+    /** @return the pack's file of today's model {@code ns/path}, or null */
     @Nullable
     private String own(String model) {
         int slash = model.indexOf('/');
         return slash < 0 ? null : find(model.substring(0, slash), "models/" + model.substring(slash + 1) + ".json");
     }
 
+    /** @return whether the pack has its own file for 1.12.2 location {@code ns:path} (a translated model) */
     boolean owns(String ns, String path) {
         return ns.equals("minecraft") && path.startsWith(MODELS) && path.endsWith(".json")
                 && own(path.substring(MODELS.length(), path.length() - ".json".length())) != null;
     }
 
+    /** Items (today's ids) -> whether the pack draws it its own way. */
     private final Map<String, Boolean> customizesItem = new java.util.concurrent.ConcurrentHashMap<>();
 
+    /** @return the pack's definition of item {@code id} (1.21.4's {@code items/}), else vanilla's newest */
     @Nullable
     private JsonObject itemDefinition(String id) {
         String f = find("minecraft", "items/" + id + ".json");
@@ -484,6 +543,7 @@ public final class ModernPack extends net.minecraft.client.resources.AbstractRes
         return new ByteArrayInputStream(GSON.toJson(out).getBytes(StandardCharsets.UTF_8));
     }
 
+    /** @return the pack's block state of today's block {@code name}, else vanilla's newest */
     @Nullable
     private JsonObject modernState(String name) {
         int colon = name.indexOf(':');
@@ -533,6 +593,7 @@ public final class ModernPack extends net.minecraft.client.resources.AbstractRes
         return c;
     }
 
+    /** @return whether the pack has model {@code m} ({@link ModernBlockModels#ref}) or one of its parents */
     private boolean ownsModel(String m, int depth) {
         Boolean o = modelOwned.get(m);
         if (o != null) {
@@ -582,10 +643,13 @@ public final class ModernPack extends net.minecraft.client.resources.AbstractRes
     // ---- models 1.12.2 cannot draw as written: entity skins in the atlas, composites ----
 
     private static final String COMPOSITE = ModernBlockModels.ref(ModernItemModels.COMPOSITE);
+    /** A non-square texture a model draws, padded square: {@code textures/modernpack_square/<ns>/<path>.png}. */
     private static final String SQUARE = "modernpack_square/";
     private static final String SQUARE_TEXTURES = "textures/" + SQUARE;
+    /** Texture locations (1.12.2's) -> width and height; 0, 0 when no pack has it; square when animated. */
     private final Map<String, int[]> sizes = new java.util.concurrent.ConcurrentHashMap<>();
 
+    /** @return model {@code ref} ({@link ModernBlockModels#ref}), the pack's own or vanilla's newest, as written */
     @Nullable
     private JsonObject raw(String ref) {
         String f = own(ref);
@@ -599,6 +663,10 @@ public final class ModernPack extends net.minecraft.client.resources.AbstractRes
         return ModernBlockModels.vanillaModel(ref);
     }
 
+    /**
+     * @return model {@code ref} with its parents merged in (today's names): the textures and display entries the nearest
+     *         model sets, the nearest elements, a builtin parent kept; null when a parent is nowhere
+     */
     @Nullable
     private JsonObject flat(String ref) {
         JsonObject out = new JsonObject();
@@ -640,8 +708,9 @@ public final class ModernPack extends net.minecraft.client.resources.AbstractRes
         return out;
     }
 
+    /** @return the texture a model's texture reference ({@code #name} or a name) comes to, or null */
     @Nullable
-    private static String resolve(JsonObject textures, String t) {
+    static String resolve(JsonObject textures, String t) {
         for (int i = 0; i < 16 && t != null && t.startsWith("#"); i++) {
             JsonElement v = textures.get(t.substring(1));
             t = v == null ? null : v.isJsonObject() && v.getAsJsonObject().has("sprite") ? v.getAsJsonObject().get("sprite").getAsString()
@@ -650,6 +719,7 @@ public final class ModernPack extends net.minecraft.client.resources.AbstractRes
         return t == null || t.startsWith("#") ? null : t;
     }
 
+    /** @return the 1.12.2 location a model's texture (today's name) is read from */
     private ResourceLocation legacyTexture(String name) {
         int c = name.indexOf(':');
         String l = modelTexture(c < 0 ? "minecraft" : name.substring(0, c), c < 0 ? name : name.substring(c + 1));
@@ -689,6 +759,12 @@ public final class ModernPack extends net.minecraft.client.resources.AbstractRes
         return s;
     }
 
+    /**
+     * Faces of a {@link #flat} model that draw a texture that is not square (an entity's skin, which today's atlas takes
+     * and 1.12.2's refuses, drawing the whole model magenta) draw it padded square instead, their UVs scaled to match.
+     *
+     * @return whether any face changed
+     */
     private boolean square(JsonObject flat) {
         if (!flat.has("elements") || !flat.get("elements").isJsonArray()) {
             return false;
@@ -735,7 +811,8 @@ public final class ModernPack extends net.minecraft.client.resources.AbstractRes
         return changed;
     }
 
-    private static float[] uv(JsonObject face, JsonObject el, String side) {
+    /** A face's UVs: its own, else 1.12.2's default from the element's bounds (BlockPart's). */
+    static float[] uv(JsonObject face, JsonObject el, String side) {
         if (face.has("uv") && face.get("uv").isJsonArray() && face.getAsJsonArray("uv").size() == 4) {
             JsonArray a = face.getAsJsonArray("uv");
             return new float[] {a.get(0).getAsFloat(), a.get(1).getAsFloat(), a.get(2).getAsFloat(), a.get(3).getAsFloat()};
@@ -758,11 +835,12 @@ public final class ModernPack extends net.minecraft.client.resources.AbstractRes
         }
     }
 
-    private static float[] vec(JsonObject el, String key) {
+    static float[] vec(JsonObject el, String key) {
         JsonArray a = el.has(key) && el.get(key).isJsonArray() ? el.getAsJsonArray(key) : null;
         return a == null || a.size() != 3 ? new float[3] : new float[] {a.get(0).getAsFloat(), a.get(1).getAsFloat(), a.get(2).getAsFloat()};
     }
 
+    /** {@code textures/modernpack_square/<ns>/<path>.png}: 1.12.2's texture {@code <ns>:<path>} padded square, at the top left. */
     private InputStream squared(String path) throws IOException {
         String rest = path.substring(SQUARE_TEXTURES.length());
         int slash = rest.indexOf('/');
@@ -778,6 +856,10 @@ public final class ModernPack extends net.minecraft.client.resources.AbstractRes
         return png(out);
     }
 
+    /**
+     * A composite item model (26.x draws several models as one: a minecart and its chest): 1.12.2 draws one model, so
+     * the parts' elements are merged, each part's textures renamed apart, with the first part's display.
+     */
     private InputStream composite(String path) throws IOException {
         String rest = path.substring(MODELS.length() + COMPOSITE.length(), path.length() - ".json".length());
         int slash = rest.lastIndexOf('/');
@@ -831,6 +913,10 @@ public final class ModernPack extends net.minecraft.client.resources.AbstractRes
         return new ByteArrayInputStream(GSON.toJson(ModernBlockModels.model(out, this::modelTexture)).getBytes(StandardCharsets.UTF_8));
     }
 
+    /**
+     * @return whether every texture the item's models draw is somewhere (the pack, a pack below, 1.12.2): a 26.x
+     *         model drawing a texture 1.12.2 never had (a fish's skin) would draw magenta, so the item keeps its old look
+     */
     private boolean texturesFound(JsonObject def, String id) {
         for (String m : ModernItemModels.models(def, id)) {
             JsonObject f = flat(m);
@@ -848,6 +934,7 @@ public final class ModernPack extends net.minecraft.client.resources.AbstractRes
         return true;
     }
 
+    /** A model's texture: the pack's own under today's name, else 1.12.2's name for it (any pack may serve that), else today's. */
     private String modelTexture(String ns, String path) {
         if (find(ns, "textures/" + path + ".png") == null && ns.equals("minecraft")) {
             String legacy = PackNames.legacyTexture(path, line);
@@ -912,6 +999,7 @@ public final class ModernPack extends net.minecraft.client.resources.AbstractRes
         }
     }
 
+    /** The pack's own file by its path in the pack (AbstractResourcePack's), as it is. */
     @Override
     protected InputStream getInputStreamByName(String name) throws IOException {
         return files.open(name);
@@ -957,11 +1045,28 @@ public final class ModernPack extends net.minecraft.client.resources.AbstractRes
         files.close();
     }
 
-    @Nullable
+    /** Adds {@code ns:path} of every {@code assets/<ns>/<folder><path><suffix>}, in any overlay. */
+    void list(String folder, String suffix, Set<String> out) {
+        for (String name : files.names()) {
+            int assets = name.startsWith("assets/") ? 0 : name.indexOf("/assets/") + 1;
+            if (assets == 0 && !name.startsWith("assets/") || !name.endsWith(suffix)) {
+                continue;
+            }
+            String rest = name.substring(assets + "assets/".length());
+            int slash = rest.indexOf('/');
+            if (slash > 0 && rest.startsWith(folder, slash + 1)) {
+                out.add(rest.substring(0, slash) + ":" + rest.substring(slash + 1 + folder.length(), rest.length() - suffix.length()));
+            }
+        }
+    }
+
+    /** @return the newest pack format the pack says it supports */
     public int newestFormat() {
         return newest;
     }
 
+    /** @return the version this pack is read as (its newest format's), or null when that is not a version */
+    @Nullable
     com.canoestudio.retrofuturecore.presentation.GameVersion madeFor() {
         try {
             return com.canoestudio.retrofuturecore.presentation.GameVersion.parse(PackNames.lineName(line));
@@ -980,10 +1085,12 @@ public final class ModernPack extends net.minecraft.client.resources.AbstractRes
 
     JsonElement json(String file) throws IOException {
         try (InputStream in = files.open(file)) {
-            return new JsonParser().parse(new InputStreamReader(in, StandardCharsets.UTF_8));
+            // Through a JsonReader, as today's game: what follows the value in its file does not matter.
+            return new JsonParser().parse(new com.google.gson.stream.JsonReader(new InputStreamReader(in, StandardCharsets.UTF_8)));
         }
     }
 
+    /** {@code lang/<code>.json} as 1.12.2's {@code key=value} lines. Keys are kept: those 1.12.2 shares take effect. */
     private InputStream lang(String file) throws IOException {
         StringBuilder out = new StringBuilder();
         JsonElement j = json(file);
@@ -998,6 +1105,7 @@ public final class ModernPack extends net.minecraft.client.resources.AbstractRes
         return new ByteArrayInputStream(out.toString().getBytes(StandardCharsets.UTF_8));
     }
 
+    /** {@code sounds.json} with every sound event a later version renamed under 1.12.2's name. */
     private InputStream sounds(String file) throws IOException {
         JsonElement j = json(file);
         if (j.isJsonObject()) {
@@ -1025,14 +1133,65 @@ public final class ModernPack extends net.minecraft.client.resources.AbstractRes
 
     BufferedImage image(String file) throws IOException {
         try (InputStream in = files.open(file)) {
-            BufferedImage img = ImageIO.read(in);
-            if (img == null) {
-                throw new IOException("not an image: " + file);
-            }
-            return grayAsArgb(img);
+            return read(org.apache.commons.io.IOUtils.toByteArray(in), file);
         }
     }
 
+    /**
+     * An image as today's game reads it: gray as stored ({@link #grayAsArgb}), and the one gray or color a PNG without
+     * alpha names as clear ({@code tRNS}) clear. Java 8 and 1.12.2 draw that color; vanilla's armor since 1.21.2 is
+     * saved so.
+     */
+    private static BufferedImage read(byte[] png, String file) throws IOException {
+        BufferedImage img = ImageIO.read(new ByteArrayInputStream(png));
+        if (img == null) {
+            throw new IOException("not an image: " + file);
+        }
+        BufferedImage out = grayAsArgb(img);
+        int key = key(png);
+        java.awt.image.Raster r = img.getRaster();
+        int bands = png.length > 25 && png[25] == 2 ? 3 : 1;
+        if (key < 0 || img.getColorModel().hasAlpha() || r.getNumBands() != bands) {
+            return out;
+        }
+        BufferedImage clear = new BufferedImage(img.getWidth(), img.getHeight(), BufferedImage.TYPE_INT_ARGB);
+        for (int y = 0; y < img.getHeight(); y++) {
+            for (int x = 0; x < img.getWidth(); x++) {
+                boolean same = true;
+                for (int b = 0; b < bands; b++) {
+                    same &= r.getSample(x, y, b) == ((png[key + b * 2] & 255) << 8 | png[key + b * 2 + 1] & 255);
+                }
+                clear.setRGB(x, y, same ? 0 : out.getRGB(x, y));
+            }
+        }
+        return clear;
+    }
+
+    /** @return where the clear color of a PNG of color type 0 or 2 is, or -1 */
+    private static int key(byte[] png) {
+        if (!png(png, png.length) || png[25] != 0 && png[25] != 2) {
+            return -1;
+        }
+        for (int i = 8; i + 12 <= png.length;) {
+            int length = java.nio.ByteBuffer.wrap(png, i, 4).getInt();
+            String type = new String(png, i + 4, 4, StandardCharsets.ISO_8859_1);
+            if (type.equals("tRNS")) {
+                return length >= (png[25] == 2 ? 6 : 2) && i + 8 + length <= png.length ? i + 8 : -1;
+            }
+            if (length < 0 || length > png.length || type.equals("IDAT")) {
+                return -1;
+            }
+            i += 12 + length;
+        }
+        return -1;
+    }
+
+    /**
+     * A grayscale image (PNG color type 0 or 4, as Faithful's stone) as ARGB with its stored gray values. ImageIO reads
+     * such a PNG into a linear gray color space, and every conversion to RGB (getRGB, drawImage, 1.12.2's own
+     * TextureUtil) brightens it as if linear light: gray 124 comes out about 185. Today's game takes the stored value,
+     * so the pack's stone matched its ores there and was far whiter here. Any other image is returned as it is.
+     */
     static BufferedImage grayAsArgb(BufferedImage img) {
         if (img.getColorModel().getColorSpace().getType() != java.awt.color.ColorSpace.TYPE_GRAY) {
             return img;
@@ -1052,26 +1211,24 @@ public final class ModernPack extends net.minecraft.client.resources.AbstractRes
         return out;
     }
 
-    private static boolean grayPng(byte[] head, int n) {
+    private static boolean png(byte[] head, int n) {
         return n >= 26 && head[1] == 'P' && head[2] == 'N' && head[3] == 'G' && head[12] == 'I' && head[13] == 'H'
-                && head[14] == 'D' && head[15] == 'R' && (head[25] == 0 || head[25] == 4);
+                && head[14] == 'D' && head[15] == 'R';
     }
 
+    /** The pack's PNG as it is, or as ARGB when it is grayscale or names a clear color ({@link #read}). */
     private InputStream pngFile(String file) throws IOException {
         java.io.BufferedInputStream in = new java.io.BufferedInputStream(files.open(file));
         byte[] head = new byte[26];
         in.mark(head.length);
         int n = org.apache.commons.io.IOUtils.read(in, head);
         in.reset();
-        if (!grayPng(head, n)) {
+        if (!png(head, n) || head[25] != 0 && head[25] != 2 && head[25] != 4) {
             return in;
         }
         try {
-            BufferedImage img = ImageIO.read(in);
-            if (img == null) {
-                throw new IOException("not an image: " + file);
-            }
-            return png(grayAsArgb(img));
+            byte[] all = org.apache.commons.io.IOUtils.toByteArray(in);
+            return head[25] == 2 && key(all) < 0 ? new ByteArrayInputStream(all) : png(read(all, file));
         } finally {
             in.close();
         }
@@ -1083,6 +1240,7 @@ public final class ModernPack extends net.minecraft.client.resources.AbstractRes
         return new ByteArrayInputStream(out.toByteArray());
     }
 
+    /** A texture rebuilt in 1.12.2's layout from the pack's files, at the pack's size (its first file's over 16x's). */
     private InputStream rebuild(PackNames.Layout layout) throws IOException {
         Map<PackNames.Copy, BufferedImage> sources = new java.util.HashMap<>();
         Map<String, BufferedImage> read = new java.util.HashMap<>();
@@ -1143,6 +1301,7 @@ public final class ModernPack extends net.minecraft.client.resources.AbstractRes
         return png(out);
     }
 
+    /** The file as an 8 bit RGBA PNG. */
     private InputStream rgba(String file) throws IOException {
         BufferedImage in = image(file);
         if (in.getType() == BufferedImage.TYPE_4BYTE_ABGR) {
@@ -1153,6 +1312,7 @@ public final class ModernPack extends net.minecraft.client.resources.AbstractRes
         return png(out);
     }
 
+    /** A pattern mask made white with its opacity in alpha (1.15 on), as 1.12.2's gray one reading it from red. */
     private InputStream mask(String file) throws IOException {
         BufferedImage in = image(file);
         BufferedImage out = new BufferedImage(in.getWidth(), in.getHeight(), BufferedImage.TYPE_INT_ARGB);
@@ -1172,8 +1332,10 @@ public final class ModernPack extends net.minecraft.client.resources.AbstractRes
 
         InputStream open(String path) throws IOException;
 
+        /** @return the namespaces under {@code <prefix>assets/} */
         Set<String> domains(String prefix);
 
+        /** @return every file's path in the pack */
         List<String> names();
     }
 
@@ -1288,6 +1450,11 @@ public final class ModernPack extends net.minecraft.client.resources.AbstractRes
         }
     }
 
+    /**
+     * P137: the pack's OptiFine files (OptiFine's {@code ResUtils.collectFiles}) under the prefixes OptiFine asks for.
+     * OptiFine 1.12.2 asks for {@code mcpatcher/...}; packs made since 1.13 use {@code optifine/...}, which is listed
+     * under the name asked for and served from the pack's spelling ({@link #answer0}).
+     */
     String[] optiFineFiles(String[] prefixes, @Nullable String[] suffixes) {
         Set<String> out = new java.util.TreeSet<>();
         for (String name : files.names()) {

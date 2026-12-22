@@ -23,11 +23,26 @@ import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
+/**
+ * The armadillo's advancements.
+ *
+ * <ul>
+ *   <li><i>Isn't It Scute?</i> ({@code adventure/brush_armadillo}) is this mod's own file under the adventure
+ *       tab. 1.12.2 has no trigger for using an item on a mob, so it is granted when a player brushes a scute
+ *       off an armadillo.</li>
+ *   <li>1.20.5 added the armadillo to <i>Two by Two</i> ({@code bred_all_animals}: one more criterion and
+ *       requirement, {@code minecraft:armadillo}). 1.12.2 cannot add to another namespace's advancement file,
+ *       so the loaded advancement gets the criterion by reflection whenever the server has loaded a new one
+ *       (start, {@code /reload}), and players start listening for it ({@link AdvancementListeners}). Criteria
+ *       other mods add the same way are kept.</li>
+ * </ul>
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureTrailsAndTales.MOD_ID)
 public final class ArmadilloAdvancements {
 
     public static final ResourceLocation TWO_BY_TWO = new ResourceLocation("minecraft", "husbandry/bred_all_animals");
     public static final ResourceLocation BRUSH_ARMADILLO = Content.id("adventure/brush_armadillo");
+    /** 1.20.5's criterion name. */
     public static final String ARMADILLO_CRITERION = "minecraft:armadillo";
 
     private static final Field CRITERIA = ReflectionHelper.findField(Advancement.class, "criteria", "field_192080_e");
@@ -57,6 +72,7 @@ public final class ArmadilloAdvancements {
         }
     }
 
+    /** Changes the loaded Two by Two if it is new; public for the self-test. */
     @SuppressWarnings("unchecked")
     public static void check(MinecraftServer server) {
         if (failed || server.worlds.length == 0 || server.worlds[0] == null) {

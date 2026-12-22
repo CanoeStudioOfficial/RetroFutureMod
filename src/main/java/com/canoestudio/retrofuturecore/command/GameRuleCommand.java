@@ -18,10 +18,22 @@ import java.util.Collections;
 import java.util.List;
 import java.util.function.BooleanSupplier;
 
+/**
+ * 1.12.2's {@code /gamerule} with 1.21.11's names ({@link GameRuleNames}): it suggests, lists and answers with each
+ * rule's current name while they are shown, takes the old and the current names (and {@code minecraft:advance_time}),
+ * checks a number against the rule's bounds as 1.21.11's {@code IntegerArgument} does, and tells other mods of a
+ * change under the rule's stored (old) name, so vanilla's {@code reducedDebugInfo} packet and Forge's
+ * {@code GameRuleChangeEvent} listeners see the name they know. 1.12.2's list (no arguments) and its errors stay.
+ *
+ * <p>Game Drops - Backport turns on 26.3's messages through {@link #modernMessages}: "Game rule %s is currently set
+ * to %s", "Game rule %s is now set to %s" (sent to operators), and the error "Game rule %s is already set to %s".
+ * Since Core 1.6.0 (Game Drops - Backport had its own before).
+ */
 public final class GameRuleCommand extends CommandGameRule {
 
     private static volatile BooleanSupplier messages = () -> false;
 
+    /** For Game Drops - Backport: while {@code on} answers true, 26.3's messages. */
     public static void modernMessages(BooleanSupplier on) {
         messages = on;
     }
@@ -66,6 +78,7 @@ public final class GameRuleCommand extends CommandGameRule {
         notifyCommandListener(sender, this, modern ? "commands.gamerule.set" : "commands.gamerule.success", shown, value);
     }
 
+    /** {@code notifyGameRuleChange} under the stored name(s) of a rule set under any of its names. */
     public static void notifyChange(GameRules rules, String typed, MinecraftServer server) {
         String stored = GameRuleNames.storedName(typed);
         notifyGameRuleChange(rules, stored, server);
@@ -74,6 +87,7 @@ public final class GameRuleCommand extends CommandGameRule {
         }
     }
 
+    /** 26.3's {@code getCommandResult} (a boolean is 1 or 0); 1.12.2's {@code getInt} otherwise. */
     private static int result(GameRules rules, String typed, boolean modern) {
         if (modern && rules.areSameType(typed, GameRules.ValueType.BOOLEAN_VALUE)) {
             return rules.getBoolean(typed) ? 1 : 0;
@@ -81,6 +95,7 @@ public final class GameRuleCommand extends CommandGameRule {
         return rules.getInt(typed);
     }
 
+    /** 1.21.11's bounds of a number rule ({@code GameRuleTable}'s, or -1 and up for the fire radius). */
     private static int[] bounds(String typed) {
         if (GameRuleNames.FIRE.equals(GameRuleNames.shownNameAlways(typed))) {
             return new int[] {-1, Integer.MAX_VALUE};

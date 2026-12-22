@@ -17,8 +17,30 @@ import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Lets the new dyes into the three vanilla recipes that look for {@code Items.DYE} by hand.
+ *
+ * <h2>The problem</h2>
+ * Forge rewrites vanilla's shaped and shapeless recipes to take dyes by ore dictionary name, so the
+ * new dyes work in those without help. Three recipes are not shaped or shapeless but code, and each
+ * tests {@code item == Items.DYE} directly: dyeing leather armor ({@code RecipesArmorDyes}), coloring
+ * a firework star ({@code RecipeFireworks}) and adding a pattern to a banner
+ * ({@code RecipesBanners.RecipeAddPattern}). To them a white dye is not a dye.
+ *
+ * <h2>What this does</h2>
+ * It stands in front of them. When the grid holds one of the new dyes, it makes a copy of the grid
+ * with each new dye replaced by 1.12.2's dye of the same color - white dye by bone meal, and so on -
+ * and asks each of the three whether that copy is a recipe. If one says yes, its answer is this
+ * recipe's answer. The player's grid itself is never changed, and the dye they put in is the one
+ * that is used up.
+ *
+ * <p>Only those three are asked. A wider net would catch recipes where bone meal, an ink sac or
+ * cocoa beans mean the item rather than the color - a bone block, a book and quill, a cookie - and
+ * 1.14 deliberately keeps the new dyes out of those.
+ */
 public class ModernDyeRecipe extends IForgeRegistryEntry.Impl<IRecipe> implements IRecipe {
 
+    /** A grid needs a container to report changes to; this one has nobody to tell. */
     private static final Container NOBODY = new Container() {
         @Override
         public boolean canInteractWith(EntityPlayer player) {
@@ -47,6 +69,7 @@ public class ModernDyeRecipe extends IForgeRegistryEntry.Impl<IRecipe> implement
         return delegate == null ? ItemStack.EMPTY : delegate.getCraftingResult(copy);
     }
 
+    /** @return a copy of the grid with the new dyes swapped for 1.12.2's, or null if it holds none */
     @Nullable
     private static InventoryCrafting substitute(InventoryCrafting inv) {
         InventoryCrafting copy = null;
@@ -82,6 +105,7 @@ public class ModernDyeRecipe extends IForgeRegistryEntry.Impl<IRecipe> implement
         return null;
     }
 
+    /** The three hand-written dye recipes, as registered - found by class, whatever they were named. */
     private static synchronized List<IRecipe> delegates() {
         if (delegates == null) {
             List<IRecipe> found = new ArrayList<IRecipe>();

@@ -19,9 +19,22 @@ import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.oredict.ShapedOreRecipe;
 
+/**
+ * Stream 5: the mace, the heavy core, and Density, Breach and Wind Burst.
+ *
+ * <ul>
+ *   <li>{@link ItemMace} ({@code mace}), crafted from a heavy core over a breeze rod (the breeze stream's,
+ *       by name; without it the mace has no recipe).</li>
+ *   <li>{@link BlockHeavyCore} ({@code heavy_core}), which ominous vaults give out (stream 7).</li>
+ *   <li>Density I-V (uncommon, at the table), Breach I-IV (rare, at the table), Wind Burst I-III (rare,
+ *       treasure: vaults only), for maces only.</li>
+ *   <li>Advancement <i>Over-Overkill</i>.</li>
+ * </ul>
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureTrickyTrials.MOD_ID)
 public final class MaceContent {
 
+    /** Maces only. */
     public static final EnumEnchantmentType MACE = EnumHelper.addEnchantmentType("TRICKYTRIALSBACKPORT_MACE",
             item -> item instanceof ItemMace);
 
@@ -68,6 +81,10 @@ public final class MaceContent {
         MaceEvents.MACE_SMASH.register();
     }
 
+    /**
+     * These enchantments go by vanilla's ids ({@code minecraft:density}), as current Java lists them: a world saved
+     * with this mod's old ids keeps its enchanted items.
+     */
     @SubscribeEvent
     public static void remapEnchantments(RegistryEvent.MissingMappings<Enchantment> event) {
         java.util.List<String> names = java.util.Arrays.asList("density", "breach", "wind_burst", "lunge");

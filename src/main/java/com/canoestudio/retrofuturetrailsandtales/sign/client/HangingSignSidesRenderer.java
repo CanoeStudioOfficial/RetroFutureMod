@@ -5,6 +5,10 @@ import com.canoestudio.retrofuturetrailsandtales.hangingsign.client.HangingSignR
 
 import net.minecraft.client.renderer.GlStateManager;
 
+/**
+ * Stream H's hanging sign renderer with both faces' text, colors and glow ({@link SignTextRenderer}); the
+ * back turned half a turn about the board's middle, as 1.20 draws it.
+ */
 public class HangingSignSidesRenderer extends HangingSignRenderer {
 
     @Override

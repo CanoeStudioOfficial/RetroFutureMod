@@ -5,6 +5,7 @@ import net.minecraft.client.model.ModelRenderer;
 import net.minecraft.entity.Entity;
 import net.minecraft.util.math.MathHelper;
 
+/** 1.14.4's dolphin model, box for box: body, head with snout, back fin, two flippers, tail and tail fin. */
 final class ModelDolphin extends ModelBase {
 
     private final ModelRenderer body;
@@ -65,6 +66,7 @@ final class ModelDolphin extends ModelBase {
         this.body.render(scale);
     }
 
+    /** The whole body turns with the head; while moving, the body bobs and the tail beats. */
     @Override
     public void setRotationAngles(float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw,
                                   float headPitch, float scale, Entity entity) {

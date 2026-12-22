@@ -21,6 +21,22 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Random;
 
+/**
+ * The sniffer's brain: 1.20's {@code SnifferAi} and the vanilla behaviors it is made of, on 1.12.2.
+ *
+ * <h2>How 1.20 runs it, and how this does</h2>
+ * 1.20 gives the sniffer a {@code Brain}: memories, sensors that fill some of them every 20 ticks, and
+ * behaviors in activities. Each tick every stopped behavior of the core activity and of the one active
+ * activity (the first of dig, sniff and idle whose memory conditions hold) starts if its memories and
+ * extra conditions allow; every running behavior - of any activity - then ticks until it times out (a random
+ * time between its minimum and maximum) or its own condition fails. Behaviors run side by side; there is
+ * no mutex. This class is that machine with the sniffer's own memories as fields and every behavior it
+ * uses ported from 1.20 (current Java where they differ: the walk-to-target time is 500-700 ticks).
+ *
+ * <p>It is ticked from the entity's {@code updateAITasks}, ahead of 1.12.2's move and look helpers, as
+ * 1.20 runs it from {@code customServerAiStep}. Saved with the entity: the sniff cooldown and the explored
+ * positions, the two sniffer memories 1.20 saves.
+ */
 final class SnifferBrain {
 
     static final int SNIFFING_COOLDOWN_TICKS = 9600;
@@ -42,12 +58,16 @@ final class SnifferBrain {
     @Nullable BlockPos sniffingTarget;
     boolean digging;
     boolean happy;
+    /** Ticks left of the sniff cooldown; 0 when absent. */
     int sniffCooldown;
+    /** Most recent first: {dimension, x, y, z}. */
     final List<int[]> explored = new ArrayList<int[]>();
     @Nullable EntitySniffer breedTarget;
     @Nullable EntityPlayer temptingPlayer;
     boolean tempted;
+    /** Ticks left before temptation can start again; 0 when absent. */
     int temptationCooldown;
+    /** The nearest living entities' visible ones, closest first; null until the first scan. */
     @Nullable List<EntityLivingBase> visible;
     @Nullable DamageSource hurtBy;
 
@@ -141,6 +161,7 @@ final class SnifferBrain {
         }
     }
 
+    /** 1.20's sensors: nearest living entities, hurt by, and the sniffer's temptation (torchflower seeds). */
     private void sense() {
         EntitySniffer s = this.sniffer;
         List<EntityLivingBase> near = s.world.getEntitiesWithinAABB(EntityLivingBase.class,
@@ -176,6 +197,7 @@ final class SnifferBrain {
         return this.visible != null && this.visible.contains(e);
     }
 
+    /** 1.20's {@code SnifferAi.resetSniffing}. */
     void resetSniffing() {
         this.digging = false;
         this.sniffingTarget = null;
@@ -208,6 +230,7 @@ final class SnifferBrain {
         return false;
     }
 
+    /** 1.20's {@code storeExploredPosition}: the newest first, keeping at most 20 older ones. */
     void storeExplored(BlockPos pos) {
         while (this.explored.size() > MAX_EXPLORED) {
             this.explored.remove(this.explored.size() - 1);
@@ -241,11 +264,13 @@ final class SnifferBrain {
 
     // ---------------------------------------------------------------- positions
 
+    /** 1.20's {@code LandRandomPos.getPos}: a random standing spot on land, as 1.12.2 finds one. */
     @Nullable
     Vec3d landPos(int xz, int y) {
         return RandomPositionGenerator.getLandPos(this.sniffer, xz, y);
     }
 
+    /** 1.20's {@code AnimalPanic.lookForWater}: the nearest 2x2 of water within 5 across and 1 up or down. */
     @Nullable
     private BlockPos lookForWater() {
         EntitySniffer s = this.sniffer;
@@ -273,6 +298,7 @@ final class SnifferBrain {
 
     // ---------------------------------------------------------------- walk targets
 
+    /** 1.20's {@code WalkTarget}: a block or an entity, a speed multiplier and how close is close enough. */
     static final class WalkTarget {
         @Nullable final BlockPos pos;
         @Nullable final Entity entity;
@@ -300,6 +326,7 @@ final class SnifferBrain {
 
     // ---------------------------------------------------------------- behavior machinery
 
+    /** 1.20's {@code Behavior}: a random run time between min and max, entry memories, start/tick/stop. */
     abstract class Behavior {
         final int min;
         final int max;
@@ -311,6 +338,7 @@ final class SnifferBrain {
             this.max = max;
         }
 
+        /** The memory conditions of 1.20's entry map. */
         boolean memoriesOk() {
             return true;
         }
@@ -360,6 +388,7 @@ final class SnifferBrain {
         }
     }
 
+    /** 1.20's one-shot behaviors: run for the tick they start in. */
     abstract class OneShot extends Behavior {
         OneShot() {
             super(1, 1);
@@ -382,6 +411,7 @@ final class SnifferBrain {
         }
     }
 
+    /** 1.20's {@code RunOne}: a shuffled weighted list; the first child that starts is the one that runs. */
     final class RunOne extends Behavior {
         private final List<Behavior> children = new ArrayList<Behavior>();
         private final List<Integer> weights = new ArrayList<Integer>();
@@ -441,6 +471,7 @@ final class SnifferBrain {
 
     // ---------------------------------------------------------------- core
 
+    /** 1.20's {@code Swim(0.8)}: jump in water or lava, 80% of ticks. */
     final class Swim extends Behavior {
         Swim() {
             super(60, 60);
@@ -464,6 +495,7 @@ final class SnifferBrain {
         }
     }
 
+    /** 1.20's {@code AnimalPanic(2.0)}, which first resets the sniffing. */
     final class Panic extends Behavior {
         Panic() {
             super(100, 120);
@@ -516,6 +548,7 @@ final class SnifferBrain {
         }
     }
 
+    /** 1.20's {@code MoveToTargetSink}: follows the walk target's path; current Java's 500-700 ticks. */
     final class MoveToTarget extends Behavior {
         @Nullable private Path path;
         @Nullable private BlockPos lastTargetPos;
@@ -579,6 +612,14 @@ final class SnifferBrain {
             this.path = null;
         }
 
+        /**
+         * 1.20: reached when the target block is within its close-enough distance (Manhattan) of the mob.
+         *
+         * <p>1.20 walks a mob's center to the middle of each path node, so its block is the node's. 1.12.2
+         * walks it to {@code node + (int) (width + 1) / 2}, a whole block off for a sniffer 1.9 wide, so the mob's
+         * block is taken back to the node it walked to; without this a target "close enough at 0" is never
+         * reached and the sniffer walks to it for ever.
+         */
         boolean reached(WalkTarget target) {
             BlockPos t = target.blockPos();
             EntitySniffer s = SnifferBrain.this.sniffer;
@@ -589,6 +630,11 @@ final class SnifferBrain {
             return d <= target.closeEnough;
         }
 
+        /**
+         * @return true if a path goes nowhere: it ends on the node the sniffer stands on. 1.12.2's pathfinder
+         * then has brought it as close as it can, and a target it cannot get nearer to is let go, where
+         * 1.20 would keep pathing to it; only the sniff target is kept, for Searching to time out as in 1.20.
+         */
         private boolean endsHere(Path path) {
             PathPoint end = path.getFinalPathPoint();
             if (end == null) {
@@ -622,6 +668,7 @@ final class SnifferBrain {
         }
     }
 
+    /** 1.20's {@code CountDownCooldownTicks} on the temptation cooldown. */
     final class CountDownTemptation extends Behavior {
         CountDownTemptation() {
             super(60, 60);
@@ -650,6 +697,7 @@ final class SnifferBrain {
 
     // ---------------------------------------------------------------- idle
 
+    /** 1.20's {@code AnimalMakeLove}, which first resets the sniffing; the "child" is an egg. */
     final class MakeLove extends Behavior {
         private long spawnChildAt;
 
@@ -721,6 +769,7 @@ final class SnifferBrain {
         }
     }
 
+    /** 1.20's {@code FollowTemptation}, 1.25 fast, close enough at 2.5 (snifflet) or 3.5 blocks. */
     final class FollowTemptation extends Behavior {
         FollowTemptation() {
             super(60, 60);
@@ -770,6 +819,7 @@ final class SnifferBrain {
         }
     }
 
+    /** 1.20's {@code LookAtTargetSink(45, 90)}. */
     final class LookAtTarget extends Behavior {
         LookAtTarget() {
             super(45, 90);
@@ -809,6 +859,7 @@ final class SnifferBrain {
         }
     }
 
+    /** 1.20's {@code SnifferAi.FeelingHappy(40, 100)}. */
     final class FeelingHappy extends Behavior {
         FeelingHappy() {
             super(40, 100);
@@ -836,6 +887,7 @@ final class SnifferBrain {
         }
     }
 
+    /** 1.20's {@code SetWalkTargetFromLookTarget.create(1.0, 3)}. */
     final class WalkToLookTarget extends OneShot {
         @Override
         boolean trigger() {
@@ -849,6 +901,7 @@ final class SnifferBrain {
         }
     }
 
+    /** 1.20's {@code SetEntityLookTarget.create(PLAYER, 6)}: the closest visible player within 6 blocks. */
     final class LookAtPlayer extends OneShot {
         @Override
         boolean trigger() {
@@ -865,6 +918,7 @@ final class SnifferBrain {
         }
     }
 
+    /** 1.20's {@code RandomStroll.stroll(1.0)}: a land spot within 10 across and 7 up or down. */
     final class RandomStroll extends OneShot {
         @Override
         boolean trigger() {
@@ -879,6 +933,7 @@ final class SnifferBrain {
         }
     }
 
+    /** 1.20's {@code DoNothing(5, 20)}. */
     final class DoNothing extends Behavior {
         DoNothing() {
             super(5, 20);
@@ -890,6 +945,7 @@ final class SnifferBrain {
         }
     }
 
+    /** 1.20's {@code SnifferAi.Scenting(40, 80)}: lifts its nose and sniffs the air. */
     final class Scenting extends Behavior {
         Scenting() {
             super(40, 80);
@@ -922,6 +978,7 @@ final class SnifferBrain {
         }
     }
 
+    /** 1.20's {@code SnifferAi.Sniffing(40, 80)}: a long sniff that, run to the end, picks a spot to dig. */
     final class Sniffing extends Behavior {
         Sniffing() {
             super(40, 80);
@@ -964,6 +1021,7 @@ final class SnifferBrain {
 
     // ---------------------------------------------------------------- sniff
 
+    /** 1.20's {@code SnifferAi.Searching}: walks to the spot with its nose down, for up to 600 ticks. */
     final class Searching extends Behavior {
         Searching() {
             super(600, 600);
@@ -1008,6 +1066,7 @@ final class SnifferBrain {
 
     // ---------------------------------------------------------------- dig
 
+    /** 1.20's {@code SnifferAi.Digging(160, 180)}. */
     final class Digging extends Behavior {
         Digging() {
             super(160, 180);
@@ -1044,6 +1103,7 @@ final class SnifferBrain {
         }
     }
 
+    /** 1.20's {@code SnifferAi.FinishedDigging(40)}: stands up, remembers the spot, is happy. */
     final class FinishedDigging extends Behavior {
         FinishedDigging() {
             super(40, 40);

@@ -101,7 +101,6 @@ gui.retrofuturelushcave.loadwarning.backup=先にワールド全体を %s にコ
 gui.retrofuturelushcave.loadwarning.backupdone=変更前のワールドは %s にコピーされています
 gui.retrofuturelushcave.loadwarning.continue=続ける
 gui.retrofuturelushcave.loadwarning.dontshow=このワールドでは今後表示しない
-
 # --- copper ---
 advancements.retrofuturelushcave.lightning_rod_with_villager_no_fire.description=火事を起こすことなく不意な落雷から村人を守る
 advancements.retrofuturelushcave.lightning_rod_with_villager_no_fire.title=危機一髪
@@ -165,7 +164,6 @@ tile.retrofuturelushcave.weathered_cut_copper_stairs.name=錆びた切り込み�
 subtitles.retrofuturelushcave.item.axe.scrape=斧でこすり落とす
 subtitles.retrofuturelushcave.item.axe.wax_off=錆止めが落とされる
 subtitles.retrofuturelushcave.item.honeycomb.wax_on=錆止めをする
-
 # --- amethyst ---
 advancements.retrofuturelushcave.spyglass_at_dragon.description=望遠鏡を通してエンダードラゴンを観察する
 advancements.retrofuturelushcave.spyglass_at_dragon.title=あれは飛行機？
@@ -187,7 +185,6 @@ subtitles.retrofuturelushcave.item.spyglass.stop_using=望遠鏡をしまう
 subtitles.retrofuturelushcave.item.spyglass.use=望遠鏡を覗く
 key.retrofuturelushcave.spyglassZoom=望遠鏡でズーム
 key.categories.retrofuturelushcave=Caves & Cliffs Backport
-
 # --- dripstone ---
 entity.retrofuturelushcave.falling_stalactite.name=鍾乳石
 tile.retrofuturelushcave.dripstone_block.name=鍾乳石ブロック
@@ -244,7 +241,6 @@ subtitles.retrofuturelushcave.item.bucket.fill_axolotl=ウーパールーパー�
 # --- music ---
 item.retrofuturelushcave.music_disc_otherside.name=レコード
 item.record.retrofuturelushcave.otherside.desc=レナ・レーン - otherside
-
 # --- powdersnow ---
 advancements.retrofuturelushcave.walk_on_powder_snow_with_leather_boots.description=粉雪の上を歩く…沈むことなく
 advancements.retrofuturelushcave.walk_on_powder_snow_with_leather_boots.title=ウサギのように軽く
@@ -292,7 +288,6 @@ tile.retrofuturelushcave.yellow_candle.name=黄色のろうそく
 tile.retrofuturelushcave.yellow_candle_cake.name=黄色のろうそく付きケーキ
 subtitles.retrofuturelushcave.block.cake.add_candle=ケーキにろうそくを立てる
 subtitles.retrofuturelushcave.block.candle.crackle=ろうそくが燃える
-
 # --- glowsquid ---
 advancements.retrofuturelushcave.make_a_sign_glow.description=看板の文字を発光させる
 advancements.retrofuturelushcave.make_a_sign_glow.title=この輝きに驚くことなかれ！
@@ -322,7 +317,6 @@ advancements.retrofuturelushcave.play_jukebox_in_meadows.title=サウンド・�
 advancements.retrofuturelushcave.trade_at_world_height.description=限界高度で村人と取引をする
 advancements.retrofuturelushcave.trade_at_world_height.title=星の商人
 tile.retrofuturelushcave.light.name=ライトブロック
-
 # --- height ---
 generator.cavesandcliffs=Caves & Cliffs
 retrofuturelushcave.customize.title=ワールドのカスタマイズ: Caves & Cliffs
@@ -361,7 +355,6 @@ retrofuturelushcave.customize.weights=バイオームの頻度
 retrofuturelushcave.customize.weights.sub=各バックポートのバイオームが生成される頻度です。すべてのワールドに適用されます。
 retrofuturelushcave.customize.weights.open=バイオームの頻度...
 retrofuturelushcave.customize.weights.info=RetroFutureCoreの「バイオームの頻度」ページを開きます。この重みはファミリー共通の1つのリストで、すべてのワールドに適用されます。
-
 # --- common ---
 config.retrofuturelushcave.deepslate=深層岩と石
 config.retrofuturelushcave.deepslate.tooltip=深層岩とその派生ブロック、方解石、凝灰岩、滑らかな玄武岩、深層鉱石と原石。
@@ -685,7 +678,6 @@ config.retrofuturelushcave.changes.experienceOrbs=経験値オーブの統合
 config.retrofuturelushcave.changes.experienceOrbs.tooltip=同じ大きさの経験値オーブは 1 つにまとまり（1.17）、経験値を 1 個分ずつ渡します。また、オーブは死亡したプレイヤーを追わなくなります。
 config.retrofuturelushcave.changes.snowSpawns=雪の上のウサギとオオカミ
 config.retrofuturelushcave.changes.snowSpawns.tooltip=ウサギは草ブロック、雪、雪ブロック、砂の上に、オオカミは草ブロック、雪、雪ブロックの上にスポーンします（1.18）。
-
 # --- sounds ---
 subtitles.retrofuturelushcave.item.bone_meal.use=骨粉が使用される
 subtitles.retrofuturelushcave.item.dye.use=染料で染色する

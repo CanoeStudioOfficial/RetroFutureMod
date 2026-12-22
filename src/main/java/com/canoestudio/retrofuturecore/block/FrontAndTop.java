@@ -5,6 +5,12 @@ import net.minecraft.util.IStringSerializable;
 import net.minecraft.util.Mirror;
 import net.minecraft.util.Rotation;
 
+/**
+ * Today's {@code FrontAndTop}: a jigsaw block's {@code orientation}, the way it faces and which way is up for what joins
+ * it. The twelve values in 26.3's order, so a block's metadata is the ordinal.
+ *
+ * @since 1.4.5
+ */
 public enum FrontAndTop implements IStringSerializable {
     DOWN_EAST("down_east", EnumFacing.DOWN, EnumFacing.EAST),
     DOWN_NORTH("down_north", EnumFacing.DOWN, EnumFacing.NORTH),
@@ -50,10 +56,12 @@ public enum FrontAndTop implements IStringSerializable {
         return this.top;
     }
 
+    /** @return the value, or null for a pair no jigsaw has (front and top on one axis) */
     public static FrontAndTop of(EnumFacing front, EnumFacing top) {
         return BY_FRONT_TOP[front.getIndex() * 6 + top.getIndex()];
     }
 
+    /** @return the value of this name ({@code north_up}), or null */
     public static FrontAndTop byName(String name) {
         for (FrontAndTop v : values()) {
             if (v.name.equals(name)) {
@@ -63,11 +71,13 @@ public enum FrontAndTop implements IStringSerializable {
         return null;
     }
 
+    /** Today's {@code rotation.rotation().rotate}: a turn about the Y axis turns both. */
     public FrontAndTop rotate(Rotation rotation) {
         FrontAndTop out = of(rotation.rotate(this.front), rotation.rotate(this.top));
         return out == null ? this : out;
     }
 
+    /** Today's {@code mirror.rotation().rotate}. */
     public FrontAndTop mirror(Mirror mirror) {
         FrontAndTop out = of(mirror.mirror(this.front), mirror.mirror(this.top));
         return out == null ? this : out;

@@ -3,6 +3,11 @@ package com.canoestudio.retrofuturegamedrops.frostbite.client;
 import net.minecraft.client.model.ModelRenderer;
 import net.minecraft.client.model.ModelZombie;
 
+/**
+ * 26.4's frostbite body ({@code HumanoidModel.createBodyLayerWithCustomLeftArmsAndLegs}, the drowned's): the zombie's
+ * humanoid on a 64x64 texture, with the left arm at UV (32, 48) and the left leg at (16, 48) instead of mirrored. The
+ * outer layer is the same mesh inflated 0.25.
+ */
 public class ModelFrostbite extends ModelZombie {
 
     public ModelFrostbite(float inflate) {

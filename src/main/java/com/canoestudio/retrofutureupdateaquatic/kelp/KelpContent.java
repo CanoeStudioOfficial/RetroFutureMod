@@ -30,9 +30,18 @@ import net.minecraftforge.registries.IForgeRegistry;
 
 import javax.annotation.Nullable;
 
+/**
+ * Kelp, dried kelp, the dried kelp block and seagrass.
+ *
+ * <p>Registers the blocks and items, kelp's smelting, the dried kelp block's recipes and fuel, compost
+ * values for a composter if one is installed, and the generator ({@link KelpGenerator}). Underwater bone
+ * meal is {@link UnderwaterBonemeal}. An empty bucket takes nothing from kelp or seagrass ({@link #onBucket}). Off ({@code kelp.enabled}), nothing is registered and everything
+ * here does nothing.
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureUpdateAquatic.MOD_ID)
 public final class KelpContent {
 
+    /** 1.14.4's dried kelp block burn time: 20 items, plus the tick that makes it exactly 20. */
     public static final int DRIED_KELP_BLOCK_BURN_TIME = 4001;
 
     private static BlockKelp kelp;
@@ -129,6 +138,7 @@ public final class KelpContent {
         Content.registerBlockItem(registry, seagrass);
         Content.registerBlockItem(registry, driedKelpBlock);
         driedKelp = Content.item(registry, "dried_kelp", new ItemFood(1, 0.3F, false) {
+            /** 1.13: eaten in 16 ticks, twice as fast as other food. */
             @Override
             public int getMaxItemUseDuration(ItemStack stack) {
                 return 16;
@@ -161,6 +171,11 @@ public final class KelpContent {
         FurnaceRecipes.instance().addSmelting(Item.getItemFromBlock(kelp), new ItemStack(driedKelp), 0.1F);
     }
 
+    /**
+     * An empty bucket aimed at kelp or seagrass does nothing, as today's: they hold water but are not a bucket's
+     * to take (1.14.4's kelp and seagrass are not {@code IBucketPickupHandler}s). Without this, Fluidlogged API
+     * would drain them, and a block that needs water would go with it.
+     */
     @SubscribeEvent
     public static void onBucket(FillBucketEvent event) {
         RayTraceResult hit = event.getTarget();

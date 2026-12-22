@@ -26,11 +26,27 @@ import java.util.Arrays;
 import java.util.HashSet;
 import java.util.Set;
 
+/**
+ * Two riding changes the mounted mobs need.
+ *
+ * <ul>
+ * <li>{@code mounts.floatWhileRidden} (1.21.11): a ridden horse, zombie horse, donkey, mule, camel or camel husk (1.21.11's
+ * {@code #can_float_while_ridden}) whose water is more than 0.4 deep at its feet rises by 0.04 a tick after moving in
+ * water ({@code LivingEntity.floatInWaterWhileRidden}). It is added at the start of the next tick, before 1.12.2's water
+ * push and move, which is the same order. A player's mount moves on the player's client, where this runs too.</li>
+ * <li>{@code mounts.mountedReach} (1.20.5 and later): a mounted zombie reaches as far as its mount is wide. 1.21.11's
+ * {@code Mob.getAttackBoundingBox} is the rider's box widened to the vehicle's and lowered to its feet, grown by 0.828
+ * sideways, and a melee hit lands when it touches the target's box. 1.12.2 measures from the rider's own feet, a block
+ * above the ground, so a zombie on a horse could hardly ever hit. Zombies' (and husks' and zombie villagers') attack
+ * goal is swapped for one that measures so while riding, and as 1.12.2 does otherwise.</li>
+ * </ul>
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureTrickyTrials.MOD_ID)
 public final class Riding {
 
     static final double RISE = 0.04D;
     public static final double FLUID_JUMP_THRESHOLD = 0.4D;
+    /** 1.21.11's {@code Mob.DEFAULT_ATTACK_REACH}: sqrt(2.04) - 0.6. */
     static final double ATTACK_REACH = Math.sqrt(2.04D) - 0.6D;
 
     static final Set<ResourceLocation> FLOATERS = new HashSet<ResourceLocation>(Arrays.asList(
@@ -63,6 +79,7 @@ public final class Riding {
         return id != null && FLOATERS.contains(id);
     }
 
+    /** How deep the water is above its feet, in its column (1.21's {@code getFluidHeight}, for the middle). */
     static double waterAboveFeet(Entity e) {
         BlockPos feet = new BlockPos(e.posX, e.posY, e.posZ);
         double top = -1.0D;
@@ -103,6 +120,7 @@ public final class Riding {
         zombie.tasks.addTask(found.priority, new MountedZombieAttack(zombie, speed, memory));
     }
 
+    /** 1.21.11's attack box for a rider; the rider's own box when not riding. */
     static AxisAlignedBB attackBox(Entity attacker) {
         AxisAlignedBB own = attacker.getEntityBoundingBox();
         Entity vehicle = attacker.getRidingEntity();
@@ -115,6 +133,7 @@ public final class Riding {
         return box.grow(ATTACK_REACH, 0.0D, ATTACK_REACH);
     }
 
+    /** A zombie's attack that, while riding, hits whatever touches 1.21.11's attack box. */
     public static final class MountedZombieAttack extends EntityAIZombieAttack {
         private final EntityZombie zombie;
 
@@ -131,6 +150,7 @@ public final class Riding {
             return attackBox(this.zombie).intersects(target.getEntityBoundingBox()) ? Double.MAX_VALUE : -1.0D;
         }
 
+        /** @return {@link #getAttackReachSqr}, for the self-test */
         public double reachForTest(EntityLivingBase target) {
             return getAttackReachSqr(target);
         }

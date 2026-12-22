@@ -5,27 +5,37 @@ import com.canoestudio.retrofuturelushcave.common.CaveRegions;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
+/**
+ * Where the lush caves are: the lush tail of {@link CaveRegions}, the regions shared with dripstone caves, axolotl
+ * spawning and cave music. Dripstone regions are the other tail of the same noise, so the two never overlap.
+ * Everything in this package asks only these methods; {@link #patch} is this package's own noise.
+ */
 public final class LushRegions {
 
     private LushRegions() {
     }
 
+    /** @return true if lush regions are on and this position of this world is in one (above ground or below) */
     public static boolean isLush(World world, BlockPos pos) {
         return CaveRegions.lush(world, pos.getX(), pos.getY(), pos.getZ());
     }
 
+    /** @return whether a block of a world with this seed is in a lush region, by the noise alone */
     public static boolean isLush(long seed, int x, int y, int z) {
         return CaveRegions.at(seed, x, y, z) == CaveRegions.Region.LUSH;
     }
 
+    /** The region noise, -1 to 1; lush below {@code -CaveRegions.THRESHOLD}. */
     public static double value(long seed, int x, int y, int z) {
         return CaveRegions.noise(seed, x, y, z);
     }
 
+    /** @return false only if no block of the 16x16 area from {@code minX, minZ} between the heights can be lush */
     public static boolean mayContain(long seed, int minX, int minZ, int minY, int maxY) {
         return CaveRegions.mayContain(seed, CaveRegions.Region.LUSH, minX, minZ, minY, maxY);
     }
 
+    /** A 2D noise, 0 to 1, for laying patches (moss, clay, pools) over a region's floors and ceilings. */
     public static double patch(long seed, int salt, int x, int z, double cell) {
         return noise(seed ^ (salt * 0x9E3779B97F4A7C15L), x / cell, salt * 31.7, z / cell);
     }

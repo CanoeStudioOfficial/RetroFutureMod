@@ -18,14 +18,28 @@ import java.util.Deque;
 import java.util.List;
 import java.util.Random;
 
+/**
+ * 1.19.2's jigsaw assembly ({@code JigsawPlacement.addPieces} and its {@code Placer}) for the ancient city: the start
+ * piece turned and moved so its {@code minecraft:city_anchor} jigsaw lands on the start position, then breadth first
+ * to depth 7, each jigsaw trying its pool's elements (and then its fallback's) in shuffled order, each in shuffled
+ * rotations, joining the first that has a matching jigsaw and fits in the free space, all inside a cube 116 blocks
+ * out from the start. Every piece of the city is rigid, so the ground is never asked.
+ *
+ * <p>The random is drawn as 1.19.2 draws it: {@code Util.shuffle}, a Fisher-Yates of n - 1 draws, for jigsaws,
+ * rotations and pools alike (Backport Core 1.1.0's {@code Jigsaw} is 1.16.5's, whose pool shuffle is fastutil's n
+ * draws, and has no start jigsaw or distance). Pools, elements, templates and the pieces themselves are Core's.
+ */
 public final class CityLayout {
 
+    /** {@code Structures.ANCIENT_CITY}'s settings. */
     public static final ResourceLocation START_POOL = new ResourceLocation("minecraft", "ancient_city/city_center");
     public static final String START_JIGSAW = "minecraft:city_anchor";
     public static final int MAX_DEPTH = 7;
     public static final int MAX_DISTANCE = 116;
+    /** {@code ConstantHeight.of(VerticalAnchor.absolute(-27))}. */
     public static final int START_Y_119 = -27;
 
+    /** 1.19's {@code GenerationStub}: where the biome is checked, and the pieces. */
     public static final class Stub {
         public final BlockPos position;
         final CityPiece start;
@@ -41,6 +55,12 @@ public final class CityLayout {
     private CityLayout() {
     }
 
+    /**
+     * The start piece and the stub's position, as {@code JigsawPlacement.addPieces} computes them before any child.
+     *
+     * @param origin the chunk's corner at the start height
+     * @return null when the start pool gives nothing or the template has no anchor
+     */
     @Nullable
     public static Stub start(BlockPos origin, Random random) {
         JigsawPools.Pool pool = JigsawPools.pool(START_POOL);
@@ -76,6 +96,7 @@ public final class CityLayout {
         return new Stub(new BlockPos(midX, y + offset.getY(), midZ), first, offset);
     }
 
+    /** The whole city: {@link #start}, then its children. Empty when there is no start. */
     public static List<CityPiece> assemble(BlockPos origin, Random random) {
         List<CityPiece> pieces = new ArrayList<CityPiece>();
         Stub stub = start(origin, random);
@@ -114,6 +135,7 @@ public final class CityLayout {
             this.outside = outside;
         }
 
+        /** "The box, shrunk by a quarter block, is all inside the free shape." */
         boolean fits(StructureBoundingBox box) {
             if (this.outside != null && !(this.outside.minX <= box.minX && box.maxX <= this.outside.maxX
                     && this.outside.minY <= box.minY && box.maxY <= this.outside.maxY
@@ -238,6 +260,7 @@ public final class CityLayout {
         }
     }
 
+    /** 1.19's {@code Util.shuffledCopy}: a copy, shuffled with n - 1 draws (the same draws as Collections.shuffle). */
     static <T> List<T> shuffled(List<T> in, Random random) {
         List<T> out = new ArrayList<T>(in);
         Collections.shuffle(out, random);

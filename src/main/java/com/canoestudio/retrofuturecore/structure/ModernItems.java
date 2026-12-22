@@ -19,6 +19,21 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.function.Supplier;
 
+/**
+ * Today's item names, as {@link ModernPalette} is for blocks: a loot table, recipe or trade read from a newer
+ * game's files names {@code minecraft:cobweb}, {@code minecraft:red_dye} or {@code minecraft:short_grass}; this gives
+ * 1.12.2's item and metadata ({@code web}, {@code dye:1}, {@code tallgrass:1}).
+ *
+ * <pre>{@code
+ * ItemStack s = ModernItems.stack("minecraft:cobweb");   // 1.12.2's web, or EMPTY when 1.12.2 has none
+ * ModernItems.map("minecraft:resin_clump", () -> new ItemStack(MyItems.RESIN_CLUMP));
+ * }</pre>
+ *
+ * Resolution: a backport's own {@link #map} for the name, then the table of 1.12.2's renamed items (every item
+ * whose name or metadata changed since, from Minecraft's data fixers: {@code structure/item_names.txt}, built by
+ * {@code tools/flattening/items.py}), then the same name in the item registry. Items 1.12.2 never had and no
+ * backport maps answer EMPTY. Ask from init or later (the registries must be filled).
+ */
 public final class ModernItems {
 
     private static final Map<String, Supplier<ItemStack>> MAPPED = new HashMap<String, Supplier<ItemStack>>();
@@ -38,6 +53,7 @@ public final class ModernItems {
     private ModernItems() {
     }
 
+    /** Today's name to a backport's own item (the first mapping of a name wins). */
     public static synchronized void map(String modernName, Supplier<ItemStack> to) {
         String key = normalize(modernName);
         if (!MAPPED.containsKey(key)) {
@@ -45,6 +61,7 @@ public final class ModernItems {
         }
     }
 
+    /** @return 1.12.2's stack for today's item name (count 1), or EMPTY when there is none */
     public static ItemStack stack(String modernName) {
         String key = normalize(modernName);
         Supplier<ItemStack> mapped;
@@ -57,21 +74,97 @@ public final class ModernItems {
                 return s.copy();
             }
         }
+        if (key.endsWith(EGG)) {
+            return egg(key);
+        }
         Legacy legacy = table().get(key);
         if (legacy != null) {
             Item item = registered(legacy.id);
-            return item == null ? ItemStack.EMPTY : new ItemStack(item, 1, legacy.meta);
+            if (item != null) {
+                return new ItemStack(item, 1, legacy.meta);
+            }
+            // The table's older name may be one 1.12.2 never had (oak_bark was a snapshot's): then it is a backport's.
         }
-        Item item = registered(new ResourceLocation(key));
+        Item item = registered(com.canoestudio.retrofuturecore.util.ResourceIds.of(key));
+        if (item == null) {
+            item = family(key);
+        }
+        if (item == null && "minecraft:turtle_scute".equals(key)) {
+            // 1.20.5's name of 1.13's scute
+            item = family("minecraft:scute");
+        }
         return item == null ? ItemStack.EMPTY : new ItemStack(item);
     }
 
+    private static final String EGG = "_spawn_egg";
+
+    /**
+     * Today's spawn egg of a mob ({@code minecraft:dolphin_spawn_egg}): 1.12.2's one egg item with that mob in it, when
+     * the mob is 1.12.2's or a family backport's and has an egg. Since 1.9.0.
+     */
+    private static ItemStack egg(String key) {
+        for (ResourceLocation mob : net.minecraft.entity.EntityList.ENTITY_EGGS.keySet()) {
+            String today = com.canoestudio.retrofuturecore.creative.CreativePlacement.modernEggId(mob);
+            if (today == null && com.canoestudio.retrofuturecore.settings.Family.get(mob.getNamespace()) != null) {
+                today = "minecraft:" + mob.getPath() + EGG;
+            }
+            if (key.equals(today)) {
+                ItemStack s = new ItemStack(Items.SPAWN_EGG);
+                net.minecraft.item.ItemMonsterPlacer.applyEntityIdToItemStack(s, mob);
+                return s;
+            }
+        }
+        return ItemStack.EMPTY;
+    }
+
+    /**
+     * @return false only when {@code want} is a mob's spawn egg and {@code stack} is not an egg of that mob: 1.12.2's eggs
+     * are one item, so whoever compares items and metadata asks this too. Since 1.9.0.
+     */
+    public static boolean sameEgg(ItemStack want, ItemStack stack) {
+        if (want.getItem() != Items.SPAWN_EGG) {
+            return true;
+        }
+        ResourceLocation mob = net.minecraft.item.ItemMonsterPlacer.getNamedIdFrom(want);
+        return mob == null || stack.getItem() == Items.SPAWN_EGG && mob.equals(net.minecraft.item.ItemMonsterPlacer.getNamedIdFrom(stack));
+    }
+
+    /**
+     * A family backport's own item under today's path, for a vanilla item 1.12.2 lacks that no backport maps:
+     * {@code minecraft:trident} is Update Aquatic's {@code retrofutureupdateaquatic:trident} (as SuppliedRecipes and
+     * ModernPalette's family step find them). Since 1.9.0.
+     */
+    @Nullable
+    private static Item family(String key) {
+        if (!key.startsWith("minecraft:")) {
+            return null;
+        }
+        String path = key.substring("minecraft:".length());
+        for (com.canoestudio.retrofuturecore.settings.Family.Member m : com.canoestudio.retrofuturecore.settings.Family.MEMBERS) {
+            if (!RetroFutureCore.MOD_ID.equals(m.modid) && net.minecraftforge.fml.common.Loader.isModLoaded(m.modid)) {
+                Item item = registered(new ResourceLocation(m.modid, path));
+                if (item != null) {
+                    return item;
+                }
+            }
+        }
+        return null;
+    }
+
+    /** @return 1.12.2's item for today's name (its metadata is {@link #stack}'s), or null */
     @Nullable
     public static Item item(String modernName) {
         ItemStack s = stack(modernName);
         return s.isEmpty() ? null : s.getItem();
     }
 
+    /**
+     * Today's name for a 1.12.2 item and metadata, the table read backwards: {@code wool:14} is {@code red_wool}. Only
+     * items whose name or metadata changed are in it. Since 1.6.0.
+     *
+     * @param legacy {@code minecraft:wool}
+     * @return today's name ({@code minecraft:red_wool}), or null when the table does not have that id and metadata
+     */
     @Nullable
     static String modernName(String legacy, int meta) {
         Map<String, String> back;
@@ -92,6 +185,28 @@ public final class ModernItems {
         return back.get(normalize(legacy) + ":" + meta);
     }
 
+    /**
+     * Today's name for a 1.12.2 item and metadata: the table read backwards, else a backport's mapping, else its
+     * registry name. For the command engine's NBT views. Since 1.9.0.
+     */
+    public static String todayName(Item item, int meta) {
+        net.minecraft.util.ResourceLocation id = item.getRegistryName();
+        String legacy = id == null ? "minecraft:air" : id.toString();
+        String name = modernName(legacy, meta);
+        if (name == null) {
+            name = mappedName(item, meta);
+        }
+        if (name == null && id != null && id.getNamespace().endsWith("backport")) {
+            // A family mod's item by the name it has in today's game: retrofutureupdateaquatic:trident.
+            String today = "minecraft:" + id.getPath();
+            name = com.canoestudio.retrofuturecore.catalog.Catalog.item(today) == null ? null : today;
+        }
+        return name == null ? legacy : name;
+    }
+
+    /**
+     * Today's name a backport maps to this item ({@link #map}), or null. The mappings are asked once. Since 1.6.0.
+     */
     @Nullable
     static String mappedName(Item item, int meta) {
         Map<String, Supplier<ItemStack>> copy;
@@ -112,12 +227,14 @@ public final class ModernItems {
         return null;
     }
 
+    /** @return {id, meta} of the 1.12.2 item today's {@code modernName} was, or null when its name and metadata did not change */
     @Nullable
     static Object[] legacy(String modernName) {
         Legacy l = table().get(normalize(modernName));
         return l == null ? null : new Object[] {l.id.toString(), l.meta};
     }
 
+    /** @return the table's size, for the self-tests */
     public static int tableSize() {
         return table().size();
     }

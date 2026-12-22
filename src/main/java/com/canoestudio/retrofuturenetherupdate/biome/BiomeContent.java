@@ -32,6 +32,20 @@ import java.lang.reflect.Field;
 import java.util.EnumMap;
 import java.util.Map;
 
+/**
+ * Stream V: the crimson forest, warped forest, soul sand valley and basalt deltas (1.16's Proposal A).
+ *
+ * <ul>
+ *   <li>Registers the four biomes (nether wastes is vanilla's {@code minecraft:hell}, renamed).</li>
+ *   <li>At post-init, replaces dimension -1's provider with {@link WorldProviderNether} (1.16's biome source, vanilla's
+ *       terrain). Where another mod has already replaced it, each world's mode decides ({@link NetherMode}): both (that
+ *       mod's nether biomes join 1.16's, {@link OtherNethers}), only ours, or only theirs (ours step aside).</li>
+ *   <li>Surfaces through {@link NetherSurfaces}, features through {@link NetherDecorator}, and here the pieces of
+ *       1.12.2's nether decoration that 1.16 leaves out of a biome: nether mushrooms (not in the forests or soul
+ *       sand valleys) and open lava springs (not in basalt deltas, which get delta springs instead).</li>
+ *   <li>1.16.5's spawn lists, with this mod's own mobs (hoglins, piglins, striders) looked up by name.</li>
+ * </ul>
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureNetherUpdate.MOD_ID)
 public final class BiomeContent {
 
@@ -44,6 +58,7 @@ public final class BiomeContent {
         return ModConfig.biomes.enabled;
     }
 
+    /** @return true while dimension -1 uses this mod's provider (false while the loaded world keeps another mod's nether) */
     public static boolean providerReplaced() {
         return providerReplaced;
     }
@@ -66,6 +81,7 @@ public final class BiomeContent {
         }
     }
 
+    /** Called from post-init, when every entity is registered and other mods have set up their dimensions. */
     public static void postInit() {
         if (!enabled()) {
             return;
@@ -92,10 +108,12 @@ public final class BiomeContent {
 
     private static Field nameField;
 
+    /** The lang key of a nether biome's name: {@code biome.retrofuturenetherupdate.<id>}, nether wastes included. */
     public static String nameKey(NetherBiomes.Kind kind) {
         return "biome." + RetroFutureNetherUpdate.MOD_ID + "." + kind.id;
     }
 
+    /** Sets the five biomes' names (vanilla's hell's too) from a translator; the client calls it again on reload. */
     public static void names(java.util.function.Function<String, String> translate) {
         if (!enabled()) {
             return;
@@ -138,6 +156,7 @@ public final class BiomeContent {
         }
     }
 
+    /** Adds a spawn of this mod's entity {@code name}, if it is registered (its stream may be off). */
     @SuppressWarnings("unchecked")
     private static void add(@Nullable Biome biome, String name, EnumCreatureType type, int weight, int min, int max) {
         EntityEntry entry = ForgeRegistries.ENTITIES.getValue(new ResourceLocation(RetroFutureNetherUpdate.MOD_ID, name));
@@ -153,6 +172,7 @@ public final class BiomeContent {
         biome.getSpawnableList(type).add(new Biome.SpawnListEntry(cls, weight, min, max));
     }
 
+    /** @return the class of this mod's entity, or null */
     @Nullable
     static Class<? extends Entity> entity(String name) {
         EntityEntry entry = ForgeRegistries.ENTITIES.getValue(new ResourceLocation(RetroFutureNetherUpdate.MOD_ID, name));
@@ -163,6 +183,10 @@ public final class BiomeContent {
     // The provider
     // ------------------------------------------------------------------------------------------
 
+    /**
+     * @return true if dimension -1 is still vanilla's: its type is {@code NETHER}, or makes exactly a
+     * {@link WorldProviderHell} (and not this mod's provider already)
+     */
     public static boolean netherIsVanilla(DimensionType type) {
         if (type == DimensionType.NETHER) {
             return true;
@@ -207,6 +231,11 @@ public final class BiomeContent {
         }
     }
 
+    /**
+     * Backport Core's {@code biomes.weights} for the nether biomes as kind -> weight (Core 1.6.0; this mod's own list
+     * before). The number is parsed as a float, as it always was; missing or unreadable entries are left out, which
+     * {@link NetherBiomeSource} reads as 1.
+     */
     public static Map<NetherBiomes.Kind, Float> weights() {
         Map<NetherBiomes.Kind, Float> out = new EnumMap<NetherBiomes.Kind, Float>(NetherBiomes.Kind.class);
         for (NetherBiomes.Kind kind : NetherBiomes.Kind.values()) {
@@ -231,6 +260,10 @@ public final class BiomeContent {
     // 1.12.2's nether decoration, per biome
     // ------------------------------------------------------------------------------------------
 
+    /**
+     * @return the biome a nether chunk is decorated as: the one at its +16 corner, as {@code ChunkGeneratorHell}; null
+     * where that is another mod's biome (it decorates itself)
+     */
     @Nullable
     public static NetherBiomes.Kind decorationKind(net.minecraft.world.World world, int chunkX, int chunkZ) {
         Biome biome = world.getBiome(new BlockPos((chunkX << 4) + 16, 0, (chunkZ << 4) + 16));
@@ -241,6 +274,7 @@ public final class BiomeContent {
         return OtherNethers.isForeign(biome) ? null : NetherBiomes.Kind.NETHER_WASTES;
     }
 
+    /** Turns off what 1.16 leaves out. Registered on the terrain-generation bus, where these events are posted. */
     public static final class TerrainEvents {
         @SubscribeEvent
         public void populate(PopulateChunkEvent.Populate event) {
@@ -262,6 +296,7 @@ public final class BiomeContent {
         }
     }
 
+    /** Nether wastes is vanilla's hell, whose own decorator does nothing: its 1.16 additions come in here. */
     public static final class WastesEvents {
         @SubscribeEvent
         public void decorated(DecorateBiomeEvent.Post event) {

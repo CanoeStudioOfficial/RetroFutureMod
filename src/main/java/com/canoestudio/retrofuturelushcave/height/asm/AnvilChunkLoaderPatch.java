@@ -10,6 +10,12 @@ import org.objectweb.asm.tree.VarInsnNode;
 
 import static com.canoestudio.retrofuturelushcave.height.asm.Asm.*;
 
+/**
+ * {@code AnvilChunkLoader}: vanilla's {@code Sections} list keeps exactly the 16 sections of y 0-255, written as
+ * vanilla writes them; the sections below 0 and above 255 go to {@code retrofuturelushcave:Sections} with a signed
+ * {@code Y}, which vanilla never reads ({@code height.HeightHooks}). Reading a chunk first lets a Farmer's Future
+ * Delight region that could not be converted convert it ({@code upgrade.ffd.FfdConversion#readChunk}).
+ */
 final class AnvilChunkLoaderPatch extends ClassPatch {
 
     private static final String CHUNK_DESC = "Lnet/minecraft/world/chunk/Chunk;";

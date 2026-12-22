@@ -36,9 +36,21 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * Stream Cu: copper ore and deepslate copper ore, raw copper and its block, the copper ingot, the 32
+ * copper blocks (block, cut, cut stairs, cut slab; four stages; waxed and not) plus their double slabs,
+ * and the lightning rod. Oxidation, waxing and scraping are {@link Weathering} and
+ * {@link CopperInteractions}; lightning is {@link Lightning}; ore generation {@link CopperOreGenerator};
+ * drowned drops {@link DrownedCopper}.
+ *
+ * <p>Registry names are 1.18's: {@code copper_block}, {@code exposed_copper}, {@code cut_copper},
+ * {@code exposed_cut_copper_stairs}, {@code waxed_weathered_cut_copper_slab} and so on; double slabs are
+ * {@code <slab name minus _slab>_double_slab} ({@code cut_copper_double_slab}).
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureLushCave.MOD_ID)
 public final class CopperContent {
 
+    /** The four shapes' name stems; the full block's name comes from {@link CopperStage#blockName()}. */
     public static final String[] SHAPES = {"block", "cut_copper", "cut_copper_stairs", "cut_copper_slab"};
 
     public static final Map<String, Block> BLOCKS = new LinkedHashMap<String, Block>();
@@ -60,11 +72,13 @@ public final class CopperContent {
         return Collections.unmodifiableList(ALL);
     }
 
+    /** @return the registry name of a shape at a stage, waxed or not */
     public static String name(String shape, CopperStage stage, boolean waxed) {
         String base = "block".equals(shape) ? stage.blockName() : stage.prefix + shape;
         return waxed ? "waxed_" + base : base;
     }
 
+    /** @return a lightning rod's registry name (1.21.9): {@code lightning_rod}, {@code waxed_exposed_lightning_rod} and so on */
     public static String rodName(CopperStage stage, boolean waxed) {
         return (waxed ? "waxed_" : "") + stage.prefix + "lightning_rod";
     }
@@ -136,6 +150,7 @@ public final class CopperContent {
         RetroFutureLushCave.LOGGER.info("Registered {} copper blocks.", ALL.size());
     }
 
+    /** Every block name this stream registers, known before registration, for Core's ownership table. */
     public static String[] blockNames() {
         List<String> n = new ArrayList<String>(java.util.Arrays.asList("copper_ore", "deepslate_copper_ore", "raw_copper_block"));
         for (boolean waxed : new boolean[] {false, true}) {
@@ -155,6 +170,7 @@ public final class CopperContent {
         return n.toArray(new String[0]);
     }
 
+    /** From the mod's pre-init: tells Core which blocks are ours (or, switched off, that nobody provides them). */
     public static void preInit() {
         Owners.declare(enabled(), blockNames());
         // Core's item table lists copper's items as ours; they exist exactly while this stream is on.
@@ -258,6 +274,7 @@ public final class CopperContent {
         r.register(sr);
     }
 
+    /** Smelting and world generation, from the mod's init. */
     public static void init() {
         if (!enabled()) {
             return;

@@ -23,11 +23,36 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 
+/**
+ * The cats a phantom fears: 1.12.2's tamed ocelots, and Village &amp; Pillage's cats when that mod is installed.
+ *
+ * <h2>Finding them</h2>
+ * Village &amp; Pillage's cat is found by its registry name ({@code retrofuturevillageandpillage:cat}), never by linking
+ * its class. A tamed ocelot counts with or without that mod: Village &amp; Pillage turns tamed ocelots into
+ * cats at the end of the tick they join (or never, with its {@code convertTamedOcelots} off), and until then
+ * the ocelot is the cat.
+ *
+ * <h2>Hissing</h2>
+ * 1.14.4's cat hisses with its own volume and pitch. Village &amp; Pillage's cat has 1.14's {@code hiss()},
+ * called by name. A tamed ocelot plays {@code entity.cat.hiss} at the ocelot's volume (0.4) and the usual
+ * living-entity pitch, as a 1.14 cat would.
+ *
+ * <h2>Village &amp; Pillage's own phantom fear</h2>
+ * Village &amp; Pillage makes any mob registered as {@code phantom} fear its cats, for phantoms that have no
+ * cat check of their own: every 10 ticks, from {@link LivingEvent.LivingUpdateEvent}, a phantom with a target
+ * and a cat within 16 blocks loses its target and is pushed upward, and the cats hiss. This phantom already
+ * does 1.14.4's check (in its swoop, every 20 ticks, no push), so with both it would break off while circling
+ * too, rise, and the cats would hiss twice. To keep 1.14.4's behavior, on exactly the ticks that handler
+ * would act on this phantom, its target reads as {@code null} from the start of the update event to its end
+ * (highest to lowest priority); its own goals, which run after the event, see the target as usual.
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureUpdateAquatic.MOD_ID)
 public final class FamilyCats {
 
     private static final ResourceLocation CAT = new ResourceLocation(Owners.VILLAGE_AND_PILLAGE, "cat");
+    /** Village &amp; Pillage's handler acts when {@code ticksExisted} is a multiple of this. */
     private static final int OWNER_FEAR_INTERVAL = 10;
+    /** A tamed ocelot's volume ({@code EntityOcelot.getSoundVolume}); 1.14's cat has the same. */
     private static final float OCELOT_VOLUME = 0.4F;
 
     private static boolean looked;
@@ -43,6 +68,7 @@ public final class FamilyCats {
     private FamilyCats() {
     }
 
+    /** @return Village &amp; Pillage's cat class, or null if that mod is absent */
     @Nullable
     static Class<? extends Entity> ownerCat() {
         if (!looked) {
@@ -70,6 +96,7 @@ public final class FamilyCats {
         return catClass;
     }
 
+    /** @return the living cats in the box: Village &amp; Pillage's cats and tamed ocelots */
     static List<EntityLiving> catsIn(EntityLivingBase around, AxisAlignedBB box) {
         List<EntityLiving> cats = new ArrayList<EntityLiving>();
         Class<? extends Entity> owner = ownerCat();
@@ -88,6 +115,7 @@ public final class FamilyCats {
         return cats;
     }
 
+    /** 1.14.4's {@code CatEntity.hiss}. */
     static void hiss(EntityLiving cat) {
         if (hiss != null && catClass != null && catClass.isInstance(cat)) {
             try {
@@ -102,6 +130,7 @@ public final class FamilyCats {
         cat.playSound(SoundEvents.ENTITY_CAT_HISS, OCELOT_VOLUME, pitch);
     }
 
+    /** @return true if Village &amp; Pillage's own phantom fear is switched on (its default when unreadable) */
     private static boolean ownerFearOn() {
         if (ownerCats == null || ownerPhantomsFearCats == null) {
             return true;
@@ -113,6 +142,7 @@ public final class FamilyCats {
         }
     }
 
+    /** @return true if Village &amp; Pillage's phantom fear would act on this phantom in this update event */
     static boolean ownerFearWouldAct(EntityPhantom phantom) {
         Class<? extends Entity> owner = ownerCat();
         return owner != null

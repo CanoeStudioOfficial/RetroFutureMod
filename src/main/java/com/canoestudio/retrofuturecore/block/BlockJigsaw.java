@@ -20,6 +20,14 @@ import net.minecraft.world.World;
 
 import java.util.Random;
 
+/**
+ * Today's jigsaw block ({@code JigsawBlock}), as {@code retrofuturecore:jigsaw}: an operator block like the structure
+ * block. It faces the side it was placed on (up or down: its top toward the player), opens the jigsaw screen for an
+ * operator in creative mode, cannot be broken (hardness -1) and drops nothing. Structure files' {@code minecraft:jigsaw}
+ * is this block ({@code ModernPalette}).
+ *
+ * @since 1.4.5
+ */
 public class BlockJigsaw extends Block {
 
     public static final PropertyEnum<FrontAndTop> ORIENTATION = PropertyEnum.create("orientation", FrontAndTop.class);
@@ -58,12 +66,14 @@ public class BlockJigsaw extends Block {
         return state.withProperty(ORIENTATION, state.getValue(ORIENTATION).mirror(mirror));
     }
 
+    /** Today's {@code getStateForPlacement}: the clicked face; up or down, the top toward the player. */
     @Override
     public IBlockState getStateForPlacement(World world, BlockPos pos, EnumFacing facing, float hitX, float hitY, float hitZ, int meta,
                                             EntityLivingBase placer, EnumHand hand) {
         return getDefaultState().withProperty(ORIENTATION, orientationFor(facing, placer.getHorizontalFacing()));
     }
 
+    /** @return the orientation a jigsaw placed on {@code clickedFace} by someone facing {@code looking} has */
     public static FrontAndTop orientationFor(EnumFacing clickedFace, EnumFacing looking) {
         EnumFacing top = clickedFace.getAxis() == EnumFacing.Axis.Y ? looking.getOpposite() : EnumFacing.UP;
         return FrontAndTop.of(clickedFace, top);
@@ -108,6 +118,10 @@ public class BlockJigsaw extends Block {
         return false;
     }
 
+    /**
+     * Today's {@code Identifier.tryParse}: a namespace of {@code a-z 0-9 _ - .} and a path of those and {@code /},
+     * with {@code minecraft} when there is no colon.
+     */
     public static boolean isValidId(String text) {
         if (text == null) {
             return false;

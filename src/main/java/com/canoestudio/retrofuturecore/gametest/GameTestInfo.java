@@ -24,6 +24,11 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.TimeUnit;
 
+/**
+ * 1.21.5's {@code GameTestInfo}: one run of one test at one test instance block. It places the structure, counts
+ * ticks from {@code -(setup_ticks + delay + 1)}, starts the test at tick 0, runs what the test scheduled for each tick
+ * and fails it once {@code max_ticks} pass without a result. Since Core 1.8.0.
+ */
 public final class GameTestInfo {
 
     private final GameTestInstance test;
@@ -32,6 +37,7 @@ public final class GameTestInfo {
     private final WorldServer level;
     private final Collection<GameTestListener> listeners = new ArrayList<GameTestListener>();
     private final int timeoutTicks;
+    /** Action to the tick it runs on; an identity map, as today's (each scheduled action is its own object). */
     private final Map<Runnable, Long> runAtTickTimeMap = new java.util.IdentityHashMap<Runnable, Long>();
     private boolean placedStructure;
     private boolean chunksLoaded;
@@ -224,6 +230,7 @@ public final class GameTestInfo {
         }
     }
 
+    /** 1.21.5's {@code succeed}: done, and every entity but players in and around the structure is removed. */
     public void succeed() {
         if (this.error == null) {
             finish();
@@ -256,6 +263,7 @@ public final class GameTestInfo {
         this.listeners.add(listener);
     }
 
+    /** Places the test instance block (test, size of the structure, the extra rotation) and the structure. */
     public GameTestInfo prepareTestStructure() {
         this.testInstanceBlockEntity = createTestInstanceBlock(java.util.Objects.requireNonNull(this.testBlockPos), this.extraRotation, this.level);
         placeStructure();
@@ -287,6 +295,7 @@ public final class GameTestInfo {
         return this.test.structure();
     }
 
+    /** The test's own rotation turned by the run's. */
     public Rotation getRotation() {
         return this.test.rotation().add(this.extraRotation);
     }
@@ -327,6 +336,7 @@ public final class GameTestInfo {
         return copy;
     }
 
+    /** Today's {@code GameTestListener}. */
     public interface GameTestListener {
         void testStructureLoaded(GameTestInfo info);
 
@@ -337,6 +347,7 @@ public final class GameTestInfo {
         void testAddedForRerun(GameTestInfo original, GameTestInfo copy, GameTestRunner runner);
     }
 
+    /** Today's {@code RetryOptions}. */
     public static final class RetryOptions {
         private static final RetryOptions NO_RETRIES = new RetryOptions(1, true);
         final int numberOfTries;

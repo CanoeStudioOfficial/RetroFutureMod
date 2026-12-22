@@ -10,6 +10,11 @@ import org.objectweb.asm.tree.VarInsnNode;
 
 import java.util.List;
 
+/**
+ * Patch P28 (docs/PATCHES.md): 1.21.11's Chunk Fade. {@code ChunkRenderContainer.preRenderChunk} (each chunk, each
+ * layer, as it is drawn) starts with {@code PresentationHooks.chunkFadePre(chunk)}, and {@code RenderGlobal.renderBlockLayer}
+ * calls {@code chunkFadeEnd()} right after its {@code renderContainer.renderChunkLayer(layer)}.
+ */
 public final class ChunkFadeTransformer implements IClassTransformer {
 
     static final String PATCH = "P28";

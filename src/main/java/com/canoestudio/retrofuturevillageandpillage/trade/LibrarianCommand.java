@@ -34,10 +34,25 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 
+/**
+ * {@code /librarian <enchantment> [level] [villager level] [price] [cured]} - spawns a librarian
+ * that sells the given enchanted book.
+ *
+ * <p>For putting back a librarian lost to a bad cure: one that came back as a Sussyberian, or with
+ * a fresh roll of trades in place of the book it was kept for. It is the librarian a lectern would
+ * have hired - this mod's first level of trades, at the 1.14 price for the book - with the book
+ * made the one asked for. A higher villager level unlocks that level's trades too.
+ *
+ * <p>It starts with a little experience, as any villager a player has traded with has, so it keeps
+ * its trades whether or not there is a free lectern nearby; without that, a librarian with no
+ * workstation loses its job and the book with it. {@code cured} adds the gossip a cure leaves for
+ * the player who ran the command, so the book comes at the cured price.
+ */
 public final class LibrarianCommand extends CommandBase {
 
     private static final String CURED = "cured";
 
+    /** The stock 1.14 gives an enchanted book trade. */
     private static final int STOCK = 12;
 
     @Override
@@ -124,6 +139,13 @@ public final class LibrarianCommand extends CommandBase {
         sender.sendMessage(line);
     }
 
+    /**
+     * Makes the first level's enchanted book the one asked for.
+     *
+     * <p>1.14's novice librarian has two of paper, a book and bookshelves, so a third of them have no
+     * book at that level. Then the bookshelves make way for it, which keeps the first level the
+     * same size and every trade after it on the level it was recorded at.
+     */
     private static void sellBook(MerchantRecipeList list, int firstLevelEnd, Enchantment enchantment, int level,
                                  int price) {
         ItemStack book = ItemEnchantedBook.getEnchantedItemStack(new EnchantmentData(enchantment, level));
@@ -140,6 +162,7 @@ public final class LibrarianCommand extends CommandBase {
         list.set(replace, trade);
     }
 
+    /** {@code EnchantBookForEmeraldsTrade}'s price: doubled for a treasure enchantment, at most 64. */
     private static int price(Enchantment enchantment, int level, EntityVillager villager) {
         int price = 2 + villager.getRNG().nextInt(5 + level * 10) + 3 * level;
         if (enchantment.isTreasureEnchantment()) {
@@ -148,6 +171,10 @@ public final class LibrarianCommand extends CommandBase {
         return Math.min(price, 64);
     }
 
+    /**
+     * Finds an enchantment by registry name, by the name without its mod - "strengthenedvitality" -
+     * or by its English name with or without spaces and underscores.
+     */
     private static Enchantment find(String name) throws CommandException {
         Enchantment exact = name.indexOf(':') >= 0 ? Enchantment.getEnchantmentByLocation(name) : null;
         if (exact != null) {

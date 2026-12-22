@@ -17,6 +17,11 @@ import org.lwjgl.input.Keyboard;
 import javax.annotation.Nullable;
 import java.io.IOException;
 
+/**
+ * 1.21.5's {@code TestBlockEditScreen}, widget for widget and in its places: the block's name, the Message field (hidden
+ * in start mode), the mode button with the mode's line above it, Done and Cancel. Done sends the mode and message.
+ * Since Core 1.8.0.
+ */
 @SideOnly(Side.CLIENT)
 public class TestBlockScreen extends GuiScreen {
 
@@ -96,6 +101,7 @@ public class TestBlockScreen extends GuiScreen {
         }
     }
 
+    /** The packet Done sends. */
     public TestBlocksNetwork.SetTestBlock message() {
         return new TestBlocksNetwork.SetTestBlock(this.position, this.mode, this.messageEdit.getText());
     }

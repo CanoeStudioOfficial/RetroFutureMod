@@ -10,12 +10,20 @@ import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
 import org.objectweb.asm.tree.VarInsnNode;
 
+/**
+ * Patch P6 (docs/PATCHES.md): container loot rolls at the container. 26.3's {@code RandomizableContainer.unpackLootTable}
+ * gives the loot context the container's position ({@code ORIGIN}); 1.12.2's {@code TileEntityLockableLoot.fillWithLoot}
+ * gives none. The method now starts with {@code LootOrigin.enter(this)} (only {@code this} is read, at the head) and
+ * calls {@code LootOrigin.exit()} before each return, so a camp table rolled inside it knows the container's block.
+ * Elsewhere {@code LootOrigin} is empty and the camp loot falls back to the opening player's block.
+ */
 public final class LootOriginTransformer implements IClassTransformer {
 
     static final String TARGET = "net.minecraft.tileentity.TileEntityLockableLoot";
     static final String[] TARGETS = {TARGET};
     private static final String HOOK = "com/canoestudio/retrofuturegamedrops/camps/LootOrigin";
 
+    /** Set once the patch is applied; the self-test reads it. */
     public static volatile boolean appliedP6;
 
     @Override

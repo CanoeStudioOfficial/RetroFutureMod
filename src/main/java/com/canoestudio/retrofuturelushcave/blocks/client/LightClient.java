@@ -13,6 +13,13 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.GameType;
 import net.minecraft.world.World;
 
+/**
+ * The client's side of the light block: who may point at one, and the marker that shows its level.
+ *
+ * <p>The marker is 1.12.2's barrier marker with the light's own picture: shown to a creative-mode player
+ * whose main hand holds a light, from the block's random display tick, thinned by the particles option
+ * the way every vanilla particle is.
+ */
 public final class LightClient implements BlockLight.ClientHook {
 
     private LightClient() {
@@ -48,6 +55,7 @@ public final class LightClient implements BlockLight.ClientHook {
                 mc.getTextureMapBlocks().getAtlasSprite(name)));
     }
 
+    /** A still picture half a block across that faces the camera for four seconds. */
     private static final class Marker extends Particle {
 
         Marker(World world, double x, double y, double z, TextureAtlasSprite sprite) {

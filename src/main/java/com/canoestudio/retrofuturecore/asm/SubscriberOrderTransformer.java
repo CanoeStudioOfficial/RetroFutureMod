@@ -8,6 +8,13 @@ import org.objectweb.asm.tree.MethodNode;
 
 import java.util.List;
 
+/**
+ * Patch P121 (docs/PATCHES.md): FML registers each mod's {@code @Mod.EventBusSubscriber} classes in class-name order.
+ * {@code AutomaticEventSubscriber.inject} walks a {@code HashMultimap} of {@code ASMData}, which has no
+ * {@code hashCode}, so the order changes on every start. A mod that registers blocks from more than one subscriber
+ * class (every backport does) then gets different numeric block and item ids in each new world. The loop's one
+ * {@code Set.iterator()} becomes {@code SubscriberOrder.sorted(Set)}.
+ */
 public final class SubscriberOrderTransformer implements IClassTransformer {
 
     static final String PATCH = "P121";

@@ -1,5 +1,6 @@
 package com.canoestudio.retrofuturelushcave.terrain.core;
 
+/** A set of longs, open addressing, no boxing (chunk keys the pipeline has settled). Not thread safe. */
 final class LongSet {
     private static final long EMPTY = Long.MIN_VALUE;
     private static final long REMOVED = Long.MIN_VALUE + 1;

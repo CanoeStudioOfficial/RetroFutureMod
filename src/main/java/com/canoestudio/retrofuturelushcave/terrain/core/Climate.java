@@ -5,6 +5,23 @@ import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
 
+/**
+ * 1.18.2's overworld biome parameters (OverworldBiomeBuilder) and the search Climate.RTree does over them, plus
+ * an exact shortcut for the search. With {@link Editions}, the newer versions' parameters: 1.19's mangrove swamp and
+ * deep dark, 1.20's cherry grove (checked against the oracles by tools/terrain/NewerBiomeCheck).
+ *
+ * <p>Parameters are quantized longs (Climate.quantizeCoord: (long) (value * 10000.0F)) in Mojang's order:
+ * temperature, humidity, continentalness, erosion, depth, weirdness, offset.
+ *
+ * <p><b>Ties.</b> Vanilla's search starts from the thread's previous answer (RTree.lastResult, a ThreadLocal) and
+ * keeps it when another leaf is exactly as close, so where two biomes tie (a climate value exactly on a shared
+ * border, about one quart in a few thousand) vanilla's answer depends on what that worker thread looked up before.
+ * That is not reproducible, not even by vanilla itself, so this class always answers as vanilla does from a cold
+ * start (no previous result): the closest leaf, ties going to the leaf the tree's depth-first order reaches
+ * first. The oracle dumps vanilla the same way (it clears lastResult before every query).
+ *
+ * <p>Immutable after construction and safe to share between threads.
+ */
 public final class Climate {
     public static final int TEMPERATURE = 0;
     public static final int HUMIDITY = 1;
@@ -36,17 +53,25 @@ public final class Climate {
         }
     }
 
+    /**
+     * Climate.Parameter.distance. 26.4 ({@link Editions#from264}, halfOpen) counts a value at the max as 1 away (target
+     * - max + 1), so a range holds min to max - 1 and a point is never at distance 0.
+     */
     static long dist(long min, long max, long v, boolean halfOpen) {
         long i = halfOpen ? v - max + 1L : v - max;
         long j = min - v;
         return i > 0L ? i : Math.max(j, 0L);
     }
 
+    /** Leaves in OverworldBiomeBuilder's order. */
     private final Node[] leaves;
+    /** Leaves in the tree's depth-first order: rank r is byRank[r]. */
     private final Node[] byRank;
     private final Node root;
 
+    /** The newer versions' additions this table has ({@link Editions} flags). */
     public final int editions;
+    /** 26.4's Climate.Parameter.distance ({@link Editions#from264}). */
     private final boolean halfOpen;
 
     public Climate() {
@@ -57,7 +82,12 @@ public final class Climate {
         this(editions, null);
     }
 
+    /**
+     * Biome weights ({@link ClimateWeights}): per biome id, the weight (1 none, 0 off), or null for none. The
+     * margins start at 0 and are set by the calibration before the climate is used; at null nothing below changes.
+     */
     final double[] weights;
+    /** Per biome id, the margin in quantized units by which its leaves win (more) or lose (less) near its borders. */
     final double[] margins;
 
     Climate(int editions, double[] weights) {
@@ -83,14 +113,17 @@ public final class Climate {
         return leaves.length;
     }
 
+    /** Leaf i's biome, in OverworldBiomeBuilder's order. */
     public int leafBiome(int i) {
         return leaves[i].biome;
     }
 
+    /** Leaf i's quantized bounds (Mojang's parameter order, offset last), copied. */
     public long[][] leafBounds(int i) {
         return new long[][]{leaves[i].min.clone(), leaves[i].max.clone()};
     }
 
+    /** Leaf i in the oracles' format: biome name, then min and max of the six parameters, then the offset. */
     public String describeLeaf(int i) {
         Node n = leaves[i];
         StringBuilder sb = new StringBuilder(Biomes.name(n.biome));
@@ -220,6 +253,7 @@ public final class Climate {
 
     // ---- searches ----
 
+    /** RTree.SubTree.search, Mojang's code: the closest leaf, keeping last when nothing is strictly closer. */
     static Node search(Node node, long[] t, Node last, boolean halfOpen) {
         if (node.children == null) {
             return node;
@@ -240,10 +274,12 @@ public final class Climate {
         return leaf;
     }
 
+    /** The biome vanilla's tree search finds from a cold start. target: 7 quantized values (offset 0). */
     public int searchTree(long[] target) {
         return search(root, target, null, halfOpen).biome;
     }
 
+    /** The same by trying every leaf: the closest, ties to the lowest depth-first rank. */
     public int searchBruteForce(long[] target) {
         Node best = null;
         long bestDistance = Long.MAX_VALUE;
@@ -259,8 +295,25 @@ public final class Climate {
 
     // ---- the shortcut ----
 
+    /*
+     * Every overworld leaf is a "surface" leaf whose depth is the point 0 or the point 1 (addSurfaceBiome adds
+     * both), or one of a few underground leaves (depth 0.2 to 0.9). A leaf's squared distance is the sum of one
+     * term per parameter, so for a column (fixed temperature, humidity, continentalness, erosion, weirdness) the
+     * closest depth-0 leaf at any depth d is the depth-0 leaf closest in the other five parameters (ties to the
+     * lowest rank), at distance that + d^2; the same for depth 1 with (d - 1)^2. Per column the search is then
+     * that pair plus the underground leaves; per y it is a comparison of four numbers.
+     *
+     * The depth-0 (and depth-1) leaves' five other parameters are boxes on a grid whose lines are every leaf's
+     * bounds. A column strictly inside a grid cell is inside exactly the leaves that cover the cell, so the
+     * closest of them (distance 0, lowest rank) is precomputed per cell. A value beyond the outermost line of a
+     * parameter counts as inside the outermost cell: the leaves reaching that line are exactly the ones covering
+     * it, and they are all equally (and least) far. A value exactly on a grid line, or a cell no leaf covers,
+     * falls back to trying every leaf (rare: a few columns per thousand).
+     */
+
     private final Fast fast;
 
+    /** One column's precomputed search: the closest depth-0 and depth-1 leaves, and the others' distances. */
     public static final class Column {
         long distance0;
         int rank0;
@@ -274,10 +327,12 @@ public final class Climate {
         return new Column();
     }
 
+    /** Fills c for a column's five climate values (quantized). */
     public void column(Column c, long temperature, long humidity, long continentalness, long erosion, long weirdness) {
         fast.column(c, temperature, humidity, continentalness, erosion, weirdness);
     }
 
+    /** The biome at quantized depth in a column filled by column(). */
     public int biome(Column c, long depth) {
         return fast.biome(c, depth);
     }
@@ -292,8 +347,11 @@ public final class Climate {
         private final long[][] lines = new long[5][];
         private final int[] cells = new int[5];
         private final int[][] cellRank = new int[2][];
+        /** The squared offset distance of the surface leaves (all at offset 0) from a target's 0. */
         private final long offsetTerm;
+        /** With weights: per class and biome id, that biome's leaves in the class. */
         private Node[][][] byBiome;
+        /** With weights: per class and category, the weighted biomes (not off) of that category in the class. */
         private int[][][] weighted;
 
         Fast() {
@@ -406,6 +464,11 @@ public final class Climate {
             }
         }
 
+        /**
+         * The class's winner under the biome weights: the leaf of the plain winner's category with the least distance
+         * less its biome's margin (ties to the lowest rank), so a weighted biome grows or shrinks at its borders, only
+         * into or out of biomes of its own kind (land, ocean, river, shore). A biome at weight 0 never wins.
+         */
         private int weighted(int k, int rank, long distance5, long[] target) {
             Node w = byRank[rank];
             int wb = w.biome;
@@ -450,6 +513,11 @@ public final class Climate {
             return bestRank;
         }
 
+        /**
+         * An underground leaf's distance without depth under the biome weights: its box grown (margin above 0) or
+         * shrunk (below 0) by the margin, a signed distance (inside: minus the distance to the nearest face that is not
+         * the climate's own edge); off: never the closest.
+         */
         private long weightedOther(Node n, long[] target, long plain) {
             int b = n.biome;
             if (weights[b] <= 0.0D) {
@@ -481,6 +549,7 @@ public final class Climate {
             return (((a * cells[1] + b) * cells[2] + c) * cells[3] + e) * cells[4] + w;
         }
 
+        /** The cell along grid parameter g holding v, or -1 when v is exactly on a line. */
         private int cell(int g, long v) {
             long[] l = lines[g];
             if (v < l[0]) {
@@ -614,6 +683,7 @@ public final class Climate {
         }
     }
 
+    /** OverworldBiomeBuilder.addBiomes, line for line. */
     private static final class Builder {
         private final List<Node> out;
         private final P FULL_RANGE = P.span(-1.0F, 1.0F);
@@ -668,6 +738,7 @@ public final class Climate {
             {N, N, N, N, N},
             {N, N, N, N, N}};
 
+        /** Editions flags: which newer lines to add (see the methods below). */
         private final int editions;
 
         Builder(List<Node> out, int editions) {
@@ -876,6 +947,10 @@ public final class Climate {
             }
         }
 
+        /**
+         * The swamp line of the mid slice, the low slice and the valleys: 1.18.2's over every unfrozen temperature;
+         * 1.19's (WILD) swamp in the two cool ones and the mangrove swamp in the two warm ones.
+         */
         private void addSwamp(P w, P continentalness) {
             if ((editions & Editions.WILD) == 0) {
                 addSurfaceBiome(UNFROZEN_RANGE, FULL_RANGE, continentalness, erosions[6], w, 0.0F, Biomes.SWAMP);

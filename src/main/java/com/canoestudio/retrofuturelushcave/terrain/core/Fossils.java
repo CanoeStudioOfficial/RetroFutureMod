@@ -6,10 +6,18 @@ import java.util.List;
 import static com.canoestudio.retrofuturelushcave.terrain.core.BlockCodes.*;
 import static com.canoestudio.retrofuturelushcave.terrain.core.Decorator.*;
 
+/**
+ * Fossils (CavePlacements FOSSIL_UPPER / FOSSIL_LOWER, CaveFeatures FOSSIL_COAL / FOSSIL_DIAMONDS) as 1.18.2 places
+ * them: FossilFeature with its two structure templates (FossilTables), StructurePlaceSettings with a random rotation
+ * and the feature's random (so BlockRotProcessor draws from it, one nextFloat per template block), and
+ * StructureTemplate.placeInWorld: every block of a template goes through the processors before any is placed, so
+ * ProtectedBlockProcessor reads the world as it stood before that template.
+ */
 final class Fossils {
     private Fossils() {
     }
 
+    /** bone_block[axis=x/y/z]. */
     static final int[] BONE = {register("bone_block[axis=x]"), register("bone_block[axis=y]"), register("bone_block[axis=z]")};
 
     private static final int[][] BASE_CODES = codes(FossilTables.BASE_STATES, FossilTables.BASE_STATE);
@@ -38,6 +46,7 @@ final class Fossils {
     private static final int CW180 = 2;
     private static final int CCW90 = 3;
 
+    /** BlockState.rotate for bone blocks (RotatedPillarBlock: a quarter turn swaps x and z). */
     private static int rotate(int code, int rotation) {
         if (rotation == CW90 || rotation == CCW90) {
             if (code == BONE[0]) {
@@ -50,6 +59,7 @@ final class Fossils {
         return code;
     }
 
+    /** ProtectedBlockProcessor(features_cannot_replace). */
     private static boolean protectedBlock(int code) {
         String n = name(code);
         return code == BEDROCK || n.equals("spawner") || n.equals("chest") || n.equals("end_portal_frame");

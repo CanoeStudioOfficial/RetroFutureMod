@@ -16,6 +16,13 @@ import net.minecraft.world.World;
 
 import java.util.Random;
 
+/**
+ * Nether gold ore: 2-6 gold nuggets, more with Fortune, 0-1 experience; Silk Touch keeps the block.
+ *
+ * <p>Current Java's loot table: {@code set_count 2-6}, then Fortune's {@code ore_drops} bonus (the count
+ * times {@code max(0, rand(fortune + 2) - 1) + 1}). Experience from 1.16's {@code OreBlock.xpOnDrop}.
+ * Piglins that see it mined get angry (stream P reads this block by name).
+ */
 public final class BlockNetherGoldOre extends Shapes.Plain {
 
     BlockNetherGoldOre(SoundType sound) {

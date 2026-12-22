@@ -11,8 +11,15 @@ import net.minecraft.util.math.MathHelper;
 import javax.annotation.Nullable;
 import java.util.List;
 
+/**
+ * 1.14.4's {@code PlayWithItemsGoal}: a dolphin chases items floating in water within 8 blocks, picks
+ * one up (any item, into its mouth; see {@link EntityDolphin#updateEquipmentIfNeeded}), tosses it ahead
+ * with 2 seconds before anything can pick it up again, and chases it again. When the game stops the
+ * goal while it holds an item it tosses that too and leaves items alone for up to 5 seconds.
+ */
 final class AIPlayWithItems extends EntityAIBase {
 
+    /** 1.14.4's {@code ITEM_SELECTOR}: can be picked up, alive, in water. */
     static final Predicate<EntityItem> IN_WATER = new Predicate<EntityItem>() {
         @Override
         public boolean apply(@Nullable EntityItem item) {
@@ -20,6 +27,7 @@ final class AIPlayWithItems extends EntityAIBase {
         }
     };
 
+    /** 1.14.4's pickup delay on a tossed item. */
     static final int TOSS_PICKUP_DELAY = 40;
 
     private final EntityDolphin dolphin;
@@ -73,6 +81,7 @@ final class AIPlayWithItems extends EntityAIBase {
         }
     }
 
+    /** Tosses a stack forward along the dolphin's look, as 1.14.4's {@code func_220810_a}. */
     private void toss(ItemStack stack) {
         if (stack.isEmpty()) {
             return;

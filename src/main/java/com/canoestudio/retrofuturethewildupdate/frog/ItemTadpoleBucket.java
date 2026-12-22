@@ -27,6 +27,11 @@ import net.minecraft.world.World;
 
 import javax.annotation.Nullable;
 
+/**
+ * The bucket of tadpole: 1.19's {@code MobBucketItem}. Emptied like a water bucket, it places water and lets
+ * out the tadpole it holds, with its age and the data a bucket keeps (name, NoAI, Silent, NoGravity, Glowing,
+ * Invulnerable, Health). Stacks to 1. A dispenser empties it the same way and keeps the empty bucket.
+ */
 public class ItemTadpoleBucket extends ItemBucket {
 
     public ItemTadpoleBucket() {
@@ -35,12 +40,14 @@ public class ItemTadpoleBucket extends ItemBucket {
         this.setContainerItem(Items.BUCKET);
     }
 
+    /** Not a fluid container: emptying it into a tank would lose the tadpole (1.19's is not one either). */
     @Nullable
     @Override
     public net.minecraftforge.common.capabilities.ICapabilityProvider initCapabilities(ItemStack stack, @Nullable NBTTagCompound nbt) {
         return null;
     }
 
+    /** Registers the dispenser behavior: water out, tadpole out, empty bucket back. */
     void registerDispenser() {
         BlockDispenser.DISPENSE_BEHAVIOR_REGISTRY.putObject(this, new BehaviorDefaultDispenseItem() {
             @Override
@@ -81,6 +88,12 @@ public class ItemTadpoleBucket extends ItemBucket {
                 player.capabilities.isCreativeMode ? stack : new ItemStack(Items.BUCKET));
     }
 
+    /**
+     * Places a water source as vanilla's water bucket does (evaporating in the Nether), with the tadpole
+     * bucket's own emptying sound.
+     *
+     * @return false if the water could not go there
+     */
     boolean place(@Nullable EntityPlayer player, World world, BlockPos pos) {
         IBlockState state = world.getBlockState(pos);
         Material material = state.getMaterial();
@@ -106,6 +119,7 @@ public class ItemTadpoleBucket extends ItemBucket {
         return true;
     }
 
+    /** Lets the bucket's tadpole out at a position. */
     static void release(World world, ItemStack stack, BlockPos pos) {
         if (world.isRemote) {
             return;

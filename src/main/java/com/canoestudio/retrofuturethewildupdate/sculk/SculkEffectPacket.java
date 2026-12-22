@@ -14,12 +14,24 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
 
+/**
+ * Packet 25: sculk's client effects, 1.19's level events and particles.
+ *
+ * <ul>
+ *   <li>{@link #CHARGE}: level event 3006, a charge moving (data: strength in bits 6+, the faces it travels on in
+ *       bits 0-5) or spent (data 0: the pop and the charge sound);</li>
+ *   <li>{@link #SHRIEK}: level event 3007, the shriek's rings and sound;</li>
+ *   <li>{@link #SOUL}: a catalyst's bloom, souls rising off its top (data: how many).</li>
+ * </ul>
+ * One packet carries every entry of a step, sent to players within 64 blocks.
+ */
 public class SculkEffectPacket implements IMessage {
 
     public static final byte CHARGE = 0;
     public static final byte SHRIEK = 1;
     public static final byte SOUL = 2;
 
+    /** One effect at one block. */
     public static final class Entry {
         public final byte type;
         public final BlockPos pos;
@@ -41,6 +53,7 @@ public class SculkEffectPacket implements IMessage {
         this.entries = entries;
     }
 
+    /** Sends effects to the players near {@code around}; nothing when the list is empty or the world is a client's. */
     public static void send(World world, BlockPos around, List<Entry> entries) {
         if (world.isRemote || entries.isEmpty() || NetworkHandler.channel == null) {
             return;
@@ -73,6 +86,7 @@ public class SculkEffectPacket implements IMessage {
         }
     }
 
+    /** Hands the packet to the client's effect code, which sets {@link #client}; names no client type. */
     public static class Handler implements IMessageHandler<SculkEffectPacket, IMessage> {
         public static Consumer<SculkEffectPacket> client = packet -> {
         };

@@ -18,6 +18,12 @@ import java.util.Collections;
 import java.util.EnumSet;
 import java.util.List;
 
+/**
+ * 1.21.2's {@code /rotate}, as 26.3 has it (permission level 2): {@code /rotate <target> <yaw> <pitch>} ({@code ~} is
+ * relative to the command's own rotation, as a rotation argument is), {@code /rotate <target> facing <x> <y> <z>} and
+ * {@code /rotate <target> facing entity <entity> [eyes|feet]}. The target turns from its feet (a command source's
+ * default anchor); a player's client is told, as 26.3 sends its rotation packet.
+ */
 public final class RotateCommand extends CommandBase {
 
     @Override
@@ -68,6 +74,7 @@ public final class RotateCommand extends CommandBase {
         notifyCommandListener(sender, this, "commands.rotate.success", target.getDisplayName());
     }
 
+    /** 26.3's {@code Entity.lookAt(FEET, position)}. */
     public static void lookAt(Entity entity, Vec3d at) {
         double dx = at.x - entity.posX;
         double dy = at.y - entity.posY;
@@ -78,6 +85,7 @@ public final class RotateCommand extends CommandBase {
         setRotation(entity, yaw, pitch);
     }
 
+    /** 26.3's {@code forceSetRotation}: the body and head turn, and a player's client turns too. */
     public static void setRotation(Entity entity, float yaw, float pitch) {
         pitch = MathHelper.clamp(pitch, -90.0F, 90.0F);
         if (entity instanceof EntityPlayerMP) {

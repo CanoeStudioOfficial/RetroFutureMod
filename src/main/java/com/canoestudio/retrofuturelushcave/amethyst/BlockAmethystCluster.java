@@ -30,16 +30,25 @@ import net.minecraft.world.World;
 import javax.annotation.Nullable;
 import java.util.Random;
 
+/**
+ * The small, medium and large amethyst buds and the amethyst cluster: six facings, each needing a solid
+ * face behind it, giving light 1, 2, 4 and 5. Buds drop nothing (Silk Touch gives them); the cluster drops
+ * 4 shards when mined with a pickaxe (Fortune's ore formula) and 2 otherwise. Pistons break them.
+ */
 public class BlockAmethystCluster extends Block implements Waterloggable {
 
     public static final PropertyDirection FACING = BlockDirectional.FACING;
 
+    /** The next stage a budding block grows this into; null for the cluster. */
     @Nullable
     BlockAmethystCluster next;
     private final boolean cluster;
     private final AxisAlignedBB[] boxes = new AxisAlignedBB[6];
     private final int light;
 
+    /**
+     * @param height and offset as 1.18's: cluster 7/3, large 5/3, medium 4/3, small 3/4 (sixteenths)
+     */
     public BlockAmethystCluster(SoundType sound, int height, int offset, int light, boolean cluster) {
         super(Material.GLASS, MapColor.PURPLE);
         setSoundType(sound);
@@ -152,6 +161,7 @@ public class BlockAmethystCluster extends Block implements Waterloggable {
     // ---------------------------------------------------------------------------------------------
     // Drops
 
+    /** Set by the harvest that is breaking this block, so drops can know the tool (1.12 does not pass it). */
     private static final ThreadLocal<ItemStack> TOOL = new ThreadLocal<ItemStack>();
 
     @Override

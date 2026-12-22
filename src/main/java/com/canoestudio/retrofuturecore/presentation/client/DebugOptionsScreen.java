@@ -18,20 +18,32 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * 1.21.9's Debug Options ({@code DebugOptionsScreen}, F3 + F6): the title and a search box across the top, the
+ * warning below them, then each entry of {@link DebugEntries} under its category ("Debug Screen Text", "Debug
+ * Renderers") with its Off, In F3 (In Overlay from 1.21.11) and Always buttons, and at the bottom the two profiles and
+ * Done. 1.21.11's numbers: header 61 and footer 33 pixels, rows 20 tall and 350 wide, the state buttons 60 by 16, the
+ * profile buttons 120 wide and Done 60, 8 apart. 26.3 puts the overlay's own GUI Scale ({@link DebugScale}, 110 wide)
+ * before Done and the footer's buttons 4 apart.
+ */
 @SideOnly(Side.CLIENT)
 public class DebugOptionsScreen extends GuiScreen {
 
     static final int HEADER = 61;
     static final int FOOTER = 33;
     static final int ROW_WIDTH = 350;
+    /** {@code -2142128}: the warning's and the selected Always' red. */
     static final int RED = 0xDF5050;
+    /** {@code -171}: the selected In Overlay's yellow. */
     static final int YELLOW = 0xFFFF55;
+    /** {@code -4539718}: the other buttons' gray. */
     static final int GRAY = 0xBABABA;
 
     private static final int DEFAULT_BUTTON = 1;
     private static final int PERFORMANCE_BUTTON = 2;
     private static final int DONE_BUTTON = 200;
 
+    /** 26.3's {@code debugGuiScale} button width. */
     static final int SCALE_WIDTH = 110;
 
     private GuiTextField search;
@@ -41,6 +53,7 @@ public class DebugOptionsScreen extends GuiScreen {
     private List<String> warning = new ArrayList<String>();
     private String query = "";
 
+    /** For the client self-test: entries listed in the last layout. */
     public int listed;
 
     @Override
@@ -81,11 +94,13 @@ public class DebugOptionsScreen extends GuiScreen {
         this.buttonList.add(new GuiButton(DONE_BUTTON, doneX, y, 60, 20, I18n.format("gui.done")));
     }
 
+    /** For the client self-test: 26.3's GUI Scale slider, or null before 26.3. */
     @javax.annotation.Nullable
     public GuiButton scaleSlider() {
         return this.scaleSlider;
     }
 
+    /** @return the slider's text for a value: "GUI Scale: Unchanged", "GUI Scale: Auto", "GUI Scale: 2" */
     public static String scaleLabel(int value) {
         String v = value == DebugScale.UNCHANGED ? I18n.format("options.debugGuiScale.unchanged")
                 : value == DebugScale.AUTO ? I18n.format("options.guiScale.auto") : Integer.toString(value);
@@ -112,6 +127,7 @@ public class DebugOptionsScreen extends GuiScreen {
         }
     }
 
+    /** A state changed in the list: both profile buttons can be pressed again. */
     void custom() {
         for (GuiButton b : this.buttonList) {
             if (b.id == DEFAULT_BUTTON || b.id == PERFORMANCE_BUTTON) {
@@ -189,6 +205,10 @@ public class DebugOptionsScreen extends GuiScreen {
         }
     }
 
+    /**
+     * 26.3's {@code debugGuiScale} slider ({@code ClampingLazyMaxIntRange} from -1 to the largest scale the window fits):
+     * Unchanged, Auto, 1, 2 ... Drawn as 1.12.2's option sliders.
+     */
     final class ScaleSlider extends GuiButton {
         private boolean dragging;
 
@@ -201,6 +221,7 @@ public class DebugOptionsScreen extends GuiScreen {
             return Math.max(1, DebugScale.max(mc));
         }
 
+        /** @return the shown value, the saved one held to what the window fits */
         int value() {
             return Math.min(DebugScale.chosen(), top());
         }
@@ -209,6 +230,7 @@ public class DebugOptionsScreen extends GuiScreen {
             this.displayString = scaleLabel(value());
         }
 
+        /** Sets the value for a slider position, 0 to 1. */
         void setFraction(double fraction) {
             double f = Math.max(0.0, Math.min(1.0, fraction));
             DebugScale.choose((int) Math.round(DebugScale.UNCHANGED + f * (top() - DebugScale.UNCHANGED)));
@@ -254,6 +276,7 @@ public class DebugOptionsScreen extends GuiScreen {
         }
     }
 
+    /** The entries' list. */
     final class OptionList extends GuiListExtended {
         private final List<IGuiListEntry> rows = new ArrayList<IGuiListEntry>();
 
@@ -309,6 +332,7 @@ public class DebugOptionsScreen extends GuiScreen {
         }
     }
 
+    /** A category's title, centered ({@code CategoryEntry}). */
     final class CategoryRow implements GuiListExtended.IGuiListEntry {
         private final String text;
 
@@ -335,6 +359,7 @@ public class DebugOptionsScreen extends GuiScreen {
         }
     }
 
+    /** One entry: its name, then Off, In F3 and Always ({@code OptionEntry}). */
     final class OptionRow implements GuiListExtended.IGuiListEntry {
         private final DebugEntries.Entry entry;
         private final StateButton never;
@@ -398,6 +423,11 @@ public class DebugOptionsScreen extends GuiScreen {
         }
     }
 
+    /**
+     * A 60 by 16 button showing only its value: the selected one (inactive) in its color, the others gray, as
+     * 1.21.9's {@code CycleButton.booleanBuilder(...).displayOnlyValue()}. 1.12.2's button texture is 20 tall: its top
+     * and bottom 8 rows are drawn.
+     */
     static final class StateButton extends GuiButton {
         final DebugEntries.Status status;
         final int color;

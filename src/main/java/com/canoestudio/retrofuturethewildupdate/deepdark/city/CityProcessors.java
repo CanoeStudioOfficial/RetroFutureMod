@@ -13,8 +13,21 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
+/**
+ * 1.19.2's three ancient city processor lists ({@code ProcessorLists}), each in its order:
+ *
+ * <ul>
+ *   <li>{@code ancient_city_start_degradation}: the rule below, then {@code protected_blocks}.</li>
+ *   <li>{@code ancient_city_generic_degradation}: {@code block_rot} of {@code #ancient_city_replaceable} at integrity
+ *       0.95, the rule, {@code protected_blocks}.</li>
+ *   <li>{@code ancient_city_walls_degradation}: as generic, with deepslate tile slabs 30% gone too.</li>
+ * </ul>
+ * The rule: 30% of deepslate bricks cracked, 30% of deepslate tiles cracked, 5% of soul lanterns gone (the first rule
+ * a block matches wins). {@code protected_blocks} leaves {@code #features_cannot_replace} in the world alone.
+ */
 public final class CityProcessors {
 
+    /** 1.19.2's {@code #ancient_city_replaceable}. */
     public static final Set<String> REPLACEABLE = new HashSet<String>(Arrays.asList("minecraft:deepslate", "minecraft:deepslate_bricks",
             "minecraft:deepslate_tiles", "minecraft:deepslate_brick_slab", "minecraft:deepslate_tile_slab", "minecraft:deepslate_brick_stairs",
             "minecraft:deepslate_tile_wall", "minecraft:deepslate_brick_wall", "minecraft:cobbled_deepslate", "minecraft:cracked_deepslate_bricks",
@@ -38,6 +51,7 @@ public final class CityProcessors {
         }
     }
 
+    /** {@code BlockRotProcessor(#ancient_city_replaceable, 0.95)}: a listed block is left out one time in twenty. */
     static final TemplateProcessor ROT = (world, pos, block, random) ->
             REPLACEABLE.contains(block.name()) && random.nextFloat() > INTEGRITY ? null : block;
 
@@ -60,6 +74,7 @@ public final class CityProcessors {
         };
     }
 
+    /** {@code ProtectedBlockProcessor(#features_cannot_replace)}: bedrock, spawners, chests, end portal frames, reinforced deepslate. */
     static final TemplateProcessor PROTECTED = (world, pos, block, random) -> {
         IBlockState there = world.getBlockState(pos);
         return cannotReplace(there.getBlock()) ? null : block;

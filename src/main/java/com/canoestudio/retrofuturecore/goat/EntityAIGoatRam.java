@@ -20,6 +20,22 @@ import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
 
+/**
+ * Ramming, as 1.17's two behaviors (prepare, then ram) in one goal.
+ *
+ * <h2>Prepare</h2>
+ * When the ram cooldown runs out, the goat picks the nearest player, armor stand or mob it can see within 16
+ * blocks (never a goat or a ghast, never anyone in Peaceful, never a creative player). It looks for a place to
+ * charge from: 4 to 7 blocks from the target in a straight line along x or z, over walkable ground all the
+ * way, that it can walk to. It walks there, lowers its head for a second, and charges. If the target leaves
+ * its block meanwhile, the goat starts over; with nobody to ram or nowhere to charge from, it gives up and
+ * waits the shortest cooldown.
+ *
+ * <h2>Ram</h2>
+ * It runs at the far edge of the target's block at three times its speed. The first valid target it touches
+ * takes 2 damage (1 from a kid) without being angered, and is thrown back; a raised shield halves the throw.
+ * Then, or if it arrives without touching anyone, the cooldown starts again.
+ */
 public class EntityAIGoatRam extends EntityAIBase {
 
     public static final int MIN_DISTANCE = 4, MAX_DISTANCE = 7, PREPARE_TICKS = 20;
@@ -31,9 +47,13 @@ public class EntityAIGoatRam extends EntityAIBase {
     private final EntityGoat goat;
 
     private EntityLivingBase target;
+    /** Where the goat charges from and the block the target stood in when that was chosen; null with no plan. */
     private BlockPos startPos, targetPos;
+    /** The goat's age in ticks when it reached {@link #startPos}, or -1. */
     private int reachedAt;
+    /** The point the charge runs at; null while still preparing. */
     private Vec3d ramTarget;
+    /** From the target toward the goat: the direction knockback is measured against. */
     private Vec3d ramDirection = Vec3d.ZERO;
     private int phaseStart;
     private boolean rammed;
@@ -148,6 +168,7 @@ public class EntityAIGoatRam extends EntityAIBase {
         return best;
     }
 
+    /** @return whether a goat may ram this: 1.17's combat targeting, minus goats, plus current Java's ghast rule */
     public static boolean canRam(EntityGoat goat, EntityLivingBase e) {
         if (e == goat || e instanceof EntityGoat || e instanceof EntityGhast || !e.isEntityAlive()) {
             return false;
@@ -162,6 +183,7 @@ public class EntityAIGoatRam extends EntityAIBase {
                 && goat.getEntitySenses().canSee(e);
     }
 
+    /** Picks {@link #startPos} for the current target, or clears it when there is none. */
     private void choosePosition() {
         this.reachedAt = -1;
         this.startPos = null;
@@ -196,6 +218,7 @@ public class EntityAIGoatRam extends EntityAIBase {
         this.goat.getNavigator().clearPath();
     }
 
+    /** @return whether a path ends exactly at a position */
     static boolean reaches(Path path, BlockPos pos) {
         if (path == null) {
             return false;
@@ -208,6 +231,7 @@ public class EntityAIGoatRam extends EntityAIBase {
         return standable(this.goat, pos);
     }
 
+    /** @return whether a goat can stand at a position and walk there at no extra cost */
     static boolean standable(EntityGoat goat, BlockPos pos) {
         return goat.getNavigator().canEntityStandOnPos(pos) && goat.getPathPriority(
                 goat.getNavigator().getNodeProcessor().getPathNodeType(goat.world, pos.getX(), pos.getY(), pos.getZ())) == 0.0F;
@@ -249,6 +273,7 @@ public class EntityAIGoatRam extends EntityAIBase {
         victim.velocityChanged = true;
     }
 
+    /** @return whether the victim's raised shield faces this damage (1.12 keeps its own check private) */
     private static boolean blocks(EntityLivingBase victim, DamageSource source) {
         Vec3d from = source.getDamageLocation();
         if (source.isUnblockable() || !victim.isActiveItemStackBlocking() || from == null) {

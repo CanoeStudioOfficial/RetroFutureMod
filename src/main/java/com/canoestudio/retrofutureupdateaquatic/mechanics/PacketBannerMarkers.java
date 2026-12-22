@@ -10,8 +10,13 @@ import net.minecraftforge.fml.common.network.simpleimpl.MessageContext;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Server to client (packet id 90): every banner marker of one map, placed as 1.14.4's {@code MapData.updateDecorations}
+ * places a decoration (half-pixel steps from the map's center, a banner's rotation of 180 degrees).
+ */
 public final class PacketBannerMarkers implements IMessage {
 
+    /** One marker as the map draws it. */
     public static final class Shown {
         public final String id;
         public final byte x;

@@ -17,9 +17,17 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * A short notice on the Create New World screen (both pages) when the 1.12.2 overrides (docs/CAVE_OVERRIDE.md) will
+ * change a world of the selected type: 1.18 caves in place of 1.12's, or a Default world made with 1.18 terrain. Not
+ * for the Caves &amp; Cliffs type itself, and not when every override is off. It sits in the free band between the
+ * last button above and the Create / Cancel row, whatever buttons the screen (or another mod) has there; where that
+ * band is too small, one line goes above the title.
+ */
 @SideOnly(Side.CLIENT)
 public final class OverrideNotice {
 
+    /** For the client self-test: the lines drawn last, and where. */
     public static volatile List<String> lastLines = new ArrayList<String>();
     public static volatile int lastTop = -1;
 

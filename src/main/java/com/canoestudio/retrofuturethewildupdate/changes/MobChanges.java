@@ -41,6 +41,16 @@ import java.lang.reflect.Method;
 import java.util.Iterator;
 import java.util.Random;
 
+/**
+ * 1.19.3's and 1.19.4's changes to mobs, each from Mojang's code of that version:
+ * <ul>
+ *   <li>creepers ignite with a fire charge ({@code Creeper.mobInteract}, the {@code creeper_igniters} tag);</li>
+ *   <li>an enderman's carried block drops as mined with a Silk Touch diamond axe ({@code EnderMan.dropCustomDeathLoot});</li>
+ *   <li>foals' stats vary around their parents' average ({@code AbstractHorse.createOffspringAttribute});</li>
+ *   <li>endermen, skeletons and wither skeletons spawn in the Nether at light level 7 and below (the Nether's
+ *       {@code monster_spawn_light_level} of 7 and block light limit of 15).</li>
+ * </ul>
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureWildUpdate.MOD_ID)
 public final class MobChanges {
 
@@ -118,6 +128,7 @@ public final class MobChanges {
         }
     }
 
+    /** What a block drops when mined with a Silk Touch tool: its silk drop when it can be silk harvested, else its drops. */
     public static NonNullList<ItemStack> carriedBlockDrops(World world, BlockPos pos, IBlockState state) {
         NonNullList<ItemStack> out = NonNullList.create();
         Block block = state.getBlock();
@@ -139,6 +150,7 @@ public final class MobChanges {
     // ------------------------------------------------------------------------------------------
     // Foals.
 
+    /** 1.19.4's {@code AbstractHorse} ranges: {@code generateMaxHealth}, {@code generateJumpStrength}, {@code generateSpeed}. */
     public static final double MIN_HEALTH = 15.0F;
     public static final double MAX_HEALTH = 15.0F + 7.0F + 8.0F;
     public static final double MIN_JUMP = (float) (0.4F + 0.0 * 0.2 + 0.0 * 0.2 + 0.0 * 0.2);
@@ -170,6 +182,7 @@ public final class MobChanges {
         }
     }
 
+    /** 1.19.4's {@code AbstractHorse.createOffspringAttribute}. */
     public static double createOffspringAttribute(double a, double b, double min, double max, Random random) {
         if (max <= min) {
             throw new IllegalArgumentException("Incorrect range for an attribute");
@@ -193,8 +206,14 @@ public final class MobChanges {
     // ------------------------------------------------------------------------------------------
     // Nether spawning light.
 
+    /** 1.19.3's Nether {@code monster_spawn_light_level}. */
     static final int NETHER_SPAWN_LIGHT = 7;
 
+    /**
+     * 1.12.2's {@code EntityMob.isValidLightLevel} lets a monster spawn at light {@code i} only if {@code i <= rand(8)}:
+     * always in the dark, one try in eight at 7. 1.19.3's Nether takes every spot at 7 or below. For the three mobs
+     * 1.19.3 names, the light test is replaced by that; the rest of {@code getCanSpawnHere} stays as vanilla's.
+     */
     @SubscribeEvent(priority = EventPriority.LOW)
     public static void netherSpawn(LivingSpawnEvent.CheckSpawn event) {
         if (event.isSpawner() || event.getResult() != Event.Result.DEFAULT || !ChangesHooks.on(ModConfig.changes.netherSpawnLight)) {
@@ -215,6 +234,7 @@ public final class MobChanges {
         event.setResult(netherSpawnAllowed(mob) ? Event.Result.ALLOW : Event.Result.DENY);
     }
 
+    /** {@code EntityMob.getCanSpawnHere} with 1.19.3's Nether light test in place of 1.12.2's. */
     public static boolean netherSpawnAllowed(EntityLiving mob) {
         World world = mob.world;
         BlockPos pos = new BlockPos(mob.posX, mob.getEntityBoundingBox().minY, mob.posZ);

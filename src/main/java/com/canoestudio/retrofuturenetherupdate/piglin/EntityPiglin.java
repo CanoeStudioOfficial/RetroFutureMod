@@ -36,6 +36,20 @@ import javax.annotation.Nullable;
 import java.util.List;
 import java.util.UUID;
 
+/**
+ * The piglin: 1.16.5's {@code PiglinEntity}, its brain in {@link PiglinTasks}.
+ *
+ * <ul>
+ *   <li>16 health, speed 0.35 (a baby 20% faster), attack 5; 5 experience. One in five spawns a baby; an adult holds
+ *       a crossbow or a golden sword, half and half, and each piece of gold armor one time in ten.</li>
+ *   <li>Picks up and admires gold for 6 s, then barters a gold ingot ({@link Bartering}); keeps other things in
+ *       an inventory of 8, wears better gear, eats porkchops. Handed a gold ingot, an adult admires it at once.</li>
+ *   <li>Fights players without gold armor, anyone it is angry at, and wither skeletons; angry at players who
+ *       open chests near it or break gold blocks and ores; hunts hoglins; dances after some hoglin kills.</li>
+ *   <li>Avoids soul fire and its relatives, zombified piglins and zoglins; babies ride baby hoglins.</li>
+ *   <li>Outside the nether it becomes a zombified piglin after 15 s ({@link AbstractPiglin}).</li>
+ * </ul>
+ */
 public class EntityPiglin extends AbstractPiglin {
 
     private static final DataParameter<Boolean> BABY = EntityDataManager.createKey(EntityPiglin.class, DataSerializers.BOOLEAN);
@@ -48,8 +62,11 @@ public class EntityPiglin extends AbstractPiglin {
     private final InventoryBasic inventory = new InventoryBasic("Inventory", false, 8);
     private boolean cannotHunt;
 
+    /** The current activity (server). */
     Activity activity = Activity.IDLE;
+    /** The baby's ride-a-hoglin countdown, -1 until first needed. */
     int rideCountdown = -1;
+    /** Set by {@link BastionMobs} before the first spawn: 1.16's {@code SpawnReason.STRUCTURE}. */
     boolean structureSpawn;
 
     // 1.16's idle look and move groups, one set per activity that has them (each 1.16 activity makes its own).
@@ -202,6 +219,7 @@ public class EntityPiglin extends AbstractPiglin {
         }
     }
 
+    /** Half crossbow (the owner's, or the copy), half golden sword. */
     ItemStack createSpawnWeapon() {
         Item crossbow = Crossbows.item();
         return this.rand.nextFloat() < 0.5F && crossbow != null ? new ItemStack(crossbow) : new ItemStack(Items.GOLDEN_SWORD);
@@ -231,6 +249,7 @@ public class EntityPiglin extends AbstractPiglin {
     // Items
     // ---------------------------------------------------------------------------------------------
 
+    /** 1.12.2's item pickup check, which 1.16 calls {@code wantsToPickUp}/{@code pickUpItem}. */
     @Override
     protected void updateEquipmentIfNeeded(EntityItem item) {
         if (wantsToPickUp(item.getItem())) {
@@ -247,6 +266,7 @@ public class EntityPiglin extends AbstractPiglin {
         return canReplaceCurrentItem(candidate, getItemStackFromSlot(PiglinTasks.slotFor(candidate)));
     }
 
+    /** 1.16's piglin: gold and crossbows beat anything else, and an adult never trades its crossbow for a non-crossbow. */
     @Override
     protected boolean canReplaceCurrentItem(ItemStack candidate, ItemStack current) {
         if (EnchantmentHelper.hasBindingCurse(current)) {
@@ -266,6 +286,7 @@ public class EntityPiglin extends AbstractPiglin {
         return super.canReplaceCurrentItem(candidate, current);
     }
 
+    /** 1.16's {@code equipItemIfPossible}. @return true if it now wears or holds it */
     boolean equipItemIfPossible(ItemStack stack) {
         EntityEquipmentSlot slot = PiglinTasks.slotFor(stack);
         ItemStack current = getItemStackFromSlot(slot);
@@ -284,6 +305,7 @@ public class EntityPiglin extends AbstractPiglin {
         setItemSlotAndDropWhenKilled(EntityEquipmentSlot.MAINHAND, stack);
     }
 
+    /** Gold being admired always drops if it dies, without keeping the piglin from despawning. */
     void holdInOffHand(ItemStack stack) {
         if (PiglinTasks.isBarterCurrency(stack)) {
             setItemStackToSlot(EntityEquipmentSlot.OFFHAND, stack);
@@ -293,6 +315,7 @@ public class EntityPiglin extends AbstractPiglin {
         }
     }
 
+    /** 1.16's {@code Inventory.addItem}: merges into stacks of the same item, then empty slots. @return what is left */
     ItemStack addToInventory(ItemStack stack) {
         ItemStack left = stack.copy();
         for (int i = 0; i < this.inventory.getSizeInventory() && !left.isEmpty(); i++) {
@@ -352,6 +375,7 @@ public class EntityPiglin extends AbstractPiglin {
         return super.finishConversion();
     }
 
+    /** A baby boarding a hoglin climbs to the top of up to three riders. */
     @Override
     public boolean startRiding(Entity vehicle, boolean force) {
         if (isChild() && PiglinTasks.isHoglin(vehicle)) {
@@ -376,6 +400,7 @@ public class EntityPiglin extends AbstractPiglin {
     private Shot shot = Shot.UNCHARGED;
     private int chargeTicks;
     private int attackDelay;
+    /** Client: when the current charge started, for the arm pose. */
     private int chargeStartTick;
 
     ItemStack heldCrossbow() {
@@ -419,6 +444,7 @@ public class EntityPiglin extends AbstractPiglin {
         }
     }
 
+    /** 1.16's {@code ShootTargetTask.stop}: a half-drawn crossbow is let down; a loaded one stays loaded. */
     void stopShooting() {
         if (this.shot == Shot.CHARGING) {
             this.shot = Shot.UNCHARGED;
@@ -428,6 +454,7 @@ public class EntityPiglin extends AbstractPiglin {
         }
     }
 
+    /** {@code ICrossbowUser.performCrossbowAttack(1.6)}: 14 - 4 x difficulty inaccuracy, Multishot's side bolts. */
     void shootAt(EntityLivingBase target) {
         ItemStack crossbow = heldCrossbow();
         float inaccuracy = 14 - this.world.getDifficulty().getId() * 4;
@@ -460,6 +487,7 @@ public class EntityPiglin extends AbstractPiglin {
         this.dataManager.set(CHARGING_CROSSBOW, charging);
     }
 
+    /** Client: how far into its 25-tick charge it is, 0 to 1. */
     public float chargeProgress(float partialTicks) {
         int total = Crossbows.chargeTicks(heldCrossbow());
         return total <= 0 ? 1.0F : MathHelper.clamp((this.ticksExisted - this.chargeStartTick + partialTicks) / total, 0.0F, 1.0F);
@@ -475,6 +503,7 @@ public class EntityPiglin extends AbstractPiglin {
         }
     }
 
+    /** 1.16's {@code getArmPose}, from what the client knows. */
     public PiglinAction getArmPose() {
         if (isDancing()) {
             return PiglinAction.DANCING;
@@ -501,6 +530,7 @@ public class EntityPiglin extends AbstractPiglin {
         return this.world.isRemote ? null : PiglinTasks.soundForActivity(this, this.activity);
     }
 
+    /** 1.16's {@code AbstractPiglinEntity.playAmbientSound}: only while idle. */
     @Override
     public void playLivingSound() {
         if (this.activity == Activity.IDLE) {

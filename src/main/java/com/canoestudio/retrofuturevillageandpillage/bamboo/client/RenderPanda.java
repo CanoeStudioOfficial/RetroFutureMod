@@ -21,6 +21,11 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 import java.util.EnumMap;
 import java.util.Map;
 
+/**
+ * 1.14's panda renderer: one texture per personality, and the whole-body turns of 1.14's
+ * {@code setupRotations} - the somersault of a roll in four quarter-turns with a hop between each,
+ * sitting up, cowering with a tremble, and lying on its back.
+ */
 @SideOnly(Side.CLIENT)
 public class RenderPanda extends RenderLiving<EntityPanda> {
 
@@ -58,6 +63,7 @@ public class RenderPanda extends RenderLiving<EntityPanda> {
         addLayer(new HeldItemLayer());
     }
 
+    /** @return true when this panda draws 26.1's baby model */
     static boolean newBaby(EntityPanda panda) {
         return panda.isChild() && BabyModels.active();
     }
@@ -138,6 +144,7 @@ public class RenderPanda extends RenderLiving<EntityPanda> {
         return from + amount * (to - from);
     }
 
+    /** What a sitting panda holds, raised to its mouth and bobbing while it eats. */
     private static final class HeldItemLayer implements LayerRenderer<EntityPanda> {
 
         @Override

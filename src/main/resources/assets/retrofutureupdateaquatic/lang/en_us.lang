@@ -1,4 +1,3 @@
-
 config.retrofutureupdateaquatic.woodset=Shared 1.13 Blocks
 config.retrofutureupdateaquatic.kelp=Kelp and Seagrass
 config.retrofutureupdateaquatic.coral=Coral
@@ -14,9 +13,7 @@ config.retrofutureupdateaquatic.bubbles=Bubble Columns
 config.retrofutureupdateaquatic.blocks=Other Blocks and Items
 config.retrofutureupdateaquatic.mobs=Mob Changes
 config.retrofutureupdateaquatic.water=Water
-
 # --- common ---
-
 # --- kelp ---
 item.retrofutureupdateaquatic.dried_kelp.name=Dried Kelp
 tile.retrofutureupdateaquatic.dried_kelp_block.name=Dried Kelp Block
@@ -24,7 +21,6 @@ tile.retrofutureupdateaquatic.kelp.name=Kelp
 tile.retrofutureupdateaquatic.kelp_plant.name=Kelp Plant
 tile.retrofutureupdateaquatic.seagrass.name=Seagrass
 tile.retrofutureupdateaquatic.tall_seagrass.name=Tall Seagrass
-
 # --- coral ---
 tile.retrofutureupdateaquatic.brain_coral.name=Brain Coral
 tile.retrofutureupdateaquatic.brain_coral_block.name=Brain Coral Block
@@ -66,7 +62,6 @@ tile.retrofutureupdateaquatic.tube_coral.name=Tube Coral
 tile.retrofutureupdateaquatic.tube_coral_block.name=Tube Coral Block
 tile.retrofutureupdateaquatic.tube_coral_fan.name=Tube Coral Fan
 tile.retrofutureupdateaquatic.tube_coral_wall_fan.name=Tube Coral Wall Fan
-
 # --- config ---
 config.retrofutureupdateaquatic.woodset.axeStripping=Axe Stripping
 config.retrofutureupdateaquatic.woodset.axeStripping.tooltip=Right-clicking a log with any axe strips it.
@@ -74,6 +69,8 @@ config.retrofutureupdateaquatic.kelp.enabled=Enabled
 config.retrofutureupdateaquatic.kelp.enabled.tooltip=Kelp, dried kelp, the dried kelp block and seagrass. Off, nothing is registered.
 config.retrofutureupdateaquatic.kelp.generate=Generate in New Chunks
 config.retrofutureupdateaquatic.kelp.generate.tooltip=Kelp and seagrass generate in oceans and rivers in newly generated chunks.
+config.retrofutureupdateaquatic.kelp.animated=Sway
+config.retrofutureupdateaquatic.kelp.animated.tooltip=Kelp and seagrass sway, as in 1.13 (animated textures). Off, they stand still, which is faster on some graphics cards. Client only.
 config.retrofutureupdateaquatic.coral.enabled=Enabled
 config.retrofutureupdateaquatic.coral.enabled.tooltip=Coral blocks, coral, coral fans and their dead forms. Off, nothing is registered.
 config.retrofutureupdateaquatic.coral.generate=Generate in New Chunks
@@ -119,7 +116,6 @@ config.retrofutureupdateaquatic.bubbles.tooltip=Bubble columns over soul sand an
 config.retrofutureupdateaquatic.blocks.tooltip=Smaller 1.13 block and item changes: prismarine stairs and slabs, carved pumpkins, wood blocks and more.
 config.retrofutureupdateaquatic.mobs.tooltip=1.13's changes to existing mobs.
 config.retrofutureupdateaquatic.water.tooltip=How water looks and feels: biome water colors, underwater fog, air refilling, floating items.
-
 # --- fish ---
 advancements.retrofutureupdateaquatic.husbandry.fishy_business.description=Catch a fish
 advancements.retrofutureupdateaquatic.husbandry.fishy_business.title=Fishy Business
@@ -201,7 +197,6 @@ subtitles.retrofutureupdateaquatic.entity.tropical_fish.death=Tropical Fish dies
 subtitles.retrofutureupdateaquatic.entity.tropical_fish.flop=Tropical Fish flops
 subtitles.retrofutureupdateaquatic.entity.tropical_fish.hurt=Tropical Fish hurts
 subtitles.retrofutureupdateaquatic.item.bucket.fill_fish=Fish captured
-
 # --- turtle ---
 entity.retrofutureupdateaquatic.turtle.name=Turtle
 item.retrofutureupdateaquatic.scute.name=Scute
@@ -228,7 +223,6 @@ subtitles.retrofutureupdateaquatic.entity.turtle.shamble_baby=Turtle baby shambl
 subtitles.retrofutureupdateaquatic.entity.turtle.swim=Turtle swims
 subtitles.retrofutureupdateaquatic.entity.zombie.destroy_egg=Turtle Egg stomped
 subtitles.retrofutureupdateaquatic.item.armor.equip_turtle=Turtle Shell thunks
-
 # --- dolphin ---
 config.retrofutureupdateaquatic.dolphins.spawnWeight.tooltip=How often dolphins spawn in oceans, against the squid's 10. 0 stops natural spawning. Lukewarm and warm oceans get a fifth of this; cold and frozen oceans none.
 config.retrofutureupdateaquatic.dolphins.spawnWeight=Spawn Weight
@@ -246,7 +240,6 @@ subtitles.retrofutureupdateaquatic.entity.dolphin.jump=Dolphin jumps
 subtitles.retrofutureupdateaquatic.entity.dolphin.play=Dolphin plays
 subtitles.retrofutureupdateaquatic.entity.dolphin.splash=Dolphin splashes
 subtitles.retrofutureupdateaquatic.entity.dolphin.swim=Dolphin swims
-
 # --- phantom ---
 config.retrofutureupdateaquatic.phantoms.insomnia.tooltip=Phantoms spawn at night over players who have not slept for three days. Off, they never spawn on their own in any world; the doInsomnia game rule turns them off in one world.
 config.retrofutureupdateaquatic.phantoms.insomnia=Insomnia
@@ -264,7 +257,6 @@ subtitles.retrofutureupdateaquatic.entity.phantom.death=Phantom dies
 subtitles.retrofutureupdateaquatic.entity.phantom.flap=Phantom flaps
 subtitles.retrofutureupdateaquatic.entity.phantom.hurt=Phantom hurts
 subtitles.retrofutureupdateaquatic.entity.phantom.swoop=Phantom swoops
-
 # --- trident ---
 advancements.retrofutureupdateaquatic.throw_trident.description=Throw a trident at something. Note: Throwing away your only weapon is not a good idea.
 advancements.retrofutureupdateaquatic.throw_trident.title=A Throwaway Joke
@@ -300,7 +292,6 @@ subtitles.retrofutureupdateaquatic.item.trident.return=Trident returns
 subtitles.retrofutureupdateaquatic.item.trident.riptide=Trident zooms
 subtitles.retrofutureupdateaquatic.item.trident.throw=Trident clangs
 subtitles.retrofutureupdateaquatic.item.trident.thunder=Trident thunder cracks
-
 # --- conduit ---
 effect.retrofutureupdateaquatic.conduit_power=Conduit Power
 item.retrofutureupdateaquatic.heart_of_the_sea.name=Heart of the Sea
@@ -316,7 +307,6 @@ subtitles.retrofutureupdateaquatic.block.beacon.deactivate=Beacon deactivates
 subtitles.retrofutureupdateaquatic.block.beacon.power_select=Beacon power selected
 death.attack.badRespawnPoint.message=%1$s was killed by %2$s
 death.attack.badRespawnPoint.link=Intentional Game Design
-
 # --- bubble ---
 tile.retrofutureupdateaquatic.bubble_column.name=Bubble Column
 subtitles.retrofutureupdateaquatic.block.bubble_column.upwards_ambient=Bubbles flow
@@ -325,11 +315,9 @@ subtitles.retrofutureupdateaquatic.block.bubble_column.whirlpool_ambient=Bubbles
 subtitles.retrofutureupdateaquatic.block.bubble_column.whirlpool_inside=Bubbles zoom
 config.retrofutureupdateaquatic.bubbles.generate=Form in New Chunks
 config.retrofutureupdateaquatic.bubbles.generate.tooltip=Bubble columns start over soul sand and magma blocks that world generation leaves under water, in newly generated chunks.
-
 # --- ocean ---
 config.retrofutureupdateaquatic.oceans.underwaterCaves=Underwater Caves and Ravines
 config.retrofutureupdateaquatic.oceans.underwaterCaves.tooltip=Underwater caves and ravines cut through ocean floors in newly generated chunks.
-
 # --- blocks ---
 config.retrofutureupdateaquatic.blocks.placementRules.tooltip=1.13's looser placement: pumpkins, jack o'lanterns and fence gates need no block under them, and doors can be placed against the side of a block.
 config.retrofutureupdateaquatic.blocks.placementRules=Looser Placement
@@ -351,7 +339,6 @@ tile.retrofutureupdateaquatic.prismarine_slab.name=Prismarine Slab
 tile.retrofutureupdateaquatic.prismarine_stairs.name=Prismarine Stairs
 tile.retrofutureupdateaquatic.shulker_box.name=Shulker Box
 subtitles.retrofutureupdateaquatic.block.pumpkin.carve=Shears carve
-
 # --- water ---
 config.retrofutureupdateaquatic.water.biomeColors=Biome Water Colors
 config.retrofutureupdateaquatic.water.biomeColors.tooltip=1.13's water texture and its colors by biome: blue in most places, darker in cold biomes, purple in frozen ones, light green-gray in swamps, teal in warm oceans.
@@ -369,7 +356,6 @@ config.retrofutureupdateaquatic.water.floatingItems=Floating Items and Orbs
 config.retrofutureupdateaquatic.water.floatingItems.tooltip=Dropped items and experience orbs float up in water instead of sinking. Checks every loaded item and orb once a tick.
 config.retrofutureupdateaquatic.water.shallowJump=Jump in Shallow Water
 config.retrofutureupdateaquatic.water.shallowJump.tooltip=Jumping in shallow flowing water is a normal jump instead of swimming up slowly.
-
 # --- mobs ---
 subtitles.retrofutureupdateaquatic.entity.parrot.imitate.drowned=Parrot gurgles
 subtitles.retrofutureupdateaquatic.entity.parrot.imitate.phantom=Parrot screeches
@@ -387,10 +373,8 @@ config.retrofutureupdateaquatic.mobs.parrotsImitate=Parrots Imitate
 config.retrofutureupdateaquatic.mobs.parrotsImitate.tooltip=Parrots imitate phantoms and drowned when those mobs are in the game.
 config.retrofutureupdateaquatic.mobs.skeletonHorsesUnderwater=Skeleton Horses Underwater
 config.retrofutureupdateaquatic.mobs.skeletonHorsesUnderwater.tooltip=Skeleton horses keep their rider under water, move faster there than other horses, and make their own sounds under water.
-
 # --- structure ---
 filled_map.buried_treasure=Buried Treasure Map
-
 # --- swim ---
 config.retrofutureupdateaquatic.swimming=Swimming and Crawling
 config.retrofutureupdateaquatic.swimming.tooltip=Swimming and crawling: sprint under water to swim, and crawl where there is no room to stand.
@@ -448,18 +432,15 @@ config.retrofutureupdateaquatic.mechanics.playerListOrder=Player List Ignores Ca
 config.retrofutureupdateaquatic.mechanics.playerListOrder.tooltip=The player list (Tab) sorts names without regard to capital letters.
 config.retrofutureupdateaquatic.mechanics.creativeSearchSelect=Creative Search Selects Text
 config.retrofutureupdateaquatic.mechanics.creativeSearchSelect.tooltip=Clicking an item in the Creative inventory selects the search text, so the next typing replaces it.
-
 # --- look and feel ---
 # Stream Lf: 1.13's F3+C and F3+I, and vanilla text 1.13 reworded on 1.12.2's own keys (a diff of the 1.12.2 and
 # 1.13.2 jars; left out: text 1.12.2's screens would show wrong, such as /experience or a '%s' it never fills).
 # Strong Turtle Master is Slowness VI; 1.12.2 names potency only up to IV (current Java's names)
 potion.potency.4=V
 potion.potency.5=VI
-
 # 1.4.0: 26.3's /give messages (mechanics/Commands113.Give).
 commands.give.success.single=Gave %s %s to %s
 commands.give.success.multiple=Gave %s %s to %s players
 commands.give.failed.toomanyitems=Can't give more than %s of %s
-
 # --- sounds ---
 subtitles.retrofutureupdateaquatic.entity.generic.splash=Splashing

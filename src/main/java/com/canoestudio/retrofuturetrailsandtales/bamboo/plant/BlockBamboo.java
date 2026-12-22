@@ -35,18 +35,55 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 import javax.annotation.Nullable;
 import java.util.Random;
 
+/**
+ * 1.14's bamboo stalk.
+ *
+ * <h2>The three properties</h2>
+ * <ul>
+ * <li><b>age</b> is the stalk's thickness, not its growth: 0 is the thin stalk a fresh shoot
+ * grows into, 1 the thick one. A stalk turns thick once it is three blocks tall, and every block
+ * grown above a thick one is thick too. A thin block below a thick one thickens to match.</li>
+ * <li><b>leaves</b> - none, small or large - follows the top of the stalk as it grows: the top two
+ * blocks carry large leaves, the one below them small ones, and everything lower is bare.</li>
+ * <li><b>stage</b> 1 means this block has stopped growing. The stalk stops somewhere between 12
+ * and 16 blocks: from the 12th block on each new block has a quarter chance of being the last, and
+ * the 16th always is.</li>
+ * </ul>
+ * All twelve combinations fit in the 16 metadata values with room to spare.
+ *
+ * <h2>Growing</h2>
+ * Exactly 1.14's rules, read from its bytecode: a third of random ticks add a block on top, if
+ * there is air there with light 9 or more. Bone meal adds one or two at once. The stalk grows on
+ * 1.14's bamboo soils (see {@link #isSoil}) and on itself.
+ *
+ * <h2>Breaking</h2>
+ * Hardness 1, mined fastest with an axe, and broken instantly by a sword. Like sugar cane, the
+ * blocks above a broken one have nothing to stand on and break too.
+ *
+ * <h2>Shape</h2>
+ * Every block is nudged off-center by up to a quarter of a block, by position, as tall grass is -
+ * which is what makes a grove look planted by nothing. The outline is 6 or 10 pixels across
+ * depending on the leaves; the part that stops you is a 3-pixel pole.
+ */
 public class BlockBamboo extends Block implements IGrowable {
 
+    /** Thickness: 0 thin, 1 thick. Named as 1.14 names it. */
     public static final PropertyInteger AGE = PropertyInteger.create("age", 0, 1);
     public static final PropertyEnum<Leaves> LEAVES = PropertyEnum.create("leaves", Leaves.class);
+    /** 1 once this block will grow no further. */
     public static final PropertyInteger STAGE = PropertyInteger.create("stage", 0, 1);
 
+    /** The tallest a stalk ever grows. */
     public static final int MAX_HEIGHT = 16;
 
     private static final AxisAlignedBB SMALL_SHAPE = new AxisAlignedBB(5 / 16D, 0, 5 / 16D, 11 / 16D, 1, 11 / 16D);
     private static final AxisAlignedBB LARGE_SHAPE = new AxisAlignedBB(3 / 16D, 0, 3 / 16D, 13 / 16D, 1, 13 / 16D);
     private static final AxisAlignedBB COLLISION_SHAPE = new AxisAlignedBB(6.5 / 16D, 0, 6.5 / 16D, 9.5 / 16D, 1, 9.5 / 16D);
 
+    /**
+     * 1.14's {@code Material.BAMBOO}: blocks movement (so water cannot wash it away and mobs path
+     * around it), burns, and is broken rather than shoved by a piston.
+     */
     static final Material MATERIAL = new Material(MapColor.FOLIAGE) {
         {
             setNoPushMobility();
@@ -98,6 +135,13 @@ public class BlockBamboo extends Block implements IGrowable {
 
     // ---- soil -------------------------------------------------------------------------------
 
+    /**
+     * 1.14's {@code bamboo_plantable_on} tag: sand, red sand, gravel, dirt, coarse dirt, podzol,
+     * grass and mycelium, and bamboo itself.
+     *
+     * <p>Any block made of grass is accepted too, so modded grass blocks take bamboo the way the
+     * vanilla grass block does.
+     */
     public static boolean isSoil(IBlockState state) {
         Block block = state.getBlock();
         return block == BambooPlant.bamboo || block == BambooPlant.bambooSapling
@@ -117,6 +161,10 @@ public class BlockBamboo extends Block implements IGrowable {
         return isSoil(world.getBlockState(pos.down()));
     }
 
+    /**
+     * What placing bamboo here makes: a shoot on bare soil, or another block of stalk on top of a
+     * stalk or shoot, as thick as the stalk below.
+     */
     @Override
     public IBlockState getStateForPlacement(World world, BlockPos pos, EnumFacing facing, float hitX, float hitY,
                                             float hitZ, int meta, EntityLivingBase placer, EnumHand hand) {
@@ -145,6 +193,7 @@ public class BlockBamboo extends Block implements IGrowable {
         }
     }
 
+    /** Scheduled ticks only check the block can still stand; growth is the random tick. */
     @Override
     public void updateTick(World world, BlockPos pos, IBlockState state, Random rand) {
         if (!canBlockStay(world, pos)) {
@@ -171,6 +220,10 @@ public class BlockBamboo extends Block implements IGrowable {
         }
     }
 
+    /**
+     * Adds one block on top of the block at {@code pos}, which is {@code height} blocks tall
+     * counting itself, and moves the leaves up with it.
+     */
     protected void grow(IBlockState state, World world, BlockPos pos, Random rand, int height) {
         IBlockState below = world.getBlockState(pos.down());
         BlockPos below2Pos = pos.down(2);
@@ -195,6 +248,7 @@ public class BlockBamboo extends Block implements IGrowable {
                 .withProperty(STAGE, stage), 3);
     }
 
+    /** @return how many blocks of bamboo stand directly above this one, up to 16 */
     protected int heightAbove(IBlockAccess world, BlockPos pos) {
         int i = 0;
         while (i < MAX_HEIGHT && world.getBlockState(pos.up(i + 1)).getBlock() == this) {
@@ -203,6 +257,7 @@ public class BlockBamboo extends Block implements IGrowable {
         return i;
     }
 
+    /** @return how many blocks of bamboo stand directly below this one, up to 16 */
     protected int heightBelow(IBlockAccess world, BlockPos pos) {
         int i = 0;
         while (i < MAX_HEIGHT && world.getBlockState(pos.down(i + 1)).getBlock() == this) {
@@ -223,6 +278,7 @@ public class BlockBamboo extends Block implements IGrowable {
         return true;
     }
 
+    /** One or two blocks on top of the whole stalk, wherever on it the bone meal was used. */
     @Override
     public void grow(World world, Random rand, BlockPos pos, IBlockState state) {
         int above = heightAbove(world, pos);
@@ -244,6 +300,7 @@ public class BlockBamboo extends Block implements IGrowable {
 
     // ---- breaking ---------------------------------------------------------------------------
 
+    /** A sword cuts bamboo in one hit, as in 1.14. */
     @Override
     public float getPlayerRelativeBlockHardness(IBlockState state, EntityPlayer player, World world, BlockPos pos) {
         if (player.getHeldItemMainhand().getItem() instanceof ItemSword) {
@@ -333,6 +390,7 @@ public class BlockBamboo extends Block implements IGrowable {
         return state.getValue(AGE) | state.getValue(LEAVES).ordinal() << 1 | state.getValue(STAGE) << 3;
     }
 
+    /** Thick, bare and still growing: the body of a stalk, as worldgen builds it. */
     public IBlockState trunk() {
         return getDefaultState().withProperty(AGE, 1).withProperty(LEAVES, Leaves.NONE).withProperty(STAGE, 0);
     }

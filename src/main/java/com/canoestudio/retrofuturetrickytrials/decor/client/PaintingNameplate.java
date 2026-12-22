@@ -19,17 +19,30 @@ import net.minecraftforge.fml.relauncher.Side;
 
 import javax.annotation.Nullable;
 
+/**
+ * 26.3's named paintings on screen ({@link PaintingNames}): the painting under the crosshair shows its custom name,
+ * as 26.3's {@code EntityRenderer.shouldShowName} decides for an entity that is not a mob (a custom name and the
+ * crosshair's entity), within its 64 blocks ({@code extractNameTags}).
+ *
+ * <p>The nameplate is 1.12.2's own ({@code Render.renderLivingLabel}: {@code EntityRenderer.drawNameplate} at the
+ * entity's height plus half a block, at the entity's light), drawn after the world because 1.12.2's
+ * {@code RenderPainting} is vanilla's and not ours to change. A painting whose name is always shown
+ * ({@code CustomNameVisible}) already has 1.12.2's nameplate, so it is not drawn twice.
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureTrickyTrials.MOD_ID, value = Side.CLIENT)
 public final class PaintingNameplate {
 
+    /** 26.3's {@code extractNameTags} distance for an entity: 64 blocks. */
     public static final double DISTANCE = 64.0D;
 
+    /** For the client self-test: the name last drawn, and on which frame count. */
     public static volatile String lastDrawn;
     public static volatile int drawnCount;
 
     private PaintingNameplate() {
     }
 
+    /** @return the painting whose name 26.3 shows now, or null */
     @Nullable
     public static Entity shown(Minecraft mc) {
         if (!PaintingNames.since263() || mc.world == null) {
@@ -43,6 +56,7 @@ public final class PaintingNameplate {
         return shows(hit.entityHit, viewer) ? hit.entityHit : null;
     }
 
+    /** 26.3's rule for a painting under the crosshair, seen by the viewer. */
     public static boolean shows(@Nullable Entity entity, Entity viewer) {
         return (entity instanceof EntityPainting || entity instanceof EntityModernPainting) && !entity.isDead
                 && entity.hasCustomName() && !entity.getAlwaysRenderNameTagForRender()

@@ -3,6 +3,10 @@ package com.canoestudio.retrofuturecore.presentation.option;
 import javax.annotation.Nullable;
 import java.util.function.Consumer;
 
+/**
+ * A button that steps through a fixed list of values on each click, drawn as vanilla's are: "Label: Value".
+ * Each value has a saved name and a lang key.
+ */
 public final class CycleOption extends PresentationOption {
 
     private final String[] names;
@@ -12,6 +16,10 @@ public final class CycleOption extends PresentationOption {
     @Nullable
     private Consumer<String> listener;
 
+    /**
+     * @param names     the values as saved, in click order
+     * @param valueKeys the lang key of each value
+     */
     public CycleOption(String id, String labelKey, OptionScreen screen, String[] names, String[] valueKeys, String defaultName) {
         super(id, labelKey, screen);
         if (names.length == 0 || names.length != valueKeys.length) {
@@ -29,6 +37,10 @@ public final class CycleOption extends PresentationOption {
     @Nullable
     private String[] valueTooltips;
 
+    /**
+     * One tooltip per value, in the order of the values (1.21.2's "Reduce FPS when" explains each); a null entry
+     * falls back to {@link #tooltip}. Since Core 1.3.0.
+     */
     public CycleOption valueTooltips(String... keys) {
         if (keys.length != this.names.length) {
             throw new IllegalArgumentException(id() + ": one tooltip per value");
@@ -50,6 +62,7 @@ public final class CycleOption extends PresentationOption {
         return super.tooltipKey();
     }
 
+    /** @return the current value's saved name */
     public String get() {
         if (canonical() != null) {
             return ((CycleOption) canonical()).get();
@@ -58,6 +71,7 @@ public final class CycleOption extends PresentationOption {
         return this.names[this.index];
     }
 
+    /** @return the current value's lang key */
     public String valueKey() {
         if (canonical() != null) {
             return ((CycleOption) canonical()).valueKey();
@@ -94,6 +108,7 @@ public final class CycleOption extends PresentationOption {
         }
     }
 
+    /** Steps to the next value (or the previous one, for {@code backwards}), wrapping around. */
     public void cycle(boolean backwards) {
         if (canonical() != null) {
             ((CycleOption) canonical()).cycle(backwards);
@@ -104,15 +119,18 @@ public final class CycleOption extends PresentationOption {
         set(this.names[(this.index + (backwards ? n - 1 : 1)) % n]);
     }
 
+    /** Called with the new value's name whenever it changes. */
     public CycleOption onChange(Consumer<String> listener) {
         this.listener = listener;
         return this;
     }
 
+    /** @return the values as saved, in click order (a copy). Since Core 1.8.0. */
     public String[] names() {
         return this.names.clone();
     }
 
+    /** @return each value's lang key, in click order (a copy). Since Core 1.8.0. */
     public String[] valueKeys() {
         return this.valueKeys.clone();
     }

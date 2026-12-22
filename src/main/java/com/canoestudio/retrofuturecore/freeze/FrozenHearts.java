@@ -11,24 +11,42 @@ import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.init.MobEffects;
 import net.minecraft.util.math.MathHelper;
 
+/**
+ * 1.17's frozen hearts ({@code Gui.HeartType.FROZEN}): a fully frozen player's hearts are drawn from the frozen
+ * sprites, unless poison or wither picks its own ({@code HeartType.forPlayer}: poisoned, withered, frozen, normal).
+ * The sprites are 1.17's {@code icons.png} (the 1.17 texture layer): full at u 178, half at 187, the hardcore row
+ * at v 45. Frozen hearts do not blink ({@code canBlink} false), so the hearts just lost show frozen too.
+ *
+ * <p>Forge's {@code GuiIngameForge.renderHealth} draws the bar; {@link #draws} replays its loop and gives the frozen
+ * sprites over the red and blinking hearts it drew (the frozen shapes cover both), and an absorption heart again where
+ * a frozen one went over it. Nothing here touches the client, so the server self-tests check it.
+ */
 public final class FrozenHearts {
 
     public static final int FULL_U = 178;
     public static final int HALF_U = 187;
+    /** Forge's {@code MARGIN} for normal hearts: absorption full at +144, half at +153. */
     private static final int MARGIN = 16;
 
     private FrozenHearts() {
     }
 
+    /** @return whether a player's hearts are frozen ones: fully frozen, without poison or wither */
     public static boolean frozen(EntityLivingBase player) {
         return FreezeTicks.fullyFrozen(player) && !player.isPotionActive(MobEffects.POISON)
                 && !player.isPotionActive(MobEffects.WITHER);
     }
 
+    /** @return whether the sprites are there: the 1.17 texture layer applies (Look &amp; Feel's textures at 1.17 or later) */
     public static boolean shown() {
         return Presentation.isAtLeast(LookArea.TEXTURES, "1.17");
     }
 
+    /**
+     * {@code GuiIngameForge.renderHealth}'s loop, at its own positions.
+     *
+     * @return {x, y, u} per sprite to draw over the bar Forge drew, in order (v is the bar's row)
+     */
     public static List<int[]> draws(int health, int healthLast, boolean highlight, float healthMax, float absorb,
                                     int updateCounter, boolean regenActive, int left, int top) {
         List<int[]> out = new ArrayList<int[]>();

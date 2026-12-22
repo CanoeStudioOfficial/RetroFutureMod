@@ -21,6 +21,16 @@ import net.minecraftforge.event.entity.player.PlayerInteractEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 
+/**
+ * Glowing sign text: a glow ink sac on a sign makes its text glow, an ink sac undoes it.
+ *
+ * <h2>Where the glow is kept</h2>
+ * On the sign itself, under current Java's name {@code GlowingText}, inside the sign's Forge data compound
+ * ({@code ForgeData.GlowingText} in the tile entity's NBT). Forge saves that compound with the tile entity
+ * and, because a sign's update packet is its whole NBT, vanilla's own packets carry it to every client - so
+ * there is no side list of positions, no packet of ours and no bytecode patch. Everything that reads or
+ * writes the flag goes through {@link #get} and {@link #set}.
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureLushCave.MOD_ID)
 public final class GlowingText {
 
@@ -33,6 +43,7 @@ public final class GlowingText {
         return sign.getTileData().getBoolean(KEY);
     }
 
+    /** Sets or clears the glow, saves the sign and sends it to the clients watching it. */
     public static void set(TileEntitySign sign, boolean glowing) {
         NBTTagCompound data = sign.getTileData();
         if (glowing) {
@@ -52,6 +63,11 @@ public final class GlowingText {
         return stack.getItem() == Items.DYE && stack.getMetadata() == EnumDyeColor.BLACK.getDyeDamage();
     }
 
+    /**
+     * Current Java's sign rule: a glow ink sac on a sign that does not glow, or an ink sac on one that does,
+     * changes it, plays the sac's sound and uses one up (not in creative mode). Anything else is left to the
+     * sign. Sneaking uses the item instead of the block, as everywhere, and neither sac does anything then.
+     */
     @SubscribeEvent
     public static void rightClick(PlayerInteractEvent.RightClickBlock event) {
         if (!GlowSquidContent.enabled() || !ModConfig.glowSquid.glowingSigns) {

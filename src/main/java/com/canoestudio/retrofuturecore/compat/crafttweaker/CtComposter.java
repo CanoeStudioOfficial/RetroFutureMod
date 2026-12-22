@@ -11,6 +11,10 @@ import stanhebben.zenscript.annotations.ZenMethod;
 
 import java.util.function.Predicate;
 
+/**
+ * {@code mods.retrofuture.Composter}: what Village &amp; Pillage Backport's composter takes, and the chance (0 to 1) one
+ * item raises its level. An added item overrides its old chance.
+ */
 @ZenRegister
 @ZenClass("mods.retrofuture.Composter")
 public final class CtComposter {
@@ -20,6 +24,7 @@ public final class CtComposter {
     private CtComposter() {
     }
 
+    /** Makes {@code input} compostable at {@code chance}, 0 to 1 (1.14: 0.3 for seeds, 0.65 for most crops). */
     @ZenMethod
     public static void add(IIngredient input, float chance) {
         if (input == null || chance <= 0.0F || chance > 1.0F) {
@@ -30,6 +35,7 @@ public final class CtComposter {
         Ct.late(SYSTEM, "add " + input.toCommandString() + " at " + chance, () -> RecipeTweaks.COMPOSTABLES.add(entry));
     }
 
+    /** Makes {@code input} not compostable. */
     @ZenMethod
     public static void remove(final IIngredient input) {
         if (input == null) {
@@ -40,6 +46,7 @@ public final class CtComposter {
         Ct.late(SYSTEM, "remove " + input.toCommandString(), () -> RecipeTweaks.COMPOSTABLES.remove(filter));
     }
 
+    /** Makes nothing compostable; items added after this stay. */
     @ZenMethod
     public static void removeAll() {
         Ct.removeAll(SYSTEM, RecipeTweaks.COMPOSTABLES);

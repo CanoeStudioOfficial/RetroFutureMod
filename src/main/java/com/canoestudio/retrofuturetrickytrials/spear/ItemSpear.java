@@ -24,9 +24,24 @@ import net.minecraftforge.oredict.OreDictionary;
 import javax.annotation.Nullable;
 import java.util.function.Supplier;
 
+/**
+ * A spear (1.21.11). Two attacks, both in {@link SpearAttacks}:
+ *
+ * <ul>
+ *   <li><b>Jab</b> (attack): every target along the look between 2 and 4.5 blocks, for the spear's attack damage,
+ *       with knockback; only at full attack charge. A spear never mines.</li>
+ *   <li><b>Charge</b> (use, held): after a short delay, whatever the spear runs into is hit by speed: dismounted while
+ *       the wielder is fast enough, knocked back for longer, and damaged for longest by how much faster than the
+ *       target the wielder is moving.</li>
+ * </ul>
+ *
+ * <p>Stats are 1.21.11's ({@link SpearTier}): attack damage 1 + the material's bonus, speed 1 / its swing time, the
+ * material's durability and enchantability, repaired with the material.
+ */
 public class ItemSpear extends Item {
 
     private final SpearTier tier;
+    /** What repairs it, read late: an ore name, or an item another mod or stream owns. */
     private final Supplier<Object> repair;
 
     public ItemSpear(SpearTier tier, Supplier<Object> repair) {
@@ -72,6 +87,7 @@ public class ItemSpear extends Item {
         return r instanceof Item && with.getItem() == r;
     }
 
+    /** At the table: 1.21.11's {@code enchantable/melee_weapon} and {@code enchantable/lunge} (see {@link SpearContent#takes}). */
     @Override
     public boolean canApplyAtEnchantingTable(ItemStack stack, Enchantment enchantment) {
         return SpearContent.atTable(enchantment);
@@ -107,6 +123,7 @@ public class ItemSpear extends Item {
         }
     }
 
+    /** 1.21.11's {@code Weapon(1)}: a hit wears it by one. */
     @Override
     public boolean hitEntity(ItemStack stack, EntityLivingBase target, EntityLivingBase attacker) {
         stack.damageItem(1, attacker);
@@ -128,6 +145,12 @@ public class ItemSpear extends Item {
         return false;
     }
 
+    /**
+     * 1.21.11 keeps a use going while the hand holds the same item ({@code ItemStack.isSameItem}), whatever happened to
+     * the stack. Forge's default asks for the very same stack object, so on a client the slot update that follows a
+     * charge's wear would end the charge, and the held button would start a new one four ticks later: the charge
+     * sound again, the delay again, and every target's cooldown forgotten.
+     */
     @Override
     public boolean canContinueUsing(ItemStack oldStack, ItemStack newStack) {
         return oldStack.getItem() == newStack.getItem();

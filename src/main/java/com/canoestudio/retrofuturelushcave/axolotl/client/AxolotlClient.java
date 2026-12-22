@@ -10,6 +10,10 @@ import net.minecraft.client.renderer.entity.RenderManager;
 import net.minecraft.util.ResourceLocation;
 import net.minecraftforge.fml.client.registry.RenderingRegistry;
 
+/**
+ * The axolotl's renderer, 1.17's: one texture per color, shadow 0.5. Reached only from {@code ClientSetup},
+ * during pre-init, so a dedicated server never loads it.
+ */
 public final class AxolotlClient {
 
     private AxolotlClient() {

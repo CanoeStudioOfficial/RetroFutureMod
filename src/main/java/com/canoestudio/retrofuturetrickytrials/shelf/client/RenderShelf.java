@@ -22,10 +22,19 @@ import java.util.WeakHashMap;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * 1.21.9's {@code ShelfRenderer}: each item at a quarter of its size, 5/16 apart, a quarter block in front of the
+ * shelf's center (its back board), centered on the shelf's middle height or standing on the bottom board when the
+ * shelf aligns its items to the bottom.
+ *
+ * <p>1.12.2 has no {@code on_shelf} display transform: {@link OnShelfTransform} carries 1.21.11's, and the item is
+ * lifted by its transformed extents as vanilla's {@code getModelBoundingBox} does.
+ */
 public class RenderShelf extends TileEntitySpecialRenderer<TileEntityShelf> {
 
     private static final float ITEM_SIZE = 0.25F;
 
+    /** model -> {minY, maxY} of its quads after its on_shelf transform; weak, so reloaded models go */
     private final Map<IBakedModel, float[]> heights = new WeakHashMap<IBakedModel, float[]>();
 
     @Override
@@ -71,6 +80,10 @@ public class RenderShelf extends TileEntitySpecialRenderer<TileEntityShelf> {
         GlStateManager.popMatrix();
     }
 
+    /**
+     * Vanilla's {@code getModelBoundingBox}: the lowest and highest point of the item's extents after its
+     * {@code on_shelf} transform (quads for a baked model, the drawn shape for a special-rendered one).
+     */
     private float[] height(ItemStack stack, IBakedModel model, OnShelfTransform transform) {
         float[] special = OnShelfTransform.specialExtents(stack);
         if (special != null || model.isBuiltInRenderer()) {

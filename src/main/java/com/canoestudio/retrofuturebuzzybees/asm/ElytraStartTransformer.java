@@ -14,11 +14,21 @@ import org.objectweb.asm.tree.VarInsnNode;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Patch P3 (docs/PATCHES.md): the server lets a player open elytra while still rising, as 1.15's
+ * {@code tryToStartFallFlying}, which dropped 1.12.2's "only while falling" test.
+ *
+ * <p>{@code NetHandlerPlayServer.processEntityAction} reads {@code player.motionY} once, in its
+ * {@code START_FALL_FLYING} case ({@code motionY < 0.0}); the value read goes through
+ * {@code tweaks.ElytraStart.fallSpeed(motionY, player)}, which returns a falling speed while the switch is on (and no
+ * Levitation, 1.15's other new condition) and the real {@code motionY} otherwise.
+ */
 public final class ElytraStartTransformer implements IClassTransformer {
 
     private static final String TARGET = "net.minecraft.network.NetHandlerPlayServer";
     private static final String HOOKS = "com/canoestudio/retrofuturebuzzybees/tweaks/ElytraStart";
 
+    /** Set once the class has been patched; the self-test reads it. */
     public static volatile boolean applied;
 
     @Override

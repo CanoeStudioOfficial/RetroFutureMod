@@ -9,12 +9,19 @@ import org.objectweb.asm.tree.InsnNode;
 import org.objectweb.asm.tree.MethodNode;
 import org.objectweb.asm.tree.VarInsnNode;
 
+/**
+ * Patch P1 (docs/PATCHES.md): cacti grow flowers, as 1.21.5's {@code CactusBlock.randomTick}.
+ *
+ * <p>Head of {@code BlockCactus.updateTick}: {@code if (FloraHooks.cactusTick(this, world, pos, state, rand)) return;}.
+ * The hook runs 1.21.5's tick and answers true, or false (1.12.2's own tick runs) while the spring plants are off.
+ */
 public final class CactusFlowerTransformer implements IClassTransformer {
 
     private static final String TARGET = "net.minecraft.block.BlockCactus";
     private static final String DESC = "(Lnet/minecraft/world/World;Lnet/minecraft/util/math/BlockPos;"
             + "Lnet/minecraft/block/state/IBlockState;Ljava/util/Random;)V";
 
+    /** Set once the class has been patched; the self-test reads it. */
     public static volatile boolean applied;
 
     @Override

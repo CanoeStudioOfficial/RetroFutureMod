@@ -23,6 +23,17 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 
 import javax.annotation.Nullable;
 
+/**
+ * The lodestone compass: a compass bound to a lodestone, pointing at it from anywhere in the lodestone's
+ * dimension, spinning elsewhere or once the lodestone is gone.
+ *
+ * <p>1.16 keeps it as a compass with NBT; 1.12.2's compass item cannot change its own name or needle, so it
+ * is an item of its own, made the 1.16 way: use a compass (or a lodestone compass, to rebind it) on a
+ * lodestone. A single compass changes in place; from a stack, one is taken off and the new one goes to the
+ * inventory. Same tag as 1.16: {@code LodestonePos} {X, Y, Z}, {@code LodestoneDimension} (1.12.2's number),
+ * {@code LodestoneTracked}. Removed {@code LodestonePos} when, in the lodestone's dimension, the block is no
+ * longer there. The needle is drawn by {@code client.BlocksClient}.
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureNetherUpdate.MOD_ID)
 public final class ItemLodestoneCompass extends Item {
 
@@ -36,6 +47,7 @@ public final class ItemLodestoneCompass extends Item {
         return true;
     }
 
+    /** @return the bound lodestone, or null if it is gone */
     @Nullable
     public static BlockPos target(ItemStack stack) {
         NBTTagCompound tag = stack.getTagCompound();
@@ -68,6 +80,7 @@ public final class ItemLodestoneCompass extends Item {
         return useOn(player, world, pos, hand) ? EnumActionResult.SUCCESS : EnumActionResult.PASS;
     }
 
+    /** A vanilla compass used on a lodestone becomes a lodestone compass. */
     @SubscribeEvent
     public static void compassOnLodestone(PlayerInteractEvent.RightClickBlock event) {
         if (event.getItemStack().getItem() == Items.COMPASS && useOn(event.getEntityPlayer(), event.getWorld(), event.getPos(), event.getHand())) {
@@ -76,6 +89,7 @@ public final class ItemLodestoneCompass extends Item {
         }
     }
 
+    /** 1.16's {@code CompassItem.useOn} for a lodestone. @return true if the click was a lodestone's */
     static boolean useOn(EntityPlayer player, World world, BlockPos pos, EnumHand hand) {
         if (BlocksContent.lodestone == null || world.getBlockState(pos).getBlock() != BlocksContent.lodestone) {
             return false;

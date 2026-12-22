@@ -7,6 +7,15 @@ import net.minecraft.potion.PotionEffect;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
+/**
+ * Conduit Power: 1.14.4's {@code Effects.CONDUIT_POWER}, beneficial, color {@code #1DC2D1}, no attribute
+ * modifiers. What it does is in {@link ConduitPowerEvents} (breath and mining speed) and the client's
+ * {@code ConduitClient} (seeing underwater as with Night Vision).
+ *
+ * <p>Its icon is 1.18's {@code mob_effect/conduit_power} texture, drawn by the client class: vanilla's
+ * icon sheet has no slot for it. The two drawing methods are client-only and stripped from a dedicated
+ * server's copy of this class.
+ */
 public class PotionConduitPower extends Potion {
 
     public PotionConduitPower() {

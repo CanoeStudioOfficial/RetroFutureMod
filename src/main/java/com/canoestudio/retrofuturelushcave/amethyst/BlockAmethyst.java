@@ -17,6 +17,10 @@ import net.minecraft.world.World;
 
 import java.util.Random;
 
+/**
+ * Block of amethyst, and {@link Budding} amethyst. Both chime when walked on (at most once a second per
+ * walker, louder the faster it goes) and when a projectile hits them ({@link AmethystEvents}).
+ */
 public class BlockAmethyst extends BlockBasic {
 
     public BlockAmethyst(SoundType sound) {
@@ -29,6 +33,11 @@ public class BlockAmethyst extends BlockBasic {
         super.onEntityWalk(world, pos, entity);
     }
 
+    /**
+     * Budding amethyst: on each random tick, one in five, it picks a face at random and grows a small bud
+     * there if the space is air or still water, or grows the bud already there one stage. It cannot be
+     * obtained (it drops nothing, even with Silk Touch) and breaks when pushed by a piston.
+     */
     public static class Budding extends BlockAmethyst {
         public Budding(SoundType sound) {
             super(sound);
@@ -55,6 +64,7 @@ public class BlockAmethyst extends BlockBasic {
             }
         }
 
+        /** Air or a still water source, which the bud keeps (waterlogged, with Fluidlogged API installed). */
         public static boolean canGrowInto(IBlockState state) {
             return state.getBlock() == Blocks.AIR
                     || state.getBlock() == Blocks.WATER && state.getValue(net.minecraft.block.BlockLiquid.LEVEL) == 0;
@@ -76,6 +86,7 @@ public class BlockAmethyst extends BlockBasic {
         }
     }
 
+    /** Tinted glass: glass that light does not pass; drops itself, unlike glass. */
     public static class Tinted extends BlockBasic {
         public Tinted() {
             super(Material.GLASS, MapColor.GRAY, SoundType.GLASS, 0.3F, 0.3F);
@@ -111,6 +122,7 @@ public class BlockAmethyst extends BlockBasic {
         }
     }
 
+    /** The chime, at 1.18's volume (0.5 + random) and pitch (0.5 + random * 1.2). */
     static void chime(World world, BlockPos pos, float volumeScale) {
         world.playSound(null, pos, AmethystContent.chime, SoundCategory.BLOCKS, volumeScale * (0.5F + world.rand.nextFloat()),
                 0.5F + world.rand.nextFloat() * 1.2F);

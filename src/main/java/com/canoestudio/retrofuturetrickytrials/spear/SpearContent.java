@@ -33,17 +33,35 @@ import java.util.Map;
 import java.util.Set;
 import java.util.function.Supplier;
 
+/**
+ * Stream 22: 1.21.11's spears and Lunge.
+ *
+ * <ul>
+ *   <li>Seven spears ({@link ItemSpear}, {@link SpearTier}): wooden, stone, copper, iron, golden, diamond and
+ *       netherite. Crafted from two sticks and one material on a diagonal; the netherite spear by Backport Core's
+ *       smithing upgrade from a diamond spear, when a netherite mod is installed. A dropped netherite spear does not
+ *       burn ({@link EntityFireproofItem}, entity id 55).</li>
+ *   <li>The jab and the charge ({@link SpearAttacks}); the client's half in {@code spear.client}.</li>
+ *   <li>Lunge I-III ({@link EnchantmentLunge}).</li>
+ *   <li>Zombies (iron) and zombie pigmen (golden) spawning with spears, and charging with them ({@link SpearEvents},
+ *       {@link EntityAISpearUse}, patch P20).</li>
+ *   <li>Advancement <i>Mob Kabob</i>: five mobs in one charge.</li>
+ * </ul>
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureTrickyTrials.MOD_ID)
 public final class SpearContent {
 
+    /** Spears only. */
     public static final EnumEnchantmentType SPEAR = EnumHelper.addEnchantmentType("TRICKYTRIALSBACKPORT_SPEAR",
             item -> item instanceof ItemSpear);
 
+    /** {@code retrofuturetrickytrials:spear_mobs}: living things hit in one charge, for <i>Mob Kabob</i>. */
     public static final ValueTrigger MOB_KABOB = new ValueTrigger(Content.id("spear_mobs"), "count");
 
     static final String[] SOUNDS = {"item.spear.attack", "item.spear.hit", "item.spear.use", "item.spear.lunge_1",
             "item.spear.lunge_2", "item.spear.lunge_3", "item.spear_wood.attack", "item.spear_wood.hit", "item.spear_wood.use"};
 
+    /** 1.21.11's {@code enchantable/melee_weapon} enchantments, which 1.12.2 gives swords only. */
     private static final Set<Enchantment> MELEE = new HashSet<Enchantment>(Arrays.asList(Enchantments.SHARPNESS, Enchantments.SMITE,
             Enchantments.BANE_OF_ARTHROPODS, Enchantments.KNOCKBACK, Enchantments.FIRE_ASPECT, Enchantments.LOOTING));
 
@@ -57,6 +75,7 @@ public final class SpearContent {
         return ModConfig.spears.enabled;
     }
 
+    /** @return the spear of a tier, or null while the stream is off */
     public static ItemSpear spear(SpearTier tier) {
         return SPEARS.get(tier);
     }
@@ -69,10 +88,12 @@ public final class SpearContent {
         return enabled();
     }
 
+    /** At the enchanting table: the melee set, Lunge, and whatever 1.12.2's types already let on a spear (Unbreaking). */
     static boolean atTable(Enchantment e) {
         return MELEE.contains(e) || e.type != null && e.type.canEnchantItem(SPEARS.get(SpearTier.IRON));
     }
 
+    /** At the anvil: the same, Mending and Curse of Vanishing coming in through their own types. */
     public static boolean takes(Enchantment e) {
         return atTable(e);
     }
@@ -142,18 +163,21 @@ public final class SpearContent {
         SmithingUpgrades.add(SPEARS.get(SpearTier.DIAMOND), null, new ItemStack(SPEARS.get(SpearTier.NETHERITE)), RetroFutureTrickyTrials.MOD_ID);
     }
 
+    /** 1.21.11's {@code <metal>_nugget_from_smelting}: metal gear, worn or not, smelts to one nugget (0.1 experience). */
     public static void nugget(Item gear, Item nugget) {
         if (gear != null && nugget != null) {
             net.minecraftforge.fml.common.registry.GameRegistry.addSmelting(gear, new ItemStack(nugget), 0.1F);
         }
     }
 
+    /** 1.21.11's spear recipe: the material top right, two sticks down to the bottom left. */
     private static void recipe(RegistryEvent.Register<IRecipe> event, SpearTier tier, Object material) {
         ShapedOreRecipe r = new ShapedOreRecipe(null, new ItemStack(SPEARS.get(tier)), "  X", " # ", "#  ", 'X', material, '#', Items.STICK);
         r.setRegistryName(Content.id(tier.itemName));
         event.getRegistry().register(r);
     }
 
+    /** @return true if an entity holds a spear in its main hand */
     public static boolean holdsSpear(Entity e) {
         return e instanceof net.minecraft.entity.EntityLivingBase
                 && ((net.minecraft.entity.EntityLivingBase) e).getHeldItemMainhand().getItem() instanceof ItemSpear;

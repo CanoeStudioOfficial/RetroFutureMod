@@ -4,6 +4,7 @@ import net.minecraft.client.model.ModelBase;
 import net.minecraft.client.model.ModelRenderer;
 import net.minecraft.entity.Entity;
 
+/** 1.21's wind charge: a small core inside a spinning ring of wind (64x32 texture). */
 public final class ModelWindCharge extends ModelBase {
 
     final ModelRenderer wind;

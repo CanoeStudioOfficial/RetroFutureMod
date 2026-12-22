@@ -44,10 +44,38 @@ import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
 
+/**
+ * Adventuring Time ({@code minecraft:adventure/adventuring_time}) with the biomes vanilla's later lists name, as far as
+ * the installed backports bring them. T&amp;T Backport's Core request 11.2. No patch: the advancement is changed in
+ * place after each load of the advancements (the server's start, {@code /reload}), and the online players' progress is
+ * read again.
+ *
+ * <h2>Which biomes</h2>
+ * Vanilla's lists by today's ids ({@link #listAt}): 1.13 added the warm, lukewarm and cold oceans and the deep frozen
+ * ocean, 1.14 the bamboo jungle, 1.18 replaced the whole list with its 50 overworld biomes, 1.19 added the deep dark and
+ * the mangrove swamp, 1.20 the cherry grove, 1.21.4 the pale garden, 26.2 the sulfur caves, 26.3 the dappled forest and
+ * 26.4 the ice caves (the files in each version's jar; 26.4 from Pre-Release 1). The list is
+ * the one at the newest installed version ({@link Presentation#newest()}).
+ * <ul>
+ *   <li>In a world whose overworld runs a newer version's generation ({@link ModernGeneration}, Caves &amp; Cliffs
+ *       Backport's 1.18 terrain), the advancement is that list, every criterion by today's id: the biomes of that
+ *       version's generation, and the later ones the generator says it makes ({@link ModernGeneration#generates}).</li>
+ *   <li>In 1.12.2's terrain, 1.12.2's own 36 criteria stay, and each later biome of the list that a backport registers
+ *       (any 1.12 biome {@link BiomeLocate#id} names by that id that is not one of vanilla's) is added: Update Aquatic
+ *       Backport's oceans, Village &amp; Pillage's bamboo jungle, Wild Update's deep dark and mangrove swamp, the cherry
+ *       grove, the pale garden, Game Drops' sulfur caves, dappled forest and ice caves. Other mods' biomes never count,
+ *       as in vanilla.</li>
+ * </ul>
+ * The added criteria are Core's trigger {@code retrofuturecore:biome} ({@code {"biome": "minecraft:cherry_grove"}}), met
+ * where the player stands, checked every 20 ticks as vanilla's {@code location}: by an underground biome a backport
+ * registered there ({@link UndergroundBiomes}: the sulfur and ice caves under 1.12.2's columns), else by the generator's
+ * 3D biome in a modern world (a lush cave under a forest is a lush cave), else by the column's 1.12 biome.
+ */
 public final class AdventuringTime {
 
     public static final ResourceLocation ID = new ResourceLocation("adventure/adventuring_time");
 
+    /** 1.18.2's list (its 50 overworld biomes). */
     static final List<String> LIST_118 = Collections.unmodifiableList(Arrays.asList(
             "badlands", "bamboo_jungle", "beach", "birch_forest", "cold_ocean", "dark_forest", "deep_cold_ocean",
             "deep_frozen_ocean", "deep_lukewarm_ocean", "deep_ocean", "desert", "dripstone_caves", "eroded_badlands",
@@ -58,6 +86,7 @@ public final class AdventuringTime {
             "swamp", "taiga", "warm_ocean", "windswept_forest", "windswept_gravelly_hills", "windswept_hills",
             "windswept_savanna", "wooded_badlands"));
 
+    /** What each version added: {version, ids...}. 1.18 replaced the list (with {@link #LIST_118}). */
     static final String[][] ADDED = {
             {"1.13", "warm_ocean", "lukewarm_ocean", "cold_ocean", "deep_lukewarm_ocean", "deep_cold_ocean", "deep_frozen_ocean"},
             {"1.14", "bamboo_jungle"},
@@ -69,8 +98,10 @@ public final class AdventuringTime {
             {"26.4", "ice_caves"},
     };
 
+    /** The trigger of the added criteria. */
     public static final Trigger TRIGGER = new Trigger();
 
+    /** For the self-tests: the criteria the last change added, and how many times the advancement was changed. */
     public static volatile List<String> lastAdded = Collections.emptyList();
     public static volatile int applied;
 
@@ -80,6 +111,7 @@ public final class AdventuringTime {
     private AdventuringTime() {
     }
 
+    /** From Core's pre-init: the trigger joins vanilla's, so a player's listeners find it. */
     public static void register() {
         try {
             Method register = ReflectionHelper.findMethod(CriteriaTriggers.class, "register", "func_192118_a", ICriterionTrigger.class);
@@ -89,6 +121,7 @@ public final class AdventuringTime {
         }
     }
 
+    /** @return vanilla's Adventuring Time at a version, by today's ids without namespace, sorted (empty below 1.13) */
     public static List<String> listAt(GameVersion version) {
         Set<String> out = new TreeSet<String>();
         if (version.isAtLeast("1.18")) {
@@ -102,6 +135,7 @@ public final class AdventuringTime {
         return new ArrayList<String>(out);
     }
 
+    /** @return the version that first listed a biome (today's id without namespace), or null for one never added after 1.12.2 */
     @Nullable
     public static String since(String id) {
         for (String[] row : ADDED) {
@@ -112,6 +146,7 @@ public final class AdventuringTime {
         return LIST_118.contains(id) ? "1.18" : null;
     }
 
+    /** @return today's ids (with namespace) of the biomes the backports register, other than vanilla's own */
     public static Set<String> backportBiomes() {
         Set<String> out = new HashSet<String>();
         for (Biome biome : ForgeRegistries.BIOMES) {
@@ -123,6 +158,10 @@ public final class AdventuringTime {
         return out;
     }
 
+    /**
+     * The criteria to add to 1.12.2's in its own terrain: the list at {@code newest} that the base does not already have,
+     * that a backport's biome answers.
+     */
     public static List<String> additions(GameVersion newest, Set<String> registered, Set<String> base) {
         List<String> out = new ArrayList<String>();
         for (String id : listAt(newest)) {
@@ -134,6 +173,10 @@ public final class AdventuringTime {
         return out;
     }
 
+    /**
+     * The whole list for a world of a newer version's generation: that version's list, then each biome later versions
+     * added that the generator makes and a backport registers.
+     */
     public static List<String> modernList(GameVersion newest, ModernGeneration generation, Set<String> registered) {
         GameVersion own = GameVersion.parse(generation.generationVersion());
         List<String> out = new ArrayList<String>();
@@ -148,6 +191,7 @@ public final class AdventuringTime {
         return out;
     }
 
+    /** Changes the loaded advancement if it has not been already (once after each load). */
     static void update(MinecraftServer server) {
         if (server.worlds == null || server.worlds.length == 0 || server.worlds[0] == null) {
             return;
@@ -193,6 +237,10 @@ public final class AdventuringTime {
                 added.size() <= 8 ? ": " + added : "");
     }
 
+    /**
+     * Adds criteria of Core's trigger to the loaded advancement and reads the online players' progress again (for the
+     * self-tests: a world without the backport whose biome it is).
+     */
     public static boolean extend(MinecraftServer server, String... ids) {
         Advancement advancement = server.getAdvancementManager().getAdvancement(ID);
         if (advancement == null) {
@@ -224,21 +272,26 @@ public final class AdventuringTime {
         return true;
     }
 
+    /** Sets a final instance field (accessible fields of that kind can be written, on Java 8 and on Cleanroom's). */
     private static void set(Advancement advancement, String mcp, String srg, Object value) throws Exception {
         Field f = ReflectionHelper.findField(Advancement.class, mcp, srg);
         f.set(advancement, value);
     }
 
+    /** @return today's id of the biome a player stands in: the generator's 3D biome in a modern world, else the column's */
     public static String biomeAt(World world, BlockPos pos) {
-        String modern = ModernGeneration.biomeId(world, pos);
+        // Where packs make the world its chunks have every biome, and /fillbiome changes those.
+        String modern = com.canoestudio.retrofuturecore.worldgen.pack.host.PackWorlds.generator(world) != null ? null : ModernGeneration.biomeId(world, pos);
         return modern != null ? modern : BiomeLocate.id(world.getBiome(pos));
     }
 
+    /** @return today's id of the biome the criteria read at a block: an underground biome a backport registered, else {@link #biomeAt} */
     public static String standingIn(World world, BlockPos pos) {
         Biome under = UndergroundBiomes.at(world, pos);
         return under != null ? BiomeLocate.id(under) : biomeAt(world, pos);
     }
 
+    /** The criterion: a biome by today's id. */
     public static final class Instance extends AbstractCriterionInstance {
         public final String biome;
 
@@ -248,6 +301,7 @@ public final class AdventuringTime {
         }
     }
 
+    /** {@code retrofuturecore:biome}: met by standing in the biome. */
     public static final class Trigger implements ICriterionTrigger<Instance> {
         static final ResourceLocation ID = new ResourceLocation("retrofuturecore", "biome");
         private final Map<PlayerAdvancements, Set<Listener<Instance>>> listeners = new HashMap<PlayerAdvancements, Set<Listener<Instance>>>();
@@ -289,6 +343,7 @@ public final class AdventuringTime {
             return new Instance(biome.indexOf(':') < 0 ? "minecraft:" + biome : biome);
         }
 
+        /** Grants every criterion of this player's whose biome is {@code id}. */
         public void trigger(EntityPlayerMP player, String id) {
             Set<Listener<Instance>> set = this.listeners.get(player.getAdvancements());
             if (set == null) {
@@ -310,6 +365,7 @@ public final class AdventuringTime {
         }
     }
 
+    /** Forge event handlers; public for the event bus. */
     public static final class Events {
 
         @SubscribeEvent

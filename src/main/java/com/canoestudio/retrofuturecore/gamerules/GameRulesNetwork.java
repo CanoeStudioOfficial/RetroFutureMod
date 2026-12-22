@@ -22,6 +22,13 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.Consumer;
 
+/**
+ * 26.3's in-world game rules: the client asks for the server's rules ({@code ServerboundClientCommandPacket}'s
+ * {@code REQUEST_GAMERULE_VALUES}), the server answers with each rule's value ({@code ClientboundGameRuleValuesPacket}),
+ * and the client sends back the ones changed ({@code ServerboundSetGameRulePacket}). The server answers and applies
+ * only for a player who may use {@code /gamerule} (permission level 2), and applies each value as {@code /gamerule}
+ * does ({@code setOrCreateGameRule}, then {@code notifyGameRuleChange}). Since Core 1.4.4.
+ */
 public final class GameRulesNetwork {
 
     public static final String CHANNEL = "retrofuturecore_rules";
@@ -29,8 +36,10 @@ public final class GameRulesNetwork {
     static final int MAX_TEXT = 256;
 
     private static SimpleNetworkWrapper channel;
+    /** The client's answer handler (the open Game Rules screen), called on the network thread. */
     @Nullable
     static volatile Consumer<Values> clientAnswer;
+    /** For the self-test: rules the server set from this channel. */
     public static volatile int applied;
 
     private GameRulesNetwork() {
@@ -43,25 +52,30 @@ public final class GameRulesNetwork {
         channel.registerMessage(SetHandler.class, Set.class, 2, Side.SERVER);
     }
 
+    /** Client side: asks the server for its rules; {@code answer} gets them (on the network thread). */
     public static void ask(Consumer<Values> answer) {
         clientAnswer = answer;
         channel.sendToServer(new Ask());
     }
 
+    /** Client side: no screen waits for an answer any more. */
     public static void forget() {
         clientAnswer = null;
     }
 
+    /** Client side: sends the changed rules (1.12.2 names and values). */
     public static void send(Map<String, String> changed) {
         if (!changed.isEmpty()) {
             channel.sendToServer(new Set(changed));
         }
     }
 
+    /** @return whether {@code player} may change game rules (as {@code /gamerule}: level 2) */
     public static boolean permitted(EntityPlayerMP player) {
         return player.canUseCommand(2, "gamerule");
     }
 
+    /** Server side: the rules the screen edits, as the server has them. */
     public static Values values(MinecraftServer server) {
         Values out = new Values();
         out.allowed = true;
@@ -77,6 +91,12 @@ public final class GameRulesNetwork {
         return out;
     }
 
+    /**
+     * Server side: sets each rule {@code /gamerule} would, after the same checks (an existing rule, a boolean rule
+     * only true or false, a number in 26.3's bounds for a rule the table knows).
+     *
+     * @return how many were set
+     */
     public static int apply(MinecraftServer server, Map<String, String> changed) {
         GameRules rules = server.getWorld(0).getGameRules();
         int n = 0;
@@ -107,6 +127,7 @@ public final class GameRulesNetwork {
 
     // ---- messages -------------------------------------------------------------------------------------------------
 
+    /** Client to server: send me your rules. */
     public static final class Ask implements IMessage {
         @Override
         public void fromBytes(ByteBuf buf) {
@@ -117,6 +138,7 @@ public final class GameRulesNetwork {
         }
     }
 
+    /** Server to client: whether the player may edit, and each rule's value. */
     public static final class Values implements IMessage {
         public boolean allowed;
         public final List<String> ids = new ArrayList<String>();
@@ -149,6 +171,7 @@ public final class GameRulesNetwork {
         }
     }
 
+    /** Client to server: the changed rules. */
     public static final class Set implements IMessage {
         public final Map<String, String> changed = new LinkedHashMap<String, String>();
 

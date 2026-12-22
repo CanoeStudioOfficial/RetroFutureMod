@@ -25,11 +25,16 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
+/**
+ * Stream Am: block of amethyst, budding amethyst, the three buds and the cluster, tinted glass, the
+ * amethyst shard and the spyglass; geodes are {@link GeodeGenerator}, chimes {@link AmethystEvents}.
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureLushCave.MOD_ID)
 public final class AmethystContent {
 
     public static BlockAmethyst amethyst;
     public static BlockAmethyst.Budding budding;
+    /** Small, medium, large bud, cluster: the order budding amethyst grows them in. */
     public static BlockAmethystCluster[] stages;
     public static Block tintedGlass;
     public static Item shard, spyglass;
@@ -75,13 +80,16 @@ public final class AmethystContent {
         RetroFutureLushCave.LOGGER.info("Registered {} amethyst blocks.", ALL.size());
     }
 
+    /** Every block name this stream registers, for Core's ownership table. */
     public static final String[] BLOCK_NAMES = {"amethyst_block", "budding_amethyst", "small_amethyst_bud",
             "medium_amethyst_bud", "large_amethyst_bud", "amethyst_cluster", "tinted_glass"};
 
+    /** From the mod's pre-init: tells Core which blocks are ours (or, switched off, that nobody provides them). */
     public static void preInit() {
         com.canoestudio.retrofuturelushcave.common.Owners.declare(enabled(), BLOCK_NAMES);
     }
 
+    /** 1.18's bud sound types: their own break and place, the cluster's step, hit and fall. */
     private static SoundType bud(String size, SoundType cluster) {
         return new SoundType(1.0F, 1.0F, ModSounds.event("block." + size + "_amethyst_bud.break"), cluster.getStepSound(),
                 ModSounds.event("block." + size + "_amethyst_bud.place"), cluster.getHitSound(), cluster.getFallSound());
@@ -128,6 +136,7 @@ public final class AmethystContent {
         r.register(sr);
     }
 
+    /** Geodes, from the mod's init. */
     public static void init() {
         if (enabled()) {
             GameRegistry.registerWorldGenerator(new GeodeGenerator(), 0);

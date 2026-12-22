@@ -15,6 +15,12 @@ import net.minecraft.util.NonNullList;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
+/**
+ * Draws the food lying on a campfire, as 1.14's {@code CampfireTileEntityRenderer} does: each item flat
+ * on the logs, 0.375 of its usual size, a little over 7/16 of a block up, set in from its own side and
+ * turned to face out from it. The first spot is on the side the campfire faces, the rest follow round
+ * clockwise.
+ */
 @SideOnly(Side.CLIENT)
 public class TileEntityCampfireRenderer extends TileEntitySpecialRenderer<TileEntityCampfire> {
 

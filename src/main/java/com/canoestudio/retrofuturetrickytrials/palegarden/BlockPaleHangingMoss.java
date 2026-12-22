@@ -29,10 +29,17 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Random;
 
+/**
+ * Pale hanging moss: 1.21.4's {@code HangingMossBlock}. Hangs under any block with a full bottom face, or
+ * under more of itself; {@code tip} is true at the lowest block (worked out, not stored). No collision, moss
+ * carpet sounds, breaks instantly, drops itself only to shears or Silk Touch. Bone meal adds a block under
+ * the tip. Under pale oak logs or leaves it sometimes rustles (client, one time in 500).
+ */
 public class BlockPaleHangingMoss extends Block implements IGrowable, IShearable {
 
     public static final PropertyBool TIP = PropertyBool.create("tip");
 
+    /** Block.column(14, 0, 16) and the tip's column(14, 2, 16). */
     private static final AxisAlignedBB BASE = new AxisAlignedBB(0.0625D, 0.0D, 0.0625D, 0.9375D, 1.0D, 0.9375D);
     private static final AxisAlignedBB TIP_BOX = new AxisAlignedBB(0.0625D, 0.125D, 0.0625D, 0.9375D, 1.0D, 0.9375D);
 
@@ -77,6 +84,7 @@ public class BlockPaleHangingMoss extends Block implements IGrowable, IShearable
         return NULL_AABB;
     }
 
+    /** {@code canStayAtPosition}: a full face above, or more hanging moss. */
     public boolean canStay(IBlockAccess world, BlockPos pos) {
         BlockPos up = pos.up();
         IBlockState above = world.getBlockState(up);
@@ -88,6 +96,7 @@ public class BlockPaleHangingMoss extends Block implements IGrowable, IShearable
         return super.canPlaceBlockAt(world, pos) && canStay(world, pos);
     }
 
+    /** Vanilla schedules a tick and breaks then; a falling strand comes down a block per tick, as there. */
     @Override
     @SuppressWarnings("deprecation")
     public void neighborChanged(IBlockState state, World world, BlockPos pos, Block block, BlockPos from) {

@@ -14,6 +14,14 @@ import net.minecraft.world.World;
 
 import java.util.Random;
 
+/**
+ * Sculk: 1.19.2's {@code SculkBlock}. Hardness 0.2; with Silk Touch drops itself, otherwise 1 experience.
+ *
+ * <p>Charges pass through it, and on it they are spent: one in {@code chargeDecayRate} steps, outside the no-growth
+ * radius and where fewer than three sensors or shriekers stand within 4 blocks (and 2 above), a charge of at least
+ * {@code rand(growthSpawnCost)} grows a sensor (or, one time in 11, a shrieker) on top and pays the cost; otherwise
+ * one step in {@code additionalDecayRate} it decays, more the farther it is from the catalyst.
+ */
 public class BlockSculk extends Block implements SculkBehaviour {
 
     public BlockSculk() {
@@ -65,6 +73,7 @@ public class BlockSculk extends Block implements SculkBehaviour {
         return SculkContent.sensorBlock().getDefaultState();
     }
 
+    /** Air or a water source above (1.19; water only with Fluidlogged API), and at most two growths near. */
     private static boolean canPlaceGrowth(World world, BlockPos pos) {
         if (!world.isAirBlock(pos.up()) && !BlockSculkVein.waterSource(world, pos.up())) {
             return false;

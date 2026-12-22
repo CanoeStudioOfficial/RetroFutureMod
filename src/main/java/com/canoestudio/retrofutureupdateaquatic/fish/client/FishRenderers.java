@@ -24,6 +24,13 @@ import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
+/**
+ * The four fish renderers, ported from 1.14.4's: the swim wiggle, lying on their side out of water, the
+ * pufferfish's model by puff stage, a tropical fish's body and pattern tinted by its two colors.
+ *
+ * <p>Registered from the model registry event, which runs in pre-init before the render manager exists.
+ * A dedicated server never loads this class: the subscriber is client-side only.
+ */
 @SideOnly(Side.CLIENT)
 @Mod.EventBusSubscriber(modid = RetroFutureUpdateAquatic.MOD_ID, value = Side.CLIENT)
 public final class FishRenderers {
@@ -46,6 +53,7 @@ public final class FishRenderers {
         RenderingRegistry.registerEntityRenderingHandler(EntityTropicalFish.class, TropicalFish::new);
     }
 
+    /** 1.14.4's {@code CodRenderer}. */
     public static final class Cod extends RenderLiving<EntityCod> {
         private static final ResourceLocation TEXTURE = texture("cod");
 
@@ -69,6 +77,7 @@ public final class FishRenderers {
         }
     }
 
+    /** 1.14.4's {@code SalmonRenderer}. */
     public static final class Salmon extends RenderLiving<EntitySalmon> {
         private static final ResourceLocation TEXTURE = texture("salmon");
 
@@ -99,6 +108,7 @@ public final class FishRenderers {
         }
     }
 
+    /** 1.14.4's {@code PufferfishRenderer}: a model and shadow per puff stage, and a slow bob. */
     public static final class Pufferfish extends RenderLiving<EntityPufferfish> {
         private static final ResourceLocation TEXTURE = texture("pufferfish");
         private final ModelBase small = new ModelPufferfishSmall();
@@ -129,6 +139,7 @@ public final class FishRenderers {
         }
     }
 
+    /** 1.14.4's {@code TropicalFishRenderer}: body by shape, tinted with the body color; pattern layer on top. */
     public static final class TropicalFish extends RenderLiving<EntityTropicalFish> {
         private static final ResourceLocation[] BODIES = {texture("tropical_a"), texture("tropical_b")};
         private final ModelBase shapeA = new ModelTropicalFishA(0.0F);
@@ -150,6 +161,7 @@ public final class FishRenderers {
             super.doRender(entity, x, y, z, entityYaw, partialTicks);
         }
 
+        /** The body color goes on right before the body is drawn; the base class resets color afterwards. */
         @Override
         protected void renderModel(EntityTropicalFish entity, float limbSwing, float limbSwingAmount, float ageInTicks,
                                    float netHeadYaw, float headPitch, float scale) {
@@ -169,6 +181,7 @@ public final class FishRenderers {
         }
     }
 
+    /** 1.14.4's {@code TropicalFishPatternLayer}: the pattern texture on a slightly larger body, in the pattern color. */
     public static final class Pattern implements LayerRenderer<EntityTropicalFish> {
         private static final ResourceLocation[][] PATTERNS = new ResourceLocation[2][6];
 

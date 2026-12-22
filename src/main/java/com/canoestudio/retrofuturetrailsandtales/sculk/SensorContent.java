@@ -38,6 +38,18 @@ import net.minecraftforge.oredict.ShapedOreRecipe;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Stream Sc: the calibrated sculk sensor, this mod's copy of the sculk sensor when Wild Update Backport (its
+ * owner) is absent, and 1.20's vibration rules for the whole game (Backport Core's game events, required as
+ * "1.20" while this stream is on).
+ *
+ * <ul>
+ *   <li>Recipe (1.20): three amethyst shards ({@code gemAmethyst}: Caves &amp; Cliffs Backport's, or this mod's
+ *       copy when it has one) over and beside a sculk sensor (Wild Update Backport's, or ours).</li>
+ *   <li>Amethyst resonance ({@link Resonance}) for every backport's sensors.</li>
+ *   <li>Hoes mine both sensors faster (1.20's {@code #mineable/hoe}); sneaking players still step on them.</li>
+ * </ul>
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureTrailsAndTales.MOD_ID)
 public final class SensorContent {
 
@@ -49,7 +61,9 @@ public final class SensorContent {
     static final SoundEvent CLICKING_STOP = event("block.sculk_sensor.clicking_stop");
     static final SoundEvent RESONATE = event("block.amethyst_block.resonate");
 
+    /** Null when the stream is off. */
     public static BlockCalibratedSculkSensor calibrated;
+    /** Our sculk sensor: null when Wild Update Backport registers its own (or the stream is off). */
     public static BlockSculkSensor sensor;
 
     private SensorContent() {
@@ -75,6 +89,7 @@ public final class SensorContent {
         SensorActivation.addHandler(Resonance::resonate);
     }
 
+    /** Every mod's blocks exist: the amethyst blocks that resonate. */
     public static void init() {
         if (!enabled()) {
             return;
@@ -112,6 +127,7 @@ public final class SensorContent {
         Content.registerBlockItem(event.getRegistry(), calibrated);
     }
 
+    /** @return the sculk sensor item the recipe takes: Wild Update Backport's, or ours */
     public static Item sensorItem() {
         Item theirs = Owners.theirs(Owners.WILD_UPDATE, "sculk_sensor");
         if (theirs != null) {
@@ -120,6 +136,7 @@ public final class SensorContent {
         return sensor == null ? null : Item.getItemFromBlock(sensor);
     }
 
+    /** Low priority: other mods' sensors and amethyst are registered by then. */
     @SubscribeEvent(priority = EventPriority.LOW)
     public static void registerRecipes(RegistryEvent.Register<IRecipe> event) {
         if (!enabled()) {
@@ -140,6 +157,7 @@ public final class SensorContent {
                 .setRegistryName(id));
     }
 
+    /** Caves &amp; Cliffs Backport's shard (or this mod's copy) by name, else any mod's {@code gemAmethyst}. */
     static Object amethystShard() {
         Item shard = Owners.item(Owners.CAVES_AND_CLIFFS, "amethyst_shard");
         if (shard != null) {
@@ -163,6 +181,7 @@ public final class SensorContent {
         return block != null && (block == sensor || block == calibrated);
     }
 
+    /** 1.20's {@code stepOn} runs for sneaking players too; 1.12.2's {@code onEntityWalk} does not. */
     @SubscribeEvent
     public static void playerTick(TickEvent.PlayerTickEvent event) {
         if (calibrated == null || event.phase != TickEvent.Phase.END || event.player.world.isRemote) {
@@ -178,6 +197,7 @@ public final class SensorContent {
         }
     }
 
+    /** Hoes mine the sensors at their material's speed (1.20's {@code #mineable/hoe}), Efficiency included. */
     @SubscribeEvent
     public static void breakSpeed(PlayerEvent.BreakSpeed event) {
         if (!ours(event.getState().getBlock())) {

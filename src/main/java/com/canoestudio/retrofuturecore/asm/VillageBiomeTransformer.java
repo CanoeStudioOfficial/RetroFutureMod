@@ -8,6 +8,16 @@ import org.objectweb.asm.tree.MethodNode;
 
 import java.util.List;
 
+/**
+ * Patch P9 (docs/PATCHES.md): a village starts by the biome the newest installed version reads.
+ *
+ * <p>{@code MapGenVillage.canSpawnStructureAtCoords} asks
+ * {@code world.getBiomeProvider().areBiomesViable(chunkX * 16 + 8, chunkZ * 16 + 8, 0, VILLAGE_SPAWN_BIOMES)}:
+ * the 1:4 cell at the chunk's block (8, 8). Its one {@code areBiomesViable} call changes owner: it becomes
+ * {@code worldgen.WorldgenHooks.villageBiomes(provider, x, z, radius, biomes)}, which asks vanilla's method
+ * until a backport of 1.13 or later is installed. Subclasses that call this method (Village &amp; Pillage's
+ * villages) get it too.
+ */
 public final class VillageBiomeTransformer implements IClassTransformer {
 
     static final String PATCH = "P9";

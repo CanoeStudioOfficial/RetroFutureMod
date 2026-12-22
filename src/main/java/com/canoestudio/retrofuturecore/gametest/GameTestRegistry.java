@@ -21,6 +21,12 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * Today's {@code test_environment} and {@code test_instance} registries, read from datapack files: mod jars and
+ * Core's structure packs ({@code config/retrofuturecore/structures/}, {@link DataPacks}), then the world's folder data
+ * packs ({@code <world>/datapacks/}), a later file replacing an earlier one of the same id. Read when a server starts
+ * and again when an id is asked for that is not known (so a new file is found without a restart). Since Core 1.8.0.
+ */
 public final class GameTestRegistry {
 
     private static Map<ResourceLocation, TestEnvironment> environments = Collections.emptyMap();
@@ -30,7 +36,10 @@ public final class GameTestRegistry {
     private GameTestRegistry() {
     }
 
+    /** Reads every file again. */
     public static synchronized void reload() {
+        // A world pack written while the server runs (Save Structure's tests) is found, as before packs were listed.
+        com.canoestudio.retrofuturecore.datapack.PackRepository.forgetWorldPacks();
         Map<ResourceLocation, JsonElement> envFiles = files("test_environment");
         Map<ResourceLocation, TestEnvironment> envs = new LinkedHashMap<ResourceLocation, TestEnvironment>();
         // Environments name others: read each when first asked for (a loop is refused).
@@ -97,6 +106,7 @@ public final class GameTestRegistry {
         }
     }
 
+    /** @return the test of this id, reading the files again once if it is not known */
     @Nullable
     public static synchronized GameTestInstance get(@Nullable ResourceLocation id) {
         if (id == null) {
@@ -111,6 +121,7 @@ public final class GameTestRegistry {
         return t;
     }
 
+    /** Every test, in id order. */
     public static synchronized Collection<GameTestInstance> all() {
         ensure();
         List<GameTestInstance> out = new ArrayList<GameTestInstance>(instances.values());
@@ -118,6 +129,7 @@ public final class GameTestRegistry {
         return out;
     }
 
+    /** @return the environment of this id, or null */
     @Nullable
     public static synchronized TestEnvironment environment(ResourceLocation id) {
         ensure();

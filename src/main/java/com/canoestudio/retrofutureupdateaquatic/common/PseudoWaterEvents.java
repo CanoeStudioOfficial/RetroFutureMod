@@ -15,12 +15,26 @@ import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.common.eventhandler.Event;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 
+/**
+ * Buckets and the blocks that are the water in their space ({@link PseudoWater}, without Fluidlogged API), as
+ * 1.13's buckets and waterloggable blocks. With Fluidlogged API none of these blocks is, and buckets are its.
+ *
+ * <ul>
+ *   <li>An empty bucket on a waterlogged coral, fan or conduit takes its water and leaves it dry; on a bubble
+ *       column it takes the water and leaves air.</li>
+ *   <li>An empty bucket on kelp or seagrass does nothing: they are always water, and 1.13's bucket cannot take
+ *       water from them either. Vanilla's bucket would otherwise read them as a water source and delete them.</li>
+ *   <li>A water bucket on a dry coral, fan or conduit (or on the face of a block next to one) fills it, where
+ *       vanilla's bucket would break it and put water there.</li>
+ * </ul>
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureUpdateAquatic.MOD_ID)
 public final class PseudoWaterEvents {
 
     private PseudoWaterEvents() {
     }
 
+    /** @return the block at a position if it is the water in its space, or null */
     private static PseudoWaterBlock at(World world, BlockPos pos) {
         Object block = world.getBlockState(pos).getBlock();
         return block instanceof PseudoWaterBlock && ((PseudoWaterBlock) block).isPseudoWater() ? (PseudoWaterBlock) block : null;

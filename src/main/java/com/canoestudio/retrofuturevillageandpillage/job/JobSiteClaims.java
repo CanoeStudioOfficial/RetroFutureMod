@@ -22,15 +22,57 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Set;
 
+/**
+ * Claiming a workstation, and taking the job it offers.
+ *
+ * <h2>Why this is not part of the walking goal</h2>
+ * It was, and it made villagers wildly inconsistent: two standing beside a free cauldron would
+ * ignore it for minutes, then one would suddenly take it.
+ *
+ * <p>The cause is that claiming was done inside {@code shouldExecute} on the goal that walks to
+ * work, which reserves the movement mutex at priority 8. {@code EntityAITasks} does not ask a goal
+ * whether it wants to run while a goal of the same or better priority holds a mutex it overlaps -
+ * and a villager has eight of those competing for movement: four flee-from-monster goals at
+ * priority 1, going indoors at 2, the two door goals at 3 and 4, staying near home at 5, mating at
+ * 6, following a golem at 7. Whether a villager could even be <em>asked</em> about work therefore
+ * depended on the time of day, the weather, whether a monster or a golem was nearby, whether it had
+ * strayed from its home radius, and whether it was mating season.
+ *
+ * <p>None of that has anything to do with claiming a workstation. A claim is bookkeeping - it writes
+ * a position into the villager's data - and a villager already standing next to a workstation does
+ * not need to move at all, so making it compete for the right to move was wrong in the first place.
+ *
+ * <p>So claiming runs here, on the villager's own tick, and {@link EntityAIWorkAtSite} is left to do
+ * only what it is actually for: walking to a workstation already claimed.
+ */
 public final class JobSiteClaims {
 
+    /** How close a villager has to come to a workstation to take its job. */
     private static final double FULL_CLAIM_RANGE = 2.0D;
 
+    /** Entity statuses 1.12.2 turns into villager particles. */
     private static final byte ANGRY_PARTICLES = 13;
     private static final byte HAPPY_PARTICLES = 14;
 
+    /**
+     * Ticks between attempts for a villager with no workstation.
+     *
+     * <p>Short enough that placing a workstation next to a villager gets a visible reaction, which
+     * is the behaviour anyone would test first.
+     */
     private static final int CLAIM_INTERVAL = 60;
 
+    /**
+     * How many workstations one search may ask the navigator about.
+     *
+     * <p>Each question is a pathfind, so this is not unbounded - but a profile of the whole search
+     * put it at roughly a hundredth of a percent of a tick, so there is no reason to be mean with it
+     * either. Failures are remembered regardless, so a later search carries on from here.
+     *
+     * <p>Raised once the answers became strict. A rejected candidate is now simply rejected rather
+     * than falling back to a claim made on trust, so a villager in a village whose nearest few
+     * workstations are all walled off needs enough questions in one search to get past them.
+     */
     private static final int MAX_PATH_CHECKS = 8;
 
 
@@ -60,6 +102,7 @@ public final class JobSiteClaims {
         update(villager);
     }
 
+    /** Claims a workstation if there is one to claim, and takes the job it offers. */
     public static void update(EntityVillager villager) {
         BlockPos site = JobSite.validated(villager);
 
@@ -95,12 +138,21 @@ public final class JobSiteClaims {
         takeJob(villager);
     }
 
+    /**
+     * How far around a workstation villagers are told about it changing.
+     *
+     * <p>Only wide enough to cover whoever was using it or is standing over it. Everyone further
+     * off finds out on their own schedule, which is what that schedule is for.
+     */
     private static final double NEWS_RADIUS = 16.0D;
 
+    /** How many villagers one placement may set searching, so a wall of lecterns cannot pile up. */
     private static final int MAX_WOKEN = 8;
 
+    /** Workstations placed this tick, to be offered round at the end of it. */
     private static final List<Placement> PENDING = new ArrayList<Placement>();
 
+    /** A workstation placement waiting for the tick to finish. */
     private static final class Placement {
 
         final World world;
@@ -112,6 +164,19 @@ public final class JobSiteClaims {
         }
     }
 
+    /**
+     * A workstation has appeared: let whoever is standing nearby have a go at it now.
+     *
+     * <h2>Why this is not left to the normal cycle</h2>
+     * Villagers look for work on a fixed cycle, offset by entity id so a village does not search all
+     * at once. That is right for a village going about its business and wrong for a player standing
+     * over a lectern breaking and replacing it: the answer arrives somewhere between immediately and
+     * three seconds later depending on which tick the block went down on, which reads as the villager
+     * randomly deciding whether to co-operate.
+     *
+     * <p>A workstation being placed is a rare, deliberate event and the one moment a villager most
+     * obviously ought to react, so it is answered on the spot instead.
+     */
     public static void onWorkstationPlaced(World world, BlockPos pos) {
         if (!ModConfig.jobs.enabled) {
             return;
@@ -126,6 +191,7 @@ public final class JobSiteClaims {
         PENDING.add(new Placement(world, pos));
     }
 
+    /** Runs the placement reactions queued during this tick, once the tick's block work is done. */
     @SubscribeEvent
     public void onServerTick(TickEvent.ServerTickEvent event) {
         if (event.phase != TickEvent.Phase.END || PENDING.isEmpty()) {
@@ -172,6 +238,19 @@ public final class JobSiteClaims {
         }
     }
 
+    /**
+     * A workstation has gone: whoever had claimed it finds out now rather than on its next check.
+     *
+     * <p>This is what makes breaking a lectern take effect at once. The claim cannot be validated
+     * away here because the block is still standing at the point the break is announced - the event
+     * is cancellable, so it fires before the world changes - which is exactly why the position is
+     * matched directly instead of being looked up in the world.
+     *
+     * <p>The job goes with it under 1.14's rule, which is the rule that makes rerolling work at all:
+     * a villager that has never been traded with loses the profession and rolls a fresh set of
+     * trades when it takes a workstation again. One that has been traded with keeps everything and
+     * simply waits for its workstation to come back.
+     */
     public static void onWorkstationBroken(World world, BlockPos pos) {
         if (!ModConfig.jobs.enabled) {
             return;
@@ -192,6 +271,7 @@ public final class JobSiteClaims {
         }
     }
 
+    /** @return villagers around a position, nearest first. */
     private static List<EntityVillager> villagersNear(World world, final BlockPos pos) {
         List<EntityVillager> found = world.getEntitiesWithinAABB(
                 EntityVillager.class, new AxisAlignedBB(pos).grow(NEWS_RADIUS));
@@ -206,12 +286,21 @@ public final class JobSiteClaims {
         return found;
     }
 
+    /**
+     * Records that a villager could not get to a workstation, so the next search looks past it.
+     *
+     * <p>Called by the walking goal when it gives up. The claim itself is left alone - one owner
+     * decides that, on the villager's tick - but the failure is worth knowing about immediately.
+     */
     public static void noteUnreachable(EntityVillager villager, BlockPos site) {
         if (site != null) {
             UnreachableSites.remember(villager, site, villager.world.getTotalWorldTime());
         }
     }
 
+    /**
+     * Called when a villager reaches its workstation: the claim is now its for keeps.
+     */
     public static void onArrival(EntityVillager villager) {
         ClaimReach.reached(villager, ClaimReach.Claim.JOB);
         takeJob(villager);
@@ -227,6 +316,15 @@ public final class JobSiteClaims {
         com.canoestudio.retrofuturevillageandpillage.restock.RestockHandler.workNow(villager);
     }
 
+    /**
+     * Takes the job the claimed workstation offers, if the villager has not got one.
+     *
+     * <h2>Within two blocks of it</h2>
+     * Spotting a workstation only stakes a provisional claim: the villager sets off towards it, and
+     * gives the claim up if it cannot get there within a minute - see {@link #update}. The claim
+     * becomes its own, and the profession with it, once the villager is within two blocks of the
+     * block's centre, and it gives off green particles as it does.
+     */
     public static void takeJob(EntityVillager villager) {
         if (!Employment.isUnemployed(villager)) {
             return;
@@ -245,6 +343,26 @@ public final class JobSiteClaims {
         }
     }
 
+    /**
+     * Finds the nearest unclaimed workstation and takes it.
+     *
+     * <p>The nearest is preferred, which keeps villagers from crossing a village past three free
+     * lecterns to reach a fourth.
+     *
+     * <h2>Why it walks chunks rather than positions</h2>
+     * This used to ask the world for each position in turn. That is a chunk lookup per block, and it
+     * put a hard ceiling on how far a villager could look - which showed up as villagers in the
+     * larger villages a pack like RLCraft generates never finding work at all, because the nearest
+     * free workstation was simply further away than they could see.
+     *
+     * <p>Walking the chunks instead means one lookup per chunk and then straight array reads through
+     * its sections, and sections a chunk has nothing in are skipped whole. That is cheap enough to
+     * afford a reach worth having: at the default radius this reads about ten times as many blocks
+     * as the old search did, for less work than the old one cost.
+     *
+     * <p>Chunks that are not loaded are skipped rather than generated. Looking for work must never be
+     * a reason to generate terrain.
+     */
     @Nullable
     static BlockPos claimNearby(EntityVillager villager) {
         // Employed villagers want their own workstation; unemployed ones will take any job going.
@@ -327,6 +445,14 @@ public final class JobSiteClaims {
         return best;
     }
 
+    /**
+     * Says why no workstation was claimed.
+     *
+     * <p>Written out rather than left as a bare "no", because the reasons are very different
+     * problems: a villager that already has a job wanting a workstation of a kind nobody built is
+     * nothing like one standing beside a free lectern it cannot path to, and from outside the two
+     * look identical - a villager doing nothing.
+     */
     private static void report(EntityVillager villager, boolean unemployed, Set<Block> wanted,
                                int candidates) {
         if (candidates == 0) {
@@ -344,6 +470,34 @@ public final class JobSiteClaims {
                 "work: " + candidates + " free nearby but none it can walk to and touch");
     }
 
+    /**
+     * Picks the nearest workstation the villager can actually walk to.
+     *
+     * <h2>Why nearness alone was not enough</h2>
+     * Choosing purely by distance meant claiming whatever was closest as the crow flies, which is
+     * routinely something behind a wall - a workstation in a house whose door is blocked is a couple
+     * of blocks away and completely out of reach. The villager would then walk at it, and because
+     * {@code tryMoveToXYZ} paths to the nearest point it <em>can</em> reach when the target is
+     * unreachable, it would settle against the outside of the back wall and stay there.
+     *
+     * <p>That one mistake accounted for most of what this looked like from the outside: villagers
+     * standing at walls, villagers apparently refusing to use doors - they were never routed through
+     * a door, because the path they were given did not go into the building at all - and villagers
+     * ignoring a perfectly good workstation slightly further off in favour of an unreachable one
+     * nearby.
+     *
+     * <h2>What it costs</h2>
+     * Asking the navigator for a path is not free, so only the nearest few are asked about, and each
+     * failure is remembered so the next search starts past it. A villager therefore works its way
+     * outwards over a few seconds rather than paying for every candidate at once.
+     *
+     * <p>Anything beyond the navigator's own search range cannot be answered - it will not path that
+     * far - and is therefore not claimed. That reach is deliberately set past the search radius, so
+     * in practice every candidate gets a real answer; what it rules out is a claim staked on a
+     * workstation nobody ever established a route to. Waiting for the unreached timeout to undo
+     * those was not good enough - for ten minutes the block is spoken for, and the villager who
+     * could actually walk to it cannot have it.
+     */
     @Nullable
     private static BlockPos chooseReachable(EntityVillager villager, final BlockPos origin,
                                             List<BlockPos> candidates, long now) {
@@ -388,6 +542,7 @@ public final class JobSiteClaims {
         return null;
     }
 
+    /** @return true if the navigator can find a path that actually arrives at the workstation. */
     private static boolean canReach(EntityVillager villager, BlockPos pos) {
         // Already there. Asking the navigator to prove a villager can walk to something it is
         // standing against is not just wasted work, it is a question that can answer no: a path to a
@@ -447,6 +602,7 @@ public final class JobSiteClaims {
                 new Vec3d(end.x + 0.5D, end.y + villager.getEyeHeight(), end.z + 0.5D), pos);
     }
 
+    /** @return true if the path ended in a block touching the workstation face to face. */
     private static boolean sharesFace(PathPoint end, BlockPos pos) {
         return Math.abs(end.x - pos.getX())
                 + Math.abs(end.y - pos.getY())

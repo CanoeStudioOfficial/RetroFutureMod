@@ -30,6 +30,16 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
+/**
+ * {@code /panorama [size]}, a client command: the six faces of a title-screen panorama from where the camera is, in
+ * 1.13's {@code Minecraft.grabPanoramixScreenshot} order (front, right, back, left, up, down), at a FOV of 90 with no
+ * HUD, hand or block outline. Unlike vanilla's, each face is the game's own frames: the camera holds that direction
+ * while the game draws normally until the terrain has caught up, then the centered square of the window is kept (the
+ * FOV is vertical, so that square is exactly 90 by 90). Whatever draws the world (Celeritas, OptiFine, shaders) draws
+ * the faces too; a buffer drawn in one frame got only the sky from Celeritas, whose chunk list follows the frames. They are saved as
+ * {@code panorama_0.png} to {@code panorama_5.png} in {@code config/retrofuturecore/panorama/}, where the title screen
+ * reads the custom panorama from. Since Core 1.5.0.
+ */
 @SideOnly(Side.CLIENT)
 public final class PanoramaCapture {
 
@@ -37,12 +47,15 @@ public final class PanoramaCapture {
     public static final int MIN_SIZE = 16;
     public static final int MAX_SIZE = 4096;
 
+    /** The size asked for, until the next frame takes it; 0 when none is waiting. */
     private static int pending;
+    /** True while the six frames are drawn. */
     private static boolean capturing;
 
     private PanoramaCapture() {
     }
 
+    /** The command. */
     public static final class Command extends CommandBase {
 
         @Override
@@ -82,6 +95,7 @@ public final class PanoramaCapture {
         }
     }
 
+    /** Takes a waiting capture at the end of a frame, and keeps the hand, outline and FOV out of it. */
     public static final class Events {
 
         @SubscribeEvent
@@ -127,6 +141,12 @@ public final class PanoramaCapture {
             }
         }
 
+        /**
+         * First person, {@code EntityRenderer.orientCamera} puts the camera 0.05 behind the eye along the view
+         * ({@code translate(0, 0, 0.05)}) just before this event, so each face would be taken from a different point:
+         * close blocks then jump at the seams (a beam a block or two away by some 15 pixels in 1024). Undone here,
+         * before the turns, so all six faces share the eye as their one center.
+         */
         @SubscribeEvent(priority = EventPriority.LOWEST)
         public void eye(EntityViewRenderEvent.CameraSetup event) {
             if (capturing && Minecraft.getMinecraft().gameSettings.thirdPersonView == 0
@@ -151,6 +171,12 @@ public final class PanoramaCapture {
         }
     }
 
+    /**
+     * Celeritas (and other Sodium ports) draw the terrain with a renderer of their own, whose list of visible chunks is
+     * kept from frame to frame and only searched again when it is told to; vanilla's {@code hasNoChunkUpdates} is then
+     * always true. Each face asks it to search again ({@code scheduleTerrainUpdate}) and waits for
+     * {@code isTerrainRenderComplete}, as Sodium's own panorama support does. By reflection: none of them is needed.
+     */
     static final class SodiumRenderer {
 
         private static final String[] HOLDERS = {"org.taumc.celeritas.impl.render.terrain.CeleritasWorldRenderer"};
@@ -204,6 +230,10 @@ public final class PanoramaCapture {
         }
     }
 
+    /**
+     * The folder as vanilla's screenshot message names its file: underlined, opening it on a click. Shown from the game
+     * folder ({@code config/retrofuturecore/panorama}), the full path on hover.
+     */
     static net.minecraft.util.text.ITextComponent folderLink(File dir) {
         File game = Minecraft.getMinecraft().gameDir;
         String shown = dir.getAbsolutePath();
@@ -221,13 +251,20 @@ public final class PanoramaCapture {
         return link;
     }
 
+    /** @return true while a {@code /panorama} is waiting to start or taking its faces */
     public static boolean busy() {
         return pending != 0 || session != null;
     }
 
+    /** The capture in progress, or null. */
     @Nullable
     private static Session session;
 
+    /**
+     * One {@code /panorama}: six faces, each held over the game's own frames until the terrain is drawn (at least 20
+     * frames, then 10 in a row with no chunk waiting; at most 600), the camera turned back every frame in case the mouse
+     * moved it. Waits while a screen is open (the frames then have the screen in them).
+     */
     static final class Session {
 
         final int size;
@@ -264,6 +301,7 @@ public final class PanoramaCapture {
             mc.gameSettings.viewBobbing = false;
         }
 
+        /** Before the frame: this face's direction. */
         void aim(Minecraft mc) {
             float y;
             float p = 0.0F;
@@ -297,6 +335,7 @@ public final class PanoramaCapture {
             SodiumRenderer.scheduleTerrainUpdate(this.sodium);
         }
 
+        /** After the frame: keeps this face once the terrain has caught up. @return true when all six are saved */
         boolean frame(Minecraft mc) throws Exception {
             if (mc.currentScreen != null) {
                 this.frames = 0;
@@ -329,6 +368,7 @@ public final class PanoramaCapture {
             return this.face == 6;
         }
 
+        /** Puts the camera and settings back. @return the folder the faces were saved in */
         File end(Minecraft mc) {
             capturing = false;
             this.camera.rotationYaw = this.yaw;

@@ -11,6 +11,12 @@ import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
 import org.objectweb.asm.tree.VarInsnNode;
 
+/**
+ * P10, 1.20.5's spawn chunks. {@code World.isSpawnChunk(II)Z}'s body becomes
+ * {@code return SpawnChunks.isSpawnChunk(this, x, z)} (straight-line code: no frame, no local but the parameters).
+ * In {@code MinecraftServer.initialWorldChunkLoad}, the constants {@code 192}, {@code -192} and {@code 625}
+ * (each a {@code SIPUSH}) become calls that push the start area's reach, start and chunk count.
+ */
 public final class SpawnChunkTransformer implements IClassTransformer {
 
     static final String PATCH = "P10";

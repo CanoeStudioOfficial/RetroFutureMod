@@ -12,6 +12,19 @@ import org.objectweb.asm.tree.VarInsnNode;
 
 import java.util.List;
 
+/**
+ * Patch P132: the world type can be picked on Open Terrain Generator's own create-world screen. OTG greys out the
+ * overworld's "Preset" button there (a pack such as RLCraft Dregora offers one preset only), and always creates the
+ * world as OTG. With this, that button cycles from the preset to every other world type that can be created
+ * (Default, Caves &amp; Cliffs, ...), and Create makes the world with the type shown; on the preset it is OTG's as
+ * before. Hooks in {@code compat.client.OtgWorldTypeChoice}. Three places:
+ * <ul>
+ *   <li>{@code KeyEntry.drawEntry}: the overworld's Preset button is enabled (its label shows the choice).</li>
+ *   <li>{@code KeyEntry.mousePressed}: opening the preset list for the overworld cycles the choice instead.</li>
+ *   <li>{@code OTGGuiDimensionList.confirmClicked}: the world type (and its generator options) is the choice.</li>
+ * </ul>
+ * Only straight-line code is added; each class is left as OTG wrote it if its shape is not found.
+ */
 public final class OtgWorldTypeTransformer implements IClassTransformer {
 
     static final String PATCH = "P132";

@@ -2,7 +2,20 @@ package com.canoestudio.retrofuturelushcave.terrain.core;
 
 import java.util.Arrays;
 
+/**
+ * 1.18.2's terrain blending between old chunks (made before the world was upgraded to y -64..319) and the chunks the
+ * 1.18 generator makes next to them: {@code Blender} and {@code BlendingData}, with no Minecraft classes.
+ *
+ * <p>An old chunk's {@link Data} holds, along the edges that face new chunks, the height of its terrain, a density
+ * column read from its blocks and its biome. A new chunk's {@link Blender} reads the data of the old chunks within
+ * seven chunks: its column offset and factor move toward the old heights ({@link Blender#blendOffsetAndFactor}),
+ * its density toward the old densities right at the border ({@link Blender#blendDensity}), its biomes toward the old
+ * ones ({@link Blender#blendBiome}), and its carvers stay four blocks clear of the old chunks ({@link CarveMask}).
+ * Arithmetic as Mojang's, in the same order; the one difference is the order the inverse-distance sums visit the old
+ * chunks (Mojang's is its hash map's).
+ */
 public final class Blending {
+    /** BlendingData.AREA_WITH_OLD_GENERATION: y 0 to 255. */
     static final int OLD_MIN_Y = 0;
     static final int OLD_HEIGHT = 256;
     private static final int QUARTS_PER_SECTION = 4;
@@ -10,16 +23,22 @@ public final class Blending {
     private static final int OUTSIDE_MAX = QUARTS_PER_SECTION;
     private static final int INSIDE_COUNT = 2 * INSIDE_MAX + 1;
     private static final int OUTSIDE_COUNT = 2 * OUTSIDE_MAX + 1;
+    /** BlendingData.CELL_COLUMN_COUNT. */
     public static final int COLUMNS = INSIDE_COUNT + OUTSIDE_COUNT;
+    /** cellCountPerColumn: two cells per section of the old area. */
     static final int CELLS = OLD_HEIGHT / 16 * 2;
     static final double NO_VALUE = Double.MAX_VALUE;
 
+    /** Blender.HEIGHT_BLENDING_RANGE_CELLS: QuartPos.fromSection(7) - 1. */
     static final int HEIGHT_RANGE_CELLS = 7 * 4 - 1;
+    /** Blender.HEIGHT_BLENDING_RANGE_CHUNKS: QuartPos.toSection(HEIGHT_BLENDING_RANGE_CELLS + 3). */
     public static final int HEIGHT_RANGE_CHUNKS = (HEIGHT_RANGE_CELLS + 3) >> 2;
+    /** Blender.DENSITY_BLENDING_RANGE_CHUNKS: QuartPos.toSection(5). */
     public static final int DENSITY_RANGE_CHUNKS = 5 >> 2;
     private static final double OLD_CHUNK_Y_RADIUS = (double) OLD_HEIGHT / 2.0D;
     private static final double OLD_CHUNK_CENTER_Y = (double) OLD_MIN_Y + OLD_CHUNK_Y_RADIUS;
 
+    /** Direction8, in Mojang's order; bit i of a sides mask is direction i. */
     public static final int NORTH = 0;
     public static final int NORTH_EAST = 1;
     public static final int EAST = 2;
@@ -28,26 +47,36 @@ public final class Blending {
     public static final int SOUTH_WEST = 5;
     public static final int WEST = 6;
     public static final int NORTH_WEST = 7;
+    /** Each direction's chunk step x, z. */
     public static final int[][] STEPS = {{0, -1}, {1, -1}, {1, 0}, {1, 1}, {0, 1}, {-1, 1}, {-1, 0}, {-1, -1}};
 
+    /** Blender's SHIFT_NOISE: the offset noise from XoroshiroRandomSource(42). Read only, so shared. */
     private static final DoubleNoise SHIFT = new DoubleNoise(Xoroshiro.ofSeed(42L), -3, 1.0D, 1.0D, 1.0D, 0.0D);
 
     private Blending() {
     }
 
+    /** The blocks of an old chunk, as BlendingData reads them (local x, z; y 0..255). */
     public interface OldBlocks {
+        /** BlendingData.getHeightAtXZ: the highest of its surface blocks (podzol, gravel, grass, stone, ...), or 0. */
         int surfaceHeight(int x, int z);
 
+        /** BlendingData.isGround: not air, leaves, logs or mushroom blocks, with a collision shape. */
         boolean ground(int x, int y, int z);
 
+        /** The chunk's biome at block x, z (1.18 id), or -1 for one 1.18 has no counterpart of. */
         int biome(int x, int z);
     }
 
+    /** One old chunk's BlendingData: its edge columns facing new chunks, calculated once (calculateData). */
     public static final class Data {
         final double[] heights = new double[COLUMNS];
         final double[][] densities = new double[COLUMNS][];
         final int[] biomes = new int[COLUMNS];
 
+        /**
+         * @param sides the Direction8 bits whose neighbor is not an old chunk (sideByGenerationAge(..., false))
+         */
         public Data(OldBlocks blocks, int sides) {
             Arrays.fill(heights, NO_VALUE);
             Arrays.fill(biomes, -1);
@@ -155,6 +184,7 @@ public final class Blending {
             return density(densities[outsideIndex(x, z)], cellY);
         }
 
+        /** Whether any edge column was calculated (an old chunk with only old neighbors has none). */
         public boolean hasEdges() {
             for (double h : heights) {
                 if (h != NO_VALUE) {
@@ -201,6 +231,7 @@ public final class Blending {
         return OUTSIDE_MAX - zeroIfNegative(j - OUTSIDE_MAX);
     }
 
+    /** Mth.length. */
     private static double length(double a, double b) {
         return Math.sqrt(a * a + b * b);
     }
@@ -213,6 +244,11 @@ public final class Blending {
         return v < min ? min : v > max ? max : v;
     }
 
+    /**
+     * One chunk's Blender (Blender.of for the chunk being generated): the old chunks' data within
+     * {@link #HEIGHT_RANGE_CHUNKS}, the ones within {@link #DENSITY_RANGE_CHUNKS} for the density too.
+     * Read only once built, so the fill's worker thread can use it.
+     */
     public static final class Blender {
         final int centerX;
         final int centerZ;
@@ -226,6 +262,7 @@ public final class Blending {
         private final int count;
         private final int nearCount;
 
+        /** data: the old chunks' data, data[(dx + 7) * 15 + dz + 7] for dx, dz within 7 of the center (null for none). */
         public Blender(int centerX, int centerZ, Data[] data) {
             this.centerX = centerX;
             this.centerZ = centerZ;
@@ -318,6 +355,10 @@ public final class Blending {
             return d != null ? getter.get(d, qx - (chunkX << 2), qy, qz - (chunkZ << 2)) : NO_VALUE;
         }
 
+        /**
+         * Blender.blendOffsetAndFactor at block x, z: out[0] the alpha (1: the new terrain alone), out[1] the offset
+         * the splines blend toward.
+         */
         public void blendOffsetAndFactor(int x, int z, double[] out) {
             int i = x >> 2;
             int j = z >> 2;
@@ -368,6 +409,7 @@ public final class Blending {
             return 1.0D * (32.0D * (d1 - 128.0D) - 3.0D * (d1 - 120.0D) * d2 + 3.0D * d2 * d2) / (128.0D * (32.0D - 3.0D * d2));
         }
 
+        /** Blender.blendDensity: the density at a noise corner, moved toward the old chunks' right at the border. */
         public double blendDensity(int x, int y, int z, double density) {
             int i = x >> 2;
             int j = y / 8;
@@ -414,6 +456,7 @@ public final class Blending {
             return d1 + d2 * (density - d1);
         }
 
+        /** Blender.blendBiome at quart qx, qz: the nearest old biome within half the range, or -1 for none. */
         public int blendBiome(int qx, int qz) {
             double d0 = (double) qx + SHIFT.getValue((double) qx, 0.0D, (double) qz) * 12.0D;
             double d1 = (double) qz + SHIFT.getValue((double) qz, (double) qx, 0.0D) * 12.0D;
@@ -445,6 +488,7 @@ public final class Blending {
             return d2 > 0.5D ? -1 : biome < 0 ? -2 : biome;
         }
 
+        /** Whether any old chunk in range has edge columns (else blending changes nothing but the old floor). */
         public boolean hasEdges() {
             for (int c = 0; c < count; c++) {
                 if (list[c].hasEdges()) {
@@ -455,9 +499,18 @@ public final class Blending {
         }
     }
 
+    /**
+     * Blender.addAroundOldChunksCarvingMaskFilter: carvers leave alone what lies within 4 blocks of an old chunk's
+     * 0..255 box (the chunk itself when it is old, and its old neighbors), measured from a jittered point.
+     */
     public static final class CarveMask {
         private final double[][] offsets;
 
+        /**
+         * @param self the chunk itself is old (it is being upgraded)
+         * @param oldSides the Direction8 bits whose neighbor is old (sideByGenerationAge(..., true))
+         * @return the mask, or null when neither applies
+         */
         public static CarveMask of(boolean self, int oldSides) {
             if (!self && oldSides == 0) {
                 return null;
@@ -479,6 +532,7 @@ public final class Blending {
             }
         }
 
+        /** The filter at chunk-local x, z and block y: true leaves the block uncarved. */
         public boolean masked(int x, int y, int z) {
             double d0 = (double) x + 0.5D + SHIFT.getValue((double) x, (double) y, (double) z) * 4.0D;
             double d1 = (double) y + 0.5D + SHIFT.getValue((double) y, (double) z, (double) x) * 4.0D;

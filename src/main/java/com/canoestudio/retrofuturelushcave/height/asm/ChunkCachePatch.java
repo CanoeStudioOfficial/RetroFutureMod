@@ -4,6 +4,10 @@ import org.objectweb.asm.tree.ClassNode;
 
 import static com.canoestudio.retrofuturelushcave.height.asm.Asm.*;
 
+/**
+ * {@code net.minecraft.world.ChunkCache} (the region the client renders from, and pathfinding's view): its block,
+ * light and side-solid lookups answer the world's height range instead of 0-255.
+ */
 final class ChunkCachePatch extends ClassPatch {
 
     private static final String SKY_POS = "(Lnet/minecraft/world/EnumSkyBlock;Lnet/minecraft/util/math/BlockPos;)I";

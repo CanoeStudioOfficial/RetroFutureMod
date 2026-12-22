@@ -18,6 +18,20 @@ import org.objectweb.asm.tree.VarInsnNode;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Patches P7, P8 and P9 (docs/PATCHES.md), whose hooks are {@code tweaks.WorldTweaks}:
+ *
+ * <ul>
+ *   <li><b>P7</b> {@code Teleporter.placeInExistingPortal}: its one {@code world.getActualHeight()} (the top of each
+ *       column searched) becomes {@code WorldTweaks.portalSearchTop(world)}.</li>
+ *   <li><b>P8</b> {@code WalkNodeProcessor.checkNeighborBlocks} starts with
+ *       {@code PathNodeType t = WorldTweaks.neighbors(world, x, y, z, type, this.entity); if (t != null) return t;}
+ *       (one branch, with its frame).</li>
+ *   <li><b>P9</b> {@code BlockFarmland.neighborChanged} and {@code onBlockAdded}: each
+ *       {@code state.getMaterial().isSolid()} of the block above becomes {@code WorldTweaks.killsFarmland(state)}.</li>
+ * </ul>
+ * Each finds its instructions by owner, name and descriptor and changes nothing if they are not exactly there.
+ */
 public final class WorldTweaksTransformer implements IClassTransformer {
 
     private static final String HOOKS = "com/canoestudio/retrofuturebuzzybees/tweaks/WorldTweaks";

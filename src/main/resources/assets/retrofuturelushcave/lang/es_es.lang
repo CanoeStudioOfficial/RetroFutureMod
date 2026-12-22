@@ -101,7 +101,6 @@ gui.retrofuturelushcave.loadwarning.backup=Primero se copia el mundo entero en %
 gui.retrofuturelushcave.loadwarning.backupdone=El mundo de antes se copió en %s
 gui.retrofuturelushcave.loadwarning.continue=Continuar
 gui.retrofuturelushcave.loadwarning.dontshow=No volver a mostrar para este mundo
-
 # --- copper ---
 advancements.retrofuturelushcave.lightning_rod_with_villager_no_fire.description=Protege a un aldeano de un inesperado impacto eléctrico sin iniciar un incendio.
 advancements.retrofuturelushcave.lightning_rod_with_villager_no_fire.title=Supresor de tensión
@@ -165,7 +164,6 @@ tile.retrofuturelushcave.weathered_cut_copper_stairs.name=Escaleras de cobre cor
 subtitles.retrofuturelushcave.item.axe.scrape=Hacha raspa
 subtitles.retrofuturelushcave.item.axe.wax_off=Desencerado
 subtitles.retrofuturelushcave.item.honeycomb.wax_on=Encerado
-
 # --- amethyst ---
 advancements.retrofuturelushcave.spyglass_at_dragon.description=Mira al Enderdragón con un catalejo.
 advancements.retrofuturelushcave.spyglass_at_dragon.title=¿Es un avión?
@@ -187,7 +185,6 @@ subtitles.retrofuturelushcave.item.spyglass.stop_using=Catalejo se retrae
 subtitles.retrofuturelushcave.item.spyglass.use=Catalejo se extiende
 key.retrofuturelushcave.spyglassZoom=Hacer zoom con el catalejo
 key.categories.retrofuturelushcave=Caves & Cliffs Backport
-
 # --- dripstone ---
 entity.retrofuturelushcave.falling_stalactite.name=Espeleotema puntiagudo
 tile.retrofuturelushcave.dripstone_block.name=Bloque de espeleotema
@@ -244,7 +241,6 @@ subtitles.retrofuturelushcave.item.bucket.fill_axolotl=Ajolote recogido
 # --- music ---
 item.retrofuturelushcave.music_disc_otherside.name=Disco de música
 item.record.retrofuturelushcave.otherside.desc=Lena Raine - otherside
-
 # --- powdersnow ---
 advancements.retrofuturelushcave.walk_on_powder_snow_with_leather_boots.description=Camina sobre nieve polvo... sin hundirte en ella.
 advancements.retrofuturelushcave.walk_on_powder_snow_with_leather_boots.title=Ligero cual conejo
@@ -292,7 +288,6 @@ tile.retrofuturelushcave.yellow_candle.name=Vela amarilla
 tile.retrofuturelushcave.yellow_candle_cake.name=Tarta con vela amarilla
 subtitles.retrofuturelushcave.block.cake.add_candle=Tarta apretándose
 subtitles.retrofuturelushcave.block.candle.crackle=Vela chisporrotea
-
 # --- glowsquid ---
 advancements.retrofuturelushcave.make_a_sign_glow.description=Haz brillar el texto de un cartel.
 advancements.retrofuturelushcave.make_a_sign_glow.title=¡Brillante idea!
@@ -322,7 +317,6 @@ advancements.retrofuturelushcave.play_jukebox_in_meadows.title=El dulce cantar
 advancements.retrofuturelushcave.trade_at_world_height.description=Comercia con un aldeano en el límite de altura del mundo.
 advancements.retrofuturelushcave.trade_at_world_height.title=Vendedor estelar
 tile.retrofuturelushcave.light.name=Luz
-
 # --- height ---
 generator.cavesandcliffs=Caves & Cliffs
 retrofuturelushcave.customize.title=Personalizar mundo: Caves & Cliffs
@@ -361,7 +355,6 @@ retrofuturelushcave.customize.weights=Frecuencia de biomas
 retrofuturelushcave.customize.weights.sub=Con qué frecuencia se generan los biomas de cada backport, en todos los mundos.
 retrofuturelushcave.customize.weights.open=Frecuencia de biomas...
 retrofuturelushcave.customize.weights.info=Abre la página «Frecuencia de biomas» de RetroFutureCore. Estas frecuencias son la lista única de la familia y valen para todos los mundos.
-
 # --- common ---
 config.retrofuturelushcave.deepslate=Pizarra profunda y piedra
 config.retrofuturelushcave.deepslate.tooltip=La pizarra profunda y sus variantes, la calcita, la toba, el basalto liso, las menas de pizarra profunda y los metales en bruto.
@@ -685,7 +678,6 @@ config.retrofuturelushcave.changes.experienceOrbs=Fusión de orbes de experienci
 config.retrofuturelushcave.changes.experienceOrbs.tooltip=Los orbes de experiencia del mismo tamaño se fusionan en uno (1.17), que da su experiencia orbe a orbe, y los orbes dejan de seguir a los jugadores muertos.
 config.retrofuturelushcave.changes.snowSpawns=Conejos y lobos en la nieve
 config.retrofuturelushcave.changes.snowSpawns.tooltip=Los conejos aparecen sobre bloques de césped, nieve, bloques de nieve y arena, y los lobos sobre bloques de césped, nieve y bloques de nieve (1.18).
-
 # --- sounds ---
 subtitles.retrofuturelushcave.item.bone_meal.use=Polvo de hueso cruje
 subtitles.retrofuturelushcave.item.dye.use=Tinte mancha

@@ -20,6 +20,10 @@ import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 
+/**
+ * {@code retrofuturethewildupdate:filled_bucket}: 1.13's {@code minecraft:filled_bucket} (an {@code item} predicate),
+ * which 1.12.2 does not have and 1.19's <i>Bukkit Bukkit</i> uses for the bucket of tadpole.
+ */
 public final class FilledBucketTrigger implements ICriterionTrigger<FilledBucketTrigger.Instance> {
 
     public static final ResourceLocation ID = new ResourceLocation(RetroFutureWildUpdate.MOD_ID, "filled_bucket");
@@ -30,6 +34,7 @@ public final class FilledBucketTrigger implements ICriterionTrigger<FilledBucket
     private FilledBucketTrigger() {
     }
 
+    /** Adds the trigger to vanilla's list ({@code CriteriaTriggers.register} is private). */
     public static void register() {
         try {
             Method m = ObfuscationReflectionHelper.findMethod(CriteriaTriggers.class, "func_192118_a", ICriterionTrigger.class,

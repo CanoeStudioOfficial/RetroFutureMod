@@ -16,6 +16,12 @@ import net.minecraftforge.event.terraingen.TerrainGen;
 
 import java.util.Random;
 
+/**
+ * The pale oak sapling: 1.21.4's {@code SaplingBlock} with {@code TreeGrower.PALE_OAK}, which has a mega tree
+ * only. It grows like any sapling (a random tick with light 9 or more, one time in seven; bone meal 45%),
+ * first to stage 1, then into a tree - but only as the corner of a 2x2 of pale oak saplings at stage 1 or
+ * not, exactly as dark oak. Alone it never grows; bone meal still takes it to stage 1 and is used up.
+ */
 public class BlockPaleOakSapling extends BlockBush implements IGrowable {
 
     public static final PropertyInteger STAGE = PropertyInteger.create("stage", 0, 1);

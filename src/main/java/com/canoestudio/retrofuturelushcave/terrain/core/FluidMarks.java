@@ -1,11 +1,30 @@
 package com.canoestudio.retrofuturelushcave.terrain.core;
 
+/**
+ * The post-processing marks 1.18.2's noise fill and carvers leave on aquifer fluids, for a finished chunk.
+ *
+ * <p>NoiseBasedChunkGenerator.doFill and WorldCarver.carveBlock mark a fluid block for post-processing when the
+ * aquifer's {@code shouldScheduleFluidUpdate()} is true after deciding it. For every answer that is a fluid that flag
+ * is one thing: the similarity of the two nearest aquifer centers is at least FLOWING_UPDATE_SIMULARITY
+ * (similarity(10 * 10, 12 * 12)), i.e. their squared distances differ by at most 44 (from d1 &gt; 0 on every path that
+ * returns a fluid sets it true; d1 &lt;= 0 sets it to d1 &gt;= that threshold). Below y -54 the global lava answers
+ * first, with the flag false. So the mark is a function of the position alone and is found after the fact.
+ *
+ * <p>A mark matters only where the fluid can move when the chunk starts ticking (FlowingFluid.tick of a source
+ * spreads down and to the sides). A source whose side and lower neighbors are its own fluid or block motion does
+ * nothing, so only exposed fluids are looked at: the flag is computed for those few (the marks vanilla leaves on
+ * the rest change nothing).
+ *
+ * <p>1.21.4 ({@link Editions#PALE}) marks less: only where near aquifer centers hold different fluid statuses
+ * (ChunkFiller.Aquifer#flagged1214), still a function of the position alone.
+ */
 public final class FluidMarks {
     private static final int MIN_Y = OverworldNoise.MIN_Y;
     private static final int HEIGHT = OverworldNoise.HEIGHT;
     private static final int LAVA_LEVEL = -54;
 
     private final OverworldNoise noise;
+    /** 1.21.4's rule ({@link Editions#PALE}): an aquifer per thread, for the fluid statuses it compares. */
     private final ThreadLocal<ChunkFiller.Aquifer> aquifer1214;
 
     public FluidMarks(OverworldNoise noise) {
@@ -14,6 +33,14 @@ public final class FluidMarks {
             : ThreadLocal.withInitial(() -> new ChunkFiller.Aquifer(noise, new ColumnCache(noise)));
     }
 
+    /**
+     * The finished chunk's updates: decoration's marks where they can change something, then the aquifer's
+     * ({@link #scan}). A fluid tick or a post-processed fluid that cannot move does nothing in 1.18 (FlowingFluid.tick
+     * of an enclosed source), nor does the post-processing of a block whose shape no neighbor decides (rock, ore,
+     * dirt: updateShape gives the same state), so those are left out: what is kept is a fluid that can flow, sand or
+     * gravel over air or fluid, a block that is not a full obstacle (plants, glow lichen: their survival) and the
+     * hasPostProcess blocks.
+     */
     public int[] finish(char[] blocks, char[] north, char[] south, char[] west, char[] east, int cx, int cz, Marks decoration) {
         Marks out = new Marks();
         for (int k = 0; k < decoration.size(); k++) {
@@ -63,6 +90,12 @@ public final class FluidMarks {
             || side(lava, lz == 15 ? south : blocks, lx, lz == 15 ? 0 : lz + 1, i);
     }
 
+    /**
+     * Adds a {@link Marks#POST} for every water or lava source of the chunk (water kept in a block included) that the
+     * aquifer marked and that has a
+     * neighbor (below or beside) it can flow into or meet. Neighbor chunks' blocks are read where given (north,
+     * south, west, east: z - 1, z + 1, x - 1, x + 1; null counts as open).
+     */
     public void scan(char[] blocks, char[] north, char[] south, char[] west, char[] east, int cx, int cz, Marks out) {
         int bx = cx << 4;
         int bz = cz << 4;
@@ -97,6 +130,7 @@ public final class FluidMarks {
         return blocks == null || open(lava, blocks[(lx * 16 + lz) * HEIGHT + i], false);
     }
 
+    /** Whether a source can flow into (or meet) this neighbor: not its own fluid, not a block that stops motion. */
     private static boolean open(boolean lava, int n, boolean below) {
         int f = BlockCodes.flags(n);
         if ((f & BlockCodes.F_BLOCKS_MOTION) != 0) {
@@ -109,6 +143,10 @@ public final class FluidMarks {
         return (f & BlockCodes.F_WATER) == 0;
     }
 
+    /**
+     * The aquifer's mark for a fluid in chunk cx, cz at x, y, z, by the world's rule (1.21.4's with
+     * {@link Editions#PALE}): what scan tests, for the oracle (tools/terrain/FluidMarkCheck).
+     */
     public boolean flaggedAt(int cx, int cz, int x, int y, int z) {
         if (aquifer1214 == null) {
             return flagged(x, y, z);
@@ -118,6 +156,7 @@ public final class FluidMarks {
         return y >= LAVA_LEVEL && a.flagged1214(x, y, z);
     }
 
+    /** NoiseBasedAquifer's shouldScheduleFluidUpdate for a fluid it answers at x, y, z (y at least -54). */
     public boolean flagged(int x, int y, int z) {
         if (y < LAVA_LEVEL) {
             return false;

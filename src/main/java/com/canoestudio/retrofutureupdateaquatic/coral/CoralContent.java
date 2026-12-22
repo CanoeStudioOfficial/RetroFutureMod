@@ -23,6 +23,11 @@ import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * Coral: for each of the five kinds, living and dead, a coral block, a coral, a coral fan and a wall fan -
+ * 40 blocks, 30 items (wall fans place from the fan item). Reefs and their sea pickles are
+ * {@link CoralGenerator}; pickles spreading over coral with bone meal is {@link CoralPickles}.
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureUpdateAquatic.MOD_ID)
 public final class CoralContent {
 
@@ -32,6 +37,7 @@ public final class CoralContent {
     public static final SoundEvent CORAL_HIT = event("block.coral_block.hit");
     public static final SoundEvent CORAL_FALL = event("block.coral_block.fall");
 
+    /** 1.13's {@code SoundType.CORAL}, the living coral blocks'. */
     public static final SoundType CORAL = new SoundType(1.0F, 1.0F, CORAL_BREAK, CORAL_STEP, CORAL_PLACE, CORAL_HIT, CORAL_FALL);
 
     public static final Map<CoralType, BlockCoralBlock> BLOCKS = new EnumMap<CoralType, BlockCoralBlock>(CoralType.class);
@@ -52,6 +58,7 @@ public final class CoralContent {
         return ModConfig.coral.enabled;
     }
 
+    /** @return every coral block of this stream, for tests */
     public static List<Block> all() {
         return Collections.unmodifiableList(ALL);
     }

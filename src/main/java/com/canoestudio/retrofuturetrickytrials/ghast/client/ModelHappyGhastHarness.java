@@ -4,6 +4,10 @@ import net.minecraft.client.model.ModelBase;
 import net.minecraft.client.model.ModelRenderer;
 import net.minecraft.entity.Entity;
 
+/**
+ * 1.21.11's {@code HappyGhastHarnessModel} (64 x 64): the harness around the body and the goggles, raised and tipped
+ * up 45 degrees until someone rides, then lowered over the eyes.
+ */
 public class ModelHappyGhastHarness extends ModelBase {
 
     private final ModelRenderer harness;

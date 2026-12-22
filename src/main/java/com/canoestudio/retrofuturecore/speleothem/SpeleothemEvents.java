@@ -17,13 +17,20 @@ import net.minecraftforge.event.entity.living.LivingHurtEvent;
 import net.minecraftforge.fml.common.eventhandler.EventPriority;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 
+/**
+ * What {@link BlockSpeleothem}s do outside their block: the {@code stalagmite} and {@code falling_stalactite} damage
+ * types, and tridents breaking them ({@code onProjectileHit}).
+ */
 public final class SpeleothemEvents {
 
+    /** {@code stalagmite}: a fall, so Feather Falling counts; bypasses armor. */
     public static final DamageSource STALAGMITE = new DamageSource("stalagmite").setDamageBypassesArmor();
+    /** {@code falling_stalactite}: as an anvil, a helmet takes a quarter of it and wears for it. */
     public static final DamageSource FALLING_STALACTITE = new DamageSource("fallingStalactite");
 
     private static boolean impaling;
 
+    /** A fall onto a stalagmite's tip: the fall, its damage turned into {@link #STALAGMITE}. */
     static void impale(Entity entity, float distance, float multiplier) {
         boolean was = impaling;
         impaling = true;
@@ -72,6 +79,7 @@ public final class SpeleothemEvents {
         }
     }
 
+    /** A thrown trident faster than 0.6 breaks the segment it hits. Any mod's trident, by its entity name. */
     @SubscribeEvent
     public void onProjectile(ProjectileImpactEvent event) {
         RayTraceResult hit = event.getRayTraceResult();

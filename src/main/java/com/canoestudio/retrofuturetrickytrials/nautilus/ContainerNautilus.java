@@ -7,6 +7,10 @@ import net.minecraft.inventory.IInventory;
 import net.minecraft.inventory.Slot;
 import net.minecraft.item.ItemStack;
 
+/**
+ * 1.21.11's {@code NautilusInventoryMenu}: the saddle slot at (8, 18), the armor slot at (8, 36), both only for a tamed
+ * adult, then the player's inventory at (8, 84); shift-clicks as {@code AbstractMountInventoryMenu.quickMoveStack}.
+ */
 public class ContainerNautilus extends Container {
 
     public final EntityAbstractNautilus nautilus;

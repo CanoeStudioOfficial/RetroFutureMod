@@ -6,6 +6,13 @@ import net.minecraftforge.fml.client.FMLClientHandler;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
+/**
+ * What patch P119 (docs/PATCHES.md) calls from {@code FaceBakery.makeBakedQuad}: the face's UVs pulled a quarter
+ * of an atlas pixel toward their center, as 1.14's {@code FaceBakery.makeBakedQuad} and 1.16's {@code bakeQuad} do,
+ * so a face never samples its neighbor in the atlas (the lines at block edges). A new {@link BlockFaceUV} is
+ * returned; the model's own is left as it was, so a face baked again (other rotations, other variants) starts from
+ * the same UVs and two threads baking at once see no half-written array.
+ */
 @SideOnly(Side.CLIENT)
 public final class TextureEdgeHooks {
 
@@ -42,6 +49,7 @@ public final class TextureEdgeHooks {
         return a + t * (b - a);
     }
 
+    /** OptiFine has its own fix in its {@code FaceBakery}. */
     private static boolean optifine() {
         if (optifine == null) {
             optifine = FMLClientHandler.instance().hasOptifine();

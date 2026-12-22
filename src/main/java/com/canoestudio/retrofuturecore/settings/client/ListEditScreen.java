@@ -26,6 +26,10 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 
+/**
+ * A list setting, one entry per row. Each row says whether the id it names exists (a block, item, mob or biome,
+ * by {@code @Setting.ListOf} or by what the defaults name), and typing an id suggests matching ones.
+ */
 @SideOnly(Side.CLIENT)
 final class ListEditScreen extends GuiScreen {
 
@@ -96,6 +100,7 @@ final class ListEditScreen extends GuiScreen {
         }
     }
 
+    /** @return the id an entry names: the text before the first {@code =}, space or {@code @}, as modid:name */
     static ResourceLocation id(String entry) {
         String s = entry.trim();
         int cut = s.length();
@@ -207,6 +212,7 @@ final class ListEditScreen extends GuiScreen {
 
     // --- checks and suggestions ---------------------------------------------------------------------------------
 
+    /** @return the row's state: null when fine, else a lang key; {@code notInstalled} is gray, the rest red */
     private String state(String text) {
         String s = text.trim();
         if (s.isEmpty()) {
@@ -311,10 +317,10 @@ final class ListEditScreen extends GuiScreen {
             if (this.editable) {
                 int rx = this.fieldX + this.fieldW + 4;
                 boolean over = mouseX >= rx && mouseX < rx + 14 && mouseY >= y + 1 && mouseY < y + 19;
-                this.fontRenderer.drawStringWithShadow("✕", rx + 3, y + 6, over ? SettingsStyle.ERROR : SettingsStyle.MUTED);
+                this.fontRenderer.drawString("✕", rx + 3, y + 6, over ? SettingsStyle.ERROR : SettingsStyle.MUTED);
             }
             if (st != null) {
-                this.fontRenderer.drawStringWithShadow(I18n.format(st), this.fieldX + this.fieldW + 22, y + 6,
+                this.fontRenderer.drawString(I18n.format(st), this.fieldX + this.fieldW + 22, y + 6,
                         st.endsWith("notInstalled") ? SettingsStyle.DIM : SettingsStyle.ERROR);
             }
         }
@@ -332,7 +338,7 @@ final class ListEditScreen extends GuiScreen {
             for (int i = 0; i < this.suggestions.size(); i++) {
                 int y = sy + 1 + i * 11;
                 boolean over = mouseX >= sx && mouseX < sx + sw && mouseY >= y && mouseY < y + 11;
-                this.fontRenderer.drawStringWithShadow(this.suggestions.get(i), sx + 3, y + 2, over ? SettingsStyle.CHANGED : (i == 0 ? 0xFFFFFF : SettingsStyle.MUTED));
+                this.fontRenderer.drawString(this.suggestions.get(i), sx + 3, y + 2, over ? SettingsStyle.CHANGED : (i == 0 ? 0xFFFFFF : SettingsStyle.MUTED));
             }
         }
     }

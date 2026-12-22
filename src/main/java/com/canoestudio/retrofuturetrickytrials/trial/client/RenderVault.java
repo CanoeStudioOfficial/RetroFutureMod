@@ -10,6 +10,7 @@ import net.minecraft.client.renderer.tileentity.TileEntitySpecialRenderer;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.math.MathHelper;
 
+/** The item turning inside a lit vault: 1.21's {@code VaultRenderer}, 10 degrees a tick, 0.4 blocks up. */
 final class RenderVault extends TileEntitySpecialRenderer<TileEntityVault> {
 
     @Override

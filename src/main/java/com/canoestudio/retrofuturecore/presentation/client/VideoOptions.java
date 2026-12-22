@@ -13,12 +13,18 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 
 import java.util.List;
 
+/**
+ * Vanilla's own Video Settings entries as the newest installed version had them ({@link VanillaRevisions}): 1.13
+ * took 3D Anaglyph out (off for good) and counts GUI Scale as Auto, 1, 2, 3 ... up to what the window fits; 1.14
+ * took Use VBOs out (always on).
+ */
 @SideOnly(Side.CLIENT)
 public final class VideoOptions {
 
     private VideoOptions() {
     }
 
+    /** Settings a removed entry leaves fixed: Anaglyph off, VBOs on. From Core's init and each Video Settings. */
     public static void applyForced(Minecraft mc) {
         GameSettings s = mc.gameSettings;
         if (s == null) {
@@ -43,11 +49,13 @@ public final class VideoOptions {
         }
     }
 
+    /** @return true when the newest version has no such entry on Video Settings */
     static boolean removed(String option) {
         return "ANAGLYPH".equals(option) && VanillaRevisions.anaglyphRemoved()
                 || "USE_VBO".equals(option) && VanillaRevisions.vboRemoved();
     }
 
+    /** Edits Video Settings' entries in place ({@code entries} and {@code keys} run in step). */
     static void edit(GuiScreen gui, List<GuiButton> entries, List<String> keys) {
         applyForced(Minecraft.getMinecraft());
         for (int i = entries.size() - 1; i >= 0; i--) {
@@ -61,6 +69,7 @@ public final class VideoOptions {
         }
     }
 
+    /** @return the largest GUI scale the window fits: 1.13's {@code Window.calcGuiScale(0, unicode)}, as 1.12.2's ScaledResolution counts */
     public static int maxGuiScale(Minecraft mc) {
         int scale = 1;
         while (mc.displayWidth / (scale + 1) >= 320 && mc.displayHeight / (scale + 1) >= 240) {
@@ -72,6 +81,7 @@ public final class VideoOptions {
         return scale;
     }
 
+    /** 1.13's GUI Scale: "GUI Scale: Auto", then 1 to the maximum; Shift goes back. */
     static final class GuiScaleButton extends GuiButton {
         GuiScaleButton(int id, int x, int y) {
             super(id, x, y, 150, 20, "");

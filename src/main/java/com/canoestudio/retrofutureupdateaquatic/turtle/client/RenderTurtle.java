@@ -11,6 +11,7 @@ import net.minecraft.util.ResourceLocation;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
+/** 1.14.4's {@code TurtleRenderer}: shadow 0.7, half that for a baby. */
 @SideOnly(Side.CLIENT)
 public class RenderTurtle extends RenderLiving<EntityTurtle> {
 
@@ -27,6 +28,7 @@ public class RenderTurtle extends RenderLiving<EntityTurtle> {
         this.adultModel = (ModelTurtle) this.mainModel;
     }
 
+    /** @return true when this turtle draws 26.1's baby model (while Game Drops Backport's babies are on) */
     static boolean newBaby(EntityTurtle turtle) {
         return turtle.isChild() && BabyModels.active();
     }

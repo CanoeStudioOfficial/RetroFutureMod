@@ -2,6 +2,7 @@ package com.canoestudio.retrofuturecore.speleothem;
 
 import net.minecraft.util.IStringSerializable;
 
+/** 26.4's {@code SpeleothemThickness} (1.17's {@code DripstoneThickness}), in vanilla's order. */
 public enum Thickness implements IStringSerializable {
     TIP_MERGE("tip_merge"), TIP("tip"), FRUSTUM("frustum"), MIDDLE("middle"), BASE("base");
 

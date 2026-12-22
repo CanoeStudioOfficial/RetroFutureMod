@@ -4,6 +4,10 @@ import net.minecraft.client.model.ModelBase;
 import net.minecraft.client.model.ModelRenderer;
 import net.minecraft.entity.Entity;
 
+/**
+ * 26.3's {@code SulfurCubeModel} and {@code SmallSulfurCubeModel}: one centered box. The adult's outer gel is 18
+ * pixels and its inner core 16 (a 128 texture); the baby's are 10 and 8 (a 64 texture).
+ */
 public class ModelSulfurCube extends ModelBase {
 
     private final ModelRenderer cube;

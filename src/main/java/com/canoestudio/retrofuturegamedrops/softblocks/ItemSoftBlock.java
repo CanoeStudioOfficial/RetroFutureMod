@@ -22,8 +22,14 @@ import net.minecraft.world.World;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
+/**
+ * The item of a stairs or half slab block: one metadata per color (the dye's own metadata), each with 26.3's name
+ * ({@code tile.retrofuturegamedrops.<color>_<shape>.name}). A slab item also stacks two halves into the double slab,
+ * as vanilla's {@code ItemSlab}, which cannot be used here because the double has a different color property.
+ */
 public class ItemSoftBlock extends ItemBlock {
 
+    /** {@code wool_stairs}, {@code concrete_slab}, ... */
     private final String shape;
     private final int burnTime;
 

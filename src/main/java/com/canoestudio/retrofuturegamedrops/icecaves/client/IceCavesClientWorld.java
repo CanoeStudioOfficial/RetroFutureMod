@@ -19,6 +19,11 @@ import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.common.gameevent.TickEvent;
 import net.minecraftforge.fml.common.registry.ForgeRegistries;
 
+/**
+ * The ice caves on the client, read from Backport Core's underground biomes at the player: 26.4's music (the sulfur
+ * caves' track, {@code music.overworld.sulfur_caves}, 12000-24000 ticks apart) where 1.12.2 would play the game music,
+ * and its fog {@code #14559b} (under water too) at the brightness 1.12.2 gives its own fog, eased over a second.
+ */
 public final class IceCavesClientWorld {
 
     private static final float[] FOG = {(BiomeIceCaves.FOG >> 16 & 255) / 255F, (BiomeIceCaves.FOG >> 8 & 255) / 255F, (BiomeIceCaves.FOG & 255) / 255F};

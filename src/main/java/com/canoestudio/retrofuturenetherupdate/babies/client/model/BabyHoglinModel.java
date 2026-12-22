@@ -13,6 +13,10 @@ import com.canoestudio.retrofuturenetherupdate.hoglin.EntityZoglin;
 
 import net.minecraft.entity.EntityLiving;
 
+/**
+ * 26.3's {@code BabyHoglinModel} (hoglin and zoglin): {@code HoglinModel.setupAnim} with the baby's headbutt, which
+ * also lowers the head. The baby has no horns and no mane.
+ */
 public final class BabyHoglinModel extends BabyModel<EntityLiving> {
 
     private static final float DEFAULT_HEAD_X_ROT = 0.87266463F;
@@ -38,6 +42,7 @@ public final class BabyHoglinModel extends BabyModel<EntityLiving> {
         leftHindLeg = root.getChild("left_hind_leg");
     }
 
+    /** 26.3's {@code BabyHoglinModel.createBodyLayer}. */
     static LayerDefinition createBodyLayer() {
         MeshDefinition mesh = new MeshDefinition();
         PartDefinition root = mesh.getRoot();

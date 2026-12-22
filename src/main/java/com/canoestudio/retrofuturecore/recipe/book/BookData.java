@@ -12,6 +12,11 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
 
+/**
+ * One player's state of one smelting book, as 1.12.2 keeps its crafting book's ({@code isGuiOpen},
+ * {@code isFilteringCraftable}, the unlocked recipes): in the player's data, under Forge's persisted tag so it
+ * stays through death and the End's return, at {@code PlayerPersisted.retrofuturecore:recipe_books.<book id>}.
+ */
 public final class BookData {
 
     static final String ROOT = "retrofuturecore:recipe_books";
@@ -68,6 +73,7 @@ public final class BookData {
         return java.util.Collections.unmodifiableSet(this.unlocked);
     }
 
+    /** @return the ids that were not unlocked before */
     public List<String> unlock(Collection<String> recipes) {
         List<String> added = new ArrayList<String>();
         for (String r : recipes) {
@@ -81,6 +87,7 @@ public final class BookData {
         return added;
     }
 
+    /** @return whether the recipe was unlocked */
     public boolean lock(String recipe) {
         boolean removed = this.unlocked.remove(recipe);
         if (removed) {

@@ -22,10 +22,22 @@ import net.minecraft.world.gen.structure.template.TemplateManager;
 import java.util.Arrays;
 import java.util.Random;
 
+/**
+ * A piece of an ancient city: Core's jigsaw piece, placed here so the city's processor lists run as 1.19's do
+ * ({@link CityProcessors}: Core 1.1.0 reads {@code block_rot} without its {@code rottable_blocks} and has no
+ * {@code protected_blocks}), and the {@code ancient_city/sculk} pool's feature element places 1.19's
+ * {@code sculk_patch_ancient_city} (stream S's {@link SculkPatch#ANCIENT_CITY}).
+ *
+ * <p>As 1.19's {@code PoolElementStructurePiece} it tells the terrain how it meets the ground
+ * ({@link TerrainAdaptation.AdaptingPiece}: its projection, ground level delta and jigsaw junctions), so a terrain
+ * that adapts to structures carves the city's {@code beard_box} around it.
+ */
 public class CityPiece extends JigsawPiece implements TerrainAdaptation.AdaptingPiece {
 
+    /** 1.19's {@code JigsawJunction}s: source x, source ground y, source z, three ints each, in the order added. */
     private int[] junctions = new int[0];
 
+    /** For loading. */
     public CityPiece() {
     }
 
@@ -37,6 +49,7 @@ public class CityPiece extends JigsawPiece implements TerrainAdaptation.Adapting
         this.pivot = pivot;
     }
 
+    /** {@code PoolElementStructurePiece.addJunction}. */
     void addJunction(int x, int groundY, int z) {
         int n = this.junctions.length;
         this.junctions = Arrays.copyOf(this.junctions, n + 3);
@@ -78,6 +91,7 @@ public class CityPiece extends JigsawPiece implements TerrainAdaptation.Adapting
         this.junctions = j.length % 3 == 0 ? j : new int[0];
     }
 
+    /** @return true for a feature element (the sculk patches), which take no room */
     public boolean isFeature() {
         return this.element != null && "minecraft:feature_pool_element".equals(type(this.element));
     }

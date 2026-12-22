@@ -12,6 +12,11 @@ import net.minecraft.world.World;
 
 import java.util.Random;
 
+/**
+ * P15: a lever that is on gives off a small redstone particle now and then (1.13, 17w48a; 1.14.4's
+ * {@code LeverBlock.animateTick}): a quarter of its display ticks, at the tip of the handle, half a redstone
+ * torch's size. Called from {@code BlockLever.randomDisplayTick}, which the patch adds; client only.
+ */
 public final class LeverParticles {
 
     private LeverParticles() {
@@ -27,6 +32,7 @@ public final class LeverParticles {
         }
     }
 
+    /** 1.14.4's {@code addParticles}, with 1.12.2's orientation read as 1.13's flattening reads it. */
     static void spawn(IBlockState state, World world, BlockPos pos, float scale) {
         BlockLever.EnumOrientation o = state.getValue(BlockLever.FACING);
         EnumFacing horizontal;
@@ -46,6 +52,7 @@ public final class LeverParticles {
         Minecraft.getMinecraft().effectRenderer.addEffect(new Dust(world, x, y, z, scale));
     }
 
+    /** Vanilla's redstone dust particle at a given size (1.12.2's factory always makes it full size). */
     static final class Dust extends ParticleRedstone {
         Dust(World world, double x, double y, double z, float scale) {
             super(world, x, y, z, scale, 1.0F, 0.0F, 0.0F);

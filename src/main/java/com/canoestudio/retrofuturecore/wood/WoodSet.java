@@ -21,10 +21,35 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.function.Supplier;
 
+/**
+ * Every block of one wood, registered the same way for every backport's wood: Trails &amp; Tales' cherry and bamboo,
+ * Tricky Trials' pale oak and Game Drops' poplar. Each was a copy of this class until Core 1.6.0.
+ *
+ * <h2>Making one</h2>
+ * <pre>{@code
+ * set = WoodSet.tree(CHERRY).waterloggable().sign(SignTile.class, SignTile::new).build(Content.WOOD);
+ * }</pre>
+ * The owner then calls {@link #registerBlocks}, {@link #registerItems} and {@link #registerRecipes} from its registry
+ * events, adds {@link #stripping()} to its axe stripping, registers {@link WoodKind#soundEvents()}, and on the client
+ * binds {@code client.WoodSignRenderer} to its sign tile class. Every name is the owner's: {@link WoodRegistrar} is
+ * its own {@code Content} helpers, and recipes are named in {@link WoodKind#namespace}.
+ *
+ * <h2>Two shapes</h2>
+ * A tree wood ({@link #tree}) has a log, wood (all bark) and their stripped forms. Bamboo
+ * ({@link #bamboo}) has a block of bamboo and a block of stripped bamboo in their place, no wood, and
+ * a second set of planks, the mosaic, with its own stairs and slab. Everything else is the same.
+ *
+ * <h2>Numbers</h2>
+ * 1.20's recipes (read from the 1.20.6 jar's recipe files), fuel times ({@code AbstractFurnaceBlockEntity}:
+ * 300 for wooden blocks, 150 slabs, 200 doors and signs, 100 buttons), flammability (5/20 for planks,
+ * stairs, slabs, fences and gates; 5/5 logs) and vanilla wood's ore names, so other mods' wood recipes
+ * take these planks and logs.
+ */
 public final class WoodSet {
 
     public final WoodKind kind;
     private final boolean bambooShape;
+    /** Stairs, slabs, fences, trapdoors and signs are {@link com.canoestudio.retrofuturecore.waterlog.Waterloggable}. */
     private final boolean waterloggable;
     private final Class<? extends WoodSign.Tile> signTile;
     private final Supplier<? extends WoodSign.Tile> newSignTile;
@@ -69,14 +94,17 @@ public final class WoodSet {
         this.reg = reg;
     }
 
+    /** A tree's wood: log, wood and their stripped forms. */
     public static Builder tree(WoodKind kind) {
         return new Builder(kind, false);
     }
 
+    /** Bamboo's shape: a block of bamboo and its stripped form, no wood, and the mosaic planks with their own stairs and slab. */
     public static Builder bamboo(WoodKind kind) {
         return new Builder(kind, true);
     }
 
+    /** The choices one owner makes for a wood. */
     public static final class Builder {
         private final WoodKind kind;
         private final boolean bambooShape;
@@ -89,11 +117,16 @@ public final class WoodSet {
             this.bambooShape = bambooShape;
         }
 
+        /** Stairs, slabs, fences, trapdoors and signs hold water, as modern ones do (with Fluidlogged API). */
         public Builder waterloggable() {
             this.waterloggable = true;
             return this;
         }
 
+        /**
+         * The owner's sign tile: an empty subclass of {@link WoodSign.Tile}, registered as {@code <namespace>:sign}.
+         * Required: a sign tile's id is saved in worlds, so each owner keeps its own.
+         */
         public <T extends WoodSign.Tile> Builder sign(Class<T> tile, Supplier<T> factory) {
             this.signTile = tile;
             this.newSignTile = factory;
@@ -206,6 +239,10 @@ public final class WoodSet {
         }
     }
 
+    /**
+     * 1.20's recipes for this wood. {@code logs} is what makes planks: for a tree, the wood's four log
+     * blocks; for bamboo, its two blocks (and only two planks each).
+     */
     public void registerRecipes(IForgeRegistry<IRecipe> r) {
         VanillaWoodRecipes.narrowToOak(r);
         Block[] logs = this.bambooShape ? new Block[] {this.log, this.strippedLog}
@@ -244,6 +281,7 @@ public final class WoodSet {
         r.register(new ShapelessOreRecipe(id, out, recipe).setRegistryName(id));
     }
 
+    /** @return log to stripped log, for this wood's axe stripping */
     public Map<Block, Block> stripping() {
         Map<Block, Block> map = new LinkedHashMap<Block, Block>();
         map.put(this.log, this.strippedLog);
@@ -253,6 +291,7 @@ public final class WoodSet {
         return map;
     }
 
+    /** @return every block, for the stream's ownership declaration and tests */
     public Block[] blocks() {
         java.util.List<Block> all = new java.util.ArrayList<Block>();
         for (Block b : new Block[] {this.log, this.wood, this.strippedLog, this.strippedWood, this.planks, this.mosaic,

@@ -40,8 +40,26 @@ import java.util.Collections;
 import java.util.OptionalInt;
 import java.util.Set;
 
+/**
+ * The sculk shrieker's tile entity: 1.19.2's {@code SculkShriekerBlockEntity}.
+ *
+ * <p>Listens (radius 8) only for {@code sculk_sensor_tendrils_clicking} caused by a player (directly, riding,
+ * by a projectile, or by an item they threw). A shriek: {@code shrieking} for 90 ticks, the shriek particles and
+ * sound, and a {@code shriek} game event (heard 32 blocks away). If the shrieker can summon (generated, not
+ * peaceful, {@code doWardenSpawning}), the shriek first needs a warning ({@link WardenSpawnTracker}); when it ends,
+ * a warning level 1-3 plays a distant warden sound and level 4 summons a warden within 5 blocks across and 6 up
+ * or down, and everyone within 40 blocks gets Darkness for 13 seconds.
+ *
+ * <h2>The warden and Darkness by name</h2>
+ * Both belong to stream W: the warden is {@code retrofuturethewildupdate:warden} in the entity registry and Darkness
+ * {@code minecraft:darkness} in the potion registry (current Java's id). Either missing (stream W not built, or switched
+ * off) and that part does nothing; a level-4 shriek without a warden plays the angry listening sound instead,
+ * as vanilla does when no spot is found. A summoned warden carries {@link #SUMMONED} in its Forge data, so W can
+ * play its emerging animation (1.19's {@code MobSpawnType.TRIGGERED}).
+ */
 public class TileSculkShrieker extends TileEntity implements ITickable, VibrationListener.Config {
 
+    /** Wild Update's own vibrations setting, also while another backport keeps game events running. */
     @Override
     public boolean active() {
         return com.canoestudio.retrofuturethewildupdate.ModConfig.vibrations.enabled;
@@ -49,6 +67,7 @@ public class TileSculkShrieker extends TileEntity implements ITickable, Vibratio
 
     public static final ResourceLocation WARDEN = new ResourceLocation(RetroFutureWildUpdate.MOD_ID, "warden");
     public static final ResourceLocation DARKNESS = new ResourceLocation("minecraft", "darkness");
+    /** Set to true in a warden's {@code getEntityData()} when a shrieker summoned it. */
     public static final String SUMMONED = "retrofuturethewildupdate:summoned_by_shrieker";
 
     private static final int LISTENER_RADIUS = 8;
@@ -96,6 +115,7 @@ public class TileSculkShrieker extends TileEntity implements ITickable, Vibratio
         this.markDirty();
     }
 
+    /** 1.19's {@code tryGetPlayer}: the player behind an entity, if any. */
     @Nullable
     public static EntityPlayerMP tryGetPlayer(@Nullable Entity entity) {
         if (entity instanceof EntityPlayerMP) {
@@ -159,6 +179,7 @@ public class TileSculkShrieker extends TileEntity implements ITickable, Vibratio
                 && world.getDifficulty() != EnumDifficulty.PEACEFUL && world.getGameRules().getBoolean(SculkContent.DO_WARDEN_SPAWNING);
     }
 
+    /** At the end of a shriek (or when a shrieking one is broken): the response, and Darkness. */
     public void tryRespond(WorldServer world, IBlockState state) {
         if (canRespond(world, state) && this.warningLevel > 0) {
             if (!trySummonWarden(world)) {
@@ -178,6 +199,7 @@ public class TileSculkShrieker extends TileEntity implements ITickable, Vibratio
         }
     }
 
+    /** 1.19's {@code SpawnUtil.trySpawnMob} with {@code ON_TOP_OF_COLLIDER}: 20 tries, 5 across, 6 up and down. */
     private boolean trySummonWarden(WorldServer world) {
         if (this.warningLevel < WardenSpawnTracker.MAX_WARNING_LEVEL || !EntityList.isRegistered(WARDEN)) {
             return false;
@@ -209,6 +231,7 @@ public class TileSculkShrieker extends TileEntity implements ITickable, Vibratio
         return false;
     }
 
+    /** Walks down from {@code start} to the first block whose top is full with nothing solid above it. */
     @Nullable
     public static BlockPos spawnPosition(World world, BlockPos start, int range) {
         BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos(start);
@@ -226,6 +249,7 @@ public class TileSculkShrieker extends TileEntity implements ITickable, Vibratio
         return null;
     }
 
+    /** 1.19's {@code Warden.applyDarknessAround}: Darkness 260 ticks to survival and adventure players in range. */
     public static void applyDarknessAround(WorldServer world, Vec3d at, @Nullable Entity source, int radius) {
         Potion darkness = ForgeRegistries.POTIONS.getValue(DARKNESS);
         if (darkness == null) {

@@ -32,14 +32,37 @@ import javax.annotation.Nullable;
 import java.util.List;
 import java.util.Random;
 
+/**
+ * A shelf mushroom still growing ({@code shelf_mushroom_sprout}): three stages before the small mushroom, a nub, then
+ * a small cap on its stem, then a cap a little smaller than the small mushroom's, its shapes in whole pixels and its
+ * texture shown one texel a pixel (tools/poplar/sprouts.py). It is ours, not 26.3's: Dynamic Trees - Backport's young poplars carry these until their trunk is thick enough
+ * for the mushroom.
+ *
+ * <ul>
+ *   <li>{@code facing} as the mushroom's; {@code stage} 0 to 2. A random tick grows it a stage about one time in four,
+ *       bone meal at once; from its last stage it becomes the small shelf mushroom, with the same facing, once its
+ *       support would hold that mushroom (a full face, or a whole-log Dynamic Trees branch), and waits until then.</li>
+ *   <li>Held by a full face behind it or a Dynamic Trees branch of radius 4 or more; it sits {@link #INSET} pixels
+ *       toward a thinner branch than a whole log, so its back rests on the wood; it pops off without it.</li>
+ *   <li>Breaking it drops nothing, silk touch included: it is not yet a mushroom. Picking it gives the mushroom.</li>
+ *   <li>Too small to bounce anything; its outline and collision are its own small boxes.</li>
+ * </ul>
+ */
 public class BlockShelfMushroomSprout extends Block implements IGrowable {
 
     public static final PropertyInteger STAGE = PropertyInteger.create("stage", 0, 2);
+    /**
+     * Actual state only: how many pixels the sprout sits toward its support, so its back rests on the wood: 8 minus a
+     * Dynamic Trees branch's radius behind it (radius 4 to 8), 0 against a full face.
+     */
     public static final PropertyInteger INSET = PropertyInteger.create("inset", 0, 4);
+    /** The thinnest Dynamic Trees branch a sprout stands against (it sits up to 4 pixels in, on the wood). */
     public static final int MIN_BRANCH_RADIUS = 4;
+    /** One random tick in this many grows it a stage. */
     public static final int GROWTH_CHANCE = 4;
 
     private static final EnumFacing[] HORIZONTAL = {EnumFacing.NORTH, EnumFacing.EAST, EnumFacing.SOUTH, EnumFacing.WEST};
+    /** [stage][inset][horizontal index]: the sprout's outline, made for north (its support to the south) and turned. */
     private static final AxisAlignedBB[][][] OUTLINE = new AxisAlignedBB[3][5][4];
 
     static {
@@ -83,12 +106,14 @@ public class BlockShelfMushroomSprout extends Block implements IGrowable {
         return new BlockStateContainer(this, BlockHorizontal.FACING, STAGE, INSET);
     }
 
+    /** {@link #INSET} from what is behind it. */
     @Override
     @SuppressWarnings("deprecation")
     public IBlockState getActualState(IBlockState state, IBlockAccess world, BlockPos pos) {
         return state.withProperty(INSET, inset(world, pos, state.getValue(BlockHorizontal.FACING)));
     }
 
+    /** 8 minus the radius of a Dynamic Trees branch behind it (4 to 8), 0 against anything else. */
     public static int inset(IBlockAccess world, BlockPos pos, EnumFacing facing) {
         BlockPos support = pos.offset(facing.getOpposite());
         IBlockState state = world.getBlockState(support);
@@ -124,12 +149,14 @@ public class BlockShelfMushroomSprout extends Block implements IGrowable {
     // ---------------------------------------------------------------------------------------------
     // Support
 
+    /** A full face behind it, or a Dynamic Trees branch of radius {@link #MIN_BRANCH_RADIUS} or more. */
     public static boolean canStay(IBlockAccess world, BlockPos pos, EnumFacing facing) {
         BlockPos support = pos.offset(facing.getOpposite());
         IBlockState state = world.getBlockState(support);
         return state.getBlockFaceShape(world, support, facing) == BlockFaceShape.SOLID || branchRadius(state) >= MIN_BRANCH_RADIUS;
     }
 
+    /** A Dynamic Trees branch's {@code radius} (by property, not class), 0 for anything else. */
     private static int branchRadius(IBlockState state) {
         for (net.minecraft.block.properties.IProperty<?> p : state.getPropertyKeys()) {
             if (p.getName().equals("radius") && p.getValueClass() == Integer.class) {
@@ -176,6 +203,7 @@ public class BlockShelfMushroomSprout extends Block implements IGrowable {
         }
     }
 
+    /** A stage on, or from the last into the small mushroom when its support would hold one. */
     @Override
     public boolean canGrow(World world, BlockPos pos, IBlockState state, boolean isClient) {
         return state.getValue(STAGE) < 2 || BlockShelfMushroom.canStay(world, pos, state.getValue(BlockHorizontal.FACING));

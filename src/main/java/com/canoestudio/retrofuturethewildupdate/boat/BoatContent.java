@@ -30,6 +30,15 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
+/**
+ * The mangrove boat and boats with chests for all seven woods.
+ *
+ * <p>The boats are Backport Core's ({@code retrofuturecore:boat} and {@code chest_boat}, Core's {@code boat/}, our
+ * request 4): this registers the mangrove wood with Core and the items, under our names, and the recipes. Worlds
+ * saved before (our own {@code retrofuturethewildupdate:boat} and {@code chest_boat}, ids 1 and 2) load as Core's, wood and
+ * chest kept ({@link #preInit}). The mangrove boat exists only when the mangrove wood stream is on. Boats and boats
+ * with chests burn for 1200 ticks, as 1.19's (Core's item).
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureWildUpdate.MOD_ID)
 public final class BoatContent {
 
@@ -46,15 +55,18 @@ public final class BoatContent {
         return ModConfig.boats.enabled;
     }
 
+    /** Our boats saved before Core 1.4.4 load as Core's, with or without this stream on. */
     public static void preInit() {
         Boats.renamed(Content.id("boat"), false);
         Boats.renamed(Content.id("chest_boat"), true);
     }
 
+    /** @return every boat and chest boat item of ours, for the tests */
     public static List<Item> items() {
         return Collections.unmodifiableList(ITEMS);
     }
 
+    /** @return the woods we make chest boats of: vanilla's six, then mangrove when it is on */
     public static List<BoatWood> woods() {
         List<BoatWood> woods = new ArrayList<BoatWood>();
         for (EntityBoat.Type type : EntityBoat.Type.values()) {

@@ -5,13 +5,30 @@ import java.security.NoSuchAlgorithmException;
 
 import static com.canoestudio.retrofuturelushcave.terrain.core.BlockCodes.*;
 
+/**
+ * 1.18.2's overworld surface: SurfaceSystem.buildSurface with the rules of SurfaceRuleData.overworld() (bedrock
+ * floor, the preliminary-surface rules, the deepslate gradient) written out as plain code, plus the eroded
+ * badlands pillars and frozen ocean icebergs. Runs on a chunk ChunkFiller filled, in place.
+ *
+ * <p>Biomes come from BiomeSource through BiomeManager's zoom (the 1.15 fuzzy offset with the SHA-256 of the
+ * seed), at block resolution, with ChunkAccess.getNoiseBiome's clamp of quart y to the world's height: in
+ * vanilla the surface step reads stored biomes, its own chunk's and its neighbors' (at BIOMES or later).
+ *
+ * <p>Mojang's rule tree is a sequence of conditions that are pure functions of the position and the column scan
+ * (lazy only for speed), so evaluating the same tests in the same order, skipping the ones whose answer cannot
+ * change the result, gives the same block. Every noise and random draw is the same call on the same seed.
+ *
+ * One instance per thread.
+ */
 public final class SurfaceBuilder {
     private static final int MIN_Y = OverworldNoise.MIN_Y;
     private static final int HEIGHT = OverworldNoise.HEIGHT;
     private static final int MAX_Y = MIN_Y + HEIGHT - 1;
     private static final int SEA_LEVEL = OverworldNoise.SEA_LEVEL;
     private static final int NONE = -1;
+    /** 1.19's mud (SurfaceRuleData.MUD): the mangrove swamp's floor and the ground under it. */
     private static final int MUD = BlockCodes.register("mud");
+    /** 26.2's sulfur and cinnabar (Game Drops Backport's): the sulfur caves' bands. */
     private static final int SULFUR = BlockCodes.register("sulfur");
     private static final int CINNABAR = BlockCodes.register("cinnabar");
     private static final int MIN_QUART_Y = MIN_Y >> 2;
@@ -41,14 +58,17 @@ public final class SurfaceBuilder {
     private final DoubleNoise powderSnowNoise;
     private final DoubleNoise packedIceNoise;
     private final DoubleNoise iceNoise;
+    /** 26.x's small_patch and sulfur_cave_gradient ({@link Editions#GAME_DROPS}), else null. */
     private final ModernNoise smallPatchNoise;
     private final ModernNoise sulfurGradientNoise;
+    /** 26.4's ice_cave_gradient ({@link Editions#DEEP_FREEZE}), else null. */
     private final ModernNoise iceGradientNoise;
 
     // ---- the chunk ----
     private char[] blocks;
     private int baseX;
     private int baseZ;
+    /** WORLD_SURFACE_WG per column (x * 16 + z): one above the highest non-air block, or MIN_Y. */
     private final int[] heights = new int[256];
 
     // ---- the column (SurfaceRules.Context's XZ state) ----
@@ -76,6 +96,10 @@ public final class SurfaceBuilder {
     private boolean swampDone;
     private double smallPatch;
     private boolean smallPatchDone;
+    /**
+     * Whether the column's four zoom quart columns hold the sulfur caves or the ice caves at any height (else no block
+     * asks for their bands).
+     */
     private boolean sulfurColumn;
     private int preliminaryCellX = Integer.MIN_VALUE;
     private int preliminaryCellZ = Integer.MIN_VALUE;
@@ -86,6 +110,7 @@ public final class SurfaceBuilder {
     private int stoneDepthAbove;
     private int waterHeight;
     private int biome;
+    /** In topMaterial (see there). */
     private boolean topMode;
 
     public SurfaceBuilder(OverworldNoise noise, ColumnCache columns, BiomeSource biomes) {
@@ -132,8 +157,13 @@ public final class SurfaceBuilder {
         return new DoubleNoise(p.fromHashOf("minecraft:" + name), firstOctave, amplitudes);
     }
 
+    /**
+     * Where the fluids the surface rules place are marked for post-processing (SurfaceSystem's BlockColumn.setBlock
+     * marks every fluid it sets: the swamps' water, the oceans' water over a hole), or null.
+     */
     Marks marks;
 
+    /** A fluid set by the surface rules (or topMaterial for a carver) at chunk-local x, z: marked. */
     void markFluid(int localX, int y, int localZ, int code) {
         if (marks != null && (code == WATER || code == LAVA)) {
             marks.add(Marks.pack(localX, y, localZ, Marks.POST));
@@ -146,6 +176,7 @@ public final class SurfaceBuilder {
         return y < MIN_Y || y > MAX_Y ? AIR : blocks[column * HEIGHT + y - MIN_Y];
     }
 
+    /** BlockColumn.setBlock: ProtoChunk.setBlockState and the WORLD_SURFACE_WG heightmap's update. */
     private void set(int y, int code) {
         if (y < MIN_Y || y > MAX_Y) {
             return;
@@ -175,6 +206,9 @@ public final class SurfaceBuilder {
         return code == WATER || code == LAVA;
     }
 
+    /**
+     * Builds the surface of chunk cx, cz in blocks (ChunkFiller's layout, index (x * 16 + z) * 384 + y + 64).
+     */
     public void build(int cx, int cz, char[] blocks) {
         this.blocks = blocks;
         baseX = cx << 4;
@@ -213,6 +247,12 @@ public final class SurfaceBuilder {
         this.blocks = null;
     }
 
+    /**
+     * SurfaceSystem.topMaterial (CarvingContext.topMaterial): the overworld rules at one block with stone depth
+     * above and below 1 and the water height one above it when the carved block above is a fluid, else none. The
+     * carvers ask it for dirt under a carved column that held grass or mycelium. Returns a block code, or -1 when
+     * no rule applies (the dirt stays).
+     */
     public int topMaterial(int cx, int cz, char[] blocks, int x, int y, int z, boolean fluidAbove) {
         this.blocks = blocks;
         baseX = cx << 4;
@@ -253,6 +293,7 @@ public final class SurfaceBuilder {
         }
     }
 
+    /** BiomeManager.getBiome straight from the biome source, for quart y below the world (topMaterial only). */
     private int unclampedBiome(int x, int y, int z) {
         int i = x - 2;
         int j = y - 2;
@@ -294,6 +335,7 @@ public final class SurfaceBuilder {
         minSurfaceLevel = minSurfaceLevel();
     }
 
+    /** SurfaceSystem.buildSurface's scan down one column. */
     private void buildColumn(int top) {
         int i2 = 0;
         int j2 = Integer.MIN_VALUE;
@@ -396,6 +438,11 @@ public final class SurfaceBuilder {
         return NONE;
     }
 
+    /**
+     * 26.3's material rule overworld/underground's first line (Editions.GAME_DROPS): in the sulfur caves,
+     * sulfur_cave_bands (cinnabar, sulfur, cinnabar up the 3D gradient); 26.4's second (Editions.DEEP_FREEZE): in the
+     * ice caves, ice_cave_bands; else NONE (deepslate's gradient next).
+     */
     private int sulfurBand() {
         int b = biome();
         if (b == Biomes.ICE_CAVES) {
@@ -414,6 +461,10 @@ public final class SurfaceBuilder {
         return v >= (double) 0.4F ? CINNABAR : NONE;
     }
 
+    /**
+     * 26.4's ice_cave_bands: calcite from -0.6 to -0.5 of the 3D ice_cave_gradient, packed ice to 0.2, calcite to 0.3,
+     * packed ice to 0.5, calcite to 0.7, else NONE.
+     */
     private int iceBand() {
         double v = iceGradientNoise.get((double) bx, (double) y, (double) bz);
         if (v >= (double) -0.6F && v <= -0.5D) {
@@ -431,6 +482,7 @@ public final class SurfaceBuilder {
         return v >= 0.5D && v <= (double) 0.7F ? BlockCodes.CALCITE : NONE;
     }
 
+    /** small_patch at the column (26.3's noise_threshold, 2D). */
     private double smallPatch() {
         if (!smallPatchDone) {
             smallPatch = smallPatchNoise.get((double) bx, 0.0D, (double) bz);
@@ -439,6 +491,7 @@ public final class SurfaceBuilder {
         return smallPatch;
     }
 
+    /** VerticalGradientConditionSource between trueAtAndBelow and falseAtAndAbove (exclusive here). */
     private boolean gradient(Xoroshiro.Positional p, int y, int trueAtAndBelow, int falseAtAndAbove) {
         if (y <= trueAtAndBelow) {
             return true;
@@ -461,6 +514,12 @@ public final class SurfaceBuilder {
         return stoneDepthAbove <= 1;
     }
 
+    /**
+     * ON_CEILING, stoneDepthBelow <= 1. Vanilla's stone depth below is y minus the bottom of the run of solid
+     * (neither air nor fluid) blocks y is in, plus 1, found by scanning down from the run's top; it is 1 exactly
+     * when the block under y is not solid. Nothing below y has been changed yet when y is ruled on, so asking that
+     * block gives the same answer without the scan (no other rule reads the depth below).
+     */
     private boolean onCeiling() {
         if (topMode) {
             // topMaterial: stone depth below 1.
@@ -474,10 +533,12 @@ public final class SurfaceBuilder {
         return stoneDepthAbove <= 1 + surfaceDepth;
     }
 
+    /** waterBlockCheck(offset, 0). */
     private boolean waterBlock(int offset) {
         return waterHeight == Integer.MIN_VALUE || y >= waterHeight + offset;
     }
 
+    /** c8: waterStartCheck(-6, -1). */
     private boolean waterStart() {
         return waterHeight == Integer.MIN_VALUE || y + stoneDepthAbove >= waterHeight + -6 + surfaceDepth * -1;
     }
@@ -494,6 +555,7 @@ public final class SurfaceBuilder {
         return surfaceValue;
     }
 
+    /** SurfaceRuleData.surfaceNoiseAbove. */
     private boolean surfaceNoiseAbove(double v) {
         double d = surfaceValue();
         return d >= v / 8.25D && d <= Double.MAX_VALUE;
@@ -504,6 +566,7 @@ public final class SurfaceBuilder {
         return d >= min && d <= max;
     }
 
+    /** c14, c15, c16: the three bands of the surface noise badlands use. */
     private boolean surfaceBands() {
         return surfaceBetween(-0.909D, -0.5454D) || surfaceBetween(-0.1818D, 0.1818D) || surfaceBetween(0.5454D, 0.909D);
     }
@@ -568,11 +631,13 @@ public final class SurfaceBuilder {
         return surfaceSecondary;
     }
 
+    /** stoneDepthCheck(0, true, range, FLOOR). */
     private boolean deepUnderFloor(int range) {
         int k = (int) map(surfaceSecondary(), -1.0D, 1.0D, 0.0D, (double) range);
         return stoneDepthAbove <= 1 + surfaceDepth + k;
     }
 
+    /** SurfaceRules.Context.SteepMaterialCondition. */
     private boolean steep() {
         if (steep < 0) {
             int i = bx & 15;
@@ -596,6 +661,11 @@ public final class SurfaceBuilder {
         return steep == 1;
     }
 
+    /**
+     * WORLD_SURFACE_WG at a column. In topMaterial the carvers have changed the chunk since build, and vanilla's
+     * heightmap follows every setBlockState exactly (it is always one above the highest non-air block), so the
+     * column is scanned.
+     */
     private int height(int c) {
         if (!topMode) {
             return heights[c];
@@ -609,6 +679,7 @@ public final class SurfaceBuilder {
         return MIN_Y;
     }
 
+    /** grass: c7 ? grass : dirt. */
     private int grass() {
         return waterBlock(0) ? GRASS_BLOCK : DIRT;
     }
@@ -621,6 +692,7 @@ public final class SurfaceBuilder {
         return onCeiling() ? STONE : GRAVEL;
     }
 
+    /** The part of SurfaceRuleData.overworldLike under abovePreliminarySurface (surfacerules$rulesource8). */
     private int surface() {
         boolean floor = onFloor();
         if (floor) {
@@ -704,6 +776,7 @@ public final class SurfaceBuilder {
         return NONE;
     }
 
+    /** surfacerules$rulesource3: stony peaks and shore, windswept hills, sand by beaches and deserts. */
     private int stonyRule(int b) {
         if (b == Biomes.STONY_PEAKS) {
             return between(calcite(), -0.0125D, 0.0125D) ? CALCITE : STONE;
@@ -733,6 +806,7 @@ public final class SurfaceBuilder {
         return NONE;
     }
 
+    /** surfacerules$rulesource7: the floor at or above water. Never null (it ends in grass). */
     private int floorRule(int b) {
         switch (b) {
             case Biomes.FROZEN_PEAKS:
@@ -827,6 +901,7 @@ public final class SurfaceBuilder {
         }
     }
 
+    /** surfacerules$rulesource6: under the floor, above the water start. Never null (it ends in dirt). */
     private int underFloorRule(int b) {
         switch (b) {
             case Biomes.FROZEN_PEAKS:
@@ -886,11 +961,13 @@ public final class SurfaceBuilder {
 
     // ---- SurfaceSystem's helpers ----
 
+    /** SurfaceSystem.getSurfaceDepth. */
     private int surfaceDepth(int x, int z) {
         double d0 = surfaceNoise.getValue((double) x, 0.0D, (double) z);
         return (int) (d0 * 2.75D + 3.0D + random.at(x, 0, z).nextDouble() * 0.25D);
     }
 
+    /** SurfaceRules.Context.getMinSurfaceLevel. */
     private int minSurfaceLevel() {
         int i = bx >> 4;
         int j = bz >> 4;
@@ -1016,6 +1093,7 @@ public final class SurfaceBuilder {
 
     // ---- BiomeManager ----
 
+    /** BiomeManager.obfuscateSeed: Hashing.sha256().hashLong(seed).asLong(). */
     static long obfuscateSeed(long seed) {
         byte[] in = new byte[8];
         for (int i = 0; i < 8; i++) {
@@ -1034,6 +1112,7 @@ public final class SurfaceBuilder {
         return v;
     }
 
+    /** The 4 quart columns the zoom can pick from for the current block column: (l, j1) (l+1, j1) (l, j1+1) (l+1, j1+1). */
     private int slot00;
     private int slot10;
     private int slot01;
@@ -1060,6 +1139,7 @@ public final class SurfaceBuilder {
         return false;
     }
 
+    /** BiomeManager.getBiome at a block, over stored biomes (quart y clamped). */
     int zoomedBiome(int x, int y, int z) {
         int i = x - 2;
         int j = y - 2;

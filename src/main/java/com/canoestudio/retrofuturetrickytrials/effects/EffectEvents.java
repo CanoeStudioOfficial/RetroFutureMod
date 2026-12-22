@@ -49,6 +49,38 @@ import java.util.Random;
 import java.util.Set;
 import java.util.WeakHashMap;
 
+/**
+ * What the four effects do, as 1.21.11's {@code WeavingMobEffect}, {@code OozingMobEffect},
+ * {@code WindChargedMobEffect}, {@code InfestedMobEffect} and {@code WebBlock}.
+ *
+ * <h2>On death</h2>
+ * 1.21 runs an effect's {@code onMobRemoved} when the dead entity is removed, 20 ticks into its death (players
+ * too). Here that is the tick its {@code deathTime} goes from 19 to 20:
+ * <ul>
+ *   <li><b>Weaving</b>: 2-3 cobwebs among 15 random spots of the 3x3x3 cube around the entity's block, each
+ *       replaceable with a solid top below, a puff and the cobweb sound on each; for players always, for
+ *       mobs only with {@code mobGriefing}.</li>
+ *   <li><b>Oozing</b>: two size-2 slimes half a block up, fewer as nearby slimes (within 2 blocks) near
+ *       {@code maxEntityCramming}.</li>
+ *   <li><b>Wind Charged</b>: a wind charge's burst from the middle of the body, radius 3-5, knockback 1.22.</li>
+ * </ul>
+ *
+ * <h2>When hurt</h2>
+ * <b>Infested</b>: a 10% chance, on any hit that does damage, of 1-2 silverfish thrown out the way the entity
+ * looks, up to 90 degrees to either side.
+ *
+ * <h2>In cobwebs</h2>
+ * <b>Weaving</b> lets its wearer through a cobweb at half speed and a quarter fall speed, where 1.12.2's web
+ * allows a quarter and a twentieth: after a web-slowed move, the same move is made again with the difference
+ * (horizontal once more, vertical four times more). Mobs on the server, the player on their own client.
+ *
+ * <h2>Immunity</h2>
+ * Silverfish cannot be Infested and slimes (not magma cubes) cannot be Oozing, as 1.21's entity tags.
+ *
+ * <h2>Particles</h2>
+ * 1.21 gives each of these effects its own particle in place of the colored swirl. The server leaves them out
+ * of the entity's swirl color and tells watching clients which of them to draw ({@link EffectParticlesMessage}).
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureTrickyTrials.MOD_ID)
 public final class EffectEvents {
 
@@ -59,9 +91,11 @@ public final class EffectEvents {
     private static final DataParameter<Integer> POTION_COLOR = (DataParameter<Integer>) get(
             ReflectionHelper.findField(EntityLivingBase.class, "POTION_EFFECTS", "field_184633_f"), null);
 
+    /** Entities whose last move was slowed by a web while they had Weaving; one map per side. */
     private static final Map<Entity, Boolean> WEBBED_SERVER = new WeakHashMap<Entity, Boolean>();
     private static final Map<Entity, Boolean> WEBBED_CLIENT = new WeakHashMap<Entity, Boolean>();
 
+    /** Server: entities with one of our effects, or whose clients still draw one, and what was last sent. */
     private static final Map<EntityLivingBase, Integer> SENT = new WeakHashMap<EntityLivingBase, Integer>();
 
     private EffectEvents() {
@@ -75,6 +109,7 @@ public final class EffectEvents {
         }
     }
 
+    /** @return the four effects in 1.21's order; empty when the stream is off */
     static List<EffectPotion> ours() {
         if (EffectsContent.windCharged == null) {
             return Collections.emptyList();
@@ -140,6 +175,7 @@ public final class EffectEvents {
         }
     }
 
+    /** 1.21's {@code triggerOnDeathMobEffects} for our effects (the entity's others don't act on removal). */
     static void onRemoved(EntityLivingBase entity) {
         World world = entity.world;
         for (PotionEffect effect : new ArrayList<PotionEffect>(entity.getActivePotionEffects())) {
@@ -164,6 +200,12 @@ public final class EffectEvents {
     // Weaving
     // ------------------------------------------------------------------------------------------
 
+    /**
+     * 1.21's {@code spawnCobwebsRandomlyAround}: 15 random spots of {@code BlockPos.randomInCube(random, 15,
+     * pos, 1)}, the first 2-3 distinct ones that are replaceable over a sturdy top.
+     *
+     * @return the cobwebs placed
+     */
     static Set<BlockPos> weave(World world, Random random, BlockPos pos) {
         Set<BlockPos> chosen = new LinkedHashSet<BlockPos>();
         int max = 2 + random.nextInt(2);
@@ -195,6 +237,10 @@ public final class EffectEvents {
         return chosen;
     }
 
+    /**
+     * Weaving in cobwebs: 1.21's web slows a Weaving entity to (0.5, 0.25, 0.5) of its move, 1.12.2's to (0.25,
+     * 0.05, 0.25). After a web-slowed move the rest is moved again, through the same collision as any move.
+     */
     private static void web(EntityLivingBase entity) {
         boolean client = entity.world.isRemote;
         // Players move on their own client; everything else on the server.
@@ -244,10 +290,12 @@ public final class EffectEvents {
     // Oozing
     // ------------------------------------------------------------------------------------------
 
+    /** 1.21's {@code numberOfSlimesToSpawn}: all of them without a cramming limit, else what fits under it. */
     static int slimesToSpawn(int cramming, int nearby, int count) {
         return cramming < 1 ? count : Math.min(Math.max(0, cramming - nearby), count);
     }
 
+    /** @return the slimes spawned */
     static List<EntitySlime> ooze(World world, EntityLivingBase entity) {
         int count = 2;
         int cramming = world.getGameRules().getInt("maxEntityCramming");
@@ -279,6 +327,10 @@ public final class EffectEvents {
     // Wind Charged
     // ------------------------------------------------------------------------------------------
 
+    /**
+     * 1.21's wind charge explosion from the middle of the body: radius 3 + 0-2, the wind charge's 1.22
+     * knockback, the large gust, the breeze's burst sound. The dying entity is not pushed.
+     */
     static void burst(World world, EntityLivingBase entity) {
         float radius = 3.0F + entity.getRNG().nextFloat() * 2.0F;
         WindBurst.burst(world, entity, entity.posX, entity.posY + entity.height / 2.0F, entity.posZ,
@@ -289,6 +341,7 @@ public final class EffectEvents {
     // Infested
     // ------------------------------------------------------------------------------------------
 
+    /** After every other handler, so only a hit that really lands counts (1.21 calls onMobHurt after the damage). */
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void hurt(LivingHurtEvent event) {
         EntityLivingBase entity = event.getEntityLiving();
@@ -299,6 +352,7 @@ public final class EffectEvents {
         infest(entity);
     }
 
+    /** @return the silverfish released (none 90% of the time) */
     static List<EntitySilverfish> infest(EntityLivingBase entity) {
         List<EntitySilverfish> out = new ArrayList<EntitySilverfish>();
         Random random = entity.getRNG();
@@ -336,6 +390,10 @@ public final class EffectEvents {
     // Particles: swirl color and what clients draw
     // ------------------------------------------------------------------------------------------
 
+    /**
+     * What watching clients draw for this entity: bits 0-3 our visible effects in 1.21's order, bit 4 all
+     * effects ambient, bits 8-15 how many other effects show particles (the swirl's share of the draws).
+     */
     static int particleState(EntityLivingBase entity) {
         List<EffectPotion> ours = ours();
         int bits = 0;
@@ -359,6 +417,7 @@ public final class EffectEvents {
         return bits | (ambient ? 1 << 4 : 0) | Math.min(others, 255) << 8;
     }
 
+    /** The swirl color of the entity's other effects only (0, no swirl, if there are none). */
     static int swirlColor(EntityLivingBase entity) {
         List<PotionEffect> others = new ArrayList<PotionEffect>();
         List<EffectPotion> ours = ours();
@@ -370,6 +429,7 @@ public final class EffectEvents {
         return others.isEmpty() ? 0 : PotionUtils.getPotionColorFromEffectList(others);
     }
 
+    /** After every entity's update and before the entity tracker sends their data: color and particle state. */
     @SubscribeEvent
     public static void worldTick(TickEvent.WorldTickEvent event) {
         if (event.phase != TickEvent.Phase.END || event.world.isRemote) {
@@ -429,6 +489,7 @@ public final class EffectEvents {
         }
     }
 
+    /** @return the particle state last sent for this entity (for the tests) */
     static int sentState(EntityLivingBase entity) {
         synchronized (SENT) {
             Integer state = SENT.get(entity);

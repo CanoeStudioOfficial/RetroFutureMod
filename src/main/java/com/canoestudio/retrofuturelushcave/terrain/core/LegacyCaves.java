@@ -2,12 +2,36 @@ package com.canoestudio.retrofuturelushcave.terrain.core;
 
 import static com.canoestudio.retrofuturelushcave.terrain.core.BlockCodes.*;
 
+/**
+ * 1.18's caves cut into a chunk of 1.12 terrain (docs/CAVE_OVERRIDE.md): the noise caves, the carvers and the
+ * aquifer, from the same seed and noise as the 1.18 terrain, so they line up with it below y 0 in a hybrid world.
+ *
+ * <p>The chunk comes in {@link Pipeline}'s layout (index (x * 16 + z) * HEIGHT + y - MIN_Y), with the 1.12 primer's
+ * blocks as block codes at y 0..255, BEDROCK below and AIR above. Codes 1.18's carvers do not know (another mod's
+ * blocks) are passed as BEDROCK, so nothing carves them.
+ *
+ * <p>1.18 decides between "near the surface" (entrances only) and "underground" (cheese, spaghetti, noodles) from
+ * the sloped cheese, the terrain's own density. 1.12 terrain has none, so each block's comes from its column's 1.12
+ * height: initial_density with the offset that puts depth 0 at that height, and a fixed factor.
+ *
+ * <p>Original water, lava and ice never change, and nothing next to them is carved, 1.12's rule (MapGenCaves and
+ * MapGenRavine skip a tunnel segment beside water): oceans, rivers and lakes never drain into caves. Not even a block
+ * the aquifer would fill with the same fluid: that water would carry the lake on into the cave's air beyond it.
+ * Across the chunk's sides the same rule holds against the neighbor chunks the caller knows ({@code outside}): their
+ * water, lava and ice as they stand.
+ *
+ * One instance per thread.
+ */
 public final class LegacyCaves {
     private static final int MIN_Y = OverworldNoise.MIN_Y;
     private static final int HEIGHT = OverworldNoise.HEIGHT;
+    /** The primer's top. */
     public static final int TOP = 255;
+    /** 1.12's lava level: carved blocks under y 10 are lava (MapGenCaves, MapGenRavine). */
     public static final int LAVA_BELOW = 10;
+    /** The sloped cheese's factor: about 1.18's for plains and gentle hills. */
     private static final double FACTOR = 4.0D;
+    /** With openings off, nothing within this many blocks of the 1.12 surface is carved. */
     public static final int OPENING_DEPTH = 8;
 
     private static final int FIELDS = OverworldNoise.TERMS + 4;
@@ -17,9 +41,11 @@ public final class LegacyCaves {
     private final OverworldNoise noise;
     private final ChunkFiller.Aquifer aquifer;
     private final Carvers carvers;
+    /** Per column, the highest solid block (not air, water, lava or ice); -1 for none. */
     private final int[] heights = new int[256];
     private final double[] corners = new double[5 * 5 * LEVELS * FIELDS];
     private char[] original = new char[0];
+    /** The 4 neighbor planes for this carve, or null entries for neighbors not known (see {@link #carve}). */
     private char[][] outside = new char[4][];
     private boolean aquifers;
     private int minX;
@@ -33,10 +59,26 @@ public final class LegacyCaves {
         this.carvers = new Carvers(seed, (x, y, z) -> fluid(x, y, z, 0.0D));
     }
 
+    /**
+     * Carves chunk cx, cz in place.
+     *
+     * @param noiseCaves cheese, spaghetti, noodle and entrance caves
+     * @param carve      1.18's carvers
+     * @param aquifers   1.18's aquifer decides what fills carved space; else air, lava under y 10
+     * @param openings   caves may open at the surface; else nothing within 8 blocks of it changes
+     */
     public void carve(int cx, int cz, char[] b, boolean noiseCaves, boolean carve, boolean aquifers, boolean openings) {
         carve(cx, cz, b, noiseCaves, carve, aquifers, openings, null);
     }
 
+    /**
+     * Carves chunk cx, cz in place, with what lies across its sides where known.
+     *
+     * @param outside null, or 4 planes of the neighbor chunks' block codes next to this chunk's sides, each
+     *                {@code [along * 256 + y]} for y 0..255: [0] the -x neighbor's column beside lx 0 (along = lz),
+     *                [1] the +x neighbor's beside lx 15, [2] the -z neighbor's beside lz 0 (along = lx), [3] the +z
+     *                neighbor's beside lz 15; a null plane for a neighbor not generated yet
+     */
     public void carve(int cx, int cz, char[] b, boolean noiseCaves, boolean carve, boolean aquifers, boolean openings,
                       char[][] outside) {
         for (int i = 0; i < 4; i++) {
@@ -82,12 +124,14 @@ public final class LegacyCaves {
         return code == WATER || code == LAVA || code == ICE;
     }
 
+    /** The preliminary surface level the aquifer reads: the nearest column of this chunk's 1.12 height. */
     private int surfaceAt(int x, int z) {
         int lx = Math.max(0, Math.min(15, x - minX));
         int lz = Math.max(0, Math.min(15, z - minZ));
         return heights[lx * 16 + lz];
     }
 
+    /** What carved space at a density not above 0 becomes: AIR, WATER or LAVA, or -1 to leave it. */
     private int fluid(int x, int y, int z, double density) {
         if (!aquifers) {
             return y < LAVA_BELOW ? LAVA : AIR;
@@ -96,6 +140,10 @@ public final class LegacyCaves {
         return c == AIR || c == WATER || c == LAVA ? c : -1;
     }
 
+    /**
+     * The stand-in sloped cheese at y in a column whose top solid block is h: depth 0 at the first air above it, as in
+     * 1.18, where the top block is the last one with density above 0.
+     */
     static double sloped(int h, int y) {
         double offset = -OverworldNoise.clampedMap((double) (h + 1), -64.0D, 320.0D, 1.5D, -1.5D);
         return OverworldNoise.initialDensity(y, offset, FACTOR);
@@ -175,6 +223,10 @@ public final class LegacyCaves {
         }
     }
 
+    /**
+     * Puts back what may not change: original water, lava and ice; anything carved next to one of them (or next to
+     * fluid across a known side); with openings off, anything within 8 blocks of the surface.
+     */
     private void guard(char[] b, boolean openings) {
         char[] o = original;
         for (int lx = 0; lx < 16; lx++) {
@@ -215,12 +267,14 @@ public final class LegacyCaves {
         }
     }
 
+    /** True when a neighbor of the block held original fluid. */
     private static boolean touches(char[] o, int lx, int y, int lz, int at, int now) {
         return fluid(o[at + 1]) || (y > 0 && fluid(o[at - 1]))
             || (lx > 0 && fluid(o[at - 16 * HEIGHT])) || (lx < 15 && fluid(o[at + 16 * HEIGHT]))
             || (lz > 0 && fluid(o[at - HEIGHT])) || (lz < 15 && fluid(o[at + HEIGHT]));
     }
 
+    /** True when a known neighbor chunk's block across this chunk's side holds fluid. */
     private boolean touchesOutside(int lx, int y, int lz, int now) {
         char[][] out = outside;
         return (lx == 0 && out[0] != null && fluid(out[0][lz * 256 + y]))

@@ -33,11 +33,28 @@ import net.minecraftforge.fml.common.registry.ForgeRegistries;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * 26.4 stream 2: the frostbite, ice balls, the Freezing effect and its potions.
+ *
+ * <h2>Registry names (26.4's)</h2>
+ * Entities {@code frostbite} (id 16) and {@code ice_ball} (id 17); items {@code ice_ball} and the frostbite's spawn
+ * egg; effect {@code freezing}; potions {@code freezing} (900 ticks) and {@code long_freezing} (1800), with their
+ * splash, lingering and tipped arrow forms (1.12.2 scales those as 26.4: a quarter, an eighth).
+ *
+ * <h2>Brewing (26.4's 13 recipes; 1.12.2 makes the splash and lingering ones from these)</h2>
+ * Awkward + ice ball = Freezing, water + ice ball = mundane, Freezing + redstone = long Freezing.
+ *
+ * <h2>Spawning (26.4's biome files, monster category, groups of 4)</h2>
+ * Frostbites: snowy plains 10, ice spikes 25, frozen river 25, frozen ocean 25, and by name where their owners add
+ * them: Update Aquatic's deep frozen ocean 25, Caves &amp; Cliffs' frozen peaks 25, jagged peaks 10 and snowy slopes
+ * 10; ice caves 50 (stream 1). Strays newly in 26.4 (95): frozen river, frozen ocean and those four.
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureGameDrops.MOD_ID)
 public final class FrostbiteContent {
 
     public static final ResourceLocation FROSTBITE = new ResourceLocation(RetroFutureGameDrops.MOD_ID, "frostbite");
     public static final ResourceLocation ICE_BALL = new ResourceLocation(RetroFutureGameDrops.MOD_ID, "ice_ball");
+    /** 26.4's egg is a texture (Core's SpawnEggModels); these tint 1.12.2's. */
     public static final int EGG_PRIMARY = 0x6E8FA8;
     public static final int EGG_SECONDARY = 0xCFE8F2;
     public static final int GROUP = 4;
@@ -85,6 +102,7 @@ public final class FrostbiteContent {
         MonsterHunter.add(FROSTBITE);
     }
 
+    /** Brewing, the parrot's sound and the spawns; once every mod's biomes exist. */
     public static void init() {
         if (!enabled()) {
             return;

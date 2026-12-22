@@ -12,6 +12,22 @@ import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
 import org.objectweb.asm.tree.VarInsnNode;
 
+/**
+ * 26.4's changes to existing blocks (docs/PATCHES.md, P8-P11), each calling {@code changes.DeepFreezeHooks}, which
+ * keeps 1.12.2's behavior while its setting is off.
+ *
+ * <ul>
+ *   <li><b>P8</b> {@code BlockSnow.canPlaceBlockAt}: its {@code Blocks.PACKED_ICE} becomes
+ *       {@code DeepFreezeHooks.snowRefuses()} (26.4's {@code #cannot_support_snow_layer} lost packed ice).</li>
+ *   <li><b>P9</b> {@code BlockMushroom.canBlockStay}: at the head, {@code if (mushroomRule()) return
+ *       mushroomStays(world, pos);}; in {@code updateTick} the two {@code canBlockStay} calls (where it spreads to)
+ *       become {@code DeepFreezeHooks.mushroomSpreads}, which keeps the light rule.</li>
+ *   <li><b>P10</b> {@code BlockBreakable.shouldSideBeRendered} (client): at the head, {@code if (iceFaceHidden(this,
+ *       world, pos, side)) return false;} ({@code #face_occluding_ice_blocks}).</li>
+ *   <li><b>P11</b> {@code BlockFrostedIce.slightlyMelt}: at the head, {@code frostedIceCracks(world, pos, state)} (the
+ *       {@code block_change} game event of 26.4's {@code CrackingIceBlock}).</li>
+ * </ul>
+ */
 public final class DeepFreezeTransformer implements IClassTransformer {
 
     static final String HOOKS = "com/canoestudio/retrofuturegamedrops/changes/DeepFreezeHooks";

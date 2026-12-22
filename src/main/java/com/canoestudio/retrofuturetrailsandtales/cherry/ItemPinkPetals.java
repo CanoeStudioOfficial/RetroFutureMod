@@ -16,6 +16,10 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 
 import javax.annotation.Nullable;
 
+/**
+ * The pink petals item: placed on petals that are not yet full (the clicked block, or the block the
+ * click would place into), it adds one petal instead of placing a new block.
+ */
 public class ItemPinkPetals extends ItemBlock {
 
     public ItemPinkPetals(BlockPinkPetals block) {
@@ -43,6 +47,10 @@ public class ItemPinkPetals extends ItemBlock {
         return super.onItemUse(player, world, pos, hand, facing, hitX, hitY, hitZ);
     }
 
+    /**
+     * The petals a click adds one to: the clicked block, or the block the click would place into, while not yet
+     * full; null when the click places new petals (or nothing).
+     */
     @Nullable
     public static BlockPos addTarget(World world, BlockPos pos, EnumFacing facing) {
         if (BlockPinkPetals.canAddTo(world.getBlockState(pos))) {
@@ -52,6 +60,11 @@ public class ItemPinkPetals extends ItemBlock {
         return BlockPinkPetals.canAddTo(world.getBlockState(next)) ? next : null;
     }
 
+    /**
+     * The client asks this before it sends a click to the server (as it does for slabs, which {@code ItemSlab} answers
+     * the same way): without it, a click on petals is refused on the client because petals cannot stand on
+     * petals, and adding a petal never happens in a real game.
+     */
     @Override
     @SideOnly(Side.CLIENT)
     public boolean canPlaceBlockOnSide(World world, BlockPos pos, EnumFacing side, EntityPlayer player, ItemStack stack) {

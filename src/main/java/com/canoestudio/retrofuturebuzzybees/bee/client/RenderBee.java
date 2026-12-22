@@ -9,6 +9,7 @@ import net.minecraft.client.renderer.entity.RenderLiving;
 import net.minecraft.client.renderer.entity.RenderManager;
 import net.minecraft.util.ResourceLocation;
 
+/** The bee's renderer: shadow 0.4, normal, angry and nectar textures (1.15's). */
 public class RenderBee extends RenderLiving<EntityBee> {
 
     private static final ResourceLocation BEE = tex("bee");
@@ -28,6 +29,7 @@ public class RenderBee extends RenderLiving<EntityBee> {
         adultModel = (ModelBee) mainModel;
     }
 
+    /** @return true when this bee draws 26.1's baby model (while Game Drops Backport's babies are on) */
     static boolean newBaby(EntityBee bee) {
         return bee.isChild() && BabyModels.active();
     }

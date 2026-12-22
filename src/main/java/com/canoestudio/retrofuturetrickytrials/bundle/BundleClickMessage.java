@@ -7,6 +7,14 @@ import net.minecraftforge.fml.common.network.simpleimpl.IMessage;
 import net.minecraftforge.fml.common.network.simpleimpl.IMessageHandler;
 import net.minecraftforge.fml.common.network.simpleimpl.MessageContext;
 
+/**
+ * Client to server: a bundle click on a slot of the open screen ({@link BundleClicks}). Packet id 55
+ * (the bundles block, 55-59).
+ *
+ * <p>Handled on the server thread, in order with the vanilla click packets around it. The server sends the
+ * changed slots and the cursor back itself, outside a vanilla click, so no update is swallowed as a
+ * predicted one.
+ */
 public final class BundleClickMessage implements IMessage {
 
     int windowId;
@@ -36,6 +44,7 @@ public final class BundleClickMessage implements IMessage {
         buf.writeBoolean(this.primary);
     }
 
+    /** Plays the click out on the player's open container. @return whether it was a bundle click there */
     public static boolean apply(EntityPlayerMP player, int windowId, int slot, boolean primary) {
         Container container = player.openContainer;
         if (container == null || container.windowId != windowId || slot < 0 || slot >= container.inventorySlots.size()

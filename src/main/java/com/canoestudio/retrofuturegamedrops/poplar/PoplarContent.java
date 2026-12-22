@@ -28,6 +28,25 @@ import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.oredict.OreDictionary;
 import net.minecraftforge.oredict.ShapelessOreRecipe;
 
+/**
+ * Stream 5: poplar and the dappled forest (26.3).
+ *
+ * <ul>
+ *   <li>The poplar wood set ({@link WoodSet}; 26.3's {@code BlockSetType.POPLAR} uses the defaults, which are 1.12.2's
+ *       wooden sounds), red, orange and yellow poplar leaves, the poplar sapling (a red, orange or yellow poplar),
+ *       the potted sapling and the boat ({@code boat.BoatContent}; the chest boat with Wild Update; Backport Core's entities).</li>
+ *   <li>The red shrub ({@link BlockRedShrub}) and the shelf mushroom ({@link BlockShelfMushroom}).</li>
+ *   <li>The dappled forest ({@link BiomeDappledForest}, placed by {@link DappledForestLayer}); its trees, fallen
+ *       poplars and ground cover are all in {@link PoplarFeatures}, for other terrain to call.</li>
+ * </ul>
+ *
+ * <p>The hanging sign and the shelf are Trails &amp; Tales' and Tricky Trials' blocks, which those mods add for every
+ * wood in the game (Rule 2), so they are not registered here ({@code docs/CORE_REQUESTS.md}).
+ *
+ * <p>Map colors are 26.3's, by 1.12.2's names: planks and stripped wood {@code COLOR_LIGHT_GRAY}
+ * ({@link MapColor#SILVER}), bark {@code PODZOL} ({@link MapColor#OBSIDIAN}), leaves red, orange
+ * ({@link MapColor#ADOBE}) and yellow, the sapling {@code METAL} ({@link MapColor#IRON}).
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureGameDrops.MOD_ID)
 public final class PoplarContent {
 
@@ -35,14 +54,21 @@ public final class PoplarContent {
 
     public static final SoundType POPLAR_LEAVES = Content.soundType("poplar_leaves", 1.0F, 1.0F);
     public static final SoundEvent POPLAR_LEAVES_AMBIENT = Content.sound("block.poplar_leaves.ambient");
+    /**
+     * 26.3's {@code SoundType.RED_SHRUB}: break and place only. Its step, hit and fall are {@code EMPTY}; they are
+     * never played (it breaks at once, and steps and falls sound the block under it), so vanilla's grass events
+     * stand in for them.
+     */
     public static final SoundType RED_SHRUB = new SoundType(1.0F, 1.0F, Content.sound("block.red_shrub.break"),
             SoundEvents.BLOCK_GRASS_STEP, Content.sound("block.red_shrub.place"), SoundEvents.BLOCK_GRASS_HIT,
             SoundEvents.BLOCK_GRASS_FALL);
+    /** 26.3's {@code SoundType.SHELF_MUSHROOM}: its hit is {@code EMPTY}, never played (it breaks at once). */
     public static final SoundType SHELF_MUSHROOM = new SoundType(1.0F, 1.0F, Content.sound("block.shelf_mushroom.break"),
             Content.sound("block.shelf_mushroom.step"), Content.sound("block.shelf_mushroom.place"),
             SoundEvents.BLOCK_GRASS_HIT, Content.sound("block.shelf_mushroom.fall"));
     public static final SoundEvent SHELF_MUSHROOM_BOUNCE = Content.sound("block.shelf_mushroom.bounce");
 
+    /** Null when the stream is off. */
     public static WoodSet set;
     public static BlockPoplarLeaves redLeaves;
     public static BlockPoplarLeaves orangeLeaves;
@@ -51,7 +77,9 @@ public final class PoplarContent {
     public static BlockPotted pottedSapling;
     public static BlockRedShrub redShrub;
     public static BlockShelfMushroom shelfMushroom;
+    /** The shelf mushroom still growing: no item, drops nothing (Dynamic Trees - Backport's young poplars carry it). */
     public static BlockShelfMushroomSprout shelfMushroomSprout;
+    /** Null when the stream is off or the biome is switched off. */
     public static BiomeDappledForest biome;
 
     private PoplarContent() {
@@ -61,6 +89,10 @@ public final class PoplarContent {
         return ModConfig.poplar.enabled;
     }
 
+    /**
+     * Pre-init: this mod ships these first (26.3), so it owns them in Backport Core's table; on a client, the models and
+     * renderers (a class a dedicated server never loads).
+     */
     public static void preInit(boolean client) {
         if (enabled()) {
             if (client) {
@@ -76,6 +108,7 @@ public final class PoplarContent {
         }
     }
 
+    /** Init: compost chances to Village &amp; Pillage's composter, the wandering trader's poplar trades. */
     public static void init() {
         if (enabled()) {
             Compost.init();
@@ -183,6 +216,11 @@ public final class PoplarContent {
         rtgTerrain(biome, "FOREST");
     }
 
+    /**
+     * Realistic Terrain Generation builds only biomes registered with it, and makes any other one plains. Backport
+     * Core's {@code RtgBiomes} (1.4.5) registers this biome on the terrain of the vanilla biome named here; reached by
+     * name, so with an older Core the biome simply stays RTG's patch biome in RTG worlds.
+     */
     private static void rtgTerrain(Biome biome, String template) {
         try {
             Class.forName("com.canoestudio.retrofuturecore.terrain.RtgBiomes").getMethod("register", Biome.class, String.class)

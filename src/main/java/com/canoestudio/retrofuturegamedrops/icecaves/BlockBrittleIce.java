@@ -35,6 +35,23 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 
 import java.util.Random;
 
+/**
+ * 26.4's brittle ice ({@code BrittleIceBlock}, a {@code CrackingIceBlock}).
+ *
+ * <h2>Numbers (26.4 Pre-Release 1)</h2>
+ * <ul>
+ *   <li>Ages 0-3. A living thing standing on it ({@code stepOn}) cracks it one age, then waits {@value #TICK_DELAY}
+ *       ticks (a scheduled tick that does nothing): four steps' worth to break. At age 3 the next crack breaks it,
+ *       with no drop, and cracks each brittle ice beside it once, scheduling theirs.</li>
+ *   <li>Frostbites and strays never crack it ({@code #does_not_break_brittle_ice}); other mobs only with
+ *       {@code mobGriefing}; players unless the spot is spawn-protected.</li>
+ *   <li>Each crack plays {@code block.brittle_ice.crack} and sends {@code block_change}; the first shows break
+ *       particles (level event 2014).</li>
+ *   <li>Hardness 0.5, resistance 0.5, friction 0.98, the chime, never melts (no random ticks), drops only with Silk
+ *       Touch, leaves air when broken, pistons break it. Its faces against ice, frosted
+ *       ice and brittle ice are hidden ({@code #face_occluding_ice_blocks}).</li>
+ * </ul>
+ */
 public class BlockBrittleIce extends BlockBreakable {
 
     public static final PropertyInteger AGE = PropertyInteger.create("age", 0, 3);
@@ -77,6 +94,7 @@ public class BlockBrittleIce extends BlockBreakable {
         return BlockRenderLayer.TRANSLUCENT;
     }
 
+    /** {@code IceBlock.skipRendering} against {@code #face_occluding_ice_blocks}. */
     @Override
     @SideOnly(Side.CLIENT)
     public boolean shouldSideBeRendered(IBlockState state, IBlockAccess world, BlockPos pos, EnumFacing side) {
@@ -112,6 +130,7 @@ public class BlockBrittleIce extends BlockBreakable {
         return 0;
     }
 
+    /** {@code stepOn}, from {@link IceCavesEvents} each tick a living thing stands on this block. */
     public void stepOn(World world, BlockPos pos, IBlockState state, Entity entity) {
         if (world.isRemote || !shouldCrack(entity, pos, world) || world.isUpdateScheduled(pos, this)) {
             return;
@@ -122,6 +141,7 @@ public class BlockBrittleIce extends BlockBreakable {
         world.scheduleUpdate(pos, this, TICK_DELAY);
     }
 
+    /** {@code shouldEntityIncreaseCracking}. */
     static boolean shouldCrack(Entity entity, BlockPos pos, World world) {
         if (!(entity instanceof EntityLivingBase) || doesNotBreak(entity)) {
             return false;
@@ -132,10 +152,12 @@ public class BlockBrittleIce extends BlockBreakable {
         return world.getGameRules().getBoolean("mobGriefing");
     }
 
+    /** {@code #does_not_break_brittle_ice}: frostbites and strays. */
     static boolean doesNotBreak(Entity entity) {
         return entity instanceof EntityStray || FROSTBITE.equals(EntityList.getKey(entity));
     }
 
+    /** {@code CrackingIceBlock.slightlyMelt}: @return whether it broke */
     boolean slightlyMelt(IBlockState state, World world, BlockPos pos) {
         int age = state.getValue(AGE);
         if (age < MAX_AGE) {
@@ -153,6 +175,7 @@ public class BlockBrittleIce extends BlockBreakable {
         return true;
     }
 
+    /** {@code CrackingIceBlock.propagateMelting}: cracks each brittle ice beside it once and schedules its wait. */
     void propagateMelting(World world, BlockPos pos) {
         for (EnumFacing direction : EnumFacing.values()) {
             BlockPos n = pos.offset(direction);

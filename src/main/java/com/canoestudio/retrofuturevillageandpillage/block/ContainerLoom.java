@@ -165,29 +165,40 @@ public class ContainerLoom extends Container {
         return this.resultSlot;
     }
 
+    /** @return the positions the loom offers now, in order; none until there is a banner with room and a dye */
+    public int[] selectable() {
+        ItemStack banner = this.bannerSlot.getStack();
+        return banner.isEmpty() || this.dyeSlot.getStack().isEmpty() || isFull(banner) ? new int[0]
+                : BannerPatterns.selectable(this.patternSlot.getStack());
+    }
+
+    private static boolean contains(int[] list, int value) {
+        for (int i : list) {
+            if (i == value) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     /**
-     * Works out what the loom can produce now, and forgets the choice when it no longer can.
+     * Works out what the loom can produce now, and forgets the choice when it no longer can: today's
+     * {@code LoomMenu.slotsChanged}.
      *
-     * <p>A pattern item overrides whatever was chosen from the list, which is what makes dropping one
-     * in switch the display straight to its design without a click. A banner already carrying six
+     * <p>A pattern item with one design is its own choice, which is what makes dropping one in switch the display
+     * straight to it without a click. With several (a data pack's), the player picks. A banner already carrying six
      * patterns takes no more, and clears the choice instead.
      */
     @Override
     public void onCraftMatrixChanged(IInventory inventory) {
-        ItemStack banner = this.bannerSlot.getStack();
-        ItemStack dye = this.dyeSlot.getStack();
-        ItemStack pattern = this.patternSlot.getStack();
-
-        boolean usable = !banner.isEmpty() && !dye.isEmpty() && this.selected != BannerPatterns.NONE
-                && (BannerPatterns.isFree(this.selected) || !pattern.isEmpty());
-
-        if (this.resultSlot.getStack().isEmpty() || usable) {
-            if (BannerPatterns.isPatternItem(pattern)) {
-                this.selected = isFull(banner) ? BannerPatterns.NONE : BannerPatterns.indexOfItem(pattern);
-            }
-        } else {
-            this.resultSlot.putStack(ItemStack.EMPTY);
+        int[] offered = selectable();
+        if (offered.length == 1) {
+            this.selected = offered[0];
+        } else if (!contains(offered, this.selected)) {
             this.selected = BannerPatterns.NONE;
+        }
+        if (this.selected == BannerPatterns.NONE && !this.resultSlot.getStack().isEmpty()) {
+            this.resultSlot.putStack(ItemStack.EMPTY);
         }
 
         updateResult();
@@ -198,16 +209,17 @@ public class ContainerLoom extends Container {
      * Handles a click on one of the designs.
      *
      * <p>Named for enchanting because that is what vanilla built the channel for; it carries any
-     * container's button presses. Only the designs in the list are accepted here, so a client cannot
-     * ask for one of the four that need a pattern item without holding one.
+     * container's button presses. Only the designs the loom offers now are accepted here, so a client cannot
+     * ask for one that needs a pattern item without holding it. The packet carries a signed byte.
      */
     @Override
     public boolean enchantItem(EntityPlayer player, int id) {
-        if (!BannerPatterns.isFree(id)) {
+        int position = id & 255;
+        if (!contains(selectable(), position)) {
             return false;
         }
 
-        this.selected = id;
+        this.selected = position;
         updateResult();
         detectAndSendChanges();
         return true;

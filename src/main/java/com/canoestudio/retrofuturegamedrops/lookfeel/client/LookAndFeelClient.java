@@ -17,9 +17,15 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 
 import java.util.Iterator;
 
+/**
+ * 26.3's menus, on Forge's GUI events (no patch): the pause menu's Open to LAN slot (button 7, which Backport Core
+ * places) becomes World Options..., and the in-world Options screen loses Difficulty and its lock (26.1 moved them to
+ * World Options).
+ */
 @SideOnly(Side.CLIENT)
 public final class LookAndFeelClient {
 
+    /** 1.12.2's ids: GuiIngameMenu's Open to LAN, GuiOptions' Difficulty and its lock. */
     static final int OPEN_TO_LAN = 7;
     static final int DIFFICULTY = 108;
     static final int LOCK = 109;

@@ -36,14 +36,36 @@ import java.util.Map;
 import java.util.Random;
 import java.util.WeakHashMap;
 
+/**
+ * Stream G: bee nests on trees, as 1.15's {@code BeehiveTreeDecorator}.
+ *
+ * <ul>
+ *   <li><b>Generation</b>: after a chunk is populated, every oak and birch trunk in its decoration area gets
+ *       a nest with its biome's chance ({@link BeeNests#chance}). 1.12.2 has no per-tree hook, so the trunks
+ *       are found by looking: a nest-tree log standing on dirt or grass, under leaves. Not where the world's
+ *       generator places today's trees with their nests itself, nor in a superflat world without
+ *       {@code decoration} ({@link GeneratorNests}). Dynamic Trees' oaks and birches get theirs after its own
+ *       generator has grown them ({@link DynamicTreeNests}).</li>
+ *   <li><b>Saplings</b>: an oak or birch sapling with a flower within 2 blocks (one up or down) grows a
+ *       nest 5% of the time, in any biome or dimension. The sapling event fires before the tree exists, so it
+ *       is remembered and the nest placed at the end of the same tick.</li>
+ *   <li><b>Placement</b>: on the trunk one block below the lowest leaves (never below the trunk's base),
+ *       on its west, east or south side, facing south, only where the nest and the block south of it are
+ *       air; 2-3 bees inside, already partway through their rest.</li>
+ * </ul>
+ * Finds the nest block by name, so it does nothing with the bee stream switched off.
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureBuzzyBees.MOD_ID)
 public final class NestGenerator {
 
+    /** 1.15.2's chance for a sapling near flowers. */
     public static final float SAPLING_CHANCE = 0.05F;
     private static final EnumFacing[] SIDES = {EnumFacing.WEST, EnumFacing.EAST, EnumFacing.SOUTH};
 
+    /** Saplings that started growing this tick near flowers, per world, with the roll already made. */
     private static final Map<World, List<BlockPos>> PENDING = Collections.synchronizedMap(new WeakHashMap<World, List<BlockPos>>());
 
+    /** Test hook: replaces the sapling chance when set. */
     public static Float saplingChanceOverride;
 
     private NestGenerator() {
@@ -72,10 +94,20 @@ public final class NestGenerator {
         scan(world, rand, x0, z0, false);
     }
 
+    /**
+     * Gives every nest-tree trunk in the 16x16 area from (x0, z0) its biome's chance of a nest.
+     *
+     * @param always true to give every trunk a nest (tests)
+     * @return how many nests were placed
+     */
     public static int scan(World world, Random rand, int x0, int z0, boolean always) {
         return scan(world, rand, x0, z0, always, false);
     }
 
+    /**
+     * @param dynamic true for Dynamic Trees' trunks (standing on its rooty soil), false for static trees (on dirt or
+     *                grass)
+     */
     static int scan(World world, Random rand, int x0, int z0, boolean always, boolean dynamic) {
         int placed = 0;
         for (int dx = 0; dx < 16; dx++) {
@@ -93,6 +125,7 @@ public final class NestGenerator {
         return placed;
     }
 
+    /** @return the lowest log of a nest-tree trunk in this column, standing on dirt or grass (or Dynamic Trees' rooty soil), or null */
     @Nullable
     static BlockPos trunkBase(World world, int x, int z) {
         return trunkBase(world, x, z, false);
@@ -126,6 +159,11 @@ public final class NestGenerator {
         return isTree(world, p) ? p.toImmutable() : null;
     }
 
+    /**
+     * True when the trunk at {@code base} is a grown tree: at least {@link #MIN_TRUNK} logs with leaves
+     * around its top. 1.15 decorates only trees it just generated; 1.12 villages border every farm with
+     * single oak logs on dirt and build log corners on houses, and neither has leaves.
+     */
     static boolean isTree(World world, BlockPos base) {
         int top = base.getY();
         while (top - base.getY() < 32 && BeeNests.isNestTree(world.getBlockState(new BlockPos(base.getX(), top + 1, base.getZ())))) {
@@ -146,8 +184,14 @@ public final class NestGenerator {
         return false;
     }
 
+    /** The shortest vanilla oak or birch trunk is 4 logs. */
     private static final int MIN_TRUNK = 4;
 
+    /**
+     * Puts a nest on the trunk standing at {@code base}, as 1.15's decorator.
+     *
+     * @return true if one was placed
+     */
     public static boolean decorate(World world, Random rand, BlockPos base) {
         Block nest = nestBlock();
         if (nest == null) {
@@ -190,6 +234,11 @@ public final class NestGenerator {
         return true;
     }
 
+    /**
+     * A Dynamic Trees trunk (a branch block with a {@code radius}) is often thinner than a block, and a nest beside it
+     * would hang in the air: from its base up to the nest, the trunk is made a full log thick, as 1.15's nests sit
+     * against a whole log. Dynamic Trees only ever thickens a branch, so it stays that way as the tree grows.
+     */
     @SuppressWarnings({"unchecked", "rawtypes"})
     static void fullTrunk(World world, BlockPos base, BlockPos log) {
         for (BlockPos p = base; p.getY() <= log.getY(); p = p.up()) {
@@ -209,6 +258,7 @@ public final class NestGenerator {
         return state.withProperty(p, EnumFacing.SOUTH);
     }
 
+    /** 2-3 bees, each already 0-598 ticks into its rest. */
     private static void fill(World world, Random rand, BlockPos at) {
         TileEntity te = world.getTileEntity(at);
         if (!(te instanceof com.canoestudio.retrofuturebuzzybees.bee.TileEntityBeehive)) {
@@ -229,6 +279,7 @@ public final class NestGenerator {
 
     // ---- saplings ----
 
+    /** From the mod's pre-init: the sapling event is posted on Forge's terrain-generation bus, not the main one. */
     public static void preInit() {
         DynamicTreeNests.preInit();
         net.minecraftforge.common.MinecraftForge.TERRAIN_GEN_BUS.register(new Object() {
@@ -264,6 +315,7 @@ public final class NestGenerator {
         list.add(event.getPos().toImmutable());
     }
 
+    /** 1.15.2's {@code Tree.hasFlowers}: a flower within 2 blocks across and 1 up or down. */
     static boolean hasFlowersNear(World world, BlockPos pos) {
         for (BlockPos p : BlockPos.getAllInBoxMutable(pos.add(-2, -1, -2), pos.add(2, 1, 2))) {
             if (BeeFlowers.isFlower(world.getBlockState(p))) {
@@ -280,6 +332,7 @@ public final class NestGenerator {
         }
     }
 
+    /** Puts nests on the trees that grew this tick from flowered saplings. */
     public static void growPending(World world) {
         List<BlockPos> list = PENDING.remove(world);
         if (list == null) {

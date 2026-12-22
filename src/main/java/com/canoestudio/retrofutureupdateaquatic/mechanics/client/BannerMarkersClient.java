@@ -26,6 +26,15 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * Draws banner markers on maps as 1.14.4's {@code MapItemRenderer} draws a banner decoration: its icon from 1.13's
+ * map icon sheet and, for a named banner, the name under it on a dark backing, on held maps and in item frames.
+ *
+ * <p>Each frame, before anything renders, the markers the server sent go into the client's map data as decorations of
+ * {@link BannerDecoration}, which draws itself through Forge's {@code MapDecoration.render(int)} (vanilla's map
+ * renderer asks it first and skips its own drawing when it answers true). The client's decorations are replaced
+ * whenever a map packet arrives, which is handled before this runs, so a marker never misses a frame.
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureUpdateAquatic.MOD_ID, value = Side.CLIENT)
 public final class BannerMarkersClient {
 
@@ -46,6 +55,7 @@ public final class BannerMarkersClient {
         Minecraft.getMinecraft().addScheduledTask(() -> MAPS.put(message.mapName, message.markers));
     }
 
+    /** @return the markers this client has for a map, or null (for tests) */
     public static List<PacketBannerMarkers.Shown> markers(String mapName) {
         return MAPS.get(mapName);
     }
@@ -69,6 +79,7 @@ public final class BannerMarkersClient {
         }
     }
 
+    /** Puts a map's markers into its decorations, and takes out any marker no longer sent. */
     public static void apply(MapData data, List<PacketBannerMarkers.Shown> markers) {
         for (Iterator<Map.Entry<String, MapDecoration>> it = data.mapDecorations.entrySet().iterator(); it.hasNext(); ) {
             Map.Entry<String, MapDecoration> entry = it.next();
@@ -84,6 +95,7 @@ public final class BannerMarkersClient {
         }
     }
 
+    /** A banner marker; a vanilla type that shows in item frames, drawn by itself. */
     public static final class BannerDecoration extends MapDecoration {
         final PacketBannerMarkers.Shown shown;
 

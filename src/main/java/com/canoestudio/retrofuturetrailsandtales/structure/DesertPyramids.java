@@ -32,6 +32,18 @@ import java.util.Map;
 import java.util.Random;
 import java.util.TreeSet;
 
+/**
+ * 1.20's desert pyramid cellar ({@code DesertPyramidPiece.addCellar}) and its suspicious sand
+ * ({@code DesertPyramidStructure.afterPlace}), added to the pyramid of whichever generator builds it: 1.12.2's own,
+ * Backport Core's 1.13+ grid ({@code ModernTemples}) or Caves &amp; Cliffs' 1.18 one. All of them build 1.12.2's
+ * {@code ComponentScatteredFeaturePieces.DesertPyramid}, which is block for block 1.20's pyramid body apart from one
+ * sandstone (1.12.2 runs a wall to z 18, 1.20 to 17), so the cellar goes in by 1.20's own piece coordinates.
+ *
+ * <p>Run after each chunk's populate step has built its structures, inside that step's box, as 1.20's piece builds
+ * per chunk. The 5-7 suspicious sand of the 83 cellar spots and the collapsed roof's one are picked as 1.20 picks
+ * them ({@code forkPositional} randoms of the world seed). Not vanilla's: the roof's sandstone-or-sand and the stair
+ * fill's {@code nextBoolean} come from a per-chunk random, where 1.20 draws its world-generation region's.
+ */
 public final class DesertPyramids {
 
     private DesertPyramids() {
@@ -41,6 +53,7 @@ public final class DesertPyramids {
 
     private static Field structureMap;
 
+    /** Every desert pyramid start of the world's generator whose box meets {@code box}. */
     public static List<StructureComponent> pyramidsIn(WorldServer world, StructureBoundingBox box) {
         List<StructureComponent> out = new ArrayList<StructureComponent>();
         for (MapGenStructure gen : templeGenerators(world)) {
@@ -73,6 +86,7 @@ public final class DesertPyramids {
 
     private static final Map<Class<?>, List<Field>> FIELDS = new IdentityHashMap<Class<?>, List<Field>>();
 
+    /** The scattered-feature (temple) generators a chunk generator holds, found by type through its fields. */
     public static synchronized List<MapGenStructure> templeGenerators(WorldServer world) {
         List<MapGenStructure> out = new ArrayList<MapGenStructure>();
         Object generator = world.getChunkProvider().chunkGenerator;
@@ -173,6 +187,7 @@ public final class DesertPyramids {
             return new BlockPos(x(x, z), y(y), z(x, z));
         }
 
+        /** {@code StructurePiece.placeBlock}. */
         void place(@Nullable World world, IBlockState state, int x, int y, int z, StructureBoundingBox box) {
             BlockPos p = pos(x, y, z);
             if (world != null && box.isVecInside(p)) {
@@ -187,6 +202,7 @@ public final class DesertPyramids {
             }
         }
 
+        /** {@code StructurePiece.generateBox} with one state. */
         void box(@Nullable World world, StructureBoundingBox box, int x0, int y0, int z0, int x1, int y1, int z1, IBlockState state,
                  boolean excludeAir) {
             for (int y = y0; y <= y1; y++) {
@@ -200,6 +216,7 @@ public final class DesertPyramids {
             }
         }
 
+        /** {@code getBlock(...).isAir()}: outside the box is air. */
         boolean isAir(@Nullable World world, int x, int y, int z, StructureBoundingBox box) {
             BlockPos p = pos(x, y, z);
             return world == null || !box.isVecInside(p) || world.isAirBlock(p);
@@ -215,10 +232,12 @@ public final class DesertPyramids {
     static final IBlockState ORANGE_TERRACOTTA = Blocks.STAINED_HARDENED_CLAY.getDefaultState().withProperty(BlockColored.COLOR, EnumDyeColor.ORANGE);
     static final IBlockState BLUE_TERRACOTTA = Blocks.STAINED_HARDENED_CLAY.getDefaultState().withProperty(BlockColored.COLOR, EnumDyeColor.BLUE);
 
+    /** 1.20's cellar origin in the piece: {@code new BlockPos(16, -4, 13)}. */
     static final int CX = 16;
     static final int CY = -4;
     static final int CZ = 13;
 
+    /** What 1.20 adds to one pyramid inside {@code box}: the cellar, then the suspicious sand. */
     public static void apply(World world, StructureComponent pyramid, BoundingBoxes start, StructureBoundingBox box, Random random) {
         Frame f = new Frame(pyramid);
         // 1.20 stops this wall one block sooner (generateBox 4, 3, 5 .. 4, 3, 17; 1.12.2 runs it to 18).
@@ -232,6 +251,7 @@ public final class DesertPyramids {
         afterPlace(world, start.center, box, spots, roof);
     }
 
+    /** The start's box middle ({@code calculateBoundingBox().getCenter()}). */
     public static final class BoundingBoxes {
         final BlockPos center;
 
@@ -263,6 +283,7 @@ public final class DesertPyramids {
         f.place(world, SAND, x, y + 1, z + 4, box);
     }
 
+    /** @return the collapsed roof's random spot */
     private static BlockPos addCellarRoom(@Nullable World world, long seed, Frame f, StructureBoundingBox box, Random random, List<BlockPos> spots) {
         int x = CX;
         int y = CY;
@@ -335,9 +356,11 @@ public final class DesertPyramids {
         return new BlockPos(f.x(x, z), f.y(y), f.z(x, z));
     }
 
+    /** {@code Vec3i.compareTo}: by y, then z, then x. */
     static final Comparator<BlockPos> VEC3I = (a, b) -> a.getY() != b.getY() ? Integer.compare(a.getY(), b.getY())
             : a.getZ() != b.getZ() ? Integer.compare(a.getZ(), b.getZ()) : Integer.compare(a.getX(), b.getX());
 
+    /** {@code DesertPyramidStructure.afterPlace}. */
     static void afterPlace(World world, BlockPos center, StructureBoundingBox box, List<BlockPos> spots, BlockPos roof) {
         placeSuspicious(world, box, roof);
         List<BlockPos> sorted = new ArrayList<BlockPos>(new TreeSet<BlockPos>(VEC3I) {
@@ -358,6 +381,10 @@ public final class DesertPyramids {
         }
     }
 
+    /**
+     * Every position 1.20 makes suspicious in a pyramid, whatever chunk it is in: the collapsed roof's spot, then the
+     * 5-7 cellar spots picked. For tests and tools; builds nothing.
+     */
     public static List<BlockPos> suspiciousSpots(long seed, StructureComponent pyramid, StructureBoundingBox start) {
         Frame f = new Frame(pyramid);
         List<BlockPos> spots = new ArrayList<BlockPos>();
@@ -368,6 +395,7 @@ public final class DesertPyramids {
         return out;
     }
 
+    /** The picks alone, for tests: the shuffled spots, the first {@code n} suspicious. */
     public static List<BlockPos> picks(long seed, BlockPos center, List<BlockPos> spots) {
         List<BlockPos> sorted = new ArrayList<BlockPos>(new TreeSet<BlockPos>(VEC3I) {
             {

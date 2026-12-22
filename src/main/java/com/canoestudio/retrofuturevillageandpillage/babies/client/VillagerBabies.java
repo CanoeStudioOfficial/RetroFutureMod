@@ -24,15 +24,25 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * 26.1's baby villager: {@code BabyVillagerModel}, {@code villager_baby.png} and the biome's {@code villager/baby}
+ * overlay (26.3's {@code VillagerProfessionLayer} gives babies their type and never a profession or badge), with
+ * {@code CustomHeadLayer}'s worn blocks and skulls.
+ *
+ * <p>Wrapped around 1.12's villager renderer only when it is still vanilla's, so a mod that brought its own keeps
+ * drawing babies its way; the 1.14 skin layers ({@code LayerInstaller}) stay on that renderer for adults.
+ */
 @SideOnly(Side.CLIENT)
 public final class VillagerBabies {
 
+    /** 26.3's villager types, each with a baby overlay. */
     private static final List<String> TYPES = Arrays.asList("desert", "jungle", "plains", "savanna", "snow", "swamp", "taiga");
     private static final Map<String, ResourceLocation> OVERLAYS = new HashMap<String, ResourceLocation>();
 
     private VillagerBabies() {
     }
 
+    /** From client post-init, once the renderers exist. */
     @SuppressWarnings({"unchecked", "rawtypes"})
     public static void install() {
         RenderManager rm = Minecraft.getMinecraft().getRenderManager();

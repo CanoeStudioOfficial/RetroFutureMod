@@ -5,6 +5,7 @@ import net.minecraft.entity.Entity;
 
 import javax.annotation.Nullable;
 
+/** Who caused a game event and which block state it touched; either may be null. 1.19's {@code GameEvent.Context}. */
 public final class GameEventContext {
 
     public static final GameEventContext NONE = new GameEventContext(null, null);

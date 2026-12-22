@@ -5,6 +5,7 @@ import net.minecraft.client.model.ModelRenderer;
 import net.minecraft.entity.Entity;
 import net.minecraft.util.math.MathHelper;
 
+/** 1.14.4's {@code PhantomModel}, box for box, on 1.18's 64x64 texture (the same layout). */
 public class ModelPhantom extends ModelBase {
 
     private final ModelRenderer body;
@@ -65,6 +66,7 @@ public class ModelPhantom extends ModelBase {
         this.body.render(scale);
     }
 
+    /** 1.14.4: the wings beat 16 degrees each way, the tail follows at twice the rate. */
     @Override
     public void setRotationAngles(float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch,
             float scale, Entity entity) {

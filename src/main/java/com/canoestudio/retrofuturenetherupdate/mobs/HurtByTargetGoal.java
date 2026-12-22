@@ -6,6 +6,14 @@ import net.minecraft.entity.ai.EntityAITarget;
 import net.minecraft.util.math.AxisAlignedBB;
 import net.minecraft.util.math.BlockPos;
 
+/**
+ * 1.16.5's {@code HurtByTargetGoal(mob).setAlertOthers()}: fight back at whatever hurt it, and set every mob of
+ * its kind within follow range (10 up and down) that has no target on it too.
+ *
+ * <p>1.12.2's {@code EntityAIHurtByTarget} is the same but for one thing: it only fights back at an attacker it
+ * can see. 1.16 fights back unseen ({@code HURT_BY_TARGETING.allowUnseeable()}); keeping the target afterwards
+ * still needs sight now and then (300 ticks of memory), as in both.
+ */
 public final class HurtByTargetGoal extends EntityAITarget {
 
     private int timestamp;

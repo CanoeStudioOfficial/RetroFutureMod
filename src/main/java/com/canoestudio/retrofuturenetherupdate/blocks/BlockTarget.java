@@ -28,6 +28,17 @@ import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 
 import java.util.Random;
 
+/**
+ * The target: a projectile that lands on it gives a redstone signal, 15 at the centre of the face it hit
+ * and weaker towards the edges, for 20 ticks after an arrow (or trident) and 8 after anything else.
+ *
+ * <p>1.16's {@code TargetBlock}: the power is {@code ceil(15 * (0.5 - d) / 0.5)}, at least 1, where d is the
+ * hit point's larger distance from the face's centre along the face's two axes; a target already counting
+ * down ignores new hits. Projectile hits come from Forge's impact event (arrows, snowballs, eggs, ender
+ * pearls, potions, fireballs), so vanilla's projectile code is untouched.
+ *
+ * <p>Hitting the centre (15) from 30 blocks or more grants <i>Bullseye</i>.
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureNetherUpdate.MOD_ID)
 public final class BlockTarget extends Shapes.Plain {
 
@@ -73,6 +84,7 @@ public final class BlockTarget extends Shapes.Plain {
         }
     }
 
+    /** @return the power a hit at this point of this face gives (1.16's formula) */
     public static int strength(EnumFacing face, Vec3d hit) {
         // MathHelper.frac is client-only in 1.12.2.
         double dx = Math.abs(hit.x - Math.floor(hit.x) - 0.5);
@@ -89,6 +101,11 @@ public final class BlockTarget extends Shapes.Plain {
         return Math.max(1, MathHelper.ceil(15.0 * MathHelper.clamp((0.5 - d) / 0.5, 0.0, 1.0)));
     }
 
+    /**
+     * Handles a projectile landing on a target.
+     *
+     * @return the power given, or 0 if the target was still counting down from an earlier hit
+     */
     public static int hit(World world, BlockPos pos, EnumFacing face, Vec3d at, Entity projectile) {
         IBlockState state = world.getBlockState(pos);
         if (!(state.getBlock() instanceof BlockTarget) || world.isUpdateScheduled(pos, state.getBlock())) {
@@ -110,6 +127,10 @@ public final class BlockTarget extends Shapes.Plain {
         }
         int power = hit(projectile.world, result.getBlockPos(), result.sideHit, result.hitVec, projectile);
         Entity shooter = shooter(projectile);
+        if (shooter instanceof EntityPlayerMP) {
+            // Today's TargetBlock: the strength of the hit, also while the target still counts down.
+            com.canoestudio.retrofuturecore.advancement.ModernTriggers.targetHit((EntityPlayerMP) shooter, projectile, strength(result.sideHit, result.hitVec));
+        }
         if (power == 15 && shooter instanceof EntityPlayerMP && shooter.getDistance(projectile.posX, projectile.posY, projectile.posZ) >= 30.0) {
             Triggers.fire((EntityPlayerMP) shooter, "target_bullseye");
         }

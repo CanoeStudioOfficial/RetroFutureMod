@@ -6,6 +6,10 @@ import com.canoestudio.retrofuturetrickytrials.common.WindBurst;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.world.World;
 
+/**
+ * The player's wind charge (thrown from the item or a dispenser): a small burst, radius 1.2, with 22%
+ * more knockback than a plain explosion (1.21's 1.22 multiplier). Breezes are not pushed by it.
+ */
 public class EntityWindCharge extends EntityAbstractWindCharge {
 
     static final WindBurst.Settings BURST = new WindBurst.Settings(1.2F, 1.22F, false,

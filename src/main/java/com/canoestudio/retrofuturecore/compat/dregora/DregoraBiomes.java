@@ -24,7 +24,15 @@ import net.minecraftforge.fml.common.registry.ForgeRegistries;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
+/**
+ * RLCraft Dregora's four endgame biomes, for its worlds of another world type (Caves &amp; Cliffs): Abyssal Rift and
+ * the three city ruins. In its OTG preset they are OTG's own biomes, which only an OTG overworld has, and four of its
+ * quests ask the player to stand in them. Here they are real biomes with the preset's names, colors and tags, offered
+ * to other world types through Forge's biome lists (Caves &amp; Cliffs puts them in its other mods' region), and
+ * {@link DregoraSites} builds the Brutal Tower and the ruined cities in them.
+ */
 public final class DregoraBiomes {
+    /** Namespace of these biomes: not Backport Core's, whose biomes Caves &amp; Cliffs places by their 1.18 names. */
     static final String NAMESPACE = "dregorablight";
 
     static Blight abyssalRift;
@@ -40,6 +48,7 @@ public final class DregoraBiomes {
         final int sky;
         final int grass;
         final int foliage;
+        /** The preset's biome config, once read (postInit). */
         @Nullable
         DregoraDecor.Config config;
 
@@ -97,6 +106,7 @@ public final class DregoraBiomes {
         }
     }
 
+    /** From preInit, with Dregora installed. */
     static void preInit() {
         net.minecraftforge.common.MinecraftForge.EVENT_BUS.register(new DregoraBiomes.Events());
         DregoraOverlay.register();
@@ -152,10 +162,12 @@ public final class DregoraBiomes {
         BiomeDictionary.addTypes(b, types.toArray(new BiomeDictionary.Type[0]));
     }
 
+    /** The four, or none before registration. */
     static Blight[] all() {
         return abyssalRift == null ? new Blight[0] : new Blight[] {abyssalRift, ruinsOfBlight, lairOfTheThing, nuclearRuins};
     }
 
+    /** This biome's id for an OTG overworld biome id of the preset (openterraingenerator:overworld_...), or null. */
     @Nullable
     static String replacement(String otgId) {
         if (otgId == null || !otgId.startsWith("openterraingenerator:")) {
@@ -170,6 +182,7 @@ public final class DregoraBiomes {
         return null;
     }
 
+    /** From postInit: the Abyssal Rift's monsters, from the preset (entities are registered by now). */
     static void spawns() {
         if (abyssalRift == null) {
             return;

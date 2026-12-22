@@ -12,6 +12,28 @@ import org.objectweb.asm.tree.VarInsnNode;
 
 import java.util.List;
 
+/**
+ * Patch P3 (docs/PATCHES.md): the swimming and crawling limbs, drawn by every biped model the way 1.14's
+ * {@code BipedModel.setRotationAngles} draws them, so the player's armor follows the body.
+ *
+ * <p>Four additions to {@code ModelBiped.setRotationAngles}, all calls into {@code pose.client.ClientHooks}:
+ * <ol>
+ *   <li>at the start: {@code beforeAngles(this, entity, limbSwing, headPitch)} - remembers the head's last angle (1.14 blends
+ *       from it), and a player in the swimming pose is not drawn crouched, as 1.14 draws by pose rather
+ *       than by the sneak key;</li>
+ *   <li>right after the head's angles are set (before the first {@code bipedBody} statement, where 1.14
+ *       blends the head): {@code afterHead(this)};</li>
+ *   <li>before the last {@code copyModelAngles} (the head to the headwear, the method's last line, where
+ *       1.14 adds the stroke): {@code afterAngles(this)} - the backports' arm poses;</li>
+ *   <li>before every return: {@code endAngles(this)} - 1.14's swim stroke for arms and legs, blended in by the
+ *       player's swim amount. Last, so a pose another coremod adds at the end of the method (LLibrary's, which runs
+ *       first, sorting index 1001) doesn't undo the stroke under water.</li>
+ * </ol>
+ * The parameters are read only at the first line: the shipped (ProGuard) stack-map frames mark headPitch,
+ * limbSwing and the entity unusable further down, where the original code no longer reads them, and a later FLOAD there is a
+ * VerifyError in a real game. Dev runs recompile Minecraft with javac and never show it.
+ * All three do nothing unless the model is being drawn for a player in a third-person render.
+ */
 public final class BipedAnglesTransformer implements IClassTransformer {
 
     static final String PATCH = "P3";
@@ -68,6 +90,15 @@ public final class BipedAnglesTransformer implements IClassTransformer {
         tail.add(new VarInsnNode(Opcodes.ALOAD, 0));
         tail.add(new MethodInsnNode(Opcodes.INVOKESTATIC, Asm.CLIENT_HOOKS, "afterAngles", MODEL_ONLY, false));
         angles.instructions.insertBefore(copies.get(copies.size() - 1), tail);
+
+        for (AbstractInsnNode insn : angles.instructions.toArray()) {
+            if (insn.getOpcode() == Opcodes.RETURN) {
+                InsnList end = new InsnList();
+                end.add(new VarInsnNode(Opcodes.ALOAD, 0));
+                end.add(new MethodInsnNode(Opcodes.INVOKESTATIC, Asm.CLIENT_HOOKS, "endAngles", MODEL_ONLY, false));
+                angles.instructions.insertBefore(insn, end);
+            }
+        }
         Asm.applied(PATCH, WHAT);
         return Asm.write(node);
     }

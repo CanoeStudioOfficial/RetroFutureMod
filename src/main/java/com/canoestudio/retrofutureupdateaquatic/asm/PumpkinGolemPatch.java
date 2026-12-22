@@ -16,6 +16,16 @@ import org.objectweb.asm.tree.VarInsnNode;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * The plain pumpkin no longer builds snow golems or iron golems (1.13: only a carved pumpkin or a jack
+ * o'lantern does), whoever places it: a player, another mod, a command.
+ *
+ * <p>{@code BlockPumpkin.trySpawnGolem} (private, run by {@code onBlockAdded}) builds a golem when one of
+ * its two patterns matches. Its two {@code BlockPattern.match(World, BlockPos)} calls become calls to
+ * {@code BlocksHooks.golemMatch(pattern, world, pos, this)}, which gives no match for the plain pumpkin
+ * and vanilla's match for every other {@code BlockPumpkin} (the carved pumpkin, the jack o'lantern,
+ * subclasses). Nothing else in the method changes.
+ */
 public final class PumpkinGolemPatch implements IClassTransformer {
 
     private static final String TARGET = "net.minecraft.block.BlockPumpkin";

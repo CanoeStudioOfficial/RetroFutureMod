@@ -20,6 +20,11 @@ import net.minecraft.world.World;
 import java.util.Arrays;
 import java.util.Comparator;
 
+/**
+ * The one glow lichen item for the four glow lichen blocks: puts a face of lichen on the block that was
+ * clicked, joining lichen already in that space; when that face cannot take it, the nearest face the player
+ * is looking toward that can.
+ */
 public class ItemGlowLichen extends ItemBlock {
 
     public ItemGlowLichen(Block block) {

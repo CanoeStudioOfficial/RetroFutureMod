@@ -10,14 +10,25 @@ import net.minecraftforge.fml.common.ObfuscationReflectionHelper;
 
 import java.lang.reflect.Field;
 
+/**
+ * No structure starts in an old chunk of an upgraded world, and none reaches into one (1.18: ProtoChunk refuses a
+ * start in an upgrading chunk, and an old chunk is past the structure steps). Every structure generator built on
+ * {@code MapGenStructure} goes through {@code recursiveGenerate} when it makes a start (1.12's own, Backport Core's
+ * {@code ScatteredStructure}, {@code ModernJigsaw} and data-driven structures, every family backport's, other mods'):
+ * the coremod hands each new start here ({@code ModCompatPatches.StructureGuardPatch}). A start that would lie in or
+ * reach into an old chunk is emptied (no pieces), so nothing is built; it is still kept, so the same chunk is not
+ * asked again. Starts saved before the upgrade are read from the save, not made here, and go on as before.
+ */
 public final class StructureGuard {
 
     private static Field worldField;
+    /** Starts emptied this session (for the self-test and the log). */
     public static volatile int emptied;
 
     private StructureGuard() {
     }
 
+    /** Whether the coremod patched MapGenStructure (else no world may be upgraded). */
     public static boolean patched() {
         try {
             Class.forName("net.minecraft.world.gen.structure.MapGenStructure");
@@ -38,6 +49,7 @@ public final class StructureGuard {
         }
     }
 
+    /** From MapGenStructure.recursiveGenerate, right after getStructureStart. */
     public static StructureStart filter(StructureStart start, MapGenStructure gen) {
         if (start == null) {
             return null;

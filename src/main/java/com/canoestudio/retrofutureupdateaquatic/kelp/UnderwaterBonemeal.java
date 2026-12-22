@@ -21,9 +21,20 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 
+/**
+ * Bone meal under water, from 1.14.4's {@code BoneMealItem.growSeagrass}: used on the sea floor (or by a
+ * dispenser into water) it spreads seagrass over the floor around, and grows some of the seagrass already
+ * there tall. In warm oceans a quarter of it is coral and coral fans instead, when the coral stream is on
+ * (looked up by name).
+ *
+ * <p>Through Forge's {@link BonemealEvent}, which both a player's bone meal and a dispenser's fire. A player
+ * aims at the floor, so the water is the block beside the face they aimed at; a dispenser aims at the
+ * water itself.
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureUpdateAquatic.MOD_ID)
 public final class UnderwaterBonemeal {
 
+    /** 1.14.4's {@code underwater_bonemeals} tag: the coral plants and fans bone meal can make. */
     private static final String[] CORALS = {"tube", "brain", "bubble", "fire", "horn"};
 
     private UnderwaterBonemeal() {
@@ -58,6 +69,7 @@ public final class UnderwaterBonemeal {
         event.setResult(Event.Result.ALLOW);
     }
 
+    /** The face of {@code pos} a player is looking at; up when there is no player or no hit. */
     private static EnumFacing face(EntityPlayer player, BlockPos pos) {
         if (player != null) {
             // Entity.rayTrace is client-only in 1.12.2; this is the same trace, built from parts a server has.
@@ -71,6 +83,7 @@ public final class UnderwaterBonemeal {
         return EnumFacing.UP;
     }
 
+    /** 1.14.4's 128 tries, each a short random walk from the water bone meal was used in. */
     static void grow(World world, BlockPos start, Random random) {
         BlockSeagrass seagrass = KelpContent.seagrass();
         List<Block> corals = corals();

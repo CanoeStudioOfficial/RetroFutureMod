@@ -15,10 +15,31 @@ import java.util.List;
 import java.util.Map;
 import java.util.WeakHashMap;
 
+/**
+ * Honey blocks moved by pistons, as 1.15.
+ *
+ * <ol>
+ *   <li><b>Carrying</b>: a honey block pushed sideways takes the entities standing on it along (1.15's
+ *       {@code PistonTileEntity} moves every entity on the ground whose middle is over the moving block).
+ *       1.12.2's piston only pushes what the block runs into. Done at the start of each tick, before the
+ *       piston's own update, by the same 0.5-block step.</li>
+ *   <li><b>No launching</b>: 1.12.2's piston throws entities hit by any block that says
+ *       {@code isStickyBlock}, which was meant for slime. Honey must not bounce them, so at the end of the
+ *       tick the launch (motion set to exactly the push direction's 1.0) is taken back off the entities
+ *       around a moving honey block.</li>
+ * </ol>
+ * Runs on the server world (from {@link HoneyEvents}) and on the client world (from the client class),
+ * because each side moves its own copy of the player.
+ */
 public final class HoneyPistons {
 
+    /** Each world's honey pistons seen at the start of this tick. */
     private static final Map<World, List<TileEntityPiston>> MOVING = Collections.synchronizedMap(new WeakHashMap<World, List<TileEntityPiston>>());
 
+    /**
+     * The piston's progress, 0 to 1. Read from the field: {@code getProgress(float)} is client-only, and a
+     * dedicated server has no such method.
+     */
     private static final java.lang.reflect.Field PROGRESS =
             net.minecraftforge.fml.relauncher.ReflectionHelper.findField(TileEntityPiston.class, "progress", "field_145873_m");
 
@@ -33,6 +54,7 @@ public final class HoneyPistons {
         }
     }
 
+    /** Start of a world tick: carry what stands on moving honey, and remember the pistons for {@link #after}. */
     public static void before(World world) {
         if (HoneyContent.honeyBlock == null) {
             return;
@@ -61,6 +83,7 @@ public final class HoneyPistons {
         }
     }
 
+    /** End of a world tick: undo the slime launch the piston gave entities around moving honey. */
     public static void after(World world) {
         List<TileEntityPiston> pistons = MOVING.remove(world);
         if (pistons == null) {
@@ -113,10 +136,12 @@ public final class HoneyPistons {
         }
     }
 
+    /** The way the block itself moves: the piston's facing when extending, the other way when pulled back. */
     static EnumFacing direction(TileEntityPiston piston) {
         return piston.isExtending() ? piston.getFacing() : piston.getFacing().getOpposite();
     }
 
+    /** 1.12.2's {@code moveByPositionAndProgress} offset for a progress. */
     private static net.minecraft.util.math.Vec3d offset(TileEntityPiston piston, float progress) {
         double along = piston.isExtending() ? progress - 1.0F : 1.0F - progress;
         EnumFacing facing = piston.getFacing();

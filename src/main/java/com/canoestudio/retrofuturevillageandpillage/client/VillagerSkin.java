@@ -13,14 +13,39 @@ import javax.annotation.Nullable;
 import java.util.HashMap;
 import java.util.Map;
 
+/**
+ * Picks which 1.14 textures make up a villager's appearance.
+ *
+ * <h2>How 1.14 builds a villager</h2>
+ * Four textures stacked, not one: a plain body, a biome outfit, a profession outfit, and the rank
+ * badge. 1.12.2 has a single flat texture per profession, which is why villagers still looked old
+ * once the badge alone was ported.
+ *
+ * <h2>Profession versus career</h2>
+ * 1.12.2 splits the same idea across two levels - six professions, each with careers underneath -
+ * and it is the <em>career</em> that lines up with a 1.14 profession. A 1.12.2 "farmer" profession
+ * covers farmer, fisherman, shepherd and fletcher, which are four separate looks in 1.14. So the
+ * mapping is keyed on career name rather than profession, which is also why the vanilla renderer
+ * could never do this on its own: it picks its texture per profession.
+ *
+ * <p>Career names are read from the registry rather than assumed by index, so a career another mod
+ * inserted cannot shift everything after it onto the wrong outfit.
+ *
+ * <h2>Unrecognised villagers keep their own look</h2>
+ * A career with no 1.14 counterpart - anything another mod registered - returns null and is left
+ * entirely alone. Ice and Fire registers its own villagers, and dressing them in a vanilla outfit
+ * because they happen to sit under a vanilla profession would be worse than leaving them be.
+ */
 @SideOnly(Side.CLIENT)
 public final class VillagerSkin {
 
     private static final String ROOT = "retrofuturevillageandpillage";
 
+    /** 1.14's plain villager body, drawn under everything else. */
     public static final ResourceLocation BASE =
             new ResourceLocation(ROOT, "textures/entity/villager/villager.png");
 
+    /** 1.12.2 career name to the matching 1.14 profession texture. */
     private static final Map<String, ResourceLocation> PROFESSIONS = new HashMap<String, ResourceLocation>();
 
     static {
@@ -44,11 +69,16 @@ public final class VillagerSkin {
         profession("mason", "mason");
     }
 
+    /** Registry names of the six professions 1.12.2 ships with. */
     private static final java.util.Set<String> VANILLA_PROFESSIONS =
             new java.util.HashSet<String>(java.util.Arrays.asList(
                     "minecraft:farmer", "minecraft:librarian", "minecraft:priest",
                     "minecraft:smith", "minecraft:butcher", "minecraft:nitwit"));
 
+    /**
+     * The outfit for a career another mod added to a vanilla profession, by that profession: the
+     * 1.12.2 texture it would have worn was the profession's.
+     */
     private static final Map<String, String> VANILLA_DEFAULTS = new HashMap<String, String>();
 
     static {
@@ -60,6 +90,7 @@ public final class VillagerSkin {
         VANILLA_DEFAULTS.put("minecraft:nitwit", "nitwit");
     }
 
+    /** Rank badge textures, indexed by level 1 through 5. */
     private static final ResourceLocation[] BADGES = {
             badge("stone"), badge("iron"), badge("gold"), badge("emerald"), badge("diamond")
     };
@@ -71,16 +102,25 @@ public final class VillagerSkin {
         return new ResourceLocation(ROOT, "textures/entity/villager/level/" + name + ".png");
     }
 
+    /** @return the rank badge for a level, or null when the level is outside the known range. */
     @Nullable
     public static ResourceLocation badgeFor(int level) {
         return level >= 1 && level <= BADGES.length ? BADGES[level - 1] : null;
     }
 
+    /**
+     * @return true if this profession is one of 1.12.2's own, and so safe to restyle.
+     *
+     * <p>Professions from other mods are left entirely alone - both here and in the suppressor -
+     * because there is no 1.14 equivalent to dress them in and blanking them would leave them
+     * invisible.
+     */
     public static boolean isVanilla(VillagerRegistry.VillagerProfession profession) {
         return profession != null && profession.getRegistryName() != null
                 && VANILLA_PROFESSIONS.contains(profession.getRegistryName().toString());
     }
 
+    /** @return true if this villager wears the nitwit profession, which 1.14 never badges. */
     public static boolean isNitwit(EntityVillager villager) {
         try {
             VillagerRegistry.VillagerProfession profession = villager.getProfessionForge();
@@ -99,6 +139,7 @@ public final class VillagerSkin {
         }
     }
 
+    /** @return the last path segment of a texture, for building a cache key. */
     public static String name(@Nullable ResourceLocation location) {
         if (location == null) {
             return "none";
@@ -109,6 +150,10 @@ public final class VillagerSkin {
         return path.substring(slash + 1, dot < slash ? path.length() : dot);
     }
 
+    /**
+     * @return true if this villager is dressed in 1.14's clothes: a vanilla profession, or another
+     * mod's that {@code display.modOutfits} maps
+     */
     public static boolean dressesAsVanilla(EntityVillager villager) {
         try {
             VillagerRegistry.VillagerProfession profession = villager.getProfessionForge();
@@ -134,6 +179,10 @@ public final class VillagerSkin {
         PROFESSIONS.put(career, new ResourceLocation(ROOT, "textures/entity/villager/profession/" + texture + ".png"));
     }
 
+    /**
+     * @return the 1.14 profession outfit for this villager, or null if it has no counterpart and
+     * should be left with whatever texture it already had.
+     */
     @Nullable
     public static ResourceLocation professionFor(EntityVillager villager) {
         try {
@@ -173,6 +222,12 @@ public final class VillagerSkin {
         }
     }
 
+    /**
+     * @return the biome outfit to wear: the type the server settled when the villager spawned.
+     *
+     * <p>Kept for life, as in 1.14 - see {@code VillagerTypes}. Until the server's word arrives the
+     * biome it stands in stands in for it, which is what the type was settled from anyway.
+     */
     public static ResourceLocation typeFor(EntityVillager villager) {
         String type = VillagerLevelCache.type(villager);
         if (type == null) {

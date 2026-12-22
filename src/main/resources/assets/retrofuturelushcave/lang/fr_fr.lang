@@ -101,7 +101,6 @@ gui.retrofuturelushcave.loadwarning.backup=Le monde entier est d'abord copié da
 gui.retrofuturelushcave.loadwarning.backupdone=Le monde d'avant a été copié dans %s
 gui.retrofuturelushcave.loadwarning.continue=Continuer
 gui.retrofuturelushcave.loadwarning.dontshow=Ne plus afficher pour ce monde
-
 # --- copper ---
 advancements.retrofuturelushcave.lightning_rod_with_villager_no_fire.description=Protégez un villageois d'une décharge électrique indésirable sans déclencher d'incendie.
 advancements.retrofuturelushcave.lightning_rod_with_villager_no_fire.title=Sous haute tension
@@ -165,7 +164,6 @@ tile.retrofuturelushcave.weathered_cut_copper_stairs.name=Escalier en cuivre tai
 subtitles.retrofuturelushcave.item.axe.scrape=Hache qui décape
 subtitles.retrofuturelushcave.item.axe.wax_off=Cire retirée
 subtitles.retrofuturelushcave.item.honeycomb.wax_on=Cire appliquée
-
 # --- amethyst ---
 advancements.retrofuturelushcave.spyglass_at_dragon.description=Regardez l'Ender Dragon à travers une longue-vue.
 advancements.retrofuturelushcave.spyglass_at_dragon.title=Est-ce un avion ?
@@ -187,7 +185,6 @@ subtitles.retrofuturelushcave.item.spyglass.stop_using=Longue-vue qui se rétrac
 subtitles.retrofuturelushcave.item.spyglass.use=Longue-vue qui s'allonge
 key.retrofuturelushcave.spyglassZoom=Zoomer avec la longue-vue
 key.categories.retrofuturelushcave=Caves & Cliffs Backport
-
 # --- dripstone ---
 entity.retrofuturelushcave.falling_stalactite.name=Spéléothème pointu
 tile.retrofuturelushcave.dripstone_block.name=Bloc de spéléothème
@@ -244,7 +241,6 @@ subtitles.retrofuturelushcave.item.bucket.fill_axolotl=Axolotl capturé
 # --- music ---
 item.retrofuturelushcave.music_disc_otherside.name=Disque
 item.record.retrofuturelushcave.otherside.desc=Lena Raine - otherside
-
 # --- powdersnow ---
 advancements.retrofuturelushcave.walk_on_powder_snow_with_leather_boots.description=Marchez sur de la neige poudreuse... sans vous y enfoncer.
 advancements.retrofuturelushcave.walk_on_powder_snow_with_leather_boots.title=Léger comme un lapin
@@ -292,7 +288,6 @@ tile.retrofuturelushcave.yellow_candle.name=Bougie jaune
 tile.retrofuturelushcave.yellow_candle_cake.name=Gâteau à bougie jaune
 subtitles.retrofuturelushcave.block.cake.add_candle=Bougie placée sur un gâteau
 subtitles.retrofuturelushcave.block.candle.crackle=Bougie qui brûle
-
 # --- glowsquid ---
 advancements.retrofuturelushcave.make_a_sign_glow.description=Faites briller le texte d'une pancarte.
 advancements.retrofuturelushcave.make_a_sign_glow.title=Une idée brillante !
@@ -322,7 +317,6 @@ advancements.retrofuturelushcave.play_jukebox_in_meadows.title=La mélodie du bo
 advancements.retrofuturelushcave.trade_at_world_height.description=Commercez avec un villageois à la hauteur maximale de construction.
 advancements.retrofuturelushcave.trade_at_world_height.title=Un commerce à la hauteur
 tile.retrofuturelushcave.light.name=Lumière
-
 # --- height ---
 generator.cavesandcliffs=Caves & Cliffs
 retrofuturelushcave.customize.title=Personnaliser le monde : Caves & Cliffs
@@ -361,7 +355,6 @@ retrofuturelushcave.customize.weights=Fréquence des biomes
 retrofuturelushcave.customize.weights.sub=La fréquence de génération des biomes de chaque backport, pour tous les mondes.
 retrofuturelushcave.customize.weights.open=Fréquence des biomes...
 retrofuturelushcave.customize.weights.info=Ouvre la page « Fréquence des biomes » de RetroFutureCore. Ces fréquences forment la liste unique de la famille et valent pour tous les mondes.
-
 # --- common ---
 config.retrofuturelushcave.deepslate=Ardoise des abîmes et roche
 config.retrofuturelushcave.deepslate.tooltip=L'ardoise des abîmes et ses variantes, la calcite, le tuf, le basalte lisse, les minerais des abîmes et les minerais bruts.
@@ -685,7 +678,6 @@ config.retrofuturelushcave.changes.experienceOrbs=Fusion des orbes d'expérience
 config.retrofuturelushcave.changes.experienceOrbs.tooltip=Les orbes d'expérience de même taille fusionnent en un seul (1.17), qui donne son expérience un orbe à la fois, et les orbes ne suivent plus les joueurs morts.
 config.retrofuturelushcave.changes.snowSpawns=Lapins et loups sur la neige
 config.retrofuturelushcave.changes.snowSpawns.tooltip=Les lapins apparaissent sur les blocs d'herbe, la neige, les blocs de neige et le sable, les loups sur les blocs d'herbe, la neige et les blocs de neige (1.18).
-
 # --- sounds ---
 subtitles.retrofuturelushcave.item.bone_meal.use=Poudre d'os utilisée
 subtitles.retrofuturelushcave.item.dye.use=Teinture qui teint

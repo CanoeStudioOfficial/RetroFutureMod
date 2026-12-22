@@ -16,6 +16,15 @@ import org.apache.commons.io.IOUtils;
 import java.io.IOException;
 import java.util.function.Function;
 
+/**
+ * Not vanilla, on request ({@code paleGarden.creakingHeartGlow}, on by default): the awake creaking heart's side and top
+ * slowly brighten and dim. With the switch on, the two sprites every awake heart's model names ({@code block/creaking_heart_awake} and
+ * {@code block/creaking_heart_top_awake}, also Dynamic Trees - Backport's heart in a pale oak's trunk) load from their
+ * {@code _glow} strips (made by {@code tools/creaking/glow.py}, animated by their {@code .mcmeta}) instead. Off, nothing
+ * is registered and the vanilla still textures load as before.
+ *
+ * <p>Read at each texture stitch, so the switch shows after a resource reload (F3+T) or a restart.
+ */
 public final class HeartGlowSprites {
 
     static final String[] NAMES = {"block/creaking_heart_awake", "block/creaking_heart_top_awake"};
@@ -30,6 +39,7 @@ public final class HeartGlowSprites {
         }
     }
 
+    /** A sprite that loads its pixels and animation from the {@code _glow} texture next to its own. */
     static final class Glow extends TextureAtlasSprite {
 
         Glow(String name) {
@@ -41,6 +51,7 @@ public final class HeartGlowSprites {
             return true;
         }
 
+        /** As the atlas loads a sprite (size, then frames), from the glow strip. @return false: mipmaps still to do */
         @Override
         public boolean load(IResourceManager manager, ResourceLocation location, Function<ResourceLocation, TextureAtlasSprite> getter) {
             ResourceLocation glow = new ResourceLocation(location.getNamespace(), location.getPath().replace(".png", "_glow.png"));
@@ -61,6 +72,7 @@ public final class HeartGlowSprites {
             return false;
         }
 
+        /** The vanilla texture, as the atlas would have loaded it. */
         private boolean loadStill(IResourceManager manager, ResourceLocation location) {
             IResource size = null;
             IResource frames = null;

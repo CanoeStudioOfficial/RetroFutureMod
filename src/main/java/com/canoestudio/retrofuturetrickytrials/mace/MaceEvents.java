@@ -28,22 +28,47 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.WeakHashMap;
 
+/**
+ * The mace's damage rules and its anvil.
+ *
+ * <ul>
+ *   <li><b>Smash and Density</b> ({@link #onHurt}): a melee hit with a mace by an attacker who has fallen
+ *       more than 1.5 blocks gains {@link ItemMace#smashBonus} plus 0.5 per block per Density level, added
+ *       after vanilla's critical hit, as 1.21 adds it.</li>
+ *   <li><b>Breach</b>: armor protects 15% less per level. The hit is raised so that vanilla's own armor
+ *       step leaves what 1.21's weaker armor would; everything after it (Resistance, Protection,
+ *       absorption) works on that as usual.</li>
+ *   <li><b>Over-Overkill</b> ({@link #onDamage}): a smash dealing 100 or more fires
+ *       {@code retrofuturetrickytrials:mace_smash}.</li>
+ *   <li><b>Death message</b> ({@link #onDamage}): a smash that kills is 1.21.2's {@code mace_smash} damage type,
+ *       "smashed by" ({@code MaceItem.getItemDamageSource}).</li>
+ *   <li><b>Anvil</b> ({@link #onAnvil}): 1.12.2's anvil asks each enchantment whether it fits, and Smite,
+ *       Bane of Arthropods and Fire Aspect say no to anything not a sword. For a mace with an enchanted book
+ *       or another mace, this works the result out by vanilla's rules instead.</li>
+ * </ul>
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureTrickyTrials.MOD_ID)
 public final class MaceEvents {
 
+    /** {@code retrofuturetrickytrials:mace_smash}: a smash attack's damage, for <i>Over-Overkill</i>. */
     public static final ValueTrigger MACE_SMASH = new ValueTrigger(Content.id("mace_smash"), "min_damage");
 
+    /** Targets hit by a smash this tick, so the damage event knows it was one. */
     private static final Map<EntityLivingBase, EntityPlayerMP> SMASHED = new WeakHashMap<EntityLivingBase, EntityPlayerMP>();
 
+    /** 1.21.2's {@code damage_type/mace_smash.json} message id. */
     public static final String MACE_SMASH_TYPE = "mace_smash";
 
+    /** Targets hit by a smash this tick (by anyone), and the hit's source. */
     private static final Map<EntityLivingBase, DamageSource> SMASH_SOURCES = new WeakHashMap<EntityLivingBase, DamageSource>();
 
+    /** Sources renamed to {@code mace_smash} for a killing smash, and the type each had. */
     private static final Map<DamageSource, String> RENAMED = new WeakHashMap<DamageSource, String>();
 
     private MaceEvents() {
     }
 
+    /** The enchantments 1.21 puts on a mace beyond those 1.12.2's types already allow. */
     static boolean acceptsOnMace(Enchantment e) {
         return e instanceof EnchantmentMace || e == Enchantments.SMITE || e == Enchantments.BANE_OF_ARTHROPODS || e == Enchantments.FIRE_ASPECT;
     }
@@ -80,6 +105,10 @@ public final class MaceEvents {
         event.setAmount(amount);
     }
 
+    /**
+     * @return the hit that, after vanilla's armor step, leaves what armor working at (1 - 0.15 x level) of its
+     * strength would have left of {@code amount}
+     */
     static float breached(EntityLivingBase target, float amount, int level) {
         float armor = target.getTotalArmorValue();
         float toughness = (float) target.getEntityAttribute(SharedMonsterAttributes.ARMOR_TOUGHNESS).getAttributeValue();
@@ -121,6 +150,13 @@ public final class MaceEvents {
         }
     }
 
+    /**
+     * 1.21.2's mace hits a smash with {@code damageSources().mace(attacker)}: death message
+     * {@code death.attack.mace_smash} ("%1$s was smashed by %2$s", {@code .item} with a named mace). 1.12.2's player
+     * attack makes its own source, so a killing smash's is renamed here, after every other damage handler and just
+     * before the combat tracker records it; the death message reads it from there. The name goes back before drops
+     * ({@link #onDrops}), so drop rules asking for a {@code player} kill still see one.
+     */
     static void renameForDeath(DamageSource source) {
         if (!(source instanceof EntityDamageSource) || MACE_SMASH_TYPE.equals(source.damageType)) {
             return;
@@ -210,6 +246,7 @@ public final class MaceEvents {
         event.setMaterialCost(1);
     }
 
+    /** 1.12.2's anvil multipliers: common 1, uncommon 2, rare 4, very rare 8. */
     static int rarityCost(Enchantment.Rarity rarity) {
         switch (rarity) {
             case COMMON:

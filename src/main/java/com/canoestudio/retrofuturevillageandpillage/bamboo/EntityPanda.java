@@ -50,6 +50,38 @@ import java.util.List;
 import java.util.Set;
 import java.util.function.Predicate;
 
+/**
+ * 1.14's panda, behavior for behavior, from its bytecode.
+ *
+ * <h2>Personality</h2>
+ * Two genes ({@link PandaGene}) make one of seven personalities, which change a lot:
+ * <ul>
+ * <li><b>Lazy</b> pandas move at half speed, lie on their backs, and sit longer.</li>
+ * <li><b>Worried</b> pandas keep away from players (8 blocks) and monsters (4), and cower in a
+ * thunderstorm, unable to be fed or to do anything else.</li>
+ * <li><b>Playful</b> pandas roll over far more often - about every three seconds when free.</li>
+ * <li><b>Aggressive</b> pandas keep attacking whatever hit them, and join in when another panda is
+ * hit. Every other panda bites back once and lets it go.</li>
+ * <li><b>Weak</b> pandas have half the health (10) and their cubs sneeze far more often.</li>
+ * <li><b>Brown</b> pandas are only a color.</li>
+ * </ul>
+ *
+ * <h2>Genes</h2>
+ * A wild panda draws both genes at random. A cub takes one gene from each parent - from each parent
+ * one of its two, at random - with a 1 in 32 chance that either is replaced by a random one.
+ *
+ * <h2>Food and breeding</h2>
+ * Bamboo is food; cake too, but only if they find it. Pandas pick up bamboo and cake lying within
+ * six blocks, sit down and eat it. Handed bamboo, an adult goes into love mode, and a cub grows a
+ * tenth of the way up. Breeding needs bamboo growing near the pair (within 7 blocks across, 2 up):
+ * without it a panda trying to breed shakes its head, bleats at the nearest player and gives up for
+ * thirty seconds. 1.14 also sets that player as its target; here it only looks at them, which is the
+ * behavior the wiki describes - see {@link BreedGoal}.
+ *
+ * <h2>Cubs</h2>
+ * Cubs roll and sneeze. A sneeze knocks every adult panda within 10 blocks into a jump and, one time
+ * in 700, leaves a slime ball.
+ */
 public class EntityPanda extends EntityAnimal {
 
     private static final DataParameter<Integer> UNHAPPY_COUNTER =
@@ -70,16 +102,21 @@ public class EntityPanda extends EntityAnimal {
     private static final int FLAG_SITTING = 8;
     private static final int FLAG_ON_BACK = 16;
 
+    /** Bamboo or cake lying on the ground, ready to be picked up. */
     static final Predicate<EntityItem> PANDA_ITEMS = item -> {
         ItemStack stack = item.getItem();
         return (BambooContent.isBamboo(stack) || stack.getItem() == Items.CAKE)
                 && item.isEntityAlive() && !item.cannotPickup();
     };
 
+    /** Set when the panda's attacker fed it bamboo: it forgives them. */
     private boolean gotBamboo;
+    /** Set when a panda that is not aggressive has bitten back once. */
     private boolean didBite;
+    /** Ticks into the current roll, 0 when not rolling. Read by the renderer. */
     public int rollCounter;
     private Vec3d rollDelta = Vec3d.ZERO;
+    /** Who an unhappy panda is glaring at. */
     @Nullable
     private EntityPlayer unhappyAt;
 
@@ -204,6 +241,7 @@ public class EntityPanda extends EntityAnimal {
         dataManager.set(HIDDEN_GENE, (byte) gene.getId());
     }
 
+    /** @return the personality the two genes make */
     public PandaGene getPersonality() {
         return PandaGene.personality(getMainGene(), getHiddenGene());
     }
@@ -228,10 +266,12 @@ public class EntityPanda extends EntityAnimal {
         return getPersonality() == PandaGene.AGGRESSIVE;
     }
 
+    /** A worried panda in a thunderstorm: cowering, and good for nothing else. */
     public boolean isScared() {
         return isWorried() && world.isThundering();
     }
 
+    /** One gene from each parent, each picked from that parent's two, then a 1 in 32 mutation each. */
     void setGenesFromParents(EntityPanda first, @Nullable EntityPanda second) {
         if (second == null) {
             if (rand.nextBoolean()) {
@@ -260,6 +300,7 @@ public class EntityPanda extends EntityAnimal {
         return rand.nextBoolean() ? getMainGene() : getHiddenGene();
     }
 
+    /** Weak pandas have 10 health and lazy ones walk at under half speed. */
     void applyPersonalityAttributes() {
         if (isWeak()) {
             getEntityAttribute(SharedMonsterAttributes.MAX_HEALTH).setBaseValue(10.0D);
@@ -414,6 +455,10 @@ public class EntityPanda extends EntityAnimal {
         updateRollAmount();
     }
 
+    /**
+     * Starts eating whatever it holds a moment after sitting down with it, and finishes some time
+     * after four seconds - eating it if it is food, otherwise just putting it down again.
+     */
     private void handleEating() {
         ItemStack held = getHeldItemMainhand();
         if (!isEating() && isSitting() && !isScared() && !held.isEmpty() && rand.nextInt(80) == 1) {
@@ -494,6 +539,7 @@ public class EntityPanda extends EntityAnimal {
         return rollAmountO + (rollAmount - rollAmountO) * partialTicks;
     }
 
+    /** A roll lasts 32 ticks: a lunge forward and three hops as it goes over. */
     private void handleRoll() {
         rollCounter++;
         if (rollCounter > 32) {
@@ -521,6 +567,7 @@ public class EntityPanda extends EntityAnimal {
         velocityChanged = true;
     }
 
+    /** The sneeze itself: a puff, a sound, startled adults, and now and then a slime ball. */
     private void afterSneeze() {
         if (world.isRemote) {
             double reach = (width + 1.0F) * 0.5D;
@@ -540,6 +587,7 @@ public class EntityPanda extends EntityAnimal {
         }
     }
 
+    /** @return true when it is doing nothing in particular, and free to start something */
     public boolean canPerformAction() {
         return !isOnBack() && !isScared() && !isEating() && !isRolling() && !isSitting();
     }
@@ -563,6 +611,7 @@ public class EntityPanda extends EntityAnimal {
         return isBreedingItem(stack) || stack.getItem() == Items.CAKE;
     }
 
+    /** Picks up bamboo or cake when its paws are free, and always drops it again on death. */
     @Override
     protected void updateEquipmentIfNeeded(EntityItem item) {
         if (getItemStackFromSlot(EntityEquipmentSlot.MAINHAND).isEmpty() && PANDA_ITEMS.test(item)) {
@@ -676,9 +725,11 @@ public class EntityPanda extends EntityAnimal {
 
     // ---- AI ---------------------------------------------------------------------------------
 
+    /** Marks the second and later pandas of a spawned group, so some of them can be cubs. */
     private static final class GroupData implements IEntityLivingData {
     }
 
+    /** Stands still while busy: sitting, eating, rolling, lying back or cowering. */
     private static final class MoveHelper extends EntityMoveHelper {
         private final EntityPanda panda;
 
@@ -695,6 +746,7 @@ public class EntityPanda extends EntityAnimal {
         }
     }
 
+    /** Only fire makes a panda run - toward water if there is some. */
     private static final class PanicGoal extends EntityAIPanic {
         private final EntityPanda panda;
 
@@ -718,6 +770,14 @@ public class EntityPanda extends EntityAnimal {
         }
     }
 
+    /**
+     * Breeding, but only beside growing bamboo.
+     *
+     * <p>Without bamboo, at most once every 30 seconds, the panda turns unhappy for 32 ticks: it
+     * shakes its head, bleats twice and stares at the nearest player within 8 blocks. 1.14 makes
+     * that player its attack target, which would set the bite goal on them; the wiki describes only
+     * the head-shaking, so this panda glares and does not bite.
+     */
     private static final class BreedGoal extends EntityAIMate {
         private final EntityPanda panda;
         private int unhappyCooldown;
@@ -743,6 +803,7 @@ public class EntityPanda extends EntityAnimal {
             return false;
         }
 
+        /** Bamboo stalk within 7 blocks across and up to 2 blocks above the panda's feet. */
         private boolean canFindBamboo() {
             BlockPos origin = new BlockPos(panda);
             BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
@@ -782,6 +843,7 @@ public class EntityPanda extends EntityAnimal {
         }
     }
 
+    /** Only worried pandas keep their distance. */
     private static final class AvoidGoal<T extends Entity> extends EntityAIAvoidEntity<T> {
         private final EntityPanda panda;
 
@@ -797,6 +859,12 @@ public class EntityPanda extends EntityAnimal {
         }
     }
 
+    /**
+     * Sitting down to eat: walks over to bamboo or cake lying within eight blocks, picks it up (as
+     * any mob picks up loot), sits and holds it. Gets up again after a while - lazy pandas stay down
+     * longer - putting down anything it did not eat, and waits 10 to 160 seconds (lazy: 10 to 60)
+     * before doing it again.
+     */
     private static final class SitGoal extends EntityAIBase {
         private final EntityPanda panda;
         private int cooldown;
@@ -857,6 +925,7 @@ public class EntityPanda extends EntityAnimal {
         }
     }
 
+    /** Lazy pandas roll onto their backs now and then. A player's click turns them back over. */
     private static final class LieOnBackGoal extends EntityAIBase {
         private final EntityPanda panda;
         private int cooldown;
@@ -892,6 +961,7 @@ public class EntityPanda extends EntityAnimal {
         }
     }
 
+    /** Cubs sneeze: one in 6000 ticks, or one in 500 for a weak cub. */
     private static final class SneezeGoal extends EntityAIBase {
         private final EntityPanda panda;
 
@@ -935,6 +1005,11 @@ public class EntityPanda extends EntityAnimal {
         }
     }
 
+    /**
+     * Rolling over: cubs and playful pandas, on the ground and free. Always when the block ahead
+     * and below is air - so they tumble off ledges - otherwise one tick in 60 for a playful panda
+     * and one in 500 for a cub.
+     */
     private static final class RollGoal extends EntityAIBase {
         private final EntityPanda panda;
 
@@ -978,6 +1053,10 @@ public class EntityPanda extends EntityAnimal {
         }
     }
 
+    /**
+     * Fights back when hit. Aggressive pandas call nearby aggressive pandas in and keep at it; the
+     * rest bite once and stop, and any panda stops if its attacker feeds it bamboo.
+     */
     private static final class HurtByTargetGoal extends EntityAIHurtByTarget {
         private final EntityPanda panda;
 

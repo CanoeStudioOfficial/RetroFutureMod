@@ -22,10 +22,32 @@ import net.minecraftforge.event.world.WorldEvent;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.common.gameevent.TickEvent;
 
+/**
+ * Stream 10: 1.21's trial chambers.
+ *
+ * <ul>
+ *   <li>The structure ({@link TrialChambersStructure}): 1.21.11's structure set, structure, pools, processor list and
+ *       templates, unchanged ({@code tools/chambers/generate.py}), laid out by 1.21's own jigsaw rules
+ *       ({@link ChamberLayout}), placed by Backport Core's templates and scattered driver.</li>
+ *   <li>Inside: the trials stream's trial spawners (their 1.21 configs, picked per chamber by the pool aliases), vaults
+ *       and ominous vaults; chests, barrels, dispensers and pots roll 1.21's tables ({@link ChamberLoot}); breezes and
+ *       bogged come from their streams' spawner configs.</li>
+ *   <li>No natural spawns inside a piece (1.21's {@code spawn_overrides}, every category empty, by piece).</li>
+ *   <li>{@code /locate structure minecraft:trial_chambers} (Backport Core), and the terrain adapts where a world's
+ *       generator can ({@code terrain_adaptation: encapsulate}).</li>
+ *   <li>The advancement <i>Minecraft: Trial(s) Edition</i>, parent of the trials stream's <i>Under Lock and Key</i>.</li>
+ *   <li>The trial explorer map, sold by cartographers at journeyman ({@link ExplorerMap}).</li>
+ * </ul>
+ */
 public final class ChambersContent {
 
     public static final ItemTrigger ENTERED = new ItemTrigger(Content.id("entered_trial_chambers"));
 
+    /**
+     * Blocks of the chambers' templates that other family mods own: Village &amp; Pillage's barrel (its loot moves to a
+     * chest), Trails &amp; Tales' decorated pot, Caves & Cliffs' candles, deepslate, moss, dripstone and powder snow,
+     * Nether Update's chain, Wild Update's mangrove and mud.
+     */
     static final String[][] FALLBACKS = {
             {"minecraft:barrel", "minecraft:chest"},
             {"minecraft:decorated_pot", "minecraft:air"},
@@ -52,10 +74,12 @@ public final class ChambersContent {
         return ModConfig.chambers.enabled;
     }
 
+    /** @return true when new chunks get trial chambers */
     public static boolean generates() {
         return enabled();
     }
 
+    /** Pre-init: this jar holds vanilla's files under their minecraft: names; the loot tables' renames. */
     public static void preInit() {
         ExplorerMap.preInit();
         if (!enabled()) {
@@ -74,6 +98,7 @@ public final class ChambersContent {
         ENTERED.register();
     }
 
+    /** From init. */
     public static void init() {
         if (!enabled()) {
             return;
@@ -82,7 +107,7 @@ public final class ChambersContent {
         MapGenStructureIO.registerStructureComponent(ChamberPiece.class, "TTB_TrialChambersPiece");
         ScatteredStructure.register(Structures.TRIAL_CHAMBERS,
                 // Never in superflat (Core gates it too; a 1.12 preset has no option for trial chambers).
-                world -> generates() && world.provider.getDimension() == 0 && FlatWorlds.structure(world, Structures.TRIAL_CHAMBERS)
+                world -> generates() && (world.provider.getDimension() == 0 || com.canoestudio.retrofuturecore.worldgen.pack.host.PackWorlds.makes(world)) && FlatWorlds.structure(world, Structures.TRIAL_CHAMBERS)
                         ? new TrialChambersStructure() : null);
         StructureLocate.scattered("minecraft:trial_chambers", Structures.TRIAL_CHAMBERS, null, "minecraft:trial_chambers");
         ExplorerMap.init();
@@ -100,12 +125,14 @@ public final class ChambersContent {
         MinecraftForge.EVENT_BUS.register(new Events());
     }
 
+    /** @return true if the block is inside a piece of a laid-out trial chamber (1.21's piece-wise structure checks) */
     public static boolean insidePiece(World world, BlockPos pos) {
         ScatteredStructure s = ScatteredStructure.of(world, Structures.TRIAL_CHAMBERS);
         return s != null && s.isInsideStructure(pos);
     }
 
     public static final class Events {
+        /** 1.21's spawn_overrides: every category empty, by piece. */
         @SubscribeEvent
         public void potentialSpawns(WorldEvent.PotentialSpawns event) {
             World world = event.getWorld();
@@ -114,6 +141,7 @@ public final class ChambersContent {
             }
         }
 
+        /** Minecraft: Trial(s) Edition: 1.21's location trigger checks once a second. */
         @SubscribeEvent
         public void playerTick(TickEvent.PlayerTickEvent event) {
             EntityPlayer player = event.player;

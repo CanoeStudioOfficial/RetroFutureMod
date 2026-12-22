@@ -18,12 +18,35 @@ import java.util.Collections;
 import java.util.Map;
 import java.util.WeakHashMap;
 
+/**
+ * Which chunks have 1.13's ocean temperatures in their biomes, so {@link OceanKind} knows where a vanilla
+ * ocean is 1.13's normal ocean and where it is an ocean from before, whose temperature still comes from
+ * the noise.
+ *
+ * <h2>As vanilla handles old chunks</h2>
+ * Vanilla never rewrites the biomes of a chunk it has already generated: a 1.12 chunk loaded by 1.13 keeps
+ * its plain oceans, and vanilla tells old chunks from new ones by what the chunk's own data says (its data
+ * version). This does the same with one flag of its own in the chunk's saved data,
+ * {@code retrofutureupdateaquatic:OceanTemperatures}:
+ * <ul>
+ *   <li>a chunk generated now has the temperatures if the world's biome map does - the map has this
+ *       stream's layers ({@link OceanLayers}), which a flat or debug world, another dimension, or a world
+ *       type that builds its own map does not;</li>
+ *   <li>a chunk loaded from disk has them only if its data has the flag, so every chunk generated before
+ *       the stream was on keeps the noise, however often it is saved again;</li>
+ *   <li>a chunk not loaded is what the map would make there now.</li>
+ * </ul>
+ * A client knows nothing of a chunk's saved data, so on the client only the map counts.
+ */
 public final class OceanChunks {
 
+    /** The flag in a chunk's saved data, beside vanilla's {@code DataVersion}. */
     public static final String TAG_NAME = RetroFutureUpdateAquatic.MOD_ID + ":OceanTemperatures";
 
+    /** For each chunk loaded from disk: whether its data had the flag. Generated chunks are not listed. */
     private static final Map<Chunk, Boolean> LOADED = Collections.synchronizedMap(new WeakHashMap<Chunk, Boolean>());
 
+    /** For each biome provider seen: whether its map has this stream's layers. */
     private static final Map<BiomeProvider, Boolean> LAYERED = Collections.synchronizedMap(new WeakHashMap<BiomeProvider, Boolean>());
 
     private static Field genBiomes;
@@ -42,6 +65,7 @@ public final class OceanChunks {
         MinecraftForge.EVENT_BUS.register(OceanChunks.class);
     }
 
+    /** @return true if the biome at this column came from a map with 1.13's ocean temperatures */
     public static boolean realTemperatures(World world, int x, int z) {
         if (!world.isRemote) {
             Chunk chunk = world.getChunkProvider().getLoadedChunk(x >> 4, z >> 4);
@@ -52,16 +76,19 @@ public final class OceanChunks {
         return layered(world.getBiomeProvider());
     }
 
+    /** @return true if this loaded chunk's biomes have 1.13's ocean temperatures */
     public static boolean realTemperatures(Chunk chunk) {
         Boolean fromDisk = LOADED.get(chunk);
         return fromDisk != null ? fromDisk : layered(chunk.getWorld().getBiomeProvider());
     }
 
+    /** @return for a chunk loaded from disk, whether its data had the flag; null for a chunk generated now */
     @Nullable
     public static Boolean loadedFlag(Chunk chunk) {
         return LOADED.get(chunk);
     }
 
+    /** @return true if this provider's biome map has {@link OceanLayers}' mixing layer in it */
     public static boolean layered(BiomeProvider provider) {
         Boolean known = LAYERED.get(provider);
         if (known == null) {

@@ -19,8 +19,27 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Random;
 
+/**
+ * Mangrove leaves.
+ *
+ * <p>Vanilla's {@link BlockLeaves} underneath, so decay, shearing, fancy and fast graphics and every
+ * leaf check in other mods work as an oak leaf's. What 1.19 changes:
+ * <ul>
+ *   <li><b>No sapling drop</b>: mangrove leaves drop only sticks (1-2, at 1.19's chances by Fortune:
+ *       2%, 2.2%, 2.5%, 3.3%, 10%); the propagule grows hanging under them instead.</li>
+ *   <li><b>Bone meal</b> on leaves with air below grows a new hanging propagule (age 0) under them.</li>
+ *   <li>They hold a water source ({@link Waterloggable}, with Fluidlogged API), as every 1.19 leaf does.</li>
+ *   <li>Tinted with 1.19's fixed mangrove color, {@code 0x92C648} (client).</li>
+ *   <li><b>Decay at 1.19's range</b>: a mangrove canopy spreads up to 6 blocks from its logs, past
+ *       1.12.2's 4-block leaf rule, so these leaves use 1.19's: they stay while a log is within 6 steps
+ *       through leaves. A changed neighbor starts the check (1.19 updates leaf distances the same way), so
+ *       cutting a tree down still takes all of its canopy with it.</li>
+ * </ul>
+ * The two decay properties are vanilla's and are left out of the blockstate file, as vanilla's are.
+ */
 public class BlockMangroveLeaves extends BlockLeaves implements IGrowable, Waterloggable {
 
+    /** 1.19's loot table: the chance of sticks at Fortune 0 to 4. */
     private static final float[] STICK_CHANCE = {0.02F, 0.022222223F, 0.025F, 0.033333335F, 0.1F};
 
     public BlockMangroveLeaves() {
@@ -32,6 +51,7 @@ public class BlockMangroveLeaves extends BlockLeaves implements IGrowable, Water
         return new BlockStateContainer(this, CHECK_DECAY, DECAYABLE);
     }
 
+    /** Vanilla leaves' layout: bit 4 set = placed by a player (never decays), bit 8 = check decay. */
     @Override
     @SuppressWarnings("deprecation")
     public IBlockState getStateFromMeta(int meta) {
@@ -50,6 +70,7 @@ public class BlockMangroveLeaves extends BlockLeaves implements IGrowable, Water
         return meta;
     }
 
+    /** A leaf placed by hand never decays, as vanilla's. */
     @Override
     public IBlockState getStateForPlacement(World world, BlockPos pos, net.minecraft.util.EnumFacing facing, float hitX,
                                             float hitY, float hitZ, int meta, net.minecraft.entity.EntityLivingBase placer) {
@@ -86,6 +107,7 @@ public class BlockMangroveLeaves extends BlockLeaves implements IGrowable, Water
         return Collections.singletonList(new ItemStack(this));
     }
 
+    /** 1.19's leaf range: a log within this many steps through leaves keeps a leaf alive. */
     static final int RANGE = 6;
 
     @Override
@@ -109,6 +131,7 @@ public class BlockMangroveLeaves extends BlockLeaves implements IGrowable, Water
         }
     }
 
+    /** @return true if a log is reachable from {@code pos} in at most {@code range} steps through leaves */
     static boolean logWithin(World world, BlockPos pos, int range) {
         java.util.Set<BlockPos> seen = new java.util.HashSet<BlockPos>();
         java.util.ArrayDeque<BlockPos> frontier = new java.util.ArrayDeque<BlockPos>();
@@ -136,6 +159,7 @@ public class BlockMangroveLeaves extends BlockLeaves implements IGrowable, Water
         return false;
     }
 
+    /** Lets the client switch between fancy and fast leaves, as it does for vanilla's. */
     public void setFancy(boolean fancy) {
         this.setGraphicsLevel(fancy);
     }
@@ -160,6 +184,7 @@ public class BlockMangroveLeaves extends BlockLeaves implements IGrowable, Water
         }
     }
 
+    /** A full collision box: water neither runs out of waterlogged leaves nor in (26.3's canPassThroughWall). */
     @Override
     public Boolean waterFlowsThrough(IBlockState state, net.minecraft.world.IBlockAccess world, BlockPos pos,
                                      net.minecraft.util.EnumFacing side) {

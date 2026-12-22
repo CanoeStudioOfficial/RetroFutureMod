@@ -46,8 +46,22 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 import javax.annotation.Nullable;
 import java.util.Set;
 
+/**
+ * The warden: 1.19.2's {@code Warden}.
+ *
+ * <p>500 health, 30 melee damage (knockback 1.5), knockback resistance 1, speed 0.3, fire immune, never despawns.
+ * Blind: it finds others by vibrations (radius 16, {@code #warden_can_listen}), by sniffing, and by being touched or
+ * hurt, and grows angry at each suspect separately ({@link AngerManagement}). At 80 anger it roars and fights that
+ * one: melee, and the sonic boom (10 damage through armor, shields and Protection, at up to 15 blocks across and 20
+ * up or down) when it has not hit in melee for 2 seconds. It emerges from the ground when a shrieker summons it
+ * (invulnerable, 134 ticks), gives Darkness to players within 20 blocks every 6 seconds, and digs back down 1200
+ * ticks after the last disturbance (invulnerable, 100 ticks; gone without drops). Drops one sculk catalyst.
+ *
+ * <p>Its mind is {@link WardenBrain}, ticked from {@link #updateAITasks()}. No AI task is added to 1.12's lists.
+ */
 public class EntityWarden extends EntityMob implements VibrationListener.Config {
 
+    /** Wild Update's own vibrations setting, also while another backport keeps game events running. */
     @Override
     public boolean active() {
         return com.canoestudio.retrofuturethewildupdate.ModConfig.vibrations.enabled;
@@ -235,6 +249,7 @@ public class EntityWarden extends EntityMob implements VibrationListener.Config 
         return WardenContent.DEATH;
     }
 
+    /** 1.12's whole-block step cadence is replaced by 1.19's warden's: a step every 0.55 blocks walked. */
     @Override
     protected void playStepSound(BlockPos pos, Block block) {
     }
@@ -343,6 +358,7 @@ public class EntityWarden extends EntityMob implements VibrationListener.Config 
         }
     }
 
+    /** 1.19's {@code customServerAiStep}. */
     @Override
     protected void updateAITasks() {
         WorldServer world = (WorldServer) this.world;
@@ -381,6 +397,7 @@ public class EntityWarden extends EntityMob implements VibrationListener.Config 
         this.dataManager.set(CLIENT_ANGER_LEVEL, getActiveAnger());
     }
 
+    /** 40 ticks calm, down to 10 at anger 80. */
     public int getHeartBeatDelay() {
         float f = (float) getClientAngerLevel() / (float) AngerLevel.ANGRY.getMinimumAnger();
         return 40 - MathHelper.floor(MathHelper.clamp(f, 0.0F, 1.0F) * 30.0F);
@@ -396,6 +413,7 @@ public class EntityWarden extends EntityMob implements VibrationListener.Config 
 
     // --- anger and targets -----------------------------------------------------------------------------------------
 
+    /** 1.19's {@code canTargetEntity}. */
     public boolean canTargetEntity(@Nullable Entity e) {
         if (!(e instanceof EntityLivingBase) || e.world != this.world) {
             return false;
@@ -447,11 +465,13 @@ public class EntityWarden extends EntityMob implements VibrationListener.Config 
         }
     }
 
+    /** @return the entity the warden is angry at, when angry enough (80) to fight it */
     @Nullable
     public EntityLivingBase getEntityAngryAt() {
         return getAngerLevel().isAngry() ? this.angerManagement.getActiveEntity() : null;
     }
 
+    /** 1.19's {@code setAttackTarget}: fight it now, the sonic boom not for 10 seconds. */
     public void setAttackTargetFromBrain(EntityLivingBase target) {
         this.brain.setAttackTarget(target);
     }
@@ -463,6 +483,7 @@ public class EntityWarden extends EntityMob implements VibrationListener.Config 
         return dx * dx + dz * dz < xz * xz && dy * dy < y * y;
     }
 
+    /** 1.19's melee reach: (2 x width)^2 + the target's width, from feet to feet. */
     public boolean isWithinMeleeAttackRange(EntityLivingBase target) {
         double reach = this.width * 2.0F * this.width * 2.0F + target.width;
         return getDistanceSq(target.posX, target.posY, target.posZ) <= reach;
@@ -503,6 +524,7 @@ public class EntityWarden extends EntityMob implements VibrationListener.Config 
         return hurt;
     }
 
+    /** 1.12's private {@code canBlockDamageSource} for a melee hit from this warden. */
     private boolean blocks(EntityPlayer player) {
         if (!player.isActiveItemStackBlocking()) {
             return false;
@@ -513,6 +535,7 @@ public class EntityWarden extends EntityMob implements VibrationListener.Config 
         return rel.dotProduct(look) < 0.0D;
     }
 
+    /** The sonic boom landing: 1.19's {@code SonicBoom.tick} when its sound plays. */
     void sonicBoom(WorldServer world, EntityLivingBase target) {
         Vec3d from = getPositionVector().add(0.0D, 1.6F, 0.0D);
         Vec3d to = new Vec3d(target.posX, target.posY + target.getEyeHeight(), target.posZ).subtract(from);
@@ -541,6 +564,7 @@ public class EntityWarden extends EntityMob implements VibrationListener.Config 
         return hurt;
     }
 
+    /** 1.19's {@code doPush}: whatever bumps into the warden is a suspect. */
     @Override
     protected void collideWithEntity(Entity e) {
         if (!this.world.isRemote && !isAIDisabled() && !this.brain.has(Memory.TOUCH_COOLDOWN)) {
@@ -630,6 +654,7 @@ public class EntityWarden extends EntityMob implements VibrationListener.Config 
         }
     }
 
+    /** For the tests: the player's view of how angry this warden is at it. */
     public int angerAt(EntityPlayerMP player) {
         return this.angerManagement.anger(player);
     }

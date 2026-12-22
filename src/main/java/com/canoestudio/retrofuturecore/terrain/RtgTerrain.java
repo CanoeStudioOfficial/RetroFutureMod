@@ -11,6 +11,19 @@ import javax.annotation.Nullable;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 
+/**
+ * Terrain heights in a Realistic Terrain Generation world - the original, or its fork Realistic
+ * Terrain Generation Unofficial, which keeps the same classes and landscape.
+ *
+ * <p>RTG works out a chunk's ground in two steps: a "landscape" of one height per column, from its
+ * biomes' own noise, then a fill that puts stone up to that height and water up to sea level. Its
+ * generator hands the landscape out ({@code getLandscape}) and caches it, so reading it for a chunk
+ * that does not exist yet gives the height that chunk will have, and the work is reused when the
+ * chunk is made.
+ *
+ * <p>The landscape is public API in RTG, but this mod does not depend on RTG, so it is reached by
+ * reflection. If a later version changes it, villages in RTG worlds stay 1.12.2's.
+ */
 public final class RtgTerrain implements ColumnTerrain {
 
     private static final String GENERATOR = "rtg.world.gen.ChunkGeneratorRTG";
@@ -21,6 +34,7 @@ public final class RtgTerrain implements ColumnTerrain {
     private final Field noise;
     private final int seaLevel;
 
+    /** The heights last read, since a layout asks about many columns of the same chunk in a row. */
     private float[] lastNoise;
     private long lastKey = Long.MIN_VALUE;
 
@@ -50,6 +64,7 @@ public final class RtgTerrain implements ColumnTerrain {
         }
     }
 
+    /** @return the bare ground's top block in this column: RTG fills stone up to and including it */
     private int ground(int x, int z) throws Exception {
         long key = ((long) (x >> 4) << 32) ^ ((z >> 4) & 0xFFFFFFFFL);
         if (key != this.lastKey) {
@@ -72,6 +87,7 @@ public final class RtgTerrain implements ColumnTerrain {
         }
     }
 
+    /** The sea bed: RTG's water only ever lies on its landscape. */
     @Override
     public int floor(int x, int z) {
         try {

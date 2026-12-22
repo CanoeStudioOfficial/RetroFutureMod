@@ -10,6 +10,19 @@ import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.util.Map;
 
+/**
+ * Lets LittleMaidReengaged's maids use the crossbow as their archer weapon.
+ *
+ * <p>A maid becomes an archer, and picks her weapon, through her mode triggers: an item counts when it is
+ * an {@code ItemBow} or is listed as a trigger for the archer's {@code "Archer:Bow"} selector. Each new maid
+ * starts from a copy of the default triggers, and a saved maid's own changes are put back on top of that
+ * copy, so adding the crossbow to the defaults at load complete reaches every maid. A pack can still turn it
+ * off for a maid, or with a "-" entry in LittleMaidReengaged's trigger config. Reflection only: nothing here
+ * loads when LittleMaidReengaged is absent.
+ *
+ * <p>Firing needs one more thing, in {@code ItemCrossbow}: a maid draws and releases on her own timer, so a
+ * fake player's release loads the crossbow at any draw, and her next use fires it.
+ */
 public final class LittleMaidCompat {
 
     public static final String MOD_ID = "lmreengaged";
@@ -21,6 +34,7 @@ public final class LittleMaidCompat {
     private LittleMaidCompat() {
     }
 
+    /** Load complete: LittleMaidReengaged registered its triggers during its own init. */
     public static void install() {
         if (!Loader.isModLoaded(MOD_ID) || CrossbowContent.crossbow == null) {
             return;
@@ -35,6 +49,12 @@ public final class LittleMaidCompat {
         }
     }
 
+    /**
+     * Adds {@code item} to the default {@code "Archer:Bow"} triggers, leaving an entry the config already made
+     * (a trigger, or "-" to keep it out) as it is.
+     *
+     * @return true when it was added
+     */
     @SuppressWarnings({"unchecked", "rawtypes"})
     static boolean addArcherTrigger(Item item) throws ReflectiveOperationException {
         Class<?> trigger = Class.forName(MODE_TRIGGER);

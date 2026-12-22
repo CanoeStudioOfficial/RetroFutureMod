@@ -10,6 +10,11 @@ import java.lang.reflect.Method;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
+/**
+ * The composter is Village &amp; Pillage's 1.14 block (Rule 2). With it installed, the poplar items
+ * compost at 26.3's chances: leaves, sapling and red shrub 30%, the shelf mushroom 65%.
+ * Reached by name at init; without it, nothing composts.
+ */
 public final class Compost {
 
     private static final Map<Item, Float> CHANCES = new LinkedHashMap<Item, Float>();
@@ -25,6 +30,7 @@ public final class Compost {
         }
     }
 
+    /** Init: hands the chances to Village &amp; Pillage's composter, if it is installed. */
     public static void init() {
         if (!Loader.isModLoaded(Owners.VILLAGE_AND_PILLAGE) || CHANCES.isEmpty()) {
             return;

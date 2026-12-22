@@ -20,6 +20,26 @@ import java.util.List;
 import java.util.Random;
 import java.util.Set;
 
+/**
+ * 1.20's cherry tree ({@code configured_feature/cherry} in the 1.20.6 jar): a trunk of 7-8 that splits into
+ * one to three branches, each ending under a wide, flat blossom canopy with leaves hanging from its rim.
+ *
+ * <h2>Trunk ({@code cherry_trunk_placer})</h2>
+ * Base height 7, plus 0-1. Branch count 1, 2 or 3 (equally likely); with 3 the trunk itself goes to the
+ * top and carries the middle canopy. Each side branch starts 3-4 below the top, runs 2-4 out (one more if
+ * it starts low), and ends 0-1 below the top, walking toward its end with sideways logs and upright
+ * ones in the proportion the slope needs. Two side branches leave in opposite directions.
+ *
+ * <h2>Canopy ({@code cherry_foliage_placer}: radius 4, height 5, offset 0)</h2>
+ * Rows around each branch end, from 3 above it down to 1 below: radii 1, 2, 3, 3, 2. Corners are left out,
+ * the edge of a radius-3 row is thinned (25%), the bottom wide row loses edge leaves (25%), and the two
+ * lowest rows grow hanging leaves from their rim (1 in 6), each sometimes one longer (1 in 3).
+ *
+ * <p>The numbers are the data file's; the placement walks are written from what the two placers produce.
+ *
+ * <p>Water: 1.20's {@code replaceable_by_trees} holds {@code water}, so a tree may grow into it. Logs replace it;
+ * a leaf placed into a water source keeps it ({@code FoliagePlacer.tryPlaceLeaf}), with Fluidlogged API.
+ */
 public class CherryTree extends WorldGenAbstractTree {
 
     private static final int RADIUS = 4;
@@ -33,6 +53,7 @@ public class CherryTree extends WorldGenAbstractTree {
     private IBlockState log;
     private IBlockState leaf;
 
+    /** {@code setBlockAndNotifyAdequately}'s flags, for the leaves placed through {@link Waterlogging}. */
     private final int flags;
 
     public CherryTree(boolean notify) {
@@ -108,10 +129,12 @@ public class CherryTree extends WorldGenAbstractTree {
         return canopies;
     }
 
+    /** branch_start_offset_from_top: -4 to -3 */
     private static int startOffset(Random rand) {
         return -4 + rand.nextInt(2);
     }
 
+    /** @return where the branch's canopy is centered: one above its last log */
     private BlockPos branch(World world, Random rand, int height, BlockPos pos, EnumFacing dir, int start,
                             boolean trunkContinues) {
         BlockPos.MutableBlockPos at = new BlockPos.MutableBlockPos(pos.up(start));
@@ -177,6 +200,7 @@ public class CherryTree extends WorldGenAbstractTree {
         return corner && rand.nextFloat() < CORNER_HOLE;
     }
 
+    /** A row, then leaves hanging from under its rim where a leaf of this tree is directly above. */
     private void hangingRow(World world, Random rand, BlockPos center, int range, int y) {
         row(world, rand, center, range, y);
         BlockPos origin = center.down();
@@ -213,6 +237,7 @@ public class CherryTree extends WorldGenAbstractTree {
         return true;
     }
 
+    /** 1.20's {@code TreeFeature.validTreePos}: air, or {@code replaceable_by_trees} (leaves, replaceable plants, water). */
     private static boolean free(World world, BlockPos pos) {
         IBlockState state = world.getBlockState(pos);
         Block block = state.getBlock();

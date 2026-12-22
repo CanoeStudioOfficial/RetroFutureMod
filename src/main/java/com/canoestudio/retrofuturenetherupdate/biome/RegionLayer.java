@@ -1,7 +1,17 @@
 package com.canoestudio.retrofuturenetherupdate.biome;
 
+/**
+ * Which biome region a quart column is in, as TerraBlender (1.18.2, the version Biomes O' Plenty places its nether
+ * biomes through from 1.18.2 on) decides it: 1.17's layered noise (LCG contexts, cached areas). A region drawn by
+ * weight at 1:256 quart scale, then one fuzzy zoom (context 2000), three normal zooms (2001-2003) and
+ * {@code regionSize} more (1001...; TerraBlender's nether_region_size, 2 by default). Region 0 is vanilla's.
+ * A copy of Caves &amp; Cliffs Backport's, which places other mods' overworld biomes the same way.
+ *
+ * <p>Not thread safe: the contexts and caches are mutable, as 1.17's are. One per thread.
+ */
 public final class RegionLayer {
 
+    /** LinearCongruentialGenerator.next. */
     static long next(long a, long b) {
         a *= a * 6364136223846793005L + 1442695040888963407L;
         return a + b;
@@ -45,6 +55,7 @@ public final class RegionLayer {
         }
     }
 
+    /** A layer: its own context and a direct-mapped cache, as Area. */
     private abstract static class Layer {
         final Context context;
         final long[] keys;
@@ -75,6 +86,7 @@ public final class RegionLayer {
 
         abstract int apply(int x, int z);
 
+        /** HashCommon.mix. */
         private static long mix(long x) {
             long h = x * -7046029254386353131L;
             h ^= h >>> 32;
@@ -174,6 +186,10 @@ public final class RegionLayer {
 
     private final Layer top;
 
+    /**
+     * @param regions the region indices in TerraBlender's registration order (0 vanilla first), with their weights;
+     *                regions without biomes are left out, as InitialLayer leaves them out
+     */
     public RegionLayer(long worldSeed, int[] regions, int[] weights, int regionSize) {
         Layer l = new Initial(new Context(worldSeed, 1L), regions, weights);
         l = new Zoom(new Context(worldSeed, 2000L), l, true);
@@ -186,6 +202,7 @@ public final class RegionLayer {
         this.top = l;
     }
 
+    /** The region at quart qx, qz. */
     public int region(int qx, int qz) {
         return top.get(qx, qz);
     }

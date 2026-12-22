@@ -1,10 +1,13 @@
-// Copied from CavesAndCliffsBackport/src/main/java/com/canoestudio/cavesandcliffsbackport/terrain/core/OctaveNoise.java by tools/smithing/copy_from_owner.py; edit the owner's file, not this one.
+// Copied from RetroFutureLushCave/src/main/java/com/canoestudio/retrofuturelushcave/terrain/core/OctaveNoise.java by tools/smithing/copy_from_owner.py; edit the owner's file, not this one.
 package com.canoestudio.retrofuturetrailsandtales.smithing.copy.noise;
 
+/** 1.18's PerlinNoise: a stack of octaves. */
 public final class OctaveNoise {
     private static final double ROUND_OFF = 3.3554432E7D;
+    /** Below this, wrap() is the identity (the floor it takes is 0), with a wide safety margin. */
     private static final double NO_WRAP = 1.0E7D;
 
+    /** By octave slot; null where the amplitude is zero. */
     private final ImprovedNoise[] levels;
     private final double[] amplitudes;
     private final double lowestFreqInputFactor;
@@ -51,6 +54,10 @@ public final class OctaveNoise {
         maxValue = edgeValue(2.0D);
     }
 
+    /**
+     * PerlinNoise.create over a LegacyRandomSource: its positional factory is seeded by one nextLong, each octave
+     * by ("octave_" + octave).hashCode() ^ that seed.
+     */
     public static OctaveNoise create(LegacyRandom random, int firstOctave, double[] amplitudes) {
         ImprovedNoise[] levels = new ImprovedNoise[amplitudes.length];
         long seed = random.nextLong();
@@ -83,6 +90,7 @@ public final class OctaveNoise {
         return sum;
     }
 
+    /** PerlinNoise.getOctaveNoise: octaves counted from the highest frequency down. */
     public ImprovedNoise octave(int fromTop) {
         return levels[levels.length - 1 - fromTop];
     }

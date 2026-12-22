@@ -145,7 +145,7 @@ public final class ModdedBiomes {
 
     /** The modids whose biomes {@link BiomeMap} places by their 1.18 names: the family's. */
     static final Set<String> FAMILY = new java.util.HashSet<>(java.util.Arrays.asList("minecraft",
-            RetroFutureLushCave.MOD_ID, "retrofuturecore", "villagerbackport", "retrofutureupdateaquatic",
+            RetroFutureLushCave.MOD_ID, "retrofuturecore", "retrofuturevillageandpillage", "retrofutureupdateaquatic",
             "retrofuturebuzzybees", "retrofuturenetherupdate", "retrofuturethewildupdate", "retrofuturetrailsandtales",
             "retrofuturetrickytrials", "retrofuturegamedrops"));
 

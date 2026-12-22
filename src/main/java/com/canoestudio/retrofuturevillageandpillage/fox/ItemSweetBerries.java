@@ -14,6 +14,15 @@ import net.minecraft.util.SoundCategory;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
+/**
+ * Sweet berries: a quick snack that is also the bush's seed.
+ *
+ * <p>Two hunger points and 0.4 saturation, eaten as fast as any food. Used on grass, dirt, podzol,
+ * coarse dirt or farmland they plant a stage-0 bush in the space above; used anywhere else they are
+ * eaten, as 1.14 does by trying to place first and eating when that fails.
+ *
+ * <p>Foxes eat them, breed on them, and pick them from bushes; composters take them at 30%.
+ */
 public class ItemSweetBerries extends ItemFood {
 
     public ItemSweetBerries() {

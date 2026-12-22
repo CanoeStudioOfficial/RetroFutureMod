@@ -28,9 +28,23 @@ import net.minecraftforge.fml.relauncher.Side;
 
 import java.util.List;
 
+/**
+ * The stream's client side. Loaded only on the client ({@code Side.CLIENT} subscriber), so a dedicated
+ * server never sees these types.
+ *
+ * <ul>
+ *   <li>Vanilla's pumpkin drawn without a face (1.13): every state and the item mapped to this mod's
+ *       {@code pumpkin} models, which use 1.12.2's own pumpkin textures.</li>
+ *   <li>The undyed shulker box's renderer, in the world and in hand.</li>
+ *   <li>Snow golems wear a carved pumpkin: vanilla's head layer is swapped for {@link LayerCarvedSnowmanHead}
+ *       on the first client tick, once the entity renderers exist. If another mod already replaced
+ *       vanilla's layer, there is nothing to swap and that mod's stays.</li>
+ * </ul>
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureUpdateAquatic.MOD_ID, value = Side.CLIENT)
 public final class BlocksClient {
 
+    /** {@code RenderLivingBase.layerRenderers} */
     private static final String LAYERS = "field_177097_h";
 
     private static boolean layersDone;

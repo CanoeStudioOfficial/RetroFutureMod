@@ -8,6 +8,11 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Set;
 
+/**
+ * Patch P121's hook: the {@code @Mod.EventBusSubscriber} classes FML registers for a mod, sorted by class name, so
+ * their registry events (and so each new world's numeric block and item ids) come in the same order on every start.
+ * Loaded while mods are constructed: no Minecraft classes here.
+ */
 public final class SubscriberOrder {
 
     private SubscriberOrder() {

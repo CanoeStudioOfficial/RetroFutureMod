@@ -18,6 +18,17 @@ import net.minecraft.world.World;
 
 import javax.annotation.Nullable;
 
+/**
+ * 1.20's {@code SmithingMenu}: template (8, 48), base (26, 48), addition (44, 48), result (98, 48).
+ *
+ * <ul>
+ * <li>Each input slot takes only what some recipe takes there; shift-clicking from the inventory sends an item to the
+ * first input slot it fits, template, base, then addition (1.20's {@code getSlotToQuickMoveTo}).</li>
+ * <li>The result is {@link SmithingTemplates#find}'s; taking it uses up one of each input (the template too) and
+ * plays the smithing table's sound.</li>
+ * <li>Transforms keep the base's enchantments, name and damage; trims write the trim (Backport Core).</li>
+ * </ul>
+ */
 public class ContainerSmithing extends Container {
 
     public static final int SLOT_TEMPLATE = 0;
@@ -56,6 +67,7 @@ public class ContainerSmithing extends Container {
         }
     }
 
+    /** @return true if this stack goes in that input slot */
     public static boolean accepts(int slot, ItemStack stack) {
         switch (slot) {
             case SLOT_TEMPLATE:
@@ -84,6 +96,7 @@ public class ContainerSmithing extends Container {
         detectAndSendChanges();
     }
 
+    /** 1.20's {@code hasRecipeError}: all three inputs filled and no result. */
     public boolean hasRecipeError() {
         return getSlot(SLOT_TEMPLATE).getHasStack() && getSlot(SLOT_BASE).getHasStack()
                 && getSlot(SLOT_ADDITION).getHasStack() && !getSlot(SLOT_RESULT).getHasStack();
@@ -154,6 +167,7 @@ public class ContainerSmithing extends Container {
         return original;
     }
 
+    /** 1.20's {@code moveItemStackTo(stack, slot, 3)}: that input slot and the ones after it that take the stack. */
     private boolean mergeInto(ItemStack stack, int first) {
         boolean moved = false;
         for (int i = first; i <= SLOT_ADDITION && !stack.isEmpty(); i++) {
@@ -176,6 +190,7 @@ public class ContainerSmithing extends Container {
         }
     }
 
+    /** Taking the result uses up one of each input, with the smithing table's sound (1.20's level event 1044). */
     private class ResultSlot extends Slot {
 
         ResultSlot(int x, int y) {

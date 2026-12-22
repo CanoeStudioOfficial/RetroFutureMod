@@ -21,6 +21,24 @@ import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
+/**
+ * The building blocks' models and the wood signs' renderer.
+ *
+ * <p>Its own class, subscribed on the client only, for the reason {@code ClientSetup} explains: a
+ * server verifying {@link BuildingContent} must never meet a client type in it.
+ *
+ * <h2>State mappers</h2>
+ * Each mapper drops a property the blockstate files have no use for, so the files stay what 1.14's
+ * look like:
+ * <ul>
+ *   <li>slabs: the one-value {@code variant} {@link BlockBuildingSlab} needs for {@code ItemSlab};</li>
+ *   <li>walls: vanilla's cobblestone/mossy {@code variant}, which these never change;</li>
+ *   <li>signs: their rotation and facing, since a sign is drawn by its renderer and its block model
+ *       is only there to name the particle texture.</li>
+ * </ul>
+ * Every block gets an explicit mapping, never a lookup over the model registry's keys, which
+ * VintageFix bakes lazily.
+ */
 @SideOnly(Side.CLIENT)
 @Mod.EventBusSubscriber(modid = RetroFutureVillageAndPillage.MOD_ID, value = Side.CLIENT)
 public final class BuildingClient {

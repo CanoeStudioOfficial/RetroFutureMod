@@ -14,6 +14,11 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 import javax.annotation.Nullable;
 import java.util.List;
 
+/**
+ * A banner pattern item when Village &amp; Pillage's loom is not installed: one to a stack, named "Banner Pattern"
+ * with the design below (Flow, Guster) or by its own name (Field Masoned, Bordure Indented), and left in the crafting
+ * grid when a banner recipe uses it, as a loom leaves it.
+ */
 public class ItemPattern extends Item {
 
     @Nullable

@@ -11,6 +11,14 @@ import net.minecraft.util.math.RayTraceResult;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 
+/**
+ * A wind charge in flight, the player's or the breeze's: no gravity, no drag in air, one damage to what it
+ * hits directly, then a {@link WindBurst}. Hitting it (a melee attack or another projectile) sends it the
+ * way the attacker is looking, at its own speed, as 1.21 deflects fireballs; the attacker becomes its owner.
+ *
+ * <p>It never hits its owner or another wind charge, and bursts once it climbs 30 blocks above the build
+ * limit.
+ */
 public abstract class EntityAbstractWindCharge extends EntityThrowable {
 
     protected EntityAbstractWindCharge(World world) {
@@ -28,6 +36,7 @@ public abstract class EntityAbstractWindCharge extends EntityThrowable {
         setSize(0.3125F, 0.3125F);
     }
 
+    /** The burst this charge sets off. */
     protected abstract WindBurst.Settings burst();
 
     @Override
@@ -73,11 +82,13 @@ public abstract class EntityAbstractWindCharge extends EntityThrowable {
         }
     }
 
+    /** Bursts at a point and is gone. */
     public void burstHere(double x, double y, double z) {
         WindBurst.burst(this.world, this, x, y, z, burst());
         setDead();
     }
 
+    /** 1.21's {@code wind_charge} damage type: message "mob", a projectile. */
     public DamageSource damageSource() {
         Entity owner = getThrower();
         return new EntityDamageSourceIndirect("mob", this, owner == null ? this : owner).setProjectile();

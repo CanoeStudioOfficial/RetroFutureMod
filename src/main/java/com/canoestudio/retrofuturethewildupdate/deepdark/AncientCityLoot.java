@@ -34,6 +34,13 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 
+/**
+ * 1.19.2's {@code chests/ancient_city} and {@code chests/ancient_city_ice_box}, entry for entry, weight for weight.
+ * The files ({@code loot_tables/chests/ancient_city*.json}) are empty; the pools are built here at load, because some
+ * entries are other backports' items: Caves &amp; Cliffs' Otherside disc, candles, amethyst shards and glow berries,
+ * Nether Update's soul torches, Village &amp; Pillage's suspicious stew. An entry whose item nobody installed provides
+ * stays as an empty entry of its weight, so every other entry keeps 1.19's chance.
+ */
 public final class AncientCityLoot {
 
     public static final ResourceLocation CITY = DeepDarkContent.id("chests/ancient_city");
@@ -117,6 +124,7 @@ public final class AncientCityLoot {
         entries.add(new LootEntryItem(item, weight, quality, functions, NONE, item.getRegistryName().toString() + "#" + entries.size()));
     }
 
+    /** An entry for an item that may be absent; absent, an empty entry of the same weight. */
     private static void add(List<LootEntry> entries, @Nullable Item item, String name, int weight, LootFunction... functions) {
         if (item == null) {
             entries.add(new LootEntryEmpty(weight, 0, NONE, name));
@@ -160,6 +168,10 @@ public final class AncientCityLoot {
         return new SetNBT(NONE, tag);
     }
 
+    /**
+     * 1.19's {@code set_stew_effect} for the ice box: one of night vision (7 to 10 seconds) or blindness (5 to 7), in
+     * 1.14's stew layout ({@code Effects: [{EffectId: byte, EffectDuration: int}]}), which Village &amp; Pillage reads.
+     */
     static final class StewEffect extends LootFunction {
         StewEffect(LootCondition[] conditions) {
             super(conditions);

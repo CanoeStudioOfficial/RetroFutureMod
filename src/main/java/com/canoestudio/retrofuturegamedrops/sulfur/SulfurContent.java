@@ -20,6 +20,24 @@ import net.minecraftforge.oredict.ShapedOreRecipe;
 import net.minecraftforge.oredict.ShapelessOreRecipe;
 import net.minecraftforge.registries.IForgeRegistry;
 
+/**
+ * Stream 2: 26.2's sulfur and cinnabar blocks, potent sulfur, sulfur spikes and the music disc Bounce.
+ *
+ * <h2>Registry names (26.3's, for the streams that use these blocks by name)</h2>
+ * <ul>
+ *   <li>{@code sulfur}, {@code polished_sulfur}, {@code sulfur_bricks}, {@code chiseled_sulfur}, and the same four
+ *       for cinnabar;</li>
+ *   <li>{@code <x>_stairs}, {@code <x>_slab} (+ our {@code <x>_double_slab}), {@code <x>_wall} for x in sulfur,
+ *       polished_sulfur, sulfur_brick, cinnabar, polished_cinnabar, cinnabar_brick;</li>
+ *   <li>{@code potent_sulfur}, {@code sulfur_spike}, {@code music_disc_bounce}.</li>
+ * </ul>
+ * All in this mod's domain ({@code retrofuturegamedrops:}).
+ *
+ * <h2>Numbers (26.3)</h2>
+ * Every stone block: hardness 1.5, blast resistance 6, pickaxe needed, three sound types (sulfur, cinnabar, potent
+ * sulfur); the spike: 1.5 and 3, no tool needed. Crafting as 26.3; a 1.14 stonecutter derives its cuts from these
+ * recipes by itself.
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureGameDrops.MOD_ID)
 public final class SulfurContent {
 
@@ -48,6 +66,7 @@ public final class SulfurContent {
         return ModConfig.sulfur.enabled;
     }
 
+    /** From the mod's pre-init. */
     public static void preInit() {
         if (enabled()) {
             MinecraftForge.EVENT_BUS.register(new SulfurEvents());
@@ -146,6 +165,7 @@ public final class SulfurContent {
         shaped(r, "chiseled_" + name, new ItemStack(chiseled), "#", "#", '#', baseShapes.slab);
     }
 
+    /** Vanilla's three shape recipes: 6 to 4 stairs, 3 to 6 slabs, 6 to 6 walls. */
     private static void shapes(IForgeRegistry<IRecipe> r, Block base, Shapes s) {
         shaped(r, s.prefix + "_stairs", new ItemStack(s.stairs, 4), "#  ", "## ", "###", '#', base);
         shaped(r, s.prefix + "_slab", new ItemStack(s.slab, 6), "###", '#', base);

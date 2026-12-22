@@ -18,14 +18,36 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import net.minecraft.world.storage.MapData;
 
+/**
+ * Copies and zooms out maps, without a crafting grid.
+ *
+ * <h2>What it changes</h2>
+ * Both operations already existed in 1.12.2 as crafting recipes - a map beside an empty map copies
+ * it, a map surrounded by eight paper zooms it out. What 1.14 added was somewhere to do it that
+ * shows you the result first, and that does not cost eight paper to widen a map by one step.
+ *
+ * <p>So the recipes are not replaced. This is a second, cheaper route to the same two results, which
+ * is exactly the relationship 1.14's table has to its own crafting recipes.
+ *
+ * <h2>Locking</h2>
+ * 1.14's third operation, a glass pane to lock a map so it never changes again, works too. 1.12.2
+ * has no locked flag to set, so see {@link MapLocking} for how it is done without one. A locked map
+ * cannot be zoomed or locked again.
+ *
+ * <h2>Explorer maps</h2>
+ * As in 26.3, any map item copies and locks - Game Drops Backport's explorer maps come out as themselves, two of
+ * the same item - and only the filled map zooms out ({@link #isExtendable}).
+ */
 public class ContainerCartographyTable extends Container {
 
     public static final int SLOT_MAP = 0;
     public static final int SLOT_MODIFIER = 1;
     public static final int SLOT_RESULT = 2;
 
+    /** Paper widens a map by one zoom step, as the crafting recipe does. */
     private static final int SCALE_UP = 1;
 
+    /** Vanilla's widest map. Zooming past it does nothing but spend a map id. */
     private static final int MAX_SCALE = 4;
 
     private final World world;
@@ -91,20 +113,43 @@ public class ContainerCartographyTable extends Container {
         }
     }
 
+    /**
+     * @return true for any map item holding a map: 1.12.2's filled map, or another mod's {@link ItemMap} - Game Drops
+     * Backport's sixteen explorer maps ({@code retrofuturegamedrops:abandoned_camp_map} and the rest) are, as 26.3's are
+     * {@code MapItem}s. 26.3's table takes any item with a {@code map_id}, and copies and locks it as it is.
+     */
     public static boolean isMap(ItemStack stack) {
         return !stack.isEmpty() && stack.getItem() instanceof ItemMap;
     }
 
+    /**
+     * @return true if paper can zoom the map out: 26.3's {@code #extendable_maps}, which is the filled map alone.
+     * Explorer maps "can no longer be zoomed out, neither in a crafting table nor in a cartography table" (26.3).
+     */
     public static boolean isExtendable(ItemStack stack) {
         return !stack.isEmpty() && stack.getItem() == Items.FILLED_MAP;
     }
 
+    /**
+     * @return two of the map - the one that went in, and its copy
+     *
+     * <p>Copies share a map id, which is what makes them keep updating together; that is the point of
+     * copying one rather than drawing a new map beside it. Both come out of the result slot at once,
+     * as 1.14 does it, because there is nowhere to leave the original behind.
+     */
     private static ItemStack copyOf(ItemStack map) {
         ItemStack copies = map.copy();
         copies.setCount(2);
         return copies;
     }
 
+    /**
+     * @return the map marked to be widened a step
+     *
+     * <p>The tag is only a request. Vanilla reads it in {@code ItemMap.onCreated} and does the actual
+     * work of allocating the wider map, which is why the result slot has to call that when the item
+     * is taken rather than doing the scaling here.
+     */
     private static ItemStack zoomedOut(ItemStack map) {
         ItemStack zoomed = map.copy();
         zoomed.setCount(1);
@@ -117,6 +162,17 @@ public class ContainerCartographyTable extends Container {
         return zoomed;
     }
 
+    /**
+     * @return true unless the map is already at the widest scale the game has
+     *
+     * <p>Without this, paper on a fully zoomed map would still produce something: vanilla clamps the
+     * scale but allocates a fresh map id anyway, so the player would pay a paper for a map that looks
+     * identical and no longer matches the copies of it they already had.
+     *
+     * <p>The client may not have the map's data yet and will let it through; the server recomputes
+     * the same slot and its answer replaces this one, so the worst case is a result that appears for
+     * a moment and then does not.
+     */
     private boolean canZoom(ItemStack map) {
         MapData data = Items.FILLED_MAP.getMapData(map, this.world);
         return data == null || data.scale < MAX_SCALE;
@@ -198,6 +254,7 @@ public class ContainerCartographyTable extends Container {
         }
     }
 
+    /** Empty maps to copy onto, paper to widen with, or a glass pane to lock behind. */
     private static class ModifierSlot extends Slot {
 
         ModifierSlot(IInventory inventory, int index, int x, int y) {
@@ -211,6 +268,7 @@ public class ContainerCartographyTable extends Container {
         }
     }
 
+    /** Taking the result consumes the inputs, and lets vanilla finish a zoom. */
     private class ResultSlot extends Slot {
 
         ResultSlot(IInventory inventory, int index, int x, int y) {

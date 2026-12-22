@@ -26,13 +26,28 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+/**
+ * Moves a pack's Fluidlogged API whitelist ({@code config/fluidlogged_api/whitelist.jsonc}) to Core's tag rules, for
+ * a pack that drops Fluidlogged API. Written from the file format a pack author sees (a JSON array with comments, each
+ * entry naming {@code blockId} or {@code classId}, with optional {@code states}), not from Fluidlogged API's code.
+ * <p>
+ * Each block becomes an entry of {@code retrofuturecore:waterloggable} in the drop-in pack
+ * {@code config/retrofuturecore/structures/fluidlogged_import/}, with its states as {@code id[key=value]}, and
+ * {@code "required": false} so a block that is gone later does no harm. A {@code classId} is worked out now, as every
+ * registered block of that class. Entries for other fluids only, and the parts Core has no use for ({@code boxes},
+ * {@code canFluidFlow}), are reported.
+ */
 public final class FluidloggedImport {
 
+    /** Keys of an entry this import reads. */
     private static final Set<String> READ = new HashSet<String>(Arrays.asList("blockId", "classId", "states", "allowMissing", "replace"));
+    /** Keys that name fluids. */
     private static final Set<String> FLUID_KEYS = new HashSet<String>(Arrays.asList("fluid", "fluids", "fluidId", "fluidIds"));
 
     public static final class Result {
+        /** Tag entries, as written. */
         public final Set<String> entries = new LinkedHashSet<String>();
+        /** One line per thing not moved. */
         public final List<String> skipped = new ArrayList<String>();
         public int read;
     }
@@ -49,6 +64,7 @@ public final class FluidloggedImport {
                 "fluidlogged_import/data/retrofuturecore/tags/block/waterloggable.json");
     }
 
+    /** Reads a whitelist file's text (comments and trailing commas allowed). */
     public static Result read(String text) throws IOException {
         Result result = new Result();
         JsonReader reader = new JsonReader(new StringReader(text));
@@ -136,6 +152,10 @@ public final class FluidloggedImport {
         }
     }
 
+    /**
+     * {@code {"a": 1, "b": [x, y]}} to {@code a=1,b=x} and {@code a=1,b=y}; empty for none; null (reported) when a
+     * property lists no values, which would otherwise whitelist every state.
+     */
     private static List<String> properties(JsonElement states, Result result, String where) {
         List<String> out = new ArrayList<String>();
         if (states == null || states.isJsonNull()) {
@@ -181,6 +201,7 @@ public final class FluidloggedImport {
         return out;
     }
 
+    /** Writes the tag file the drop-in pack holds (replacing an earlier import). */
     public static void write(Result result, File file) throws IOException {
         JsonObject tag = new JsonObject();
         tag.addProperty("replace", false);
@@ -201,6 +222,7 @@ public final class FluidloggedImport {
         }
     }
 
+    /** Reads {@code source}, writes the drop-in pack, and reloads tags. */
     public static Result run(File source) throws IOException {
         String text = new String(Files.readAllBytes(source.toPath()), StandardCharsets.UTF_8);
         Result result = read(text);

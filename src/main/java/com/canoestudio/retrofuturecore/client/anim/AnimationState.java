@@ -1,5 +1,6 @@
 package com.canoestudio.retrofuturecore.client.anim;
 
+/** Modern Minecraft's {@code AnimationState}: the tick an animation started, or stopped. */
 public final class AnimationState {
 
     private static final int STOPPED = Integer.MIN_VALUE;

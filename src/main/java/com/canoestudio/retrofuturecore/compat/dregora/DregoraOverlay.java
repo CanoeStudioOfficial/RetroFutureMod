@@ -6,14 +6,24 @@ import com.canoestudio.retrofuturecore.worldgen.BiomeOverlay;
 
 import net.minecraft.world.biome.Biome;
 
+/**
+ * Where Dregora's blight biomes lie in a world of another world type: one large patch at most per region, laid over
+ * the world type's own biomes ({@link BiomeOverlay}). The preset makes them big (BiomeSize 0 in their groups, Abyssal
+ * Rift an isle of size 3 in the Grey Abyss): here an Abyssal Rift is about 500 blocks across and a city biome about
+ * 900, with ragged edges, and none near spawn. {@link DregoraSites} builds the Brutal Tower and the cities at their
+ * centers. Everything comes from the seed, on any thread.
+ */
 final class DregoraOverlay {
+    /** Region size in chunks; a patch and its site stay inside their region. */
     static final int REGION = 112;
     private static final int SIZE = REGION * 16;
     private static final int ABYSSAL_RADIUS = 256;
     private static final int CITY_RADIUS = 448;
+    /** Edge raggedness, of the radius. */
     private static final double EDGE = 0.22D;
     private static final int NEAR_SPAWN = 1200;
 
+    /** The patch of one region. */
     static final class Patch {
         final DregoraBiomes.Blight biome;
         final int x;
@@ -45,6 +55,7 @@ final class DregoraOverlay {
         return mix(seed ^ mix(a * 0x9E3779B97F4A7C15L ^ b * 0xC2B2AE3D27D4EB4FL ^ salt));
     }
 
+    /** The region's patch, or null. */
     @Nullable
     static Patch patch(long seed, int rx, int rz) {
         DregoraBiomes.Blight[] all = DregoraBiomes.all();
@@ -81,6 +92,7 @@ final class DregoraOverlay {
         return new Patch(b, x, z, r);
     }
 
+    /** The patch at block x, z (inside its ragged edge), or null. */
     @Nullable
     static Patch patchAt(long seed, int x, int z) {
         Patch p = patch(seed, Math.floorDiv(x, SIZE), Math.floorDiv(z, SIZE));
@@ -109,6 +121,7 @@ final class DregoraOverlay {
         return p == null ? null : p.biome;
     }
 
+    /** Two octaves of value noise in [-1, 1]. */
     private static double noise(long seed, int x, int z) {
         return 0.65D * value(seed, x / 96.0D, z / 96.0D) + 0.35D * value(seed ^ 0x3C6EF372FE94F82BL, x / 32.0D, z / 32.0D);
     }

@@ -12,6 +12,14 @@ import org.objectweb.asm.tree.VarInsnNode;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Patch P133 (docs/PATCHES.md): smooth water colors. {@code BlockFluidRenderer.renderFluid} gets
+ * {@code SmoothWater.begin(world, state, pos, buffer)} at its head and, before each {@code IRETURN}, its result passed
+ * through {@code SmoothWater.finish(result)}. The arguments' locals (1 to 4) are read only at the head: the shipped
+ * class's ProGuard frames mark them dead (Top) before the last return, so reading them there fails verification.
+ * Nothing is stored and no branch is added, so the frames stay valid; the body is left as it is, so OptiFine's or
+ * another mod's changes to it still apply.
+ */
 public final class SmoothWaterTransformer implements IClassTransformer {
 
     static final String PATCH = "P133";

@@ -15,6 +15,11 @@ import net.minecraftforge.fml.common.eventhandler.Event;
 import net.minecraftforge.fml.common.eventhandler.EventPriority;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 
+/**
+ * Buckets and kept water, as 1.13 and later: an empty bucket on a block holding water takes it (not from a block that
+ * needs its water, kelp or seagrass; a bubble column goes with its water), a water bucket on a dry block
+ * that can hold water gives it a source (each fires a cancellable WaterloggingEvent first), and on one already holding water empties and changes nothing. In a world where water vaporizes, the bucket keeps vanilla's behavior.
+ */
 public final class WaterBuckets {
 
     @SubscribeEvent(priority = EventPriority.LOW)
@@ -90,6 +95,10 @@ public final class WaterBuckets {
         }
     }
 
+    /**
+     * The first block along the empty bucket's ray (as {@code Item.rayTrace} aims it) that keeps water, before
+     * whatever vanilla's ray hit; null if none. A block keeping water counts as full of it, as 26.3's fluid shapes do.
+     */
     @javax.annotation.Nullable
     static BlockPos keptOnRay(World world, @javax.annotation.Nullable EntityPlayer player, @javax.annotation.Nullable RayTraceResult hit) {
         if (player == null) {
@@ -117,6 +126,12 @@ public final class WaterBuckets {
         return null;
     }
 
+    /**
+     * Dispensers, as 26.3's bucket dispense behaviors: an empty bucket takes the water of the block in front (not a
+     * block needing it, bubble columns excepted), a water bucket gives a dry block that can hold water a source and
+     * empties into one already holding water. Anything else goes to the
+     * behavior that was registered before (vanilla's, or another mod's).
+     */
     static void registerDispense() {
         final net.minecraft.dispenser.IBehaviorDispenseItem empty =
                 net.minecraft.block.BlockDispenser.DISPENSE_BEHAVIOR_REGISTRY.getObject(Items.BUCKET);
@@ -177,6 +192,7 @@ public final class WaterBuckets {
             return this.before.dispense(source, stack);
         }
 
+        /** The dispenser's click and smoke, as vanilla's bucket behaviors make them. */
         private static void effects(net.minecraft.dispenser.IBlockSource source) {
             source.getWorld().playEvent(1000, source.getBlockPos(), 0);
             source.getWorld().playEvent(2000, source.getBlockPos(),
@@ -184,6 +200,10 @@ public final class WaterBuckets {
         }
     }
 
+    /**
+     * @return whether a bucket may take this block's water: not from a block that needs it (kelp, seagrass: 26.3 has
+     * them as no bucket pickup), except a bubble column, which 26.3's bucket takes and leaves air
+     */
     static boolean bucketable(IBlockState state) {
         if (!Holders.required(state)) {
             return true;
@@ -192,6 +212,7 @@ public final class WaterBuckets {
         return name != null && "bubble_column".equals(name.getPath());
     }
 
+    /** The one backend instance buckets use. */
     static final class Backend {
         static final BuiltinWater INSTANCE = new BuiltinWater();
     }

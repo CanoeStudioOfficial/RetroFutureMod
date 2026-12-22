@@ -15,10 +15,34 @@ import net.minecraftforge.fml.common.registry.VillagerRegistry;
 
 import java.util.Random;
 
+/**
+ * The mason, 1.14's stonecutter villager, which 1.12.2 has no equivalent of.
+ *
+ * <h2>Why a career and not a profession</h2>
+ * 1.12.2 files what 1.14 calls a profession one level down, as a career. Twelve of the thirteen line
+ * up already; the mason is the one that does not exist. Adding it as a career under the existing
+ * smith profession means every part of this mod keeps working unchanged - the outfit lookup, the
+ * texture suppressor and the trade tier logic all key on career names and all recognise it
+ * immediately. A new profession would have to be taught to each of them separately, and would render
+ * without the biome clothing every other villager wears.
+ *
+ * <p>The smith is the natural home: it already covers the armorer, weaponsmith and toolsmith, and a
+ * mason is the same kind of tradesman.
+ *
+ * <h2>Trades</h2>
+ * Taken from 1.14's own {@code VillagerTrades} rather than transcribed, with 1.12.2's item forms -
+ * the stone variants are metadata on one block here, where 1.14 gives each its own.
+ *
+ * <p>1.14 offers a villager at most two trades per level and picks them at random from a longer
+ * list; 1.12.2 adds every entry it is given. Tiers with a wide choice - the stone variants, and the
+ * thirty-two terracottas - are therefore wrapped in {@link OneOf} so a mason ends up with a couple
+ * of trades per tier rather than dozens.
+ */
 public final class MasonCareer {
 
     public static final String NAME = "mason";
 
+    /** Metadata for the stone variants, which are one block with subtypes in 1.12.2. */
     private static final int GRANITE = 1;
     private static final int POLISHED_GRANITE = 2;
     private static final int DIORITE = 3;
@@ -26,8 +50,10 @@ public final class MasonCareer {
     private static final int ANDESITE = 5;
     private static final int POLISHED_ANDESITE = 6;
 
+    /** Chiseled stone brick, likewise a metadata variant here. */
     private static final int CHISELED_STONE_BRICK = 3;
 
+    /** 1.12.2 gives each glazed terracotta colour its own block rather than a metadata value. */
     private static final net.minecraft.block.Block[] GLAZED = {
             Blocks.WHITE_GLAZED_TERRACOTTA, Blocks.ORANGE_GLAZED_TERRACOTTA,
             Blocks.MAGENTA_GLAZED_TERRACOTTA, Blocks.LIGHT_BLUE_GLAZED_TERRACOTTA,
@@ -44,6 +70,11 @@ public final class MasonCareer {
     private MasonCareer() {
     }
 
+    /**
+     * Adds the career to the smith profession. Safe to call more than once.
+     *
+     * <p>Called after registries are populated, since it needs the vanilla profession to exist.
+     */
     public static void register() {
         if (registered) {
             return;
@@ -99,6 +130,7 @@ public final class MasonCareer {
         }
     }
 
+    /** One of the sixteen stained terracottas, which are metadata on a single block here. */
     private static EntityVillager.ITradeList terracotta() {
         EntityVillager.ITradeList[] options = new EntityVillager.ITradeList[16];
         for (int colour = 0; colour < options.length; colour++) {
@@ -115,14 +147,24 @@ public final class MasonCareer {
         return new OneOf(options);
     }
 
+    /**
+     * The villager buys: the player hands over {@code count} of the stack for one emerald.
+     *
+     * <p>Vanilla's {@code EmeraldForItems} takes only an {@link net.minecraft.item.Item} and so
+     * cannot express a metadata variant, which most of a mason's stone is.
+     */
     private static EntityVillager.ITradeList buy(ItemStack stack, int count) {
         return new BuyStack(stack, count);
     }
 
+    /** The villager sells: one emerald buys {@code count} of the stack. */
     private static EntityVillager.ITradeList sell(ItemStack stack, int count) {
         return new EntityVillager.ListItemForEmeralds(stack, new EntityVillager.PriceInfo(-count, -count));
     }
 
+    /**
+     * Buys a stack of a specific metadata variant for one emerald.
+     */
     private static class BuyStack implements EntityVillager.ITradeList {
 
         private final ItemStack stack;
@@ -141,6 +183,12 @@ public final class MasonCareer {
         }
     }
 
+    /**
+     * Picks one of several trades at random.
+     *
+     * <p>1.12.2 adds every trade a career tier lists, where 1.14 picks a couple from a longer set.
+     * Without this a mason would offer thirty-two terracotta trades at once.
+     */
     private static class OneOf implements EntityVillager.ITradeList {
 
         private final EntityVillager.ITradeList[] options;

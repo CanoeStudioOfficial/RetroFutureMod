@@ -23,6 +23,16 @@ import net.minecraftforge.fml.relauncher.ReflectionHelper;
 
 import java.lang.reflect.Field;
 
+/**
+ * 1.21.2-1.21.11's smaller changes to things 1.12.2 has, under the tweaks' master switch:
+ * <ul>
+ * <li><b>Peaceful saturation</b> ({@code ServerPlayer.tickRegeneration}): with {@code naturalRegeneration} on, Peaceful
+ * also gives one saturation a second, up to 20, besides 1.12.2's health and food.</li>
+ * <li><b>Redstone lamps on maps</b>: {@code MapColor.TERRACOTTA_ORANGE} (1.12.2: none, they were invisible).</li>
+ * <li><b>Blindness stops sprinting</b> (1.21.4).</li>
+ * <li><b>Bats</b> spawn at any depth below the surface when dark, with no Halloween boost (1.21.2, 1.21.11).</li>
+ * </ul>
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureTrickyTrials.MOD_ID)
 public final class SmallChanges {
 
@@ -32,6 +42,7 @@ public final class SmallChanges {
     private SmallChanges() {
     }
 
+    /** From init. */
     public static void init() {
         if (!ModConfig.tweaks.enabled) {
             return;
@@ -55,6 +66,7 @@ public final class SmallChanges {
         peacefulSaturation(player.getFoodStats());
     }
 
+    /** 1.21.4: a blind player cannot sprint (the client decides sprinting, so its own tick stops it). */
     @SubscribeEvent
     public static void onBlindTick(TickEvent.PlayerTickEvent event) {
         EntityPlayer player = event.player;
@@ -64,6 +76,11 @@ public final class SmallChanges {
         }
     }
 
+    /**
+     * 1.21.11's {@code Bat.checkBatSpawnRules} for a natural bat spawn: anywhere below the surface (1.12.2: below sea
+     * level), half the time, light at most a random 0-3 (no Halloween boost), on overworld stone, deepslate or tuff,
+     * where 1.12.2's block-below and room rules allow.
+     */
     @SubscribeEvent
     public static void onBatSpawn(LivingSpawnEvent.CheckSpawn event) {
         if (!(event.getEntityLiving() instanceof EntityBat) || event.isSpawner() || !ModConfig.tweaks.enabled) {
@@ -73,6 +90,7 @@ public final class SmallChanges {
         event.setResult(batMaySpawn(bat) ? Event.Result.ALLOW : Event.Result.DENY);
     }
 
+    /** Public for the self-test. */
     public static boolean batMaySpawn(EntityBat bat) {
         World world = bat.world;
         BlockPos pos = new BlockPos(bat.posX, bat.getEntityBoundingBox().minY, bat.posZ);
@@ -84,6 +102,7 @@ public final class SmallChanges {
         return batsSpawnOn(below) && below.canEntitySpawn(bat) && bat.isNotColliding();
     }
 
+    /** {@code #bats_spawnable_on}: {@code #base_stone_overworld}, stone (granite, diorite, andesite), deepslate, tuff. */
     static boolean batsSpawnOn(IBlockState state) {
         Block block = state.getBlock();
         if (block == Blocks.STONE) {
@@ -93,6 +112,7 @@ public final class SmallChanges {
         return "tuff".equals(path) || "deepslate".equals(path);
     }
 
+    /** One saturation more, up to 20; public for the self-test. */
     public static void peacefulSaturation(FoodStats food) {
         float s = food.getSaturationLevel();
         if (s < 20.0F) {

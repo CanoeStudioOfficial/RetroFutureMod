@@ -14,6 +14,27 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
+/**
+ * Patches P73 to P76 (docs/PATCHES.md): version-feel pieces Core took over from the backports in 1.4.7, each passing
+ * one vanilla value through {@code presentation.versions.LookHooks} (a static call taking the value and returning it,
+ * with no jump, no new local and no new frame).
+ *
+ * <ul>
+ *   <li><b>P73</b> (1.19.4's Damage Tilt), {@code EntityRenderer.hurtCameraEffect}: its one {@code 14.0F} (the tilt in
+ *       degrees) becomes {@code damageTilt(14.0F)}.</li>
+ *   <li><b>P74</b> (1.19.4's Glint Speed and Strength on items), {@code RenderItem.renderEffect}: each of its two
+ *       {@code Minecraft.getSystemTime()} results through {@code glintTime}, each of its two {@code -8372020} colors
+ *       through {@code glintColor}.</li>
+ *   <li><b>P75</b> (the same on armor and elytra), {@code LayerArmorBase.renderEnchantedGlint}: its clock
+ *       {@code ticksExisted + partialTicks} through {@code glintTicks} before it is stored, and the glint color's three
+ *       constants {@code 0.38F, 0.19F, 0.608F} through {@code glintComponent}.</li>
+ *   <li><b>P76</b> (1.20.5's Ctrl + pick block), {@code Minecraft.storeTEInStack}: its result through
+ *       {@code pickedBlock} before each return.</li>
+ * </ul>
+ * P73 to P75 were Wild Update Backport's P1 to P3 and P76 was Trails &amp; Tales Backport's P1: while an older jar of
+ * that backport, which still patches the method itself, is on the class path, the patch is left to it (the method is
+ * never patched twice). A target of another shape is left alone (logged), so vanilla's behavior stays.
+ */
 public final class LookVersionsTransformer implements IClassTransformer {
 
     private static final String HOOKS = "com/canoestudio/retrofuturecore/presentation/versions/LookHooks";
@@ -23,7 +44,9 @@ public final class LookVersionsTransformer implements IClassTransformer {
     static final String MINECRAFT = "net.minecraft.client.Minecraft";
     private static final String STACK = "Lnet/minecraft/item/ItemStack;";
 
+    /** Wild Update Backport's own transformer of P73 to P75, in its releases before Core 1.4.7. */
     static final String WILD_UPDATE_COPY = "com.canoestudio.retrofuturethewildupdate.asm.LookTransformer";
+    /** Trails &amp; Tales Backport's own transformer of P76, in its releases before Core 1.4.7. */
     static final String TRAILS_COPY = "com.canoestudio.retrofuturetrailsandtales.asm.PickBlockTransformer";
 
     private static final Map<String, Boolean> PRESENT = new ConcurrentHashMap<String, Boolean>();
@@ -48,6 +71,11 @@ public final class LookVersionsTransformer implements IClassTransformer {
         return basicClass;
     }
 
+    /**
+     * @return true (and the patch reported skipped) while an older backport jar that still has its own copy of the patch
+     *         is on the class path. Looked up as a resource, never loaded; the coremods' jars are on the launch class
+     *         loader's path before any Minecraft class is transformed.
+     */
     private static boolean older(String className, String patch) {
         Boolean known = PRESENT.get(className);
         if (known == null) {

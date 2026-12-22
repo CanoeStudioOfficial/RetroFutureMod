@@ -17,8 +17,19 @@ import net.minecraft.world.World;
 import javax.annotation.Nullable;
 import java.util.Random;
 
+/**
+ * A coral block, living or dead, from 1.14.4's {@code CoralBlock}.
+ *
+ * <ul>
+ *   <li>Stone-like: hardness 1.5, blast resistance 6, a pickaxe to mine.</li>
+ *   <li>A living one with no water touching any of its six faces dies 3-5 seconds (60-99 ticks) later,
+ *       unless water has come back by then. Dead ones stay dead.</li>
+ *   <li>A living one drops its dead form, or itself with Silk Touch.</li>
+ * </ul>
+ */
 public class BlockCoralBlock extends Block {
 
+    /** The dead form, or null if this is dead. */
     @Nullable
     final Block dead;
 
@@ -35,6 +46,7 @@ public class BlockCoralBlock extends Block {
         return this.dead != null;
     }
 
+    /** @return true if water (a water block, or a waterlogged block) touches any face */
     public static boolean touchesWater(IBlockAccess world, BlockPos pos) {
         for (EnumFacing face : EnumFacing.values()) {
             if (Waterlogging.hasWater(world, pos.offset(face))) {

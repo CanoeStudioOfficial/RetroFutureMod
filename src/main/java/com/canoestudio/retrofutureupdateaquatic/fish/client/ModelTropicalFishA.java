@@ -7,6 +7,7 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
+/** 1.14.4's {@code TropicalFishAModel}: the small body (shape 0). {@code grow} inflates it for the pattern layer. */
 @SideOnly(Side.CLIENT)
 public class ModelTropicalFishA extends ModelBase {
 

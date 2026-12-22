@@ -2,8 +2,15 @@ package com.canoestudio.retrofuturecore.presentation;
 
 import java.util.Arrays;
 
+/**
+ * A Minecraft Java Edition release number ("1.14", "1.16.2", "1.20.5"), compared part by part, with missing
+ * parts as zero: "1.14" equals "1.14.0" and comes before "1.14.1".
+ *
+ * <p>Snapshot and pre-release names are not versions here; a backport names the release it brings.
+ */
 public final class GameVersion implements Comparable<GameVersion> {
 
+    /** The game every backport runs on, and what the presentation shows when no backport is installed. */
     public static final GameVersion BASE = parse("1.12.2");
 
     private final int[] parts;
@@ -14,6 +21,10 @@ public final class GameVersion implements Comparable<GameVersion> {
         this.text = text;
     }
 
+    /**
+     * @param text a release number: two to four dot-separated non-negative numbers
+     * @throws IllegalArgumentException for anything else ("1.14-pre1", "1", "")
+     */
     public static GameVersion parse(String text) {
         if (text == null) {
             throw new IllegalArgumentException("null version");
@@ -49,10 +60,12 @@ public final class GameVersion implements Comparable<GameVersion> {
         return new GameVersion(trimmed, canonical.toString());
     }
 
+    /** @return true when this is the same release as {@code other} or a later one */
     public boolean isAtLeast(GameVersion other) {
         return compareTo(other) >= 0;
     }
 
+    /** @see #isAtLeast(GameVersion) */
     public boolean isAtLeast(String other) {
         return isAtLeast(parse(other));
     }
@@ -80,6 +93,7 @@ public final class GameVersion implements Comparable<GameVersion> {
         return this.text.hashCode();
     }
 
+    /** @return the release number as Mojang writes it ("1.14", "1.16.2") */
     @Override
     public String toString() {
         return this.text;

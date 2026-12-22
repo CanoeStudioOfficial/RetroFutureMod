@@ -32,6 +32,14 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
+/**
+ * 1.21.6's locator bar, the client's half ({@code LocatorBarRenderer}, {@code Gui.nextContextualInfoState}): while the
+ * server sends waypoints, the experience bar's place shows the bar instead, with each other player as a dot 60 degrees
+ * either side of the view, smaller with distance, colored by team or by id, with an arrow when the player is above or
+ * below the screen. Gaining experience shows the experience bar again for 100 ticks; charging a horse jump shows the
+ * jump bar. On with a 1.21.6 or later backport installed, or by Core's {@code features.locatorBar} setting
+ * ({@link Feature#LOCATOR_BAR}). Since Core 1.5.0.
+ */
 @SideOnly(Side.CLIENT)
 public final class LocatorBarClient {
 
@@ -47,15 +55,19 @@ public final class LocatorBarClient {
         }
     }
 
+    /** The waypoints the server sent last, in its order. */
     private static volatile List<LocatorBar.Waypoint> waypoints = Collections.emptyList();
+    /** For the client self-test and a look in game: frames the bar was drawn, and dots drawn on the last one. */
     public static volatile int frames;
     public static volatile int lastDots;
 
+    /** The server answered the last subscribe (a set of waypoints arrived). */
     private static volatile boolean answered;
     private int askedAt;
     @Nullable
     private NetHandlerPlayClient subscribedOn;
     private boolean subscribed;
+    /** {@code LocalPlayer.experienceDisplayStartTick}: MIN_VALUE before the first experience packet, then the tick of the last change. */
     private int experienceStart = Integer.MIN_VALUE;
     private float lastExperience = Float.NaN;
     @Nullable
@@ -66,6 +78,7 @@ public final class LocatorBarClient {
     private LocatorBarClient() {
     }
 
+    /** From Core's client pre-init. */
     public static void init() {
         LocatorBar.onWaypoints = list -> Minecraft.getMinecraft().addScheduledTask(() -> {
             answered = true;
@@ -74,14 +87,17 @@ public final class LocatorBarClient {
         MinecraftForge.EVENT_BUS.register(new LocatorBarClient());
     }
 
+    /** @return true while the bar is on: Core's setting, else with a 1.21.6 or later backport installed */
     public static boolean enabled() {
         return Features.on(Feature.LOCATOR_BAR, () -> Presentation.installedNewest().isAtLeast("1.21.6"));
     }
 
+    /** For the client self-test: waypoints as if the server sent them. */
     public static void setWaypointsForTests(List<LocatorBar.Waypoint> list) {
         waypoints = new ArrayList<LocatorBar.Waypoint>(list);
     }
 
+    /** @return the waypoints held now */
     public static List<LocatorBar.Waypoint> waypoints() {
         return waypoints;
     }
@@ -137,6 +153,7 @@ public final class LocatorBarClient {
         waypoints = Collections.emptyList();
     }
 
+    /** @return true while the bar takes the experience bar's place ({@code nextContextualInfoState}) */
     private boolean showing(Minecraft mc) {
         // A HUD mod that draws its own experience bar (Better UX, RPG-Hud) keeps it: no second bar over it.
         if (waypoints.isEmpty() || !enabled() || mc.player == null
@@ -180,6 +197,7 @@ public final class LocatorBarClient {
         mc.getTextureManager().bindTexture(Gui.ICONS);
     }
 
+    /** {@code hud/locator_bar_background}: a 12 by 5 nine-slice (5 at each side) drawn 182 wide, its middle tiled. */
     private static void background(Minecraft mc, int left, int top) {
         mc.getTextureManager().bindTexture(BACKGROUND);
         Gui.drawModalRectWithCustomSizedTexture(left, top, 0, 0, 5, 5, 12, 5);
@@ -189,6 +207,7 @@ public final class LocatorBarClient {
         Gui.drawModalRectWithCustomSizedTexture(left + 177, top, 7, 0, 5, 5, 12, 5);
     }
 
+    /** {@code ContextualBarRenderer.renderExperienceLevel}, as 1.12.2 draws it. */
     private static void level(FontRenderer font, int level, int width, int height) {
         String text = Integer.toString(level);
         int x = (width - font.getStringWidth(text)) / 2;
@@ -200,6 +219,7 @@ public final class LocatorBarClient {
         font.drawString(text, x, y, 8453920);
     }
 
+    /** @return the dots drawn */
     private static int dots(Minecraft mc, int width, int top, float partialTicks) {
         Entity camera = mc.getRenderViewEntity();
         if (camera == null || mc.world == null) {
@@ -272,6 +292,7 @@ public final class LocatorBarClient {
         return drawn;
     }
 
+    /** {@code Vec3iWaypoint.position}: the player's eyes while it is loaded within 3 blocks of the waypoint, else the block's center. */
     private static double[] blockPosition(Minecraft mc, LocatorBar.Waypoint w, float partialTicks) {
         EntityPlayer p = mc.world.getPlayerEntityByUUID(w.id);
         if (p != null) {
@@ -287,6 +308,7 @@ public final class LocatorBarClient {
         return new double[] {w.x + 0.5, w.y + 0.5, w.z + 0.5};
     }
 
+    /** {@code GameRenderer.getFov(camera, partialTick, true)}: 1.12.2's {@code getFOVModifier}, with the FOV setting. */
     private static float fov(Minecraft mc, float partialTicks) {
         try {
             if (fovModifier == null) {

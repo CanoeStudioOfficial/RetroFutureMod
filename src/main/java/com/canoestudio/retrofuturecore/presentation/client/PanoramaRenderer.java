@@ -23,9 +23,23 @@ import javax.annotation.Nullable;
 import java.lang.ref.WeakReference;
 import java.util.Random;
 
+/**
+ * The title screen's panorama as 1.13 and later draw it ({@code RenderSkyboxCube} and {@code RenderSkybox} in
+ * 1.13): the six faces on a cube seen from inside through an 85 degree perspective at the window's own shape,
+ * four slightly offset passes for smooth edges in place of 1.12.2's blur, a slow full turn ({@code -0.1}
+ * degrees a tick) and a gentle nod ({@code sin(t / 1000) * 5 + 25} degrees). The clock restarts for each new
+ * title screen, as 1.13's does. 1.19.3's Panorama Scroll Speed scales the turn once a 1.19.3 or later
+ * backport shows it.
+ *
+ * <p>From 1.20.5 ({@link VanillaRevisions#panoramaSpinOnly}) it is 1.20.6's {@code PanoramaRenderer}: the pitch holds at
+ * 10 degrees and the view only turns, by one spin shared by every screen ({@code Screen.PANORAMA} is static) that never
+ * restarts; each screen advances it by the ticks since its own last frame, half a tick for a screen's first frame or
+ * after more than seven ({@code Screen.advancePanoramaTime}).
+ */
 @SideOnly(Side.CLIENT)
 public final class PanoramaRenderer {
 
+    /** 1.12.2's own faces, used when 1.12.2's panorama is chosen in a modern title screen. */
     private static final ResourceLocation[] VANILLA = new ResourceLocation[6];
 
     static {
@@ -39,23 +53,30 @@ public final class PanoramaRenderer {
     private static WeakReference<GuiScreen> screen = new WeakReference<GuiScreen>(null);
     private static float time;
     private static long lastMillis;
+    /** 1.20.5's spin, in degrees (0 to 360), shared by every screen. */
     private static float spin;
+    /** The angles of the frame drawn last, for {@link #redraw}. */
     private static float lastPitch = 25.0F;
     private static float lastYaw;
+    /** For the client self-test: frames drawn. */
     public static volatile int frames;
 
     private PanoramaRenderer() {
     }
 
+    /** @return true when the title screen is drawn as 1.13 and later draw it: any backport is installed */
     public static boolean modern() {
         return Presentation.isAtLeast(com.canoestudio.retrofuturecore.presentation.LookArea.TITLE, "1.13");
     }
 
+    /** Where a resource pack can put the custom panorama's faces when no mod sets one. */
     public static final String PACK_PREFIX = "retrofuturecore:textures/gui/title/background/custom/panorama_";
 
+    /** The custom panorama's overlay found with its faces, or null. */
     @Nullable
     private static ResourceLocation customOverlay;
 
+    /** @return this launch's panorama, chosen once from Core's {@code presentation.panorama} setting */
     public static synchronized PanoramaChoice choice() {
         if (choice == null) {
             choice = PanoramaChoice.choose(CoreConfig.presentation.panorama, Presentation.panoramas(), findCustom(),
@@ -68,10 +89,18 @@ public final class PanoramaRenderer {
         return choice;
     }
 
+    /** Chooses the panorama again (the Look &amp; Feel page changed which versions the title screen uses). */
     public static synchronized void resetChoice() {
         choice = null;
     }
 
+    /**
+     * The custom panorama, first found: six faces in {@code config/retrofuturecore/panorama/}, then a mod's
+     * {@link Presentation#customPanorama(String)}, then a resource pack's at {@link #PACK_PREFIX}. A folder or pack may
+     * have a {@code panorama_overlay.png} beside its faces (a mod sets its own with {@link Presentation#customPanoramaOverlay}).
+     *
+     * @return its six faces, or null when there is none
+     */
     @Nullable
     private static ResourceLocation[] findCustom() {
         customOverlay = null;
@@ -130,17 +159,53 @@ public final class PanoramaRenderer {
         }
     }
 
+    /**
+     * @return the overlay drawn over this launch's panorama: the custom panorama's own when it shows and has one,
+     *         otherwise the newest installed version's ({@link Presentation#panoramaOverlay()}), or null
+     */
     @Nullable
     public static ResourceLocation overlay() {
         PanoramaChoice c = choice();
         return c.custom && customOverlay != null ? customOverlay : Presentation.panoramaOverlay();
     }
 
+    /** Whether this launch's chosen faces loaded; null until first checked. */
+    @Nullable
+    private static Boolean facesLoad;
+
+    /** @return the six faces drawn this launch: 1.12.2's when the chosen ones cannot be loaded */
     public static ResourceLocation[] faces() {
         PanoramaChoice c = choice();
-        return c.faces != null ? c.faces : VANILLA;
+        if (c.faces == null) {
+            return VANILLA;
+        }
+        if (facesLoad == null) {
+            facesLoad = loads(c.faces);
+        }
+        return facesLoad ? c.faces : VANILLA;
     }
 
+    /**
+     * Loads each face once, so a picture that cannot be read (a phone's small heap or a translated GL driver gave a
+     * null image, and 1.12.2's TextureManager turns that into a crash) shows 1.12.2's panorama instead.
+     */
+    private static boolean loads(ResourceLocation[] faces) {
+        net.minecraft.client.renderer.texture.TextureManager tm = Minecraft.getMinecraft().getTextureManager();
+        for (ResourceLocation face : faces) {
+            try {
+                if (tm.getTexture(face) == null && !tm.loadTexture(face, new net.minecraft.client.renderer.texture.SimpleTexture(face))) {
+                    com.canoestudio.retrofuturecore.RetroFutureCore.LOGGER.warn("Panorama: {} could not be loaded; 1.12.2's panorama is shown instead.", face);
+                    return false;
+                }
+            } catch (Throwable t) {
+                com.canoestudio.retrofuturecore.RetroFutureCore.LOGGER.warn("Panorama: {} could not be loaded ({}); 1.12.2's panorama is shown instead.", face, t.toString());
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /** Draws the panorama over the whole screen, advancing its clock by the real time since the last frame. */
     public static void render(GuiScreen menu) {
         long now = Minecraft.getSystemTime();
         float speed = Presentation.PANORAMA_SPEED.isShown() ? (float) Presentation.PANORAMA_SPEED.get() : 1.0F;
@@ -171,20 +236,24 @@ public final class PanoramaRenderer {
         frames++;
     }
 
+    /** 1.20.6's {@code Screen.advancePanoramaTime}: the ticks since a screen's last frame, half a tick past seven. */
     public static float advance(long nowMillis, long lastMillis) {
         float ticks = (nowMillis - lastMillis) / 50.0F;
         return ticks > 7.0F ? 0.5F : ticks;
     }
 
+    /** 1.20.6's {@code PanoramaRenderer.render}: 0.1 degrees a tick, scaled by the scroll speed, kept under 360. */
     public static float advanceSpin(float spin, float ticks, float speed) {
         float next = spin + ticks * speed * 0.1F;
         return next > 360.0F ? next - 360.0F : next;
     }
 
+    /** @return the pitch and yaw of the panorama frame drawn last, in degrees (for the self-tests) */
     public static float[] lastAngles() {
         return new float[] {lastPitch, lastYaw};
     }
 
+    /** 1.20.5's Menu Background Blurriness default (5), the blur's radius. */
     public static final float MENU_BLUR = 5.0F;
 
     @Nullable
@@ -192,8 +261,16 @@ public final class PanoramaRenderer {
     @Nullable
     private static net.minecraft.client.shader.ShaderGroup blur;
     private static boolean blurFailed;
+    /** For the client self-test: frames drawn blurred. */
     public static volatile int blurredFrames;
 
+    /**
+     * 1.20.5's menu panorama ({@code Screen.renderPanorama} then {@code renderBlurredBackground}): {@link #render} into a
+     * buffer of its own, blurred at {@code radius} by 1.20.6's six box-blur passes on 1.12.2's {@code blur} program
+     * ({@code retrofuturecore:shaders/post/menu_blur.json}; 1.3.0 and 1.3.1 ran 1.12.2's two-pass {@code blur.json}), then
+     * drawn over the whole screen. Wherever the blur cannot run (no shader support, or an error once), the sharp panorama is drawn.
+     * Since Core 1.3.0.
+     */
     public static void renderBlurred(@Nullable GuiScreen menu, float radius) {
         Minecraft mc = Minecraft.getMinecraft();
         if (blurFailed || !net.minecraft.client.renderer.OpenGlHelper.shadersSupported || !net.minecraft.client.renderer.OpenGlHelper.isFramebufferEnabled()) {
@@ -252,6 +329,10 @@ public final class PanoramaRenderer {
         }
     }
 
+    /**
+     * Draws this frame's panorama (and the newest overlay) again over the finished screen, covering it by
+     * {@code cover} (0 to 1): the title screen's 1.13 fade-in. The clock does not advance.
+     */
     static void redraw(GuiScreen menu, float cover) {
         if (cover <= 0.0F) {
             return;
@@ -282,6 +363,7 @@ public final class PanoramaRenderer {
         GlStateManager.enableDepth();
     }
 
+    /** @return how much of what is beneath four passes of alpha a / (pass + 1) cover */
     static float coverOf(float a) {
         float left = 1.0F;
         for (int pass = 0; pass < 4; pass++) {
@@ -290,6 +372,7 @@ public final class PanoramaRenderer {
         return 1.0F - left;
     }
 
+    /** 1.13's {@code RenderSkyboxCube.render}, on 1.12.2's GL state manager. */
     static void drawCube(Minecraft mc, ResourceLocation[] faces, float pitch, float yaw, float alpha) {
         Tessellator tessellator = Tessellator.getInstance();
         BufferBuilder buffer = tessellator.getBuffer();
@@ -377,6 +460,10 @@ public final class PanoramaRenderer {
         buffer.pos(x, y, z).tex(u, v).color(255, 255, 255, alpha).endVertex();
     }
 
+    /**
+     * Draws the newest version's overlay over the whole screen, as 1.13's title screen draws
+     * {@code panorama_overlay.png} (a 16 by 128 texture stretched to the screen).
+     */
     static void drawOverlay(Minecraft mc, ResourceLocation overlay, int width, int height) {
         mc.getTextureManager().bindTexture(overlay);
         GlStateManager.enableBlend();

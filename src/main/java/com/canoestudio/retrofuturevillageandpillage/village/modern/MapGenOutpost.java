@@ -30,14 +30,32 @@ import java.util.Random;
 import java.util.Set;
 import java.util.WeakHashMap;
 
+/**
+ * Where 1.14's pillager outposts go: {@code PillagerOutpostStructure}.
+ *
+ * <h2>1.14's rules</h2>
+ * The village grid - one candidate per 32 chunks, 8 apart - with the outposts' own seed, then a
+ * one-in-five roll, then the biome (plains, desert, savanna, taiga, snowy tundra), then no village
+ * starting within ten chunks. Saved under 1.14's name, {@code Pillager_Outpost}.
+ *
+ * <h2>Not attached to the chunk generator</h2>
+ * 1.12.2 gives a mod no slot in the overworld generator for a new structure, and replacing the
+ * generator would fight every terrain mod. So {@link OutpostGenerator} drives this from the populate
+ * step: each chunk populated first plans every outpost within eight chunks, then places its own part
+ * of them. A chunk can only be populated once its neighbours exist, and an outpost reaches at most
+ * five chunks from its start, so every outpost is planned before any chunk it touches is built.
+ */
 public class MapGenOutpost extends MapGenStructure {
 
     public static final String NAME = "Pillager_Outpost";
 
+    /** 1.14's {@code PillagerOutpostStructure.getSeedModifier}. */
     private static final int SEED = 165745296;
 
+    /** 1.14's village separation, which outposts share. */
     private static final int SEPARATION = 8;
 
+    /** How far round an outpost 1.14 looks for a village start, in chunks. */
     private static final int VILLAGE_CLEARANCE = 10;
 
     private static final Set<Biome> VANILLA_BIOMES = new HashSet<Biome>(Arrays.asList(
@@ -51,6 +69,7 @@ public class MapGenOutpost extends MapGenStructure {
     @Nullable
     private MapGenModernVillage villages;
 
+    /** @return this world's outposts, or null where there are none */
     @Nullable
     public static synchronized MapGenOutpost of(World world) {
         // Asked for every monster spawn attempt, so a world without outposts is remembered as such.
@@ -74,9 +93,22 @@ public class MapGenOutpost extends MapGenStructure {
         return outposts;
     }
 
+    /** @return the outpost's id if one of its pieces is at this position, else "" */
+    public String idInside(World world, net.minecraft.util.math.BlockPos pos) {
+        this.world = world;
+        initializeStructureData(world);
+        return getStructureAt(pos) == null ? "" : "minecraft:pillager_outpost";
+    }
+
+    /**
+     * Outposts are this mod's own raid content: only with this mod's raids, only in the overworld,
+     * only where structures are on, and only where the terrain can be predicted to plan on.
+     * Never in superflat: no 1.12.2 preset can list them, and today's default preset has villages and no outposts
+     * (Backport Core's {@code FlatWorlds}).
+     */
     private static boolean allowedIn(World world) {
         if (world.isRemote || !ModConfig.raids.outposts || !Raids.usingOwnRaids()
-                || world.provider.getDimension() != 0 || !world.getWorldInfo().isMapFeaturesEnabled()) {
+                || world.provider.getDimension() != 0 && !com.canoestudio.retrofuturecore.worldgen.pack.host.PackWorlds.makes(world) || !world.getWorldInfo().isMapFeaturesEnabled()) {
             return false;
         }
         if (!com.canoestudio.retrofuturecore.worldgen.FlatWorlds.structure(world, Structures.PILLAGER_OUTPOST)) {
@@ -103,21 +135,32 @@ public class MapGenOutpost extends MapGenStructure {
         return findNearestStructurePosBySpacing(world, this, pos, this.spacing, SEPARATION, SEED, false, 100, findUnexplored);
     }
 
+    /**
+     * The world generator's rule for where outposts start, where it has one (Caves &amp; Cliffs Backport's 1.18
+     * terrain, through Backport Core's {@code StartRules}: 1.18's outposts), or null for 1.14's.
+     */
     @Nullable
     private StartRule rule() {
         return this.world == null ? null : StartRules.of(this.world, Structures.PILLAGER_OUTPOST);
     }
 
+    /** @return the outposts' grid spacing in chunks (the village grid's, or the world generator's) */
     public int spacing() {
         StartRule rule = rule();
         return rule != null ? rule.grid().spacing() : this.spacing;
     }
 
+    /** @return the grid outposts start on in this world: 1.14's, or the world generator's ({@link #rule}) */
     public ScatteredPlacement placement() {
         StartRule rule = rule();
         return rule != null ? rule.grid() : new ScatteredPlacement(this.spacing, SEPARATION, SEED);
     }
 
+    /**
+     * Every outpost whose box (pillagers' margin included: 12 blocks, 1.18's adapt_noise box) reaches a chunk, laid
+     * out first if it was not, for Backport Core's {@code TerrainAdaptation}: a 1.18 generator shapes its terrain
+     * around them before the chunk exists. Loads and generates nothing.
+     */
     void startsNear(World world, int chunkX, int chunkZ, java.util.function.Consumer<StructureStart> out) {
         this.world = world;
         ScatteredPlacement grid = placement();
@@ -145,10 +188,15 @@ public class MapGenOutpost extends MapGenStructure {
         }
     }
 
+    /** {@code PillagerOutpostStructure}'s seed modifier: the outposts' grid salt. */
     public static int salt() {
         return SEED;
     }
 
+    /**
+     * @return true if an outpost starts in this chunk (by the seed, laid out or not), skipping a start laid out with
+     *         nothing in it; for Backport Core's {@code /locate}. Loads and generates nothing.
+     */
     public boolean startsAt(World world, int chunkX, int chunkZ) {
         if (this.world == null) {
             this.world = world;
@@ -200,6 +248,11 @@ public class MapGenOutpost extends MapGenStructure {
         return true;
     }
 
+    /**
+     * 1.14's five biomes, and - with {@code raids.outpostsInModdedBiomes} - another mod's biome that
+     * is like one of them: open plains, sandy desert, savanna, coniferous forest or snowy flats, but
+     * not hills, mountains, water or beaches.
+     */
     static boolean isOutpostBiome(Biome biome) {
         if (VANILLA_BIOMES.contains(biome)) {
             return true;
@@ -241,6 +294,7 @@ public class MapGenOutpost extends MapGenStructure {
         // Where the world generator rules starts, its version's layout random: see MapGenModernVillage.getStructureStart.
         boolean ruled = rule() != null;
         Random random = ruled ? ModernVillageStart.largeFeatureRandom(this.world.getSeed(), chunkX, chunkZ) : this.rand;
-        return new OutpostStart(random, chunkX, chunkZ, TerrainHeights.forWorld(this.world), ruled);
+        return new OutpostStart(random, chunkX, chunkZ, TerrainHeights.forWorld(this.world),
+                ruled ? Layout.V26_3 : Layout.V1_14);
     }
 }

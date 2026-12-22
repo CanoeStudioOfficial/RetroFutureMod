@@ -14,6 +14,12 @@ import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Before an existing world opens from the world list and this mod would change it (an upgrade to y -64..319, other
+ * parts' changes; {@link LoadChanges}): what changes, that the whole world is backed up first and where, and Back or
+ * Continue, as vanilla asks before opening a world from another version. "Don't show this again" is kept in the
+ * world. Back changes nothing; Continue opens the world, and the server zips it before anything changes.
+ */
 @SideOnly(Side.CLIENT)
 public final class LoadWarningScreen extends GuiScreen {
 
@@ -81,10 +87,12 @@ public final class LoadWarningScreen extends GuiScreen {
         }
     }
 
+    /** Back to the world list; nothing in the world is touched. */
     public void back() {
         this.mc.displayGuiScreen(this.parent);
     }
 
+    /** Opens the world (the server backs it up first); keeps "don't show this again" in the world when ticked. */
     public void proceed() {
         if (this.checked) {
             LoadChanges.setDontShow(this.dir);
@@ -92,6 +100,7 @@ public final class LoadWarningScreen extends GuiScreen {
         this.proceed.run();
     }
 
+    /** For the client test: ticks the box as a click would. */
     public void setDontShow(boolean on) {
         this.checked = on;
         if (this.dontShow != null) {

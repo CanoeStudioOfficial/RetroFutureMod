@@ -11,9 +11,11 @@ import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
+/** The smithing stream's client parts: the 1.20 screen and its empty-slot icons in the item atlas. */
 @SideOnly(Side.CLIENT)
 public final class SmithingClient {
 
+    /** 1.20's {@code item/empty_slot_*} icons that 1.12.2 lacks (its armor-slot icons it has). */
     static final String[] ICONS = {"smithing_template_armor_trim", "smithing_template_netherite_upgrade", "sword",
             "pickaxe", "axe", "hoe", "shovel", "ingot", "redstone_dust", "lapis_lazuli", "quartz", "diamond", "emerald",
             "amethyst_shard"};
@@ -34,6 +36,7 @@ public final class SmithingClient {
         }
     }
 
+    /** For the GUI handler; returns {@code Object} so the common class names no client type. */
     public static Object screen(ContainerSmithing container) {
         return new GuiSmithing(Minecraft.getMinecraft().player.inventory, container);
     }

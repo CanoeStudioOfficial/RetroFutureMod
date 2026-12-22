@@ -15,6 +15,25 @@ import net.minecraftforge.fml.common.registry.VillagerRegistry;
 
 import java.lang.reflect.Method;
 
+/**
+ * Lets TradeStages Legacy's rules see this mod's trades.
+ *
+ * <h2>What was missing</h2>
+ * TradeStages Legacy locks trades behind game stages by matching a rule's profession, career and trade
+ * level against labels it stores on each trade. It writes those labels while vanilla's
+ * {@code populateBuyingList} runs. This mod builds its villagers' trades itself (1.14's tables, levels
+ * unlocked by experience), so vanilla never runs for them and the labels were never written. Rules
+ * that only name an item still worked, but every rule naming a career or a level matched nothing.
+ *
+ * <p>This writes the same labels onto this mod's trades: the Forge profession's registry name, the
+ * career's name, and the level each trade unlocked at, which this mod already records. The labels go
+ * on before the trading screen opens and again whenever a level unlocks, so a villager from an older
+ * world gets them the first time somebody trades with it.
+ *
+ * <p>Through reflection, so this mod neither needs nor ships any of TradeStages Legacy's code. Its
+ * labels are methods its own mixin adds to every {@code MerchantRecipe}; when it is not installed
+ * none of this runs.
+ */
 public final class TradeStagesCompat {
 
     public static final String MOD_ID = "tradestages";
@@ -35,6 +54,7 @@ public final class TradeStagesCompat {
         }
     }
 
+    /** Writes TradeStages Legacy's labels onto every trade this villager has. */
     public static void label(EntityVillager villager) {
         if (!available()) {
             return;

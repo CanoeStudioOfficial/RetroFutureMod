@@ -2,6 +2,7 @@ package com.canoestudio.retrofuturegamedrops.babies.client.model;
 
 import net.minecraft.entity.passive.EntitySheep;
 
+/** 26.3's {@code BabySheepModel} with {@code SheepModel.setupAnim} (grazing head). Body and wool layers alike. */
 public final class BabySheepModel extends BabyQuadrupedModel<EntitySheep> {
 
     public BabySheepModel() {

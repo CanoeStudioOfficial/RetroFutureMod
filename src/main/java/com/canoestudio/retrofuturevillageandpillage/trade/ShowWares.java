@@ -21,15 +21,35 @@ import java.util.List;
 import java.util.Map;
 import java.util.WeakHashMap;
 
+/**
+ * A villager holding up what it would give you for the item in your hand.
+ *
+ * <h2>The game's rule</h2>
+ * A player within four blocks that the villager can see becomes the villager's focus, and it looks at
+ * them. While that player holds an item one of the villager's trades takes, the villager holds up
+ * what that trade gives - an emerald to a player holding wheat, if it buys wheat. With more than one
+ * such trade it cycles through them every two seconds. It keeps it up for as long as 45 seconds, and
+ * stops once the player walks further than about four blocks off or puts away anything it wants.
+ *
+ * <p>Not during the gathering or sleeping parts of the day, not while being traded with, and only
+ * trades that still have stock count. The item in its hand is for show: it is never dropped on death.
+ *
+ * <p>1.12.2 has none of this, and its villager model does not draw a held item at all - the client
+ * half is {@code LayerVillagerHeldItem}.
+ */
 public final class ShowWares {
 
+    /** The game's reach for picking a player to look at, four blocks. */
     private static final double FOCUS_RANGE_SQ = 16.0D;
 
+    /** How far the player can drift before the villager stops showing, the game's 17 squared. */
     private static final double KEEP_RANGE_SQ = 17.0D;
 
+    /** How long it shows something it has found a trade for, and how long it waits otherwise. */
     private static final int SHOWING_TICKS = 900;
     private static final int IDLE_TICKS = 40;
 
+    /** Ticks between offers when there are several. */
     private static final int CYCLE_TICKS = 40;
 
     private static final Map<EntityVillager, Showing> SHOWING = new WeakHashMap<EntityVillager, Showing>();

@@ -16,10 +16,18 @@ import net.minecraftforge.fml.common.registry.EntityEntry;
 import net.minecraftforge.fml.common.registry.EntityEntryBuilder;
 import net.minecraftforge.fml.common.registry.GameRegistry;
 
+/**
+ * Stream B: bees, bee nests and beehives. Registered only when {@code bees.enabled} is on.
+ *
+ * <p>Honey items come from stream H by name ({@code Owners.ours}); with honey switched off, hives still
+ * fill, but shears and bottles take nothing.
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureBuzzyBees.MOD_ID)
 public final class BeeContent {
 
+    /** Entity id 1 of this mod (plan: bees 1-4). */
     public static final int BEE_ENTITY_ID = 1;
+    /** The damage type: "<player> was stung to death". */
     public static final String STING_DAMAGE = RetroFutureBuzzyBees.MOD_ID + ".sting";
 
     public static final SoundEvent BEE_LOOP = sound("entity.bee.loop");
@@ -97,6 +105,7 @@ public final class BeeContent {
                 HIVE_ENTER, HIVE_EXIT, HIVE_WORK, HIVE_SHEAR, HIVE_DRIP);
     }
 
+    /** From the mod's init, after every registry: the dispenser behaviors. */
     public static void init() {
         if (on()) {
             BeeDispensing.register();

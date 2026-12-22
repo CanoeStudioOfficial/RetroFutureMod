@@ -10,6 +10,21 @@ import net.minecraft.world.World;
 import javax.annotation.Nullable;
 import java.lang.reflect.Method;
 
+/**
+ * Sulfur cave regions in a world without 1.18 terrain.
+ *
+ * <p>26.2's climate box, measured over its climate noise (Caves &amp; Cliffs' exact 1.18 noise, seeds 1, 42 and 1144,
+ * 16384 blocks square): 0.007% to 0.022% of all columns, 0.01% to 0.03% of land, in 6 to 12 patches of a median 2 to 18
+ * chunks and at most 72. That is too rare to come across in a 1.12.2 world, so here they are about 25 times as common:
+ * one 512-block cell in 4 holds a patch, a disc of radius 20 to 69 blocks around a random point of the cell with a
+ * ragged edge (a 2D value noise moves the edge in or out by up to a third), only where the center's biome and the
+ * column's are low land ({@link SulfurCaves#lowland}). That is about 0.3% of columns, a patch within a kilometer or so
+ * of most low land, in patches of 5 to 58 chunks. {@code /locate biome minecraft:sulfur_caves} finds them
+ * ({@link #locator}). {@code biomes.weights}' {@code sulfur_caves} scales the one cell in 4 ({@link #patch}); at 1 the
+ * cells are exactly the ones they always were.
+ *
+ * <p>Depth: 26.2's 0.2 to 0.9, about 26 to 115 blocks under the ground, two thirds of that in a 0-255 world.
+ */
 final class LegacyRegions {
 
     static final int CELL = 512;
@@ -19,11 +34,13 @@ final class LegacyRegions {
     private LegacyRegions() {
     }
 
+    /** A patch: its center and radius, or null where the cell has none. */
     @Nullable
     static int[] patch(long seed, int cellX, int cellZ) {
         return patch(seed, cellX, cellZ, RetroFutureGameDrops.BIOME_WEIGHTS.get("sulfur_caves"));
     }
 
+    /** {@link #patch} under a given weight: 1 is the cell's own roll, other weights add or drop cells by a second hash. */
     @Nullable
     static int[] patch(long seed, int cellX, int cellZ, double weight) {
         long h = mix(seed ^ 0x5EB1F0C4A3E5L, cellX, cellZ);
@@ -39,6 +56,7 @@ final class LegacyRegions {
         return new int[] {x, z, r};
     }
 
+    /** @return true if the column is inside a patch by the noise alone (no biome or depth check) */
     static boolean inPatch(long seed, int x, int z) {
         return patchAt(seed, x, z) != null;
     }
@@ -67,6 +85,7 @@ final class LegacyRegions {
         return null;
     }
 
+    /** The patch nearest a column, searching the cells around it; for tests and {@code /locate}-like lookups. */
     @Nullable
     static int[] nearest(long seed, int x, int z, int cells) {
         int cx = Math.floorDiv(x, CELL), cz = Math.floorDiv(z, CELL);
@@ -116,6 +135,14 @@ final class LegacyRegions {
         return mask;
     }
 
+    /**
+     * {@code /locate biome} in a world without 1.18 terrain: 1.12.2's column biomes know nothing under ground, so this
+     * answers {@code sulfur_caves} where {@link #mask} would put the sulfur caves (the ground from Core's
+     * {@code TerrainHeights}, without loading chunks; sea level where it has no answer), within 32 blocks of the height the
+     * search asks, and the sources before this one (else the world's layers) everywhere else. Not in Caves &amp;
+     * Cliffs' 1.18 terrain, with or without its own sulfur caves: there these patches are not made, and its own source
+     * answers.
+     */
     static void locator() {
         com.canoestudio.retrofuturecore.locate.BiomeLocate.source(new com.canoestudio.retrofuturecore.locate.BiomeLocate.SamplerFactory() {
             @Nullable
@@ -157,6 +184,7 @@ final class LegacyRegions {
     private static Method lush, dripstone;
     private static boolean looked;
 
+    /** Caves &amp; Cliffs' own lush and dripstone regions in 1.12 terrain win where they meet ours. */
     private static boolean ccRegion(World world, int x, int y, int z) {
         synchronized (LegacyRegions.class) {
             if (!looked) {

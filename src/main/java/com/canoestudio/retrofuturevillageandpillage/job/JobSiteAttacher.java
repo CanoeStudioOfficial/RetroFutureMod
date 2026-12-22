@@ -9,22 +9,54 @@ import net.minecraft.pathfinding.PathNavigateGround;
 import net.minecraftforge.event.entity.EntityJoinWorldEvent;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 
+/**
+ * Gives every villager the go-to-work behaviour as it enters the world.
+ *
+ * <h2>Adding rather than replacing</h2>
+ * {@code EntityLiving.tasks} is public, so the goal can simply be appended - no reflection, and no
+ * touching what is already there. That matters in a large pack: villagers arrive with AI from
+ * vanilla and from every mod that has had an opinion about them, and this contributes one more goal
+ * without disturbing the order of the rest.
+ *
+ * <p>The priority is deliberately low. Fleeing zombies, trading with a player and breeding all
+ * matter more than walking to a lectern, and a villager that ignored a player to go to work would be
+ * worse than one that never worked at all.
+ */
 public final class JobSiteAttacher {
 
+    /**
+     * Priority for the work goal. Vanilla villagers use 0 through 9, with the low numbers on urgent
+     * things - swimming, avoiding zombies, trading. This sits below all of that.
+     */
     private static final int PRIORITY = 8;
 
+    /**
+     * Where going to bed sits among a villager's other business.
+     *
+     * <p>Ahead of work at 8 and of wandering, behind the flee-from-monster goals at 1. A villager
+     * should abandon its workstation at dusk and abandon its bed for a zombie.
+     */
     private static final int SLEEP_PRIORITY = 3;
 
+    /** Where vanilla puts mating, and where its replacement goes. */
     private static final int MATE_PRIORITY = 6;
 
+    /**
+     * The afternoon gathering at the bell. Ahead of wandering and of work - the two never overlap in
+     * time, gathering starts when the working day ends - and behind sleep and fleeing.
+     */
     private static final int GATHER_PRIORITY = 7;
 
+    /** Where 1.12.2 kept its own baby play goal, which this replaces. */
     private static final int PLAY_PRIORITY = 8;
 
+    /** Where 1.12.2 kept its own fleeing goals, above sleep. */
     private static final int PANIC_PRIORITY = 1;
 
+    /** Living through a raid: behind fleeing, ahead of sleep - see EntityAIRaidResponse. */
     private static final int RAID_PRIORITY = 2;
 
+    /** Where 1.12.2 had its door goal; it shares no mutex, so it runs beside whatever is walking. */
     private static final int DOOR_PRIORITY = 4;
 
     @SubscribeEvent
@@ -110,6 +142,32 @@ public final class JobSiteAttacher {
         }
     }
 
+    /**
+     * Makes sure a closed door counts as something a villager can walk through.
+     *
+     * <h2>Why this is set rather than assumed</h2>
+     * The pathfinder only treats a closed wooden door as walkable when the navigator has <em>both</em>
+     * flags: it may enter doors, and it may open them. Only the first is on by default. Villagers set
+     * the second themselves, so in vanilla this is already true - but it is one line in a constructor
+     * that any mod is free to reset, and a pack the size of RLCraft has plenty of candidates.
+     *
+     * <p>When it is not set the effect is quietly severe, because the door does not merely cost more
+     * to walk through - it is impassable, so no path into the building exists at all. The villager
+     * gets a path that stops in the street and stands there, which is exactly what a workstation
+     * being "unreachable through a wall" looked like. Measured here: with the door shut a path ended
+     * one block short of it, and the same path completed the moment the door was opened by hand.
+     *
+     * <p>Setting it costs nothing when it is already true, so it is set unconditionally rather than
+     * detected.
+     */
+    /**
+     * 1.14's door handling in place of 1.12.2's: {@link com.canoestudio.retrofuturevillageandpillage.home.EntityAIInteractWithDoors}
+     * opens the doors on a villager's path ahead of it and shuts them behind it. 1.12.2's two door goals
+     * go: {@code EntityAIOpenDoor} only opened a door the villager had already walked into, and
+     * {@code EntityAIRestrictOpenDoor} took doors away from the villager's paths altogether whenever it
+     * stood near a village door at night, which is exactly when it was walking through its own front door
+     * to bed. 1.14 has neither.
+     */
     private void useModernDoors(EntityVillager villager) {
         if (hasGoal(villager, com.canoestudio.retrofuturevillageandpillage.home.EntityAIInteractWithDoors.class)) {
             return;
@@ -124,6 +182,22 @@ public final class JobSiteAttacher {
         villager.tasks.addTask(DOOR_PRIORITY, new com.canoestudio.retrofuturevillageandpillage.home.EntityAIInteractWithDoors(villager));
     }
 
+    /**
+     * Takes away 1.12.2's "stay near the village" goal, which 1.14 does not have.
+     *
+     * <h2>Why villagers paced outside a house and stuck in its corners</h2>
+     * 1.12.2 gives every villager a home: the centre and radius of the door-made village it last saw,
+     * refreshed every few seconds. {@code EntityAIMoveTowardsRestriction} sits at priority 5 and, the
+     * moment a villager is outside that radius, walks it back in - and it outranks the walk to work,
+     * to bed and to the bell. A workstation or bed just past the edge (a house a player built beside
+     * the village, a farm on the outskirts, a village whose doors 1.12 has not all counted) was walked
+     * towards, abandoned as the edge was crossed, walked towards again: the villager paced outside, or
+     * stood at the last corner before the line, until its minute ran out.
+     *
+     * <p>1.14's villagers have no such leash; their idle stroll prefers the village, and their job,
+     * bed and meeting point are walked to wherever they are. The home stays set, so 1.12.2's wander
+     * goal still picks spots inside the village as 1.14's stroll does.
+     */
     private void removeStayNearVillage(EntityVillager villager) {
         for (EntityAITasks.EntityAITaskEntry entry :
                 new java.util.ArrayList<EntityAITasks.EntityAITaskEntry>(villager.tasks.taskEntries)) {
@@ -141,6 +215,28 @@ public final class JobSiteAttacher {
         }
     }
 
+    /**
+     * @return true if this villager already has the goal.
+     *
+     * <p>Entities can join the world more than once - dimension changes and chunk reloads both do
+     * it - and adding the goal again each time would leave a villager running several copies of it.
+     */
+    /**
+     * Takes away 1.12.2's own get-inside-at-night goal.
+     *
+     * <h2>Why it has to go</h2>
+     * {@code EntityAIMoveIndoors} sits at priority 2 and runs at dusk, which is exactly when a
+     * villager should be walking to its bed. It holds the movement mutex from a stronger position
+     * than a sleeping goal can be given without also outranking fleeing from zombies, so the two
+     * cannot share a villager: whichever way the priorities are set, one of them never runs.
+     *
+     * <p>1.14 has no such behaviour. Going indoors at night is what villagers did before they had
+     * beds to go to, and the schedule replaced it - so this is not a compromise to make sleeping
+     * work, it is the same removal Mojang made.
+     *
+     * <p>Only when sleeping is switched on. With it off a villager keeps every goal it was built
+     * with and behaves exactly as 1.12.2 intends.
+     */
     private void removeMoveIndoors(EntityVillager villager) {
         for (EntityAITasks.EntityAITaskEntry entry :
                 new java.util.ArrayList<EntityAITasks.EntityAITaskEntry>(villager.tasks.taskEntries)) {
@@ -151,6 +247,7 @@ public final class JobSiteAttacher {
         }
     }
 
+    /** Takes off 1.12.2's baby play goal, which the 1.14 one replaces. */
     private void removeVanillaPlay(EntityVillager villager) {
         for (EntityAITasks.EntityAITaskEntry entry :
                 new java.util.ArrayList<EntityAITasks.EntityAITaskEntry>(villager.tasks.taskEntries)) {
@@ -161,6 +258,18 @@ public final class JobSiteAttacher {
         }
     }
 
+    /**
+     * Swaps 1.12.2's door-counting mating goal for one that counts beds.
+     *
+     * <h2>Why the vanilla one cannot stay</h2>
+     * {@code EntityAIVillagerMate} asks the village collection for a village and gives up if there
+     * is not one, and a village in 1.12.2 is made of doors. A breeder built the way 1.14 taught
+     * people to build them - beds, food, no doors - therefore never breeds at all, no matter how
+     * many beds are free, because the courtship never starts.
+     *
+     * <p>Both goals running would be worse than either: two tasks at the same priority competing for
+     * the same pair of villagers, one of which can never succeed. So vanilla's is taken off.
+     */
     private void replaceMatingGoal(EntityVillager villager) {
         for (EntityAITasks.EntityAITaskEntry entry :
                 new java.util.ArrayList<EntityAITasks.EntityAITaskEntry>(villager.tasks.taskEntries)) {
@@ -183,6 +292,13 @@ public final class JobSiteAttacher {
         return false;
     }
 
+    /**
+     * Takes off 1.12.2's own running-away goals, which the panic goal replaces.
+     *
+     * <p>They ran from the wrong things at the wrong distances - zombie pigmen, which the game's
+     * villagers ignore; vindicators at 8 blocks rather than 10; illusioners not at all - and with two
+     * sets of goals a villager could be pulled two ways at once.
+     */
     private void removeVanillaFleeing(EntityVillager villager) {
         for (EntityAITasks.EntityAITaskEntry entry :
                 new java.util.ArrayList<EntityAITasks.EntityAITaskEntry>(villager.tasks.taskEntries)) {

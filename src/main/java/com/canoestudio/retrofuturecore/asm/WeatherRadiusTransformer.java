@@ -12,6 +12,10 @@ import org.objectweb.asm.tree.VarInsnNode;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Patch P27 (docs/PATCHES.md): 1.21.11's Weather Effect Radius. {@code EntityRenderer.renderRainSnow} sets its
+ * radius to 5, then to 10 with Fancy graphics; both constants go through {@code PresentationHooks.weatherRadius(I)I}.
+ */
 public final class WeatherRadiusTransformer implements IClassTransformer {
 
     static final String PATCH = "P27";

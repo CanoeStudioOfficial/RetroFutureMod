@@ -15,6 +15,15 @@ import net.minecraft.util.SoundCategory;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
+/**
+ * 1.16's netherite upgrade: a diamond item and a netherite ingot make the netherite item.
+ *
+ * <p>Ported from 1.16's {@code SmithingTableContainer}. The result keeps everything the diamond item
+ * carried - enchantments, name, repair cost - and its damage, because 1.16 copies the whole tag
+ * across and damage lives in the tag there. In 1.12.2 damage is the metadata, so it is copied
+ * separately. None of the netherite mods' own tables or crafting recipes do this; they all hand back
+ * a fresh item.
+ */
 public class ContainerSmithingTable extends Container {
 
     public static final int SLOT_BASE = 0;
@@ -69,6 +78,7 @@ public class ContainerSmithingTable extends Container {
         detectAndSendChanges();
     }
 
+    /** @return what these two inputs make, or empty */
     public static ItemStack upgrade(ItemStack base, ItemStack addition) {
         SmithingUpgrades.Upgrade upgrade = SmithingUpgrades.find(base, addition);
         if (upgrade == null) {
@@ -159,10 +169,12 @@ public class ContainerSmithingTable extends Container {
         return original;
     }
 
+    /** True if the item in the first slot would take this as its addition. */
     private boolean acceptedAsAddition(ItemStack stack) {
         return SmithingUpgrades.find(this.inputs.getStackInSlot(SLOT_BASE), stack) != null;
     }
 
+    /** Taking the result uses up one of each input, with 1.16's hammering sound. */
     private class ResultSlot extends Slot {
 
         ResultSlot(IInventory inventory, int index, int x, int y) {

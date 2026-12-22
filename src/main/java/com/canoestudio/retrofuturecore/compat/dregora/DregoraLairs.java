@@ -23,6 +23,13 @@ import net.minecraft.world.gen.structure.template.TemplateManager;
 import net.minecraftforge.common.BiomeDictionary;
 import net.minecraftforge.fml.common.IWorldGenerator;
 
+/**
+ * RLCraft Dregora turns off Ice and Fire's own gorgon temples and cyclops caves and places its own from its OTG preset
+ * instead. A Dregora world made as another world type (Caves & Cliffs, through the Preset button) has no OTG overworld,
+ * so it would have no gorgons and no cyclops caves at all. In such an overworld this generates Ice and Fire's own, as
+ * Ice and Fire would with them on: its chances, its beach rule and its distance from spawn. Never in an OTG world, never
+ * when Ice and Fire's own setting is on (it does them itself then), and only in the overworld.
+ */
 public final class DregoraLairs implements IWorldGenerator {
     private static final ResourceLocation GORGON_TEMPLE = new ResourceLocation("iceandfire", "gorgon_temple");
 
@@ -47,6 +54,7 @@ public final class DregoraLairs implements IWorldGenerator {
         this.cyclopsCave = cyclopsCave;
     }
 
+    /** From init, with Dregora and Ice and Fire installed. */
     public static void register() {
         try {
             Class<?> configClass = Class.forName("com.github.alexthe666.iceandfire.IceAndFireConfig");

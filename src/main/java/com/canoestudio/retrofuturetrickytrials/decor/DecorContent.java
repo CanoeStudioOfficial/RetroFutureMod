@@ -31,17 +31,39 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * Stream 9: the 1.21 and later paintings, banner patterns, music discs, pottery sherds and armor trim
+ * templates.
+ *
+ * <ul>
+ *   <li>21 paintings ({@link Paintings}) on our own painting entity ({@link EntityModernPainting}, id 25), placed
+ *       by vanilla's painting item as 1.21 places them ({@link DecorEvents#placePainting}). The creative inventory and JEI list each painting with its
+ *       variant, as 1.19.4 does ({@link PaintingItems}).</li>
+ *   <li>Banner patterns Flow and Guster (1.21) added to 1.12.2's pattern enum; Field Masoned and Bordure Indented
+ *       (1.21.2) are the items 1.21.2 now needs for the bricks and curly border patterns. With Village &amp;
+ *       Pillage the four are its loom's pattern items ({@link LoomPatterns}); without it they apply in the
+ *       crafting grid and are not used up.</li>
+ *   <li>Discs Creator, Creator (Music Box), Precipice (1.21), Tears (1.21.6, a ghast killed by a fireball a
+ *       player sent back) and Lava Chicken (1.21.7, a baby zombie riding a chicken).</li>
+ *   <li>Sherds Flow, Guster and Scrape, in the {@code potterySherd} ore name Trails &amp; Tales' decorated pot
+ *       reads, with their pot faces; templates Flow and Bolt, which Trails &amp; Tales' smithing reads
+ *       ({@code docs/CORE_REQUESTS.md} Decor-2).</li>
+ * </ul>
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureTrickyTrials.MOD_ID)
 public final class DecorContent {
 
     public static final int PAINTING_ID = 25;
 
+    /** The ore name Trails &amp; Tales' decorated pot recipe takes sherds by. */
     public static final String SHERD_ORE = "potterySherd";
+    /** The ore name our trim templates carry, for Trails &amp; Tales' smithing table. */
     public static final String TRIM_TEMPLATE_ORE = "armorTrimTemplate";
 
     public static final String[] SHERDS = {"flow", "guster", "scrape"};
     public static final String[] TRIMS = {"flow", "bolt"};
 
+    /** Disc name, comparator signal, rarity: 1.21.11's jukebox songs and items. */
     static final Object[][] DISCS = {
             {"creator", 12, EnumRarity.RARE},
             {"creator_music_box", 11, EnumRarity.UNCOMMON},
@@ -71,6 +93,7 @@ public final class DecorContent {
         return ModConfig.decor.enabled;
     }
 
+    /** The first registry event: the two new patterns join the enum before anything reads it. */
     @SubscribeEvent
     public static void registerBlocks(RegistryEvent.Register<Block> event) {
         if (!enabled()) {
@@ -85,6 +108,7 @@ public final class DecorContent {
         if (!enabled()) {
             return;
         }
+        Paintings.register(); // into Backport Core's painting_variant registry, before it reads data packs
         for (Object[] disc : DISCS) {
             String name = (String) disc[0];
             ItemDecorDisc item = new ItemDecorDisc(name, Content.sound("music_disc." + name), (Integer) disc[1], (EnumRarity) disc[2]);
@@ -176,6 +200,7 @@ public final class DecorContent {
         event.getRegistry().register(recipe);
     }
 
+    /** Post-init: the new patterns move behind their items in Village &amp; Pillage's loom. */
     public static void postInit() {
         if (enabled()) {
             LoomPatterns.arrangeLoom();

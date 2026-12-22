@@ -20,11 +20,27 @@ import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * What any mob does while it is a raider: 1.14's {@code AbstractRaiderEntity} goals, added to
+ * mobs that were never written for raids.
+ *
+ * <ul>
+ *   <li>{@link MoveTowardsRaid} - head for the village until inside it (priority 3).</li>
+ *   <li>{@link InvadeHome} - then go from bed to bed looking for villagers (priority 4).</li>
+ *   <li>{@link CelebrateLoss} - after a defeat for the village, jump about cheering (priority 5).</li>
+ *   <li>{@link ObtainBanner} - with the wave's captain dead, fetch its ominous banner and lead (priority 1).</li>
+ *   <li>{@link HealRaiders} - a witch's: now and then throw a helpful potion at a raider (target, priority 1).</li>
+ * </ul>
+ *
+ * <p>All three stand idle for a mob that is not in a raid, so adding them once and leaving them is
+ * safe - the same mob outside a raid behaves exactly as its own mod wrote it.
+ */
 public final class RaiderGoals {
 
     private RaiderGoals() {
     }
 
+    /** Adds the goals to a raider that does not have them yet. Only creatures can walk to a village. */
     static void attach(EntityLiving raider) {
         if (!(raider instanceof EntityCreature) || has(raider)) {
             return;
@@ -40,6 +56,10 @@ public final class RaiderGoals {
         }
     }
 
+    /**
+     * 1.14's witch targets: {@code NearestHealableRaiderTargetGoal} ahead of the player target, which waits while
+     * the heal's cooldown runs.
+     */
     private static void healRaiders(EntityWitch witch) {
         HealRaiders heal = new HealRaiders(witch);
         for (EntityAITasks.EntityAITaskEntry entry : new ArrayList<EntityAITasks.EntityAITaskEntry>(witch.targetTasks.taskEntries)) {
@@ -51,6 +71,14 @@ public final class RaiderGoals {
         witch.targetTasks.addTask(1, heal);
     }
 
+    /**
+     * Swaps a raider's fight-back goal for one that never turns on other raiders.
+     *
+     * <p>1.12.2's vindicators and evokers fight back against anything that hits them, so one
+     * pillager's stray bolt would start a brawl inside the raid. 1.14's raiders ignore each other.
+     * Done here, when the mob joins, rather than from any goal of its own, so its task list is never
+     * changed while it is being run.
+     */
     private static void stopInfighting(EntityCreature creature) {
         Integer priority = null;
         for (EntityAITasks.EntityAITaskEntry entry : new ArrayList<EntityAITasks.EntityAITaskEntry>(creature.targetTasks.taskEntries)) {
@@ -81,6 +109,7 @@ public final class RaiderGoals {
         return raider.world instanceof WorldServer ? RaidManager.get((WorldServer) raider.world).raidOf(raider) : null;
     }
 
+    /** 1.14's {@code MoveTowardsRaidGoal}: walk at the village while outside it and not fighting. */
     static final class MoveTowardsRaid extends EntityAIBase {
         private final EntityCreature raider;
 
@@ -123,6 +152,7 @@ public final class RaiderGoals {
             }
         }
 
+        /** 1.14 sweeps raiders it walks past into the raid: illagers met on the way join in. */
         private void recruit(VillageRaid raid) {
             for (EntityLiving other : this.raider.world.getEntitiesWithinAABB(EntityLiving.class,
                     this.raider.getEntityBoundingBox().grow(16.0D))) {
@@ -134,6 +164,7 @@ public final class RaiderGoals {
         }
     }
 
+    /** 1.14's {@code InvadeHomeGoal}: visit beds within 48 blocks, one after another. */
     static final class InvadeHome extends EntityAIBase {
         private final EntityCreature raider;
         private final List<BlockPos> visited = new ArrayList<BlockPos>();
@@ -209,6 +240,10 @@ public final class RaiderGoals {
         }
     }
 
+    /**
+     * 1.14's {@code ObtainRaidLeaderBannerGoal}: while its wave has no living captain, a raider that can lead walks to
+     * an ominous banner lying within 16 blocks (8 up or down), picks it up and is the wave's captain.
+     */
     static final class ObtainBanner extends EntityAIBase {
         private final EntityCreature raider;
         @Nullable
@@ -255,6 +290,7 @@ public final class RaiderGoals {
             }
         }
 
+        /** @return the raider's raid when it can take up the banner, or null */
         @Nullable
         private VillageRaid wanting() {
             VillageRaid raid = raidOf(this.raider);
@@ -267,10 +303,12 @@ public final class RaiderGoals {
         }
     }
 
+    /** 1.14's {@code ALLOWED_ITEMS}: an ominous banner on the ground that can be picked up. */
     static boolean isLooseBanner(@Nullable EntityItem item) {
         return item != null && item.isEntityAlive() && !item.cannotPickup() && OminousBanner.isOminous(item.getItem());
     }
 
+    /** 1.14's {@code Raider.pickUpItem} for the banner: worn, and the raider leads its wave. */
     static void pickUp(EntityLiving raider, EntityItem item) {
         VillageRaid raid = raidOfLiving(raider);
         if (raid == null) {
@@ -295,6 +333,11 @@ public final class RaiderGoals {
         return raider.world instanceof WorldServer ? RaidManager.get((WorldServer) raider.world).raidOf(raider) : null;
     }
 
+    /**
+     * 1.14's {@code NearestHealableRaiderTargetGoal}: a raid witch, at 1.14's odds (a coin toss, then one chance in
+     * 500), takes the nearest raider that is not a witch as her target - so her next throw is a helpful potion (see
+     * {@link RaidEvents#onPotionThrown}) - and waits 200 ticks before the next. Players wait out those 200 ticks too.
+     */
     static final class HealRaiders extends EntityAINearestAttackableTarget<EntityLiving> {
         private final EntityWitch witch;
         private long cooldownUntil;
@@ -329,6 +372,7 @@ public final class RaiderGoals {
         }
     }
 
+    /** A witch's player target, held back while her heal's cooldown runs ({@code NearestAttackableWitchTargetGoal}). */
     static final class UnlessHealing extends EntityAIBase {
         private final EntityAIBase inner;
         private final HealRaiders heal;
@@ -370,6 +414,7 @@ public final class RaiderGoals {
         }
     }
 
+    /** 1.14's {@code CelebrateRaidLossGoal}: the village fell, so jump about. */
     static final class CelebrateLoss extends EntityAIBase {
         private final EntityCreature raider;
 
@@ -391,7 +436,7 @@ public final class RaiderGoals {
                     this.raider.playSound(((com.canoestudio.retrofuturevillageandpillage.illager.Celebrates) this.raider).celebrateSound(),
                             1.0F, 1.0F);
                 } else {
-                    this.raider.playLivingSound();
+                    com.canoestudio.retrofuturevillageandpillage.mechanics.VanillaSounds.celebrate(this.raider);
                 }
             }
             if (!this.raider.isRiding() && this.raider.getRNG().nextInt(50) == 0) {

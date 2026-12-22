@@ -55,6 +55,26 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
+/**
+ * Core's lectern, bell, beehive and bee nest, chiseled bookshelf and shelves, with their owners' metadata and tile
+ * keys. What each does:
+ * <ul>
+ * <li><b>Lectern</b> (Village &amp; Pillage: facing, has_book, powered): holds a book ({@code Book}, {@code Page}),
+ * drawn open on it. A book and quill or written book is put on it; using it takes the book back (there is no
+ * reading screen, page turning or redstone without Village &amp; Pillage).</li>
+ * <li><b>Bell</b> (Village &amp; Pillage: facing, attachment): rings and swings when hit where today's rings, or on a
+ * redstone signal. Raiders are not shown (Village &amp; Pillage's).</li>
+ * <li><b>Beehive and bee nest</b> (Buzzy Bees: facing; honey level from the tile's {@code HoneyLevel}): keep their
+ * {@code Bees} and {@code FlowerPos} for Buzzy Bees. No bees come out and there is no honey to take.</li>
+ * <li><b>Chiseled bookshelf</b> (Trails &amp; Tales: facing; the six slots from the tile): books go in and come out by
+ * the slot used, with today's sounds and comparator signal. Its {@code Items} are Trails &amp; Tales' (an item
+ * handler's compound); today's list from a structure reads too.</li>
+ * <li><b>Shelves</b> (Tricky Trials: facing, powered; side chain from the tile): three items shown on the front;
+ * using a slot swaps the held item with it. The redstone hotbar swap is Tricky Trials'.</li>
+ * </ul>
+ *
+ * @since 1.6.0
+ */
 public final class SuppliedFurniture {
 
     private SuppliedFurniture() {
@@ -70,6 +90,7 @@ public final class SuppliedFurniture {
         }
     }
 
+    /** A tile whose whole save is its update packet, as every one here is. */
     abstract static class Synced extends TileEntity {
         @Override
         public NBTTagCompound getUpdateTag() {
@@ -93,6 +114,7 @@ public final class SuppliedFurniture {
         }
     }
 
+    /** A block with a tile, drawn by its model, facing horizontally. */
     abstract static class Facing extends BlockContainer {
         public static final PropertyDirection FACING = BlockHorizontal.FACING;
 
@@ -124,6 +146,10 @@ public final class SuppliedFurniture {
         }
     }
 
+    /**
+     * A {@link Facing} block with today's multi-box shape ({@code shape.ShapedBlock}, Core 1.6.0): 1.12.2's six shape
+     * methods answered from it.
+     */
     abstract static class ShapedFacing extends Facing implements ShapedBlock {
 
         ShapedFacing(Material material, MapColor color) {
@@ -175,6 +201,7 @@ public final class SuppliedFurniture {
     public static final class Lectern extends ShapedFacing {
         public static final PropertyBool HAS_BOOK = PropertyBool.create("has_book");
         public static final PropertyBool POWERED = PropertyBool.create("powered");
+        /** Today's {@code LecternBlock} shapes: the base and post, and the sloped top by facing (drawn facing north). */
         public static final Shape COMMON = Shapes.or(Shapes.pixels(0, 0, 0, 16, 2, 16), Shapes.pixels(4, 2, 4, 12, 14, 12));
         public static final Map<EnumFacing, Shape> OUTLINE = Shapes.rotateHorizontal(Shapes.or(COMMON,
                 Shapes.pixels(0, 10, 1, 16, 14, 5.333333), Shapes.pixels(0, 12, 5.333333, 16, 16, 9.666667),
@@ -215,11 +242,13 @@ public final class SuppliedFurniture {
             return false;
         }
 
+        /** Today's outline: the sloped top by facing over the base and post. */
         @Override
         public Shape getShape(IBlockState state, IBlockAccess world, BlockPos pos) {
             return OUTLINE.get(state.getValue(FACING));
         }
 
+        /** Today's collision: the base and post only (its top plate has no height, so is empty). */
         @Override
         public Shape getCollisionShape(IBlockState state, IBlockAccess world, BlockPos pos, @Nullable Entity entity) {
             return COMMON;
@@ -283,6 +312,7 @@ public final class SuppliedFurniture {
             return true;
         }
 
+        /** Today's: 1 with a book, rising to 15 on its last page. */
         @Override
         @SuppressWarnings("deprecation")
         public int getComparatorInputOverride(IBlockState state, World world, BlockPos pos) {
@@ -298,6 +328,7 @@ public final class SuppliedFurniture {
         }
     }
 
+    /** Village &amp; Pillage's keys: {@code Book} and {@code Page}, only while it holds a book. */
     public static final class LecternTile extends Synced {
         public ItemStack book = ItemStack.EMPTY;
         public int page;
@@ -333,11 +364,13 @@ public final class SuppliedFurniture {
 
     public static final class Bell extends ShapedFacing {
         public static final PropertyEnum<Attachment> ATTACHMENT = PropertyEnum.create("attachment", Attachment.class);
+        /** Today's {@code BellBlock} shapes. */
         public static final Shape FLOOR_NS = Shapes.pixels(0, 0, 4, 16, 16, 12);
         public static final Shape FLOOR_EW = Shapes.pixels(4, 0, 0, 12, 16, 16);
         public static final Shape BELL = Shapes.or(Shapes.pixels(5, 6, 5, 11, 13, 11), Shapes.pixels(4, 4, 4, 12, 6, 12));
         public static final Shape BETWEEN_NS = Shapes.or(BELL, Shapes.pixels(7, 13, 0, 9, 15, 16));
         public static final Shape BETWEEN_EW = Shapes.or(BELL, Shapes.pixels(0, 13, 7, 16, 15, 9));
+        /** A single wall bell's bar runs to the wall it faces: drawn facing north, turned for the others. */
         public static final Map<EnumFacing, Shape> TO_WALL = Shapes.rotateHorizontal(Shapes.or(BELL, Shapes.pixels(7, 13, 0, 9, 15, 13)));
         public static final Shape CEILING = Shapes.or(BELL, Shapes.pixels(7, 13, 7, 9, 16, 9));
         private final StateShapes shapes;
@@ -363,6 +396,7 @@ public final class SuppliedFurniture {
             }
         }
 
+        /** Today's outline and collision, one shape. */
         @Override
         public Shape getShape(IBlockState state, IBlockAccess world, BlockPos pos) {
             return this.shapes.get(state);
@@ -403,6 +437,7 @@ public final class SuppliedFurniture {
         }
 
 
+        /** Today's placement: by the face clicked, a wall bell between two blocks when both sides hold it. */
         @Override
         public IBlockState getStateForPlacement(World world, BlockPos pos, EnumFacing clicked, float hitX, float hitY, float hitZ,
                                                 int meta, EntityLivingBase placer) {
@@ -420,6 +455,7 @@ public final class SuppliedFurniture {
                     .withProperty(ATTACHMENT, both ? Attachment.DOUBLE_WALL : Attachment.SINGLE_WALL);
         }
 
+        /** Today's {@code isProperHit}: the bell's body, from a side it can swing away from. */
         static boolean properHit(IBlockState state, EnumFacing side, float hitY) {
             if (side.getAxis() == EnumFacing.Axis.Y || hitY > 0.8124F) {
                 return false;
@@ -463,6 +499,7 @@ public final class SuppliedFurniture {
             return super.eventReceived(state, world, pos, id, param);
         }
 
+        /** A rising redstone signal rings it, as today's. */
         @Override
         @SuppressWarnings("deprecation")
         public void neighborChanged(IBlockState state, World world, BlockPos pos, Block block, BlockPos from) {
@@ -478,6 +515,7 @@ public final class SuppliedFurniture {
         }
     }
 
+    /** Village &amp; Pillage's bell tile: nothing saved; the swing is the client's. */
     public static final class BellTile extends TileEntity implements ITickable {
         public int ringTicks;
         public boolean ringing;
@@ -530,6 +568,7 @@ public final class SuppliedFurniture {
             return state.getValue(FACING).getHorizontalIndex();
         }
 
+        /** The honey level is the tile's, as Buzzy Bees keeps it. */
         @Override
         @SuppressWarnings("deprecation")
         public IBlockState getActualState(IBlockState state, IBlockAccess world, BlockPos pos) {
@@ -557,6 +596,7 @@ public final class SuppliedFurniture {
         }
     }
 
+    /** Buzzy Bees' keys: {@code Bees}, {@code FlowerPos} and {@code HoneyLevel}, kept as they are. */
     public static final class HiveTile extends Synced {
         public NBTTagList bees = new NBTTagList();
         @Nullable
@@ -639,12 +679,14 @@ public final class SuppliedFurniture {
             return new BookshelfTile();
         }
 
+        /** Today's {@code #bookshelf_books}. */
         static boolean isBook(ItemStack s) {
             Item i = s.getItem();
             return i == Items.BOOK || i == Items.WRITABLE_BOOK || i == Items.WRITTEN_BOOK || i == Items.ENCHANTED_BOOK
                     || i == Items.KNOWLEDGE_BOOK;
         }
 
+        /** Today's {@code getHitSlot}: three columns, two rows, as the front is seen. */
         static int slot(EnumFacing face, float hitX, float hitY, float hitZ) {
             float x;
             switch (face) {
@@ -737,6 +779,10 @@ public final class SuppliedFurniture {
         }
     }
 
+    /**
+     * Trails &amp; Tales' keys: {@code Items} as an item handler's compound ({@code {Items: [{Slot: int, ...}], Size}}) and
+     * {@code last_interacted_slot}. Today's {@code Items} list (byte {@code Slot}) from a structure reads too.
+     */
     public static final class BookshelfTile extends Synced {
         public final NonNullList<ItemStack> items = NonNullList.withSize(6, ItemStack.EMPTY);
         int last = -1;
@@ -794,6 +840,7 @@ public final class SuppliedFurniture {
     public static final class Shelf extends Facing implements Waterloggable {
         public static final PropertyBool POWERED = PropertyBool.create("powered");
         public static final PropertyEnum<SideChain> SIDE_CHAIN = PropertyEnum.create("side_chain", SideChain.class);
+        /** By horizontal index (south, west, north, east): the shelf against the block behind its front. */
         private static final AxisAlignedBB[] BOXES = {
                 new AxisAlignedBB(0, 0, 0, 1, 1, 5 / 16D), new AxisAlignedBB(11 / 16D, 0, 0, 1, 1, 1),
                 new AxisAlignedBB(0, 0, 11 / 16D, 1, 1, 1), new AxisAlignedBB(0, 0, 0, 5 / 16D, 1, 1)};
@@ -901,6 +948,7 @@ public final class SuppliedFurniture {
         }
     }
 
+    /** Tricky Trials' keys: {@code Items} (three, written even when empty), {@code align_items_to_bottom}, {@code side_chain}. */
     public static final class ShelfTile extends Synced {
         public final NonNullList<ItemStack> items = NonNullList.withSize(3, ItemStack.EMPTY);
         public boolean alignToBottom;

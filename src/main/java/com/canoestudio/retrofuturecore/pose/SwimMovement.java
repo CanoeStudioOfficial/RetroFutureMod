@@ -13,12 +13,31 @@ import net.minecraftforge.fml.common.ObfuscationReflectionHelper;
 import java.lang.reflect.Field;
 import java.util.Map;
 
+/**
+ * How a player moves in water while {@link Swimming} is on, 1.13's way, through the library's movement hooks (patch
+ * P1 calls these from inside {@code EntityLivingBase.travel}; the defaults there are vanilla 1.12.2's):
+ * <ul>
+ *   <li>before moving, a swimming player's vertical motion turns toward where they look (1.14.4's
+ *       {@code PlayerEntity.travel}): {@code motionY += (lookY - motionY) * k}, with k 0.085 looking more than a
+ *       little down and 0.06 otherwise, unless they look up at the surface without jumping;</li>
+ *   <li>a sprinting player is slowed by 0.9 a tick instead of 0.8, so swimming is fast (Depth Strider then works on
+ *       that as on vanilla's); with Dolphin's Grace the dolphin stream's 0.96 wins, as in 1.14;</li>
+ *   <li>water pulls down by 0.005 a tick instead of 0.02 (1.14's gravity / 16), and not at all while sprinting;
+ *       Slow Falling makes it 0.01 / 16 while sinking.</li>
+ * </ul>
+ * Dolphin's Grace and Slow Falling are Update Aquatic Backport's effects, read when it is installed. Movement runs where
+ * the player is simulated, on their own client (and harmlessly on the server, whose copy is put back where the client
+ * says each tick). Moved here from Update Aquatic Backport in 1.6.0.
+ */
 public final class SwimMovement implements PlayerMovement {
 
+    /** 1.14.4's water slowdown while sprinting. */
     public static final float SPRINT_SLOWDOWN = 0.9F;
+    /** 1.14.4's gravity in the air, and with Slow Falling, of which water applies a sixteenth. */
     public static final double GRAVITY = 0.08D;
     public static final double SLOW_GRAVITY = 0.01D;
 
+    /** Whether each player's motion was at or below zero when this tick's travel began (1.14's "falling"). */
     private static final Map<EntityPlayer, Boolean> FALLING = new MapMaker().weakKeys().makeMap();
 
     private static Field isJumping;
@@ -73,6 +92,7 @@ public final class SwimMovement implements PlayerMovement {
         }
     }
 
+    /** @return true if Dolphin's Grace is on the player: the dolphin stream then sets the slowdown itself */
     static boolean graceHandled(EntityLivingBase entity) {
         Potion grace = Swimming.dolphinsGrace();
         return grace != null && entity.isPotionActive(grace);
@@ -83,6 +103,7 @@ public final class SwimMovement implements PlayerMovement {
         return potion != null && entity.isPotionActive(potion);
     }
 
+    /** @return true if any fluid is at the position, as the block itself or water Fluidlogged API keeps there */
     static boolean fluidAt(EntityPlayer player, BlockPos pos) {
         if (player.world.getBlockState(pos).getMaterial().isLiquid()) {
             return true;
@@ -90,6 +111,7 @@ public final class SwimMovement implements PlayerMovement {
         return Waterlogging.isAvailable() && Waterlogging.hasWater(player.world, pos);
     }
 
+    /** @return the player's jump key state as their movement sees it (1.12.2's {@code isJumping}) */
     static boolean jumping(EntityLivingBase entity) {
         try {
             if (isJumping == null) {

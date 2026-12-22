@@ -10,8 +10,23 @@ import java.util.Iterator;
 import java.util.Map;
 import java.util.WeakHashMap;
 
+/**
+ * 1.13's boats over a bubble column: they rock, and after 60 ticks a whirlpool sinks them and throws
+ * their passengers off, an upward column throws them up (2.7 with a player aboard, else 0.6).
+ *
+ * <h2>From 1.14.4's BoatEntity, kept beside the boat</h2>
+ * 1.14.4 keeps a rocking counter in the boat itself. 1.12.2's boat has no room for one, so each side keeps
+ * its own table, weakly keyed by the boat: the column's collision {@link #touch}es the boat every tick it
+ * sits on top, and the world tick counts down ({@link #tickServer}). A boat that leaves the column before
+ * the count ends stops rocking and nothing happens.
+ *
+ * <p>The client keeps the same count from its own collisions (a client boat runs its block collisions
+ * every tick too) only to draw the rocking: 10 degrees, faded in at 0.05 a tick and out at 0.1, as 1.14.4's.
+ * Launching and sinking happen on the server alone.
+ */
 public final class BoatRocking {
 
+    /** 1.14.4: how long a boat rocks before it sinks or is thrown. */
     public static final int ROCKING_TICKS = 60;
 
     static final class State {
@@ -33,6 +48,7 @@ public final class BoatRocking {
         return client ? CLIENT : SERVER;
     }
 
+    /** The column under this boat has air above it this tick. */
     static void touch(EntityBoat boat, boolean downwards) {
         Map<EntityBoat, State> table = table(boat.world.isRemote);
         State state = table.get(boat);
@@ -47,11 +63,13 @@ public final class BoatRocking {
         }
     }
 
+    /** @return the ticks this boat has left to rock (server side), 0 if it is not rocking */
     public static int ticks(EntityBoat boat) {
         State state = table(boat.world.isRemote).get(boat);
         return state == null ? 0 : state.ticks;
     }
 
+    /** One server tick of 1.14.4's {@code updateRocking} for every rocking boat in this world. */
     public static void tickServer(World world) {
         if (SERVER.isEmpty()) {
             return;
@@ -90,6 +108,7 @@ public final class BoatRocking {
         return false;
     }
 
+    /** One client tick: the same count, and the angle drawn from it. */
     public static void tickClient(World world) {
         if (CLIENT.isEmpty()) {
             return;
@@ -117,6 +136,7 @@ public final class BoatRocking {
         }
     }
 
+    /** @return the rocking angle to draw this boat at, in degrees; 0 when it is not rocking */
     public static float angle(EntityBoat boat, float partialTicks) {
         State state = CLIENT.get(boat);
         return state == null ? 0.0F : state.prevAngle + (state.angle - state.prevAngle) * partialTicks;

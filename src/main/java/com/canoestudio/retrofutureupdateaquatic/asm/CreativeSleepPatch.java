@@ -8,6 +8,13 @@ import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
 import org.objectweb.asm.tree.VarInsnNode;
 
+/**
+ * Players in Creative can sleep with monsters nearby (1.13, 18w20a).
+ *
+ * <p>In {@code EntityPlayer.trySleep}, the one {@code List.isEmpty()} call (the monsters near the bed) becomes
+ * {@code MechanicsHooks.noMonstersNear(list, this)}: true for an empty list, or for a player in Creative while the
+ * setting is on. Nothing else in the method changes.
+ */
 public final class CreativeSleepPatch implements IClassTransformer {
 
     @Override

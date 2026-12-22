@@ -12,6 +12,12 @@ import net.minecraft.util.EnumHand;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
+/**
+ * A loom: applies one banner pattern at a time, chosen rather than crafted.
+ *
+ * <p>Holds nothing between uses, so no tile entity - whatever is in it when the screen closes goes
+ * back to the player, the same as the grindstone, cartography table and stonecutter.
+ */
 public class BlockLoom extends BlockWorkstationFacing {
 
     public BlockLoom(Material material, SoundType sound, float hardness) {

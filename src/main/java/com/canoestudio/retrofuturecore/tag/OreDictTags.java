@@ -14,9 +14,25 @@ import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+/**
+ * The Ore Dictionary as tags (config {@code tags.oreDictionaryTags}), for item tags and, where the stack is a block's,
+ * block tags:
+ *
+ * <ul>
+ *     <li>{@code #ore:<name>}: one Ore Dictionary name as it is, lower case ({@code #ore:ingotiron}).</li>
+ *     <li>{@code #forge:<group>/<material>} and {@code #c:<group>/<material>}: the names today's conventions have
+ *     ({@code ingotIron} is {@code #forge:ingots/iron} and {@code #c:ingots/iron}), and the whole group
+ *     ({@code #forge:ingots}).</li>
+ * </ul>
+ *
+ * These come before every tag file, so a file with {@code "replace": true} takes their place.
+ *
+ * @since 1.6.0
+ */
 public final class OreDictTags {
 
-    private static final String[][] PREFIXES = {
+    /** Ore Dictionary prefix to today's group: forge's, then the common (c:) convention's. */
+    static final String[][] PREFIXES = {
             {"ore", "ores", "ores"},
             {"ingot", "ingots", "ingots"},
             {"nugget", "nuggets", "nuggets"},
@@ -33,7 +49,8 @@ public final class OreDictTags {
             {"raw", "raw_materials", "raw_materials"},
     };
 
-    private static final String[][] NAMES = {
+    /** Whole names: forge's tag, then c:'s. */
+    static final String[][] NAMES = {
             {"stone", "stone", "stones"},
             {"cobblestone", "cobblestone", "cobblestones"},
             {"sand", "sand", "sands"},
@@ -64,6 +81,7 @@ public final class OreDictTags {
     private OreDictTags() {
     }
 
+    /** @return registry and tag id ({@code item #forge:ingots/iron}) to its entries */
     static Map<String, List<TagEntry>> build() {
         Map<String, List<TagEntry>> out = new HashMap<String, List<TagEntry>>();
         for (String name : OreDictionary.getOreNames()) {
@@ -103,6 +121,7 @@ public final class OreDictTags {
         return out;
     }
 
+    /** {@code ingotIron} to {@code forge:ingots/iron}, {@code forge:ingots}, {@code c:ingots/iron}, {@code c:ingots}. */
     static List<String> conventional(String name) {
         List<String> out = new ArrayList<String>();
         for (String[] row : NAMES) {
@@ -126,6 +145,7 @@ public final class OreDictTags {
         return out;
     }
 
+    /** {@code LightBlue} to {@code light_blue}. */
     static String snake(String camel) {
         Matcher m = CAMEL.matcher(camel);
         return m.replaceAll("$1_$2").toLowerCase(Locale.ROOT);
@@ -141,6 +161,7 @@ public final class OreDictTags {
         list.add(entry);
     }
 
+    /** @return every tag id the bridge makes for this registry */
     static List<String> ids(Map<String, List<TagEntry>> built, TagRegistry registry) {
         List<String> out = new ArrayList<String>();
         String prefix = registry + " ";

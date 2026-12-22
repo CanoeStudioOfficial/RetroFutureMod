@@ -24,6 +24,10 @@ import net.minecraftforge.fml.common.gameevent.TickEvent;
 
 import java.util.Random;
 
+/**
+ * Client side of stream V: 1.16's biome fog colors, ambient particles (ash, white ash, crimson and warped spores)
+ * and the biome names in the player's language.
+ */
 public final class BiomeClient {
 
     private final Random random = new Random();
@@ -177,6 +181,7 @@ public final class BiomeClient {
         mc.effectRenderer.addEffect(p);
     }
 
+    /** 1.16's {@code RisingParticle} as {@code AshParticle} and {@code WhiteAshParticle} configure it; sprite generic_0. */
     private static final class Rising extends Particle {
         private final double fallSpeed;
 
@@ -229,6 +234,7 @@ public final class BiomeClient {
         }
     }
 
+    /** 1.16's {@code UnderwaterParticle} as the spore factories make it: drifts, no gravity, no collision. */
     private static final class Spore extends Particle {
         Spore(World world, double x, double y, double z, double vx, double vy, double vz, boolean tiny) {
             super(world, x, y - 0.125D, z, vx, vy, vz);

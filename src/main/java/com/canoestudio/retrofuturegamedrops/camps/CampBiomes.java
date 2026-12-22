@@ -11,11 +11,23 @@ import javax.annotation.Nullable;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 
+/**
+ * Today's biome id at a block, as 26.3's {@code Structure.isValidBiome} and its loot's {@code location_check} see it.
+ *
+ * <ul>
+ *   <li>Caves &amp; Cliffs' 1.18 terrain has three-dimensional noise biomes. Its generator keeps its terrain core's
+ *       {@code BiomeSource} behind {@code biomes3d}, reached by reflection as Tricky Trials' trial chambers and Trails
+ *       &amp; Tales' trail ruins reach it; the quart's biome is the answer.</li>
+ *   <li>Elsewhere, 1.12.2's one biome per column, by the id Backport Core's {@code /locate biome} knows it by
+ *       (1.18's merges: birch forest hills is birch forest, mega taiga is old growth pine taiga, ...).</li>
+ * </ul>
+ */
 final class CampBiomes {
 
     private CampBiomes() {
     }
 
+    /** @return today's id ({@code minecraft:forest}) at the block, or null */
     @Nullable
     static String at(World world, BlockPos pos) {
         String noise = noiseBiome(world, pos.getX() >> 2, pos.getY() >> 2, pos.getZ() >> 2);
@@ -26,6 +38,10 @@ final class CampBiomes {
         return biome == null ? null : BiomeLocate.id(biome);
     }
 
+    /**
+     * {@code couldStructureExistInColumn}: some quart of the column has one of the biomes. Without 3D biomes the column
+     * has its one biome.
+     */
     static boolean column(World world, int x, int z, java.util.Set<String> biomes) {
         if (noiseBiome(world, x >> 2, 0, z >> 2) != null) {
             for (int qy = -16; qy <= 80; qy++) {

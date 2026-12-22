@@ -10,6 +10,19 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * Block changes as 1.19's world generation makes them: {@code WorldGenRegion.setBlock} never updates neighbors, so a
+ * ladder whose wall rotted away ({@code block_rot}) or a mushroom next to new sculk stays where it is. 1.12.2 has no such
+ * region; Forge's block snapshot capture does the same ({@code World.setBlockState} skips {@code markAndNotifyBlock},
+ * {@code Chunk.setBlockState} skips {@code onBlockAdded}), and the snapshots taken are dropped afterwards rather than
+ * restored. Nested inside someone else's capture, it leaves their snapshots alone.
+ *
+ * <p>Skipping {@code markAndNotifyBlock} also skips telling clients ({@code notifyBlockUpdate}). A city piece or a
+ * deep dark decoration can land in a chunk a player already has (a neighbor's populate, or decoration that waited for
+ * its chunks), and the player would keep seeing the old block until something resent it. So each change made with
+ * flag 2, in a populated chunk, is sent afterwards, as {@code markAndNotifyBlock} would have; neighbors still are not
+ * told.
+ */
 public final class QuietGen {
 
     private QuietGen() {

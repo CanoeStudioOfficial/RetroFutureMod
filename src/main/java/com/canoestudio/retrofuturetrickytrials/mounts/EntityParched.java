@@ -18,6 +18,11 @@ import net.minecraftforge.fml.relauncher.ReflectionHelper;
 
 import javax.annotation.Nullable;
 
+/**
+ * The parched (1.21.11's {@code Parched}): a desert skeleton. 16 health, a bow drawn as a skeleton's with 1.21.11's
+ * slower shots (50 ticks between them on Hard, 70 otherwise, as the bogged), arrows of Weakness (30 s). It does not burn
+ * in daylight (it is not in 1.21.11's {@code #burn_in_daylight}) and Weakness never takes hold of it.
+ */
 public class EntityParched extends AbstractSkeleton {
 
     public static final ResourceLocation LOOT = Content.id("entities/parched");
@@ -26,6 +31,11 @@ public class EntityParched extends AbstractSkeleton {
     static final int COOLDOWN = 70;
     static final int WEAKNESS_TICKS = 600;
 
+    /**
+     * True from the start of {@link #onLivingUpdate} until 1.12.2's daylight check in {@code AbstractSkeleton} is past
+     * (the next call it makes is {@link #updateArmSwingProgress}), so that check cannot set it on fire. Fire from
+     * anything else (lava, fire blocks, Fire Aspect) comes later in the tick or from elsewhere and still burns it.
+     */
     private boolean inDaylightCheck;
 
     public EntityParched(World world) {
@@ -73,6 +83,7 @@ public class EntityParched extends AbstractSkeleton {
         }
     }
 
+    /** @return true while the daylight check runs; for the self-test */
     boolean inDaylightCheck() {
         return this.inDaylightCheck;
     }

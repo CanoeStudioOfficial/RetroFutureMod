@@ -9,8 +9,13 @@ import javax.annotation.Nullable;
 import java.util.Random;
 import java.util.Set;
 
+/**
+ * 1.19's {@code SculkBehaviour}: how a block takes part in a sculk charge's journey. Sculk and the sculk vein
+ * implement it; every other block a charge passes through uses {@link #DEFAULT}.
+ */
 public interface SculkBehaviour {
 
+    /** Any other block: veins grow into the space (or onto the given faces), and the charge decays. */
     SculkBehaviour DEFAULT = new SculkBehaviour() {
         @Override
         public boolean attemptSpreadVein(World world, BlockPos pos, IBlockState state, @Nullable Set<EnumFacing> facings, boolean worldGen) {

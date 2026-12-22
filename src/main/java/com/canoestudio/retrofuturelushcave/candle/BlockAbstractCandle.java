@@ -21,6 +21,10 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 
 import java.util.Random;
 
+/**
+ * What candles and candle cakes share: the {@code lit} state, lighting and putting out, and the flame and
+ * smoke over every wick.
+ */
 public abstract class BlockAbstractCandle extends Block {
 
     public static final PropertyBool LIT = PropertyBool.create("lit");
@@ -29,12 +33,15 @@ public abstract class BlockAbstractCandle extends Block {
         super(material, color);
     }
 
+    /** @return where each wick's flame sits, relative to the block's corner */
     protected abstract Vec3d[] wicks(IBlockState state);
 
+    /** @return whether this is an unlit candle or candle cake */
     public static boolean canLight(IBlockState state) {
         return state.getBlock() instanceof BlockAbstractCandle && !state.getValue(LIT);
     }
 
+    /** 1.18.2's {@code canLight}: an unlit candle or candle cake, and never a waterlogged candle. */
     public static boolean canLight(IBlockAccess world, BlockPos pos, IBlockState state) {
         return canLight(state) && !Waterlogging.hasWater(world, pos);
     }
@@ -47,6 +54,7 @@ public abstract class BlockAbstractCandle extends Block {
         world.setBlockState(pos, state.withProperty(LIT, true), 11);
     }
 
+    /** Puts a lit candle out: a puff of smoke over each wick and the extinguish sound. */
     public static void extinguish(World world, BlockPos pos, IBlockState state) {
         world.setBlockState(pos, state.withProperty(LIT, false), 11);
         if (world instanceof WorldServer) {

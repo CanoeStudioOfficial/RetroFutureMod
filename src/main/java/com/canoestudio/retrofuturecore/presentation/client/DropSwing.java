@@ -14,9 +14,25 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 import org.lwjgl.input.Keyboard;
 import org.lwjgl.input.Mouse;
 
+/**
+ * The arm swings when you drop an item, as in today's game.
+ *
+ * <ul>
+ *   <li>1.15: the drop key swings the main hand when the held stack is not empty ({@code Minecraft.handleKeybinds}:
+ *       {@code if (player.drop(...)) player.swing(MAIN_HAND)}). 1.12.2 only sends the drop packet. The key press is
+ *       caught as Forge hands it on ({@link InputEvent}), just before {@code processKeyBinds} drops the item, with the
+ *       checks vanilla uses there (no screen open, not a spectator).</li>
+ *   <li>1.16: every drop swings it ({@code Player.drop}, on the client): throwing from the inventory with the drop key,
+ *       clicking outside the window with an item held, and dropping in creative. 1.12.2's client runs those through
+ *       {@code ForgeHooks.onPlayerTossEvent}, so {@link ItemTossEvent} fires for the client's own player; the server's
+ *       copy of the event is left alone. 26.3 also has the server tell other players; in 1.12.2, as in 1.16 to 1.21.1,
+ *       the client's swing reaches them through its own animation packet.</li>
+ * </ul>
+ */
 @SideOnly(Side.CLIENT)
 public final class DropSwing {
 
+    /** For the client self-test: swings started by a drop. */
     public static volatile int swings;
 
     @SubscribeEvent

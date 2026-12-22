@@ -2,9 +2,6 @@
  "variants": {
   "normal": {
    "model": "retrofuturecore:modern/cherry_leaves"
-  },
-  "inventory": {
-   "model": "retrofuturecore:modern/cherry_leaves"
   }
  }
 }

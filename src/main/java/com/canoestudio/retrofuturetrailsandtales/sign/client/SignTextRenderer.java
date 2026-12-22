@@ -16,8 +16,17 @@ import net.minecraft.util.text.TextFormatting;
 
 import java.util.List;
 
+/**
+ * Draws one face's four lines in the world, as 1.20's {@code SignRenderer.renderSignText}: the face's
+ * color at 40% ({@code getDarkColor}); glowing text in the full color at full brightness, with an outline
+ * in the dark color (black glowing text: a cream outline) when the camera is within 16 blocks, or always
+ * for black.
+ *
+ * <p>Called with the matrix already at the face's text origin and scale.
+ */
 public final class SignTextRenderer {
 
+    /** 1.20's {@code SignRenderer.OUTLINE_RENDER_DISTANCE}: 16 blocks, squared. */
     private static final double OUTLINE_DISTANCE_SQ = 16.0D * 16.0D;
 
     private SignTextRenderer() {
@@ -71,6 +80,7 @@ public final class SignTextRenderer {
         GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
     }
 
+    /** 1.20's {@code isOutlineVisible}. */
     static boolean outlineVisible(BlockPos pos, int textColor) {
         if (textColor == SignSides.textColor(EnumDyeColor.BLACK)) {
             return true;

@@ -11,6 +11,23 @@ import net.minecraft.world.World;
 
 import javax.annotation.Nullable;
 
+/**
+ * Suspicious stew: mushroom stew with a flower in it, and the flower's effect when eaten.
+ *
+ * <h2>Food</h2>
+ * 1.14's: six hunger, 0.6 saturation, edible when full, does not stack, and leaves the bowl behind,
+ * as mushroom stew does. The effect is a hidden surprise - the item says nothing about it, which is
+ * the point of the name.
+ *
+ * <h2>Where the effect is kept</h2>
+ * In 1.14's own NBT layout, an {@code Effects} list of {@code {EffectId: byte, EffectDuration: int}},
+ * so a stew means the same thing to anything that reads 1.14's format. A stew with no list (the one
+ * in the creative menu, or one another mod made) is plain mushroom stew in all but name.
+ *
+ * <h2>Where it comes from</h2>
+ * The crafting grid (bowl, red and brown mushroom, and a small flower - see {@link FloraRecipes}),
+ * a brown mooshroom fed a flower and milked with a bowl ({@link Mooshrooms}), and an expert farmer.
+ */
 public class ItemSuspiciousStew extends ItemSoup {
 
     private static final String EFFECTS = "Effects";
@@ -22,6 +39,7 @@ public class ItemSuspiciousStew extends ItemSoup {
         setAlwaysEdible();
     }
 
+    /** @return a stew carrying one effect */
     public static ItemStack create(@Nullable Potion effect, int ticks) {
         ItemStack stack = new ItemStack(FloraContent.suspiciousStew);
         if (effect != null) {
@@ -30,6 +48,7 @@ public class ItemSuspiciousStew extends ItemSoup {
         return stack;
     }
 
+    /** 1.14's {@code SuspiciousStewItem.addEffect}: appends one entry to the list. */
     public static void addEffect(ItemStack stack, Potion effect, int ticks) {
         NBTTagCompound tag = stack.getTagCompound();
         if (tag == null) {
@@ -44,6 +63,7 @@ public class ItemSuspiciousStew extends ItemSoup {
         tag.setTag(EFFECTS, list);
     }
 
+    /** Applies every listed effect, then hands back to {@code ItemFood} for the hunger itself. */
     @Override
     protected void onFoodEaten(ItemStack stack, World world, EntityPlayer player) {
         super.onFoodEaten(stack, world, player);

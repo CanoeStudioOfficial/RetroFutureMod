@@ -20,6 +20,20 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
+/**
+ * 1.13's ocean biomes: warm, lukewarm, cold and frozen oceans and the deep lukewarm, deep cold and deep
+ * frozen oceans (no deep warm ocean: 1.13 never generated it and today's game has removed it).
+ *
+ * <p>Registers the seven biomes, declares each to {@link OceanKind} so every stream's generation follows
+ * it, and turns on the generation hooks in {@link OceanTerrain}. Vanilla's ocean and deep ocean become
+ * 1.13's "normal" temperature in chunks these biomes' map made: that is exactly where they still generate
+ * ({@link OceanChunks}).
+ * Off ({@code oceans.enabled}), nothing is registered and no hook runs.
+ *
+ * <p>Biome names: 1.12.2 has no translation for biome names (vanilla's are English strings too, shown only
+ * in the debug screen), so each is 1.18's English name, checked against 1.18's language file by
+ * {@code tools/ocean/generate.py}.
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureUpdateAquatic.MOD_ID)
 public final class OceanContent {
 
@@ -74,6 +88,7 @@ public final class OceanContent {
         return deepFrozen;
     }
 
+    /** @return the seven biomes, in registration order; empty when the stream is off */
     public static List<Biome> biomes() {
         return Collections.unmodifiableList(BIOMES);
     }

@@ -24,11 +24,33 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 import javax.annotation.Nullable;
 import java.lang.reflect.Field;
 
+/**
+ * Draws a villager's level and experience above the vanilla trade screen.
+ *
+ * <h2>Why an overlay rather than a custom screen</h2>
+ * 1.14 shows the level as part of a redesigned merchant screen. Rebuilding that here would mean a
+ * custom {@code Container} and {@code GuiScreen}, and opening ours instead of vanilla's - which is
+ * the one part of this feature with real compatibility cost. FermiumMixins patches
+ * {@code ContainerMerchant} (its {@code ContainerMerchant_DropsMixin}), and any mod that opens or
+ * decorates a merchant screen expects the vanilla classes. Replacing them means their work silently
+ * stops applying to villagers.
+ *
+ * <p>Drawing on top of the vanilla screen avoids all of it. Vanilla's container and screen stay
+ * exactly as they are, every other mod's patches and hooks keep working, and this mod contributes
+ * pixels and nothing else. The cost is that the level display sits outside the window rather than
+ * being integrated into it, and that trades cannot be visually locked behind a level - a container
+ * change would be needed for that, and it is not worth the conflict surface.
+ *
+ * <p>The overlay is drawn <em>above</em> the window rather than inside it. The area inside is shared
+ * with vanilla's widgets and with anything another mod chooses to draw; the strip above is not.
+ */
 @SideOnly(Side.CLIENT)
 public final class MerchantOverlay {
 
+    /** Height of the experience bar in pixels. */
     private static final int BAR_HEIGHT = 3;
 
+    /** Gap between the bottom of our overlay and the top of the trade window. */
     private static final int BAR_GAP = 2;
 
     private static final int COLOUR_TEXT = 0xFFFFFF;
@@ -36,8 +58,15 @@ public final class MerchantOverlay {
     private static final int COLOUR_BAR_FILL = 0xFF80FF20;
     private static final int COLOUR_BAR_FULL = 0xFF39C0FF;
 
+    /**
+     * Experience for the villager whose screen is open, or -1 when we have not been told.
+     *
+     * <p>Static because there is only ever one trade screen open at a time, and because the render
+     * event gives us no way to carry state alongside the screen it hands us.
+     */
     private static int currentXp = -1;
 
+    /** Level in effect, which lags {@link #currentXp} until the screen closes. */
     private static int currentLevel = VillagerLevel.MIN_LEVEL;
 
     @Nullable
@@ -48,10 +77,13 @@ public final class MerchantOverlay {
 
     private static boolean fieldsResolved;
 
+    /** Experience each trade is worth, in trade-list order. */
     private static int[] tradeXp = new int[0];
 
+    /** What each trade cost before demand moved it, or zero where it has not moved. */
     private static int[] basePrices = new int[0];
 
+    /** Called from the network handler on the client thread when a villager's data arrives. */
     public static void acceptData(int xp, int level, int[] perTradeXp, int[] perTradeUses,
                                   int[] perTradeBasePrice) {
         currentXp = xp;
@@ -61,6 +93,10 @@ public final class MerchantOverlay {
         applyUses(perTradeUses);
     }
 
+    /**
+     * Takes a villager's trade list sent again while its screen is open (26.3: a level's new trades appear there),
+     * for vanilla's merchant screen or this mod's, whichever has that window open.
+     */
     public static void acceptTradeList(int windowId, byte[] data) {
         Minecraft mc = Minecraft.getMinecraft();
         if (mc.player == null || mc.player.openContainer == null || mc.player.openContainer.windowId != windowId) {
@@ -85,6 +121,18 @@ public final class MerchantOverlay {
         }
     }
 
+    /**
+     * Corrects the client's idea of how used up each trade is.
+     *
+     * <p>The client maintains its own use counts, incrementing them as it predicts each trade, and
+     * nothing in vanilla tells it when the server's figures moved independently - the trade list is
+     * sent once when the screen opens and never again. A restock zeroes the real counts silently, so
+     * the screen could show a trade as sold out while it still worked, or the reverse, and rapid
+     * trading drifted further apart the longer a screen stayed open.
+     *
+     * <p>{@code MerchantRecipe} has no setter for the count, so each one is round-tripped through
+     * its own NBT - the same trick used server-side to reset uses on a restock.
+     */
     private static void applyUses(int[] uses) {
         if (uses == null || uses.length == 0) {
             return;
@@ -113,22 +161,40 @@ public final class MerchantOverlay {
         }
     }
 
+    /** @return experience for the villager whose screen is open, or -1 if unknown. */
     public static int currentXp() {
         return currentXp;
     }
 
+    /**
+     * @return the level in effect for the villager whose screen is open.
+     *
+     * <p>Sent by the server rather than worked out from experience, because the two deliberately
+     * disagree while the screen is open: experience earned now does not become a level until the
+     * player closes the screen, so deriving it here would show a rank the villager has not reached.
+     */
     public static int currentLevel() {
         return Math.max(VillagerLevel.MIN_LEVEL, currentLevel);
     }
 
+    /** @return experience the trade at the given index grants, or 0 if not known. */
     public static int tradeXp(int index) {
         return index >= 0 && index < tradeXp.length ? tradeXp[index] : 0;
     }
 
+    /** @return what the trade at the given index cost before demand moved it, or 0 if unmoved. */
     public static int basePrice(int index) {
         return index >= 0 && index < basePrices.length ? basePrices[index] : 0;
     }
 
+    /**
+     * Drops stored data when the player leaves the trade screen.
+     *
+     * <p>Without this, the numbers from the last villager would still be sitting there the next time
+     * a merchant screen opened - briefly showing another villager's level before its own data
+     * arrived. Opening the merchant screen itself must not clear, because the data packet is sent on
+     * interact and therefore arrives before the screen does.
+     */
     @SubscribeEvent
     public void onGuiOpen(GuiOpenEvent event) {
         GuiScreen gui = event.getGui();
@@ -140,6 +206,35 @@ public final class MerchantOverlay {
         }
     }
 
+    /**
+     * Swaps the vanilla trade screen for the 1.14-style one, once the trade list has arrived.
+     *
+     * <h2>Why this waits instead of swapping as the screen opens</h2>
+     * The client only accepts a villager's trade list if the screen it is looking at is a
+     * {@code GuiMerchant}. {@code NetHandlerPlayClient.handleCustomPayload} gates the {@code
+     * MC|TrList} channel behind {@code guiscreen instanceof GuiMerchant}, and our replacement is a
+     * plain {@code GuiContainer}. Swapping during {@code GuiOpenEvent} - before that packet is
+     * handled - meant the trade list was read off the wire and then thrown away, which is why the
+     * trade list rendered empty.
+     *
+     * <p>So vanilla's screen is allowed to open and receive the list, and the swap happens after.
+     * Waiting is safe because the trade list is sent exactly once, from
+     * {@code EntityPlayerMP.displayVillagerTradeGui}, and never resent. Nothing after this point
+     * needs the screen to be a {@code GuiMerchant}.
+     *
+     * <h2>Why this runs on the render tick rather than the game tick</h2>
+     * {@code Minecraft.runGameLoop} drains queued packet handlers every frame, but only calls
+     * {@code runTick} twenty times a second:
+     * <pre>
+     *   1172  scheduledExecutables    // packet handlers - the screen opens here, every frame
+     *   1188  this.runTick()          // ClientTickEvent - only 20x/sec
+     *   1207  onRenderTickStart       // every frame
+     *   1209  updateCameraAndRender   // the draw
+     * </pre>
+     * Swapping on the game tick therefore let several frames render the vanilla screen first at any
+     * framerate above 20, which showed up as a visible flash. The render tick fires every frame,
+     * after the packet handlers and before the draw, which closes that window entirely.
+     */
     @SubscribeEvent
     public void onRenderTick(TickEvent.RenderTickEvent event) {
         if (event.phase != TickEvent.Phase.START || !ModConfig.display.useModernTradeScreen) {
@@ -233,6 +328,13 @@ public final class MerchantOverlay {
         }
     }
 
+    /**
+     * @return how much of the bar to fill, as progress through the current level rather than
+     * progress toward the total.
+     *
+     * <p>Measuring within the level is what makes the bar useful: the thresholds are 10, 70, 150 and
+     * 250, so a bar scaled to the total would barely move through the early levels and then crawl.
+     */
     private int filledWidth(int barWidth, int level) {
         int levelStart = VillagerLevel.xpForLevel(level);
         int levelEnd = VillagerLevel.xpForNextLevel(level);
@@ -270,6 +372,11 @@ public final class MerchantOverlay {
         return guiTopField;
     }
 
+    /**
+     * {@code guiLeft} and {@code guiTop} are protected on {@code GuiContainer}, so an outside
+     * observer cannot read them directly. Resolved once and cached; if the lookup fails the overlay
+     * simply does not draw rather than throwing every frame.
+     */
     private static void resolveFields() {
         if (fieldsResolved) {
             return;

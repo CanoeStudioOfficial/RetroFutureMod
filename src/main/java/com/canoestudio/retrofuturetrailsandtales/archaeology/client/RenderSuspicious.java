@@ -13,6 +13,10 @@ import net.minecraft.client.renderer.tileentity.TileEntitySpecialRenderer;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.EnumFacing;
 
+/**
+ * 1.20's {@code BrushableBlockRenderer}: once a suspicious block is dusted, its item pokes out of the
+ * brushed face, further out at each stage, lit by the light in front of that face.
+ */
 public class RenderSuspicious extends TileEntitySpecialRenderer<TileSuspicious> {
 
     @Override

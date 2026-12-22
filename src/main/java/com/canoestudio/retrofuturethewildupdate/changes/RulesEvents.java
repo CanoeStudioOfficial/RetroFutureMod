@@ -28,6 +28,19 @@ import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.common.eventhandler.Event;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 
+/**
+ * The event-driven low-impact 1.19.x changes:
+ * <ul>
+ *   <li>the 1.19.3 and 1.19.4 game rules ({@link RulesHooks#RULES}) added to every world that lacks them; {@code
+ *       waterSourceConversion} and {@code lavaSourceConversion} through Forge's {@code CreateFluidSourceEvent} (1.19.3's
+ *       {@code WaterFluid}/{@code LavaFluid.canConvertToSource}), the others in the patches' hooks;</li>
+ *   <li>no spawns on chorus flowers or scaffolding (1.19.3, 22w42a, MC-160610 and MC-150488: their {@code isValidSpawn}
+ *       is never), outside spawners as in 1.19.3's {@code Mob.checkMobSpawnRules};</li>
+ *   <li>mangrove logs in bonus chests (1.19, 22w15a: {@code chests/spawn_bonus_chest}'s log pool gains {@code
+ *       mangrove_log}, weight 3, 1 to 3, as each other log);</li>
+ *   <li>all leaves waterloggable (1.19, 22w12a), with Fluidlogged API ({@code LeavesWater}).</li>
+ * </ul>
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureWildUpdate.MOD_ID)
 public final class RulesEvents {
 
@@ -80,6 +93,7 @@ public final class RulesEvents {
 
     // ------------------------------------------------------------------------------------------
 
+    /** @return true for a block 1.19.3 never lets a mob spawn on */
     public static boolean noSpawnOn(Block block) {
         return block == Blocks.CHORUS_FLOWER || ItemChanges.isScaffolding(block.getRegistryName());
     }

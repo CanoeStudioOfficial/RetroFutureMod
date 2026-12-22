@@ -18,8 +18,10 @@ import net.minecraftforge.fml.common.gameevent.TickEvent;
 
 import javax.annotation.Nullable;
 
+/** Attaches the holder everywhere, copies players' values on clone, and sends synced values when clients need them. */
 final class AttachmentEvents {
 
+    /** The capability provider: one holder, saved under {@link Attachments#KEY}. */
     static final class Provider implements ICapabilitySerializable<NBTTagCompound> {
         final AttachmentHolder holder;
 
@@ -75,6 +77,7 @@ final class AttachmentEvents {
         attach(event, event.getObject());
     }
 
+    /** Early, so mods reading attachments in their own clone handlers see the copied values. */
     @SubscribeEvent(priority = EventPriority.HIGH)
     public void clone(PlayerEvent.Clone event) {
         AttachmentHolder old = Attachments.holder(event.getOriginal());
@@ -91,6 +94,7 @@ final class AttachmentEvents {
         }
     }
 
+    /** The client made a new player and world: everything again. */
     @SubscribeEvent
     public void changedDimension(net.minecraftforge.fml.common.gameevent.PlayerEvent.PlayerChangedDimensionEvent event) {
         if (event.player instanceof EntityPlayerMP) {
@@ -98,6 +102,7 @@ final class AttachmentEvents {
         }
     }
 
+    /** The client made a new player. */
     @SubscribeEvent
     public void respawn(net.minecraftforge.fml.common.gameevent.PlayerEvent.PlayerRespawnEvent event) {
         if (event.player instanceof EntityPlayerMP) {
@@ -112,6 +117,7 @@ final class AttachmentEvents {
         }
     }
 
+    /** Fired after the chunk's own packet, so the client has the chunk and its tile entities. */
     @SubscribeEvent
     public void watchChunk(ChunkWatchEvent.Watch event) {
         Chunk chunk = event.getChunkInstance();

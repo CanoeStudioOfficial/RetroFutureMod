@@ -13,11 +13,26 @@ import net.minecraft.inventory.ContainerMerchant;
 import net.minecraft.village.MerchantRecipe;
 import net.minecraft.village.MerchantRecipeList;
 
+/**
+ * 26.3's trade screen that keeps up with the villager: "New villager trades, unlocked from a villager leveling up
+ * their profession, will now update even if the player has the trading UI open."
+ *
+ * <p>26.3's {@code Villager.rewardTradeXp} levels the villager inside the trade that earns it
+ * ({@code increaseMerchantCareer}); {@code updateTrades} adds the level's trades and, with a player trading, runs
+ * {@code updateSpecialPrices}, which prices the offers for that player and sends them to the open screen
+ * ({@code sendMerchantOffers}, with the new level and experience). {@link LevelGate} does the first part; this is the
+ * rest: the new trades priced for the player as {@link PricingHandler} prices a screen being opened, then the list
+ * and the level data sent again.
+ */
 public final class TradeScreen {
 
     private TradeScreen() {
     }
 
+    /**
+     * Prices the trades from {@code from} on for the villager's customer and sends that player the whole list and the
+     * villager's level data. Does nothing without a customer whose open screen is this villager's.
+     */
     static void refresh(EntityVillager villager, int from) {
         EntityPlayer customer = villager.getCustomer();
         MerchantRecipeList recipes = VillagerAccess.getBuyingList(villager);

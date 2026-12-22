@@ -18,7 +18,6 @@ import net.minecraft.potion.PotionEffect;
 import net.minecraft.util.SoundCategory;
 import net.minecraft.util.SoundEvent;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.DimensionType;
 import net.minecraft.world.EnumDifficulty;
 import net.minecraft.world.GameRules;
 import net.minecraft.world.WorldServer;
@@ -31,10 +30,30 @@ import net.minecraftforge.fml.common.eventhandler.Event;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.common.gameevent.TickEvent;
 
+/**
+ * Everything that drives this mod's own raids from outside them.
+ *
+ * <ul>
+ *   <li>A player with Bad Omen in a village gets Raid Omen for 30 seconds, and the raid starts where
+ *       they were when it runs out - current Java's rule. With {@code raids.raidOmen} off it starts
+ *       at once, as in 1.14.</li>
+ *   <li>Killing a captain - a raider wearing the ominous banner, outside a raid - gives Bad Omen, one
+ *       level more than the killer had, up to V, for 100 minutes, as in 1.14. With Tricky Trials
+ *       Backport's ominous bottle (1.21, {@link OminousBottles#captainsDropBottles}) a pillager captain
+ *       outside a raid drops a bottle of a random level, I to V, instead, and no captain gives Bad Omen;
+ *       drinking it gives this mod's Bad Omen.</li>
+ *   <li>Raiders saved mid-raid rejoin it as they load, never despawn while in it, and make whoever
+ *       kills them a hero of the village.</li>
+ * </ul>
+ *
+ * <p>Registered always; every handler stands down unless this mod's raids are the ones in use.
+ */
 public final class RaidEvents {
 
+    /** Current Java's Raid Omen: 30 seconds of warning. */
     private static final int RAID_OMEN_TICKS = 600;
 
+    /** 1.14's Bad Omen from a captain: 100 minutes. */
     private static final int BAD_OMEN_TICKS = 120000;
 
     private static final String OMEN_POS = "RaidOmenPos";
@@ -56,6 +75,7 @@ public final class RaidEvents {
         }
     }
 
+    /** Bad Omen, carried into a village, becomes a raid. */
     @SubscribeEvent
     public void onPlayerTick(TickEvent.PlayerTickEvent event) {
         EntityPlayer player = event.player;
@@ -65,7 +85,7 @@ public final class RaidEvents {
         }
 
         PotionEffect omen = ModEffects.badOmenOn(player);
-        if (omen == null || player.isSpectator() || !canRaidHere((WorldServer) player.world)) {
+        if (omen == null || player.isSpectator() || !canRaidHere((WorldServer) player.world, new BlockPos(player))) {
             return;
         }
 
@@ -89,9 +109,13 @@ public final class RaidEvents {
             player.addPotionEffect(new PotionEffect(ModEffects.raidOmen, RAID_OMEN_TICKS, omen.getAmplifier(), false, true));
         } else if (RaidManager.get(world).startOrExtend(pos, omen.getAmplifier() + 1) != null) {
             com.canoestudio.retrofuturevillageandpillage.block.ModStats.award(player, com.canoestudio.retrofuturevillageandpillage.block.ModStats.raidTrigger);
+            if (player instanceof net.minecraft.entity.player.EntityPlayerMP) {
+                com.canoestudio.retrofuturecore.advancement.ModernTriggers.player((net.minecraft.entity.player.EntityPlayerMP) player, "minecraft:voluntary_exile");
+            }
         }
     }
 
+    /** The Raid Omen has run out: the raid begins where it was taken. */
     @SubscribeEvent
     public void onPotionExpired(PotionEvent.PotionExpiryEvent event) {
         PotionEffect effect = event.getPotionEffect();
@@ -102,7 +126,7 @@ public final class RaidEvents {
         }
 
         WorldServer world = (WorldServer) entity.world;
-        if (!canRaidHere(world)) {
+        if (!canRaidHere(world, new BlockPos(entity))) {
             return;
         }
 
@@ -114,9 +138,11 @@ public final class RaidEvents {
         if (RaidManager.get(world).startOrExtend(at, effect.getAmplifier() + 1) != null) {
             com.canoestudio.retrofuturevillageandpillage.block.ModStats.award((EntityPlayer) entity,
                     com.canoestudio.retrofuturevillageandpillage.block.ModStats.raidTrigger);
+            com.canoestudio.retrofuturecore.advancement.ModernTriggers.player((net.minecraft.entity.player.EntityPlayerMP) entity, "minecraft:voluntary_exile");
         }
     }
 
+    /** The omens' own sounds, as current Java plays them when one takes hold. */
     @SubscribeEvent
     public void onPotionAdded(PotionEvent.PotionAddedEvent event) {
         EntityLivingBase entity = event.getEntityLiving();
@@ -176,6 +202,12 @@ public final class RaidEvents {
         }
     }
 
+    /**
+     * 1.14's {@code WitchEntity.performRangedAttack}: a witch throwing at a raider throws healing if it is down to 4
+     * health or less, regeneration otherwise, and then lets it go. 1.12.2's witch throws harm at whatever it targets,
+     * so the potion is changed as it leaves her hand. Raid witches pick raiders out with
+     * {@link RaiderGoals.HealRaiders}.
+     */
     @SubscribeEvent
     public void onPotionThrown(EntityJoinWorldEvent event) {
         if (!(event.getWorld() instanceof WorldServer) || !(event.getEntity() instanceof net.minecraft.entity.projectile.EntityPotion)
@@ -214,9 +246,9 @@ public final class RaidEvents {
         }
     }
 
-    private static boolean canRaidHere(WorldServer world) {
+    private static boolean canRaidHere(WorldServer world, BlockPos at) {
         return world.getDifficulty() != EnumDifficulty.PEACEFUL
-                && world.provider.getDimensionType() != DimensionType.NETHER
+                && RaidManager.allowedAt(world, at)
                 && !world.getGameRules().getBoolean(RaidManager.DISABLE_RAIDS);
     }
 }

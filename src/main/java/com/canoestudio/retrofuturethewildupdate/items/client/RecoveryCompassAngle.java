@@ -13,8 +13,17 @@ import net.minecraft.world.World;
 
 import javax.annotation.Nullable;
 
+/**
+ * The recovery compass's {@code angle}: 1.19's {@code CompassItemPropertyFunction} with the
+ * {@code getLastDeathLocation} target.
+ *
+ * <p>Held by the local player in the dimension where they last died, it points there, swinging toward it with
+ * 1.19's wobble; anywhere else, with no death, held by anyone else or in an item frame, it spins (1.19's random
+ * wobble plus a per-entity offset). An item with no holder and no frame shows 0.
+ */
 final class RecoveryCompassAngle implements IItemPropertyGetter {
 
+    /** The local player's own last death location (1.19 sends only your own). */
     @Nullable
     static LastDeathLocation lastDeath;
 
@@ -70,6 +79,7 @@ final class RecoveryCompassAngle implements IItemPropertyGetter {
         return MathHelper.positiveModulo((float) (0.5D - (visual - 0.25D - angle)), 1.0F);
     }
 
+    /** 1.19's {@code CompassWobble}. */
     static final class Wobble {
         double rotation;
         private double deltaRotation;

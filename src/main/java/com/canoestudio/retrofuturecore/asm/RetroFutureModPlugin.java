@@ -2,7 +2,7 @@ package com.canoestudio.retrofuturecore.asm;
 
 import com.canoestudio.retrofuturebuzzybees.asm.RetroFutureBuzzyBeesPlugin;
 import com.canoestudio.retrofuturegamedrops.asm.RetroFutureGameDropsPlugin;
-import com.canoestudio.retrofuturelushcave.height.asm.RetroFutureLushCavePlugin;
+import com.canoestudio.retrofuturelushcave.height.asm.HeightCorePlugin;
 import com.canoestudio.retrofuturenetherupdate.asm.RetroFutureNetherUpdatePlugin;
 import com.canoestudio.retrofuturethewildupdate.asm.RetroFutureWildUpdatePlugin;
 import com.canoestudio.retrofuturetrailsandtales.asm.RetroFutureTrailsAndTalesPlugin;
@@ -39,7 +39,7 @@ public final class RetroFutureModPlugin implements IFMLLoadingPlugin {
             new RetroFutureUpdateAquaticPlugin(),
             new RetroFutureNetherUpdatePlugin(),
             new RetroFutureBuzzyBeesPlugin(),
-            new RetroFutureLushCavePlugin(),
+            new HeightCorePlugin(),
             new RetroFutureWildUpdatePlugin(),
             new RetroFutureTrailsAndTalesPlugin(),
             new RetroFutureTrickyTrialsPlugin(),

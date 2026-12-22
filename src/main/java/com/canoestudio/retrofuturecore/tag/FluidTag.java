@@ -6,6 +6,13 @@ import net.minecraftforge.fluids.Fluid;
 import net.minecraftforge.fluids.FluidRegistry;
 import net.minecraftforge.fluids.FluidStack;
 
+/**
+ * A fluid tag over Forge's fluids. An entry's path is the Forge fluid name: {@code minecraft:water},
+ * {@code minecraft:lava}, {@code anymod:oil} for the fluid named {@code oil}. Flowing and still are one fluid in
+ * Forge, so today's {@code flowing_water} is {@code minecraft:water}.
+ *
+ * @since 1.6.0
+ */
 public final class FluidTag extends Tag<Fluid> {
 
     FluidTag(ResourceLocation id) {
@@ -16,6 +23,7 @@ public final class FluidTag extends Tag<Fluid> {
         return stack != null && contains(stack.getFluid());
     }
 
+    /** @return true if the block is the tag's fluid (water and flowing water both are water) */
     public boolean contains(IBlockState state) {
         return state != null && contains(FluidRegistry.lookupFluidForBlock(state.getBlock()));
     }

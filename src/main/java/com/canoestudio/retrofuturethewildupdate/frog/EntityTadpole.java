@@ -24,10 +24,28 @@ import net.minecraft.world.World;
 
 import javax.annotation.Nullable;
 
+/**
+ * The tadpole, as 1.19.2's {@code Tadpole} (an {@code AbstractFish}).
+ *
+ * <ul>
+ *   <li>6 health, 0.4 x 0.3, speed 1 (x 0.02 in water); swims at random, follows a player holding a
+ *       slimeball, panics when hurt; flops and slowly suffocates out of water (1.12.2's water-mob air, as
+ *       1.19's).</li>
+ *   <li>Grows into a frog 24000 ticks after it hatched (its {@code Age}); the frog's variant comes from the
+ *       biome it grows up in, and it keeps the tadpole's name and NoAI. Feeding a slimeball takes off 10% of
+ *       the time left.</li>
+ *   <li>A water bucket picks it up into a bucket of tadpole that keeps its age. It never despawns and drops
+ *       no experience.</li>
+ *   <li>26.1's age lock ({@link AgeLockable}, held by Game Drops Backport's golden dandelion): a locked tadpole
+ *       stays at its age (the lock puts it back to 0), refuses slimeballs, and its bucket keeps the lock
+ *       ({@code AgeLocked}), as 26.3's {@code Tadpole}.</li>
+ * </ul>
+ */
 public class EntityTadpole extends EntityCreature implements IAnimals, AgeLockable {
 
     public static final float WIDTH = 0.4F;
     public static final float HEIGHT = 0.3F;
+    /** {@code Tadpole.ticksToBeFrog} */
     public static final int TICKS_TO_BE_FROG = 24000;
 
     public final FrogMemory memory = new FrogMemory();
@@ -63,6 +81,7 @@ public class EntityTadpole extends EntityCreature implements IAnimals, AgeLockab
         return this.world.checkNoEntityCollision(this.getEntityBoundingBox(), this);
     }
 
+    /** Out of water it loses a point of air a tick and, from -20, takes 2 drowning damage each second. */
     @Override
     public void onEntityUpdate() {
         int air = this.getAir();
@@ -99,6 +118,7 @@ public class EntityTadpole extends EntityCreature implements IAnimals, AgeLockab
         return this.age;
     }
 
+    /** Sets the age, growing into a frog at {@link #TICKS_TO_BE_FROG}. */
     @Override
     public void setAge(int age) {
         this.age = age;
@@ -107,11 +127,13 @@ public class EntityTadpole extends EntityCreature implements IAnimals, AgeLockab
         }
     }
 
+    /** A tadpole is always a baby the age lock can hold. */
     @Override
     public boolean isBaby() {
         return true;
     }
 
+    /** 26.3's {@code Tadpole.setAgeLockedData}: the lock puts its age back to 0. */
     @Override
     public int startAge() {
         return 0;
@@ -160,6 +182,7 @@ public class EntityTadpole extends EntityCreature implements IAnimals, AgeLockab
         }
     }
 
+    /** {@code AbstractFish.travel}: swims at 0.01, slowed by 0.9 a tick, sinking slightly. */
     @Override
     public void travel(float strafe, float vertical, float forward) {
         if (this.isServerWorld() && this.isInWater()) {
@@ -216,6 +239,7 @@ public class EntityTadpole extends EntityCreature implements IAnimals, AgeLockab
                 }
                 if (player instanceof EntityPlayerMP) {
                     FilledBucketTrigger.INSTANCE.trigger((EntityPlayerMP) player, filled);
+                    com.canoestudio.retrofuturecore.advancement.ModernTriggers.filledBucket((EntityPlayerMP) player, filled);
                 }
             }
             this.setDead();
@@ -224,6 +248,7 @@ public class EntityTadpole extends EntityCreature implements IAnimals, AgeLockab
         return super.processInteract(player, hand);
     }
 
+    /** 1.19's {@code Bucketable.saveDefaultDataToBucketTag} and the tadpole's age. */
     public void saveToBucketTag(ItemStack stack) {
         if (this.hasCustomName()) {
             stack.setStackDisplayName(this.getCustomNameTag());
@@ -252,6 +277,7 @@ public class EntityTadpole extends EntityCreature implements IAnimals, AgeLockab
         stack.setTagCompound(tag);
     }
 
+    /** 1.19's {@code Bucketable.loadDefaultDataFromBucketTag} and the age. */
     public void loadFromBucketTag(NBTTagCompound tag) {
         if (tag.hasKey("NoAI")) {
             this.setNoAI(tag.getBoolean("NoAI"));
@@ -291,6 +317,7 @@ public class EntityTadpole extends EntityCreature implements IAnimals, AgeLockab
         this.setAge(tag.getInteger("Age"));
     }
 
+    /** Always "from a bucket" in 1.19: it never despawns. */
     @Override
     protected boolean canDespawn() {
         return false;

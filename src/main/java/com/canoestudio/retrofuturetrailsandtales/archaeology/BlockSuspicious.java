@@ -29,10 +29,27 @@ import net.minecraftforge.common.IPlantable;
 
 import java.util.Random;
 
+/**
+ * Suspicious sand and suspicious gravel: 1.20's {@code BrushableBlock}.
+ *
+ * <ul>
+ *   <li>{@code dusted} 0-3, in metadata; the brushing itself is in {@link TileSuspicious}.</li>
+ *   <li>Every placement and neighbor change schedules a tick 2 ticks later, except while a chunk populates
+ *       ({@link Population}): 1.20's world generation places blocks with neither, so one a structure puts over air
+ *       stays until the world runs and a neighbor changes. The tick lets the tile entity
+ *       wind its brushing back ({@link TileSuspicious#checkReset}) and, with nothing solid below, the block
+ *       falls like sand. A falling suspicious block never becomes a block again: where it lands it breaks
+ *       with the block-break particles and sound, and drops nothing (vanilla's falling block with its drop
+ *       disabled). 1.12.2's falling entity places the block first, so {@link #onEndFalling} removes it at
+ *       once.</li>
+ *   <li>Mined, pushed by a piston or blown up, it drops nothing (1.20's loot table for it is empty).</li>
+ * </ul>
+ */
 public class BlockSuspicious extends BlockFalling {
 
     public static final PropertyInteger DUSTED = PropertyInteger.create("dusted", 0, 3);
 
+    /** Vanilla's {@code BrushableBlock.TICK_DELAY}. */
     public static final int TICK_DELAY = 2;
 
     private final IBlockState turnsInto;
@@ -52,6 +69,7 @@ public class BlockSuspicious extends BlockFalling {
         setDefaultState(this.blockState.getBaseState().withProperty(DUSTED, 0));
     }
 
+    /** @return the block brushing it to the end leaves behind: sand or gravel */
     public IBlockState turnsInto() {
         return this.turnsInto;
     }
@@ -96,6 +114,7 @@ public class BlockSuspicious extends BlockFalling {
 
     // --- ticks and falling -----------------------------------------------------------------------
 
+    /** 1.20's {@code onPlace}; nothing while a chunk populates, as 1.20's world generation calls no {@code onPlace}. */
     @Override
     public void onBlockAdded(World world, BlockPos pos, IBlockState state) {
         if (!Population.active(world)) {
@@ -103,6 +122,7 @@ public class BlockSuspicious extends BlockFalling {
         }
     }
 
+    /** 1.20's {@code updateShape}; nothing while a chunk populates, as 1.20's world generation sends no updates. */
     @Override
     public void neighborChanged(IBlockState state, World world, BlockPos pos, Block block, BlockPos fromPos) {
         if (!Population.active(world)) {
@@ -133,6 +153,7 @@ public class BlockSuspicious extends BlockFalling {
         }
     }
 
+    /** Where it lands it breaks (vanilla's {@code onBrokenAfterFall}: the block-break effect, no drop). */
     @Override
     public void onEndFalling(World world, BlockPos pos, IBlockState fallingState, IBlockState hitState) {
         if (world.getBlockState(pos).getBlock() == this) {
@@ -172,6 +193,12 @@ public class BlockSuspicious extends BlockFalling {
         return EnumPushReaction.DESTROY;
     }
 
+    /**
+     * 1.20: suspicious sand is in {@code #sand}, so cactus, dead bushes and sugar cane (beside water) grow on it as on
+     * sand ({@code CactusBlock}, {@code #dead_bush_may_place_on}, {@code SugarCaneBlock}). Suspicious gravel is in
+     * neither {@code #sand} nor {@code #dirt}, so it holds none of them. 1.12.2's default answers by block, and knew
+     * neither.
+     */
     @Override
     public boolean canSustainPlant(IBlockState state, IBlockAccess world, BlockPos pos, EnumFacing direction,
                                    IPlantable plantable) {
@@ -194,6 +221,10 @@ public class BlockSuspicious extends BlockFalling {
         return super.canSustainPlant(state, world, pos, direction, plantable);
     }
 
+    /**
+     * 1.20's suspicious blocks are not falling blocks there, so their falling dust takes the block's map
+     * color (sand's, stone's) rather than sand's dust color.
+     */
     @Override
     public int getDustColor(IBlockState state) {
         return this.mapColor.colorValue;

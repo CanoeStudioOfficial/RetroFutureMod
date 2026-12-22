@@ -25,10 +25,22 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
+/**
+ * Celeritas replaces Video Settings with its own screen, so Core's video options get a "RetroFutureCore" page of their own
+ * in its sidebar. The only class that links to Celeritas: {@link #register()} runs behind a check that it is loaded.
+ * The page is built each time Celeritas builds its screen, from what Core's Video Settings would show then, in its
+ * sections. Values are Core's own: Celeritas's Apply sets them (saved in {@code options.txt} at once), then
+ * {@link Storage#save()} applies a Texture Filtering change once, as closing Core's Video Settings does.
+ */
 public final class CeleritasVideoPage {
 
+    /** Celeritas's video screen class, by name (a constant, so callers never load this class). */
     public static final String SCREEN = "org.taumc.celeritas.impl.gui.CeleritasVideoOptionsScreen";
 
+    /**
+     * Left off the page: Celeritas has its own (Biome Blend, Leaves, Vignette, Chunk Fade-In Duration), and the Preset
+     * sets vanilla's settings under Celeritas's other pages.
+     */
     static final List<String> CELERITAS_HAS = Arrays.asList("biome_blend_radius", "cutout_leaves", "vignette", "chunk_fade",
             "graphics_preset");
 
@@ -37,6 +49,7 @@ public final class CeleritasVideoPage {
     private CeleritasVideoPage() {
     }
 
+    /** From Core's client init, when Celeritas is loaded. */
     public static void register() {
         OptionGUIConstructionEvent.BUS.addListener(event -> {
             try {
@@ -45,11 +58,12 @@ public final class CeleritasVideoPage {
                     event.addPage(page);
                 }
             } catch (RuntimeException | LinkageError e) {
-                RetroFutureCore.LOGGER.warn("Celeritas: RetroFutureCore's video page could not be built: {}", e.toString());
+                RetroFutureCore.LOGGER.warn("Celeritas: Backport Core's video page could not be built: {}", e.toString());
             }
         });
     }
 
+    /** @return the page, or null when Core has no video option to show */
     static OptionPage page() {
         List<PresentationOption> options = new ArrayList<PresentationOption>();
         List<String> keys = new ArrayList<String>();
@@ -106,6 +120,7 @@ public final class CeleritasVideoPage {
                 .build();
     }
 
+    /** The id, name, tooltip and greyed state every kind shares. */
     private static <T> OptionImpl.Builder<Object, T> named(OptionImpl.Builder<Object, T> b, PresentationOption o, Class<T> type) {
         String tooltip = o.tooltipKey();
         return b.setId(OptionIdentifier.create(RetroFutureCore.MOD_ID, o.path(), type))
@@ -114,6 +129,7 @@ public final class CeleritasVideoPage {
                 .setEnabledPredicate(o::isActive);
     }
 
+    /** Celeritas's sliders step through whole numbers: one per step of Core's, else a hundred. */
     private static int steps(SliderOption s) {
         double step = s.step();
         return step > 0 ? Math.max(1, (int) Math.round((s.max() - s.min()) / step)) : 100;
@@ -123,6 +139,7 @@ public final class CeleritasVideoPage {
         return s.min() + (s.max() - s.min()) * i / steps;
     }
 
+    /** The value as Core's own slider shows it after the label (OFF at zero, the value's lang string). */
     private static String label(SliderOption s, double v) {
         String text = s.valueText(s.snap(v));
         if (s.wholeKey() != null) {
@@ -134,6 +151,7 @@ public final class CeleritasVideoPage {
         return s.valueKey() != null ? I18n.format(s.valueKey(), text) : text;
     }
 
+    /** Core's options save themselves when set; Apply only finishes what closing Core's Video Settings would. */
     static final class Storage implements OptionStorage<Object> {
         private final Object data = new Object();
 

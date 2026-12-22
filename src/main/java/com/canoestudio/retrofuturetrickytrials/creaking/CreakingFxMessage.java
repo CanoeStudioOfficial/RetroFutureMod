@@ -15,6 +15,18 @@ import net.minecraftforge.fml.common.network.simpleimpl.MessageContext;
 
 import java.util.List;
 
+/**
+ * Server to client, packet id 65 (the creaking's block): the creaking's two modern particles, which 1.12.2 lacks.
+ *
+ * <ul>
+ *   <li>{@link #TRAIL}: 1.21.4's {@code trail} particle, one per entry (start, target, duration), all one color.
+ *       Sent to every player within 512 blocks, as vanilla's forced {@code sendParticles}.</li>
+ *   <li>{@link #CRUMBLE}: {@code block_crumble}: a count of still terrain particles of one block state, spread
+ *       by a gaussian around a center, each living 1-10 ticks. Sent within 32 blocks, as vanilla's unforced
+ *       one.</li>
+ * </ul>
+ * The handler names no client type: it hands plain numbers to {@code creaking.client.CreakingParticles}.
+ */
 public final class CreakingFxMessage implements IMessage {
 
     public static final int ID = 65;
@@ -23,6 +35,7 @@ public final class CreakingFxMessage implements IMessage {
 
     byte kind;
     int color;
+    /** TRAIL: x, y, z, tx, ty, tz, duration per entry; CRUMBLE: x, y, z, dx, dy, dz. */
     double[] data = new double[0];
     int count;
     int stateId;

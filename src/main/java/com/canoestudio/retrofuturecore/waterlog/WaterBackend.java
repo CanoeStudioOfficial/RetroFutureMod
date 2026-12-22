@@ -8,6 +8,10 @@ import net.minecraft.world.IBlockAccess;
 import net.minecraft.world.World;
 import net.minecraft.world.chunk.ChunkPrimer;
 
+/**
+ * What {@link Waterlogging} does, with Fluidlogged API ({@code fluidlogged.FluidloggedWater}) or without it
+ * ({@link #NONE}). Internal to Backport Core: backports call {@link Waterlogging}.
+ */
 public interface WaterBackend {
 
     boolean hasWater(IBlockAccess world, BlockPos pos);
@@ -26,6 +30,15 @@ public interface WaterBackend {
 
     void setWater(ChunkPrimer primer, int x, int y, int z, boolean water);
 
+    /** One tick of the water kept in a block: Fluidlogged API runs the flowing water's tick on it. */
+    default void flow(World world, BlockPos pos) {
+        net.minecraft.init.Blocks.FLOWING_WATER.updateTick(world, pos, net.minecraft.init.Blocks.FLOWING_WATER.getDefaultState(), world.rand);
+    }
+
+    /**
+     * Without Fluidlogged API: water is only ever a water block (vanilla's, or a block of water material such as
+     * kelp), and no other block holds any. Every block is placed as {@code World.setBlockState} places it.
+     */
     WaterBackend NONE = new WaterBackend() {
 
         @Override

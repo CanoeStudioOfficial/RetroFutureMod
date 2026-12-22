@@ -15,11 +15,27 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 
+/**
+ * {@code display.modOutfits}: which 1.14 outfit another mod's villagers wear.
+ *
+ * <p>Another mod's profession comes with a texture of its own, a whole 1.12.2-style villager, and
+ * there is no telling which part of it is the clothes. So by default such villagers keep it, with
+ * 1.14's rank badge drawn on. A pack that would rather see them in 1.14's clothes names the closest
+ * outfit here, by profession or by a single career:
+ * <pre>
+ *   somemod:chef=butcher            every career of the profession somemod:chef
+ *   minecraft:farmer/beekeeper=farmer   one career, here one a mod added to a vanilla profession
+ * </pre>
+ * A mapped villager is dressed exactly as a vanilla one: biome clothing, the outfit, its hat and the
+ * badge. {@code none} gives the biome clothing alone.
+ */
 @SideOnly(Side.CLIENT)
 final class ModOutfits {
 
+    /** The value meaning "biome clothing only". */
     static final String NONE = "none";
 
+    /** 1.14's outfits, by the names its textures use. */
     static final Set<String> OUTFITS = new HashSet<String>(Arrays.asList("armorer", "butcher", "cartographer",
             "cleric", "farmer", "fisherman", "fletcher", "leatherworker", "librarian", "mason", "nitwit", "shepherd",
             "toolsmith", "weaponsmith", NONE));
@@ -30,6 +46,10 @@ final class ModOutfits {
     private ModOutfits() {
     }
 
+    /**
+     * @return the 1.14 outfit name this career is mapped to, {@link #NONE}, or null if the setting
+     * does not mention it
+     */
     @Nullable
     static String outfitFor(VillagerRegistry.VillagerProfession profession,
                             @Nullable VillagerRegistry.VillagerCareer career) {
@@ -47,6 +67,7 @@ final class ModOutfits {
         return MAP.get(key);
     }
 
+    /** @return true if anything at all is mapped for this profession, by itself or by a career */
     static boolean mentions(VillagerRegistry.VillagerProfession profession) {
         parse();
         if (profession == null || profession.getRegistryName() == null) {
@@ -61,6 +82,7 @@ final class ModOutfits {
         return false;
     }
 
+    /** Re-reads the setting whenever it has been changed, in the file or the config screen. */
     private static synchronized void parse() {
         String[] lines = ModConfig.display.modOutfits;
         if (lines == parsedFrom) {

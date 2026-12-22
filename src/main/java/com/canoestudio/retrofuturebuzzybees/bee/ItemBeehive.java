@@ -13,6 +13,11 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 import javax.annotation.Nullable;
 import java.util.List;
 
+/**
+ * A nest or hive as an item. Silk Touch and Creative keep its bees and honey level in
+ * {@code BlockEntityTag}, which 1.12.2's {@link ItemBlock} hands to the placed tile entity on its own.
+ * The tooltip shows both (current Java, 1.21.2), and a nest with bees stacks no further than one.
+ */
 public class ItemBeehive extends ItemBlock {
 
     public ItemBeehive(Block block) {

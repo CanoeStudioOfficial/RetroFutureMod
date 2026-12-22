@@ -19,12 +19,29 @@ import net.minecraftforge.event.RegistryEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 
+/**
+ * Stream 8: the four effects of 1.21 and their potions.
+ *
+ * <ul>
+ *   <li><b>Effects</b> {@code wind_charged}, {@code weaving}, {@code oozing}, {@code infested}: harmful,
+ *       1.21's colors. What they do is in {@link EffectEvents}.</li>
+ *   <li><b>Potions</b> of the same names, 3:00 (3600 ticks) each. 1.12.2 makes their splash and lingering
+ *       forms and tipped arrows from every potion type by itself, with vanilla's own scaling (lingering
+ *       clouds give a quarter, 0:45; arrows an eighth, 0:22).</li>
+ *   <li><b>Brewing</b>, 1.21's {@code addStartMix}: an awkward potion with a breeze rod, a slime block, stone
+ *       or a cobweb gives each potion; a water bottle with any of them gives a mundane potion. The breeze rod
+ *       is the breeze stream's, by name: with that stream off, no Wind Charging potion is brewed.</li>
+ * </ul>
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureTrickyTrials.MOD_ID)
 public final class EffectsContent {
 
+    /** 1.21's potion duration for all four: 3:00. */
     public static final int DURATION = 3600;
 
+    /** The cobweb placing sound of 1.21's level event 3018. */
     static final String COBWEB_PLACE = "block.cobweb.place";
+    /** Wind Charged's burst sound (1.21's {@code BREEZE_WIND_CHARGE_BURST}); its files ship with the breeze stream. */
     static final String BURST_SOUND = "entity.breeze.wind_burst";
 
     public static EffectPotion windCharged;
@@ -92,6 +109,7 @@ public final class EffectsContent {
         return type;
     }
 
+    /** Brewing recipes; from init, once every stream's items exist. */
     public static void init() {
         if (!enabled()) {
             return;
@@ -106,11 +124,13 @@ public final class EffectsContent {
         startMix(Ingredient.fromItem(Item.getItemFromBlock(Blocks.WEB)), weavingPotion);
     }
 
+    /** 1.21's {@code PotionBrewing.Builder.addStartMix}: water to mundane, awkward to the potion. */
     private static void startMix(Ingredient ingredient, PotionType potion) {
         PotionHelper.addMix(PotionTypes.WATER, ingredient, PotionTypes.MUNDANE);
         PotionHelper.addMix(PotionTypes.AWKWARD, ingredient, potion);
     }
 
+    /** @return our sound event of this name (registered above) */
     static SoundEvent sound(String name) {
         return Content.sound(name);
     }

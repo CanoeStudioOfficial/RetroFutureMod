@@ -18,6 +18,13 @@ import net.minecraft.world.World;
 
 import java.util.Random;
 
+/**
+ * 1.20's pitcher plant: a two-block flower (1.20's {@code DoublePlantBlock}, not a tall flower - bone meal
+ * does not copy it) on grass, dirt or farmland, offset on the ground like vanilla's flowers.
+ *
+ * <p>Placed only with room for both halves; a half without its other half breaks. Only the lower half drops
+ * the plant: breaking the upper half breaks the lower one with its drop, except in creative mode.
+ */
 public class BlockPitcherPlant extends BlockBush {
 
     private Item item;
@@ -76,6 +83,7 @@ public class BlockPitcherPlant extends BlockBush {
         world.setBlockState(pos.up(), getDefaultState().withProperty(Half.PROPERTY, Half.UPPER), 3);
     }
 
+    /** Places both halves, as 1.20's {@code DoublePlantBlock.placeAt}. */
     public void placeAt(World world, BlockPos pos, int flags) {
         world.setBlockState(pos, getDefaultState(), flags);
         world.setBlockState(pos.up(), getDefaultState().withProperty(Half.PROPERTY, Half.UPPER), flags);

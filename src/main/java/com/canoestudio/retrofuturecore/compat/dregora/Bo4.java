@@ -26,7 +26,13 @@ import net.minecraft.nbt.NBTTagCompound;
 import net.minecraftforge.fml.common.Loader;
 import net.minecraftforge.fml.common.ModContainer;
 
+/**
+ * One of RLCraft Dregora's OTG BO4 objects, read from its preset (the DregoraRL jar, else the preset OTG unpacked):
+ * its blocks (each a list of choices, one for a Block line, several for a RandomBlock), its branches and the few
+ * settings the sites use. Blocks are justified as OTG keeps them: a branch's 16 x 16 cell runs 0-15, file -8 to 7.
+ */
 final class Bo4 {
+    /** Where the preset's objects are. */
     private static final String PRESET = "assets/worldpacker/DregoraRL/";
     private static final Map<String, String> BO3S = new HashMap<>();
     private static final Map<String, String> CONFIGS = new HashMap<>();
@@ -41,6 +47,7 @@ final class Bo4 {
     short[] bx = new short[1024];
     short[] by = new short[1024];
     short[] bz = new short[1024];
+    /** Choices of block i: first[i] to first[i + 1] - 1. */
     int[] first = new int[1025];
     short[] optMat = new short[1024];
     short[] optNbt = new short[1024];
@@ -54,6 +61,7 @@ final class Bo4 {
     int minZ = Integer.MAX_VALUE;
     int maxZ = Integer.MIN_VALUE;
 
+    /** A Branch or WeightedBranch line. */
     static final class BranchLine {
         int x;
         int y;
@@ -85,6 +93,7 @@ final class Bo4 {
     });
     private static final Map<String, NBTTagCompound> NBT = Collections.synchronizedMap(new HashMap<String, NBTTagCompound>());
 
+    /** Every BO4 object by lowercase name; empty when the preset is not found. */
     static synchronized Map<String, String> index() {
         if (index != null) {
             return index;
@@ -120,11 +129,13 @@ final class Bo4 {
         return index;
     }
 
+    /** Every BO3 object by lowercase name. */
     static Map<String, String> bo3s() {
         index();
         return BO3S;
     }
 
+    /** A biome config's path by its lowercase file name ("abyssal rift.bc"), or null. */
     @Nullable
     static String config(String fileName) {
         index();
@@ -178,6 +189,7 @@ final class Bo4 {
         return new FileInputStream(new File(disk, path));
     }
 
+    /** The object of this name, parsed (kept for a while); null when the preset has none. */
     @Nullable
     static Bo4 get(String name) {
         String path = index().get(name.toLowerCase(Locale.ROOT));
@@ -200,6 +212,7 @@ final class Bo4 {
 
     private static final Map<String, Bo4> HEADERS = Collections.synchronizedMap(new HashMap<String, Bo4>());
 
+    /** The object's settings, branches and extent without its blocks (kept); null when the preset has none. */
     @Nullable
     static Bo4 header(String name) {
         String path = index().get(name.toLowerCase(Locale.ROOT));
@@ -220,6 +233,7 @@ final class Bo4 {
         return b;
     }
 
+    /** A tile entity's data from the .nbt file a block names, relative to its object; null if missing. */
     @Nullable
     static NBTTagCompound nbt(String objectPath, String relative) {
         String dir = objectPath.substring(0, objectPath.lastIndexOf('/') + 1);
@@ -326,6 +340,7 @@ final class Bo4 {
         }
     }
 
+    /** A block line's x and z only, for the extent. */
     private void extent(String line) {
         int open = line.indexOf('(');
         int c1 = line.indexOf(',', open + 1);
@@ -457,6 +472,7 @@ final class Bo4 {
         }
     }
 
+    /** OTG's rotation ids: NORTH 0, WEST 1, SOUTH 2, EAST 3 (each a quarter turn counterclockwise). */
     static int rotation(String s) {
         switch (s.trim().toUpperCase(Locale.ROOT)) {
             case "NORTH":

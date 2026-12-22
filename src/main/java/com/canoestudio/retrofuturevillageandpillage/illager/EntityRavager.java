@@ -41,8 +41,18 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 
 import javax.annotation.Nullable;
 
+/**
+ * 1.14's ravager.
+ *
+ * <p>100 health, a 12-damage bite that throws its target back, and 1.14's shield rule: a bite
+ * blocked by a shield stuns it half the time - it stands dazed for two seconds, then roars,
+ * hurting and scattering everything within four blocks that is not an illager. It walks through
+ * leaves as if they were not there and tears them down when they are in the way. Illagers ride it
+ * on the later waves of a raid.
+ */
 public class EntityRavager extends EntityMob implements Celebrates {
 
+    /** Client-visible states, sent as entity events the way 1.14 does. */
     private static final byte EVENT_ATTACK = 4;
     private static final byte EVENT_STUNNED = 39;
 
@@ -98,6 +108,12 @@ public class EntityRavager extends EntityMob implements Celebrates {
         return 2.1D;
     }
 
+    /**
+     * Seats a rider on the ravager's back rather than standing on it.
+     *
+     * <p>1.14 lowers every raider 0.45 below its feet when it rides ({@code PatrollerEntity.getYOffset}).
+     * This mod's pillager does that itself; 1.12.2's own vindicators and evokers are lowered here.
+     */
     @Override
     public void updatePassenger(Entity passenger) {
         if (isPassenger(passenger)) {
@@ -180,6 +196,7 @@ public class EntityRavager extends EntityMob implements Celebrates {
         return this.stunTick <= 0 && this.roarTick <= 0 && super.canEntityBeSeen(entity);
     }
 
+    /** The roar: 6 damage to everything close that is not an illager, and everything close thrown back. */
     private void roar() {
         if (!isEntityAlive()) {
             return;
@@ -203,6 +220,15 @@ public class EntityRavager extends EntityMob implements Celebrates {
         }
     }
 
+    /**
+     * Throws an entity away from the ravager: 1.14's shove, four over the distance, so the closest
+     * fly furthest.
+     *
+     * <p>Capped. 1.14 divides by the squared distance with almost no floor, so anything standing
+     * nearly inside the ravager - an illager pressed against its flank - was thrown at hundreds of
+     * blocks a tick. The cap is what 1.14 gives something two blocks away; everything further keeps
+     * 1.14's push exactly. Its own rider is never thrown.
+     */
     private void launch(Entity entity) {
         if (entity.getRidingEntity() == this) {
             return;
@@ -218,8 +244,14 @@ public class EntityRavager extends EntityMob implements Celebrates {
         entity.velocityChanged = true;
     }
 
+    /** 1.14's push at two blocks. */
     private static final double MAX_LAUNCH = 2.0D;
 
+    /**
+     * The bite. A target holding up a shield towards it either stuns it or is thrown, as 1.14's
+     * {@code blockedByShield} - 1.12.2 has no hook for the moment a shield blocks, so the check is
+     * made here, the same way the shield decides.
+     */
     @Override
     public boolean attackEntityAsMob(Entity target) {
         this.attackTick = 10;
@@ -246,6 +278,7 @@ public class EntityRavager extends EntityMob implements Celebrates {
         return hit;
     }
 
+    /** The shield's own test: raised, and facing the attacker. */
     private boolean blocksWithShield(EntityLivingBase target) {
         if (!target.isActiveItemStackBlocking()) {
             return false;
@@ -320,6 +353,7 @@ public class EntityRavager extends EntityMob implements Celebrates {
         return ModSounds.ravagerCelebrate;
     }
 
+    /** 1.14's ravager drops a saddle. */
     @Override
     protected void dropFewItems(boolean wasRecentlyHit, int looting) {
         dropItem(Items.SADDLE, 1);
@@ -330,6 +364,7 @@ public class EntityRavager extends EntityMob implements Celebrates {
         return !this.world.containsAnyLiquid(getEntityBoundingBox()) && super.isNotColliding();
     }
 
+    /** 1.14's attack reach, which its width makes far longer than an ordinary mob's. */
     static final class AttackGoal extends EntityAIAttackMelee {
         private final EntityRavager ravager;
 
@@ -345,6 +380,7 @@ public class EntityRavager extends EntityMob implements Celebrates {
         }
     }
 
+    /** Leaves are open ground to a ravager. */
     static final class Navigator extends PathNavigateGround {
         Navigator(EntityLiving entity, World world) {
             super(entity, world);

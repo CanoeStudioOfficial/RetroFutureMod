@@ -4,6 +4,10 @@ import java.util.function.IntPredicate;
 
 import javax.annotation.Nullable;
 
+/**
+ * The decisions of 26.3's {@code WorldOptionsScreen}, apart from its widgets, so the headless self-test checks the
+ * same code the screen runs. Tooltips are lang keys.
+ */
 public final class WorldOptionsRules {
 
     public static final int PORT_MIN = 1024;
@@ -12,6 +16,7 @@ public final class WorldOptionsRules {
     private WorldOptionsRules() {
     }
 
+    /** {@code updateButton}: Default and Personal Game Mode work only with commands allowed, never in hardcore. */
     public static boolean gameModeActive(boolean hardcore, boolean allowCommands) {
         return !hardcore && allowCommands;
     }
@@ -21,6 +26,11 @@ public final class WorldOptionsRules {
                 : allowCommands ? tooltip : "options.worldOptions.game_mode.disabled.operator.tooltip";
     }
 
+    /**
+     * 26.3's Game Rules... ({@code createGameRulesButton}, then {@code updateButton}): only with commands (a host: as
+     * chosen on the screen; others: operator level 2), never in hardcore, and only with Backport Core on the server
+     * (it answers the screen).
+     */
     public static boolean gameRulesActive(boolean hardcore, boolean commands, boolean serverHasCore) {
         return !hardcore && commands && serverHasCore;
     }
@@ -31,6 +41,7 @@ public final class WorldOptionsRules {
                 : commands && serverHasCore ? null : "editGamerule.inGame.disabled.tooltip";
     }
 
+    /** {@code updateGuestCommandAccessButton}: on only with LAN and commands allowed; else off. */
     public static boolean commandAccessActive(boolean lan, boolean allowCommands) {
         return lan && allowCommands;
     }
@@ -45,6 +56,7 @@ public final class WorldOptionsRules {
                 : "options.worldOptions.guest.command_access.tooltip";
     }
 
+    /** {@code updateForceGameModeButton}: forced in hardcore and without LAN, free with command access. */
     public static boolean forceActive(boolean hardcore, boolean lan, boolean commandAccess) {
         return lan && !commandAccess && !hardcore;
     }
@@ -64,6 +76,7 @@ public final class WorldOptionsRules {
                 : "options.worldOptions.guest.force_game_mode.off.tooltip";
     }
 
+    /** {@code DifficultyButtons.updateDifficultyButtonsState}: the tooltip of a disabled difficulty, or null. */
     @Nullable
     public static String difficultyBlocked(boolean allowed, boolean locked, boolean hardcore) {
         return !allowed ? "options.worldOptions.difficulty.disabled.operator.tooltip"
@@ -71,6 +84,12 @@ public final class WorldOptionsRules {
                 : hardcore ? "options.worldOptions.difficulty.disabled.hardcore.tooltip" : null;
     }
 
+    /**
+     * {@code tryParsePort}: an empty box takes a free port; a number must be 1024 to 65535 and free (or the port the
+     * world is already open on).
+     *
+     * @return the error's lang key, or null when {@code text} is a usable port
+     */
     @Nullable
     public static String portError(String text, int initialPort, IntPredicate available) {
         String t = text.trim();
@@ -89,6 +108,7 @@ public final class WorldOptionsRules {
         return port != initialPort && !available.test(port) ? "lanServer.port.unavailable" : null;
     }
 
+    /** The pause and options screens change only while this is on and the newest menu look is 26.3. */
     public static boolean active() {
         return com.canoestudio.retrofuturegamedrops.ModConfig.lookAndFeel.enabled
                 && com.canoestudio.retrofuturegamedrops.ModConfig.lookAndFeel.worldOptions

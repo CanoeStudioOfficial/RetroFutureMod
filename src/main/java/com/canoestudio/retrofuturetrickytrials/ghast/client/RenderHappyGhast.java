@@ -17,6 +17,10 @@ import net.minecraft.util.math.AxisAlignedBB;
 import java.util.HashMap;
 import java.util.Map;
 
+/**
+ * 1.21.11's {@code HappyGhastRenderer}: the model 4 times larger (the ghastling 0.95), shadow 2 (scaled with the
+ * ghastling), the harness layer, and culled by a box reaching half its height below its feet (the tentacles).
+ */
 public final class RenderHappyGhast extends RenderLiving<EntityHappyGhast> {
 
     static final ResourceLocation TEXTURE = Content.id("textures/entity/ghast/happy_ghast.png");
@@ -55,6 +59,7 @@ public final class RenderHappyGhast extends RenderLiving<EntityHappyGhast> {
         return camera.isBoundingBoxInFrustum(new AxisAlignedBB(box.minX, box.minY - entity.height / 2.0F, box.minZ, box.maxX, box.maxY, box.maxZ));
     }
 
+    /** 1.21's {@code SimpleEquipmentLayer} for the happy ghast's body: the harness of the color worn. */
     private final class HarnessLayer implements LayerRenderer<EntityHappyGhast> {
         private final ModelHappyGhastHarness model = new ModelHappyGhastHarness();
         private final Map<String, ResourceLocation> textures = new HashMap<String, ResourceLocation>();

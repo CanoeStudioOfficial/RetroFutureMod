@@ -4,6 +4,12 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.util.ResourceLocation;
 
+/**
+ * The enchantment glint over a trident drawn from its model. An entity model's texture is not the item atlas, so the
+ * item glint's settings (texture scale 8, color 0.5/0.25/0.8) make a dense, bright wash on it. Vanilla 1.12 glints an
+ * entity model as its armor layer does ({@code LayerArmorBase.renderEnchantedGlint}): a dim purple at a third the
+ * scale, two slow passes, as modern tridents' faint shimmer.
+ */
 final class TridentGlint {
 
     private static final ResourceLocation GLINT = new ResourceLocation("textures/misc/enchanted_item_glint.png");
@@ -11,6 +17,7 @@ final class TridentGlint {
     private TridentGlint() {
     }
 
+    /** Draws the glint over what {@code draw} draws; call after drawing it once normally. */
     static void render(Runnable draw, ResourceLocation restore) {
         Minecraft mc = Minecraft.getMinecraft();
         GlStateManager.depthMask(false);

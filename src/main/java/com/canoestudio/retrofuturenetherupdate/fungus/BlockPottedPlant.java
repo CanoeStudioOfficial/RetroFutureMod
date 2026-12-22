@@ -33,8 +33,19 @@ import java.util.Map;
 import java.util.Random;
 import java.util.function.Supplier;
 
+/**
+ * A flower pot holding one of 1.16's plants 1.12.2's pot cannot hold (1.16's {@code FlowerPotBlock} for
+ * {@code potted_crimson_fungus} and the like). 1.12.2 keeps a pot's plant in a tile entity; 1.16 makes each
+ * potted plant a block of its own, and so does this, under 1.16's name.
+ *
+ * <p>As in 1.16: right-clicking an empty pot with the plant fills it ({@link #fill}); right-clicking the
+ * filled pot with anything that does not itself go in a pot takes the plant out and leaves the empty pot;
+ * it drops the pot and the plant; pick block gives the plant. The shape, material and survival rules are
+ * 1.12.2's pot's.
+ */
 public class BlockPottedPlant extends Block {
 
+    /** Plant item to its potted block. */
     private static final Map<Item, BlockPottedPlant> BY_PLANT = new HashMap<Item, BlockPottedPlant>();
 
     private static final AxisAlignedBB POT_AABB = new AxisAlignedBB(0.3125D, 0.0D, 0.3125D, 0.6875D, 0.375D, 0.6875D);
@@ -47,6 +58,7 @@ public class BlockPottedPlant extends Block {
         setHardness(0.0F);
     }
 
+    /** Lets {@link #fill} put this plant in an empty pot; call once items are registered. */
     public void link() {
         Item item = this.plant.get();
         if (item != null && item != Items.AIR) {
@@ -59,10 +71,15 @@ public class BlockPottedPlant extends Block {
         return item == null ? ItemStack.EMPTY : new ItemStack(item);
     }
 
+    /** @return the potted block for this plant item, or null */
     public static BlockPottedPlant forPlant(ItemStack stack) {
         return stack.isEmpty() ? null : BY_PLANT.get(stack.getItem());
     }
 
+    /**
+     * 1.16's {@code FlowerPotBlock.use} on an empty pot: 1.12.2's pot refuses these plants, so the click is
+     * answered here before it gets there.
+     */
     public static void fill(PlayerInteractEvent.RightClickBlock event) {
         World world = event.getWorld();
         BlockPos pos = event.getPos();
@@ -108,6 +125,7 @@ public class BlockPottedPlant extends Block {
         return true;
     }
 
+    /** 1.16's {@code POTTED_BY_CONTENT} keys: anything that goes in a pot here or in 1.12.2's pot. */
     private static boolean pottable(ItemStack stack) {
         if (stack.isEmpty()) {
             return false;
@@ -140,6 +158,7 @@ public class BlockPottedPlant extends Block {
         return Items.FLOWER_POT;
     }
 
+    /** 1.16: pick block on a potted plant gives the plant. */
     @Override
     public ItemStack getPickBlock(IBlockState state, RayTraceResult target, World world, BlockPos pos, EntityPlayer player) {
         ItemStack plant = plant();

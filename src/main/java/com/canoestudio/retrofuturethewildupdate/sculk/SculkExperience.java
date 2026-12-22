@@ -17,6 +17,15 @@ import java.util.Collections;
 import java.util.Set;
 import java.util.WeakHashMap;
 
+/**
+ * A dying mob's experience, for the catalyst: 1.19's {@code getExperienceReward}, {@code shouldDropExperience}
+ * and {@code skipDropExperience}.
+ *
+ * <p>1.12.2 drops experience 20 ticks after death, so the catalyst takes it at death (as 1.19 does) and the
+ * later drop is cancelled through {@link LivingExperienceDropEvent}. The amount is the mob's own
+ * {@code getExperiencePoints}, which 1.12.2 keeps protected (reached by its SRG name). As in 1.19, it does not
+ * matter whether a player killed it.
+ */
 @net.minecraftforge.fml.common.Mod.EventBusSubscriber(modid = RetroFutureWildUpdate.MOD_ID)
 public final class SculkExperience {
 
@@ -35,6 +44,10 @@ public final class SculkExperience {
         CONSUMED.add(entity);
     }
 
+    /**
+     * 1.19's {@code shouldDropExperience}: monsters always (baby zombies too), the tadpole never (stream F's, by
+     * name), anything else when it is not a baby.
+     */
     public static boolean shouldDrop(EntityLivingBase entity) {
         if (entity instanceof IMob) {
             return true;
@@ -45,6 +58,7 @@ public final class SculkExperience {
         return !entity.isChild();
     }
 
+    /** @return the experience the entity would drop (a player: 7 per level, at most 100, none with keepInventory) */
     public static int reward(EntityLivingBase entity) {
         try {
             if (experiencePoints == null) {
@@ -58,6 +72,7 @@ public final class SculkExperience {
         }
     }
 
+    /** A mob whose experience a catalyst took drops none. */
     @SubscribeEvent(priority = EventPriority.HIGH)
     public static void drop(LivingExperienceDropEvent event) {
         if (SculkContent.enabled() && consumed(event.getEntityLiving())) {

@@ -19,6 +19,27 @@ import java.util.List;
 import java.util.Random;
 import java.util.function.BooleanSupplier;
 
+/**
+ * The camel's brain: 1.20's {@code CamelAi} and the vanilla behaviors it is made of, on 1.12.2.
+ *
+ * <h2>How 1.20 runs it, and how this does</h2>
+ * 1.20 gives the camel a {@code Brain}: memories, sensors that fill some of them every 20 ticks, and
+ * behaviors by priority. Each tick every stopped behavior starts if its memories and its own conditions
+ * allow, lowest priority number first; every running behavior then ticks until it times out (a random time
+ * between its minimum and maximum) or its own condition fails. Behaviors run side by side; there is no
+ * mutex. The camel has two activities, core and idle, both always active, so this is one list in 1.20's
+ * priority order (core's six are numbered 0-5 by their place, idle's five are 0-4):
+ * <pre>
+ *   0 Swim(0.8)                         0 SetEntityLookTargetSometimes(player, 6, 30-60)
+ *   1 CamelPanic(4.0)                   1 AnimalMakeLove(camel)
+ *   2 LookAtTargetSink(45, 90)          2 RunOne(FollowTemptation 2.5, BabyFollowAdult 5-16 2.5)
+ *   3 MoveToTargetSink(150, 250)        3 RandomLookAround(150-250, 30, 0, 0)
+ *   4 CountDown(temptation cooldown)    4 RunOne(stroll 2.0, walk to look target 2.0, sit or stand, DoNothing 30-60)
+ *   5 CountDown(gaze cooldown)
+ * </pre>
+ * It is ticked from the entity's {@code updateAITasks}, after 1.12.2's navigation and before its move and
+ * look helpers, the order 1.20's {@code Mob.serverAiStep} has. Nothing is saved: 1.20 saves no camel memory.
+ */
 final class CamelBrain {
 
     static final float SPEED_WHEN_PANICKING = 4.0F;
@@ -42,8 +63,10 @@ final class CamelBrain {
     @Nullable EntityCamel breedTarget;
     @Nullable EntityPlayer temptingPlayer;
     boolean tempted;
+    /** Ticks left; 0 when absent. */
     int temptationCooldown;
     int gazeCooldown;
+    /** The visible living entities, closest first; null until the first scan. */
     @Nullable List<EntityLivingBase> visible;
     @Nullable EntityCamel nearestAdult;
     @Nullable DamageSource hurtBy;
@@ -96,6 +119,10 @@ final class CamelBrain {
         }
     }
 
+    /**
+     * 1.20's sensors: nearest living entities (and the visible ones), hurt by, the camel's temptation (a player
+     * within 10 blocks holding cactus, not riding it) and the nearest visible grown camel.
+     */
     void sense() {
         EntityCamel c = this.camel;
         List<EntityLivingBase> near = c.world.getEntitiesWithinAABB(EntityLivingBase.class,
@@ -150,11 +177,13 @@ final class CamelBrain {
         return this.lookEntity != null || this.lookPos != null;
     }
 
+    /** 1.20's {@code LandRandomPos.getPos}: a random standing spot on land, as 1.12.2 finds one. */
     @Nullable
     Vec3d landPos(int xz, int y) {
         return RandomPositionGenerator.getLandPos(this.camel, xz, y);
     }
 
+    /** 1.20's {@code AnimalPanic.lookForWater}: the nearest 2x2 of water within 5 across and 1 up or down. */
     @Nullable
     private BlockPos lookForWater() {
         EntityCamel c = this.camel;
@@ -182,6 +211,7 @@ final class CamelBrain {
 
     // ---------------------------------------------------------------- walk targets
 
+    /** 1.20's {@code WalkTarget}: a block or an entity, a speed multiplier and how close is close enough. */
     static final class WalkTarget {
         @Nullable final BlockPos pos;
         @Nullable final Entity entity;
@@ -209,6 +239,7 @@ final class CamelBrain {
 
     // ---------------------------------------------------------------- behavior machinery
 
+    /** 1.20's {@code Behavior}: a random run time between min and max, entry memories, start/tick/stop. */
     abstract class Behavior {
         final int min;
         final int max;
@@ -220,6 +251,7 @@ final class CamelBrain {
             this.max = max;
         }
 
+        /** The memory conditions of 1.20's entry map. */
         boolean memoriesOk() {
             return true;
         }
@@ -269,6 +301,7 @@ final class CamelBrain {
         }
     }
 
+    /** 1.20's one-shot behaviors: run for the tick they start in. */
     abstract class OneShot extends Behavior {
         OneShot() {
             super(1, 1);
@@ -291,6 +324,7 @@ final class CamelBrain {
         }
     }
 
+    /** 1.20's {@code RunOne}: a shuffled weighted list; the first child that starts is the one that runs. */
     final class RunOne extends Behavior {
         private final BooleanSupplier entry;
         private final List<Behavior> children = new ArrayList<Behavior>();
@@ -355,6 +389,7 @@ final class CamelBrain {
 
     // ---------------------------------------------------------------- core
 
+    /** 1.20's {@code Swim(0.8)}: jump in water or lava, 80% of ticks. */
     final class Swim extends Behavior {
         Swim() {
             super(60, 60);
@@ -378,6 +413,7 @@ final class CamelBrain {
         }
     }
 
+    /** 1.20's {@code CamelPanic(4.0)}: {@code AnimalPanic}, standing up at once first. */
     final class Panic extends Behavior {
         Panic() {
             super(100, 120);
@@ -432,6 +468,7 @@ final class CamelBrain {
         }
     }
 
+    /** 1.20's {@code LookAtTargetSink(45, 90)}. */
     final class LookAtTarget extends Behavior {
         LookAtTarget() {
             super(45, 90);
@@ -470,6 +507,7 @@ final class CamelBrain {
         }
     }
 
+    /** 1.20's {@code MoveToTargetSink(150, 250)}: follows the walk target's path. */
     final class MoveToTarget extends Behavior {
         @Nullable private Path path;
         @Nullable private BlockPos lastTargetPos;
@@ -533,6 +571,13 @@ final class CamelBrain {
             this.path = null;
         }
 
+        /**
+         * 1.20: reached when the target block is within its close-enough distance (Manhattan) of the mob.
+         *
+         * <p>1.20 walks a mob's center to the middle of each path node. 1.12.2 walks it to
+         * {@code node + (int) (width + 1) / 2}, a whole block off for a camel 1.7 wide, so the mob's block is
+         * taken back to the node it walked to; without this a target "close enough at 0" is never reached.
+         */
         boolean reached(WalkTarget target) {
             BlockPos t = target.blockPos();
             EntityCamel c = CamelBrain.this.camel;
@@ -543,6 +588,10 @@ final class CamelBrain {
             return d <= target.closeEnough;
         }
 
+        /**
+         * @return true if a path goes nowhere: it ends on the node the camel stands on. 1.12.2's pathfinder
+         * has then brought it as close as it can, and the target is let go.
+         */
         private boolean endsHere(Path path) {
             PathPoint end = path.getFinalPathPoint();
             if (end == null) {
@@ -576,6 +625,7 @@ final class CamelBrain {
         }
     }
 
+    /** 1.20's {@code CountDownCooldownTicks} on the temptation or the gaze cooldown. */
     final class CountDown extends Behavior {
         private final boolean temptation;
 
@@ -624,6 +674,7 @@ final class CamelBrain {
 
     // ---------------------------------------------------------------- idle
 
+    /** 1.20's {@code SetEntityLookTargetSometimes(PLAYER, 6, 30-60)}. */
     final class LookAtPlayerSometimes extends OneShot {
         private int ticksUntilNextStart;
 
@@ -655,6 +706,7 @@ final class CamelBrain {
         }
     }
 
+    /** 1.20's {@code AnimalMakeLove(CAMEL)}: speed 1.0, close enough at 2, a baby after 60-109 ticks. */
     final class MakeLove extends Behavior {
         private long spawnChildAt;
 
@@ -727,6 +779,7 @@ final class CamelBrain {
         }
     }
 
+    /** 1.20's {@code FollowTemptation}, 2.5 fast, close enough at 2.5 (baby) or 3.5 blocks. */
     final class FollowTemptation extends Behavior {
         FollowTemptation() {
             super(60, 60);
@@ -775,6 +828,7 @@ final class CamelBrain {
         }
     }
 
+    /** 1.20's {@code BabyFollowAdult.create(5-16, 2.5)}, only while the camel will move. */
     final class BabyFollowAdult extends OneShot {
         @Override
         boolean trigger() {
@@ -794,6 +848,7 @@ final class CamelBrain {
         }
     }
 
+    /** 1.20's {@code RandomLookAround(150-250, 30, 0, 0)}: a glance up to 30 degrees aside, level. */
     final class RandomLookAround extends Behavior {
         RandomLookAround() {
             super(60, 60);
@@ -821,6 +876,7 @@ final class CamelBrain {
         }
     }
 
+    /** 1.20's {@code RandomStroll.stroll(2.0)}: a land spot within 10 across and 7 up or down. */
     final class RandomStroll extends OneShot {
         @Override
         boolean trigger() {
@@ -835,6 +891,7 @@ final class CamelBrain {
         }
     }
 
+    /** 1.20's {@code SetWalkTargetFromLookTarget.create(2.0, 3)}. */
     final class WalkToLookTarget extends OneShot {
         @Override
         boolean trigger() {
@@ -848,6 +905,7 @@ final class CamelBrain {
         }
     }
 
+    /** 1.20's {@code CamelAi.RandomSitting(20)}: sits down, or stands up, after 20 seconds in a pose. */
     final class RandomSitting extends Behavior {
         RandomSitting() {
             super(60, 60);
@@ -871,6 +929,7 @@ final class CamelBrain {
         }
     }
 
+    /** 1.20's {@code DoNothing(30, 60)}. */
     final class DoNothing extends Behavior {
         DoNothing() {
             super(30, 60);

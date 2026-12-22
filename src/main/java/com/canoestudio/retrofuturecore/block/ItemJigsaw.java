@@ -11,6 +11,12 @@ import net.minecraft.util.EnumHand;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
+/**
+ * Today's {@code GameMasterBlockItem} for the jigsaw block: only a player who may use operator blocks (creative mode,
+ * permission level 2, {@code canUseCommandBlock}) places it. Epic rarity, as 26.3's item.
+ *
+ * @since 1.4.5
+ */
 public class ItemJigsaw extends ItemBlock {
 
     public ItemJigsaw(Block block) {

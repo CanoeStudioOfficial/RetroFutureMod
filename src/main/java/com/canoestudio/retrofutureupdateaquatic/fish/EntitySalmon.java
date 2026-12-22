@@ -8,6 +8,7 @@ import net.minecraft.world.World;
 
 import javax.annotation.Nullable;
 
+/** Salmon: schools of up to 5; drops raw salmon (raw fish metadata 1), cooked when burning. */
 public class EntitySalmon extends EntityAbstractGroupFish {
 
     public EntitySalmon(World world) {

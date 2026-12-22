@@ -13,6 +13,7 @@ import net.minecraft.item.EnumDyeColor;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.ResourceLocation;
 
+/** 26.3's {@code CushionRenderer} and {@code CushionModel}: one 16 x 4 x 16 box on a 64 x 64 texture per color. */
 public class RenderCushion extends Render<EntityCushion> {
 
     private static final ResourceLocation[] TEXTURES = new ResourceLocation[16];

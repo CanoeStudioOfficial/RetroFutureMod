@@ -24,8 +24,36 @@ import net.minecraftforge.event.terraingen.TerrainGen;
 
 import java.util.Random;
 
+/**
+ * The mangrove swamp's decoration: 1.19.2's placed features for the biome, with their numbers, on 1.12.2's
+ * decoration area (the chunk offset by 8, so nothing reaches past the chunks that are already there).
+ *
+ * <table>
+ *   <tr><th>Step</th><th>1.19.2 placed feature</th><th>Here</th></tr>
+ *   <tr><td>ores</td><td>the default ores and underground variety</td><td>1.12.2's ({@code generateOres})</td></tr>
+ *   <tr><td>ores</td><td>{@code disk_grass}: once, on the top solid block if it is mud</td><td>disk of radius 2-6,
+ *       2 up and down: dirt and mud become grass where nothing solid and no water is above, else dirt</td></tr>
+ *   <tr><td>ores</td><td>{@code disk_clay}: once, on the top solid block under water</td><td>radius 2-3, 1 up and
+ *       down: dirt and clay become clay</td></tr>
+ *   <tr><td>fluid springs</td><td>the default springs</td><td>1.12.2's (50 water, 20 lava)</td></tr>
+ *   <tr><td>vegetation</td><td>{@code trees_mangrove}: 25, water at most 5 deep, on the ocean floor where a
+ *       propagule would stand</td><td>85% tall mangroves, else mangroves ({@link WorldGenMangroveTree})</td></tr>
+ *   <tr><td>vegetation</td><td>{@code patch_grass_normal}: 5 on the world surface</td><td>32 tries each, 7 across
+ *       and 3 up or down, grass where there is air and it can stand</td></tr>
+ *   <tr><td>vegetation</td><td>{@code patch_dead_bush}: 1 on the world surface</td><td>4 tries, dead bushes</td></tr>
+ *   <tr><td>vegetation</td><td>{@code patch_waterlily}: 4 on the world surface</td><td>10 tries, lily pads</td></tr>
+ *   <tr><td>vegetation</td><td>{@code seagrass_swamp}: 64, 60% tall</td><td>Update Aquatic's, which places it in
+ *       every swamp-type biome</td></tr>
+ * </table>
+ * 1.12.2's own swamp decoration (oak swamp trees, blue orchids, mushrooms, sugar cane, sand and gravel patches,
+ * pumpkins) is not placed: 1.19's mangrove swamp has none of it.
+ *
+ * <p>The heightmaps are 1.19's: the <i>world surface</i> is the first block above the highest one that is not air
+ * (plants and water included), the <i>ocean floor</i> the first above the highest one that blocks movement.
+ */
 public class MangroveSwampDecorator extends BiomeDecorator {
 
+    /** 1.19.2's numbers. */
     public static final int TREE_COUNT = 25;
     public static final int TREE_MAX_WATER_DEPTH = 5;
     public static final float TALL_CHANCE = 0.85F;
@@ -100,10 +128,12 @@ public class MangroveSwampDecorator extends BiomeDecorator {
         MinecraftForge.EVENT_BUS.post(new DecorateBiomeEvent.Post(world, random, chunk));
     }
 
+    /** {@code InSquarePlacement}: a random column of the decoration area. */
     private BlockPos inSquare(Random random) {
         return this.chunkPos.add(random.nextInt(16) + 8, 0, random.nextInt(16) + 8);
     }
 
+    /** As 1.12.2's own springs (1.19's are the same features). */
     private void springs(World world, Random random, ChunkPos chunk) {
         if (!this.generateFalls) {
             return;
@@ -130,6 +160,7 @@ public class MangroveSwampDecorator extends BiomeDecorator {
 
     // --- heightmaps -----------------------------------------------------------------------------
 
+    /** 1.19's WORLD_SURFACE: the position above the highest block that is not air. */
     public static BlockPos worldSurface(World world, BlockPos column) {
         Chunk chunk = world.getChunk(column);
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos(column.getX(), chunk.getTopFilledSegment() + 16, column.getZ());
@@ -142,6 +173,7 @@ public class MangroveSwampDecorator extends BiomeDecorator {
         return new BlockPos(column.getX(), 0, column.getZ());
     }
 
+    /** 1.19's OCEAN_FLOOR: the position above the highest block that blocks movement. */
     public static BlockPos oceanFloor(World world, BlockPos column) {
         Chunk chunk = world.getChunk(column);
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos(column.getX(), chunk.getTopFilledSegment() + 16, column.getZ());
@@ -154,6 +186,7 @@ public class MangroveSwampDecorator extends BiomeDecorator {
         return new BlockPos(column.getX(), 0, column.getZ());
     }
 
+    /** {@code BlockPredicate.wouldSurvive(mangrove_propagule)}: a standing propagule's soil below. */
     static boolean propaguleSurvives(World world, BlockPos pos) {
         BlockPropagule propagule = MangroveContent.propagule();
         return propagule != null && propagule.canBlockStay(world, pos, propagule.getDefaultState());
@@ -161,6 +194,7 @@ public class MangroveSwampDecorator extends BiomeDecorator {
 
     // --- features -------------------------------------------------------------------------------
 
+    /** {@code RandomPatchFeature} of a {@code SimpleBlockFeature} only where empty. @return how many were placed */
     static int patch(World world, Random random, BlockPos origin, IBlockState state, int tries) {
         Block block = state.getBlock();
         int placed = 0;
@@ -179,6 +213,7 @@ public class MangroveSwampDecorator extends BiomeDecorator {
         return placed;
     }
 
+    /** 1.19.2's {@code disk_grass}. */
     static void diskGrass(World world, Random random, BlockPos center) {
         Block mud = MudContent.mud();
         int radius = 2 + random.nextInt(5);
@@ -197,6 +232,7 @@ public class MangroveSwampDecorator extends BiomeDecorator {
         });
     }
 
+    /** 1.19.2's {@code disk_clay}. */
     static void diskClay(World world, Random random, BlockPos center) {
         int radius = 2 + random.nextInt(2);
         disk(world, center, radius, 1, new Disk() {
@@ -222,6 +258,7 @@ public class MangroveSwampDecorator extends BiomeDecorator {
         IBlockState place(World world, BlockPos pos);
     }
 
+    /** 1.19's {@code DiskFeature}: every column within the radius, from {@code halfHeight} above to below, top down. */
     private static void disk(World world, BlockPos center, int radius, int halfHeight, Disk disk) {
         int top = center.getY() + halfHeight;
         int bottom = center.getY() - halfHeight - 1;

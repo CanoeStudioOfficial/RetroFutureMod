@@ -5,6 +5,13 @@ import com.canoestudio.retrofuturevillageandpillage.RetroFutureVillageAndPillage
 import net.minecraft.entity.EntityLiving;
 import net.minecraft.nbt.NBTTagCompound;
 
+/**
+ * What a raider remembers about its raid: 1.14's {@code RaidId}, {@code Wave} and leader flag.
+ *
+ * <p>Kept in the entity's Forge data, so any mob can be a raider - 1.12.2's own illagers and
+ * witches, and any other mod's - without this mod owning its class. Saved with the entity, so a
+ * raider whose chunk unloads mid-raid rejoins when it loads again, as in 1.14.
+ */
 public final class RaiderData {
 
     private static final String RAID = "RaidId";
@@ -14,6 +21,7 @@ public final class RaiderData {
     private RaiderData() {
     }
 
+    /** @return the raid id, or 0 for none - 1.14 numbers raids from 1 */
     public static int raidId(EntityLiving entity) {
         return root(entity).getInteger(RAID);
     }

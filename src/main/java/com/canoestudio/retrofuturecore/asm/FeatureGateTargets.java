@@ -4,6 +4,10 @@ import java.util.Collections;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
+/**
+ * The class names {@link FeatureGateTransformer} patches, and which it did. Kept apart from the runtime gate
+ * ({@code spacing.FeatureGates}) so the transformer loads no game class.
+ */
 public final class FeatureGateTargets {
 
     private static final Set<String> TARGETS = Collections.newSetFromMap(new ConcurrentHashMap<String, Boolean>());

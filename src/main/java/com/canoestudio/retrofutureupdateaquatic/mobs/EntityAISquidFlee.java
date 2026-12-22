@@ -9,6 +9,14 @@ import net.minecraft.entity.passive.EntitySquid;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
 
+/**
+ * 1.14.4's {@code SquidEntity.FleeGoal}: while the squid is in water and whoever last hurt it is within 10
+ * blocks, it swims straight away from them, at up to three times its random swimming speed when they are
+ * close, slower as they get further, and never up out of the water.
+ *
+ * <p>No mutex, as in 1.14.4: it runs alongside the squid's random swimming and, being started after it,
+ * sets the swimming direction last each tick. It only steers; it changes no goal list.
+ */
 public class EntityAISquidFlee extends EntityAIBase {
 
     private final EntitySquid squid;

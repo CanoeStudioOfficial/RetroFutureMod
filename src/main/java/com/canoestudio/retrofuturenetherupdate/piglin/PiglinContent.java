@@ -33,6 +33,20 @@ import net.minecraftforge.fml.common.registry.EntityRegistry;
 
 import javax.annotation.Nullable;
 
+/**
+ * Stream P: piglins, piglin brutes, bartering and the Snout banner pattern. Entity ids 15 (piglin) and 16 (piglin
+ * brute); spawn eggs in 1.16's colors.
+ *
+ * <h2>Spawning</h2>
+ * Piglins spawn in the nether wastes, which is 1.12.2's {@code Hell} biome, as in 1.16 (weight 15, groups of 4),
+ * behind {@code piglins.spawn}; their crimson forest spawns come with the biome (stream V). Brutes spawn only in
+ * bastions (stream X), through {@link BastionMobs}.
+ *
+ * <h2>Gold</h2>
+ * Idle piglins that can see a player opening a chest, trapped chest, ender chest, barrel, shulker box or chest or
+ * hopper minecart turn on them; breaking a guarded block (gold blocks, gold ores, gilded blackstone, containers)
+ * angers every idle piglin within 16 blocks, seen or not ({@code PiglinTasks.angerNearbyPiglins}).
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureNetherUpdate.MOD_ID)
 public final class PiglinContent {
 
@@ -88,6 +102,7 @@ public final class PiglinContent {
         Bartering.register();
     }
 
+    /** Called from init: piglins in the nether wastes. */
     public static void init() {
         if (enabled() && ModConfig.piglins.spawn) {
             EntityRegistry.addSpawn(EntityPiglin.class, 15, 4, 4, EnumCreatureType.MONSTER, net.minecraft.init.Biomes.HELL);
@@ -114,6 +129,7 @@ public final class PiglinContent {
         }
     }
 
+    /** @return true for the containers 1.16 guards: chests, ender chests, barrels, shulker boxes, container minecarts */
     public static boolean isGuardedContainer(Container container) {
         if (container instanceof ContainerShulkerBox) {
             return true;
@@ -138,6 +154,7 @@ public final class PiglinContent {
         return false;
     }
 
+    /** The Snout banner pattern: a pattern item (one to a stack, uncommon), named "Banner Pattern" over "Snout". */
     static final class ItemSnoutPattern extends Item {
         ItemSnoutPattern() {
             setMaxStackSize(1);

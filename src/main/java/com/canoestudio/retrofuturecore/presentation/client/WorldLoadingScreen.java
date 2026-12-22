@@ -21,13 +21,27 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 import java.io.IOException;
 import java.lang.reflect.Field;
 
+/**
+ * The world-loading screen. 1.12.2 draws it through {@code Minecraft.loadingScreen} from inside
+ * {@code launchIntegratedServer}'s wait loop (about five frames a second), not as a GUI screen, so Core puts
+ * this subclass in that public field (no patch). While a singleplayer world loads, and only then, it draws the
+ * newest installed version's revision ({@link LoadingScreens}). Leaving a singleplayer world it draws 1.13's
+ * "Saving world" ({@link VanillaRevisions.MessageScreen}) while the internal server saves (since Core 1.4.5). Every
+ * other use of the loading screen (multiplayer, other mods' progress) is 1.12.2's, untouched.
+ */
 @SideOnly(Side.CLIENT)
 public final class WorldLoadingScreen extends LoadingScreenRenderer {
 
+    /** Frames drawn, by kind, for the client self-test. */
     public static volatile int frames;
     public static volatile int gridFrames;
     public static volatile int dataFrames;
     public static volatile LoadingRevision lastRevision;
+    /**
+     * For the client self-test, of the frames that showed the grid: how many showed more chunks than the one before,
+     * how many showed it before the spawn was set, the chunks and percentage the last one showed, and the time
+     * between the first and the last.
+     */
     public static volatile int fillSteps;
     public static volatile int gridBeforeSpawn;
     public static volatile int lastTracked;
@@ -36,6 +50,7 @@ public final class WorldLoadingScreen extends LoadingScreenRenderer {
     public static volatile long gridSpanMs;
     private static long firstGridAt;
 
+    /** Clears the counters above, for a self-test about to load a world. */
     public static void resetStats() {
         frames = 0;
         gridFrames = 0;
@@ -77,6 +92,10 @@ public final class WorldLoadingScreen extends LoadingScreenRenderer {
         lastPercent = frame.percent;
     }
 
+    /**
+     * True once this screen has drawn a frame of the singleplayer world now loading: Core's screen is the one showing,
+     * also when another mod wraps it (a capture tool) and so is what {@code Minecraft.loadingScreen} holds.
+     */
     static volatile boolean drawnThisLoad;
 
     private static boolean warned;
@@ -93,6 +112,7 @@ public final class WorldLoadingScreen extends LoadingScreenRenderer {
         this.mc = mc;
     }
 
+    /** Puts this in place of vanilla's loading screen, which 1.12.2 makes again on every window resize. */
     static void install(Minecraft mc) {
         // Whether the look can reach a newer screen (an installed backport or the Look Version), not whether it shows now: the Look & Feel page can turn it on and off
         // in game, and this draws 1.12.2's own while it is off.
@@ -108,6 +128,10 @@ public final class WorldLoadingScreen extends LoadingScreenRenderer {
         }
     }
 
+    /**
+     * @return true while {@link JoinLoadingScreen} is up: {@code Minecraft.loadWorld} then draws 1.12.2's empty loading
+     * frame over it, which 1.21.9 has no such frame for
+     */
     private boolean joinScreenUp() {
         return this.mc.currentScreen instanceof JoinLoadingScreen;
     }
@@ -163,9 +187,15 @@ public final class WorldLoadingScreen extends LoadingScreenRenderer {
         super.displayLoadingString(message);
     }
 
+    /** True from the internal server's shutdown until the loading screen next shows a title. */
     private boolean saving;
+    /** "Saving world" frames drawn, for the client self-test. */
     public static volatile int savingFrames;
 
+    /**
+     * One "Saving world" frame ({@code menu.savingLevel}) as the newest version's message screen: over 1.20.5's menu
+     * background (into the main framebuffer, which its blur reads) or over the dirt.
+     */
     private void drawSaving() {
         long now = Minecraft.getSystemTime();
         if (now - this.lastDraw < 50L) {
@@ -218,12 +248,17 @@ public final class WorldLoadingScreen extends LoadingScreenRenderer {
         super.setLoadingProgress(progress);
     }
 
+    /**
+     * @return true while Core's world-loading screen draws a revision with the chunk grid (1.14 on) for a singleplayer
+     * world: {@code launchIntegratedServer} then redraws it every 16 ms, as 1.14 on do (P100)
+     */
     static boolean drawsGrid() {
         Minecraft mc = Minecraft.getMinecraft();
         return mc.loadingScreen instanceof WorldLoadingScreen && ((WorldLoadingScreen) mc.loadingScreen).loadingWorld()
                 && Presentation.loadingRevision().ordinal() >= LoadingRevision.GRID_1_14.ordinal();
     }
 
+    /** @return true while {@code launchIntegratedServer} waits for the server it started */
     private boolean loadingWorld() {
         if (!isRunning()) {
             return false;
@@ -234,6 +269,7 @@ public final class WorldLoadingScreen extends LoadingScreenRenderer {
                 && LoadingScreens.drawer(Presentation.loadingRevision()) != null;
     }
 
+    /** {@code Minecraft.running} is package-private; false while the game shuts down (vanilla's path then throws). */
     private boolean isRunning() {
         try {
             if (running == null) {
@@ -245,6 +281,11 @@ public final class WorldLoadingScreen extends LoadingScreenRenderer {
         }
     }
 
+    /**
+     * As 1.12.2's {@code setLoadingProgress} sets up a frame, with the revision's drawer in place of its text. A grid
+     * revision draws every call (P100 calls every 16 ms, as 1.14's loop renders a frame each time round); the text
+     * revisions at most every 50 ms, as 1.12.2's own screen.
+     */
     private void draw() {
         LoadingRevision revision = Presentation.loadingRevision();
         long now = Minecraft.getSystemTime();

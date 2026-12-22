@@ -13,6 +13,13 @@ import net.minecraft.inventory.EntityEquipmentSlot;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.EnumFacing;
 
+/**
+ * A worn piglin head, drawn where 1.12.2's {@code LayerCustomHead} draws a worn skull (its skull branch, line
+ * for line), with the wearer's walk animation driving the ears as 1.20's {@code CustomHeadLayer} does.
+ *
+ * <p>Added beside every {@code LayerCustomHead}, on the same head part; the item renderer draws nothing
+ * for the worn stack, so the generic worn-item path that layer takes for a non-skull item shows nothing.
+ */
 public class LayerPiglinHead implements LayerRenderer<EntityLivingBase> {
 
     private final ModelRenderer head;

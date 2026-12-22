@@ -7,6 +7,13 @@ import net.minecraftforge.common.crafting.JsonContext;
 
 import java.util.function.BooleanSupplier;
 
+/**
+ * The condition {@code retrofuturethewildupdate:goats}: true when our goat is registered (goats on, Caves &amp; Cliffs absent).
+ *
+ * <p>The boat advancement carries it, because it has no item of ours an {@code item_exists} condition could
+ * test. Forge finds this class through {@code advancements/_factories.json}; a condition registered from
+ * code would be lost, because Forge clears its condition table each time it loads advancements.
+ */
 public final class GoatCondition implements IConditionFactory {
 
     @Override

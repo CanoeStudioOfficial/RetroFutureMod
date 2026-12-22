@@ -28,14 +28,23 @@ import java.util.List;
 import java.util.Map;
 import java.util.WeakHashMap;
 
+/**
+ * 26.3's teleport trails ({@code teleportTrails}): 128 portal particles strewn between where an enderman, a shulker or
+ * a chorus fruit eater was and where it went (level events 2018, 2016 and 2017). 1.12.2's {@code attemptTeleport}
+ * spawns its trail on the server, where no one sees it. A teleport is caught by its event (endermen and shulkers; the
+ * chorus fruit by its use finishing), known to have worked when the mob stands at the target, and sent to the players
+ * within 64 blocks of where it began, as a level event is.
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureGameDrops.MOD_ID)
 public final class TeleportTrails {
 
+    /** 26.3's two trail shapes: across the enderman's box, or around single blocks. */
     public static final byte ENDERMAN = 0;
     public static final byte BLOCK = 1;
 
     private static final List<Pending> PENDING = new ArrayList<Pending>();
     private static final Map<EntityLivingBase, double[]> EATING = new WeakHashMap<EntityLivingBase, double[]>();
+    /** For the self-test: trails sent. */
     public static int sent;
 
     private TeleportTrails() {
@@ -72,6 +81,7 @@ public final class TeleportTrails {
         }
     }
 
+    /** Where the eater stood while eating; the teleport comes as the use finishes. */
     @SubscribeEvent
     public static void onUseTick(LivingEntityUseItemEvent.Tick event) {
         if (!event.getEntityLiving().world.isRemote && event.getItem().getItem() == Items.CHORUS_FRUIT) {
@@ -96,6 +106,7 @@ public final class TeleportTrails {
         }
     }
 
+    /** At the end of each world tick: the teleports of this tick that worked. */
     @SubscribeEvent
     public static void onWorldTick(TickEvent.WorldTickEvent event) {
         if (event.phase != TickEvent.Phase.END || event.world.isRemote) {
@@ -117,6 +128,7 @@ public final class TeleportTrails {
         }
     }
 
+    /** It stands at the target: 1.12.2 keeps x and z and only lowers y (a shulker is centered on its block). */
     static boolean landed(Pending p) {
         Entity e = p.entity;
         if (!e.isEntityAlive()) {
@@ -131,6 +143,7 @@ public final class TeleportTrails {
                 && (e.posX != p.fromX || e.posZ != p.fromZ);
     }
 
+    /** For the self-test: what {@link #onWorldTick} decides for one teleport. */
     public static boolean landedFor(Entity entity, double fromX, double fromY, double fromZ, double toX, double toY, double toZ) {
         return landed(new Pending(entity, fromX, fromY, fromZ, toX, toY, toZ));
     }

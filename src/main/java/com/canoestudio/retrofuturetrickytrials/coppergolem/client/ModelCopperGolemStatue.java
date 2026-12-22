@@ -5,6 +5,11 @@ import com.canoestudio.retrofuturetrickytrials.coppergolem.BlockCopperGolemStatu
 import net.minecraft.client.model.ModelBase;
 import net.minecraft.client.model.ModelRenderer;
 
+/**
+ * 1.21.11's {@code CopperGolemStatueModel}: the copper golem model in one of four poses (standing is the golem's own
+ * layer; sitting, running and star are {@code createSittingPoseBodyLayer} and the others), unanimated. The root is
+ * turned to the statue's facing and upside down, as the statue renderer draws it without an entity's flip.
+ */
 public final class ModelCopperGolemStatue extends ModelBase {
 
     final ModelRenderer root;
@@ -54,6 +59,7 @@ public final class ModelCopperGolemStatue extends ModelBase {
         box(head, 37, 0, -2.0F, -13.0F + y, -2.0F, 4, 4, 4, -0.015F);
     }
 
+    /** {@code createBodyLayer}, with the root at 0 (the statue model's {@code root.y = 0}). */
     private void standing() {
         ModelRenderer body = part(this.root, 0.0F, -5.0F, 0.0F);
         box(body, 0, 15, -4.0F, -6.0F, -3.0F, 8, 6, 6, 0.0F);
@@ -64,6 +70,7 @@ public final class ModelCopperGolemStatue extends ModelBase {
         box(part(this.root, 0.0F, -5.0F, 0.0F), 16, 27, 0.0F, 0.0F, -2.0F, 4, 5, 4, 0.0F);
     }
 
+    /** {@code createRunningPoseBodyLayer}. */
     private void running() {
         ModelRenderer body = part(this.root, -1.064F, -5.0F, 0.0F);
         box(part(body, 1.1F, 0.1F, 0.7F, 0.1204F, -0.0064F, -0.0779F), 0, 15, -4.02F, -6.116F, -3.5F, 8, 6, 6, 0.0F);
@@ -82,6 +89,7 @@ public final class ModelCopperGolemStatue extends ModelBase {
         box(part(leftLeg, 1.0F, 0.0F, 0.0F, 0.7854F, 0.0F, 0.0F), 16, 27, -2.088F, -0.1F, -2.0F, 4, 5, 4, 0.0F);
     }
 
+    /** {@code createSittingPoseBodyLayer}. */
     private void sitting() {
         ModelRenderer body = part(this.root, 0.0F, -3.0F, 2.325F);
         box(body, 3, 19, -3.0F, -4.0F, -4.525F, 6, 1, 6, 0.0F);
@@ -102,6 +110,7 @@ public final class ModelCopperGolemStatue extends ModelBase {
         box(part(leftLeg, 0.05F, -2.0F, 1.075F, -1.5708F, 0.0F, 0.0F), 16, 27, -2.0F, 0.975F, 0.0F, 4, 5, 4, 0.0F);
     }
 
+    /** {@code createStarPoseBodyLayer}. */
     private void star() {
         ModelRenderer body = part(this.root, 0.0F, -5.0F, 0.0F);
         box(body, 0, 15, -4.0F, -6.0F, -3.0F, 8, 6, 6, 0.0F);
@@ -116,6 +125,10 @@ public final class ModelCopperGolemStatue extends ModelBase {
         box(part(leftLeg, 1.65F, 2.0F, 0.0F, 0.0F, 0.0F, -0.2618F), 16, 27, -2.0F, -2.5F, -2.0F, 4, 5, 4, 0.0F);
     }
 
+    /**
+     * {@code setupAnim(direction)}: the root turned to face the given way (its opposite's angle, as 1.21) and flipped
+     * upside down; {@code flip} false leaves the flip to the caller (the item renderer's own {@code scale(-1, -1, 1)}).
+     */
     void render(float facingOppositeDegrees, boolean flip, float scale) {
         this.root.rotationPointY = 0.0F;
         this.root.rotateAngleY = facingOppositeDegrees * (float) (Math.PI / 180.0D);

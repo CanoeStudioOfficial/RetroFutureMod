@@ -17,14 +17,36 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 import java.lang.reflect.Field;
 import java.util.List;
 
+/**
+ * Attaches the level badge layer to whatever villager renderer is actually in use.
+ *
+ * <h2>Why this is done by hand</h2>
+ * {@code RenderLivingBase.addLayer} is protected, so a layer can normally only be added from inside
+ * a renderer - which would mean shipping our own and registering it in place of the existing one.
+ * That is exactly what should not happen here: MoBends, iChunUtil and Classy Hats all supply or
+ * decorate villager renderers, and replacing the registered renderer would silently discard whoever
+ * registered before us. Appending to the live renderer's layer list instead leaves every one of them
+ * intact and adds a single extra pass.
+ *
+ * <h2>Why on first render rather than at load</h2>
+ * Renderers are built during client startup and can be replaced by other mods afterwards, so there
+ * is no load-time moment that is reliably after everyone else. Waiting until a villager is actually
+ * drawn sidesteps the ordering question entirely: whatever renderer is in use by then is the real
+ * one. The work happens once and the handler is a no-op from then on.
+ */
 @SideOnly(Side.CLIENT)
 public final class LayerInstaller {
 
     private static boolean installed;
 
+    /** The renderer the skin layer went onto: only its draws may blank another mod's texture. */
     @javax.annotation.Nullable
     private static RenderLivingBase<?> installedOn;
 
+    /**
+     * Runs at the lowest priority so any mod that swaps the renderer during this event has already
+     * done so, and the layer lands on the renderer that will actually draw.
+     */
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public void onRenderLiving(RenderLivingEvent.Pre<?> event) {
         if (!(event.getEntity() instanceof EntityVillager)) {
@@ -49,6 +71,10 @@ public final class LayerInstaller {
         }
     }
 
+    /**
+     * Blanks another mod's profession texture for this one draw when the skin layer is going to draw
+     * the villager itself - see {@link VanillaSkinSuppressor#blankWhileDrawing}. The layer puts it back.
+     */
     private static void blankForLayer(RenderLivingEvent.Pre<?> event) {
         EntityVillager villager = (EntityVillager) event.getEntity();
         if (event.getRenderer() != installedOn || villager.isInvisible()
@@ -58,6 +84,7 @@ public final class LayerInstaller {
         VanillaSkinSuppressor.blankWhileDrawing(villager.getProfessionForge());
     }
 
+    /** In case a draw was cancelled before the layer could put the texture back. */
     @SubscribeEvent
     public void onRenderPost(RenderLivingEvent.Post<?> event) {
         if (event.getEntity() instanceof EntityVillager) {

@@ -7,6 +7,11 @@ import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
+/**
+ * 1.17's wax on, wax off and scrape particles: glow particles (1.18.2's {@code GlowParticle} with its WaxOn, WaxOff and
+ * Scrape providers) in honey orange, pale pink or copper green, drifting slowly off the face they came from and
+ * brightening as they age, for 10 to 39 ticks.
+ */
 public class ParticleWax extends Particle {
 
     ParticleWax(World world, double x, double y, double z, double vx, double vy, double vz, int kind, TextureAtlasSprite sprite) {
@@ -30,6 +35,7 @@ public class ParticleWax extends Particle {
         this.particleMaxAge = this.rand.nextInt(30) + 10;
     }
 
+    /** Drawn from the block texture sheet, where the glow sprite is stitched. */
     @Override
     public int getFXLayer() {
         return 1;

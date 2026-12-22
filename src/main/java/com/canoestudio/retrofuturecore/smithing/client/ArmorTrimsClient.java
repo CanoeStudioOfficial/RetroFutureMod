@@ -1,6 +1,7 @@
 package com.canoestudio.retrofuturecore.smithing.client;
 
 import com.canoestudio.retrofuturecore.RetroFutureCore;
+import com.canoestudio.retrofuturecore.datapack.registry.PackTrims;
 import com.canoestudio.retrofuturecore.smithing.ArmorTrims;
 
 import net.minecraft.client.Minecraft;
@@ -39,6 +40,21 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * The client half of {@link ArmorTrims}: trims drawn on worn armor and on item icons, and the tooltip lines.
+ *
+ * <ul>
+ * <li><b>Worn</b>: every renderer with a biped armor layer (players, zombies, skeletons, armor stands, other mods'
+ * bipeds) gets {@link TrimmedArmorLayer} in its place, which draws each piece as 1.20 does: armor, trim, then the
+ * enchantment glint over both. A renderer whose armor layer is some mod's own subclass keeps it, and gets
+ * {@link TrimLayer} after it (the trim is drawn over that layer's glint).</li>
+ * <li><b>Icons</b>: armor items drawn in vanilla's shapes ({@link ArmorTrims#drawsOnIcon}) get a model that adds
+ * the trim's item layer above their own, as 1.20's {@code layer1}/{@code layer2}; the four overlays in every
+ * palette are built into the item atlas when it is stitched.</li>
+ * <li><b>Tooltip</b>: "Upgrade:", then the pattern and the material in the material's color, after the item's own
+ * lines and before its enchantments (1.20's order).</li>
+ * </ul>
+ */
 @SideOnly(Side.CLIENT)
 public final class ArmorTrimsClient {
 
@@ -47,10 +63,12 @@ public final class ArmorTrimsClient {
     private ArmorTrimsClient() {
     }
 
+    /** From Core's client pre-init. */
     public static void init() {
         MinecraftForge.EVENT_BUS.register(new ArmorTrimsClient());
     }
 
+    /** From Core's load-complete: every renderer exists by then (mods' included). */
     public static void loadComplete() {
         installLayers();
     }
@@ -76,6 +94,11 @@ public final class ArmorTrimsClient {
         RetroFutureCore.LOGGER.info("Armor trims: {} armor layers replaced, {} trim layers added.", counts[0], counts[1]);
     }
 
+    /**
+     * One renderer's armor layers: a vanilla one becomes a {@link TrimmedArmorLayer}; any other gets a {@link TrimLayer},
+     * added at the end of the list so no other layer moves (Mo' Bends puts layers back by index); a trim layer whose
+     * armor layer is gone (swapped out) goes too.
+     */
     private static void install(RenderLivingBase<?> r, int[] counts) {
         List<LayerRenderer<?>> layers = layers(r);
         if (layers == null) {
@@ -114,6 +137,7 @@ public final class ArmorTrimsClient {
         }
     }
 
+    /** Each renderer's armor layer as last seen: a mod that swaps it later (Mo' Bends, on first render) is followed. */
     private static final Map<RenderLivingBase<?>, LayerRenderer<?>> SEEN = new java.util.WeakHashMap<RenderLivingBase<?>, LayerRenderer<?>>();
 
     @SubscribeEvent(priority = EventPriority.LOWEST)
@@ -160,13 +184,31 @@ public final class ArmorTrimsClient {
         }
     }
 
+    /** The texture for a trim on this piece, built on first use ({@link PalettedTexture}). */
+    /** Draws the trim of a worn item that is no armor of its own ({@code equippable}), on the posed model of its slot. */
+    public static void drawWorn(net.minecraft.client.renderer.entity.RenderLivingBase<?> renderer, net.minecraft.entity.EntityLivingBase entity,
+                                ItemStack stack, net.minecraft.inventory.EntityEquipmentSlot slot, net.minecraft.client.model.ModelBase model,
+                                float limbSwing, float limbSwingAmount, float age, float yaw, float pitch, float scale) {
+        ArmorTrims.Trim trim = ArmorTrims.carried(stack);
+        if (trim != null) {
+            TrimLayer.draw(renderer, entity, stack, slot, trim, model, limbSwing, limbSwingAmount, age, yaw, pitch, scale);
+        }
+    }
+
     static ResourceLocation armorTexture(ArmorTrims.Trim trim, ItemStack armor, boolean leggings) {
-        ResourceLocation palette = trim.material.paletteFor(armor);
-        ResourceLocation pattern = trim.pattern.assetId;
-        ResourceLocation id = new ResourceLocation(pattern.getNamespace(), "textures/trims/models/armor/"
-                + pattern.getPath() + (leggings ? "_leggings" : "") + "_" + palette.getNamespace() + "_"
-                + palette.getPath() + ".png");
-        PalettedTexture.ensure(id, trim.pattern.texture(leggings), palette);
+        return texture(trim, armor, leggings ? "humanoid_leggings" : "humanoid");
+    }
+
+    /** @return the texture of a trim on an equipment layer {@code type}, after its asset's {@code trim_overrides} */
+    public static ResourceLocation texture(ArmorTrims.Trim trim, ItemStack armor, String type) {
+        ResourceLocation[] t = com.canoestudio.retrofuturecore.worn.client.WornEquipment.trim(trim, armor);
+        ResourceLocation pattern = t[0];
+        ResourceLocation palette = t[1];
+        String path = type.equals("humanoid") ? "models/armor/" + pattern.getPath() : type.equals("humanoid_leggings")
+                ? "models/armor/" + pattern.getPath() + "_leggings" : "entity/" + type + "/" + pattern.getPath();
+        ResourceLocation id = new ResourceLocation(pattern.getNamespace(), "textures/trims/" + path + "_"
+                + (palette == null ? "plain" : palette.getNamespace() + "_" + palette.getPath()) + ".png");
+        PalettedTexture.ensure(id, new ResourceLocation(pattern.getNamespace(), "textures/trims/" + path + ".png"), palette);
         return id;
     }
 
@@ -174,6 +216,7 @@ public final class ArmorTrimsClient {
     // Icons
     // ---------------------------------------------------------------------------------------------
 
+    /** helmet, chestplate, leggings, boots: the names of 1.20's {@code trims/items/<x>_trim}. */
     static String slotName(EntityEquipmentSlot slot) {
         switch (slot) {
             case HEAD:
@@ -187,6 +230,7 @@ public final class ArmorTrimsClient {
         }
     }
 
+    /** The item atlas sprite for one slot's overlay in one palette. */
     static ResourceLocation iconSprite(EntityEquipmentSlot slot, ResourceLocation palette) {
         return new ResourceLocation(RetroFutureCore.MOD_ID, "trims/items/" + slotName(slot) + "_trim_"
                 + palette.getNamespace() + "_" + palette.getPath());
@@ -198,7 +242,14 @@ public final class ArmorTrimsClient {
         if (map != Minecraft.getMinecraft().getTextureMapBlocks()) {
             return;
         }
-        for (ResourceLocation palette : ArmorTrims.palettes()) {
+        // The registered palettes, the packs' (read from their files: this first stitch comes before load complete
+        // registers the packs' materials) and the white one a palette stitched nowhere is tinted from.
+        java.util.Map<ResourceLocation, Integer> packs = com.canoestudio.retrofuturecore.datapack.registry.PackTrims.packPalettes();
+        Palettes.packColors = packs;
+        java.util.Set<ResourceLocation> palettes = new java.util.LinkedHashSet<ResourceLocation>(ArmorTrims.palettes());
+        palettes.addAll(packs.keySet());
+        palettes.add(Palettes.WHITE);
+        for (ResourceLocation palette : palettes) {
             for (EntityEquipmentSlot slot : new EntityEquipmentSlot[] {EntityEquipmentSlot.HEAD, EntityEquipmentSlot.CHEST,
                     EntityEquipmentSlot.LEGS, EntityEquipmentSlot.FEET}) {
                 ResourceLocation name = iconSprite(slot, palette);
@@ -209,18 +260,21 @@ public final class ArmorTrimsClient {
         // The overlays fitted to other mods' armor icons, in every palette too.
         TrimIcons.load();
         for (String fitted : TrimIcons.overlays()) {
-            for (ResourceLocation palette : ArmorTrims.palettes()) {
+            for (ResourceLocation palette : palettes) {
                 map.setTextureEntry(new PalettedSprite(TrimIcons.sprite(fitted, palette).toString(), TrimIcons.source(fitted), palette));
             }
         }
     }
 
+    /** Other mods' armor icons read at the last bake: {cover, overlap} ({@link IconShapes}). */
     private static final Map<Item, double[]> FITS = new java.util.HashMap<Item, double[]>();
 
+    /** For the self-tests and trim shots: an armor icon's fit to vanilla's shapes, or null (vanilla's own, or unread). */
     public static double[] iconFit(Item item) {
         return FITS.get(item);
     }
 
+    /** For the self-tests and trim shots: the fallback clip of an armor icon ({@link IconShapes#clip}), or null. */
     public static boolean[] fallbackClip(Item item) {
         if (!(item instanceof ItemArmor) || item.getRegistryName() == null) {
             return null;
@@ -232,6 +286,7 @@ public final class ArmorTrimsClient {
         return model == null ? null : IconShapes.clip(model, ((ItemArmor) item).armorType);
     }
 
+    /** For the self-tests and trim shots: whether this armor's icon shows a trim (with Trims on Modded Armor for other mods'). */
     public static boolean iconTakesTrim(Item item) {
         if (ArmorTrims.drawsOnIcon(item)) {
             return true;
@@ -311,6 +366,11 @@ public final class ArmorTrimsClient {
         }
     }
 
+    /**
+     * @return true when this other mod's armor shows its trim beyond 1.20 (an icon not in vanilla's shapes, a model of
+     * its own): never with {@link ArmorTrims.ModdedArmor#OFF}, when checked by eye ({@link TrimIcons#checked}) with
+     * {@code CHECKED}, always with {@code ALL}
+     */
     static boolean moddedArmor(Item item) {
         switch (ArmorTrims.moddedArmor()) {
             case OFF:
@@ -326,10 +386,19 @@ public final class ArmorTrimsClient {
         return Minecraft.getMinecraft().getTextureMapBlocks().getAtlasSprite(name.toString());
     }
 
+    /** @return the sprite stitched under this name, or null (the atlas answers its missing sprite for any other) */
+    @javax.annotation.Nullable
+    static TextureAtlasSprite stitched(ResourceLocation name) {
+        TextureMap map = Minecraft.getMinecraft().getTextureMapBlocks();
+        TextureAtlasSprite s = map.getAtlasSprite(name.toString());
+        return s == null || s == map.getMissingSprite() || !name.toString().equals(s.getIconName()) ? null : s;
+    }
+
     // ---------------------------------------------------------------------------------------------
     // Tooltip
     // ---------------------------------------------------------------------------------------------
 
+    /** 1.20's {@code ArmorTrim.appendUpgradeHoverText}, at 1.20's place in the tooltip. */
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public void tooltip(ItemTooltipEvent event) {
         ItemStack stack = event.getItemStack();
@@ -341,10 +410,11 @@ public final class ArmorTrimsClient {
         int at = Math.min(list.size(), 1 + ownLines(event, stack));
         int color = trim.material.color;
         list.add(at, TextFormatting.GRAY + I18n.format("item.minecraft.smithing_template.upgrade"));
-        list.add(at + 1, ColoredTooltipText.line(" " + I18n.format(trim.pattern.translationKey()), color));
-        list.add(at + 2, ColoredTooltipText.line(" " + I18n.format(trim.material.translationKey()), color));
+        list.add(at + 1, ColoredTooltipText.line(" " + PackTrims.name(PackTrims.PATTERNS, trim.pattern.id, trim.pattern.translationKey()), color));
+        list.add(at + 2, ColoredTooltipText.line(" " + PackTrims.name(PackTrims.MATERIALS, trim.material.id, trim.material.translationKey()), color));
     }
 
+    /** How many lines the item's own {@code addInformation} wrote, which 1.20 puts above the trim. */
     private static int ownLines(ItemTooltipEvent event, ItemStack stack) {
         int flags = stack.hasTagCompound() ? stack.getTagCompound().getInteger("HideFlags") : 0;
         if ((flags & 32) != 0) {

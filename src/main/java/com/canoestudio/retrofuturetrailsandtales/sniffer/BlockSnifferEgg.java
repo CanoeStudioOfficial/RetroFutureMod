@@ -24,12 +24,24 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 
 import java.util.Random;
 
+/**
+ * 1.20's sniffer egg: three stages, then a snifflet.
+ *
+ * <p>As 1.20's {@code SnifferEggBlock}: placing it schedules its next stage a third of 24000 ticks away
+ * (12000 on a hatch-boost block - Caves & Cliffs' moss block), plus up to 299; each stage cracks (sound) and
+ * schedules the next, and the third hatches a baby sniffer at the block's center, facing a random way. On
+ * moss the egg shows green sparkles when placed. Mobs never path through it. Hardness 0.5, metal sounds.
+ *
+ * <p>1.12.2 runs {@code onBlockAdded} only when the block itself changes, not for a new stage of the same
+ * block, so each stage schedules the next from {@code updateTick}; the delay is the same as 1.20's.
+ */
 public class BlockSnifferEgg extends Block {
 
     public static final PropertyInteger HATCH = PropertyInteger.create("hatch", 0, 2);
     public static final int REGULAR_HATCH_TIME_TICKS = 24000;
     public static final int BOOSTED_HATCH_TIME_TICKS = 12000;
     public static final int RANDOM_HATCH_OFFSET_TICKS = 300;
+    /** Block event: the moss sparkles (1.20's level event 3009), shown by every client nearby. */
     static final int EVENT_BOOST_PARTICLES = 1;
 
     private static final AxisAlignedBB AABB = new AxisAlignedBB(1.0D / 16, 0.0D, 2.0D / 16, 15.0D / 16, 1.0D, 14.0D / 16);
@@ -96,10 +108,12 @@ public class BlockSnifferEgg extends Block {
         return net.minecraft.pathfinding.PathNodeType.BLOCKED;
     }
 
+    /** @return true if the block below speeds hatching (1.20's {@code sniffer_egg_hatch_boost}: moss) */
     public static boolean hatchBoost(IBlockAccess world, BlockPos pos) {
         return SnifferContent.isHatchBoost(world.getBlockState(pos.down()));
     }
 
+    /** @return the ticks to the next stage: a third of the hatch time, plus 0-299 */
     static int stageDelay(World world, BlockPos pos) {
         int total = hatchBoost(world, pos) ? BOOSTED_HATCH_TIME_TICKS : REGULAR_HATCH_TIME_TICKS;
         return total / 3 + world.rand.nextInt(RANDOM_HATCH_OFFSET_TICKS);

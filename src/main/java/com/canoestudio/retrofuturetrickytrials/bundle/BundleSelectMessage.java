@@ -8,6 +8,13 @@ import net.minecraftforge.fml.common.network.simpleimpl.IMessage;
 import net.minecraftforge.fml.common.network.simpleimpl.IMessageHandler;
 import net.minecraftforge.fml.common.network.simpleimpl.MessageContext;
 
+/**
+ * Client to server: the scroll wheel picked a stack in a bundle of the open screen, or the pick was cleared
+ * (-1): vanilla's {@code ServerboundSelectBundleItemPacket}. Packet id 56.
+ *
+ * <p>The client already shows the pick, so the server records it in its own copy of what that client was
+ * last sent: the pick alone sends nothing back, which would flicker while the wheel turns.
+ */
 public final class BundleSelectMessage implements IMessage {
 
     int windowId;
@@ -37,6 +44,7 @@ public final class BundleSelectMessage implements IMessage {
         buf.writeShort(this.index);
     }
 
+    /** Vanilla's {@code AbstractContainerMenu.setSelectedBundleItemIndex}. */
     public static void apply(EntityPlayerMP player, int windowId, int slot, int index) {
         Container container = player.openContainer;
         if (container == null || container.windowId != windowId || slot < 0 || slot >= container.inventorySlots.size()) {

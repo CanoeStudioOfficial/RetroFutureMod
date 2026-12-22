@@ -19,10 +19,21 @@ import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 
 import javax.annotation.Nullable;
 
+/**
+ * 1.17's chest loot for the lush caves' items, as in 1.18.2's tables:
+ * <ul>
+ *   <li>mineshaft chests (the chest minecarts): glow berries, weight 15, 3-6, in the pool that rolls 2-4 times (the one
+ *       with iron ingots, bread and seeds; Forge names it {@code pool1});</li>
+ *   <li>shipwreck supply chests (Update Aquatic Backport's table, which keeps a weight 7 empty placeholder named
+ *       {@code minecraft:moss_block} for this): moss blocks, weight 7, 1-4, in place of the placeholder.</li>
+ * </ul>
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureLushCave.MOD_ID)
 public final class LushLoot {
 
+    /** Update Aquatic Backport's shipwreck supply chest. */
     public static final ResourceLocation SHIPWRECK_SUPPLY = new ResourceLocation("retrofutureupdateaquatic", "chests/shipwreck_supply");
+    /** The name of Update Aquatic's placeholder entry for moss. */
     static final String MOSS_PLACEHOLDER = "minecraft:moss_block";
     public static final String GLOW_BERRIES_ENTRY = RetroFutureLushCave.MOD_ID + ":glow_berries";
     public static final String MOSS_ENTRY = RetroFutureLushCave.MOD_ID + ":moss_block";

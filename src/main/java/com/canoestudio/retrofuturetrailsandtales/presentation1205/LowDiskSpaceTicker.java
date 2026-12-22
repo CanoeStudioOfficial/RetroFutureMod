@@ -12,10 +12,21 @@ import net.minecraftforge.fml.common.gameevent.TickEvent;
 import javax.annotation.Nullable;
 import java.io.File;
 
+/**
+ * When 1.20.6's integrated server looks at the disk: {@code IntegratedServer.saveEverything} ends with {@code
+ * warnOnLowDiskSpace}, and the server saves everything on its autosave (every 6000 ticks, {@code
+ * computeNextAutosaveInterval} at 20 ticks a second, counted only while the game runs), on {@code /save-all}, and when
+ * the game pauses (the pause is the client's, {@code Presentation1205Client}). 1.12.2 autosaves every 900 ticks; the
+ * toast keeps 1.20.6's cadence rather than following 1.12.2's saves.
+ *
+ * <p>Registered by the client only: a dedicated server shows nothing, as 1.20.6's.
+ */
 public final class LowDiskSpaceTicker {
 
+    /** 1.20.6's autosave interval at 20 ticks a second. */
     public static final int AUTOSAVE_INTERVAL = 6000;
 
+    /** Who shows the toast. */
     public interface Listener {
         void lowDiskSpace();
     }
@@ -23,14 +34,17 @@ public final class LowDiskSpaceTicker {
     @Nullable
     private static volatile Listener listener;
     private int ticksUntilAutosave = AUTOSAVE_INTERVAL;
+    /** Set by {@code /save-all}, which runs before its save; the check comes at the end of that tick. */
     private volatile boolean afterSaveAll;
 
+    /** For the self-tests: how often the disk was looked at. */
     public static volatile int checks;
 
     public static void setListener(@Nullable Listener l) {
         listener = l;
     }
 
+    /** @return the integrated server's overworld folder, or null on a dedicated server or with no world */
     @Nullable
     public static File worldFolder() {
         MinecraftServer server = FMLCommonHandler.instance().getMinecraftServerInstance();
@@ -41,6 +55,7 @@ public final class LowDiskSpaceTicker {
         return overworld == null ? null : overworld.getSaveHandler().getWorldDirectory();
     }
 
+    /** 1.20.6's {@code IntegratedServer.warnOnLowDiskSpace}. */
     public static void check() {
         if (!Presentation1205.lowDiskSpace()) {
             return;
@@ -74,6 +89,7 @@ public final class LowDiskSpaceTicker {
         }
     }
 
+    /** Counts server ticks toward the next autosave check. */
     public void advance(int ticks) {
         this.ticksUntilAutosave -= ticks;
         if (this.ticksUntilAutosave <= 0) {
@@ -82,6 +98,7 @@ public final class LowDiskSpaceTicker {
         }
     }
 
+    /** {@code /save-all} saves everything: the check follows once the command has run. */
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public void onCommand(CommandEvent event) {
         if (!"save-all".equals(event.getCommand().getName())) {

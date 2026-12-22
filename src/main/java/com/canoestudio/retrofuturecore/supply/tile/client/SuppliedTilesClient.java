@@ -13,6 +13,7 @@ import net.minecraft.block.state.IBlockState;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.particle.ParticleFlame;
 import net.minecraft.client.renderer.block.model.ModelResourceLocation;
+import net.minecraft.client.renderer.block.statemap.IStateMapper;
 import net.minecraft.client.renderer.block.statemap.StateMap;
 import net.minecraft.client.renderer.block.statemap.StateMapperBase;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
@@ -28,6 +29,15 @@ import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
+import javax.annotation.Nullable;
+
+/**
+ * The supplied tile blocks' client side (Core 1.6.0): renderers, the state mappers of blocks whose state has more than
+ * today's blockstate file keys on (a lectern's book and power, a campfire's signal fire, the chests' and pot's facing,
+ * which their renderers draw), the items drawn by renderers, and the soul and copper torches' flames.
+ *
+ * @since 1.6.0
+ */
 @SideOnly(Side.CLIENT)
 @Mod.EventBusSubscriber(modid = RetroFutureCore.MOD_ID, value = Side.CLIENT)
 public final class SuppliedTilesClient {
@@ -46,27 +56,53 @@ public final class SuppliedTilesClient {
         ClientRegistry.bindTileEntitySpecialRenderer(SuppliedFurniture.BellTile.class, new SuppliedTileRenderers.Bell());
         ClientRegistry.bindTileEntitySpecialRenderer(SuppliedFurniture.LecternTile.class, new SuppliedTileRenderers.LecternBook());
         ClientRegistry.bindTileEntitySpecialRenderer(SuppliedFurniture.ShelfTile.class, new SuppliedTileRenderers.Shelf());
-        SuppliedTileRenderers.Items items = new SuppliedTileRenderers.Items();
         for (Block block : SuppliedBlocks.blocks().values()) {
-            if (block instanceof SuppliedFurniture.Lectern) {
-                ModelLoader.setCustomStateMapper(block, new StateMap.Builder()
-                        .ignore(SuppliedFurniture.Lectern.HAS_BOOK, SuppliedFurniture.Lectern.POWERED).build());
-            } else if (block instanceof SuppliedLights.SoulCampfire) {
-                ModelLoader.setCustomStateMapper(block, new StateMap.Builder()
-                        .ignore(com.canoestudio.retrofuturecore.shared.campfire.BlockCampfire.SIGNAL_FIRE).build());
-            } else if (block instanceof SuppliedContainers.CopperChest || block instanceof SuppliedArchaeology.Pot) {
-                ModelResourceLocation one = new ModelResourceLocation(block.getRegistryName(), "normal");
-                ModelLoader.setCustomStateMapper(block, new StateMapperBase() {
-                    @Override
-                    protected ModelResourceLocation getModelResourceLocation(IBlockState state) {
-                        return one;
-                    }
-                });
-                Item item = SuppliedBlocks.itemOf(block);
-                if (item != null && item != net.minecraft.init.Items.AIR) {
-                    item.setTileEntityItemStackRenderer(items);
-                }
+            IStateMapper mapper = mapper(block);
+            if (mapper != null) {
+                ModelLoader.setCustomStateMapper(block, mapper);
             }
+            itemRenderer(block);
+        }
+    }
+
+    private static final SuppliedTileRenderers.Items ITEMS = new SuppliedTileRenderers.Items();
+
+    /** @return how this block's states name their models, or null for the states' own names */
+    @Nullable
+    public static IStateMapper mapper(Block block) {
+        if (block instanceof SuppliedFurniture.Lectern) {
+            return new StateMap.Builder().ignore(SuppliedFurniture.Lectern.HAS_BOOK, SuppliedFurniture.Lectern.POWERED).build();
+        }
+        if (block instanceof SuppliedLights.SoulCampfire) {
+            return new StateMap.Builder().ignore(com.canoestudio.retrofuturecore.shared.campfire.BlockCampfire.SIGNAL_FIRE).build();
+        }
+        if (block instanceof SuppliedContainers.CopperChest || block instanceof SuppliedArchaeology.Pot) {
+            return new OneModel(block);
+        }
+        return null;
+    }
+
+    /** A copper chest's and a pot's item are drawn as their tile is. */
+    public static void itemRenderer(Block block) {
+        if (block instanceof SuppliedContainers.CopperChest || block instanceof SuppliedArchaeology.Pot) {
+            Item item = SuppliedBlocks.itemOf(block);
+            if (item != null && item != net.minecraft.init.Items.AIR) {
+                item.setTileEntityItemStackRenderer(ITEMS);
+            }
+        }
+    }
+
+    /** One model ({@code #normal}) for every state. */
+    public static final class OneModel extends StateMapperBase {
+        private final ModelResourceLocation one;
+
+        public OneModel(Block block) {
+            this.one = new ModelResourceLocation(block.getRegistryName(), "normal");
+        }
+
+        @Override
+        protected ModelResourceLocation getModelResourceLocation(IBlockState state) {
+            return this.one;
         }
     }
 
@@ -78,6 +114,7 @@ public final class SuppliedTilesClient {
         }
     }
 
+    /** A soul or copper torch's flame: 1.12.2's torch flame with today's texture. */
     public static void flame(World world, double x, double y, double z, boolean soul) {
         TextureAtlasSprite sprite = soul ? soulFlame : copperFlame;
         if (sprite == null) {
@@ -87,6 +124,7 @@ public final class SuppliedTilesClient {
     }
 
     private static final class Flame extends ParticleFlame {
+        /** Null while 1.12.2's constructor sets its own flame from the particle sheet (layer 0), the atlas's after. */
         private TextureAtlasSprite sprite;
 
         Flame(World world, double x, double y, double z, TextureAtlasSprite sprite) {

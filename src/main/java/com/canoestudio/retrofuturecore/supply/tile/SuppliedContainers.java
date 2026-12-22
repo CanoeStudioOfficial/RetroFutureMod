@@ -53,6 +53,20 @@ import net.minecraftforge.oredict.OreDictionary;
 import javax.annotation.Nullable;
 import java.util.Random;
 
+/**
+ * Core's barrel, copper chests, smoker and blast furnace: containers with their owners' metadata and tile keys.
+ * <ul>
+ * <li><b>Barrel</b> (Village &amp; Pillage's layout: facing in the low three bits, open in the fourth): 27 slots,
+ * 1.12.2's chest screen, today's open and close sounds, its loot table filled on opening.</li>
+ * <li><b>Copper chests</b> (Tricky Trials' layout: vanilla chest facing): 1.12.2's chest with today's copper model,
+ * textures and sounds. Two of the same block pair into a double chest. They do not age, and waxing is not
+ * possible: the oxidation, the waxing and the copper golem's sorting come with Tricky Trials.</li>
+ * <li><b>Smoker and blast furnace</b> (Village &amp; Pillage's layout: facing, lit): 1.12.2's furnace screen and fuel,
+ * cooking twice as fast and only food (smoker) or ores and metal (blast furnace), as today's do.</li>
+ * </ul>
+ *
+ * @since 1.6.0
+ */
 public final class SuppliedContainers {
 
     private SuppliedContainers() {
@@ -154,6 +168,7 @@ public final class SuppliedContainers {
         }
     }
 
+    /** Village &amp; Pillage's keys: {@code Items}, or {@code LootTable} and {@code LootTableSeed}, and {@code CustomName}. */
     public static final class BarrelTile extends TileEntityLockableLoot {
         private NonNullList<ItemStack> items = NonNullList.withSize(27, ItemStack.EMPTY);
         private int viewers;
@@ -262,6 +277,7 @@ public final class SuppliedContainers {
 
     private static BlockChest.Type copperType;
 
+    /** Core's own chest type: copper chests pair with copper chests, never with 1.12.2's chests. */
     static synchronized BlockChest.Type copperType() {
         if (copperType == null) {
             copperType = EnumHelper.addEnum(BlockChest.Type.class, "BACKPORTCORE_COPPER", new Class<?>[0]);
@@ -269,6 +285,7 @@ public final class SuppliedContainers {
         return copperType;
     }
 
+    /** Today's names' stage: 0 copper, 1 exposed, 2 weathered, 3 oxidized; waxed or not. */
     public static int stage(String path) {
         return path.contains("oxidized") ? 3 : path.contains("weathered") ? 2 : path.contains("exposed") ? 1 : 0;
     }
@@ -294,6 +311,7 @@ public final class SuppliedContainers {
             return this.color;
         }
 
+        /** A pickaxe, as today's copper chest needs (1.12.2's chest material needs no tool). */
         @Override
         public boolean canHarvestBlock(IBlockAccess world, BlockPos pos, EntityPlayer player) {
             ItemStack held = player.getHeldItemMainhand();
@@ -315,6 +333,10 @@ public final class SuppliedContainers {
         }
     }
 
+    /**
+     * Tricky Trials' copper chest tile: 1.12.2's chest and its keys ({@code Items}, {@code LootTable},
+     * {@code CustomName}), with today's copper sounds instead of the wooden chest's.
+     */
     public static final class CopperChestTile extends TileEntityChest {
         private int sinceSync;
 
@@ -329,6 +351,7 @@ public final class SuppliedContainers {
             return "block." + kind + (open ? ".open" : ".close");
         }
 
+        /** 1.12.2's {@code TileEntityChest.update}, with this chest's sounds. */
         @Override
         public void update() {
             checkForAdjacentChests();
@@ -474,6 +497,7 @@ public final class SuppliedContainers {
             return state.withRotation(mirror.toRotation(state.getValue(FACING)));
         }
 
+        /** Today's smoke and sounds: a smoker's above it, a blast furnace's at its front. */
         @Override
         @SideOnly(Side.CLIENT)
         public void randomDisplayTick(IBlockState state, World world, BlockPos pos, Random rand) {
@@ -499,6 +523,11 @@ public final class SuppliedContainers {
         }
     }
 
+    /**
+     * Village &amp; Pillage's furnace tile: 1.12.2's furnace and its keys ({@code Items}, {@code BurnTime}, {@code CookTime},
+     * {@code CookTimeTotal}, {@code CustomName}), cooking in 100 ticks and only what this kind of furnace takes. The
+     * tick is its own: 1.12.2's swaps the block for a lit furnace.
+     */
     public abstract static class FurnaceTile extends TileEntityFurnace {
         private static final int INPUT = 0;
         private static final int FUEL = 1;
@@ -610,6 +639,7 @@ public final class SuppliedContainers {
         }
     }
 
+    /** Food only: {@code retrofuturevillageandpillage:smoker}. */
     public static final class SmokerTile extends FurnaceTile {
         @Override
         boolean accepts(ItemStack input, ItemStack result) {
@@ -617,6 +647,7 @@ public final class SuppliedContainers {
         }
     }
 
+    /** Ores, raw metal and metal pieces: {@code retrofuturevillageandpillage:blast_furnace}. */
     public static final class BlastFurnaceTile extends FurnaceTile {
         @Override
         boolean accepts(ItemStack input, ItemStack result) {

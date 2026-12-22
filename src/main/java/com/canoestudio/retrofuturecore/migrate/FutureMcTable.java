@@ -30,6 +30,27 @@ import java.util.Map;
 import java.util.Set;
 import java.util.function.BooleanSupplier;
 
+/**
+ * Which backport's block or item stands in for each of Future MC's, by name alone.
+ *
+ * <p>Each backport adds itself with {@link #contributor}, from pre-init, and describes its own pairs
+ * there; nothing here knows any of them. Nothing here needs Future MC to be installed: {@code
+ * /futuremc convert} uses it with Future MC loaded, and {@link FutureMcRemoved} uses it for worlds
+ * Future MC has been taken out of, where the only thing left of a Future MC block is its old name and
+ * numbers.
+ *
+ * <h2>Blocks</h2>
+ * A Future MC block becomes a contributor's block of the same name ({@code futuremc:stripped_oak_log}
+ * becomes {@code retrofuturevillageandpillage:stripped_oak_log}), or the one a contributor names with
+ * {@link Contributor#rename}. Renames are looked at first, then same-name blocks, contributors in the
+ * order they registered. A Future MC block nobody has a counterpart for is left alone.
+ *
+ * <h2>Metadata</h2>
+ * A world without Future MC still holds each of its blocks as a number and a metadata value. What
+ * that metadata meant is in the recorded tables each contributor names with
+ * {@link Contributor#recordedStates}: for each block, the state Future MC 0.2.21 decodes each metadata
+ * value to, written out by {@code /futuremc dump} on a server with Future MC installed.
+ */
 public final class FutureMcTable {
 
     public static final String FUTURE_MC = "futuremc";
@@ -41,12 +62,21 @@ public final class FutureMcTable {
     private FutureMcTable() {
     }
 
+    /**
+     * Adds a mod whose blocks and items stand in for Future MC's.
+     *
+     * @param modId          the mod; its blocks and items of the same name as Future MC's are counterparts
+     * @param convertRemoved whether to convert a world Future MC has been taken out of, read each time a
+     *                       world loads (usually a config value). {@code /futuremc convert} doesn't ask.
+     * @return the contributor, to describe its renames and the rest
+     */
     public static synchronized Contributor contributor(String modId, BooleanSupplier convertRemoved) {
         Contributor contributor = new Contributor(modId, convertRemoved);
         CONTRIBUTORS.add(contributor);
         return contributor;
     }
 
+    /** One mod's part of the table. */
     public static final class Contributor {
         final String modId;
         final BooleanSupplier convertRemoved;
@@ -67,11 +97,24 @@ public final class FutureMcTable {
             return this.modId;
         }
 
+        /**
+         * A Future MC block whose counterpart has another name.
+         *
+         * @param futureMcPath the Future MC block's name, without {@code futuremc:}
+         * @param target       {@code "modid:block"}, or {@code "modid:block|property=value,property=value"}
+         *                     for properties to force on it
+         */
         public Contributor rename(String futureMcPath, String target) {
             this.renames.put(futureMcPath, target);
             return this;
         }
 
+        /**
+         * A Future MC property that has another name on the counterpart.
+         *
+         * @param flagToCount Future MC's {@code true}/{@code false} becomes {@code 1}/{@code 0}, for a
+         *                    property the counterpart counts where Future MC flags
+         */
         public Contributor renameProperty(String futureMcPath, String property, String to, boolean flagToCount) {
             String key = futureMcPath + " " + property;
             this.propertyRenames.put(key, to);
@@ -81,16 +124,23 @@ public final class FutureMcTable {
             return this;
         }
 
+        /** A Future MC property with nothing to go to on the counterpart, on purpose. */
         public Contributor ignoreProperty(String futureMcPath, String property) {
             this.ignored.add(futureMcPath + " " + property);
             return this;
         }
 
+        /** Future MC items that aren't simply the counterpart's item of the same name. */
         public Contributor items(ItemRule rule) {
             this.itemRules.add(rule);
             return this;
         }
 
+        /**
+         * A recorded state table, as {@code /futuremc dump} writes it, on the classpath (for example
+         * {@code /assets/mymod/migration/futuremc_states.json}). Where two tables have the same block,
+         * the first one added wins.
+         */
         public Contributor recordedStates(String resource) {
             synchronized (FutureMcTable.class) {
                 RESOURCES.add(resource);
@@ -99,28 +149,46 @@ public final class FutureMcTable {
             return this;
         }
 
+        /** Puts converted contents into one of this mod's blocks that isn't an ordinary inventory. */
         public Contributor contents(ContentHandler handler) {
             this.contentHandlers.add(handler);
             return this;
         }
 
+        /** Rewrites a converted item's tag where Future MC kept something differently. */
         public Contributor itemFixer(ItemFixer fixer) {
             this.itemFixers.add(fixer);
             return this;
         }
     }
 
+    /** Future MC items that aren't simply a block's or an item of the same name. */
     public interface ItemRule {
+        /**
+         * @param futureMcPath the Future MC item's name, without {@code futuremc:}
+         * @return the item and damage it becomes, or null if this rule has nothing to say
+         */
         @Nullable
         ItemTarget item(String futureMcPath, int damage);
     }
 
+    /** Puts one converted item into a block that holds things its own way: a lectern's book, a campfire's food. */
     public interface ContentHandler {
+        /**
+         * @param ours the counterpart's tile entity, possibly not in a world yet
+         * @return what didn't go in (empty if all of it did), or null if this handler doesn't take
+         * this tile entity
+         */
         @Nullable
         ItemStack put(TileEntity ours, ItemStack stack);
     }
 
+    /** Fixes up a converted item stack's tag. */
     public interface ItemFixer {
+        /**
+         * @param target the item the stack now is
+         * @param stack  the whole saved stack: {@code id}, {@code Damage}, {@code tag}
+         */
         void fix(Item target, NBTTagCompound stack);
     }
 
@@ -130,6 +198,7 @@ public final class FutureMcTable {
     // Lookups
     // ---------------------------------------------------------------------------------------------
 
+    /** A Future MC block's counterpart: the block, and any properties it must have. */
     public static final class Target {
         public final String path;
         public final Block block;
@@ -144,11 +213,15 @@ public final class FutureMcTable {
         }
     }
 
+    /** @return the counterpart for a Future MC block name, or null if no contributor has one */
     @Nullable
     public static Target block(ResourceLocation name) {
         return block(name, false);
     }
 
+    /**
+     * @param removedOnly only contributors that convert worlds Future MC was taken out of
+     */
     @Nullable
     static synchronized Target block(ResourceLocation name, boolean removedOnly) {
         if (!FUTURE_MC.equals(name.getNamespace())) {
@@ -195,6 +268,10 @@ public final class FutureMcTable {
         return block == null || block == Blocks.AIR ? null : new Target(path, block, fixed, contributor);
     }
 
+    /**
+     * @return Future MC's property as the counterpart's {name, value}, or null if it is deliberately
+     * left out
+     */
     @Nullable
     public static String[] property(Target target, String name, String value) {
         String key = target.path + " " + name;
@@ -212,6 +289,7 @@ public final class FutureMcTable {
         return new String[] {renamed, value};
     }
 
+    /** @return the item for a Future MC item name and damage that isn't a block's, or null */
     @Nullable
     public static ItemTarget item(ResourceLocation name, int damage) {
         return item(name, damage, false);
@@ -246,6 +324,7 @@ public final class FutureMcTable {
         return null;
     }
 
+    /** An item and the damage it should carry. */
     public static final class ItemTarget {
         public final Item item;
         public final int damage;
@@ -256,6 +335,7 @@ public final class FutureMcTable {
         }
     }
 
+    /** @return the registered item of that name, or null */
     @Nullable
     public static Item itemNamed(String name) {
         ResourceLocation key = new ResourceLocation(name);
@@ -270,6 +350,7 @@ public final class FutureMcTable {
         return new ArrayList<Contributor>(CONTRIBUTORS);
     }
 
+    /** @return true if any contributor converts worlds Future MC was taken out of */
     static synchronized boolean anyConvertsRemoved() {
         for (Contributor contributor : CONTRIBUTORS) {
             if (contributor.convertRemoved.getAsBoolean()) {
@@ -283,6 +364,10 @@ public final class FutureMcTable {
     // Recorded states
     // ---------------------------------------------------------------------------------------------
 
+    /**
+     * @return the properties Future MC decodes this block and metadata to, from the recorded tables,
+     * or null if no table has it
+     */
     @Nullable
     public static Map<String, String> recordedState(String path, int meta) {
         Map<Integer, Map<String, String>> block = recorded().get(path);
@@ -294,6 +379,7 @@ public final class FutureMcTable {
         return state != null ? state : block.get(0);
     }
 
+    /** @return true if a recorded table has this Future MC block */
     public static boolean recorded(String path) {
         return recorded().containsKey(path);
     }

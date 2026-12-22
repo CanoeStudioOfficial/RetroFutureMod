@@ -38,10 +38,12 @@ import net.minecraftforge.fml.relauncher.Side;
 import java.util.Iterator;
 import java.util.Random;
 
+/** Everything powder snow does through events. Registered from the mod's init only when the stream is on. */
 public final class PowderSnowEvents {
 
     public static final String ADVANCEMENT = "adventure/walk_on_powder_snow_with_leather_boots";
 
+    /** Our own, so the cauldron rolls do not shift the world's random sequence. */
     private final Random random = new Random();
 
     PowderSnowEvents() {
@@ -68,6 +70,7 @@ public final class PowderSnowEvents {
         }
     }
 
+    /** A fully frozen player's hurt sound is Java's freezing one. */
     @SubscribeEvent
     public void hurtSound(PlaySoundAtEntityEvent event) {
         if (event.getSound() == SoundEvents.ENTITY_PLAYER_HURT && event.getEntity() instanceof EntityPlayer
@@ -76,6 +79,7 @@ public final class PowderSnowEvents {
         }
     }
 
+    /** Java's freezeDamage game rule, for worlds that do not have it yet. */
     @SubscribeEvent
     public void worldLoad(WorldEvent.Load event) {
         World world = event.getWorld();
@@ -84,6 +88,7 @@ public final class PowderSnowEvents {
         }
     }
 
+    /** Mobs do not spawn inside powder snow, except those it cannot hurt. */
     @SubscribeEvent
     public void checkSpawn(LivingSpawnEvent.CheckSpawn event) {
         if (event.isSpawner() || Freezing.spawnsInSnow(event.getEntity())) {
@@ -97,6 +102,7 @@ public final class PowderSnowEvents {
 
     // ---- the advancement ---------------------------------------------------------------------
 
+    /** Light as a Rabbit: standing on powder snow in boots that hold. Looked at four times a second. */
     @SubscribeEvent
     public void playerTick(TickEvent.PlayerTickEvent event) {
         EntityPlayer player = event.player;
@@ -113,6 +119,7 @@ public final class PowderSnowEvents {
 
     private static java.lang.reflect.Method spawnShoulderEntities;
 
+    /** 1.17: parrots leave a player's shoulders in powder snow, as they do in water ({@code Player.aiStep}). */
     public static void dropShoulderParrots(EntityPlayer player) {
         if (!Freezing.inSnow(player) || (player.getLeftShoulderEntity().isEmpty() && player.getRightShoulderEntity().isEmpty())) {
             return;
@@ -128,6 +135,11 @@ public final class PowderSnowEvents {
         }
     }
 
+    /**
+     * 1.17: a burning fireball (a fire charge or a blaze's, or a ghast's) flies through powder snow and melts it with
+     * {@code mobGriefing} on, as 1.18.2's {@code PowderSnowBlock.entityInside} with a projectile that has no
+     * collision with it. 1.12.2 would stop it on the block, so the impact is cancelled and it flies on.
+     */
     @SubscribeEvent
     public void fireballImpact(net.minecraftforge.event.entity.ProjectileImpactEvent.Fireball event) {
         RayTraceResult hit = event.getRayTraceResult();
@@ -154,6 +166,7 @@ public final class PowderSnowEvents {
 
     // ---- buckets -----------------------------------------------------------------------------
 
+    /** An empty bucket takes powder snow, through the same event that lets a bucket take a modded liquid. */
     @SubscribeEvent
     public void fillBucket(FillBucketEvent event) {
         RayTraceResult target = event.getTarget();
@@ -177,6 +190,7 @@ public final class PowderSnowEvents {
         event.setResult(Event.Result.ALLOW);
     }
 
+    /** A powder snow bucket fills a vanilla cauldron (whatever is in it) and a lava cauldron. Ours handles itself. */
     @SubscribeEvent
     public void bucketOnCauldron(PlayerInteractEvent.RightClickBlock event) {
         if (event.getItemStack().getItem() != PowderSnowContent.bucket) {
@@ -199,6 +213,11 @@ public final class PowderSnowEvents {
 
     // ---- snowfall into cauldrons -------------------------------------------------------------
 
+    /**
+     * 1.12 calls a block's rain hook only where it rains, never where it snows, so this is our own pass over
+     * the loaded chunks while the weather is on: vanilla's one column in sixteen chunks a tick, and Java's
+     * one in ten for a cauldron under snow.
+     */
     @SubscribeEvent
     public void worldTick(TickEvent.WorldTickEvent event) {
         if (event.phase != TickEvent.Phase.END || event.side != Side.SERVER || !ModConfig.powderSnow.cauldronSnow
@@ -217,6 +236,7 @@ public final class PowderSnowEvents {
         }
     }
 
+    /** One snowfall roll on the block under the sky at a column. */
     static boolean snowfall(World world, BlockPos pos, Random random) {
         Block block = world.getBlockState(pos).getBlock();
         if (block != Blocks.CAULDRON && block != PowderSnowContent.cauldron) {
@@ -225,6 +245,7 @@ public final class PowderSnowEvents {
         return snowsAt(world, pos) && random.nextFloat() < 0.1F && BlockPowderSnowCauldron.snowInto(world, pos);
     }
 
+    /** @return whether the weather at a position is snow: a biome with weather, cold enough at that height */
     public static boolean snowsAt(World world, BlockPos pos) {
         Biome biome = world.getBiome(pos);
         return (biome.canRain() || biome.getEnableSnow()) && biome.getTemperature(pos) < 0.15F;

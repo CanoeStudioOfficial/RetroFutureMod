@@ -21,17 +21,36 @@ import javax.annotation.Nullable;
 import java.util.Set;
 import java.util.UUID;
 
+/**
+ * 1.19.2's vibration rules, as Wild Update Backport 1.0.0 had them, for its sculk sensors, shriekers, wardens and
+ * allays ({@link VibrationSystem} has 1.20.6's).
+ *
+ * <ul>
+ *   <li>Only events in the listener's set ({@code #vibrations} by default) are heard.</li>
+ *   <li>A spectator makes none; a sneaking entity makes none of {@code #ignore_vibrations_sneaking} (and may
+ *       earn <i>Sneak 100</i>); a dropped wool item makes none; an event touching wool or a carpet makes none.</li>
+ *   <li>Occlusion: the vibration is blocked when the line from each of the six points just off the event's
+ *       block center to the listener's block center passes through wool.</li>
+ *   <li>One at a time: while a vibration travels to it, the listener hears nothing else. The dispatcher hands
+ *       out each tick's events closest first, so the nearest wins.</li>
+ *   <li>Travel time: one tick per block of distance, shown by the vibration particle; then the owner's
+ *       {@link Config#onSignalReceive} runs. A vibration in flight is saved with its owner.</li>
+ * </ul>
+ */
 public class VibrationListener implements GameEventListener {
 
+    /** What owns a vibration listener decides what it listens to and what hearing does. */
     public interface Config {
         default Set<GameEvent> listenableEvents() {
             return GameEventTags.vibrations();
         }
 
+        /** False while the owner's listening is switched off ({@link GameEventListener#active}). */
         default boolean active() {
             return true;
         }
 
+        /** True for sensors and wardens: sneaking past them earns <i>Sneak 100</i>. */
         default boolean canTriggerAvoidVibration() {
             return false;
         }
@@ -87,10 +106,12 @@ public class VibrationListener implements GameEventListener {
         return this.config.active();
     }
 
+    /** @return true while a vibration travels to this listener */
     public boolean isReceiving() {
         return this.receiving != null;
     }
 
+    /** The owner's tick: counts down a vibration in flight and delivers it on arrival. */
     public void tick(World world) {
         if (!(world instanceof WorldServer) || this.receiving == null) {
             return;
@@ -147,6 +168,7 @@ public class VibrationListener implements GameEventListener {
             if (source.isSneaking() && GameEventTags.IGNORE_VIBRATIONS_SNEAKING.contains(event)) {
                 if (this.config.canTriggerAvoidVibration() && source instanceof EntityPlayerMP) {
                     AvoidVibrationTrigger.INSTANCE.trigger((EntityPlayerMP) source);
+                    com.canoestudio.retrofuturecore.advancement.ModernTriggers.player((EntityPlayerMP) source, "minecraft:avoid_vibration");
                 }
                 return false;
             }
@@ -173,6 +195,7 @@ public class VibrationListener implements GameEventListener {
         return null;
     }
 
+    /** 1.19.2's {@code isOccluded}: wool on every one of the six lines. */
     static boolean isOccluded(World world, Vec3d from, Vec3d to) {
         Vec3d a = new Vec3d(Math.floor(from.x) + 0.5D, Math.floor(from.y) + 0.5D, Math.floor(from.z) + 0.5D);
         Vec3d b = new Vec3d(Math.floor(to.x) + 0.5D, Math.floor(to.y) + 0.5D, Math.floor(to.z) + 0.5D);
@@ -185,6 +208,7 @@ public class VibrationListener implements GameEventListener {
         return true;
     }
 
+    /** @return true if the segment passes through a block that occludes vibrations (a voxel walk) */
     static boolean woolInLine(World world, Vec3d from, Vec3d to) {
         int x = MathHelper.floor(from.x);
         int y = MathHelper.floor(from.y);

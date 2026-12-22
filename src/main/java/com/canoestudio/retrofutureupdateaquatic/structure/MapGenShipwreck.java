@@ -18,6 +18,12 @@ import net.minecraft.world.gen.structure.StructureStart;
 import javax.annotation.Nullable;
 import java.util.Random;
 
+/**
+ * Shipwrecks, placed as 1.13 places them ({@code ShipwreckStructure}: spacing 16, separation 8, salt
+ * 165745295; 1.16 later widened it to today's 24 and 4, which Backport Core's placement table gives when a 1.16
+ * backport is installed), sunken in any ocean and beached on beaches. Their biomes never overlap, so the biome at
+ * the version's point ({@link StructureBiomes#middle}) decides which one a candidate chunk gets.
+ */
 public class MapGenShipwreck extends ScatteredStructure {
 
     public static final ResourceLocation[] BEACHED = names("with_mast", "sideways_full", "sideways_fronthalf",
@@ -44,6 +50,11 @@ public class MapGenShipwreck extends ScatteredStructure {
         return out;
     }
 
+    /**
+     * @return true for a beached shipwreck, false for a sunken one, null where none goes. In a world whose generator
+     * decides where shipwrecks start (Caves &amp; Cliffs Backport's 1.18 terrain, through Backport Core's
+     * {@code StartRules}), the kind it names.
+     */
     @Nullable
     static Boolean beached(World world, int chunkX, int chunkZ) {
         StartRule rule = StartRules.of(world, Structures.SHIPWRECK);
@@ -64,11 +75,12 @@ public class MapGenShipwreck extends ScatteredStructure {
 
     @Override
     protected StructureStart getStructureStart(int chunkX, int chunkZ) {
-        return new Start(this.world, this.rand, chunkX, chunkZ);
+        return new Start(this.world, StructureContent.random(this.world, this.rand, chunkX, chunkZ), chunkX, chunkZ);
     }
 
     public static class Start extends StructureStart {
 
+        /** For loading. */
         public Start() {
         }
 
@@ -82,14 +94,19 @@ public class MapGenShipwreck extends ScatteredStructure {
                 Rotation rotation = Rotation.values()[random.nextInt(Rotation.values().length)];
                 ResourceLocation[] files = beached ? BEACHED : OCEAN;
                 ResourceLocation file = files[random.nextInt(files.length)];
+                boolean today = com.canoestudio.retrofuturecore.worldgen.pack.host.PackWorlds.makes(world);
                 ShipwreckPiece piece = new ShipwreckPiece(file, new BlockPos(chunkX << 4, 90, chunkZ << 4), rotation,
-                        beached, random);
+                        beached, today ? new Random(0L) : random);
+                if (today) {
+                    piece.byPosition();
+                }
                 piece.settle(heights, random);
                 this.components.add(piece);
             }
             updateBoundingBox();
         }
 
+        /** A start on terrain Core cannot predict has no pieces and is not kept. */
         @Override
         public boolean isSizeableStructure() {
             return !this.components.isEmpty();

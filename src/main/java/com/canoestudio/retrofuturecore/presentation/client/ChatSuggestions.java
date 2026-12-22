@@ -49,6 +49,27 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * 1.13's command suggestions in 1.12.2's chat box, once an installed version turns them on
+ * ({@link com.canoestudio.retrofuturecore.presentation.Contribution#commandSuggestions}).
+ *
+ * <p>No patch: Forge's screen events on any {@link GuiChat} (and its subclasses, as the bed's chat). As a {@code /}
+ * command is typed, the text before the cursor goes to the server in 1.12.2's own {@code CPacketTabComplete} (with
+ * the looked-at block, as vanilla's Tab does), at most one at a time and once typing pauses for
+ * {@value #DEBOUNCE_MS} ms; the answer is read off the connection as it arrives (vanilla's handler still gets it, and
+ * ignores it, since its own Tab was never pressed). Forge's client commands are asked locally, as Forge's Tab does.
+ * So any 1.12.2 server works, with or without Core.
+ *
+ * <p>The list is 1.13.2's: up to 10 rows above the input at the word being completed, the selected row yellow, a
+ * dotted line where it scrolls on, the selected suggestion's rest in grey after the typed text. Up and Down move,
+ * Tab accepts (again: the next one; Shift+Tab: the one before), Esc closes the list before the chat, the mouse wheel
+ * scrolls it, a click accepts. With the version's "Command Suggestions" option off, Tab opens the list. Plain chat
+ * suggests the tab list's player names on Tab, as 1.13 does. 1.12.2's own Tab completion is off meanwhile.
+ *
+ * <p>Usage: with a command's name typed out and no list showing, its {@code getUsage} shows grey above the input
+ * (the arguments after the name), from a server running Core or from Forge's client commands; otherwise none.
+ * 1.13's red error highlighting is not drawn: 1.12.2's commands do not describe their arguments.
+ */
 @SideOnly(Side.CLIENT)
 public final class ChatSuggestions {
 
@@ -75,8 +96,10 @@ public final class ChatSuggestions {
     private boolean historyKey;
     private boolean showWhenReady;
 
+    /** Done suggestions for the current text, or null while asked for. */
     @Nullable
     private Suggestions pending;
+    /** The prefix the current text needs answered, or null. */
     @Nullable
     private String wanted;
     private long wantedAt;
@@ -97,8 +120,10 @@ public final class ChatSuggestions {
     private int usageX;
     @Nullable
     private String usageName;
+    /** Usages the server answered this connection, by command name ("" for none). */
     private final Map<String, String> usages = new HashMap<String, String>();
 
+    /** For the self-tests: requests sent this session. */
     public static int sent;
 
     private static final class Asked {
@@ -115,6 +140,7 @@ public final class ChatSuggestions {
     private ChatSuggestions() {
     }
 
+    /** Cleanroom 0.6 and later draw 1.13's command suggestions in {@link GuiChat} themselves, with no switch. */
     static final String CLEANROOM_LIST = "com/cleanroommc/client/chat/suggestion/SuggestionList.class";
 
     public static void init() {
@@ -126,6 +152,7 @@ public final class ChatSuggestions {
         CommandUsageNetwork.onAnswer((name, usage) -> Minecraft.getMinecraft().addScheduledTask(() -> INSTANCE.usageAnswered(name, usage)));
     }
 
+    /** @return the option while some installed version has command suggestions, else null */
     @Nullable
     private static ToggleOption option() {
         return Presentation.commandSuggestions();
@@ -156,6 +183,7 @@ public final class ChatSuggestions {
         });
     }
 
+    /** Reads the server's tab-complete answers on their way to vanilla's handler, which still gets them. */
     private static final class Sniffer extends ChannelInboundHandlerAdapter {
         @Override
         public void channelRead(ChannelHandlerContext ctx, Object msg) throws Exception {
@@ -211,6 +239,7 @@ public final class ChatSuggestions {
         this.showWhenReady = false;
     }
 
+    /** @return whether suggestions run on this screen now */
     private boolean active(GuiScreen gui) {
         if (option() == null || !(gui instanceof GuiChat)) {
             return false;
@@ -269,6 +298,7 @@ public final class ChatSuggestions {
         }
     }
 
+    /** @return whether the key was the list's (and so not the chat box's) */
     private boolean key(int key, boolean shift) {
         sync();
         if (this.list != null) {
@@ -355,6 +385,7 @@ public final class ChatSuggestions {
 
     // ---------------------------------------------------------------------------------------------- state
 
+    /** Notices a changed text, however it changed (typing, pasting, history, a chat click inserting a name). */
     private void sync() {
         GuiTextField f = this.field;
         if (f == null) {
@@ -367,6 +398,7 @@ public final class ChatSuggestions {
         }
     }
 
+    /** 1.13's {@code GuiChat.updateSuggestion}. */
     private void textChanged() {
         GuiTextField f = this.field;
         if (f == null) {
@@ -404,6 +436,7 @@ public final class ChatSuggestions {
         return names;
     }
 
+    /** Sends the wanted request once typing pauses and nothing is in flight. */
     private void pump() {
         long now = System.currentTimeMillis();
         if (!this.inFlight.isEmpty() && now - this.sentAt > TIMEOUT_MS) {
@@ -435,6 +468,7 @@ public final class ChatSuggestions {
         sent++;
     }
 
+    /** A tab-complete answer, on the client thread. */
     void answered(String[] matches) {
         Asked asked = this.inFlight.poll();
         if (asked == null || this.field == null || !asked.prefix.equals(this.wanted)) {
@@ -445,6 +479,7 @@ public final class ChatSuggestions {
         ready();
     }
 
+    /** 1.13's {@code updateUsageInfo}: the answer is in. */
     private void ready() {
         this.list = null;
         this.preview = null;
@@ -456,6 +491,7 @@ public final class ChatSuggestions {
         this.showWhenReady = false;
     }
 
+    /** @return whether the list opened */
     private boolean show() {
         Suggestions s = this.pending;
         GuiChat gui = this.screen;
@@ -477,6 +513,7 @@ public final class ChatSuggestions {
         return true;
     }
 
+    /** 1.13's {@code TextFieldWidget.func_195611_j}: the x of character {@code index}, from the box's left. */
     private int xAt(String text, int index) {
         GuiTextField f = this.field;
         int left = f == null ? 4 : f.x;
@@ -491,6 +528,7 @@ public final class ChatSuggestions {
         this.preview = null;
     }
 
+    /** The selection changed: the grey preview follows it. */
     private void selected() {
         Page page = this.list;
         GuiTextField f = this.field;
@@ -500,6 +538,7 @@ public final class ChatSuggestions {
         this.preview = CommandSuggestionModel.previewSuffix(f.getText(), page.applied());
     }
 
+    /** Accepts the selected suggestion; the list stays for the next Tab. */
     private void accept() {
         Page page = this.list;
         GuiTextField f = this.field;
@@ -604,6 +643,7 @@ public final class ChatSuggestions {
         GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
     }
 
+    /** 1.13's {@code TextFieldWidget} draws the suggestion right after the text when the cursor is at its end. */
     private void drawPreview(FontRenderer font, SuggestionLook look) {
         GuiTextField f = this.field;
         String p = this.preview;
@@ -624,6 +664,7 @@ public final class ChatSuggestions {
         return gui.height - 12 - 3 - page.visible() * look.rowHeight;
     }
 
+    /** 1.13's {@code GuiChat.SuggestionsList.render}. */
     private void drawList(GuiScreen gui, FontRenderer font, SuggestionLook look, int mouseX, int mouseY) {
         Page page = this.list;
         int n = page.visible();
@@ -665,6 +706,11 @@ public final class ChatSuggestions {
 
     // ---------------------------------------------------------------------------------------------- self-test access
 
+    /**
+     * The client self-test's key press on the open chat screen (Tab, the arrows, Esc), as the keyboard event would.
+     *
+     * @return whether the list took it
+     */
     public boolean keyForTest(int key, boolean shift) {
         GuiScreen gui = Minecraft.getMinecraft().currentScreen;
         if (!active(gui)) {
@@ -676,6 +722,7 @@ public final class ChatSuggestions {
         return taken;
     }
 
+    /** @return the shown list's rows, for the client self-test; empty when none shows */
     public List<String> shownForTest() {
         Page page = this.list;
         return page == null ? new ArrayList<String>() : new ArrayList<String>(page.suggestions.texts);

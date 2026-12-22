@@ -35,8 +35,13 @@ import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import java.util.Map;
 import java.util.Random;
 
+/**
+ * Client parts of the poplar stream: item and block models, the falling poplar leaves, the sign renderer (the boats are Backport Core's),
+ * and the dappled forest's fog.
+ */
 public final class PoplarClient {
 
+    /** [color][1-4]: {@code particle/red_poplar_1} to {@code yellow_poplar_4}. */
     private static final TextureAtlasSprite[][] SPRITES = new TextureAtlasSprite[3][4];
 
     private PoplarClient() {
@@ -50,6 +55,7 @@ public final class PoplarClient {
         ClientRegistry.bindTileEntitySpecialRenderer(SignTile.class, new WoodSignRenderer());
     }
 
+    /** Called from the leaves' random display tick: one leaf just under the block ({@code spawnParticleBelow}). */
     public static void leaf(World world, BlockPos pos, Random rand, BlockPoplarLeaves.Color color) {
         TextureAtlasSprite[] sprites = SPRITES[color.ordinal()];
         if (sprites[0] == null) {
@@ -60,6 +66,7 @@ public final class PoplarClient {
     }
 
     public static final class Events {
+        /** A model for every item model request, and the state mappers for pinned and multipart blocks. */
         @SubscribeEvent
         public void registerModels(ModelRegistryEvent event) {
             for (Map.Entry<Item, Map<Integer, String>> entry : Content.itemModels().entrySet()) {
@@ -92,6 +99,11 @@ public final class PoplarClient {
             }
         }
 
+        /**
+         * The dappled forest's fog color, {@code #CCD8E2}, blended in by how much of the area around the camera
+         * (a 5x5 of 4-block cells, as modern fog samples biomes) is dappled forest, with the overworld's
+         * day-night darkening applied as 1.12.2 applies it to its own fog color.
+         */
         @SubscribeEvent
         public void fog(EntityViewRenderEvent.FogColors event) {
             BiomeDappledForest dappled = PoplarContent.biome;
@@ -128,6 +140,11 @@ public final class PoplarClient {
         }
     }
 
+    /**
+     * 26.3's {@code FallingLeavesParticle.PoplarProvider}: gravity 0.07 (x 1.2 x 0.0025), wind 10, swirl on,
+     * flow-away off, size 2 x (0.05 or 0.075), falling at 0.021 from the start; lives up to 300 ticks and is
+     * gone when it lands or stops against something.
+     */
     static final class Leaf extends Particle {
         private final double swirlPeriod;
         private final float windBig = 10.0F;

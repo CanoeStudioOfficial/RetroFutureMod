@@ -19,6 +19,12 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 import javax.annotation.Nullable;
 import java.util.Random;
 
+/**
+ * The deepslate form of another mod's stone ore ({@link ModdedOres}), by 1.18's rules for deepslate ores: 1.5 times as
+ * hard (at least 4.5), deepslate's sound, and everything else - harvest tool and level, drops, experience, Fortune,
+ * Silk Touch, light, render layers - handed to the original ore with its own state. Wherever the original drops itself,
+ * this drops itself instead, as a deepslate ore does.
+ */
 public class BlockModdedDeepslateOre extends Block {
 
     final ModdedOres.Form form;

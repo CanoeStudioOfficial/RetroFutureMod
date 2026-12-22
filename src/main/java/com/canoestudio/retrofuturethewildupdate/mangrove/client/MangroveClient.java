@@ -20,9 +20,15 @@ import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.common.gameevent.TickEvent;
 import net.minecraftforge.fml.relauncher.Side;
 
+/**
+ * The mangrove set's client side: the sign renderer, the leaves' fixed tint and their fancy/fast switch, and the
+ * roots' crack ({@link RootsCrackModel}).
+ * Forge loads this class only on the client.
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureWildUpdate.MOD_ID, value = Side.CLIENT)
 public final class MangroveClient {
 
+    /** 1.19's {@code FoliageColor.getMangroveColor()}. */
     public static final int LEAVES_COLOR = 0x92C648;
 
     private MangroveClient() {
@@ -35,6 +41,7 @@ public final class MangroveClient {
         }
     }
 
+    /** Mangrove roots' model, with the crack's quads drawn as 1.19 draws them. */
     @SubscribeEvent
     public static void bake(ModelBakeEvent event) {
         IBlockState roots = MangroveContent.roots();
@@ -65,6 +72,7 @@ public final class MangroveClient {
         }
     }
 
+    /** Vanilla tells its own leaves when graphics change; ours follow the setting every tick. */
     @SubscribeEvent
     public static void tick(TickEvent.ClientTickEvent event) {
         BlockMangroveLeaves leaves = MangroveContent.leaves();

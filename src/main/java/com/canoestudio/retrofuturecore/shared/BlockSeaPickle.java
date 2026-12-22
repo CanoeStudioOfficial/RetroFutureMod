@@ -34,12 +34,64 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 import javax.annotation.Nullable;
 import java.util.Random;
 
+/**
+ * Current Java's sea pickle: one to four in a block, waterloggable, glowing only in water.
+ *
+ * <p>Backport Core's since 1.5.1 ({@code retrofuturecore:sea_pickle}, {@link SharedBlocks}): Village &amp; Pillage
+ * Backport shipped sea pickles first, from 2.3.0, Update Aquatic Backport owned them from 1.0.0 to 1.3.0, and both
+ * still need them (villages, the wandering trader, warm oceans). This is Update Aquatic's block, moved here
+ * unchanged; the states and metadata are the same as both older ones', so {@code retrofuturevillageandpillage:sea_pickle} and
+ * {@code retrofutureupdateaquatic:sea_pickle} become this block by a rename.
+ *
+ * <h2>What carries over</h2>
+ * <ul>
+ *   <li>{@code pickles} 1 to 4. Right-clicking a pickle block holding a sea pickle adds one, up to four,
+ *       and breaking drops one item per pickle. 1.14's outline boxes per count.</li>
+ *   <li>Light {@code 3 + 3 * pickles} - 6, 9, 12, 15 - when waterlogged, none when not.</li>
+ *   <li>Stands on any block with a collision box (1.14 asks that the block below projects a non-empty
+ *       collision shape upward), and pops off when that block goes.</li>
+ *   <li>No collision of its own, broken instantly, slime sounds, green on maps, destroyed by pistons.</li>
+ *   <li>Smelts to lime dye, which 1.12.2 already has (dye metadata 10).</li>
+ * </ul>
+ *
+ * <h2>Water</h2>
+ * The water is real: Fluidlogged API keeps it in the pickle's block, through Backport Core's
+ * {@link Waterloggable}. Placed into a water source - on the sea floor, say - a pickle keeps the water, a
+ * bucket fills or drains it, and it never breaks when the water goes, as in current Java. Light and the
+ * live or dead model follow that water ({@link #getLightValue(IBlockState, IBlockAccess, BlockPos)},
+ * {@link #getActualState}).
+ *
+ * <p>The {@code waterlogged} property stays, with its metadata bit (4), because worlds saved by Village
+ * &amp; Pillage 2.4.0 and earlier stored it: back then a pickle had no water of its own and the property
+ * said whether water was beside it. Nothing sets it now. A pickle stored with it true is given a real water source once - when
+ * its chunk first loads ({@link Waterlogging#migrateStoredProperty}, asked for by {@link SharedBlocks}), or
+ * at its first update if it got there some other way, such as a structure file or a command - and the
+ * property is cleared. {@link #getActualState} reports the real water, for the models.
+ *
+ * <p>Flowing water does not wash a dry pickle away: the material blocks liquids, as a waterloggable block
+ * does in current Java, while having no collision box.
+ *
+ * <h2>Without Fluidlogged API</h2>
+ * No block can hold water then, so the pickle is back to how it was before waterlogging, and the
+ * {@code waterlogged} property means "in water" again: set when it is placed if the block it replaces is water
+ * or water is directly beside or above it, and afterwards kept to whether water is beside or above it, checked
+ * whenever a neighbor changes. Light, the models and bone meal follow the property. A pickle saved this way keeps
+ * its flag, which becomes real water once Fluidlogged API is installed ({@link Waterlogging#migrateStoredProperty}).
+ *
+ * <h2>Bone meal</h2>
+ * As in current Java: bone meal on a waterlogged pickle sitting on a living coral block makes it four
+ * pickles and spreads more across the coral blocks around it. 1.12.2 has no coral of its own, so the
+ * coral blocks are looked up by name ({@link #CORAL_BLOCKS}); without them bone meal does nothing, as it
+ * does on a pickle on any other block in current Java.
+ */
 public class BlockSeaPickle extends Block implements Waterloggable, IGrowable {
 
     public static final PropertyInteger PICKLES = PropertyInteger.create("pickles", 1, 4);
 
+    /** Stored by 2.4.0 and earlier; never set now. See the class notes. */
     public static final PropertyBool WATERLOGGED = PropertyBool.create("waterlogged");
 
+    /** Living coral blocks a waterlogged pickle grows on with bone meal: current Java's {@code #coral_blocks}. */
     static final ResourceLocation[] CORAL_BLOCKS = {
             new ResourceLocation("retrofutureupdateaquatic", "tube_coral_block"),
             new ResourceLocation("retrofutureupdateaquatic", "brain_coral_block"),
@@ -48,6 +100,10 @@ public class BlockSeaPickle extends Block implements Waterloggable, IGrowable {
             new ResourceLocation("retrofutureupdateaquatic", "horn_coral_block"),
     };
 
+    /**
+     * Not solid, not light-blocking, but blocking liquids: water and lava treat a block whose material
+     * blocks movement as a wall (see {@code BlockDynamicLiquid.isBlocked}) instead of washing it away.
+     */
     static final Material MATERIAL = new Material(MapColor.GREEN) {
         {
             this.setNoPushMobility();
@@ -69,6 +125,7 @@ public class BlockSeaPickle extends Block implements Waterloggable, IGrowable {
         }
     };
 
+    /** 1.14.4's {@code SeaPickleBlock} shapes, by pickle count. */
     private static final AxisAlignedBB[] SHAPES = {
             new AxisAlignedBB(6 / 16.0, 0, 6 / 16.0, 10 / 16.0, 6 / 16.0, 10 / 16.0),
             new AxisAlignedBB(3 / 16.0, 0, 3 / 16.0, 13 / 16.0, 6 / 16.0, 13 / 16.0),
@@ -103,10 +160,15 @@ public class BlockSeaPickle extends Block implements Waterloggable, IGrowable {
     // Water
     // ------------------------------------------------------------------------------------------
 
+    /** @return true if the pickle is waterlogged, counting a stored flag not yet moved into real water */
     static boolean isWet(IBlockState state, IBlockAccess world, BlockPos pos) {
         return state.getValue(WATERLOGGED) || Waterlogging.hasWater(world, pos);
     }
 
+    /**
+     * Placed dry: Fluidlogged API keeps the water of a source it is placed into. Without it, in water if the block
+     * it replaces is water (placing on the sea floor replaces a water source) or water is beside or above it.
+     */
     @Override
     @SuppressWarnings("deprecation")
     public IBlockState getStateForPlacement(World world, BlockPos pos, EnumFacing facing, float hitX, float hitY,
@@ -118,6 +180,7 @@ public class BlockSeaPickle extends Block implements Waterloggable, IGrowable {
         return this.getDefaultState();
     }
 
+    /** Without Fluidlogged API: true if water is directly above or beside this position. */
     static boolean waterNextTo(IBlockAccess world, BlockPos pos) {
         for (EnumFacing side : EnumFacing.values()) {
             if (side != EnumFacing.DOWN && world.getBlockState(pos.offset(side)).getMaterial() == Material.WATER) {
@@ -127,6 +190,10 @@ public class BlockSeaPickle extends Block implements Waterloggable, IGrowable {
         return false;
     }
 
+    /**
+     * Without Fluidlogged API: keeps the stored flag to whether water is beside or above. A state placed wet is
+     * left wet when nothing is there, as the water it replaced is gone by then ({@code onBlockAdded}).
+     */
     private static void followWaterNextTo(World world, BlockPos pos, IBlockState state, boolean keepWet) {
         if (world.isRemote) {
             return;
@@ -137,6 +204,12 @@ public class BlockSeaPickle extends Block implements Waterloggable, IGrowable {
         }
     }
 
+    /**
+     * Turns a stored {@code waterlogged=true} into real water, once: a 2.4.0 world's flag that the
+     * chunk-load conversion has not reached yet, a structure file's state, a command's.
+     *
+     * @return the state now at the position
+     */
     static IBlockState moveStoredWater(World world, BlockPos pos, IBlockState state) {
         if (world.isRemote || !state.getValue(WATERLOGGED) || !Waterlogging.isAvailable()) {
             // Without Fluidlogged API the flag is the pickle's only water: it stays.
@@ -183,11 +256,13 @@ public class BlockSeaPickle extends Block implements Waterloggable, IGrowable {
         moveStoredWater(world, pos, state);
     }
 
+    /** Light follows the water: relight whenever it comes or goes. */
     @Override
     public void onWaterChanged(World world, BlockPos pos, IBlockState state, boolean hasWater) {
         world.checkLight(pos);
     }
 
+    /** The real water, for the dead and live models; the stored value is only for older worlds. */
     @Override
     @SuppressWarnings("deprecation")
     public IBlockState getActualState(IBlockState state, IBlockAccess world, BlockPos pos) {
@@ -198,6 +273,7 @@ public class BlockSeaPickle extends Block implements Waterloggable, IGrowable {
     // Placing and adding
     // ------------------------------------------------------------------------------------------
 
+    /** @return true if the block at {@code below} has collision a pickle can stand on */
     @SuppressWarnings("deprecation")
     static boolean canStayOn(World world, BlockPos below) {
         IBlockState state = world.getBlockState(below);
@@ -209,6 +285,11 @@ public class BlockSeaPickle extends Block implements Waterloggable, IGrowable {
         return super.canPlaceBlockAt(world, pos) && canStayOn(world, pos.down());
     }
 
+    /**
+     * Right-clicking with a sea pickle adds one, as 1.14 does by letting the pickle item replace the
+     * block it clicks. Done here rather than in the item so it needs no item class of its own. The
+     * water stays: it is the same block.
+     */
     @Override
     public boolean onBlockActivated(World world, BlockPos pos, IBlockState state, EntityPlayer player, EnumHand hand,
                                     EnumFacing facing, float hitX, float hitY, float hitZ) {
@@ -234,16 +315,19 @@ public class BlockSeaPickle extends Block implements Waterloggable, IGrowable {
     // Light, shape, drops
     // ------------------------------------------------------------------------------------------
 
+    /** @return current Java's light for this many pickles while waterlogged: 6, 9, 12 or 15 */
     static int light(int pickles) {
         return 3 + 3 * pickles;
     }
 
+    /** Without a position there is no water to ask about, so only a stored flag counts. */
     @Override
     @SuppressWarnings("deprecation")
     public int getLightValue(IBlockState state) {
         return state.getValue(WATERLOGGED) ? light(state.getValue(PICKLES)) : 0;
     }
 
+    /** Lit only while waterlogged, as in current Java. */
     @Override
     public int getLightValue(IBlockState state, IBlockAccess world, BlockPos pos) {
         if (world instanceof net.minecraft.world.World && !((net.minecraft.world.World) world).isBlockLoaded(pos)) {
@@ -309,6 +393,7 @@ public class BlockSeaPickle extends Block implements Waterloggable, IGrowable {
     // Bone meal, from current Java's SeaPickleBlock
     // ------------------------------------------------------------------------------------------
 
+    /** @return true if the block is a living coral block, by name: 1.12.2 has none of its own */
     static boolean isCoralBlock(IBlockState state) {
         ResourceLocation name = state.getBlock().getRegistryName();
         if (name == null) {
@@ -322,6 +407,7 @@ public class BlockSeaPickle extends Block implements Waterloggable, IGrowable {
         return false;
     }
 
+    /** Only a waterlogged pickle on a living coral block, as {@code isValidBonemealTarget}. */
     @Override
     public boolean canGrow(World world, BlockPos pos, IBlockState state, boolean isClient) {
         return isWet(state, world, pos) && isCoralBlock(world.getBlockState(pos.down()));
@@ -332,6 +418,11 @@ public class BlockSeaPickle extends Block implements Waterloggable, IGrowable {
         return true;
     }
 
+    /**
+     * {@code performBonemeal}: in a diamond five blocks across, in the layer below the pickle and its
+     * own, each water block over a coral block has a one in six chance of one to four pickles; then this
+     * pickle becomes four.
+     */
     @Override
     public void grow(World world, Random rand, BlockPos pos, IBlockState state) {
         int width = 1;
@@ -371,6 +462,7 @@ public class BlockSeaPickle extends Block implements Waterloggable, IGrowable {
         }
     }
 
+    /** Current Java's {@code is(Blocks.WATER)}: a water block, source or flowing, not water kept in a block. */
     static boolean isWaterBlock(IBlockState state) {
         return state.getBlock() == Blocks.WATER || state.getBlock() == Blocks.FLOWING_WATER;
     }

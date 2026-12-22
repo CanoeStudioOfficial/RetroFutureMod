@@ -35,8 +35,18 @@ import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Checks that 1.12.2's own tile entity ids still name 1.12.2's classes. A mod that registers another class under a
+ * vanilla id ({@code GameRegistry.registerTileEntity(X.class, "mob_spawner")}: an id without a namespace is
+ * {@code minecraft:}) silently replaces vanilla's entry, since the registry is a bimap and Forge does not warn. From
+ * then on every vanilla tile entity of that kind fails to save ("class ... is missing a mapping! This is a bug!"
+ * from {@code TileEntity.writeInternal}), so spawners, chests and the rest lose their contents on reload. This names
+ * the class that took the id and the mod and jar it came from, at load complete and again when a server starts.
+ * It only reports; putting vanilla back would break the other mod's own tile entities.
+ */
 public final class VanillaTileEntityIds {
 
+    /** 1.12.2's TileEntity.registerTileEntities, in its order. */
     private static final Object[][] VANILLA = {
             {"furnace", TileEntityFurnace.class},
             {"chest", TileEntityChest.class},
@@ -65,11 +75,13 @@ public final class VanillaTileEntityIds {
             {"bed", TileEntityBed.class},
     };
 
+    /** What the last check found, so a later check logs only a change. */
     private static List<String> last = new ArrayList<>();
 
     private VanillaTileEntityIds() {
     }
 
+    /** One line per vanilla id that no longer names its vanilla class (empty when all is well). */
     public static List<String> problems() {
         List<String> out = new ArrayList<>();
         RegistryNamespaced<ResourceLocation, Class<? extends TileEntity>> registry = registry();
@@ -90,6 +102,7 @@ public final class VanillaTileEntityIds {
         return out;
     }
 
+    /** Logs any problem (as an error, once per change). when: the moment, for the log. */
     public static void check(String when) {
         List<String> now;
         try {
@@ -117,6 +130,7 @@ public final class VanillaTileEntityIds {
         }
     }
 
+    /** The mod (id, name, version) whose jar or folder a class was loaded from, or that jar's name. */
     static String owner(Class<?> c) {
         return ModOwner.ofClass(c);
     }

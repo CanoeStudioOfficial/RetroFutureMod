@@ -8,10 +8,19 @@ import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.entity.Entity;
 import net.minecraft.util.math.MathHelper;
 
+/**
+ * 1.17's {@code AxolotlModel}: the same boxes, pivots and five poses (lying still, crawling, hovering in
+ * water, swimming, playing dead).
+ *
+ * <p>Every pose eases each part a twentieth of the way toward its goal per frame, starting from where the
+ * part was last drawn for this axolotl, so the model keeps its last rotations on the entity
+ * ({@link EntityAxolotl#modelRotations}) as 1.17 does.
+ */
 public class ModelAxolotl extends ModelBase {
 
     private final ModelRenderer body, head, topGills, leftGills, rightGills;
     private final ModelRenderer leftHindLeg, rightHindLeg, leftFrontLeg, rightFrontLeg, tail;
+    /** In the order they are saved on the entity. */
     private final ModelRenderer[] parts;
 
     public ModelAxolotl() {
@@ -48,6 +57,7 @@ public class ModelAxolotl extends ModelBase {
                 this.leftFrontLeg, this.tail, this.topGills, this.leftGills, this.rightGills};
     }
 
+    /** A part with one box, grown by 1.17's 0.001 so flat parts do not fight the body's faces. */
     private ModelRenderer part(int u, int v, float x, float y, float z, int w, int h, int d, float px, float py, float pz) {
         ModelRenderer r = new ModelRenderer(this, u, v);
         r.addBox(x, y, z, w, h, d, 0.001F);
@@ -129,6 +139,7 @@ public class ModelAxolotl extends ModelBase {
         return lerp(0.05F, from, to);
     }
 
+    /** 1.17's {@code Mth.rotLerp}, used as it is there (on radians). */
     private static float lerp(float amount, float from, float to) {
         return from + amount * MathHelper.wrapDegrees(to - from);
     }

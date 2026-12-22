@@ -14,6 +14,11 @@ import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
 
+/**
+ * The saved values of every {@link PresentationOption}: {@code config/retrofuturecore/options.txt}, one
+ * {@code id:value} line each, like vanilla's options.txt. Lines for options no installed mod registers are
+ * kept, so taking a backport out and putting it back keeps its settings.
+ */
 public final class OptionStore {
 
     static final Logger LOG = LogManager.getLogger("RetroFutureCore");
@@ -26,6 +31,7 @@ public final class OptionStore {
     private OptionStore() {
     }
 
+    /** @return the file, under the instance's config folder */
     public static synchronized File file() {
         if (file == null) {
             file = new File(new File(Loader.instance().getConfigDir(), "retrofuturecore"), "options.txt");
@@ -33,18 +39,21 @@ public final class OptionStore {
         return file;
     }
 
+    /** For the self-tests: use another file (and forget what was read). */
     public static synchronized void useFile(File other) {
         file = other;
         loaded = false;
         VALUES.clear();
     }
 
+    /** @return the saved value of any id, or null (Core's own small records use this too) */
     @Nullable
     public static synchronized String get(String id) {
         load();
         return VALUES.get(id);
     }
 
+    /** Saves a value under any id (Core's own small records use this too). */
     public static synchronized void put(String id, String value) {
         load();
         if (value.equals(VALUES.get(id))) {

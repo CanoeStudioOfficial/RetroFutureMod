@@ -16,6 +16,14 @@ import net.minecraftforge.fluids.FluidRegistry;
 
 import javax.annotation.Nonnull;
 
+/**
+ * Fluidlogged API's side of {@link Waterloggable}: its {@link IFluidloggable} questions, answered from the
+ * block's three choices. Only loaded with Fluidlogged API installed.
+ *
+ * <p>No block names this interface. Backport Core's coremod ({@code asm.WaterloggableTransformer}) adds it to
+ * every class that lists {@link Waterloggable} among its interfaces, when Fluidlogged API is on the class path,
+ * so the block is an {@code IFluidloggable} exactly as if it had said so, and still loads when it is not.
+ */
 public interface FluidloggedWaterloggable extends IFluidloggable {
 
     @Override
@@ -28,6 +36,10 @@ public interface FluidloggedWaterloggable extends IFluidloggable {
         return FluidloggedUtils.isCompatibleFluid(fluid, FluidRegistry.WATER) && ((Waterloggable) this).canHoldWater(state, world, pos);
     }
 
+    /**
+     * Applies the change itself, then tells the block, so {@link Waterloggable#onWaterChanged} sees the new water.
+     * A drained {@link Waterloggable.Need#REQUIRED} block is removed instead.
+     */
     @Nonnull
     @Override
     default EnumActionResult onFluidChange(@Nonnull World world, @Nonnull BlockPos pos, @Nonnull IBlockState here,

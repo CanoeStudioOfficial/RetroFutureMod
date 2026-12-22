@@ -1,9 +1,9 @@
 package com.canoestudio.retrofutureupdateaquatic.mechanics;
 
+import com.canoestudio.retrofuturecore.entity.HangingRules;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.block.BlockRedstoneDiode;
 import net.minecraft.block.state.IBlockState;
-import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityHanging;
 import net.minecraft.entity.item.EntityItemFrame;
 import net.minecraft.nbt.NBTTagCompound;
@@ -13,8 +13,17 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import net.minecraftforge.fml.common.registry.IEntityAdditionalSpawnData;
 
-import java.util.List;
-
+/**
+ * 1.13's item frame on a floor or a ceiling (17w50a). 1.12.2's {@code EntityHanging} takes only the four
+ * horizontal facings (its facing check, its box, its saved {@code Facing}), so a frame facing up or down is
+ * this subclass of the vanilla frame: everything that works with item frames (maps, comparators, rotating the
+ * item, breaking, dropping, picking) works with it.
+ *
+ * <p>From 1.14.4's {@code ItemFrameEntity}: a frame facing up or down has pitch -90 or 90 and yaw 0; its box is
+ * 12 pixels wide each way and 1 pixel thick, pressed against the block it is on; it stays while that block is
+ * solid and no other hanging entity overlaps it. {@code Facing} is saved as 1.13 saves it, the facing's index
+ * (0 down, 1 up, then north, south, west, east).
+ */
 public class EntityFloorItemFrame extends EntityItemFrame implements IEntityAdditionalSpawnData {
 
     public EntityFloorItemFrame(World world) {
@@ -73,6 +82,10 @@ public class EntityFloorItemFrame extends EntityItemFrame implements IEntityAddi
         this.setEntityBoundingBox(new AxisAlignedBB(this.posX - x, this.posY - y, this.posZ - z, this.posX + x, this.posY + y, this.posZ + z));
     }
 
+    /**
+     * 1.14.4's item frame: eye height 0, so its light is read in its own block. 1.12.2's default (0.425 up) reads it
+     * inside the block above a frame hanging under a ceiling, which draws it black.
+     */
     @Override
     public float getEyeHeight() {
         return 0.0F;
@@ -80,6 +93,9 @@ public class EntityFloorItemFrame extends EntityItemFrame implements IEntityAddi
 
     @Override
     public boolean onValidSurface() {
+        if (HangingRules.isFixed(this)) {
+            return true;
+        }
         if (!this.world.getCollisionBoxes(this, this.getEntityBoundingBox()).isEmpty()) {
             return false;
         }
@@ -90,13 +106,7 @@ public class EntityFloorItemFrame extends EntityItemFrame implements IEntityAddi
         if (!holds) {
             return false;
         }
-        List<Entity> others = this.world.getEntitiesWithinAABBExcludingEntity(this, this.getEntityBoundingBox());
-        for (Entity other : others) {
-            if (other instanceof EntityHanging) {
-                return false;
-            }
-        }
-        return true;
+        return HangingRules.inTheWay(this.world, this, this.getEntityBoundingBox(), e -> e instanceof EntityHanging).isEmpty();
     }
 
     @Override

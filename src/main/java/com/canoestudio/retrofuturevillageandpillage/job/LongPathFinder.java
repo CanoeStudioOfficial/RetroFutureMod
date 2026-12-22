@@ -13,17 +13,45 @@ import net.minecraft.world.ChunkCache;
 
 import javax.annotation.Nullable;
 
+/**
+ * The game's path search, with 1.14's budget instead of 1.12's.
+ *
+ * <h2>Why villagers could not find their way home</h2>
+ * 1.12's {@code PathFinder} stops after looking at 200 nodes, whatever the distance it was asked about.
+ * That is plenty for a zombie chasing a player across a field and nowhere near enough to cross a
+ * village: a route that turns through a door, round a well and up a path between houses spends its 200
+ * nodes long before it gets anywhere, and the search hands back the closest point it reached instead.
+ * A villager forty blocks from its bed was asking for a path it could never be given.
+ *
+ * <p>1.14 fixed exactly this. Its navigator builds its path finder with a budget of the follow range
+ * times sixteen ({@code PathNavigator}: {@code getPathFinder(floor(FOLLOW_RANGE * 16))}), which for a
+ * villager's 48 blocks is 768 nodes, and its villagers cross their villages without trouble.
+ *
+ * <p>It uses 1.12's heap and the villager's own node processor (with its door and water settings),
+ * with 1.14.4's search on top: its budget, costs, heuristic and stopping rule (see {@link #search}).
+ * It is used for the paths this mod asks for (to a workstation, a bed or the bell), never for
+ * vanilla's own goals, so a villager wandering about costs exactly what it did before.
+ */
 public final class LongPathFinder {
 
+    /** 1.14's budget: nodes per block of search range. */
     private static final int NODES_PER_BLOCK = 16;
 
+    /** How close counts as there: 1.14's valid range for a job site or a bed, in blocks, Manhattan. */
     private static final int ACCURACY = 1;
 
+    /** 1.12's own budget, which this never goes below. */
     private static final int VANILLA_NODES = 200;
 
     private LongPathFinder() {
     }
 
+    /**
+     * @return a path towards the block, or null if the entity cannot path at all from where it is
+     *
+     * <p>Like the game's, a path that cannot reach the target comes back ending at the closest point it
+     * did reach. Callers decide whether that is good enough.
+     */
     @Nullable
     public static Path find(EntityLiving entity, BlockPos target, float range) {
         if (!canNavigate(entity)) {
@@ -55,10 +83,29 @@ public final class LongPathFinder {
         }
     }
 
+    /**
+     * Whether the navigator would look for a path at all right now: {@code PathNavigateGround}'s rule,
+     * on the ground, swimming, or riding. Its own check is protected.
+     */
     private static boolean canNavigate(EntityLiving entity) {
         return entity.onGround || entity.isRiding() || entity.isInWater() || entity.isInLava();
     }
 
+    /**
+     * 1.14.4's {@code PathFinder.func_224779_a}, for one target: Euclidean step costs, the distance to
+     * the target weighted by 1.5 as the heuristic, the search range measured from the start, and done
+     * as soon as a node is within {@value #ACCURACY} block (Manhattan) of the target.
+     *
+     * <h2>Why villagers walked to the wrong side of the wall</h2>
+     * This used to be 1.12's search with 1.14's budget, and 1.12's stops only on the target block
+     * itself. A workstation or a bed is never a node anyone stands in, so every search ran through its
+     * whole budget and handed back the node nearest the target by Manhattan distance - for a lectern in
+     * a house, very often the grass outside its back wall, three blocks away through stone, rather than
+     * the floor inside the door. 1.14 asks for the job site's valid range (one block, {@code
+     * GatherPOITask}) and stops on it, and its greedier heuristic gets through the door long before the
+     * budget runs out. Measured on eight generated villages, a third of the workstations were out of
+     * reach before this and their villagers stayed unemployed.
+     */
     @Nullable
     private static Path search(EntityLiving entity, NodeProcessor processor, PathPoint from, PathPoint to, float maxDistance,
                                int budget) {
@@ -143,6 +190,18 @@ public final class LongPathFinder {
         return new Path(points);
     }
 
+    /**
+     * Drops the options the entity would not actually fit into, and returns how many are left.
+     *
+     * <h2>Why carpet stranded villagers</h2>
+     * 1.12's walk node processor treats a carpet, snow layer or other thin block as open air: a
+     * node on it is walkable when two blocks of headroom sit above the floor block. But the entity
+     * stands on top of the carpet, a sixteenth higher, and a villager is 1.95 tall - so under a
+     * ceiling two blocks up it no longer fits. The search sent villagers across exactly such carpets
+     * in plains houses, and they stood pressed against the step all night, the path reaching the
+     * bed on paper so the give-up clock never ran. This checks the entity's own box, standing on
+     * whatever the node's block really is, before the node is used.
+     */
     private static int fitting(EntityLiving entity, PathPoint[] options, int count) {
         if (entity.width >= 1.0F) {
             return count;

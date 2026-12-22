@@ -45,9 +45,29 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * Stream X: 1.13's smaller blocks and items.
+ *
+ * <ul>
+ *   <li>Prismarine, prismarine brick and dark prismarine stairs and slabs ({@link BlockPrismarineStairs},
+ *       {@link BlockPrismarineSlab}), 4 stairs from 6 blocks and 6 slabs from 3; a 1.14 stonecutter that
+ *       reads crafting recipes cuts them on its own.</li>
+ *   <li>The carved pumpkin ({@link BlockCarvedPumpkin}), carved with shears ({@link PumpkinCarving});
+ *       jack o'lanterns are made from it, golems built with it, dispensers place it on a golem's body
+ *       or put it on a head, and it is what calms endermen ({@link EndermanStare}); the plain pumpkin
+ *       loses its face (client), its golems and its place on the head ({@link BlocksHooks}, patched
+ *       in by package {@code asm}).</li>
+ *   <li>Wood ({@link ItemWood}): 4 logs make 3, as vanilla's hidden all-bark log; 4 planks, charcoal,
+ *       fuel and {@code logWood} like a log.</li>
+ *   <li>Packed ice from 9 ice; the undyed shulker box
+ *       ({@link BlockUndyedShulkerBox}), washed out of a dyed one in a cauldron ({@link BlocksEvents}).</li>
+ * </ul>
+ * Off ({@code blocks.enabled}), nothing is registered and every handler in this package does nothing.
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureUpdateAquatic.MOD_ID)
 public final class BlocksContent {
 
+    /** The three prismarines, by 1.13 name, with vanilla's state each is made of. */
     private static final Map<String, Integer> PRISMARINES = new LinkedHashMap<String, Integer>();
 
     static {
@@ -169,6 +189,11 @@ public final class BlocksContent {
         dispensers(carved);
     }
 
+    /**
+     * Dispensers: a carved pumpkin goes onto a golem's body (building it) or onto a mob's head, as 1.12.2's
+     * pumpkin did; the plain pumpkin is just dropped now (1.13); the undyed box is placed as the dyed
+     * ones are, by vanilla's own shulker box behavior.
+     */
     private static void dispensers(Item carved) {
         BlockDispenser.DISPENSE_BEHAVIOR_REGISTRY.putObject(carved, new Bootstrap.BehaviorDispenseOptional() {
             @Override
@@ -256,6 +281,10 @@ public final class BlocksContent {
         registry.register(box);
     }
 
+    /**
+     * 1.13's jack o'lantern is a carved pumpkin and a torch. Vanilla's recipe is edited in place, as the
+     * family narrows recipes: only the pumpkin slot changes, and the recipe keeps its name and advancement.
+     */
     private static void jackOLanternFromCarved(IForgeRegistry<IRecipe> registry) {
         IRecipe recipe = registry.getValue(new ResourceLocation("minecraft", "lit_pumpkin"));
         if (!(recipe instanceof ShapedRecipes)) {
@@ -272,6 +301,10 @@ public final class BlocksContent {
         }
     }
 
+    /**
+     * Edits a vanilla shaped recipe in place, as the family narrows recipes: every slot that takes {@code old} takes
+     * {@code wider} instead, and the recipe keeps its name, its book entry and its advancement.
+     */
     private static void widen(IForgeRegistry<IRecipe> registry, String name, ItemStack old, Ingredient wider) {
         IRecipe recipe = registry.getValue(new ResourceLocation("minecraft", name));
         if (!(recipe instanceof ShapedRecipes)) {

@@ -35,12 +35,29 @@ import com.canoestudio.retrofuturetrailsandtales.common.Content;
 
 import java.util.Random;
 
+/**
+ * Stream St: everywhere 1.20 puts suspicious sand and gravel.
+ *
+ * <ul>
+ *   <li><b>Trail ruins</b> ({@link TrailRuinsStructure}): 1.20.1's structure set, structure, pools, processor lists,
+ *       tags and 84 templates, unchanged, laid out by 1.20.1's jigsaw rules ({@link TrailLayout}), placed by Backport
+ *       Core's templates and scattered driver, buried 15 blocks under the surface, with suspicious gravel from the
+ *       {@code capped} archaeology processors ({@link Archaeology}). {@code /locate structure minecraft:trail_ruins}.</li>
+ *   <li><b>Desert pyramids</b> ({@link DesertPyramids}): 1.20's cellar and its suspicious sand, in whichever
+ *       generator's pyramid (1.12.2's, Backport Core's, Caves &amp; Cliffs').</li>
+ *   <li><b>Desert wells</b> ({@link DesertWells}): 1.20's well in 1.12.2's terrain.</li>
+ *   <li><b>Ocean ruins</b> ({@link OceanRuins}): Update Aquatic's, when it is installed.</li>
+ * </ul>
+ * All of it needs the archaeology stream's blocks; with archaeology off nothing here generates. The music disc
+ * <b>Relic</b> (trail ruins' rare loot) is registered here; archaeology's loot adds it to the table.
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureTrailsAndTales.MOD_ID)
 public final class StructuresContent {
 
     public static final SoundEvent RELIC_SOUND = new SoundEvent(Content.id("music_disc.relic")).setRegistryName(Content.id("music_disc.relic"));
     public static Item relic;
 
+    /** 1.20's music disc Relic by Aaron Cherof: 1.12.2's record item, named "Music Disc" as every disc. */
     static final class ItemRelic extends ItemRecord {
         ItemRelic() {
             super("relic", RELIC_SOUND);
@@ -55,6 +72,7 @@ public final class StructuresContent {
         }
     }
 
+    /** Decided 3's fallback loot for the items whose structure's owner is absent ({@link FallbackLoot}). */
     @SubscribeEvent
     public static void onLootTableLoad(net.minecraftforge.event.LootTableLoadEvent event) {
         if (enabled() && ArchaeologyContent.enabled()) {
@@ -69,6 +87,10 @@ public final class StructuresContent {
         }
     }
 
+    /**
+     * Blocks of the trail ruins' files that no family mod installed may provide: Wild Update's mud and mud bricks,
+     * Village &amp; Pillage's 1.14 workstations, campfire and brick wall. The owner's block is always used when present.
+     */
     static final String[][] FALLBACKS = {
             {"minecraft:mud", "minecraft:dirt"},
             {"minecraft:packed_mud", "minecraft:brown_terracotta"},
@@ -93,10 +115,12 @@ public final class StructuresContent {
         return ModConfig.structures.enabled;
     }
 
+    /** @return true when new chunks get this stream's structures (it needs archaeology's blocks) */
     public static boolean generates() {
         return enabled() && ArchaeologyContent.enabled();
     }
 
+    /** Pre-init: this jar holds 1.20.1's files under their minecraft: names. */
     public static void preInit() {
         if (!enabled()) {
             return;
@@ -109,6 +133,7 @@ public final class StructuresContent {
         ModernProcessors.tag("minecraft:trail_ruins_replaceable", "minecraft:gravel");
     }
 
+    /** From init. */
     public static void init() {
         if (!enabled()) {
             return;
@@ -116,7 +141,7 @@ public final class StructuresContent {
         MapGenStructureIO.registerStructure(TrailRuinsStructure.Start.class, TrailRuinsStructure.SAVE_NAME);
         MapGenStructureIO.registerStructureComponent(TrailRuinsPiece.class, TrailRuinsPiece.SAVE_NAME);
         ScatteredStructure.register(Structures.TRAIL_RUINS,
-                world -> generates() && world.provider.getDimension() == 0 && FlatWorlds.structure(world, Structures.TRAIL_RUINS)
+                world -> generates() && (world.provider.getDimension() == 0 || com.canoestudio.retrofuturecore.worldgen.pack.host.PackWorlds.makes(world)) && FlatWorlds.structure(world, Structures.TRAIL_RUINS)
                         ? new TrailRuinsStructure() : null);
         StructureLocate.scattered("minecraft:trail_ruins", Structures.TRAIL_RUINS, null, "minecraft:trail_ruins");
         // 1.20's terrain_adaptation: bury. A terrain that adapts to structures does it in its own noise.
@@ -131,12 +156,14 @@ public final class StructuresContent {
         MinecraftForge.TERRAIN_GEN_BUS.register(new Events());
     }
 
+    /** The populate step's box: 1.12.2's MapGenStructure box, the world's full height. */
     static StructureBoundingBox populateBox(World world, int chunkX, int chunkZ) {
         int x = (chunkX << 4) + 8;
         int z = (chunkZ << 4) + 8;
         return new StructureBoundingBox(x, WorldHeights.minY(world), z, x + 15, WorldHeights.maxYExclusive(world) - 1, z + 15);
     }
 
+    /** Pyramids and ocean ruins, once their builders have placed this chunk's part. */
     static final class Generator implements IWorldGenerator {
         @Override
         public void generate(Random random, int chunkX, int chunkZ, World world, IChunkGenerator chunkGenerator, IChunkProvider chunkProvider) {

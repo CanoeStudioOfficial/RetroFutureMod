@@ -2,9 +2,6 @@
  "variants": {
   "normal": {
    "model": "retrofuturecore:modern/target"
-  },
-  "inventory": {
-   "model": "retrofuturecore:modern/target"
   }
  }
 }

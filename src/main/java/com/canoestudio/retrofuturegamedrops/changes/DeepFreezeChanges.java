@@ -28,6 +28,20 @@ import java.lang.reflect.Field;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * 26.4's changes to existing things done with events (the patched ones are {@link DeepFreezeHooks}):
+ * <ul>
+ *   <li>Ice, packed ice, frosted ice and any mod's blue ice get 26.4's own sound sets ({@code block.ice.*},
+ *       {@code block.packed_ice.*}, ...; 1.12.2's are glass).</li>
+ *   <li>Snowballs knock players back ({@code #knocks_back_players_even_with_zero_damage}): a 0-damage hit still pushes,
+ *       unless a shield blocks it.</li>
+ *   <li>A carrot on a stick boosts a pig for 140-700 ticks ({@code ItemBasedSteering}; 1.12.2's 140-980). A finished
+ *       boost resets the synced total to 0, and a synced 0 is no boost (26.4 Pre-Release 2), so a client that starts
+ *       tracking the pig later doesn't replay the last boost.</li>
+ *   <li>A perching ender dragon takes no thrown damage ({@code #cannot_hurt_perching_ender_dragon} gained
+ *       {@code thrown}); the projectile is set on fire for a second, as arrows are.</li>
+ * </ul>
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureGameDrops.MOD_ID)
 public final class DeepFreezeChanges {
 
@@ -36,6 +50,7 @@ public final class DeepFreezeChanges {
 
     private static final List<SoundEvent> SOUNDS = new ArrayList<SoundEvent>();
     public static final SoundType ICE = type("ice"), FROSTED_ICE = type("frosted_ice"), BLUE_ICE = type("blue_ice");
+    /** Packed ice's set is also the ice bricks' (stream iceblocks registers it when on); made in post-init. */
     public static final SoundEvent ICE_AMBIENT = sound("block.ice.ambient");
 
     private static final Field TOTAL_BOOST = ReflectionHelper.findField(EntityPig.class, "totalBoostTime", "field_184767_bA");
@@ -65,6 +80,7 @@ public final class DeepFreezeChanges {
         MinecraftForge.EVENT_BUS.register(new Events());
     }
 
+    /** After every mod's blocks exist: the ice blocks' sound sets. */
     public static void postInit() {
         if (!Changes.on(ModConfig.changes.iceSounds)) {
             return;
@@ -80,6 +96,7 @@ public final class DeepFreezeChanges {
         }
     }
 
+    /** {@code block.packed_ice.*}: the ice blocks stream's events, or ours when that stream is off. */
     static SoundType packedIce() {
         SoundEvent[] e = new SoundEvent[5];
         String[] kinds = {"break", "step", "place", "hit", "fall"};
@@ -124,6 +141,7 @@ public final class DeepFreezeChanges {
             }
         }
 
+        /** {@code Player.hurtServer} with a tagged weapon at 0 damage: the hurt and the push, not the health. */
         static void snowballKnockback(EntityPlayer player, EntitySnowball ball, net.minecraft.util.DamageSource source) {
             if (player.world.isRemote || player.isEntityInvulnerable(source) || player.capabilities.disableDamage) {
                 return;
@@ -131,6 +149,7 @@ public final class DeepFreezeChanges {
             push(player, ball);
         }
 
+        /** The push itself: the hurt time, 0.4 along the ball's flight, unless a shield is up or the player was just hurt. */
         public static void push(EntityPlayer player, EntitySnowball ball) {
             if (player.hurtResistantTime > player.maxHurtResistantTime / 2.0F || player.isActiveItemStackBlocking()) {
                 return;

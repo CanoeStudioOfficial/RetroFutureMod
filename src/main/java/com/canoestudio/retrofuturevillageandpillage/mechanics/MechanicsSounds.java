@@ -25,6 +25,10 @@ import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 
 import javax.annotation.Nullable;
 
+/**
+ * 1.14's sounds for things 1.12.2 has: the six note block instruments (19w09a) and the parrot's pillager and ravager
+ * imitations (19w11a). 1.14 also had parrots imitate pandas; 1.15 (19w41a) took that out, so it is not here.
+ */
 public final class MechanicsSounds {
 
     public static SoundEvent ironXylophone;
@@ -43,11 +47,13 @@ public final class MechanicsSounds {
         MinecraftForge.EVENT_BUS.register(new MechanicsSounds.Events());
     }
 
+    /** Init: the parrot learns the two raiders (1.12.2 keeps the list in a static map). */
     static void registerImitations() {
         EntityParrot.registerMimicSound(EntityPillager.class, imitatePillager);
         EntityParrot.registerMimicSound(EntityRavager.class, imitateRavager);
     }
 
+    /** 1.14's {@code NoteBlockInstrument.byState} for the six new instruments, by the block under the note block. */
     @Nullable
     public static SoundEvent instrument(IBlockState below) {
         Block block = below.getBlock();
@@ -89,6 +95,11 @@ public final class MechanicsSounds {
             return sound;
         }
 
+        /**
+         * A note block over one of the six blocks plays its 1.14 instrument. 1.12.2's block event has no way to name a
+         * new sound, so the server cancels it and plays the note itself, with vanilla's pitch, volume, category and
+         * note particle; the cancelled event is never sent on to clients.
+         */
         @SubscribeEvent(priority = EventPriority.LOW)
         public void onNote(NoteBlockEvent.Play event) {
             World world = event.getWorld();

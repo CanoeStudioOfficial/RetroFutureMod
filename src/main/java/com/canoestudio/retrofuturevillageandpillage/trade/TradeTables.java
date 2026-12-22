@@ -14,10 +14,34 @@ import net.minecraftforge.fml.common.registry.VillagerRegistry;
 import javax.annotation.Nullable;
 import java.util.List;
 
+/**
+ * Which trade table a villager's trades come from, and building them from it.
+ *
+ * <h2>Two tables</h2>
+ * <b>Modern</b> is 1.14's, from {@link ModernTrades}: each level a pool, two trades drawn from it.
+ * <b>Legacy</b> is whatever the career registered with Forge - 1.12.2's own trades, plus anything
+ * another mod added to a career. {@code trades.table} picks which one new villagers get.
+ *
+ * <h2>A villager keeps the table it was built with</h2>
+ * Each villager records the table its list came from. A villager anyone has traded with keeps it for
+ * good, and keeps unlocking from it as it levels, so switching the setting never takes away or
+ * reshuffles trades a player has worked for. A villager nobody has traded with has nothing to lose,
+ * so it is rebuilt from the configured table the next time it is looked at - which is how villages
+ * that existed before this update get the new trades.
+ *
+ * <h2>Careers 1.14 never had</h2>
+ * A career with no 1.14 table, which means one another mod added, uses its own registered trades
+ * whatever the setting says.
+ */
 public final class TradeTables {
 
+    /** Records which table built the villager's current trade list. */
     private static final String TABLE = "TradeTable";
 
+    /**
+     * Trade-list size after each level was added, so a trade's tier is known rather than guessed.
+     * Kept for both tables, for villagers whose first level this mod built.
+     */
     private static final String TIER_ENDS = "TierEnds";
 
     public enum Table {
@@ -28,6 +52,7 @@ public final class TradeTables {
     private TradeTables() {
     }
 
+    /** @return the career key {@link ModernTrades} is indexed by, or null if the villager has no career */
     @Nullable
     public static String careerKey(EntityVillager villager) {
         VillagerRegistry.VillagerCareer career = careerOf(villager);
@@ -38,6 +63,7 @@ public final class TradeTables {
         return profession.getRegistryName() + "/" + career.getName();
     }
 
+    /** @return the table the villager's list was built from, or null if nothing has recorded one */
     @Nullable
     public static Table recorded(EntityVillager villager) {
         NBTTagCompound root = VillagerTradeData.root(villager);
@@ -47,6 +73,7 @@ public final class TradeTables {
         return "modern".equals(root.getString(TABLE)) ? Table.MODERN : Table.LEGACY;
     }
 
+    /** @return the table a villager building trades now should use */
     private static Table forNewTrades(EntityVillager villager) {
         String key = careerKey(villager);
         if (ModConfig.trades.table == Table.MODERN && key != null && ModernTrades.has(key)) {
@@ -59,6 +86,11 @@ public final class TradeTables {
         VillagerTradeData.root(villager).setString(TABLE, table == Table.MODERN ? "modern" : "legacy");
     }
 
+    /**
+     * Builds a new hire's first level of trades, from whichever table it should have.
+     *
+     * @return the new list
+     */
     public static MerchantRecipeList buildFirstTier(EntityVillager villager) {
         MerchantRecipeList list = new MerchantRecipeList();
         Table table = forNewTrades(villager);
@@ -76,6 +108,11 @@ public final class TradeTables {
         return list;
     }
 
+    /**
+     * Appends one level's trades, from the table the villager's list came from.
+     *
+     * @param tier the level being reached, 2 to 5
+     */
     public static void unlockTier(EntityVillager villager, int tier) {
         Table table = recorded(villager);
         String key = careerKey(villager);
@@ -112,6 +149,7 @@ public final class TradeTables {
         com.canoestudio.retrofuturevillageandpillage.compat.TradeStagesCompat.label(villager);
     }
 
+    /** Records that the list was this long once the given level's trades were in. */
     private static void recordTierEnd(EntityVillager villager, int tier, int size) {
         int[] ends = VillagerTradeData.root(villager).getIntArray(TIER_ENDS);
         int[] grown = new int[Math.max(ends.length, tier)];
@@ -123,6 +161,10 @@ public final class TradeTables {
         VillagerTradeData.root(villager).setIntArray(TIER_ENDS, grown);
     }
 
+    /**
+     * @return the tier a trade at this position unlocked at, or 0 if the villager's own record cannot
+     * say, in which case the caller works it out from the career's registered trades
+     */
     public static int tierOf(EntityVillager villager, int index) {
         int[] ends = VillagerTradeData.root(villager).getIntArray(TIER_ENDS);
         if (ends.length == 0) {
@@ -137,6 +179,12 @@ public final class TradeTables {
         return 1;
     }
 
+    /**
+     * Settles which table an existing villager's trades belong to, rebuilding them if nobody has
+     * traded with it yet and they came from the other table.
+     *
+     * <p>Called from the villager tick. Cheap once settled: one tag read and one comparison.
+     */
     public static void adopt(EntityVillager villager) {
         MerchantRecipeList list = VillagerAccess.getBuyingList(villager);
         if (list == null && villager.getCustomer() == null) {
@@ -184,6 +232,18 @@ public final class TradeTables {
         RetroFutureVillageAndPillage.LOGGER.debug("Rebuilt an untraded villager's trades from the {} table.", wanted);
     }
 
+    /**
+     * Builds the first level of trades for a villager that has a career but no trades yet - another
+     * mod's villager, one from a {@code /summon}, one from 1.12.2's own village houses.
+     *
+     * <h2>Why not leave it to vanilla</h2>
+     * Vanilla builds the list when a player first opens it, in {@code populateBuyingList}, which for
+     * a villager that already has a career and a level counts the level up first: one summoned at
+     * level one gets level two's trades, never level one's, and level two's again when it reaches
+     * it. One with a career and level zero has its career rolled again. Building the first level
+     * here, as hiring does (see {@code Employment.assign}), gives every villager its own career's
+     * first level and a record of where it ends, so each trade's experience follows its real tier.
+     */
     private static void buildFirstTrades(EntityVillager villager) {
         if (villager.isChild() || careerOf(villager) == null
                 || com.canoestudio.retrofuturevillageandpillage.job.Employment.isUnemployed(villager)
@@ -203,6 +263,7 @@ public final class TradeTables {
         }
     }
 
+    /** @return true if a player has ever completed a trade with this villager */
     private static boolean hasTraded(EntityVillager villager, MerchantRecipeList list) {
         if (VillagerTradeData.getXp(villager) > 0) {
             return true;
@@ -215,6 +276,7 @@ public final class TradeTables {
         return false;
     }
 
+    /** @return how many trades the career's registered tiers give up to the villager's level */
     private static int legacyCount(EntityVillager villager) {
         VillagerRegistry.VillagerCareer career = careerOf(villager);
         if (career == null) {
@@ -233,6 +295,7 @@ public final class TradeTables {
         return count;
     }
 
+    /** Asks the career's registered trades for one level, straight into the list. */
     private static void addLegacyTier(EntityVillager villager, int tier, MerchantRecipeList list) {
         VillagerRegistry.VillagerCareer career = careerOf(villager);
         if (career == null) {

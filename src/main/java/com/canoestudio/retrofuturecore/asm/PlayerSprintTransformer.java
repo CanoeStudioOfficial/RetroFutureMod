@@ -10,6 +10,15 @@ import org.objectweb.asm.tree.VarInsnNode;
 
 import java.util.List;
 
+/**
+ * Patch P2 (docs/PATCHES.md): the client player's sprint rules, 1.13's way.
+ *
+ * <p>One addition to {@code EntityPlayerSP.onLivingUpdate}: right before its {@code super.onLivingUpdate()}
+ * call (after vanilla's sprint, flight and elytra checks, before the player moves),
+ * {@code pose.client.ClientHooks.beforeLivingUpdate(this)}. A backport's rules decide sprinting there
+ * the way 1.14's {@code ClientPlayerEntity.livingTick} does: starting in water, not stopping at a wall while
+ * swimming, not flying off mid-swim, sinking while sneaking in water.
+ */
 public final class PlayerSprintTransformer implements IClassTransformer {
 
     static final String PATCH = "P2";

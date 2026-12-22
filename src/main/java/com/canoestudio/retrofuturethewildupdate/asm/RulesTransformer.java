@@ -17,6 +17,35 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
+/**
+ * Patches P12 to P17 ({@code docs/PATCHES.md}), the low-impact 1.19.x changes: the 1.19.3 and 1.19.4 game rules, empty
+ * spawners and armor stand names. Each puts a static call to {@code changes.RulesHooks} between a vanilla value and its
+ * use, or swaps one call for a hook of the same shape (loading at most {@code this} or a parameter the method still
+ * reads after that point, no jump, no new local, no new frame). Mojang's classes that Forge does not patch keep
+ * ProGuard's stack-map frames, which mark a local TOP once vanilla stops reading it; a load past that point is a
+ * VerifyError only in the real game. {@code tools/release/boot-server.sh} and the family's frame verifier catch it. With its setting off (or the game rule at its 1.12.2 value) each hook gives back 1.12.2's value.
+ *
+ * <ul>
+ *   <li><b>P12</b> {@code Explosion.doExplosionB}: the drop chance {@code 1.0F / this.size} through {@code dropChance}
+ *       (the three explosion drop decay rules).</li>
+ *   <li><b>P13</b> {@code WorldServer.updateBlocks}: its {@code canSnowAt(pos, true)} becomes {@code snowAt}
+ *       (snowAccumulationHeight).</li>
+ *   <li><b>P14</b> {@code World.playBroadcastSound}: each listener's {@code broadcastSound} becomes {@code
+ *       broadcastSound} (globalSoundEvents).</li>
+ *   <li><b>P15</b> {@code BlockVine.updateTick}: its {@code worldIn.rand.nextInt(4)} through {@code vineRoll}
+ *       (doVinesSpread).</li>
+ *   <li><b>P16</b> {@code CommandFill.execute} and {@code CommandClone.execute}: both {@code 32768}s become {@code
+ *       blockLimit()} (commandModificationBlockLimit).</li>
+ *   <li><b>P17</b> {@code MobSpawnerBaseLogic}: the {@code new WeightedSpawnerEntity()} of its field initializer through
+ *       {@code newSpawnData}, {@code isActivated}'s result through {@code spawnerActive}, and (client) {@code
+ *       getCachedEntity}'s {@code AnvilChunkLoader.readWorldEntity} becomes {@code spawnerEntity} (empty spawners).</li>
+ *   <li><b>P18</b> {@code ItemArmorStand.onItemUse}: its {@code ItemMonsterPlacer.applyItemEntityDataToEntity} becomes
+ *       {@code armorStandData}; {@code EntityArmorStand.dropBlock}: the new {@code ItemStack} through {@code
+ *       armorStandItem} (armor stand names).</li>
+ * </ul>
+ * The water and lava source rules need no patch (Forge's {@code CreateFluidSourceEvent}). A target of another shape is
+ * left alone (logged), so vanilla's behavior stays.
+ */
 public final class RulesTransformer implements IClassTransformer {
 
     private static final String HOOKS = "com/canoestudio/retrofuturethewildupdate/changes/RulesHooks";
@@ -31,8 +60,10 @@ public final class RulesTransformer implements IClassTransformer {
     static final String STAND_ITEM = "net.minecraft.item.ItemArmorStand";
     static final String STAND = "net.minecraft.entity.item.EntityArmorStand";
 
+    /** The targets, for the self-test. */
     public static final String[] TARGETS = {EXPLOSION, WORLD_SERVER, WORLD, VINE, FILL, CLONE, SPAWNER, STAND_ITEM, STAND};
 
+    /** Each target once patched in the running game, with its hook count; the self-test reads it. */
     public static final Map<String, Integer> APPLIED = new ConcurrentHashMap<String, Integer>();
 
     @Override
@@ -55,6 +86,7 @@ public final class RulesTransformer implements IClassTransformer {
         return r.bytes;
     }
 
+    /** A patched class and how many sites it got. */
     public static final class Result {
         public final byte[] bytes;
         public final int hooks;
@@ -65,6 +97,7 @@ public final class RulesTransformer implements IClassTransformer {
         }
     }
 
+    /** @return the patched class, or null when it is not a target or not of the expected shape */
     public static Result patch(String target, byte[] bytes) {
         if (EXPLOSION.equals(target)) {
             return explosion(bytes);
@@ -119,6 +152,7 @@ public final class RulesTransformer implements IClassTransformer {
         return out;
     }
 
+    /** The next real instruction after {@code n}, or null. */
     private static AbstractInsnNode next(AbstractInsnNode n) {
         AbstractInsnNode i = n.getNext();
         while (i != null && i.getOpcode() < 0) {
@@ -150,6 +184,7 @@ public final class RulesTransformer implements IClassTransformer {
 
     // ------------------------------------------------------------------------------------------
 
+    /** P12: {@code FCONST_1; ALOAD 0; GETFIELD size; FDIV}, then {@code ALOAD 0; dropChance}. */
     private static Result explosion(byte[] bytes) {
         ClassNode node = AsmUtil.read(bytes);
         MethodNode m = AsmUtil.method(node, "doExplosionB", "func_77279_a", "(Z)V");
@@ -173,6 +208,7 @@ public final class RulesTransformer implements IClassTransformer {
         return new Result(AsmUtil.write(node), 1);
     }
 
+    /** P13: {@code canSnowAt(BlockPos, boolean)} on the world becomes the static {@code snowAt(World, BlockPos, boolean)}. */
     private static Result snow(byte[] bytes) {
         ClassNode node = AsmUtil.read(bytes);
         MethodNode m = AsmUtil.method(node, "updateBlocks", "func_147456_g", "()V");
@@ -185,6 +221,7 @@ public final class RulesTransformer implements IClassTransformer {
         return new Result(AsmUtil.write(node), 1);
     }
 
+    /** P14: {@code listener.broadcastSound(id, pos, data)} becomes {@code broadcastSound(listener, id, pos, data, this)}. */
     private static Result sound(byte[] bytes) {
         ClassNode node = AsmUtil.read(bytes);
         MethodNode m = AsmUtil.method(node, "playBroadcastSound", "func_175669_a", "(ILnet/minecraft/util/math/BlockPos;I)V");
@@ -200,6 +237,7 @@ public final class RulesTransformer implements IClassTransformer {
         return new Result(AsmUtil.write(node), 1);
     }
 
+    /** P15: {@code worldIn.rand.nextInt(4)}, then {@code ALOAD 1; vineRoll}. */
     private static Result vine(byte[] bytes) {
         ClassNode node = AsmUtil.read(bytes);
         MethodNode m = AsmUtil.method(node, "updateTick", "func_180650_b",
@@ -221,6 +259,11 @@ public final class RulesTransformer implements IClassTransformer {
         return new Result(AsmUtil.write(node), 1);
     }
 
+    /**
+     * P16: each {@code LDC 32768} becomes {@code blockLimit()}, which finds the server itself. Loading the {@code server}
+     * parameter here would be a VerifyError in the real game: in Mojang's ProGuard-framed {@code CommandClone} that
+     * local is TOP by the time the limit is read (dev runs recompile Minecraft with javac and never show it).
+     */
     private static Result limit(byte[] bytes, String target) {
         ClassNode node = AsmUtil.read(bytes);
         MethodNode m = AsmUtil.method(node, "execute", "func_184881_a",
@@ -235,6 +278,7 @@ public final class RulesTransformer implements IClassTransformer {
         return new Result(AsmUtil.write(node), 2);
     }
 
+    /** P17: empty spawners. */
     private static Result spawner(byte[] bytes) {
         ClassNode node = AsmUtil.read(bytes);
         MethodNode init = AsmUtil.method(node, "<init>", "<init>", "()V");
@@ -267,6 +311,7 @@ public final class RulesTransformer implements IClassTransformer {
         return new Result(AsmUtil.write(node), hooks);
     }
 
+    /** P18: the armor stand item's entity data call becomes {@code armorStandData}, same arguments. */
     private static Result standItem(byte[] bytes) {
         ClassNode node = AsmUtil.read(bytes);
         MethodNode m = AsmUtil.method(node, "onItemUse", "func_180614_a",
@@ -283,6 +328,7 @@ public final class RulesTransformer implements IClassTransformer {
         return new Result(AsmUtil.write(node), 1);
     }
 
+    /** P18: {@code new ItemStack(Items.ARMOR_STAND)} in {@code dropBlock}, then {@code ALOAD 0; armorStandItem}. */
     private static Result stand(byte[] bytes) {
         ClassNode node = AsmUtil.read(bytes);
         MethodNode m = AsmUtil.method(node, "dropBlock", "func_175421_A", "()V");

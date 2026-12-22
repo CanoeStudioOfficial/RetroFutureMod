@@ -21,9 +21,14 @@ import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 
+/**
+ * The straw bed's rules that live outside the block ({@code straw_bed_rule}: can_set_spawn never, destroy_on_leave),
+ * and shears on wool shapes ({@code #shears_major_breaking_speed}).
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureGameDrops.MOD_ID)
 public final class StrawBedSleep {
 
+    /** 26.3 lays a sleeper on the foot's top (0.25); 1.12.2 lays one 0.125 above a 0.5625 bed. */
     static final double SLEEP_HEIGHT = 0.25D + 0.125D;
 
     private static final List<Object[]> TO_BREAK = new ArrayList<Object[]>();
@@ -36,6 +41,7 @@ public final class StrawBedSleep {
                 && world.getBlockState(pos).getBlock() == SoftBlocks.strawBed;
     }
 
+    /** The spawn point is never set by a straw bed (the bed is still there while the sleeper wakes). */
     @SubscribeEvent
     public static void onSetSpawn(PlayerSetSpawnEvent event) {
         if (!event.isForced() && isStrawBed(event.getEntityPlayer().world, event.getNewSpawn())) {
@@ -43,6 +49,7 @@ public final class StrawBedSleep {
         }
     }
 
+    /** Getting up breaks the bed, once 1.12.2 has finished waking the sleeper (it still reads the bed). */
     @SubscribeEvent
     public static void onWakeUp(PlayerWakeUpEvent event) {
         EntityPlayer player = event.getEntityPlayer();
@@ -73,6 +80,7 @@ public final class StrawBedSleep {
         }
     }
 
+    /** A sleeper lies on the straw, not 0.3 above it. Both sides: the client moves its own player. */
     @SubscribeEvent
     public static void onPlayerTick(TickEvent.PlayerTickEvent event) {
         EntityPlayer player = event.player;
@@ -85,6 +93,7 @@ public final class StrawBedSleep {
         }
     }
 
+    /** Shears cut wool stairs and slabs as fast as wool (5); a hoe is the straw bed's tool ({@code #mineable/hoe}). */
     @SubscribeEvent
     public static void onBreakSpeed(PlayerEvent.BreakSpeed event) {
         IBlockState state = event.getState();
@@ -113,6 +122,10 @@ public final class StrawBedSleep {
         event.setNewSpeed(event.getOriginalSpeed() * speed);
     }
 
+    /**
+     * A hoe's speed on its blocks, as Wild Update gives sculk: its material's efficiency, plus Efficiency's bonus as
+     * {@code EntityPlayer.getDigSpeed} adds it. 1 for anything else.
+     */
     public static float hoeSpeed(ItemStack held) {
         if (!(held.getItem() instanceof net.minecraft.item.ItemHoe)) {
             return 1.0F;

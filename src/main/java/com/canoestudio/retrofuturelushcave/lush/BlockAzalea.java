@@ -16,6 +16,10 @@ import javax.annotation.Nullable;
 import java.util.List;
 import java.util.Random;
 
+/**
+ * Azalea and flowering azalea: a bush on dirt, farmland or clay, solid enough to stand on (a top half on a
+ * thin stem). Bone meal grows an azalea tree 45% of the time.
+ */
 public class BlockAzalea extends BlockLushPlant implements IGrowable {
 
     private static final AxisAlignedBB TOP = new AxisAlignedBB(0, 0.5, 0, 1, 1, 1);

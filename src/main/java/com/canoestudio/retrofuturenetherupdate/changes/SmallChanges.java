@@ -54,12 +54,19 @@ import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.util.List;
 
+/**
+ * 1.16's smaller changes that need no patch: dispensers, the enderman's blocks, piston hardness, the vine's
+ * sound, burning projectiles and TNT, and the End platform. Patches P12 to P25 and their hooks
+ * ({@link SmallHooks}) do the rest.
+ */
 public final class SmallChanges {
 
     private static final Field HORSE_CHEST = ReflectionHelper.findField(AbstractHorse.class, "horseChest", "field_110296_bG");
     private static final Field SOUND = ReflectionHelper.findField(Block.class, "blockSoundType", "field_149762_H");
 
+    /** 1.16's {@code SoundType.VINE}: grass, but its own step (the climbing sound). */
     static SoundType vine;
+    /** Set by {@link #init}, for the self-test. */
     public static boolean pistonsHarder;
 
     SmallChanges() {
@@ -69,11 +76,13 @@ public final class SmallChanges {
         return ModConfig.changes.enabled;
     }
 
+    /** From pre-init: the vine's sound event exists before the sound registry event. */
     static void preInit() {
         vine = new SoundType(1.0F, 1.0F, SoundEvents.BLOCK_GRASS_BREAK, Sounds.event("block.vine.step"), SoundEvents.BLOCK_GRASS_PLACE,
                 SoundEvents.BLOCK_GRASS_HIT, SoundEvents.BLOCK_GRASS_FALL);
     }
 
+    /** From init: every mod's blocks and items are registered. */
     static void init() {
         if (ModConfig.changes.dispensers) {
             dispensers();
@@ -101,6 +110,7 @@ public final class SmallChanges {
 
     // Enderman ----------------------------------------------------------------------------------------------------
 
+    /** 20w07a: 1.16.5's {@code ENDERMAN_HOLDABLE} adds nylium, fungi and roots and drops netherrack. */
     static void endermanBlocks() {
         EntityEnderman.setCarriable(Blocks.NETHERRACK, false);
         for (String name : new String[] {"crimson_nylium", "warped_nylium", "crimson_fungus", "warped_fungus", "crimson_roots", "warped_roots"}) {
@@ -113,6 +123,7 @@ public final class SmallChanges {
 
     // Dispensers -----------------------------------------------------------------------------------------------------
 
+    /** 20w15a: 1.16.5's dispenser behaviors for saddles, horse armor, carpets, chests and (mooshrooms, snow golems) shears. */
     static void dispensers() {
         wrap(Items.SADDLE, new Use() {
             @Override
@@ -149,10 +160,15 @@ public final class SmallChanges {
         RetroFutureNetherUpdate.LOGGER.debug("Dispensers: saddles, {} horse armors, carpets, chests and shears.", armors);
     }
 
+    /** An equipping use; true when it worked (the stack is changed in place). */
     interface Use {
         boolean use(World world, BlockPos front, ItemStack stack);
     }
 
+    /**
+     * 1.16's {@code OptionalDispenseBehavior}: the click and the smoke when it worked; otherwise whatever this item did
+     * before (vanilla's drop, or another mod's own behavior).
+     */
     private static void wrap(Item item, final Use use) {
         if (item == null || item == Items.AIR) {
             return;
@@ -174,6 +190,7 @@ public final class SmallChanges {
         });
     }
 
+    /** {@code IEquipable}: a pig, a strider or a tamed horse, donkey or mule, grown and unsaddled. */
     static boolean saddle(World world, BlockPos front, ItemStack stack) {
         for (EntityLivingBase e : world.getEntitiesWithinAABB(EntityLivingBase.class, new AxisAlignedBB(front))) {
             if (!e.isEntityAlive() || e.isChild()) {
@@ -198,6 +215,7 @@ public final class SmallChanges {
     private static Method striderSaddled;
     private static Method striderEquip;
 
+    /** Stream R's strider, by its own public methods (streams never link against each other). */
     private static boolean strider(EntityLivingBase e) {
         if (!com.canoestudio.retrofuturenetherupdate.common.Content.id("strider").equals(net.minecraft.entity.EntityList.getKey(e))) {
             return false;
@@ -217,6 +235,7 @@ public final class SmallChanges {
         }
     }
 
+    /** Horse armor on a tamed horse, a carpet on a tamed llama, where it has none yet. */
     static boolean armor(World world, BlockPos front, ItemStack stack) {
         for (AbstractHorse horse : world.getEntitiesWithinAABB(AbstractHorse.class, new AxisAlignedBB(front))) {
             if (!horse.isEntityAlive() || !horse.wearsArmor()) {
@@ -239,6 +258,7 @@ public final class SmallChanges {
         }
     }
 
+    /** A chest on a tamed llama, donkey or mule that has none. */
     static boolean chest(World world, BlockPos front, ItemStack stack) {
         for (AbstractChestHorse horse : world.getEntitiesWithinAABB(AbstractChestHorse.class, new AxisAlignedBB(front))) {
             if (horse.isEntityAlive() && !horse.hasChest() && horse.isTame() && horse.replaceItemInInventory(499, stack)) {
@@ -249,6 +269,10 @@ public final class SmallChanges {
         return false;
     }
 
+    /**
+     * 1.16.5's {@code BeehiveDispenseBehavior.tryShearLivingEntity}, for the two 1.16 added: mooshrooms and snow golems
+     * (a sheep is 1.14's, Village &amp; Pillage's; a beehive is Buzzy Bees Backport's own wrapper).
+     */
     static boolean shear(World world, BlockPos front, ItemStack stack) {
         for (EntityLiving e : world.getEntitiesWithinAABB(EntityLiving.class, new AxisAlignedBB(front))) {
             if (!e.isEntityAlive() || !(e instanceof EntityMooshroom) && !(e instanceof EntitySnowman)) {
@@ -281,6 +305,10 @@ public final class SmallChanges {
 
     // Burning projectiles and TNT ----------------------------------------------------------------------------------------
 
+    /**
+     * 1.16.5's {@code TNTBlock.onProjectileHit}: any projectile on fire lights the TNT it hits. Burning arrows already
+     * do in 1.12.2 (when they stick in it), so they are left to vanilla.
+     */
     @SubscribeEvent(priority = EventPriority.LOW)
     public void impact(ProjectileImpactEvent event) {
         Entity projectile = event.getEntity();
@@ -304,6 +332,10 @@ public final class SmallChanges {
 
     // The cave mood (client: changes.client.CaveMood) --------------------------------------------------------------------
 
+    /**
+     * 1.16.5's {@code BiomeSoundHandler} mood step: sky light lowers it a little; without sky light, block light above 0
+     * lowers it and darkness raises it by {@code 1 / tickDelay} (6000 for the cave).
+     */
     public static float caveMood(float moodiness, int skyLight, int blockLight, int tickDelay) {
         if (skyLight > 0) {
             return moodiness - (float) skyLight / 15.0F * 0.001F;
@@ -313,8 +345,13 @@ public final class SmallChanges {
 
     // The End platform ---------------------------------------------------------------------------------------------------
 
+    /** 1.16.5's {@code ServerWorld.END_SPAWN_POINT}. */
     static final BlockPos END_SPAWN = new BlockPos(100, 50, 0);
 
+    /**
+     * 20w21a: any entity going through an End portal rebuilds the platform ({@code makeObsidianPlatform}), not only a
+     * player (1.12.2's {@code Teleporter.placeInPortal} does that one).
+     */
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public void travel(EntityTravelToDimensionEvent event) {
         Entity entity = event.getEntity();
@@ -328,6 +365,7 @@ public final class SmallChanges {
         }
     }
 
+    /** 1.16.5's {@code ServerWorld.makeObsidianPlatform}: 5x5 obsidian at y 48, three layers of air above. */
     public static void makePlatform(World end) {
         int x = END_SPAWN.getX();
         int y = END_SPAWN.getY() - 2;
@@ -340,6 +378,10 @@ public final class SmallChanges {
         }
     }
 
+    /**
+     * 1.16.2 (20w28a): a player arriving in the End stands in the middle of the platform's center block, not on the
+     * corner of it (1.12.2's {@code placeInPortal} puts it at the block's whole coordinates).
+     */
     @SubscribeEvent
     public void arrived(PlayerEvent.PlayerChangedDimensionEvent event) {
         EntityPlayer player = event.player;

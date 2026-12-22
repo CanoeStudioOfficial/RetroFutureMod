@@ -46,11 +46,26 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
+/**
+ * 1.21's portal changes for things 1.12.2 keeps out of portals or strands on the far side:
+ * <ul>
+ *   <li>a mount or vehicle goes through a nether or end portal with its riders (1.12.2's portal blocks skip anything
+ *       ridden or riding); the vehicle travels first, as 1.12.2 moves it, then each rider follows to its new spot and
+ *       mounts it again, which is where 1.21's {@code Entity.teleportCrossDimension} puts them;</li>
+ *   <li>an ender pearl that went through a portal still teleports its thrower, now across dimensions (1.12.2's pearl
+ *       drops its thrower when it changes dimension and only teleports a thrower in its own world);</li>
+ *   <li>primed TNT goes through nether portals (1.12.2's TNT never runs the portal countdown) and, once through, cannot
+ *       break portal blocks;</li>
+ *   <li>the cooldowns of 1.21.2 ({@link #cooldown}, patch P5).</li>
+ * </ul>
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureTrickyTrials.MOD_ID)
 public final class PortalTravel {
 
+    /** Set on TNT that came through a portal (Forge entity data, so it follows the TNT through saving and travel). */
     public static final String PORTAL_TNT = RetroFutureTrickyTrials.MOD_ID + ":portal_tnt";
 
+    /** Thrown pearl -> its thrower, kept for the pearl's later copies in other dimensions. */
     private static final Map<UUID, UUID> PEARL_OWNERS = new ConcurrentHashMap<UUID, UUID>();
 
     private static final Field THROWER = Tweaks.field(EntityThrowable.class, "thrower", "field_70192_c");
@@ -64,6 +79,10 @@ public final class PortalTravel {
     // P5: cooldowns (1.21.2)
     // ------------------------------------------------------------------------------------------
 
+    /**
+     * {@code Entity.getPortalCooldown}'s 300 (patch P5). 1.21.2's {@code getDimensionChangingDelay}: a mount whose
+     * first rider is a player waits that player's 10 ticks, boats and minecarts 10, projectiles 2, anything else 300.
+     */
     public static int cooldown(Entity entity) {
         if (!Tweaks.on(ModConfig.tweaks.portalCooldowns)) {
             return 300;
@@ -99,6 +118,7 @@ public final class PortalTravel {
         tick(event.world, riders, tnt);
     }
 
+    /** One world's check, also run by the self-test. */
     public static void tick(World world, boolean riders, boolean tnt) {
         for (Entity e : new ArrayList<Entity>(world.loadedEntityList)) {
             if (e.isDead || e.world != world) {
@@ -163,6 +183,7 @@ public final class PortalTravel {
         tnt.changeDimension(to);
     }
 
+    /** TNT that came through a portal leaves portal blocks standing (1.21's PrimedTnt). */
     @SubscribeEvent
     public static void onDetonate(ExplosionEvent.Detonate event) {
         Entity exploder = Tweaks.exploder(event.getExplosion());
@@ -176,6 +197,12 @@ public final class PortalTravel {
         }
     }
 
+    /**
+     * Sends an entity and its riders to a dimension: the entity first, by {@code teleporter} (the world's own when
+     * null), then each rider to the entity's new position, mounted again.
+     *
+     * @return the entity in its new dimension, or null when it did not go
+     */
     @Nullable
     public static Entity carry(Entity entity, int dimension, @Nullable ITeleporter teleporter) {
         int from = entity.dimension;
@@ -235,6 +262,7 @@ public final class PortalTravel {
         return e.getEntityBoundingBox().intersects(state.getBoundingBox(world, at).offset(at)) ? at : null;
     }
 
+    /** Puts an entity at a fixed spot in its new world: a rider where its mount came out. */
     public static final class At implements ITeleporter {
         private final double x;
         private final double y;
@@ -266,6 +294,7 @@ public final class PortalTravel {
     // Ender pearls across dimensions (1.21)
     // ------------------------------------------------------------------------------------------
 
+    /** Remembers each pearl's thrower, and gives a pearl's copy in another dimension its thrower back. */
     @SubscribeEvent
     public static void onJoin(EntityJoinWorldEvent event) {
         if (!(event.getEntity() instanceof EntityEnderPearl) || !Tweaks.server(event.getWorld())) {
@@ -286,6 +315,7 @@ public final class PortalTravel {
         }
     }
 
+    /** @return the thrower a pearl was thrown by, in whichever world it now is */
     @Nullable
     public static EntityLivingBase owner(EntityEnderPearl pearl) {
         EntityLivingBase thrower = pearl.getThrower();
@@ -321,6 +351,10 @@ public final class PortalTravel {
         return null;
     }
 
+    /**
+     * A pearl landing in another dimension than its thrower's: 1.21's {@code ThrownEnderpearl.onHit} sends the thrower
+     * there (5 damage for a player, 5% endermite chance), where 1.12.2's pearl only teleports a thrower in its world.
+     */
     @SubscribeEvent
     public static void onImpact(ProjectileImpactEvent.Throwable event) {
         if (!(event.getThrowable() instanceof EntityEnderPearl) || !Tweaks.server(event.getThrowable().world)) {

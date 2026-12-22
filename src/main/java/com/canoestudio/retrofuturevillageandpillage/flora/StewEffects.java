@@ -15,8 +15,37 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
+/**
+ * Which effect each small flower puts in a suspicious stew, and for how long.
+ *
+ * <h2>The table</h2>
+ * Current Java's, from minecraft.wiki's Suspicious Stew page - several durations changed after 1.14
+ * (the cornflower's Jump Boost went from six seconds to five, the lily of the valley's Poison from
+ * twelve to eleven, and so on), and the plan is to follow the game as it is now:
+ *
+ * <pre>
+ *   allium              Fire Resistance   3 s
+ *   azure bluet         Blindness        11 s
+ *   blue orchid         Saturation       7 ticks
+ *   dandelion           Saturation       7 ticks
+ *   cornflower          Jump Boost        5 s
+ *   lily of the valley  Poison           11 s
+ *   oxeye daisy         Regeneration      7 s
+ *   poppy               Night Vision      5 s
+ *   tulips (all four)   Weakness          7 s
+ *   wither rose         Wither            7 s
+ * </pre>
+ *
+ * <p>Later versions' flowers come from the backports that add them, through {@link #add} (Trails &amp; Tales
+ * Backport's torchflower: Night Vision, 5 s, as 1.20; eyeblossoms when one adds them). Future MC's
+ * cornflower, lily of the valley and wither rose count as ours, so a mooshroom fed one of those, or
+ * a stew crafted with one, works the same.
+ *
+ * <p>The amplifier is always zero: 1.14 never made a stronger stew.
+ */
 public final class StewEffects {
 
+    /** One flower's entry. */
     public static final class Entry {
         public final ItemStack flower;
         public final Potion effect;
@@ -30,11 +59,13 @@ public final class StewEffects {
     }
 
     private static List<Entry> table;
+    /** Flowers added by other mods ({@link #add}), after this mod's. */
     private static final List<Entry> ADDED = new ArrayList<Entry>();
 
     private StewEffects() {
     }
 
+    /** @return every flower's entry, 1.12.2's flowers first. Built on first use, once items exist. */
     public static synchronized List<Entry> table() {
         if (table != null) {
             return table;
@@ -61,6 +92,15 @@ public final class StewEffects {
         return table;
     }
 
+    /**
+     * A later version's flower in suspicious stew (crafting, and a brown mooshroom fed it), for the backports that
+     * add one: call it once the flower's item exists, before recipes register (an item registry event is right).
+     * Reach it by reflection; it never changes shape.
+     *
+     * @param flower the flower's item stack (its metadata counts when the item has subtypes)
+     * @param effect the effect
+     * @param ticks  how long it lasts
+     */
     public static synchronized void add(ItemStack flower, Potion effect, int ticks) {
         if (flower.isEmpty() || effect == null) {
             return;
@@ -73,6 +113,7 @@ public final class StewEffects {
         entries.add(new Entry(new ItemStack(Blocks.RED_FLOWER, 1, type.getMeta()), effect, ticks));
     }
 
+    /** Our flower, and Future MC's of the same name when it is installed. */
     private static void ours(List<Entry> entries, @Nullable Block block, String name, Potion effect, int ticks) {
         if (block != null) {
             entries.add(new Entry(new ItemStack(block), effect, ticks));
@@ -83,6 +124,7 @@ public final class StewEffects {
         }
     }
 
+    /** @return the entry for a held flower, or null if it is not a small flower with a stew effect */
     @Nullable
     public static Entry forStack(ItemStack stack) {
         if (stack.isEmpty() || !(stack.getItem() instanceof ItemBlock)) {

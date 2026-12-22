@@ -13,6 +13,20 @@ import net.minecraftforge.fml.common.event.FMLServerStartingEvent;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
+/**
+ * Trails & Tales Backport: Minecraft 1.20's Trails & Tales (with 1.20.5's armadillo and wolf armor) for
+ * 1.12.2.
+ *
+ * <h2>Layout</h2>
+ * One package per stream of content (see {@code docs/PLAN.md}): each registers its own blocks, items,
+ * entities and sounds from its own {@code @Mod.EventBusSubscriber} class, behind its own config
+ * category's {@code enabled} switch. {@code common} holds what several streams share. This class only
+ * calls each stream's lifecycle hooks, one line per stream.
+ *
+ * <h2>Behavior source</h2>
+ * Current Java Edition as minecraft.wiki describes it, with 1.14.4's decompiled code for the numbers the
+ * wiki leaves out. Where today's game differs from 1.20, today's wins.
+ */
 @Mod(
         modid = RetroFutureTrailsAndTales.MOD_ID,
         name = RetroFutureTrailsAndTales.MOD_NAME,
@@ -20,17 +34,20 @@ import org.apache.logging.log4j.Logger;
         acceptedMinecraftVersions = "[1.12.2]",
         // Loaded before quark, so recipes are listed first: its trapdoor recipe takes any planks, and listed
         // ahead of this mod's it turned this mod's planks into oak trapdoors instead of their own.
-        // Newer releases, read by Forge's update check and RetroFuture Core's settings screen.
-        dependencies = "required-after:retrofuturecore@[1.8.0,);before:quark"
+        dependencies = "required-after:retrofuturecore@[1.9.0,);before:quark"
 )
 public final class RetroFutureTrailsAndTales {
 
     public static final String MOD_ID = "retrofuturetrailsandtales";
     public static final String MOD_NAME = "RetroFuture+ Trails & Tales";
-    public static final String VERSION = "1.2.0";
+    public static final String VERSION = "1.3.0";
 
     public static final Logger LOGGER = LogManager.getLogger(MOD_NAME);
 
+    /**
+     * How often each of this mod's biomes generates: its lines in Backport Core's one {@code biomes.weights} list
+     * (Core 1.6.0), set on Core's Biome Weights page. Core read this mod's own list, from before, across once.
+     */
     public static final BiomeWeights BIOME_WEIGHTS = BiomeWeights.of(MOD_ID)
             .register("cherry_grove", 1.0D, "retrofuturetrailsandtales:cherry_log");
 
@@ -43,6 +60,7 @@ public final class RetroFutureTrailsAndTales {
         // placement).
         com.canoestudio.retrofuturecore.creative.CreativePlacement.placeSpawnEggs(MOD_ID);
         NetworkHandler.init();
+        com.canoestudio.retrofuturetrailsandtales.mechanics.VanillaSounds.init();
         com.canoestudio.retrofuturetrailsandtales.smithing.ModdedArmorTrims.register();
         com.canoestudio.retrofuturetrailsandtales.cherry.CherryContent.preInit();
         com.canoestudio.retrofuturetrailsandtales.bamboo.BambooWoodContent.preInit();
@@ -101,6 +119,11 @@ public final class RetroFutureTrailsAndTales {
     public void serverStarting(FMLServerStartingEvent event) {
     }
 
+    /**
+     * Starts the headless self-test when a test build asks for one ({@code -Pselftest=<stream>}).
+     *
+     * <p>Reached by name, so a release jar - which has no test classes - never links against them.
+     */
     @Mod.EventHandler
     public void serverStarted(FMLServerStartedEvent event) {
         PatchCheck.runIfAsked();

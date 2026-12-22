@@ -43,6 +43,27 @@ import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
 
+/**
+ * {@code /futuremc preview|convert [radius|loaded]}, {@code /futuremc check} and {@code /futuremc dump}:
+ * turning Future MC's blocks and items in a world into the backports', while Future MC is still installed.
+ *
+ * <ul>
+ *   <li>{@code preview}: counts what {@code convert} would change, changing nothing.</li>
+ *   <li>{@code convert}: every Future MC block that has a counterpart, in the loaded chunks
+ *       within the radius of you (64 by default) or in every loaded chunk, keeping each block's
+ *       facing, axis, half and everything else it has, and its contents. Then the items: in every
+ *       container, item frame and dropped item in that area, and in the inventory and ender chest of
+ *       every player in it.</li>
+ *   <li>{@code check}: tries every state Future MC can save, without touching the world, and lists any
+ *       property that wouldn't carry across exactly.</li>
+ *   <li>{@code dump}: writes out how Future MC saves each block, so worlds can still be converted
+ *       after it's removed (see {@link FutureMcTable}).</li>
+ * </ul>
+ *
+ * Blocks are swapped without updating their neighbors, so nothing next to them reacts - no falling
+ * scaffolding, no dropped torches - and the contents are taken out first, so the old block can't
+ * drop them as it goes.
+ */
 public final class FutureMcCommand extends CommandBase {
 
     private static final int DEFAULT_RADIUS = 64;
@@ -109,6 +130,7 @@ public final class FutureMcCommand extends CommandBase {
     // preview / convert
     // ------------------------------------------------------------------------------------------
 
+    /** What a run changed, or would change. */
     public static final class Report {
         final Map<String, Integer> blocks = new TreeMap<String, Integer>();
         final Map<String, Integer> skipped = new TreeMap<String, Integer>();
@@ -222,6 +244,7 @@ public final class FutureMcCommand extends CommandBase {
         }
     }
 
+    /** One Future MC block, with Future MC installed. */
     public static void convertBlock(World world, BlockPos pos, boolean apply, Report report) {
         IBlockState old = world.getBlockState(pos);
         ResourceLocation name = old.getBlock().getRegistryName();
@@ -264,6 +287,7 @@ public final class FutureMcCommand extends CommandBase {
         }
     }
 
+    /** Items in containers, frames, on the ground and on players in the area. */
     private static void items(World world, List<Chunk> chunks, BlockPos center, int radius, boolean apply, Report report) {
         for (Chunk chunk : chunks) {
             for (TileEntity tile : new ArrayList<TileEntity>(chunk.getTileEntityMap().values())) {
@@ -392,6 +416,7 @@ public final class FutureMcCommand extends CommandBase {
                 pairs, states, dropped, without);
     }
 
+    /** Every state a block writes to a world: one per metadata value it saves as. */
     @SuppressWarnings("deprecation")
     public static List<IBlockState> saveable(Block block) {
         List<IBlockState> out = new ArrayList<IBlockState>();

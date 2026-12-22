@@ -11,6 +11,15 @@ import org.objectweb.asm.tree.VarInsnNode;
 
 import java.util.List;
 
+/**
+ * Patch P90 (docs/PATCHES.md): spawn rules checked before the mob is built, as current Java orders them.
+ *
+ * <p>In {@code WorldEntitySpawner.findChunksForSpawning}, the result of the one {@code WorldServer.canCreatureTypeSpawnHere
+ * (type, entry, pos)} call passes through {@code SpawnPrechecks.allowed(result, world, entry, pos)}. The world, entry and
+ * position are the locals the call's arguments were loaded from (the four {@code ALOAD}s just before it); anything else
+ * there and the patch is skipped. The call stays in place for other coremods and mixins, and the stack is the same
+ * afterwards, so the frames stay valid.
+ */
 public final class SpawnPrecheckTransformer implements IClassTransformer {
 
     static final String PATCH = "P90";

@@ -15,6 +15,13 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 
 import javax.annotation.Nullable;
 
+/**
+ * The title screen's logo in the layout of the version that drew its textures ({@link VanillaRevisions.TitleLogo}),
+ * through patch P29. 1.20's layout is drawn when the newest installed version that replaces {@code minecraft.png}
+ * is 1.20 or later and it replaces {@code edition.png} too (its textures are then in 1.20's format), and no resource
+ * pack of the player's replaces {@code minecraft.png} over Core's (a pack is drawn the 1.12.2 way, as it would be).
+ * Minceraft, one start in ten thousand, is that version's {@code minceraft.png} when it has one.
+ */
 @SideOnly(Side.CLIENT)
 public final class TitleLogo {
 
@@ -22,6 +29,7 @@ public final class TitleLogo {
     static final String EDITION = "textures/gui/title/edition.png";
     static final String MINCERAFT = "textures/gui/title/minceraft.png";
 
+    /** For the client self-test: frames drawn in 1.20's layout. */
     public static volatile int frames;
 
     @Nullable
@@ -31,6 +39,7 @@ public final class TitleLogo {
     private TitleLogo() {
     }
 
+    /** @return the version whose contribution replaces vanilla asset {@code path} (the newest), or null */
     @Nullable
     static GameVersion sourceVersion(String path) {
         GameVersion found = null;
@@ -42,6 +51,7 @@ public final class TitleLogo {
         return found;
     }
 
+    /** @return the layout to draw now (worked out again after each resource load) */
     public static VanillaRevisions.TitleLogo layout() {
         if (cached == null) {
             cached = compute(Minecraft.getMinecraft());
@@ -49,6 +59,7 @@ public final class TitleLogo {
         return cached;
     }
 
+    /** A resource load ended: the player's packs may have changed. */
     static void invalidate() {
         cached = null;
     }
@@ -74,6 +85,7 @@ public final class TitleLogo {
         return layout() == VanillaRevisions.TitleLogo.LOGO_1_20;
     }
 
+    /** P29: one of the logo's pieces. In 1.20's layout the first draws the whole logo and the others nothing. */
     static void rect(Gui gui, int x, int y, int u, int v, int w, int h) {
         if (!(gui instanceof GuiMainMenu) || !modern()) {
             gui.drawTexturedModalRect(x, y, u, v, w, h);
@@ -92,6 +104,7 @@ public final class TitleLogo {
         frames++;
     }
 
+    /** P29: "Java Edition". In 1.20's layout, {@code edition.png}'s 128 by 14 at width / 2 - 64, 37 below the logo's top. */
     static void edition(int x, int y, float u, float v, int w, int h, float tw, float th) {
         if (menu == null || !modern()) {
             Gui.drawModalRectWithCustomSizedTexture(x, y, u, v, w, h, tw, th);
@@ -100,10 +113,12 @@ public final class TitleLogo {
         Gui.drawModalRectWithCustomSizedTexture(menu.width / 2 - 64, 30 + 44 - 7, 0.0F, 0.0F, 128, 14, 128.0F, 16.0F);
     }
 
+    /** P29: the splash's x is half the width plus 90 in 1.12.2, plus 123 in 1.20. */
     public static int splashX(int vanilla) {
         return modern() ? 123 : vanilla;
     }
 
+    /** P29: the splash's y is 70 in 1.12.2, 69 in 1.20. */
     public static float splashY(float vanilla) {
         return modern() ? 69.0F : vanilla;
     }

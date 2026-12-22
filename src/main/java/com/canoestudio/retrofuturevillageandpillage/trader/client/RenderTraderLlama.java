@@ -11,6 +11,12 @@ import net.minecraft.util.ResourceLocation;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
+/**
+ * A llama, drawn as vanilla draws one, plus 1.14's trader decor whenever it wears no carpet.
+ *
+ * <p>1.14 folds this into {@code LlamaDecorLayer}: the carpet's color if there is one, the trader's
+ * decor otherwise. Vanilla's layer here already draws the carpet, so this one only fills the other case.
+ */
 @SideOnly(Side.CLIENT)
 public final class RenderTraderLlama extends RenderLlama {
 
@@ -24,6 +30,7 @@ public final class RenderTraderLlama extends RenderLlama {
 
     private final class Decor implements LayerRenderer<EntityLlama> {
 
+        /** Slightly inflated, as vanilla's decor model is, so it sits over the coat. */
         private final ModelLlama model = new ModelLlama(0.5F);
 
         @Override

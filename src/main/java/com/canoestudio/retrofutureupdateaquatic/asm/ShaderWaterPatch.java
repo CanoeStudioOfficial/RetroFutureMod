@@ -9,6 +9,15 @@ import org.objectweb.asm.tree.MethodNode;
 import org.objectweb.asm.tree.VarInsnNode;
 import org.objectweb.asm.tree.ClassNode;
 
+/**
+ * OptiFine shader packs: the water surface kelp, seagrass, coral, bubble columns and the conduit draw without
+ * Fluidlogged API carries water's block id.
+ *
+ * <p>OptiFine's {@code net.optifine.shaders.SVertexBuilder.pushEntity(IBlockState, BlockPos, IBlockAccess,
+ * BufferBuilder)} tags the vertices a block draws with the id of the state it is given. At its head the state goes
+ * through {@code water.client.ShaderWater.shaderBlockState}, which answers vanilla water for such a block in the
+ * translucent layer and the state itself otherwise. Without OptiFine the class never loads and nothing changes.
+ */
 public final class ShaderWaterPatch implements IClassTransformer {
 
     static final String TARGET = "net.optifine.shaders.SVertexBuilder";

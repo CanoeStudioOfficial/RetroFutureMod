@@ -3,12 +3,17 @@ package com.canoestudio.retrofuturelushcave.terrain.core;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * 1.18's CubicSpline over the terrain shaper's point: continents, erosion, ridges (peaks and valleys), weirdness.
+ * Float arithmetic in Mojang's order.
+ */
 public abstract class Spline {
     public static final int CONTINENTS = 0;
     public static final int EROSION = 1;
     public static final int RIDGES = 2;
     public static final int WEIRDNESS = 3;
 
+    /** point = {continents, erosion, ridges, weirdness}. */
     public abstract float apply(float[] point);
 
     public static Spline constant(float value) {
@@ -19,15 +24,18 @@ public abstract class Spline {
         return new Builder(coordinate, NO_TRANSFORM);
     }
 
+    /** A builder whose constant values go through a value transformer first (CubicSpline.Builder's). */
     public static Builder builder(int coordinate, int transform) {
         return new Builder(coordinate, transform);
     }
 
+    /** TerrainShaper's value transformers: none, and amplified's offset, factor and jaggedness. */
     public static final int NO_TRANSFORM = 0;
     public static final int AMPLIFIED_OFFSET = 1;
     public static final int AMPLIFIED_FACTOR = 2;
     public static final int AMPLIFIED_JAGGEDNESS = 3;
 
+    /** TerrainShaper.getAmplifiedOffset, getAmplifiedFactor, getAmplifiedJaggedness. */
     static float transform(int transform, float v) {
         switch (transform) {
             case AMPLIFIED_OFFSET:

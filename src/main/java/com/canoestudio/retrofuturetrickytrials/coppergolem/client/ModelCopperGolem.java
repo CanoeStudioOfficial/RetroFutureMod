@@ -13,6 +13,11 @@ import net.minecraft.entity.Entity;
 import java.util.HashMap;
 import java.util.Map;
 
+/**
+ * 1.21.11's {@code CopperGolemModel} (64x64): body with head and arms, two legs, and its animations
+ * ({@link CopperGolemAnimations}): walking (with or without an item), the idle head spin and the four chest
+ * interactions, each started where the entity's client tick started it.
+ */
 public final class ModelCopperGolem extends ModelBase {
 
     private static final float DEG = (float) (Math.PI / 180.0D);
@@ -125,10 +130,12 @@ public final class ModelCopperGolem extends ModelBase {
         this.root.render(scale);
     }
 
+    /** Draws again in the pose just set (the eyes layer). */
     void renderAgain(float scale) {
         this.root.render(scale);
     }
 
+    /** {@code ModelPart.translateAndRotate} for a chain of parts, as {@link AnimatedPart#render} moves to each. */
     static void transform(float scale, AnimatedPart... chain) {
         for (AnimatedPart p : chain) {
             GlStateManager.translate(p.rotationPointX * scale, p.rotationPointY * scale, p.rotationPointZ * scale);
@@ -147,6 +154,7 @@ public final class ModelCopperGolem extends ModelBase {
         }
     }
 
+    /** 1.21's {@code translateToHand}. */
     void translateToHand(EntityCopperGolem golem, boolean right, float scale) {
         transform(scale, this.root, this.body, right ? this.rightArm : this.leftArm);
         if (golem.getGolemState() == EntityCopperGolem.STATE_IDLE) {
@@ -158,6 +166,7 @@ public final class ModelCopperGolem extends ModelBase {
         }
     }
 
+    /** 1.21's {@code applyBlockOnAntennaTransform}. */
     void applyBlockOnAntennaTransform(float scale) {
         transform(scale, this.root, this.body, this.head);
         GlStateManager.translate(0.0F, -2.25F, 0.0F);

@@ -29,11 +29,18 @@ import net.minecraft.world.World;
 
 import java.util.Random;
 
+/**
+ * The mangrove wood set's building blocks: each a subclass of the vanilla class oak's is, built with
+ * oak's material, hardness and sounds, so everything they do is vanilla's own code. 1.19 colors them
+ * all red on maps (mangrove planks' color). Their constructors are protected, hence one small subclass
+ * each.
+ */
 public final class MangroveBuilding {
 
     private MangroveBuilding() {
     }
 
+    /** Mangrove planks: hardness 2, resistance 3. */
     public static class Planks extends Block {
         public Planks() {
             super(Material.WOOD, MapColor.RED);
@@ -43,6 +50,7 @@ public final class MangroveBuilding {
         }
     }
 
+    /** {@code mangrove_stairs}, from the planks. */
     public static class Stairs extends BlockStairs implements Waterloggable {
         public Stairs(IBlockState planks) {
             super(planks);
@@ -50,6 +58,7 @@ public final class MangroveBuilding {
         }
     }
 
+    /** {@code mangrove_fence}: hardness 2, resistance 3. */
     public static class Fence extends BlockFence implements Waterloggable {
         public Fence() {
             super(Material.WOOD, MapColor.RED);
@@ -59,6 +68,7 @@ public final class MangroveBuilding {
         }
     }
 
+    /** {@code mangrove_fence_gate}: hardness 2, resistance 3. */
     public static class FenceGate extends BlockFenceGate {
         public FenceGate() {
             super(BlockPlanks.EnumType.OAK);
@@ -74,6 +84,7 @@ public final class MangroveBuilding {
         }
     }
 
+    /** {@code mangrove_door}: hardness 3; drops and is picked as our door item. */
     public static class Door extends BlockDoor {
         public Door() {
             super(Material.WOOD);
@@ -99,6 +110,7 @@ public final class MangroveBuilding {
         }
     }
 
+    /** {@code mangrove_trapdoor}: hardness 3. */
     public static class Trapdoor extends BlockTrapDoor implements Waterloggable {
         public Trapdoor() {
             super(Material.WOOD);
@@ -114,6 +126,7 @@ public final class MangroveBuilding {
         }
     }
 
+    /** {@code mangrove_button}: hardness 0.5. */
     public static class Button extends BlockButtonWood {
         public Button() {
             this.setHardness(0.5F);
@@ -121,6 +134,7 @@ public final class MangroveBuilding {
         }
     }
 
+    /** {@code mangrove_pressure_plate}: hardness 0.5, everything presses it. */
     public static class PressurePlate extends BlockPressurePlate {
         public PressurePlate() {
             super(Material.WOOD, Sensitivity.EVERYTHING);
@@ -135,8 +149,17 @@ public final class MangroveBuilding {
         }
     }
 
+    /**
+     * {@code mangrove_slab} and its double, in 1.12.2's two-block form.
+     *
+     * <p>{@link BlockSlab} insists on a variant property (it is how vanilla packs eight stone slabs into
+     * one block); here it has one value and the blockstate files leave it out. {@link #isDouble()} is
+     * answered by the subclass, because {@code BlockSlab}'s constructor calls it before fields are set.
+     * Hardness 2, resistance 3, as 1.19's.
+     */
     public abstract static class Slab extends BlockSlab implements Waterloggable {
 
+        /** 1.19: a slab holds water, a double slab (a full block) does not. */
         @Override
         public boolean canHoldWater(IBlockState state, IBlockAccess world, BlockPos pos) {
             return !isDouble();
@@ -144,6 +167,7 @@ public final class MangroveBuilding {
 
         public static final PropertyEnum<Variant> VARIANT = PropertyEnum.create("variant", Variant.class);
 
+        /** The only variant. */
         public enum Variant implements IStringSerializable {
             DEFAULT;
 
@@ -218,6 +242,7 @@ public final class MangroveBuilding {
             return 0;
         }
 
+        /** The slab itself. */
         public static final class Half extends Slab {
             public Half() {
                 this.half = this;
@@ -229,6 +254,7 @@ public final class MangroveBuilding {
             }
         }
 
+        /** Two slabs in one space; no item of its own, drops two halves. */
         public static final class Double extends Slab {
             public Double(Half half) {
                 this.half = half;

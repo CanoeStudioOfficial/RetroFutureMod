@@ -18,8 +18,18 @@ import net.minecraft.world.gen.structure.template.TemplateManager;
 
 import java.util.Random;
 
+/**
+ * The buried treasure chest: today's {@code BuriedTreasurePieces.BuriedTreasurePiece}. From the sea floor
+ * at its column it goes down to the first block standing on sandstone, stone, andesite, granite or diorite,
+ * walls that spot in (the stone below where the side has nothing under it, else the block that was there,
+ * or sand), and puts the chest there with the buried treasure table.
+ *
+ * <p>It is one column in its own chunk's populated area, so it is built from the real world at populate
+ * time, as today's piece is, with no prediction.
+ */
 public class BuriedTreasurePiece extends StructureComponent {
 
+    /** For loading. */
     public BuriedTreasurePiece() {
     }
 
@@ -36,11 +46,13 @@ public class BuriedTreasurePiece extends StructureComponent {
                 || state == Blocks.STONE.getDefaultState().withProperty(BlockStone.VARIANT, BlockStone.EnumType.DIORITE);
     }
 
+    /** Today's {@code isAir() || isLiquid(..)}: air, or still water or lava. */
     private static boolean open(IBlockState state) {
         return state.getMaterial() == Material.AIR
                 || state == Blocks.WATER.getDefaultState() || state == Blocks.LAVA.getDefaultState();
     }
 
+    /** {@code OCEAN_FLOOR_WG} of the column as it stands: one above the highest block that stops movement. */
     static int oceanFloor(World world, int x, int z) {
         BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos(x, world.getHeight(x, z), z);
         while (p.getY() > 0) {
@@ -82,6 +94,7 @@ public class BuriedTreasurePiece extends StructureComponent {
         return true;
     }
 
+    /** Today's {@code createChest}: facing away from what is solid beside it, never in water. */
     private static void placeChest(World world, StructureBoundingBox chunk, Random random, BlockPos at) {
         if (!chunk.isVecInside(at) || world.getBlockState(at).getBlock() == Blocks.CHEST) {
             return;

@@ -4,6 +4,10 @@ import net.minecraft.client.particle.Particle;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.world.World;
 
+/**
+ * 1.21's {@code small_gust} ({@code GustParticle.SmallProvider}): still, full-bright, 12-15 ticks through
+ * its seven frames, 0.15 blocks across.
+ */
 final class ParticleSmallGust extends Particle {
 
     private final TextureAtlasSprite[] frames;

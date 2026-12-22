@@ -2,9 +2,6 @@
  "variants": {
   "normal": {
    "model": "retrofuturecore:modern/reinforced_deepslate"
-  },
-  "inventory": {
-   "model": "retrofuturecore:modern/reinforced_deepslate"
   }
  }
 }

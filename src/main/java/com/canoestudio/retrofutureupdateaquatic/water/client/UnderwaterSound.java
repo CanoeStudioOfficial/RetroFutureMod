@@ -8,6 +8,11 @@ import net.minecraft.client.entity.EntityPlayerSP;
 import net.minecraft.util.SoundCategory;
 import net.minecraft.util.SoundEvent;
 
+/**
+ * 1.14.4's underwater sounds ({@code UnderwaterAmbientSounds}): the loop, which fades in over 2 seconds
+ * under water and out twice as fast above it, and the one-off additions, which stop when the head leaves
+ * the water. Both are heard everywhere at once (no position), as 1.14.4's "global" sounds.
+ */
 abstract class UnderwaterSound extends MovingSound {
 
     protected final EntityPlayerSP player;
@@ -20,6 +25,7 @@ abstract class UnderwaterSound extends MovingSound {
         this.attenuationType = ISound.AttenuationType.NONE;
     }
 
+    /** The loop: {@code UnderWaterSound}. */
     static final class Loop extends UnderwaterSound {
         private int ticksInWater;
 
@@ -44,6 +50,7 @@ abstract class UnderwaterSound extends MovingSound {
         }
     }
 
+    /** An addition: {@code SubSound}. */
     static final class Addition extends UnderwaterSound {
         Addition(EntityPlayerSP player, SoundEvent event) {
             super(player, event);

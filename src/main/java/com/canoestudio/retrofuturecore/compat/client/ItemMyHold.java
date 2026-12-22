@@ -29,6 +29,21 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 
+/**
+ * Item My Hold - Reforged (client only, modid {@code itemmyholdreforged}) draws a held {@link ItemBlock} as one
+ * state of its block, small, in the hand. That is right for nearly every block, lanterns, chains, plants and torches
+ * included, and wrong for two kinds of the backports' blocks, which go on its own {@code renderBlockAsItem} list
+ * ("skips the blockItem renderer") the first time one is held, so it draws their item model instead:
+ * <ul>
+ *   <li><b>Multiface blocks</b> with a flat item model (resin clump, glow lichen, sculk vein; four or more side
+ *       booleans): the default state is the wrong set of faces, a cube of flecks round the hand.</li>
+ *   <li><b>Two-block beds</b> (Game Drops' straw bed): one state is one half of the bed; the item model is the
+ *       whole bed.</li>
+ * </ul>
+ * Everything else is left to Item My Hold. 1.6.0 put every flat-modelled block item on the list, which also turned
+ * lanterns, chains and plants into flat sprites; that is undone here. The list is read each time, since its config
+ * screen rebuilds it. Its other quirks, the held state of a slab or stair of a color and the fish, are patched in {@code asm/ItemMyHoldTransformer}.
+ */
 @SideOnly(Side.CLIENT)
 public final class ItemMyHold {
 
@@ -56,6 +71,7 @@ public final class ItemMyHold {
         }
     }
 
+    /** Before Item My Hold's own handler (NORMAL), which reads the list. */
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public void onRenderHand(RenderSpecificHandEvent event) {
         ItemStack stack = event.getItemStack();
@@ -85,6 +101,7 @@ public final class ItemMyHold {
         }
     }
 
+    /** @return true when one state of the block is the wrong picture of the held item (see the class comment) */
     static boolean heldAsItem(ItemBlock item, ItemStack stack) {
         Block block = item.getBlock();
         if (!ItemMyHoldHooks.ours(block.getClass())) {

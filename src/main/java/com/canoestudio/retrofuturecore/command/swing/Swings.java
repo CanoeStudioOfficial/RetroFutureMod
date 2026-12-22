@@ -17,13 +17,23 @@ import net.minecraftforge.fml.relauncher.Side;
 import java.util.Map;
 import java.util.WeakHashMap;
 
+/**
+ * The server's side of {@code /swing}: 26.3's {@code LivingEntity.swing(hand, animation, true)} and its
+ * {@code SwingState.startIfAble}, and {@code ClientboundSwingAnimationPacket} on its own channel
+ * ({@code retrofuturecore_swing}), to every player tracking the entity and to the entity itself when it is a player.
+ * 1.12.2's own swing packet has neither the animation nor the duration, and its client swings for a fixed time, so the
+ * client's side ({@code client.ClientSwings}) drives the arm's progress itself. Vanilla swings stay 1.12.2's.
+ */
 public final class Swings {
 
     public static final String CHANNEL = "retrofuturecore_swing";
+    /** {@code SwingAnimation.DEFAULT}: whack, 6 ticks. */
     public static final int DEFAULT_DURATION = 6;
 
     private static SimpleNetworkWrapper channel;
+    /** Swings this command started, by entity: {ticksExisted at the start, modified duration}. */
     private static final Map<EntityLivingBase, int[]> ACTIVE = new WeakHashMap<EntityLivingBase, int[]>();
+    /** Set by the client: what a swing packet does there. */
     public static volatile ClientHandler client;
 
     private Swings() {
@@ -38,6 +48,7 @@ public final class Swings {
         channel.registerMessage(Packet.Handler.class, Packet.class, 0, Side.CLIENT);
     }
 
+    /** 26.3's {@code getModifiedSwingDuration}: Haste shortens, Mining Fatigue lengthens (no lower bound, as 26.3). */
     public static int modifiedDuration(EntityLivingBase entity, int duration) {
         if (entity.isPotionActive(MobEffects.HASTE)) {
             return duration - (1 + entity.getActivePotionEffect(MobEffects.HASTE).getAmplifier());
@@ -48,6 +59,12 @@ public final class Swings {
         return duration;
     }
 
+    /**
+     * {@code startIfAble}: refused while the current swing is past its first tick and not yet half done. The current
+     * swing is this command's when one is running, else 1.12.2's own (6 ticks, as modified).
+     *
+     * @return whether the swing started (26.3 counts the entity either way)
+     */
     public static boolean swing(EntityLivingBase entity, EnumHand hand, SwingType type, int duration) {
         int now = entity.ticksExisted;
         int[] current = ACTIVE.get(entity);
@@ -76,6 +93,7 @@ public final class Swings {
         return true;
     }
 
+    /** For the self-test: the duration of the swing this command last started on the entity, or -1. */
     public static int activeDuration(EntityLivingBase entity) {
         int[] current = ACTIVE.get(entity);
         return current == null ? -1 : current[1];

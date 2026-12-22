@@ -16,6 +16,12 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
+/**
+ * The sculk vein item: placed as 1.19 places multiface blocks. Clicking a vein that has a free face, or a block
+ * that can be replaced, works in that block; otherwise in the block in front of the clicked face. The face it
+ * sticks to is the first that can hold it of the clicked block's (when not replacing) and then the directions the
+ * player looks toward, nearest first.
+ */
 public class ItemSculkVein extends ItemBlock {
 
     public ItemSculkVein(BlockSculkVein block) {
@@ -64,6 +70,7 @@ public class ItemSculkVein extends ItemBlock {
         return EnumActionResult.FAIL;
     }
 
+    /** 1.19's {@code BlockPlaceContext.getNearestLookingDirections}. */
     static EnumFacing[] nearestLookingDirections(Entity player, EnumFacing clickedFace, boolean replaceClicked) {
         EnumFacing[] dirs = orderedByNearest(player);
         if (replaceClicked) {
@@ -81,6 +88,7 @@ public class ItemSculkVein extends ItemBlock {
         return dirs;
     }
 
+    /** 1.19's {@code Direction.orderedByNearest}: the six directions, the one the entity looks toward most first. */
     static EnumFacing[] orderedByNearest(Entity entity) {
         float pitch = entity.rotationPitch * ((float) Math.PI / 180F);
         float yaw = -entity.rotationYaw * ((float) Math.PI / 180F);

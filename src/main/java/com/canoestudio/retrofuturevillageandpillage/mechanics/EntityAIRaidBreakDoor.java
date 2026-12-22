@@ -9,6 +9,11 @@ import net.minecraft.entity.ai.EntityAIDoorInteract;
 import net.minecraft.world.EnumDifficulty;
 import net.minecraftforge.event.ForgeEventFactory;
 
+/**
+ * 1.14's {@code VindicatorEntity.BreakDoorGoal}: a vindicator in a raid breaks a wooden door in its way, on Normal and
+ * Hard (1.12.2's {@code EntityAIBreakDoor} breaks only on Hard, and only zombies have it). 240 ticks, as
+ * {@code BreakDoorGoal}'s floor ({@code max(240, 6)}); started on one try in ten, as 1.14's {@code nextInt(10)}.
+ */
 public class EntityAIRaidBreakDoor extends EntityAIDoorInteract {
 
     private static final int BREAK_TIME = 240;

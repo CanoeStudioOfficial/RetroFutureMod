@@ -13,6 +13,11 @@ import net.minecraftforge.fml.client.registry.RenderingRegistry;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
+/**
+ * Draws Core's boats as vanilla's {@code RenderBoat} draws its own (the same translation, rocking when hit, and the
+ * mask that keeps water out of a boat's hull), with the wood's texture and 1.20's model for its kind: boat, chest
+ * boat, raft or chest raft. A chest boat of a wood with no chest boat texture is drawn as that wood's boat.
+ */
 @SideOnly(Side.CLIENT)
 public class RenderWoodBoat extends Render<EntityWoodBoat> {
 
@@ -28,6 +33,7 @@ public class RenderWoodBoat extends Render<EntityWoodBoat> {
         this.shadowSize = 0.5F;
     }
 
+    /** From the client's pre-init. */
     public static void register() {
         RenderingRegistry.registerEntityRenderingHandler(EntityWoodBoat.class, RenderWoodBoat::new);
         RenderingRegistry.registerEntityRenderingHandler(EntityWoodChestBoat.class, RenderWoodBoat::new);
@@ -79,6 +85,7 @@ public class RenderWoodBoat extends Render<EntityWoodBoat> {
         return true;
     }
 
+    /** The invisible patch that keeps water from being drawn inside a boat's hull (rafts have none). */
     @Override
     public void renderMultipass(EntityWoodBoat entity, double x, double y, double z, float entityYaw, float partialTicks) {
         ModelWoodBoat m = model(entity);

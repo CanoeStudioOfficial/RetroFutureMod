@@ -8,6 +8,22 @@ import net.minecraftforge.fml.client.event.ConfigChangedEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 
+/**
+ * Configuration: one category per stream, each with an {@code enabled} switch.
+ *
+ * <h2>Rules for streams</h2>
+ * <ul>
+ *   <li>A stream edits only inside its own category class.</li>
+ *   <li>Category classes extend {@code Object} directly. Forge 1.12 crashes at startup ("Unknown type")
+ *       on a category class that extends another one.</li>
+ *   <li>{@code enabled} is read once, during registration, and needs a restart: switching a stream off
+ *       means its blocks and items are never registered, so a world that has them loses them.</li>
+ *   <li>A changed default never reaches an installed game (Forge keeps the value in the file), so a
+ *       default that must change gets a new key.</li>
+ *   <li>Every field has an explicit {@code @Config.LangKey}, with a name line and a {@code .tooltip} line
+ *       in {@code en_us.lang} (the config screen shows the tooltip in place of the comment).</li>
+ * </ul>
+ */
 @Config(modid = RetroFutureBuzzyBees.MOD_ID, name = RetroFutureBuzzyBees.MOD_ID)
 public final class ModConfig {
 
@@ -203,6 +219,7 @@ public final class ModConfig {
         public com.canoestudio.retrofuturecore.duplicate.DuplicateBlocks.Keep duplicates = com.canoestudio.retrofuturecore.duplicate.DuplicateBlocks.Keep.OURS;
     }
 
+    /** Mirrors Village &amp; Pillage's own campfire category; Backport Core's campfire reads these without V&amp;P. */
     public static final class Campfire {
         @Config.RequiresMcRestart
         // No "enabled" since 1.2.1: the campfire is Backport Core's (its shared blocks), in every game.
@@ -232,6 +249,7 @@ public final class ModConfig {
 
     // ------------------------------------------------------------------------------------------
 
+    /** Saves edits made in the in-game config screen. */
     @Mod.EventBusSubscriber(modid = RetroFutureBuzzyBees.MOD_ID)
     public static final class EventHandler {
         private EventHandler() {

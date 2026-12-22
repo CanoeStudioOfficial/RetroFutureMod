@@ -23,16 +23,42 @@ import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * 1.17's experience orbs ({@code ExperienceOrb} of 1.18.2):
+ * <ul>
+ *   <li><b>Count.</b> An orb stands for a number of orbs of its value. A player picks it up one at a time, every 2
+ *       ticks as before, and it is gone when the last is taken.</li>
+ *   <li><b>Merging when made.</b> A new orb ({@code ExperienceOrb.award}) whose value an orb within half a block
+ *       already has joins that one instead (one random group of the 40 below is tried), and that orb's age starts
+ *       again.</li>
+ *   <li><b>Merging while lying around.</b> Once a second (when {@code tickCount % 20 == 1}), an orb takes in the orbs
+ *       of its value touching it (its box grown by half a block) whose entity id is in its group (the same id modulo
+ *       40); the merged orb keeps the younger age.</li>
+ *   <li><b>Dead players.</b> An orb stops following a player who has died; it follows the nearest living one within
+ *       8 blocks instead, if any.</li>
+ * </ul>
+ *
+ * <h2>How, in 1.12.2</h2>
+ * The count is kept in the orb's Forge data ({@value #COUNT}), so it is saved. A pickup of an orb that stands for more
+ * than one leaves an orb behind in its place with one fewer (made before 1.12.2's pickup changes the orb's value for
+ * Mending); the orb taken is the one 1.12.2 picks up, so its sound, its flight to the player and every mod's pickup
+ * handling stay. 1.12.2's orb looks for the nearest player within 8 blocks, dead or alive, while it moves; with a dead
+ * player that close, the orb is given the nearest living player before it moves and its search is put off for that
+ * tick, then let go again.
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureLushCave.MOD_ID)
 public final class ExperienceOrbs {
 
+    /** The orb's count in its Forge data (1.17's {@code Count}). */
     public static final String COUNT = "retrofuturelushcave:Count";
 
     private static final Field CLOSEST_PLAYER = ObfuscationReflectionHelper.findField(EntityXPOrb.class, "field_80001_f");
     private static final Field TARGET_COLOR = ObfuscationReflectionHelper.findField(EntityXPOrb.class, "field_80002_g");
 
+    /** Orbs whose search this tick was put off, with the value to give back. */
     private static final Map<EntityXPOrb, Integer> HELD = new IdentityHashMap<EntityXPOrb, Integer>();
 
+    /** While an orb left behind by a pickup joins: it does not merge into the orb being picked up. */
     private static boolean leavingBehind;
 
     private ExperienceOrbs() {
@@ -51,10 +77,12 @@ public final class ExperienceOrbs {
         }
     }
 
+    /** 1.18.2's {@code canMerge(orb, id, value)}. */
     private static boolean canMerge(EntityXPOrb orb, int id, int value) {
         return !orb.isDead && (orb.getEntityId() - id) % 40 == 0 && orb.xpValue == value;
     }
 
+    /** {@code ExperienceOrb.tryMergeToExisting}: a newly made orb joins an orb within half a block. */
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void join(EntityJoinWorldEvent event) {
         if (!ModConfig.changes.experienceOrbs || leavingBehind || !(event.getEntity() instanceof EntityXPOrb)) {
@@ -71,6 +99,7 @@ public final class ExperienceOrbs {
         }
     }
 
+    /** @return whether the new orb went into one already there (it must then not be spawned) */
     public static boolean mergeToExisting(World world, EntityXPOrb orb) {
         int group = world.rand.nextInt(40);
         int value = orb.xpValue;
@@ -86,12 +115,17 @@ public final class ExperienceOrbs {
         return true;
     }
 
+    /** {@code ExperienceOrb.merge}. */
     private static void merge(EntityXPOrb into, EntityXPOrb other) {
         setCount(into, count(into) + count(other));
         into.xpOrbAge = Math.min(into.xpOrbAge, other.xpOrbAge);
         other.setDead();
     }
 
+    /**
+     * {@code ExperienceOrb.playerTouch}: an orb that stands for more is not used up. 1.12.2 picks up the orb as it
+     * always does; one with one fewer is left in its place.
+     */
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void pickup(PlayerPickupXpEvent event) {
         EntityXPOrb orb = event.getOrb();
@@ -145,6 +179,7 @@ public final class ExperienceOrbs {
         }
     }
 
+    /** {@code ExperienceOrb.scanForEntities}' merging. */
     private static void scan(EntityXPOrb orb) {
         int id = orb.getEntityId();
         int value = orb.xpValue;
@@ -154,6 +189,10 @@ public final class ExperienceOrbs {
         }
     }
 
+    /**
+     * The orbs within 8 blocks of a dead player (1.12.2's orbs follow only players within 8 blocks): each follows the
+     * nearest living player within 8 blocks, or none, and does not look again while it moves this tick.
+     */
     private static void awayFromDead(World world) {
         List<EntityPlayer> dead = null;
         for (EntityPlayer p : world.playerEntities) {
@@ -183,6 +222,7 @@ public final class ExperienceOrbs {
         }
     }
 
+    /** The orbs held this tick look for players again from the next tick on, as if they had looked this tick. */
     private static void letGo(World world) {
         if (HELD.isEmpty()) {
             return;
@@ -201,6 +241,7 @@ public final class ExperienceOrbs {
         HELD.keySet().removeIf(orb -> orb.world == world);
     }
 
+    /** 1.12.2's {@code getClosestPlayerToEntity(orb, 8)}, without spectators and players who have died. */
     public static EntityPlayer nearestLiving(World world, Entity orb) {
         EntityPlayer best = null;
         double bestSq = 64.0D;
@@ -217,6 +258,7 @@ public final class ExperienceOrbs {
         return best;
     }
 
+    /** The player an orb follows (1.12.2's private {@code closestPlayer}), for the self-test. */
     public static EntityPlayer following(EntityXPOrb orb) {
         try {
             return (EntityPlayer) CLOSEST_PLAYER.get(orb);

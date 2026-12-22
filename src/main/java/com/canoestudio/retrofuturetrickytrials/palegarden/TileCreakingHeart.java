@@ -15,8 +15,37 @@ import net.minecraft.world.World;
 import javax.annotation.Nullable;
 import java.lang.reflect.Method;
 
+/**
+ * The creaking heart's tile: 1.21.4's {@code CreakingHeartBlockEntity} without the creaking.
+ *
+ * <h2>What it does here</h2>
+ * Every 20-24 ticks while the heart is not uprooted it rechecks its state ({@code updateCreakingState}):
+ * uprooted when its logs are gone and no creaking is linked, otherwise awake at night and dormant by day.
+ * It keeps {@code natural} (grown by a tree) and its comparator output.
+ *
+ * <h2>The hook for the creaking (stream 13)</h2>
+ * Streams never link against each other, so the creaking plugs in by name. If the class
+ * {@value #HOOK} exists, the heart calls its public static methods, all with vanilla types only:
+ * <ul>
+ *   <li>{@code boolean tick(TileEntity heart, NBTTagCompound link)}: every tick on the server while not
+ *       uprooted, after the state check. Spawning, linking and unlinking the creaking are the hook's;
+ *       it returns whether a creaking is linked now (an uprooted heart keeps its state while one is).</li>
+ *   <li>{@code int signal(TileEntity heart, NBTTagCompound link)}: the comparator output (vanilla: 15 at
+ *       the heart, falling to 0 at 32 blocks; 0 without a creaking).</li>
+ *   <li>{@code void removed(TileEntity heart, NBTTagCompound link, Entity by)}: the heart was broken or blown
+ *       up ({@code by} may be null).</li>
+ * </ul>
+ * {@code link} is this tile's own compound, saved with it under {@code Creaking}, for the hook to keep the
+ * creaking's id and anything else in. Without the class nothing is called and no creaking ever appears.
+ *
+ * <h2>The glow's light (not vanilla, {@code paleGarden.creakingHeartGlow})</h2>
+ * On both sides, a heart relights its block once on its first tick and again whenever the setting changes: a heart lit
+ * before the setting was turned off (saved in its chunk, or still loaded) would otherwise keep its light, since 1.12.2
+ * relights only when a block's light value differs from the old one's, and both now read 0.
+ */
 public class TileCreakingHeart extends TileEntity implements ITickable {
 
+    /** The creaking stream's hook class, by name. */
     public static final String HOOK = "com.canoestudio.retrofuturetrickytrials.creaking.CreakingHeartHook";
 
     private static boolean hookLooked;
@@ -32,6 +61,7 @@ public class TileCreakingHeart extends TileEntity implements ITickable {
     private int outputSignal;
     private boolean linked;
     private NBTTagCompound link = new NBTTagCompound();
+    /** The glow setting this heart's light was last worked out with; null until its first relight. */
     @Nullable
     private Boolean litWith;
 
@@ -44,6 +74,7 @@ public class TileCreakingHeart extends TileEntity implements ITickable {
         markDirty();
     }
 
+    /** The creaking stream's data for this heart (saved with the tile). */
     public NBTTagCompound link() {
         return this.link;
     }
@@ -115,6 +146,7 @@ public class TileCreakingHeart extends TileEntity implements ITickable {
         }
     }
 
+    /** {@code CreakingHeartBlockEntity.updateCreakingState}. */
     static IBlockState updateCreakingState(IBlockState state, World world, BlockPos pos, boolean linked) {
         CreakingHeartHost host = (CreakingHeartHost) state.getBlock();
         if (!host.hasRequiredLogs(state, world, pos) && !linked) {
@@ -137,6 +169,8 @@ public class TileCreakingHeart extends TileEntity implements ITickable {
         }
     }
 
+    /** The heart is being broken or blown up. */
+    /** The heart was broken or blown up (another mod's heart calls this from its block). */
     public void removed(@Nullable Entity by) {
         findHook();
         if (hookRemoved != null && this.world != null && !this.world.isRemote) {

@@ -25,6 +25,11 @@ import net.minecraftforge.fml.relauncher.Side;
 
 import java.util.Random;
 
+/**
+ * Sculk's client effects from packet 25, as 1.19's level renderer draws them: the charge's particles creeping
+ * over the faces it travels on (with its bubbling sound), the pop when a charge is spent, the souls of a
+ * blooming catalyst, and the shriek's rising rings. The sprites are 1.19's, stitched into the block atlas.
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureWildUpdate.MOD_ID, value = Side.CLIENT)
 public final class SculkClient {
 
@@ -36,6 +41,7 @@ public final class SculkClient {
     private SculkClient() {
     }
 
+    /** From the client's pre-init. */
     public static void init() {
         SculkEffectPacket.Handler.client = packet -> Minecraft.getMinecraft().addScheduledTask(() -> {
             World world = Minecraft.getMinecraft().world;
@@ -98,6 +104,7 @@ public final class SculkClient {
         }
     }
 
+    /** 1.19's level event 3006. */
     private static void charge(World world, BlockPos pos, int data, Random r) {
         int strength = data >> 6;
         if (strength > 0) {
@@ -136,6 +143,7 @@ public final class SculkClient {
         }
     }
 
+    /** 1.19's {@code ParticleUtils.spawnParticleOnFace}, {@code UniformInt.of(0, strength)} of them. */
     private static void onFace(World world, BlockPos pos, EnumFacing face, int strength, double offset, Random r) {
         int n = r.nextInt(strength + 1);
         for (int i = 0; i < n; i++) {
@@ -152,6 +160,7 @@ public final class SculkClient {
         }
     }
 
+    /** A full-bright particle whose sprite follows its age, friction 0.96 and no gravity or collision (charge, pop, soul). */
     static final class Animated extends Particle {
         private final TextureAtlasSprite[] sprites;
 
@@ -213,6 +222,10 @@ public final class SculkClient {
         }
     }
 
+    /**
+     * 1.19's {@code ShriekParticle}: after its delay, a ring rising 0.1 a tick for 30 ticks, growing and fading,
+     * drawn as two quads tilted 60 degrees either way about the horizontal.
+     */
     static final class Shriek extends Particle {
         private static final float TILT = 1.0472F;
         private int delay;
@@ -263,6 +276,7 @@ public final class SculkClient {
             quad(buffer, x, y, z, size, alpha, TILT, true);
         }
 
+        /** A square rotated about X by {@code tilt}, then (for the second) half a turn about Y, as 1.19's quaternions. */
         private void quad(BufferBuilder buffer, float x, float y, float z, float size, float alpha, float tilt, boolean turn) {
             float[][] corners = {{-1, -1}, {-1, 1}, {1, 1}, {1, -1}};
             float cos = MathHelper.cos(tilt);

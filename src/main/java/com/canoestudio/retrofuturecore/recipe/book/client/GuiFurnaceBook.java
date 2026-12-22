@@ -17,6 +17,11 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 
 import java.io.IOException;
 
+/**
+ * 1.13's furnace screen: 1.12.2's {@code GuiFurnace} with the green recipe book button (1.13's {@code recipe_button.png},
+ * at guiLeft + 20, the middle - 49) and the furnace book beside it, laid out as 1.12.2's crafting table lays out its
+ * book. A subclass, so mods that look for {@code GuiFurnace} still find it.
+ */
 @SideOnly(Side.CLIENT)
 public class GuiFurnaceBook extends GuiFurnace implements BookScreen {
 
@@ -74,6 +79,7 @@ public class GuiFurnaceBook extends GuiFurnace implements BookScreen {
         this.book.renderTooltip(this.guiLeft, this.guiTop, mouseX, mouseY);
     }
 
+    /** At guiLeft, which the book moves (1.12.2's furnace draws at the middle of the screen). */
     @Override
     protected void drawGuiContainerBackgroundLayer(float partialTicks, int mouseX, int mouseY) {
         GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);

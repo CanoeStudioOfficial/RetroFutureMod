@@ -13,6 +13,10 @@ import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.common.registry.ForgeRegistries;
 
+/**
+ * Future MC's fletching table has no screen, as vanilla's. With both mods installed, right-clicking it opens this
+ * mod's fletching table (both tabs), so the table works whichever of the two a pack keeps.
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureVillageAndPillage.MOD_ID)
 public final class FutureMcFletchingTable {
 

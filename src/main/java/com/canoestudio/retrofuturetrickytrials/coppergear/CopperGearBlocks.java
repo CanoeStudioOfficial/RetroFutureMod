@@ -25,11 +25,18 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 
 import java.util.Random;
 
+/**
+ * 1.21.9's copper blocks: the copper torch, and copper bars, chains and lanterns in four stages, waxed or not.
+ *
+ * <p>Numbers are 1.21.11's {@code Blocks}: bars and chains hardness 5, resistance 6; lanterns 3.5 and light 15; the
+ * torch breaks at once and gives light 14. Bars, chains and lanterns need a pickaxe (any) to drop.
+ */
 public final class CopperGearBlocks {
 
     private CopperGearBlocks() {
     }
 
+    /** The random tick of an unwaxed, not fully oxidized block: Backport Core's rule, while copper oxidizes. */
     static void age(World world, BlockPos pos, IBlockState state, Random rand) {
         if (ModConfig.copper.oxidation) {
             Oxidation.randomTick(world, pos, state, rand);
@@ -39,6 +46,10 @@ public final class CopperGearBlocks {
     // ---------------------------------------------------------------------------------------------
     // Torch
 
+    /**
+     * The copper torch: 1.12.2's torch block (floor and wall in one, by {@code facing}) with 1.21.9's copper flame.
+     * Its {@code randomDisplayTick} is the torch's: smoke and a flame at the tip, the flame the green copper one.
+     */
     public static final class Torch extends BlockTorch {
         public Torch() {
             setHardness(0.0F);
@@ -67,6 +78,7 @@ public final class CopperGearBlocks {
     // ---------------------------------------------------------------------------------------------
     // Bars
 
+    /** Copper bars: 1.12.2's iron bars (a pane) of copper, connecting to bars, panes and solid faces alike. */
     public static final class Bars extends BlockPane implements com.canoestudio.retrofuturecore.waterlog.Waterloggable {
         public Bars(SoundType sound, boolean ages) {
             super(Material.IRON, true);
@@ -94,6 +106,7 @@ public final class CopperGearBlocks {
     // ---------------------------------------------------------------------------------------------
     // Chain
 
+    /** The copper chain: 1.16's chain (Nether Update's in 1.12.2) of copper: a 3x3 pole along {@code axis}. */
     public static final class Chain extends Block implements com.canoestudio.retrofuturecore.waterlog.Waterloggable {
         public static final PropertyEnum<EnumFacing.Axis> AXIS = PropertyEnum.create("axis", EnumFacing.Axis.class);
         private static final AxisAlignedBB Y = new AxisAlignedBB(6.5D / 16, 0.0D, 6.5D / 16, 9.5D / 16, 1.0D, 9.5D / 16);
@@ -185,6 +198,11 @@ public final class CopperGearBlocks {
     // ---------------------------------------------------------------------------------------------
     // Lantern
 
+    /**
+     * The copper lantern: 1.14's lantern (Village &amp; Pillage's in 1.12.2) of copper. It stands on a block whose top
+     * holds its center, or hangs under one whose bottom does (placed against a bottom face it hangs if it can),
+     * and drops when that support goes. Light 15.
+     */
     public static final class Lantern extends Block implements com.canoestudio.retrofuturecore.waterlog.Waterloggable {
         public static final PropertyBool HANGING = PropertyBool.create("hanging");
         private static final AxisAlignedBB STANDING = new AxisAlignedBB(5.0D / 16, 0.0D, 5.0D / 16, 11.0D / 16, 9.0D / 16, 11.0D / 16);
@@ -215,6 +233,7 @@ public final class CopperGearBlocks {
             return state.getValue(HANGING) ? 1 : 0;
         }
 
+        /** {@code Block.canSupportCenter}: a face that holds the middle 2x2, as a fence post, wall, bars or chain end do. */
         static boolean holdsCenter(IBlockAccess world, BlockPos pos, EnumFacing face) {
             IBlockState s = world.getBlockState(pos);
             BlockFaceShape shape = s.getBlockFaceShape(world, pos, face);

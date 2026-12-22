@@ -28,8 +28,17 @@ import net.minecraft.world.WorldServer;
 import javax.annotation.Nullable;
 import java.util.List;
 
+/**
+ * The brush: 1.20's {@code BrushItem}, 64 durability.
+ *
+ * <p>Using it on a block starts a 200-tick use. While the player keeps looking at a block (an entity in the
+ * way, or nothing, stops it), every 10th tick (the 5th, 15th, ...) is a stroke: dust particles off the
+ * face, the block's brushing sound, and on a suspicious block one brush of its tile entity, which costs one
+ * durability when it finishes the block. Holding the button starts the next use when one runs out.
+ */
 public class ItemBrush extends Item {
 
+    /** Vanilla's {@code ANIMATION_DURATION}: one stroke every 10 ticks. */
     public static final int ANIMATION_DURATION = 10;
     private static final int USE_DURATION = 200;
 
@@ -41,6 +50,10 @@ public class ItemBrush extends Item {
         setMaxDamage(64);
     }
 
+    /**
+     * Starts brushing when a block is in reach. FAIL keeps 1.12.2 from swinging the arm (vanilla's
+     * CONSUME); the other hand is kept from using its item meanwhile by {@link ArchaeologyContent}.
+     */
     @Override
     public EnumActionResult onItemUse(EntityPlayer player, World world, BlockPos pos, EnumHand hand, EnumFacing facing,
                                       float hitX, float hitY, float hitZ) {
@@ -97,6 +110,10 @@ public class ItemBrush extends Item {
         }
     }
 
+    /**
+     * What the player is looking at within block reach, entities included (vanilla's
+     * {@code getHitResultOnViewVector}): the block hit, or an ENTITY or MISS result.
+     */
     @Nullable
     static RayTraceResult hitResult(EntityPlayer player) {
         double reach = player.getEntityAttribute(EntityPlayer.REACH_DISTANCE).getAttributeValue();
@@ -125,6 +142,7 @@ public class ItemBrush extends Item {
         return block;
     }
 
+    /** Vanilla's dust spray: 7-11 block particles off the hit point, swept along the face. */
     private static void spawnDustParticles(World world, RayTraceResult hit, IBlockState state, Vec3d view, EnumHandSide arm) {
         int side = arm == EnumHandSide.RIGHT ? 1 : -1;
         int count = 7 + world.rand.nextInt(5);
@@ -164,6 +182,7 @@ public class ItemBrush extends Item {
         }
     }
 
+    /** The {@code brushing} model predicate (1.20's item property): stroke progress, 0 when not in use. */
     public static float brushing(ItemStack stack, @Nullable EntityLivingBase entity) {
         if (entity == null || entity.getActiveItemStack() != stack) {
             return 0.0F;

@@ -36,14 +36,41 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Random;
 
+/**
+ * 26.4's {@code SpeleothemBlock}: what pointed dripstone and icicles share (Core 1.5.0), a stalactite or stalagmite
+ * one block per segment. A backport's speleothem extends this and overrides the hooks 26.4's subclasses override.
+ *
+ * <h2>States</h2>
+ * {@link #THICKNESS} and {@link #VERTICAL_DIRECTION}: metadata {@code thickness | (down ? 8 : 0)}, ten states. Water
+ * is Core's {@link Waterloggable} (Fluidlogged API where installed), not a property.
+ *
+ * <h2>Behavior (26.4 Pre-Release 1)</h2>
+ * <ul>
+ *   <li>A segment needs a sturdy face, or a segment of the same block pointing the same way, behind it. A stalagmite
+ *       that loses it breaks a tick later; a stalactite falls two ticks later, every segment below it too, as
+ *       {@link EntityFallingSpeleothem}: the tip hurts {@code max(length, 6)} per block fallen, 40 at most.</li>
+ *   <li>Every segment works its thickness out from the segment ahead and behind (base, middle..., frustum, tip),
+ *       and two opposed tips merge unless the placer sneaked or {@link #shouldMergeTips()} says no.</li>
+ *   <li>Landing on a stalagmite's tip is a fall 2.5 blocks longer that hurts twice as much ({@code stalagmite}); 2 longer
+ *       before 1.21.5 (1.17 to 1.21.4), as the newest installed backport has it ({@link #stalagmiteFallOffset}).</li>
+ *   <li>A random tick reaches a stalactite's topmost segment: with chance {@value #GROWTH_CHANCE} and
+ *       {@link #canGrow}, its free tip grows down by one, or the stalagmite under it grows up, up to
+ *       {@link #maxGrowthLength()} segments ({@link #naturalGrowthDirections()} picks which).</li>
+ *   <li>A thrown trident faster than 0.6 breaks a segment ({@link SpeleothemEvents}).</li>
+ *   <li>Any tool gets it; pistons break it; offset sideways as vanilla's (at most 2 pixels each way); not pathfindable.</li>
+ * </ul>
+ */
 public abstract class BlockSpeleothem extends Block implements Waterloggable {
 
     public static final PropertyEnum<Thickness> THICKNESS = PropertyEnum.create("thickness", Thickness.class);
     public static final PropertyDirection VERTICAL_DIRECTION = PropertyDirection.create("vertical_direction", EnumFacing.Plane.VERTICAL);
 
+    /** {@code GROWTH_PROBABILITY_PER_RANDOM_TICK}. */
     public static final float GROWTH_CHANCE = 0.011377778F;
     public static final int MAX_STALAGMITE_SEARCH = 10;
+    /** 1.21.5's and later's extra fall onto a stalagmite's tip ({@code STALAGMITE_FALL_DISTANCE_OFFSET}). */
     public static final float STALAGMITE_FALL_OFFSET = 2.5F;
+    /** 1.17 to 1.21.4's. */
     public static final float STALAGMITE_FALL_OFFSET_1_17 = 2.0F;
     public static final float STALAGMITE_DAMAGE_MULTIPLIER = 2.0F;
     public static final int STALACTITE_MAX_DAMAGE = 40;
@@ -56,6 +83,7 @@ public abstract class BlockSpeleothem extends Block implements Waterloggable {
     private static final AxisAlignedBB FRUSTUM = column(8, 0, 16);
     private static final AxisAlignedBB MIDDLE = column(10, 0, 16);
     private static final AxisAlignedBB BASE = column(12, 0, 16);
+    /** {@code MAX_HORIZONTAL_OFFSET}: the base's min x, 2 pixels. */
     private static final double MAX_OFFSET = 2.0D / 16.0D;
 
     @Nullable
@@ -68,6 +96,7 @@ public abstract class BlockSpeleothem extends Block implements Waterloggable {
         setDefaultState(this.blockState.getBaseState().withProperty(THICKNESS, Thickness.TIP).withProperty(VERTICAL_DIRECTION, EnumFacing.UP));
     }
 
+    /** {@code Block.column(width, minY, maxY)}, in pixels. */
     protected static AxisAlignedBB column(double width, double y0, double y1) {
         double half = width / 2.0D;
         return new AxisAlignedBB((8 - half) / 16.0D, y0 / 16.0D, (8 - half) / 16.0D, (8 + half) / 16.0D, y1 / 16.0D, (8 + half) / 16.0D);
@@ -75,31 +104,38 @@ public abstract class BlockSpeleothem extends Block implements Waterloggable {
 
     // ------------------------------------------------------------------------------- hooks
 
+    /** The sound a falling stalactite makes when it breaks on landing (26.4: the block's own level event). */
     @Nullable
     protected abstract SoundEvent landingSound();
 
+    /** {@code getMaxGrowthLength()}: 7 for pointed dripstone, 4 for icicles. */
     protected int maxGrowthLength() {
         return 7;
     }
 
+    /** {@code canGrow}: the block above the topmost segment is the block this grows on. */
     protected boolean canGrow(World world, BlockPos pos) {
         return this.blockToGrowOn != null && world.getBlockState(pos.up()).getBlock() == this.blockToGrowOn.getBlock();
     }
 
+    /** {@code getNaturalGrowthDirections()}: both by default (the tip down, or the stalagmite below up). */
     protected List<EnumFacing> naturalGrowthDirections() {
         return BOTH;
     }
 
     private static final List<EnumFacing> BOTH = Collections.unmodifiableList(Arrays.asList(EnumFacing.DOWN, EnumFacing.UP));
 
+    /** {@code shouldMergeTips()}: whether growth joins two opposed tips. */
     protected boolean shouldMergeTips() {
         return true;
     }
 
+    /** {@code blocksStalagmiteScan}: whether this block stops the search for a stalagmite to grow. */
     protected boolean blocksStalagmiteScan(World world, BlockPos pos, IBlockState state) {
         return false;
     }
 
+    /** A random tick on the server: by default 26.4's growth roll. Icicles melt here first. */
     protected void onRandomTick(World world, BlockPos pos, IBlockState state, Random random) {
         if (random.nextFloat() < GROWTH_CHANCE && isStalactiteStart(state, world, pos)) {
             growIfPossible(state, world, pos, random);
@@ -155,6 +191,7 @@ public abstract class BlockSpeleothem extends Block implements Waterloggable {
         return EnumOffsetType.XZ;
     }
 
+    /** {@code BlockBehaviour.getOffset} with {@code getMaxHorizontalOffset()} 2 pixels: the same for a whole column. */
     @Override
     public Vec3d getOffset(IBlockState state, IBlockAccess world, BlockPos pos) {
         long i = MathHelper.getCoordinateRandom(pos.getX(), 0, pos.getZ());
@@ -207,6 +244,7 @@ public abstract class BlockSpeleothem extends Block implements Waterloggable {
 
     // ------------------------------------------------------------------------------- queries
 
+    /** {@code state.is(#speleothems)}. */
     public static boolean isSpeleothem(IBlockState state) {
         return state.getBlock() instanceof BlockSpeleothem;
     }
@@ -235,6 +273,7 @@ public abstract class BlockSpeleothem extends Block implements Waterloggable {
         return isTip(state, false) && state.getValue(VERTICAL_DIRECTION) == direction && state.getBlock() == this;
     }
 
+    /** {@code isFreeHangingStalactite}: a stalactite's free tip, not waterlogged. */
     public static boolean isFreeHangingStalactite(IBlockAccess world, BlockPos pos, IBlockState state) {
         return isStalactite(state) && state.getValue(THICKNESS) == Thickness.TIP && !Waterlogging.hasWater(world, pos);
     }
@@ -247,6 +286,7 @@ public abstract class BlockSpeleothem extends Block implements Waterloggable {
         return isStalagmite(state) && world.getBlockState(pos.down()).getBlock() != state.getBlock();
     }
 
+    /** {@code isValidSpeleothemPlacement}. */
     public boolean isValidPlacement(IBlockAccess world, BlockPos pos, EnumFacing direction) {
         BlockPos behind = pos.offset(direction.getOpposite());
         IBlockState s = world.getBlockState(behind);
@@ -257,6 +297,7 @@ public abstract class BlockSpeleothem extends Block implements Waterloggable {
         return isValidPlacement(world, pos, state.getValue(VERTICAL_DIRECTION));
     }
 
+    /** {@code calculateSpeleothemThickness}. */
     public Thickness calculateThickness(IBlockAccess world, BlockPos pos, EnumFacing direction, boolean mergeTips) {
         EnumFacing base = direction.getOpposite();
         IBlockState ahead = world.getBlockState(pos.offset(direction));
@@ -273,6 +314,7 @@ public abstract class BlockSpeleothem extends Block implements Waterloggable {
         return Thickness.FRUSTUM;
     }
 
+    /** {@code findTip}: the tip of the column through {@code pos}, within {@code maxSearch} segments. */
     @Nullable
     public static BlockPos findTip(IBlockState state, World world, BlockPos pos, int maxSearch, boolean includeMerged) {
         if (isTip(state, includeMerged)) {
@@ -301,6 +343,7 @@ public abstract class BlockSpeleothem extends Block implements Waterloggable {
                 && (isValidPlacement(world, pos, EnumFacing.UP) || isValidPlacement(world, pos, EnumFacing.DOWN));
     }
 
+    /** {@code getNearestLookingVerticalDirection().getOpposite()}: looking down places a stalagmite. */
     @Override
     public IBlockState getStateForPlacement(World world, BlockPos pos, EnumFacing facing, float hitX, float hitY, float hitZ,
                                             int meta, EntityLivingBase placer, EnumHand hand) {
@@ -316,6 +359,7 @@ public abstract class BlockSpeleothem extends Block implements Waterloggable {
 
     // ------------------------------------------------------------------------------- support and thickness
 
+    /** {@code updateShape}, for the two vertical neighbors. */
     @Override
     public void neighborChanged(IBlockState state, World world, BlockPos pos, Block block, BlockPos from) {
         if (world.isRemote || from.getX() != pos.getX() || from.getZ() != pos.getZ() || from.getY() == pos.getY()) {
@@ -335,6 +379,7 @@ public abstract class BlockSpeleothem extends Block implements Waterloggable {
         }
     }
 
+    /** {@code tick}: a stalagmite that lost its support breaks; anything else falls. */
     @Override
     public void updateTick(World world, BlockPos pos, IBlockState state, Random rand) {
         if (world.isRemote) {
@@ -347,6 +392,7 @@ public abstract class BlockSpeleothem extends Block implements Waterloggable {
         }
     }
 
+    /** {@code spawnFallingStalactite}: the column from {@code pos} to its tip; only the tip hurts. */
     public static void spawnFallingStalactite(IBlockState state, World world, BlockPos pos) {
         BlockPos.MutableBlockPos m = new BlockPos.MutableBlockPos(pos);
         IBlockState s = state;
@@ -367,10 +413,12 @@ public abstract class BlockSpeleothem extends Block implements Waterloggable {
         }
     }
 
+    /** @return how much longer a fall onto a stalagmite's tip counts at these rules: 2.5 from 1.21.5, else 2 */
     public static float stalagmiteFallOffset(com.canoestudio.retrofuturecore.presentation.GameVersion rules) {
         return rules.isAtLeast("1.21.5") ? STALAGMITE_FALL_OFFSET : STALAGMITE_FALL_OFFSET_1_17;
     }
 
+    /** {@code fallOnDamage}: a stalagmite's free tip impales. */
     @Override
     public void onFallenUpon(World world, BlockPos pos, Entity entity, float fallDistance) {
         IBlockState state = world.getBlockState(pos);
@@ -391,6 +439,7 @@ public abstract class BlockSpeleothem extends Block implements Waterloggable {
         }
     }
 
+    /** {@code growStalactiteOrStalagmiteIfPossible}, from a stalactite's topmost segment. */
     public void growIfPossible(IBlockState start, World world, BlockPos startPos, Random random) {
         if (!canGrow(world, startPos)) {
             return;
@@ -457,6 +506,7 @@ public abstract class BlockSpeleothem extends Block implements Waterloggable {
         }
     }
 
+    /** {@code createSpeleothem}: keeps a water source it grows into. */
     private void create(World world, BlockPos pos, EnumFacing direction, Thickness thickness) {
         boolean water = Waterlogging.hasWaterSource(world, pos);
         IBlockState state = state(direction, thickness);

@@ -11,6 +11,10 @@ import net.minecraftforge.client.event.TextureStitchEvent;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 
+/**
+ * Client side of stream L: 1.16's soul fire flame and soul particles, drawn from the block atlas with 1.18's
+ * textures (1.12.2 has no particle registry to add them to).
+ */
 public final class SoulClient {
 
     private static TextureAtlasSprite flame;
@@ -31,12 +35,14 @@ public final class SoulClient {
         }
     }
 
+    /** A soul fire flame, as vanilla's torch flame moves. */
     public static void soulFlame(World world, double x, double y, double z, double vx, double vy, double vz) {
         if (flame != null) {
             Minecraft.getMinecraft().effectRenderer.addEffect(new Flame(world, x, y, z, vx, vy, vz));
         }
     }
 
+    /** A soul rising from soul blocks under Soul Speed boots or from soul fire. */
     public static void soul(World world, double x, double y, double z, double vx, double vy, double vz) {
         if (SOUL[0] != null) {
             Minecraft.getMinecraft().effectRenderer.addEffect(new Soul(world, x, y, z, vx, vy, vz));
@@ -44,6 +50,10 @@ public final class SoulClient {
     }
 
     private static final class Flame extends ParticleFlame {
+        /**
+         * False while vanilla's flame constructor runs: it sets a texture index, which 1.12 only allows on
+         * layer 0, so reporting the atlas layer (1) that early threw "Invalid call to Particle.setMiscTex".
+         */
         private boolean atlas;
 
         Flame(World world, double x, double y, double z, double vx, double vy, double vz) {
@@ -58,7 +68,12 @@ public final class SoulClient {
         }
     }
 
+    /** 1.16's {@code SoulParticle}: rises slowly, its eleven frames played over its life. */
     private static final class Soul extends ParticleFlame {
+        /**
+         * False while vanilla's flame constructor runs: it sets a texture index, which 1.12 only allows on
+         * layer 0, so reporting the atlas layer (1) that early threw "Invalid call to Particle.setMiscTex".
+         */
         private boolean atlas;
 
         Soul(World world, double x, double y, double z, double vx, double vy, double vz) {

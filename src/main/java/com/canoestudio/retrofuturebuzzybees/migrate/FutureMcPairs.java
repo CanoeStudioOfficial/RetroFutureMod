@@ -13,6 +13,19 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
+/**
+ * Stream F: this mod's entries in Backport Core's tables for the other mod that adds 1.15's bees
+ * ({@code futuremc}), so a world can move over and duplicates stay out of sight. Quiet compat (Rule 3):
+ * no user-facing text names that mod.
+ *
+ * <ul>
+ *   <li>Blocks and items of the same names stand in for theirs: bee_nest, beehive, honey_block,
+ *       honeycomb_block, honey_bottle, honeycomb. Their hives' {@code full} property is dropped: ours keeps
+ *       the exact honey level in the tile entity, carried over by {@link FutureMcBees}.</li>
+ *   <li>Their metadata meanings are in {@code migration/futuremc_states.json} (tools/futuremc/states.py).</li>
+ *   <li>With both installed, {@code compat.duplicates} picks which blocks and items stay visible.</li>
+ * </ul>
+ */
 public final class FutureMcPairs {
 
     static final List<String> BLOCKS = Arrays.asList("bee_nest", "beehive", "honey_block", "honeycomb_block");
@@ -21,6 +34,7 @@ public final class FutureMcPairs {
     private FutureMcPairs() {
     }
 
+    /** From the mod's pre-init. */
     public static void preInit() {
         FutureMcTable.contributor(RetroFutureBuzzyBees.MOD_ID, () -> ModConfig.compat.convertRemoved)
                 .ignoreProperty("bee_nest", "full")

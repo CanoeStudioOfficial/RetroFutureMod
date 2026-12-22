@@ -21,6 +21,7 @@ import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 
 import javax.annotation.Nullable;
 
+/** Client side of stream U: crying obsidian's tears and the lodestone compass's needle. */
 public final class BlocksClient {
 
     private BlocksClient() {
@@ -37,6 +38,7 @@ public final class BlocksClient {
         }
     }
 
+    /** A purple tear dripping from crying obsidian (1.16's dripping obsidian tear, drawn as a drip). */
     public static void tear(World world, double x, double y, double z) {
         Minecraft.getMinecraft().effectRenderer.addEffect(new Tear(world, x, y, z));
     }
@@ -61,6 +63,10 @@ public final class BlocksClient {
         }
     }
 
+    /**
+     * The needle: towards the bound lodestone in its dimension, spinning otherwise, with the vanilla compass's
+     * swing in a player's hand.
+     */
     private static final class Needle implements IItemPropertyGetter {
         private double rotation;
         private double rota;

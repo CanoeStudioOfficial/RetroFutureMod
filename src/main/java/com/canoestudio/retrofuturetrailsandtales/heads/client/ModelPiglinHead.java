@@ -3,6 +3,10 @@ package com.canoestudio.retrofuturetrailsandtales.heads.client;
 import net.minecraft.client.model.ModelBase;
 import net.minecraft.client.model.ModelRenderer;
 
+/**
+ * 1.20's {@code PiglinHeadModel}: the piglin's head from {@code PiglinModel.addHead} (64 x 64 texture), with
+ * the ears flapping by the animation value.
+ */
 public class ModelPiglinHead extends ModelBase {
 
     private final ModelRenderer head;
@@ -27,6 +31,7 @@ public class ModelPiglinHead extends ModelBase {
         this.head.addChild(this.rightEar);
     }
 
+    /** 1.20's {@code setupAnim(animation, yRot, xRot)}, degrees in. */
     public void setupAnim(float animation, float yRot, float xRot) {
         this.head.rotateAngleY = yRot * ((float) Math.PI / 180.0F);
         this.head.rotateAngleX = xRot * ((float) Math.PI / 180.0F);

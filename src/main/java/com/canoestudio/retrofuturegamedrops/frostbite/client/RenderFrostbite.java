@@ -11,6 +11,11 @@ import net.minecraft.client.renderer.entity.layers.LayerRenderer;
 import net.minecraft.entity.monster.EntityZombie;
 import net.minecraft.util.ResourceLocation;
 
+/**
+ * 26.4's {@code FrostbiteRenderer}: the zombie's renderer with {@code zombie/frostbite.png} and the outer layer
+ * ({@code FrostbiteOuterLayer}: {@code zombie/frostbite_outer_layer.png}, inflated 0.25, adults only). A baby uses the
+ * babies stream's 26.1 baby zombie model with {@code zombie/frostbite_baby.png} where baby models are on.
+ */
 public class RenderFrostbite extends RenderBiped<EntityZombie> {
 
     public static final ResourceLocation TEXTURE = new ResourceLocation("retrofuturegamedrops", "textures/entity/zombie/frostbite.png");

@@ -24,28 +24,49 @@ import java.util.List;
 import java.util.Map;
 import java.util.WeakHashMap;
 
+/**
+ * Gives water back to blocks saved before this mod's water was waterlogging.
+ *
+ * <p>Before, kelp, seagrass, tall seagrass and bubble columns <em>were</em> the water in their space, and coral,
+ * coral fans and the conduit were when a bit of their metadata said so (bit 1; bit 4 for wall fans). Now that
+ * water is Fluidlogged API's, kept beside the block, and an old chunk has none: its kelp would stand dry. No
+ * property names were ever saved (1.12.2 saves block ids and metadata), so the blocks themselves load as they
+ * are; only their water is missing.
+ *
+ * <p>So a chunk read from disk without this mod's mark ({@value #TAG}) is searched, in its saved data, for those
+ * blocks (by id, and by that metadata bit where there is one); at the end of the world tick each one found and
+ * still there gets a water source, still water as generated water is. Every chunk saved afterwards carries the
+ * mark, so this happens once per chunk; new chunks are marked the first time they are saved.
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureUpdateAquatic.MOD_ID)
 public final class LegacyWater {
 
+    /** The mark in a chunk's {@code Level} data: its blocks have their water. */
     public static final String TAG = RetroFutureUpdateAquatic.MOD_ID + ":waterMoved";
 
+    /** Every metadata value. */
     private static final int ALWAYS = 15;
 
+    /** Block -> the metadata bits that meant "in water" (any of them set), {@link #ALWAYS} for every state. */
     private static final Map<Block, Integer> RULES = Collections.synchronizedMap(new LinkedHashMap<Block, Integer>());
 
+    /** Per world: chunk -> positions waiting for their water. Filled on the chunk loading thread. */
     private static final Map<World, Map<ChunkPos, List<BlockPos>>> PENDING = new WeakHashMap<World, Map<ChunkPos, List<BlockPos>>>();
 
     private LegacyWater() {
     }
 
+    /** Every saved state of this block was water. */
     public static void always(Block block) {
         RULES.put(block, ALWAYS);
     }
 
+    /** A saved state of this block was water when this metadata bit is set. */
     public static void whenBit(Block block, int bit) {
         RULES.put(block, bit);
     }
 
+    /** @return block id -> rule, for the ids this world uses now */
     private static Map<Integer, Integer> byId() {
         Map<Integer, Integer> out = new HashMap<Integer, Integer>();
         synchronized (RULES) {
@@ -56,6 +77,10 @@ public final class LegacyWater {
         return out;
     }
 
+    /**
+     * @param level a chunk's saved {@code Level} data
+     * @return the world positions of every saved block that was water
+     */
     public static List<BlockPos> find(NBTTagCompound level, int chunkX, int chunkZ) {
         List<BlockPos> out = new ArrayList<BlockPos>();
         Map<Integer, Integer> rules = byId();
@@ -101,6 +126,7 @@ public final class LegacyWater {
         }
     }
 
+    /** Queues one position, as a chunk load would; for tests. */
     public static void queue(World world, BlockPos pos) {
         Map<ChunkPos, List<BlockPos>> map = pending(world);
         synchronized (PENDING) {
@@ -160,6 +186,11 @@ public final class LegacyWater {
         }
     }
 
+    /**
+     * Gives water to every block waiting in a world's loaded chunks.
+     *
+     * @return how many blocks were given water
+     */
     public static int run(WorldServer world) {
         Map<ChunkPos, List<BlockPos>> work;
         Map<ChunkPos, List<BlockPos>> map = pending(world);

@@ -27,6 +27,18 @@ import java.util.Arrays;
 import java.util.Collection;
 import java.util.List;
 
+/**
+ * The active effects beside an inventory as 1.18 and 1.21.11 draw them ({@link VanillaRevisions#effectsBesideInventory},
+ * {@link VanillaRevisions#effectsFitText}; 26.3's {@code EffectsInInventory}), for every 1.12.2
+ * {@code InventoryEffectRenderer} (the survival and creative inventories, and other mods' that extend it): a column
+ * right of the inventory, which stays centered.
+ *
+ * <p>Patch P57 sends {@code InventoryEffectRenderer.drawScreen}'s {@code drawActivePotionEffects()} here; before 1.18
+ * it runs 1.12.2's own. The backgrounds are the {@code container/inventory/effect_background*} sprites when a backport
+ * supplies them, else the effect background of {@code container/inventory.png} (whichever texture layer drew it)
+ * sliced as the sprites are; the icons are {@code inventory.png}'s, and Forge's {@code Potion.renderInventoryEffect}
+ * still runs for mods' own effects.
+ */
 @SideOnly(Side.CLIENT)
 public final class InventoryEffects {
 
@@ -38,13 +50,16 @@ public final class InventoryEffects {
 
     private static Method vanilla;
 
+    /** For the client self-test: effects drawn by Core, and the last frame's backgrounds (x, y, width each). */
     public static volatile int drawn;
     public static volatile int[] lastBackgrounds = new int[0];
+    /** For the client self-test: the last frame's compact tooltip, or null. */
     public static volatile List<String> lastTooltip;
 
     private InventoryEffects() {
     }
 
+    /** P57: {@code InventoryEffectRenderer.drawScreen}'s {@code drawActivePotionEffects()}. */
     public static void draw(InventoryEffectRenderer gui) {
         if (!VanillaRevisions.effectsBesideInventory()) {
             drawVanilla(gui);
@@ -67,10 +82,12 @@ public final class InventoryEffects {
         }
     }
 
+    /** 26.3's {@code canSeeEffects}: at least 32 pixels right of the inventory. */
     public static boolean canSeeEffects(GuiContainer gui) {
         return gui.width - (gui.getGuiLeft() + gui.getXSize() + 2) >= 32;
     }
 
+    /** The effects drawn, in 26.3's order (Forge's {@code shouldRender} leaves some out). */
     private static List<PotionEffect> shown(Minecraft mc) {
         Collection<PotionEffect> active = mc.player.getActivePotionEffects();
         List<PotionEffect> shown = new ArrayList<PotionEffect>();
@@ -82,10 +99,12 @@ public final class InventoryEffects {
         return shown;
     }
 
+    /** 1.21.11: as wide as the text, at most the room less 7; 1.18: 120 when 120 fit; both 32 (compact) under 120. */
     static int maxWidth(int available) {
         return available >= 120 ? (VanillaRevisions.effectsFitText() ? available - 7 : 120) : 32;
     }
 
+    /** One effect's background width within {@link #maxWidth}: 26.3's {@code extractBackground}. */
     static int width(FontRenderer font, PotionEffect effect, int maxWidth) {
         if (!VanillaRevisions.effectsFitText()) {
             return maxWidth;
@@ -95,6 +114,11 @@ public final class InventoryEffects {
         return Math.min(maxWidth, Math.max(32 + font.getStringWidth(name) + 7, 32 + font.getStringWidth(duration) + 7));
     }
 
+    /**
+     * Where this screen draws its effects this frame: x, y, width and height (32) of each background, nothing when it
+     * draws none. JEI's and HEI's item list keeps clear of these ({@code compat/InventoryEffectsJei}), as modern JEI
+     * does of vanilla's.
+     */
     public static int[] areas(InventoryEffectRenderer gui) {
         Minecraft mc = Minecraft.getMinecraft();
         if (!VanillaRevisions.effectsBesideInventory() || mc.player == null || !drawsEffects(gui)) {
@@ -120,6 +144,7 @@ public final class InventoryEffects {
 
     private static java.lang.reflect.Field hasEffects;
 
+    /** {@code InventoryEffectRenderer.hasActivePotionEffects}: drawScreen draws the effects only then (the survival inventory clears it while the recipe book is open). */
     private static boolean drawsEffects(InventoryEffectRenderer gui) {
         try {
             if (hasEffects == null) {
@@ -206,6 +231,7 @@ public final class InventoryEffects {
         }
     }
 
+    /** 1.12.2's name with 26.3's levels: II to X ({@code enchantment.level.2} to {@code .10}) for amplifiers 1 to 9. */
     public static String name(PotionEffect effect) {
         String name = I18n.format(effect.getPotion().getName());
         int amplifier = effect.getAmplifier();
@@ -215,6 +241,10 @@ public final class InventoryEffects {
         return name;
     }
 
+    /**
+     * One effect's background, {@code width} by 32: the supplied sprite (1.21.11's nine-slice, or 1.20.2's large and
+     * small ones), else {@code inventory.png}'s 32 high background sliced with 4 pixel edges.
+     */
     private static void background(Minecraft mc, int x, int y, int width, boolean ambient) {
         GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
         GlStateManager.enableBlend();
@@ -239,7 +269,9 @@ public final class InventoryEffects {
         GlStateManager.popMatrix();
     }
 
+    /** Forge's handler; registered by Core's client init. */
     public static final class Events {
+        /** From 1.18 the inventory no longer moves right for the effects (Forge's own way to keep it centered). */
         @SubscribeEvent
         public void onShift(GuiScreenEvent.PotionShiftEvent event) {
             if (VanillaRevisions.effectsBesideInventory()) {

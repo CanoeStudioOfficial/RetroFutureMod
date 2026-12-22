@@ -28,8 +28,21 @@ import net.minecraft.world.World;
 
 import javax.annotation.Nullable;
 
+/**
+ * The breeze (1.21): 30 health, a trial chamber's wind spirit. It keeps its distance with long jumps,
+ * shoots breeze wind charges at players and iron golems it can see within 16 blocks, takes no fall damage,
+ * and turns every other projectile back ({@code BreezeEvents}). Drops 1-2 breeze rods when a player kills it.
+ *
+ * <h2>Behavior</h2>
+ * 1.21.11's {@code BreezeAi} ({@link BreezeAI.Fight}): with a target more than 4 blocks away and four free blocks
+ * above, a 10-tick inhale, then a long jump to a spot 4-8 blocks behind the target, flying without drag; on landing a
+ * 100-tick window to shoot one wind charge (15 ticks charging), then the next jump 10 ticks after landing. Where it
+ * cannot jump it slides about its target and shoots after each slide. The brain's memories are the timers below,
+ * counted down on the entity's own tick.
+ */
 public class EntityBreeze extends EntityMob {
 
+    /** What the model shows: idle, inhaling, shooting, jumping, sliding. */
     public enum Pose {
         IDLE, INHALING, SHOOTING, LONG_JUMPING, SLIDING
     }
@@ -40,16 +53,22 @@ public class EntityBreeze extends EntityMob {
 
     static final float SHOOT_RANGE = 16.0F;
 
+    /** 1.21's breeze memories, in ticks left: BREEZE_SHOOT, _SHOOT_COOLDOWN, _SHOOT_CHARGING, _SHOOT_RECOVERING,
+     * _JUMP_COOLDOWN, _JUMP_INHALING. */
     int shootWindow;
     int shootCooldown;
     int shootCharging;
     int shootRecovering;
     int jumpCooldown;
     int jumpInhaling;
+    /** BREEZE_JUMP_TARGET. */
     @Nullable BlockPos jumpTarget;
+    /** {@code LivingEntity.discardFriction}: set for the flight of a long jump. */
     boolean discardFriction;
+    /** Long jumps made, for the self-test. */
     public int jumps;
 
+    /** @return true while a long jump's flight ignores drag */
     public boolean discardsFriction() {
         return this.discardFriction;
     }
@@ -110,6 +129,10 @@ public class EntityBreeze extends EntityMob {
         super.onLivingUpdate();
     }
 
+    /**
+     * 1.21's {@code travelInAir} with {@code discardFriction}: the movement, then gravity, and no drag at all, so a
+     * long jump flies the arc {@code LongJumpUtil} aimed. Anything else is 1.12.2's own travel.
+     */
     @Override
     public void travel(float strafe, float vertical, float forward) {
         if (!this.discardFriction || !this.isServerWorld() || this.isInWater() || this.isInLava()) {
@@ -130,6 +153,7 @@ public class EntityBreeze extends EntityMob {
         }
     }
 
+    /** {@code withinInnerCircleRange}: within 4 blocks across and 10 up or down of the breeze's block's center. */
     boolean withinInnerCircle(net.minecraft.util.math.Vec3d p) {
         BlockPos at = new BlockPos(this);
         double dx = p.x - (at.getX() + 0.5);
@@ -138,17 +162,20 @@ public class EntityBreeze extends EntityMob {
         return dx * dx + dz * dz < 16.0 && Math.abs(dy) < 10.0;
     }
 
+    /** Turns body and head to face a point, as {@code lookAt(EYES, ...)} for a jump's direction. */
     void faceTowards(double x, double z) {
         this.rotationYaw = yawTo(x, z);
         this.rotationYawHead = this.rotationYaw;
         this.renderYawOffset = this.rotationYaw;
     }
 
+    /** @return true if a living target is set and alive */
     boolean hasTarget() {
         EntityLivingBase target = getAttackTarget();
         return target != null && target.isEntityAlive();
     }
 
+    /** @return true if a breeze can land at this spot: solid ground, two free blocks, nothing that burns */
     boolean isSafeLanding(BlockPos feet) {
         IBlockState ground = this.world.getBlockState(feet.down());
         if (!ground.isSideSolid(this.world, feet.down(), EnumFacing.UP) || ground.getBlock() == Blocks.MAGMA) {
@@ -210,6 +237,7 @@ public class EntityBreeze extends EntityMob {
         return 1.3452F;
     }
 
+    /** @return the breeze's yaw toward a point, degrees */
     float yawTo(double x, double z) {
         return (float) (MathHelper.atan2(z - this.posZ, x - this.posX) * (180.0D / Math.PI)) - 90.0F;
     }

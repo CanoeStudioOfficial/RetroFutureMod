@@ -29,10 +29,26 @@ import java.util.Arrays;
 import java.util.HashSet;
 import java.util.Set;
 
+/**
+ * Pufferfish: puffs up in three stages when something it fears comes within 2 blocks, stings whatever
+ * touches it while puffed, and deflates when left alone.
+ *
+ * <ul>
+ *   <li>Fears: players in survival or adventure, and every mob except current Java's
+ *       {@code not_scary_for_pufferfish} ones (turtles, guardians, cod, pufferfish, salmon, squid, tropical
+ *       fish). 1.12.2 has no aquatic mob type, so those are matched by class and by name.</li>
+ *   <li>Puffing: half puffed at once, fully after 2 seconds more; once alone, half after 3 seconds and
+ *       deflated after 5 (1.13's timers).</li>
+ *   <li>Sting: 1 + puff stage damage (difficulty-scaled for players) and Poison for 3 seconds per stage;
+ *       the player hears the sting sound.</li>
+ *   <li>Size: 0.35, 0.49 and 0.7 blocks, the hitbox following the stage.</li>
+ * </ul>
+ */
 public class EntityPufferfish extends EntityAbstractFish {
 
     private static final DataParameter<Integer> PUFF_STATE = EntityDataManager.createKey(EntityPufferfish.class, DataSerializers.VARINT);
 
+    /** Registry names of mobs a pufferfish does not fear, beyond any {@code EntityWaterMob}, guardian or fish. */
     private static final Set<ResourceLocation> NOT_SCARY = new HashSet<ResourceLocation>(Arrays.asList(
             new ResourceLocation(RetroFutureUpdateAquatic.MOD_ID, "turtle"),
             new ResourceLocation("minecraft", "squid"),
@@ -67,6 +83,7 @@ public class EntityPufferfish extends EntityAbstractFish {
         this.dataManager.set(PUFF_STATE, state);
     }
 
+    /** @return 1.13's scale of the 0.7-block body for a stage */
     public static float puffScale(int state) {
         switch (state) {
             case 0:
@@ -113,6 +130,7 @@ public class EntityPufferfish extends EntityAbstractFish {
         super.onUpdate();
     }
 
+    /** Stings every feared mob touching it while puffed. */
     @Override
     public void onLivingUpdate() {
         super.onLivingUpdate();
@@ -147,6 +165,7 @@ public class EntityPufferfish extends EntityAbstractFish {
         }
     }
 
+    /** @return true if a pufferfish puffs up at this entity */
     public static boolean isScary(@Nullable EntityLivingBase entity) {
         if (entity == null) {
             return false;
@@ -215,6 +234,10 @@ public class EntityPufferfish extends EntityAbstractFish {
         return FishContent.PUFFER_FLOP;
     }
 
+    /**
+     * 1.13's {@code PuffGoal}: runs while anything feared is within 2 blocks. Claims no movement bits, so
+     * it is asked at every check whatever else the fish is doing.
+     */
     static final class PuffTask extends EntityAIBase {
         private final EntityPufferfish fish;
 

@@ -24,6 +24,20 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 
+/**
+ * Where drowned spawn: 1.14.4's spawn lists and rule.
+ *
+ * <ul>
+ *   <li>Every ocean (weight 5), every river (weight 100), frozen rivers (weight 1); groups of one, as
+ *       monsters, in water at least two blocks deep. Oceans and rivers are found by the biome dictionary,
+ *       so other mods' and this mod's own ocean biomes are included.</li>
+ *   <li>Natural spawns need water at the spot. In a river one try in 15 succeeds; in an ocean one in 40,
+ *       and only more than 5 blocks below sea level.</li>
+ *   <li>Then the monster light rule (no block light, dark enough by sky, which is why more spawn at
+ *       night), on any difficulty but peaceful ({@link EntityDrowned#getCanSpawnHere}).</li>
+ * </ul>
+ * Spawners skip the water and biome rule, as 1.14.4's do.
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureUpdateAquatic.MOD_ID)
 public final class DrownedSpawning {
 
@@ -34,6 +48,7 @@ public final class DrownedSpawning {
     private DrownedSpawning() {
     }
 
+    /** Adds the drowned to every ocean's and river's monster list. Called from init, after every biome exists. */
     public static void addSpawns() {
         if (!TridentContent.enabled() || !ModConfig.trident.drownedSpawn) {
             return;
@@ -63,10 +78,15 @@ public final class DrownedSpawning {
         return biome == Biomes.RIVER || biome == Biomes.FROZEN_RIVER || BiomeDictionary.hasType(biome, BiomeDictionary.Type.RIVER);
     }
 
+    /**
+     * 1.14.4's {@code DrownedEntity} spawn rule without the light check: water at the spot, then 1 in 15 in
+     * a river, or 1 in 40 and more than 5 below sea level anywhere else.
+     */
     public static boolean waterRule(World world, BlockPos pos, Biome biome, Random random) {
         return waterRule(world, pos, isRiver(biome), random);
     }
 
+    /** {@link #waterRule(World, BlockPos, Biome, Random)} for a spot known to be in a river or not. */
     public static boolean waterRule(World world, BlockPos pos, boolean river, Random random) {
         if (!Waterlogging.hasWater(world, pos)) {
             return false;

@@ -25,6 +25,12 @@ import java.util.List;
 import java.util.Random;
 import java.util.UUID;
 
+/**
+ * 1.21.11's {@code NautilusAi} and {@code ZombieNautilusAi} as 1.12.2 goals, in the order of their activities: the
+ * charge (FIGHT) above everything, then panic (core), breeding, temptation, and swimming about (IDLE). The brain's
+ * memories that matter (who it is angry at and until when, the attack-target, charge and temptation cooldowns, panic)
+ * are fields of the nautilus, updated each AI tick by {@link #updateMemories}.
+ */
 public final class NautilusAi {
 
     public static final float SPEED_WHEN_IDLING = 1.0F;
@@ -38,19 +44,24 @@ public final class NautilusAi {
     public static final int TIME_BETWEEN_ATTACKS = 80;
     public static final double MAX_CHARGE_DISTANCE = 12.0D;
     public static final double MAX_TARGET_DETECTION_DISTANCE = 11.0D;
+    /** A Behavior's default duration. */
     public static final int CHARGE_DURATION = 60;
     public static final int TEMPT_RANGE = 10;
     public static final int TEMPTATION_COOLDOWN = 100;
+    /** NEAREST_VISIBLE_LIVING_ENTITIES' range. */
     public static final double SENSOR_RANGE = 16.0D;
+    /** 1.21.11's {@code #nautilus_hostiles}: the pufferfish (Update Aquatic's mob). */
     public static final ResourceLocation PUFFERFISH = new ResourceLocation("retrofutureupdateaquatic", "pufferfish");
 
     private NautilusAi() {
     }
 
+    /** {@code TIME_BETWEEN_NON_PLAYER_ATTACKS}: 2400-3600 ticks. */
     static int nonPlayerAttackCooldown(Random rand) {
         return 2400 + rand.nextInt(1201);
     }
 
+    /** {@code setAngerTarget}: angry for 400 ticks at anything it may attack. */
     static void setAngerTarget(EntityAbstractNautilus n, EntityLivingBase attacker) {
         if (isAttackableIgnoringSight(n, attacker)) {
             n.angryAt = attacker.getUniqueID();
@@ -58,6 +69,7 @@ public final class NautilusAi {
         }
     }
 
+    /** {@code Sensor.isEntityAttackableIgnoringLineOfSight}: alive, not itself, not a creative or spectator player. */
     static boolean isAttackableIgnoringSight(EntityAbstractNautilus n, EntityLivingBase e) {
         if (e == n || !e.isEntityAlive() || !e.attackable()) {
             return false;
@@ -71,6 +83,7 @@ public final class NautilusAi {
         return !n.isOnSameTeam(e);
     }
 
+    /** {@code ATTACK_TARGET_CONDITIONS}: what a charge may hit. */
     static boolean chargeHits(EntityAbstractNautilus n, EntityLivingBase e) {
         if (e instanceof EntityArmorStand && !n.world.getGameRules().getBoolean("mobGriefing")) {
             return false;
@@ -92,6 +105,12 @@ public final class NautilusAi {
         return near.isEmpty() ? null : near.get(0);
     }
 
+    /**
+     * The brain's memory upkeep and {@code StartAttacking}: forget anger once it expires; count the cooldowns down; with
+     * no attack target, take the one it is angry at (if it is in water), else, when the hunting cooldown is over, roll a
+     * new one and half the time go for the nearest visible pufferfish in water. Only an untamed adult in water that is
+     * not in love hunts.
+     */
     static void updateMemories(EntityAbstractNautilus n) {
         long now = n.world.getTotalWorldTime();
         if (n.angryAt != null && now >= n.angryUntil) {
@@ -144,6 +163,7 @@ public final class NautilusAi {
         return best;
     }
 
+    /** {@code BehaviorUtils.getRandomSwimmablePos}: up to 10 tries at a water block within the ranges (and home). */
     @Nullable
     static Vec3d randomSwimmablePos(EntityAbstractNautilus n, int xz, int y) {
         Random r = n.getRNG();
@@ -161,6 +181,7 @@ public final class NautilusAi {
     // Controls
     // ------------------------------------------------------------------------------------------
 
+    /** 1.21's {@code SmoothSwimmingMoveControl}. */
     public static final class SwimMoveHelper extends EntityMoveHelper {
         private final int maxTurnX;
         private final int maxTurnY;
@@ -229,11 +250,13 @@ public final class NautilusAi {
         }
     }
 
+    /** 1.21's {@code Mth.approachDegrees}-style {@code rotateTowards}. */
     static float rotateTowards(float from, float to, float max) {
         float delta = MathHelper.wrapDegrees(to - from);
         return from + MathHelper.clamp(delta, -max, max);
     }
 
+    /** 1.21's {@code SmoothSwimmingLookControl}. */
     public static final class SwimLookHelper extends EntityLookHelper {
         private final EntityLiving mob;
         private final int maxYRotFromCenter;
@@ -307,6 +330,7 @@ public final class NautilusAi {
     // Goals
     // ------------------------------------------------------------------------------------------
 
+    /** 1.21's {@code ChargeAttack}: a straight dash at the attack target, hitting the first thing it touches. */
     public static final class Charge extends EntityAIBase {
         private final EntityAbstractNautilus n;
         private final float speed;
@@ -390,6 +414,7 @@ public final class NautilusAi {
         }
     }
 
+    /** {@code ChargeAttack.dealKnockBack} and {@code causeExtraKnockback}. */
     static void knockBack(EntityAbstractNautilus n, EntityLivingBase victim, float speed) {
         int fast = n.isPotionActive(MobEffects.SPEED) ? n.getActivePotionEffect(MobEffects.SPEED).getAmplifier() + 1 : 0;
         int slow = n.isPotionActive(MobEffects.SLOWNESS) ? n.getActivePotionEffect(MobEffects.SLOWNESS).getAmplifier() + 1 : 0;
@@ -403,6 +428,7 @@ public final class NautilusAi {
         }
     }
 
+    /** 1.21's {@code AnimalPanic(1.6)}: after a hurt, 100-120 ticks of swimming to spots within 5 x 4. */
     public static final class Panic extends EntityAIBase {
         private final EntityAbstractNautilus n;
 
@@ -445,6 +471,7 @@ public final class NautilusAi {
         }
     }
 
+    /** 1.21's {@code FollowTemptation}: a player within 10 holding nautilus food, followed to 3.5 (2.5 for a baby). */
     public static final class Tempt extends EntityAIBase {
         private final EntityAbstractNautilus n;
         private final float speed;
@@ -496,6 +523,7 @@ public final class NautilusAi {
         }
     }
 
+    /** The nautilus temptation sensor: the nearest player within 10 holding nautilus food in either hand. */
     @Nullable
     static EntityPlayer temptingPlayer(EntityAbstractNautilus n) {
         EntityPlayer best = null;
@@ -513,6 +541,7 @@ public final class NautilusAi {
         return best;
     }
 
+    /** 1.21's {@code RandomStroll.swim(1.0)}: with nowhere to go, a water spot within 10 x 7. */
     public static final class Swim extends EntityAIBase {
         private final EntityAbstractNautilus n;
 
@@ -540,6 +569,10 @@ public final class NautilusAi {
         }
     }
 
+    /**
+     * A mob riding a zombie nautilus steers it in 1.21.11 (the rider's navigation is its mount's): toward the rider's
+     * attack target.
+     */
     public static final class FollowRiderTarget extends EntityAIBase {
         private final EntityAbstractNautilus n;
 

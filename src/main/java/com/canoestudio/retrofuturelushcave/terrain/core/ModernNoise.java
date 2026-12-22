@@ -1,5 +1,13 @@
 package com.canoestudio.retrofuturelushcave.terrain.core;
 
+/**
+ * 26.x's NormalNoise (with its default normalization) for the two noises only 26.x's surface rules ask
+ * ({@link Editions#GAME_DROPS}): small_patch (the dappled forest's coarse dirt) and sulfur_cave_gradient (the sulfur
+ * caves' bands). 26.x rebuilt the noise library: each octave's amplitude comes from the noise's base amplitude and a
+ * normalization over the octaves' expected deviation, and the Perlin samples are float. The seeding is 1.18's (two
+ * positional forks of the noise's random, each octave by "octave_" + index), so the lattices are the same as
+ * {@link ImprovedNoise}'s; the arithmetic below is 26.3's PerlinNoise.get and NoiseStack.get, float for float.
+ */
 public final class ModernNoise {
     private static final double INPUT_FACTOR = 1.0181268882175227D;
     private static final double HALF_ROUND_OFF = Math.nextDown(1.6777216E7D);
@@ -7,10 +15,16 @@ public final class ModernNoise {
         {1, 0, -1}, {-1, 0, -1}, {0, 1, 1}, {0, -1, 1}, {0, 1, -1}, {0, -1, -1}, {1, 1, 0}, {0, -1, 1}, {-1, 1, 0},
         {0, -1, -1}};
 
+    /** Two layers per octave (first, second), with their frequencies and float amplitudes. */
     private final Octave[] layers;
     private final double[] frequencies;
     private final float[] amplitudes;
 
+    /**
+     * NormalNoise.Parameters: base amplitude, base octave, octave count and amplitude modifiers (empty for all 1).
+     *
+     * @param random the noise's random (the positional factory's fromHashOf("minecraft:" + name))
+     */
     public ModernNoise(Xoroshiro random, double baseAmplitude, int baseOctave, int octaveCount, double... modifiers) {
         int n = 0;
         double[] freq = new double[octaveCount];
@@ -56,6 +70,7 @@ public final class ModernNoise {
         }
     }
 
+    /** NoiseStack.get(x, y, z). */
     public float get(double x, double y, double z) {
         float value = 0.0F;
         for (int i = 0; i < layers.length; i++) {
@@ -65,6 +80,7 @@ public final class ModernNoise {
         return value;
     }
 
+    /** 26.3's GradientNoise.wrap. */
     static double wrap(double x) {
         return x >= -HALF_ROUND_OFF && x < HALF_ROUND_OFF ? x : x - Math.floor(x / 3.3554432E7D + 0.5D) * 3.3554432E7D;
     }
@@ -87,6 +103,7 @@ public final class ModernNoise {
         return v < (double) i ? i - 1 : i;
     }
 
+    /** 26.3's PerlinNoise (one octave): GradientNoise's offsets and permutation, as 1.18's ImprovedNoise draws them. */
     static final class Octave {
         final double offsetX;
         final double offsetY;

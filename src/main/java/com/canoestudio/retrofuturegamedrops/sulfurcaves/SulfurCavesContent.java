@@ -32,10 +32,17 @@ import net.minecraftforge.fml.common.registry.GameRegistry;
 
 import javax.annotation.Nullable;
 
+/**
+ * Stream 4's registrations: the biome, the music event, a tuff copy where no family mod has tuff (Rule 1: Caves &amp;
+ * Cliffs owns it, Tricky Trials copies it), Bounce in mineshaft chests, and the world generator.
+ *
+ * <p>Stream 2's blocks are found by name ({@link #block}); without them (sulfur off) nothing generates.
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureGameDrops.MOD_ID)
 public final class SulfurCavesContent {
 
     public static BiomeSulfurCaves biome;
+    /** Our tuff, or null where a family mod has its own. */
     public static Block tuffCopy;
     public static SoundEvent music;
     static SoundType tuffSound;
@@ -71,11 +78,13 @@ public final class SulfurCavesContent {
         }
     }
 
+    /** @return true when stream 2's blocks are there: the caves cannot generate without them */
     public static boolean blocksPresent() {
         return block("sulfur") != null && block("cinnabar") != null && block("potent_sulfur") != null
                 && block("sulfur_spike") != null;
     }
 
+    /** A block of ours by name (stream 2's), or null. */
     @Nullable
     public static Block block(String path) {
         ResourceLocation id = new ResourceLocation(RetroFutureGameDrops.MOD_ID, path);
@@ -83,6 +92,7 @@ public final class SulfurCavesContent {
         return b == Blocks.AIR ? null : b;
     }
 
+    /** Tuff: Caves &amp; Cliffs', else Tricky Trials' copy, else ours. */
     public static IBlockState tuff() {
         Block b = BlockOwnership.block("tuff");
         if (b == null) {
@@ -95,6 +105,7 @@ public final class SulfurCavesContent {
         return b == null ? Blocks.STONE.getDefaultState() : b.getDefaultState();
     }
 
+    /** @return true when no family mod registers tuff, so we copy it */
     static boolean copiesTuff() {
         return !BlockOwnership.ownerProvides("tuff") && !Loader.isModLoaded("retrofuturetrickytrials");
     }
@@ -162,6 +173,10 @@ public final class SulfurCavesContent {
         }
     }
 
+    /**
+     * 26.3's {@code chests/abandoned_mineshaft}: Bounce in the rail pool (3 rolls), weight 10, beside rails 20, powered,
+     * detector and activator rails 5 each and torches 15. 26.3 has no biome condition on it.
+     */
     @SubscribeEvent
     public static void loot(LootTableLoadEvent event) {
         if (!SulfurCaves.enabled() || !LootTableList.CHESTS_ABANDONED_MINESHAFT.equals(event.getName())) {
@@ -182,6 +197,7 @@ public final class SulfurCavesContent {
         RetroFutureGameDrops.LOGGER.warn("The mineshaft chests have no rail pool; Bounce is not added.");
     }
 
+    /** Tuff (1.17's, Caves &amp; Cliffs'), as Tricky Trials copies it. */
     static final class BlockTuff extends Block {
         BlockTuff(SoundType sound) {
             super(Material.ROCK, MapColor.GRAY_STAINED_HARDENED_CLAY);

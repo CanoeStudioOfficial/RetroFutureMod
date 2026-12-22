@@ -12,9 +12,14 @@ import net.minecraft.util.math.AxisAlignedBB;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
+/**
+ * A copper chest's contents and lid: 1.12.2's chest, with the copper chest's open and close sounds for its stage
+ * (1.21.9), its block's name, and copper golems counted among those who have it open.
+ */
 public class TileEntityCopperChest extends TileEntityChest {
 
     private int ticksSinceSync;
+    /** Copper golems that have this chest open now (1.21's {@code ContainerUser}s that are not players). */
     int golemsUsing;
 
     @Override
@@ -22,6 +27,7 @@ public class TileEntityCopperChest extends TileEntityChest {
         return hasCustomName() ? super.getName() : getBlockType().getTranslationKey() + ".name";
     }
 
+    /** Aging or waxing swaps the block under the chest: the contents stay (1.21's {@code shouldChangedStateKeepBlockEntity}). */
     @Override
     public boolean shouldRefresh(World world, BlockPos pos, IBlockState oldState, IBlockState newState) {
         return !(newState.getBlock() instanceof BlockCopperChest);
@@ -31,6 +37,7 @@ public class TileEntityCopperChest extends TileEntityChest {
         return getBlockType() instanceof BlockCopperChest ? ((BlockCopperChest) getBlockType()).stage : 0;
     }
 
+    /** 1.12.2's chest update, with copper sounds and golems kept in the periodic recount of openers. */
     @Override
     public void update() {
         checkForAdjacentChests();

@@ -9,6 +9,11 @@ import net.minecraft.util.ResourceLocation;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
+/**
+ * Darkness: 1.19's harmful effect, color 2696993. What it does is all on the client
+ * ({@code warden.client.DarknessClient}): the world's light pulses down and the fog closes in to 15 blocks.
+ * Drawn from its own 18x18 icon, as 1.19 draws every effect.
+ */
 public class PotionDarkness extends Potion {
 
     public static final int COLOR = 2696993;

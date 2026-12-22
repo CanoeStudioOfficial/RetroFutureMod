@@ -14,6 +14,21 @@ import org.objectweb.asm.tree.VarInsnNode;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * P12: furnaces keep the experience of what they smelt (hooks: {@code mechanics/FurnaceXp}).
+ *
+ * <ul>
+ *   <li>{@code TileEntityFurnace.smeltItem}: its one {@code ItemStack.shrink(int)} (the input, after the result went
+ *       into the output) becomes {@code FurnaceXp.smelted(stack, amount, this)}, which records the result and then
+ *       shrinks.</li>
+ *   <li>{@code SlotFurnaceOutput.onCrafting(ItemStack)}: its one {@code FurnaceRecipes.getSmeltingExperience(stack)}
+ *       becomes {@code FurnaceXp.slotExperience(recipes, stack, this, this.player)}, which gives the stored
+ *       experience and answers 0 for vanilla's furnace.</li>
+ *   <li>{@code BlockFurnace.breakBlock}: after its one {@code InventoryHelper.dropInventoryItems} (skipped while the
+ *       furnace only lights or goes out), {@code FurnaceXp.broken(world, pos)}.</li>
+ * </ul>
+ * No branch is added. Each part is skipped on its own if its call is not found exactly once.
+ */
 public final class FurnaceXpPatch implements IClassTransformer {
 
     private static final String HOOKS = "com/canoestudio/retrofutureupdateaquatic/mechanics/FurnaceXp";

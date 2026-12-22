@@ -23,10 +23,19 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+/**
+ * 1.20.5's Viossa ({@code vp_vl}) in the language list: 1.12.2 builds the list from every default and selected
+ * resource pack's {@code pack.mcmeta} "language" section, so this pack (no files, in the client's default packs)
+ * answers that section with 1.20.6's entry ("Viossa", region "Vilant", left to right). The text itself is in this
+ * mod's {@code lang/vp_vl.lang} and, for vanilla's keys, {@code vanilla_text_1205/vp_vl.lang}.
+ *
+ * <p>With the option off, a game that was set to Viossa reads English, as a version without Viossa would.
+ */
 @SideOnly(Side.CLIENT)
 public final class ViossaPack implements IResourcePack {
 
     public static final String CODE = "vp_vl";
+    /** 1.20.6's pack.mcmeta entry. */
     public static final Language VIOSSA = new Language(CODE, "Vilant", "Viossa", false);
 
     private static boolean installed;

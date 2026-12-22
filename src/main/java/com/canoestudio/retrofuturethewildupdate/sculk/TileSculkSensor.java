@@ -18,8 +18,15 @@ import net.minecraft.world.WorldServer;
 
 import javax.annotation.Nullable;
 
+/**
+ * The sculk sensor's tile entity: 1.19.2's {@code SculkSensorBlockEntity}. A vibration listener of radius 8 that
+ * hears everything in {@code #vibrations} (except its own block being placed or broken), only while inactive, and
+ * lets a sneaking player earn <i>Sneak 100</i>. Also holds the sensor's redstone power and its last vibration's
+ * frequency ({@code last_vibration_frequency}).
+ */
 public class TileSculkSensor extends TileEntity implements ITickable, VibrationListener.Config {
 
+    /** Wild Update's own vibrations setting, also while another backport keeps game events running. */
     @Override
     public boolean active() {
         return com.canoestudio.retrofuturethewildupdate.ModConfig.vibrations.enabled;
@@ -55,6 +62,7 @@ public class TileSculkSensor extends TileEntity implements ITickable, VibrationL
         this.markDirty();
     }
 
+    /** 1.19's {@code getRedstoneStrengthForDistance}: 15 at the sensor, down to 1 at the edge of its range. */
     public static int redstoneStrengthForDistance(float distance, int radius) {
         double d = (double) distance / (double) radius;
         return Math.max(1, 15 - MathHelper.floor(d * 15.0D));

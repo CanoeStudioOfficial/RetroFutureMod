@@ -11,6 +11,25 @@ import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Soft integrations with other mods of the family, none of them required.
+ *
+ * <p>Every call goes through reflection or registry names, so this mod never links against another
+ * mod's classes and loads the same with or without it.
+ *
+ * <h2>Composting</h2>
+ * The composter is a 1.14 block. When a mod that has one is installed, the items 1.14 lets you compost
+ * from this update (azaleas, moss, dripleaf, glow berries and the rest) are added to it. Streams ask with
+ * {@code Content.COMPOST.add} while registering items, and {@link #init} hands them over (Backport Core's
+ * {@code compat.Composting}, Core 1.6.0).
+ *
+ * <h2>Stonecutting</h2>
+ * Village &amp; Pillage's stonecutter works out its cuts from the crafting recipes of blocks of rock, so the
+ * deepslate sets reach it on their own; copper is metal ({@code Material.IRON}), which it does not take. Streams
+ * call {@link #stonecut} with 1.17's stonecutting recipes, and {@link #init} adds them to V&amp;P's list of extra
+ * cuts in memory, never in its config file (the entries V&amp;P reads after the ones it derived; one already there is
+ * not added twice).
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureLushCave.MOD_ID)
 public final class Compat {
 
@@ -19,15 +38,23 @@ public final class Compat {
     private Compat() {
     }
 
+    /**
+     * Asks for a stonecutting recipe, if Village &amp; Pillage's stonecutter is in this game.
+     *
+     * @param input  a block of ours, by registry path
+     * @param output a block of ours, by registry path
+     */
     public static void stonecut(String input, String output, int count) {
         String m = RetroFutureLushCave.MOD_ID + ":";
         STONECUT.add(m + input + "=" + m + output + (count > 1 ? "*" + count : ""));
     }
 
+    /** @return the stonecutting recipes asked for, in V&amp;P's {@code input=output*count} form */
     public static List<String> stonecutting() {
         return java.util.Collections.unmodifiableList(STONECUT);
     }
 
+    /** Called from the mod's init, after every registry event. */
     public static void init() {
         if (Loader.isModLoaded(Owners.VILLAGE_AND_PILLAGE) && !STONECUT.isEmpty()) {
             addStonecutting();
@@ -35,6 +62,10 @@ public final class Compat {
         Content.COMPOST.handOver();
     }
 
+    /**
+     * Village &amp; Pillage reads its config file back into its fields when its settings are saved, which drops the
+     * cuts added here; this puts them back after its own handler, so they never reach its file either.
+     */
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void configChanged(ConfigChangedEvent.OnConfigChangedEvent event) {
         if (Owners.VILLAGE_AND_PILLAGE.equals(event.getModID()) && !STONECUT.isEmpty()) {

@@ -12,10 +12,27 @@ import java.util.HashMap;
 import java.util.IdentityHashMap;
 import java.util.Map;
 
+/**
+ * Today's water and underwater fog colors by biome, for whichever mod draws 1.13's water (Update Aquatic Backport's
+ * water colors and underwater fog). Wild Update Backport's Core request 10, and the cherry grove's and the pale garden's
+ * fog. Since Core 1.3.2.
+ *
+ * <p>A biome's colors are, in order: what a backport {@link #register registered} for it; else vanilla's for the biome
+ * {@link BiomeLocate#id} names it by today (1.20.6's {@code worldgen/biome} files, and 1.21.4's for the pale garden),
+ * so a backport's biome registered under a vanilla name ({@code retrofuturetrailsandtales:cherry_grove}) gets vanilla's
+ * colors with no call; else none ({@code null}: the drawer's own rule, such as a filter over another mod's tint). Every
+ * biome vanilla gives the defaults ({@link #DEFAULT_WATER}, {@link #DEFAULT_FOG}) answers them.
+ *
+ * <p>{@link #at} reads an underground biome a backport registered there first ({@code worldgen.UndergroundBiomes}, since
+ * 1.4.4), then a modern world's own 3D biome (Caves &amp; Cliffs Backport's 1.18 terrain), so a warm ocean
+ * there is a warm ocean though its 1.12 column says ocean.
+ */
 public final class WaterColors {
 
+    /** 1.13's default water color and underwater fog color. */
     public static final int DEFAULT_WATER = 0x3F76E4, DEFAULT_FOG = 0x050533;
 
+    /** Today's biomes whose colors are not the defaults: {id, water, fog}. */
     private static final Object[][] VANILLA = {
             {"cherry_grove", 0x5DB7EF, 0x5DB7EF},
             {"cold_ocean", 0x3D57D6, DEFAULT_FOG},
@@ -46,10 +63,12 @@ public final class WaterColors {
     private WaterColors() {
     }
 
+    /** A biome's water and underwater fog colors (0xRRGGBB), over vanilla's for its id. Both sides, any time. */
     public static synchronized void register(Biome biome, int water, int fog) {
         REGISTERED.put(biome, new int[] {water & 0xFFFFFF, fog & 0xFFFFFF});
     }
 
+    /** @return {water, fog} for a biome, or null when neither a backport nor vanilla's table names it */
     @Nullable
     public static synchronized int[] of(Biome biome) {
         int[] r = REGISTERED.get(biome);
@@ -59,6 +78,7 @@ public final class WaterColors {
         return of(BiomeLocate.id(biome), biome);
     }
 
+    /** @return {water, fog} for today's id ({@code "minecraft:warm_ocean"}), or null for a biome vanilla does not have */
     @Nullable
     public static int[] of(String id) {
         return of(id, null);
@@ -75,6 +95,10 @@ public final class WaterColors {
         return vanilla ? new int[] {DEFAULT_WATER, DEFAULT_FOG} : null;
     }
 
+    /**
+     * @return {water, fog} at a block: a modern world's 3D biome first (by today's id, where no backport registered that
+     *         column's biome), else the column's biome; null as {@link #of(Biome)}
+     */
     @Nullable
     public static int[] at(World world, BlockPos pos) {
         Biome under = com.canoestudio.retrofuturecore.worldgen.UndergroundBiomes.at(world, pos);
@@ -96,6 +120,7 @@ public final class WaterColors {
         return v != null ? v : of(biome);
     }
 
+    /** @return today's underwater fog color for a biome, or the default */
     public static int fog(Biome biome) {
         int[] v = of(biome);
         return v != null ? v[1] : DEFAULT_FOG;

@@ -8,6 +8,16 @@ import net.minecraft.client.renderer.Tessellator;
 import net.minecraft.entity.Entity;
 import net.minecraft.util.math.MathHelper;
 
+/**
+ * 1.21.11's {@code NautilusModel} and its four relatives, one class with a mesh per {@link Mesh}: the adult (128 x 128),
+ * the baby (64 x 64), the armor layer (the shell 0.01 larger), the saddle layer (the shell's top 0.2 larger, nothing
+ * else of the shell) and the zombie nautilus's coral-grown shell ({@code ZombieNautilusCoralModel}).
+ *
+ * <p>Animation: the head ({@code body}) turns with the look, up to 10 degrees each way, and {@code NautilusAnimation
+ * .SWIMMING} plays as a walk animation (time {@code (limbSwing + age / 5) x 100} ms, strength {@code min((swing amount +
+ * 0.2) x 3, 1)}). Its scale channels need 1.21's part scale, which 1.12.2's {@link ModelRenderer} lacks: {@link Part}
+ * adds it.
+ */
 public class ModelNautilus extends ModelBase {
 
     public enum Mesh {
@@ -22,6 +32,7 @@ public class ModelNautilus extends ModelBase {
     final Part upperMouth;
     final Part innerMouth;
     final Part lowerMouth;
+    /** The coral mesh's corals, hidden when the zombie nautilus wears armor. */
     Part corals;
 
     public ModelNautilus(Mesh mesh) {
@@ -147,6 +158,7 @@ public class ModelNautilus extends ModelBase {
         this.lowerMouth.scaleZ += sample(MOUTH_SCALE_Z, t) * strength;
     }
 
+    /** Linear interpolation of a channel at a time in [0, 1). */
     static float sample(float[] values, float t) {
         for (int i = 1; i < TIMES.length; i++) {
             if (t <= TIMES[i]) {
@@ -157,6 +169,7 @@ public class ModelNautilus extends ModelBase {
         return values[values.length - 1];
     }
 
+    /** A {@link ModelRenderer} with 1.21's part scale, applied after its rotation, to its boxes and children. */
     static final class Part extends ModelRenderer {
         float scaleX = 1.0F;
         float scaleY = 1.0F;

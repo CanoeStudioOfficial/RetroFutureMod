@@ -4,6 +4,7 @@ import net.minecraft.entity.player.EntityPlayer;
 
 import java.util.function.Predicate;
 
+/** The client package's way into the engine. Internal: not for backports. */
 public final class PoseAccess {
 
     private PoseAccess() {
@@ -13,6 +14,7 @@ public final class PoseAccess {
         Poses.ownPlayer = own;
     }
 
+    /** The client's own player holds Core's Crawl key or not (1.8.0). */
     public static void setCrawlKey(EntityPlayer player, boolean down) {
         Poses.setCrawlKey(player, down);
     }

@@ -17,13 +17,26 @@ import org.apache.commons.lang3.math.Fraction;
 
 import javax.annotation.Nullable;
 
+/**
+ * The bundle and its sixteen dyed copies: 1.21.11's {@code BundleItem}.
+ *
+ * <ul>
+ *   <li>One per stack; what it holds is {@link BundleContents}.</li>
+ *   <li>Held down (use), it drops its stacks one at a time: the first at once, then one every 2 ticks
+ *       after the first 10, for up to 200 ticks.</li>
+ *   <li>The fullness bar: 1 + 12 x weight pixels, blue, red once full.</li>
+ *   <li>Clicks in screens: {@link BundleClicks}. The tooltip grid and the open look: {@code bundle.client}.</li>
+ * </ul>
+ */
 public class ItemBundle extends Item {
 
+    /** Vanilla's {@code FULL_BAR_COLOR} and {@code BAR_COLOR} ({@code ARGB.colorFromFloat}, floored). */
     static final int FULL_BAR_COLOR = 0xFF5454;
     static final int BAR_COLOR = 0x7087FF;
     static final int TICKS_AFTER_FIRST_THROW = 10;
     static final int TICKS_MAX_THROW_DURATION = 200;
 
+    /** null for the plain bundle */
     @Nullable
     public final EnumDyeColor color;
 
@@ -48,6 +61,7 @@ public class ItemBundle extends Item {
         return EnumAction.NONE;
     }
 
+    /** {@code onUseTick}: the count is the ticks left, as vanilla's. */
     @Override
     public void onUsingTick(ItemStack stack, EntityLivingBase entity, int count) {
         if (!(entity instanceof EntityPlayer)) {
@@ -60,6 +74,7 @@ public class ItemBundle extends Item {
         }
     }
 
+    /** Dropping one stack changes the held bundle; vanilla keeps using it (it compares the item only). */
     @Override
     public boolean canContinueUsing(ItemStack oldStack, ItemStack newStack) {
         return oldStack.getItem() == newStack.getItem();
@@ -70,6 +85,10 @@ public class ItemBundle extends Item {
         return slotChanged || oldStack.getItem() != newStack.getItem();
     }
 
+    /**
+     * Takes out one stack and throws it the way a player drops an item. Both sides take it out (the client
+     * hears its own sound and swings); only the server throws it and plays the emptying sound for everyone.
+     */
     public static boolean dropContent(ItemStack bundle, EntityPlayer player) {
         BundleContents.Mutable m = new BundleContents.Mutable(bundle);
         ItemStack one = m.removeOne();
@@ -97,6 +116,7 @@ public class ItemBundle extends Item {
         return BundleContents.weight(stack).compareTo(Fraction.ZERO) > 0;
     }
 
+    /** Vanilla's bar width, {@code min(1 + 12 x weight, 13)}, as the share of 13 pixels 1.12.2 leaves off. */
     @Override
     public double getDurabilityForDisplay(ItemStack stack) {
         return (13 - barWidth(stack)) / 13.0D;

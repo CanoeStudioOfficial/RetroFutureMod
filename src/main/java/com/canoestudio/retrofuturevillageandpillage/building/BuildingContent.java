@@ -34,27 +34,58 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * Registers 1.14's building blocks from {@link BuildingTable}: blocks, items, recipes, smelting and
+ * ore dictionary names, plus the five wood signs.
+ *
+ * <h2>One path for all of them</h2>
+ * Every row of the table goes through the same few lines below, so a row cannot end up with a block
+ * but no item, or an item but no recipe. Stonecutter entries are not registered here at all: the
+ * stonecutter reads the crafting recipes this class registers and works its cuts out from them (see
+ * {@code StonecutterRecipes}), which is also how other mods' slabs reach it.
+ *
+ * <h2>Recipes in code</h2>
+ * Registered from the table rather than shipped as about sixty JSON files, for the same reason the
+ * blocks are: a JSON file per recipe is a JSON file to forget. They are ordinary shaped recipes, so
+ * JEI, crafting books and recipe-reading mods see them like any other.
+ *
+ * <h2>Seven vanilla recipes change</h2>
+ * 1.14 split seven of 1.12.2's recipes, and leaving them alone would leave two recipes on one
+ * crafting pattern, of which the game only ever uses the first registered - vanilla's. See
+ * {@code building.vanillaRecipeChanges} for the list. They are narrowed in place, keeping their
+ * names, so recipe-book advancements and pack scripts that name them still find them.
+ *
+ * <h2>Switched off</h2>
+ * With {@code building.enabled} off nothing here is registered, every field stays empty and villages
+ * keep their 1.12.2 stand-ins.
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureVillageAndPillage.MOD_ID)
 public final class BuildingContent {
 
+    /** Group names for the recipe book, matching 1.14's where it has one. */
     private static final String SIGN_GROUP = "sign";
 
+    /** The full blocks by name, so a row can be built from one. */
     private static final Map<String, Block> FULL = new LinkedHashMap<String, Block>();
 
+    /** Each row's blocks, by shape. Doubles are not here; see {@link #DOUBLES}. */
     private static final Map<String, Map<BuildingTable.Shape, Block>> SHAPED =
             new LinkedHashMap<String, Map<BuildingTable.Shape, Block>>();
 
+    /** Half slab to its double, for the item that joins them. */
     private static final Map<Block, Block> DOUBLES = new LinkedHashMap<Block, Block>();
 
     private static final Map<SignWood, BlockWoodSign.Standing> STANDING = new EnumMap<SignWood, BlockWoodSign.Standing>(SignWood.class);
     private static final Map<SignWood, BlockWoodSign.Wall> WALL = new EnumMap<SignWood, BlockWoodSign.Wall>(SignWood.class);
     private static final Map<SignWood, ItemWoodSign> SIGN_ITEMS = new EnumMap<SignWood, ItemWoodSign>(SignWood.class);
 
+    /** Every block with an item of its own, in table order, for item registration and models. */
     private static final List<Block> WITH_ITEMS = new ArrayList<Block>();
 
     private BuildingContent() {
     }
 
+    /** @return true if this mod adds the building blocks in this game - fixed for the whole session */
     public static boolean enabled() {
         return ModConfig.building.enabled;
     }
@@ -63,6 +94,7 @@ public final class BuildingContent {
     // Lookups for the rest of the mod
     // ------------------------------------------------------------------------------------------
 
+    /** @return the standing sign of a wood; only call once blocks are registered and enabled */
     static BlockWoodSign.Standing standingSign(SignWood wood) {
         return STANDING.get(wood);
     }
@@ -71,15 +103,18 @@ public final class BuildingContent {
         return WALL.get(wood);
     }
 
+    /** @return the sign item of a wood, or air before items are registered */
     static Item signItem(SignWood wood) {
         Item item = SIGN_ITEMS.get(wood);
         return item != null ? item : Items.AIR;
     }
 
+    /** @return every block with an item, for the client's model registration */
     public static List<Block> blocksWithItems() {
         return Collections.unmodifiableList(WITH_ITEMS);
     }
 
+    /** @return every slab block, half and double, for the client's state mapper */
     public static List<Block> slabs() {
         List<Block> out = new ArrayList<Block>();
         for (Map.Entry<Block, Block> entry : DOUBLES.entrySet()) {
@@ -101,6 +136,14 @@ public final class BuildingContent {
         return Collections.unmodifiableMap(SIGN_ITEMS);
     }
 
+    /**
+     * Blocks this mod shares with Future MC under different names, as {ours, theirs}.
+     *
+     * <p>Future MC 0.2.21 registers all twelve of 1.14's new walls and the four smooth blocks under
+     * the same names as this mod; those are paired by {@code FutureMc} directly. Its signs are named
+     * {@code spruce_standing_sign} where 1.14 says {@code spruce_sign}. Its slabs and stairs have
+     * models in its jar but never register, so there is nothing to pair them with.
+     */
     public static List<String[]> futureMcPairs() {
         List<String[]> pairs = new ArrayList<String[]>();
         for (BuildingTable.Row row : BuildingTable.ROWS) {
@@ -246,6 +289,13 @@ public final class BuildingContent {
         registerOres();
     }
 
+    /**
+     * Ore dictionary names, following the conventions Forge set for vanilla's own entries.
+     *
+     * <p>The smooth blocks join the families they belong to - smooth sandstone is {@code sandstone}
+     * to any recipe that asks for sandstone, as vanilla's three sandstones already are. The shapes get
+     * the generic {@code slab}, {@code stair} and {@code wall} names packs use for "any one of these".
+     */
     private static void registerOres() {
         Block smoothStone = FULL.get(RetroFutureVillageAndPillage.MOD_ID + ":smooth_stone");
         OreDictionary.registerOre("stoneSmooth", smoothStone);
@@ -273,6 +323,12 @@ public final class BuildingContent {
         }
     }
 
+    /**
+     * The crafting recipes, smelting, and the vanilla recipe changes.
+     *
+     * <p>Normal priority, so it runs before {@code FutureMc}'s lowest-priority pass that removes
+     * recipes for hidden duplicates - which then sees these like any other mod's.
+     */
     @SubscribeEvent
     public static void registerRecipes(RegistryEvent.Register<IRecipe> event) {
         if (!enabled()) {
@@ -336,6 +392,12 @@ public final class BuildingContent {
         registry.register(recipe);
     }
 
+    /**
+     * 1.14's smelting additions: the four smooth blocks, and cracked stone bricks.
+     *
+     * <p>Each takes only the plain form of its source - 1.14 smelts sandstone into smooth sandstone,
+     * not chiseled or cut sandstone - so the input is pinned to metadata 0.
+     */
     private static void registerSmelting() {
         FurnaceRecipes furnace = FurnaceRecipes.instance();
         for (BuildingTable.Full full : BuildingTable.FULL_BLOCKS) {
@@ -349,6 +411,18 @@ public final class BuildingContent {
         furnace.addSmeltingRecipe(new ItemStack(Blocks.STONEBRICK, 1, 0), new ItemStack(Blocks.STONEBRICK, 1, 2), 0.1F);
     }
 
+    /**
+     * Narrows the vanilla recipes 1.14 split, so each new block's recipe is reachable.
+     *
+     * <h2>Edited in place</h2>
+     * The ingredient list of a shaped recipe is a mutable list behind a final field, so each recipe
+     * keeps its own name, its place in the registry and its recipe-book advancement, and only what
+     * one of its slots accepts changes. Removing and re-registering them was tried first, and cost
+     * vanilla's recipe-unlocking advancements, which name the recipes they unlock.
+     *
+     * <p>A recipe another mod has already replaced with something that is not a plain shaped recipe
+     * is left alone and named in the log; the pack has its own idea about it.
+     */
     private static void changeVanillaRecipes(IForgeRegistry<IRecipe> registry) {
         List<String> changed = new ArrayList<String>();
         Block smoothStone = FULL.get(RetroFutureVillageAndPillage.MOD_ID + ":smooth_stone");
@@ -389,6 +463,10 @@ public final class BuildingContent {
         RetroFutureVillageAndPillage.LOGGER.info("Changed vanilla recipes the way 1.14 did: {}", changed);
     }
 
+    /**
+     * Replaces every slot of a vanilla shaped recipe that accepts {@code accepts} with
+     * {@code ingredient}.
+     */
     private static void narrow(IForgeRegistry<IRecipe> registry, String name, ItemStack accepts, Ingredient ingredient,
                                List<String> changed) {
         IRecipe recipe = registry.getValue(new ResourceLocation("minecraft", name));

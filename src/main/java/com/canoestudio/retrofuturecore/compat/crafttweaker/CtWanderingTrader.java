@@ -19,6 +19,11 @@ import java.util.Locale;
 import java.util.Random;
 import java.util.function.Predicate;
 
+/**
+ * {@code mods.retrofuture.WanderingTrader}: the wandering trader's three pools (Village &amp; Pillage Backport):
+ * {@code "buying"} (two picked, 1.21 and later), {@code "special"} (one picked, two from 1.21) and
+ * {@code "ordinary"} (five picked).
+ */
 @ZenRegister
 @ZenClass("mods.retrofuture.WanderingTrader")
 public final class CtWanderingTrader {
@@ -28,6 +33,7 @@ public final class CtWanderingTrader {
     private CtWanderingTrader() {
     }
 
+    /** Adds a trade to a pool: {@code input} (and {@code input2}) for {@code output}. */
     @ZenMethod
     public static void add(String pool, IItemStack output, IItemStack input, @Optional IItemStack input2,
                            @Optional(valueLong = 12) int maxUses) {
@@ -51,6 +57,7 @@ public final class CtWanderingTrader {
                 () -> TradeTweaks.addTraderTrade(which, trade));
     }
 
+    /** Removes the trades for {@code output}, from every pool (and only those taking {@code input}, when given). */
     @ZenMethod
     public static void remove(IIngredient output, @Optional IIngredient input) {
         if (output == null) {
@@ -62,6 +69,7 @@ public final class CtWanderingTrader {
                 () -> TradeTweaks.removeTraderTrades(null, filter));
     }
 
+    /** Empties one pool, or every pool. */
     @ZenMethod
     public static void removeAll(@Optional String pool) {
         final boolean every = pool == null || pool.isEmpty();

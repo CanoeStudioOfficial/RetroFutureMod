@@ -13,6 +13,11 @@ import java.util.TreeSet;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
+/**
+ * 26.4's mute (Player Options): chat messages from a muted player are hidden on this client. 1.12.2's chat comes as
+ * text; a player's message is {@code chat.type.text} (or {@code chat.type.emote}) with the sender's name first, which is
+ * what is matched. Kept for the session, as vanilla keeps its own list per session.
+ */
 public final class PlayerMutes {
 
     private static final Set<UUID> MUTED = ConcurrentHashMap.newKeySet();

@@ -15,6 +15,12 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * At each server start: forgets the trial files read so far (so a pack's edits apply on the next world load), reads
+ * {@code chambers.json} again, and checks every file a pack put in {@code config/retrofuturetrickytrials/trials/}. Each
+ * problem is one log line naming the file and the field. Nothing here stops the game: a spawner whose config is broken
+ * uses the default (which spawns nothing), a loot entry whose item is missing is left out.
+ */
 public final class TrialDataCheck {
 
     private static final List<String> CONFIG_KEYS = Arrays.asList("spawn_range", "total_mobs", "simultaneous_mobs",
@@ -28,6 +34,7 @@ public final class TrialDataCheck {
     private TrialDataCheck() {
     }
 
+    /** Server start (before any world loads). */
     public static synchronized List<String> run() {
         TrialData.reload();
         List<String> problems = new ArrayList<String>();
@@ -56,6 +63,7 @@ public final class TrialDataCheck {
         return last;
     }
 
+    /** @return the problems the last {@link #run} found */
     public static synchronized List<String> problems() {
         return last;
     }
@@ -193,6 +201,7 @@ public final class TrialDataCheck {
     // Loot tables
     // ------------------------------------------------------------------------------------------
 
+    /** Reports a loot table name that neither a trial file nor any jar's 1.12.2 loot tables have. */
     static void table(String at, String name, List<String> problems) {
         ResourceLocation rl;
         try {
@@ -208,6 +217,7 @@ public final class TrialDataCheck {
                 + ".json, and no mod has it as a 1.12.2 table); it gives nothing unless the world has it");
     }
 
+    /** @return true when some jar has it as 1.12.2's {@code assets/<namespace>/loot_tables/<path>.json} */
     private static boolean oldTable(ResourceLocation rl) {
         return TrialDataCheck.class.getResource("/assets/" + rl.getNamespace() + "/loot_tables/" + rl.getPath() + ".json") != null;
     }
@@ -255,14 +265,15 @@ public final class TrialDataCheck {
             } else {
                 table(at, value.getAsString(), problems);
             }
-        } else if (!"empty".equals(bare)) {
-            problems.add(at + ": entry type " + type + " is not supported (item, loot_table, empty); it gives nothing");
+        } else if (!"empty".equals(bare) && !"tag".equals(bare) && !"alternatives".equals(bare) && !"group".equals(bare)
+                && !"sequence".equals(bare)) {
+            problems.add(at + ": entry type " + type + " is not supported; it gives nothing");
         }
         if (entry.has("functions")) {
             for (JsonElement f : entry.getAsJsonArray("functions")) {
                 String fn = ModernLoot.string(f.getAsJsonObject(), "function", "");
                 String name = fn.substring(fn.indexOf(':') + 1);
-                if (!ModernLoot.FUNCTIONS.contains(name)) {
+                if (!com.canoestudio.retrofuturecore.loot.ModernLoot.readsFunction(name)) {
                     problems.add(at + ": function " + fn + " is not supported here; it is skipped");
                 }
                 conditions(at + " function " + fn, f.getAsJsonObject(), problems);
@@ -271,14 +282,6 @@ public final class TrialDataCheck {
     }
 
     private static void conditions(String at, JsonObject holder, List<String> problems) {
-        if (!holder.has("conditions")) {
-            return;
-        }
-        for (JsonElement c : holder.getAsJsonArray("conditions")) {
-            String name = ModernLoot.string(c.getAsJsonObject(), "condition", "");
-            if (!name.endsWith("random_chance")) {
-                problems.add(at + ": condition " + name + " is not supported (only random_chance); it always fails");
-            }
-        }
+        // Backport Core reads conditions, and names once in the log any it does not.
     }
 }

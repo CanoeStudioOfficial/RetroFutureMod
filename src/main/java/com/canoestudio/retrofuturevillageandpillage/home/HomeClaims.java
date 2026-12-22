@@ -23,12 +23,28 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Set;
 
+/**
+ * Villagers claiming a bed to call home.
+ *
+ * <h2>Deliberately the same design as claiming a workstation</h2>
+ * The problem is the same one, so the answer is: claiming runs on the villager's own tick rather
+ * than inside an AI goal, because a claim is bookkeeping and a villager standing beside a free bed
+ * should not have to win the movement mutex to notice it. That mistake cost a great deal of time
+ * when workstations were built, and there is no reason to repeat it here.
+ *
+ * <p>A bed is only claimed if the villager can actually walk to it and end up touching it, which is
+ * the same standard a workstation is held to, and for the same reason: a home behind a wall is not
+ * a home, and holding a claim on one stops the villager looking for a real one.
+ */
 public final class HomeClaims {
 
+    /** Ticks between attempts for a villager with no bed. Loose - homes are not urgent. */
     private static final int CLAIM_INTERVAL = 100;
 
+    /** How many beds one search may ask the navigator about. Each question is a pathfind. */
     private static final int MAX_PATH_CHECKS = 6;
 
+    /** How close 1.14's {@code ExpirePOITask} has a villager come before it checks its bed. */
     private static final double EXPIRE_RANGE = 5.0D;
 
     @SubscribeEvent
@@ -83,6 +99,13 @@ public final class HomeClaims {
         }
     }
 
+    /**
+     * Finds the nearest bed nobody has taken and takes it.
+     *
+     * <p>Reads the same per-chunk index the work search uses, which already knows where every bed
+     * is because it records them in the same pass that records workstations. Nothing here reads the
+     * world block by block, and unloaded chunks are skipped rather than generated.
+     */
     @Nullable
     public static BlockPos claimNearby(EntityVillager villager) {
         BlockPos best = freeBedFor(villager, false);
@@ -100,6 +123,13 @@ public final class HomeClaims {
         return best;
     }
 
+    /**
+     * @return the nearest unclaimed bed this villager can find a path to, within the search sphere,
+     * or null
+     *
+     * @param needHeadroom also require two empty blocks above the bed, which the game asks of a bed
+     *                     a baby is to be born into - it needs room to jump on it
+     */
     @Nullable
     public static BlockPos freeBedFor(EntityVillager villager, boolean needHeadroom) {
         World world = villager.world;
@@ -146,6 +176,7 @@ public final class HomeClaims {
         return best;
     }
 
+    /** Picks the nearest bed the villager can actually walk to and touch. */
     @Nullable
     private static BlockPos chooseReachable(EntityVillager villager, final BlockPos origin,
                                             List<BlockPos> candidates) {
@@ -179,6 +210,8 @@ public final class HomeClaims {
         return null;
     }
 
+    /** @return true if a path exists that ends against the bed rather than merely near it. */
+    /** @return true if the two blocks above the bed are clear to stand in */
     private static boolean hasHeadroom(World world, BlockPos bed) {
         return !world.getBlockState(bed.up()).getMaterial().blocksMovement()
                 && !world.getBlockState(bed.up(2)).getMaterial().blocksMovement();

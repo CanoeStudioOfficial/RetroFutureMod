@@ -8,6 +8,7 @@ import net.minecraft.client.renderer.entity.Render;
 import net.minecraft.client.renderer.entity.RenderManager;
 import net.minecraft.util.ResourceLocation;
 
+/** Both wind charges: the spinning model, translucent, its texture drifting as it flies. */
 public final class RenderWindCharge extends Render<EntityAbstractWindCharge> {
 
     static final ResourceLocation TEXTURE = Content.id("textures/entity/projectiles/wind_charge.png");

@@ -11,27 +11,48 @@ import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
+/**
+ * The supplied-block table, {@code assets/retrofuturecore/supplied/blocks.txt}: one row per modern block Core can supply,
+ * written by {@code tools/supplied-blocks/generate.py} from today's jar. Numbers are vanilla's.
+ *
+ * @since 1.5.0
+ */
 public final class SuppliedTable {
 
+    /** One block of the table. */
     public static final class Row {
+        /** Today's name, without {@code minecraft:}; also Core's registry path. */
         public final String name;
+        /** cube, grate, pillar, chain, stairs or slab. */
         public final String shape;
         public final String material;
         public final float hardness;
         public final float resistance;
+        /** 1.12.2's closest sound type. */
         public final String sound;
+        /** Today's sound type, for when Core carries today's sounds. */
         public final String modernSound;
         public final int light;
+        /** 1.12.2's {@code MapColor.COLORS} index. */
         public final int mapColor;
+        /** pickaxe, axe, shovel, hoe, or null. */
         public final String tool;
         public final int level;
+        /** Drops nothing without the right tool. */
         public final boolean needsTool;
+        /** "self", "none", or another row's name (deepslate drops cobbled deepslate). */
         public final String drop;
+        /** The backport that owns the block, or null. */
         public final String owner;
+        /** The block's name in its owner ({@code iron_chain} is Nether Update's {@code chain}). */
         public final String ownerName;
+        /** solid, cutout or translucent. */
         public final String layer;
+        /** The owner's metadata layout where it is not vanilla's: {@code axis_ordinal} (Tricky Trials' chains). */
         public final String layout;
+        /** Today's block color: {@code grass}, {@code mangrove}, or null for none. */
         public final String tint;
+        /** Outline in sixteenths (x0 y0 z0 x1 y1 z1) for plants, carpets and lanterns; null for a full block. */
         public final float[] box;
 
         Row(String[] f) {
@@ -64,10 +85,12 @@ public final class SuppliedTable {
             this.box = b;
         }
 
+        /** @return the double slab's path for a slab row ({@code polished_tuff_slab} to {@code polished_tuff_double_slab}) */
         public String doubleSlab() {
             return this.name.substring(0, this.name.length() - "_slab".length()) + "_double_slab";
         }
 
+        /** @return the owner's double slab path */
         public String ownerDoubleSlab() {
             return this.ownerName.substring(0, this.ownerName.length() - "_slab".length()) + "_double_slab";
         }
@@ -78,6 +101,7 @@ public final class SuppliedTable {
     private SuppliedTable() {
     }
 
+    /** @return every row, by today's name (no namespace), in the table's order */
     public static synchronized Map<String, Row> rows() {
         if (rows == null) {
             Map<String, Row> out = new LinkedHashMap<String, Row>();

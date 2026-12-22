@@ -8,26 +8,62 @@ import net.minecraft.entity.ai.EntityAIBase;
 import net.minecraft.entity.passive.EntityVillager;
 import net.minecraft.util.math.BlockPos;
 
+/**
+ * Villagers going to bed at dusk and getting up at dawn.
+ *
+ * <h2>Sleeping where nothing sleeps</h2>
+ * 1.14 has a sleeping state on every living entity - a bed position, a pose, and a renderer that
+ * lays the model down. 1.12.2 has none of that outside the player, so all of it is built here: the
+ * villager walks to its bed, is held in it until morning, and {@link
+ * com.canoestudio.retrofuturevillageandpillage.client.SleepRenderer} draws it lying down.
+ *
+ * <p>Held rather than parked. A sleeping villager keeps hold of the movement mutex for as long as
+ * it is asleep, which is what stops the wandering goals walking it out of bed - the same reason
+ * 1.14 switches the whole brain to the REST activity rather than merely stopping the legs.
+ *
+ * <p>What it deliberately does not do is outrank fear. The flee goals sit above this one, so a
+ * villager gets out of bed when something dangerous turns up, which is both 1.14's behaviour and
+ * the reason a village under attack is a village of villagers awake enough to want a golem.
+ */
 public final class EntityAISleep extends EntityAIBase {
 
+    /** Ticks in a Minecraft day, for reading the clock. */
     private static final long TICKS_PER_DAY = 24000L;
 
+    /**
+     * How high above the bed block a sleeping villager sits.
+     *
+     * <p>Vanilla lies a player at 0.6875; a villager is slightly taller and wants a touch more or
+     * its legs hang through the mattress.
+     */
     private static final double SLEEP_HEIGHT = 0.75D;
 
+    /** How high a bed's collision box reaches - nine sixteenths - so a waking villager stands on it. */
     private static final double BED_TOP = 0.5625D;
 
+    /**
+     * How far a sleeping villager may be shoved before it is out of bed, from 1.14's
+     * {@code SleepAtHomeTask.shouldContinueExecuting}: {@code blockpos.withinDistance(pos, 1.14D)}.
+     */
     private static final double SHOVED_OUT = 1.14D;
 
+    /** And how far it may be pushed down before the same test calls it out of bed. */
     private static final double LOWEST = 0.4D;
 
+    /** 1.14's pause before a villager turned out of bed may get back into one. */
     private static final int SHOVED_COOLDOWN = 40;
 
+    /**
+     * Ticks between path searches while no way to the bed is found at all. 1.14's walk task asks again
+     * every tick; one search a second is the same behavior at a twentieth of the cost.
+     */
     private static final int NO_PATH_RETRY = 20;
 
     private final EntityVillager villager;
 
     private BlockPos bed;
 
+    /** Ticks until the next path search; a path that runs out is followed by a new one at once. */
     private int repathIn;
 
     public EntityAISleep(EntityVillager villager) {
@@ -125,6 +161,10 @@ public final class EntityAISleep extends EntityAIBase {
         }
     }
 
+    /**
+     * Sets off for the bed, walking a path that falls short as 1.14 does; only a path that arrives
+     * stops the can't-reach clock. See {@link WorkPathing#walk}.
+     */
     private void walkToBed() {
         WorkPathing.Walk walk = WorkPathing.walk(this.villager, this.bed, ModConfig.jobs.walkSpeed);
         this.repathIn = walk.moving() ? this.villager.getRNG().nextInt(10) : NO_PATH_RETRY;
@@ -170,6 +210,13 @@ public final class EntityAISleep extends EntityAIBase {
         VillageDebug.say(this.villager, "sleep: went to bed");
     }
 
+    /**
+     * Keeps the villager in the bed it is asleep in.
+     *
+     * <p>Set every tick rather than once. A villager is still a pushable entity while it sleeps -
+     * other villagers walk into it, water moves it, a golem shoves past - and without this it drifts
+     * out of its own bed over the night.
+     */
     private void lieStill() {
         this.villager.getNavigator().clearPath();
 
@@ -206,6 +253,13 @@ public final class EntityAISleep extends EntityAIBase {
                 this.villager.posZ);
     }
 
+    /**
+     * @return true if the villager is still in the bed rather than beside it
+     *
+     * <p>1.14's own test, from {@code SleepAtHomeTask}: still above the bed, and still within 1.14
+     * blocks of it. Failing either is what being pushed out of bed actually is - there is no
+     * separate notion of being shoved, only of no longer being in the bed.
+     */
     private boolean stillInBed() {
         if (this.villager.posY <= this.bed.getY() + LOWEST) {
             return false;
@@ -237,8 +291,16 @@ public final class EntityAISleep extends EntityAIBase {
         VillageDebug.say(this.villager, "sleep: woke up");
     }
 
+    /**
+     * @return true if it is the part of the day 1.14 gives over to sleeping
+     *
+     * <p>1.14's schedule turns REST on at 12000 and leaves it at daybreak, so the window runs
+     * through midnight - which is why this handles a start later than its end.
+     */
+    /** Bedtime left, in ticks, below which a villager no longer gets into bed. */
     private static final int LATE = 100;
 
+    /** @return ticks until bedtime ends (meaningful during bedtime) */
     static long bedtimeLeft(EntityVillager villager) {
         long timeOfDay = villager.world.getWorldTime() % TICKS_PER_DAY;
         return Math.floorMod(ModConfig.homes.sleepEndTime - timeOfDay, (long) TICKS_PER_DAY);

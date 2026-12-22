@@ -21,12 +21,18 @@ import javax.annotation.Nullable;
 import java.util.Arrays;
 import java.util.Comparator;
 
+/**
+ * The one resin clump item for the four clump blocks: 1.21.4's {@code MultifaceBlock.getStateForPlacement}.
+ * It puts a face of resin on the block that was clicked, joining a clump already in that space; when that face
+ * cannot take it, the nearest face the player is looking toward that can.
+ */
 public class ItemResinClump extends ItemBlock {
 
     public ItemResinClump(BlockResinClump block) {
         super(block);
     }
 
+    /** Where a click puts resin: {@code {position, face}}, or null when it puts none. */
     @Nullable
     public static Object[] addTarget(World world, BlockPos pos, EnumFacing side, @Nullable EntityPlayer player) {
         IBlockState clicked = world.getBlockState(pos);
@@ -58,6 +64,7 @@ public class ItemResinClump extends ItemBlock {
         return null;
     }
 
+    /** {@code Direction.orderedByNearest}: the six faces in the order the player looks toward them. */
     private static EnumFacing[] nearestLooking(@Nullable EntityPlayer player) {
         EnumFacing[] order = EnumFacing.values().clone();
         if (player == null) {
@@ -104,6 +111,10 @@ public class ItemResinClump extends ItemBlock {
         return EnumActionResult.SUCCESS;
     }
 
+    /**
+     * The client asks this before it sends a click to the server. ItemBlock's answer looks at the block alone and
+     * refuses a click that only adds a face to a clump, so in a real game that click would never reach the server.
+     */
     @Override
     @SideOnly(Side.CLIENT)
     public boolean canPlaceBlockOnSide(World world, BlockPos pos, EnumFacing side, EntityPlayer player, ItemStack stack) {

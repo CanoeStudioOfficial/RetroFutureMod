@@ -10,6 +10,15 @@ import org.objectweb.asm.tree.MethodNode;
 
 import java.util.List;
 
+/**
+ * Patch P10 (docs/PATCHES.md): bed reach and the monster check measure from the middle of the bed, as 1.15.2.
+ *
+ * <p>{@code EntityPlayer.trySleep} measures both from the bed block's corner. Its one {@code bedInRange(pos, facing)}
+ * call becomes {@code tweaks.PlayerTweaks.bedInRange(this, pos, facing)}, and its one
+ * {@code world.getEntitiesWithinAABB(Class, box, predicate)} call (the monsters) becomes
+ * {@code tweaks.PlayerTweaks.monstersNearBed(world, Class, box, predicate)}. Same arguments, same stack; both answer
+ * as 1.12.2 with the tweaks stream off.
+ */
 public final class BedReachTransformer implements IClassTransformer {
 
     private static final String TARGET = "net.minecraft.entity.player.EntityPlayer";
@@ -17,6 +26,7 @@ public final class BedReachTransformer implements IClassTransformer {
     private static final String RANGE_DESC = "(Lnet/minecraft/util/math/BlockPos;Lnet/minecraft/util/EnumFacing;)Z";
     private static final String NEAR_DESC = "(Ljava/lang/Class;Lnet/minecraft/util/math/AxisAlignedBB;Lcom/google/common/base/Predicate;)Ljava/util/List;";
 
+    /** Set once the class has been patched; the self-test reads it. */
     public static volatile boolean applied;
 
     @Override

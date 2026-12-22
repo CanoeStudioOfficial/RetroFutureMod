@@ -13,6 +13,12 @@ import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
 import org.objectweb.asm.tree.VarInsnNode;
 
+/**
+ * Patch P96 (docs/PATCHES.md): 1.21.11's game rule names, {@code gamerules/GameRuleNames}. Each of
+ * {@code GameRules}' seven name methods starts with
+ * {@code if (GameRuleNames.isAlias(name)) return GameRuleNames.<method>(this, name, ...);} (one branch, an
+ * {@code F_SAME} frame at the head, where the only locals are {@code this} and the arguments).
+ */
 public final class GameRuleNamesTransformer implements IClassTransformer {
 
     private static final String TARGET = "net.minecraft.world.GameRules";
@@ -21,6 +27,7 @@ public final class GameRuleNamesTransformer implements IClassTransformer {
     private static final String TYPE = "Lnet/minecraft/world/GameRules$ValueType;";
     private static final String S = "Ljava/lang/String;";
 
+    /** {mcp, srg, descriptor}. */
     private static final String[][] METHODS = {
             {"getString", "func_82767_a", "(" + S + ")" + S},
             {"getBoolean", "func_82766_b", "(" + S + ")Z"},

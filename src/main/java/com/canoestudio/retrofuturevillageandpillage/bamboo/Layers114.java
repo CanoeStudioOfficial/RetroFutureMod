@@ -24,11 +24,32 @@ import net.minecraft.world.gen.layer.GenLayerVoronoiZoom;
 import net.minecraft.world.gen.layer.GenLayerZoom;
 import net.minecraft.world.gen.layer.IntCache;
 
+/**
+ * 1.14.4's overworld biome layers ({@code Layers.getDefaultLayers}), built from 1.12.2's layer classes where
+ * they already do what 1.14 does, so a world matches 1.14's seed maps:
+ *
+ * <ul>
+ *   <li>{@link RareBiomeLarge}: 1.14's {@code RareBiomeLargeLayer}, salt 1001, right after the biome layer
+ *       and before its two zooms: one jungle cell in ten (256 blocks across) becomes a bamboo jungle.</li>
+ *   <li>{@link BiomeEdge}: 1.14's {@code BiomeEdgeLayer} also turns a swamp next to bamboo jungle into jungle
+ *       edge.</li>
+ *   <li>{@link Hills}: 1.14's {@code RegionHillsLayer} makes bamboo jungle hills of bamboo jungle, and reads a
+ *       river noise seeded with the world seed. 1.12.2's hills layer never seeds the two zoom layers of its
+ *       river noise ({@code initWorldGenSeed} only reaches its biome parent), so which areas turn into their
+ *       rare variants differs from 1.13 on, whose layer contexts all get the seed.</li>
+ *   <li>Everything else is vanilla 1.12.2's class with 1.14's salt, which Backport Core's vanilla oracle
+ *       ({@code tools/vanilla-oracle}) shows to give 1.14.4's map cell for cell. 1.13's ocean temperatures
+ *       are Update Aquatic's, which mixes them in after this.</li>
+ * </ul>
+ * The bamboo jungle's {@code getBiomeClass()} is the jungle's, so 1.12.2's shore layer and "same biome"
+ * checks treat it as 1.14's jungle category does.
+ */
 final class Layers114 {
 
     private Layers114() {
     }
 
+    /** @return 1.14.4's {biomes, block-scale biomes, biomes}, seeded */
     static GenLayer[] build(long seed, WorldType type, Biome bamboo, Biome bambooHills, int rarity) {
         GenLayer layer = new GenLayerIsland(1L);
         layer = new GenLayerFuzzyZoom(2000L, layer);
@@ -82,11 +103,13 @@ final class Layers114 {
         return new GenLayer[]{mixed, blocks, mixed};
     }
 
+    /** 1.14.4's {@code RareBiomeLargeLayer}: {@code nextRandom(10) == 0 && jungle ? bamboo jungle : value}. */
     static final class RareBiomeLarge extends GenLayer {
 
         private final int jungle = Biome.getIdForBiome(Biomes.JUNGLE);
         private final int bamboo;
         private final int rarity;
+        /** Backport Core's {@code biomes.weights} line for the bamboo jungle, read when the world's map is built. */
         private final double weight;
 
         RareBiomeLarge(long salt, GenLayer parent, Biome bamboo, int rarity) {
@@ -116,6 +139,11 @@ final class Layers114 {
         }
     }
 
+    /**
+     * 1.12.2's biome edge layer, plus 1.14.4's one bamboo rule: a swamp with a bamboo jungle beside it (and no
+     * desert or snow, which make it plains first) becomes jungle edge, as next to a jungle. The edge layer
+     * draws no random numbers, so its answer can be corrected afterwards.
+     */
     static final class BiomeEdge extends GenLayer {
 
         private final GenLayer edge;
@@ -157,6 +185,10 @@ final class Layers114 {
         }
     }
 
+    /**
+     * 1.12.2's {@code GenLayerHills} as 1.14.4's {@code RegionHillsLayer} runs it: bamboo jungle hills from
+     * bamboo jungle, and a river noise seeded with the world seed.
+     */
     static final class Hills extends GenLayer {
 
         private final GenLayer riverLayer;

@@ -14,8 +14,27 @@ import net.minecraft.world.World;
 
 import java.util.Random;
 
+/**
+ * One of 1.14's new slabs, in 1.12.2's two-block form.
+ *
+ * <h2>Two blocks per slab</h2>
+ * 1.12.2 has no "type=double" slab state: a slab and the full block two of them make are separate
+ * blocks, and {@link net.minecraft.item.ItemSlab} swaps one for the other when a second slab is
+ * placed on the first. So each row of {@link BuildingTable} with a slab registers {@link Half} and
+ * {@link Double} - the double has no item of its own and drops two halves, as vanilla's do.
+ *
+ * <h2>The one-value variant</h2>
+ * {@link BlockSlab} insists on a variant property: it is how vanilla packs eight stone slabs into one
+ * block, and {@code ItemSlab} compares it before merging two slabs into a double. These slabs are one
+ * block each, so the property has a single value. It is hidden from the blockstate files by the
+ * client's state mapper.
+ *
+ * <p>{@link #isDouble()} is answered by the subclass rather than read from a field, because
+ * {@code BlockSlab}'s constructor calls it before any field of this class is assigned.
+ */
 public abstract class BlockBuildingSlab extends BlockSlab implements com.canoestudio.retrofuturecore.waterlog.Waterloggable {
 
+    /** 1.14: a half slab holds water (a source only, Backport Core's rules); a double one is a full block. */
     @Override
     public boolean canHoldWater(net.minecraft.block.state.IBlockState state, net.minecraft.world.IBlockAccess world, net.minecraft.util.math.BlockPos pos) {
         return !isDouble();
@@ -23,6 +42,7 @@ public abstract class BlockBuildingSlab extends BlockSlab implements com.canoest
 
     public static final PropertyEnum<Variant> VARIANT = PropertyEnum.create("variant", Variant.class);
 
+    /** The only variant there is. */
     public enum Variant implements IStringSerializable {
         DEFAULT;
 
@@ -32,6 +52,7 @@ public abstract class BlockBuildingSlab extends BlockSlab implements com.canoest
         }
     }
 
+    /** The half slab every one of these drops and is picked as; set once both halves exist. */
     Block half;
 
     BlockBuildingSlab(Block base, IBlockState baseState) {
@@ -96,6 +117,7 @@ public abstract class BlockBuildingSlab extends BlockSlab implements com.canoest
         return new ItemStack(this.half);
     }
 
+    /** The slab itself. */
     public static final class Half extends BlockBuildingSlab {
         Half(Block base, IBlockState baseState) {
             super(base, baseState);
@@ -108,6 +130,7 @@ public abstract class BlockBuildingSlab extends BlockSlab implements com.canoest
         }
     }
 
+    /** Two slabs stacked into one block space. */
     public static final class Double extends BlockBuildingSlab {
         Double(Block base, IBlockState baseState, Half half) {
             super(base, baseState);

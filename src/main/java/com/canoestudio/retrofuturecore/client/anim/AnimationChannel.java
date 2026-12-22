@@ -1,5 +1,6 @@
 package com.canoestudio.retrofuturecore.client.anim;
 
+/** Modern Minecraft's {@code AnimationChannel}: what one part's keyframes drive (position, rotation or scale). */
 public final class AnimationChannel {
 
     public final Target target;
@@ -10,6 +11,7 @@ public final class AnimationChannel {
         this.keyframes = keyframes;
     }
 
+    /** Fills {@code out} with the value between keyframes {@code prev} and {@code next}, times the target scale. */
     public interface Interpolation {
         Vec3f apply(Vec3f out, float alpha, Keyframe[] keyframes, int prev, int next, float targetScale);
     }
@@ -38,6 +40,7 @@ public final class AnimationChannel {
         private Interpolations() {
         }
 
+        /** {@code Mth.catmullrom}. */
         static float catmullrom(float a, float p0, float p1, float p2, float p3) {
             return 0.5F * (2.0F * p1 + (p2 - p0) * a + (2.0F * p0 - 5.0F * p1 + 4.0F * p2 - p3) * a * a
                     + (3.0F * p1 - p0 - 3.0F * p2 + p3) * a * a * a);

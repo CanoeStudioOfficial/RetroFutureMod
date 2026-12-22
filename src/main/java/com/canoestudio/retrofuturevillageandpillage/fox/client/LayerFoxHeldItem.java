@@ -12,6 +12,10 @@ import net.minecraft.item.ItemStack;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
+/**
+ * The item in a fox's mouth, drawn across its snout and following its head. Positions are 1.14.4's
+ * {@code FoxHeldItemLayer}: one set for an adult and one for a cub, each awake or asleep.
+ */
 @SideOnly(Side.CLIENT)
 public class LayerFoxHeldItem implements LayerRenderer<EntityFox> {
 

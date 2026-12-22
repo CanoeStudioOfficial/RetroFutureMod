@@ -21,11 +21,28 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * Turning one Future MC block, item or block's contents into a backport's.
+ *
+ * <h2>States</h2>
+ * Future MC uses 1.14's property names, as the backports do, so a state carries across property by
+ * property, by name and value: {@code axis=x} stays {@code axis=x}, {@code facing=east,half=top}
+ * stays exactly that. Anything that doesn't carry - a property the counterpart doesn't have, or a
+ * value it doesn't know - is reported, never guessed at; {@code /futuremc check} lists every one for
+ * every state Future MC can save, so a mismatch is found before anyone's base is touched.
+ *
+ * <h2>Contents</h2>
+ * Whatever a Future MC block holds - a barrel's items, a furnace's, the book on a lectern, the food on
+ * a campfire, a sign's text - is read from its saved data, so this works the same with Future MC
+ * installed and without it. Each item found is converted too, then put in the same slot of the
+ * counterpart, or the first free one. Anything that doesn't fit is dropped on the spot, never lost.
+ */
 public final class FutureMcConvert {
 
     private FutureMcConvert() {
     }
 
+    /** A converted state, and the Future MC properties that could not be carried across. */
     public static final class Converted {
         public final IBlockState state;
         public final List<String> dropped;
@@ -36,10 +53,12 @@ public final class FutureMcConvert {
         }
     }
 
+    /** @return the state's stored properties by name, as the strings a blockstate file uses */
     public static Map<String, String> props(IBlockState state) {
         return BlockStates.props(state);
     }
 
+    /** Future MC's properties onto its counterpart, then the counterpart's fixed ones. */
     public static Converted state(FutureMcTable.Target target, Map<String, String> props) {
         IBlockState out = target.block.getDefaultState();
         List<String> dropped = new ArrayList<String>();
@@ -64,6 +83,10 @@ public final class FutureMcConvert {
         return new Converted(out, dropped);
     }
 
+    /**
+     * The properties a Future MC block was saved with: from Future MC itself when it's installed,
+     * otherwise from the recorded table.
+     */
     @Nullable
     @SuppressWarnings("deprecation")
     public static Map<String, String> savedProps(ResourceLocation name, int meta) {
@@ -78,6 +101,11 @@ public final class FutureMcConvert {
     // Items
     // ------------------------------------------------------------------------------------------
 
+    /**
+     * Converts a saved item in place, and any items saved inside it (a shulker box's, a backpack's).
+     *
+     * @return the number of items converted
+     */
     public static int item(NBTTagCompound tag) {
         int changed = 0;
         if (tag.hasKey("id", 8)) {
@@ -132,6 +160,7 @@ public final class FutureMcConvert {
         return changed;
     }
 
+    /** Items saved anywhere inside a compound, as a container item's contents are. */
     private static int nested(NBTTagCompound tag) {
         int changed = 0;
         for (String key : tag.getKeySet()) {
@@ -156,6 +185,7 @@ public final class FutureMcConvert {
         return tag.hasKey("id", 8) && tag.hasKey("Count");
     }
 
+    /** @return the stack as a backport's, or the same stack if it isn't Future MC's */
     public static ItemStack item(ItemStack stack) {
         if (stack.isEmpty()) {
             return stack;
@@ -168,6 +198,7 @@ public final class FutureMcConvert {
         return out.isEmpty() ? stack : out;
     }
 
+    /** @return true if the stack, or anything inside it, is Future MC's and has a counterpart */
     public static boolean needsConverting(ItemStack stack) {
         return !stack.isEmpty() && item(stack.writeToNBT(new NBTTagCompound()).copy()) > 0;
     }
@@ -176,6 +207,7 @@ public final class FutureMcConvert {
     // Contents
     // ------------------------------------------------------------------------------------------
 
+    /** An item found in a Future MC block's saved data, and the slot it was in (-1 if none). */
     public static final class Held {
         public final int slot;
         public final ItemStack stack;
@@ -186,6 +218,7 @@ public final class FutureMcConvert {
         }
     }
 
+    /** @return every item a Future MC block's saved data holds, already converted */
     public static List<Held> contents(NBTTagCompound saved) {
         List<Held> out = new ArrayList<Held>();
         collect(saved, out, true);
@@ -217,6 +250,15 @@ public final class FutureMcConvert {
         }
     }
 
+    /**
+     * Puts a Future MC block's contents into the block that replaced it. Works on a tile entity that
+     * isn't in a world yet, as when a chunk is being loaded.
+     *
+     * @param ours      the tile entity of the block that replaced it, or null if it has none
+     * @param saved     the Future MC block's saved data
+     * @param leftovers gets anything that didn't fit, to be dropped on the spot
+     * @return the number of items put in place
+     */
     public static int fill(@Nullable TileEntity ours, NBTTagCompound saved, List<ItemStack> leftovers) {
         String id = saved.getString("id");
         if (ours instanceof TileEntitySign) {
@@ -269,6 +311,7 @@ public final class FutureMcConvert {
         return placed;
     }
 
+    /** Into the slot it came from if that's free, otherwise the first free slot that takes it. */
     private static ItemStack insert(IInventory inventory, int slot, ItemStack stack) {
         if (slot >= 0 && slot < inventory.getSizeInventory() && inventory.getStackInSlot(slot).isEmpty()) {
             inventory.setInventorySlotContents(slot, stack);

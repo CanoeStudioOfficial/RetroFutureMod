@@ -10,6 +10,7 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 import java.util.HashMap;
 import java.util.Map;
 
+/** 1.19's {@code FrogModel}: its parts, 48 x 48 texture, and its six keyframe animations. */
 @SideOnly(Side.CLIENT)
 public class ModelFrog extends ModelBase {
 

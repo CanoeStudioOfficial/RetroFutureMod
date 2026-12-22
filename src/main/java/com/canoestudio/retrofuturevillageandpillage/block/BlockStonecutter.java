@@ -13,6 +13,15 @@ import net.minecraft.util.math.AxisAlignedBB;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
+/**
+ * A stonecutter: cuts one stone block into a shape, without a crafting grid.
+ *
+ * <p>Holds nothing between uses, so no tile entity - what is in it when the screen closes goes back
+ * to the player.
+ *
+ * <p>1.14's saw does not hurt anything that stands on it, despite the blade, and neither does this
+ * one. The block is shaped rather than a cube only so it looks right.
+ */
 public class BlockStonecutter extends BlockWorkstationShaped {
 
     public BlockStonecutter(Material material, SoundType sound, float hardness,

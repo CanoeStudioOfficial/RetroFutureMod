@@ -31,6 +31,25 @@ import java.util.Arrays;
 import java.util.HashSet;
 import java.util.Set;
 
+/**
+ * 26.1's sound variants and baby sounds.
+ *
+ * <h2>Adult variants</h2>
+ * Pigs ({@code classic}, {@code mini}, {@code big}), cows ({@code classic}, {@code moody}), chickens ({@code classic},
+ * {@code picky}) and cats ({@code classic}, {@code royal}) each keep one variant for life, saved as
+ * {@code retrofuturegamedrops:SoundVariant}. As 26.3 does it, a mob that spawns (naturally, from a spawn egg, by command)
+ * picks one at random, all equally likely; a bred baby, a chicken from a thrown egg and a mob from a world made before
+ * this mod are {@code classic}. A cat is Village &amp; Pillage's cat or 1.12.2's tamed ocelot (every ocelot gets
+ * a variant, heard once tamed). Mooshrooms keep the
+ * classic cow sounds.
+ *
+ * <h2>Baby sounds</h2>
+ * Babies of every variant share one set: {@code entity.baby_pig}, {@code baby_chicken}, {@code baby_cat},
+ * {@code baby_wolf}, and {@code baby_horse} (a horse's calls; any horse-like baby's steps and landing).
+ *
+ * <p>The swap happens in {@link PlaySoundAtEntityEvent} by the 1.12.2 event's name, at low priority so other
+ * mods' sound changes come first. Pigs also play their eat sound when fed (26.1's {@code entity.pig.eat}).
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureGameDrops.MOD_ID)
 public final class SoundVariants {
 
@@ -49,6 +68,7 @@ public final class SoundVariants {
     private static final Set<String> WOLF_SOUNDS = new HashSet<String>(Arrays.asList(
             "ambient", "death", "growl", "hurt", "pant", "step", "whine"));
 
+    /** True while a thrown egg hatches its chickens (the rest of this server tick). */
     private static boolean eggHatching;
 
     private SoundVariants() {
@@ -57,6 +77,7 @@ public final class SoundVariants {
     // ------------------------------------------------------------------------------------------
     // Choosing
 
+    /** @return the variant names of a mob with sound variants, or null */
     static String[] variantsOf(Entity e) {
         if (e instanceof EntityPig) {
             return PIG;
@@ -73,10 +94,12 @@ public final class SoundVariants {
         return null;
     }
 
+    /** Village &amp; Pillage's cat, or an ocelot (1.12.2's cat once tamed). */
     static boolean isCat(Entity e) {
         return e instanceof EntityOcelot || "com.canoestudio.retrofuturevillageandpillage.cat.EntityCat".equals(e.getClass().getName());
     }
 
+    /** @return this mob's variant, {@code classic} until one is chosen */
     public static String variant(Entity e) {
         String v = e.getEntityData().getString(KEY);
         return v.isEmpty() ? "classic" : v;
@@ -145,6 +168,10 @@ public final class SoundVariants {
         }
     }
 
+    /**
+     * @param path a 1.12.2 sound event's path, such as {@code entity.pig.ambient}
+     * @return the 26.3 event this mob plays instead, or null to keep it
+     */
     static String replacement(Entity e, String path) {
         boolean baby = e instanceof EntityAgeable && ((EntityAgeable) e).isChild();
         if (e instanceof EntityPig) {
@@ -185,6 +212,10 @@ public final class SoundVariants {
         return null;
     }
 
+    /**
+     * Pigs and chickens: a baby plays its baby set (steps included); an adult of a non-classic variant plays the
+     * variant's sound for the named calls and keeps the classic step.
+     */
     private static String pick(String path, String prefix, boolean baby, String babySet, String variant, String... calls) {
         String name = suffix(path, prefix);
         if (name == null) {
@@ -203,6 +234,7 @@ public final class SoundVariants {
         return path.startsWith(prefix) ? path.substring(prefix.length()) : null;
     }
 
+    /** {@code Pig.playEatingSound}: a fed pig, when 26.3's {@code Animal.mobInteract} would feed it. */
     @SubscribeEvent(priority = EventPriority.LOW)
     public static void onFeed(PlayerInteractEvent.EntityInteract event) {
         if (!BabiesContent.on() || event.isCanceled() || event.getWorld().isRemote || !(event.getTarget() instanceof EntityPig)) {

@@ -13,10 +13,15 @@ import javax.annotation.Nullable;
 
 import com.canoestudio.retrofuturetrickytrials.common.Content;
 
+/**
+ * 1.21.11's {@code Nautilus}: 15 health, neutral, tamed with pufferfish, bred with fish, dries out on land (300 air,
+ * 2 damage each second once it runs out). A water creature of the oceans.
+ */
 public class EntityNautilus extends EntityAbstractNautilus {
 
     public static final ResourceLocation LOOT = Content.id("entities/nautilus");
     public static final int TOTAL_AIR_SUPPLY = 300;
+    /** Dry-out damage (1.13's {@code dryOut}; 1.12.2 has no such source). */
     public static final DamageSource DRY_OUT = new DamageSource("dryout");
 
     public EntityNautilus(World world) {
@@ -56,6 +61,7 @@ public class EntityNautilus extends EntityAbstractNautilus {
         return baby;
     }
 
+    /** 1.21.11's {@code checkNautilusSpawnRules}: 5 to 25 below sea level, water under it and above it. */
     @Override
     public boolean getCanSpawnHere() {
         return checkSpawnRules(this.world, new BlockPos(this.posX, this.getEntityBoundingBox().minY, this.posZ));
@@ -68,6 +74,7 @@ public class EntityNautilus extends EntityAbstractNautilus {
                 && world.getBlockState(pos.up()).getMaterial() == net.minecraft.block.material.Material.WATER;
     }
 
+    /** A water creature for the spawn caps, as 1.21.11's category. */
     @Override
     public boolean isCreatureType(EnumCreatureType type, boolean forSpawnCount) {
         if (forSpawnCount && this.isNoDespawnRequired()) {
@@ -76,6 +83,7 @@ public class EntityNautilus extends EntityAbstractNautilus {
         return type == EnumCreatureType.WATER_CREATURE;
     }
 
+    /** 1.21.11's {@code handleAirSupply}: out of water it loses air; at -20, 2 damage and air back to 0. */
     @Override
     public void onEntityUpdate() {
         int air = this.getAir();

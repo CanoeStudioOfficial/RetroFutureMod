@@ -13,14 +13,33 @@ import net.minecraft.world.EnumDifficulty;
 import javax.annotation.Nullable;
 import java.util.Random;
 
+/**
+ * Patch P16 ({@code docs/PATCHES.md}): the armor a mob spawns with, as 1.21.9's {@code Mob.populateDefaultEquipmentSlots}.
+ *
+ * <p>Called at the head of {@code EntityLiving.setEquipmentBasedOnDifficulty}, which zombies, husks, zombie villagers,
+ * skeletons, strays and bogged call first (their weapons come after, unchanged). 1.21.9:
+ * <pre>
+ * if (random &lt; 0.15 * clampedAdditionalDifficulty) {
+ *     tier = nextInt(3)                       // leather, copper, gold (1.12.2: nextInt(2), leather or gold)
+ *     three times: if (random &lt; 0.1087) tier++  // 1.12.2: 0.095
+ *     stop = Hard ? 0.1 : 0.25
+ *     for head, chest, legs, feet:            // 1.12.2: feet first
+ *         if (not the first piece and random &lt; stop) break
+ *         if the slot is empty: wear tier's piece
+ * }
+ * </pre>
+ * Tiers 0-5: leather, copper, gold, chainmail, iron, diamond (23.60%, 32.23%, 33.29%, 9.73%, 1.10%, 0.04%).
+ */
 public final class CopperGearHooks {
 
+    /** 1.21.9's {@code EQUIPMENT_POPULATION_ORDER}. */
     private static final EntityEquipmentSlot[] ORDER = {EntityEquipmentSlot.HEAD, EntityEquipmentSlot.CHEST,
             EntityEquipmentSlot.LEGS, EntityEquipmentSlot.FEET};
 
     private CopperGearHooks() {
     }
 
+    /** @return true when this did the armor (and 1.12.2's own roll is skipped) */
     public static boolean equipArmor(EntityLiving mob, DifficultyInstance difficulty) {
         if (!ModConfig.copperGear.enabled || !ModConfig.copperGear.mobArmor || CopperGearContent.armorMaterial == null) {
             return false;
@@ -51,6 +70,7 @@ public final class CopperGearHooks {
         return true;
     }
 
+    /** {@code Mob.getEquipmentForSlot}: the piece for a slot at a tier (0 leather ... 5 diamond). */
     @Nullable
     public static Item armor(EntityEquipmentSlot slot, int tier) {
         int s = slot == EntityEquipmentSlot.HEAD ? 0 : slot == EntityEquipmentSlot.CHEST ? 1 : slot == EntityEquipmentSlot.LEGS ? 2 : 3;

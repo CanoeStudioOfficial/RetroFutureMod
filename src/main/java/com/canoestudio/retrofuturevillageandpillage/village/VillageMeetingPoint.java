@@ -21,6 +21,19 @@ import javax.annotation.Nullable;
 import java.util.List;
 import java.util.Random;
 
+/**
+ * A small paved square with the village bell on it.
+ *
+ * <h2>Not a workstation</h2>
+ * The bell is 1.14's meeting point, not a job site - no profession works at one, and it is
+ * deliberately absent from the workstation mapping for that reason. So it gets a building of its own
+ * rather than a place in the pool, and only one per village.
+ *
+ * <p>1.14 puts the bell at the centre, on the well. Here it cannot be: 1.12.2's village is laid out
+ * outwards from a well that <em>is</em> the starting piece, and there is no supported way to alter
+ * it. A square of its own placed like any other building is the closest arrangement that does not
+ * involve rewriting how villages begin.
+ */
 public class VillageMeetingPoint extends StructureVillagePieces.Village {
 
     private static final int WIDTH = 5;

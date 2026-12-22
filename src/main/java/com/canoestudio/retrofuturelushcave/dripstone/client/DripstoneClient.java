@@ -24,6 +24,7 @@ import net.minecraft.world.World;
 import net.minecraftforge.fml.client.registry.IRenderFactory;
 import net.minecraftforge.fml.client.registry.RenderingRegistry;
 
+/** Stream Dr's client side: the drip particle with its landing sound (Backport Core draws falling stalactites). */
 public final class DripstoneClient {
 
     private DripstoneClient() {
@@ -38,6 +39,7 @@ public final class DripstoneClient {
         });
     }
 
+    /** A drop that hangs under a stalactite's tip, falls, and is heard when it lands. */
     public static void drip(World world, double x, double y, double z, boolean lava) {
         Minecraft.getMinecraft().effectRenderer.addEffect(new Drip(world, x, y, z, lava));
     }
@@ -63,6 +65,7 @@ public final class DripstoneClient {
         }
     }
 
+    /** 1.1.7's falling stalactite, which turns into Core's on its first server tick: nothing to draw. */
     private static final class RenderFalling extends Render<EntityFallingStalactite> {
 
         RenderFalling(RenderManager manager) {

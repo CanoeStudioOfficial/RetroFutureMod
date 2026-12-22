@@ -16,15 +16,46 @@ import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import javax.annotation.Nullable;
 import java.lang.reflect.Method;
 
+/**
+ * Keeps a villager ordinary on its way through zombification and back.
+ *
+ * <h2>Why</h2>
+ * Curing is something players do on purpose, over and over, for the discount. In a pack that turns
+ * random mobs into something worse, every zombification is then a fresh roll: one in a few hundred
+ * comes back an Infernal Mobs elite that explodes, a Scaling Health blight or a Champion, standing
+ * in the middle of the player's base. And Dregora's EagleMixins rolls every librarian that appears
+ * for a one-in-ten chance of becoming a Sussyberian or Mentalberian, which refuse to trade at all -
+ * a cured librarian appears as a brand new entity, so it is rolled again on every cure.
+ *
+ * <p>None of those mods has an API for "leave this one alone", but each one marks a mob it has
+ * already dealt with, and a mob that looks dealt with is skipped:
+ * <ul>
+ *   <li><b>Infernal Mobs</b> - RLTweaker patches its spawn roll to skip any mob carrying
+ *       {@code InfernalMobsInitialized}. Without RLTweaker there is no such check, so an elite made
+ *       anyway is taken apart again before anything has ticked; see {@link #undoInfernal}.</li>
+ *   <li><b>Scaling Health</b> - processes a mob once, on its first update, and records that by
+ *       setting {@code scalinghealth:difficulty}. Set beforehand, there is no bonus health and no
+ *       blight roll.</li>
+ *   <li><b>Champions</b> - rolls a rank only for a mob that has none. Given Champions' own empty
+ *       rank first, it never rolls.</li>
+ *   <li><b>EagleMixins</b> - rolls a librarian only once, and records it as {@code BerianCheck}.</li>
+ * </ul>
+ * All of these are written before the other mods see the mob: the callers run at the highest
+ * priority of {@link EntityJoinWorldEvent}, and all four mods act at normal priority or later.
+ */
 public final class ConvertedVillagers {
 
+    /** RLTweaker's flag for "Infernal Mobs has already rolled this mob". */
     private static final String INFERNAL_DONE = "InfernalMobsInitialized";
+    /** Where Infernal Mobs keeps an elite's modifiers. */
     private static final String INFERNAL_MODIFIERS = "InfernalMobsMod";
+    /** Scaling Health's record of the difficulty a mob was processed at; zero means not yet. */
     private static final String SCALING_HEALTH_DONE = "scalinghealth:difficulty";
 
     private static final String BERIAN_CHECKED = "BerianCheck";
     private static final String[] BERIANS = {"Sussyberian", "Mentalberian"};
 
+    /** Set on a villager that came out of a cure, so it can be recognised on later loads. */
     private static final String CURED = "Cured";
 
     private static boolean reflected;
@@ -35,6 +66,12 @@ public final class ConvertedVillagers {
     @Nullable private static Method infernalIsRare;
     @Nullable private static Method infernalRemove;
 
+    /**
+     * Marks a zombie villager made from a villager, or a villager cured out of one, as already
+     * dealt with by every mod that would otherwise give it something special.
+     *
+     * <p>Call before those mods see it join the world.
+     */
     public static void keepOrdinary(EntityLiving entity) {
         if (!ModConfig.compat.convertedStayOrdinary || entity.world.isRemote) {
             return;
@@ -53,6 +90,13 @@ public final class ConvertedVillagers {
         }
     }
 
+    /**
+     * Makes sure EagleMixins never turns this villager into a Sussyberian or Mentalberian, and
+     * turns it back if it already is one.
+     *
+     * <p>A berian is an ordinary villager with a tag and a name - it keeps its profession and its
+     * trades underneath - so taking both away gives back exactly the villager it was.
+     */
     public static void notBerian(EntityVillager villager) {
         NBTTagCompound data = villager.getEntityData();
         data.setBoolean(BERIAN_CHECKED, true);
@@ -64,6 +108,14 @@ public final class ConvertedVillagers {
         }
     }
 
+    /**
+     * Turns a Sussyberian or Mentalberian that came out of a cure back into an ordinary villager.
+     *
+     * <p>Those were made by the cure, before this class kept them from being. One counts as cured if
+     * a player ever cured it - the gossip a cure leaves never fades - or if it carries trading
+     * experience, which a berian cannot earn. Berians that generated as berians are Dregora's own
+     * and are left alone.
+     */
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public void onVillagerJoin(EntityJoinWorldEvent event) {
         if (event.getWorld().isRemote || !ModConfig.compat.convertedStayOrdinary
@@ -84,6 +136,14 @@ public final class ConvertedVillagers {
         }
     }
 
+    /**
+     * Takes back an Infernal Mobs elite made of a converted villager anyway.
+     *
+     * <p>Only needed without RLTweaker, whose patch is what makes Infernal Mobs honour
+     * {@code InfernalMobsInitialized}. This runs after every other mod has seen the mob join and
+     * before it has ticked, so the elite has not yet had its health raised or used a modifier;
+     * dropping it from Infernal Mobs' list and its saved modifiers is all there is to undo.
+     */
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public void afterJoin(EntityJoinWorldEvent event) {
         if (event.getWorld().isRemote || !ModConfig.compat.convertedStayOrdinary
@@ -127,6 +187,7 @@ public final class ConvertedVillagers {
         return false;
     }
 
+    /** Gives the mob Champions' empty rank, unless it already has a rank of its own. */
     private static void noChampion(EntityLiving entity) {
         reflect();
         if (championshipOf == null || championRank == null || setChampionRank == null || emptyRank == null) {
@@ -142,6 +203,7 @@ public final class ConvertedVillagers {
         }
     }
 
+    /** Looks up the other mods' methods once; any that are not installed stay null. */
     private static synchronized void reflect() {
         if (reflected) {
             return;

@@ -12,6 +12,21 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
+/**
+ * Draws the bell body, and swings it when rung.
+ *
+ * <h2>Why the body is not in the block model</h2>
+ * It was, as static geometry, because a block model is simpler than a renderer and the bell had
+ * nothing to animate. Making it swing changes that: a block model cannot move, so the body has to be
+ * drawn in code. It is removed from the model at the same time, or it would appear twice - once
+ * hanging still and once swinging through it.
+ *
+ * <h2>The model and the swing</h2>
+ * Both taken from 1.14's {@code BellModel} and its renderer rather than approximated: a 6x7x6 body
+ * and an 8x2x8 lip on a 32x32 sheet, and a swing of
+ * {@code sin(t / PI) / (4 + t / 3)} - a sine that decays as the bell settles, applied about the axis
+ * across the direction it was struck from.
+ */
 @SideOnly(Side.CLIENT)
 public class TileEntityBellRenderer extends TileEntitySpecialRenderer<TileEntityBell> {
 
@@ -54,6 +69,12 @@ public class TileEntityBellRenderer extends TileEntitySpecialRenderer<TileEntity
         GlStateManager.popMatrix();
     }
 
+    /**
+     * 1.14's bell, box for box.
+     *
+     * <p>The lip is a child of the body so it inherits the swing without being rotated separately -
+     * the two are one object that happens to be built from two boxes.
+     */
     private static class BellModel extends ModelBase {
 
         private final ModelRenderer body;

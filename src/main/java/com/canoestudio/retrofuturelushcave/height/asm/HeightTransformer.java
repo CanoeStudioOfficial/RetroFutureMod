@@ -14,7 +14,7 @@ public final class HeightTransformer implements IClassTransformer {
     public HeightTransformer() {
         // The side from FML directly: FML builds the transformers before it hands the plugin its data.
         boolean client = net.minecraftforge.fml.relauncher.FMLLaunchHandler.side().isClient();
-        RetroFutureLushCavePlugin.client = client;
+        HeightCorePlugin.client = client;
         for (ClassPatch p : all(client)) {
             this.patches.put(p.target, p);
         }
@@ -45,6 +45,7 @@ public final class HeightTransformer implements IClassTransformer {
                 new ModCompatPatches.GalacticraftGeneratePatch(),
                 new ModCompatPatches.MowzieGenHeightPatch(),
                 new ModCompatPatches.RLTweakerRadiusPatch(),
+                new ModCompatPatches.AIReducerRadiusPatch(),
                 new ModCompatPatches.RLTweakerCollisionPatch(),
                 new ModCompatPatches.LycanitesRandomLocationPatch(),
                 new ModCompatPatches.RecurrentComplexBedrockPatch(),
@@ -189,8 +190,8 @@ public final class HeightTransformer implements IClassTransformer {
                 // is an error.
                 continue;
             }
-            // Celeritas, Nothirium, VintageFix, OptiFine, Alfheim and Phosphor classes (and EagleMixins', skipped above)
-            // exist only with those mods installed.
+            // Celeritas, Nothirium, VintageFix, OptiFine, Alfheim, Phosphor and Actinium classes (and EagleMixins',
+            // skipped above) exist only with those mods installed.
             out.put(p.target, !p.target.startsWith("org.taumc.") && !p.target.startsWith("meldexun.")
                     && !p.target.startsWith("com.dhj.actinium.")
                     && !p.target.startsWith("org.embeddedt.vintagefix.") && !p.target.startsWith("net.optifine.")
@@ -212,16 +213,19 @@ public final class HeightTransformer implements IClassTransformer {
             f.getParentFile().mkdirs();
             java.nio.file.Files.write(f.toPath(), bytes);
         } catch (java.io.IOException e) {
-            RetroFutureLushCavePlugin.LOG.warn("Could not dump {}: {}", name, e.toString());
+            HeightCorePlugin.LOG.warn("Could not dump {}: {}", name, e.toString());
         }
     }
 
     @Override
     public byte[] transform(String name, String transformedName, byte[] basicClass) {
-        if (basicClass == null || !RetroFutureLushCavePlugin.active) {
+        if (basicClass == null) {
             return basicClass;
         }
         ClassPatch patch = this.patches.get(transformedName);
+        if (patch == null || !HeightCorePlugin.active && !patch.heightIndependent()) {
+            return basicClass;
+        }
         if (patch != null && DUMP != null) {
             dump(transformedName, basicClass);
         }

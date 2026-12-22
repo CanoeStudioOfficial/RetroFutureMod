@@ -9,6 +9,16 @@ import net.minecraft.village.MerchantRecipe;
 
 import java.util.Random;
 
+/**
+ * 26.3's wandering trader trades for poplar, through Backport Core's {@link TradeRegistry} (the trader is Village &amp;
+ * Pillage's; without it nothing reads the registry):
+ * <ul>
+ *   <li>common ({@link TradeRegistry.TraderPool#ORDINARY}): a poplar sapling for 5 emeralds, 8 uses; 3 shelf
+ *       mushrooms for 1 emerald, 12 uses;</li>
+ *   <li>uncommon ({@link TradeRegistry.TraderPool#SPECIAL}): 8 poplar logs for 1 emerald, 4 uses.</li>
+ * </ul>
+ * Each gives 1 experience, as {@code villager_trade}'s defaults.
+ */
 final class PoplarTrades {
 
     private PoplarTrades() {

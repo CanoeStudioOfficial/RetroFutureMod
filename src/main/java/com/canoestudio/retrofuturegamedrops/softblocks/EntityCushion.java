@@ -26,6 +26,12 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldServer;
 import net.minecraftforge.fluids.IFluidBlock;
 
+/**
+ * 26.3's cushion ({@code Cushion}, a {@code BlockAttachedEntity}): a 1 x 0.25 seat with no collision, resting on
+ * the block below. Right-click to sit (sneaking does not), any hit breaks it into its item, and every 100 ticks it
+ * checks its support and breaks if the block under it is gone or blocks now fill its space. Fire and lava break it;
+ * so does being moved (a piston). The rider sits as on 26.3: the cushion's top is its seat.
+ */
 public class EntityCushion extends Entity {
 
     private static final DataParameter<Byte> COLOR = EntityDataManager.createKey(EntityCushion.class, DataSerializers.BYTE);
@@ -74,6 +80,7 @@ public class EntityCushion extends Entity {
         }
     }
 
+    /** 26.3: fire in its space hurts it ({@code destroyIfInFire}), and lava does through its fluid. */
     void breakIfBurning() {
         if (this.isDead) {
             return;
@@ -105,6 +112,7 @@ public class EntityCushion extends Entity {
         return hasAnchorBelow(world, box) && !isCoveredBySuffocatingBlocks(world, box);
     }
 
+    /** A block whose outline reaches into the 1/64 under the cushion (fluids have no outline in 26.x). */
     private static boolean hasAnchorBelow(World world, AxisAlignedBB box) {
         AxisAlignedBB anchor = new AxisAlignedBB(box.minX, box.minY - ANCHOR, box.minZ,
                 Math.nextDown(box.maxX), box.minY, Math.nextDown(box.maxZ));
@@ -124,6 +132,7 @@ public class EntityCushion extends Entity {
         return false;
     }
 
+    /** The bottom 1/64 of its space is fully covered by collision boxes: it would be inside a block. */
     private static boolean isAnchorBuried(World world, AxisAlignedBB box) {
         AxisAlignedBB slice = new AxisAlignedBB(box.minX, box.minY, box.minZ, box.maxX, box.minY + ANCHOR, box.maxZ)
                 .shrink(1.0E-7D);
@@ -162,6 +171,7 @@ public class EntityCushion extends Entity {
         return true;
     }
 
+    /** Breaks into its item (none for a creative player), with 26.3's sound and wool particles. */
     void dropItem(Entity causedBy) {
         playSound(SoftBlocks.cushionBreak, 1.0F, 1.0F);
         if (this.world instanceof WorldServer) {
@@ -264,6 +274,12 @@ public class EntityCushion extends Entity {
         return true;
     }
 
+    /**
+     * Moving from one cushion to another: 1.12.2's {@code startRiding} first dismounts, and a living rider's dismount
+     * teleports it to a free spot beside the old seat, so the player stood up there and then slid over to the new
+     * cushion. This leaves the old seat as {@code Entity.dismountRidingEntity} does (no dismount spot), so the move
+     * goes straight from seat to seat.
+     */
     private static boolean leaveWithoutStepping(EntityPlayer player, EntityCushion seat) {
         try {
             net.minecraftforge.fml.relauncher.ReflectionHelper.setPrivateValue(Entity.class, player, null,
@@ -283,6 +299,7 @@ public class EntityCushion extends Entity {
         }
     }
 
+    /** 26.3's attachment points: the seat at the cushion's top (0.25), the player's at 0.6 above its feet. */
     @Override
     public double getMountedYOffset() {
         return 0.0D;

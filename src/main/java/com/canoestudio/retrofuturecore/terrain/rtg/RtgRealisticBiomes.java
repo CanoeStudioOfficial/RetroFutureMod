@@ -34,8 +34,14 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+/**
+ * The only Core class that links against RTG, loaded from {@code RtgBiomes} with RTG installed. Compiled against the
+ * Unofficial fork 1.1.0; every RTG type and member used here is the same in RTG 6.1 except the registration call and
+ * the {@code ModCompat.Mods} enum's package, both found by reflection.
+ */
 public final class RtgRealisticBiomes {
 
+    /** Read by {@link Realistic} while RTG's constructor calls its init methods (subclass fields are not set yet). */
     private static final Map<Biome, Template> TEMPLATES = new IdentityHashMap<Biome, Template>();
 
     private RtgRealisticBiomes() {
@@ -67,6 +73,12 @@ public final class RtgRealisticBiomes {
         return all.length;
     }
 
+    /**
+     * A realistic biome keeps its settings in {@code config/RTG/biomes/<mod>/<biome>.cfg}, the mod looked up by the
+     * biome's namespace in RTG's {@code ModCompat.Mods} enum (by constant name), and its constructor throws for a mod
+     * the enum does not list. So the mod is added as a constant named after its id, with Forge's EnumHelper; RTG never
+     * switches over the enum. {@code rtg.compat.ModCompat$Mods} in the Unofficial fork, {@code rtg.util} in 6.1.
+     */
     @SuppressWarnings({"unchecked", "rawtypes"})
     private static void knownMod(String modid) throws ClassNotFoundException {
         Class mods;
@@ -85,6 +97,7 @@ public final class RtgRealisticBiomes {
         EnumHelper.addEnum(mods, modid, new Class<?>[] {String.class}, folder);
     }
 
+    /** One backport biome on its template's RTG terrain. */
     static final class Realistic extends RealisticBiomeBase {
 
         Realistic(Biome biome) {

@@ -5,8 +5,15 @@ import net.minecraft.client.particle.Particle;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
+/**
+ * 1.14.4's {@code SquidInkParticle}: a black puff on vanilla's generic smoke sprites (1.12.2's particle
+ * sheet indices 0-7, which 1.14's {@code generic_0}..{@code generic_7} are), shrinking through them from
+ * the largest, fading out over its second half, drifting with its starting speed, sinking only in air.
+ * Always drawn fully bright.
+ */
 public class ParticleSquidInk extends Particle {
 
+    /** 1.14.4's particle scale; 1.12.2 draws {@code 0.1 * particleScale}, so it is set ten times larger. */
     private static final float SCALE = 0.5F;
 
     public ParticleSquidInk(World world, double x, double y, double z, double motionX, double motionY, double motionZ) {
@@ -22,6 +29,7 @@ public class ParticleSquidInk extends Particle {
         this.selectSprite();
     }
 
+    /** 1.14.4's {@code selectSpriteWithAge} over {@code generic_7}..{@code generic_0}. */
     private void selectSprite() {
         this.setParticleTextureIndex(7 - this.particleAge * 7 / Math.max(1, this.particleMaxAge));
     }

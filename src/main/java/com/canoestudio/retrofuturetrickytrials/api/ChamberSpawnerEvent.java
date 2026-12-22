@@ -4,6 +4,12 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import net.minecraftforge.fml.common.eventhandler.Event;
 
+/**
+ * A trial chamber is placing a trial spawner, after the pack's {@code chambers.json} rules and those added through
+ * {@link TrialChambersApi} have had their say. Set other config names (any {@code trial_spawner} file: the jar's, a
+ * pack's, or one registered with {@link TrialChambersApi#registerSpawnerConfig}) or other block-entity settings.
+ * Fired on {@code MinecraftForge.EVENT_BUS} during world generation: read the world only around {@link #getPos()}.
+ */
 public class ChamberSpawnerEvent extends Event {
 
     private final World world;
@@ -35,10 +41,12 @@ public class ChamberSpawnerEvent extends Event {
         return this.pos;
     }
 
+    /** @return the chamber's start chunk, packed as {@code ChunkPos.asLong}: the same for every spawner of one chamber */
     public long getChamber() {
         return this.chamber;
     }
 
+    /** @return the normal config the chamber's template named, before any rule: {@code minecraft:trial_chamber/melee/zombie/normal} */
     public String getTemplateConfig() {
         return this.template;
     }
@@ -59,6 +67,7 @@ public class ChamberSpawnerEvent extends Event {
         this.ominousConfig = ominousConfig;
     }
 
+    /** @return ticks the spawner rests after a trial; 36000 (30 minutes) in vanilla */
     public int getTargetCooldownLength() {
         return this.targetCooldownLength;
     }
@@ -67,6 +76,7 @@ public class ChamberSpawnerEvent extends Event {
         this.targetCooldownLength = Math.max(0, ticks);
     }
 
+    /** @return blocks within which the spawner sees players; 14 in vanilla, 1 to 128 */
     public int getRequiredPlayerRange() {
         return this.requiredPlayerRange;
     }

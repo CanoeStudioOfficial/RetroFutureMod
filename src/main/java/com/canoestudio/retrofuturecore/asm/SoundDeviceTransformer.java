@@ -8,6 +8,13 @@ import org.objectweb.asm.tree.MethodNode;
 
 import java.util.List;
 
+/**
+ * Patch P52 (docs/PATCHES.md): the sound device and Directional Audio (1.18, 1.19). Paulscode's
+ * {@code LibraryLWJGLOpenAL.init()} opens OpenAL with {@code AL.create()} inside a {@code try} that catches
+ * {@code LWJGLException}; that one call becomes {@code presentation.client.SoundDevices.createAL()} (no arguments, no
+ * result, throws {@code LWJGLException}), so the handler and the frames stay as they were. The compatibility check
+ * ({@code libraryCompatible}, its own {@code AL.create()} and {@code AL.destroy()}) is left alone.
+ */
 public final class SoundDeviceTransformer implements IClassTransformer {
 
     static final String PATCH = "P52";

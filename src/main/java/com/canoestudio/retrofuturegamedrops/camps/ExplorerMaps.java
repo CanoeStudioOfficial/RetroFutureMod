@@ -34,8 +34,25 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * 26.3's explorer maps: sixteen map items of their own ({@code Items}: {@code registerItem(..., MapItem::new)}), each
+ * its own texture and name, made by loot and trades as filled maps were.
+ *
+ * <ul>
+ *   <li>A map is made where its structure exists: today's {@code exploration_map} loot function asks Backport Core's
+ *       {@code /locate} for the destination tag's nearest structure; none (no backport has the structure, or none is
+ *       in range) and the map is not made, as 26.3's {@code filtered} modifier discards a map without an id. A zoom-2
+ *       map centered on it, with the biome preview and a {@code "+"} decoration of today's type (Backport Core's
+ *       {@link MapIcons} for the types 1.12.2 lacks).</li>
+ *   <li>26.3's {@code ExplorerMapItemFix}, live: a filled map whose {@code "+"} decoration is one of the explorer
+ *       types (the monument and mansion maps 1.12.2's cartographer sells, the village, swamp, jungle, trial chambers and
+ *       buried treasure maps of the other backports) becomes that type's map item when it reaches a player's inventory,
+ *       an open container or a villager's offers, and loses its old name where it was the type's old one.</li>
+ * </ul>
+ */
 public final class ExplorerMaps {
 
+    /** One map item: its decoration (Backport Core's sprite name, or a 1.12.2 type) and 1.21's old name key. */
     static final class Kind {
         final String item;
         final String icon;
@@ -81,12 +98,14 @@ public final class ExplorerMaps {
     private ExplorerMaps() {
     }
 
+    /** Pre-init, both sides: the decoration types are numbered the same on servers and clients. */
     static void preInit() {
         for (Kind k : KINDS.values()) {
             k.type = k.icon.equals(k.icon.toUpperCase()) ? MapDecoration.Type.valueOf(k.icon) : MapIcons.get(k.icon, k.color);
         }
     }
 
+    /** @return the items, registry path to item, made once */
     static List<Item> items() {
         List<Item> out = new ArrayList<Item>();
         for (Kind k : KINDS.values()) {
@@ -104,12 +123,23 @@ public final class ExplorerMaps {
         return KINDS.get(item.substring(item.indexOf(':') + 1));
     }
 
+    /** @return the decoration type of a map item's name ({@code minecraft:abandoned_camp_map}), or null */
     @Nullable
     public static MapDecoration.Type type(String item) {
         Kind k = kind(item);
         return k == null ? null : k.type;
     }
 
+    /**
+     * Today's {@code exploration_map} (zoom 2) on a stack of one of our map items.
+     *
+     * @param destination a structure id or tag, {@code #minecraft:on_mineshaft_maps}
+     * @param decoration  today's decoration id, {@code minecraft:mineshaft}
+     * @param searchRadius the function's {@code search_radius} (26.3: 50), in regions
+     * @param skipExisting the function's {@code skip_existing_chunks} (26.3: true): pass over the structures another
+     *                     map already leads to, and claim the one found (Backport Core's {@code StructureClaims})
+     * @return the map, or null where no such structure can be found
+     */
     @Nullable
     public static ItemStack create(World world, BlockPos from, Item item, String destination, String decoration,
                                    int searchRadius, boolean skipExisting) {
@@ -158,6 +188,7 @@ public final class ExplorerMaps {
         }
     }
 
+    /** Today's decoration id to its 1.12.2 type, or the item's own type. */
     @Nullable
     private static MapDecoration.Type byDecoration(String decoration, @Nullable MapDecoration.Type fallback) {
         String d = decoration.substring(decoration.indexOf(':') + 1);
@@ -174,6 +205,7 @@ public final class ExplorerMaps {
         }
     }
 
+    /** 1.12.2's {@code ItemMap.setupNewMap}, on our item. */
     static ItemStack setupNewMap(World world, Item item, int x, int z, byte scale) {
         ItemStack stack = new ItemStack(item, 1, world.getUniqueDataId("map"));
         String name = "map_" + stack.getMetadata();
@@ -190,6 +222,7 @@ public final class ExplorerMaps {
 
     // ---- 26.3's ExplorerMapItemFix, live
 
+    /** @return our map item for an old filled explorer map, or the stack itself (unchanged) */
     static ItemStack upgrade(ItemStack stack) {
         if (stack.isEmpty() || stack.getItem() != Items.FILLED_MAP || !stack.hasTagCompound()
                 || !stack.getTagCompound().hasKey("Decorations", 9)) {
@@ -232,6 +265,7 @@ public final class ExplorerMaps {
         return out;
     }
 
+    /** @return true if a villager's offer was changed */
     static boolean upgrade(MerchantRecipeList recipes) {
         boolean changed = false;
         for (int i = 0; i < recipes.size(); i++) {
@@ -293,6 +327,7 @@ public final class ExplorerMaps {
 
     private static java.lang.reflect.Field merchantField;
 
+    /** ContainerMerchant's merchant, found by its type (one field holds an IMerchant). */
     @Nullable
     static synchronized IMerchant merchant(ContainerMerchant c) {
         try {
@@ -310,6 +345,7 @@ public final class ExplorerMaps {
         }
     }
 
+    /** @return every map item's registry path, in 26.3's order */
     public static List<String> names() {
         return Collections.unmodifiableList(new ArrayList<String>(KINDS.keySet()));
     }

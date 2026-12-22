@@ -19,6 +19,13 @@ import net.minecraftforge.fml.common.network.simpleimpl.IMessage;
 import net.minecraftforge.fml.common.network.simpleimpl.IMessageHandler;
 import net.minecraftforge.fml.common.network.simpleimpl.MessageContext;
 
+/**
+ * Server to client, packet id 65, after each chunk packet of a world with 1.18 terrain: the chunk's stored 1.18
+ * biomes (1.18's chunk packet carries them in each section), with the world's zoom seed (the seed's SHA-256, which
+ * 1.18 sends in its login packet; never the seed). The client keeps them in {@link ClientBiomes}.
+ *
+ * <p>The 1,536 quarts go as runs (a biome id and a count), usually a few dozen bytes.
+ */
 public class PacketChunkBiomes implements IMessage {
 
     private int dimension;
@@ -91,6 +98,7 @@ public class PacketChunkBiomes implements IMessage {
         private Events() {
         }
 
+        /** Fired just after the chunk packet went to the player (PlayerChunkMapEntry). */
         @SubscribeEvent
         public static void onWatch(ChunkWatchEvent.Watch event) {
             net.minecraft.world.chunk.Chunk chunk = event.getChunkInstance();

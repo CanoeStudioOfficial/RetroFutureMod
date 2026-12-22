@@ -21,13 +21,22 @@ import java.io.InputStream;
 import java.util.List;
 import java.util.Set;
 
+/**
+ * 1.20 (23w17a) put A Familiar Room in {@code music.game}, the music of every overworld biome. A built-in pack
+ * serves one file, {@code minecraft:sounds.json}, which the game merges with every other pack's: its {@code
+ * music.game} lists the one track and replaces nothing, so 1.12.2's tracks and any other mod's or resource pack's
+ * stay (and the creative music, which includes the game music, gains it too). The file sits outside {@code assets/}
+ * so it is read only while {@code lookAndFeel.gameMusic} is on.
+ */
 @SideOnly(Side.CLIENT)
 public final class GameMusicPack implements IResourcePack {
 
     static final String FILE = "/" + RetroFutureTrailsAndTales.MOD_ID + "_packs/game_music/assets/minecraft/sounds.json";
 
+    /** For the client self-test. */
     public static volatile boolean installed;
 
+    /** Adds the pack: for every later reload, and to the live resource manager now (before the sound handler reads). */
     static void install() {
         GameMusicPack pack = new GameMusicPack();
         if (GameMusicPack.class.getResource(FILE) == null) {

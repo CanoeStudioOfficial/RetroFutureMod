@@ -25,12 +25,48 @@ import java.util.Random;
 import java.util.TreeMap;
 import java.util.function.IntBinaryOperator;
 
+/**
+ * Jigsaw assembly as 1.20 to 26.x do it ({@code JigsawPlacement.addPieces}'s {@code Placer}), beside {@link Jigsaw},
+ * which is 1.16.5's (bastions, villages) and stays as it is. From the start piece, each jigsaw of each piece (shuffled,
+ * then by {@code selection_priority}) tries the elements of its pool and then its fallback's (shuffled), each in
+ * shuffled rotations, joining the first that has a matching jigsaw and fits in the free space; the pieces it opens are
+ * worked through by {@code placement_priority}, first in, first out within one. Every shuffle is {@code Util.shuffle}
+ * (n - 1 draws, as {@link Collections#shuffle}); 1.16.5's pool shuffle is fastutil's, one draw more. So with
+ * {@link StructureRandoms#start} as the random the same seed gives the version's own layout, and the pieces record
+ * their jigsaw junctions as today's game does, for {@link TerrainAdaptation}'s beard.
+ *
+ * <p>The versions' rules, each a switch:
+ * <ul>
+ * <li>{@link #priorities}: 1.20.3+ reads the jigsaws' {@code selection_priority} and {@code placement_priority}.</li>
+ * <li>{@link #aliases}: 1.20.5+'s {@code pool_aliases} ({@link PoolAliases}).</li>
+ * <li>{@link #namelessFeatures}: in 26.x a {@code feature_pool_element}'s jigsaw has no name, so it joins any
+ *     jigsaw ({@code JigsawBlock.canAttach}: {@code target.name() == null}); before, it is {@code minecraft:bottom}.</li>
+ * <li>{@link #expansionHack}: {@code use_expansion_hack}.</li>
+ * <li>{@link #surface}: the ground for {@code terrain_matching} pieces; without one, the joint's own height.</li>
+ * </ul>
+ *
+ * <pre>
+ * // the stub (start piece) is the structure's own: start height, projection, padding, biome checks
+ * Random random = StructureRandoms.start(seed, chunkX, chunkZ);
+ * MyPiece start = ...;  // made from random as the version draws it
+ * List&lt;MyPiece&gt; pieces = ModernJigsaw.of(MyPiece::new).maxDepth(7).priorities(true)
+ *         .aliases(aliases.resolve(seed, origin)).assemble(start, bounds, random);
+ * </pre>
+ *
+ * Pools are read by {@link JigsawPools}. Nothing is placed and no chunk is loaded here.
+ *
+ * @param <P> the structure's piece: a {@link JigsawPiece} that keeps its junctions
+ * @since 1.4.4
+ */
 public final class ModernJigsaw<P extends JigsawPiece & ModernJigsaw.Joined> {
 
+    /** A piece that records today's jigsaw junctions (for the terrain's beard). */
     public interface Joined {
+        /** Today's {@code JigsawJunction}: the joint's x and z, the ground's y there. */
         void addJunction(int x, int groundY, int z);
     }
 
+    /** Makes the piece objects. */
     @FunctionalInterface
     public interface PieceFactory<P> {
         P create(JigsawElement element, BlockPos position, int groundLevelDelta, Rotation rotation, StructureBoundingBox box);
@@ -53,42 +89,61 @@ public final class ModernJigsaw<P extends JigsawPiece & ModernJigsaw.Joined> {
         return new ModernJigsaw<P>(factory);
     }
 
+    /** The structure's {@code size}: how many joins from the start piece. */
     public ModernJigsaw<P> maxDepth(int maxDepth) {
         this.maxDepth = maxDepth;
         return this;
     }
 
+    /** {@code use_expansion_hack}: short pieces leave room above for what joins them. */
     public ModernJigsaw<P> expansionHack(boolean expansionHack) {
         this.expansionHack = expansionHack;
         return this;
     }
 
+    /** 1.20.3+: the jigsaws' {@code selection_priority} and {@code placement_priority}. Off, every jigsaw is 0. */
     public ModernJigsaw<P> priorities(boolean priorities) {
         this.priorities = priorities;
         return this;
     }
 
+    /** 26.x: a feature element's jigsaw has no name and joins any jigsaw. */
     public ModernJigsaw<P> namelessFeatures(boolean nameless) {
         this.namelessFeatures = nameless;
         return this;
     }
 
+    /** The structure's resolved {@code pool_aliases}, full pool name to full pool name ({@link PoolAliases#resolve}). */
     public ModernJigsaw<P> aliases(Map<String, String> aliases) {
         this.aliases = aliases;
         return this;
     }
 
+    /**
+     * {@code getFirstFreeHeight(x, z, WORLD_SURFACE_WG)} for {@code terrain_matching} pieces, asked only if one needs
+     * it; null (the default) takes the joint's own height.
+     */
     public ModernJigsaw<P> surface(@Nullable IntBinaryOperator surface) {
         this.surface = surface;
         return this;
     }
 
+    /** @return {@code pool} as a full name, through the aliases */
     public String pool(String pool) {
         String full = full(pool);
         String to = this.aliases.get(full);
         return to == null ? full : to;
     }
 
+    /**
+     * Lays out the children of a start piece already made from {@code random}, and gives every piece today's pivot
+     * (the start piece's middle at its floor, {@code StructureStart.placeInChunk}).
+     *
+     * @param bounds the box the pieces stay inside: {@code max_distance_from_center} out from the start, cut to the
+     *               world's heights (and padding) as the version does; its blocks are the AABB's, max inclusive
+     * @param random the layout's random, drawn on from where the stub left it
+     * @return the pieces, start piece first
+     */
     public List<P> assemble(P start, StructureBoundingBox bounds, Random random) {
         List<P> pieces = new ArrayList<P>();
         pieces.add(start);
@@ -112,6 +167,7 @@ public final class ModernJigsaw<P extends JigsawPiece & ModernJigsaw.Joined> {
 
     // ---- a jigsaw block's Generate: JigsawPlacement.generateJigsaw
 
+    /** The pieces a jigsaw block's Generate lays out: today's {@code PoolElementStructurePiece}, nothing more. */
     public static class GeneratedPiece extends JigsawPiece implements Joined {
         public GeneratedPiece() {
         }
@@ -125,6 +181,16 @@ public final class ModernJigsaw<P extends JigsawPiece & ModernJigsaw.Joined> {
         }
     }
 
+    /**
+     * Today's {@code JigsawPlacement.generateJigsaw} without the placing: what a jigsaw block's Generate lays out from
+     * {@code position} (the block in front of the jigsaw). The random is the large-feature random of the chunk
+     * {@code position} is in, as today's {@code GenerationContext} makes it. The start element's jigsaw named
+     * {@code target} goes at {@code position} (first of its shuffled jigsaws), the start piece's floor one below
+     * (today's ground level delta), and the rest joins on as {@code JigsawStructure} assembles: 26.x's rules,
+     * {@code levels} deep, 128 blocks out each way, cut to the world's heights. Every piece's pivot is {@code position}.
+     *
+     * @return the pieces, start piece first; null when nothing can be placed (no pool, an empty pick, no such jigsaw)
+     */
     @Nullable
     public static List<GeneratedPiece> layout(net.minecraft.world.World world, ResourceLocation poolId, String target, int levels,
                                               BlockPos position) {
@@ -177,6 +243,13 @@ public final class ModernJigsaw<P extends JigsawPiece & ModernJigsaw.Joined> {
         return pieces;
     }
 
+    /**
+     * Today's {@code JigsawPlacement.generateJigsaw}: {@link #layout}, then every piece placed whole with the world's
+     * random. Kept jigsaws stay jigsaw blocks; otherwise each becomes its final state. Templates are read afresh, the
+     * world's own saved structures included ({@link ModernTemplate#load}).
+     *
+     * @return whether anything was placed
+     */
     public static boolean generate(net.minecraft.world.World world, ResourceLocation poolId, String target, int levels, BlockPos position,
                                    boolean keepJigsaws) {
         ModernTemplate.forgetWorldTemplates();
@@ -203,6 +276,7 @@ public final class ModernJigsaw<P extends JigsawPiece & ModernJigsaw.Joined> {
             this.outside = outside;
         }
 
+        /** "The box, shrunk by a quarter block, is all inside the free shape." */
         boolean fits(StructureBoundingBox box) {
             if (this.outside != null && !(this.outside.minX <= box.minX && box.maxX <= this.outside.maxX
                     && this.outside.minY <= box.minY && box.maxY <= this.outside.maxY
@@ -230,6 +304,7 @@ public final class ModernJigsaw<P extends JigsawPiece & ModernJigsaw.Joined> {
         }
     }
 
+    /** {@code SequencedPriorityIterator}: the highest priority first, first in, first out within one. */
     private static final class Placing<P> {
         private final TreeMap<Integer, ArrayDeque<State<P>>> queues = new TreeMap<Integer, ArrayDeque<State<P>>>();
 
@@ -261,6 +336,7 @@ public final class ModernJigsaw<P extends JigsawPiece & ModernJigsaw.Joined> {
     private static final Comparator<JigsawElement.Connector> HIGHEST_SELECTION_PRIORITY_FIRST =
             Comparator.comparingInt((JigsawElement.Connector c) -> c.selectionPriority).reversed();
 
+    /** {@code StructurePoolElement.getShuffledJigsawBlocks}: shuffled, then stably sorted by selection priority. */
     private List<JigsawElement.Connector> shuffledJoints(JigsawElement element, BlockPos pos, Rotation rotation, Random random) {
         List<JigsawElement.Connector> out = shuffled(element.connectors(pos, rotation), random);
         if (this.priorities) {
@@ -269,6 +345,12 @@ public final class ModernJigsaw<P extends JigsawPiece & ModernJigsaw.Joined> {
         return out;
     }
 
+    /**
+     * {@code JigsawPlacement.getRandomNamedJigsaw} as 1.20.3+ draw it: the element's jigsaws shuffled, then by selection
+     * priority, and the first named {@code name}; for a structure's {@code start_jigsaw_name}.
+     *
+     * @return the jigsaw's position, or null if the element has none of that name
+     */
     @Nullable
     static BlockPos namedJoint(JigsawElement element, BlockPos pos, Rotation rotation, Random random, String name) {
         List<JigsawElement.Connector> out = shuffled(element.connectors(pos, rotation), random);
@@ -282,6 +364,7 @@ public final class ModernJigsaw<P extends JigsawPiece & ModernJigsaw.Joined> {
         return null;
     }
 
+    /** {@code JigsawBlock.canAttach}; with nameless features, a feature's jigsaw joins any. */
     private boolean canAttach(JigsawElement.Connector source, JigsawElement.Connector target, boolean targetNameless) {
         boolean rollable = "rollable".equals(source.joint);
         return source.front == target.front.getOpposite() && (rollable || source.top == target.top)
@@ -416,6 +499,7 @@ public final class ModernJigsaw<P extends JigsawPiece & ModernJigsaw.Joined> {
         return this.surface == null ? at.getY() : this.surface.applyAsInt(at.getX(), at.getZ());
     }
 
+    /** {@code Util.shuffle} on a copy: n - 1 draws, as {@link Collections#shuffle}. */
     public static <T> List<T> shuffled(List<T> in, Random random) {
         List<T> out = new ArrayList<T>(in);
         Collections.shuffle(out, random);
@@ -428,6 +512,10 @@ public final class ModernJigsaw<P extends JigsawPiece & ModernJigsaw.Joined> {
 
     // ---- pool aliases
 
+    /**
+     * A structure's {@code pool_aliases} (1.20.5+), read from its JSON: {@code direct}, {@code random} and
+     * {@code random_group} bindings, in file order.
+     */
     public static final class PoolAliases {
         public static final PoolAliases NONE = new PoolAliases(Collections.<Binding>emptyList());
 
@@ -437,6 +525,7 @@ public final class ModernJigsaw<P extends JigsawPiece & ModernJigsaw.Joined> {
             this.bindings = bindings;
         }
 
+        /** @param array the structure's {@code pool_aliases}; null for none */
         public static PoolAliases read(@Nullable JsonArray array) {
             if (array == null || array.size() == 0) {
                 return NONE;
@@ -452,10 +541,18 @@ public final class ModernJigsaw<P extends JigsawPiece & ModernJigsaw.Joined> {
             return this.bindings.isEmpty();
         }
 
+        /** @return how many top-level bindings the file gives */
         public int size() {
             return this.bindings.size();
         }
 
+        /**
+         * {@code PoolAliasLookup.create}: each binding resolved from {@code RandomSource.create(seed).forkPositional()
+         * .at(origin)}, in order.
+         *
+         * @param origin the start chunk's corner at the start height
+         * @return full pool name to full pool name
+         */
         public Map<String, String> resolve(long seed, BlockPos origin) {
             Map<String, String> out = new HashMap<String, String>();
             if (this.bindings.isEmpty()) {
@@ -469,6 +566,7 @@ public final class ModernJigsaw<P extends JigsawPiece & ModernJigsaw.Joined> {
             return out;
         }
 
+        /** {@code Mth.getSeed(x, y, z)}. */
         static long positionSeed(int x, int y, int z) {
             long l = (long) (x * 3129871) ^ (long) z * 116129781L ^ (long) y;
             l = l * l * 42317861L + l * 11L;
@@ -476,12 +574,17 @@ public final class ModernJigsaw<P extends JigsawPiece & ModernJigsaw.Joined> {
         }
     }
 
+    /** A pool alias binding: {@code direct}, {@code random} or {@code random_group}. */
     static final class Binding {
         final String type;
+        /** direct and random: the alias. */
         @Nullable
         final String alias;
+        /** direct: the one target; random: the weighted targets. */
         final List<String> targets;
+        /** random and random_group: the weights, in order. */
         final List<Integer> weights;
+        /** random_group: each group's bindings. */
         final List<List<Binding>> groups;
 
         private Binding(String type, @Nullable String alias, List<String> targets, List<Integer> weights, List<List<Binding>> groups) {
@@ -524,6 +627,7 @@ public final class ModernJigsaw<P extends JigsawPiece & ModernJigsaw.Joined> {
             return new Binding(type, alias, targets, weights, groups);
         }
 
+        /** {@code PoolAliasBinding.forEachResolved}. */
         void resolve(Random random, Map<String, String> out) {
             switch (this.type) {
                 case "minecraft:direct":
@@ -539,12 +643,14 @@ public final class ModernJigsaw<P extends JigsawPiece & ModernJigsaw.Joined> {
             }
         }
 
+        /** {@code ImmutableMap.Builder.put} then {@code build}: a key given twice is an error in vanilla too. */
         private static void put(Map<String, String> out, String alias, String target) {
             if (out.put(full(alias), full(target)) != null) {
                 throw new IllegalStateException("Pool alias " + alias + " is bound twice");
             }
         }
 
+        /** {@code WeightedList.getRandom}: {@code nextInt(totalWeight)}, then the entry that range falls in. */
         private static int pick(List<Integer> weights, Random random) {
             int total = 0;
             for (int w : weights) {

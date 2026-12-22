@@ -10,9 +10,15 @@ import net.minecraft.util.EnumHand;
 import javax.annotation.Nullable;
 import java.util.Random;
 
+/**
+ * What 1.19's brain remembers for a frog or a tadpole, kept as plain fields and counted down on the
+ * entity's own tick (never inside a task's {@code shouldExecute}, which a busy task list may not ask).
+ */
 public final class FrogMemory {
 
+    /** 1.19's {@code TemptingSensor} range for frogs and tadpoles. */
     public static final double TEMPT_RANGE = 10.0D;
+    /** {@code FollowTemptation.TEMPTATION_COOLDOWN} */
     public static final int TEMPT_COOLDOWN = 100;
 
     public boolean panicking;
@@ -21,13 +27,17 @@ public final class FrogMemory {
     @Nullable
     public EntityPlayer temptingPlayer;
 
+    /** {@code LOOK_TARGET}: an entity looked at by {@code LookAtTargetSink}, for 45 to 89 ticks. */
     @Nullable
     public Entity lookTarget;
     public int lookTicks;
+    /** {@code RunSometimes(SetEntityLookTarget(player, 6), 30..60)}: ticks until the next look. */
     public int nextLook;
 
+    /** Ticks a "do nothing" behavior still holds the mob idle. */
     public int idleTicks;
 
+    /** Counts the timers down and refreshes the tempting player and the look target, once per tick. */
     void tick(EntityLiving mob, Random random) {
         if (this.temptCooldown > 0) {
             this.temptCooldown--;
@@ -56,6 +66,7 @@ public final class FrogMemory {
         this.lookTicks = 45 + random.nextInt(45);
     }
 
+    /** 1.19's {@code TemptingSensor}: the nearest non-spectator player within 10 holding a slimeball. */
     @Nullable
     static EntityPlayer findTempter(EntityLiving mob) {
         EntityPlayer best = null;
@@ -73,6 +84,7 @@ public final class FrogMemory {
         return best;
     }
 
+    /** Frogs' and tadpoles' food: slimeballs. */
     public static boolean tempts(ItemStack stack) {
         return !stack.isEmpty() && stack.getItem() == Items.SLIME_BALL;
     }

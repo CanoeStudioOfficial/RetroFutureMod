@@ -35,9 +35,27 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
+/**
+ * 1.20.2's F3 + 2 and F3 + 1 ({@link VanillaRevisions#debugFrameCharts}; 26.3's {@code FpsDebugChart},
+ * {@code TpsDebugChart} and {@code ProfilerPieChart}), in place of 1.12.2's lagometer and its pie:
+ *
+ * <ul>
+ *   <li><b>FPS</b> (bottom left): 1.12.2's own frame times ({@code Minecraft.getFrameTimer()}, the last 240 frames),
+ *       one bar a frame, 60 pixels for 33.3 ms, green to yellow at 28 ms to red at 56; the 30 and 60 fps lines; the
+ *       frame limit's cyan line up to 250; min, avg and max above.</li>
+ *   <li><b>TPS</b> (bottom right, on this game's own server only): each server tick's length, start to start, as the
+ *       main bar (colored against the tick rate: green at the target, red at 1.25 times it), and over it the time
+ *       {@code tick()} took (26.3's tick method color); the average leaves the idle time out, and the top label is the
+ *       tick rate ("20.0 tps"). 1.12.2's server loop has no separate task queue or idle measure, so the tasks and
+ *       "other" parts 26.3 stacks above are 0, and the idle part is the rest of the tick.</li>
+ *   <li><b>Profiler pie</b> (patch P60): at the GUI scale (the debug overlay's, from 26.3), 105 across, 10 from the
+ *       bottom or above the charts, on a dark box with the node's path, as 26.3's.</li>
+ * </ul>
+ */
 @SideOnly(Side.CLIENT)
 public final class FrameCharts {
 
+    /** 26.3's {@code TpsDebugDimensions}: the tick's whole length, {@code tick()}, its tasks, and the wait. */
     public static final int FULL_TICK = 0;
     public static final int TICK_METHOD = 1;
     public static final int TASKS = 2;
@@ -51,13 +69,16 @@ public final class FrameCharts {
 
     private static long tickStart = -1L;
     private static long lastTickStart = -1L;
+    /** 26.3's {@code smoothedTickTimeMillis}, of the integrated server's {@code tick()}. */
     public static volatile float smoothedTickMillis;
 
     private static Method displayDebugInfo;
     private static Field profilerName;
 
+    /** For the client self-test: chart frames drawn, and pies drawn. */
     public static volatile int frames;
     public static volatile int pies;
+    /** For the client self-test: the pie's last box (left, top, right, bottom). */
     public static volatile int[] lastPie;
 
     private FrameCharts() {
@@ -65,6 +86,7 @@ public final class FrameCharts {
 
     // ---- the samples
 
+    /** @return the last frame times in nanoseconds, oldest first (1.12.2's {@code FrameTimer}) */
     static long[] frameTimes(Minecraft mc) {
         FrameTimer timer = mc.getFrameTimer();
         long[] frames = timer.getFrames();
@@ -82,6 +104,7 @@ public final class FrameCharts {
         return a;
     }
 
+    /** The integrated server's ticks, measured on its thread. */
     public static final class ServerEvents {
         @SubscribeEvent
         public void onTick(TickEvent.ServerTickEvent event) {
@@ -108,6 +131,7 @@ public final class FrameCharts {
 
     private static volatile long pendingWork;
 
+    /** Clears the samples (a new world). */
     static void reset() {
         TICKS.reset();
         lastTickStart = -1L;
@@ -115,6 +139,7 @@ public final class FrameCharts {
         smoothedTickMillis = 0.0F;
     }
 
+    /** @return the target milliseconds a tick ({@code /tick rate}), 50 by default */
     static float msPerTick() {
         TickRateManager m = Ticks.client();
         float ms = m == null ? 50.0F : m.millisecondsPerTick();
@@ -123,11 +148,14 @@ public final class FrameCharts {
 
     // ---- drawing
 
+    /** @return true while 1.20.2's F3 + 2 charts show */
     public static boolean showing(Minecraft mc) {
         return VanillaRevisions.debugFrameCharts() && mc.gameSettings.showDebugInfo && mc.gameSettings.showLagometer;
     }
 
+    /** Forge's handlers; public for the event bus. */
     public static final class Events {
+        /** 1.12.2's lagometer is not drawn from 1.20.2; the charts are, at the overlay's scale. */
         @SubscribeEvent
         public void onPre(RenderGameOverlayEvent.Pre event) {
             if (event.getType() != RenderGameOverlayEvent.ElementType.FPS_GRAPH || !VanillaRevisions.debugFrameCharts()) {
@@ -176,6 +204,7 @@ public final class FrameCharts {
         GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
     }
 
+    /** {@code AbstractDebugChart.extractRenderState} with the FPS or TPS chart's parts. */
     static void chart(FontRenderer font, long[] samples, DebugCharts.Samples ticks, int left, int width, int bottom, boolean tps) {
         Gui.drawRect(left, bottom - DebugCharts.HEIGHT, left + width, bottom, DebugCharts.BACKGROUND);
         float mspt = msPerTick();
@@ -248,6 +277,7 @@ public final class FrameCharts {
 
     // ---- the profiler pie (P60)
 
+    /** P60: {@code Minecraft.runGameLoop}'s {@code displayDebugInfo(elapsed)}. */
     static void profilerPie(Minecraft mc, long elapsed) {
         if (!VanillaRevisions.debugFrameCharts()) {
             try {
@@ -307,6 +337,7 @@ public final class FrameCharts {
         }
     }
 
+    /** 26.3's {@code ProfilerPieChart.extractRenderState} with {@code GuiProfilerChartRenderer}'s pie. */
     static void drawPie(FontRenderer font, Profiler.Result node, List<Profiler.Result> list, int width, int height, int bottomOffset) {
         int centerX = width - 130 - 10;
         int left = centerX - 130;
@@ -352,6 +383,7 @@ public final class FrameCharts {
         GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
     }
 
+    /** {@code GuiProfilerChartRenderer.renderToTexture}: the slices, and the 10 high rim on the near half. */
     private static void pie(List<Profiler.Result> list, int cx, int cy) {
         GlStateManager.disableTexture2D();
         GlStateManager.disableCull();
@@ -395,6 +427,7 @@ public final class FrameCharts {
         GlStateManager.enableTexture2D();
     }
 
+    /** 26.3's {@code splitNodeName}: a dotted path over lines of the given widths. */
     private static List<String> splitName(FontRenderer font, String name, int firstWidth, int width) {
         String[] parts = name.split("\\.");
         List<String> lines = new ArrayList<String>();

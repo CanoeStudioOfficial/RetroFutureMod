@@ -11,14 +11,17 @@ import org.lwjgl.input.Keyboard;
 import java.util.ArrayList;
 import java.util.List;
 
+/** 1.20.6's ConfirmScreen, AlertScreen and GenericMessageScreen, laid out as 1.20.6 lays them out. */
 @SideOnly(Side.CLIENT)
 public final class Screens1206 {
 
+    /** 1.20.6's {@code MultiLineLabel} and font line height. */
     static final int LINE = 9;
 
     private Screens1206() {
     }
 
+    /** I18n text with the language file's {@code \n} turned into line breaks (1.12.2's files keep it literal). */
     public static String text(String key, Object... args) {
         return I18n.format(key, args).replace("\\n", "\n");
     }
@@ -37,6 +40,7 @@ public final class Screens1206 {
         }
     }
 
+    /** 1.20.6's {@code ConfirmScreen}: title, message and two buttons; Escape answers no. */
     public static class Confirm extends GuiScreen {
         public final String title;
         public final String message;
@@ -94,11 +98,13 @@ public final class Screens1206 {
             drawCentered(this, this.lines, messageTop());
         }
 
+        /** For the self-tests: presses yes or no. */
         public void answer(boolean yes) {
             this.callback.accept(yes);
         }
     }
 
+    /** 1.20.6's {@code AlertScreen}: title at 70, message at 90, one button (Back); Escape closes the screen. */
     public static class Alert extends GuiScreen {
         public final String title;
         public final String message;
@@ -137,6 +143,10 @@ public final class Screens1206 {
         }
     }
 
+    /**
+     * 1.20.6's {@code GenericMessageScreen} (one centered line), shown for a frame before slow work, as 1.20.6's
+     * {@code forceSetScreen} draws it: the work runs on the tick after the screen was first drawn.
+     */
     public static class Message extends GuiScreen {
         public final String title;
         private Runnable then;

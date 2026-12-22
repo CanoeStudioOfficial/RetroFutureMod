@@ -6,6 +6,11 @@ import com.canoestudio.retrofuturecore.client.anim.Keyframe;
 import com.canoestudio.retrofuturecore.client.anim.KeyframeAnimations;
 
 
+/**
+ * 1.21.11's {@code CopperGolemAnimation}, keyframe for keyframe (written by {@code tools/coppergolem/animations.py}):
+ * walk and walk with an item (0.8333 s, looping), the idle head spin (3.5 s) and the four chest interactions (3 s,
+ * looping).
+ */
 final class CopperGolemAnimations {
 
     private CopperGolemAnimations() {

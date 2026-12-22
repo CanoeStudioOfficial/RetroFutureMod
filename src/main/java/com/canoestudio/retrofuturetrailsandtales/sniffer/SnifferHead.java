@@ -6,13 +6,21 @@ import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.ai.EntityLookHelper;
 import net.minecraft.util.math.MathHelper;
 
+/**
+ * 1.20's {@code Sniffer.getMaxHeadYRot()}, 50 degrees: how far the head turns from the body. 1.12.2 fixes it at 75 in
+ * both places 1.20 reads it, so both get a sniffer version: the look helper ({@code LookControl.clampHeadRotationToBody},
+ * while it has a path) and the body helper ({@code BodyRotationControl}: the head kept within it while walking, the
+ * body following a head turned further, and the head easing to the front after standing still).
+ */
 public final class SnifferHead {
 
+    /** 1.20's {@code Sniffer.getMaxHeadYRot}. */
     public static final float MAX_HEAD_YAW = 50.0F;
 
     private SnifferHead() {
     }
 
+    /** {@code Mth.rotateIfNecessary}: {@code to} kept within {@code max} degrees of {@code from}. */
     static float within(float from, float to, float max) {
         float f = MathHelper.wrapDegrees(from - to);
         if (f < -max) {
@@ -24,6 +32,7 @@ public final class SnifferHead {
         return from - f;
     }
 
+    /** The look helper, with 1.20's limit while the sniffer has a path. */
     static final class Look extends EntityLookHelper {
         private final EntityLiving sniffer;
 
@@ -41,6 +50,7 @@ public final class SnifferHead {
         }
     }
 
+    /** 1.12.2's {@code EntityBodyHelper} (1.20's {@code BodyRotationControl}) with 50 in place of 75. */
     static final class Body extends EntityBodyHelper {
         private final EntityLivingBase living;
         private int stableTicks;

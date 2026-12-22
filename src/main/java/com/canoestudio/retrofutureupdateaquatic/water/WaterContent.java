@@ -12,9 +12,18 @@ import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.common.eventhandler.EventPriority;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 
+/**
+ * How water looks and feels, as 1.13 changed it. Nothing here is a block or an item: it is the water's
+ * texture and colors ({@link WaterColors}), the view under water and its sounds ({@code client/WaterClient}),
+ * light through water (here), air coming back gradually ({@link GradualAir}), items and orbs floating
+ * ({@link FloatingItems}) and the jump out of shallow water ({@link ShallowWater}).
+ *
+ * <p>Off ({@code water.enabled}), water behaves as 1.12.2's. Each part has its own switch too.
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureUpdateAquatic.MOD_ID)
 public final class WaterContent {
 
+    /** 1.13's water light opacity: light drops by 1 per block of water. */
     public static final int WATER_OPACITY = 1;
 
     public static final SoundEvent UNDERWATER_ENTER = event("ambient.underwater.enter");
@@ -41,6 +50,7 @@ public final class WaterContent {
         return event;
     }
 
+    /** Registered whenever the stream is on, even with the ambience switched off, so the ids never come and go. */
     @SubscribeEvent
     public static void registerSounds(RegistryEvent.Register<SoundEvent> event) {
         if (enabled()) {
@@ -49,6 +59,11 @@ public final class WaterContent {
         }
     }
 
+    /**
+     * Light through water. The block event runs after vanilla's blocks exist and before any world loads,
+     * on both sides, so client and server light water alike. Light already stored in saved chunks stays
+     * until something there changes, as 1.13's "newly placed water only".
+     */
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void lightThroughWater(RegistryEvent.Register<Block> event) {
         if (enabled() && config().lightThroughWater) {

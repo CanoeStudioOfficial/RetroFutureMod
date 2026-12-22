@@ -29,12 +29,38 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * The cube generator of a cubic Caves &amp; Cliffs world: 1.18.2's overworld, block for block what the world's
+ * {@link ModernGenerator} gives a normal Caves &amp; Cliffs world, in Cubic Chunks' cubes.
+ *
+ * <ul>
+ *   <li><b>Columns</b> ({@link #generateColumn}): 1.18 finishes a chunk as a whole column (its decoration crosses
+ *       chunk borders, and a feature sees what was decorated before it), so a column is finished as in a normal world:
+ *       the same pipeline, workers and order, its biomes, 3D biomes, fluid updates and structure starts. Its blocks are
+ *       kept as the core's codes until each of its 24 cubes has taken its own.</li>
+ *   <li><b>Cubes</b> ({@link #generateCube}): each cube reads its 16 blocks of height straight from the finished
+ *       column's codes (no copy: {@link CodePrimer}). Above y 319 and below -64 (outside the world's limits, which
+ *       Cubic Chunks keeps) a cube is air. A cube's chests, spawners, nests and waterlogged blocks are given to it when
+ *       it is in the world ({@link #onCubeLoad}).</li>
+ *   <li><b>All cubes of a column together.</b> A finished column is never finished again the same way (the pipeline
+ *       drops it once nothing reads it), so a column's cubes are made in the tick its column is: population asks for
+ *       whole columns ({@link #getPopulationPregenerationRequirements}), and whatever is left at the end of the tick, or
+ *       when the world saves, is generated then ({@link #drain}).</li>
+ *   <li><b>Population</b>: 1.12's population of a column (the structures' pieces, the decoration events other mods
+ *       generate in, world-generation animals) and other mods' world generators, as in a normal world, run once per
+ *       column, when its anchor cube (y 0 to 15) is populated. A cube is complete once the anchors of its own column
+ *       and of the three to its -x and -z are populated ({@link #getFullPopulationRequirements}): 1.12's rule for a
+ *       chunk, whose population writes into the chunk and the three to its +x and +z.</li>
+ * </ul>
+ */
 public final class CubicGenerator implements ICubeGenerator {
 
+    /** The lowest and highest cube y of the world (y -64 to 319). */
     static final int MIN_CUBE = CubicSupport.MIN_Y >> 4;
     static final int MAX_CUBE = (CubicSupport.MAX_Y >> 4) - 1;
     static final int CUBES = MAX_CUBE - MIN_CUBE + 1;
     private static final int ALL = (1 << CUBES) - 1;
+    /** The cube whose population is its column's. */
     static final int ANCHOR = 0;
 
     private final WorldServer world;
@@ -42,11 +68,14 @@ public final class CubicGenerator implements ICubeGenerator {
     private final IBlockState[] states;
     private final IBlockState air = Blocks.AIR.getDefaultState();
 
+    /** Finished columns whose cubes are not all made yet. */
     private final Map<Long, Column> columns = new HashMap<>();
+    /** Tile entities and water for cubes made but not yet in the world (their load event follows at once). */
     private final Map<CubePos, Extras> extras = new HashMap<>();
     private boolean draining;
     private boolean warned;
 
+    /** Counters for the self-test and benchmark. */
     public long columnsMade;
     public long cubesMade;
     public long drained;
@@ -57,14 +86,17 @@ public final class CubicGenerator implements ICubeGenerator {
         this.world = world;
         this.generator = generator;
         this.states = generator.states();
+        generator.structuresAfterDecoration();
         RetroFutureLushCave.LOGGER.info("1.18 terrain in Cubic Chunks' cubes for {}, y {} to {}.",
                 world.getWorldInfo().getWorldName(), CubicSupport.MIN_Y, CubicSupport.MAX_Y - 1);
     }
 
+    /** The terrain generator behind the cubes. */
     public ModernGenerator terrain() {
         return generator;
     }
 
+    /** A finished column: its codes, which cubes took theirs, and its specials by cube. */
     private static final class Column {
         final char[] blocks;
         int made;
@@ -171,6 +203,13 @@ public final class CubicGenerator implements ICubeGenerator {
         return out;
     }
 
+    /**
+     * Makes the column's cubes above this one first, top down. Cubic Chunks gives a new cube's sky light from the
+     * column's surface as far as its cubes exist yet, and asks for a column's cubes from the bottom up: a cube under
+     * the ground made before the ones over it starts in full sky light, which then spreads into its caves. Built top
+     * down, every cube starts as a normal world's fresh chunk does, dark under the ground, so what reads the light
+     * while it is built (1.12's mineshafts bridge gaps darker than 8 with planks) builds the same.
+     */
     private void above(Column column, int x, int y, int z) {
         int above = ALL & ~((2 << (y - MIN_CUBE)) - 1);
         if ((column.made & above) == above) {
@@ -184,6 +223,11 @@ public final class CubicGenerator implements ICubeGenerator {
         }
     }
 
+    /**
+     * A cube whose column is not held: its column was made before the server stopped without saving (a crash) and
+     * this cube never was. The pipeline gives the column again (filled; its decoration, which it already did, is not
+     * repeated), so this cube may miss the features that reached into it.
+     */
     private Column lost(int x, int z) {
         if (!warned) {
             warned = true;
@@ -198,6 +242,7 @@ public final class CubicGenerator implements ICubeGenerator {
         return column;
     }
 
+    /** A cube we made is in the world: its tile entities and the water in its waterlogged blocks. */
     void onCubeLoad(ICube cube) {
         Extras e = extras.remove(cube.getCoords());
         if (e == null) {
@@ -214,6 +259,7 @@ public final class CubicGenerator implements ICubeGenerator {
         }
     }
 
+    /** Makes every cube of the columns finished so far that is not made yet (end of tick, world save). */
     void drain() {
         if (draining) {
             return;
@@ -246,6 +292,7 @@ public final class CubicGenerator implements ICubeGenerator {
         }
     }
 
+    /** For the self-test: columns finished whose cubes are not all made. */
     public int heldColumns() {
         synchronized (columns) {
             return columns.size();
@@ -305,6 +352,10 @@ public final class CubicGenerator implements ICubeGenerator {
 
     // ---------------------------------------------------------------------------------------------
 
+    /**
+     * A cube's blocks read straight from a finished column's codes: Cubic Chunks builds the cube by asking for each
+     * block's state ({@code Cube(Chunk, int, CubePrimer)}), so nothing is copied or looked up by id.
+     */
     static final class CodePrimer extends CubePrimer {
         private final char[] blocks;
         private final int base;

@@ -3,6 +3,7 @@ package com.canoestudio.retrofuturecore.client.model;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
+/** 26.3's {@code CubeDeformation}: growth per axis (1.12's single {@code inflate}). */
 @SideOnly(Side.CLIENT)
 public final class CubeDeformation {
 

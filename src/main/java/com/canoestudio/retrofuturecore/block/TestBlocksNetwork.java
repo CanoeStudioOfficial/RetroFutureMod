@@ -27,6 +27,13 @@ import net.minecraftforge.fml.relauncher.Side;
 
 import javax.annotation.Nullable;
 
+/**
+ * The test blocks' packets, as 1.21.5's: {@code ServerboundSetTestBlockPacket} (mode and message),
+ * {@code ServerboundTestInstanceBlockActionPacket} (init, query, set, reset, save, export, run, with the screen's fields)
+ * and {@code ClientboundTestInstanceBlockStatus} (the test's description and its structure's size). The server acts only
+ * for a player who may use operator blocks ({@code canUseGameMasterBlocks}: creative mode and permission level 2).
+ * Since Core 1.8.0.
+ */
 public final class TestBlocksNetwork {
 
     public static final String CHANNEL = "retrofuturecore_test";
@@ -44,10 +51,12 @@ public final class TestBlocksNetwork {
         channel.registerMessage(StatusHandler.class, InstanceStatus.class, 2, Side.CLIENT);
     }
 
+    /** Client side. */
     public static void send(IMessage message) {
         channel.sendToServer(message);
     }
 
+    /** 1.21.5's {@code handleSetTestBlock}. @return whether the block took the mode and message */
     public static boolean apply(EntityPlayerMP player, SetTestBlock p) {
         if (!player.canUseCommandBlock() || !player.world.isBlockLoaded(p.pos)) {
             return false;
@@ -66,6 +75,12 @@ public final class TestBlocksNetwork {
         return true;
     }
 
+    /**
+     * 1.21.5's {@code handleTestInstanceBlockAction}: init and query answer with the test's description (query also
+     * with its structure's size); the others set the fields, then reset, save, export or run.
+     *
+     * @return the status sent back, or null
+     */
     @Nullable
     public static InstanceStatus apply(EntityPlayerMP player, InstanceAction p) {
         if (!player.canUseCommandBlock() || !player.world.isBlockLoaded(p.pos)) {
@@ -115,6 +130,7 @@ public final class TestBlocksNetwork {
 
     // ---- set test block
 
+    /** 1.21.5's {@code ServerboundSetTestBlockPacket}. */
     public static final class SetTestBlock implements IMessage {
         BlockPos pos = BlockPos.ORIGIN;
         TestBlockMode mode = TestBlockMode.START;
@@ -148,10 +164,12 @@ public final class TestBlocksNetwork {
 
     // ---- test instance block actions
 
+    /** 1.21.5's {@code ServerboundTestInstanceBlockActionPacket.Action}. */
     public enum Action {
         INIT, QUERY, SET, RESET, SAVE, EXPORT, RUN
     }
 
+    /** 1.21.5's {@code ServerboundTestInstanceBlockActionPacket}. */
     public static final class InstanceAction implements IMessage {
         BlockPos pos = BlockPos.ORIGIN;
         Action action = Action.INIT;
@@ -204,6 +222,7 @@ public final class TestBlocksNetwork {
         }
     }
 
+    /** 1.21.5's {@code ClientboundTestInstanceBlockStatus}. */
     public static final class InstanceStatus implements IMessage {
         ITextComponent status;
         @Nullable

@@ -24,19 +24,45 @@ import net.minecraft.world.World;
 
 import javax.annotation.Nullable;
 
+/**
+ * A villager living through a raid, or hiding from a bell: 1.14's PRE_RAID, RAID and HIDE
+ * activities, as one goal.
+ *
+ * <ul>
+ *   <li><b>Hide</b> - the bell was rung, with no raid on. Go to a bed within 32 blocks and
+ *       stay there for fifteen seconds ({@code HideFromRaidOnBellRingTask}, {@code ExpireHidingTask}).</li>
+ *   <li><b>Pre-raid</b> - a raid has begun but no raider has arrived. Gather at the bell, a little
+ *       quicker than walking, and ring it now and then when standing by it ({@code RingBellTask}).</li>
+ *   <li><b>Raid</b> - the raiders are here. Go to a bed within 24 blocks and stay
+ *       ({@code FindHidingPlaceDuringRaidTask}).</li>
+ *   <li><b>Victory</b> - come out under the open sky, jump about and set off fireworks
+ *       ({@code GoOutsideAfterRaidTask}, {@code CelebrateRaidVictoryTask}).</li>
+ * </ul>
+ *
+ * <p>Below panicking and above sleep: a villager runs from a pillager in its path, and a raid gets
+ * it out of bed. A villager with no bed in reach hides under the nearest roof instead, as it does at
+ * night.
+ *
+ * <p>Nothing is counted in {@link #shouldExecute}: whether to act is read from the raid and the
+ * bell each time, so a villager this goal is not asked about loses nothing.
+ */
 public final class EntityAIRaidResponse extends EntityAIBase {
 
     private enum Mode {
         HIDE, PRE_RAID, RAID, VICTORY
     }
 
+    /** 1.14's hiding radii: 32 for a bell in peacetime, 24 during a raid. */
     private static final int HIDE_REACH = 32;
     private static final int RAID_HIDE_REACH = 24;
 
+    /** Close enough to the hiding place to count as there: 1.14's 2 blocks, plus one. */
     private static final double AT_HIDING_PLACE = 3.0D;
 
+    /** 1.14's {@code ExpireHidingTask(15, 3)}: fifteen seconds at the hiding place and it is over. */
     private static final int HIDE_FOR = 15 * 20;
 
+    /** 1.14's pre-raid gathering: within 2 blocks of the bell, half as fast again. */
     private static final double BELL_NEAR = 2.0D;
     private static final double RING_FROM = 3.0D;
 
@@ -139,6 +165,10 @@ public final class EntityAIRaidResponse extends EntityAIBase {
         return null;
     }
 
+    /**
+     * The raid this villager is in, looked up at most every ten ticks. Which raid covers a spot
+     * changes on the scale of minutes; its state is still read fresh each time.
+     */
     @Nullable
     private RaidView.Raid raid() {
         long now = this.villager.world.getTotalWorldTime();
@@ -163,6 +193,7 @@ public final class EntityAIRaidResponse extends EntityAIBase {
         }
     }
 
+    /** Hiding: get there, then stay put. Time only counts once there, as in 1.14. */
     private void hide() {
         if (this.target == null) {
             return;
@@ -243,6 +274,7 @@ public final class EntityAIRaidResponse extends EntityAIBase {
         return this.villager.world.canSeeSky(here);
     }
 
+    /** 1.14's celebration rocket: one burst of a random colour, flight 0 to 2. */
     private void launchFirework() {
         EnumDyeColor colour = EnumDyeColor.values()[this.villager.getRNG().nextInt(EnumDyeColor.values().length)];
 
@@ -265,6 +297,11 @@ public final class EntityAIRaidResponse extends EntityAIBase {
                 this.villager.posY + this.villager.getEyeHeight(), this.villager.posZ, rocket));
     }
 
+    /**
+     * Sets off for the target again if the villager has stopped, at most once a second.
+     *
+     * @return true if a path was looked for and none reaches the target
+     */
     private boolean repathTo(BlockPos pos, double speed) {
         long now = this.villager.world.getTotalWorldTime();
         if (!this.villager.getNavigator().noPath() || now < this.nextRepath) {
@@ -274,6 +311,12 @@ public final class EntityAIRaidResponse extends EntityAIBase {
         return !WorkPathing.walkTo(this.villager, pos, speed);
     }
 
+    /**
+     * Where to hide: its own bed if that is in reach, else the nearest bed, else any roof.
+     *
+     * <p>1.14 picks among the beds in reach at random and only falls back to the villager's own. Its
+     * own first keeps a village from all running for the one bed nearest the bell.
+     */
     @Nullable
     private BlockPos hidingPlace(int reach) {
         BlockPos here = new BlockPos(this.villager);
@@ -294,6 +337,7 @@ public final class EntityAIRaidResponse extends EntityAIBase {
         return EntityAIShelterAtNight.findRoofed(this.villager);
     }
 
+    /** 1.14 gathers at the meeting point it knows of; here, the nearest bell within 48 blocks. */
     @Nullable
     private BlockPos nearestBell() {
         return nearestIndexed(new BlockPos(this.villager), 48, false);

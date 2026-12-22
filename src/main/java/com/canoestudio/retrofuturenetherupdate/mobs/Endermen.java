@@ -33,6 +33,23 @@ import java.lang.reflect.Method;
 import java.util.Iterator;
 import java.util.Random;
 
+/**
+ * 1.16's enderman, from 1.16.5's {@code EndermanEntity}, on its own: other backports' later enderman rules stack
+ * on top of these.
+ *
+ * <ul>
+ *   <li>20w22a: {@code requiresCustomPersistence} is true while it holds a block, so it never despawns with one
+ *       (asked through patch P10's {@code despawnEntity} guard, {@code ChangeHooks.keepRider}).</li>
+ *   <li>20w22a: a wither skull is an {@code IndirectEntityDamageSource} in 1.16, so the enderman dodges it
+ *       (64 tries to teleport, as for arrows); 1.12.2's skull hits with plain mob damage. The skull still
+ *       explodes where it is.</li>
+ *   <li>20w19a: any harm no mob caused (magma blocks, fire, cactus, falling) teleports it away 9 times in 10;
+ *       1.12.2 does so only for harm armor cannot block.</li>
+ *   <li>1.16.2: it places its block only on a full collision cube that is not bedrock, and never where an entity
+ *       (an item frame, say) is. Its {@code PlaceBlockGoal} replaces 1.12.2's {@code AIPlaceBlock}, which on
+ *       Forge 2847 also never places at all (it places only when the place event is cancelled).</li>
+ * </ul>
+ */
 public final class Endermen {
 
     private static final Method TELEPORT = ReflectionHelper.findMethod(EntityEnderman.class, "teleportRandomly", "func_70820_n");
@@ -41,6 +58,7 @@ public final class Endermen {
         return ModConfig.mobs.enabled && ModConfig.mobs.endermen;
     }
 
+    /** 1.16.5's {@code requiresCustomPersistence}: {@code getCarriedBlock() != null}. */
     public static boolean keepsHeldBlock(EntityLiving mob) {
         return mob instanceof EntityEnderman && ((EntityEnderman) mob).getHeldBlockState() != null && on();
     }
@@ -73,6 +91,7 @@ public final class Endermen {
         }
     }
 
+    /** 1.16.5's {@code hurt}: a wither skull is indirect damage, which the enderman teleports away from. */
     @SubscribeEvent(priority = EventPriority.HIGH)
     public void skull(ProjectileImpactEvent.Fireball event) {
         EntityFireball skull = event.getFireball();
@@ -94,6 +113,7 @@ public final class Endermen {
         skull.setDead();
     }
 
+    /** 1.16.5's {@code hurt}: harm not caused by a living entity teleports it away 9 times in 10. */
     @SubscribeEvent
     public void hurt(LivingAttackEvent event) {
         if (!(event.getEntityLiving() instanceof EntityEnderman) || event.getEntityLiving().world.isRemote || !on()) {
@@ -111,6 +131,7 @@ public final class Endermen {
         }
     }
 
+    /** 1.16.5's {@code canPlaceBlock}. */
     public static boolean canPlace(World world, BlockPos pos, IBlockState held, EntityEnderman enderman) {
         IBlockState here = world.getBlockState(pos);
         BlockPos below = pos.down();
@@ -120,6 +141,7 @@ public final class Endermen {
                 && world.getEntitiesWithinAABBExcludingEntity(enderman, new AxisAlignedBB(pos)).isEmpty();
     }
 
+    /** 1.16.5's {@code EndermanEntity.PlaceBlockGoal}. */
     public static final class PlaceBlockGoal extends EntityAIBase {
 
         private final EntityEnderman enderman;
@@ -144,6 +166,7 @@ public final class Endermen {
             place(world, pos);
         }
 
+        /** @return true if the held block went down at {@code pos} */
         public boolean place(World world, BlockPos pos) {
             IBlockState held = this.enderman.getHeldBlockState();
             if (held == null || !canPlace(world, pos, held, this.enderman)

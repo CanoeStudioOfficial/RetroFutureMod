@@ -27,22 +27,77 @@ import java.util.Map;
 import java.util.Set;
 import java.util.regex.Pattern;
 
+/**
+ * Diamond gear to netherite gear, for the smithing table - from whichever netherite mod is installed.
+ *
+ * <h2>Why this is not one table</h2>
+ * 1.12.2 has no netherite, and the mods that add it agree on nothing. Five unrelated ones share the
+ * modid {@code netherite} with four different armour naming schemes between them, two name their
+ * items in Spanish and Turkish, and only four of eighteen register the {@code ingotNetherite} ore
+ * name. So the upgrades are gathered from every place a mod might have said what they are, in order
+ * of how much that source can be trusted:
+ * <ol>
+ * <li><b>Future MC's smithing recipes</b>, which also carry Spartan Netherite's when that mod is set
+ * to add them, and any CraftTweaker has added.</li>
+ * <li><b>Spartan Netherite's own map</b> of diamond weapons and shields to netherite ones.</li>
+ * <li><b>Crafting recipes</b> that upgrade a diamond item with a netherite ingot in the grid - how
+ * most of these mods do it.</li>
+ * <li><b>A short table</b> for the mods whose own smithing tables are hard-coded and whose item names
+ * no pattern could guess.</li>
+ * <li><b>Names</b>, for mods that only craft netherite gear from scratch: {@code diamond} swapped for
+ * {@code netherite} in the item's name, and the common spellings of the vanilla pieces, in every
+ * mod that adds a netherite ingot. Configurable, since it gives those items an upgrade path their
+ * own mod never offered.</li>
+ * </ol>
+ *
+ * <h2>The ingot decides, when there is a choice</h2>
+ * A pack with two netherite mods has two netherite swords for one diamond sword. Each upgrade
+ * remembers the ingot it was found with - the one in its mod's recipe, or the one its mod adds - so
+ * that mod's ingot makes that mod's sword. An ingot that no upgrade for the item names still works,
+ * and takes the first one found; 1.16 has one netherite, and a player holding an ingot and a diamond
+ * sword expects a netherite sword. Upgrades whose source named some other material (a CraftTweaker
+ * recipe in Future MC's table, say) take only that material.
+ *
+ * <p>Ingots are found by name and given the {@code ingotNetherite} ore name when they lack it, which
+ * is also what lets Spartan Netherite's anvil upgrade work alongside these mods.
+ *
+ * <p>Built once, on first use: everything it reads is complete by the end of loading, and nothing
+ * asks before then.
+ *
+ * <h2>For other mods</h2>
+ * <ul>
+ * <li>{@link #add} registers an upgrade outright - a backport's own netherite gear, say. Call it
+ * before loading completes (pre-init to post-init); added upgrades come first and are kept exactly
+ * as given.</li>
+ * <li>{@link #configure} is for the mod that owns the smithing table: whether upgrades are on at all,
+ * and how far to guess. Until someone calls it, everything is on, crafting-grid upgrades stay.</li>
+ * <li>{@link #find}, {@link #isUpgradable}, {@link #isIngot} and {@link #list} are what a table and a
+ * recipe viewer read.</li>
+ * </ul>
+ */
 public final class SmithingUpgrades {
 
     public static final String INGOT_ORE = "ingotNetherite";
 
+    /** Registry paths that are a netherite ingot whatever the mod: netherite_ingot, netheriteingot. */
     private static final Pattern INGOT_PATH = Pattern.compile("netherite_?ingot");
 
+    /** Ingots no pattern finds. */
     private static final String[] NAMED_INGOTS = {
             "netheriteplusmodesp:netherite",
             "netheritesbut:netheritekulcesi",
     };
 
+    /** Another mod's non-standard ore names for its ingot (Netherite Flex). */
     private static final String[] OTHER_INGOT_ORES = {"NetheriteIngot"};
 
     private static final String[] TOOLS = {"sword", "pickaxe", "axe", "shovel", "hoe"};
     private static final String[] ARMOUR = {"helmet", "chestplate", "leggings", "boots"};
 
+    /**
+     * The mods with their own hard-coded smithing tables: vanilla piece, then each mod's item.
+     * Same order as {@link #TOOLS} followed by {@link #ARMOUR}.
+     */
     private static final String[][] TABLE = {
             // Nether+ (remag)
             {"netherplus:netheritetoolssword", "netherplus:netheritetoolspickaxe", "netherplus:netheritetoolsaxe",
@@ -66,21 +121,26 @@ public final class SmithingUpgrades {
                     "netheriteupdate:netheritearmorlegs", "netheriteupdate:netheritearmorboots"},
     };
 
+    /** How each mod spells the start of a netherite tool or armour piece's name. */
     private static final String[] TOOL_PREFIXES = {"netherite_", "netherite", "netheritetools"};
     private static final String[] ARMOUR_PREFIXES = {
             "netherite_", "netherite", "netheritearmor", "netheritearmor_", "netherite_armor", "netherite_armor_"};
 
+    /** One upgrade: this diamond item, plus the addition, makes the result. */
     public static final class Upgrade {
 
         public final Item base;
 
+        /** What goes in the second slot by preference; null for any netherite ingot. */
         @Nullable
         private final Ingredient addition;
 
         private final ItemStack result;
 
+        /** Where it was found, for the log. */
         final String source;
 
+        /** Written out as a recipe rather than guessed; see {@link #put}. */
         final boolean exact;
 
         Upgrade(Item base, @Nullable Ingredient addition, ItemStack result, String source, boolean exact) {
@@ -91,10 +151,12 @@ public final class SmithingUpgrades {
             this.exact = exact;
         }
 
+        /** @return true if this addition is the one this upgrade was found with */
         boolean prefers(ItemStack stack) {
             return this.addition == null ? isIngot(stack) : this.addition.apply(stack);
         }
 
+        /** @return true if any netherite ingot will do, should none prefer it */
         boolean takesAnyIngot() {
             if (this.addition == null) {
                 return true;
@@ -107,6 +169,7 @@ public final class SmithingUpgrades {
             return false;
         }
 
+        /** @return what can go in the second slot, for display */
         public List<ItemStack> additions() {
             if (this.addition == null) {
                 return ingots();
@@ -116,6 +179,7 @@ public final class SmithingUpgrades {
             return stacks;
         }
 
+        /** @return a fresh copy of the plain result */
         public ItemStack result() {
             return this.result.copy();
         }
@@ -123,9 +187,15 @@ public final class SmithingUpgrades {
 
     private static Map<Item, List<Upgrade>> upgrades;
 
+    /** {@link RecipeTweaks#SMITHING_UPGRADES}' change count when {@link #upgrades} was built. */
     private static int tweaksBuiltAt;
 
+    /** Upgrades other mods registered through {@link #add}, kept in the order they came. */
     private static final List<Upgrade> ADDED = new ArrayList<Upgrade>();
+
+    private static final String CRAFTING = "crafting recipes";
+    /** Upgrades whose crafting recipes {@link #build} took out of the game. */
+    private static final List<Upgrade> REMOVED_CRAFTING = new ArrayList<Upgrade>();
 
     private static BooleanSupplier enabled = () -> true;
     private static BooleanSupplier nameMatching = () -> true;
@@ -134,6 +204,14 @@ public final class SmithingUpgrades {
     private SmithingUpgrades() {
     }
 
+    /**
+     * Settings from the mod that owns the smithing table.
+     *
+     * @param upgrades               false switches every upgrade off
+     * @param guessByName            also guess upgrades from item names (see the class comment)
+     * @param removeCraftingUpgrades take the crafting-grid upgrades out once they are found, since the
+     *                               table does them
+     */
     public static synchronized void configure(BooleanSupplier upgrades, BooleanSupplier guessByName,
                                               BooleanSupplier removeCraftingUpgrades) {
         SmithingUpgrades.enabled = upgrades;
@@ -145,15 +223,32 @@ public final class SmithingUpgrades {
                 SmithingUpgrades::probe);
     }
 
+    /**
+     * Registers an upgrade: {@code base} plus {@code addition} makes {@code result}.
+     *
+     * @param addition what goes in the second slot, or null for any netherite ingot
+     * @param source   a short name for the log, usually your mod id
+     */
     public static synchronized void add(Item base, @Nullable Ingredient addition, ItemStack result, String source) {
         ADDED.add(new Upgrade(base, addition, result.copy(), source, true));
         upgrades = null;
+    }
+
+    /** Takes out every upgrade {@link #add} got from one source (a data pack's, when the packs in force change). Since 1.9.0. */
+    public static synchronized void remove(String source) {
+        if (ADDED.removeIf(u -> u.source.equals(source))) {
+            upgrades = null;
+        }
     }
 
     // ---------------------------------------------------------------------------------------------
     // Ingots
     // ---------------------------------------------------------------------------------------------
 
+    /**
+     * Gives every netherite ingot the {@code ingotNetherite} ore name. Called from postInit: ore
+     * ingredients read the ore list live, so recipes already registered see the additions.
+     */
     public static void registerIngots() {
         if (!enabled.getAsBoolean()) {
             return;
@@ -215,19 +310,26 @@ public final class SmithingUpgrades {
     // Lookup
     // ---------------------------------------------------------------------------------------------
 
+    /** @return true if some netherite mod is installed and upgrades are switched on */
     public static boolean isActive() {
         return enabled.getAsBoolean() && !all().isEmpty();
     }
 
+    /** @return true if this item can go in the first slot */
     public static boolean isUpgradable(ItemStack base) {
         return !base.isEmpty() && all().containsKey(base.getItem());
     }
 
+    /**
+     * @return the upgrade these two make, or null; always null while {@link SmithingTemplates#upgradesNeedTemplate()}
+     * is true (1.20: a netherite upgrade takes the template, so a two-slot table makes nothing)
+     */
     @Nullable
     public static Upgrade find(ItemStack base, ItemStack addition) {
         return SmithingTemplates.upgradesNeedTemplate() ? null : findAny(base, addition);
     }
 
+    /** As {@link #find}, whether or not upgrades need the template: for {@link SmithingTemplates#find}. */
     @Nullable
     static Upgrade findAny(ItemStack base, ItemStack addition) {
         if (base.isEmpty() || addition.isEmpty()) {
@@ -252,6 +354,7 @@ public final class SmithingUpgrades {
         return null;
     }
 
+    /** Every two-slot upgrade; empty while {@link SmithingTemplates#upgradesNeedTemplate()} is true. */
     public static List<Upgrade> list() {
         return SmithingTemplates.upgradesNeedTemplate() ? new ArrayList<Upgrade>() : listAny();
     }
@@ -297,6 +400,9 @@ public final class SmithingUpgrades {
         }
 
         fromSpartanNetherite(map);
+        for (Upgrade u : REMOVED_CRAFTING) {
+            put(map, u.base, u.addition, u.result, u.source, false);
+        }
         List<ResourceLocation> craftingUpgrades = fromCraftingRecipes(map);
         fromTable(map);
         if (nameMatching.getAsBoolean()) {
@@ -310,12 +416,24 @@ public final class SmithingUpgrades {
             }
             RetroFutureCore.LOGGER.info("Removed {} crafting-grid netherite upgrades; the smithing table does them.",
                     craftingUpgrades.size());
+            // A later build (a world's packs changed the list) no longer finds them in the registry.
+            for (List<Upgrade> options : map.values()) {
+                for (Upgrade u : options) {
+                    if (CRAFTING.equals(u.source) && !REMOVED_CRAFTING.contains(u)) {
+                        REMOVED_CRAFTING.add(u);
+                    }
+                }
+            }
         }
 
         log(map);
         return map;
     }
 
+    /**
+     * Scripts' changes ({@code mods.retrofuture.Smithing}): removes first, then the added upgrades ahead of the found
+     * ones for the same base, so a script's upgrade wins.
+     */
     private static void applyTweaks(Map<Item, List<Upgrade>> map) {
         TweakList<TweakRecipe> tweaks = RecipeTweaks.SMITHING_UPGRADES;
         if (tweaks.isEmpty() || !enabled.getAsBoolean()) {
@@ -354,6 +472,7 @@ public final class SmithingUpgrades {
         RetroFutureCore.LOGGER.info("Smithing table: scripts removed {} upgrades and added {}.", removed, added.size());
     }
 
+    /** {@code /backporttweaks smithing [base item]}: every upgrade, or the ones for one base item. */
     public static List<String> probe(String[] args) {
         ItemStack only = args.length > 0 ? RecipeTweaks.stack(args[0]) : ItemStack.EMPTY;
         List<String> out = new ArrayList<String>();
@@ -387,11 +506,16 @@ public final class SmithingUpgrades {
         }
     }
 
+    /** Adds an upgrade unless one already makes the same item from the same base. */
     private static void put(Map<Item, List<Upgrade>> map, Item base, @Nullable Ingredient addition,
                             ItemStack result, String source) {
         put(map, base, addition, result, source, false);
     }
 
+    /**
+     * @param exact a recipe someone wrote out (Future MC's, CraftTweaker's): kept as written, whatever
+     *              it makes and however many, where a guessed upgrade must be one piece of gear
+     */
     private static void put(Map<Item, List<Upgrade>> map, Item base, @Nullable Ingredient addition,
                             ItemStack result, String source, boolean exact) {
         if (base == null || result.isEmpty()) {
@@ -432,6 +556,7 @@ public final class SmithingUpgrades {
         options.add(new Upgrade(base, addition, single, source, exact));
     }
 
+    /** @return the netherite ingots this item's mod adds, as an ingredient, or null if it adds none */
     @Nullable
     private static Ingredient ingotsOf(Item result) {
         ResourceLocation name = result.getRegistryName();
@@ -448,6 +573,7 @@ public final class SmithingUpgrades {
         return own.isEmpty() ? null : Ingredient.fromStacks(own.toArray(new ItemStack[0]));
     }
 
+    /** Future MC's smithing recipes, read by reflection. */
     private static void fromFutureMc(Map<Item, List<Upgrade>> map) {
         if (!Loader.isModLoaded("futuremc")) {
             return;
@@ -472,6 +598,7 @@ public final class SmithingUpgrades {
         }
     }
 
+    /** Spartan Netherite's public diamond-to-netherite map. */
     private static void fromSpartanNetherite(Map<Item, List<Upgrade>> map) {
         if (!Loader.isModLoaded("spartannetherite")) {
             return;
@@ -491,6 +618,12 @@ public final class SmithingUpgrades {
         }
     }
 
+    /**
+     * Crafting recipes of exactly two ingredients, one a diamond item and the other a netherite
+     * ingot, making a single item.
+     *
+     * @return the names of the recipes found, in case the config asks for them to go
+     */
     private static List<ResourceLocation> fromCraftingRecipes(Map<Item, List<Upgrade>> map) {
         List<ResourceLocation> found = new ArrayList<ResourceLocation>();
 
@@ -525,7 +658,7 @@ public final class SmithingUpgrades {
             boolean any = false;
             for (ItemStack stack : base.getMatchingStacks()) {
                 if (stack.getItem() != output.getItem()) {
-                    put(map, stack.getItem(), ingot, output, "crafting recipes");
+                    put(map, stack.getItem(), ingot, output, CRAFTING);
                     any = true;
                 }
             }
@@ -568,6 +701,11 @@ public final class SmithingUpgrades {
         }
     }
 
+    /**
+     * Name guesses for every diamond item, in its own mod and in every mod that adds a netherite
+     * ingot - the first spelling that exists in each. One already found another way is not added
+     * twice.
+     */
     private static void fromNames(Map<Item, List<Upgrade>> map) {
         Set<String> namespaces = new LinkedHashSet<String>();
         for (ItemStack ingot : ingots()) {
@@ -607,6 +745,7 @@ public final class SmithingUpgrades {
         }
     }
 
+    /** The other ways mods spell a vanilla diamond piece's netherite twin. */
     private static void addVanillaSpellings(List<String> paths, String diamondPath) {
         String piece = diamondPath.startsWith("diamond_") ? diamondPath.substring("diamond_".length()) : null;
         if (piece == null) {

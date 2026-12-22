@@ -15,6 +15,13 @@ import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import org.lwjgl.opengl.GLContext;
 
+/**
+ * Client side of stream C: the lava fog of {@link LavaVision}, and the cave mood ({@link CaveMood}).
+ *
+ * <p>1.12.2's {@code EntityRenderer.setupFog} asks Forge's fog density event before anything else; for a
+ * camera in lava this sets linear fog itself and cancels the event, so vanilla's exponential lava fog is
+ * skipped. As in 1.16 and later, lava's fog comes before Blindness's.
+ */
 public final class ChangesClient {
 
     private ChangesClient() {
@@ -25,6 +32,7 @@ public final class ChangesClient {
         MinecraftForge.EVENT_BUS.register(new CaveMood());
     }
 
+    /** The redstone dot is tinted by its power as vanilla's wire is. */
     @SubscribeEvent
     public void colors(net.minecraftforge.client.event.ColorHandlerEvent.Block event) {
         final net.minecraft.block.Block dot = com.canoestudio.retrofuturenetherupdate.changes.RedstoneDot.block();

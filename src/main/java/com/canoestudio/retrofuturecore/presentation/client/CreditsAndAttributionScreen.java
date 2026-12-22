@@ -13,12 +13,21 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 
 import javax.annotation.Nullable;
 
+/**
+ * 1.19.4's Credits &amp; Attribution ({@code CreditsAndAttributionScreen}, 26.3's unchanged), from Options and from the
+ * title screen's copyright text: the title in the header, Credits, Attribution and Licenses (210 wide, 8 apart) in a
+ * column from 30 under it, Done (200 wide) in the footer ({@link HeaderFooterLayout}). Credits rolls 1.12.2's end
+ * credits ({@code GuiWinGame} without the poem) and comes back here; Attribution and Licenses open
+ * {@code CommonLinks.ATTRIBUTION} and {@code LICENSES} through the link confirmation. Since Core 1.4.5.
+ */
 @SideOnly(Side.CLIENT)
 public final class CreditsAndAttributionScreen extends GuiScreen {
 
+    /** 26.3's {@code CommonLinks.ATTRIBUTION} and {@code LICENSES}. */
     static final String ATTRIBUTION = "https://aka.ms/MinecraftJavaAttribution";
     static final String LICENSES = "https://aka.ms/MinecraftJavaLicenses";
 
+    /** The screen the end credits go back to when they finish (1.12.2's {@code GuiWinGame} closes to no screen). */
     @Nullable
     private static GuiScreen afterCredits;
 
@@ -72,8 +81,10 @@ public final class CreditsAndAttributionScreen extends GuiScreen {
         super.drawScreen(mouseX, mouseY, partialTicks);
     }
 
+    /** Forge event handlers; public for the event bus. */
     public static final class Events {
 
+        /** The end credits closing (to no screen, or the title screen outside a world): back to this screen. */
         @SubscribeEvent(priority = EventPriority.HIGH)
         public void onOpen(GuiOpenEvent event) {
             GuiScreen back = afterCredits;

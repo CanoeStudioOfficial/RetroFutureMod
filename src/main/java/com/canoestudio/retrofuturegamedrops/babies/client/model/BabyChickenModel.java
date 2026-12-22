@@ -10,6 +10,7 @@ import com.canoestudio.retrofuturecore.client.model.PartPose;
 
 import net.minecraft.entity.passive.EntityChicken;
 
+/** 26.3's {@code BabyChickenModel} with {@code ChickenModel.setupAnim}. The head is part of the body. */
 public final class BabyChickenModel extends BabyModel<EntityChicken> {
 
     private final ModelPart rightLeg;

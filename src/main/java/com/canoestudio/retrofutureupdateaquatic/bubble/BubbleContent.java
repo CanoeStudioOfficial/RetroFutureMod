@@ -14,9 +14,16 @@ import net.minecraftforge.fml.common.registry.GameRegistry;
 
 import javax.annotation.Nullable;
 
+/**
+ * Bubble columns: the block, its four sounds and the generator that starts columns in new chunks.
+ *
+ * <p>The column has no item, as in 1.13. Off ({@code bubbles.enabled}), nothing is registered and every
+ * handler in this package does nothing, so soul sand and magma under water behave as in 1.12.2.
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureUpdateAquatic.MOD_ID)
 public final class BubbleContent {
 
+    /** Generators run lightest first; this one looks for bases after every other has placed its blocks. */
     static final int GENERATOR_WEIGHT = 1000;
 
     // Made eagerly so the block and client classes can name them; registered only when the stream is on.
@@ -34,6 +41,7 @@ public final class BubbleContent {
         return ModConfig.bubbles.enabled;
     }
 
+    /** @return the bubble column block, or null when the stream is off */
     @Nullable
     public static BlockBubbleColumn column() {
         return column;

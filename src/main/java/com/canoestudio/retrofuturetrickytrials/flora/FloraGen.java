@@ -12,6 +12,23 @@ import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 
 import java.util.Random;
 
+/**
+ * 1.12.2's decoration: after each new overworld chunk's biome decorator ({@code DecorateBiomeEvent.Post}), the
+ * chunk's biome gets 1.21.5's spring plants, in vanilla's order, with the chunk's own population random. Positions
+ * are drawn in the 16x16 square at the chunk corner + 8, as 1.12.2 decorates, so nothing reaches an ungenerated chunk.
+ *
+ * <ul>
+ *   <li>The patches: {@link FloraFeatures#vegetation}.</li>
+ *   <li>A tree selector of the biome: the forest's and dark forest's trees get their leaf litter
+ *       ({@link FallenTrees#litterUnderTrees}), then the selector's draws place its fallen trees
+ *       ({@link FallenTrees#fallenTreeAttempts}). 1.12.2's own trees stay as they are.</li>
+ *   <li>1.12.2 grows its own cacti in deserts and badlands; 1.21.5's cactus columns carry a flower one time in four,
+ *       so each cactus standing in the square with air above gets one with that chance ({@link #flowerCacti}).</li>
+ * </ul>
+ *
+ * <p>Old chunks are never touched. A generator that does not run 1.12.2's biome decorator (Caves &amp; Cliffs' 1.18
+ * terrain) never fires this event; it calls {@link FloraFeatures} and {@link FallenTrees} itself.
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureTrickyTrials.MOD_ID)
 public final class FloraGen {
 
@@ -29,6 +46,7 @@ public final class FloraGen {
         decorate(world, event.getRand(), corner, FloraBiomes.modernName(biome));
     }
 
+    /** Everything this stream adds to one 1.12.2 chunk whose biome (at the chunk corner + 16, as 1.12.2 decorates) is given. */
     public static void decorate(World world, Random rand, BlockPos corner, String biome) {
         if (biome == null) {
             return;
@@ -49,6 +67,7 @@ public final class FloraGen {
         }
     }
 
+    /** One time in four, a cactus flower on each cactus column in the square that has air above it. */
     static void flowerCacti(World world, Random rand, BlockPos origin) {
         for (int dx = 0; dx < 16; dx++) {
             for (int dz = 0; dz < 16; dz++) {

@@ -28,6 +28,20 @@ import javax.annotation.Nullable;
 import java.util.List;
 import java.util.Random;
 
+/**
+ * Potent sulfur's block entity: 26.3's {@code PotentSulfurBlockEntity} and its five tickers, picked by the block's state.
+ *
+ * <ul>
+ *   <li><b>Gas</b> (wet, dormant): every 10 ticks, living things whose eyes are within 3 blocks of the pool's surface,
+ *       with water below the eyes and a clear line to the pool, get Nausea for 4 s. Clients puff gas every 20 ticks.</li>
+ *   <li><b>Countdown</b> (dormant, erupting): counted in seconds; dormant waits 15-30 s plus 10 s per water block
+ *       past the first, an eruption lasts 1-2 s plus 1 s per water block past the first. Each geyser's numbers are
+ *       fixed by the world seed and its position, as 26.3's positional random.</li>
+ *   <li><b>Launch</b> (erupting, continuous): every tick, anything in the plume (6 blocks per water block, up to the
+ *       first solid block) that rises slower than {@code 0.3 + 0.1 * water} gets 0.2 more upward speed. Runs on clients
+ *       too, as 26.3's: a player's own movement is the client's.</li>
+ * </ul>
+ */
 public class TilePotentSulfur extends TileEntity implements ITickable {
 
     private static final long GEYSER_SALT = -904011478L;
@@ -39,6 +53,7 @@ public class TilePotentSulfur extends TileEntity implements ITickable {
         this.waitingCountdown = -1;
     }
 
+    /** A modded block entity is replaced on every state change unless it says otherwise; this one lives with its block. */
     @Override
     public boolean shouldRefresh(World world, BlockPos pos, IBlockState oldState, IBlockState newState) {
         return oldState.getBlock() != newState.getBlock();
@@ -115,6 +130,7 @@ public class TilePotentSulfur extends TileEntity implements ITickable {
         }
     }
 
+    /** A fresh random from the seed and the position, as 26.3's {@code geyserPositional}. */
     static Random positional(World world, BlockPos pos) {
         return new Random(world.getSeed() ^ GEYSER_SALT ^ MathHelper.getCoordinateRandom(pos.getX(), pos.getY(), pos.getZ()));
     }
@@ -153,6 +169,7 @@ public class TilePotentSulfur extends TileEntity implements ITickable {
         }
     }
 
+    /** 26.2's {@code #not_affected_by_geysers}: the ender dragon (and its parts). */
     public static boolean notAffectedByGeysers(Entity e) {
         return e instanceof net.minecraft.entity.boss.EntityDragon
                 || e instanceof net.minecraft.entity.MultiPartEntityPart
@@ -216,6 +233,7 @@ public class TilePotentSulfur extends TileEntity implements ITickable {
 
     // ------------------------------------------------------------------------------- the pool
 
+    /** 26.3's {@code isGeyserPassableBlock}: air, water, or anything without a collision box. */
     static boolean passable(IBlockAccess world, BlockPos pos, IBlockState state) {
         if (state.getBlock().isAir(state, world, pos) || state.getBlock() == Blocks.WATER || state.getBlock() == Blocks.FLOWING_WATER) {
             return true;
@@ -223,6 +241,7 @@ public class TilePotentSulfur extends TileEntity implements ITickable {
         return state.getCollisionBoundingBox(world, pos) == null;
     }
 
+    /** @return the first open block above up to four water blocks over the sulfur (the pool's surface), or null */
     @Nullable
     public static BlockPos findGasSource(IBlockAccess world, BlockPos origin) {
         int maxY = origin.getY() + BlockPotentSulfur.WATER_BLOCKS + 1;
@@ -253,6 +272,7 @@ public class TilePotentSulfur extends TileEntity implements ITickable {
         return max;
     }
 
+    /** 26.3's {@code canBeReachedByNoxiousGas}. */
     public static boolean canBeReachedByGas(World world, BlockPos source, Vec3d eye) {
         BlockPos at = new BlockPos(eye);
         if (!passable(world, at, world.getBlockState(at))) {
@@ -286,6 +306,7 @@ public class TilePotentSulfur extends TileEntity implements ITickable {
         }
     }
 
+    /** For the self-test: the entities a launch would push. */
     List<Entity> plumeEntities() {
         BlockPos source = findGasSource(this.world, this.pos);
         if (source == null) {

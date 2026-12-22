@@ -12,8 +12,21 @@ import net.minecraft.init.Blocks;
 import java.util.HashSet;
 import java.util.Set;
 
+/**
+ * 1.19's {@code #sculk_replaceable} and {@code #sculk_replaceable_world_gen} block tags, as fixed sets (1.12.2 has
+ * no tags).
+ *
+ * <p>{@code #sculk_replaceable}: overworld base stone (stone, granite, diorite, andesite; Caves &amp; Cliffs'
+ * deepslate and tuff), {@code #dirt} (dirt, coarse dirt, podzol, grass, mycelium; Caves &amp; Cliffs' rooted dirt
+ * and moss; our mud and muddy mangrove roots), terracotta, netherrack, sand and red sand, gravel, soul sand, clay,
+ * end stone, plain sandstone and red sandstone, and Caves &amp; Cliffs' calcite, smooth basalt and dripstone block.
+ * With Nether Update Backport, 1.16's crimson and warped nylium, basalt, blackstone and soul soil too.
+ *
+ * <p>{@code #sculk_replaceable_world_gen} adds the deepslate building blocks ancient cities are made of.
+ */
 public final class SculkTags {
 
+    /** 1.16's nylium, basalt, blackstone and soul soil. */
     static final String NETHER_UPDATE = "retrofuturenetherupdate";
 
     private static Set<Block> extra;

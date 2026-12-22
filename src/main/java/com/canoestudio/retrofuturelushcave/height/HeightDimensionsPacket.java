@@ -21,10 +21,21 @@ import java.util.Collections;
 import java.util.HashSet;
 import java.util.Set;
 
+/**
+ * Server to client, packet id 67: the dimensions other than the overworld that run from y -64 to 319
+ * ({@code height.dimensions}, {@link HeightDimensions}). The client makes each such dimension's world extended when it
+ * makes it, before any of its chunks arrives.
+ *
+ * <p>Sent when the connection starts (with every listed dimension that is or will be extended: the player's own was
+ * loaded just before), when a dimension becomes extended as it loads (to every player: a portal or a respawn loads the
+ * target dimension before it sends the respawn packet), and when a player joins an extended dimension (a fallback; the
+ * client then extends its current world). The overworld's notice is {@link HeightPacket}'s.
+ */
 public class HeightDimensionsPacket implements IMessage {
 
     private int[] dimensions = new int[0];
 
+    /** The dimension ids carried (a copy). */
     public int[] dimensions() {
         return this.dimensions.clone();
     }
@@ -79,6 +90,7 @@ public class HeightDimensionsPacket implements IMessage {
         NetworkHandler.channel.sendTo(new HeightDimensionsPacket(dims), player);
     }
 
+    /** A dimension became extended as it loaded: every player is told, before any is sent there. Server thread. */
     static void broadcast() {
         MinecraftServer server = FMLCommonHandler.instance().getMinecraftServerInstance();
         if (server == null || server.getPlayerList() == null || NetworkHandler.channel == null) {
@@ -95,6 +107,7 @@ public class HeightDimensionsPacket implements IMessage {
         private Events() {
         }
 
+        /** The connection starts (server thread, before the join packet; the player's dimension is loaded already). */
         @SubscribeEvent
         public static void onConnection(FMLNetworkEvent.ServerConnectionFromClientEvent event) {
             if (!(event.getHandler() instanceof NetHandlerPlayServer) || !HeightContent.allowed()) {
@@ -125,6 +138,7 @@ public class HeightDimensionsPacket implements IMessage {
             }
         }
 
+        /** A new connection: whatever the last server said no longer holds. */
         @SubscribeEvent
         public static void onConnect(FMLNetworkEvent.ClientConnectedToServerEvent event) {
             HeightDimensions.serverExtended = Collections.emptySet();

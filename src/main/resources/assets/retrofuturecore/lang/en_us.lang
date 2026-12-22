@@ -9,6 +9,7 @@ retrofuturecore.general.presentation.givefeedbacklink=Give Feedback Link
 retrofuturecore.general.presentation.lookversion=Look Version
 config.retrofuturecore.recipes=Recipes
 retrofuturecore.general.recipes.unlockrecipes=Unlock Recipes
+retrofuturecore.general.recipes.modernrecipeorder=Today's Recipe Order
 config.retrofuturecore.commands=Commands
 retrofuturecore.general.commands.tick=/tick
 retrofuturecore.general.commands.random=/random
@@ -49,6 +50,7 @@ retrofuturecore.general.lookandfeel.toasts=Toasts
 retrofuturecore.general.lookandfeel.inventory=Inventory and Creative Tabs
 retrofuturecore.general.lookandfeel.inventoryplayer=Player in Inventory
 retrofuturecore.general.lookandfeel.music=Music
+retrofuturecore.general.lookandfeel.sounds=Newer Sounds
 retrofuturecore.general.lookandfeel.sky=Sky, Fog and Clouds
 retrofuturecore.general.lookandfeel.wording=Vanilla Wording
 retrofuturecore.general.lookandfeel.airaftersurfacing=Air Bubbles After Surfacing
@@ -73,6 +75,7 @@ retrofuturecore.general.features.chatdrafts=Save Unsent Chats
 retrofuturecore.general.features.repeatrecipe=Repeat Recipe
 retrofuturecore.general.features.otherplayers=Other Players
 retrofuturecore.general.features.improvedfog=Improved Fog
+retrofuturecore.general.features.attachtofullblocks=Attach to Full Blocks
 retrofuturecore.general.presentation.panorama.latest=Latest
 retrofuturecore.general.presentation.panorama.rotate=Rotate
 retrofuturecore.general.presentation.panorama.custom=Custom
@@ -107,7 +110,6 @@ retrofuturecore.settings.look.backports=Whole Backports
 retrofuturecore.settings.look.backports.tooltip=A backport's whole look at once. Takes effect after a restart.
 retrofuturecore.settings.look.offByMaster=Off for now: Use the Newer Look and Feel is off.
 retrofuturecore.settings.look.changedIn=Changed in %s.
-
 menu.preparingSpawn=Preparing spawn area: %s%%
 selectWorld.data_read=Reading world data...
 options.accessibility.title=Accessibility Settings...
@@ -426,7 +428,6 @@ key.debug.dumpVersion=Dump Version Info
 key.debug.profilingChart=Profiling Chart
 key.debug.fpsCharts=FPS Charts
 key.debug.networkCharts=Network Charts
-
 commands.retrofuturecore.locate.usage=/locate (biome|poi|structure) ...
 commands.retrofuturecore.export.usage=/retrofuturecore export-structure (<name>|*) [<namespace>] | /retrofuturecore water [get|set|count|dump] [<x> <y> <z>]
 commands.retrofuturecore.export.none=No saved structure matches %s
@@ -665,6 +666,41 @@ parsing.bool.expected=Expected boolean
 parsing.bool.invalid=Invalid boolean: expected 'true' or 'false' but found '%s'
 permissions.requires.entity=An entity is required to run this command here
 permissions.requires.player=A player is required to run this command here
+retrofuturecore.packresources.missing=These data packs need their resource packs, or some items will have missing textures: %s
+retrofuturecore.packresources.get=[Get them]
+retrofuturecore.packresources.get.info=Turns on the resource packs. Those you don't have yet are downloaded from Modrinth.
+retrofuturecore.packresources.getting=Getting the resource packs...
+retrofuturecore.packresources.on=Resource packs turned on: %s
+retrofuturecore.packresources.notFound=No resource pack found for: %s. Look on the pack's page, then turn it on under Options > Resource Packs.
+retrofuturecore.mojangsounds.missing=The backports' modern sounds aren't on this PC yet. Without them, some blocks, mobs and music are silent or sound as in 1.12.2.
+retrofuturecore.mojangsounds.get=[Download them (%s MB)]
+retrofuturecore.mojangsounds.get.info=Downloads them once from Mojang's own servers (%s MB) into this game's folder.
+retrofuturecore.mojangsounds.never=[Don't ask again]
+retrofuturecore.mojangsounds.never.info=No download. You can change it in RetroFutureCore's settings: Mojang Sounds.
+retrofuturecore.mojangsounds.getting=Downloading the sounds from Mojang...
+retrofuturecore.mojangsounds.done=The sounds are ready.
+retrofuturecore.mojangsounds.failed=Some sounds could not be downloaded. The game asks again at the next start.
+retrofuturecore.mojangsounds.off=The sounds are not downloaded. RetroFutureCore's settings can change that: Mojang Sounds.
+config.retrofuturecore.assets=Mojang Sounds
+retrofuturecore.general.assets.sounds=Download Sounds from Mojang
+commands.datapack.list.available.none=There are no more data packs available
+commands.datapack.list.available.success=There are %s data pack(s) available: %s
+commands.datapack.list.enabled.none=There are no data packs enabled
+commands.datapack.list.enabled.success=There are %s data pack(s) enabled: %s
+commands.datapack.modify.disable=Disabling data pack %s
+commands.datapack.modify.enable=Enabling data pack %s
+commands.datapack.unknown=Unknown data pack '%s'
+commands.datapack.enable.failed=Pack '%s' is already enabled!
+commands.datapack.disable.failed=Pack '%s' is not enabled!
+commands.retrofuturecore.dump.usage=/backportdump <recipes|loot|tags|trades|advancements|catalog|all>
+commands.retrofuturecore.dump.written=Dumped %s to %s
+commands.retrofuturecore.dump.failed=Could not dump %s: %s
+commands.retrofuturecore.datapack.usage=/datapack list [available|enabled], /datapack enable <pack>, /datapack disable <pack> or /datapack report [pack]
+commands.retrofuturecore.datapack.required=Pack '%s' is a mod's own data and is always on
+commands.retrofuturecore.datapack.global=Tags change at the next /reload, structures when the game starts again. Players' games need the same packs.
+commands.retrofuturecore.datapack.report.claimed=Core reads data packs as format %s (newest installed backport: %s)
+commands.retrofuturecore.datapack.report.mods=The report file also lists %s mods' own data
+commands.retrofuturecore.datapack.report.written=Full report: %s
 argument.entity.toomany=Only one entity is allowed, but the provided selector allows more than one
 argument.player.toomany=Only one player is allowed, but the provided selector allows more than one
 argument.entity.notfound.entity=No entity was found
@@ -674,7 +710,6 @@ chat.type.team.sent=-> %s <%s> %s
 chat.type.team.text=%s <%s> %s
 chat.coordinates=%s, %s, %s
 chat.coordinates.tooltip=Click to teleport
-
 retrofuturecore.settings.title=Backports
 retrofuturecore.settings.search=Search all settings
 retrofuturecore.settings.searchTitle=Search
@@ -747,7 +782,6 @@ retrofuturecore.settings.family.retrofuturetrickytrials=Tricky Trials
 retrofuturecore.settings.family.retrofuturetrickytrials.about=1.21's trial chambers, the breeze, the mace, the crafter, copper blocks and the pale garden.
 retrofuturecore.settings.family.retrofuturegamedrops=Game Drops
 retrofuturecore.settings.family.retrofuturegamedrops.about=26.x's golden dandelion and babies, sulfur and the sulfur cube, sulfur caves, poplar, abandoned camps and menus.
-
 # 1.18 to 26.3: the options rows and the accessibility onboarding 26.3 has (Core 1.4.5).
 accessibility.onboarding.screen.title=Welcome to Minecraft!\n\nWould you like to enable the Narrator or visit the Accessibility Settings?
 accessibility.onboarding.screen.narrator=Press enter to enable the narrator
@@ -769,10 +803,8 @@ options.audioDevice.default=System Default
 options.directionalAudio=Directional Audio
 options.directionalAudio.on.tooltip=Uses HRTF-based directional audio to improve the simulation of 3D sound. Requires HRTF-compatible audio hardware, and is best experienced with headphones.
 options.directionalAudio.off.tooltip=Classic Stereo sound.
-
 entity.retrofuturecore.boat.name=Boat
 entity.retrofuturecore.chest_boat.name=Boat with Chest
-
 # 1.18 to 1.20.5: Options' Online..., Telemetry Data and Credits & Attribution (Core 1.4.5).
 options.online=Online...
 options.online.title=Online Options
@@ -784,7 +816,6 @@ credits_and_attribution.screen.title=Credits and Attribution
 credits_and_attribution.button.credits=Credits
 credits_and_attribution.button.attribution=Attribution
 credits_and_attribution.button.licenses=Licenses
-
 # 1.14 to 26.3: the jigsaw block (block.CoreBlocks, Core 1.4.5).
 tile.retrofuturecore.jigsaw.name=Jigsaw Block
 jigsaw_block.pool=Target Pool:
@@ -801,21 +832,24 @@ jigsaw_block.joint.aligned=Aligned
 jigsaw_block.levels=Levels: %s
 jigsaw_block.keep_jigsaws=Keep Jigsaws
 jigsaw_block.generate=Generate
-
 # 1.13: the debug stick (item.DebugStick, Core 1.5.1; Update Aquatic Backport before).
 item.retrofuturecore.debug_stick.name=Debug Stick
 item.retrofuturecore.debug_stick.empty=%s has no properties
 item.retrofuturecore.debug_stick.select=selected "%s" (%s)
 item.retrofuturecore.debug_stick.update="%s" to %s
-
 # 1.5.0: freeze ticks (freeze.FreezeTicks), moved from Caves & Cliffs Backport for 26.4's Freezing.
 config.retrofuturecore.freezing=Freezing
 death.attack.freeze=%1$s froze to death
 death.attack.freeze.player=%1$s was frozen to death by %2$s
-
 # 1.6.0: today's tags (tag.Tags).
 config.retrofuturecore.tags=Tags
+config.retrofuturecore.dataPacks=Data Packs
+retrofuturecore.general.datapacks.enabled=Data Packs
+retrofuturecore.general.datapacks.functions=Pack Functions
+retrofuturecore.general.datapacks.keepfamilylootadditions=Keep Backports' Loot
+retrofuturecore.general.datapacks.enchantments=Data Pack Enchantments
 retrofuturecore.general.tags.oredictionarytags=Ore Dictionary Tags
+retrofuturecore.general.tags.packtagstooredictionary=Pack Tags to Ore Dictionary
 # 1.6.0: 1.13 swimming as a shared rule (pose.Swimming), moved from Update Aquatic Backport; Core decides without it.
 config.retrofuturecore.movement=Movement
 retrofuturecore.general.movement.swimming=Swimming
@@ -831,20 +865,17 @@ retrofuturecore.general.simulation.forceonservers=Use on Dedicated Servers
 retrofuturecore.general.textures.modernresourcepacks=Modern Resource Packs
 key.retrofuturecore.crawl=Crawl
 key.categories.retrofuturecore=RetroFutureCore
-
 # 1.5.2: current Java's waterlogging for vanilla's blocks (waterlog.fluidlogged.WaterRules), with Fluidlogged API.
 config.retrofuturecore.waterlogging=Waterlogging
 retrofuturecore.general.waterlogging.vanillablocks=Vanilla Blocks in Water
 retrofuturecore.general.waterlogging.vanillablocks.vanilla=Vanilla
 retrofuturecore.general.waterlogging.vanillablocks.sneak=Sneak to Waterlog
 retrofuturecore.general.waterlogging.vanillablocks.always=Always
-
 # 1.5.0: speleothems (speleothem.BlockSpeleothem), shared by pointed dripstone and icicles.
 death.attack.stalagmite=%1$s was impaled on a stalagmite
 death.attack.stalagmite.player=%1$s was impaled on a stalagmite while fighting %2$s
 death.attack.fallingStalactite=%1$s was skewered by a falling stalactite
 death.attack.fallingStalactite.player=%1$s was skewered by a falling stalactite while fighting %2$s
-
 # 1.6.0: one biome weights list for the family (worldgen.BiomeWeights), on its own settings page (settings.BiomeWeightsPage).
 config.retrofuturecore.biomes=Biome Weights
 config.retrofuturecore.biomes.weights=Biome weights
@@ -905,11 +936,11 @@ retrofuturecore.settings.biomes.retrofuturenetherupdate.basalt_deltas=Basalt Del
 retrofuturecore.settings.biomes.retrofuturenetherupdate.basalt_deltas.short=At 1, 1.16's map for the seed. More grows it, less shrinks it.
 # 1.6.0: the smithing table in JEI and HEI (smithing.client.jei.SmithingJei), as modern JEI names it.
 jei.retrofuturecore.smithing=Smithing
-
 # --- config tooltips ---
 # Generated by tools/lang/build_langs.py config from the @Config comments; rerun it, don't edit.
 config.retrofuturecore.textures.tooltip=Vanilla's textures as the newest installed backport's version has them.
 retrofuturecore.general.textures.moderntextures.tooltip=Give vanilla's blocks, items and mobs the textures of the newest installed backport's version: 1.14's Texture Update to begin with, then every later version's retextures up to that one, such as 1.17's ores with Caves & Cliffs Backport. Off keeps 1.12.2's, and also puts back 1.12.2's look for the backports' own copies of things 1.12.2 already had (the tuxedo, red and Siamese cats). Blocks drawn on the other netherrack follow it: other mods' nether ores and Biomes O' Plenty's overgrown netherrack take the modern one when on, the backports' nylium and nether gold ore take 1.12.2's when off.\n\nClient only; a server ignores it. Resource packs you pick, and other mods that change a vanilla texture on purpose, still win over it. Villagers, horses and water keep 1.12.2's textures either way, and a texture a later version redrew for a new model keeps its older look: those don't fit 1.12.2's models or colors.\n\nChanging it in game reloads resources, as F3+T does.
+retrofuturecore.general.textures.modernresourcepacks.tooltip=Read resource packs made for 1.13 to 26.x: their textures under today's names stand in for 1.12.2's (and for the backports' own blocks and items of the same name), their lang .json files and renamed sounds are read, overlays apply, and the pack list stops marking them as made for a newer version. Block states, models, shaders and textures a later version laid out for a new model are left out. Off reads them as plain 1.12.2 does.\n\nClient only; a server ignores it. Takes effect the next time the game starts.
 config.retrofuturecore.presentation.tooltip=The parts of the game's look that follow the newest installed backport, as vanilla's did at that version.
 retrofuturecore.general.presentation.panorama.tooltip=Which panorama the title screen shows behind its buttons:\nLATEST - the custom panorama if there is one, otherwise the newest installed backport's (vanilla's choice),\nCUSTOM - the custom panorama: six faces in config/retrofuturecore/panorama, a mod's, or a resource pack's\n(docs/CUSTOM_PANORAMA.md),\na version, such as 1.14 - that version's, if a backport of it is installed (1.12.2 for 1.12.2's own),\nROTATE - a different one each time the game starts, the custom one included.\n\nClient only; a server ignores it. Takes effect the next time the game starts.
 retrofuturecore.general.presentation.reportbugslink.tooltip=Where the pause menu's Report Bugs button goes. By default, the backports' Discord. A modpack can point it at its own page. Leave it empty to hide the button.\n\nClient only; a server ignores it.
@@ -929,8 +960,9 @@ retrofuturecore.general.lookandfeel.chat.tooltip=Command suggestions and the new
 retrofuturecore.general.lookandfeel.debug.tooltip=The newer F3 screen, F3 keys, Debug Options and charts. Off: 1.12.2's.
 retrofuturecore.general.lookandfeel.toasts.tooltip=The music toast and the newer toast textures. Off: 1.12.2's.
 retrofuturecore.general.lookandfeel.inventory.tooltip=The creative order, slot highlights and newer container textures. Off: 1.12.2's.
-retrofuturecore.general.lookandfeel.inventoryplayer.tooltip=Draw your player in the survival inventory and the creative Inventory tab. Off: no player there. For mods that crash while the inventory draws the player; Core already stops drawing it for the rest of the session when that happens. Client only; a server ignores it.
+retrofuturecore.general.lookandfeel.inventoryplayer.tooltip=Draw your player in the survival inventory and the creative Inventory tab. Off: no player there. For mods that crash while the inventory draws the player (Core already stops drawing it for the rest of the session when that happens). Client only; a server ignores it.
 retrofuturecore.general.lookandfeel.music.tooltip=The newer menu music, in-game music and music options. Off: 1.12.2's.
+retrofuturecore.general.lookandfeel.sounds.tooltip=Vanilla's block, mob, weather and water sounds as the installed backports' versions have them. Off: 1.12.2's.
 retrofuturecore.general.lookandfeel.sky.tooltip=Each version's fog, sky, clouds and sunrise. Off: 1.12.2's.
 retrofuturecore.general.lookandfeel.wording.tooltip=Vanilla's text as the newer versions word it. Off: 1.12.2's wording.
 retrofuturecore.general.lookandfeel.airaftersurfacing.tooltip=Air bubbles stay on screen after you surface, while your air refills (1.13 on). Off: they show only under water, as 1.12.2. Client only; a server ignores it.
@@ -939,6 +971,7 @@ config.retrofuturecore.features.tooltip=Single newer features, on or off whateve
 retrofuturecore.general.features.sneaksprinttoggles.tooltip=1.15's Sneak and Sprint: Hold or Toggle (Accessibility Settings). DEFAULT follows the look; ON and OFF ignore it. Client only.
 retrofuturecore.general.features.gamemodeswitcher.tooltip=1.16's game mode switcher on F3 + F4. DEFAULT follows the look; ON and OFF ignore it. Client only.
 retrofuturecore.general.features.autosaveindicator.tooltip=1.18's autosave indicator: "Saving world" at the bottom right while a save runs. DEFAULT follows the look; ON and OFF ignore it. Client only.
+retrofuturecore.general.features.defaultskins.tooltip=1.19.3's default skins: Steve, Alex, Ari, Efe, Kai, Makena, Noor, Sunny and Zuri, slim and wide, for players with no skin (offline). Picked from the UUID as modern vanilla does, so a player gets the same default as in modern versions. DEFAULT follows the look (Textures); ON and OFF ignore it. Client only.
 retrofuturecore.general.features.notificationtime.tooltip=1.19.4's Notification Time: how long toasts, subtitles and the held item's name stay. DEFAULT follows the look; ON and OFF ignore it. Client only.
 retrofuturecore.general.features.framecharts.tooltip=1.20.2's F3 + 1 and F3 + 2 charts in place of the lagometer. DEFAULT follows the look; ON and OFF ignore it. Client only.
 retrofuturecore.general.features.reducefpswheninactive.tooltip=1.21.2's Reduce FPS When: a lower frame rate while away or minimized (Video Settings). DEFAULT follows the look; ON and OFF ignore it. Client only.
@@ -952,10 +985,13 @@ retrofuturecore.general.features.chatdrafts.tooltip=1.21.9's Save Unsent Chats: 
 retrofuturecore.general.features.repeatrecipe.tooltip=26.4's Repeat Recipe: R places the recipe book's last recipe again. DEFAULT follows the look; ON and OFF ignore it. Client only.
 retrofuturecore.general.features.otherplayers.tooltip=26.4's Other Players screen on P: mute players' chat. DEFAULT follows the look; ON and OFF ignore it. Client only.
 retrofuturecore.general.features.improvedfog.tooltip=26.4's Improved Fog: the fog takes the sky's color (Video Settings). DEFAULT follows the look; ON and OFF ignore it. Client only.
+retrofuturecore.general.features.attachtofullblocks.tooltip=1.13's attaching: torches, redstone torches, buttons and levers go on the sides of glass, stained glass, glowstone, ice, sea lanterns, beacons and leaves. Off: 1.12.2, where they don't.\n\nServer setting; takes effect at once.
 config.retrofuturecore.rendering.tooltip=How the world's chunks are rebuilt when blocks change, as later versions do it.
 retrofuturecore.general.rendering.blockupdates.tooltip=Which changed chunks the game rebuilds at once, holding up the frame, instead of on the chunk builder threads. Current vanilla's "Chunk Builder" video setting (1.18.2 on):\nNONE - none; every rebuild is threaded ("Threaded", current vanilla's default; a block\nyou break can leave a hole for a frame),\nPLAYER_AFFECTED - only chunks you changed yourself, by placing or breaking a block\n("Semi Blocking"),\nNEARBY - also every changed chunk within about 28 blocks of the camera ("Fully Blocking",\nthe only rule before 1.18.2). Blocks the server changes nearby, such as a kelp or sugar\ncane column breaking, then cost a rebuild on the render thread every tick.\n\nClient only; a server ignores it. Takes effect at once. OptiFine, Celeritas, Vintagium and Nothirium replace this part of the game with their own threaded rebuilds; with them it does nothing.
+retrofuturecore.general.rendering.fillnearbyfirst.tooltip=With OptiFine (HD U G5): while you move fast, the land near you is drawn first. 1.12.2's search for chunks to draw stops at a chunk not built yet, so land that has arrived below you fills in one chunk section per build and shows holes for up to a second; with OptiFine (HD U G5), its build queue is also put nearest the camera first. Measured flying at 19 blocks a second with OptiFine: no holes within 2 chunks (81%% of frames had one before), at about 15-20%% fewer frames per second while flying. Off: 1.12.2's and OptiFine's order. Only with OptiFine HD U G5; without OptiFine it does nothing (measured: it did not help there).\n\nClient only; a server ignores it. Takes effect at once.
 config.retrofuturecore.recipes.tooltip=The backports' crafting recipes in the recipe book, unlocked the way vanilla unlocks its own.
 retrofuturecore.general.recipes.unlockrecipes.tooltip=Unlock the backports' crafting recipes the way vanilla unlocks its own: holding an iron ingot gives the smithing table's recipe, a stick or coal the campfire's. The recipe toast shows and the recipe appears in the recipe book. Off: the recipes still craft but never show in the recipe book.\n\nRecipes already unlocked stay unlocked.
+retrofuturecore.general.recipes.modernrecipeorder.tooltip=When two crafting recipes fit the same grid, pick the one today's game picks: recipes sorted by id (path, then namespace), the first that fits. Off (default): 1.12.2's pick, the first registered, so existing modpacks craft as they always have.
 config.retrofuturecore.commands.tooltip=Commands later versions added, as today's game has them. Each takes effect when a world loads.
 retrofuturecore.general.commands.tick.tooltip=1.20.3's /tick (operators, permission level 3): query, rate, freeze, unfreeze, step and sprint. Freezing stops everything but players and what they ride, and the client follows the server's tick rate. Off: no /tick, and the server runs at 20 ticks per second.
 retrofuturecore.general.commands.modernsyntax.tooltip=Modern 26.3 command syntax accepted alongside 1.12.2's: /effect (with infinite durations), /experience, /tp facing, /enchant, /clear, /weather, /setworldspawn, /spawnpoint, /defaultgamemode, /difficulty, /tag and /team. The old forms still work. Off: vanilla's commands.
@@ -968,16 +1004,24 @@ retrofuturecore.general.commands.teammsg.tooltip=1.14's /teammsg and its alias /
 retrofuturecore.general.commands.swing.tooltip=26.3's /swing: make entities swing an arm, with an animation and a duration (permission level 2).
 retrofuturecore.general.commands.test.tooltip=1.21.5's /test (permission level 2): run, create, locate, reset, clear and stop tests built from test instance blocks and data pack test instances. Off: no /test; the test blocks stay.
 retrofuturecore.general.commands.gamerulenames.tooltip=1.21.11's game rule names: /gamerule suggests, lists and answers with advance_time, spawn_phantoms and the rest from the 1.21.11 look on. The old names (doDaylightCycle) still work when typed, and worlds keep them. Off: the old names are shown; the new ones still work.
-config.retrofuturecore.structure.tooltip=Structures read from today's data files (data/<namespace>/worldgen), in mod jars and in config/retrofuturecore/structures.
+config.retrofuturecore.structure.tooltip=Structures read from today's data files (data/<namespace>/worldgen), in mod jars and in config/retrofuturecore/datapacks.
 retrofuturecore.general.structure.datastructures.tooltip=Generate the jigsaw structures today's data files describe: every structure set in data/<namespace>/worldgen/structure_set of a mod jar, or of a structure pack (a folder, .zip or .jar laid out like a datapack) in config/retrofuturecore/structures. Off: none of them start.\n\nOnly changes chunks generated after it is changed. Takes effect the next time the game starts.
 retrofuturecore.general.structure.blacklist.tooltip=Structure or structure set ids that are not generated, such as 'examplemod:tower' or 'examplemod:towers'; 'examplemod:*' leaves out every one of that namespace.\n\nTakes effect the next time the game starts.
 retrofuturecore.general.structure.exportmodern.tooltip=When the structure block saves a structure (<world>/structures/<name>.nbt), also save a copy in today's format to <world>/generated/minecraft/structure/<name>.nbt, which today's Java Edition loads with a structure block. The 1.12.2 file is unchanged. /retrofuturecore export-structure converts structures saved before.
+retrofuturecore.general.structure.spacing.tooltip=Structure spacing: other mods' structures placed as today's game places structures, each set on its own grid (spacing, separation, salt) and kept away from other structures. Sets are files in config/structurespacing/sets/<namespace>/<name>.json. Off: other mods place their structures as they always have.\n\nOnly changes chunks generated after it is changed. Takes effect the next time the game starts.
+retrofuturecore.general.structure.spacingexistingworlds.tooltip=Structure spacing in worlds made before it was installed. Off: those worlds keep every mod's own placement, so no seam runs along the edge of the land already generated.\n\nDecided once per world, the first time the world loads with structure spacing.
 config.retrofuturecore.freezing.tooltip=Freeze ticks (1.17's frozen counter, with 26.4's rules), shared by the backports that freeze things.
 retrofuturecore.general.freezing.freezeimmunemobs.tooltip=Mobs that never freeze, by id (modid:name), besides 26.4's: polar bears, snow golems and every undead mob. Freeze ticks are shared by the family: Caves & Cliffs' powder snow and Game Drops' Freezing effect both add to them.
 retrofuturecore.general.freezing.freezehurtsextramobs.tooltip=Mobs that take five times the freeze damage, besides blazes, magma cubes and striders.
 retrofuturecore.general.freezing.freezeimmunewearables.tooltip=Armor items that keep their wearer from freezing, by id, besides every piece of leather armor.
-config.retrofuturecore.tags.tooltip=Today's tags (data/<namespace>/tags), read from mod jars and config/retrofuturecore/structures.
+config.retrofuturecore.tags.tooltip=Today's tags (data/<namespace>/tags), read from mod jars and config/retrofuturecore/datapacks.
 retrofuturecore.general.tags.oredictionarytags.tooltip=Make tags from the Ore Dictionary: #ore:<name> for each name as it is (#ore:ingotiron), and today's #forge: and #c: tags for the names that have one (ingotIron is #forge:ingots/iron and #c:ingots/iron). A tag file with "replace": true takes their place. Off: only tag files count.
+retrofuturecore.general.tags.packtagstooredictionary.tooltip=The other way: a data pack's item tags give their members to the Ore Dictionary name they stand for (#c:ingots/silver and #forge:ingots/silver to ingotSilver, #minecraft:planks to plankWood), so other mods' recipes take them. Only tags a data pack has; a mod's own tag files are left alone.\n\nTakes effect the next time the game starts.
+config.retrofuturecore.dataPacks.tooltip=Data packs of today's versions: config/retrofuturecore/datapacks, and each world's datapacks folder.
+retrofuturecore.general.datapacks.enabled.tooltip=Read data packs as today's game does: each folder, .zip or .jar in config/retrofuturecore/datapacks (config/retrofuturecore/structures, its old name, still counts) and in a world's datapacks folder, with its pack.mcmeta overlays for the newest installed backport's version and its filter. /datapack lists the packs, switches them on and off, and writes a report of what Core reads. Off: only config/retrofuturecore/structures is read, as before, and there is no /datapack.\n\nTakes effect the next time the game starts.
+retrofuturecore.general.datapacks.functions.tooltip=Run the .mcfunction files in data packs with today's command syntax: the #minecraft:load and #minecraft:tick function tags, /function, /schedule, /execute, /data, /scoreboard, macros and /return. Typing in chat and command blocks keep 1.12.2 syntax; /modern <command> runs one command with today's syntax. Off: pack functions are not read.\n\nTakes effect the next time the world loads.
+retrofuturecore.general.datapacks.keepfamilylootadditions.tooltip=Off (default): a data pack's loot table replaces the table outright, as today's game does. On: the backports still add their own items to it (sherds, smithing templates and the rest), as they do to vanilla's table.
+retrofuturecore.general.datapacks.enchantments.tooltip=Today's data-driven enchantments: a data pack's enchantment files change the values of the game's enchantments (levels, costs, items, exclusive sets, effects), and an enchantment the game lacks is added from config/retrofuturecore/datapacks (players need the same pack, as with a mod). Enchantments once added keep their place, so worlds' enchanted items never change.\n\nTakes effect the next time the game starts.
 config.retrofuturecore.movement.tooltip=How players move, as later versions have it, for games without a backport that brings its own setting.
 retrofuturecore.general.movement.swimming.tooltip=1.13's swimming: sprint with your head under water to swim, lying flat in a 0.6-block-tall shape, moving faster and following where you look, through one-block gaps. With Update Aquatic Backport installed, its swimming.enabled decides instead. On a server, the server's setting counts.
 retrofuturecore.general.movement.crawling.tooltip=1.14's crawling: with no room to stand or crouch, such as under a trapdoor, you lie flat and crawl. With Village & Pillage Backport or Update Aquatic Backport installed, their Crawling setting decides instead. On a server, the server's setting counts, for players with RetroFutureCore 1.6.1 or later.
@@ -998,7 +1042,7 @@ config.retrofuturecore.simulation.tooltip=1.18's Simulation Distance: how far fr
 retrofuturecore.general.simulation.forceonservers.tooltip=Dedicated servers: use simulation-distance from server.properties (default 10) even when no 1.18 or newer backport is installed. Entities, block entities, block ticks and random ticks then run only that far from a player; entities farther out only check whether they despawn. Forced and spawn chunks still tick. Off: the distance applies only with a 1.18+ backport installed, and without one the server ticks as 1.12.2 does. The game's own world always follows the Simulation Distance video setting.\n\nTakes effect the next time the server starts.
 # --- end config tooltips ---
 chat.copy.click=Click to Copy to Clipboard
-item.minecraft.smithing_template.upgrade=Upgrade: 
+item.minecraft.smithing_template.upgrade=Upgrade:
 # 1.4.7: 1.13 pieces moved from Update Aquatic Backport
 debug.copy_location.help=F3 + C = Copy location as /tp command, hold F3 + C to crash the game
 debug.copy_location.message=Copied location to clipboard
@@ -1056,8 +1100,6 @@ options.accessibility.menu_background_blurriness=Menu Background Blur
 options.accessibility.menu_background_blurriness.tooltip=Changes the blurriness of menu backgrounds
 debug.profiler_chart.help=F3 + 1 = Show profiler chart
 debug.fps_charts.help=F3 + 2 = Show FPS and TPS charts
-
-
 # 1.5.0: 26.4's look and feel (versions.Look264)
 key.repeatRecipeOrTrade=Repeat Recipe/Trade
 key.otherPlayers=Other Players
@@ -1088,7 +1130,6 @@ gui.player_options.unmute.tooltip=Show chat messages from this player.
 gui.player_options.mute.feedback=Chat messages from %s will be hidden
 gui.player_options.unmute.feedback=Chat messages from %s will be shown
 gui.player_options.status.muted=Muted - %s
-
 # ---- supplied blocks (generated) ----
 tile.retrofuturecore.cherry_planks.name=Cherry Planks
 tile.retrofuturecore.pale_oak_wood.name=Pale Oak Wood
@@ -1385,6 +1426,7 @@ tile.retrofuturecore.weathered_copper_lantern.name=Weathered Copper Lantern
 tile.retrofuturecore.waxed_weathered_copper_lantern.name=Waxed Weathered Copper Lantern
 tile.retrofuturecore.oxidized_copper_lantern.name=Oxidized Copper Lantern
 tile.retrofuturecore.waxed_oxidized_copper_lantern.name=Waxed Oxidized Copper Lantern
+tile.retrofuturecore.campfire.name=Campfire
 tile.retrofuturecore.soul_campfire.name=Soul Campfire
 tile.retrofuturecore.warped_stem.name=Warped Stem
 tile.retrofuturecore.stripped_warped_stem.name=Stripped Warped Stem
@@ -1664,9 +1706,9 @@ tile.retrofuturecore.polished_deepslate_double_slab.name=Polished Deepslate Slab
 tile.retrofuturecore.deepslate_tile_double_slab.name=Deepslate Tile Slab
 tile.retrofuturecore.deepslate_brick_double_slab.name=Deepslate Brick Slab
 # ---- end of supplied blocks ----
-
 # --- goat (since 1.6.0; Caves & Cliffs' until then) ---
 entity.retrofuturecore.goat.name=Goat
+subtitles.retrofuturecore.block.campfire.crackle=Campfire crackles
 subtitles.retrofuturecore.entity.goat.ambient=Goat bleats
 subtitles.retrofuturecore.entity.goat.death=Goat dies
 subtitles.retrofuturecore.entity.goat.eat=Goat eats
@@ -1676,9 +1718,7 @@ subtitles.retrofuturecore.entity.goat.milk=Goat gets milked
 subtitles.retrofuturecore.entity.goat.prepare_ram=Goat stomps
 subtitles.retrofuturecore.entity.goat.ram_impact=Goat rams
 subtitles.retrofuturecore.entity.goat.screaming.ambient=Goat bellows
-
 tile.retrofuturecore.sea_pickle.name=Sea Pickle
-
 # --- 1.21.5 test blocks and /test (block.BlockTestBlock, block.BlockTestInstance, gametest/, Core 1.8.0) ---
 tile.retrofuturecore.test_block.name=Test Block
 tile.retrofuturecore.test_instance_block.name=Test Instance Block
@@ -1747,3 +1787,112 @@ test_instance_block.rotation=Rotation:
 test_instance_block.size=Test Structure Size
 test_instance_block.starting=Starting test %s
 test_instance_block.test_id=Test Instance ID
+tile.retrofuturecore.light.name=Light
+item.retrofuturecore.light.name=Light
+entity.retrofuturecore.marker.name=Marker
+entity.retrofuturecore.block_display.name=Block Display
+entity.retrofuturecore.item_display.name=Item Display
+entity.retrofuturecore.text_display.name=Text Display
+commands.retrofuturecore.dialog.usage=/dialog show <targets> <dialog> or /dialog clear <targets>
+commands.retrofuturecore.dialog.unknown=Unknown dialog: %s
+commands.dialog.show.single=Displayed dialog to %s
+commands.dialog.show.multiple=Displayed dialog to %s players
+commands.dialog.clear.single=Cleared dialog for %s
+commands.dialog.clear.multiple=Cleared dialog for %s players
+commands.retrofuturecore.posteffect.usage=/posteffect (add <targets> <posteffect>|remove <targets> <posteffect>|clear <targets>|list <target>)
+commands.posteffect.add.failed=Player already has the specified post effect
+commands.posteffect.add.success.multiple=Added post effect %s to %s players
+commands.posteffect.add.success.single=Added post effect %s to %s
+commands.posteffect.clear.failed=Player does not have any post effects to remove
+commands.posteffect.clear.success.multiple=Removed all post effects from %s players
+commands.posteffect.clear.success.single=Removed all post effects from %s
+commands.posteffect.list.empty=Player %s does not have any post effects
+commands.posteffect.list.success=Player %s has %s post effects: %s
+commands.posteffect.remove.failed=Player does not have the specified post effect
+commands.posteffect.remove.success.multiple=Removed post effect %s from %s players
+commands.posteffect.remove.success.single=Removed post effect %s from %s
+gui.waiting_for_response=Waiting for Response...
+options.generic_value=%s: %s
+gui.ok=OK
+# --- statistics 1.12.2 never kept (mcfunction.ModernStats, Core 1.9.0) ---
+stat.swimmingOneCm=Distance Swum
+stat.striderOneCm=Distance by Strider
+stat.happyGhastOneCm=Distance by Happy Ghast
+stat.nautilusOneCm=Distance by Nautilus
+stat.totalWorldTime=Time with World Open
+stat.timeSinceRest=Time Since Last Rest
+stat.damageAbsorbed=Damage Absorbed
+stat.damageResisted=Damage Resisted
+stat.damageBlockedByShield=Damage Blocked by Shield
+stat.damageDealtAbsorbed=Damage Dealt (Absorbed)
+stat.damageDealtResisted=Damage Dealt (Resisted)
+stat.interactWithAnvil=Interactions with Anvil
+stat.interactWithGrindstone=Interactions with Grindstone
+stat.interactWithSmithingTable=Interactions with Smithing Table
+stat.interactWithBlastFurnace=Interactions with Blast Furnace
+stat.interactWithSmoker=Interactions with Smoker
+stat.interactWithLectern=Interactions with Lectern
+stat.interactWithCampfire=Interactions with Campfire
+stat.interactWithCartographyTable=Interactions with Cartography Table
+stat.interactWithLoom=Interactions with Loom
+stat.interactWithStonecutter=Interactions with Stonecutter
+stat.openBarrel=Barrels Opened
+stat.bellRing=Bells Rung
+stat.targetHit=Targets Hit
+stat.raidTrigger=Raids Triggered
+stat.raidWin=Raids Won
+retrofuturecore.datapacks.needs_global=%s: some of it only works from config/retrofuturecore/datapacks, after a restart
+retrofuturecore.datapacks.not_packs=Not a data pack: %s
+retrofuturecore.datapacks.all_worlds=all worlds
+retrofuturecore.datapacks.biomes_missed=%s of the biomes in this world's data packs did not fit: the game has room for %s in all. A similar biome is in the place of each. The mod Roughly Enough IDs (REID) or Just Enough IDs (JEID) makes room for all of them.
+selectWorld.dataPacks=Data Packs
+dataPack.title=Select Data Packs
+dataPack.vanilla.name=Default
+dataPack.vanilla.description=The default data for Minecraft
+pack.available.title=Available
+pack.selected.title=Selected
+pack.copyFailure=Failed to copy packs
+pack.dropInfo=Drag and drop files into this window to add packs
+pack.dropConfirm=Do you want to add the following packs to Minecraft?
+pack.dropRejected.title=Non-pack entries
+pack.dropRejected.message=The following entries were not valid packs and were not copied:\n%s
+pack.folderInfo=(Place pack files here)
+pack.openFolder=Open Pack Folder
+pack.incompatible=Incompatible
+pack.incompatible.old=(Made for an older version of Minecraft)
+pack.incompatible.new=(Made for a newer version of Minecraft)
+pack.incompatible.unknown=(Broken or incompatible)
+pack.incompatible.confirm.title=Are you sure you want to load this pack?
+pack.incompatible.confirm.old=This pack was made for an older version of Minecraft and may no longer work correctly.
+pack.incompatible.confirm.new=This pack was made for a newer version of Minecraft and may not work correctly.
+pack.incompatible.confirm.unknown=This pack is broken or made for an unknown version of Minecraft and may not work correctly.
+pack.nameAndSource=%s (%s)
+pack.source.world=world
+pack.source.builtin=built-in
+gui.packSelection.search=Search...
+# 26.4's names of the discs' songs, for data packs that use them.
+jukebox_song.minecraft.11=C418 - 11
+jukebox_song.minecraft.13=C418 - 13
+jukebox_song.minecraft.5=Samuel Åberg - 5
+jukebox_song.minecraft.blocks=C418 - blocks
+jukebox_song.minecraft.bounce=fingerspit - Bounce
+jukebox_song.minecraft.cat=C418 - cat
+jukebox_song.minecraft.chirp=C418 - chirp
+jukebox_song.minecraft.creator=Lena Raine - Creator
+jukebox_song.minecraft.creator_music_box=Lena Raine - Creator (Music Box)
+jukebox_song.minecraft.far=C418 - far
+jukebox_song.minecraft.flurry=Hyper Potions - Flurry
+jukebox_song.minecraft.lava_chicken=Hyper Potions - Lava Chicken
+jukebox_song.minecraft.mall=C418 - mall
+jukebox_song.minecraft.mellohi=C418 - mellohi
+jukebox_song.minecraft.otherside=Lena Raine - otherside
+jukebox_song.minecraft.pigstep=Lena Raine - Pigstep
+jukebox_song.minecraft.precipice=Aaron Cherof - Precipice
+jukebox_song.minecraft.relic=Aaron Cherof - Relic
+jukebox_song.minecraft.stal=C418 - stal
+jukebox_song.minecraft.strad=C418 - strad
+jukebox_song.minecraft.tears=Amos Roddy - Tears
+jukebox_song.minecraft.wait=C418 - wait
+jukebox_song.minecraft.ward=C418 - ward
+retrofuturecore.general.textures.datapackresourcepacks.tooltip=Some data packs give their items pictures that lie in a resource pack of their own. Without it those items have missing textures. ASK (default): when such a resource pack is not on, a chat message names the data pack, and a click in it gets the resource pack and turns it on: from the resourcepacks folder, from the data pack itself, or, for packs from Modrinth, as a download from there.\nALWAYS: the same without asking. OFF: no message; the server's log still names the packs.\n\nClient only; a server ignores it.
+If Improved Transparency is also enabled, the clouds will be blended with the fog as well.

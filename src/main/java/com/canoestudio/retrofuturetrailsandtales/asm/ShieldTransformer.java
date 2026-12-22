@@ -8,6 +8,10 @@ import org.objectweb.asm.tree.ClassNode;
 import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
 
+/**
+ * P9, 1.20.3's shield facing: {@code EntityLivingBase.canBlockDamageSource}'s one {@code this.getLook(1.0F)} becomes
+ * {@code MechanicsHooks.shieldLook(this, 1.0F)} (same stack: the entity and a float in, a vector out).
+ */
 public final class ShieldTransformer implements IClassTransformer {
 
     static final String PATCH = "P9";

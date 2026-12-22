@@ -9,6 +9,11 @@ import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
 import org.objectweb.asm.tree.VarInsnNode;
 
+/**
+ * P20 (client), 1.20.3's names of looked-at entities: {@code Render.canRenderName}'s body becomes
+ * {@code return MechanicsClient.canRenderName(entity)} (straight-line code, no frame). Renderers that override it
+ * (every mob's, item frames') are untouched.
+ */
 public final class EntityNameTransformer implements IClassTransformer {
 
     static final String PATCH = "P20";

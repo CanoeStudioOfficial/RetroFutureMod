@@ -13,9 +13,16 @@ import net.minecraft.client.resources.I18n;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
+/**
+ * The buttons Core draws for {@link PresentationOption}s, looking and behaving as 1.12.2's own option buttons
+ * and sliders do ({@code GuiOptionButton}, {@code GuiOptionSlider}). Each changes its option itself when
+ * pressed, so it works both in a screen's button list and in a scrolling options list (Video Settings),
+ * which only calls {@code mousePressed}.
+ */
 @SideOnly(Side.CLIENT)
 public final class OptionWidgets {
 
+    /** Core's button ids start here, well clear of vanilla's (0 to 200) and of the usual mod ranges. */
     public static final int FIRST_ID = 0x5BC000;
     private static int nextId = FIRST_ID;
 
@@ -26,6 +33,7 @@ public final class OptionWidgets {
         return nextId++;
     }
 
+    /** @return the button for an option, 150 wide as vanilla's option buttons */
     public static GuiButton create(PresentationOption option, int x, int y) {
         GuiButton b;
         if (option instanceof SliderOption) {
@@ -42,12 +50,17 @@ public final class OptionWidgets {
         return b;
     }
 
+    /** A button of one of Core's options. */
     public interface OptionButton {
         PresentationOption option();
 
         void refresh();
     }
 
+    /**
+     * @return a slider's text: "Label: value", with 1.16's OFF at zero ({@link SliderOption#zeroKey}), or one whole
+     * lang string ({@link SliderOption#wholeLabel}, 1.16's "Chat Delay: 2.0 seconds" and "Chat Delay: None")
+     */
     public static String label(SliderOption option) {
         if (option.wholeKey() != null) {
             if (option.isZero() && option.wholeZeroKey() != null) {
@@ -64,6 +77,7 @@ public final class OptionWidgets {
         return I18n.format(option.labelKey()) + ": " + value;
     }
 
+    /** A plain button that runs an action when pressed (opening one of Core's screens). */
     public static class Action extends GuiButton {
         final Runnable action;
 
@@ -72,6 +86,7 @@ public final class OptionWidgets {
             this.action = action;
         }
 
+        /** What a press does: the action, unless a subclass does more. */
         void press() {
             this.action.run();
         }
@@ -137,9 +152,11 @@ public final class OptionWidgets {
         }
     }
 
+    /** As 1.12.2's {@code GuiOptionSlider}. */
     static final class Slider extends GuiButton implements OptionButton {
         private final SliderOption option;
         private boolean dragging;
+        /** 1.21.11: where the knob is while dragged; it snaps to the nearest value on release. */
         private double dragFraction;
 
         Slider(SliderOption option, int x, int y) {
@@ -197,6 +214,7 @@ public final class OptionWidgets {
             this.dragging = false;
         }
 
+        /** 1.21.11 (25w41a): the knob follows the mouse and snaps to the nearest value when let go. */
         static boolean snapsOnRelease() {
             return com.canoestudio.retrofuturecore.presentation.Presentation.isAtLeast(com.canoestudio.retrofuturecore.presentation.LookArea.OPTIONS, "1.21.11");
         }

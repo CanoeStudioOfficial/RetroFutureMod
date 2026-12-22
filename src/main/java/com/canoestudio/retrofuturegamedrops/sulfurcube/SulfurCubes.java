@@ -39,15 +39,31 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.Consumer;
 
+/**
+ * Stream 3 (26.2): the sulfur cube, its bucket, sounds, spawning and the advancement <i>Uh Oh</i>. Everything is
+ * registered from here, behind {@code sulfurCube.enabled}.
+ *
+ * <h2>Spawning</h2>
+ * 26.3 spawns sulfur cubes only in the sulfur caves (monster category, weight 100, groups of 2-4, at any light). The
+ * caves are stream 4's; a cube may spawn where the biome is {@code retrofuturegamedrops:sulfur_caves}, or underground
+ * on sulfur, cinnabar or potent sulfur, which only the sulfur caves generate.
+ *
+ * <h2>Blocks it swallows</h2>
+ * {@link ArchetypeItems}: 1.12.2's blocks, stream 2's sulfur and cinnabar, and the blocks of other family mods
+ * by name when they are installed (Rule 2).
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureGameDrops.MOD_ID)
 public final class SulfurCubes {
 
     public static final ResourceLocation ID = new ResourceLocation(RetroFutureGameDrops.MOD_ID, "sulfur_cube");
     public static final ResourceLocation UH_OH = new ResourceLocation(RetroFutureGameDrops.MOD_ID, "husbandry/uh_oh");
+    /** 26.3's damage type {@code sulfur_cube_hot} (message id {@code sulfurCubeHot}). */
     public static final String HOT_DAMAGE = "sulfurCubeHot";
+    /** 26.3's spawn egg colors are a texture; these are its two main colors. */
     public static final int EGG_PRIMARY = 0xE3E290;
     public static final int EGG_SECONDARY = 0x8F654F;
 
+    /** Before the sound fields: they add themselves to it. */
     private static final List<SoundEvent> SOUNDS = new ArrayList<SoundEvent>();
 
     public static final SoundEvent absorb = sound("entity.sulfur_cube.absorb");
@@ -82,6 +98,7 @@ public final class SulfurCubes {
 
     public static ItemSulfurCubeBucket bucket;
 
+    /** Set by the client: the goo a landing cube splashes. */
     public static Consumer<EntitySulfurCube> landingParticles = c -> {
     };
 
@@ -141,6 +158,7 @@ public final class SulfurCubes {
         CreativePlacement.placeSpawnEgg(ID);
     }
 
+    /** After every mod has registered: the swallowable items and the dispenser behavior for them. */
     public static void postInit() {
         if (!enabled()) {
             return;
@@ -159,6 +177,10 @@ public final class SulfurCubes {
         }
     }
 
+    /**
+     * 26.3's {@code SulfurCubeBlockDispenseItemBehavior}: a dispenser feeds a swallowable block to a cube in front of
+     * it; with no cube there, the item's own behavior runs (TNT still primes).
+     */
     static ItemStack dispenseOrElse(IBlockSource source, ItemStack stack, IBehaviorDispenseItem previous) {
         if (ArchetypeItems.swallowable(stack)) {
             EnumFacing facing = source.getBlockState().getValue(BlockDispenser.FACING);
@@ -173,6 +195,10 @@ public final class SulfurCubes {
         return previous.dispense(source, stack);
     }
 
+    /**
+     * 26.2's {@code ShearDispenseBehavior} for the cube ({@code Shearable}, ready while it holds a block): a dispenser's
+     * shears cut the block out of a cube in front and lose a point; with none, the shears' earlier behavior runs.
+     */
     static void dispenserShears() {
         final IBehaviorDispenseItem previous = BlockDispenser.DISPENSE_BEHAVIOR_REGISTRY.getObject(net.minecraft.init.Items.SHEARS);
         BlockDispenser.DISPENSE_BEHAVIOR_REGISTRY.putObject(net.minecraft.init.Items.SHEARS, new IBehaviorDispenseItem() {
@@ -204,6 +230,12 @@ public final class SulfurCubes {
         return previous.dispense(source, stack);
     }
 
+    /**
+     * 26.2's dispenser equips a cube's body slot only ({@code canDispenserEquipIntoSlot}): 1.12.2's armor behavior took
+     * any mob that can pick up loot, empty adult cubes too. Wrapped for every item using it (armor, elytra, other
+     * mods' armor), it equips the first other mob in front, as 1.12.2 does, and drops the item when only cubes are
+     * there.
+     */
     static void dispenserArmor() {
         final IBehaviorDispenseItem armor = new net.minecraft.dispenser.BehaviorDefaultDispenseItem() {
             @Override
@@ -219,6 +251,7 @@ public final class SulfurCubes {
         }
     }
 
+    /** 1.12.2's {@code ItemArmor.dispenseArmor}, without sulfur cubes. @return the rest, or empty when nothing took it */
     public static ItemStack dispenseArmorSkippingCubes(IBlockSource source, ItemStack stack) {
         BlockPos pos = source.getBlockPos().offset(source.getBlockState().getValue(BlockDispenser.FACING));
         for (net.minecraft.entity.EntityLivingBase e : source.getWorld().getEntitiesWithinAABB(net.minecraft.entity.EntityLivingBase.class,
@@ -237,6 +270,7 @@ public final class SulfurCubes {
         return ItemStack.EMPTY;
     }
 
+    /** Grants one of <i>Uh Oh</i>'s criteria (either completes it). */
     static void grantUhOh(EntityPlayerMP player, String criterion) {
         Advancement adv = player.getServer() == null ? null : player.getServer().getAdvancementManager().getAdvancement(UH_OH);
         if (adv != null) {
@@ -244,6 +278,7 @@ public final class SulfurCubes {
         }
     }
 
+    /** @return whether a sulfur cube may spawn here: in the sulfur caves (see the class comment) */
     public static boolean inSulfurCaves(World world, BlockPos pos) {
         Biome biome = world.getBiome(pos);
         if (biome.getRegistryName() != null && biome.getRegistryName().equals(new ResourceLocation(RetroFutureGameDrops.MOD_ID, "sulfur_caves"))) {
@@ -265,6 +300,11 @@ public final class SulfurCubes {
         }
     }
 
+    /**
+     * Explosions push a cube that holds a block by its archetype's explosion knockback resistance (26.3's
+     * {@code explosion_knockback_resistance}); 1.12.2's explosion pushes every mob fully, so these cubes are taken out
+     * of its list and hurt and pushed here, as 1.12.2's {@code Explosion.doExplosionA} would.
+     */
     @SubscribeEvent
     public static void onDetonate(ExplosionEvent.Detonate event) {
         if (!enabled()) {

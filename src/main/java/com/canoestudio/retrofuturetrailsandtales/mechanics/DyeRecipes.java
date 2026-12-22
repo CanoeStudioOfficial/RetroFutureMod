@@ -22,9 +22,16 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
+/**
+ * 1.20's re-dyeing (23w12a): {@code dye_<color>_wool}, {@code dye_<color>_bed} (one dye and one of any other color)
+ * and {@code dye_<color>_carpet} (one dye in the middle of eight of any other colors, mixed), in place of 1.12.2's
+ * white-only recipes, which stay (they give the same). The dye is the color's ore name, as 1.12.2's other dye recipes
+ * take any mod's dye.
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureTrailsAndTales.MOD_ID)
 public final class DyeRecipes {
 
+    /** Forge's dye ore names, in {@code EnumDyeColor.getDyeDamage} order. */
     private static final String[] DYES = {"dyeBlack", "dyeRed", "dyeGreen", "dyeBrown", "dyeBlue", "dyePurple", "dyeCyan",
             "dyeLightGray", "dyeGray", "dyePink", "dyeLime", "dyeYellow", "dyeLightBlue", "dyeMagenta", "dyeOrange", "dyeWhite"};
 
@@ -61,6 +68,7 @@ public final class DyeRecipes {
         return recipe;
     }
 
+    /** Every color of the item but {@code color} (1.20's tag minus that color's item). */
     static Ingredient others(Item item, EnumDyeColor color) {
         List<ItemStack> stacks = new ArrayList<ItemStack>();
         for (EnumDyeColor c : EnumDyeColor.values()) {

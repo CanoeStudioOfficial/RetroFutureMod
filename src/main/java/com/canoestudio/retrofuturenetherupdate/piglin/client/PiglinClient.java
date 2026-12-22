@@ -13,6 +13,10 @@ import net.minecraft.client.renderer.entity.layers.LayerBipedArmor;
 import net.minecraft.util.ResourceLocation;
 import net.minecraftforge.fml.client.registry.RenderingRegistry;
 
+/**
+ * Client side of stream P: 1.16.5's {@code PiglinRenderer} for piglins and brutes - the piglin model, armor at
+ * 1.16's sizes (0.5 and 1.02), held items, and the shaking of a piglin turning into a zombified piglin.
+ */
 public final class PiglinClient {
 
     static final ResourceLocation PIGLIN = new ResourceLocation(RetroFutureNetherUpdate.MOD_ID, "textures/entity/piglin/piglin.png");
@@ -46,6 +50,7 @@ public final class PiglinClient {
             return this.texture;
         }
 
+        /** 1.16's {@code isShaking}: a converting piglin trembles. */
         @Override
         protected void applyRotations(T entity, float ageInTicks, float rotationYaw, float partialTicks) {
             if (entity.isConverting()) {

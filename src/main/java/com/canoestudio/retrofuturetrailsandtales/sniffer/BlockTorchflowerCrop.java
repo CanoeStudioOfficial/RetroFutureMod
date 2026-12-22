@@ -20,6 +20,12 @@ import net.minecraftforge.common.ForgeHooks;
 
 import java.util.Random;
 
+/**
+ * 1.20's torchflower crop: two ages on farmland, then a torchflower.
+ *
+ * <p>As 1.20's {@code TorchflowerCropBlock}: a crop whose third age is the torchflower block itself; it skips
+ * two random ticks in three, and bone meal adds one age. Breaking it at any age gives back one seed.
+ */
 public class BlockTorchflowerCrop extends BlockBush implements IGrowable {
 
     public static final PropertyInteger AGE = PropertyInteger.create("age", 0, 1);
@@ -79,6 +85,7 @@ public class BlockTorchflowerCrop extends BlockBush implements IGrowable {
         return CropGrowth.enoughLight(world, pos) && super.canBlockStay(world, pos, state);
     }
 
+    /** The state one age on: age 1, then the torchflower. */
     IBlockState grown(IBlockState state) {
         return state.getValue(AGE) == 0 ? state.withProperty(AGE, 1) : this.flower.getDefaultState();
     }

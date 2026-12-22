@@ -14,6 +14,13 @@ import net.minecraft.util.SoundCategory;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
+/**
+ * Powder snow bucket: places powder snow as a block item does (against the clicked face, not where a
+ * liquid would go) and leaves an empty bucket.
+ *
+ * <p>It is not an {@code ItemBlock}: powder snow has no item of its own, and an {@code ItemBlock} would make
+ * this bucket "the block's item" for Silk Touch and for every mod that asks.
+ */
 public class ItemPowderSnowBucket extends Item {
 
     private final Block block;
@@ -45,6 +52,7 @@ public class ItemPowderSnowBucket extends Item {
         return EnumActionResult.SUCCESS;
     }
 
+    /** Puts powder snow at a position with the bucket's sound; the caller has checked it may. */
     public boolean place(World world, BlockPos pos, EntityPlayer player) {
         if (!world.isRemote && !world.setBlockState(pos, this.block.getDefaultState(), 11)) {
             return false;

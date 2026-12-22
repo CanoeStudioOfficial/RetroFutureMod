@@ -101,7 +101,6 @@ gui.retrofuturelushcave.loadwarning.backup=Zuerst wird die ganze Welt kopiert, n
 gui.retrofuturelushcave.loadwarning.backupdone=Die Welt von vorher wurde kopiert nach %s
 gui.retrofuturelushcave.loadwarning.continue=Weiter
 gui.retrofuturelushcave.loadwarning.dontshow=Für diese Welt nicht mehr anzeigen
-
 # --- copper ---
 advancements.retrofuturelushcave.lightning_rod_with_villager_no_fire.description=Schütze einen Dorfbewohner vor einem unerwünschten Schock, ohne dabei einen Brand auszulösen
 advancements.retrofuturelushcave.lightning_rod_with_villager_no_fire.title=Überspannungsschutz
@@ -165,7 +164,6 @@ tile.retrofuturelushcave.weathered_cut_copper_stairs.name=Verwitterte geschnitte
 subtitles.retrofuturelushcave.item.axe.scrape=Axt schabt
 subtitles.retrofuturelushcave.item.axe.wax_off=Entwachsen
 subtitles.retrofuturelushcave.item.honeycomb.wax_on=Wachsen
-
 # --- amethyst ---
 advancements.retrofuturelushcave.spyglass_at_dragon.description=Betrachte den Enderdrachen durch ein Fernrohr
 advancements.retrofuturelushcave.spyglass_at_dragon.title=Ist es ein Flugzeug?
@@ -187,7 +185,6 @@ subtitles.retrofuturelushcave.item.spyglass.stop_using=Fernrohr fährt ein
 subtitles.retrofuturelushcave.item.spyglass.use=Fernrohr fährt aus
 key.retrofuturelushcave.spyglassZoom=Mit Fernrohr zoomen
 key.categories.retrofuturelushcave=Caves & Cliffs Backport
-
 # --- dripstone ---
 entity.retrofuturelushcave.falling_stalactite.name=Spitzer Tropfstein
 tile.retrofuturelushcave.dripstone_block.name=Tropfsteinblock
@@ -244,7 +241,6 @@ subtitles.retrofuturelushcave.item.bucket.fill_axolotl=Axolotl aufgenommen
 # --- music ---
 item.retrofuturelushcave.music_disc_otherside.name=Schallplatte
 item.record.retrofuturelushcave.otherside.desc=Lena Raine - otherside
-
 # --- powdersnow ---
 advancements.retrofuturelushcave.walk_on_powder_snow_with_leather_boots.description=Gehe auf Pulverschnee, ohne darin zu versinken
 advancements.retrofuturelushcave.walk_on_powder_snow_with_leather_boots.title=Leicht wie ein Kaninchen
@@ -292,7 +288,6 @@ tile.retrofuturelushcave.yellow_candle.name=Gelbe Kerze
 tile.retrofuturelushcave.yellow_candle_cake.name=Kuchen mit gelber Kerze
 subtitles.retrofuturelushcave.block.cake.add_candle=Kuchen schwabbelt
 subtitles.retrofuturelushcave.block.candle.crackle=Kerze knistert
-
 # --- glowsquid ---
 advancements.retrofuturelushcave.make_a_sign_glow.description=Lass den Text eines Schildes leuchten
 advancements.retrofuturelushcave.make_a_sign_glow.title=Leuchte und staune!
@@ -322,7 +317,6 @@ advancements.retrofuturelushcave.play_jukebox_in_meadows.title=Deine Welt sind d
 advancements.retrofuturelushcave.trade_at_world_height.description=Handle mit einem Dorfbewohner auf der maximalen Bauhöhe
 advancements.retrofuturelushcave.trade_at_world_height.title=Sternenhändler
 tile.retrofuturelushcave.light.name=Lichtblock
-
 # --- height ---
 generator.cavesandcliffs=Caves & Cliffs
 retrofuturelushcave.customize.title=Welt anpassen: Caves & Cliffs
@@ -361,7 +355,6 @@ retrofuturelushcave.customize.weights=Biom-Gewichtung
 retrofuturelushcave.customize.weights.sub=Wie oft die Biome jedes Backports entstehen, für jede Welt.
 retrofuturelushcave.customize.weights.open=Biom-Gewichtung ...
 retrofuturelushcave.customize.weights.info=Öffnet die Seite „Biom-Gewichtung“ von RetroFutureCore. Diese Gewichtungen sind die eine Liste der Familie und gelten für jede Welt.
-
 # --- common ---
 config.retrofuturelushcave.deepslate=Tiefenschiefer und Stein
 config.retrofuturelushcave.deepslate.tooltip=Tiefenschiefer und seine Varianten, Kalzit, Tuffstein, glatter Basalt, Tiefenschiefer-Erze und Roherze.
@@ -685,7 +678,6 @@ config.retrofuturelushcave.changes.experienceOrbs=Erfahrungskugeln vereinen
 config.retrofuturelushcave.changes.experienceOrbs.tooltip=Erfahrungskugeln gleicher Größe verschmelzen zu einer (1.17), die ihre Erfahrung Kugel für Kugel abgibt, und Kugeln folgen keinen gestorbenen Spielern mehr.
 config.retrofuturelushcave.changes.snowSpawns=Kaninchen und Wölfe auf Schnee
 config.retrofuturelushcave.changes.snowSpawns.tooltip=Kaninchen erscheinen auf Grasblöcken, Schnee, Schneeblöcken und Sand, Wölfe auf Grasblöcken, Schnee und Schneeblöcken (1.18).
-
 # --- sounds ---
 subtitles.retrofuturelushcave.item.bone_meal.use=Knochenmehl rieselt
 subtitles.retrofuturelushcave.item.dye.use=Farbstoff färbt

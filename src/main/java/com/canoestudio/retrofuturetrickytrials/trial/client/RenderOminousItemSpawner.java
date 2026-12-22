@@ -14,6 +14,10 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.math.MathHelper;
 
+/**
+ * The ominous item spawner's item: 1.21's {@code OminousItemSpawnerRenderer}, growing to full size over
+ * its first 50 ticks, turning 40 degrees a tick, full bright.
+ */
 final class RenderOminousItemSpawner extends Render<EntityOminousItemSpawner> {
 
     RenderOminousItemSpawner(RenderManager manager) {

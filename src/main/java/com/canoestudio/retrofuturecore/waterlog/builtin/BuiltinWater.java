@@ -17,38 +17,59 @@ import net.minecraft.world.chunk.Chunk;
 import net.minecraft.world.chunk.ChunkPrimer;
 import net.minecraftforge.common.MinecraftForge;
 
+/**
+ * {@link Waterlogging} without Fluidlogged API: Backport Core's own waterlogging (since Core 1.7.0), in every world,
+ * y -64 to 319. The water is a still water source kept beside the block, in the chunk's {@link ChunkWater}; the game
+ * sees it through Backport Core's patches (P106 to P115, {@code asm.BuiltinWaterTransformer}): flowing water and
+ * rendering read it as water ({@link WaterHooks#view}), entities swim and drown in it, boats float on it, buckets fill
+ * from it and empty into it ({@link WaterBuckets}), and it flows out of the block's open faces ({@link WaterTicks}).
+ *
+ * <p>Only one waterlogging ever runs: with Fluidlogged API installed, Fluidlogged API's ({@code
+ * fluidlogged.FluidloggedWater}), and none of this is active or patched in. Both save the same chunk entry in the same
+ * format, so a world moves between them with its water.
+ */
 public final class BuiltinWater implements WaterBackend {
 
     private static volatile boolean active;
 
+    /** Client: the connected server's own setting, as it said at login; null until it says (an older Core). */
     private static volatile Boolean server;
 
+    /** Block flag: keep no water (Fluidlogged API's flag 32, {@link Waterlogging#REMOVE_WATER}). */
     static final int DRY = Waterlogging.REMOVE_WATER;
 
     public BuiltinWater() {
     }
 
+    /** @return true when the built-in waterlogging runs (Fluidlogged API not installed, setting on) */
     public static boolean active() {
         return active;
     }
 
+    /**
+     * @return true when the built-in waterlogging applies on the client: running here, and the server has not said
+     * its own is off
+     */
     public static boolean activeClient() {
         return active && server != Boolean.FALSE;
     }
 
+    /** @return {@link #active()} on a server world, {@link #activeClient()} on a client world */
     public static boolean active(World world) {
         return world.isRemote ? activeClient() : active;
     }
 
+    /** Client: what the server said of its own setting (null on disconnect). */
     static void serverSaid(Boolean on) {
         server = on;
         if (Boolean.TRUE.equals(on) && !active) {
-            RetroFutureCore.LOGGER.warn("This server keeps water in blocks with RetroFutureCore's own waterlogging, but it is "
+            RetroFutureCore.LOGGER.warn("This server keeps water in blocks with Backport Core's own waterlogging, but it is "
                     + "off here (waterlogging.builtIn false, or an older backport): blocks holding water will look dry. "
                     + "Turn it on and restart to see it.");
         }
     }
 
+    /** Called once, when {@link Waterlogging} picks this backend (before any block is made). */
     public static void start() {
         if (active) {
             return;
@@ -60,14 +81,16 @@ public final class BuiltinWater implements WaterBackend {
         MinecraftForge.EVENT_BUS.register(new WaterTicks());
         MinecraftForge.EVENT_BUS.register(new WaterBuckets());
         WaterBuckets.registerDispense();
-        RetroFutureCore.LOGGER.info("Waterlogging: RetroFutureCore's own (Fluidlogged API is not installed).");
+        RetroFutureCore.LOGGER.info("Waterlogging: Backport Core's own (Fluidlogged API is not installed).");
     }
 
+    /** @return the chunk store holding the position, or null when its chunk is not loaded */
     static ChunkWater store(World world, BlockPos pos) {
         Chunk chunk = world.getChunkProvider().getLoadedChunk(pos.getX() >> 4, pos.getZ() >> 4);
         return chunk == null ? null : WaterStore.of(chunk);
     }
 
+    /** @return whether a block at the position keeps water beside it (never true for a water block itself) */
     public static boolean kept(IBlockAccess world, BlockPos pos) {
         if (world instanceof World) {
             ChunkWater water = store((World) world, pos);
@@ -142,6 +165,11 @@ public final class BuiltinWater implements WaterBackend {
         return true;
     }
 
+    /**
+     * {@code world.checkLight(pos)}, or later: 1.12.2 skips a light check whose 17-block area is not all loaded, as it
+     * often is while chunks generate, and kept water changes a block's light (a sea pickle glows only with water). A
+     * skipped check runs again once its area is loaded ({@code light.LateLight}).
+     */
     static void relight(World world, BlockPos pos) {
         if (!world.isRemote && !world.isAreaLoaded(pos, 17, false)) {
             com.canoestudio.retrofuturecore.light.LateLight.later(world, pos);
@@ -150,6 +178,7 @@ public final class BuiltinWater implements WaterBackend {
         world.checkLight(pos);
     }
 
+    /** After a position's water came or went by {@link #setWater}: clients, the block, neighbors, flow. */
     static void changed(World world, BlockPos pos, IBlockState state, boolean water, int flags) {
         if (!world.isRemote) {
             WaterNetwork.sendChange(world, pos, water);
@@ -196,6 +225,12 @@ public final class BuiltinWater implements WaterBackend {
             setWater(world, pos, false, flags);
         }
         return placed || now == state;
+    }
+
+    /** Not vanilla's tick: it writes its own block back at the position, over the block that holds the water. */
+    @Override
+    public void flow(World world, BlockPos pos) {
+        WaterTicks.spread(world, pos);
     }
 
     @Override

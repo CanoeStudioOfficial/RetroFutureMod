@@ -15,8 +15,18 @@ import java.lang.reflect.Field;
 import java.util.List;
 import java.util.Random;
 
+/**
+ * A loaded loot table that runs the loot modifiers over what it generates. It is the table it wraps: both share the
+ * one pool list, so pools another mod adds or removes later (through either object) are in it.
+ *
+ * <p>Only the outermost generation is modified: a table rolled from inside another (a {@code loot_table} entry, an
+ * {@code add_table} modifier) gives its loot unchanged.
+ *
+ * @since 1.6.0
+ */
 final class ModifiedLootTable extends LootTable {
 
+    /** Not saved by a reflective serializer. */
     private final transient ResourceLocation id;
 
     private static final ThreadLocal<boolean[]> FILLING = ThreadLocal.withInitial(() -> new boolean[1]);
@@ -29,6 +39,7 @@ final class ModifiedLootTable extends LootTable {
         this.id = id;
     }
 
+    /** @return the wrapped table, or null when 1.12.2's pool field cannot be reached (logged once) */
     @Nullable
     static ModifiedLootTable wrap(ResourceLocation id, LootTable table) {
         Field f = poolsField();

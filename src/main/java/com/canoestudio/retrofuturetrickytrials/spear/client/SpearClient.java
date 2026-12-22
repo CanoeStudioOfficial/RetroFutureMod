@@ -47,17 +47,47 @@ import java.util.List;
 import java.util.Map;
 import java.util.WeakHashMap;
 
+/**
+ * The spear on a client.
+ *
+ * <ul>
+ *   <li><b>The attack button jabs</b> (1.21.11's {@code Minecraft.startAttack}): with a spear in the main hand a click
+ *       never mines or hits the usual way; at full attack charge it asks the server to jab (packet 110), restarts the
+ *       timer, plays the jab and starts the thrust. Held down, it does not keep mining either.</li>
+ *   <li><b>Charging does not slow you</b> (1.21.11's {@code UseEffects(canSprint, speed 1)}): 1.12.2 cuts the walk to a
+ *       fifth while an item is in use, so the input is raised to undo that, and sprinting can start mid-charge.</li>
+ *   <li><b>Models</b>: 1.21.11's {@code items/<spear>.json} shows the flat icon in the GUI, on the ground and in item
+ *       frames, and the long {@code _in_hand} model everywhere else; the item's baked model picks by perspective.</li>
+ *   <li><b>First person</b> (1.21.11's {@code ItemInHandRenderer} spear branch): raising and swaying the spear while
+ *       charging, the jolt of a charge hit, and the jab's thrust over the tier's swing time.</li>
+ * </ul>
+ */
 public final class SpearClient {
 
     private static long jabStart = Long.MIN_VALUE / 2;
     private static int jabTicks = 1;
     private static long hitFeedback = Long.MIN_VALUE / 2;
+    /**
+     * Item My Hold - Reforged (client only) draws every held item in a visible hand with its own sway. With it
+     * installed an idle spear is left to it, so a spear is held like every other item; charges and jabs stay ours.
+     */
     private static final boolean ITEM_MY_HOLD = Loader.isModLoaded("itemmyholdreforged");
+    /**
+     * True while this class draws the spear in first person itself (charge and jab). Otherwise, with Item My Hold -
+     * Reforged installed, it draws the spear in its own arm and tool pose, and the long in-hand model takes
+     * {@link HmiHold}'s transform, which puts it in that fist (the 1.21 one is made for the plain hand).
+     */
     static boolean ownRender;
+    /**
+     * World tick and partial tick each hand's spear was last drawn by this class: charging or jabbing. Kept apart, as a
+     * float of the total world time loses whole ticks past about 16.7 million.
+     */
     private static final long[] ownEndTick = {Long.MIN_VALUE / 2, Long.MIN_VALUE / 2};
     private static final float[] ownEndPartial = {0.0F, 0.0F};
+    /** Ticks Item My Hold's pose eases in from the pointed-out spear after a charge or jab. */
     private static final float RETURN_TICKS = 7.0F;
     private static boolean offsetPushed;
+    /** When each wielder last landed a charge hit (packet 111), for the jolt of its spear in third person. */
     private static final Map<Entity, Long> FEEDBACK = new WeakHashMap<Entity, Long>();
 
     private SpearClient() {
@@ -69,6 +99,7 @@ public final class SpearClient {
         }
     }
 
+    /** Packet 111: a charge hit; the sound at the wielder, and the wielder's own spear jolts. */
     public static void kineticHit(final int entityId, final boolean wood) {
         final Minecraft mc = Minecraft.getMinecraft();
         mc.addScheduledTask(() -> {
@@ -88,6 +119,7 @@ public final class SpearClient {
         });
     }
 
+    /** Ticks since {@code entity}'s last charge hit (1.21.11's {@code ticksSinceKineticHitFeedback}); large if none. */
     static float feedbackTicks(Entity entity, float partial) {
         Long at = FEEDBACK.get(entity);
         return at == null ? 1000.0F : entity.world.getTotalWorldTime() - at + partial;
@@ -222,6 +254,12 @@ public final class SpearClient {
         GlStateManager.popMatrix();
     }
 
+    /**
+     * Item My Hold - Reforged draws the idle spear, with its hand, from its own pose, so the moment a charge or jab
+     * ended the hand and spear jumped from the pointed-out pose to its resting one. For {@link #RETURN_TICKS} after,
+     * an offset (forward, up, tilted: the pointed spear) eases to nothing around its drawing: pushed here, before
+     * its handler, and popped by {@link #endReturn}, after it.
+     */
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public void beginReturn(RenderSpecificHandEvent event) {
         offsetPushed = false;
@@ -296,6 +334,7 @@ public final class SpearClient {
         }
     }
 
+    /** The icon in the GUI, on the ground and in frames; the in-hand model held, worn and in first person. */
     static final class ByPerspective implements IBakedModel {
         final IBakedModel icon;
         final IBakedModel held;

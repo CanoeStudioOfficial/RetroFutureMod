@@ -9,6 +9,14 @@ import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.entity.Entity;
 import net.minecraft.util.math.MathHelper;
 
+/**
+ * The hoglin's and zoglin's model: 1.16.5's {@code BoarModel}, the same boxes, pivots and texture offsets
+ * (128x64), written for 1.12.2's model classes.
+ *
+ * <p>Animation as 1.16's {@code setupAnim}: the ears flap with the walk, the head follows the look and swings up
+ * through its attack (10 ticks), the legs swing in pairs. Babies are drawn as 1.16's {@code AgeableModel(true, 8, 6,
+ * 1.9, 2, 24)}: the head at 1.5/1.9 scale lifted 8 and moved 6 forward, the body at half scale.
+ */
 public final class ModelBoar extends ModelBase {
 
     private final ModelRenderer head;

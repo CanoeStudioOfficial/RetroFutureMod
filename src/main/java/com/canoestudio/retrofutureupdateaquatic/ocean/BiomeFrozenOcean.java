@@ -16,13 +16,37 @@ import net.minecraft.world.gen.NoiseGeneratorPerlin;
 import javax.annotation.Nullable;
 import java.util.Random;
 
+/**
+ * The frozen ocean and the deep frozen ocean.
+ *
+ * <h2>Temperature</h2>
+ * 1.13 gives both oceans a patchy temperature (today's game calls it the "frozen" temperature modifier):
+ * where two noises agree, the temperature is 0.2 instead of the biome's own, so a frozen ocean (0.0) has
+ * open water in patches and a deep frozen ocean (0.5) none frozen at all. 1.12.2's
+ * {@code Biome.getTemperature} is final, so {@link #temperatureAt} computes it, and this stream uses it
+ * wherever the world is generated: the surface ice laid with the terrain, the ice and snow laid at
+ * population ({@link OceanTerrain#freeze}). During play vanilla's weather sees the biome's own
+ * temperature, so open patches of a frozen ocean can freeze over in time; a deep frozen ocean never does.
+ *
+ * <h2>Icebergs</h2>
+ * Two kinds, as 1.13:
+ * <ul>
+ *   <li>the large packed ice masses with snow on top raised by 1.14.4's {@code FrozenOceanSurfaceBuilder}
+ *       as the terrain is laid ({@link #genTerrainBlocks});</li>
+ *   <li>decorated icebergs of packed ice (one chunk in 16) and of blue ice (one in 200), and blue ice
+ *       growing on packed ice under water ({@link Icebergs}), at decoration.</li>
+ * </ul>
+ * Blue ice is the owning mod's when it is installed, else this mod's copy; with neither there is none.
+ */
 public final class BiomeFrozenOcean extends BiomeAquaticOcean {
 
+    /** 1.14.4's FrozenOceanBiome noise: three octaves, seed 3456. */
     private static final NoiseGeneratorPerlin PATCH_NOISE = new NoiseGeneratorPerlin(new Random(3456L), 3);
 
     private static final IBlockState PACKED_ICE = Blocks.PACKED_ICE.getDefaultState();
     private static final IBlockState SNOW_BLOCK = Blocks.SNOW.getDefaultState();
 
+    /** The surface builder's two noises, seeded by the world seed; rebuilt when the seed changes. */
     private static long noiseSeed;
     @Nullable
     private static NoiseGeneratorPerlin heightNoise;
@@ -34,6 +58,7 @@ public final class BiomeFrozenOcean extends BiomeAquaticOcean {
                 GRAVEL, squidWeight, squidMin, squidMax);
     }
 
+    /** @return 1.13's temperature at a position: the patch rule, then vanilla's cooling with height */
     public float temperatureAt(BlockPos pos) {
         float t = this.getDefaultTemperature();
         double d0 = PATCH_NOISE.getValue(pos.getX() * 0.05D, pos.getZ() * 0.05D);
@@ -57,6 +82,14 @@ public final class BiomeFrozenOcean extends BiomeAquaticOcean {
         }
     }
 
+    /**
+     * 1.14.4's {@code FrozenOceanSurfaceBuilder}: the terrain as vanilla lays it, plus packed ice raised
+     * above and below the surface where the noise is high, capped with a few blocks of snow above the
+     * height a snow line would be.
+     *
+     * <p>Written at {@code (z & 15, y, x & 15)} like vanilla's, so the columns line up with their
+     * neighbors; bedrock is laid here as vanilla lays it.
+     */
     @Override
     public void genTerrainBlocks(World world, Random rand, ChunkPrimer primer, int x, int z, double noise) {
         seed(world.getSeed());
@@ -147,6 +180,10 @@ public final class BiomeFrozenOcean extends BiomeAquaticOcean {
         }
     }
 
+    /**
+     * Icebergs and blue ice, then vanilla's decoration (ores, disks), in 1.13's order. Positions keep inside
+     * the area vanilla decorates (the chunk offset by 8), so nothing reaches an unloaded neighbor.
+     */
     @Override
     public void decorate(World world, Random rand, BlockPos pos) {
         Block blueIce = com.canoestudio.retrofuturecore.ownership.BlockOwnership.block("blue_ice");

@@ -19,6 +19,13 @@ import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 
+/**
+ * 26.3's {@code publishServer(LAN, port)} and {@code unpublishServer()} on 1.12.2. Publishing is
+ * {@code IntegratedServer.shareToLAN} with the port chosen on World Options instead of the first free one; game mode and
+ * command access are World Options' own (Force Game Mode, Command Access), set by the caller. Unpublishing (1.12.2 has
+ * none) closes the TCP listener (the integrated server's local channel stays), stops the LAN announcer, sends every
+ * player but the host off with "Server closed", and clears the published state. On the server thread.
+ */
 @SideOnly(Side.CLIENT)
 public final class Lan {
 
@@ -41,6 +48,7 @@ public final class Lan {
         }
     }
 
+    /** 26.3's {@code IntegratedServer.unpublishServer}. @return false when the world was not open to LAN */
     public static boolean unpublish(IntegratedServer server) {
         if (!server.getPublic()) {
             return false;
@@ -86,6 +94,7 @@ public final class Lan {
         return true;
     }
 
+    /** For the self-test: how many TCP listeners the server has open. */
     public static int tcpListeners(IntegratedServer server) {
         List<ChannelFuture> endpoints = ReflectionHelper.getPrivateValue(NetworkSystem.class, server.getNetworkSystem(),
                 "endpoints", "field_151274_e");
@@ -100,11 +109,16 @@ public final class Lan {
         return n;
     }
 
+    /** For the self-test: whether the LAN announcer is running. */
     public static boolean announcing(IntegratedServer server) {
         ThreadLanServerPing ping = ReflectionHelper.getPrivateValue(IntegratedServer.class, server, "lanServerPing", "field_71345_q");
         return ping != null && ping.isAlive() && !ping.isInterrupted();
     }
 
+    /**
+     * The port the world is open on: the one World Options opened it on, else the LAN announcer's (1.12.2's
+     * {@code /publish} picks one and keeps it only there). -1 when not open.
+     */
     static int port(IntegratedServer server) {
         if (!server.getPublic()) {
             return -1;

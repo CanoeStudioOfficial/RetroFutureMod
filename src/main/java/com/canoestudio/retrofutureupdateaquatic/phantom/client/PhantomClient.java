@@ -21,6 +21,11 @@ import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.relauncher.Side;
 
+/**
+ * The phantom stream's client side: the phantom's renderer and Slow Falling's icon. A dedicated server never
+ * loads this class (the subscriber is client-only, and the potion reaches {@link #drawEffectIcon} only from
+ * methods stripped on a server).
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureUpdateAquatic.MOD_ID, value = Side.CLIENT)
 public final class PhantomClient {
 
@@ -29,6 +34,7 @@ public final class PhantomClient {
     private PhantomClient() {
     }
 
+    /** Before the render manager exists, so the factory is picked up when it is made. */
     @SubscribeEvent
     public static void registerModels(ModelRegistryEvent event) {
         if (!PhantomContent.enabled()) {
@@ -42,6 +48,7 @@ public final class PhantomClient {
         });
     }
 
+    /** The client's half of {@code ElytraRepair.refuse}: the anvil this player has open. */
     public static void clearAnvilOutput(ItemStack left, ItemStack right) {
         EntityPlayer player = Minecraft.getMinecraft().player;
         if (player != null) {
@@ -49,6 +56,7 @@ public final class PhantomClient {
         }
     }
 
+    /** Draws Slow Falling's 18x18 icon (1.18's texture) where vanilla would draw one from its sheet. */
     public static void drawEffectIcon(int x, int y, float alpha) {
         Minecraft.getMinecraft().getTextureManager().bindTexture(SLOW_FALLING_ICON);
         GlStateManager.color(1.0F, 1.0F, 1.0F, alpha);

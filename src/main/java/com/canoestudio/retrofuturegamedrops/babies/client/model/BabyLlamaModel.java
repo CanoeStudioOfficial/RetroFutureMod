@@ -11,6 +11,7 @@ import com.canoestudio.retrofuturecore.client.model.PartPose;
 
 import net.minecraft.entity.passive.EntityLlama;
 
+/** 26.3's {@code BabyLlamaModel} with {@code LlamaModel.setupAnim}. Babies never show chests. */
 public final class BabyLlamaModel extends BabyModel<EntityLlama> {
 
     private final ModelPart head;

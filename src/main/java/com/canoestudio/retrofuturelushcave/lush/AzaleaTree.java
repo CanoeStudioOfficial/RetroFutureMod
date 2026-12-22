@@ -12,11 +12,24 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 
+/**
+ * The azalea tree, as 26.3's {@code azalea_tree}: an oak trunk of 4-6 upright logs that steps one way near its
+ * top and then 2-3 more logs along that way, rooted dirt under it, and loose clouds of leaves (50 tries each,
+ * within 2 across and 1 up or down) around every log from the fourth and the bend; one leaf in four is
+ * flowering.
+ */
 public final class AzaleaTree {
 
     private AzaleaTree() {
     }
 
+    /**
+     * @param base where the lowest log goes
+     * @param minX and minZ: the 32x32 window leaves and logs must stay in (world generation), or
+     *             {@code Integer.MIN_VALUE} for none
+     * @param anyGround true to grow on whatever is there (world generation, which has checked it), false for
+     *                  the soils an azalea can stand on
+     */
     public static boolean grow(World world, Random rand, BlockPos base, int minX, int minZ, int flags, boolean anyGround) {
         IBlockState soil = world.getBlockState(base.down());
         if (base.getY() < 1 || base.getY() > 240 || !(anyGround || Soil.azalea(soil))) {
@@ -69,6 +82,7 @@ public final class AzaleaTree {
         return true;
     }
 
+    /** {@code Direction.Plane.HORIZONTAL}'s order. */
     private static final EnumFacing[] HORIZONTAL = {EnumFacing.NORTH, EnumFacing.EAST, EnumFacing.SOUTH, EnumFacing.WEST};
 
     private static boolean inside(BlockPos p, int minX, int minZ) {

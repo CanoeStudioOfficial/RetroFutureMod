@@ -21,12 +21,18 @@ import net.minecraftforge.fml.common.network.FMLNetworkEvent;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
+/**
+ * The sulfur caves on the client: 26.2's music ({@code music.overworld.sulfur_caves}, 12000-24000 ticks apart, as
+ * every biome's) where 1.12.2 would play the game music, and its fog color {@code #8cb831} (under water
+ * {@code #17543c}) at the brightness 1.12.2 gives its own fog there, eased in and out over a second.
+ */
 @SideOnly(Side.CLIENT)
 @Mod.EventBusSubscriber(modid = RetroFutureGameDrops.MOD_ID, value = Side.CLIENT)
 public final class SulfurCavesClient {
 
     private static final float[] FOG = {0x8C / 255F, 0xB8 / 255F, 0x31 / 255F};
     private static final float[] WATER_FOG = {0x17 / 255F, 0x54 / 255F, 0x3C / 255F};
+    /** 1.12.2's overworld fog at full daylight (WorldProvider.getFogColor), and its underwater fog. */
     private static final float DEFAULT_LUMA = 0.7529412F + 0.84705883F + 1.0F, WATER_LUMA = 0.02F + 0.02F + 0.2F;
 
     private static float blend, lastBlend;
@@ -34,6 +40,7 @@ public final class SulfurCavesClient {
     private SulfurCavesClient() {
     }
 
+    /** From pre-init. */
     public static void init() {
         GameMusic.add("26.2", "sulfur caves music", new GameMusic.Step() {
             @Override

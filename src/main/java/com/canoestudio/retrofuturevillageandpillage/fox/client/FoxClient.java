@@ -13,6 +13,13 @@ import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
+/**
+ * The fox's renderer and the berries' item model, registered from a client-only class so that a
+ * dedicated server never loads a type it does not have.
+ *
+ * <p>The model event fires before the render manager is built, which is when Forge turns the
+ * registered factories into renderers, so registering the fox's here is in time.
+ */
 @SideOnly(Side.CLIENT)
 @Mod.EventBusSubscriber(modid = RetroFutureVillageAndPillage.MOD_ID, value = Side.CLIENT)
 public final class FoxClient {

@@ -6,12 +6,24 @@ import java.util.Set;
 
 import javax.annotation.Nullable;
 
+/**
+ * The image work behind {@link ModdedBaseTextures}: another mod's texture drawn on one netherrack (1.12.2's, or 1.14's
+ * that the family's own blocks use), redrawn on the one in use. Plain {@code java.awt} images, no game classes. The same idea as Caves &amp; Cliffs Backport's modded
+ * deepslate ores (its {@code OrePainter}): the pixels that are the old base become the new base at the same place, and
+ * the rest (an ore's specks, grass hanging over the side) keep their colors, the base-colored shading among them moved
+ * by the new base's brightness minus the old one's.
+ */
 final class BasePainter {
 
+    /** How far (per channel) a pixel may be from the old base at its place and still count as the base. */
     static final int TOLERANCE = 14;
+    /** How far (per channel) a pixel anywhere may be from one of the old base's own shades and still count as it. */
     static final int SHADE = 3;
+    /** A texture is drawn on the old base when at least this share of its opaque pixels match it by place. */
     static final double MATCH = 0.25;
+    /** A pixel this close (per channel) to one of the old base's shades is the base's shading and moves fully. */
     static final int NEAR = 8;
+    /** A pixel this far or farther from every old shade is the mod's own color and keeps it. */
     static final int FAR = 32;
 
     private BasePainter() {
@@ -23,11 +35,13 @@ final class BasePainter {
         return out;
     }
 
+    /** The side of one animation frame: frames stack downward and are square. */
     static int frame(BufferedImage img) {
         int w = img.getWidth(), h = img.getHeight();
         return h % w == 0 ? w : h;
     }
 
+    /** An image's first frame scaled to w x h by nearest pixel, as Minecraft scales a 16x texture against a 32x one. */
     static int[] scaled(BufferedImage img, int w, int h) {
         int[] out = new int[w * h];
         int sw = img.getWidth(), sh = Math.min(img.getHeight(), img.getWidth());
@@ -39,6 +53,7 @@ final class BasePainter {
         return out;
     }
 
+    /** The largest per-channel difference of two colors. */
     static int distance(int a, int b) {
         int d = 0;
         for (int shift = 0; shift <= 16; shift += 8) {
@@ -51,6 +66,7 @@ final class BasePainter {
         return (c >>> 24) >= 128;
     }
 
+    /** The mean color of the opaque pixels, per channel (r, g, b). */
     static int[] mean(int[] px) {
         long r = 0, g = 0, b = 0;
         int n = 0;
@@ -65,6 +81,7 @@ final class BasePainter {
         return n == 0 ? new int[3] : new int[] {(int) (r / n), (int) (g / n), (int) (b / n)};
     }
 
+    /** @return the share of the frame's opaque pixels that are the old base at their place */
     static double match(int[] px, int[] base) {
         int opaque = 0, n = 0;
         for (int i = 0; i < px.length; i++) {
@@ -79,9 +96,13 @@ final class BasePainter {
         return opaque == 0 ? 0 : n / (double) opaque;
     }
 
+    /** A copy of the base shifted this share of a frame (x, y) is not the base: what chance alone matches. */
     private static final double[][] SHIFTS = {{0.5, 0.5}, {0.3125, 0.1875}, {0.1875, 0.6875}};
+    /** The match at place must beat the best shifted match by this much: a smooth base (1.14's netherrack) matches any
+     * texture of its colors by chance, a copy of it only at place. */
     static final double OVER_CHANCE = 1.5;
 
+    /** @return whether the frame (w x f) was drawn on the base (w x f): enough of it, and not by chance */
     static boolean drawnOn(int[] frame, int[] base, int w, int f) {
         double at = match(frame, base);
         if (at < MATCH) {
@@ -104,6 +125,12 @@ final class BasePainter {
         return out;
     }
 
+    /**
+     * @param img     the mod's texture (any size; animation frames stacked downward)
+     * @param oldBase a base texture not in use now (1.12.2's, or the modern one)
+     * @param newBase the base texture in use now
+     * @return the texture on the new base, or null when it isn't drawn on the old one
+     */
     @Nullable
     static BufferedImage repaint(BufferedImage img, BufferedImage oldBase, BufferedImage newBase) {
         int w = img.getWidth(), h = img.getHeight(), f = frame(img);
@@ -143,6 +170,7 @@ final class BasePainter {
         return out;
     }
 
+    /** @return how many times a texture w wide is enlarged to show a base this wide at its own resolution (at most 512 wide) */
     static int scale(int w, int baseWidth) {
         if (baseWidth <= w || baseWidth % w != 0) {
             return 1;

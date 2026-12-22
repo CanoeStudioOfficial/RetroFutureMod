@@ -12,6 +12,15 @@ import java.lang.reflect.Method;
 import java.util.Map;
 import java.util.WeakHashMap;
 
+/**
+ * 26.2's sulfur caves over Caves &amp; Cliffs' 1.18 terrain, until that terrain knows the biome itself
+ * ({@code docs/CORE_REQUESTS.md} SC-1): its climate noise is 1.18's, which 26.2 still uses, so 26.2's climate box picks
+ * the same columns and depths vanilla would. Reached by reflection: the generator's {@code biomes3d}, its
+ * {@code BiomeSource} and that source's {@code OverworldNoise}, from which we build our own {@code ColumnCache}.
+ *
+ * <p>Where the terrain's own biome at a quart is lush caves, dripstone caves or the deep dark, that biome stays: the
+ * lush caves' box overlaps ours (humidity 0.7 and up, distance 0 to both), the others never do.
+ */
 final class ModernClimate {
 
     private static final String GENERATOR = ".terrain.ModernGenerator";
@@ -23,6 +32,7 @@ final class ModernClimate {
     private static Constructor<?> columnCache;
     private static int colContinents, colErosion, colRidges, colOffset, colSize;
 
+    /** Per world: {source, columns}; the columns are ours, the source the terrain's (used under its lock). */
     private static final Map<World, Object[]> STATE = new WeakHashMap<World, Object[]>();
 
     private ModernClimate() {
@@ -32,6 +42,8 @@ final class ModernClimate {
         return state(world) != null;
     }
 
+    /** @return true for a world with Caves &amp; Cliffs' 1.18 terrain, whose own climate places the sulfur caves */
+    /** @return whether the world is made by Caves &amp; Cliffs' 1.18 terrain (its own sulfur caves or not) */
     static boolean onModernTerrain(World world) {
         if (!(world instanceof WorldServer)) {
             return false;
@@ -99,6 +111,7 @@ final class ModernClimate {
         }
     }
 
+    /** The column's mask by 26.2's box, quart by quart, as 1.18's biome lookup reads it. */
     @Nullable
     static boolean[] mask(World world, int x, int z, int min, int height) {
         Object[] s = state(world);

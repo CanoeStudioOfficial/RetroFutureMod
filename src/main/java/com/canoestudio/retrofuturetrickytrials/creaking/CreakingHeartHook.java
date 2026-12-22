@@ -29,6 +29,17 @@ import java.util.Random;
 import java.util.UUID;
 import java.util.WeakHashMap;
 
+/**
+ * The creaking half of 1.21.11's {@code CreakingHeartBlockEntity}, reached by name from stream 12's
+ * {@code TileCreakingHeart} (see its javadoc). The heart keeps its state, ticker and comparator; this class keeps
+ * the link to its creaking (the creaking's UUID, saved in the heart's {@code Creaking} compound as
+ * {@code creaking}), spawns the creaking, sends the trail particles and the hurt sounds, and tears the creaking
+ * down.
+ *
+ * <p>Vanilla's per-heart fields that are not saved (the creaking itself once found, ticks existed, the update
+ * ticker, the emitter and its target) live in a {@link WeakHashMap} keyed on the tile object; a reloaded chunk
+ * makes a new tile and so starts them again, as vanilla's do.
+ */
 public final class CreakingHeartHook {
 
     static final int PLAYER_DETECTION_RANGE = 32;
@@ -43,6 +54,7 @@ public final class CreakingHeartHook {
 
     private static final String KEY = "creaking";
 
+    /** Vanilla's transient fields, per tile. */
     static final class State {
         @Nullable
         EntityCreaking creaking;
@@ -86,6 +98,7 @@ public final class CreakingHeartHook {
     // ---------------------------------------------------------------------------------------------
     // The hook
 
+    /** Every server tick while the heart is not uprooted. @return whether a creaking is linked */
     public static boolean tick(TileEntity heart, NBTTagCompound link) {
         World world = heart.getWorld();
         if (!(world instanceof WorldServer) || !CreakingContent.enabled()) {
@@ -143,6 +156,7 @@ public final class CreakingHeartHook {
         return linked(s);
     }
 
+    /** The comparator output: 15 at the heart, falling to 0 at 32 blocks; 0 without a creaking. */
     public static int signal(TileEntity heart, NBTTagCompound link) {
         World world = heart.getWorld();
         if (world == null || world.isRemote) {
@@ -156,6 +170,7 @@ public final class CreakingHeartHook {
         return 0;
     }
 
+    /** The heart was broken by a player or blown up: the creaking dies as if killed. */
     public static void removed(TileEntity heart, NBTTagCompound link, @Nullable Entity by) {
         DamageSource source;
         if (by instanceof EntityPlayer) {
@@ -191,6 +206,7 @@ public final class CreakingHeartHook {
         link.removeTag(KEY + "Least");
     }
 
+    /** {@code getCreakingProtector}. */
     @Nullable
     static EntityCreaking protector(World world, NBTTagCompound link, State s) {
         if (s.creaking != null) {
@@ -215,17 +231,20 @@ public final class CreakingHeartHook {
         return null;
     }
 
+    /** The hurt call's ticks left (100 after a player hits the creaking, 0 when quiet); for tests. */
     public static int emitter(TileEntity heart) {
         NBTTagCompound link = linkOf(heart);
         return link == null ? 0 : state(heart, link).emitter;
     }
 
+    /** The linked creaking, if loaded; for tests. */
     @Nullable
     public static EntityCreaking creaking(TileEntity heart) {
         NBTTagCompound link = linkOf(heart);
         return link == null || heart.getWorld() == null ? null : protector(heart.getWorld(), link, state(heart, link));
     }
 
+    /** {@code isProtector}: the creaking's own check, every tick. */
     public static boolean isProtector(TileEntity heart, EntityCreaking creaking) {
         NBTTagCompound link = linkOf(heart);
         if (link == null) {
@@ -239,6 +258,7 @@ public final class CreakingHeartHook {
         return c == null ? 0.0D : Math.sqrt(c.getDistanceSq(pos.getX() + 0.5D, pos.getY(), pos.getZ() + 0.5D));
     }
 
+    /** {@code spawnProtector}: {@code SpawnUtil.trySpawnMob} with 5 tries, 16 across, 8 up and down, on top of a collider that is not leaves. */
     @Nullable
     static EntityCreaking spawnProtector(WorldServer world, BlockPos heart) {
         Random rand = world.rand;
@@ -265,6 +285,7 @@ public final class CreakingHeartHook {
         return null;
     }
 
+    /** {@code SpawnUtil.moveToPossibleSpawnPosition} with {@code ON_TOP_OF_COLLIDER_NO_LEAVES}. */
     static boolean moveToPossibleSpawnPosition(World world, int range, BlockPos.MutableBlockPos pos) {
         BlockPos.MutableBlockPos above = new BlockPos.MutableBlockPos(pos);
         IBlockState aboveState = world.getBlockState(above);
@@ -282,6 +303,7 @@ public final class CreakingHeartHook {
         return false;
     }
 
+    /** {@code creakingHurt}: a player hurt the creaking; the heart calls for it. */
     static void creakingHurt(TileEntity heart) {
         NBTTagCompound link = linkOf(heart);
         if (link == null || !(heart.getWorld() instanceof WorldServer)) {
@@ -303,6 +325,7 @@ public final class CreakingHeartHook {
     @Nullable
     private static Method resinHurt;
 
+    /** The resin half of {@code creakingHurt} is stream 14's, by name. */
     private static void spreadResin(TileEntity heart) {
         if (!resinLooked) {
             resinLooked = true;
@@ -323,6 +346,7 @@ public final class CreakingHeartHook {
         }
     }
 
+    /** {@code emitParticles}: trails between the creaking's box and the heart's block (orange to it, gray from it). */
     static void emitParticles(WorldServer world, TileEntity heart, NBTTagCompound link, State s, int count, boolean toCreaking) {
         EntityCreaking c = protector(world, link, s);
         if (c == null) {
@@ -347,6 +371,7 @@ public final class CreakingHeartHook {
         CreakingFxMessage.trails(world, pos, color, trails);
     }
 
+    /** {@code removeProtector}: null tears the creaking down; a damage source kills it with the twitching death. */
     static void removeProtector(TileEntity heart, NBTTagCompound link, @Nullable DamageSource source) {
         if (heart.getWorld() == null || heart.getWorld().isRemote) {
             return;

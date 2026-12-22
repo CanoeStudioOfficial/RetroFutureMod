@@ -22,6 +22,11 @@ import net.minecraft.world.World;
 
 import javax.annotation.Nullable;
 
+/**
+ * 1.21's ominous item spawner ({@code ominous_item_spawner}, entity id 15): an ominous trial spawner puts
+ * one above a player or one of its mobs; after 3 to 6 seconds it drops its item, or fires it straight down
+ * if it is a projectile (arrows, splash and lingering potions, fire charges, wind charges).
+ */
 public class EntityOminousItemSpawner extends Entity {
 
     private static final int SPAWN_ITEM_DELAY_MIN = 60;
@@ -94,6 +99,12 @@ public class EntityOminousItemSpawner extends Entity {
         setItem(ItemStack.EMPTY);
     }
 
+    /**
+     * Fires a projectile item straight down with its dispenser numbers (1.21's {@code ProjectileItem}):
+     * power 1.1 and spread 6 for arrows, 1.375 and 3 for thrown potions, 1 and 6.67 for charges.
+     *
+     * @return the projectile, or null when the item is not one
+     */
     @Nullable
     private Entity projectile(ItemStack stack) {
         double x = this.posX;

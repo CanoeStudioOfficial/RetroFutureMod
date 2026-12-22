@@ -17,10 +17,18 @@ import java.io.InputStream;
 import java.util.Map;
 import java.util.Set;
 
+/**
+ * Serves 1.13's water textures in place of 1.12.2's, only while biome water colors are on.
+ *
+ * <p>The files live in this mod's own folder ({@code textures/water/}), not under {@code minecraft}, so
+ * switching the colors off brings back 1.12.2's blue texture. The pack sits after the game's and the
+ * mods' packs and before any resource pack the player picks, so a player's own water texture still wins.
+ */
 final class WaterTexturePack implements IResourcePack {
 
     private static final String FOLDER = "/assets/" + RetroFutureUpdateAquatic.MOD_ID + "/textures/water/";
 
+    /** 1.12.2's paths and our files. */
     private static final Map<String, String> FILES = ImmutableMap.<String, String>builder()
             .put("textures/blocks/water_still.png", "water_still.png")
             .put("textures/blocks/water_still.png.mcmeta", "water_still.png.mcmeta")
@@ -49,6 +57,7 @@ final class WaterTexturePack implements IResourcePack {
         return "minecraft".equals(location.getNamespace()) ? FILES.get(location.getPath()) : null;
     }
 
+    /** @return true if every file is in the jar */
     boolean complete() {
         for (String file : FILES.values()) {
             if (WaterTexturePack.class.getResource(FOLDER + file) == null) {

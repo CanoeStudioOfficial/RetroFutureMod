@@ -15,11 +15,19 @@ import static com.canoestudio.retrofuturelushcave.height.asm.Asm.*;
 import static com.canoestudio.retrofuturelushcave.height.asm.ModCompatPatches.ldc;
 import static com.canoestudio.retrofuturelushcave.height.asm.ModCompatPatches.own;
 
+/**
+ * Xaero's World Map (1.30.0 to 1.47.0) and Xaero's Minimap (23.4.0 to 26.6.0): the cave view's start and depth, the
+ * walk down each column, and the heights both keep. Their map files keep their format: see {@code MapHooks.packHeight}.
+ */
 final class XaeroPatches {
 
     private XaeroPatches() {
     }
 
+    /**
+     * {@code getCaving(x, y, z, world)}, which both mods have: whether the player is under a roof, and where the cave
+     * view starts. Answers the local holding the player's y, or -1.
+     */
     private static int caving(MapPatch p, MethodNode m) {
         if (m == null) {
             return -1;
@@ -65,6 +73,7 @@ final class XaeroPatches {
         }
     }
 
+    /** {@code MapProcessor.updateCaveStart}: the cave start is kept inside the world. */
     static final class ProcessorPatch extends MapPatch {
         ProcessorPatch() {
             super("xaero.map.MapProcessor", "XaeroMapProcessor");
@@ -84,6 +93,7 @@ final class XaeroPatches {
         }
     }
 
+    /** {@code MapWriter}: the map is drawn from loaded chunks here. */
     static final class WriterPatch extends MapPatch {
         WriterPatch() {
             super("xaero.map.MapWriter", "XaeroMapWriter");
@@ -127,6 +137,7 @@ final class XaeroPatches {
         }
     }
 
+    /** {@code MapBlock}: its two height bytes become shorts, saved with their high bits. */
     static final class BlockPatch extends MapPatch {
         BlockPatch() {
             super("xaero.map.region.MapBlock", "XaeroMapBlock");
@@ -190,6 +201,7 @@ final class XaeroPatches {
         }
     }
 
+    /** {@code MapSaveLoad.loadPixel}: reads them back. */
     static final class SavePatch extends MapPatch {
         SavePatch() {
             super("xaero.map.file.MapSaveLoad", "XaeroMapSave");
@@ -214,6 +226,7 @@ final class XaeroPatches {
         }
     }
 
+    /** {@code RegionTexture}: the heights kept beside a map texture, 9 bits each. */
     static final class TexturePatch extends MapPatch {
         TexturePatch() {
             super("xaero.map.region.texture.RegionTexture", "XaeroMapTexture");
@@ -245,6 +258,7 @@ final class XaeroPatches {
         }
     }
 
+    /** {@code MapTileChunk.readCacheData}: caches of old versions hold a height as a byte, y 128-255 as negative. */
     static final class OldCachePatch extends MapPatch {
         OldCachePatch() {
             super("xaero.map.region.MapTileChunk", "XaeroMapOldCache");
@@ -260,6 +274,7 @@ final class XaeroPatches {
         }
     }
 
+    /** {@code WorldDataReader.buildTile}: the map is drawn from a singleplayer world's saved chunks here. */
     static final class SavedChunkPatch extends MapPatch {
         SavedChunkPatch() {
             super("xaero.map.file.worldsave.WorldDataReader", "XaeroMapSavedChunks");
@@ -318,6 +333,7 @@ final class XaeroPatches {
         }
     }
 
+    /** {@code GuiCaveModeOptions.createSlider}: the cave start slider (a plain 0-255 option before 1.39). */
     static final class SliderPatch extends MapPatch {
         SliderPatch() {
             super("xaero.map.gui.GuiCaveModeOptions", "XaeroMapCaveSlider");
@@ -340,6 +356,7 @@ final class XaeroPatches {
     // Xaero's Minimap
     // ---------------------------------------------------------------------------------------------
 
+    /** {@code MinimapTile}: its height bytes become shorts. */
     static final class MinimapTilePatch extends MapPatch {
         MinimapTilePatch() {
             super("xaero.common.minimap.region.MinimapTile", "XaeroMinimapTile");

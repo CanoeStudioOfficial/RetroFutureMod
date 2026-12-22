@@ -47,6 +47,24 @@ import javax.annotation.Nullable;
 import java.util.List;
 import java.util.Random;
 
+/**
+ * The turtle, from 1.14.4's {@code TurtleEntity} with today's fixes.
+ *
+ * <ul>
+ *   <li>30 health, speed 0.25, 1.2 x 0.4 (a baby is 0.3 of that); breathes underwater, is not pushed by
+ *       water, cannot be leashed; lightning kills it outright and it drops a bowl.</li>
+ *   <li>Remembers the beach where it spawned or hatched (its home). Fed seagrass, two turtles mate and one
+ *       carries eggs home, digs for a while on sand and lays 1-4 eggs. Both wait 5 minutes before mating
+ *       again (today's rule; 1.13 had no wait).</li>
+ *   <li>Walks slowly on land and swims fast, wandering far out to sea; tempted by seagrass; panics toward
+ *       water when hurt.</li>
+ *   <li>A baby grown up drops a scute. An adult drops 0-2 seagrass (Looting adds up to 1 per level).</li>
+ *   <li>The second and later turtles of a spawned group are babies one time in 20, as for every animal today.</li>
+ * </ul>
+ *
+ * Its goals are 1.14's, ported as nested classes; the navigator and node processor are
+ * {@link TurtleNavigator} and {@link TurtleNodeProcessor}.
+ */
 public class EntityTurtle extends EntityAnimal {
 
     private static final DataParameter<BlockPos> HOME_POS = EntityDataManager.createKey(EntityTurtle.class, DataSerializers.BLOCK_POS);
@@ -56,6 +74,7 @@ public class EntityTurtle extends EntityAnimal {
     private static final DataParameter<Boolean> GOING_HOME = EntityDataManager.createKey(EntityTurtle.class, DataSerializers.BOOLEAN);
     private static final DataParameter<Boolean> TRAVELLING = EntityDataManager.createKey(EntityTurtle.class, DataSerializers.BOOLEAN);
 
+    /** What hunts baby turtles goes for: a baby that is out of the water. */
     public static final Predicate<EntityLivingBase> TARGET_DRY_BABY = new Predicate<EntityLivingBase>() {
         @Override
         public boolean apply(@Nullable EntityLivingBase entity) {
@@ -63,9 +82,12 @@ public class EntityTurtle extends EntityAnimal {
         }
     };
 
+    /** Today's chance for each later member of a spawned group to be a baby. */
     private static final float BABY_SPAWN_CHANCE = 0.05F;
 
+    /** Ticks spent digging the nest; 1.14's {@code isDigging} counter. */
     private int digging;
+    /** 1.14's turtle shambles every 0.15 blocks walked, not every block. */
     private float nextShamble;
 
     public EntityTurtle(World world) {
@@ -142,6 +164,7 @@ public class EntityTurtle extends EntityAnimal {
         this.dataManager.register(IS_DIGGING, false);
     }
 
+    /** Same keys as 1.13's turtle. */
     @Override
     public void writeEntityToNBT(NBTTagCompound tag) {
         super.writeEntityToNBT(tag);
@@ -162,6 +185,7 @@ public class EntityTurtle extends EntityAnimal {
         setTravelPos(new BlockPos(tag.getInteger("TravelPosX"), tag.getInteger("TravelPosY"), tag.getInteger("TravelPosZ")));
     }
 
+    /** The data a spawned group shares: how many of it there are so far. */
     static final class GroupData implements IEntityLivingData {
         int size;
     }
@@ -179,6 +203,7 @@ public class EntityTurtle extends EntityAnimal {
         return super.onInitialSpawn(difficulty, group);
     }
 
+    /** 1.14.4: on sand (the animal check, with sand as this animal's block), lit, below sea level + 4. */
     @Override
     public boolean getCanSpawnHere() {
         return MathHelper.floor(getEntityBoundingBox().minY) < this.world.getSeaLevel() + 4 && super.getCanSpawnHere();
@@ -227,6 +252,7 @@ public class EntityTurtle extends EntityAnimal {
         return seagrass != null && !stack.isEmpty() && stack.getItem() == seagrass;
     }
 
+    /** 1.14's {@code canBreed}: a turtle carrying eggs takes no more seagrass for breeding. */
     @Override
     public boolean processInteract(EntityPlayer player, EnumHand hand) {
         if (hasEgg() && !isChild() && isBreedingItem(player.getHeldItem(hand))) {
@@ -273,6 +299,7 @@ public class EntityTurtle extends EntityAnimal {
         return false;
     }
 
+    /** 1.14.4: in water, its own swimming (no water drag but its own), sinking slowly unless heading home close by. */
     @Override
     public void travel(float strafe, float vertical, float forward) {
         if (isServerWorld() && isInWater()) {
@@ -335,6 +362,7 @@ public class EntityTurtle extends EntityAnimal {
         return isChild() ? TurtleSounds.DEATH_BABY : TurtleSounds.DEATH;
     }
 
+    /** Steps are played by {@link #onLivingUpdate} at 1.14's pace instead. */
     @Override
     protected void playStepSound(BlockPos pos, Block block) {
     }
@@ -346,6 +374,7 @@ public class EntityTurtle extends EntityAnimal {
         this.attackEntityFrom(DamageSource.LIGHTNING_BOLT, Float.MAX_VALUE);
     }
 
+    /** 1.14.4's loot table: 0-2 seagrass plus Looting, and a bowl when lightning killed it. Babies drop nothing. */
     @Override
     protected void dropLoot(boolean recentlyHit, int looting, DamageSource source) {
         Item seagrass = TurtleContent.seagrass();
@@ -372,6 +401,7 @@ public class EntityTurtle extends EntityAnimal {
         return block == Blocks.WATER || block == Blocks.FLOWING_WATER;
     }
 
+    /** Hurt or burning: toward the nearest water within 7, else anywhere. */
     static final class PanicGoal extends EntityAIPanic {
         PanicGoal(EntityTurtle turtle, double speed) {
             super(turtle, speed);
@@ -416,6 +446,7 @@ public class EntityTurtle extends EntityAnimal {
         }
     }
 
+    /** Breeding: no baby, but one of the pair carries eggs. */
     static final class MateGoal extends EntityAIBase {
         private final EntityTurtle turtle;
         private final double speed;
@@ -495,6 +526,7 @@ public class EntityTurtle extends EntityAnimal {
         }
     }
 
+    /** Carrying eggs within 9 of home: find sand with air above, dig for 200 ticks, lay 1-4 eggs. */
     static final class LayEggGoal extends MoveToBlockGoal {
         private final EntityTurtle turtle;
 
@@ -544,6 +576,7 @@ public class EntityTurtle extends EntityAnimal {
         }
     }
 
+    /** Follows a player within 10 holding seagrass in either hand. */
     static final class TemptGoal extends EntityAIBase {
         private final EntityTurtle turtle;
         private final double speed;
@@ -591,6 +624,7 @@ public class EntityTurtle extends EntityAnimal {
         }
     }
 
+    /** On land: back to water within 24 (babies always; adults unless heading home or carrying eggs). */
     static final class GoToWaterGoal extends MoveToBlockGoal {
         private final EntityTurtle turtle;
 
@@ -625,6 +659,7 @@ public class EntityTurtle extends EntityAnimal {
         }
     }
 
+    /** Back to the home beach: always when carrying eggs, otherwise now and then when more than 64 away. */
     static final class GoHomeGoal extends EntityAIBase {
         private final EntityTurtle turtle;
         private final double speed;
@@ -689,6 +724,7 @@ public class EntityTurtle extends EntityAnimal {
         }
     }
 
+    /** In water and free: heads for a point up to 512 away, a stretch at a time. */
     static final class TravelGoal extends EntityAIBase {
         private final EntityTurtle turtle;
         private final double speed;
@@ -755,6 +791,7 @@ public class EntityTurtle extends EntityAnimal {
         }
     }
 
+    /** On land, free: an ordinary wander, now and then. */
     static final class WanderGoal extends EntityAIWander {
         private final EntityTurtle turtle;
 
@@ -775,6 +812,7 @@ public class EntityTurtle extends EntityAnimal {
         }
     }
 
+    /** 1.14.4's turtle movement: slow on land, faster in water near home, slower still for babies. */
     static final class MoveHelper extends EntityMoveHelper {
         private final EntityTurtle turtle;
 

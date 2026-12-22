@@ -16,10 +16,23 @@ import net.minecraftforge.registries.DataSerializerEntry;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Stream Ca: camels.
+ *
+ * <ul>
+ *   <li>Entity {@code camel}, id 10 of this mod's block 10-14, with its spawn egg (1.20's colors). Tracked
+ *       80 blocks out, every 3 ticks, as 1.12.2 tracks horses.</li>
+ *   <li>Its eleven 1.20 sounds; the saddle sound plays 1.12.2's horse saddle, as 1.20's camel saddle event does.</li>
+ *   <li>The long data serializer the camel's pose tick needs ({@code retrofuturetrailsandtales:long}).</li>
+ *   <li>Camels in desert villages ({@link CamelVillages}) and in <i>Two by Two</i> ({@link CamelAdvancements}).</li>
+ * </ul>
+ * Camels never spawn naturally, as in 1.20, unless 1.21.5 or later is installed ({@link CamelSpawns}).
+ */
 @Mod.EventBusSubscriber(modid = RetroFutureTrailsAndTales.MOD_ID)
 public final class CamelContent {
 
     public static final int CAMEL_ID = 10;
+    /** 1.20's spawn egg colors. */
     public static final int EGG_PRIMARY = 16565097;
     public static final int EGG_SECONDARY = 13341495;
 
@@ -49,6 +62,7 @@ public final class CamelContent {
         return e;
     }
 
+    /** Pre-init: the village and advancement hooks. */
     public static void preInit() {
         if (enabled()) {
             MinecraftForge.EVENT_BUS.register(new CamelVillages());
@@ -56,12 +70,14 @@ public final class CamelContent {
         }
     }
 
+    /** Init: 1.21.5's desert spawns, which need every biome registered. */
     public static void init() {
         CamelSpawns.addAll();
     }
 
     // ------------------------------------------------------------------ registry events
 
+    /** Registered whether or not camels are on, so a world's synced entity data never misses it. */
     @SubscribeEvent
     public static void registerSerializers(RegistryEvent.Register<DataSerializerEntry> event) {
         event.getRegistry().register(new DataSerializerEntry(EntityCamel.LONG).setRegistryName(Content.id("long")));

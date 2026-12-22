@@ -18,10 +18,31 @@ import net.minecraft.world.gen.MapGenBase;
 import java.util.BitSet;
 import java.util.Random;
 
+/**
+ * 1.13's underwater caves and underwater ravines, after whatever carves the ordinary ones.
+ *
+ * <h2>How 1.13 does it</h2>
+ * Vanilla's caves and ravines refuse to cut anywhere near water, so ocean floors are never breached. 1.13
+ * gives every ocean biome two more carvers, {@code UnderwaterCaveWorldCarver} (chance 1 in 15 per start
+ * chunk) and {@code UnderwaterCanyonWorldCarver} (1 in 50), run after the ordinary ones in chunks whose
+ * biome is an ocean. They take the same shapes as caves and ravines but carve through sand, gravel and
+ * water as well, and fill what they carve with water. At y = 10 they leave obsidian, or a magma block one
+ * time in four; below that, lava. Nothing at or above sea level is touched.
+ *
+ * <h2>Here</h2>
+ * The ravine generator is wrapped (Forge's map generator event), so this runs right after the world's
+ * caves and ravines, whoever made them. The shapes, seeds and numbers are 1.14.4's. Magma is only placed
+ * when this mod's bubble columns exist: 1.12.2's magma block deletes the water above it on a random tick,
+ * which would drain the caves; without them it is obsidian. Water carved next to air (an ordinary cave,
+ * or the chunk edge) is noted and made to flow once the chunk is populated ({@link OceanTerrain}), as
+ * 1.13 schedules a fluid tick there.
+ */
 public final class UnderwaterCarvers extends MapGenBase {
 
+    /** 1.14.4's ocean carver chances (ProbabilityConfig). */
     private static final float CANYON_CHANCE = 0.02F, CAVE_CHANCE = 0.06666667F;
 
+    /** 1.14.4's carver range, in chunks. */
     private static final int RANGE = 8;
 
     private final MapGenBase wrapped;
@@ -42,6 +63,7 @@ public final class UnderwaterCarvers extends MapGenBase {
         }
     }
 
+    /** Carves one chunk's primer with every underwater carver that starts within range. */
     public static void carve(World world, int chunkX, int chunkZ, ChunkPrimer primer) {
         long seed = world.getSeed();
         Target target = new Target(primer, chunkX, chunkZ, world.getSeaLevel(), Owners.ourBlock("bubble_column") != null);
@@ -64,6 +86,7 @@ public final class UnderwaterCarvers extends MapGenBase {
         OceanTerrain.noteFlowing(world, chunkX, chunkZ, target.flowing, target.flowingCount);
     }
 
+    /** 1.14.4's SharedSeedRandom.setLargeFeatureSeed. */
     static void largeFeatureSeed(Random random, long seed, int x, int z) {
         random.setSeed(seed);
         long a = random.nextLong();
@@ -71,6 +94,7 @@ public final class UnderwaterCarvers extends MapGenBase {
         random.setSeed((long) x * a ^ (long) z * b ^ seed);
     }
 
+    /** The chunk being carved, its carving mask, and the water it has placed next to air. */
     static final class Target {
         final ChunkPrimer primer;
         final int chunkX;
@@ -99,12 +123,16 @@ public final class UnderwaterCarvers extends MapGenBase {
         }
     }
 
+    /** 1.14.4's WorldCarver with the underwater carvers' block rule. */
     abstract static class Carver {
 
+        /** @return true if this point of the shape is outside it (1.14.4's func_222708_a) */
         abstract boolean skip(double dx, double dy, double dz, int y);
 
+        /** @return true for blocks this carver may replace */
         abstract boolean carvable(IBlockState state);
 
+        /** 1.14.4's func_222702_a: whether a tunnel step can still reach the target chunk. */
         static boolean inRange(Target target, double x, double z, int step, int steps, float radius) {
             double dx = x - (target.chunkX * 16 + 8);
             double dz = z - (target.chunkZ * 16 + 8);
@@ -113,6 +141,7 @@ public final class UnderwaterCarvers extends MapGenBase {
             return dx * dx + dz * dz - left * left <= reach * reach;
         }
 
+        /** 1.14.4's func_222705_a: carves one ellipsoid of a tunnel where it overlaps the target chunk. */
         final boolean carveRegion(Target target, long seed, double x, double y, double z, double hRadius, double vRadius) {
             Random random = new Random(seed + (long) target.chunkX + (long) target.chunkZ);
             double cx = target.chunkX * 16 + 8;
@@ -147,6 +176,7 @@ public final class UnderwaterCarvers extends MapGenBase {
             return carved;
         }
 
+        /** 1.14.4's UnderwaterCaveWorldCarver.func_222728_a. */
         private boolean carveBlock(Target target, Random random, int x, int y, int z) {
             if (y >= target.seaLevel) {
                 return false;
@@ -181,6 +211,7 @@ public final class UnderwaterCarvers extends MapGenBase {
             return y >= 0 && primer.getBlockState(x, y, z).getMaterial() == Material.AIR;
         }
 
+        /** 1.14.4's carvable block list, as 1.12.2 names them. */
         static boolean carvableBase(Block block) {
             return block == Blocks.STONE || block == Blocks.DIRT || block == Blocks.GRASS || block == Blocks.HARDENED_CLAY
                     || block == Blocks.STAINED_HARDENED_CLAY || block == Blocks.SANDSTONE || block == Blocks.RED_SANDSTONE
@@ -191,6 +222,7 @@ public final class UnderwaterCarvers extends MapGenBase {
         }
     }
 
+    /** 1.14.4's CaveWorldCarver shapes, carving as the underwater cave does. */
     static final class Cave extends Carver {
 
         @Override
@@ -269,6 +301,7 @@ public final class UnderwaterCarvers extends MapGenBase {
         }
     }
 
+    /** 1.14.4's CanyonWorldCarver shapes, carving as the underwater canyon does. */
     static final class Canyon extends Carver {
 
         private final float[] widths = new float[1024];

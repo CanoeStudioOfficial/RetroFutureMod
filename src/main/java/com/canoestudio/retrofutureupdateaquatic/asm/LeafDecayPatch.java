@@ -12,6 +12,19 @@ import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
 import org.objectweb.asm.tree.VarInsnNode;
 
+/**
+ * Leaves stay up to 6 blocks from a log (1.13; 1.12.2: 4). Two classes:
+ *
+ * <ul>
+ *   <li>{@code BlockLeaves.updateTick} starts with
+ *       {@code if (MechanicsHooks.leavesTick(this, world, pos, state)) return;}. The hook runs 1.12.2's check with
+ *       1.13's range and answers true, or false (setting off) to let vanilla's run. Every leaves block that
+ *       extends {@code BlockLeaves} and keeps its {@code updateTick} (vanilla's, most mods') gets it.</li>
+ *   <li>{@code BlockLog.breakBlock} starts with {@code MechanicsHooks.logBroken(world, pos)}, which marks the
+ *       leaves up to 6 blocks around to check (vanilla's marking, 4 around, follows).</li>
+ * </ul>
+ * The one branch added is at the head of {@code updateTick}, with its frame (the method's starting frame).
+ */
 public final class LeafDecayPatch implements IClassTransformer {
 
     static final String HOOKS = "com/canoestudio/retrofutureupdateaquatic/mechanics/MechanicsHooks";

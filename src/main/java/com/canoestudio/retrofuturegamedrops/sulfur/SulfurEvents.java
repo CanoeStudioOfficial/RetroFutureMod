@@ -18,10 +18,19 @@ import net.minecraftforge.event.entity.living.LivingHurtEvent;
 import net.minecraftforge.fml.common.eventhandler.EventPriority;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 
+/**
+ * What sulfur spikes do outside their block: tridents break them, and a falling tip hurts as 26.3's falling
+ * stalactite. Registered on the event bus only when the stream is on.
+ */
 public final class SulfurEvents {
 
+    /** 26.3's {@code falling_stalactite}: as an anvil, a helmet takes a quarter of it and wears for it. */
     public static final DamageSource FALLING_STALACTITE = new DamageSource(RetroFutureGameDrops.MOD_ID + ".fallingStalactite");
 
+    /**
+     * 1.12.2's falling block hurts as "a falling block"; a falling spike's tip is a falling stalactite in 26.3. The
+     * hit is swapped for ours, same amount, when a falling spike is where it lands.
+     */
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public void onAttack(LivingAttackEvent event) {
         if (event.getSource() != DamageSource.FALLING_BLOCK) {
@@ -51,6 +60,10 @@ public final class SulfurEvents {
         }
     }
 
+    /**
+     * A thrown trident moving faster than 0.6 breaks the spike it hits (26.3's {@code onProjectileHit}). Any mod's
+     * trident, by its entity name: Update Aquatic's when it is installed, nothing without one.
+     */
     @SubscribeEvent
     public void onProjectile(ProjectileImpactEvent event) {
         RayTraceResult hit = event.getRayTraceResult();
