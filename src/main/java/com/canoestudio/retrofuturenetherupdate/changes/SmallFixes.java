@@ -13,8 +13,10 @@ import net.minecraft.init.Blocks;
 import net.minecraft.init.MobEffects;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.RayTraceResult;
 import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.World;
 import net.minecraftforge.event.AnvilUpdateEvent;
 import net.minecraftforge.event.ForgeEventFactory;
 import net.minecraftforge.event.entity.EntityMountEvent;
@@ -36,6 +38,9 @@ public final class SmallFixes {
 
     private static final Field MAP_COLOR = ReflectionHelper.findField(Block.class, "blockMapColor", "field_181083_K");
     private static final Method ON_IMPACT = ReflectionHelper.findMethod(EntityThrowable.class, "onImpact", "func_70184_a", RayTraceResult.class);
+    private static final ThreadLocal<Boolean> REDIRECTING = ThreadLocal.withInitial(() -> Boolean.FALSE);
+    private static final int MAX_TRACE_STEPS = 8;
+    private static final double TRACE_STEP = 1.0E-4D;
 
     private static boolean on() {
         return ModConfig.changes.enabled;
@@ -96,24 +101,80 @@ public final class SmallFixes {
     public void throwable(ProjectileImpactEvent.Throwable event) {
         EntityThrowable thrown = event.getThrowable();
         RayTraceResult ray = event.getRayTraceResult();
-        if (thrown.world.isRemote || ray == null || ray.typeOfHit != RayTraceResult.Type.BLOCK || !on() || !ModConfig.changes.throwablesPassPlants) {
-            return;
-        }
-        IBlockState state = thrown.world.getBlockState(ray.getBlockPos());
-        if (state.getCollisionBoundingBox(thrown.world, ray.getBlockPos()) != Block.NULL_AABB || state.getBlock() == Blocks.PORTAL) {
+        if (REDIRECTING.get() || thrown.world.isRemote || ray == null || ray.typeOfHit != RayTraceResult.Type.BLOCK || !on()
+                || !ModConfig.changes.throwablesPassPlants || isSolid(thrown.world, ray)) {
             return;
         }
         event.setCanceled(true);
         Vec3d from = new Vec3d(thrown.posX, thrown.posY, thrown.posZ);
         Vec3d to = new Vec3d(thrown.posX + thrown.motionX, thrown.posY + thrown.motionY, thrown.posZ + thrown.motionZ);
-        RayTraceResult solid = thrown.world.rayTraceBlocks(from, to, false, true, false);
-        if (solid != null && solid.typeOfHit == RayTraceResult.Type.BLOCK && !ForgeEventFactory.onProjectileImpact(thrown, solid)) {
-            try {
-                ON_IMPACT.invoke(thrown, solid);
-            } catch (ReflectiveOperationException e) {
-                throw new IllegalStateException(e);
+        RayTraceResult solid = firstSolid(thrown.world, from, to);
+        if (solid == null) {
+            return;
+        }
+        REDIRECTING.set(Boolean.TRUE);
+        try {
+            if (!ForgeEventFactory.onProjectileImpact(thrown, solid)) {
+                try {
+                    ON_IMPACT.invoke(thrown, solid);
+                } catch (ReflectiveOperationException e) {
+                    throw new IllegalStateException(e);
+                }
+            }
+        } finally {
+            REDIRECTING.set(Boolean.FALSE);
+        }
+    }
+
+    private static boolean isSolid(World world, RayTraceResult ray) {
+        BlockPos pos = ray.getBlockPos();
+        IBlockState state = world.getBlockState(pos);
+        return state.getCollisionBoundingBox(world, pos) != Block.NULL_AABB || state.getBlock() == Blocks.PORTAL;
+    }
+
+    /**
+     * Finds the first solid block on the path. 1.12's trace still reports portal-material blocks without a collision
+     * box, so non-solid hits are skipped by advancing just past their cell; this also keeps the redirect from
+     * re-triggering itself on the same hit.
+     */
+    private static RayTraceResult firstSolid(World world, Vec3d from, Vec3d to) {
+        Vec3d delta = to.subtract(from);
+        double length = delta.length();
+        if (length < 1.0E-6D) {
+            return null;
+        }
+        Vec3d dir = delta.scale(1.0D / length);
+        Vec3d start = from;
+        for (int i = 0; i < MAX_TRACE_STEPS; ++i) {
+            RayTraceResult hit = world.rayTraceBlocks(start, to, false, true, false);
+            if (hit == null || hit.typeOfHit != RayTraceResult.Type.BLOCK) {
+                return null;
+            }
+            if (isSolid(world, hit)) {
+                return hit;
+            }
+            Vec3d at = hit.hitVec != null ? hit.hitVec : new Vec3d(hit.getBlockPos()).add(0.5D, 0.5D, 0.5D);
+            double exit = exitDistance(hit.getBlockPos(), at, dir);
+            start = at.add(dir.x * (exit + TRACE_STEP), dir.y * (exit + TRACE_STEP), dir.z * (exit + TRACE_STEP));
+            if (start.distanceTo(from) >= length) {
+                return null;
             }
         }
+        return null;
+    }
+
+    private static double exitDistance(BlockPos pos, Vec3d at, Vec3d dir) {
+        double exit = Double.MAX_VALUE;
+        if (dir.x != 0.0D) {
+            exit = Math.min(exit, (pos.getX() + (dir.x > 0.0D ? 1.0D : 0.0D) - at.x) / dir.x);
+        }
+        if (dir.y != 0.0D) {
+            exit = Math.min(exit, (pos.getY() + (dir.y > 0.0D ? 1.0D : 0.0D) - at.y) / dir.y);
+        }
+        if (dir.z != 0.0D) {
+            exit = Math.min(exit, (pos.getZ() + (dir.z > 0.0D ? 1.0D : 0.0D) - at.z) / dir.z);
+        }
+        return exit < 0.0D || exit == Double.MAX_VALUE ? 0.0D : exit;
     }
 
     // Blackstone on the anvil --------------------------------------------------------------------------------------
