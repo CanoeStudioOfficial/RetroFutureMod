@@ -408,8 +408,8 @@ public class SettingsScreen extends GuiScreen {
                 }
             }
             this.rows.add(new GroupRow(g, null));
-            // Biome weights are all sliders: every mod's open.
-            if (this.view == View.ALL || biomes || biomeGroup || this.expanded.contains(g)) {
+            // Every mod's group (biome weights included) opens on a click of its row.
+            if (this.view == View.ALL || this.expanded.contains(g)) {
                 for (Entry e : g.entries) {
                     this.rows.add(new EntryRow(e, 14, null));
                 }
@@ -1089,11 +1089,7 @@ public class SettingsScreen extends GuiScreen {
         }
 
         private boolean openable() {
-            return !this.g.entries.isEmpty() && this.crumb == null && SettingsScreen.this.view == View.FEATURES && !alwaysOpen();
-        }
-
-        private boolean alwaysOpen() {
-            return BiomeWeightsPage.ID.equals(this.g.page.modid);
+            return !this.g.entries.isEmpty() && this.crumb == null && SettingsScreen.this.view == View.FEATURES;
         }
 
         @Override
@@ -1125,7 +1121,7 @@ public class SettingsScreen extends GuiScreen {
             }
             drawName(name, dirty, tx, y + 3, left);
             String desc = SettingsStyle.shortLine(this.g);
-            if (this.g.entries.isEmpty() || SettingsScreen.this.view == View.ALL || alwaysOpen() || SettingsScreen.this.expanded.contains(this.g)) {
+            if (this.g.entries.isEmpty() || SettingsScreen.this.view == View.ALL || SettingsScreen.this.expanded.contains(this.g)) {
                 SettingsScreen.this.fontRenderer.drawString(SettingsStyle.trim(SettingsScreen.this.fontRenderer, desc, left - tx - 4), tx, y + 13, SettingsStyle.MUTED);
             } else {
                 String more = this.g.entries.size() == 1 ? I18n.format("retrofuturecore.settings.more.one")

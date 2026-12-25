@@ -7,7 +7,8 @@ import com.canoestudio.retrofuturecore.datapack.client.NewWorldPacksClient;
 import com.canoestudio.retrofuturecore.settings.RetroFutureSettings;
 import com.canoestudio.retrofuturecore.settings.BiomeWeightsPage;
 import com.canoestudio.retrofuturecore.settings.Family;
-import com.canoestudio.retrofuturecore.settings.client.SettingsScreen;
+import com.canoestudio.retrofuturecore.settings.SettingsModel;
+import com.canoestudio.retrofuturecore.worldgen.BiomeWeights;
 import com.canoestudio.retrofuturelushcave.RetroFutureLushCave;
 import com.canoestudio.retrofuturelushcave.ModConfig;
 import com.canoestudio.retrofuturelushcave.terrain.ModdedBiomes;
@@ -34,6 +35,7 @@ import org.lwjgl.opengl.GL11;
 
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -82,16 +84,26 @@ public final class CustomizeWorldScreen extends GuiScreen {
     /** Packs whose files were still being read when the rows were made. */
     private boolean reading;
 
-    private static final int GAP = 4;
+    private static final int GAP = 2;
 
-    private int cardX;
-    private int cardW;
+    private int sideX;
+    private int sideW;
+    private int mainX;
+    private int mainW;
     private int titleRoom;
     private int top;
     private int bottom;
     private int scroll;
     private int contentHeight;
     private final List<Row> rows = new ArrayList<Row>();
+    /** The section keys, in the sidebar's order, and their rectangles: {x0, y0, x1, y1, index}. */
+    private final List<String> sections = new ArrayList<String>();
+    private final List<int[]> sideRects = new ArrayList<int[]>();
+    /** The section shown in the panel on the right. */
+    private String section = "preset";
+    /** The Biome Weights changes staged on the right, saved with Done. */
+    private final Map<SettingsModel.Entry, String[]> weightStaged = new LinkedHashMap<SettingsModel.Entry, String[]>();
+    private BiomeWeights.Dimension weightDim;
     private String info = "";
     private Slider share;
     private Slider regionSize;
@@ -123,11 +135,13 @@ public final class CustomizeWorldScreen extends GuiScreen {
 
     @Override
     public void initGui() {
-        // A slim header bar with the title and the buttons on its right, and under it a stack of separate cards (one
-        // per setting or section) on the plain dark backdrop, so the arrangement matches neither vanilla's nor the
+        // A slim header bar with the title and the buttons on its right, a sidebar of the sections on the left, and
+        // the chosen section's settings in a panel on the right, so the arrangement matches neither vanilla's nor the
         // upstream screen's.
-        this.cardX = 6;
-        this.cardW = this.width - 18;
+        this.sideX = 6;
+        this.sideW = MathHelper.clamp(this.width / 4, 84, 132);
+        this.mainX = this.sideX + this.sideW + 6;
+        this.mainW = this.width - 6 - this.mainX;
         this.top = 36;
         this.bottom = this.height - 8;
         this.buttonList.clear();
@@ -144,11 +158,32 @@ public final class CustomizeWorldScreen extends GuiScreen {
 
     private void rebuild() {
         this.rows.clear();
-        int y = 0;
-        y = add(new Header("retrofuturelushcave.customize.preset", "retrofuturelushcave.customize.preset.sub"), y);
-        y = add(new PresetRow(), y);
+        this.dragging = null;
+        this.sections.clear();
+        this.sections.add("preset");
         if (!this.mods.isEmpty()) {
-            y = add(new Header("retrofuturelushcave.customize.modded", "retrofuturelushcave.customize.modded.sub"), y);
+            this.sections.add("modded");
+        }
+        if (this.packs != null) {
+            this.sections.add("packs");
+        }
+        if (RetroFutureSettings.page(BiomeWeightsPage.ID) != null) {
+            this.sections.add("weights");
+        }
+        if (!this.sections.contains(this.section)) {
+            this.section = "preset";
+        }
+        this.sideRects.clear();
+        int sy = this.top;
+        for (int i = 0; i < this.sections.size(); i++) {
+            this.sideRects.add(new int[] {this.sideX, sy, this.sideX + this.sideW, sy + 24, i});
+            sy += 28;
+        }
+        int y = 0;
+        this.reading = false;
+        if ("preset".equals(this.section)) {
+            y = add(new PresetRow(), y);
+        } else if ("modded".equals(this.section)) {
             this.share = new Slider(0, 100, 5) {
                 @Override
                 int value() {
@@ -198,10 +233,7 @@ public final class CustomizeWorldScreen extends GuiScreen {
             for (int i = 0; i < this.modIds.size(); i++) {
                 y = add(new ModRow(this.modIds.get(i), ID_MOD + i), y);
             }
-        }
-        this.reading = false;
-        if (this.packs != null) {
-            y = add(new Header("retrofuturelushcave.customize.packs", "retrofuturelushcave.customize.packs.sub"), y);
+        } else if ("packs".equals(this.section) && this.packs != null) {
             List<PackRepository.Pack> all = new ArrayList<PackRepository.Pack>(this.packs.selected());
             all.addAll(this.packs.available());
             all.sort((a, b) -> NewWorldPacks.name(a).compareToIgnoreCase(NewWorldPacks.name(b)));
@@ -214,13 +246,54 @@ public final class CustomizeWorldScreen extends GuiScreen {
                 }
             }
             y = add(new PacksRow(), y);
-        }
-        if (RetroFutureSettings.page(BiomeWeightsPage.ID) != null) {
-            y = add(new Header("retrofuturelushcave.customize.weights", "retrofuturelushcave.customize.weights.sub"), y);
-            y = add(new WeightsRow(), y);
+        } else if ("weights".equals(this.section)) {
+            SettingsModel.Page page = RetroFutureSettings.page(BiomeWeightsPage.ID);
+            if (page != null) {
+                List<BiomeWeights.Dimension> dims = BiomeWeightsPage.dimensions(page);
+                if (this.weightDim == null || !dims.contains(this.weightDim)) {
+                    this.weightDim = dims.isEmpty() ? BiomeWeights.Dimension.OVERWORLD : dims.get(0);
+                }
+                y = add(new DimRow(dims), y);
+                for (SettingsModel.Group g : page.groups) {
+                    if (BiomeWeightsPage.dimension(g) != this.weightDim || g.entries.isEmpty()) {
+                        continue;
+                    }
+                    y = add(new ModLabelRow(g), y);
+                    for (SettingsModel.Entry e : g.entries) {
+                        y = add(new WeightRow(e), y);
+                    }
+                }
+            }
         }
         this.contentHeight = y;
-        this.scroll = MathHelper.clamp(this.scroll, 0, Math.max(0, this.contentHeight - (this.bottom - this.top)));
+        this.scroll = MathHelper.clamp(this.scroll, 0, Math.max(0, this.contentHeight - (this.bottom - this.top - 8)));
+    }
+
+    private String sectionLabel(String key) {
+        if ("preset".equals(key)) {
+            return I18n.format("retrofuturelushcave.customize.preset");
+        }
+        if ("modded".equals(key)) {
+            return I18n.format("retrofuturelushcave.customize.modded");
+        }
+        if ("packs".equals(key)) {
+            return I18n.format("retrofuturelushcave.customize.packs");
+        }
+        return I18n.format("retrofuturelushcave.customize.weights");
+    }
+
+    /** @return the block a section shows in the sidebar */
+    private static String sectionBlock(String key) {
+        if ("preset".equals(key)) {
+            return "minecraft:grass";
+        }
+        if ("modded".equals(key)) {
+            return "minecraft:leaves";
+        }
+        if ("packs".equals(key)) {
+            return "minecraft:chest";
+        }
+        return "retrofuturelushcave:amethyst_block";
     }
 
     @Override
@@ -260,30 +333,50 @@ public final class CustomizeWorldScreen extends GuiScreen {
     public void drawScreen(int mouseX, int mouseY, float partialTicks) {
         drawDefaultBackground();
         this.info = "";
-        // The window: a slim header bar with the title on the left and the buttons on the right, then a stack of
-        // separate raised cards (section labels between them), the hovered row's explanation as a floating box.
+        // The window: a slim header bar with the title on the left and the buttons on the right, a sidebar of the
+        // sections on the left (the chosen one pressed in), and the chosen section's settings in the panel on the
+        // right, the hovered row's explanation as a floating box.
         Family.Member m = Family.get(RetroFutureLushCave.MOD_ID);
         panel(6, 4, this.width - 6, 28);
         if (m != null) {
             icon(m, 10, 7, 16);
         }
         this.fontRenderer.drawStringWithShadow(trim(I18n.format("retrofuturelushcave.customize.title"), this.titleRoom), 30, 10, 0xFFFFFF);
+        for (int[] r : this.sideRects) {
+            String key = this.sections.get(r[4]);
+            boolean sel = key.equals(this.section);
+            boolean hover = mouseX >= r[0] && mouseX < r[2] && mouseY >= r[1] && mouseY < r[3];
+            if (sel) {
+                well(r[0], r[1], r[2], r[3]);
+            } else {
+                panel(r[0], r[1], r[2], r[3]);
+                if (hover) {
+                    Gui.drawRect(r[0] + 2, r[1] + 2, r[2] - 2, r[3] - 2, ROW_HOVER);
+                }
+            }
+            ItemStack icon = blockStack(sectionBlock(key));
+            int tx = r[0] + 8;
+            if (icon != null) {
+                renderStack(icon, r[0] + 5, r[1] + 6, 12);
+                tx = r[0] + 21;
+            }
+            String label = trim(sectionLabel(key), r[2] - tx - 6);
+            this.fontRenderer.drawString(label, tx, r[1] + 8, sel ? TEXT : hover ? 0xFFFFFF : MUTED);
+        }
+        panel(this.mainX, this.top, this.mainX + this.mainW, this.bottom);
 
-        int x = this.cardX + 8;
-        int w = this.cardW - 16;
+        int x = this.mainX + 8;
+        int w = this.mainW - 16;
         ScaledResolution sr = new ScaledResolution(this.mc);
         int f = sr.getScaleFactor();
         GL11.glEnable(GL11.GL_SCISSOR_TEST);
-        GL11.glScissor((this.cardX - 2) * f, this.mc.displayHeight - (this.bottom + 2) * f, (this.cardW + 4) * f,
-                (this.bottom - this.top + 4) * f);
-        boolean inList = mouseY >= this.top && mouseY < this.bottom;
+        GL11.glScissor((this.mainX + 2) * f, this.mc.displayHeight - (this.bottom - 2) * f, (this.mainW - 4) * f,
+                (this.bottom - this.top - 4) * f);
+        boolean inList = mouseX >= this.mainX && mouseX < this.mainX + this.mainW && mouseY >= this.top && mouseY < this.bottom;
         for (Row r : this.rows) {
-            int ry = this.top + 2 + r.y - this.scroll;
-            if (ry + r.h + GAP < this.top || ry > this.bottom) {
+            int ry = this.top + 4 + r.y - this.scroll;
+            if (ry + r.h < this.top || ry > this.bottom) {
                 continue;
-            }
-            if (!(r instanceof Header)) {
-                panel(this.cardX, ry - 1, this.cardX + this.cardW, ry + r.h + 2);
             }
             boolean hover = inList && mouseX >= x && mouseX < x + w && mouseY >= ry && mouseY < ry + r.h;
             r.draw(x, ry, w, mouseX, mouseY, hover, partialTicks);
@@ -293,10 +386,10 @@ public final class CustomizeWorldScreen extends GuiScreen {
         }
         GL11.glDisable(GL11.GL_SCISSOR_TEST);
         GlStateManager.clear(GL11.GL_DEPTH_BUFFER_BIT);
-        int view = this.bottom - this.top - 4;
+        int view = this.bottom - this.top - 8;
         if (this.contentHeight > view) {
-            int bx = this.width - 10;
-            int wy = this.top + 2;
+            int bx = this.mainX + this.mainW - 8;
+            int wy = this.top + 4;
             Gui.drawRect(bx, wy, bx + 3, wy + view, 0xFF101010);
             int barH = Math.max(12, view * view / this.contentHeight);
             int barY = wy + (view - barH) * this.scroll / Math.max(1, this.contentHeight - view);
@@ -345,29 +438,56 @@ public final class CustomizeWorldScreen extends GuiScreen {
         Gui.drawRect(x1 - 2, y0 + 1, x1 - 1, y1 - 1, BEVEL_DARK);
     }
 
+    /** A recessed well: the opposite bevel, for a sidebar item that is chosen. */
+    private static void well(int x0, int y0, int x1, int y1) {
+        Gui.drawRect(x0, y0, x1, y1, 0xFF000000);
+        Gui.drawRect(x0 + 1, y0 + 1, x1 - 1, y1 - 1, WELL);
+        Gui.drawRect(x0 + 1, y0 + 1, x1 - 1, y0 + 2, BEVEL_DARK);
+        Gui.drawRect(x0 + 1, y0 + 1, x0 + 2, y1 - 1, BEVEL_DARK);
+        Gui.drawRect(x0 + 1, y1 - 2, x1 - 1, y1 - 1, BEVEL_LIGHT);
+        Gui.drawRect(x1 - 2, y0 + 1, x1 - 1, y1 - 1, BEVEL_LIGHT);
+    }
+
     private void icon(Family.Member m, int x, int y, int size) {
         ItemStack stack = blockStack(m.block);
         if (stack != null) {
-            boolean depth = GL11.glIsEnabled(GL11.GL_DEPTH_TEST);
-            GlStateManager.pushMatrix();
-            GlStateManager.translate((float) x, (float) y, 0.0F);
-            GlStateManager.scale(size / 16.0F, size / 16.0F, 1.0F);
-            GlStateManager.enableDepth();
-            RenderHelper.enableGUIStandardItemLighting();
-            this.mc.getRenderItem().renderItemAndEffectIntoGUI(stack, 0, 0);
-            RenderHelper.disableStandardItemLighting();
-            GlStateManager.clear(GL11.GL_DEPTH_BUFFER_BIT);
-            GlStateManager.popMatrix();
-            if (!depth) {
-                GlStateManager.disableDepth();
-            }
-            GlStateManager.disableLighting();
+            renderStack(stack, x, y, size);
             return;
         }
         this.mc.getTextureManager().bindTexture(new ResourceLocation("retrofuturecore", "textures/gui/family/" + m.icon + ".png"));
         GlStateManager.enableBlend();
         GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
         Gui.drawModalRectWithCustomSizedTexture(x, y, 0, 0, size, size, size, size);
+    }
+
+    /** Draws an item (a block, rendered as a block) scaled to {@code size}. */
+    private void renderStack(ItemStack stack, int x, int y, int size) {
+        boolean depth = GL11.glIsEnabled(GL11.GL_DEPTH_TEST);
+        GlStateManager.pushMatrix();
+        GlStateManager.translate((float) x, (float) y, 0.0F);
+        GlStateManager.scale(size / 16.0F, size / 16.0F, 1.0F);
+        GlStateManager.enableDepth();
+        RenderHelper.enableGUIStandardItemLighting();
+        this.mc.getRenderItem().renderItemAndEffectIntoGUI(stack, 0, 0);
+        RenderHelper.disableStandardItemLighting();
+        GlStateManager.clear(GL11.GL_DEPTH_BUFFER_BIT);
+        GlStateManager.popMatrix();
+        if (!depth) {
+            GlStateManager.disableDepth();
+        }
+        GlStateManager.disableLighting();
+    }
+
+    /** @return the icon a group names, else its mod's family block, as a stack; null for none */
+    private static ItemStack groupIcon(SettingsModel.Group g) {
+        ItemStack stack = blockStack(g.icon);
+        if (stack != null) {
+            return stack;
+        }
+        int dot = g.path.lastIndexOf('.');
+        String modid = dot >= 0 ? g.path.substring(dot + 1) : "";
+        Family.Member m = Family.get(modid);
+        return m != null ? blockStack(m.block) : null;
     }
 
     /** @return the member's block as a stack, or null when that block is not installed */
@@ -397,14 +517,64 @@ public final class CustomizeWorldScreen extends GuiScreen {
         if (button.id == ID_DONE) {
             this.parent.chunkProviderSettingsJson = this.options.write();
             keepPacks();
+            if (!this.weightStaged.isEmpty()) {
+                RetroFutureSettings.apply(new LinkedHashMap<SettingsModel.Entry, String[]>(this.weightStaged), this.mc.world != null);
+                this.weightStaged.clear();
+            }
             this.mc.displayGuiScreen(this.parent);
         } else if (button.id == ID_CANCEL) {
             this.mc.displayGuiScreen(this.parent);
         } else if (button.id == ID_RESET) {
             this.options = WorldOptions.DEFAULT;
             this.switched.clear();
+            SettingsModel.Page weights = RetroFutureSettings.page(BiomeWeightsPage.ID);
+            if (weights != null) {
+                this.weightStaged.clear();
+                for (SettingsModel.Entry e : weights.entries) {
+                    BiomeWeights.Registered r = BiomeWeightsPage.biome(e);
+                    if (r != null) {
+                        stageWeight(e, r.defaultWeight);
+                    }
+                }
+            }
             rebuild();
         }
+    }
+
+    // --- biome weights ----------------------------------------------------------------------------------------
+
+    private double weight(SettingsModel.Entry e) {
+        String[] v = this.weightStaged.get(e);
+        String s = v != null ? v[0] : e.get()[0];
+        try {
+            return Double.parseDouble(s.trim());
+        } catch (RuntimeException ex) {
+            return 1.0D;
+        }
+    }
+
+    private void stageWeight(SettingsModel.Entry e, double w) {
+        String[] v = new String[] {BiomeWeights.format(w)};
+        if (SettingsModel.same(v, e.get())) {
+            this.weightStaged.remove(e);
+        } else {
+            this.weightStaged.put(e, v);
+        }
+    }
+
+    private static int nearestStop(double w) {
+        int best = 0;
+        for (int i = 1; i < BiomeWeightsPage.STOPS.length; i++) {
+            if (Math.abs(BiomeWeightsPage.STOPS[i] - w) < Math.abs(BiomeWeightsPage.STOPS[best] - w)) {
+                best = i;
+            }
+        }
+        return best;
+    }
+
+    private static String weightLabel(double w) {
+        return w == 0.0D ? I18n.format("options.off")
+                : I18n.format("retrofuturecore.settings.biomes.times", BiomeWeights.format(w));
     }
 
     @Override
@@ -413,10 +583,22 @@ public final class CustomizeWorldScreen extends GuiScreen {
         if (mouseButton != 0 || mouseY < this.top || mouseY >= this.bottom) {
             return;
         }
-        int x = this.cardX + 8;
-        int w = this.cardW - 16;
-        for (Row r : this.rows) {
-            int ry = this.top + 2 + r.y - this.scroll;
+        for (int[] r : this.sideRects) {
+            if (mouseX >= r[0] && mouseX < r[2] && mouseY >= r[1] && mouseY < r[3]) {
+                String key = this.sections.get(r[4]);
+                if (!key.equals(this.section)) {
+                    this.section = key;
+                    this.scroll = 0;
+                    rebuild();
+                    playClick();
+                }
+                return;
+            }
+        }
+        int x = this.mainX + 8;
+        int w = this.mainW - 16;
+        for (Row r : new ArrayList<Row>(this.rows)) {
+            int ry = this.top + 4 + r.y - this.scroll;
             if (mouseY >= ry && mouseY < ry + r.h && mouseX >= x && mouseX < x + w) {
                 r.click(mouseX, mouseY);
                 return;
@@ -442,7 +624,7 @@ public final class CustomizeWorldScreen extends GuiScreen {
         super.handleMouseInput();
         int wheel = Mouse.getEventDWheel();
         if (wheel != 0) {
-            int max = Math.max(0, this.contentHeight - (this.bottom - this.top));
+            int max = Math.max(0, this.contentHeight - (this.bottom - this.top - 8));
             this.scroll = MathHelper.clamp(this.scroll - Integer.signum(wheel) * 20, 0, max);
         }
     }
@@ -477,31 +659,6 @@ public final class CustomizeWorldScreen extends GuiScreen {
         }
     }
 
-    /** A section title, as the settings screen's group rows. */
-    final class Header extends Row {
-        final String name;
-        final String sub;
-
-        Header(String name, String sub) {
-            this.name = name;
-            this.sub = sub;
-            this.h = 26;
-        }
-
-        @Override
-        void draw(int x, int y, int w, int mouseX, int mouseY, boolean hover, float partialTicks) {
-            // A section label between the cards, marked by a bar in the family color.
-            Gui.drawRect(x, y + 4, x + 3, y + this.h - 5, 0xFF000000 | color);
-            fontRenderer.drawString(I18n.format(this.name), x + 8, y + 4, 0xFFFFFF);
-            fontRenderer.drawString(trim(I18n.format(this.sub), w - 16), x + 8, y + 15, 0xA0A0A0);
-        }
-
-        @Override
-        String info() {
-            return I18n.format(this.sub);
-        }
-    }
-
     /** The three vanilla presets, one button each, the chosen one marked. */
     final class PresetRow extends Row {
         final GuiButton[] buttons = new GuiButton[Presets.COUNT];
@@ -526,9 +683,6 @@ public final class CustomizeWorldScreen extends GuiScreen {
                 boolean chosen = options.preset == p;
                 b.displayString = (chosen ? "§l" : "") + I18n.format(presetKey(p));
                 b.drawButton(mc, mouseX, mouseY, partialTicks);
-                if (chosen) {
-                    Gui.drawRect(b.x, b.y + 20, b.x + bw, b.y + 22, 0xFF000000 | color);
-                }
                 if (hover && mouseX >= b.x && mouseX < b.x + bw && mouseY >= b.y && mouseY < b.y + 20) {
                     this.hovered = p;
                 }
@@ -608,11 +762,15 @@ public final class CustomizeWorldScreen extends GuiScreen {
             }
         }
 
+        String text() {
+            return label(value());
+        }
+
         void draw(int x, int y, int w, int mouseX, int mouseY, float partialTicks) {
             this.button.x = x;
             this.button.y = y;
             this.button.width = w;
-            this.button.displayString = label(value());
+            this.button.displayString = text();
             this.button.drawButton(mc, mouseX, mouseY, partialTicks);
             int tx = x + 4 + (int) (fraction(mark()) * (w - 8));
             Gui.drawRect(tx - 1, y + 17, tx + 1, y + 20, 0xFF000000 | CHANGED);
@@ -781,7 +939,7 @@ public final class CustomizeWorldScreen extends GuiScreen {
         String info() {
             // On the switch what it does, elsewhere the pack's biomes by name.
             return this.toggle.isMouseOver() ? I18n.format("retrofuturelushcave.customize.packs.info")
-                    : trim(this.names, 2 * (cardW - 16) - 60);
+                    : trim(this.names, 2 * (mainW - 16) - 60);
         }
     }
 
@@ -817,34 +975,168 @@ public final class CustomizeWorldScreen extends GuiScreen {
         }
     }
 
-    /** Opens Backport Core's Biome Weights page (the family's one list; not per world). */
-    final class WeightsRow extends Row {
-        final GuiButton open = new GuiButton(ID_WEIGHTS, 0, 0, 150, 20, "");
+    /** The Biome Weights dimension tabs (Overworld, Nether, End) shown in the panel. */
+    final class DimRow extends Row {
+        final List<BiomeWeights.Dimension> dims;
+        final GuiButton[] buttons;
 
-        WeightsRow() {
+        DimRow(List<BiomeWeights.Dimension> dims) {
+            this.dims = dims;
+            this.buttons = new GuiButton[dims.size()];
             this.h = 26;
+            for (int i = 0; i < dims.size(); i++) {
+                this.buttons[i] = new GuiButton(-1, 0, 0, 60, 20, I18n.format(dims.get(i).langKey()));
+            }
         }
 
         @Override
         void draw(int x, int y, int w, int mouseX, int mouseY, boolean hover, float partialTicks) {
-            this.open.x = x + 6;
-            this.open.y = y + 3;
-            this.open.width = Math.min(180, w - 12);
-            this.open.displayString = I18n.format("retrofuturelushcave.customize.weights.open");
-            this.open.drawButton(mc, mouseX, mouseY, partialTicks);
+            int n = this.dims.size();
+            int bw = Math.min(90, (w - 2 * (n - 1)) / Math.max(1, n));
+            for (int i = 0; i < n; i++) {
+                GuiButton b = this.buttons[i];
+                b.x = x + i * (bw + 2);
+                b.y = y + 3;
+                b.width = bw;
+                boolean chosen = this.dims.get(i) == weightDim;
+                b.displayString = (chosen ? "§l" : "") + I18n.format(this.dims.get(i).langKey());
+                b.drawButton(mc, mouseX, mouseY, partialTicks);
+            }
         }
 
         @Override
         void click(int mouseX, int mouseY) {
-            if (this.open.mousePressed(mc, mouseX, mouseY)) {
-                playClick();
-                mc.displayGuiScreen(new SettingsScreen(CustomizeWorldScreen.this, BiomeWeightsPage.ID));
+            for (int i = 0; i < this.dims.size(); i++) {
+                if (this.buttons[i].mousePressed(mc, mouseX, mouseY)) {
+                    playClick();
+                    weightDim = this.dims.get(i);
+                    scroll = 0;
+                    rebuild();
+                    return;
+                }
             }
         }
 
         @Override
         String info() {
             return I18n.format("retrofuturelushcave.customize.weights.info");
+        }
+    }
+
+    /** One mod's biomes in the Biome Weights list. */
+    final class ModLabelRow extends Row {
+        final SettingsModel.Group group;
+
+        ModLabelRow(SettingsModel.Group group) {
+            this.group = group;
+            this.h = 22;
+        }
+
+        @Override
+        void draw(int x, int y, int w, int mouseX, int mouseY, boolean hover, float partialTicks) {
+            Gui.drawRect(x, y + this.h - 1, x + w, y + this.h, LINE);
+            ItemStack icon = groupIcon(this.group);
+            if (icon != null) {
+                renderStack(icon, x + 2, y + 3, 16);
+            } else {
+                Gui.drawRect(x + 4, y + 5, x + 16, y + 17, 0xFF000000 | color);
+            }
+            String name = this.group.langKey != null && I18n.hasKey(this.group.langKey) ? I18n.format(this.group.langKey)
+                    : this.group.page.modid;
+            fontRenderer.drawString(trim(name, w - 24), x + 22, y + 7, TEXT);
+        }
+    }
+
+    /** One biome's weight: a slider along the page's stops and a reset to its default. */
+    final class WeightRow extends Row {
+        final SettingsModel.Entry entry;
+        final double fallback;
+        final Slider slider;
+        final GuiButton resetButton = new GuiButton(-1, 0, 0, 20, 20, "↺");
+
+        WeightRow(SettingsModel.Entry e) {
+            this.entry = e;
+            BiomeWeights.Registered r = BiomeWeightsPage.biome(e);
+            this.fallback = r != null ? r.defaultWeight : 1.0D;
+            this.h = 24;
+            this.slider = new Slider(0, BiomeWeightsPage.STOPS.length - 1, 1) {
+                @Override
+                int value() {
+                    return nearestStop(weight(WeightRow.this.entry));
+                }
+
+                @Override
+                int mark() {
+                    return nearestStop(WeightRow.this.fallback);
+                }
+
+                @Override
+                void set(int v) {
+                    stageWeight(WeightRow.this.entry, BiomeWeightsPage.STOPS[v]);
+                }
+
+                @Override
+                String label(int v) {
+                    return weightLabel(BiomeWeightsPage.STOPS[v]);
+                }
+
+                @Override
+                String text() {
+                    return weightLabel(weight(WeightRow.this.entry));
+                }
+            };
+        }
+
+        private boolean changed() {
+            return weightStaged.containsKey(this.entry) || Math.abs(weight(this.entry) - this.fallback) > 1.0E-9D;
+        }
+
+        @Override
+        void draw(int x, int y, int w, int mouseX, int mouseY, boolean hover, float partialTicks) {
+            if (hover) {
+                Gui.drawRect(x, y + 1, x + w, y + this.h - 1, ROW_HOVER);
+            }
+            int sw = Math.min(140, w / 2 - 10);
+            int sx = x + w - sw - 26;
+            this.slider.draw(sx, y + 2, sw, mouseX, mouseY, partialTicks);
+            this.resetButton.x = x + w - 22;
+            this.resetButton.y = y + 2;
+            this.resetButton.enabled = changed();
+            this.resetButton.drawButton(mc, mouseX, mouseY, partialTicks);
+            String key = this.entry.langKey();
+            String name = key != null && I18n.hasKey(key) ? I18n.format(key) : this.entry.name;
+            int nameW = sx - x - 14;
+            String shown = trim(name, nameW);
+            fontRenderer.drawString(shown, x + 8, y + 3, TEXT);
+            if (changed()) {
+                fontRenderer.drawString("*", x + 9 + fontRenderer.getStringWidth(shown), y + 3, CHANGED);
+            }
+            String subKey = key == null ? null : key + ".short";
+            if (subKey != null && I18n.hasKey(subKey)) {
+                fontRenderer.drawString(trim(I18n.format(subKey), nameW), x + 8, y + 13, MUTED);
+            }
+        }
+
+        @Override
+        void click(int mouseX, int mouseY) {
+            if (this.slider.inside(mouseX, mouseY)) {
+                dragging = this.slider;
+                this.slider.setFrom(mouseX);
+            } else if (this.resetButton.enabled && this.resetButton.mousePressed(mc, mouseX, mouseY)) {
+                playClick();
+                stageWeight(this.entry, this.fallback);
+            }
+        }
+
+        @Override
+        String info() {
+            String key = this.entry.langKey();
+            String tip = key == null ? null : key + ".tooltip";
+            if (tip != null && I18n.hasKey(tip)) {
+                return I18n.format(tip);
+            }
+            String shortKey = key == null ? null : key + ".short";
+            return shortKey != null && I18n.hasKey(shortKey) ? I18n.format(shortKey) : "";
         }
     }
 }
