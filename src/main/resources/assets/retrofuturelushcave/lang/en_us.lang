@@ -319,6 +319,7 @@ tile.retrofuturelushcave.light.name=Light
 # --- height ---
 generator.cavesandcliffs=Caves & Cliffs
 retrofuturelushcave.customize.title=Customize World: Caves & Cliffs
+retrofuturelushcave.customize.hint=About this setting
 retrofuturelushcave.customize.reset=Reset
 retrofuturelushcave.customize.preset=World Preset
 retrofuturelushcave.customize.preset.sub=Vanilla's world types. Seeds match vanilla's world of the same type.

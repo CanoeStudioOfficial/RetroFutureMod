@@ -17,6 +17,8 @@ public final class Family {
         public final String version;
         /** Its icon, {@code textures/gui/family/<icon>.png} in Core's assets. */
         public final String icon;
+        /** The block shown for it in the screens, as a registry id; empty for none. */
+        public final String block;
         /** The page color: the glow of its family icon, as 0xRRGGBB. */
         public final int color;
         public final int curseForgeProject;
@@ -26,10 +28,11 @@ public final class Family {
          */
         public final String latest;
 
-        Member(String modid, String version, String icon, int color, int curseForgeProject, String latest) {
+        Member(String modid, String version, String icon, String block, int color, int curseForgeProject, String latest) {
             this.modid = modid;
             this.version = version;
             this.icon = icon;
+            this.block = block;
             this.color = color;
             this.curseForgeProject = curseForgeProject;
             this.latest = latest;
@@ -51,16 +54,16 @@ public final class Family {
     }
 
     public static final List<Member> MEMBERS = Collections.unmodifiableList(Arrays.asList(
-            new Member("retrofuturecore", "", "retrofuture-series", 0xB9A8FF, 1788299, "1.9.1"),
-            new Member("retrofutureupdateaquatic", "1.13", "update-aquatic-backport", 0x4FC9B8, 1788248, "1.6.1"),
-            new Member("retrofuturevillageandpillage", "1.14", "village-and-pillage-backport", 0xE8B04A, 1671232, "2.11.0"),
-            new Member("retrofuturebuzzybees", "1.15", "buzzy-bees-backport", 0xF2C94C, 1788311, "1.4.3"),
-            new Member("retrofuturenetherupdate", "1.16", "nether-update-backport", 0xE8703A, 1790727, "1.5.1"),
-            new Member("retrofuturelushcave", "1.17", "caves-and-cliffs-backport", 0xA678F0, 1788326, "1.5.1"),
-            new Member("retrofuturethewildupdate", "1.19", "wild-update-backport", 0x7CC85A, 1788320, "1.4.3"),
-            new Member("retrofuturetrailsandtales", "1.20", "trails-and-tales-backport", 0xF29AC0, 1788323, "1.3.0"),
-            new Member("retrofuturetrickytrials", "1.21", "tricky-trials-backport", 0xE08A4A, 1790743, "1.4.1"),
-            new Member("retrofuturegamedrops", "26.1", "game-drops-backport", 0xE6E08A, 1813758, "1.4.0")));
+            new Member("retrofuturecore", "", "retrofuture-series", "minecraft:beacon", 0xFFFFFF, 1788299, "1.9.1"),
+            new Member("retrofutureupdateaquatic", "1.13", "update-aquatic-backport", "retrofutureupdateaquatic:tube_coral_block", 0xFFFFFF, 1788248, "1.6.1"),
+            new Member("retrofuturevillageandpillage", "1.14", "village-and-pillage-backport", "retrofuturevillageandpillage:barrel", 0xFFFFFF, 1671232, "2.11.0"),
+            new Member("retrofuturebuzzybees", "1.15", "buzzy-bees-backport", "retrofuturebuzzybees:honeycomb_block", 0xFFFFFF, 1788311, "1.4.3"),
+            new Member("retrofuturenetherupdate", "1.16", "nether-update-backport", "retrofuturenetherupdate:ancient_debris", 0xFFFFFF, 1790727, "1.5.1"),
+            new Member("retrofuturelushcave", "1.17", "caves-and-cliffs-backport", "retrofuturelushcave:amethyst_block", 0xFFFFFF, 1788326, "1.5.1"),
+            new Member("retrofuturethewildupdate", "1.19", "wild-update-backport", "retrofuturethewildupdate:sculk", 0xFFFFFF, 1788320, "1.4.3"),
+            new Member("retrofuturetrailsandtales", "1.20", "trails-and-tales-backport", "retrofuturetrailsandtales:cherry_log", 0xFFFFFF, 1788323, "1.3.0"),
+            new Member("retrofuturetrickytrials", "1.21", "tricky-trials-backport", "retrofuturetrickytrials:crafter", 0xFFFFFF, 1790743, "1.4.1"),
+            new Member("retrofuturegamedrops", "26.1", "game-drops-backport", "retrofuturegamedrops:sulfur", 0xFFFFFF, 1813758, "1.4.0")));
 
     private Family() {
     }

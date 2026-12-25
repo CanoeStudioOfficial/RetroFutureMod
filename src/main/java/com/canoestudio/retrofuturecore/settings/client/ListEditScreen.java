@@ -300,7 +300,7 @@ final class ListEditScreen extends GuiScreen {
         String count = I18n.format(this.editable ? "retrofuturecore.settings.list.count" : "retrofuturecore.settings.list.readOnly", values().length);
         drawCenteredString(this.fontRenderer, count, this.width / 2, 31, SettingsStyle.DIM);
 
-        Gui.drawRect(this.fieldX - 6, this.listTop - 2, this.fieldX + this.fieldW + 150, this.listBottom + 2, SettingsStyle.PANEL);
+        SettingsStyle.panel(this.fieldX - 6, this.listTop - 2, this.fieldX + this.fieldW + 150, this.listBottom + 2);
         for (int i = 0; i < this.fields.size(); i++) {
             int y = this.listTop + i * ROW_H - this.scroll;
             GuiTextField f = this.fields.get(i);

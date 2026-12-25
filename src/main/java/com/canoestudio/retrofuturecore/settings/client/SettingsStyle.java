@@ -29,15 +29,18 @@ import java.util.Map;
 @SideOnly(Side.CLIENT)
 final class SettingsStyle {
 
-    static final int PANEL = 0xC8110E17;
-    static final int ROW = 0x40231E2F;
-    static final int ROW_HOVER = 0x902D2740;
-    static final int SELECTED = 0xB02D2740;
-    static final int LINE = 0xFF3A3350;
-    static final int TEXT = 0xECE8F6;
-    static final int MUTED = 0x9A92B0;
-    static final int DIM = 0x5E5870;
-    static final int CORE = 0xB9A8FF;
+    static final int PANEL = 0xFF2B2B2B;
+    static final int WELL = 0xFF1B1B1B;
+    static final int BEVEL_LIGHT = 0xFF5E5E5E;
+    static final int BEVEL_DARK = 0xFF141414;
+    static final int ROW = 0xFF242424;
+    static final int ROW_HOVER = 0xFF3A3A3A;
+    static final int SELECTED = 0xFF454545;
+    static final int LINE = 0xFF4C4C4C;
+    static final int TEXT = 0xFFFFFF;
+    static final int MUTED = 0xFFA0A0A0;
+    static final int DIM = 0xFF707070;
+    static final int CORE = 0xFFFFFF;
     static final int RESTART = 0xF2B84B;
     static final int CLIENT = 0x7CBCFF;
     static final int SERVER = 0x86DC96;
@@ -196,6 +199,30 @@ final class SettingsStyle {
         Gui.drawRect(x1 - 1, y0, x1, y1, color);
     }
 
+    /**
+     * A raised panel in the old vanilla manner: a black outline, a solid face, a light bevel on its top and left edges
+     * and a dark one on its bottom and right edges. Solid faces and bevels replace the translucent overlays the
+     * upstream screens used, so nothing here reads as a drop shadow on the world behind.
+     */
+    static void panel(int x0, int y0, int x1, int y1) {
+        Gui.drawRect(x0, y0, x1, y1, 0xFF000000);
+        Gui.drawRect(x0 + 1, y0 + 1, x1 - 1, y1 - 1, PANEL);
+        Gui.drawRect(x0 + 1, y0 + 1, x1 - 1, y0 + 2, BEVEL_LIGHT);
+        Gui.drawRect(x0 + 1, y0 + 1, x0 + 2, y1 - 1, BEVEL_LIGHT);
+        Gui.drawRect(x0 + 1, y1 - 2, x1 - 1, y1 - 1, BEVEL_DARK);
+        Gui.drawRect(x1 - 2, y0 + 1, x1 - 1, y1 - 1, BEVEL_DARK);
+    }
+
+    /** A recessed well: the opposite bevel, for a list or a strip sunk into a panel. */
+    static void well(int x0, int y0, int x1, int y1) {
+        Gui.drawRect(x0, y0, x1, y1, 0xFF000000);
+        Gui.drawRect(x0 + 1, y0 + 1, x1 - 1, y1 - 1, WELL);
+        Gui.drawRect(x0 + 1, y0 + 1, x1 - 1, y0 + 2, BEVEL_DARK);
+        Gui.drawRect(x0 + 1, y0 + 1, x0 + 2, y1 - 1, BEVEL_DARK);
+        Gui.drawRect(x0 + 1, y1 - 2, x1 - 1, y1 - 1, BEVEL_LIGHT);
+        Gui.drawRect(x1 - 2, y0 + 1, x1 - 1, y1 - 1, BEVEL_LIGHT);
+    }
+
     /** @return the width drawn: a small label in a thin box of its color */
     static int badge(FontRenderer font, String text, int x, int y, int color) {
         int w = font.getStringWidth(text) + 4;
@@ -222,6 +249,42 @@ final class SettingsStyle {
         GlStateManager.color(1.0F, 1.0F, 1.0F, alpha);
         Gui.drawModalRectWithCustomSizedTexture(x, y, 0, 0, size, size, size, size);
         GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
+    }
+
+    /** Draws the member's block, rendered as a block item, scaled to {@code size}; falls back to its icon. */
+    static void blockIcon(Minecraft mc, Family.Member m, int x, int y, int size, float alpha) {
+        if (m.block == null || m.block.isEmpty() || !blockIcon(mc, m.block, x, y, size, alpha)) {
+            familyIcon(mc, m, x, y, size, alpha);
+        }
+    }
+
+    /** Draws a block item by id, scaled to {@code size}; false when that block is not installed. */
+    static boolean blockIcon(Minecraft mc, String id, int x, int y, int size, float alpha) {
+        ItemStack stack = icon(id);
+        if (stack == null) {
+            return false;
+        }
+        boolean depth = org.lwjgl.opengl.GL11.glIsEnabled(org.lwjgl.opengl.GL11.GL_DEPTH_TEST);
+        GlStateManager.pushMatrix();
+        GlStateManager.translate((float) x, (float) y, 0.0F);
+        GlStateManager.scale(size / 16.0F, size / 16.0F, 1.0F);
+        GlStateManager.enableDepth();
+        RenderHelper.enableGUIStandardItemLighting();
+        mc.getRenderItem().renderItemAndEffectIntoGUI(stack, 0, 0);
+        RenderHelper.disableStandardItemLighting();
+        GlStateManager.clear(org.lwjgl.opengl.GL11.GL_DEPTH_BUFFER_BIT);
+        GlStateManager.popMatrix();
+        if (!depth) {
+            GlStateManager.disableDepth();
+        }
+        GlStateManager.disableLighting();
+        if (alpha < 1.0F) {
+            GlStateManager.enableBlend();
+            GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
+            Gui.drawRect(x, y, x + size, y + size, ((int) ((1.0F - alpha) * 255.0F) & 0xFF) << 24);
+            GlStateManager.disableBlend();
+        }
+        return true;
     }
 
     /** @return the item a {@code @Feature} names, or null */

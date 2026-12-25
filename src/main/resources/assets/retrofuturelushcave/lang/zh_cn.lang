@@ -320,6 +320,7 @@ tile.retrofuturelushcave.light.name=光源方块
 # --- height ---
 generator.cavesandcliffs=Caves & Cliffs
 retrofuturelushcave.customize.title=自定义世界：Caves & Cliffs
+retrofuturelushcave.customize.hint=关于此设置
 retrofuturelushcave.customize.reset=重置
 retrofuturelushcave.customize.preset=世界预设
 retrofuturelushcave.customize.preset.sub=原版的世界类型。相同类型下，种子生成的世界与原版一致。
