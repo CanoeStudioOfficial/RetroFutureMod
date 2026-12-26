@@ -56,6 +56,13 @@ public final class Zombification {
     private static final String CAREER_ID = "CareerId";
     private static final String CAREER_LEVEL = "CareerLevel";
 
+    /** What a zombie villager wears: the rank and career it showed as a villager (0: no job), and its biome type. */
+    private static final String WORN_LEVEL = "WornLevel";
+    private static final String WORN_CAREER = "WornCareer";
+    /** For one that was never a villager: its career (which 1.12.2 picks only for villagers) and biome type. */
+    private static final String LOOK = "ZombieVillagerLook";
+    private static final String TYPE = "Type";
+
     private static final int TAG_COMPOUND = 10;
 
     /** How far the zombie may spawn from where the villager died, in blocks. */
@@ -212,6 +219,9 @@ public final class Zombification {
     static void restore(EntityVillager villager, EntityZombieVillager zombie) {
         NBTTagCompound carried = zombie.getEntityData().getCompoundTag(CARRIED);
         if (carried.getSize() == 0) {
+            // Never a villager before: it keeps its biome's clothes, as in 1.14.
+            com.canoestudio.retrofuturevillageandpillage.data.VillagerTypes.set(villager,
+                    zombie.getEntityData().getCompoundTag(LOOK).getString(TYPE));
             return;
         }
 
@@ -244,12 +254,51 @@ public final class Zombification {
             data.setTag(OFFERS, recipes.getRecipiesAsTags());
         }
 
+        data.setInteger(WORN_LEVEL, LevelSyncHandler.levelOf(villager));
+        data.setInteger(WORN_CAREER, LevelSyncHandler.careerOf(villager));
+
         NBTTagCompound ours = villager.getEntityData().getCompoundTag(ROOT);
         if (ours.getSize() > 0) {
             data.setTag(ROOT, ours.copy());
         }
 
         return data;
+    }
+
+    /**
+     * What a zombie villager wears, for the client to draw: its rank, its career (0 for none) and its biome type's index.
+     *
+     * <p>One that was a villager wears what it wore. For any other, 1.14 picks a profession at random and the biome it
+     * spawned in; 1.12.2 picks the profession, so a career of that profession and the biome are settled here, once.
+     */
+    static int[] look(EntityZombieVillager zombie) {
+        NBTTagCompound carried = zombie.getEntityData().getCompoundTag(CARRIED);
+        NBTTagCompound look = zombie.getEntityData().getCompoundTag(LOOK);
+        String type = carried.getCompoundTag(ROOT).getString(TYPE);
+        if (type.isEmpty()) {
+            type = look.getString(TYPE);
+        }
+        if (com.canoestudio.retrofuturevillageandpillage.data.VillagerTypes.indexOf(type) < 0) {
+            type = com.canoestudio.retrofuturevillageandpillage.data.VillagerTypes.forBiome(
+                    zombie.world.getBiome(new net.minecraft.util.math.BlockPos(zombie)));
+            look.setString(TYPE, type);
+            zombie.getEntityData().setTag(LOOK, look);
+        }
+        int index = com.canoestudio.retrofuturevillageandpillage.data.VillagerTypes.indexOf(type);
+        if (carried.getSize() > 0) {
+            // One bitten before this was recorded has its career and no more.
+            return new int[] {Math.max(1, carried.getInteger(WORN_LEVEL)),
+                    carried.hasKey(WORN_CAREER) ? carried.getInteger(WORN_CAREER) : carried.getInteger(CAREER_ID), index};
+        }
+        net.minecraftforge.fml.common.registry.VillagerRegistry.VillagerProfession profession = zombie.getForgeProfession();
+        String of = profession == null ? "" : String.valueOf(profession.getRegistryName());
+        if (!look.hasKey(CAREER_ID) || !look.getString("Profession").equals(of)) {
+            int careers = profession == null ? 0 : VillagerAccess.getCareers(profession).size();
+            look.setInteger(CAREER_ID, careers == 0 ? 0 : 1 + zombie.getRNG().nextInt(careers));
+            look.setString("Profession", of);
+            zombie.getEntityData().setTag(LOOK, look);
+        }
+        return new int[] {1, look.getInteger(CAREER_ID), index};
     }
 
     /** Drops snapshots nobody came for. */

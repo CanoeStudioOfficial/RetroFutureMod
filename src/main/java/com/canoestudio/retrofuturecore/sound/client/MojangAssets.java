@@ -13,6 +13,8 @@ import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
 import javax.annotation.Nullable;
+import javax.net.ssl.HttpsURLConnection;
+import javax.net.ssl.SSLSocketFactory;
 import java.io.BufferedReader;
 import java.io.File;
 import java.io.FileInputStream;
@@ -50,9 +52,9 @@ import java.util.zip.ZipFile;
  * file of the family that is one of Mojang's, byte for byte: the release it is from, its SHA-1 and size, and the
  * backport's name for it ({@code namespace/path under sounds/}). The releases are pinned per Core
  * release, so a Minecraft update never changes a sound. At the first screen a background thread looks which files of
- * the installed mods neither their jars, this game folder nor the launcher's {@code assets/objects} hold. For those the
- * player is asked ({@link MojangSoundPrompt}); nothing is sent or downloaded before the click, unless
- * {@code assets.sounds} is ALWAYS. The files come from {@code resources.download.minecraft.net}, where a file's
+ * the installed mods neither their jars, this game folder nor the launcher's {@code assets/objects} hold. Those are
+ * downloaded at once, or with {@code assets.sounds} ASK after the player's click ({@link MojangSoundPrompt}); with
+ * OFF nothing is sent or downloaded. The files come from {@code resources.download.minecraft.net}, where a file's
  * address is its SHA-1: no address is read from a server. Several come at a time, each checked against its SHA-1.
  * They go to {@code retrofuturecore/assets} in the game folder. {@link MojangSoundPack} serves the files under the
  * backports' names; a file that is missing leaves the sound to 1.12.2's own.
@@ -71,6 +73,8 @@ public final class MojangAssets {
     private static final int THREADS = 6;
     /** This many failures with no file between them: the connection is gone, and the rest is not tried. */
     private static final int GIVE_UP = 12;
+    /** One lost connection among thousands of files is no reason to ask the player again. */
+    private static final int TRIES = 3;
 
     /** One file of the list. */
     static final class Row {
@@ -262,7 +266,11 @@ public final class MojangAssets {
         return out;
     }
 
-    /** @return how many files the player is to be asked about */
+    static boolean running() {
+        return running;
+    }
+
+    /** @return how many files are missing and not on their way */
     static int missing() {
         return running ? 0 : waiting.size();
     }
@@ -322,7 +330,7 @@ public final class MojangAssets {
                     return;
                 }
                 try {
-                    download(row);
+                    fetch(row, done);
                     inARow.set(0);
                     done.incrementAndGet();
                     bytes.addAndGet(row.size);
@@ -357,10 +365,25 @@ public final class MojangAssets {
         }
         reloadPending = false;
         missed = false;
+        long began = System.nanoTime();
         MissingSoundLog.clear();
         mc.getSoundHandler().onResourceManagerReload(mc.getResourceManager());
         SoundLevels.refresh();
-        RetroFutureCore.LOGGER.info("Mojang sounds: sounds read again with the downloaded files");
+        RetroFutureCore.LOGGER.info("Mojang sounds: sounds read again with the downloaded files in {} ms", (System.nanoTime() - began) / 1_000_000L);
+    }
+
+    /** Tries a file again while others come; with none in yet, the connection is what is wrong. */
+    private static void fetch(Row row, AtomicInteger done) throws IOException {
+        for (int left = TRIES - 1;; left--) {
+            try {
+                download(row);
+                return;
+            } catch (IOException e) {
+                if (left == 0 || done.get() == 0) {
+                    throw e;
+                }
+            }
+        }
     }
 
     private static void download(Row row) throws IOException {
@@ -397,6 +420,10 @@ public final class MojangAssets {
 
     private static HttpURLConnection open(String url) throws IOException {
         HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection(Minecraft.getMinecraft().getProxy());
+        SSLSocketFactory trust = MojangTrust.factory();
+        if (trust != null && c instanceof HttpsURLConnection) {
+            ((HttpsURLConnection) c).setSSLSocketFactory(trust);
+        }
         c.setInstanceFollowRedirects(false);
         c.setConnectTimeout(10_000);
         c.setReadTimeout(20_000);
@@ -417,8 +444,61 @@ public final class MojangAssets {
         return s.toString();
     }
 
-    /** For {@link MojangSoundPack}: opens a cached file. */
-    static InputStream open(File f) throws IOException {
-        return new FileInputStream(f);
+    /**
+     * For {@link MojangSoundPack}: a cached file, opened at the first read. When the sounds load, the game asks for a stream of every
+     * file of every sound, thousands of them, only to see that it is there, and closes it unread; opening them all took a
+     * freshly downloaded set 15 s with the game standing still (a virus scanner looks at each new file as it is opened).
+     */
+    static InputStream open(File f) {
+        return new OnRead(f);
+    }
+
+    private static final class OnRead extends InputStream {
+
+        private final File file;
+        private InputStream in;
+        private boolean closed;
+
+        OnRead(File file) {
+            this.file = file;
+        }
+
+        private InputStream in() throws IOException {
+            if (this.closed) {
+                throw new IOException("Stream closed");
+            }
+            if (this.in == null) {
+                this.in = new FileInputStream(this.file);
+            }
+            return this.in;
+        }
+
+        @Override
+        public int read() throws IOException {
+            return in().read();
+        }
+
+        @Override
+        public int read(byte[] b, int off, int len) throws IOException {
+            return in().read(b, off, len);
+        }
+
+        @Override
+        public long skip(long n) throws IOException {
+            return in().skip(n);
+        }
+
+        @Override
+        public int available() throws IOException {
+            return in().available();
+        }
+
+        @Override
+        public void close() throws IOException {
+            this.closed = true;
+            if (this.in != null) {
+                this.in.close();
+            }
+        }
     }
 }

@@ -737,14 +737,15 @@ public final class ModConfig {
         @Config.LangKey("config.retrofuturelushcave.height.upgradeOldWorlds")
         public boolean upgradeOldWorlds = true;
 
-        @Config.Comment({"Other world types (their names, as in level.dat: other mods' such as RTG, OTG and Biomes O' Plenty's",
-                "BIOMESOP, or vanilla's largeBiomes and amplified) whose new worlds also run from y -64 to 319.",
+        @Config.Comment({"Other world types (their names, as in level.dat: other mods' such as RTG, OTG, Biomes O' Plenty's",
+                "BIOMESOP and The Lost Cities' LOSTCITIES, or vanilla's largeBiomes and amplified) whose new worlds also",
+                "run from y -64 to 319.",
                 "Their own terrain stays from y 0 up; below it each chunk gets 1.18's deepslate, caves, aquifers, ores,",
                 "lush caves, dripstone caves and the deep dark, as 1.18 gave old worlds. Remove a name to keep its new",
                 "worlds at y 0 to 255. Existing worlds of these types are upgraded as they open (height.upgradeOldWorlds)",
                 "or with /cavesandcliffs upgradeworld."})
         @Config.LangKey("config.retrofuturelushcave.height.otherWorldTypes")
-        public String[] otherWorldTypes = {"RTG", "OTG", "BIOMESOP"};
+        public String[] otherWorldTypes = {"RTG", "OTG", "BIOMESOP", "LOSTCITIES", "LOSTCITIES_BOP"};
 
         @Setting.ListOf(Setting.Kind.ANY)
         @Config.Comment({"Dimension ids (-1 is the Nether, 1 the End, others are other mods') whose new worlds also run from",
@@ -776,6 +777,14 @@ public final class ModConfig {
                 "newest version installed). On: as 1.21.4 does, for comparing seeds with 1.21.4. Read when a world is made."})
         @Config.LangKey("config.retrofuturelushcave.height.paleGarden1214")
         public boolean paleGarden1214 = false;
+
+        @Setting.NewChunks
+        @Config.Comment({"New chunks of Caves & Cliffs worlds and hybrid worlds (height.otherWorldTypes) get one flat layer of",
+                "bedrock at y -64 and none above it, instead of 1.18's uneven floor from y -64 to -60. For mods that",
+                "need a flat floor (quarries, void and bedrock miners). Chunks made before it is turned on keep their bedrock.",
+                "The Nether is not this mod's terrain and keeps its own bedrock."})
+        @Config.LangKey("config.retrofuturelushcave.height.flatBedrock")
+        public boolean flatBedrock = false;
 
         @Config.RequiresWorldRestart
         @Setting.NewChunks

@@ -43,6 +43,7 @@ public final class ClientSetup {
         MinecraftForge.EVENT_BUS.register(new MerchantOverlay());
         MinecraftForge.EVENT_BUS.register(new MapLockTooltip());
         MinecraftForge.EVENT_BUS.register(new LayerInstaller());
+        MinecraftForge.EVENT_BUS.register(new ZombieVillagerSkins());
         MinecraftForge.EVENT_BUS.register(new IllagerHeads());
         MinecraftForge.EVENT_BUS.register(new VillagerLevelCache());
         MinecraftForge.EVENT_BUS.register(new SleepCache());
@@ -64,7 +65,7 @@ public final class ClientSetup {
         if (selftest != null && selftest.contains("client")) {
             try {
                 Class.forName("com.canoestudio.retrofuturevillageandpillage.selftest."
-                        + (selftest.equals("clientbabies") ? "ClientBabiesTest" : selftest.equals("clientfletching") ? "ClientFletchingTest"
+                        + (selftest.equals("clientbabies") ? "ClientBabiesTest" : selftest.equals("clientzombievillagers") ? "ClientZombieVillagerTest" : selftest.equals("clientfletching") ? "ClientFletchingTest"
                         : selftest.equals("clientstonecutterjei") ? "ClientStonecutterJeiTest"
                         : selftest.equals("clientlegacyhouses") ? "ClientLegacyHousesTest"
                         : selftest.equals("clientraids") ? "ClientRaidVisualsTest"

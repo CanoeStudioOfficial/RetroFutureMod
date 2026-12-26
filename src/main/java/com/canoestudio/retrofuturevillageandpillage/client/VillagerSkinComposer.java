@@ -62,6 +62,21 @@ public final class VillagerSkinComposer {
     @Nullable
     public static ResourceLocation compose(String key, @Nullable ResourceLocation hatless,
                                            ResourceLocation... layers) {
+        return compose(key, false, hatless, layers);
+    }
+
+    /**
+     * The same for the body of 1.12.2's zombie villager model: its arms are read from 44,38 where 1.14's are drawn at
+     * 44,22, and its own hat box is left with nothing to show ({@link VillagerHat} draws 1.14's).
+     */
+    @Nullable
+    static ResourceLocation composeZombieBody(String key, @Nullable ResourceLocation hatless, ResourceLocation... layers) {
+        return compose(key, true, hatless, layers);
+    }
+
+    @Nullable
+    private static ResourceLocation compose(String key, boolean zombieBody, @Nullable ResourceLocation hatless,
+                                            ResourceLocation[] layers) {
         ResourceLocation cached = CACHE.get(key);
         if (cached != null) {
             return cached;
@@ -72,7 +87,7 @@ public final class VillagerSkinComposer {
         if (FAILED.contains(key)) {
             return null;
         }
-        ResourceLocation built = build(key, hatless, layers);
+        ResourceLocation built = build(key, zombieBody, hatless, layers);
         if (built != null) {
             CACHE.put(key, built);
         } else {
@@ -82,7 +97,7 @@ public final class VillagerSkinComposer {
     }
 
     @Nullable
-    private static ResourceLocation build(String key, @Nullable ResourceLocation hatless,
+    private static ResourceLocation build(String key, boolean zombieBody, @Nullable ResourceLocation hatless,
                                           ResourceLocation[] layers) {
         try {
             // Built at the widest layer's size, so a 32x or 64x pack keeps its detail; 64 at the least.
@@ -115,6 +130,9 @@ public final class VillagerSkinComposer {
 
             if (!drewAnything) {
                 return null;
+            }
+            if (zombieBody) {
+                canvas = zombieBody(canvas, size / SIZE);
             }
 
             ResourceLocation location = new ResourceLocation("retrofuturevillageandpillage", "composed/" + key);
@@ -204,6 +222,19 @@ public final class VillagerSkinComposer {
         graphics.fillRect(30 * k, 47 * k, 34 * k, 17 * k);
         graphics.dispose();
         return copy;
+    }
+
+    private static BufferedImage zombieBody(BufferedImage whole, int k) {
+        BufferedImage arms = new BufferedImage(16 * k, 16 * k, BufferedImage.TYPE_INT_ARGB);
+        Graphics2D graphics = arms.createGraphics();
+        graphics.drawImage(whole, -44 * k, -22 * k, null);
+        graphics.dispose();
+        BufferedImage body = withoutHat(whole, whole.getWidth());
+        graphics = body.createGraphics();
+        graphics.setComposite(java.awt.AlphaComposite.Src);
+        graphics.drawImage(arms, 44 * k, 38 * k, null);
+        graphics.dispose();
+        return body;
     }
 
     @Nullable

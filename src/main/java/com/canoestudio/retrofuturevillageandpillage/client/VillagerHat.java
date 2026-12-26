@@ -58,6 +58,27 @@ final class VillagerHat {
         if (head == null || !head.showModel || head.isHidden) {
             return;
         }
+        render(head, scale);
+    }
+
+    /** The same on a zombie villager's head: smaller and lower on a baby, as 1.12.2 draws its head. */
+    static void renderZombie(net.minecraft.client.model.ModelZombieVillager model, net.minecraft.entity.Entity zombie, float scale) {
+        ModelRenderer head = model.bipedHead;
+        if (head == null || !head.showModel || head.isHidden) {
+            return;
+        }
+        net.minecraft.client.renderer.GlStateManager.pushMatrix();
+        if (model.isChild) {
+            net.minecraft.client.renderer.GlStateManager.scale(0.75F, 0.75F, 0.75F);
+            net.minecraft.client.renderer.GlStateManager.translate(0.0F, 16.0F * scale, 0.0F);
+        } else if (zombie.isSneaking()) {
+            net.minecraft.client.renderer.GlStateManager.translate(0.0F, 0.2F, 0.0F);
+        }
+        render(head, scale);
+        net.minecraft.client.renderer.GlStateManager.popMatrix();
+    }
+
+    private static void render(ModelRenderer head, float scale) {
         HAT.rotationPointX = head.rotationPointX;
         HAT.rotationPointY = head.rotationPointY;
         HAT.rotationPointZ = head.rotationPointZ;

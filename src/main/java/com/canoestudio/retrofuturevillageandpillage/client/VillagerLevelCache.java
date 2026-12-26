@@ -2,7 +2,7 @@ package com.canoestudio.retrofuturevillageandpillage.client;
 
 import com.canoestudio.retrofuturevillageandpillage.trade.VillagerLevel;
 
-import net.minecraft.entity.passive.EntityVillager;
+import net.minecraft.entity.Entity;
 import net.minecraftforge.event.world.WorldEvent;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.relauncher.Side;
@@ -59,7 +59,7 @@ public final class VillagerLevelCache {
 
     /** @return the villager's biome type, or null if the server has not said */
     @javax.annotation.Nullable
-    public static String type(EntityVillager villager) {
+    public static String type(Entity villager) {
         return TYPES.get(villager.getEntityId());
     }
 
@@ -69,7 +69,7 @@ public final class VillagerLevelCache {
      * <p>Zero is a real answer meaning unemployed, so "not known yet" has to be distinguishable
      * from it - a villager awaiting its first update should not be drawn as having lost its job.
      */
-    public static int career(EntityVillager villager) {
+    public static int career(Entity villager) {
         Integer career = CAREERS.get(villager.getEntityId());
         return career == null ? -1 : career;
     }
@@ -81,7 +81,7 @@ public final class VillagerLevelCache {
      * level has not arrived yet wears the novice badge for a moment instead of flickering between
      * having one and not.
      */
-    public static int get(EntityVillager villager) {
+    public static int get(Entity villager) {
         Integer level = LEVELS.get(villager.getEntityId());
         return level == null ? VillagerLevel.MIN_LEVEL : level;
     }

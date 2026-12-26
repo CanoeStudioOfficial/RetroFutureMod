@@ -156,14 +156,21 @@ public final class VillagerSkin {
      */
     public static boolean dressesAsVanilla(EntityVillager villager) {
         try {
-            VillagerRegistry.VillagerProfession profession = villager.getProfessionForge();
+            return dressesAsVanilla(villager.getProfessionForge(), VillagerLevelCache.career(villager));
+        } catch (RuntimeException e) {
+            return false;
+        }
+    }
+
+    /** The same by profession and career number, for a zombie villager. */
+    static boolean dressesAsVanilla(@Nullable VillagerRegistry.VillagerProfession profession, int careerId) {
+        try {
             if (isVanilla(profession)) {
                 return true;
             }
             if (profession == null || !ModOutfits.mentions(profession)) {
                 return false;
             }
-            int careerId = VillagerLevelCache.career(villager);
             VillagerRegistry.VillagerCareer career = careerId > 0 ? profession.getCareer(careerId - 1) : null;
             return ModOutfits.outfitFor(profession, career) != null;
         } catch (RuntimeException e) {
@@ -186,14 +193,28 @@ public final class VillagerSkin {
     @Nullable
     public static ResourceLocation professionFor(EntityVillager villager) {
         try {
-            VillagerRegistry.VillagerProfession profession = villager.getProfessionForge();
+            // Read from what the server sent, not from the entity: careerId is never synced, so on
+            // the client the field is always zero and every villager would look unemployed.
+            return professionFor(villager.getProfessionForge(), VillagerLevelCache.career(villager));
+        } catch (RuntimeException e) {
+            return null;
+        }
+    }
+
+    /** The outfit of a vanilla profession whose career is not known. */
+    @Nullable
+    static ResourceLocation defaultFor(VillagerRegistry.VillagerProfession profession) {
+        String name = VANILLA_DEFAULTS.get(String.valueOf(profession.getRegistryName()));
+        return name == null ? null : outfit(name);
+    }
+
+    /** The same by profession and career number, for a zombie villager. */
+    @Nullable
+    static ResourceLocation professionFor(@Nullable VillagerRegistry.VillagerProfession profession, int careerId) {
+        try {
             if (profession == null) {
                 return null;
             }
-
-            // Read from what the server sent, not from the entity: careerId is never synced, so on
-            // the client the field is always zero and every villager would look unemployed.
-            int careerId = VillagerLevelCache.career(villager);
             if (careerId <= 0) {
                 return null;
             }

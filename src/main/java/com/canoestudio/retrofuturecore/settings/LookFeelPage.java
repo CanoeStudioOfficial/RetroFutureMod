@@ -62,6 +62,7 @@ public final class LookFeelPage {
         core("debug", "debug", LookArea.DEBUG);
         core("toasts", "toasts", LookArea.TOASTS);
         core("inventory", "inventory", LookArea.INVENTORY);
+        KNOWN.put("retrofuturecore/lookandfeel/inventoryEffects", "inventory");
         core("music", "music", LookArea.MUSIC);
         core("sky", "world", LookArea.SKY);
         core("wording", "world", LookArea.WORDING);
@@ -77,6 +78,8 @@ public final class LookFeelPage {
         // HUD switches that follow no look version (hud/HudCompat), beside the single features.
         KNOWN.put("retrofuturecore/lookandfeel/airAfterSurfacing", "features");
         KNOWN.put("retrofuturecore/lookandfeel/hudModsStepAside", "features");
+        // Follows no look version: the player's choice.
+        KNOWN.put("retrofuturecore/lookandfeel/darkTitleBar", "menus");
         // Not a look version: a way out for mods that crash while the inventory draws the player.
         KNOWN.put("retrofuturecore/lookandfeel/inventoryPlayer", "inventory");
 

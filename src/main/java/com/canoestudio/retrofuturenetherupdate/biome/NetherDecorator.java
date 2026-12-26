@@ -17,6 +17,7 @@ import net.minecraft.init.Blocks;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
+import net.minecraft.world.chunk.Chunk;
 import net.minecraft.world.gen.feature.WorldGenBush;
 import net.minecraft.world.gen.feature.WorldGenHellLava;
 import net.minecraft.world.gen.feature.WorldGenMinable;
@@ -92,9 +93,21 @@ public final class NetherDecorator {
             }
         }
 
-        /** World.getHeight: the top block's y + 1 in the column (the nether's bedrock roof: 128). */
+        /**
+         * 1.16's {@code MOTION_BLOCKING} height: the top solid or liquid block's y + 1 in the column (the nether's bedrock
+         * roof: 128). Read from the blocks: 1.12.2 never fills a new nether chunk's height map, so {@code World.getHeight}
+         * is 0 in every column nothing has touched yet, and the forests got a fraction of their fungi and plants.
+         */
         public int height(int x, int z) {
-            return this.world.getHeight(x, z);
+            Chunk chunk = this.world.getChunk(x >> 4, z >> 4);
+            BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos(x, 0, z);
+            for (int y = Math.min(chunk.getTopFilledSegment() + 15, 255); y >= 0; --y) {
+                Material m = chunk.getBlockState(p.setPos(x, y, z)).getMaterial();
+                if (m.blocksMovement() || m.isLiquid()) {
+                    return y + 1;
+                }
+            }
+            return 0;
         }
     }
 

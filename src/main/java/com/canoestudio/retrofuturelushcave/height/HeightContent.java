@@ -59,6 +59,15 @@ public final class HeightContent {
         return worldType;
     }
 
+    /**
+     * Whether worlds of this type are made by the 1.18 generator from y -64 to 319: the Caves &amp; Cliffs type, and
+     * Lost Cities' cities over it ({@code compat.lostcities}, {@code lc_cavescliffs}).
+     */
+    public static boolean isModernType(@Nullable WorldType type) {
+        return type != null && (type == worldType
+                || com.canoestudio.retrofuturelushcave.compat.lostcities.LostCitiesCompat.isType(type));
+    }
+
     public static void preInit(boolean client) {
         String clientTest = System.getProperty(RetroFutureLushCave.MOD_ID + ".clienttest");
         if (client && ("height".equals(clientTest) || "startup".equals(clientTest))) {
@@ -66,6 +75,13 @@ public final class HeightContent {
             try {
                 Class.forName("com.canoestudio.retrofuturelushcave.selftest.HeightClientSelfTest")
                         .getMethod("start", String.class).invoke(null, clientTest);
+            } catch (ReflectiveOperationException e) {
+                RetroFutureLushCave.LOGGER.error("CLIENT SELFTEST DONE pass=0 fail=1: the test classes are not in this build.", e);
+            }
+        }
+        if (client && "deep".equals(clientTest)) {
+            try {
+                Class.forName("com.canoestudio.retrofuturelushcave.selftest.ClientDeepTest").getMethod("start").invoke(null);
             } catch (ReflectiveOperationException e) {
                 RetroFutureLushCave.LOGGER.error("CLIENT SELFTEST DONE pass=0 fail=1: the test classes are not in this build.", e);
             }

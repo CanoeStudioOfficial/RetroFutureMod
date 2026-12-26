@@ -102,13 +102,7 @@ public final class HeightHooks {
             }
             return;
         }
-        if (!world.isRemote) {
-            File saveDir = worldDirectory(world.getSaveHandler());
-            if (saveDir != null) {
-                restoreWorldType(info, saveDir);
-            }
-        }
-        boolean ours = info.getTerrainType() == HeightContent.worldType();
+        boolean ours = HeightContent.isModernType(info.getTerrainType());
         if (world.isRemote) {
             // The server's overworld of another mod's type, extended: it said so when the connection started.
             if (ours || serverOverworldExtended) {
@@ -125,7 +119,7 @@ public final class HeightHooks {
         }
         // An old world marked for the upgrade to y -64..319 switches now (it becomes a Caves & Cliffs world).
         com.canoestudio.retrofuturelushcave.upgrade.WorldUpgrade.worldConstructed(world, dir, info);
-        ours = info.getTerrainType() == HeightContent.worldType();
+        ours = HeightContent.isModernType(info.getTerrainType());
         File file = new File(new File(dir, "data"), DATA_FILE);
         int min;
         int max;

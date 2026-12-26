@@ -35,6 +35,14 @@ public final class LevelSyncHandler {
      */
     @SubscribeEvent
     public void onStartTracking(PlayerEvent.StartTracking event) {
+        if (event.getTarget() instanceof net.minecraft.entity.monster.EntityZombieVillager
+                && event.getEntityPlayer() instanceof EntityPlayerMP) {
+            net.minecraft.entity.monster.EntityZombieVillager zombie =
+                    (net.minecraft.entity.monster.EntityZombieVillager) event.getTarget();
+            int[] look = Zombification.look(zombie);
+            NetworkHandler.sendVillagerLevel((EntityPlayerMP) event.getEntityPlayer(), zombie, look[0], look[1], look[2]);
+            return;
+        }
         if (!(event.getTarget() instanceof EntityVillager)) {
             return;
         }
@@ -82,7 +90,7 @@ public final class LevelSyncHandler {
      * it a nitwit career, so the raw field stops reading as zero while the villager is still very
      * much out of work. Sending zero keeps the client's view honest: no outfit, no rank badge.
      */
-    private static int careerOf(EntityVillager villager) {
+    static int careerOf(EntityVillager villager) {
         return Employment.isUnemployed(villager) ? 0 : VillagerAccess.getCareerId(villager);
     }
 
@@ -90,7 +98,7 @@ public final class LevelSyncHandler {
      * @return the villager's level, falling back to the experience-derived value for one the tick
      * has not reached yet and so has no applied level recorded.
      */
-    private static int levelOf(EntityVillager villager) {
+    static int levelOf(EntityVillager villager) {
         int applied = VillagerTradeData.getAppliedLevel(villager);
         return applied > 0 ? applied : VillagerLevel.levelFor(VillagerTradeData.getXp(villager));
     }

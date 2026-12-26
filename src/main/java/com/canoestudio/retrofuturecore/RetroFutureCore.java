@@ -85,6 +85,7 @@ public final class RetroFutureCore {
         // Not in the coremod's injectData: FMLCommonHandler loads EventBus, too early for mixins on it.
         com.canoestudio.retrofuturecore.util.CrashCheck.register();
         ConfigImport.importOnce();
+        ConfigImport.keepSoundsOff();
         // The backports' own biomes.weights lists into Core's one list (1.6.0), once per backport.
         com.canoestudio.retrofuturecore.config.BiomeWeightsImport.run();
     }

@@ -14,6 +14,7 @@ import net.minecraft.client.renderer.entity.RenderManager;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.passive.EntityChicken;
 import net.minecraft.entity.passive.EntityCow;
+import net.minecraft.entity.passive.EntityMooshroom;
 import net.minecraft.entity.passive.EntityPig;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.fml.client.registry.RenderingRegistry;
@@ -36,6 +37,7 @@ public final class AnimalsClient {
         // Registered after vanilla's, so these replace RenderCow, RenderPig and RenderChicken.
         if (ModConfig.animals.cowVariants) {
             RenderingRegistry.registerEntityRenderingHandler(EntityCow.class, FarmRenderers.Cow::new);
+            RenderingRegistry.registerEntityRenderingHandler(EntityMooshroom.class, MooshroomLook::renderer);
         }
         if (ModConfig.animals.pigVariants) {
             RenderingRegistry.registerEntityRenderingHandler(EntityPig.class, FarmRenderers.Pig::new);

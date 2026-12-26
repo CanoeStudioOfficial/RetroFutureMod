@@ -31,7 +31,7 @@ import org.apache.logging.log4j.Logger;
         version = RetroFutureLushCave.VERSION,
         acceptedMinecraftVersions = "[1.12.2]",
         // Loads before the later updates of the family, so this mod's ownership declarations come first.
-        dependencies = "required-after:retrofuturecore@[1.9.1,);before:retrofuturethewildupdate;before:retrofuturetrailsandtales;before:retrofuturetrickytrials"
+        dependencies = "required-after:retrofuturecore@[1.9.1,);after:lostcities;before:retrofuturethewildupdate;before:retrofuturetrailsandtales;before:retrofuturetrickytrials"
 )
 public final class RetroFutureLushCave {
 
@@ -100,6 +100,7 @@ public final class RetroFutureLushCave {
         com.canoestudio.retrofuturelushcave.common.YungsLawCompat.init();
         com.canoestudio.retrofuturelushcave.changes.Mineshafts.init();
         com.canoestudio.retrofuturelushcave.caves.CaveWeights.init();
+        com.canoestudio.retrofuturelushcave.terrain.core.SurfaceBuilder.setFlatBedrock(() -> ModConfig.height.flatBedrock);
         com.canoestudio.retrofuturelushcave.changes.SmallChanges.init();
         com.canoestudio.retrofuturelushcave.deepslate.DeepslateContent.init();
         com.canoestudio.retrofuturelushcave.copper.CopperContent.init();
@@ -114,6 +115,7 @@ public final class RetroFutureLushCave {
         com.canoestudio.retrofuturelushcave.blocks.BlocksContent.init();
         com.canoestudio.retrofuturelushcave.terrain.ModernStructures.register();
         com.canoestudio.retrofuturelushcave.terrain.ModernLocate.register();
+        com.canoestudio.retrofuturelushcave.compat.lostcities.LostCitiesCompat.init();
     }
 
     @Mod.EventHandler

@@ -33,9 +33,9 @@ import java.util.Random;
  * equally likely.
  *
  * <h2>Zombies</h2>
- * Nothing to do. A zombified villager carries this mod's data across and back again (see
- * {@code Zombification}), so a cured villager wears what it wore before. One that was only ever a
- * zombie takes the biome it is cured in.
+ * A zombified villager carries this mod's data across and back again (see {@code Zombification}), so
+ * it wears what it wore before, and so does the cured villager. One that was only ever a zombie has
+ * the type of the biome it was first seen in, and keeps it when cured.
  */
 public final class VillagerTypes {
 

@@ -19,6 +19,7 @@ import net.minecraft.util.SoundEvent;
 import net.minecraft.util.math.AxisAlignedBB;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.world.EnumDifficulty;
 import net.minecraft.world.World;
 import net.minecraft.world.biome.Biome;
 import net.minecraftforge.event.entity.living.LivingEvent;
@@ -147,12 +148,24 @@ public final class FrostbiteEvents {
         world.playSound(null, new BlockPos(to), sound, SoundCategory.HOSTILE, 2.0F, pitch);
     }
 
+    /**
+     * A frostbite calls frostbites. Forge skips the zombie's own test (Hard, an attacker, the chance, doMobSpawning) for
+     * {@code ALLOW}, and only then uses the custom mob, so the test is made here; {@code DENY} where it fails, or Forge
+     * would roll again for a plain zombie.
+     */
     @SubscribeEvent
     public void summonAid(ZombieEvent.SummonAidEvent event) {
-        if (event.getEntity() instanceof EntityFrostbite) {
-            event.setCustomSummonedAid(new EntityFrostbite(event.getWorld()));
-            event.setResult(Event.Result.ALLOW);
+        if (!(event.getEntity() instanceof EntityFrostbite) || event.getResult() == Event.Result.DENY) {
+            return;
         }
+        World world = event.getWorld();
+        boolean comes = event.getResult() == Event.Result.ALLOW || event.getAttacker() != null
+                && world.getDifficulty() == EnumDifficulty.HARD && world.rand.nextFloat() < event.getSummonChance()
+                && world.getGameRules().getBoolean("doMobSpawning");
+        if (comes && event.getCustomSummonedAid() == null) {
+            event.setCustomSummonedAid(new EntityFrostbite(world));
+        }
+        event.setResult(comes ? Event.Result.ALLOW : Event.Result.DENY);
     }
 
     @SubscribeEvent

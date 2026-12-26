@@ -1,4 +1,3 @@
-# --- deepslate ---
 gui.retrofuturelushcave.deepslate_ore=Deepslate %s
 gui.retrofuturelushcave.deepslate_ore.lowercase=false
 item.retrofuturelushcave.raw_gold.name=Raw Gold
@@ -88,6 +87,8 @@ item.retrofuturelushcave.raw_chromium.name=Raw Chromium
 tile.retrofuturelushcave.raw_chromium_block.name=Block of Raw Chromium
 item.retrofuturelushcave.raw_yellorium.name=Raw Yellorium
 tile.retrofuturelushcave.raw_yellorium_block.name=Block of Raw Yellorium
+item.retrofuturelushcave.raw_umbrium.name=Raw Umbrium
+tile.retrofuturelushcave.raw_umbrium_block.name=Block of Raw Umbrium
 item.retrofuturelushcave.raw_adamantine.name=Raw Adamantine
 tile.retrofuturelushcave.raw_adamantine_block.name=Block of Raw Adamantine
 item.retrofuturelushcave.raw_cold_iron.name=Raw Cold Iron
@@ -100,7 +101,6 @@ gui.retrofuturelushcave.loadwarning.backup=The whole world is copied first, to %
 gui.retrofuturelushcave.loadwarning.backupdone=The world from before was copied to %s
 gui.retrofuturelushcave.loadwarning.continue=Continue
 gui.retrofuturelushcave.loadwarning.dontshow=Don't show this again for this world
-# --- copper ---
 advancements.retrofuturelushcave.lightning_rod_with_villager_no_fire.description=Protect a villager from an undesired shock without starting a fire
 advancements.retrofuturelushcave.lightning_rod_with_villager_no_fire.title=Surge Protector
 advancements.retrofuturelushcave.wax_off.description=Scrape Wax off of a Copper block!
@@ -163,7 +163,6 @@ tile.retrofuturelushcave.weathered_cut_copper_stairs.name=Weathered Cut Copper S
 subtitles.retrofuturelushcave.item.axe.scrape=Axe scrapes
 subtitles.retrofuturelushcave.item.axe.wax_off=Wax off
 subtitles.retrofuturelushcave.item.honeycomb.wax_on=Wax on
-# --- amethyst ---
 advancements.retrofuturelushcave.spyglass_at_dragon.description=Look at the Ender Dragon through a spyglass
 advancements.retrofuturelushcave.spyglass_at_dragon.title=Is It a Plane?
 advancements.retrofuturelushcave.spyglass_at_ghast.description=Look at a ghast through a spyglass
@@ -184,7 +183,6 @@ subtitles.retrofuturelushcave.item.spyglass.stop_using=Spyglass retracts
 subtitles.retrofuturelushcave.item.spyglass.use=Spyglass expands
 key.retrofuturelushcave.spyglassZoom=Zoom with Spyglass
 key.categories.retrofuturelushcave=Caves & Cliffs Backport
-# --- dripstone ---
 entity.retrofuturelushcave.falling_stalactite.name=Pointed Dripstone
 tile.retrofuturelushcave.dripstone_block.name=Dripstone Block
 tile.retrofuturelushcave.lava_cauldron.name=Lava Cauldron
@@ -194,7 +192,6 @@ subtitles.retrofuturelushcave.block.pointed_dripstone.drip_lava_into_cauldron=La
 subtitles.retrofuturelushcave.block.pointed_dripstone.drip_water=Water drips
 subtitles.retrofuturelushcave.block.pointed_dripstone.drip_water_into_cauldron=Water drips into Cauldron
 subtitles.retrofuturelushcave.block.pointed_dripstone.land=Stalactite crashes down
-# --- lush ---
 item.retrofuturelushcave.glow_berries.name=Glow Berries
 tile.retrofuturelushcave.azalea.name=Azalea
 tile.retrofuturelushcave.azalea_leaves.name=Azalea Leaves
@@ -220,7 +217,6 @@ subtitles.retrofuturelushcave.block.big_dripleaf.tilt_down=Dripleaf tilts down
 subtitles.retrofuturelushcave.block.big_dripleaf.tilt_up=Dripleaf tilts up
 subtitles.retrofuturelushcave.block.growing_plant.crop=Plant cropped
 subtitles.retrofuturelushcave.block.sweet_berry_bush.pick_berries=Berries pop
-# --- axolotl ---
 advancements.retrofuturelushcave.axolotl_in_a_bucket.description=Catch an axolotl in a bucket
 advancements.retrofuturelushcave.axolotl_in_a_bucket.title=The Cutest Predator
 advancements.retrofuturelushcave.kill_axolotl_target.description=Team up with an axolotl and win a fight
@@ -237,10 +233,8 @@ subtitles.retrofuturelushcave.entity.axolotl.idle_water=Axolotl chirps
 subtitles.retrofuturelushcave.entity.axolotl.splash=Axolotl splashes
 subtitles.retrofuturelushcave.entity.axolotl.swim=Axolotl swims
 subtitles.retrofuturelushcave.item.bucket.fill_axolotl=Axolotl scooped
-# --- music ---
 item.retrofuturelushcave.music_disc_otherside.name=Music Disc
 item.record.retrofuturelushcave.otherside.desc=Lena Raine - otherside
-# --- powdersnow ---
 advancements.retrofuturelushcave.walk_on_powder_snow_with_leather_boots.description=Walk on powder snow...without sinking in it
 advancements.retrofuturelushcave.walk_on_powder_snow_with_leather_boots.title=Light as a Rabbit
 death.attack.freeze.player=%1$s was frozen to death by %2$s
@@ -250,7 +244,6 @@ tile.retrofuturelushcave.powder_snow.name=Powder Snow
 tile.retrofuturelushcave.powder_snow_cauldron.name=Powder Snow Cauldron
 subtitles.retrofuturelushcave.entity.player.freeze_hurt=Player freezes
 subtitles.retrofuturelushcave.entity.skeleton.converted_to_stray=Skeleton converts to Stray
-# --- candle ---
 tile.retrofuturelushcave.black_candle.name=Black Candle
 tile.retrofuturelushcave.black_candle_cake.name=Cake with Black Candle
 tile.retrofuturelushcave.blue_candle.name=Blue Candle
@@ -287,7 +280,6 @@ tile.retrofuturelushcave.yellow_candle.name=Yellow Candle
 tile.retrofuturelushcave.yellow_candle_cake.name=Cake with Yellow Candle
 subtitles.retrofuturelushcave.block.cake.add_candle=Cake squishes
 subtitles.retrofuturelushcave.block.candle.crackle=Candle crackles
-# --- glowsquid ---
 advancements.retrofuturelushcave.make_a_sign_glow.description=Make the text of a sign glow
 advancements.retrofuturelushcave.make_a_sign_glow.title=Glow and Behold!
 entity.retrofuturelushcave.glow_item_frame.name=Glow Item Frame
@@ -305,10 +297,8 @@ subtitles.retrofuturelushcave.entity.glow_squid.hurt=Glow Squid hurts
 subtitles.retrofuturelushcave.entity.glow_squid.squirt=Glow Squid shoots ink
 subtitles.retrofuturelushcave.item.glow_ink_sac.use=Glow Ink Sac splotches
 subtitles.retrofuturelushcave.item.ink_sac.use=Ink Sac splotches
-# --- goat ---
 advancements.retrofuturelushcave.ride_a_boat_with_a_goat.description=Get in a Boat and float with a Goat
 advancements.retrofuturelushcave.ride_a_boat_with_a_goat.title=Whatever Floats Your Goat!
-# --- blocks ---
 advancements.retrofuturelushcave.fall_from_world_height.description=Free fall from the top of the world (build limit) to the bottom of the world and survive
 advancements.retrofuturelushcave.fall_from_world_height.title=Caves & Cliffs
 advancements.retrofuturelushcave.play_jukebox_in_meadows.description=Make the Meadows come alive with the sound of music from a jukebox
@@ -316,10 +306,9 @@ advancements.retrofuturelushcave.play_jukebox_in_meadows.title=Sound of Music
 advancements.retrofuturelushcave.trade_at_world_height.description=Trade with a villager at the build height limit
 advancements.retrofuturelushcave.trade_at_world_height.title=Star Trader
 tile.retrofuturelushcave.light.name=Light
-# --- height ---
 generator.cavesandcliffs=Caves & Cliffs
+generator.lc_cavescliffs=Lost Cities (Caves & Cliffs)
 retrofuturelushcave.customize.title=Customize World: Caves & Cliffs
-retrofuturelushcave.customize.hint=About this setting
 retrofuturelushcave.customize.reset=Reset
 retrofuturelushcave.customize.preset=World Preset
 retrofuturelushcave.customize.preset.sub=Vanilla's world types. Seeds match vanilla's world of the same type.
@@ -355,7 +344,6 @@ retrofuturelushcave.customize.weights=Biome Weights
 retrofuturelushcave.customize.weights.sub=How often each backport's biomes generate, for every world.
 retrofuturelushcave.customize.weights.open=Biome Weights...
 retrofuturelushcave.customize.weights.info=Opens RetroFutureCore's Biome Weights page. These weights are the family's one list and apply to every world.
-# --- common ---
 config.retrofuturelushcave.deepslate=Deepslate and Stone
 config.retrofuturelushcave.deepslate.tooltip=Deepslate and its sets, calcite, tuff, smooth basalt, deepslate ores and raw ores.
 config.retrofuturelushcave.copper=Copper
@@ -640,6 +628,8 @@ config.retrofuturelushcave.height.newerBiomes=Newer biomes
 config.retrofuturelushcave.height.newerBiomes.tooltip=New Caves & Cliffs worlds with 1.18 terrain also get the newer versions' biomes the installed backports have blocks for: 1.19's mangrove swamps and deep dark with Wild Update Backport, 1.20's cherry groves with Trails & Tales Backport, 1.21.4's pale gardens with Tricky Trials Backport, placed where those versions place them. Worlds keep the biomes they were made with.
 config.retrofuturelushcave.height.paleGarden1214=1.21.4 pale gardens
 config.retrofuturelushcave.height.paleGarden1214.tooltip=With Tricky Trials Backport, new worlds place pale gardens as 1.21.5 and later do (the default: the newest version installed). On: as 1.21.4 does, for comparing seeds with 1.21.4. Read when a world is made.
+config.retrofuturelushcave.height.flatBedrock=Flat bedrock
+config.retrofuturelushcave.height.flatBedrock.tooltip=New chunks of Caves & Cliffs worlds and hybrid worlds (height.otherWorldTypes) get one flat layer of bedrock at y -64 and none above it, instead of 1.18's uneven floor from y -64 to -60. For mods that need a flat floor (quarries, void and bedrock miners). Chunks made before it is turned on keep their bedrock. The Nether is not this mod's terrain and keeps its own bedrock.
 config.retrofuturelushcave.height.moddedBiomes=Other mods' biomes
 config.retrofuturelushcave.height.moddedBiomes.tooltip=Other mods' overworld biomes (Biomes O' Plenty, Defiled Lands, Traverse, any in Forge's BiomeManager) generate in Caves & Cliffs worlds with 1.18 terrain: each takes the place of the 1.18 biome closest to it, in some regions, with its own top blocks, plants, trees and mobs. The log lists which takes whose place. Off, or with no such mod installed, the terrain is exactly 1.18's.
 config.retrofuturelushcave.height.moddedBiomesExcluded=Left-out modded biomes
@@ -678,6 +668,6 @@ config.retrofuturelushcave.changes.experienceOrbs=Experience orb merging
 config.retrofuturelushcave.changes.experienceOrbs.tooltip=Experience orbs of the same size merge into one (1.17), which gives its experience one orb at a time, and orbs stop following players who have died.
 config.retrofuturelushcave.changes.snowSpawns=Rabbits and wolves on snow
 config.retrofuturelushcave.changes.snowSpawns.tooltip=Rabbits spawn on grass blocks, snow, snow blocks and sand, wolves on grass blocks, snow and snow blocks (1.18).
-# --- sounds ---
 subtitles.retrofuturelushcave.item.bone_meal.use=Bone Meal crinkles
 subtitles.retrofuturelushcave.item.dye.use=Dye stains
+retrofuturelushcave.customize.hint=About this setting

@@ -393,7 +393,7 @@ public final class DataStructures {
     /** What the last load registered elsewhere, to take back; null before the first. */
     @Nullable
     private static RegistryMark mark;
-    /** The packs with world generation files the last load read, lowest first. */
+    /** The packs with world generation files the last load read, lowest first, each with those files' sizes and dates. */
     private static List<String> loadedFrom = Collections.emptyList();
 
     /** Reads and registers every structure set. Load complete, after every backport registered its own structures. */
@@ -433,7 +433,10 @@ public final class DataStructures {
         return true;
     }
 
-    /** The packs in force that have files world generation reads, lowest first. */
+    /**
+     * The packs in force that have files world generation reads, lowest first. Each with a stamp of those files, so a
+     * pack edited while the game runs is read again when a world opens, as today's game reads them.
+     */
     private static List<String> worldgenPacks() {
         List<String> out = new ArrayList<String>();
         if (!com.canoestudio.retrofuturecore.datapack.PackRepository.active()) {
@@ -444,11 +447,22 @@ public final class DataStructures {
                         com.canoestudio.retrofuturecore.datapack.PackRepository.enabledGlobalPacks());
         packs.addAll(DataPacks.openWorldPacks());
         for (com.canoestudio.retrofuturecore.datapack.PackRepository.Pack p : packs) {
+            StringBuilder stamp = null;
             for (String f : p.files()) {
                 if (f.contains("/worldgen/") || f.contains("/structure/") || f.contains("/structures/")) {
-                    out.add(p.file.getPath());
-                    break;
+                    if (stamp == null) {
+                        stamp = new StringBuilder(p.file.getPath());
+                    }
+                    if (!p.file.isDirectory()) {
+                        stamp.append('|').append(p.file.length()).append('|').append(p.file.lastModified());
+                        break;
+                    }
+                    java.io.File file = new java.io.File(p.file, p.base + f);
+                    stamp.append('|').append(f).append('|').append(file.length()).append('|').append(file.lastModified());
                 }
+            }
+            if (stamp != null) {
+                out.add(stamp.toString());
             }
         }
         return out;
@@ -522,9 +536,10 @@ public final class DataStructures {
             SETS.put(setId, def);
             register(def);
         }
-        // A pack can override a vanilla structure with no set of its own (26.3's set places it): read those too.
+        // A pack can override a vanilla structure with no set of its own (26.3's set places it), and a structure no set
+        // names does not generate but can be placed (/place structure): read those too.
         for (ResourceLocation sid : structureFiles.keySet()) {
-            if (!visited.contains(sid.toString()) && generatedElsewhere(sid, family)) {
+            if (!visited.contains(sid.toString())) {
                 structure(sid, structureFiles, family);
             }
         }
@@ -1159,7 +1174,10 @@ public final class DataStructures {
     /** {@code JigsawStructure.findGenerationPoint} and {@code JigsawPlacement.addPieces} up to the stub. */
     @Nullable
     static Choice stub(JigsawDef def, World world, int chunkX, int chunkZ, Random random, Probe probe) {
-        int height = def.startHeight.sample(random, terrain(world));
+        HeightProviders.Context terrain = terrain(world);
+        // Counted from the ground it is no height of the world: three blocks down is not moved up with today's deep ones.
+        int height = def.startHeight.sample(random, def.heightmap == null ? terrain
+                : new HeightProviders.Context(terrain.minY, terrain.height, terrain.seaLevel, true));
         HeightProviders.Context ctx = context(world);
         BlockPos position = new BlockPos(chunkX << 4, height, chunkZ << 4);
         Map<String, String> aliases = def.aliases.resolve(world.getSeed(), position);
