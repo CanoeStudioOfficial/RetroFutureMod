@@ -1,0 +1,151 @@
+# CODEPATH.md
+
+本仓库（`D:\Github\RetroFutureMod`，modid `retrofuture`，打成单 jar `retrofuture-2.0.0.jar`）是把 10 个上游 backport 仓库合并成一个 mod 的结果。
+这份文档记录两件事：**上游路径与本仓库路径的对应关系**，以及**本 mod 独享、同步上游时绝对不能覆盖的补丁**。
+
+---
+
+## 1. 模块映射
+
+路径映射规则（同步脚本据此改名）：
+
+| 上游 | 本仓库 |
+| --- | --- |
+| `com/exiledradio/<上游包>` | `com/canoestudio/<本仓库包>` |
+| `assets/<上游 modid>/` | `assets/<本仓库 modid>/` |
+| `mixins.<上游 modid>.json` | `mixins.<本仓库 modid>.json` |
+| 上游主类 `XxxBackport` | `RetroFutureXxx` |
+| 上游插件 `XxxPlugin`（asm 包） | `RetroFutureXxxPlugin` |
+
+模块表（基线 = 上次同步时上游的提交，可用 `git -C <仓库> show -s <hash>` 核对）：
+
+| 上游仓库 | 上游包 | 上游 modid | 上游主类 | 本仓库包 | 本仓库 modid | 本仓库主类 | 同步基线 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `BackportCore` | `backportcore` | `backportcore` | `BackportCore` | `retrofuturecore` | `retrofuturecore` | `RetroFutureCore` | `75421b58` (1.9.3) |
+| `CavesCliffsBackport` | `cavesandcliffsbackport` | `cavesandcliffsbackport` | `CavesAndCliffsBackport` | `retrofuturelushcave` | `retrofuturelushcave` | `RetroFutureLushCave` | `9c75517` (1.5.3) |
+| `UpdateAquaticBackport` | `updateaquaticbackport` | `updateaquaticbackport` | `UpdateAquaticBackport` | `retrofutureupdateaquatic` | `retrofutureupdateaquatic` | `RetroFutureUpdateAquatic` | `8515ed6` |
+| `VillagerBackport` | `villagerbackport` | `villagerbackport` | `VillagerBackport` | `retrofuturevillageandpillage` | `retrofuturevillageandpillage` | `RetroFutureVillageAndPillage` | `86fe32d` |
+| `BuzzyBeesBackport` | `buzzybeesbackport` | `buzzybeesbackport` | `BuzzyBeesBackport` | `retrofuturebuzzybees` | `retrofuturebuzzybees` | `RetroFutureBuzzyBees` | `ee7a110` |
+| `NetherUpdateBackport` | `netherupdatebackport` | `netherupdatebackport` | `NetherUpdateBackport` | `retrofuturenetherupdate` | `retrofuturenetherupdate` | `RetroFutureNetherUpdate` | `dabd81a` |
+| `WildUpdateBackport` | `wildupdatebackport` | `wildupdatebackport` | `WildUpdateBackport` | `retrofuturethewildupdate` | `retrofuturethewildupdate` | `RetroFutureWildUpdate` | `b3a3974` |
+| `TrailsAndTalesBackport` | `trailsandtalesbackport` | `trailsandtalesbackport` | `TrailsAndTalesBackport` | `retrofuturetrailsandtales` | `retrofuturetrailsandtales` | `RetroFutureTrailsAndTales` | `f7218ae` |
+| `TrickyTrialsBackport` | `trickytrialsbackport` | `trickytrialsbackport` | `TrickyTrialsBackport` | `retrofuturetrickytrials` | `retrofuturetrickytrials` | `RetroFutureTrickyTrials` | `910d290` |
+| `GameDropsBackport` | `gamedropsbackport` | `gamedropsbackport` | `GameDropsBackport` | `retrofuturegamedrops` | `retrofuturegamedrops` | `RetroFutureGameDrops` | `1fc3fba` |
+
+---
+
+## 2. 本 mod 独享的补丁
+
+这些内容在上游不存在，或与上游做法不同。同步时由三方合并（`git merge-file`，ours = 本仓库）保留；出现冲突时**取 ours**。
+
+### P1　不内置任何 Mojang 音频，全部运行时下载
+
+- 文件：`retrofuturecore/sound/client/MojangAssets.java`、`MojangSoundPack.java`、`MojangSoundPrompt.java`、`MissingSoundLog.java`、`MojangTrust.java`
+- 说明：jar 内 `.ogg` 数量必须是 0（`e4f33f6d` 删除了 4791 个内置 ogg）。清单在 `resources/retrofuturecore/mojang_sounds.txt`，按 SHA-1 从 `resources.download.minecraft.net` 下载，存 `gameDir/retrofuturecore/assets/objects/<前2位>/<sha1>`，先只读复用启动器自己的 `assets/objects`。
+- 同步注意：上游 `1.9.3` 的"音效先下、音乐最后下、音乐到齐后在菜单里重载"已合入，保留即可；**不得重新加入任何 ogg**。
+
+### P2　音效设定的键名与默认值保持本仓库的 `assets.sounds`
+
+- 文件：`retrofuturecore/CoreConfig.java`（`Assets.sounds`，默认 `ASK`）、`MojangAssets.java`、`MojangSoundPrompt.java`、`assets/retrofuturecore/lang/*.lang`（`retrofuturecore.general.assets.sounds`）
+- 说明：上游 `1.9.2` 起把该设定改名为 `assets.downloadSounds` 并默认 `ALWAYS`（依据 CurseForge Code and File Safety Policy）。本仓库沿用旧键名 `sounds` 与 `ASK`，因此上游 `ConfigImport.keepSoundsOff()`（依赖 `downloadSounds`）已删除，lang 中 `retrofuturecore.general.assets.downloadSounds` 也已删除。
+- 同步注意：若上游再次改动这两个字符串，不要直接引入，先改 `CoreConfig` 字段名、调用点与 lang 三处。
+
+### P3　自研的世界定制界面（分节 + 侧栏布局）
+
+- 文件：`retrofuturelushcave/client/CustomizeWorldScreen.java`、`retrofuturecore/settings/client/SettingsScreen.java`
+- 来源：`81d45d52 Add sectioned world customization UI`（`+393 / -105`）
+- 说明：上游同名的 `CustomizeWorldScreen` 有自己的 packs 行实现；本仓库已用自研版覆盖（含数据包行、生物群系权重侧栏入口）。**该文件任何上游改动都不直接落盘，冲突一律取 ours**。
+
+### P4　设置界面的方块渲染图标与手绘 family 图标
+
+- 文件：`retrofuturecore/settings/client/SettingsStyle.java`（`blockIcon()` / `familyIcon()` / `icon()`，比上游多约 63 行）、`retrofuturecore/settings/Family.java`（`Member.block` 字段）、`assets/retrofuturecore/textures/gui/family/*.png`
+- 说明：每个成员用 3D 方块渲染作为图标，缺方块时回退到手绘 png。png 为本仓库原创，**上游同名 png 与 SettingsStyle 不得覆盖**。
+
+### P5　Dynamic Trees 外层树叶含水
+
+- 文件：`retrofuturecore/compat/DynamicTreesLink.java`（新文件，+146 行）、`retrofuturecore/compat/DynamicTrees.java`（+86 行）
+- 来源：`2584ce4b Add Dynamic Trees outer-leaf hydration support`
+
+### P6　菜单 tooltip 崩溃修复、雾管线与高度类型恢复
+
+- 文件：`retrofuturecore/presentation/client/{CreateWorldTabs,DebugOptionsScreen,MenuScreens,OptionTooltips,OptionsInjector,TitleScreenExtras,FogPipeline}.java`、`datapack/client/DataPackScreen.java`、`gamerules/client/GameRulesScreen.java`、`look264/client/PlayerOptionsScreen.java`、`lookfeel/client/WorldOptionsScreen.java`、`settings/client/SettingsScreen.java`、`retrofuturelushcave/height/HeightHooks.java`、`retrofuturelushcave/height/asm/ModCompatPatches.java`、`retrofuturetrailsandtales/presentation1205/client/RecoverWorldDataScreen.java`
+- 来源：`2deca89f Prevent menu tooltip crashes and restore height type`
+
+### P7　Nether Update 的额外小修复
+
+- 文件：`retrofuturenetherupdate/changes/SmallFixes.java`（比上游多约 61 行）
+- 来源：`acce7675 Fix`
+
+### P8　Actinium 兼容层
+
+- 独有文件：`retrofuturecore/asm/ActiniumWaterTransformer.java`、`retrofuturecore/waterlog/builtin/client/ActiniumWaterCompat.java`（初始导入即带，上游无此类）
+- 插件注册：`retrofuturecore/asm/RetroFutureCorePlugin.java` 中的 `ActiniumWaterTransformer`
+- 另有引用点：`retrofuturelushcave/height/compat/ShaderModHooks.java`、`height/asm/{ModCompatPatches,HeightTransformer,ClientPatches}.java`、`retrofuturecore/asm/{ScreenPatchesTransformer,TitlePanoramaTransformer}.java`、`retrofuturecore/presentation/VanillaRevisions.java`
+- 同步注意：上游没有这套类，合并 `RetroFutureCorePlugin` 的 transformer 列表时**不要丢掉 Actinium 条目**。
+
+### P9　Mouse Tweaks 兼容注解
+
+- 文件：`src/main/java/yalter/mousetweaks/api/MouseTweaksIgnore.java`（独立包，上游没有）
+
+### P10　品牌与命名（retrofuture）
+
+- `retrofuturecore/settings/Family.java`：modid 全部为 `retrofuture*`，图标名、`block` 字段、颜色均为本仓库版本。
+- `assets/*/lang/*.lang`：上游文案里的 "Backport Core" 在本仓库一律写作 "RetroFutureCore"；每次同步 lang 后需复查。
+- `retrofuturelushcave/RetroFutureLushCave.java` 的 CraftTweaker 注释保留 `mods.retrofuture`（上游为 `mods.backport`）。
+- 主类与插件类名：`RetroFutureXxx` / `RetroFutureXxxPlugin`，见第 1 节映射。
+
+### P11　Lost Cities 集成
+
+- 文件：`retrofuturelushcave/compat/lostcities/{LostCitiesCompat,LostCitiesOverlay,LostCitiesWorldType}.java`
+- 依赖：`gradle/scripts/dependencies.gradle` 的 `lostCities`（`curse.maven:the-lost-cities-269024:2861574`，`compileOnly`，不打包）
+- 说明：上游 `1.5.3` 起官方支持该世界类型；此类改动**以上游为准**，本仓库只保留 `after:lostcities` 依赖声明与不打包约定。
+
+### P12　重命名层（不是功能补丁，但同步时必须对应）
+
+| 本仓库 | 上游 |
+| --- | --- |
+| `retrofuturecore/settings/RetroFutureSettings.java` | `settings/BackportSettings.java` |
+| `retrofuturecore/util/RetroFutureCheck.java` | `util/BackportCheck.java` |
+| `retrofuturecore/asm/RetroFutureCorePlugin.java` | `asm/BackportCorePlugin.java` |
+| 各模块 `RetroFutureXxx.java` / `asm/RetroFutureXxxPlugin.java` | 各模块主类 / `asm/XxxPlugin.java` |
+
+---
+
+## 3. 同步红线（不得被上游覆盖）
+
+1. `assets/*/sounds/**/*.ogg` 一律不落盘（P1）。
+2. `CoreConfig.Assets.sounds` 的字段名与 `ASK` 默认值（P2）。
+3. `CustomizeWorldScreen.java`、`SettingsScreen.java` 的自研布局（P3）。
+4. `SettingsStyle.blockIcon/familyIcon` 与 `textures/gui/family/*.png`（P4）。
+5. `Compat/DynamicTrees*.java`、`changes/SmallFixes.java`、P6 列出的 15 个文件（P5–P7）。
+6. `RetroFutureCorePlugin` 的 Actinium 条目与 transformer 顺序（P8）。
+7. 全部 `retrofuture*` 命名与 lang 品牌文案（P10）。
+
+---
+
+## 4. 同步流程
+
+上游更新后，对每个变化的模块做三方合并（ours = 本仓库文件，base = 第 1 节基线提交，head = 上游最新）：
+
+```bash
+git -C <上游仓库> diff --name-status <基线>..<最新>
+git merge-file -p --diff3 <本仓库文件> <基线版本> <上游最新版本>
+```
+
+规则：
+
+- 合并结果与 ours 相同 → 跳过；与 head 相同 → 直接写入。
+- 冲突且命中第 3 节清单 → 取 ours。
+- 冲突但属上游新功能 → 采纳 head，再按 P2/P10 做名称与品牌替换。
+- `.lang` 按 key 合并：上游新增 key 取 head，双方都改的保留 ours。
+- 上游新增文件 → 改名后复制；上游删除的文件 → 若本仓库无引用则跟随删除。
+
+构建与部署（PowerShell）：
+
+```powershell
+cd D:\Github\RetroFutureMod
+.\gradlew.bat build
+Copy-Item .\build\libs\retrofuture-2.0.0.jar "D:\整合包开发最新版本\.minecraft\mods\retrofuture-2.0.0.jar" -Force
+```
+
+构建后自检：jar 内 `.ogg` 数量为 0；`com/canoestudio/retrofuturecore/asm/ActiniumWaterTransformer.class` 存在。
