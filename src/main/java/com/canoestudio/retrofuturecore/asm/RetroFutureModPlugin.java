@@ -19,7 +19,7 @@ import java.util.Map;
  * theme are kept as plain objects here: their transformers are concatenated and their {@code injectData} is
  * forwarded, in the order the separate coremods used to be loaded in (themes first, Core last).
  */
-@IFMLLoadingPlugin.Name("RetroFuture+")
+@IFMLLoadingPlugin.Name("RetroFuture")
 @IFMLLoadingPlugin.MCVersion("1.12.2")
 @IFMLLoadingPlugin.TransformerExclusions({
         "com.canoestudio.retrofuturecore.asm.",
