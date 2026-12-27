@@ -1523,7 +1523,6 @@ retrofuturecore.mojangsounds.failed=일부 소리를 다운로드하지 못했�
 retrofuturecore.mojangsounds.failed.always=일부 소리를 다운로드하지 못했습니다. 인터넷 연결을 확인하세요. 다음에 시작할 때 다시 시도합니다.
 retrofuturecore.mojangsounds.off=소리를 다운로드하지 않습니다. RetroFutureCore 설정의 'Mojang 소리'에서 바꿀 수 있습니다.
 config.retrofuturecore.assets=Mojang 소리
-retrofuturecore.general.assets.downloadSounds=Mojang에서 소리 다운로드
 commands.datapack.list.available.none=사용할 수 있는 데이터 팩이 더 없습니다
 commands.datapack.list.available.success=사용 가능한 데이터 팩이 %s개 있습니다: %s
 commands.datapack.list.enabled.none=켜진 데이터 팩이 없습니다

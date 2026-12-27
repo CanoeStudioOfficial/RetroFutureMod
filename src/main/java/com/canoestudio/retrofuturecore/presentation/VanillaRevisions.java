@@ -148,11 +148,6 @@ public final class VanillaRevisions {
         return Presentation.isAtLeast(LookArea.SKY, "26.1");
     }
 
-    /** 26.3: the window's title bar follows the game's dark mode. */
-    public static boolean darkTitleBar() {
-        return Presentation.isAtLeast(LookArea.VIDEO, "26.3");
-    }
-
     /** 26.3: Exclusive Fullscreen is off by default, so Fullscreen is borderless unless the player turns it on. */
     public static boolean borderlessByDefault() {
         return Presentation.isAtLeast(LookArea.VIDEO, "26.3");

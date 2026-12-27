@@ -112,6 +112,7 @@ public final class MenuBackground {
     private static int blurHeight;
     private static boolean blurFailed;
 
+    private static final java.nio.FloatBuffer MATRIX = org.lwjgl.BufferUtils.createFloatBuffer(16);
     private static Method gradient;
     private static Method containerBackground;
     private static Method overlayBackground;
@@ -184,6 +185,13 @@ public final class MenuBackground {
             vanillaContainerBackground(slot, tessellator);
             return;
         }
+        if (moved() && ownContainerBackground(slot.getClass())) {
+            // A pane a mod draws at a place of its own with a background of its own (JourneyMap 6's right-click menu, its
+            // list at 0, 0 under a translation): not a list screen, so all of it stays the mod's.
+            restore();
+            vanillaContainerBackground(slot, tessellator);
+            return;
+        }
         Minecraft mc = Minecraft.getMinecraft();
         drawScreen(mc.currentScreen);
         if (ownContainerBackground(slot.getClass())) {
@@ -240,6 +248,7 @@ public final class MenuBackground {
             return;
         }
         drawnThisFrame = true;
+        boolean depth = GL11.glIsEnabled(GL11.GL_DEPTH_TEST);
         Minecraft mc = Minecraft.getMinecraft();
         ScaledResolution res = new ScaledResolution(mc);
         int width = screen != null ? screen.width : res.getScaledWidth();
@@ -256,7 +265,7 @@ public final class MenuBackground {
         }
         blur(mc, mc.getRenderPartialTicks());
         tile(mc.world == null ? MENU : INWORLD_MENU, MENU_COLOR, 0, top, width, height - top, 0, 0);
-        stampDepth(width, height);
+        stampDepth(width, height, depth);
         if (mc.world == null) {
             menuFrames++;
         } else {
@@ -269,10 +278,13 @@ public final class MenuBackground {
      * the depth buffer against it: 1.12.2's advancements tab masks its inner area at z -400 with {@code GL_GEQUAL} and
      * tiles its background with {@code GL_LEQUAL}, which only fails outside the window if z 0 is stored there. The blur
      * clears main's depth and the tile draws with the depth test off, so without this the tab background spilled over the
-     * whole screen. Color writes stay off; the depth test is left as it was. Since Core 1.8.1.
+     * whole screen. Color writes stay off. Since Core 1.8.1.
+     *
+     * @param depth whether the depth test was on before the background: it is left so, as the gradient leaves it. The
+     *     blur turns it off, and Thaumcraft's Thaumonomicon, which draws its map at z -200 over the stored z 0 with
+     *     {@code GL_GEQUAL}, then stored no depth of its own and lost every icon and line on it
      */
-    private static void stampDepth(int width, int height) {
-        boolean depth = GL11.glIsEnabled(GL11.GL_DEPTH_TEST);
+    private static void stampDepth(int width, int height, boolean depth) {
         GlStateManager.colorMask(false, false, false, false);
         GlStateManager.enableDepth();
         GlStateManager.depthMask(true);
@@ -281,7 +293,9 @@ public final class MenuBackground {
         GlStateManager.depthFunc(GL11.GL_LEQUAL);
         GlStateManager.colorMask(true, true, true, true);
         GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
-        if (!depth) {
+        if (depth) {
+            GlStateManager.enableDepth();
+        } else {
             GlStateManager.disableDepth();
         }
     }
@@ -486,16 +500,28 @@ public final class MenuBackground {
         blurFailed = false;
     }
 
+    /** Reads the model view matrix into {@link #MATRIX}. @return true if what is drawn now is moved or scaled on the screen */
+    private static boolean moved() {
+        MATRIX.clear();
+        GL11.glGetFloat(GL11.GL_MODELVIEW_MATRIX, MATRIX);
+        return Math.abs(MATRIX.get(12)) > 0.01F || Math.abs(MATRIX.get(13)) > 0.01F
+                || Math.abs(MATRIX.get(0) - 1.0F) > 0.001F || Math.abs(MATRIX.get(5) - 1.0F) > 0.001F;
+    }
+
     private static void beginScissor(Minecraft mc, GuiSlot slot) {
         scissor = false;
         if (GL11.glIsEnabled(GL11.GL_SCISSOR_TEST)) {
             return; // the screen clips already; 1.12.2's own drawing is left to it
         }
         int scale = new ScaledResolution(mc).getScaleFactor();
-        int x = slot.left * scale;
-        int y = mc.displayHeight - slot.bottom * scale;
+        // glScissor counts window pixels, so where the list is drawn under a translation or a scale is worked in.
+        moved();
+        int left = Math.round((MATRIX.get(12) + slot.left * MATRIX.get(0)) * scale);
+        int right = Math.round((MATRIX.get(12) + slot.right * MATRIX.get(0)) * scale);
+        int top = Math.round((MATRIX.get(13) + slot.top * MATRIX.get(5)) * scale);
+        int bottom = Math.round((MATRIX.get(13) + slot.bottom * MATRIX.get(5)) * scale);
         GL11.glEnable(GL11.GL_SCISSOR_TEST);
-        GL11.glScissor(x, y, Math.max(0, (slot.right - slot.left) * scale), Math.max(0, (slot.bottom - slot.top) * scale));
+        GL11.glScissor(left, mc.displayHeight - bottom, Math.max(0, right - left), Math.max(0, bottom - top));
         scissor = true;
     }
 

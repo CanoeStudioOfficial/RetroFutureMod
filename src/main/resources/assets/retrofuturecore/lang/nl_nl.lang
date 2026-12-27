@@ -1523,7 +1523,6 @@ retrofuturecore.mojangsounds.failed=Sommige geluiden konden niet worden gedownlo
 retrofuturecore.mojangsounds.failed.always=Sommige geluiden konden niet worden gedownload. Controleer je internetverbinding; het spel probeert het opnieuw bij de volgende start.
 retrofuturecore.mojangsounds.off=De geluiden worden niet gedownload. Dit kun je wijzigen in de instellingen van RetroFutureCore: Geluiden van Mojang.
 config.retrofuturecore.assets=Geluiden van Mojang
-retrofuturecore.general.assets.downloadSounds=Geluiden van Mojang downloaden
 commands.datapack.list.available.none=Er zijn geen gegevenspakketten meer beschikbaar
 commands.datapack.list.available.success=Er is/zijn %s gegevenspakket(ten) beschikbaar: %s
 commands.datapack.list.enabled.none=Er zijn geen gegevenspakketten ingeschakeld

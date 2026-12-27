@@ -1523,7 +1523,6 @@ retrofuturecore.mojangsounds.failed=部分音效無法下載。下次啟動遊�
 retrofuturecore.mojangsounds.failed.always=部分音效無法下載。請檢查網路連線。下次啟動遊戲時會再次嘗試。
 retrofuturecore.mojangsounds.off=不會下載音效。可在RetroFutureCore的設定「Mojang音效」中變更。
 config.retrofuturecore.assets=Mojang音效
-retrofuturecore.general.assets.downloadSounds=從Mojang下載音效
 commands.datapack.list.available.none=沒有可用的資料包
 commands.datapack.list.available.success=有 %s 個可用的資料包： %s
 commands.datapack.list.enabled.none=沒有啟用的資料包

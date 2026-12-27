@@ -389,6 +389,7 @@ public final class HeightHooks {
             tag.setByteArray("Add", add.getData());
         }
         IdsCompat.writePalette(section.getData(), tag);
+        IdsCompat.writeAdd2(section.getData(), tag);
         tag.setByteArray("BlockLight", section.getBlockLight().getData());
         tag.setByteArray("SkyLight", sky ? section.getSkyLight().getData() : new byte[section.getBlockLight().getData().length]);
         return tag;
@@ -431,8 +432,9 @@ public final class HeightHooks {
         ExtendedBlockStorage section = new ExtendedBlockStorage(y << 4, sky);
         NibbleArray data = new NibbleArray(tag.getByteArray("Data"));
         NibbleArray add = tag.hasKey("Add", 7) ? new NibbleArray(tag.getByteArray("Add")) : null;
-        IdsCompat.readPalette(section.getData(), tag);
-        section.getData().setDataFromNBT(tag.getByteArray("Blocks"), data, add);
+        if (!IdsCompat.readPalette(section.getData(), tag) && !IdsCompat.readAdd2(section.getData(), tag)) {
+            section.getData().setDataFromNBT(tag.getByteArray("Blocks"), data, add);
+        }
         section.setBlockLight(new NibbleArray(tag.getByteArray("BlockLight")));
         if (sky) {
             section.setSkyLight(new NibbleArray(tag.getByteArray("SkyLight")));

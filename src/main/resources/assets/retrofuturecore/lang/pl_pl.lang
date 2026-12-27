@@ -1523,7 +1523,6 @@ retrofuturecore.mojangsounds.failed=Nie udało się pobrać niektórych dźwięk
 retrofuturecore.mojangsounds.failed.always=Nie udało się pobrać niektórych dźwięków. Sprawdź połączenie z internetem; gra spróbuje ponownie przy następnym uruchomieniu.
 retrofuturecore.mojangsounds.off=Dźwięki nie są pobierane. Można to zmienić w ustawieniach RetroFutureCore: Dźwięki Mojang.
 config.retrofuturecore.assets=Dźwięki Mojang
-retrofuturecore.general.assets.downloadSounds=Pobieranie dźwięków z Mojang
 commands.datapack.list.available.none=Nie ma już więcej dostępnych paczek danych
 commands.datapack.list.available.success=Dostępne %s paczek danych: %s
 commands.datapack.list.enabled.none=Nie aktywowano żadnych paczek danych

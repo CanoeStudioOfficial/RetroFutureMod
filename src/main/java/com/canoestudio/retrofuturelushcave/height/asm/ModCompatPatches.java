@@ -694,6 +694,114 @@ final class ModCompatPatches {
         }
     }
 
+    /**
+     * OTG's {@code generator.resource.OreGen.spawn}, the vein of an {@code Ore(...)} line in a preset's biome file: the
+     * block it looks at and the block it sets go through {@code ores.OtgOres} (other mods' ores at y 0 to 63 go to their
+     * 1.18 height), and so does its end (the second run). The two calls are replaced one for one with {@code this} added.
+     */
+    static final class OtgOrePatch extends ModPatch {
+        private static final String HOOKS = "com/canoestudio/retrofuturelushcave/ores/OtgOres";
+        private static final String CHUNK = "Lcom/pg85/otg/util/ChunkCoordinate;";
+        private static final String MATERIAL = "Lcom/pg85/otg/common/LocalMaterialData;";
+        private static final String OBJECT = "Ljava/lang/Object;";
+
+        OtgOrePatch() {
+            super("com.pg85.otg.generator.resource.OreGen", "OtgOres");
+        }
+
+        @Override
+        protected void apply(ClassNode node) {
+            MethodNode m = method(node, "spawn", "spawn", "(Lcom/pg85/otg/common/LocalWorld;Ljava/util/Random;ZII" + CHUNK + ")V");
+            for (AbstractInsnNode n : expect("spawn.getMaterial", m, 1, invoke(Opcodes.INVOKEINTERFACE, "getMaterial",
+                    "getMaterial", "(III" + CHUNK + ")" + MATERIAL))) {
+                m.instructions.insertBefore(n, new VarInsnNode(Opcodes.ALOAD, 0));
+                m.instructions.insert(n, list(
+                        new MethodInsnNode(Opcodes.INVOKESTATIC, HOOKS, "material",
+                                "(" + OBJECT + "III" + OBJECT + OBJECT + ")" + OBJECT, false),
+                        new TypeInsnNode(Opcodes.CHECKCAST, "com/pg85/otg/common/LocalMaterialData")));
+                m.instructions.remove(n);
+            }
+            for (AbstractInsnNode n : expect("spawn.setBlock", m, 1, invoke(Opcodes.INVOKEINTERFACE, "setBlock", "setBlock",
+                    "(III" + MATERIAL + "Lcom/pg85/otg/util/bo3/NamedBinaryTag;" + CHUNK + "Z)V"))) {
+                m.instructions.insertBefore(n, new VarInsnNode(Opcodes.ALOAD, 0));
+                m.instructions.insert(n, new MethodInsnNode(Opcodes.INVOKESTATIC, HOOKS, "set",
+                        "(" + OBJECT + "III" + OBJECT + OBJECT + OBJECT + "Z" + OBJECT + ")V", false));
+                m.instructions.remove(n);
+            }
+            AbstractInsnNode end = m.instructions.getLast();
+            while (end != null && end.getOpcode() != Opcodes.RETURN) {
+                end = end.getPrevious();
+            }
+            // The last return (after the vein's loop); the one before it is "no ores in this preset".
+            m.instructions.insertBefore(end, list(new VarInsnNode(Opcodes.ALOAD, 0), new VarInsnNode(Opcodes.ALOAD, 1),
+                    new VarInsnNode(Opcodes.ILOAD, 3), new VarInsnNode(Opcodes.ILOAD, 4), new VarInsnNode(Opcodes.ILOAD, 5),
+                    new VarInsnNode(Opcodes.ALOAD, 6), new MethodInsnNode(Opcodes.INVOKESTATIC, HOOKS, "again",
+                            "(" + OBJECT + OBJECT + "ZII" + OBJECT + ")V", false)));
+        }
+    }
+
+    /**
+     * Mods with a fog color of their own that copy {@code EntityRenderer.updateFogColor}'s darkening near the bottom of
+     * the world ({@code y * voidFogFactor}, black at y 0 and below): counted from the world's bottom, as {@code
+     * ClientPatches.EntityRendererPatch} does for vanilla's. Biomes O' Plenty's handler also sets the color under water,
+     * after Update Aquatic's, and shader packs that tint the whole view with that color (Complementary) went black.
+     */
+    static final class ModFogDepthPatch extends ModPatch {
+        private final String methodName;
+
+        ModFogDepthPatch(String owner, String methodName, String name) {
+            super(owner, name);
+            this.methodName = methodName;
+        }
+
+        @Override
+        protected void apply(ClassNode node) {
+            for (MethodNode m : node.methods) {
+                if (!m.name.equals(this.methodName)) {
+                    continue;
+                }
+                for (AbstractInsnNode n : expect(this.methodName + ".voidFog", m, 1, aload(-1),
+                        Asm.field(Opcodes.GETFIELD, "provider", "field_73011_w"),
+                        invoke(Opcodes.INVOKEVIRTUAL, "getVoidFogYFactor", "func_76565_k", "()D"), op(Opcodes.DMUL))) {
+                    m.instructions.insertBefore(n, list(new VarInsnNode(Opcodes.ALOAD, ((VarInsnNode) n).var),
+                            heights("minY", "(" + WORLD_DESC + ")I"), insn(Opcodes.I2D), insn(Opcodes.DSUB)));
+                }
+            }
+        }
+    }
+
+    /**
+     * Dynamic Surroundings' "Bedrock Fog" (on by default) closes in towards y 0 where no sky light is, down to 5 blocks
+     * of sight: below y 0 every cave had the thickest fog. Counted from the world's bottom.
+     */
+    static final class BedrockFogPatch extends ModPatch {
+        BedrockFogPatch() {
+            super("org.orecruncher.dsurround.client.handlers.fog.BedrockFogRangeCalculator", "DynamicSurroundingsBedrockFog");
+        }
+
+        @Override
+        protected void apply(ClassNode node) {
+            for (MethodNode m : node.methods) {
+                if (!m.name.equals("calculate")) {
+                    continue;
+                }
+                int player = -1;
+                for (AbstractInsnNode n : m.instructions.toArray()) {
+                    if (n.getOpcode() == Opcodes.ASTORE && player < 0) {
+                        player = ((VarInsnNode) n).var;
+                    }
+                }
+                for (AbstractInsnNode n : expect("calculate.depth", m, 1, Asm.dcst(4.0D), op(Opcodes.DADD), Asm.dcst(32.0D),
+                        op(Opcodes.DDIV))) {
+                    m.instructions.insertBefore(n, list(new VarInsnNode(Opcodes.ALOAD, player),
+                            new org.objectweb.asm.tree.FieldInsnNode(Opcodes.GETFIELD, "net/minecraft/entity/Entity",
+                                    Asm.n("world", "field_70170_p"), WORLD_DESC),
+                            heights("minY", "(" + WORLD_DESC + ")I"), insn(Opcodes.I2D), insn(Opcodes.DSUB)));
+                }
+            }
+        }
+    }
+
     static final String LYCANITES_HOOKS = "com/canoestudio/retrofuturelushcave/height/compat/LycanitesHooks";
     private static final String LYCANITES_CREATURE = "com/lycanitesmobs/core/entity/BaseCreatureEntity";
 

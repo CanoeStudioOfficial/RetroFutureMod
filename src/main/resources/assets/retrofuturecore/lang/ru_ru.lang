@@ -1523,7 +1523,6 @@ retrofuturecore.mojangsounds.failed=Некоторые звуки не удал�
 retrofuturecore.mojangsounds.failed.always=Некоторые звуки не удалось скачать. Проверьте подключение к интернету; игра попробует снова при следующем запуске.
 retrofuturecore.mojangsounds.off=Звуки не скачиваются. Это можно изменить в настройках RetroFutureCore: Звуки Mojang.
 config.retrofuturecore.assets=Звуки Mojang
-retrofuturecore.general.assets.downloadSounds=Скачивание звуков с серверов Mojang
 commands.datapack.list.available.none=Наборов данных не обнаружено
 commands.datapack.list.available.success=Доступно %s наборов данных: %s
 commands.datapack.list.enabled.none=Активные наборы данных отсутствуют

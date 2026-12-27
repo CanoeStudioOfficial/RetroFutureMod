@@ -44,7 +44,8 @@ def curseDependencies = [
         cubicChunks  : 'curse.maven:cubicchunks-292243:9027901',
         netherApi    : 'curse.maven:nether-api-1306115:9271331',
         dynamicTrees : 'curse.maven:dynamic-trees-252818:3812473',
-        extraGolems  : 'curse.maven:extra-golems-233300:2887694'
+        extraGolems  : 'curse.maven:extra-golems-233300:2887694',
+        lostCities   : 'curse.maven:the-lost-cities-269024:2861574'
 ]
 
 dependencies {
@@ -71,6 +72,9 @@ dependencies {
     compileOnly rfg.deobf(curseDependencies.extraGolems)
     // Hwyla 1.8.26 (CurseForge 253449, file 2568751): for compat/HwylaNames, which Hwyla loads by IMC.
     compileOnly rfg.deobf('curse.maven:hwyla-253449:2568751')
+    // The Lost Cities 1.12-2.0.22 (CurseForge 269024, file 2861574): for the lush cave world type's lostcities
+    // compat, which only loads when it is installed. Never bundled.
+    compileOnly rfg.deobf(curseDependencies.lostCities)
 
     // CraftTweaker 4.1.20, compile only for compat/crafttweaker.
     compileOnly 'CraftTweaker2:CraftTweaker2-MC1120-Main:1.12-4.1.20.718'

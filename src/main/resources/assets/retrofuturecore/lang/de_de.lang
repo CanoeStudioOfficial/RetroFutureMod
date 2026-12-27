@@ -1523,7 +1523,6 @@ retrofuturecore.mojangsounds.failed=Einige Geräusche konnten nicht heruntergela
 retrofuturecore.mojangsounds.failed.always=Einige Geräusche konnten nicht heruntergeladen werden. Prüfe deine Internetverbindung; das Spiel versucht es beim nächsten Start noch einmal.
 retrofuturecore.mojangsounds.off=Die Geräusche werden nicht heruntergeladen. In den Einstellungen von RetroFutureCore lässt sich das ändern: Mojang-Geräusche.
 config.retrofuturecore.assets=Mojang-Geräusche
-retrofuturecore.general.assets.downloadSounds=Geräusche von Mojang herunterladen
 commands.datapack.list.available.none=Es sind keine weiteren Datenpakete verfügbar
 commands.datapack.list.available.success=Es ist/sind %s Datenpaket(e) verfügbar: %s
 commands.datapack.list.enabled.none=Es sind keine Datenpakete aktiviert

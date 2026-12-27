@@ -1523,7 +1523,6 @@ retrofuturecore.mojangsounds.failed=Certains sons n'ont pas pu être télécharg
 retrofuturecore.mojangsounds.failed.always=Certains sons n'ont pas pu être téléchargés. Vérifiez votre connexion Internet ; le jeu réessaiera au prochain démarrage.
 retrofuturecore.mojangsounds.off=Les sons ne sont pas téléchargés. Modifiable dans les paramètres de RetroFutureCore : Sons de Mojang.
 config.retrofuturecore.assets=Sons de Mojang
-retrofuturecore.general.assets.downloadSounds=Télécharger les sons de Mojang
 commands.datapack.list.available.none=Il n'y a pas d'autres packs de données disponibles
 commands.datapack.list.available.success=Il y a %s pack(s) de données disponible(s) : %s
 commands.datapack.list.enabled.none=Il n'y a pas de packs de données activés

@@ -1523,7 +1523,6 @@ retrofuturecore.mojangsounds.failed=Alcuni suoni non sono stati scaricati. Il gi
 retrofuturecore.mojangsounds.failed.always=Alcuni suoni non sono stati scaricati. Controlla la connessione a Internet; il gioco riproverà al prossimo avvio.
 retrofuturecore.mojangsounds.off=I suoni non vengono scaricati. Puoi cambiarlo nelle impostazioni di RetroFutureCore: Suoni di Mojang.
 config.retrofuturecore.assets=Suoni di Mojang
-retrofuturecore.general.assets.downloadSounds=Scarica i suoni da Mojang
 commands.datapack.list.available.none=Nessun pacchetto di dati è disponibile
 commands.datapack.list.available.success=%s pacchetto/i di dati disponibili: %s
 commands.datapack.list.enabled.none=Nessun pacchetto di dati è attivo
