@@ -7,7 +7,7 @@ import com.canoestudio.retrofuturecore.presentation.VanillaRevisions;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Gui;
-import net.minecraft.client.gui.GuiMainMenu;
+import net.minecraft.client.gui.GuiScreen;
 import net.minecraft.client.resources.IResource;
 import net.minecraft.util.ResourceLocation;
 import net.minecraftforge.fml.relauncher.Side;
@@ -16,11 +16,12 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 import javax.annotation.Nullable;
 
 /**
- * The title screen's logo in the layout of the version that drew its textures ({@link VanillaRevisions.TitleLogo}),
- * through patch P29. 1.20's layout is drawn when the newest installed version that replaces {@code minecraft.png}
- * is 1.20 or later and it replaces {@code edition.png} too (its textures are then in 1.20's format), and no resource
- * pack of the player's replaces {@code minecraft.png} over Core's (a pack is drawn the 1.12.2 way, as it would be).
- * Minceraft, one start in ten thousand, is that version's {@code minceraft.png} when it has one.
+ * The title screen's and the credits screen's logo in the layout of the version that drew its textures
+ * ({@link VanillaRevisions.TitleLogo}), through patch P29. 1.20's layout is drawn when the newest installed version
+ * that replaces {@code minecraft.png} is 1.20 or later and it replaces {@code edition.png} too (its textures are then
+ * in 1.20's format), and no resource pack of the player's replaces {@code minecraft.png} over Core's (a pack is drawn
+ * the 1.12.2 way, as it would be). Minceraft, one start in ten thousand, is that version's {@code minceraft.png} when
+ * it has one.
  */
 @SideOnly(Side.CLIENT)
 public final class TitleLogo {
@@ -33,7 +34,7 @@ public final class TitleLogo {
     public static volatile int frames;
 
     @Nullable
-    private static GuiMainMenu menu;
+    private static GuiScreen screen;
     private static VanillaRevisions.TitleLogo cached;
 
     private TitleLogo() {
@@ -87,30 +88,30 @@ public final class TitleLogo {
 
     /** P29: one of the logo's pieces. In 1.20's layout the first draws the whole logo and the others nothing. */
     static void rect(Gui gui, int x, int y, int u, int v, int w, int h) {
-        if (!(gui instanceof GuiMainMenu) || !modern()) {
+        if (!(gui instanceof GuiScreen) || !modern()) {
             gui.drawTexturedModalRect(x, y, u, v, w, h);
             return;
         }
-        GuiMainMenu m = (GuiMainMenu) gui;
+        GuiScreen s = (GuiScreen) gui;
         if (u != 0 || v != 0) {
             return;
         }
         // The first piece: 99 wide when this start rolled Minceraft (1.12.2's roll stands in for 1.20's own).
-        menu = m;
+        screen = s;
         Minecraft mc = Minecraft.getMinecraft();
         boolean minceraft = w == 99 && sourceVersion(MINCERAFT) != null;
         mc.getTextureManager().bindTexture(new ResourceLocation(minceraft ? MINCERAFT : LOGO));
-        Gui.drawModalRectWithCustomSizedTexture(m.width / 2 - 128, y, 0.0F, 0.0F, 256, 44, 256.0F, 64.0F);
+        Gui.drawModalRectWithCustomSizedTexture(s.width / 2 - 128, y, 0.0F, 0.0F, 256, 44, 256.0F, 64.0F);
         frames++;
     }
 
     /** P29: "Java Edition". In 1.20's layout, {@code edition.png}'s 128 by 14 at width / 2 - 64, 37 below the logo's top. */
     static void edition(int x, int y, float u, float v, int w, int h, float tw, float th) {
-        if (menu == null || !modern()) {
+        if (screen == null || !modern()) {
             Gui.drawModalRectWithCustomSizedTexture(x, y, u, v, w, h, tw, th);
             return;
         }
-        Gui.drawModalRectWithCustomSizedTexture(menu.width / 2 - 64, 30 + 44 - 7, 0.0F, 0.0F, 128, 14, 128.0F, 16.0F);
+        Gui.drawModalRectWithCustomSizedTexture(screen.width / 2 - 64, y, 0.0F, 0.0F, 128, 14, 128.0F, 16.0F);
     }
 
     /** P29: the splash's x is half the width plus 90 in 1.12.2, plus 123 in 1.20. */

@@ -109,6 +109,13 @@
 | `retrofuturecore/asm/RetroFutureCorePlugin.java` | `asm/BackportCorePlugin.java` |
 | 各模块 `RetroFutureXxx.java` / `asm/RetroFutureXxxPlugin.java` | 各模块主类 / `asm/XxxPlugin.java` |
 
+### P13　鸣谢名单（GuiWinGame）的 1.20 Logo 布局
+
+- 文件：`retrofuturecore/asm/TitleLogoTransformer.java`（新增 `patchCredits`，补丁号 `P29-credits`）、`retrofuturecore/presentation/client/TitleLogo.java`（`rect` / `edition` 从只认 `GuiMainMenu` 放宽到 `GuiScreen`，`edition` 的 y 改用原版传入值）
+- 来源：本仓库自修，上游无。上游 P29 只改 `GuiMainMenu.drawScreen`；装了 1.20 外观后 `minecraft.png` 为 1024×256（逻辑 256×64，单块 256×44）、`edition.png` 为 512×64（逻辑 128×16），鸣谢名单的 `GuiWinGame` 仍按 1.12.2 的两块 155×44 采样，Logo 乱码。
+- 说明：`GuiWinGame.drawScreen` 的 2 个 `drawTexturedModalRect`（Logo）与 1 个 `drawModalRectWithCustomSizedTexture`（Java Edition）改走同一组 `titleLogoRect` / `titleEdition` 钩子；1.20 布局下整块画 256×44 于 `width/2 - 128`，edition 画 128×14 于 `width/2 - 64`、Logo 顶下 37。
+- 同步注意：上游若更新 `TitleLogoTransformer` / `TitleLogo`，必须保留对 `GuiWinGame.drawScreen` 的钩子；冲突取 ours 后再套用上游新改动。
+
 ---
 
 ## 3. 同步红线（不得被上游覆盖）
@@ -120,6 +127,7 @@
 5. `Compat/DynamicTrees*.java`、`changes/SmallFixes.java`、P6 列出的 15 个文件（P5–P7）。
 6. `RetroFutureCorePlugin` 的 Actinium 条目与 transformer 顺序（P8）。
 7. 全部 `retrofuture*` 命名与 lang 品牌文案（P10）。
+8. `TitleLogoTransformer` 对 `GuiWinGame.drawScreen` 的钩子与 `TitleLogo` 的 `GuiScreen` 兼容（P13）。
 
 ---
 
