@@ -39,6 +39,8 @@ public final class RecipeTweaks {
     public static final String LOOM = "Loom";
     public static final String COPPER_WAX = "CopperWax";
     public static final String RAW_ORE_MACHINES = "RawOreMachines";
+    /** Core's modern loot tables ({@code data/<ns>/loot_table/}), changed by {@code mods.retrofuture.LootTables}. */
+    public static final String LOOT_TABLES = "LootTables";
 
     /** Stonecutter: input block to each shape it cuts into (one input can have many). */
     public static final TweakList<TweakRecipe> STONECUTTER_RECIPES = new TweakList<TweakRecipe>();

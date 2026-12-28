@@ -124,9 +124,13 @@ public final class LootModifiers {
                 json -> multiplyCount(ItemMatch.fromJson(json.get("match")), JsonUtils.getFloat(json, "factor")));
         registerType(new ResourceLocation(RetroFutureCore.MOD_ID, "none"), json -> (list, ctx) -> list);
         ModernConditions.register();
+        LegacyLootTweaks.register();
         MinecraftForge.EVENT_BUS.register(new LootHooks());
         MinecraftForge.EVENT_BUS.register(new PackLootTables());
         MinecraftForge.EVENT_BUS.register(new PlayerLoot());
+        MinecraftForge.EVENT_BUS.register(new LegacyLootTweaks.Listener());
+        // /dumploot keeps every loaded table for its export (loot/LootTableDump).
+        MinecraftForge.EVENT_BUS.register(new LootTableDump.Capture());
         MinecraftForge.EVENT_BUS.register(new com.canoestudio.retrofuturecore.predicate.EntityTests());
     }
 

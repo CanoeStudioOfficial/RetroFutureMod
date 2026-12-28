@@ -239,6 +239,10 @@ public final class RetroFutureCore {
         MinecraftForge.EVENT_BUS.register(new com.canoestudio.retrofuturecore.compat.DelightOres.Events());
         // Today's global loot modifiers: loot tables, block and mob drops, from code and data files (loot/, 1.6.0).
         com.canoestudio.retrofuturecore.loot.LootModifiers.init();
+        // The modern loot tables scripts can change (loot/LootTableTweaks, mods.retrofuture.LootTables).
+        com.canoestudio.retrofuturecore.tweak.RecipeTweaks.register(
+                com.canoestudio.retrofuturecore.tweak.RecipeTweaks.LOOT_TABLES, RetroFutureCore.MOD_ID,
+                com.canoestudio.retrofuturecore.loot.LootTableTweaks::probe);
         // Rule 1: another backport's copies become their owner's when the owner is added to a world (ownership/).
         MinecraftForge.EVENT_BUS.register(new com.canoestudio.retrofuturecore.ownership.CopyRemapping());
         // Waterlogging, with Fluidlogged API or without it (waterlog/). Listening from here, never from inside a
@@ -441,6 +445,8 @@ public final class RetroFutureCore {
         com.canoestudio.retrofuturecore.datapack.registry.DataRegistries.reloadServer();
         // Canonical dumps of recipes, loot, tags, trades and advancements, for comparing builds (datapack/dump).
         event.registerServerCommand(new com.canoestudio.retrofuturecore.datapack.dump.DumpCommand());
+        // LootTableTweaker's /dumploot: every modern and 1.12.2 table as a pool/entry/item/weight table (loot/LootTableDump).
+        event.registerServerCommand(new com.canoestudio.retrofuturecore.loot.DumpLootCommand());
         // Today's /datapack over Core's data packs (datapack/), with dataPacks.enabled.
         if (com.canoestudio.retrofuturecore.datapack.PackRepository.active()) {
             event.registerServerCommand(new com.canoestudio.retrofuturecore.datapack.DatapackCommand());
@@ -465,6 +471,7 @@ public final class RetroFutureCore {
     @Mod.EventHandler
     public void serverStopped(net.minecraftforge.fml.common.event.FMLServerStoppedEvent event) {
         com.canoestudio.retrofuturecore.command.ModernCommands.serverStopped();
+        com.canoestudio.retrofuturecore.loot.LootTableDump.clear();
         com.canoestudio.retrofuturecore.datapack.WorldPacks.serverStopped();
         com.canoestudio.retrofuturecore.mcfunction.ModernFunctions.serverStopped();
         com.canoestudio.retrofuturecore.datapack.PackRepository.reload();

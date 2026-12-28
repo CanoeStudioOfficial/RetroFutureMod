@@ -61,6 +61,7 @@ public final class PackLootTables {
     private static final Map<String, Object> CACHE = new ConcurrentHashMap<String, Object>();
     private static final Object NONE = new Object();
     private static volatile int cacheGeneration = -1;
+    private static volatile int cacheTweaks = -1;
     @Nullable
     private static volatile java.io.File cacheWorld;
     /** Tables this class made, until the lowest-priority hook has seen them. */
@@ -74,24 +75,34 @@ public final class PackLootTables {
         CACHE.clear();
     }
 
-    /** @return the topmost data pack's table of that id (today's or a release's name), or null */
+    /** @return the topmost data pack's table of that id (today's or a release's name), with the scripts' changes, or null */
     @Nullable
     public static Found find(String id) {
         if (!PackRepository.active()) {
             return null;
         }
         int generation = Tags.generation();
+        int tweaks = LootTableTweaks.changes();
         java.io.File world = world();
-        if (generation != cacheGeneration || !java.util.Objects.equals(world, cacheWorld)) {
+        if (generation != cacheGeneration || tweaks != cacheTweaks || !java.util.Objects.equals(world, cacheWorld)) {
             CACHE.clear();
             cacheGeneration = generation;
+            cacheTweaks = tweaks;
             cacheWorld = world;
         }
         String key = id.indexOf(':') < 0 ? "minecraft:" + id : id;
         Object hit = CACHE.get(key);
         if (hit == null) {
-            hit = read(key);
-            CACHE.put(key, hit == null ? NONE : hit);
+            Found found = read(key);
+            JsonObject tweaked = LootTableTweaks.apply(key, found == null ? null : found.json);
+            if (tweaked == null) {
+                hit = NONE;
+            } else if (found == null) {
+                hit = new Found(tweaked, null, "<scripts>");
+            } else {
+                hit = tweaked == found.json ? found : new Found(tweaked, found.format, found.path);
+            }
+            CACHE.put(key, hit);
         }
         return hit instanceof Found ? (Found) hit : null;
     }
@@ -170,6 +181,9 @@ public final class PackLootTables {
         }
         Found found = forLegacy(event.getName());
         if (found == null) {
+            if (LootTableTweaks.isRemoved(event.getName().toString())) {
+                event.setTable(new LootTable(new LootPool[0]));
+            }
             return;
         }
         LootTable made = build(found, poolNames(event.getTable()));
@@ -354,7 +368,7 @@ public final class PackLootTables {
             return table;
         }
         if (found == null) {
-            return family(table, id);
+            return LootTableTweaks.isRemoved(id.toString()) ? LootTable.EMPTY_LOOT_TABLE : family(table, id);
         }
         LootTable made = build(found, Collections.<String>emptyList());
         synchronized (MADE) {

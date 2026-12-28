@@ -136,12 +136,11 @@ public final class ModernLoot {
     public static List<ItemStack> roll(String id, Random random, LootContext legacy, @Nullable net.minecraft.util.math.BlockPos origin) {
         WorldServer world = legacy.getWorld();
         List<ItemStack> out;
-        PackLootTables.Found found = PackLootTables.find(id);
-        JsonElement own = found == null ? source(id) : null;
-        if (found != null) {
-            out = roll(found.json, new Context(random, legacy, found.format).at(origin));
-        } else if (own != null && own.isJsonObject()) {
-            out = roll(own.getAsJsonObject(), new Context(random, legacy, null).at(origin));
+        Resolved table = resolve(id);
+        if (table != null) {
+            out = roll(table.json, new Context(random, legacy, table.format).at(origin));
+        } else if (LootTableTweaks.isRemoved(id)) {
+            out = new ArrayList<ItemStack>();
         } else {
             String old = ModernPalette.lootTable(id);
             LootTable t = world.getLootTableManager().getLootTableFromLocation(location(old == null ? id : old));
@@ -157,6 +156,65 @@ public final class ModernLoot {
             }
         }
         return split;
+    }
+
+    /**
+     * Rolls a modern table a mod keeps itself, by its id, with the scripts' changes ({@link LootTableTweaks}). A mod
+     * reading its own {@code loot_table} JSON passes the id here so {@code mods.retrofuture.LootTables} can tweak
+     * it. Since 2.0.0.
+     */
+    public static List<ItemStack> roll(String id, JsonObject table, Context ctx) {
+        JsonObject tweaked = LootTableTweaks.apply(id, table);
+        return tweaked == null ? Collections.<ItemStack>emptyList() : roll(tweaked, ctx);
+    }
+
+    /** @return the JSON a modern table id rolls with the scripts' changes, or null when no pack or mod has it. Since 2.0.0. */
+    @Nullable
+    public static JsonObject tableJson(String id) {
+        Resolved table = resolve(id);
+        return table == null ? null : table.json;
+    }
+
+    /**
+     * @return true when an id has a modern table (a data pack's, a mod's source, or one a script made), so 1.12.2's
+     *         table of the same id is not rolled. Since 2.0.0.
+     */
+    public static boolean hasModernTable(String id) {
+        if (PackLootTables.find(id) != null) {
+            return true;
+        }
+        if (source(id) != null) {
+            return true;
+        }
+        return LootTableTweaks.apply(id, null) != null;
+    }
+
+    /** A modern table found for an id, and the format its pack is written for. */
+    private static final class Resolved {
+        final JsonObject json;
+        @Nullable
+        final PackFormat format;
+
+        Resolved(JsonObject json, @Nullable PackFormat format) {
+            this.json = json;
+            this.format = format;
+        }
+    }
+
+    /** @return the modern table for an id: a data pack's, then a mod's source, then one a script made; with tweaks */
+    @Nullable
+    private static Resolved resolve(String id) {
+        PackLootTables.Found found = PackLootTables.find(id);
+        if (found != null) {
+            return new Resolved(found.json, found.format);
+        }
+        JsonElement own = source(id);
+        if (own != null && own.isJsonObject()) {
+            JsonObject tweaked = LootTableTweaks.apply(id, own.getAsJsonObject());
+            return tweaked == null ? null : new Resolved(tweaked, null);
+        }
+        JsonObject built = LootTableTweaks.apply(id, null);
+        return built == null ? null : new Resolved(built, null);
     }
 
     @Nullable
@@ -528,7 +586,15 @@ public final class ModernLoot {
             }
             JsonElement own = source(id);
             if (own != null && own.isJsonObject()) {
-                return roll(own.getAsJsonObject(), ctx.reading(null));
+                JsonObject tweaked = LootTableTweaks.apply(id, own.getAsJsonObject());
+                return tweaked == null ? Collections.<ItemStack>emptyList() : roll(tweaked, ctx.reading(null));
+            }
+            JsonObject built = LootTableTweaks.apply(id, null);
+            if (built != null) {
+                return roll(built, ctx.reading(null));
+            }
+            if (LootTableTweaks.isRemoved(id)) {
+                return Collections.emptyList();
             }
             WorldServer world = ctx.world();
             if (world == null || ctx.legacy == null) {

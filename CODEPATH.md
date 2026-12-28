@@ -117,6 +117,14 @@
 - 说明：`GuiWinGame.drawScreen` 的 2 个 `drawTexturedModalRect`（Logo）与 1 个 `drawModalRectWithCustomSizedTexture`（Java Edition）改走同一组 `titleLogoRect` / `titleEdition` 钩子；1.20 布局下整块画 256×44 于 `width/2 - 128`，edition 画 128×14 于 `width/2 - 64`、Logo 顶下 37。
 - 同步注意：上游若更新 `TitleLogoTransformer` / `TitleLogo`，必须保留对 `GuiWinGame.drawScreen` 的钩子；冲突取 ours 后再套用上游新改动。
 
+### P14　CraftTweaker 战利品表 API（LootTweaker + LootTableTweaker 集成，现代表 + 1.12.2 旧表）
+
+- 文件：`retrofuturecore/loot/LootTableTweaks.java`、`retrofuturecore/loot/LegacyLootTweaks.java`、`retrofuturecore/loot/LootTableDump.java`、`retrofuturecore/loot/DumpLootCommand.java`、`retrofuturecore/compat/crafttweaker/{CtLootTables,CtLootTable,CtLootPool,CtLootConditions,CtLootFunctions,CtJson}.java`
+- 导出：`/dumploot [表 id]` 移植自 LootTableTweaker 的 `CommandTableDump`，同时导出数据包现代表、模组 jar 内的 `loot_table` JSON 与 1.12.2 旧表（枚举 `assets/<ns>/loot_tables/**.json`，未加载的表按需加载；`Pool Name | Entry Name | Item ID | Weight`），写日志与 `retrofuturecore/dumps/dumploot.txt`。
+- 来源：本仓库自建，上游无。把 `source/LootTweaker-1.12` 与 `source/LootTableTweaker-master` 的能力合并为 `mods.retrofuture.LootTables` 统一命名空间；两者只看得到 1.12.2 的 `LootTable` / `LootTableLoadEvent`，改不到 RetroFuture 的现代 JSON 战利品表，这一层同时编辑现代表（保留 `survives_explosion`、`explosion_decay`、`match_block`、`alternatives` 等字段）和 1.12.2 旧表（`LootTableLoadEvent` LOWEST 改 `pools`/`lootEntries`/`poolConditions`）。
+- 接入点：`PackLootTables.find` 读取后应用脚本改动（`LootTableTweaks.apply`），`ModernLoot.roll(String id, ...)` / `rollReference` 对模组自有表和 `newTable` 新表同样应用；`ModernLoot.roll(String id, JsonObject, Context)` 供其他模组按表 id 读取现代表（例如后续 BetterNether 的方块表）时套用脚本改动。1.12.2 旧表由 `LegacyLootTweaks.Listener` 在 `LootTableLoadEvent` 处理，没有现代表的 id 才走这一层；`LootModifiers.init` 里注册监听器和 `set_name`/`set_potion`/`survives_explosion` 三个 1.12.2 序列化器。系统注册为 `RecipeTweaks.LOOT_TABLES`，`/backporttweaks LootTables [表 id]` 可查看。
+- 同步注意：上游若改动 `PackLootTables.find` / `ModernLoot.roll` / `ModernLoot.rollReference` / `LootModifiers.init`，保留 `LootTableTweaks.apply`、`isRemoved`、`hasModernTable` 与 `LegacyLootTweaks` 监听器注册；冲突取 ours 后再套用上游新改动。
+
 ---
 
 ## 3. 同步红线（不得被上游覆盖）
@@ -129,6 +137,7 @@
 6. `RetroFutureCorePlugin` 的 Actinium 条目与 transformer 顺序（P8）。
 7. 全部 `retrofuture*` 命名与 lang 品牌文案（P10）。
 8. `TitleLogoTransformer` 对 `GuiWinGame.drawScreen` 的钩子与 `TitleLogo` 的 `GuiScreen` 兼容（P13）。
+9. `LootTableTweaks` 及 `PackLootTables.find` / `ModernLoot` 中的脚本改动接入点、`mods.retrofuture.LootTables` 系列（P14）。
 
 ---
 
