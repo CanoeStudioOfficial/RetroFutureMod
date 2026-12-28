@@ -65,7 +65,7 @@ public final class CatSpawner {
     /** How far a villager may sleep from where it stands, so its bed is not missed. */
     private static final double CLAIM_REACH = 48.0D;
 
-    private final Map<World, Integer> countdown = new WeakHashMap<World, Integer>();
+    private final Map<World, Integer> countdown = java.util.Collections.synchronizedMap(new WeakHashMap<World, Integer>());
 
     @SubscribeEvent
     public void onWorldTick(TickEvent.WorldTickEvent event) {

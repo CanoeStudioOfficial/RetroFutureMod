@@ -53,6 +53,9 @@ public final class LayerInstaller {
             return;
         }
         if (installed) {
+            if (event.getRenderer() == installedOn) {
+                VillageNamesSkins.restLayers(event.getRenderer());
+            }
             blankForLayer(event);
             return;
         }

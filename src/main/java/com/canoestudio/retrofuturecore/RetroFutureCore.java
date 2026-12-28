@@ -85,6 +85,7 @@ public final class RetroFutureCore {
         // Not in the coremod's injectData: FMLCommonHandler loads EventBus, too early for mixins on it.
         com.canoestudio.retrofuturecore.util.CrashCheck.register();
         ConfigImport.importOnce();
+        ConfigImport.keepResourcePacksOff();
         // The backports' own biomes.weights lists into Core's one list (1.6.0), once per backport.
         com.canoestudio.retrofuturecore.config.BiomeWeightsImport.run();
     }
@@ -339,6 +340,8 @@ public final class RetroFutureCore {
         DuplicateBlocks.removeGenerators();
         // The backports' biomes to Realistic Terrain Generation, before it locks its list at load complete.
         com.canoestudio.retrofuturecore.terrain.RtgBiomes.postInit();
+        // The backports' items get EMC in ProjectE.
+        com.canoestudio.retrofuturecore.compat.ProjectEValues.postInit();
     }
 
     /** Every mod has loaded: the backports' vanilla text and assets go into the client's languages and textures. */
@@ -397,6 +400,8 @@ public final class RetroFutureCore {
     public void serverAboutToStart(FMLServerAboutToStartEvent event) {
         SpawnProgress.start();
         com.canoestudio.retrofuturecore.recipe.RecipeOrder.reset();
+        // Smithing and stonecutter recipes for ProjectE, which works out its values when the server starts.
+        com.canoestudio.retrofuturecore.compat.ProjectEValues.tableRecipes();
         // Again, for a mod that registers tile entities late.
         com.canoestudio.retrofuturecore.util.VanillaTileEntityIds.check("as the server starts");
         com.canoestudio.retrofuturecore.util.PatchCheck.check();
@@ -473,6 +478,7 @@ public final class RetroFutureCore {
     /** Also starts {@code -Dretrofuturecore.seeddump=<folder>}: the overworld's seed-parity dump (a dev tool). */
     @Mod.EventHandler
     public void serverStarted(FMLServerStartedEvent event) {
+        com.canoestudio.retrofuturecore.compat.ProjectEValues.serverStarted();
         // With nothing prepared (1.21.9), a singleplayer world goes on to the chunks around the joining player.
         SpawnProgress.finish(!event.getSide().isServer());
         // RLCraft Dregora's biome quests, in a world of another world type (compat/dregora/).

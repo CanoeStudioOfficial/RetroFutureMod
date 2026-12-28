@@ -63,6 +63,31 @@ public final class ConfigImport {
         }
     }
 
+    /**
+     * Until 1.9.3 the data packs' resource pack download asked first, in a setting named {@code dataPackResourcePacks}
+     * that every config then had written as ASK. Its successor {@code downloadResourcePacks} is on by default; who had
+     * turned it off keeps it off. Before Forge reads the config, like {@link #importOnce()}.
+     */
+    public static void keepResourcePacksOff() {
+        File dir = Loader.instance().getConfigDir();
+        File file = dir == null ? null : new File(dir, RetroFutureCore.MOD_ID + ".cfg");
+        if (file == null || !file.isFile()) {
+            return;
+        }
+        try {
+            Configuration config = new Configuration(file); // read only
+            String category = "general.textures";
+            if (config.hasCategory(category) && !config.getCategory(category).containsKey("downloadResourcePacks")
+                    && config.getCategory(category).containsKey("dataPackResourcePacks")
+                    && "OFF".equals(config.getCategory(category).get("dataPackResourcePacks").getString())) {
+                CoreConfig.textures.downloadResourcePacks = CoreConfig.PackResourceMode.OFF;
+                RetroFutureCore.LOGGER.info("Data packs' resource packs: turned off before 1.9.4 and stay off (textures.downloadResourcePacks)");
+            }
+        } catch (RuntimeException e) {
+            RetroFutureCore.LOGGER.warn("Couldn't read {}'s old download settings; using the defaults.", file.getName(), e);
+        }
+    }
+
     private abstract static class Moved {
         final String file;
         final String category;

@@ -52,7 +52,7 @@ public final class ShowWares {
     /** Ticks between offers when there are several. */
     private static final int CYCLE_TICKS = 40;
 
-    private static final Map<EntityVillager, Showing> SHOWING = new WeakHashMap<EntityVillager, Showing>();
+    private static final Map<EntityVillager, Showing> SHOWING = java.util.Collections.synchronizedMap(new WeakHashMap<EntityVillager, Showing>());
 
     @SubscribeEvent
     public void onLivingUpdate(LivingEvent.LivingUpdateEvent event) {

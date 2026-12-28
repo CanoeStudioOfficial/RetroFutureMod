@@ -3,6 +3,7 @@ package com.canoestudio.retrofutureupdateaquatic.coral;
 import com.canoestudio.retrofuturecore.waterlog.Waterlogging;
 import com.canoestudio.retrofuturecore.worldgen.FlatWorlds;
 import com.canoestudio.retrofutureupdateaquatic.ModConfig;
+import com.canoestudio.retrofutureupdateaquatic.common.AquaticWorlds;
 import com.canoestudio.retrofutureupdateaquatic.common.ModernWorlds;
 import com.canoestudio.retrofutureupdateaquatic.common.OceanKind;
 
@@ -46,7 +47,7 @@ public final class CoralGenerator implements IWorldGenerator {
 
     @Override
     public void generate(Random random, int chunkX, int chunkZ, World world, IChunkGenerator generator, IChunkProvider provider) {
-        if (!CoralContent.enabled() || !ModConfig.coral.generate || !world.provider.isSurfaceWorld()
+        if (!CoralContent.enabled() || !ModConfig.coral.generate || !world.provider.isSurfaceWorld() || !AquaticWorlds.at(world)
                 || ModernWorlds.placesFeatures(world, generator) || !FlatWorlds.decoration(world)) {
             // Caves & Cliffs' 1.18 generator places 1.18.2's own reefs and sea pickles in its warm oceans; a
             // superflat world without decoration gets no features.

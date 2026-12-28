@@ -52,6 +52,7 @@ public final class RetroFutureCorePlugin implements IFMLLoadingPlugin {
             WeatherRadiusTransformer.class.getName(),
             ChunkFadeTransformer.class.getName(),
             TitleLogoTransformer.class.getName(),
+            StartScreenTransformer.class.getName(),
             DebugBindsTransformer.class.getName(),
             MenuBackgroundTransformer.class.getName(),
             EyeHeightTransformer.class.getName(),
@@ -88,6 +89,7 @@ public final class RetroFutureCorePlugin implements IFMLLoadingPlugin {
             UnopenedSoundTransformer.class.getName(),
             JourneyMapMarkersTransformer.class.getName(),
             JourneyMapFacesTransformer.class.getName(),
+            MoBendsPosesTransformer.class.getName(),
             LightmapTransformer.class.getName(),
             RecipeToastTransformer.class.getName(),
             RenderChunkMoveTransformer.class.getName(),
@@ -142,6 +144,7 @@ public final class RetroFutureCorePlugin implements IFMLLoadingPlugin {
             OffAdvancementsTransformer.class.getName(),
             JoinTransformer.class.getName(),
             SoundLevelsTransformer.class.getName(),
+            SafeWeakMapsTransformer.class.getName(),
     };
 
     @Override

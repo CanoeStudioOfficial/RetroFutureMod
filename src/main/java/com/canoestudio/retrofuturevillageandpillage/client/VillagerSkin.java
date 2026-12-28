@@ -258,7 +258,7 @@ public final class VillagerSkin {
         return type(type);
     }
 
-    private static ResourceLocation type(String name) {
+    static ResourceLocation type(String name) {
         return new ResourceLocation(ROOT, "textures/entity/villager/type/" + name + ".png");
     }
 }

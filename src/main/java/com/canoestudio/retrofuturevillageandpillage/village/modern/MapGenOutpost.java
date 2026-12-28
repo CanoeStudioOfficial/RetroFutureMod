@@ -61,8 +61,8 @@ public class MapGenOutpost extends MapGenStructure {
     private static final Set<Biome> VANILLA_BIOMES = new HashSet<Biome>(Arrays.asList(
             Biomes.PLAINS, Biomes.DESERT, Biomes.SAVANNA, Biomes.TAIGA, Biomes.ICE_PLAINS));
 
-    private static final Map<World, MapGenOutpost> BY_WORLD = new WeakHashMap<World, MapGenOutpost>();
-    private static final Map<World, Boolean> NONE = new WeakHashMap<World, Boolean>();
+    private static final Map<World, MapGenOutpost> BY_WORLD = java.util.Collections.synchronizedMap(new WeakHashMap<World, MapGenOutpost>());
+    private static final Map<World, Boolean> NONE = java.util.Collections.synchronizedMap(new WeakHashMap<World, Boolean>());
 
     private int spacing = 32;
 

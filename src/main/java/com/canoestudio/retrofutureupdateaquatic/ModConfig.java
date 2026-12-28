@@ -252,6 +252,12 @@ public final class ModConfig {
         @Config.Comment("Underwater caves and ravines cut through ocean floors in newly generated chunks.")
         @Config.LangKey("config.retrofutureupdateaquatic.oceans.underwaterCaves")
         public boolean underwaterCaves = true;
+
+        @Setting.NewChunks
+        @Config.Comment({"Kelp, seagrass, coral, bubble columns, underwater caves, fish, dolphins, turtles and drowned also appear by",
+                "themselves in other mods' dimensions with oceans, rivers or beaches. Off: only in vanilla's and data packs' dimensions."})
+        @Config.LangKey("config.retrofutureupdateaquatic.oceans.moddedDimensions")
+        public boolean moddedDimensions = false;
     }
 
     public static final class Bubbles {
@@ -436,7 +442,8 @@ public final class ModConfig {
         @Config.LangKey("config.retrofutureupdateaquatic.mechanics.liquidsSpreadOnUpdate")
         public boolean liquidsSpreadOnUpdate = true;
 
-        @Config.Comment("Tools, weapons and armor break on the use that brings their durability to 0, so the durability shown is the uses left.")
+        @Config.Comment({"Tools, weapons and armor break on the use that brings their durability to 0, so the durability shown is the uses left.",
+                "Other mods' items keep 1.12.2's rule."})
         @Config.LangKey("config.retrofutureupdateaquatic.mechanics.toolsBreakOnLastUse")
         public boolean toolsBreakOnLastUse = true;
 

@@ -1,5 +1,6 @@
 package com.canoestudio.retrofutureupdateaquatic.mechanics;
 
+import com.canoestudio.retrofuturecore.util.ModOwner;
 import com.canoestudio.retrofutureupdateaquatic.ModConfig;
 
 import net.minecraft.block.Block;
@@ -9,15 +10,18 @@ import net.minecraft.block.state.IBlockState;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.init.Blocks;
+import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.tileentity.TileEntityFlowerPot;
 import net.minecraft.util.EnumFacing;
+import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import net.minecraft.world.chunk.Chunk;
 import net.minecraft.world.gen.structure.StructureBoundingBox;
 import net.minecraft.world.gen.structure.StructureComponent;
+import net.minecraftforge.fml.common.Loader;
 
 import java.util.List;
 
@@ -199,9 +203,20 @@ public final class MechanicsHooks {
      * Replaces {@code getMaxDamage()} in {@code ItemStack.attemptDamageItem}'s {@code return getItemDamage() >
      * getMaxDamage()}: 1.13.1 breaks an item when its damage reaches its durability ({@code >=}), so the durability
      * shown is the uses left. 1.12.2 broke it one use later.
+     *
+     * <p>Only for the game's items and the backports': other 1.12.2 mods rely on an item staying at full damage. A gun
+     * that counts its shots as damage (GVCReversion2) is empty there and waits to be reloaded; it broke instead.
      */
     public static int breakAbove(ItemStack stack) {
-        return ModConfig.mechanics.toolsBreakOnLastUse ? stack.getMaxDamage() - 1 : stack.getMaxDamage();
+        return ModConfig.mechanics.toolsBreakOnLastUse && breaksAsToday(stack.getItem()) ? stack.getMaxDamage() - 1 : stack.getMaxDamage();
+    }
+
+    private static boolean breaksAsToday(Item item) {
+        ResourceLocation id = item.getRegistryName();
+        if (id == null) {
+            return false;
+        }
+        return id.getNamespace().equals("minecraft") || ModOwner.isFamily(Loader.instance().getIndexedModList().get(id.getNamespace()));
     }
 
     // ----------------------------------------------------------------------------- P14 minecart steering

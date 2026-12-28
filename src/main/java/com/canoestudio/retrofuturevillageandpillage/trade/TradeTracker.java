@@ -48,7 +48,7 @@ public final class TradeTracker {
     private static final byte HAPPY_PARTICLES = 14;
 
     /** Who last had each villager's trade screen open. Weak, so a villager that is gone is dropped. */
-    private static final Map<EntityVillager, UUID> LAST_CUSTOMER = new WeakHashMap<EntityVillager, UUID>();
+    private static final Map<EntityVillager, UUID> LAST_CUSTOMER = java.util.Collections.synchronizedMap(new WeakHashMap<EntityVillager, UUID>());
 
     private TradeTracker() {
     }

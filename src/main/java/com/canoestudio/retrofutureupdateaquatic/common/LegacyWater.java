@@ -93,6 +93,8 @@ public final class LegacyWater {
             byte[] blocks = section.getByteArray("Blocks");
             byte[] data = section.getByteArray("Data");
             byte[] add = section.hasKey("Add", 7) ? section.getByteArray("Add") : null;
+            // Roughly Enough IDs, Just Enough IDs and Backport Core 2: numbers into the section's own list of states.
+            int[] palette = section.hasKey("Palette", 11) ? section.getIntArray("Palette") : null;
             if (blocks.length != 4096 || data.length != 2048) {
                 continue;
             }
@@ -102,11 +104,17 @@ public final class LegacyWater {
                 if (add != null) {
                     id |= ((add[i >> 1] >> ((i & 1) << 2)) & 15) << 8;
                 }
+                int meta = (data[i >> 1] >> ((i & 1) << 2)) & 15;
+                if (palette != null) {
+                    int at = (blocks[i] & 255) << 4 | meta;
+                    int state = at < palette.length ? palette[at] : 0;
+                    id = state >> 4;
+                    meta = state & 15;
+                }
                 Integer rule = rules.get(id);
                 if (rule == null) {
                     continue;
                 }
-                int meta = (data[i >> 1] >> ((i & 1) << 2)) & 15;
                 if (rule == ALWAYS || (meta & rule) != 0) {
                     out.add(new BlockPos(chunkX << 4 | (i & 15), baseY | (i >> 8), chunkZ << 4 | ((i >> 4) & 15)));
                 }

@@ -3,6 +3,7 @@ package com.canoestudio.retrofutureupdateaquatic.fish;
 import com.canoestudio.retrofutureupdateaquatic.ModConfig;
 import com.canoestudio.retrofutureupdateaquatic.RetroFutureUpdateAquatic;
 import com.canoestudio.retrofuturecore.worldgen.pack.host.PackWorlds;
+import com.canoestudio.retrofutureupdateaquatic.common.AquaticWorlds;
 import com.canoestudio.retrofutureupdateaquatic.common.ModernWorlds;
 import com.canoestudio.retrofutureupdateaquatic.common.OceanKind;
 
@@ -77,7 +78,7 @@ public final class FishSpawning {
      */
     @SubscribeEvent
     public static void potentialSpawns(WorldEvent.PotentialSpawns event) {
-        if (!spawns() || event.getType() != FishContent.waterAmbient()) {
+        if (!spawns() || event.getType() != FishContent.waterAmbient() || !AquaticWorlds.at(event.getWorld())) {
             return;
         }
         World world = event.getWorld();

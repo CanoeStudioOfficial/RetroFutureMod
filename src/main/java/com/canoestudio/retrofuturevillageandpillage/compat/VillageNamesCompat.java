@@ -48,7 +48,7 @@ public final class VillageNamesCompat {
     public static final String MOD_ID = "villagenames";
 
     /** A jobless villager as it was before the other mods saw it join: career id and career level. */
-    private final Map<EntityVillager, int[]> before = new WeakHashMap<EntityVillager, int[]>();
+    private final Map<EntityVillager, int[]> before = java.util.Collections.synchronizedMap(new WeakHashMap<EntityVillager, int[]>());
 
     public static void register() {
         if (Loader.isModLoaded(MOD_ID)) {

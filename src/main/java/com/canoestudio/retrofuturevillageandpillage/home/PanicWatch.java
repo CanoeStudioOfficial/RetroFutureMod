@@ -61,7 +61,7 @@ public final class PanicWatch {
 
     /** The hostile each villager last saw, refreshed once a second. Server side only. */
     private static final Map<EntityVillager, EntityLivingBase> SEEN_HOSTILE =
-            new WeakHashMap<EntityVillager, EntityLivingBase>();
+            java.util.Collections.synchronizedMap(new WeakHashMap<EntityVillager, EntityLivingBase>());
 
     @SubscribeEvent
     public void onLivingUpdate(LivingEvent.LivingUpdateEvent event) {

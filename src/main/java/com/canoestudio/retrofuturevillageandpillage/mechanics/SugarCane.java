@@ -38,7 +38,7 @@ public final class SugarCane {
             EnumFacing.NORTH, EnumFacing.SOUTH};
 
     /** Canes waiting for their tick, by world: position to the world time it is due. */
-    private static final Map<World, Map<BlockPos, Long>> PENDING = new WeakHashMap<World, Map<BlockPos, Long>>();
+    private static final Map<World, Map<BlockPos, Long>> PENDING = java.util.Collections.synchronizedMap(new WeakHashMap<World, Map<BlockPos, Long>>());
 
     private SugarCane() {
     }

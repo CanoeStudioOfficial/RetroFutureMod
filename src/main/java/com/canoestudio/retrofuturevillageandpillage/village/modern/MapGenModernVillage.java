@@ -56,7 +56,7 @@ public class MapGenModernVillage extends MapGenVillage implements com.canoestudi
 
     /** The generators standing in for a world generator's own (Caves &amp; Cliffs Backport's), by world. */
     private static final java.util.Map<net.minecraft.world.World, MapGenModernVillage> STAND_INS =
-            new java.util.WeakHashMap<net.minecraft.world.World, MapGenModernVillage>();
+            java.util.Collections.synchronizedMap(new java.util.WeakHashMap<net.minecraft.world.World, MapGenModernVillage>());
 
     /** 1.12.2's village spacing in chunks, as copied from the generator replaced. */
     private int spacing = 32;

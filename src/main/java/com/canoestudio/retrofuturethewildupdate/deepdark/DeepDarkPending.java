@@ -5,7 +5,9 @@ import net.minecraft.nbt.NBTTagList;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.world.World;
+import net.minecraft.world.chunk.Chunk;
 import net.minecraft.world.chunk.IChunkProvider;
+import net.minecraft.world.gen.ChunkProviderServer;
 import net.minecraft.world.storage.MapStorage;
 import net.minecraft.world.storage.WorldSavedData;
 
@@ -147,18 +149,17 @@ public final class DeepDarkPending extends WorldSavedData {
 
     /**
      * Runs every waiting decoration whose chunks are all loaded: for those left waiting once populating stops nearby
-     * (a pregenerator unloads chunks as it goes, so their 4 x 4 may only come together when a player comes by).
+     * (a pregenerator unloads chunks as it goes, so their 4 x 4 may only come together when a player comes by). Only the
+     * loaded chunks are looked up: a pregenerated world can have over a hundred thousand waiting far from anyone, and
+     * going through those took 50 ms of one tick each second.
      */
     void tick(World world, Decorator decorator) {
         if (this.running.get() != null || world.getTotalWorldTime() % TICK_INTERVAL != 0) {
             return;
         }
-        List<Long> keys;
-        synchronized (this.entries) {
-            if (this.entries.isEmpty()) {
-                return;
-            }
-            keys = new ArrayList<Long>(this.entries.keySet());
+        List<Long> keys = waitingLoaded(world);
+        if (keys.isEmpty()) {
+            return;
         }
         this.running.set(Boolean.TRUE);
         try {
@@ -173,6 +174,28 @@ public final class DeepDarkPending extends WorldSavedData {
         } finally {
             this.running.remove();
         }
+    }
+
+    /** @return the waiting populate chunks that are loaded themselves (a chunk's own is among those it needs) */
+    private List<Long> waitingLoaded(World world) {
+        List<Long> keys = new ArrayList<Long>();
+        IChunkProvider provider = world.getChunkProvider();
+        synchronized (this.entries) {
+            if (this.entries.isEmpty()) {
+                return keys;
+            }
+            if (provider instanceof ChunkProviderServer) {
+                for (Chunk c : ((ChunkProviderServer) provider).getLoadedChunks()) {
+                    Long k = ChunkPos.asLong(c.x, c.z);
+                    if (this.entries.containsKey(k)) {
+                        keys.add(k);
+                    }
+                }
+            } else {
+                keys.addAll(this.entries.keySet());
+            }
+        }
+        return keys;
     }
 
     /**

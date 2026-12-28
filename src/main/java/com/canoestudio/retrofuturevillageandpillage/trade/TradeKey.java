@@ -51,7 +51,7 @@ public final class TradeKey {
      * <p>Only ever touched from the server thread: the two callers are the villager tick and the
      * interact handler, both server-side.
      */
-    private static final Map<MerchantRecipe, String> CACHE = new WeakHashMap<MerchantRecipe, String>();
+    private static final Map<MerchantRecipe, String> CACHE = java.util.Collections.synchronizedMap(new WeakHashMap<MerchantRecipe, String>());
 
     private TradeKey() {
     }

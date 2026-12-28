@@ -22,7 +22,7 @@ public final class BellHearing {
     /** 1.14's {@code ExpireHidingTask}: out again fifteen seconds after the bell. */
     public static final long HIDE_TICKS = 300L;
 
-    private static final Map<EntityVillager, Long> HEARD = new WeakHashMap<EntityVillager, Long>();
+    private static final Map<EntityVillager, Long> HEARD = java.util.Collections.synchronizedMap(new WeakHashMap<EntityVillager, Long>());
 
     private BellHearing() {
     }

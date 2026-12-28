@@ -37,7 +37,7 @@ public class EntityAIBabyPlay extends EntityAIBase {
     private static final int BED_RANGE = 16;
 
     /** Who each baby is chasing, so the others can see a game of tag going on. */
-    private static final Map<EntityVillager, EntityVillager> CHASING = new WeakHashMap<EntityVillager, EntityVillager>();
+    private static final Map<EntityVillager, EntityVillager> CHASING = java.util.Collections.synchronizedMap(new WeakHashMap<EntityVillager, EntityVillager>());
 
     private enum Game { CHASE, FLEE, BED, WANDER, IDLE }
 
@@ -162,9 +162,13 @@ public class EntityAIBabyPlay extends EntityAIBase {
     private EntityVillager pickPlaymate(List<EntityVillager> babies) {
         EntityVillager best = null;
         int bestCount = 0;
+        List<EntityVillager> all;
+        synchronized (CHASING) {
+            all = new java.util.ArrayList<EntityVillager>(CHASING.values());
+        }
         for (EntityVillager candidate : babies) {
             int count = 0;
-            for (EntityVillager chased : CHASING.values()) {
+            for (EntityVillager chased : all) {
                 if (chased == candidate) {
                     count++;
                 }
@@ -187,9 +191,11 @@ public class EntityAIBabyPlay extends EntityAIBase {
 
     @Nullable
     private EntityVillager chasedBy() {
-        for (Map.Entry<EntityVillager, EntityVillager> entry : CHASING.entrySet()) {
-            if (entry.getValue() == this.baby && !entry.getKey().isDead && entry.getKey().getDistanceSq(this.baby) < 16 * 16) {
-                return entry.getKey();
+        synchronized (CHASING) {
+            for (Map.Entry<EntityVillager, EntityVillager> entry : CHASING.entrySet()) {
+                if (entry.getValue() == this.baby && !entry.getKey().isDead && entry.getKey().getDistanceSq(this.baby) < 16 * 16) {
+                    return entry.getKey();
+                }
             }
         }
         return null;

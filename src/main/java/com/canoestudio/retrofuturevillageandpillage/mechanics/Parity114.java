@@ -94,7 +94,7 @@ public final class Parity114 {
     private static final String FIRE = "field_190534_ay";
 
     /** Fire ticks of each living thing an arrow is about to hit, before the arrow's own fire is put on it. */
-    private static final Map<Entity, Integer> FIRE_BEFORE = new WeakHashMap<Entity, Integer>();
+    private static final Map<Entity, Integer> FIRE_BEFORE = java.util.Collections.synchronizedMap(new WeakHashMap<Entity, Integer>());
 
     private Parity114() {
     }

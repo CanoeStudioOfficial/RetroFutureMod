@@ -77,7 +77,7 @@ public final class Mooshrooms {
     private static final String DURATION = RetroFutureVillageAndPillage.MOD_ID + ":StewEffectDuration";
 
     /** The last bolt that converted each mooshroom, so a lingering bolt converts it only once. */
-    private static final Map<Entity, UUID> LAST_BOLT = new WeakHashMap<Entity, UUID>();
+    private static final Map<Entity, UUID> LAST_BOLT = java.util.Collections.synchronizedMap(new WeakHashMap<Entity, UUID>());
 
     /** Where a brown mooshroom was just sheared, so the red mushrooms it drops can be made brown. */
     @Nullable

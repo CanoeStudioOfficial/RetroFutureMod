@@ -1,6 +1,7 @@
 package com.canoestudio.retrofutureupdateaquatic.ocean;
 
 import com.canoestudio.retrofutureupdateaquatic.ModConfig;
+import com.canoestudio.retrofutureupdateaquatic.common.AquaticWorlds;
 import com.canoestudio.retrofutureupdateaquatic.common.OceanKind;
 import com.canoestudio.retrofutureupdateaquatic.common.Owners;
 
@@ -54,7 +55,7 @@ public final class UnderwaterCarvers extends MapGenBase {
     @Override
     public void generate(World world, int chunkX, int chunkZ, ChunkPrimer primer) {
         this.wrapped.generate(world, chunkX, chunkZ, primer);
-        if (!ModConfig.oceans.underwaterCaves) {
+        if (!ModConfig.oceans.underwaterCaves || !AquaticWorlds.at(world)) {
             return;
         }
         Biome biome = world.getBiomeProvider().getBiome(new BlockPos(chunkX * 16, 0, chunkZ * 16));

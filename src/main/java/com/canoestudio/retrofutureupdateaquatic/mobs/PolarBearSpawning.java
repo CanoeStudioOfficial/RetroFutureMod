@@ -2,6 +2,7 @@ package com.canoestudio.retrofutureupdateaquatic.mobs;
 
 import com.canoestudio.retrofutureupdateaquatic.ModConfig;
 import com.canoestudio.retrofutureupdateaquatic.RetroFutureUpdateAquatic;
+import com.canoestudio.retrofutureupdateaquatic.common.AquaticWorlds;
 import com.canoestudio.retrofutureupdateaquatic.common.OceanKind;
 
 import com.canoestudio.retrofuturecore.worldgen.FlatWorlds;
@@ -28,8 +29,11 @@ import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.common.registry.ForgeRegistries;
 
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Random;
+import java.util.Set;
 
 /**
  * Polar bears spawn on the ice of frozen oceans (1.13).
@@ -68,6 +72,9 @@ public final class PolarBearSpawning {
         return MobsContent.enabled() && ModConfig.mobs.polarBearsOnIce;
     }
 
+    /** The biomes that had no polar bears of their own. */
+    private static final Set<Biome> ADDED = Collections.newSetFromMap(new IdentityHashMap<Biome, Boolean>());
+
     /** From post-init: the placement type and the frozen oceans' spawn entries. */
     static void register() {
         if (placement == null) {
@@ -89,6 +96,7 @@ public final class PolarBearSpawning {
             }
             if (!listed) {
                 creatures.add(new Biome.SpawnListEntry(EntityPolarBear.class, WEIGHT, MIN_GROUP, MAX_GROUP));
+                ADDED.add(biome);
             }
         }
     }
@@ -124,6 +132,12 @@ public final class PolarBearSpawning {
         if (!inFrozenOcean(world, pos)) {
             return;
         }
+        if (!AquaticWorlds.at(world)) {
+            if (ADDED.contains(world.getBiome(pos))) {
+                event.setResult(Event.Result.DENY); // listed there by this mod only
+            }
+            return;
+        }
         EntityLiving bear = (EntityLiving) event.getEntityLiving();
         boolean allowed = world.getBlockState(pos.down()).getBlock() == Blocks.ICE && world.getLight(pos) > 8
                 && bear.isNotColliding();
@@ -133,7 +147,7 @@ public final class PolarBearSpawning {
     @SubscribeEvent
     public static void onPopulated(PopulateChunkEvent.Post event) {
         World world = event.getWorld();
-        if (world.isRemote || !on() || FlatWorlds.isFlat(world)) {
+        if (world.isRemote || !on() || FlatWorlds.isFlat(world) || !AquaticWorlds.at(world)) {
             // A superflat world spawns no animals as it generates, with or without decoration.
             return;
         }

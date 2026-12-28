@@ -52,7 +52,10 @@ public class LayerVillagerSkin implements LayerRenderer<EntityVillager> {
         }
 
         boolean modern = VillagerSkin.dressesAsVanilla(villager);
-        ResourceLocation skin = modern ? skinFor(villager) : modSkinFor(villager);
+        // Another mod's job, for which Village Names has an outfit; a player's own choice (modOutfits) comes first.
+        ResourceLocation outfit = modern ? null : VillageNamesSkins.outfit(villager);
+        modern |= outfit != null;
+        ResourceLocation skin = modern ? skinFor(villager, outfit) : modSkinFor(villager);
         modern = modern && skin != null;
         if (skin == null) {
             // The 1.14 skin could not be built - a texture missing from a resource pack, or the jar
@@ -82,7 +85,7 @@ public class LayerVillagerSkin implements LayerRenderer<EntityVillager> {
         model.render(villager, limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch, scale);
         // The 1.12.2 model has nowhere to put a hat, so the hat is a box of its own on the head.
         // Only on a 1.14 skin: the 1.12.2 fallback was never drawn for one.
-        if (modern) {
+        if (modern && !VillageNamesSkins.drawsHat(model)) {
             VillagerHat.render(model, scale);
         }
         if (head != null) {
@@ -116,12 +119,15 @@ public class LayerVillagerSkin implements LayerRenderer<EntityVillager> {
     /**
      * @return the composed 1.14 texture for this villager, or null if it could not be built
      */
-    private ResourceLocation skinFor(EntityVillager villager) {
+    private ResourceLocation skinFor(EntityVillager villager, @javax.annotation.Nullable ResourceLocation modOutfit) {
         // A villager that has not picked a career yet - which is every villager until its trade list
         // is first built - has no profession outfit. 1.14 dresses an unemployed villager in plain
         // biome clothing, and doing the same means it is never left with nothing to render.
-        ResourceLocation profession = VillagerSkin.professionFor(villager);
-        ResourceLocation type = VillagerSkin.typeFor(villager);
+        ResourceLocation profession = modOutfit == null ? VillagerSkin.professionFor(villager) : villager.isChild() ? null : modOutfit;
+        // Village Names' clothes for a biome 1.14 has none for, and its skin tone.
+        ResourceLocation own = VillageNamesSkins.type(villager);
+        ResourceLocation type = own == null ? VillagerSkin.typeFor(villager) : own;
+        ResourceLocation body = VillageNamesSkins.body(villager);
 
         // No badge without a job. The badge is a rank within a profession, so wearing one while
         // unemployed reads as a villager that has a trade when it has none - and 1.14 never shows
@@ -143,10 +149,11 @@ public class LayerVillagerSkin implements LayerRenderer<EntityVillager> {
         boolean typeHat = VillagerSkinComposer.typeHatShows(type, profession);
 
         String key = VillagerSkin.name(type) + "_" + VillagerSkin.name(profession)
-                + "_" + (badge == null ? "none" : VillagerSkin.name(badge)) + (typeHat ? "" : "_hatless");
+                + "_" + (badge == null ? "none" : VillagerSkin.name(badge)) + (typeHat ? "" : "_hatless")
+                + (body == null ? "" : "_" + VillagerSkin.name(body));
 
         return VillagerSkinComposer.compose(key, typeHat ? null : type,
-                VillagerSkin.BASE, type, profession, badge);
+                body == null ? VillagerSkin.BASE : body, type, profession, badge);
     }
 
     /**

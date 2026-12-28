@@ -21,16 +21,16 @@
 
 | 上游仓库 | 上游包 | 上游 modid | 上游主类 | 本仓库包 | 本仓库 modid | 本仓库主类 | 同步基线 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| `BackportCore` | `backportcore` | `backportcore` | `BackportCore` | `retrofuturecore` | `retrofuturecore` | `RetroFutureCore` | `75421b58` (1.9.3) |
+| `BackportCore` | `backportcore` | `backportcore` | `BackportCore` | `retrofuturecore` | `retrofuturecore` | `RetroFutureCore` | `d9299d6` (1.9.4) |
 | `CavesCliffsBackport` | `cavesandcliffsbackport` | `cavesandcliffsbackport` | `CavesAndCliffsBackport` | `retrofuturelushcave` | `retrofuturelushcave` | `RetroFutureLushCave` | `9c75517` (1.5.3) |
-| `UpdateAquaticBackport` | `updateaquaticbackport` | `updateaquaticbackport` | `UpdateAquaticBackport` | `retrofutureupdateaquatic` | `retrofutureupdateaquatic` | `RetroFutureUpdateAquatic` | `8515ed6` |
-| `VillagerBackport` | `villagerbackport` | `villagerbackport` | `VillagerBackport` | `retrofuturevillageandpillage` | `retrofuturevillageandpillage` | `RetroFutureVillageAndPillage` | `86fe32d` |
-| `BuzzyBeesBackport` | `buzzybeesbackport` | `buzzybeesbackport` | `BuzzyBeesBackport` | `retrofuturebuzzybees` | `retrofuturebuzzybees` | `RetroFutureBuzzyBees` | `ee7a110` |
-| `NetherUpdateBackport` | `netherupdatebackport` | `netherupdatebackport` | `NetherUpdateBackport` | `retrofuturenetherupdate` | `retrofuturenetherupdate` | `RetroFutureNetherUpdate` | `dabd81a` |
-| `WildUpdateBackport` | `wildupdatebackport` | `wildupdatebackport` | `WildUpdateBackport` | `retrofuturethewildupdate` | `retrofuturethewildupdate` | `RetroFutureWildUpdate` | `b3a3974` |
-| `TrailsAndTalesBackport` | `trailsandtalesbackport` | `trailsandtalesbackport` | `TrailsAndTalesBackport` | `retrofuturetrailsandtales` | `retrofuturetrailsandtales` | `RetroFutureTrailsAndTales` | `f7218ae` |
-| `TrickyTrialsBackport` | `trickytrialsbackport` | `trickytrialsbackport` | `TrickyTrialsBackport` | `retrofuturetrickytrials` | `retrofuturetrickytrials` | `RetroFutureTrickyTrials` | `910d290` |
-| `GameDropsBackport` | `gamedropsbackport` | `gamedropsbackport` | `GameDropsBackport` | `retrofuturegamedrops` | `retrofuturegamedrops` | `RetroFutureGameDrops` | `1fc3fba` |
+| `UpdateAquaticBackport` | `updateaquaticbackport` | `updateaquaticbackport` | `UpdateAquaticBackport` | `retrofutureupdateaquatic` | `retrofutureupdateaquatic` | `RetroFutureUpdateAquatic` | `f2078b8` (1.6.3) |
+| `VillagerBackport` | `villagerbackport` | `villagerbackport` | `VillagerBackport` | `retrofuturevillageandpillage` | `retrofuturevillageandpillage` | `RetroFutureVillageAndPillage` | `56583f3` (2.11.2) |
+| `BuzzyBeesBackport` | `buzzybeesbackport` | `buzzybeesbackport` | `BuzzyBeesBackport` | `retrofuturebuzzybees` | `retrofuturebuzzybees` | `RetroFutureBuzzyBees` | `766fdf8` (1.4.3) |
+| `NetherUpdateBackport` | `netherupdatebackport` | `netherupdatebackport` | `NetherUpdateBackport` | `retrofuturenetherupdate` | `retrofuturenetherupdate` | `RetroFutureNetherUpdate` | `5d856db` (1.5.2) |
+| `WildUpdateBackport` | `wildupdatebackport` | `wildupdatebackport` | `WildUpdateBackport` | `retrofuturethewildupdate` | `retrofuturethewildupdate` | `RetroFutureWildUpdate` | `7833d9d` (1.4.4) |
+| `TrailsAndTalesBackport` | `trailsandtalesbackport` | `trailsandtalesbackport` | `TrailsAndTalesBackport` | `retrofuturetrailsandtales` | `retrofuturetrailsandtales` | `RetroFutureTrailsAndTales` | `43817a0` |
+| `TrickyTrialsBackport` | `trickytrialsbackport` | `trickytrialsbackport` | `TrickyTrialsBackport` | `retrofuturetrickytrials` | `retrofuturetrickytrials` | `RetroFutureTrickyTrials` | `5bc721b` (1.4.2) |
+| `GameDropsBackport` | `gamedropsbackport` | `gamedropsbackport` | `GameDropsBackport` | `retrofuturegamedrops` | `retrofuturegamedrops` | `RetroFutureGameDrops` | `202b5b3` |
 
 ---
 
@@ -49,6 +49,7 @@
 - 文件：`retrofuturecore/CoreConfig.java`（`Assets.sounds`，默认 `ASK`）、`MojangAssets.java`、`MojangSoundPrompt.java`、`assets/retrofuturecore/lang/*.lang`（`retrofuturecore.general.assets.sounds`）
 - 说明：上游 `1.9.2` 起把该设定改名为 `assets.downloadSounds` 并默认 `ALWAYS`（依据 CurseForge Code and File Safety Policy）。本仓库沿用旧键名 `sounds` 与 `ASK`，因此上游 `ConfigImport.keepSoundsOff()`（依赖 `downloadSounds`）已删除，lang 中 `retrofuturecore.general.assets.downloadSounds` 也已删除。
 - 同步注意：若上游再次改动这两个字符串，不要直接引入，先改 `CoreConfig` 字段名、调用点与 lang 三处。
+- 1.9.4 起上游把数据包资源包开关 `textures.dataPackResourcePacks` 改名 `textures.downloadResourcePacks`（默认 `ALWAYS`）。本仓库跟随改名，但迁移逻辑改写为 `ConfigImport.keepResourcePacksOff()`（只迁移 `textures`，不碰 `assets.sounds`），由 `RetroFutureCore` 构造器调用。
 
 ### P3　自研的世界定制界面（分节 + 侧栏布局）
 
