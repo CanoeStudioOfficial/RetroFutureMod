@@ -15,6 +15,7 @@ import net.minecraftforge.fml.common.registry.ForgeRegistries;
 import net.minecraftforge.fml.common.versioning.ArtifactVersion;
 
 import javax.annotation.Nullable;
+import java.lang.ref.WeakReference;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
@@ -37,7 +38,7 @@ import java.util.TreeSet;
  * <ul>
  *   <li>vanilla's 1.12.2 biomes to the biome a world upgraded to today becomes (1.13's renames, then 1.18's merges:
  *       {@code extreme_hills} is {@code minecraft:windswept_hills}, {@code desert_hills} is {@code minecraft:desert});</li>
- *   <li>a biome one of the family's backports (a mod that needs Backport Core) registers under one of today's vanilla
+ *   <li>a biome one of the family's backports (a mod that needs RetroFutureCore) registers under one of today's vanilla
  *       names, to that name in {@code minecraft:} ({@code retrofuturetrailsandtales:cherry_grove} is
  *       {@code minecraft:cherry_grove}); another mod's biome of the same name keeps its own id (Biomes O' Plenty's
  *       {@code biomesoplenty:meadow} is a spruce meadow, not today's meadow, and its grove is a temperate forest);</li>
@@ -336,14 +337,14 @@ public final class BiomeLocate {
 
     /** A thread's last sampler and what it was made for. */
     private static final class Kept {
-        final java.lang.ref.WeakReference<WorldServer> world;
-        final java.lang.ref.WeakReference<Object> generator;
+        final WeakReference<WorldServer> world;
+        final WeakReference<Object> generator;
         final int registered = BiomeLocate.registered;
         final Sampler sampler;
 
         Kept(WorldServer world, Sampler sampler) {
-            this.world = new java.lang.ref.WeakReference<WorldServer>(world);
-            this.generator = new java.lang.ref.WeakReference<Object>(world.getChunkProvider().chunkGenerator);
+            this.world = new WeakReference<WorldServer>(world);
+            this.generator = new WeakReference<Object>(world.getChunkProvider().chunkGenerator);
             this.sampler = sampler;
         }
     }

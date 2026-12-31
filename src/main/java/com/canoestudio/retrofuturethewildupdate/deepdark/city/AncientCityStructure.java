@@ -24,11 +24,11 @@ import java.util.function.Consumer;
  * 1.19's ancient city: structure set {@code ancient_cities} ({@code RandomSpreadStructurePlacement(24, 8, LINEAR,
  * 20083232)}), the jigsaw structure of {@link CityLayout} at y -27 (1.19's; moved up by {@link DeepDark#shift} in a
  * world that starts at y 0), valid where the deep dark is at the stub's position (1.19's {@code Structure.isValidBiome}:
- * the noise biome of the stub's quart). Built from the populate step by Backport Core's scattered driver.
+ * the noise biome of the stub's quart). Built from the populate step by RetroFutureCore's scattered driver.
  *
  * <p>Terrain: 1.19 shapes it with {@code beard_box}, a cavern the city's boxes cut out of the noise: air through each
  * rigid piece's box above its ground, ground under it, falling off past its sides, top and bottom, added to the
- * terrain's density so that it opens into the caves around it. A terrain that adapts to structures (Backport Core's
+ * terrain's density so that it opens into the caves around it. A terrain that adapts to structures (RetroFutureCore's
  * {@code TerrainAdaptation}, which {@link #startsNear} plans for) carves it in its own noise, as 1.19 does. Elsewhere
  * (1.12.2's terrain, which has no density to add it to) {@link Start#generateStructure} carves the same beard into
  * the blocks before the pieces are placed: {@link CityBeard}.
@@ -84,7 +84,7 @@ public final class AncientCityStructure extends ScatteredStructure {
     }
 
     /**
-     * Backport Core's terrain adaptation planner: every start whose box, grown by 12 blocks, reaches chunk (cx, cz),
+     * RetroFutureCore's terrain adaptation planner: every start whose box, grown by 12 blocks, reaches chunk (cx, cz),
      * laid out (and kept) as the populate step will lay it out. Loads no chunks: the biome check reads the terrain's
      * noise biome.
      */

@@ -8,7 +8,7 @@ import net.minecraftforge.fml.common.eventhandler.EventPriority;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.common.gameevent.TickEvent;
 
-/** The engine's two common events. Registered by Backport Core in pre-init. */
+/** The engine's two common events. Registered by RetroFutureCore in pre-init. */
 public final class PoseEvents {
 
     /**

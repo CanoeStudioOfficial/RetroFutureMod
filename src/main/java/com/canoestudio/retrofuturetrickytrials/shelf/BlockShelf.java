@@ -48,7 +48,7 @@ import java.util.List;
  *   <li>Facing and power are metadata; the place in a powered row ({@link #SIDE_CHAIN}) is the tile entity's.</li>
  *   <li>A comparator behind it reads 1, 2 and 4 for the left, middle and right slots.</li>
  * </ul>
- * Waterloggable through Backport Core's adapter ({@link Waterloggable}), so with Fluidlogged API it holds water.
+ * Waterloggable through RetroFutureCore's adapter ({@link Waterloggable}), so with Fluidlogged API it holds water.
  */
 public class BlockShelf extends Block implements Waterloggable {
 

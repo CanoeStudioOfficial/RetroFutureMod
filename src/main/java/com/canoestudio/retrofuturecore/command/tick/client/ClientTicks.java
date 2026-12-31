@@ -1,5 +1,6 @@
 package com.canoestudio.retrofuturecore.command.tick.client;
 
+import com.canoestudio.retrofuturecore.RetroFutureCore;
 import com.canoestudio.retrofuturecore.command.tick.TickHooks;
 import com.canoestudio.retrofuturecore.command.tick.TickRateManager;
 import com.canoestudio.retrofuturecore.command.tick.Ticks;
@@ -7,6 +8,7 @@ import com.canoestudio.retrofuturecore.command.tick.Ticks;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiScreen;
 import net.minecraft.client.multiplayer.WorldClient;
+import net.minecraft.client.particle.Particle;
 import net.minecraft.client.particle.ParticleManager;
 import net.minecraft.crash.CrashReport;
 import net.minecraft.entity.Entity;
@@ -22,6 +24,7 @@ import net.minecraftforge.fml.common.gameevent.TickEvent;
 import net.minecraftforge.fml.common.network.FMLNetworkEvent;
 
 import java.lang.reflect.Field;
+import java.util.ArrayDeque;
 
 /**
  * {@code /tick} on the client, as 26.3's client follows the server: the client's {@link TickRateManager} ticks
@@ -42,13 +45,15 @@ public final class ClientTicks {
     private static final float DEFAULT_TICK_MILLIS = 50.0F;
     private static Field tickLength;
     private static Timer timer;
+    /** The tick length this class set last; the game's own timer starts at 50 ms. */
+    private static float setMillis = DEFAULT_TICK_MILLIS;
 
     private ClientTicks() {
     }
 
     public static void init() {
         MinecraftForge.EVENT_BUS.register(new ClientTicks.Events());
-        TickHooks.paused = () -> Minecraft.getMinecraft().isGamePaused();
+        TickHooks.setPaused(() -> Minecraft.getMinecraft().isGamePaused());
     }
 
     /** A packet's work, on the client thread. */
@@ -113,15 +118,19 @@ public final class ClientTicks {
         }
     }
 
+    /**
+     * Sets the timer when the server's tick rate changes it, and only then: at the same rate the tick length may be
+     * another mod's. ReplayMod pauses a replay with an endless tick and plays it faster or slower with another one.
+     */
     static void syncTimer() {
         Minecraft mc = Minecraft.getMinecraft();
         float target = tickTargetMillis(mc.world != null, Ticks.client());
+        if (target == setMillis) {
+            return;
+        }
+        setMillis = target;
         try {
-            Field field = tickLength();
-            Timer t = timer();
-            if (field.getFloat(t) != target) {
-                field.setFloat(t, target);
-            }
+            tickLength().setFloat(timer(), target);
         } catch (ReflectiveOperationException ignored) {
             // A timer this mod cannot reach keeps vanilla's 20 per second.
         }
@@ -164,15 +173,15 @@ public final class ClientTicks {
                         {"field_187125_e", "field_187128_h"}, {"field_190015_G", "field_190014_F"}};
                 settleFields = new Field[pairs.length * 2];
                 for (int i = 0; i < pairs.length; i++) {
-                    settleFields[i * 2] = ObfuscationReflectionHelper.findField(net.minecraft.client.particle.Particle.class, pairs[i][0]);
-                    settleFields[i * 2 + 1] = ObfuscationReflectionHelper.findField(net.minecraft.client.particle.Particle.class, pairs[i][1]);
+                    settleFields[i * 2] = ObfuscationReflectionHelper.findField(Particle.class, pairs[i][0]);
+                    settleFields[i * 2 + 1] = ObfuscationReflectionHelper.findField(Particle.class, pairs[i][1]);
                 }
             }
-            java.util.ArrayDeque<net.minecraft.client.particle.Particle>[][] layers =
-                    (java.util.ArrayDeque<net.minecraft.client.particle.Particle>[][]) fxLayers.get(particles);
-            for (java.util.ArrayDeque<net.minecraft.client.particle.Particle>[] layer : layers) {
-                for (java.util.ArrayDeque<net.minecraft.client.particle.Particle> queue : layer) {
-                    for (net.minecraft.client.particle.Particle p : queue) {
+            ArrayDeque<Particle>[][] layers =
+                    (ArrayDeque<Particle>[][]) fxLayers.get(particles);
+            for (ArrayDeque<Particle>[] layer : layers) {
+                for (ArrayDeque<Particle> queue : layer) {
+                    for (Particle p : queue) {
                         settleFields[0].setDouble(p, settleFields[1].getDouble(p));
                         settleFields[2].setDouble(p, settleFields[3].getDouble(p));
                         settleFields[4].setDouble(p, settleFields[5].getDouble(p));
@@ -182,7 +191,7 @@ public final class ClientTicks {
             }
         } catch (ReflectiveOperationException | RuntimeException e) {
             settleBroken = true;
-            com.canoestudio.retrofuturecore.RetroFutureCore.LOGGER.warn("Frozen particles keep 1.12.2's drawing between ticks", e);
+            RetroFutureCore.LOGGER.warn("Frozen particles keep 1.12.2's drawing between ticks", e);
         }
     }
 

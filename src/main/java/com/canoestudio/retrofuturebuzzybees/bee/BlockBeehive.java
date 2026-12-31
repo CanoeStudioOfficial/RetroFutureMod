@@ -129,7 +129,7 @@ public class BlockBeehive extends Block {
 
     /**
      * 1.19's {@code BeehiveBlock.use} posts {@code fluid_pickup} from the player when a bottle takes the honey, for
-     * Backport Core's sensors (silent unless a backport with game events is installed). Core's click comparison is
+     * RetroFutureCore's sensors (silent unless a backport with game events is installed). Core's click comparison is
      * told, so it doesn't also post the hive's change.
      */
     static void bottled(World world, BlockPos pos, EntityPlayer player) {

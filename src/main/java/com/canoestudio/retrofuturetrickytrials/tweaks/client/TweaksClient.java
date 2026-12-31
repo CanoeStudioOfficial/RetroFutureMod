@@ -51,7 +51,7 @@ public final class TweaksClient {
 
     /**
      * 1.14's {@code SoundEngine.play} distance, {@code max(volume, 1) * attenuation_distance}, for the piston sounds
-     * (Backport Core reads the distance from {@code sounds.json} for sounds that set one; vanilla's piston entries are
+     * (RetroFutureCore reads the distance from {@code sounds.json} for sounds that set one; vanilla's piston entries are
      * 1.12.2's, so it is set here, behind the setting).
      */
     @SubscribeEvent

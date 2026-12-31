@@ -5,6 +5,7 @@ import com.canoestudio.retrofuturecore.brigadier.StringReader;
 import com.canoestudio.retrofuturecore.brigadier.arguments.ArgumentType;
 import com.canoestudio.retrofuturecore.brigadier.context.CommandContext;
 import com.canoestudio.retrofuturecore.brigadier.exceptions.CommandSyntaxException;
+import com.canoestudio.retrofuturecore.mcfunction.Errors;
 import com.canoestudio.retrofuturecore.mcfunction.Source;
 import com.canoestudio.retrofuturecore.mcfunction.arg.EntityArg;
 import com.canoestudio.retrofuturecore.mcfunction.arg.Misc;
@@ -24,6 +25,7 @@ import net.minecraft.util.text.TextFormatting;
 
 import java.util.Collection;
 import java.util.List;
+import java.util.Locale;
 
 import static com.canoestudio.retrofuturecore.mcfunction.Engine.argument;
 import static com.canoestudio.retrofuturecore.mcfunction.Engine.literal;
@@ -135,7 +137,8 @@ public final class ChatCommands {
         }
 
         d.register(literal("me").then(argument("action", message()).executes(ctx -> {
-            ctx.getSource().server.getPlayerList().sendMessage(new TextComponentTranslation("chat.type.emote", ctx.getSource().display, message(ctx, "action")));
+            ctx.getSource().server.getPlayerList().sendMessage(new TextComponentTranslation("chat.type.emote", ctx.getSource().display,
+                    message(ctx, "action")));
             return 1;
         })));
 
@@ -145,7 +148,7 @@ public final class ChatCommands {
                 Entity e = s.entityOrFail();
                 Team team = e.getTeam();
                 if (team == null) {
-                    throw com.canoestudio.retrofuturecore.mcfunction.Errors.simple("You are not in a team").create();
+                    throw Errors.simple("You are not in a team").create();
                 }
                 ITextComponent m = message(ctx, "message");
                 ITextComponent line = new TextComponentString("-> ").appendSibling(new TextComponentString("[" + team.getName() + "] "))
@@ -170,7 +173,8 @@ public final class ChatCommands {
             ITextComponent c = json == null ? null : Texts.resolve(json, ctx.getSource(), p);
             p.connection.sendPacket(new SPacketTitle(type, c));
         }
-        String what = type == SPacketTitle.Type.CLEAR ? "Cleared titles" : type == SPacketTitle.Type.RESET ? "Reset title options" : "Showing new " + type.name().toLowerCase(java.util.Locale.ROOT);
+        String what = type == SPacketTitle.Type.CLEAR ? "Cleared titles" : type == SPacketTitle.Type.RESET ? "Reset title options" : "Showing new "
+                + type.name().toLowerCase(Locale.ROOT);
         ctx.getSource().success(msg("%s for %s", what, Commands.targets(players, "players")), true);
         return players.size();
     }

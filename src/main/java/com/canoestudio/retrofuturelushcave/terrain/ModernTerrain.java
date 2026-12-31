@@ -58,7 +58,7 @@ public final class ModernTerrain {
     }
 
     /**
-     * The climate under Backport Core's biome weights ({@code biomes.weights}) for the biomes the 1.18 terrain places
+     * The climate under RetroFutureCore's biome weights ({@code biomes.weights}) for the biomes the 1.18 terrain places
      * ({@link ClimateWeights}): every installed backport's registered overworld biome by its 1.18 name. All at 1: the
      * plain climate, so the world is exactly as before. Read when the world loads.
      */

@@ -4,7 +4,7 @@ import com.canoestudio.retrofuturecore.worldgen.pack.block.Dir;
 import com.canoestudio.retrofuturecore.worldgen.pack.block.Pos;
 import com.canoestudio.retrofuturecore.worldgen.pack.block.State;
 import com.canoestudio.retrofuturecore.worldgen.pack.gen.Numbers;
-import com.canoestudio.retrofuturecore.worldgen.pack.noise.M;
+import com.canoestudio.retrofuturecore.worldgen.pack.noise.ModernMath;
 import com.canoestudio.retrofuturecore.worldgen.pack.noise.Rng;
 import com.google.gson.JsonObject;
 
@@ -261,7 +261,7 @@ final class Sculk extends Feature {
             if (this.veins && this.turnGround(c.at)) {
                 return c.amount - 1;
             }
-            return this.random.nextInt(DECAY) == 0 ? M.floor((float) c.amount * 0.5F) : c.amount;
+            return this.random.nextInt(DECAY) == 0 ? ModernMath.floor((float) c.amount * 0.5F) : c.amount;
         }
 
         /** Turns one block a vein covers into sculk, and covers what is around that. */

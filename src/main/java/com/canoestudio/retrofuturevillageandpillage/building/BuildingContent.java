@@ -232,7 +232,7 @@ public final class BuildingContent {
         block.setRegistryName(new ResourceLocation(RetroFutureVillageAndPillage.MOD_ID, name));
         block.setTranslationKey(RetroFutureVillageAndPillage.MOD_ID + "." + name);
         if (hasItem) {
-            // Vanilla's tab, next to the vanilla block of the same name (Backport Core's creative placement).
+            // Vanilla's tab, next to the vanilla block of the same name (RetroFutureCore's creative placement).
             CreativePlacement.place(block);
         }
         if (block.getDefaultState().getMaterial() == net.minecraft.block.material.Material.ROCK) {

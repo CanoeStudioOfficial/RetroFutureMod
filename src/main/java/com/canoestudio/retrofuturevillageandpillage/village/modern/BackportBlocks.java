@@ -18,14 +18,14 @@ import java.util.Map;
  * chose (stripped logs as logs, blue ice as packed ice, smooth sandstone as cut sandstone). This
  * mod's own 1.14 block is placed first: its building blocks (slabs, stairs, walls, smooth blocks and
  * wood signs, while {@code building.enabled} is on). Stripped logs and wood, wood trapdoors, buttons
- * and pressure plates, blue ice and sea pickles are Backport Core's since 2.8.1 (Core 1.5.1's shared
+ * and pressure plates, blue ice and sea pickles are RetroFutureCore's since 2.8.1 (Core 1.5.1's shared
  * blocks), and are placed first in the same way. Only where the family's is missing is Future MC's, Oceanic Expanse's, Quark's or
  * Farmer's Future Delight's used instead, and only with {@code villages.backportBlocks} on. A block
  * nobody provides gets the stand-in, as before.
  *
  * <h2>A sea pickle with nobody to provide one</h2>
  * 1.14's villages have one: two dry pickles on a terracotta stand in a desert house
- * ({@code desert_small_house_8} and its zombie twin). Dry, they give no light. Backport Core 1.5.1 has
+ * ({@code desert_small_house_8} and its zombie twin). Dry, they give no light. RetroFutureCore 1.5.1 has
  * sea pickles in every game; beside an older Update Aquatic (before 1.3.1), which keeps its own, that
  * one is placed. With Future MC's kept ({@code compat.futureMcDuplicates}
  * {@code KEEP_FUTURE_MC}), {@code FutureMc.preferred} then swaps this mod's block for its Future MC twin.
@@ -38,7 +38,7 @@ final class BackportBlocks {
 
     private static final String VB = "retrofuturevillageandpillage:";
 
-    /** Backport Core, which has the blocks two backports need (its shared blocks, since 1.5.1). */
+    /** RetroFutureCore, which has the blocks two backports need (its shared blocks, since 1.5.1). */
     private static final String BC = "retrofuturecore:";
 
     /** Update Aquatic Backport, whose sea pickle an older version (before 1.3.1) keeps. */

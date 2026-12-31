@@ -21,7 +21,7 @@ import net.minecraftforge.fml.common.eventhandler.Event;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 
 /**
- * The game rules 1.21.5 and 1.21.9 added, under the names they had then (Backport Core 1.6.0's {@code GameRuleNames}
+ * The game rules 1.21.5 and 1.21.9 added, under the names they had then (RetroFutureCore 1.6.0's {@code GameRuleNames}
  * gives them 1.21.11's names too, and joins {@code allowFireTicksAwayFromPlayer} into
  * {@code fire_spread_radius_around_player}):
  * {@code tntExplodes}, {@code allowFireTicksAwayFromPlayer} (1.21.5), {@code allowEnteringNetherUsingPortals},
@@ -80,7 +80,7 @@ public final class GameRuleTweaks {
     }
 
     /**
-     * 26.1's {@code fire_spread_radius_around_player} (Backport Core 1.6.0's {@code GameRuleNames}): -1 while fire
+     * 26.1's {@code fire_spread_radius_around_player} (RetroFutureCore 1.6.0's {@code GameRuleNames}): -1 while fire
      * ticks away from players, 0 while {@code doFireTick} is off, else the radius (128 unless set). With the setting
      * off, 128.
      */

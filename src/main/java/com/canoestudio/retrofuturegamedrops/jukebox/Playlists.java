@@ -44,7 +44,7 @@ import java.util.Map;
  * 1.12.2's jukebox doesn't know when a song ends; 26.4's lengths ({@code jukebox_song/*.json}) tell it, by the disc's
  * song name ({@code record_13}'s 13, {@code music_disc_otherside}'s otherside). A disc with no known length (another
  * mod's) never ends, as in 1.12.2. Checked every tick, for the jukeboxes in loaded chunks. Any stack with a
- * {@code jukebox_playable} song is a disc here too (Backport Core's {@code Jukeboxes} plays it).
+ * {@code jukebox_playable} song is a disc here too (RetroFutureCore's {@code Jukeboxes} plays it).
  */
 public final class Playlists {
 
@@ -78,7 +78,7 @@ public final class Playlists {
 
     /**
      * @return the song's length in ticks, or -1 when unknown: a data pack's {@code jukebox_song} length first
-     * (Backport Core 1.9.0), then 26.4's, then whatever Core knows of the song
+     * (RetroFutureCore 1.9.0), then 26.4's, then whatever Core knows of the song
      */
     public static int lengthTicks(ItemStack disc) {
         if (disc.isEmpty()) {

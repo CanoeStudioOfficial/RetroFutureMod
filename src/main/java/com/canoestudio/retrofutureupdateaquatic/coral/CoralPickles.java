@@ -52,7 +52,7 @@ public final class CoralPickles {
     }
 
     /**
-     * @return true if the sea pickle holds water: real water through Backport Core, as both pickles now keep it,
+     * @return true if the sea pickle holds water: real water through RetroFutureCore, as both pickles now keep it,
      * or the stored flag older pickles still carry until their chunk converts them
      */
     static boolean isLit(World world, BlockPos pos, IBlockState state) {

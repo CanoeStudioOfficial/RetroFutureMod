@@ -10,7 +10,7 @@ import stanhebben.zenscript.annotations.ZenMethod;
 
 /**
  * {@code mods.retrofuture.WaterColors}: a biome's water and underwater fog colors, ahead of the
- * {@code water.colorOverrides} config list and the built-in ones. Backport Core's {@code docs/CRAFTTWEAKER.md}
+ * {@code water.colorOverrides} config list and the built-in ones. RetroFutureCore's {@code docs/CRAFTTWEAKER.md}
  * has the guide.
  *
  * <pre>

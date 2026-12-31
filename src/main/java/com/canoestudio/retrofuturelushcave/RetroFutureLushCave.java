@@ -16,7 +16,7 @@ import org.apache.logging.log4j.Logger;
  * Caves & Cliffs Backport: Minecraft 1.17's and 1.18's blocks, items, mobs and caves for 1.12.2.
  *
  * <h2>Layout</h2>
- * One package per stream of content (see {@code docs/PLAN.md}): each registers its own blocks, items,
+ * One package per stream of content: each registers its own blocks, items,
  * entities and sounds from its own {@code @Mod.EventBusSubscriber} class, behind its own config
  * category's {@code enabled} switch. {@code common} holds what several streams share. This class only
  * calls each stream's lifecycle hooks, one line per stream.
@@ -62,7 +62,7 @@ public final class RetroFutureLushCave {
 
     @Mod.EventHandler
     public void preInit(FMLPreInitializationEvent event) {
-        // This mod's spawn eggs in Miscellaneous where vanilla lists each mob's (Backport Core's creative
+        // This mod's spawn eggs in Miscellaneous where vanilla lists each mob's (RetroFutureCore's creative
         // placement).
         com.canoestudio.retrofuturecore.creative.CreativePlacement.placeSpawnEggs(MOD_ID);
         NetworkHandler.init();
@@ -72,7 +72,7 @@ public final class RetroFutureLushCave {
                 MOD_ID, null);
         com.canoestudio.retrofuturecore.tweak.RecipeTweaks.register(com.canoestudio.retrofuturecore.tweak.RecipeTweaks.RAW_ORE_MACHINES,
                 MOD_ID, args -> com.canoestudio.retrofuturelushcave.deepslate.RawOreMachines.probe());
-        // Goats are Backport Core's since 1.6.0: ask for them with our settings.
+        // Goats are RetroFutureCore's since 1.6.0: ask for them with our settings.
         com.canoestudio.retrofuturelushcave.goat.GoatContent.preInit();
         com.canoestudio.retrofuturelushcave.deepslate.DeepslateContent.preInit();
         com.canoestudio.retrofuturelushcave.copper.CopperContent.preInit();

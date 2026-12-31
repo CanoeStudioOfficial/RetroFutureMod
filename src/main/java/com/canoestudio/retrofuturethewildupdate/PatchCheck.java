@@ -17,7 +17,7 @@ import java.util.List;
  * <p>Why: Mojang's classes that Forge does not patch keep ProGuard's stack-map frames, which mark a local TOP once
  * vanilla stops reading it. A patch that loads such a local is a VerifyError only in the real game, and only once the
  * class loads: the dev runs recompile Minecraft with javac and never show it, and some targets (a command, an item)
- * may never load during a short boot. Without the property this does nothing. The check itself is Backport Core's.
+ * may never load during a short boot. Without the property this does nothing. The check itself is RetroFutureCore's.
  */
 public final class PatchCheck {
 

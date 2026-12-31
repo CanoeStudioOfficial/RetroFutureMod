@@ -4,6 +4,7 @@ import com.canoestudio.retrofuturecore.RetroFutureCore;
 import com.canoestudio.retrofuturecore.datapack.PackFormat;
 import com.canoestudio.retrofuturecore.recipe.PackRecipes;
 import com.canoestudio.retrofuturecore.recipe.RecipeUnlocks;
+import com.canoestudio.retrofuturecore.shared.SharedBlocks;
 import com.canoestudio.retrofuturecore.tag.ItemTag;
 import com.canoestudio.retrofuturecore.settings.Family;
 import com.canoestudio.retrofuturecore.structure.ModernItems;
@@ -17,6 +18,7 @@ import net.minecraft.block.Block;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.init.Items;
 import net.minecraft.inventory.Container;
+import net.minecraft.inventory.IInventory;
 import net.minecraft.inventory.InventoryCrafting;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -91,9 +93,9 @@ public final class SuppliedRecipes {
     /** Today's ids an ingredient named that nothing in this game gives, and how many recipes wanted each. */
     private static final Map<String, Integer> MISSING = new TreeMap<String, Integer>();
 
-    public static volatile int added;
-    public static volatile int smelting;
-    public static volatile int decorative;
+    private static volatile int added;
+    private static volatile int smelting;
+    private static volatile int decorative;
 
     private SuppliedRecipes() {
     }
@@ -371,7 +373,7 @@ public final class SuppliedRecipes {
 
     /** @return this game's stack for today's item id (no namespace), or EMPTY */
     static ItemStack stack(String id) {
-        if (com.canoestudio.retrofuturecore.shared.SharedBlocks.registers(id)) {
+        if (SharedBlocks.registers(id)) {
             // Core's own real block (shared/SharedBlocks), never a supplied copy.
             ItemStack shared = registered(new ResourceLocation(RetroFutureCore.MOD_ID, id));
             if (!shared.isEmpty()) {
@@ -421,7 +423,7 @@ public final class SuppliedRecipes {
         }
 
         @Override
-        public void onCraftMatrixChanged(net.minecraft.inventory.IInventory inventory) {
+        public void onCraftMatrixChanged(IInventory inventory) {
         }
     }
 
@@ -482,5 +484,15 @@ public final class SuppliedRecipes {
         } catch (IOException | RuntimeException e) {
             RetroFutureCore.LOGGER.error("Could not read the supplied-block recipes {}.", TABLE, e);
         }
+    }
+
+    /** For Core's self-tests: {@link #added}. */
+    public static int addedForTests() {
+        return added;
+    }
+
+    /** For Core's self-tests: {@link #decorative}. */
+    public static int decorativeForTests() {
+        return decorative;
     }
 }

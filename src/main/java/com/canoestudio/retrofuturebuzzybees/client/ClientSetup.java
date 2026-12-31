@@ -37,7 +37,7 @@ public final class ClientSetup {
         com.canoestudio.retrofuturebuzzybees.honey.client.HoneyClient.init();
         com.canoestudio.retrofuturebuzzybees.bee.client.BeeClient.init();
         com.canoestudio.retrofuturebuzzybees.tweaks.client.TweaksClient.init();
-        // Sneak and Sprint, Hold or Toggle, are Backport Core's since 1.4.7: an old config's Toggle carries over.
+        // Sneak and Sprint, Hold or Toggle, are RetroFutureCore's since 1.4.7: an old config's Toggle carries over.
         com.canoestudio.retrofuturebuzzybees.lookfeel.client.ToggleMigration.migrate();
         // `runClient -Pselftest=client`: the look-and-feel title-screen check, reached by name (a release jar has no test classes).
         String selftest = System.getProperty(RetroFutureBuzzyBees.MOD_ID + ".selftest");

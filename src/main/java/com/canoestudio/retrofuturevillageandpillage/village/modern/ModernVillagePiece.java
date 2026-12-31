@@ -117,7 +117,7 @@ public class ModernVillagePiece extends StructureComponent
         return this.groundLevelDelta;
     }
 
-    /** For a 1.18 terrain's beardifier (Backport Core's TerrainAdaptation): rigid pieces get a beard of their own. */
+    /** For a 1.18 terrain's beardifier (RetroFutureCore's TerrainAdaptation): rigid pieces get a beard of their own. */
     @Override
     public boolean rigid() {
         return element().projection == ModernPools.Projection.RIGID;

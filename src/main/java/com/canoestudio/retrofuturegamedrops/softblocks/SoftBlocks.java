@@ -46,7 +46,7 @@ import java.util.Map;
  *   <li>Village &amp; Pillage's stonecutter cuts concrete into these stairs (1) and slabs (2) by itself: it reads the
  *       crafting recipes of every {@code BlockStairs} and {@code BlockSlab} made from one rock block.</li>
  *   <li>Village &amp; Pillage's composter takes straw beds (26.3: 85%).</li>
- *   <li>Wool shapes dampen vibrations (Wild Update's sculk, through Backport Core's game events) once Core lets a mod
+ *   <li>Wool shapes dampen vibrations (Wild Update's sculk, through RetroFutureCore's game events) once Core lets a mod
  *       add to {@code #dampens_vibrations} (docs/CORE_REQUESTS.md).</li>
  * </ul>
  */
@@ -164,7 +164,7 @@ public final class SoftBlocks {
     }
 
     /**
-     * 26.3's name of every color, for structures, tags, loot and recipes read from newer files. Backport Core finds a
+     * 26.3's name of every color, for structures, tags, loot and recipes read from newer files. RetroFutureCore finds a
      * block by its own registry name, and a block here holds several colors under its first one's ({@link SoftColors}):
      * without this {@code minecraft:gray_wool_slab} is no block at all, and a double light gray slab a single one.
      */
@@ -333,7 +333,7 @@ public final class SoftBlocks {
                 RetroFutureGameDrops.LOGGER.warn("Could not add the straw bed to the composter.", e);
             }
         }
-        // #dampens_vibrations: wool stairs and slabs (26.3), through Backport Core 1.4.4's GameEventTags.
+        // #dampens_vibrations: wool stairs and slabs (26.3), through RetroFutureCore 1.4.4's GameEventTags.
         for (Block block : BLOCKS) {
             if (block.getDefaultState().getMaterial() == net.minecraft.block.material.Material.CLOTH && block != strawBed) {
                 com.canoestudio.retrofuturecore.gameevent.GameEventTags.addDampener(block);

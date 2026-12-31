@@ -1,6 +1,7 @@
 package com.canoestudio.retrofuturecore.gametest;
 
 import com.canoestudio.retrofuturecore.RetroFutureCore;
+import com.canoestudio.retrofuturecore.datapack.PackRepository;
 import com.canoestudio.retrofuturecore.structure.DataPacks;
 import com.canoestudio.retrofuturecore.structure.WorldFiles;
 
@@ -20,6 +21,7 @@ import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Function;
 
 /**
  * Today's {@code test_environment} and {@code test_instance} registries, read from datapack files: mod jars and
@@ -39,12 +41,12 @@ public final class GameTestRegistry {
     /** Reads every file again. */
     public static synchronized void reload() {
         // A world pack written while the server runs (Save Structure's tests) is found, as before packs were listed.
-        com.canoestudio.retrofuturecore.datapack.PackRepository.forgetWorldPacks();
+        PackRepository.forgetWorldPacks();
         Map<ResourceLocation, JsonElement> envFiles = files("test_environment");
         Map<ResourceLocation, TestEnvironment> envs = new LinkedHashMap<ResourceLocation, TestEnvironment>();
         // Environments name others: read each when first asked for (a loop is refused).
         List<ResourceLocation> reading = new ArrayList<ResourceLocation>();
-        java.util.function.Function<ResourceLocation, TestEnvironment>[] lookup = new java.util.function.Function[1];
+        Function<ResourceLocation, TestEnvironment>[] lookup = new Function[1];
         lookup[0] = id -> {
             TestEnvironment known = envs.get(id);
             if (known != null || !envFiles.containsKey(id) || reading.contains(id)) {

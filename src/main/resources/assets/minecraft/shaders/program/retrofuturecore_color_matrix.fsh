@@ -1,6 +1,6 @@
 #version 120
 
-// Backport Core: 1.12.2's color_convolve without its saturation step (whose 1.8 default a post chain could not be
+// RetroFutureCore: 1.12.2's color_convolve without its saturation step (whose 1.8 default a post chain could not be
 // trusted to override): each output channel is a dot product of the input color, then scaled and offset.
 // Used by the posteffects enchantencore:achromatopsia, protanopia, deuteranopia, tritanopia and void_warp.
 

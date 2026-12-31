@@ -10,7 +10,7 @@ import net.minecraft.village.MerchantRecipe;
 import java.util.Random;
 
 /**
- * 26.3's wandering trader trades for poplar, through Backport Core's {@link TradeRegistry} (the trader is Village &amp;
+ * 26.3's wandering trader trades for poplar, through RetroFutureCore's {@link TradeRegistry} (the trader is Village &amp;
  * Pillage's; without it nothing reads the registry):
  * <ul>
  *   <li>common ({@link TradeRegistry.TraderPool#ORDINARY}): a poplar sapling for 5 emeralds, 8 uses; 3 shelf

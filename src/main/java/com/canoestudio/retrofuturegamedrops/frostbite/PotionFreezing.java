@@ -10,7 +10,7 @@ import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
 /**
- * 26.4's Freezing ({@code FreezingMobEffect}, harmful, color 0x9EEEEE): every tick it adds one to Backport Core's
+ * 26.4's Freezing ({@code FreezingMobEffect}, harmful, color 0x9EEEEE): every tick it adds one to RetroFutureCore's
  * freeze ticks ({@code freezeForTicks(1)}); while it lasts the counter does not thaw and full freezing hurts 1.5
  * ({@code DAMAGE_VALUE}; registered with {@link FreezeTicks#registerEffect}). Everything else (the damage every 40
  * ticks, the slowness, the frost overlay, leather armor, fire) is Core's freeze ticks. Its icon is 26.4's 18x18

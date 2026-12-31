@@ -22,13 +22,13 @@ import net.minecraft.world.gen.structure.MapGenStructureIO;
  * world's seed.
  *
  * <ul>
- *   <li><b>Bastions</b> ({@link BastionStructure}) take nether fortress slots, as in 1.16: Backport Core's
+ *   <li><b>Bastions</b> ({@link BastionStructure}) take nether fortress slots, as in 1.16: RetroFutureCore's
  *       {@link NetherStructureSlots} swaps the fortress generator for one on 1.16.5's shared grid, and the biome check
  *       reads stream V's 1.16 noise biome ({@link #allows}). Laid out by Core's {@code Jigsaw} from Mojang's own pool
  *       and template files.</li>
  *   <li><b>Ruined portals</b> ({@link RuinedPortals}) in the overworld and the nether, 1.16.5's start code line for
  *       line; <b>nether fossils</b> ({@link NetherFossils}) in soul sand valleys.</li>
- *   <li>Their blocks, mobs and loot through Backport Core's {@link ModernPalette} ({@link StructurePalette},
+ *   <li>Their blocks, mobs and loot through RetroFutureCore's {@link ModernPalette} ({@link StructurePalette},
  *       {@link StructureLoot}); the bastion advancements through {@link StructureEvents}.</li>
  * </ul>
  * Everything is placed from the populate step by Core's {@link ScatteredStructure} driver: no chunk generator is
@@ -112,7 +112,7 @@ public final class StructureContent {
             "minecraft:ruined_portal_ocean", "minecraft:ruined_portal_nether"};
 
     /**
-     * Backport Core's {@code /locate structure}, under today's ids: bastions and nether fossils, and the seven ruined
+     * RetroFutureCore's {@code /locate structure}, under today's ids: bastions and nether fossils, and the seven ruined
      * portals by the type each start is built as (tag {@code #minecraft:ruined_portal}). Fortresses are Core's.
      */
     static void registerLocate() {

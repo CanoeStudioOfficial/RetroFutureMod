@@ -57,7 +57,7 @@ public final class CoreMoves {
     private CoreMoves() {
     }
 
-    /** From Backport Core's pre-init, after swimming. */
+    /** From RetroFutureCore's pre-init, after swimming. */
     public static void init() {
         Crawling.init();
         Poses.register(CROUCH);

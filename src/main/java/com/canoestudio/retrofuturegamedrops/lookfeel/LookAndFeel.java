@@ -8,8 +8,8 @@ import com.canoestudio.retrofuturegamedrops.ModConfig;
 import net.minecraft.util.ResourceLocation;
 
 /**
- * Stream 8: the look and feel of 26.1 to 26.3, the changes those drops made beyond their content (docs/PLAN.md).
- * Backport Core owns every piece only one version can have at a time and shows the newest installed version's; this
+ * Stream 8: the look and feel of 26.1 to 26.3, the changes those drops made beyond their content.
+ * RetroFutureCore owns every piece only one version can have at a time and shows the newest installed version's; this
  * mod registers 26.1, 26.2 and 26.3, so its pieces win over Tricky Trials' 1.21.11.
  *
  * <ul>
@@ -122,7 +122,7 @@ public final class LookAndFeel {
         } catch (NoSuchMethodException e) {
             // Core 1.4.4.
         } catch (ReflectiveOperationException e) {
-            RetroFutureGameDrops.LOGGER.warn("Look and feel: could not give Backport Core the High Contrast pack", e);
+            RetroFutureGameDrops.LOGGER.warn("Look and feel: could not give RetroFutureCore the High Contrast pack", e);
         }
         // 26.2's flat sign editing (Trails & Tales' SignEditScreen draws gui/signs/<wood> once 26.2 is the newest).
         for (String wood : SIGN_WOODS) {

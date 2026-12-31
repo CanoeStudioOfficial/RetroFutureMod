@@ -3,8 +3,12 @@ package com.canoestudio.retrofuturecore.datapack;
 import com.canoestudio.retrofuturecore.datapack.codec.Codec;
 import com.canoestudio.retrofuturecore.datapack.codec.Codecs;
 import com.canoestudio.retrofuturecore.datapack.codec.DecodeException;
+import com.canoestudio.retrofuturecore.mcfunction.text.Texts;
 
 import com.google.gson.JsonElement;
+
+import net.minecraft.util.text.ITextComponent;
+import net.minecraft.util.text.TextComponentString;
 
 import javax.annotation.Nullable;
 import java.util.ArrayList;
@@ -199,9 +203,9 @@ public final class PackMeta {
     }
 
     /** @return the description as today's game shows it, with its colors and fallbacks (empty when there is none) */
-    public net.minecraft.util.text.ITextComponent descriptionComponent() {
-        return this.description == null ? new net.minecraft.util.text.TextComponentString("")
-                : com.canoestudio.retrofuturecore.mcfunction.text.Texts.build(this.description);
+    public ITextComponent descriptionComponent() {
+        return this.description == null ? new TextComponentString("")
+                : Texts.build(this.description);
     }
 
     /** @return the description as plain text, for lists */

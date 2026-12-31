@@ -15,7 +15,7 @@ import javax.annotation.Nullable;
  * The mod that shipped a block first owns it (Rule 1). Nothing 1.16 added belongs to another family
  * mod, so this mod never registers copies; it only <i>uses</i> older mods' things (Village &amp;
  * Pillage's smithing table, campfire recipes, crossbow, composter, loom, blue ice) when they are
- * installed. The ownership table itself is Backport Core's ({@code ownership.BlockOwnership}); this
+ * installed. The ownership table itself is RetroFutureCore's ({@code ownership.BlockOwnership}); this
  * class is the small by-name layer that never links against another mod's classes.
  */
 public final class Owners {
@@ -91,7 +91,7 @@ public final class Owners {
     }
 
     /**
-     * Blue ice for the basalt generator: Backport Core's (its shared blocks, from Core 1.5.1), an older Village &amp;
+     * Blue ice for the basalt generator: RetroFutureCore's (its shared blocks, from Core 1.5.1), an older Village &amp;
      * Pillage's or Update Aquatic's, or another mod's.
      */
     public static final String[] BLUE_ICE = {"retrofuturecore:blue_ice", VILLAGE_AND_PILLAGE + ":blue_ice", UPDATE_AQUATIC + ":blue_ice",

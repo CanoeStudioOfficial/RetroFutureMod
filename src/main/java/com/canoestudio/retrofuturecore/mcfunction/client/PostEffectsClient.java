@@ -1,10 +1,14 @@
 package com.canoestudio.retrofuturecore.mcfunction.client;
 
 import com.canoestudio.retrofuturecore.RetroFutureCore;
+import com.canoestudio.retrofuturecore.client.modernpacks.PackItems;
 import com.canoestudio.retrofuturecore.client.posteffect.CoreShaders;
 import com.canoestudio.retrofuturecore.client.posteffect.OutlineChain;
 import com.canoestudio.retrofuturecore.client.posteffect.PackEffects;
+import com.canoestudio.retrofuturecore.datapack.client.LoreText;
 import com.canoestudio.retrofuturecore.mcfunction.PostEffects;
+import com.canoestudio.retrofuturecore.worn.client.GearLayer;
+import com.canoestudio.retrofuturecore.worn.client.WornEquipment;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.EntityRenderer;
@@ -82,14 +86,14 @@ public final class PostEffectsClient {
     public static void init() {
         MinecraftForge.EVENT_BUS.register(new PostEffectsClient());
         CoreShaders.init();
-        MinecraftForge.EVENT_BUS.register(com.canoestudio.retrofuturecore.client.modernpacks.PackItems.class);
-        MinecraftForge.EVENT_BUS.register(com.canoestudio.retrofuturecore.datapack.client.LoreText.class);
-        MinecraftForge.EVENT_BUS.register(new com.canoestudio.retrofuturecore.worn.client.WornEquipment());
-        MinecraftForge.EVENT_BUS.register(new com.canoestudio.retrofuturecore.worn.client.GearLayer.Events());
-        PostEffects.client = ids -> {
+        MinecraftForge.EVENT_BUS.register(PackItems.class);
+        MinecraftForge.EVENT_BUS.register(LoreText.class);
+        MinecraftForge.EVENT_BUS.register(new WornEquipment());
+        MinecraftForge.EVENT_BUS.register(new GearLayer.Events());
+        PostEffects.setClient(ids -> {
             List<String> copy = new ArrayList<String>(ids);
             Minecraft.getMinecraft().addScheduledTask(() -> active = copy);
-        };
+        });
         if (Minecraft.getMinecraft().getResourceManager() instanceof IReloadableResourceManager) {
             ((IReloadableResourceManager) Minecraft.getMinecraft().getResourceManager())
                     .registerReloadListener((IResourceManagerReloadListener) manager -> reload());

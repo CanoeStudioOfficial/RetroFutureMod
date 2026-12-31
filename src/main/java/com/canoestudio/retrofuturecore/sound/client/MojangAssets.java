@@ -210,7 +210,7 @@ public final class MojangAssets {
         try {
             return (File) ReflectionHelper.findField(Minecraft.class, "fileAssets", "field_110446_Y").get(Minecraft.getMinecraft());
         } catch (Exception | LinkageError e) {
-            return null;
+            return null; // another mod changed the field: the folder is unknown
         }
     }
 

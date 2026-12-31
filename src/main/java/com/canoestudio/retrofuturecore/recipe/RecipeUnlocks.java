@@ -3,6 +3,7 @@ package com.canoestudio.retrofuturecore.recipe;
 import com.canoestudio.retrofuturecore.RetroFutureCore;
 import com.canoestudio.retrofuturecore.CoreConfig;
 import com.canoestudio.retrofuturecore.creative.VanillaOrder;
+import com.canoestudio.retrofuturecore.recipe.book.SmeltingBooks;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.entity.player.InventoryPlayer;
 import net.minecraft.item.ItemStack;
@@ -30,6 +31,7 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -120,7 +122,7 @@ public final class RecipeUnlocks {
     }
 
     /**
-     * Adds a mod whose recipes unlock this way. Mods that require Backport Core are included already; this is
+     * Adds a mod whose recipes unlock this way. Mods that require RetroFutureCore are included already; this is
      * for one that only uses it when present. Call before the server starts.
      */
     public static synchronized void addMod(String modId) {
@@ -140,7 +142,7 @@ public final class RecipeUnlocks {
     public static synchronized void serverStarting() {
         unlocks = null;
         SEEN.clear();
-        com.canoestudio.retrofuturecore.recipe.book.SmeltingBooks.invalidate();
+        SmeltingBooks.invalidate();
     }
 
     /** @return how many of the family's recipes have an unlock rule (the self-test's number) */
@@ -219,7 +221,7 @@ public final class RecipeUnlocks {
             return;
         }
         // 1.13's smelting recipes: whatever the setting below says (an empty furnace book would be no book).
-        com.canoestudio.retrofuturecore.recipe.book.SmeltingBooks.unlockHeld(player, held);
+        SmeltingBooks.unlockHeld(player, held);
         if (!CoreConfig.recipes.unlockRecipes) {
             return;
         }
@@ -344,7 +346,7 @@ public final class RecipeUnlocks {
         if (rules == null) {
             return Collections.emptySet();
         }
-        Set<String> kept = new java.util.LinkedHashSet<String>();
+        Set<String> kept = new LinkedHashSet<String>();
         boolean self = false;
         for (Rule rule : rules) {
             for (String trigger : rule.triggers) {

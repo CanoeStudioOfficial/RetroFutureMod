@@ -87,7 +87,7 @@ public final class ShallowWater {
         if (!Waterlogging.hasWater(world, pos)) {
             return null;
         }
-        // Fluidlogged API keeps flowing water too; Backport Core's own waterlogging keeps only sources.
+        // Fluidlogged API keeps flowing water too; RetroFutureCore's own waterlogging keeps only sources.
         return Waterlogging.isFluidloggedApi() ? FluidloggedAccess.fluidState(world, pos, state)
                 : net.minecraft.init.Blocks.WATER.getDefaultState();
     }

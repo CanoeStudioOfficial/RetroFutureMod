@@ -28,7 +28,7 @@ import java.util.function.IntBinaryOperator;
  * 1.20.1's trail ruins: structure set {@code trail_ruins} (its {@code random_spread} grid, from vanilla's file), the
  * jigsaw structure of {@link TrailLayout}, valid where the stub's biome is in {@code #has_structure/trail_ruins}
  * (taiga, snowy taiga, both old growth taigas, old growth birch forest, jungle). Built from the populate step by
- * Backport Core's scattered driver, so it works on any terrain: the start sits 15 blocks under the surface at its
+ * RetroFutureCore's scattered driver, so it works on any terrain: the start sits 15 blocks under the surface at its
  * middle, as 1.20's {@code start_height} and {@code project_start_to_heightmap} put it, so the ruins are buried in
  * 1.12.2's terrain as in 1.20's; a terrain that adapts to structures (Caves &amp; Cliffs' 1.18 generator) also gets
  * 1.20's {@code bury} around the pieces.
@@ -109,7 +109,7 @@ public final class TrailRuinsStructure extends ScatteredStructure {
     private static final int REACH_CHUNKS = 8;
 
     /**
-     * Backport Core's terrain adaptation planner: every start whose box, grown by 12 blocks, reaches chunk (cx, cz),
+     * RetroFutureCore's terrain adaptation planner: every start whose box, grown by 12 blocks, reaches chunk (cx, cz),
      * laid out (and kept) as the populate step will lay it out. Loads no chunks.
      */
     public void startsNear(World world, int cx, int cz, Consumer<StructureStart> out) {

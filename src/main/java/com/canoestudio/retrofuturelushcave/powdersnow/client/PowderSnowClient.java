@@ -22,7 +22,7 @@ import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 
 /**
  * Powder snow on the client: the white fog with the camera inside the block, and skeletons turning into strays
- * shaking (the frost overlay and frozen mobs shaking are Backport Core's). Registered from {@code ClientSetup} only when
+ * shaking (the frost overlay and frozen mobs shaking are RetroFutureCore's). Registered from {@code ClientSetup} only when
  * the stream is on.
  */
 public final class PowderSnowClient {
@@ -81,7 +81,7 @@ public final class PowderSnowClient {
     public void shakeStart(RenderLivingEvent.Pre<EntityLivingBase> event) {
         EntityLivingBase e = event.getEntity();
         this.shake = 0.0F;
-        // A frozen mob shakes through Backport Core (freeze.client.FreezeClient); a skeleton turning into a stray here.
+        // A frozen mob shakes through RetroFutureCore (freeze.client.FreezeClient); a skeleton turning into a stray here.
         if (Freezing.converting(e) && !Freezing.fullyFrozen(e)) {
             this.shake = (float) (MathHelper.cos(e.ticksExisted * 3.25F) * Math.PI * 0.4D);
             e.renderYawOffset += this.shake;

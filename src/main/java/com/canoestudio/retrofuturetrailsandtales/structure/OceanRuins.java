@@ -28,12 +28,12 @@ import java.util.WeakHashMap;
  * 1.20's suspicious sand and gravel in Update Aquatic Backport's ocean ruins ({@code OceanRuinPieces}: each ruin file
  * through {@code CappedProcessor(RuleProcessor(sand or gravel to suspicious sand or gravel with the warm or cold
  * table), 5)}, after its integrity and the structure-and-air ignore). Update Aquatic owns the ruins and builds them
- * with Backport Core's templates; nothing here names its classes: its ruins are Core's ocean ruin kind
+ * with RetroFutureCore's templates; nothing here names its classes: its ruins are Core's ocean ruin kind
  * ({@code ScatteredStructure.of(world, "ocean_ruin")}), its pieces Core's {@code TemplatePiece}s, and a piece's
  * warm or cold is the {@code BiomeType} it saves. Without Update Aquatic there are no ocean ruins
- * ({@code docs/PLAN.md}: the ocean-ruin loot then comes from fallback loot, Decided 3).
+ * (the ocean-ruin loot then comes from fallback loot).
  *
- * <p>Which blocks the capped processor picks depends on what survives the ruin's integrity, which Backport Core rolls
+ * <p>Which blocks the capped processor picks depends on what survives the ruin's integrity, which RetroFutureCore rolls
  * with its own per-position random (Update Aquatic's ruins are 1.13's, not 1.20's, so they are not vanilla's block
  * for block anyway); the same roll is made here, so the five come from blocks that are really there.
  */
@@ -110,7 +110,7 @@ public final class OceanRuins {
         float integrity = tag.hasKey("Integrity") ? tag.getFloat("Integrity") : 1.0F;
         long seed = tag.getLong("Seed");
         TemplatePlacement placement = TemplatePlacement.of(rotation, mirror).pivot(pivot);
-        // Backport Core's integrity roll (ModernTemplate.place): a random of the block's position and the piece's seed.
+        // RetroFutureCore's integrity roll (ModernTemplate.place): a random of the block's position and the piece's seed.
         Archaeology.Step integrityRoll = (original, current) -> integrity < 1.0F
                 && new Random(VanillaRandom.seed(current.pos) ^ seed).nextFloat() > integrity ? null : current;
         List<Archaeology.Step> before = Arrays.asList(integrityRoll,

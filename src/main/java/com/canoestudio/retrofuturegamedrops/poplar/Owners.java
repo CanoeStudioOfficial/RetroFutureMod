@@ -18,12 +18,12 @@ import javax.annotation.Nullable;
  * The mod for the version line in which a thing first shipped owns it. When the owner is installed this
  * mod registers nothing for it and uses the owner's; when it is not, this mod registers its own copy
  * under its own id, with the same states and metadata, so the owner can later rename it in place.
- * Blocks go through Backport Core's {@link BlockOwnership}; items and effects are looked up here by name,
+ * Blocks go through RetroFutureCore's {@link BlockOwnership}; items and effects are looked up here by name,
  *
  * <h2>Core's tables</h2>
  * Caves &amp; Cliffs' tuff and copper set are in Core's {@code BlockOwnership} table, and the items and effects
  * this mod copies (copper ingot, raw copper, honeycomb, the ominous bottle, Bad Omen) in its {@code ItemOwnership}
- * (Backport Core 1.2.0, CORE_REQUESTS #1). Caves &amp; Cliffs hands a switched-off stream's blocks to a
+ * (RetroFutureCore 1.2.0, CORE_REQUESTS #1). Caves &amp; Cliffs hands a switched-off stream's blocks to a
  * pseudo-owner, so {@link BlockOwnership#owner} can return one; ask {@link #present} or {@link #copy}, never
  * compare an owner with a mod id. When an owner is added to a world that has our copies, Core renames them
  * ({@code ownership.CopyRemapping}, #2).

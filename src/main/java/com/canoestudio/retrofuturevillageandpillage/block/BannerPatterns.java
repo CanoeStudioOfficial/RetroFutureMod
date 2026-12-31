@@ -71,7 +71,7 @@ public final class BannerPatterns {
     private static Ingredient[] items;
     private static int freeCount;
     private static int builtAt = -1;
-    /** Backport Core's banner pattern registry when the list was built: a world's packs change it. */
+    /** RetroFutureCore's banner pattern registry when the list was built: a world's packs change it. */
     private static int packsAt = -1;
     /** The name Core gives every constant it adds for a data pack's pattern. */
     private static final String PACK_CONSTANT = "BACKPORTCORE_";

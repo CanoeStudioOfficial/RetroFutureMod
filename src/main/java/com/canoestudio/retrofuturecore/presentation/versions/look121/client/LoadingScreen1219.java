@@ -1,5 +1,9 @@
 package com.canoestudio.retrofuturecore.presentation.versions.look121.client;
 
+import org.lwjgl.opengl.GL11;
+
+import javax.annotation.Nullable;
+
 import com.canoestudio.retrofuturecore.presentation.LoadingStatus;
 import com.canoestudio.retrofuturecore.presentation.SpawnProgress;
 import com.canoestudio.retrofuturecore.presentation.client.LoadingScreens;
@@ -17,10 +21,8 @@ import net.minecraft.client.resources.I18n;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
-import javax.annotation.Nullable;
-
 /**
- * 1.21.9's world-loading screen ({@code LevelLoadingScreen}), Backport Core's {@code SPAWN_VIEW_1_21_9} revision:
+ * 1.21.9's world-loading screen ({@code LevelLoadingScreen}), RetroFutureCore's {@code SPAWN_VIEW_1_21_9} revision:
  * the blurred panorama with 1.20.5's dark menu tile over it, "Loading terrain...", a 200 by 2 progress bar under it (black,
  * filled green), and the chunks being prepared as a 35 by 35 grid of 2 by 2 cells below, in 1.21.9's status colors.
  *
@@ -32,9 +34,6 @@ import javax.annotation.Nullable;
  */
 @SideOnly(Side.CLIENT)
 public final class LoadingScreen1219 implements LoadingScreens.Drawer {
-
-    /** For a look in game: frames drawn. */
-    public static volatile int frames;
 
     private float smoothed;
     private long last = -1L;
@@ -68,7 +67,6 @@ public final class LoadingScreen1219 implements LoadingScreens.Drawer {
         } else {
             this.smoothed = 0.0F;
         }
-        frames++;
     }
 
     /** {@code LevelLoadingScreen.renderChunks} with scale 2 and spacing 0. */
@@ -81,7 +79,7 @@ public final class LoadingScreen1219 implements LoadingScreens.Drawer {
         GlStateManager.disableBlend();
         Tessellator tessellator = Tessellator.getInstance();
         BufferBuilder buffer = tessellator.getBuffer();
-        buffer.begin(7, DefaultVertexFormats.POSITION_COLOR);
+        buffer.begin(GL11.GL_QUADS, DefaultVertexFormats.POSITION_COLOR);
         for (int gx = 0; gx < side; gx++) {
             for (int gz = 0; gz < side; gz++) {
                 int rgb = color(SpawnProgress.status(gx - radius, gz - radius));

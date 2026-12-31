@@ -54,7 +54,7 @@ public class GuiSmithing extends GuiContainer {
     private final Cycling templateIcon = new Cycling(ContainerSmithing.SLOT_TEMPLATE);
     private final Cycling baseIcon = new Cycling(ContainerSmithing.SLOT_BASE);
     private final Cycling additionIcon = new Cycling(ContainerSmithing.SLOT_ADDITION);
-    /** 1.20's armor stand preview, shared with the recipe viewer's smithing page (Backport Core). */
+    /** 1.20's armor stand preview, shared with the recipe viewer's smithing page (RetroFutureCore). */
     private final ArmorStandPreview stand = new ArmorStandPreview();
 
     public GuiSmithing(InventoryPlayer playerInventory, ContainerSmithing container) {

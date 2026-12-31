@@ -19,7 +19,7 @@ import javax.annotation.Nullable;
 import java.util.List;
 
 /**
- * Client side of 1.20's biome music: Backport Core's "1.20" music step, and the built-in pack that writes the
+ * Client side of 1.20's biome music: RetroFutureCore's "1.20" music step, and the built-in pack that writes the
  * biomes' sound lists ({@link BiomeMusicPack}).
  *
  * <p>The step follows the last line of 1.20.6's {@code Minecraft.getSituationalMusic},

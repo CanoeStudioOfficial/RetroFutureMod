@@ -2,12 +2,19 @@ package com.canoestudio.retrofuturecore.creative.client;
 
 import com.canoestudio.retrofuturecore.RetroFutureCore;
 import com.canoestudio.retrofuturecore.asm.Asm;
+import com.canoestudio.retrofuturecore.block.CoreBlocks;
+import com.canoestudio.retrofuturecore.block.ItemTestBlock;
+import com.canoestudio.retrofuturecore.block.TestBlockMode;
+import com.canoestudio.retrofuturecore.client.modernpacks.ModernPack;
+import com.canoestudio.retrofuturecore.client.modernpacks.ModernPacks;
 import com.canoestudio.retrofuturecore.creative.CreativePlacement;
 import com.canoestudio.retrofuturecore.creative.CreativePlacement.Placement;
+import com.canoestudio.retrofuturecore.item.DebugStick;
 import com.canoestudio.retrofuturecore.presentation.LookArea;
 import com.canoestudio.retrofuturecore.presentation.Presentation;
 
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.resources.IResource;
 import net.minecraft.creativetab.CreativeTabs;
 import net.minecraft.enchantment.Enchantment;
 import net.minecraft.enchantment.EnchantmentData;
@@ -17,8 +24,10 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemEnchantedBook;
 import net.minecraft.item.ItemMonsterPlacer;
 import net.minecraft.item.ItemStack;
+import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.NonNullList;
 import net.minecraft.util.ResourceLocation;
+import net.minecraftforge.fml.common.Loader;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
@@ -28,6 +37,7 @@ import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.EnumMap;
@@ -206,14 +216,14 @@ public final class ModernTabs {
     }
 
     private static boolean suppliedByCore() {
-        try (net.minecraft.client.resources.IResource r = Minecraft.getMinecraft().getResourceManager()
+        try (IResource r = Minecraft.getMinecraft().getResourceManager()
                 .getResource(new ResourceLocation(TABS_TEXTURE))) {
             String pack = r.getResourcePackName();
             boolean ours = (RetroFutureCore.MOD_ID + ":vanilla_by_version").equals(pack);
             // A pack made for 1.19.3 (pack format 12) or later draws 1.19.3's 26-pixel tabs: its own tabs.png, or one
             // rebuilt from its 1.20.2 sprites in that layout.
-            com.canoestudio.retrofuturecore.client.modernpacks.ModernPack view = ours ? null
-                    : com.canoestudio.retrofuturecore.client.modernpacks.ModernPacks.viewNamed(pack);
+            ModernPack view = ours ? null
+                    : ModernPacks.viewNamed(pack);
             if (view != null && view.newestFormat() >= 12) {
                 ours = true;
             }
@@ -222,7 +232,7 @@ public final class ModernTabs {
             }
             return ours;
         } catch (Exception e) {
-            return false;
+            return false; // no tabs texture that can be read: 1.12.2's width
         }
     }
 
@@ -406,7 +416,7 @@ public final class ModernTabs {
                 order[i] = i;
             }
             // Stable: the variants of one item, and stacks no table lists, keep the order they were listed in.
-            java.util.Arrays.sort(order, Comparator.comparingDouble(i -> k.get(i)));
+            Arrays.sort(order, Comparator.comparingDouble(i -> k.get(i)));
             List<ItemStack> sorted = new ArrayList<ItemStack>(order.length);
             for (int i : order) {
                 sorted.add(l.get(i));
@@ -446,7 +456,7 @@ public final class ModernTabs {
         // 22w42a: firework rockets at flight durations 1 to 3, in Tools & Utilities and Combat.
         for (byte flight = 1; flight <= 3; flight++) {
             ItemStack rocket = new ItemStack(Items.FIREWORKS);
-            net.minecraft.nbt.NBTTagCompound fireworks = new net.minecraft.nbt.NBTTagCompound();
+            NBTTagCompound fireworks = new NBTTagCompound();
             fireworks.setByte("Flight", flight);
             rocket.setTagInfo("Fireworks", fireworks);
             out.add(rocket);
@@ -458,7 +468,7 @@ public final class ModernTabs {
 
     /** @return Village &amp; Pillage Backport's ominous banner, or an empty stack without it */
     public static ItemStack ominousBanner() {
-        if (!net.minecraftforge.fml.common.Loader.isModLoaded("retrofuturevillageandpillage")) {
+        if (!Loader.isModLoaded("retrofuturevillageandpillage")) {
             return ItemStack.EMPTY;
         }
         try {
@@ -501,19 +511,19 @@ public final class ModernTabs {
             Item item = Item.getByNameOrId(id);
             if (item == null && "minecraft:jigsaw".equals(id)) {
                 // 1.12.2 has no jigsaw block: Core's (since 1.4.5).
-                item = com.canoestudio.retrofuturecore.block.CoreBlocks.jigsawItem;
+                item = CoreBlocks.jigsawItem;
             } else if (item == null && "minecraft:debug_stick".equals(id)) {
                 // 1.12.2 has no debug stick: Core's (since 1.5.1), or an older Update Aquatic Backport's.
-                item = com.canoestudio.retrofuturecore.item.DebugStick.item();
+                item = DebugStick.item();
             }
             if (item != null && item != Items.AIR) {
                 out.add(new ItemStack(item));
             }
             if ("minecraft:debug_stick".equals(id)) {
                 // 1.21.5's test blocks, where 26.3 lists them (Core's, since 1.8.0; the table predates them).
-                out.add(new ItemStack(com.canoestudio.retrofuturecore.block.CoreBlocks.testInstanceItem));
-                for (com.canoestudio.retrofuturecore.block.TestBlockMode mode : com.canoestudio.retrofuturecore.block.TestBlockMode.values()) {
-                    out.add(com.canoestudio.retrofuturecore.block.ItemTestBlock.stack(mode));
+                out.add(new ItemStack(CoreBlocks.testInstanceItem));
+                for (TestBlockMode mode : TestBlockMode.values()) {
+                    out.add(ItemTestBlock.stack(mode));
                 }
             }
         }

@@ -63,7 +63,7 @@ public final class ResinContent {
         return ModConfig.resin.enabled;
     }
 
-    /** Pre-init: this mod ships these first (1.21.4), so it owns them in Backport Core's table. */
+    /** Pre-init: this mod ships these first (1.21.4), so it owns them in RetroFutureCore's table. */
     public static void preInit() {
         if (enabled()) {
             BlockOwnership.declare(RetroFutureTrickyTrials.MOD_ID, "resin_clump", "resin_clump_down", "resin_clump_up",

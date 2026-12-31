@@ -51,7 +51,7 @@ import java.util.Locale;
  *
  * <p>Other mods' arrows are read from their crafting recipes and follow the same two rules.
  *
- * <p>Scripts' changes ({@code mods.retrofuture.FletchingArrows}) are kept by Backport Core. An added recipe is checked
+ * <p>Scripts' changes ({@code mods.retrofuture.FletchingArrows}) are kept by RetroFutureCore. An added recipe is checked
  * before the table's own. Tipped arrows are one rule, which a script removes as {@code <minecraft:tipped_arrow>}.
  */
 public final class FletchingArrowRecipes {

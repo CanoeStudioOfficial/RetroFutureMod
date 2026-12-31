@@ -13,6 +13,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 
@@ -71,7 +72,7 @@ public final class VersionedDefaults {
 
         /** @return the id recorded once this entry is applied */
         public String flag() {
-            return this.version + "/" + this.kind.name().toLowerCase(java.util.Locale.ROOT) + "/" + this.key;
+            return this.version + "/" + this.kind.name().toLowerCase(Locale.ROOT) + "/" + this.key;
         }
     }
 
@@ -183,7 +184,7 @@ public final class VersionedDefaults {
     private static void writeFlags(Set<String> flags) {
         File f = file();
         List<String> lines = new ArrayList<String>();
-        lines.add("# Defaults Backport Core has applied once in this instance (version/kind/setting). Delete a line to apply it again.");
+        lines.add("# Defaults RetroFutureCore has applied once in this instance (version/kind/setting). Delete a line to apply it again.");
         lines.addAll(flags);
         try {
             f.getParentFile().mkdirs();

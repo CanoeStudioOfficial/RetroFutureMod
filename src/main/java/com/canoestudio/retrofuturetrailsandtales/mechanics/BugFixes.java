@@ -122,7 +122,7 @@ public final class BugFixes {
 
     /**
      * The sound 1.12.2 plays where the eater stood. 1.20.3 plays none there; a silent eater makes none either way
-     * (26.4's fix, which Backport Core 1.5.0 makes on this same call).
+     * (26.4's fix, which RetroFutureCore 1.5.0 makes on this same call).
      */
     public static void chorusStart(World world, EntityPlayer player, double x, double y, double z, SoundEvent sound,
                                    SoundCategory category, float volume, float pitch) {

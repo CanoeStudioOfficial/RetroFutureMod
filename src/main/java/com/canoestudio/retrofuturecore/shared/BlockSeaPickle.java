@@ -1,5 +1,7 @@
 package com.canoestudio.retrofuturecore.shared;
 
+import com.canoestudio.retrofuturecore.light.LateLight;
+import com.canoestudio.retrofuturecore.util.ModIds;
 import com.canoestudio.retrofuturecore.waterlog.Waterloggable;
 import com.canoestudio.retrofuturecore.waterlog.Waterlogging;
 
@@ -37,7 +39,7 @@ import java.util.Random;
 /**
  * Current Java's sea pickle: one to four in a block, waterloggable, glowing only in water.
  *
- * <p>Backport Core's since 1.5.1 ({@code retrofuturecore:sea_pickle}, {@link SharedBlocks}): Village &amp; Pillage
+ * <p>RetroFutureCore's since 1.5.1 ({@code retrofuturecore:sea_pickle}, {@link SharedBlocks}): Village &amp; Pillage
  * Backport shipped sea pickles first, from 2.3.0, Update Aquatic Backport owned them from 1.0.0 to 1.3.0, and both
  * still need them (villages, the wandering trader, warm oceans). This is Update Aquatic's block, moved here
  * unchanged; the states and metadata are the same as both older ones', so {@code retrofuturevillageandpillage:sea_pickle} and
@@ -55,7 +57,7 @@ import java.util.Random;
  * </ul>
  *
  * <h2>Water</h2>
- * The water is real: Fluidlogged API keeps it in the pickle's block, through Backport Core's
+ * The water is real: Fluidlogged API keeps it in the pickle's block, through RetroFutureCore's
  * {@link Waterloggable}. Placed into a water source - on the sea floor, say - a pickle keeps the water, a
  * bucket fills or drains it, and it never breaks when the water goes, as in current Java. Light and the
  * live or dead model follow that water ({@link #getLightValue(IBlockState, IBlockAccess, BlockPos)},
@@ -93,11 +95,11 @@ public class BlockSeaPickle extends Block implements Waterloggable, IGrowable {
 
     /** Living coral blocks a waterlogged pickle grows on with bone meal: current Java's {@code #coral_blocks}. */
     static final ResourceLocation[] CORAL_BLOCKS = {
-            new ResourceLocation("retrofutureupdateaquatic", "tube_coral_block"),
-            new ResourceLocation("retrofutureupdateaquatic", "brain_coral_block"),
-            new ResourceLocation("retrofutureupdateaquatic", "bubble_coral_block"),
-            new ResourceLocation("retrofutureupdateaquatic", "fire_coral_block"),
-            new ResourceLocation("retrofutureupdateaquatic", "horn_coral_block"),
+            new ResourceLocation(ModIds.UPDATE_AQUATIC, "tube_coral_block"),
+            new ResourceLocation(ModIds.UPDATE_AQUATIC, "brain_coral_block"),
+            new ResourceLocation(ModIds.UPDATE_AQUATIC, "bubble_coral_block"),
+            new ResourceLocation(ModIds.UPDATE_AQUATIC, "fire_coral_block"),
+            new ResourceLocation(ModIds.UPDATE_AQUATIC, "horn_coral_block"),
     };
 
     /**
@@ -225,7 +227,7 @@ public class BlockSeaPickle extends Block implements Waterloggable, IGrowable {
     @Override
     public void onBlockAdded(World world, BlockPos pos, IBlockState state) {
         // Placed while chunks generate, its light check is skipped (area not loaded); it glows once it has water.
-        com.canoestudio.retrofuturecore.light.LateLight.laterIfSkipped(world, pos);
+        LateLight.laterIfSkipped(world, pos);
         if (!Waterlogging.isAvailable()) {
             followWaterNextTo(world, pos, state, true);
             return;
@@ -330,7 +332,7 @@ public class BlockSeaPickle extends Block implements Waterloggable, IGrowable {
     /** Lit only while waterlogged, as in current Java. */
     @Override
     public int getLightValue(IBlockState state, IBlockAccess world, BlockPos pos) {
-        if (world instanceof net.minecraft.world.World && !((net.minecraft.world.World) world).isBlockLoaded(pos)) {
+        if (world instanceof World && !((World) world).isBlockLoaded(pos)) {
             // A chunk still being generated (a lighting engine asking while it lights it): reading the world here would
             // generate that chunk again, and again, until the stack overflows.
             return getLightValue(state);

@@ -1,5 +1,6 @@
 package com.canoestudio.retrofuturecore.tweak;
 
+import com.canoestudio.retrofuturecore.datapack.registry.PackTrades;
 import com.canoestudio.retrofuturecore.trade.TradeRegistry;
 import com.canoestudio.retrofuturecore.trade.TradeRegistry.TraderPool;
 import com.canoestudio.retrofuturecore.trade.TradeRegistry.TraderTrade;
@@ -87,7 +88,7 @@ public final class TradeTweaks {
     /** @return the pool for one career's level with the scripts' changes; {@code own} itself when there are none */
     public static synchronized List<VillagerTrade> villagerPool(String careerKey, int level, List<VillagerTrade> own) {
         // Data packs' villager_trade and trade_set files come before the scripts (1.9.0).
-        own = com.canoestudio.retrofuturecore.datapack.registry.PackTrades.villagerPool(careerKey, level, own);
+        own = PackTrades.villagerPool(careerKey, level, own);
         if (VILLAGER.isEmpty()) {
             return own;
         }
@@ -130,7 +131,7 @@ public final class TradeTweaks {
 
     /** @return one trader pool with the scripts' changes; {@code own} itself when there are none */
     public static synchronized List<TraderTrade> traderPool(TraderPool pool, List<TraderTrade> own) {
-        own = com.canoestudio.retrofuturecore.datapack.registry.PackTrades.traderPool(pool, own);
+        own = PackTrades.traderPool(pool, own);
         if (TRADER.isEmpty()) {
             return own;
         }

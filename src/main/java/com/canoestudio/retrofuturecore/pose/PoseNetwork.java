@@ -2,6 +2,7 @@ package com.canoestudio.retrofuturecore.pose;
 
 import com.canoestudio.retrofuturecore.RetroFutureCore;
 import com.canoestudio.retrofuturecore.CoreConfig;
+import com.canoestudio.retrofuturecore.pose.client.PoseClient;
 
 import io.netty.buffer.ByteBuf;
 
@@ -22,7 +23,7 @@ import net.minecraftforge.fml.common.network.simpleimpl.SimpleNetworkWrapper;
 import net.minecraftforge.fml.relauncher.Side;
 
 /**
- * Backport Core's network channel, used only by the pose engine: the server tells the players who can see a
+ * RetroFutureCore's network channel, used only by the pose engine: the server tells the players who can see a
  * player when that player's pose changes (1.14 syncs its pose as entity data). A client works out its own
  * player's pose itself, as 1.14's does, so nothing is sent to the player whose pose it is. Since 1.6.0 it also
  * carries Core's own swimming switch (message 1), only to clients with 1.6.1 or later.
@@ -69,7 +70,7 @@ public final class PoseNetwork {
                 CoreConfig.movement.shortCrouch), player);
     }
 
-    /** @return true if the player's client has Backport Core 1.6.1 or later (a local game's client always does) */
+    /** @return true if the player's client has RetroFutureCore 1.6.1 or later (a local game's client always does) */
     static boolean clientReadsSwimSwitch(EntityPlayerMP player) {
         NetworkManager manager = player.connection.getNetworkManager();
         if (manager.isLocalChannel()) {
@@ -80,7 +81,7 @@ public final class PoseNetwork {
         return readsSwimSwitch(mods == null ? null : mods.get(RetroFutureCore.MOD_ID));
     }
 
-    /** @return true if the player's client has Backport Core 1.6.1 or later (crawl and crouch switches) */
+    /** @return true if the player's client has RetroFutureCore 1.6.1 or later (crawl and crouch switches) */
     static boolean clientReadsMoves(EntityPlayerMP player) {
         NetworkManager manager = player.connection.getNetworkManager();
         if (manager.isLocalChannel()) {
@@ -103,7 +104,7 @@ public final class PoseNetwork {
     }
 
     /**
-     * @return true if a client with this Backport Core version reads the swim switch: 1.6.1 or later, or a version that
+     * @return true if a client with this RetroFutureCore version reads the swim switch: 1.6.1 or later, or a version that
      * does not start with a number (a dev build); false for none
      */
     public static boolean readsSwimSwitch(String version) {
@@ -274,7 +275,7 @@ public final class PoseNetwork {
         public static final class Handler implements IMessageHandler<PosePacket, IMessage> {
             @Override
             public IMessage onMessage(PosePacket message, MessageContext ctx) {
-                com.canoestudio.retrofuturecore.pose.client.PoseClient.receive(message.entityId, message.pose.ordinal());
+                PoseClient.receive(message.entityId, message.pose.ordinal());
                 return null;
             }
         }

@@ -61,7 +61,7 @@ public final class ShelfContent {
         return Collections.unmodifiableMap(SHELVES);
     }
 
-    /** Pre-init: shelves first shipped in 1.21.9, so this mod owns every one in Backport Core's table. */
+    /** Pre-init: shelves first shipped in 1.21.9, so this mod owns every one in RetroFutureCore's table. */
     public static void preInit() {
         if (!enabled()) {
             return;

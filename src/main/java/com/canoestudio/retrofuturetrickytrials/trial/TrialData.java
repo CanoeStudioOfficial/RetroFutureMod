@@ -27,7 +27,7 @@ import java.util.Map;
  *   <li>{@code config/retrofuturetrickytrials/trials/<namespace>/<kind>/<path>.json} - a pack's own file, which
  *       replaces ours or adds a new one (a new mob pool for trial chambers, say);</li>
  *   <li>for spawner configs, a data pack's {@code data/<namespace>/trial_spawner/<path>.json} (a pack's loot tables
- *       come first in Backport Core's reader already);</li>
+ *       come first in RetroFutureCore's reader already);</li>
  *   <li>a file another mod registered in code ({@link com.canoestudio.retrofuturetrickytrials.api.TrialChambersApi});</li>
  *   <li>this jar's {@code assets/retrofuturetrickytrials/trials/<namespace>/<kind>/<path>.json}, vanilla's
  *       own files copied unchanged by {@code tools/trial/generate.py}.</li>

@@ -2,7 +2,9 @@ package com.canoestudio.retrofuturecore.settings.client;
 
 import com.canoestudio.retrofuturecore.RetroFutureCore;
 import com.canoestudio.retrofuturecore.settings.RetroFutureSettings;
+import com.canoestudio.retrofuturecore.settings.BiomeWeightsPage;
 import com.canoestudio.retrofuturecore.settings.Family;
+import com.canoestudio.retrofuturecore.settings.LookFeelPage;
 import com.canoestudio.retrofuturecore.settings.SettingsModel;
 import com.canoestudio.retrofuturecore.settings.SettingsNetwork;
 
@@ -18,6 +20,7 @@ import net.minecraft.util.text.TextFormatting;
 import net.minecraftforge.client.event.GuiOpenEvent;
 import net.minecraftforge.client.event.GuiScreenEvent;
 import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.fml.client.DefaultGuiFactory;
 import net.minecraftforge.fml.client.FMLClientHandler;
 import net.minecraftforge.fml.client.IModGuiFactory;
 import net.minecraftforge.fml.common.Loader;
@@ -106,7 +109,8 @@ public final class SettingsClient {
                 return;
             }
             if (applied > 0) {
-                mc.player.sendMessage(new TextComponentTranslation(restart > 0 ? "retrofuturecore.settings.server.savedRestart" : "retrofuturecore.settings.server.saved",
+                mc.player.sendMessage(new TextComponentTranslation(restart > 0
+                        ? "retrofuturecore.settings.server.savedRestart" : "retrofuturecore.settings.server.saved",
                         applied, restart));
             }
             if (rejected > 0) {
@@ -187,7 +191,7 @@ public final class SettingsClient {
             if (current instanceof Factory) {
                 continue;
             }
-            if (current != null && !(current instanceof net.minecraftforge.fml.client.DefaultGuiFactory)) {
+            if (current != null && !(current instanceof DefaultGuiFactory)) {
                 continue; // the mod has a screen of its own
             }
             factories.forcePut(mc, new Factory(modid));
@@ -258,10 +262,10 @@ public final class SettingsClient {
 
     /** @return the family member's short name, or the mod's own name */
     static String modName(String modid) {
-        if (com.canoestudio.retrofuturecore.settings.LookFeelPage.ID.equals(modid)) {
+        if (LookFeelPage.ID.equals(modid)) {
             return I18n.format("retrofuturecore.settings.look.page");
         }
-        if (com.canoestudio.retrofuturecore.settings.BiomeWeightsPage.ID.equals(modid)) {
+        if (BiomeWeightsPage.ID.equals(modid)) {
             return I18n.format("retrofuturecore.settings.biomes.page");
         }
         Family.Member m = Family.get(modid);

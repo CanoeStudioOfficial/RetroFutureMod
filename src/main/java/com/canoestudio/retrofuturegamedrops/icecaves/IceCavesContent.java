@@ -26,7 +26,7 @@ import java.util.Random;
  * {@link IceCaves} (where) and {@code IceCavesGen} (what).
  *
  * <h2>Trades</h2>
- * Village &amp; Pillage's wandering trader, through Backport Core's {@link TradeRegistry}, common pool: 1 ice crystal
+ * Village &amp; Pillage's wandering trader, through RetroFutureCore's {@link TradeRegistry}, common pool: 1 ice crystal
  * for 2 emeralds and 2 icicles for 1 emerald, 5 uses each, 1 experience.
  */
 @Mod.EventBusSubscriber(modid = RetroFutureGameDrops.MOD_ID)

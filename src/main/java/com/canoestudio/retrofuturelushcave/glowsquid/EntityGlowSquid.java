@@ -131,7 +131,7 @@ public class EntityGlowSquid extends EntitySquid {
 
     /**
      * 1.17's {@code GlowSquid.checkGlowSquideSpawnRules}: 33 or more below sea level, in water, in the dark. Also asked
-     * before a natural spawn builds the squid (Backport Core's {@code SpawnPrechecks}), as current Java orders it.
+     * before a natural spawn builds the squid (RetroFutureCore's {@code SpawnPrechecks}), as current Java orders it.
      */
     static boolean canSpawnAt(World world, BlockPos pos) {
         return pos.getY() <= world.getSeaLevel() - 33

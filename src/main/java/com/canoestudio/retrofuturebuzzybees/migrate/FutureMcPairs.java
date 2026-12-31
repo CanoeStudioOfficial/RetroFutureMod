@@ -14,7 +14,7 @@ import java.util.Arrays;
 import java.util.List;
 
 /**
- * Stream F: this mod's entries in Backport Core's tables for the other mod that adds 1.15's bees
+ * Stream F: this mod's entries in RetroFutureCore's tables for the other mod that adds 1.15's bees
  * ({@code futuremc}), so a world can move over and duplicates stay out of sight. Quiet compat (Rule 3):
  * no user-facing text names that mod.
  *

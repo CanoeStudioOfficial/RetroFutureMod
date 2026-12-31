@@ -73,7 +73,7 @@ public final class FarmAnimals {
         return d == null ? FarmVariant.TEMPERATE : d.variant;
     }
 
-    /** @return the variant's id: {@code minecraft:cold}, or a data pack's (Backport Core 1.9.0) */
+    /** @return the variant's id: {@code minecraft:cold}, or a data pack's (RetroFutureCore 1.9.0) */
     public static String variantId(Entity e) {
         AnimalData d = AnimalData.of(e);
         return d == null ? FarmVariant.TEMPERATE.id.toString() : d.packId != null ? d.packId : d.variant.id.toString();
@@ -133,12 +133,13 @@ public final class FarmAnimals {
                 world.addScheduledTask(() -> tell(e, variantId(e)));
                 return;
             }
-            world.getEntityTracker().sendToTracking(e,
-                    NetworkHandler.channel.getPacketFrom(new AnimalVariantMessage(e.getEntityId(), id)));
+            // Through the channel, which gives each player a copy: one FMLProxyPacket sent to two players disconnects
+            // the second (its buffer is released by the first).
+            NetworkHandler.channel.sendToAllTracking(new AnimalVariantMessage(e.getEntityId(), id), e);
         }
     }
 
-    /** @return Backport Core's variant registry kind for a farm animal kind */
+    /** @return RetroFutureCore's variant registry kind for a farm animal kind */
     public static MobVariants.Kind coreKind(Kind kind) {
         switch (kind) {
             case COW:
@@ -151,7 +152,7 @@ public final class FarmAnimals {
     }
 
     /**
-     * Registers the three variants of each kind with Backport Core's {@code cow_variant}, {@code pig_variant} and
+     * Registers the three variants of each kind with RetroFutureCore's {@code cow_variant}, {@code pig_variant} and
      * {@code chicken_variant} (1.9.0), with this mod's biome rule as their spawn conditions, so data packs can change
      * them and add their own. Call in pre-init.
      */
@@ -191,7 +192,7 @@ public final class FarmAnimals {
         if (kind != null && on(kind)) {
             BlockPos pos = new BlockPos(e);
             if (MobVariants.packChanged(coreKind(kind))) {
-                // A data pack changed or added variants: today's pick over all of them (Backport Core 1.9.0).
+                // A data pack changed or added variants: today's pick over all of them (RetroFutureCore 1.9.0).
                 String id = MobVariants.pick(coreKind(kind), e.world, pos, e.world.rand);
                 if (id != null) {
                     setVariantId(e, id);

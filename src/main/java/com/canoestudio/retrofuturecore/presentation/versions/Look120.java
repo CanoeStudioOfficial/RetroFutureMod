@@ -7,7 +7,7 @@ import com.canoestudio.retrofuturecore.presentation.option.SliderOption;
 import net.minecraft.util.ResourceLocation;
 
 /**
- * 1.20's look and feel that Backport Core owns since 1.4.7 (moved out of Trails & Tales Backport): the pieces that apply whichever
+ * 1.20's look and feel that RetroFutureCore owns since 1.4.7 (moved out of Trails & Tales Backport): the pieces that apply whichever
  * backport is the newest installed one, as long as it is 1.20 or later ({@code Presentation.core}).
  * Both sides, plain data; the client code is {@code client.Look120Client}.
  *
@@ -57,7 +57,7 @@ public final class Look120 {
     /** 1.12.2's spawner model, which 1.20.3's (inner faces) replaces. */
     public static final String SPAWNER_MODEL = "models/block/mob_spawner.json";
 
-    /** From Backport Core's construction, both sides, before any backport registers. */
+    /** From RetroFutureCore's construction, both sides, before any backport registers. */
     static void register() {
         Presentation.core("1.20")
                 .addSplashes(rl(DIR + "texts/splashes_added.txt"))

@@ -25,7 +25,7 @@ import java.util.Set;
  * A structure file's blocks in the order 1.20's {@code StructureTemplate} keeps them ({@code loadPalette} and
  * {@code buildInfoList}): the full blocks, then the other blocks without data, then the blocks with data, each sorted by
  * y, then x, then z. The order is what a {@code capped} processor's shuffle picks from, so this is read from the file
- * itself (Backport Core's {@code ModernTemplate} keeps jigsaws and structure blocks apart and does not need the order).
+ * itself (RetroFutureCore's {@code ModernTemplate} keeps jigsaws and structure blocks apart and does not need the order).
  *
  * <p>"Full" is 1.20's {@code !hasDynamicShape() && isCollisionShapeFullBlock}: {@link #full} answers it by today's
  * block name and properties for every block the archaeology structures' files have, and by name pattern for the rest.

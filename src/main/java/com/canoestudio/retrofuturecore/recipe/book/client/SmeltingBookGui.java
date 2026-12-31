@@ -1,5 +1,6 @@
 package com.canoestudio.retrofuturecore.recipe.book.client;
 
+import com.canoestudio.retrofuturecore.presentation.client.RecipeBookLook;
 import com.canoestudio.retrofuturecore.recipe.book.BookNetwork;
 import com.canoestudio.retrofuturecore.recipe.book.SmeltingBook;
 import com.canoestudio.retrofuturecore.recipe.book.SmeltingBooks;
@@ -341,7 +342,7 @@ public class SmeltingBookGui extends Gui {
         int i = (this.width - 147) / 2 - this.xOffset;
         int j = (this.height - 166) / 2;
         this.drawTexturedModalRect(i, j, 1, 1, 147, 166);
-        com.canoestudio.retrofuturecore.presentation.client.RecipeBookLook.drawSearchBox(this.searchBar);
+        RecipeBookLook.drawSearchBox(this.searchBar);
         RenderHelper.disableStandardItemLighting();
         for (TabButton t : this.tabs) {
             t.drawButton(this.mc, mouseX, mouseY, partialTicks);
@@ -486,7 +487,7 @@ public class SmeltingBookGui extends Gui {
         if (button != 0) {
             return false;
         }
-        if (com.canoestudio.retrofuturecore.presentation.client.RecipeBookLook.magnifierClick(this.searchBar, mouseX, mouseY)
+        if (RecipeBookLook.magnifierClick(this.searchBar, mouseX, mouseY)
                 || this.searchBar.mouseClicked(mouseX, mouseY, button)) {
             return true;
         }

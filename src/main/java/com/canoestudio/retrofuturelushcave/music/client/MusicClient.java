@@ -17,7 +17,7 @@ import net.minecraftforge.fml.relauncher.ReflectionHelper;
 import java.util.List;
 
 /**
- * Client side of stream Mu: 1.18's biome music as Backport Core's "1.18" music step (Core's ticker plays it), and
+ * Client side of stream Mu: 1.18's biome music as RetroFutureCore's "1.18" music step (Core's ticker plays it), and
  * the built-in pack that adds 1.18's tracks to the game music.
  */
 public final class MusicClient {

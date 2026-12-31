@@ -27,7 +27,7 @@ import java.util.Random;
 
 /**
  * Ocean ruins, placed as 1.13 places them ({@code OceanRuinStructure}: spacing 16, separation 8, salt
- * 14357621; 1.16 later widened it to today's 20, given by Backport Core's placement table with a 1.16 backport),
+ * 14357621; 1.16 later widened it to today's 20, given by RetroFutureCore's placement table with a 1.16 backport),
  * warm or cold by the biome at the version's point ({@link StructureBiomes#middle}). Both have a large
  * probability of 0.3 and a cluster probability of 0.9 ({@code OceanRuinPieces}).
  */
@@ -69,7 +69,7 @@ public class MapGenOceanRuin extends ScatteredStructure {
 
     /**
      * @return true for a warm ruin, false for a cold one, null where none goes: the biome's, or in a world whose
-     * generator decides where ocean ruins start (Caves &amp; Cliffs Backport's 1.18 terrain, through Backport Core's
+     * generator decides where ocean ruins start (Caves &amp; Cliffs Backport's 1.18 terrain, through RetroFutureCore's
      * {@code StartRules}) the kind it names.
      */
     @Nullable
@@ -88,7 +88,7 @@ public class MapGenOceanRuin extends ScatteredStructure {
     }
 
     /**
-     * Seed maps tell warm ruins from cold ones: Backport Core's seed-parity dump names starts by this
+     * Seed maps tell warm ruins from cold ones: RetroFutureCore's seed-parity dump names starts by this
      * ({@code ScatteredStructure.variantAt}, Core 1.1.0 and later; no {@code @Override}, so this still builds
      * against Core 1.1.0).
      */

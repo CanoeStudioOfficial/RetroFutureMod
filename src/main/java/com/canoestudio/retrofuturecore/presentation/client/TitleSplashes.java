@@ -2,6 +2,7 @@ package com.canoestudio.retrofuturecore.presentation.client;
 
 import com.canoestudio.retrofuturecore.RetroFutureCore;
 import com.canoestudio.retrofuturecore.presentation.Contribution;
+import com.canoestudio.retrofuturecore.presentation.LookArea;
 import com.canoestudio.retrofuturecore.presentation.Presentation;
 import com.canoestudio.retrofuturecore.presentation.Splashes;
 
@@ -46,7 +47,7 @@ public final class TitleSplashes {
 
     /** The title screen was just made: pick its splash from the pool. */
     static void pick(GuiMainMenu menu) {
-        List<Contribution> installed = Presentation.installed(com.canoestudio.retrofuturecore.presentation.LookArea.SPLASHES);
+        List<Contribution> installed = Presentation.installed(LookArea.SPLASHES);
         if (!Splashes.changed(installed)) {
             return;
         }

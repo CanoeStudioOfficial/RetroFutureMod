@@ -1,6 +1,6 @@
 #version 120
 
-// Backport Core: Enchantments Encore's shaders/post/nightvision.fsh (the posteffect enchantencore:nightvision) in
+// RetroFutureCore: Enchantments Encore's shaders/post/nightvision.fsh (the posteffect enchantencore:nightvision) in
 // GLSL 1.20, with the values of its post_effect/nightvision.json written in. 26.x's GameTime (a day is 1.0) seeds
 // the grain; 1.12.2's Time runs 0 to 1 each second, so it is slowed to the same pace.
 

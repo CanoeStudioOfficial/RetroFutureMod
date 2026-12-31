@@ -20,7 +20,7 @@ import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
  *
  * <p>1.20 has only the three-slot table, and the template requirement is on by default (Decided 2). Village &amp;
  * Pillage's table and Nether Update's copy of it are 1.16's two-slot table; until their own code has the template
- * slot ({@code SmithingTemplates.declareTableSupport} from them, Backport Core request 1), right-clicking either
+ * slot ({@code SmithingTemplates.declareTableSupport} from them, RetroFutureCore request 1), right-clicking either
  * opens this mod's 1.20 container instead, on that block. Their tables stay theirs otherwise (drops, recipe,
  * placement). Once a table's owner declares support, its own screen is left alone.
  *

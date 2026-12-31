@@ -138,7 +138,7 @@ public final class FishSpawning {
     }
 
     /**
-     * What the spawner asks before it builds a fish (Backport Core's {@code SpawnPrechecks}, as current Java orders
+     * What the spawner asks before it builds a fish (RetroFutureCore's {@code SpawnPrechecks}, as current Java orders
      * it): refused with no player within 64 blocks ({@link #checkSpawn}'s rule) or where the fish's own spawn rule
      * says no ({@link EntityAbstractFish#getCanSpawnHere}). Those spawns were refused after the fish was built.
      */

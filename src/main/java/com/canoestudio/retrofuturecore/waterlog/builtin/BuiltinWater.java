@@ -1,6 +1,7 @@
 package com.canoestudio.retrofuturecore.waterlog.builtin;
 
 import com.canoestudio.retrofuturecore.RetroFutureCore;
+import com.canoestudio.retrofuturecore.light.LateLight;
 import com.canoestudio.retrofuturecore.waterlog.WaterBackend;
 import com.canoestudio.retrofuturecore.waterlog.Waterloggable;
 import com.canoestudio.retrofuturecore.waterlog.Waterlogging;
@@ -18,9 +19,9 @@ import net.minecraft.world.chunk.ChunkPrimer;
 import net.minecraftforge.common.MinecraftForge;
 
 /**
- * {@link Waterlogging} without Fluidlogged API: Backport Core's own waterlogging (since Core 1.7.0), in every world,
+ * {@link Waterlogging} without Fluidlogged API: RetroFutureCore's own waterlogging (since Core 1.7.0), in every world,
  * y -64 to 319. The water is a still water source kept beside the block, in the chunk's {@link ChunkWater}; the game
- * sees it through Backport Core's patches (P106 to P115, {@code asm.BuiltinWaterTransformer}): flowing water and
+ * sees it through RetroFutureCore's patches (P106 to P118, {@code asm.BuiltinWaterTransformer}): flowing water and
  * rendering read it as water ({@link WaterHooks#view}), entities swim and drown in it, boats float on it, buckets fill
  * from it and empty into it ({@link WaterBuckets}), and it flows out of the block's open faces ({@link WaterTicks}).
  *
@@ -63,7 +64,7 @@ public final class BuiltinWater implements WaterBackend {
     static void serverSaid(Boolean on) {
         server = on;
         if (Boolean.TRUE.equals(on) && !active) {
-            RetroFutureCore.LOGGER.warn("This server keeps water in blocks with Backport Core's own waterlogging, but it is "
+            RetroFutureCore.LOGGER.warn("This server keeps water in blocks with RetroFutureCore's own waterlogging, but it is "
                     + "off here (waterlogging.builtIn false, or an older backport): blocks holding water will look dry. "
                     + "Turn it on and restart to see it.");
         }
@@ -81,7 +82,7 @@ public final class BuiltinWater implements WaterBackend {
         MinecraftForge.EVENT_BUS.register(new WaterTicks());
         MinecraftForge.EVENT_BUS.register(new WaterBuckets());
         WaterBuckets.registerDispense();
-        RetroFutureCore.LOGGER.info("Waterlogging: Backport Core's own (Fluidlogged API is not installed).");
+        RetroFutureCore.LOGGER.info("Waterlogging: RetroFutureCore's own (Fluidlogged API is not installed).");
     }
 
     /** @return the chunk store holding the position, or null when its chunk is not loaded */
@@ -172,7 +173,7 @@ public final class BuiltinWater implements WaterBackend {
      */
     static void relight(World world, BlockPos pos) {
         if (!world.isRemote && !world.isAreaLoaded(pos, 17, false)) {
-            com.canoestudio.retrofuturecore.light.LateLight.later(world, pos);
+            LateLight.later(world, pos);
             return;
         }
         world.checkLight(pos);

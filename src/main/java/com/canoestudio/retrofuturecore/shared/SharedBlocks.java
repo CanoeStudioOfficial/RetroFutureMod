@@ -3,6 +3,8 @@ package com.canoestudio.retrofuturecore.shared;
 import com.canoestudio.retrofuturecore.RetroFutureCore;
 import com.canoestudio.retrofuturecore.creative.CreativePlacement;
 import com.canoestudio.retrofuturecore.ownership.BlockOwnership;
+import com.canoestudio.retrofuturecore.shared.campfire.CampfireContent;
+import com.canoestudio.retrofuturecore.util.ModIds;
 import com.canoestudio.retrofuturecore.waterlog.Waterlogging;
 
 import net.minecraft.block.Block;
@@ -41,8 +43,7 @@ import java.util.Set;
 import java.util.function.BooleanSupplier;
 
 /**
- * Blocks more than one backport needs, registered once, here, under {@code retrofuturecore:} names that never change
- * (docs/SHARED_BLOCKS.md).
+ * Blocks more than one backport needs, registered once, here, under {@code retrofuturecore:} names that never change.
  *
  * <p>Village &amp; Pillage Backport shipped 1.13's stripped logs and wood, the five woods' trapdoors, buttons and
  * pressure plates, blue ice and sea pickles first, because 1.14's villages are built from them; Update Aquatic
@@ -70,9 +71,9 @@ import java.util.function.BooleanSupplier;
 @Mod.EventBusSubscriber(modid = RetroFutureCore.MOD_ID)
 public final class SharedBlocks {
 
-    public static final String VILLAGE_AND_PILLAGE = "retrofuturevillageandpillage";
-    public static final String UPDATE_AQUATIC = "retrofutureupdateaquatic";
-    public static final String BUZZY_BEES = "retrofuturebuzzybees";
+    public static final String VILLAGE_AND_PILLAGE = ModIds.VILLAGE_AND_PILLAGE;
+    public static final String UPDATE_AQUATIC = ModIds.UPDATE_AQUATIC;
+    public static final String BUZZY_BEES = ModIds.BUZZY_BEES;
 
     /** 1.14's burn time for a wooden button. Trapdoors, plates and logs get 300 from their material. */
     private static final int BUTTON_BURN_TIME = 100;
@@ -106,7 +107,7 @@ public final class SharedBlocks {
     private static final List<BooleanSupplier> STRIPPING = new ArrayList<BooleanSupplier>();
 
     /** For the self-test and the log: older names this class pointed back at an older backport's. */
-    public static volatile int remapped;
+    private static volatile int remapped;
 
     private SharedBlocks() {
     }
@@ -146,7 +147,7 @@ public final class SharedBlocks {
     /** @return true if Core registers this path ({@code retrofuturecore:<path>}) in this game */
     public static boolean registers(String path) {
         if ("campfire".equals(path)) {
-            return com.canoestudio.retrofuturecore.shared.campfire.CampfireContent.active();
+            return CampfireContent.active();
         }
         return "sea_pickle".equals(path) ? pickleActive : woodActive && woodNames().contains(path);
     }
@@ -179,8 +180,8 @@ public final class SharedBlocks {
         }
         woodActive = woodLegacy == null;
         pickleActive = pickleLegacy == null;
-        com.canoestudio.retrofuturecore.shared.campfire.CampfireContent.setActive(campfireLegacy == null);
-        com.canoestudio.retrofuturecore.shared.campfire.CampfireContent.initNetwork();
+        CampfireContent.setActive(campfireLegacy == null);
+        CampfireContent.initNetwork();
 
         // Core 1.5.0's table, for the group an older backport still registers: V&P owned the wood blocks (Update
         // Aquatic only ever copied them), Update Aquatic the sea pickle.
@@ -190,15 +191,15 @@ public final class SharedBlocks {
         BlockOwnership.reassign(campfireLegacy == null ? RetroFutureCore.MOD_ID : VILLAGE_AND_PILLAGE, "campfire");
         if (woodLegacy != null) {
             RetroFutureCore.LOGGER.warn("RetroFuture check: {} {} still registers its own stripped logs, wood trapdoors and blue ice;"
-                    + " Backport Core leaves them to it. Update it to use Backport Core's.", woodLegacy, version(woodLegacy));
+                    + " RetroFutureCore leaves them to it. Update it to use RetroFutureCore's.", woodLegacy, version(woodLegacy));
         }
         if (campfireLegacy != null) {
-            RetroFutureCore.LOGGER.warn("RetroFuture check: {} {} still registers its own campfire; Backport Core leaves it to it."
-                    + " Update it to use Backport Core's.", campfireLegacy, version(campfireLegacy));
+            RetroFutureCore.LOGGER.warn("RetroFuture check: {} {} still registers its own campfire; RetroFutureCore leaves it to it."
+                    + " Update it to use RetroFutureCore's.", campfireLegacy, version(campfireLegacy));
         }
         if (pickleLegacy != null) {
-            RetroFutureCore.LOGGER.warn("RetroFuture check: {} {} still registers its own sea pickle; Backport Core leaves it to it."
-                    + " Update it to use Backport Core's.", pickleLegacy, version(pickleLegacy));
+            RetroFutureCore.LOGGER.warn("RetroFuture check: {} {} still registers its own sea pickle; RetroFutureCore leaves it to it."
+                    + " Update it to use RetroFutureCore's.", pickleLegacy, version(pickleLegacy));
         }
     }
 
@@ -542,5 +543,9 @@ public final class SharedBlocks {
             }
         }
         RetroFutureCore.LOGGER.info("Narrowed vanilla recipes to oak planks the way 1.14 did: {}", changed);
+    }
+
+    public static int remapped() {
+        return remapped;
     }
 }

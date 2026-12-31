@@ -62,7 +62,7 @@ public final class Heights {
 
     /**
      * Whether the world's chunks are the coremod's extended ones (24 sections, {@link HeightLayout}): the patched
-     * sites, the section slots and Backport Core's waterlogging store go by this. False in a cubic world, whose
+     * sites, the section slots and RetroFutureCore's waterlogging store go by this. False in a cubic world, whose
      * columns keep vanilla's 16 slots and whose blocks live in Cubic Chunks' cubes.
      */
     public static boolean isExtended(World world) {

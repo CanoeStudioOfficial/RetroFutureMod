@@ -30,7 +30,7 @@ import java.util.WeakHashMap;
 /**
  * Carries bees and honey across when a world the other bee mod was removed from loads.
  *
- * <p>Backport Core turns that mod's nests and hives into ours and gives them fresh tile entities, but it
+ * <p>RetroFutureCore turns that mod's nests and hives into ours and gives them fresh tile entities, but it
  * only moves items. Its hives save bees almost as ours do ({@code Bees} with {@code EntityData},
  * {@code TicksInHive}, {@code MinOccupationTicks}; {@code HoneyLevel}; {@code FlowerPos}), so after Core's
  * pass this copies them into our tile entity, the bees renamed to ours. Free-flying bees of that mod, which
@@ -49,7 +49,7 @@ public final class FutureMcBees {
         return ModConfig.compat.convertRemoved && !Loader.isModLoaded(FutureMcTable.FUTURE_MC);
     }
 
-    /** After Backport Core's conversion of the same chunk (it runs at normal priority). */
+    /** After RetroFutureCore's conversion of the same chunk (it runs at normal priority). */
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void loaded(ChunkDataEvent.Load event) {
         if (!active() || event.getWorld() == null || event.getWorld().isRemote) {

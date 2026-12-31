@@ -27,6 +27,6 @@ public final class WaterDebugLine {
             return;
         }
         event.getRight().add("Waterlogged: " + (Waterlogging.hasWaterSource(mc.world, pos) ? "source" : "flowing")
-                + (Waterlogging.isFluidloggedApi() ? " (Fluidlogged API)" : " (Backport Core)"));
+                + (Waterlogging.isFluidloggedApi() ? " (Fluidlogged API)" : " (RetroFutureCore)"));
     }
 }

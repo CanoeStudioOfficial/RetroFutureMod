@@ -7,11 +7,13 @@ import com.canoestudio.retrofuturecore.brigadier.arguments.IntegerArgumentType;
 import com.canoestudio.retrofuturecore.brigadier.arguments.LongArgumentType;
 import com.canoestudio.retrofuturecore.brigadier.arguments.StringArgumentType;
 import com.canoestudio.retrofuturecore.brigadier.builder.ArgumentBuilder;
+import com.canoestudio.retrofuturecore.brigadier.builder.LiteralArgumentBuilder;
 import com.canoestudio.retrofuturecore.brigadier.context.CommandContext;
 import com.canoestudio.retrofuturecore.brigadier.exceptions.CommandSyntaxException;
 import com.canoestudio.retrofuturecore.brigadier.exceptions.DynamicCommandExceptionType;
 import com.canoestudio.retrofuturecore.brigadier.exceptions.SimpleCommandExceptionType;
 import com.canoestudio.retrofuturecore.locate.BiomeLocate;
+import com.canoestudio.retrofuturecore.mcfunction.BiomeNetwork;
 import com.canoestudio.retrofuturecore.mcfunction.Errors;
 import com.canoestudio.retrofuturecore.mcfunction.Source;
 import com.canoestudio.retrofuturecore.mcfunction.arg.Coords;
@@ -24,6 +26,10 @@ import com.canoestudio.retrofuturecore.structure.JigsawPools;
 import com.canoestudio.retrofuturecore.structure.ModernTemplate;
 import com.canoestudio.retrofuturecore.structure.TemplatePlacement;
 import com.canoestudio.retrofuturecore.tag.Tags;
+import com.canoestudio.retrofuturecore.util.ResourceIds;
+import com.canoestudio.retrofuturecore.worldgen.pack.host.Chunk112;
+import com.canoestudio.retrofuturecore.worldgen.pack.host.PackFill;
+import com.canoestudio.retrofuturecore.worldgen.pack.host.PackWorlds;
 import com.google.gson.JsonPrimitive;
 
 import net.minecraft.block.BlockPlanks;
@@ -122,7 +128,7 @@ public final class PlaceCommands {
     }
 
     /** 1.12.2's generator for one of today's feature ids (a tree), or null. */
-    @javax.annotation.Nullable
+    @Nullable
     public static Supplier<WorldGenerator> vanillaFeature(String id) {
         return VANILLA.get(id);
     }
@@ -131,7 +137,7 @@ public final class PlaceCommands {
     }
 
     public static void register(CommandDispatcher<Source> d) {
-        com.canoestudio.retrofuturecore.brigadier.builder.LiteralArgumentBuilder<Source> place = literal("place");
+        LiteralArgumentBuilder<Source> place = literal("place");
         place.requires(level(2));
         place.then(literal("feature").then(argument("feature", Ids.id())
                 .executes(ctx -> feature(ctx, Ids.id(ctx, "feature"), here(ctx)))
@@ -322,7 +328,7 @@ public final class PlaceCommands {
             }
         }
         float integrity = has(ctx, "integrity") ? FloatArgumentType.getFloat(ctx, "integrity") : 1F;
-        ModernTemplate t = ModernTemplate.load(com.canoestudio.retrofuturecore.structure.JigsawPools.templateId(id));
+        ModernTemplate t = ModernTemplate.load(JigsawPools.templateId(id));
         // Today's game asks for the template as it lies unturned, whatever the rotation.
         loaded(s.world, pos.getX(), pos.getZ(), pos.getX() + t.size().getX(), pos.getZ() + t.size().getZ());
         TemplatePlacement placement = TemplatePlacement.of(rotation, mirror).integrity(integrity).seed(seed);
@@ -347,9 +353,9 @@ public final class PlaceCommands {
     /** The 1.12.2 biome that answers to today's id: by registry name first, then by the id Core gives it. */
     @Nullable
     public static Biome biome(String today) {
-        String full = today.indexOf(':') < 0 ? "minecraft:" + today : today;
-        Biome named = ForgeRegistries.BIOMES.getValue(com.canoestudio.retrofuturecore.util.ResourceIds.of(full));
-        if (named != null && ForgeRegistries.BIOMES.containsKey(com.canoestudio.retrofuturecore.util.ResourceIds.of(full))) {
+        String full = ResourceIds.full(today);
+        Biome named = ForgeRegistries.BIOMES.getValue(ResourceIds.of(full));
+        if (named != null && ForgeRegistries.BIOMES.containsKey(ResourceIds.of(full))) {
             return named;
         }
         for (Biome b : ForgeRegistries.BIOMES) {
@@ -377,8 +383,8 @@ public final class PlaceCommands {
         if (volume > WorldCommands.limit(s)) {
             throw Errors.dynamic2("Too many blocks in the specified volume (maximum %s, but specified %s)").create(WorldCommands.limit(s), volume);
         }
-        if (com.canoestudio.retrofuturecore.worldgen.pack.host.PackWorlds.generator(s.world) != null) {
-            int filled = com.canoestudio.retrofuturecore.worldgen.pack.host.PackFill.fill(s.world, new BlockPos(minX, minY, minZ), new BlockPos(maxX, maxY, maxZ),
+        if (PackWorlds.generator(s.world) != null) {
+            int filled = PackFill.fill(s.world, new BlockPos(minX, minY, minZ), new BlockPos(maxX, maxY, maxZ),
                     biome, filter == null ? null : was -> matches(filter, was));
             s.success(msg("%s biome entry/entries set between %s, %s, %s and %s, %s, %s", filled, minX, minY, minZ, maxX, maxY, maxZ), true);
             return filled;
@@ -390,7 +396,7 @@ public final class PlaceCommands {
         for (int x = minX; x <= maxX; x++) {
             for (int z = minZ; z <= maxZ; z++) {
                 Chunk c = s.world.getChunk(x >> 4, z >> 4);
-                int[] array = com.canoestudio.retrofuturecore.worldgen.pack.host.Chunk112.ids(c);
+                int[] array = Chunk112.ids(c);
                 int i = (z & 15) << 4 | (x & 15);
                 Biome was = Biome.getBiome(array[i]);
                 if (filter != null && !matches(filter, was)) {
@@ -399,7 +405,7 @@ public final class PlaceCommands {
                 matched++;
                 if (array[i] != to) {
                     array[i] = to;
-                    com.canoestudio.retrofuturecore.worldgen.pack.host.Chunk112.change(c, array);
+                    Chunk112.change(c, array);
                     if (!touched.contains(c)) {
                         touched.add(c);
                     }
@@ -408,7 +414,7 @@ public final class PlaceCommands {
         }
         for (Chunk c : touched) {
             c.markDirty();
-            com.canoestudio.retrofuturecore.mcfunction.BiomeNetwork.send(s.world, c);
+            BiomeNetwork.send(s.world, c);
         }
         // 1.12.2's biomes are columns: every block of a matched column counts
         int count = matched * (maxY - minY + 1);

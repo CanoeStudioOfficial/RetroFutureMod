@@ -1,5 +1,6 @@
 package com.canoestudio.retrofuturecore.worldgen.pack.world;
 
+import com.canoestudio.retrofuturecore.util.ResourceIds;
 import com.canoestudio.retrofuturecore.worldgen.pack.biome.PackBiome;
 import com.canoestudio.retrofuturecore.worldgen.pack.block.BlockSet;
 import com.canoestudio.retrofuturecore.worldgen.pack.block.State;
@@ -39,7 +40,7 @@ final class Flat {
         this.lakes = flag(o, "lakes");
         this.features = flag(o, "features");
         String biome = o.has("biome") ? o.get("biome").getAsString() : "minecraft:plains";
-        this.biome = data.json("biome", biome.indexOf(':') < 0 ? "minecraft:" + biome : biome) == null ? "minecraft:plains" : biome;
+        this.biome = data.json("biome", ResourceIds.full(biome)) == null ? "minecraft:plains" : biome;
     }
 
     private static boolean flag(JsonObject o, String name) {

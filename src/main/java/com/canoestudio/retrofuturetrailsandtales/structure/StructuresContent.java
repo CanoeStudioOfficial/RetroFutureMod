@@ -44,7 +44,7 @@ import java.util.Random;
  *       Core's templates and scattered driver, buried 15 blocks under the surface, with suspicious gravel from the
  *       {@code capped} archaeology processors ({@link Archaeology}). {@code /locate structure minecraft:trail_ruins}.</li>
  *   <li><b>Desert pyramids</b> ({@link DesertPyramids}): 1.20's cellar and its suspicious sand, in whichever
- *       generator's pyramid (1.12.2's, Backport Core's, Caves &amp; Cliffs').</li>
+ *       generator's pyramid (1.12.2's, RetroFutureCore's, Caves &amp; Cliffs').</li>
  *   <li><b>Desert wells</b> ({@link DesertWells}): 1.20's well in 1.12.2's terrain.</li>
  *   <li><b>Ocean ruins</b> ({@link OceanRuins}): Update Aquatic's, when it is installed.</li>
  * </ul>
@@ -151,7 +151,7 @@ public final class StructuresContent {
                 ((TrailRuinsStructure) s).startsNear(world, cx, cz, out);
             }
         });
-        // After Backport Core's scattered driver (weight 0), so Update Aquatic's ruins are built when this runs.
+        // After RetroFutureCore's scattered driver (weight 0), so Update Aquatic's ruins are built when this runs.
         GameRegistry.registerWorldGenerator(new Generator(), 1);
         MinecraftForge.TERRAIN_GEN_BUS.register(new Events());
     }

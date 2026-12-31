@@ -34,9 +34,6 @@ import java.util.List;
  */
 public final class CeleritasVideoPage {
 
-    /** Celeritas's video screen class, by name (a constant, so callers never load this class). */
-    public static final String SCREEN = "org.taumc.celeritas.impl.gui.CeleritasVideoOptionsScreen";
-
     /**
      * Left off the page: Celeritas has its own (Biome Blend, Leaves, Vignette, Chunk Fade-In Duration), and the Preset
      * sets vanilla's settings under Celeritas's other pages.
@@ -58,7 +55,7 @@ public final class CeleritasVideoPage {
                     event.addPage(page);
                 }
             } catch (RuntimeException | LinkageError e) {
-                RetroFutureCore.LOGGER.warn("Celeritas: Backport Core's video page could not be built: {}", e.toString());
+                RetroFutureCore.LOGGER.warn("Celeritas: RetroFutureCore's video page could not be built: {}", e.toString());
             }
         });
     }

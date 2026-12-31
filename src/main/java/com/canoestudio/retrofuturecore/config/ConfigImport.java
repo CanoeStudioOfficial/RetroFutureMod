@@ -2,6 +2,7 @@ package com.canoestudio.retrofuturecore.config;
 
 import com.canoestudio.retrofuturecore.RetroFutureCore;
 import com.canoestudio.retrofuturecore.CoreConfig;
+import com.canoestudio.retrofuturecore.util.ModIds;
 
 import net.minecraftforge.common.config.Configuration;
 import net.minecraftforge.common.config.Property;
@@ -27,7 +28,7 @@ public final class ConfigImport {
     /** Old file name (no extension), category, key - and what to do with the value. */
     private static final Moved[] MOVED = {
             // @Config puts every category under "general".
-            new Moved("retrofuturevillageandpillage", "general.textures", "modernTextures") {
+            new Moved(ModIds.VILLAGE_AND_PILLAGE, "general.textures", "modernTextures") {
                 @Override
                 void apply(Property property) {
                     CoreConfig.textures.modernTextures = property.getBoolean(CoreConfig.textures.modernTextures);

@@ -72,7 +72,7 @@ public class EntityFrog extends EntityAnimal {
     public enum Pose { STANDING, CROAKING, USING_TONGUE, LONG_JUMPING }
 
     private static final DataParameter<Byte> VARIANT = EntityDataManager.createKey(EntityFrog.class, DataSerializers.BYTE);
-    /** A data pack's new variant (Backport Core 1.9.0's {@code frog_variant}): its id, else empty. */
+    /** A data pack's new variant (RetroFutureCore 1.9.0's {@code frog_variant}): its id, else empty. */
     private static final DataParameter<String> PACK_VARIANT = EntityDataManager.createKey(EntityFrog.class, DataSerializers.STRING);
     private static final DataParameter<Byte> POSE = EntityDataManager.createKey(EntityFrog.class, DataSerializers.BYTE);
     private static final DataParameter<Integer> TONGUE_TARGET = EntityDataManager.createKey(EntityFrog.class, DataSerializers.VARINT);
@@ -229,7 +229,7 @@ public class EntityFrog extends EntityAnimal {
     }
 
     /**
-     * Sets the variant by id: one of the three, or a data pack's new one (Backport Core 1.9.0's {@code frog_variant}).
+     * Sets the variant by id: one of the three, or a data pack's new one (RetroFutureCore 1.9.0's {@code frog_variant}).
      *
      * @return false for an id neither knows, which changes nothing
      */

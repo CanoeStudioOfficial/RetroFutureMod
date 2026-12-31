@@ -38,7 +38,7 @@ final class FarmRenderers {
     }
 
     /**
-     * A data pack's variant (Backport Core 1.9.0): a new one draws its own texture (from a resource pack); one of ours
+     * A data pack's variant (RetroFutureCore 1.9.0): a new one draws its own texture (from a resource pack); one of ours
      * a pack changed keeps this mod's texture unless the pack names one outside {@code minecraft}, which 1.12.2 has
      * no farm variant textures in.
      */

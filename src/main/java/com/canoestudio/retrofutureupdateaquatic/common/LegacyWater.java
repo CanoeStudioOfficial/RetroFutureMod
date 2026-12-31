@@ -93,7 +93,7 @@ public final class LegacyWater {
             byte[] blocks = section.getByteArray("Blocks");
             byte[] data = section.getByteArray("Data");
             byte[] add = section.hasKey("Add", 7) ? section.getByteArray("Add") : null;
-            // Roughly Enough IDs, Just Enough IDs and Backport Core 2: numbers into the section's own list of states.
+            // Roughly Enough IDs, Just Enough IDs and RetroFutureCore 2: numbers into the section's own list of states.
             int[] palette = section.hasKey("Palette", 11) ? section.getIntArray("Palette") : null;
             if (blocks.length != 4096 || data.length != 2048) {
                 continue;

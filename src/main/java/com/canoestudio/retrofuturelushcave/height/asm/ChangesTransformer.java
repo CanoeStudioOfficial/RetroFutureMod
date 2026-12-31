@@ -47,7 +47,7 @@ import static com.canoestudio.retrofuturelushcave.height.asm.Asm.*;
  */
 public final class ChangesTransformer implements IClassTransformer {
 
-    static final Logger LOG = LogManager.getLogger("Caves & Cliffs Backport Core");
+    static final Logger LOG = LogManager.getLogger("Caves & Cliffs RetroFutureCore");
 
     static final String HOOKS = "com/canoestudio/retrofuturelushcave/changes/ChangesHooks";
     static final String CLIENT_HOOKS = "com/canoestudio/retrofuturelushcave/changes/client/ChangesClientHooks";

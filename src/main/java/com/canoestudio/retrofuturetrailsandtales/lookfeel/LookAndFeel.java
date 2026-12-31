@@ -7,7 +7,7 @@ import com.canoestudio.retrofuturetrailsandtales.RetroFutureTrailsAndTales;
 import net.minecraft.util.ResourceLocation;
 
 /**
- * Stream Lf: 1.20's look and feel, the changes 1.20 to 1.20.6 made beyond their content. Backport Core owns every
+ * Stream Lf: 1.20's look and feel, the changes 1.20 to 1.20.6 made beyond their content. RetroFutureCore owns every
  * piece only one version can have at a time (the panorama, the splash list, the title logo, the loading screen, the
  * options screens, the F3 keys) and shows the newest installed version's; this class declares 1.20 to 1.20.5 installed
  * and hands Core what is this mod's own.
@@ -19,7 +19,7 @@ import net.minecraft.util.ResourceLocation;
  *       music (client side, {@code ModConfig.lookAndFeel.gameMusic});</li>
  *   <li>the brushing arm pose (client side, {@code lookfeel.client.BrushPose}).</li>
  * </ul>
- * The rest of 1.20.x's look and feel is Backport Core's own since Core 1.4.7 ({@code presentation.versions.Look120}:
+ * The rest of 1.20.x's look and feel is RetroFutureCore's own since Core 1.4.7 ({@code presentation.versions.Look120}:
  * the title logo, Minceraft and "Java Edition", the splashes, vanilla's text, the window icon, Ctrl + scroll GUI Scale,
  * F3 + 1 and F3 + 2, Menu Background Blur and {@code menu_background.png}, the 1.20.5 loading and dimension-change
  * screens, the shield arm and Ctrl + pick block), so that any 1.20 or later backport has it. With
@@ -68,7 +68,7 @@ public final class LookAndFeel {
 
         // 1.20.2 (the F3 chart keys, Back on the world and server lists), 1.20.3 (Hide Splash Texts) and 1.20.5 (Menu
         // Background Blur, the loading and dimension screens, the shield arm, Ctrl + pick block): their pieces are
-        // Backport Core's.
+        // RetroFutureCore's.
         Presentation.version("1.20.2");
         Presentation.version("1.20.3");
         Presentation.version("1.20.5");

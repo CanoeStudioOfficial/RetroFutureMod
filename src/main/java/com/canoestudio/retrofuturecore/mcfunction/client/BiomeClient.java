@@ -2,8 +2,10 @@ package com.canoestudio.retrofuturecore.mcfunction.client;
 
 import com.canoestudio.retrofuturecore.mcfunction.BiomeNetwork;
 import com.canoestudio.retrofuturecore.worldgen.WideBiomes;
+import com.canoestudio.retrofuturecore.worldgen.pack.host.Chunk112;
 
 import net.minecraft.client.Minecraft;
+import net.minecraft.util.math.ChunkPos;
 import net.minecraft.world.World;
 import net.minecraft.world.chunk.Chunk;
 import net.minecraftforge.common.MinecraftForge;
@@ -66,7 +68,7 @@ public final class BiomeClient {
     }
 
     private static long key(int x, int z) {
-        return net.minecraft.util.math.ChunkPos.asLong(x, z);
+        return ChunkPos.asLong(x, z);
     }
 
     public static void receive(BiomeNetwork.Biomes message) {
@@ -81,7 +83,7 @@ public final class BiomeClient {
                 return;
             }
             if (message.biomes.length == 256) {
-                com.canoestudio.retrofuturecore.worldgen.pack.host.Chunk112.change(chunk, message.biomes);
+                Chunk112.change(chunk, message.biomes);
                 int[] wide = WideBiomes.on() ? WideBiomes.kept(chunk) : null;
                 if (wide != null) {
                     TOLD.put(key(message.x, message.z), wide);

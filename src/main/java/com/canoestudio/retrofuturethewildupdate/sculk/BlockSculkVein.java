@@ -43,7 +43,7 @@ import java.util.Set;
  *
  * <h2>Faces in a tile entity</h2>
  * Six booleans make 64 states, and 1.12.2's metadata holds 16, so the faces live in {@link TileSculkVein} (a byte,
- * one bit per {@link EnumFacing#getIndex()}, under {@code Faces}, the layout asked of Backport Core as request 3)
+ * one bit per {@link EnumFacing#getIndex()}, under {@code Faces}, the layout asked of RetroFutureCore as request 3)
  * and come back through {@link #getActualState}. Everything that reads or writes faces goes through
  * {@link #faces} and {@link #set}.
  *

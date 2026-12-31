@@ -27,11 +27,11 @@ import java.util.Set;
  *       {@link ModernStructures.Village} set them on; roads follow the ground (1.18's terrain-matching pieces have
  *       no beard of their own).</li>
  *   <li>Strongholds: every piece buried (1.18's StrongholdPiece noise effect).</li>
- *   <li>Other mods' structures registered with Backport Core's {@link TerrainAdaptation} (Village &amp; Pillage's
+ *   <li>Other mods' structures registered with RetroFutureCore's {@link TerrainAdaptation} (Village &amp; Pillage's
  *       outposts; 1.19's ancient cities, beard_box), after these.</li>
  * </ul>
  *
- * <p>Where a backport builds the villages instead (Village &amp; Pillage's 1.14 villages, through Backport Core's
+ * <p>Where a backport builds the villages instead (Village &amp; Pillage's 1.14 villages, through RetroFutureCore's
  * {@code StructureGenerators}), 1.12's are neither laid out nor adapted to: the backport's registered village kind
  * takes their place at the front of the order.
  */

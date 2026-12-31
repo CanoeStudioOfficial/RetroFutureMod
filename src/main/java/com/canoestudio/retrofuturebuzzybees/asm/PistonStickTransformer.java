@@ -36,7 +36,7 @@ import java.util.List;
  */
 public final class PistonStickTransformer implements IClassTransformer {
 
-    private static final Logger LOG = LogManager.getLogger("Buzzy Bees Backport Core");
+    private static final Logger LOG = LogManager.getLogger("Buzzy Bees RetroFutureCore");
     private static final String TARGET = "net.minecraft.block.state.BlockPistonStructureHelper";
     private static final String HELPER = "net/minecraft/block/state/BlockPistonStructureHelper";
     private static final String HOOKS = "com/canoestudio/retrofuturebuzzybees/honey/PistonStick";

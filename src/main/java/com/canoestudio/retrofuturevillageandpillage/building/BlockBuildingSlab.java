@@ -34,7 +34,7 @@ import java.util.Random;
  */
 public abstract class BlockBuildingSlab extends BlockSlab implements com.canoestudio.retrofuturecore.waterlog.Waterloggable {
 
-    /** 1.14: a half slab holds water (a source only, Backport Core's rules); a double one is a full block. */
+    /** 1.14: a half slab holds water (a source only, RetroFutureCore's rules); a double one is a full block. */
     @Override
     public boolean canHoldWater(net.minecraft.block.state.IBlockState state, net.minecraft.world.IBlockAccess world, net.minecraft.util.math.BlockPos pos) {
         return !isDouble();

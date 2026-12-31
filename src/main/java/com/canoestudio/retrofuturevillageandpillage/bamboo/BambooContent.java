@@ -50,7 +50,7 @@ import java.util.List;
 @Mod.EventBusSubscriber(modid = RetroFutureVillageAndPillage.MOD_ID)
 public final class BambooContent {
 
-    /** Network id within this mod; see docs/V14_COMPLETION_PLAN.md. */
+    /** Network id within this mod. */
     private static final int PANDA_ID = 109;
 
     /** Bamboo and scaffolding both burn for 50 ticks, a quarter of an item, as in 1.14. */
@@ -132,7 +132,7 @@ public final class BambooContent {
         // BlockBamboo.getStateForPlacement), and the shoot and stalk both drop it.
         bambooItem = new ItemBlock(bamboo);
         bambooItem.setRegistryName(bamboo.getRegistryName());
-        // Vanilla's tabs, by the vanilla block of the same name (Backport Core's creative placement).
+        // Vanilla's tabs, by the vanilla block of the same name (RetroFutureCore's creative placement).
         CreativePlacement.place(bamboo);
 
         scaffoldingItem = new ItemScaffolding(scaffolding);
@@ -299,7 +299,7 @@ public final class BambooContent {
             Class.forName("com.canoestudio.retrofuturecore.terrain.RtgBiomes").getMethod("register", Biome.class, String.class)
                     .invoke(null, biome, template);
         } catch (ReflectiveOperationException | LinkageError e) {
-            // A Backport Core without RtgBiomes.
+            // A RetroFutureCore without RtgBiomes.
         }
     }
 }

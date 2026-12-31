@@ -18,7 +18,7 @@ import org.objectweb.asm.tree.VarInsnNode;
  * <p>Fluidlogged API 3.3.3 replaces vanilla's liquid flow. Its {@code ISpecializedFluidNeighborInfo.Vanilla.canDisplaceI}
  * is vanilla's {@code BlockDynamicLiquid.isBlocked} turned around, except the door/sign/ladder/sugar cane branch, which
  * still answers {@code true}: "water may displace this". For vanilla's doors that never shows, as its built-in list
- * waterlogs them and a waterloggable block is not displaced. Backport Core keeps the family's doors dry (1.13 and
+ * waterlogs them and a waterloggable block is not displaced. RetroFutureCore keeps the family's doors dry (1.13 and
  * later never waterlog a door), so water washed ours away: placed in water they broke at once, and beside water as
  * soon as it spread.
  *

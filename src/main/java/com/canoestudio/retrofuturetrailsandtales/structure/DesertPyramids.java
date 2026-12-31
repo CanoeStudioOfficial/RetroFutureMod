@@ -35,7 +35,7 @@ import java.util.TreeSet;
 /**
  * 1.20's desert pyramid cellar ({@code DesertPyramidPiece.addCellar}) and its suspicious sand
  * ({@code DesertPyramidStructure.afterPlace}), added to the pyramid of whichever generator builds it: 1.12.2's own,
- * Backport Core's 1.13+ grid ({@code ModernTemples}) or Caves &amp; Cliffs' 1.18 one. All of them build 1.12.2's
+ * RetroFutureCore's 1.13+ grid ({@code ModernTemples}) or Caves &amp; Cliffs' 1.18 one. All of them build 1.12.2's
  * {@code ComponentScatteredFeaturePieces.DesertPyramid}, which is block for block 1.20's pyramid body apart from one
  * sandstone (1.12.2 runs a wall to z 18, 1.20 to 17), so the cellar goes in by 1.20's own piece coordinates.
  *

@@ -27,7 +27,7 @@ import java.util.Random;
 import java.util.Set;
 
 /**
- * A piece of a trial chamber: Backport Core's jigsaw piece, placed as 1.21's {@code SinglePoolElement} places it
+ * A piece of a trial chamber: RetroFutureCore's jigsaw piece, placed as 1.21's {@code SinglePoolElement} places it
  * ({@code getSettings}): the element's processor list, then the list's {@code protected_blocks}
  * ({@code #features_cannot_replace}), which Core does not read; {@code ignore_waterlogging}, so a block placed in an
  * aquifer stays dry; no air skipped. As 1.21's {@code PoolElementStructurePiece} it tells the terrain how it meets

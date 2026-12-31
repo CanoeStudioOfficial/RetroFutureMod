@@ -69,7 +69,7 @@ public final class Content {
     /** Registers a given item for a block, under the block's name, with its model at metadata 0. */
     public static <I extends Item> I blockItem(IForgeRegistry<Item> registry, Block block, I item) {
         item.setRegistryName(block.getRegistryName());
-        // In vanilla's tab, next to the vanilla block of the same name (Backport Core's creative placement).
+        // In vanilla's tab, next to the vanilla block of the same name (RetroFutureCore's creative placement).
         // Only a block with an item is placed: one without has no place in the creative menu.
         CreativePlacement.place(block);
         registry.register(item);

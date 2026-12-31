@@ -39,7 +39,7 @@ import javax.annotation.Nullable;
  * Apply Changes; locking the difficulty asks first.
  * <ul>
  *   <li>General (a host): Default Game Mode, Personal Game Mode (308 wide), Allow Commands, Difficulty and its lock,
- *       then Game Rules... (Backport Core's Game Rules screen, the server's rules; with commands, not in hardcore).
+ *       then Game Rules... (RetroFutureCore's Game Rules screen, the server's rules; with commands, not in hardcore).
  *       Not a host: Difficulty, inactive (1.12.2 has no packet to change a server's difficulty), and Game Rules...
  *       (an operator). 26.3's Restrictions... is left out: 1.12.2 has no chat restrictions.</li>
  *   <li>Multiplayer (a host): LAN, Port, Command Access, Force Game Mode. Turning LAN off closes the world again

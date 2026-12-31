@@ -1,5 +1,6 @@
 package com.canoestudio.retrofuturecore.attribute;
 
+import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.SharedMonsterAttributes;
 import net.minecraft.entity.ai.attributes.AbstractAttributeMap;
@@ -12,6 +13,7 @@ import net.minecraftforge.common.MinecraftForge;
 
 import javax.annotation.Nullable;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -68,12 +70,12 @@ public final class CoreAttributes {
     public static final IAttribute BLOCK_BREAK_SPEED = ranged("minecraft:block_break_speed", 1.0D, 0.0D, 1024.0D, true);
 
     /** Every living entity's attributes, in registration order. */
-    public static final List<IAttribute> LIVING = Collections.unmodifiableList(java.util.Arrays.asList(SCALE, STEP_HEIGHT,
+    public static final List<IAttribute> LIVING = Collections.unmodifiableList(Arrays.asList(SCALE, STEP_HEIGHT,
             GRAVITY, JUMP_STRENGTH, SAFE_FALL_DISTANCE, FALL_DAMAGE_MULTIPLIER, BURNING_TIME, MOVEMENT_EFFICIENCY,
             WATER_MOVEMENT_EFFICIENCY, OXYGEN_BONUS));
 
     /** Players' own, on top of {@link #LIVING}. */
-    public static final List<IAttribute> PLAYER = Collections.unmodifiableList(java.util.Arrays.asList(
+    public static final List<IAttribute> PLAYER = Collections.unmodifiableList(Arrays.asList(
             BLOCK_INTERACTION_RANGE, ENTITY_INTERACTION_RANGE, SNEAKING_SPEED, MINING_EFFICIENCY,
             SUBMERGED_MINING_SPEED, BLOCK_BREAK_SPEED));
 
@@ -103,7 +105,7 @@ public final class CoreAttributes {
         return new RangedAttribute(null, name, def, min, max).setShouldWatch(watch);
     }
 
-    /** Pre-init, from Backport Core itself: puts the attributes on every living entity built from now on. */
+    /** Pre-init, from RetroFutureCore itself: puts the attributes on every living entity built from now on. */
     public static void preInit() {
         if (registered) {
             return;
@@ -158,7 +160,7 @@ public final class CoreAttributes {
     }
 
     /** @return the entity's {@link #SCALE} as its box and model use it now (1 before its first tick at a new scale) */
-    public static float scale(net.minecraft.entity.Entity entity) {
+    public static float scale(Entity entity) {
         return AttributeHooks.appliedScale(entity);
     }
 

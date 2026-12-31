@@ -94,7 +94,7 @@ public final class MechanicsHooks {
     /**
      * P9, the head of {@code BlockFire.updateTick}: 1.21.5's fire neither burns nor spreads unless a player is within
      * 128 blocks ({@code ServerLevel.canSpreadFireAround}); it only schedules its next tick. The distance is 26.1's
-     * {@code fire_spread_radius_around_player} (Backport Core's {@code GameRuleNames}, over 1.21.5's
+     * {@code fire_spread_radius_around_player} (RetroFutureCore's {@code GameRuleNames}, over 1.21.5's
      * {@code allowFireTicksAwayFromPlayer}): -1 anywhere, 0 nowhere (1.12.2's {@code doFireTick} off), else that
      * radius.
      *

@@ -124,7 +124,7 @@ public final class SnifferContent {
         side = clientSide;
     }
 
-    /** Pre-init: tell Backport Core which blocks this mod ships first, and register the digging loot. */
+    /** Pre-init: tell RetroFutureCore which blocks this mod ships first, and register the digging loot. */
     public static void preInit() {
         if (enabled()) {
             BlockOwnership.declare(RetroFutureTrailsAndTales.MOD_ID, "torchflower", "potted_torchflower", "torchflower_crop",

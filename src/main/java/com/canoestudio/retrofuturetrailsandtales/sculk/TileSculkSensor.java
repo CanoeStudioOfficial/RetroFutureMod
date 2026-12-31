@@ -18,7 +18,7 @@ import net.minecraft.world.WorldServer;
 import javax.annotation.Nullable;
 
 /**
- * The sculk sensor's tile entity: 1.20.6's {@code SculkSensorBlockEntity} on Backport Core's
+ * The sculk sensor's tile entity: 1.20.6's {@code SculkSensorBlockEntity} on RetroFutureCore's
  * {@link VibrationSystem}. Listens 8 blocks to {@code #vibrations}, only while inactive and not to its own block
  * being placed or broken; sneaking past it earns <i>Sneak 100</i> (with Wild Update Backport). Keeps
  * {@code last_vibration_frequency}, the {@code listener} tag, and the sensor's redstone power.

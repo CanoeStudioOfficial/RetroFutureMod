@@ -33,7 +33,7 @@ import java.util.Map;
  * 1.21's additions to vanilla advancements, for this mod's mobs and effects:
  * <ul>
  * <li><i>Monster Hunter</i> and <i>Monsters Hunted</i>: the bogged and the breeze (1.21), the creaking (1.21.4), and
- * 1.21.11's camel husk, parched, zombie nautilus and zombie horse (with this mod's zombie horses spawning), through Backport Core
+ * 1.21.11's camel husk, parched, zombie nautilus and zombie horse (with this mod's zombie horses spawning), through RetroFutureCore
  * 1.5.0's {@code MonsterHunter}.</li>
  * <li><i>How Did We Get Here?</i>: Wind Charged, Weaving, Oozing, Infested, Trial Omen and Breath of the Nautilus,
  * through Core 1.5.0's {@code AllEffects} (Raid Omen is Village &amp; Pillage's, with the raids).</li>

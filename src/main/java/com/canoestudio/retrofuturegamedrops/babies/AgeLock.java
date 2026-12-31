@@ -40,7 +40,7 @@ import java.util.WeakHashMap;
  *
  * <ul>
  *   <li>Works on every {@link EntityAgeable} baby (any mod's) except villagers and skeleton and zombie horses
- *       (26.3's {@code cannot_be_age_locked}), and on every mob that implements Backport Core's
+ *       (26.3's {@code cannot_be_age_locked}), and on every mob that implements RetroFutureCore's
  *       {@link AgeLockable} (Wild Update's tadpole, always a baby). Each use resets the baby's age to the start
  *       (-24000, or its {@link AgeLockable#startAge()}: a snifflet's -48000, a tadpole's 0), uses one dandelion
  *       (not in creative), plays {@code item.golden_dandelion.use} or {@code .unuse}, and starts a 2-second

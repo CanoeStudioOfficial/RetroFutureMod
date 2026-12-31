@@ -1,12 +1,15 @@
 package com.canoestudio.retrofuturecore.presentation;
 
+import com.canoestudio.retrofuturecore.CoreConfig;
 import com.canoestudio.retrofuturecore.presentation.option.CycleOption;
 import com.canoestudio.retrofuturecore.presentation.option.OptionScreen;
 import com.canoestudio.retrofuturecore.presentation.option.PresentationOption;
 import com.canoestudio.retrofuturecore.presentation.option.SliderOption;
+import com.canoestudio.retrofuturecore.presentation.option.TextOption;
 import com.canoestudio.retrofuturecore.presentation.option.ToggleOption;
 
 import net.minecraft.util.ResourceLocation;
+import net.minecraftforge.fml.common.FMLCommonHandler;
 import net.minecraftforge.fml.common.Loader;
 import net.minecraftforge.fml.common.ModContainer;
 import org.apache.logging.log4j.LogManager;
@@ -17,8 +20,11 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.TreeMap;
+import java.util.TreeSet;
+import java.util.function.BooleanSupplier;
 
 /**
  * The look of the game follows the newest installed backport, as vanilla's would at that version: the
@@ -38,7 +44,7 @@ public final class Presentation {
     static final Logger LOG = LogManager.getLogger("RetroFutureCore");
 
     private static final TreeMap<GameVersion, Contribution> VERSIONS = new TreeMap<GameVersion, Contribution>();
-    /** Backport Core's own pieces of each version ({@link #core(String)}), used up to the newest installed version. */
+    /** RetroFutureCore's own pieces of each version ({@link #core(String)}), used up to the newest installed version. */
     private static final TreeMap<GameVersion, Contribution> CORE = new TreeMap<GameVersion, Contribution>();
     private static final Map<String, PresentationOption> OPTIONS = new LinkedHashMap<String, PresentationOption>();
 
@@ -135,8 +141,8 @@ public final class Presentation {
      * the option list: Video Settings draws it ({@code FullscreenModes}). Only where 1.12.2's LWJGL 2 draws the
      * window, as Exclusive Fullscreen. Since Core 1.4.5.
      */
-    public static final com.canoestudio.retrofuturecore.presentation.option.TextOption FULLSCREEN_RESOLUTION =
-            new com.canoestudio.retrofuturecore.presentation.option.TextOption("retrofuturecore:fullscreen_resolution", "options.fullscreen.resolution",
+    public static final TextOption FULLSCREEN_RESOLUTION =
+            new TextOption("retrofuturecore:fullscreen_resolution", "options.fullscreen.resolution",
                     OptionScreen.VIDEO, "");
 
     /**
@@ -172,7 +178,7 @@ public final class Presentation {
     public static final ToggleOption OPERATOR_ITEMS_TAB = new ToggleOption("retrofuturecore:operator_items_tab",
             "options.operatorItemsTab", OptionScreen.CONTROLS, false);
 
-    // ---- 1.4.5: the options rows 26.3 has that the family lacked (docs/SCREEN_AUDIT.md) ----
+    // ---- Since Core 1.4.5: the rows of 26.3's options screens that no backport brings ----
 
     /**
      * 1.19.4's Notification Time (Accessibility, after Chat Delay), 0.5x to 10x in tenths: how long toasts, subtitles
@@ -204,17 +210,17 @@ public final class Presentation {
      * its own in the option list: Music and Sounds draws it ({@code SoundDevices}), as Video Settings draws Fullscreen
      * Resolution. Opened by patch P52.
      */
-    public static final com.canoestudio.retrofuturecore.presentation.option.TextOption SOUND_DEVICE =
-            new com.canoestudio.retrofuturecore.presentation.option.TextOption("retrofuturecore:sound_device", "options.audioDevice",
+    public static final TextOption SOUND_DEVICE =
+            new TextOption("retrofuturecore:sound_device", "options.audioDevice",
                     OptionScreen.SOUNDS, "");
     /** 1.19's Directional Audio (Music and Sounds, beside Show Subtitles): OpenAL Soft's HRTF (patch P52). */
     public static final ToggleOption DIRECTIONAL_AUDIO = new ToggleOption("retrofuturecore:directional_audio", "options.directionalAudio",
             OptionScreen.SOUNDS, false);
 
-    private static volatile java.util.function.BooleanSupplier directionalAudioPossible = () -> false;
+    private static volatile BooleanSupplier directionalAudioPossible = () -> false;
 
     /** Set by the client's sound code once it knows whether this game's OpenAL can do HRTF. */
-    public static void setDirectionalAudioPossible(java.util.function.BooleanSupplier possible) {
+    public static void setDirectionalAudioPossible(BooleanSupplier possible) {
         directionalAudioPossible = possible;
     }
 
@@ -332,7 +338,7 @@ public final class Presentation {
         NARRATOR_HOTKEY.since("1.20.2");
         NARRATOR_HOTKEY.after(HIDE_SPLASH_TEXTS.id());
         // Vanilla's Util.getOSType test (that method is client-only in 1.12.2).
-        NARRATOR_HOTKEY.tooltip(System.getProperty("os.name", "").toLowerCase(java.util.Locale.ROOT).contains("mac")
+        NARRATOR_HOTKEY.tooltip(System.getProperty("os.name", "").toLowerCase(Locale.ROOT).contains("mac")
                 ? "options.accessibility.narrator_hotkey.mac.tooltip" : "options.accessibility.narrator_hotkey.tooltip");
         registerOption(NARRATOR_HOTKEY);
         // 1.16.5's AccessibilityOptionsScreen order: narrator, subtitles, text background opacity, text background,
@@ -409,14 +415,14 @@ public final class Presentation {
         return found;
     }
 
-    private static volatile java.util.function.BooleanSupplier minecartImprovements = () -> false;
+    private static volatile BooleanSupplier minecartImprovements = () -> false;
 
     /**
      * Tells Core whether the world the player is in has 1.21.3's Minecart Improvements (the experiment; 1.12.2 has no
      * such worlds, so by default it never does): Rotate With Minecarts is greyed out otherwise, as vanilla's is, and
      * turns the camera with the cart only there. For a backport that adds the experiment. Since Core 1.4.5.
      */
-    public static void setMinecartImprovements(java.util.function.BooleanSupplier inWorld) {
+    public static void setMinecartImprovements(BooleanSupplier inWorld) {
         minecartImprovements = inWorld;
     }
 
@@ -461,8 +467,8 @@ public final class Presentation {
      * command suggestions (1.12.2's Tab completion stays)
      */
     @Nullable
-    public static com.canoestudio.retrofuturecore.presentation.option.ToggleOption commandSuggestions() {
-        com.canoestudio.retrofuturecore.presentation.option.ToggleOption found = null;
+    public static ToggleOption commandSuggestions() {
+        ToggleOption found = null;
         for (Contribution c : installed(LookArea.CHAT)) {
             if (c.commandSuggestions != null) {
                 found = c.commandSuggestions;
@@ -522,7 +528,7 @@ public final class Presentation {
     }
 
     /**
-     * Backport Core's own pieces of {@code version}: the version-feel changes that are not tied to one backport's
+     * RetroFutureCore's own pieces of {@code version}: the version-feel changes that are not tied to one backport's
      * content (options, chat, F3 keys and text, menus, small GUI sprites, wording, splashes), which Core moved out of
      * the backport that brought them so that every backport looks like its version on its own. Unlike
      * {@link #version(String)} this does not declare the version installed: the pieces apply once any installed
@@ -573,11 +579,11 @@ public final class Presentation {
         return VERSIONS.isEmpty() ? GameVersion.BASE : VERSIONS.lastKey();
     }
 
-    private static final java.util.TreeSet<GameVersion> REQUESTED_LOOKS = new java.util.TreeSet<GameVersion>();
+    private static final TreeSet<GameVersion> REQUESTED_LOOKS = new TreeSet<GameVersion>();
 
     /**
      * For mod and modpack authors: the game looks like {@code version} even when no backport of it is installed, from
-     * Backport Core's own pieces of each version up to it ({@link #core(String)}: the panorama, menus, options screens,
+     * RetroFutureCore's own pieces of each version up to it ({@link #core(String)}: the panorama, menus, options screens,
      * splashes, chat, F3 and the rest of each version's look). Content still comes only from the installed backports
      * ({@link #installedNewest()} is unchanged). The newest of every request and Core's Look Version setting wins;
      * an installed backport newer than that still sets the look, and a player's Newest Look and Look &amp; Feel switches
@@ -602,7 +608,7 @@ public final class Presentation {
     @Nullable
     public static synchronized GameVersion requestedLook() {
         GameVersion top = REQUESTED_LOOKS.isEmpty() ? null : REQUESTED_LOOKS.last();
-        GameVersion set = lookCap(com.canoestudio.retrofuturecore.CoreConfig.presentation.lookVersion);
+        GameVersion set = lookCap(CoreConfig.presentation.lookVersion);
         if (set != null && set.isAtLeast("1.13") && (top == null || set.compareTo(top) > 0)) {
             top = set;
         }
@@ -615,7 +621,7 @@ public final class Presentation {
      */
     public static GameVersion lookTop() {
         GameVersion installed = installedNewest();
-        if (net.minecraftforge.fml.common.FMLCommonHandler.instance().getSide().isServer()) {
+        if (FMLCommonHandler.instance().getSide().isServer()) {
             return installed;
         }
         GameVersion asked = requestedLook();
@@ -665,7 +671,7 @@ public final class Presentation {
      */
     public static synchronized List<Contribution> installed() {
         GameVersion top = lookTop();
-        java.util.TreeSet<GameVersion> all = new java.util.TreeSet<GameVersion>(VERSIONS.keySet());
+        TreeSet<GameVersion> all = new TreeSet<GameVersion>(VERSIONS.keySet());
         all.addAll(CORE.keySet());
         List<Contribution> out = new ArrayList<Contribution>();
         for (GameVersion v : all) {
@@ -698,10 +704,10 @@ public final class Presentation {
 
     private static GameVersion look(@Nullable LookArea area) {
         GameVersion installed = lookTop();
-        if (net.minecraftforge.fml.common.FMLCommonHandler.instance().getSide().isServer()) {
+        if (FMLCommonHandler.instance().getSide().isServer()) {
             return installed;
         }
-        com.canoestudio.retrofuturecore.CoreConfig.LookAndFeelSettings s = com.canoestudio.retrofuturecore.CoreConfig.lookAndFeel;
+        CoreConfig.LookAndFeelSettings s = CoreConfig.lookAndFeel;
         GameVersion v = resolveLook(installed, s.newerLook && (area == null || area.switchOn()), s.newestLook);
         GameVersion pack = packTextures;
         if (area == LookArea.TEXTURES && pack != null) {
@@ -870,7 +876,7 @@ public final class Presentation {
         if (old != null && old != option && old.isCoreOwned() && !option.isCoreOwned() && old.getClass() == option.getClass()) {
             // An older backport jar still registers the option Core moved out of it: its copy follows Core's.
             option.mirror(old);
-            LOG.info("Presentation: option {} is Backport Core's now; the copy an older jar registers follows it", option.id());
+            LOG.info("Presentation: option {} is RetroFutureCore's now; the copy an older jar registers follows it", option.id());
             return;
         }
         OPTIONS.put(option.id(), option);

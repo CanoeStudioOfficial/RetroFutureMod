@@ -35,7 +35,7 @@ import java.util.Set;
 import java.util.UUID;
 
 /**
- * Powder snow and the entities in it. Freezing itself is Backport Core's freeze ticks (Core 1.5.0, {@code freeze.FreezeTicks}:
+ * Powder snow and the entities in it. Freezing itself is RetroFutureCore's freeze ticks (Core 1.5.0, {@code freeze.FreezeTicks}:
  * the counter, the damage, the slowdown, the frost overlay and the shaking of a frozen mob, shared with the family):
  * powder snow holds an entity each tick it touches it ({@link #markInSnow}, {@code FreezeTicks.markInFreezingBlock}),
  * which is 1.17's {@code isInPowderSnow} and the freeze tick it adds. What stays here is powder snow's own:

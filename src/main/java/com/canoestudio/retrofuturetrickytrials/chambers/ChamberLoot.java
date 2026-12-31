@@ -24,7 +24,7 @@ import java.util.Random;
 
 /**
  * The chambers' chests, barrels, dispensers and decorated pots name 1.21's loot tables ({@code LootTable} in their
- * block entity data). Backport Core's palette renames each to ours, {@code retrofuturetrickytrials:chambers/<path>}, an
+ * block entity data). RetroFutureCore's palette renames each to ours, {@code retrofuturetrickytrials:chambers/<path>}, an
  * empty 1.12.2 table that this fills at load with one entry: a roll of vanilla's own file through the trials
  * stream's {@link ModernLoot}, which reads 1.21's functions and looks every item up when the container is opened.
  */

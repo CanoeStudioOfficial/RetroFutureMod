@@ -844,7 +844,7 @@ public final class ModdedBiomes {
         return e != null ? e : OVERLAID.get(biome);
     }
 
-    // ---- Backport Core's biome overlay (worldgen.BiomeOverlay): a pack's set-piece biomes laid over the terrain
+    // ---- RetroFutureCore's biome overlay (worldgen.BiomeOverlay): a pack's set-piece biomes laid over the terrain
 
     private static final java.util.concurrent.ConcurrentHashMap<Biome, Entry> OVERLAID = new java.util.concurrent.ConcurrentHashMap<>();
     @Nullable
@@ -859,7 +859,7 @@ public final class ModdedBiomes {
             overlayAny = l.findStatic(c, "any", java.lang.invoke.MethodType.methodType(boolean.class));
             overlayAt = l.findStatic(c, "at", java.lang.invoke.MethodType.methodType(Biome.class, long.class, int.class, int.class));
         } catch (ReflectiveOperationException | LinkageError e) {
-            // An older Backport Core: no overlays.
+            // An older RetroFutureCore: no overlays.
             overlayAny = null;
             overlayAt = null;
         }

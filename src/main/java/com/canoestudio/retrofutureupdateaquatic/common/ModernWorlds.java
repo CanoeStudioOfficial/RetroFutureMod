@@ -10,7 +10,7 @@ import net.minecraft.world.gen.IChunkGenerator;
 import javax.annotation.Nullable;
 
 /**
- * Worlds whose chunk generator runs a newer version's world generation in full (Backport Core's
+ * Worlds whose chunk generator runs a newer version's world generation in full (RetroFutureCore's
  * {@code ModernGeneration}: Caves &amp; Cliffs Backport's 1.18 terrain, world type {@code cavesandcliffs}). That
  * generator already places 1.18.2's coral reefs, kelp, seagrass, sea pickles and icebergs in 1.18's biomes, so this
  * mod's generators of them step aside there, and the ocean rules read its biome in three dimensions.
@@ -20,7 +20,7 @@ import javax.annotation.Nullable;
  */
 public final class ModernWorlds {
 
-    /** False once a Backport Core without {@code ModernGeneration} turned out to be installed. */
+    /** False once a RetroFutureCore without {@code ModernGeneration} turned out to be installed. */
     private static boolean available = true;
 
     private ModernWorlds() {
@@ -68,7 +68,7 @@ public final class ModernWorlds {
 
     private static void missing(LinkageError e) {
         available = false;
-        RetroFutureUpdateAquatic.LOGGER.warn("This Backport Core has no ModernGeneration; update it, or Update Aquatic's "
+        RetroFutureUpdateAquatic.LOGGER.warn("This RetroFutureCore has no ModernGeneration; update it, or Update Aquatic's "
                 + "reefs, kelp and seagrass also generate in Caves & Cliffs 1.18 worlds. ({})", e.toString());
     }
 }

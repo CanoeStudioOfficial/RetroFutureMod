@@ -60,7 +60,7 @@ import java.util.Set;
 @Mod.EventBusSubscriber(modid = RetroFutureVillageAndPillage.MOD_ID)
 public final class FoxContent {
 
-    /** Network id within this mod; the plan in docs/V14_COMPLETION_PLAN.md gives foxes 108. */
+    /** Network id within this mod; foxes have 108. */
     private static final int FOX_ID = 108;
 
     /** 1.14's spawn egg colors. */

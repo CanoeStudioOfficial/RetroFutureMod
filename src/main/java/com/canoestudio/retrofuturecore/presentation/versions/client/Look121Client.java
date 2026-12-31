@@ -20,7 +20,7 @@ import net.minecraftforge.common.MinecraftForge;
 import java.util.regex.Pattern;
 
 /**
- * The client side of {@code versions.Look121}: 1.21's look and feel that Backport Core owns since 1.4.7 (moved out of
+ * The client side of {@code versions.Look121}: 1.21's look and feel that RetroFutureCore owns since 1.4.7 (moved out of
  * Tricky Trials Backport, whose {@code lookfeel.client} had them).
  *
  * <p>Each handler is gated by its own version or option ({@code Presentation.isAtLeast}, {@code isShown()}), and
@@ -39,7 +39,7 @@ public final class Look121Client {
     private Look121Client() {
     }
 
-    /** From Backport Core's client pre-init, before any backport's client code. */
+    /** From RetroFutureCore's client pre-init, before any backport's client code. */
     static void init() {
         handler("FramerateLimiter", new FramerateLimiter());
         handler("HighContrastOutline", new HighContrastOutline());

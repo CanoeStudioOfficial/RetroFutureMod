@@ -187,7 +187,7 @@ public final class GameEvents {
         }
     }
 
-    /** Registered on Forge's bus by Backport Core. */
+    /** Registered on Forge's bus by RetroFutureCore. */
     public static final class Events {
         @SubscribeEvent
         public void tick(TickEvent.WorldTickEvent event) {

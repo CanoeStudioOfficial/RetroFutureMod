@@ -28,9 +28,9 @@ import java.util.List;
  * <ul>
  *   <li>The camps ({@link AbandonedCampStructure}): 26.3's structure set, 18 structures, pools and templates,
  *       unchanged ({@code tools/camps/generate.py}), laid out by 26.3's own jigsaw rules ({@link CampLayout}), placed by
- *       Backport Core's templates and scattered driver, where 26.3 places them for the same seed; trees from the
+ *       RetroFutureCore's templates and scattered driver, where 26.3 places them for the same seed; trees from the
  *       pools' features ({@link CampTrees}); 26.3's chest, barrel and copper chest loot ({@link CampLoot});
- *       {@code /locate structure minecraft:abandoned_camp_<biome>} (Backport Core); the terrain's {@code beard_thin}
+ *       {@code /locate structure minecraft:abandoned_camp_<biome>} (RetroFutureCore); the terrain's {@code beard_thin}
  *       where a world's generator adapts to structures.</li>
  *   <li>The sixteen explorer map items ({@link ExplorerMaps}), each made only where its structure exists, copied
  *       with empty maps in a crafting grid ({@link ExplorerMapCloning}).</li>
@@ -39,7 +39,7 @@ import java.util.List;
 @Mod.EventBusSubscriber(modid = RetroFutureGameDrops.MOD_ID)
 public final class CampsContent {
 
-    /** Backport Core's kind name (today's structure set). */
+    /** RetroFutureCore's kind name (today's structure set). */
     public static final String KIND = "abandoned_camp";
     public static final String SET = "minecraft:abandoned_camp";
 

@@ -36,7 +36,7 @@ import java.util.Map;
 import java.util.Random;
 
 /**
- * Client parts of the poplar stream: item and block models, the falling poplar leaves, the sign renderer (the boats are Backport Core's),
+ * Client parts of the poplar stream: item and block models, the falling poplar leaves, the sign renderer (the boats are RetroFutureCore's),
  * and the dappled forest's fog.
  */
 public final class PoplarClient {

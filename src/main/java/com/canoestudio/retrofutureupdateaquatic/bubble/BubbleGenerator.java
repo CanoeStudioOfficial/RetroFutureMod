@@ -23,7 +23,7 @@ import java.util.Random;
  * the others ({@link BubbleContent#GENERATOR_WEIGHT}) and looks at the area they have just populated.
  *
  * <p>Nothing happens in dimensions where water boils away (the Nether's soul sand), or with
- * {@code bubbles.generate} off, nor in an older superflat world without {@code decoration} (Backport Core's
+ * {@code bubbles.generate} off, nor in an older superflat world without {@code decoration} (RetroFutureCore's
  * {@code FlatWorlds}). The scan reads block storage directly and skips empty sections.
  *
  * <p>In Caves &amp; Cliffs Backport's 1.18 worlds this still runs: 1.18.2 post-processes the magma its

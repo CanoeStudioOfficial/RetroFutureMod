@@ -8,7 +8,7 @@ import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 
 /**
- * Configuration: one category per stream (docs/PLAN.md), each with an {@code enabled} switch.
+ * Configuration: one category per stream, each with an {@code enabled} switch.
  *
  * <h2>Rules for streams</h2>
  * <ul>
@@ -65,7 +65,7 @@ public final class ModConfig {
 
     @Setting.Feature(icon = "minecraft:painting")
     @Config.LangKey("config.retrofuturegamedrops.lookAndFeel")
-    @Config.Comment("26.x's menus and screens. Backport Core's Look & Feel page has the same switches.")
+    @Config.Comment("26.x's menus and screens. RetroFutureCore's Look & Feel page has the same switches.")
     public static final LookAndFeel lookAndFeel = new LookAndFeel();
     @Setting.Feature(icon = "minecraft:clock")
     @Config.LangKey("config.retrofuturegamedrops.changes")

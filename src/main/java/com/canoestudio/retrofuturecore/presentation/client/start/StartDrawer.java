@@ -7,6 +7,7 @@ import org.lwjgl.BufferUtils;
 import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GL12;
 
+import java.awt.Color;
 import java.awt.image.BufferedImage;
 import java.io.BufferedReader;
 import java.io.FileNotFoundException;
@@ -14,6 +15,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.lang.management.ManagementFactory;
+import java.nio.ByteBuffer;
 import java.nio.IntBuffer;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
@@ -54,12 +56,163 @@ final class StartDrawer {
     private String windowMemory = "";
     private String textMemory = "";
 
+    // ---- Motion for pictures that come unevenly (MainThreadStart) ----
+
+    private static final int EASED = 3;
+    private boolean eased;
+    private long motionAt;
+    private long anvilTime;
+    private float toward;
+    private final float[] easedPart = new float[EASED];
+    private final String[] easedTitle = new String[EASED];
+
+    void ease() {
+        this.eased = true;
+    }
+
+    private void motion(long now) {
+        // After a long gap the anvil goes on from where it was, one picture further.
+        long passed = Math.max(0L, Math.min(50L, now - this.motionAt));
+        this.motionAt = now;
+        this.anvilTime += passed;
+        this.toward = 1F - (float) Math.exp(-passed / 90.0);
+    }
+
+    /** @return the bar's filling on its way to {@code part}; a bar with a new title starts where it is */
+    private float eased(int bar, String title, float part) {
+        if (!this.eased) {
+            return part;
+        }
+        if (!title.equals(this.easedTitle[bar]) || part < this.easedPart[bar]) {
+            this.easedTitle[bar] = title;
+            this.easedPart[bar] = part;
+        }
+        return this.easedPart[bar] += (part - this.easedPart[bar]) * this.toward;
+    }
+
+    /** Everything the later pictures need, so none of them has to read a file. */
+    private void loadAll(GameVersion version) throws IOException {
+        loadFont();
+        loadLogo(version, true);
+        loadLogo(version, false);
+    }
+
+    // ---- Whether a picture is in the window (MainThreadStart) ----
+
+    private static final int[] MARKS = {0xFF00FF, 0x00FF00, 0x0000FF, 0xFFFF00, 0x00FFFF};
+    private static final int RELOADS = 5;
+    private final ByteBuffer pixel = BufferUtils.createByteBuffer(64);
+    private int mark;
+    private int reloads;
+    private int ground = RED;
+    /** A place of the logo that is white all around, and an empty one, as parts of its left half; null for a logo without them. */
+    private float[] solid;
+    private float[] empty;
+    /** Where the logo's left half is in the last picture, in pixels from the upper left: x, y, width, height; null without it. */
+    private double[] logoBox;
+    /** This picture had to make textures. */
+    private static boolean made;
+
+    /**
+     * Draws a mark into the lower left corner after all else, another color each time, and reads it back. Then the corner
+     * is covered again. Textures made for a picture that did not arrive did not arrive either, and stay white: they are made
+     * anew for the next one, and so are those of a logo that does not look like one.
+     *
+     * @return whether what was drawn is in the window
+     */
+    boolean arrived(int w, int h) {
+        this.mark = (this.mark + 1) % MARKS.length;
+        GL11.glViewport(0, 0, w, h);
+        ortho(w, h);
+        fill(0, h - 4, 4, h, MARKS[this.mark], 1F);
+        if (!near(read(1, 1), MARKS[this.mark])) {
+            if (made) {
+                forget();
+            }
+            return false;
+        }
+        if (this.logoBox != null) {
+            if (shows(this.solid, 0xFFFFFF, w, h) && shows(this.empty, this.ground, w, h)) {
+                this.reloads = 0;
+            } else if (this.reloads < RELOADS) {
+                this.reloads++;
+                forget();
+            }
+        }
+        fill(0, h - 4, 4, h, this.ground, 1F);
+        return true;
+    }
+
+    /** The next picture makes its textures again. They are not deleted: the names may be another's by now. */
+    private void forget() {
+        this.logo = this.smallLogo = this.font = this.anvil = 0;
+        this.glyphs = null;
+        this.logoPath = null;
+    }
+
+    private boolean shows(float[] place, int rgb, int w, int h) {
+        int x = (int) (this.logoBox[0] + place[0] * this.logoBox[2]);
+        int y = h - 1 - (int) (this.logoBox[1] + place[1] * this.logoBox[3]);
+        return x < 0 || y < 0 || x >= w || y >= h || near(read(x, y), rgb);
+    }
+
+    private int read(int x, int y) {
+        this.pixel.clear();
+        GL11.glReadPixels(x, y, 1, 1, GL11.GL_RGBA, GL11.GL_UNSIGNED_BYTE, this.pixel);
+        return (this.pixel.get(0) & 255) << 16 | (this.pixel.get(1) & 255) << 8 | this.pixel.get(2) & 255;
+    }
+
+    /** A phone's window may keep fewer shades than were drawn. */
+    static boolean near(int a, int b) {
+        for (int c = 0; c < 24; c += 8) {
+            if (Math.abs((a >> c & 255) - (b >> c & 255)) > 40) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /** @return a place in the left half (the upper one of the file) with only the logo's white around it, or nothing at all, in parts of that half */
+    static float[] place(BufferedImage img, boolean white) {
+        int w = img.getWidth();
+        int h = img.getHeight() / 2;
+        int r = Math.max(1, w / 100);
+        for (int y = r; y < h - r; y += r) {
+            next:
+            for (int x = r; x < w - r; x += r) {
+                for (int i = -r; i <= r; i++) {
+                    for (int j = -r; j <= r; j++) {
+                        int argb = img.getRGB(x + i, y + j);
+                        if (white ? argb >>> 24 < 250 || !near(argb, 0xFFFFFF) : argb >>> 24 > 5) {
+                            continue next;
+                        }
+                    }
+                }
+                return new float[] {(x + 0.5F) / w, (y + 0.5F) / h};
+            }
+        }
+        return null;
+    }
+
+    /** The logo's left half was drawn into this part of the window, in pixels from the upper left. */
+    private void logoAt(double x, double y, double width, double height) {
+        if (this.solid != null && this.empty != null) {
+            this.logoBox = new double[] {x, y, width, height};
+        }
+    }
+
     // ---- What a version shows ----
 
     /** The start itself, while the mods and the game load. */
     void start(StartEra era, GameVersion version, boolean dark, int w, int h, int guiScale, StartProgress p, String forge, long now)
             throws IOException {
         boolean game = p.game();
+        this.logoBox = null;
+        made = false;
+        if (this.eased) {
+            motion(now);
+            loadAll(version);
+        }
         switch (era) {
             case MOJANG_1_13:
                 mojang(era, version, false, w, h, scale(w, h, guiScale), -1F);
@@ -113,7 +266,7 @@ final class StartDrawer {
         if (this.anvil == 0) {
             this.anvil = upload(image(TEXTURES + "forge_anvil.png"), false);
         }
-        float frame = now / 50L % ANVIL_FRAMES;
+        float frame = (this.eased ? this.anvilTime : now) / 50L % ANVIL_FRAMES;
         int base = HEIGHT - this.descent - this.lineHeight;
         texture(this.anvil, WIDTH - ANVIL, base - ANVIL, WIDTH, base, 0F, frame / ANVIL_FRAMES, 1F, (frame + 1F) / ANVIL_FRAMES, white, fade);
 
@@ -139,22 +292,25 @@ final class StartDrawer {
         // Forge writes the color's bytes in the other order, so a full memory is blue, not red.
         int rgb = memoryColor();
         int x = (WIDTH - BAR_WIDTH) / 2;
-        bar(x, 10, this.memory, (rgb & 255) << 16 | rgb & 0xFF00 | rgb >> 16 & 255, 1F, fade);
+        bar(x, 10, eased(2, "", this.memory), (rgb & 255) << 16 | rgb & 0xFF00 | rgb >> 16 & 255, 1F, fade);
         string(this.windowMemory, WIDTH / 2 - width(this.windowMemory) / 2, 10 + 18, white, fade);
 
         StartProgress.Bar current = p.current();
         int row = 0;
         if (current != null && !(withLogo && "Loading".equals(current.title))) {
-            progress(row++, StartProgress.ascii(current.title, 34), current.part(), fade);
+            progress(row++, StartProgress.ascii(current.title, 34), eased(0, current.title, current.part()), fade);
         }
         if (withLogo) {
-            progress(row, "Minecraft Progress", p.gamePart(), fade);
+            progress(row, "Minecraft Progress", eased(1, "", p.gamePart()), fade);
             if (this.logoSince < 0L) {
                 this.logoSince = now;
             }
             loadLogo(version, true);
             texture(this.smallLogo, (WIDTH - 512) / 2, 96, (WIDTH + 512) / 2, 96 + 128, 0F, 0F, 1F, 1F, white,
                     Math.min((now - this.logoSince) / 50L * 10L, 255L) / 255F * fade);
+            if (now - this.logoSince > 1500L && fade >= 1F) {
+                logoAt(left + (WIDTH - 512) / 2 * scale, top + 96 * scale, 256 * scale, 128 * scale);
+            }
         }
         GL11.glViewport(0, 0, w, h);
     }
@@ -237,6 +393,7 @@ final class StartDrawer {
         float in = 0.0625F / 120F;
         texture(this.logo, cx - half, top, cx, top + (int) unit, -in, 0F, 1F - in, 0.5F, 0xFFFFFF, 1F);
         texture(this.logo, cx, top, cx + half, top + (int) unit, in, 0.5F, 1F + in, 1F, 0xFFFFFF, 1F);
+        logoAt((cx - half + in * half) * (double) scale, top * (double) scale, half * (double) scale, (int) unit * (double) scale);
         GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
         int x1 = gw / 2 - half;
         int x2 = gw / 2 + half;
@@ -254,11 +411,12 @@ final class StartDrawer {
 
     // ---- Pieces ----
 
-    private static void background(StartEra era, boolean dark, int w, int h, float fade) {
+    private void background(StartEra era, boolean dark, int w, int h, float fade) {
         GL11.glViewport(0, 0, w, h);
         ortho(w, h);
         boolean white = era == StartEra.MOJANG_1_13 || era == StartEra.TEXT_1_14;
-        fill(0, 0, w, h, white ? 0xFFFFFF : dark ? 0x000000 : RED, fade);
+        this.ground = white ? 0xFFFFFF : dark ? 0x000000 : RED;
+        fill(0, 0, w, h, this.ground, fade);
     }
 
     private static void ortho(double w, double h) {
@@ -365,7 +523,7 @@ final class StartDrawer {
 
     /** Green while there is room, through yellow, to red; half as bright as it could be. */
     private int memoryColor() {
-        return java.awt.Color.HSBtoRGB((1F - (float) Math.pow(clamp(this.memory), 1.5)) / 3F, 1F, 0.5F) & 0xFFFFFF;
+        return Color.HSBtoRGB((1F - (float) Math.pow(clamp(this.memory), 1.5)) / 3F, 1F, 0.5F) & 0xFFFFFF;
     }
 
     // ---- Textures ----
@@ -411,6 +569,11 @@ final class StartDrawer {
 
     private void loadLogo(GameVersion version, boolean small) throws IOException {
         String path = logoOf(version);
+        if (this.eased && !path.equals(this.logoPath)) {
+            BufferedImage img = version.isAtLeast("1.16") ? image(path) : null;
+            this.solid = img == null ? null : place(img, true);
+            this.empty = img == null ? null : place(img, false);
+        }
         if (!path.equals(this.logoPath)) {
             delete(this.logo);
             delete(this.smallLogo);
@@ -472,6 +635,7 @@ final class StartDrawer {
     }
 
     private static int upload(BufferedImage img, boolean smooth) {
+        made = true;
         int w = img.getWidth();
         int h = img.getHeight();
         IntBuffer pixels = BufferUtils.createIntBuffer(w * h);

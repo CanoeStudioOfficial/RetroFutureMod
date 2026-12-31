@@ -41,7 +41,7 @@ public final class FrogClient {
         protected ResourceLocation getEntityTexture(EntityFrog entity) {
             String pack = entity.packVariant();
             if (pack != null) {
-                // A data pack's new variant (Backport Core 1.9.0's frog_variant).
+                // A data pack's new variant (RetroFutureCore 1.9.0's frog_variant).
                 com.canoestudio.retrofuturecore.datapack.registry.MobVariants.Variant v =
                         com.canoestudio.retrofuturecore.datapack.registry.MobVariants.get(
                                 com.canoestudio.retrofuturecore.datapack.registry.MobVariants.Kind.FROG, pack);

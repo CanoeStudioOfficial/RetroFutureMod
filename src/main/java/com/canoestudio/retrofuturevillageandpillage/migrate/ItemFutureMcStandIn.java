@@ -34,7 +34,7 @@ import javax.annotation.Nullable;
  * containers straight into the real thing. None is in a creative tab or has a recipe: nothing makes
  * one except loading such a world.
  *
- * <p>The behaviour is Backport Core's {@link StandInItem}; what each one stands for is this mod's. The
+ * <p>The behaviour is RetroFutureCore's {@link StandInItem}; what each one stands for is this mod's. The
  * registry names ({@code retrofuturevillageandpillage:future_mc_*}) are in worlds already: never rename them.
  */
 @Mod.EventBusSubscriber(modid = RetroFutureVillageAndPillage.MOD_ID)

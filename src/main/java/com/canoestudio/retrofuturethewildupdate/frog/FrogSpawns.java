@@ -74,7 +74,7 @@ public final class FrogSpawns {
 
     /**
      * A new frog's variant: its biome's, or, once a data pack changed or added frog variants, today's pick over them
-     * all (Backport Core 1.9.0's {@code frog_variant}).
+     * all (RetroFutureCore 1.9.0's {@code frog_variant}).
      */
     static void pickVariant(EntityFrog frog) {
         BlockPos pos = new BlockPos(frog);
@@ -89,7 +89,7 @@ public final class FrogSpawns {
         frog.setVariant(variantFor(frog.world.getBiome(pos)));
     }
 
-    /** Registers the three with Backport Core's {@code frog_variant} (1.9.0), by their biome rule. */
+    /** Registers the three with RetroFutureCore's {@code frog_variant} (1.9.0), by their biome rule. */
     static void registerVariants() {
         for (final FrogVariant v : FrogVariant.values()) {
             java.util.Map<String, net.minecraft.util.ResourceLocation> tex =

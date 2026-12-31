@@ -17,7 +17,7 @@ import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 
 /**
  * 26.1's trumpet: a note block on a block of copper, cut copper, chiseled copper, or cut copper stairs or slabs
- * (waxed or not, any family mod's copper in Backport Core's oxidation table) plays the trumpet of that copper's
+ * (waxed or not, any family mod's copper in RetroFutureCore's oxidation table) plays the trumpet of that copper's
  * stage: {@code trumpet}, {@code trumpet_exposed}, {@code trumpet_weathered}, {@code trumpet_oxidized}.
  *
  * <p>Same pitch rule, volume (3) and note particle as every instrument. 1.12.2's instruments are a fixed enum,

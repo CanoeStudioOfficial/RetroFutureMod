@@ -24,7 +24,7 @@ import java.util.function.IntBinaryOperator;
  * of 18 jigsaw structures, one per biome. A candidate chunk picks among them as 26.3's
  * {@code ChunkGenerator.createStructures} does: weighted draws from {@code setLargeFeatureSeed}'s random, each
  * structure tried with a fresh start random and dropped from the draw when its stub's biome is not its own, until one
- * starts or none is left. Built from the populate step by Backport Core's scattered driver.
+ * starts or none is left. Built from the populate step by RetroFutureCore's scattered driver.
  */
 public final class AbandonedCampStructure extends ScatteredStructure {
 
@@ -163,7 +163,7 @@ public final class AbandonedCampStructure extends ScatteredStructure {
     /** How far, in chunks, a start's pieces and the terrain's 12-block reach around them go from its start chunk. */
     private static final int REACH_CHUNKS = 4;
 
-    /** Backport Core's terrain adaptation planner ({@code beard_thin}). Loads no chunks. */
+    /** RetroFutureCore's terrain adaptation planner ({@code beard_thin}). Loads no chunks. */
     public void startsNear(World world, int cx, int cz, Consumer<StructureStart> out) {
         this.world = world;
         if (!CampsContent.generates()) {

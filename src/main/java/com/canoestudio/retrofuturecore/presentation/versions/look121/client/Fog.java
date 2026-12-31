@@ -17,7 +17,7 @@ import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
 /**
- * 1.21.x's fog steps on Backport Core's fog pipeline. Both apply only to the open-air fog (not under water, in
+ * 1.21.x's fog steps on RetroFutureCore's fog pipeline. Both apply only to the open-air fog (not under water, in
  * lava or blind), as 1.21.11's {@code AtmosphericFogEnvironment} does.
  */
 @SideOnly(Side.CLIENT)
@@ -74,7 +74,7 @@ public final class Fog {
     /**
      * 1.21.11 ({@code WeatherAttributes}): rain multiplies the sunrise glow's red and green by 0.5 and blue by 0.6, and
      * thunder by 0.25, 0.25 and 0.3, each eased in by its level (rain by what is not thunder); and the clouds drift by
-     * world time, the same for every player (Backport Core's P24 and P25).
+     * world time, the same for every player (RetroFutureCore's P24 and P25).
      */
     public static final FogPipeline.Step SKY = new FogPipeline.Step() {
         @Override

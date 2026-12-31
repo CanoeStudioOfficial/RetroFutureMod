@@ -24,7 +24,7 @@ import net.minecraft.world.World;
 import net.minecraftforge.fml.client.registry.IRenderFactory;
 import net.minecraftforge.fml.client.registry.RenderingRegistry;
 
-/** Stream Dr's client side: the drip particle with its landing sound (Backport Core draws falling stalactites). */
+/** Stream Dr's client side: the drip particle with its landing sound (RetroFutureCore draws falling stalactites). */
 public final class DripstoneClient {
 
     private DripstoneClient() {

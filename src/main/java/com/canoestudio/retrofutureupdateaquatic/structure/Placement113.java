@@ -5,7 +5,7 @@ import com.canoestudio.retrofuturecore.worldgen.StructurePlacements;
 import com.canoestudio.retrofuturecore.worldgen.StructurePlacements.BiomePoint;
 
 /**
- * 1.13's structure placement, for Backport Core's placement table (the newest installed version's numbers
+ * 1.13's structure placement, for RetroFutureCore's placement table (the newest installed version's numbers
  * win; the table's {@code docs/API.md} section says how). Every number is 1.13.2's own, read from its
  * decompiled code: {@code ChunkGenSettings} for the spacings and separations, each structure's
  * {@code getSeedModifier} (or its {@code setLargeFeatureSeedWithSalt} call) for the salts.
@@ -20,7 +20,7 @@ import com.canoestudio.retrofuturecore.worldgen.StructurePlacements.BiomePoint;
  *   <li>Strongholds also go in the mushroom field shore (1.13's "has stronghold"; 1.12.2's rule is "above sea
  *       level").</li>
  * </ul>
- * Backport Core applies the rest of 1.13's overworld rules once a 1.13 backport is installed: the temples on
+ * RetroFutureCore applies the rest of 1.13's overworld rules once a 1.13 backport is installed: the temples on
  * their four grids, the monument's squares, the villages' biome point, the strongholds' and spawn point's
  * biome search and the hills layer's seeding.
  */

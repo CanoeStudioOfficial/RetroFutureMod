@@ -8,7 +8,7 @@ import com.canoestudio.retrofuturecore.worldgen.pack.density.Fn;
 import com.canoestudio.retrofuturecore.worldgen.pack.density.Sampler;
 import com.canoestudio.retrofuturecore.worldgen.pack.density.Volume;
 import com.canoestudio.retrofuturecore.worldgen.pack.gen.Seeds;
-import com.canoestudio.retrofuturecore.worldgen.pack.noise.M;
+import com.canoestudio.retrofuturecore.worldgen.pack.noise.ModernMath;
 import com.canoestudio.retrofuturecore.worldgen.pack.noise.Noise;
 import com.canoestudio.retrofuturecore.worldgen.pack.noise.Rng;
 
@@ -209,7 +209,7 @@ public final class Surface {
                 this.level.fill(this.ctx, this.levels, this.flat);
                 this.levelsReady = true;
             }
-            this.lowest = M.floor(this.levels[this.flat.index(this.x - this.flat.minX, 0, this.z - this.flat.minZ)]) + this.depth - 8;
+            this.lowest = ModernMath.floor(this.levels[this.flat.index(this.x - this.flat.minX, 0, this.z - this.flat.minZ)]) + this.depth - 8;
         }
         return this.lowest;
     }

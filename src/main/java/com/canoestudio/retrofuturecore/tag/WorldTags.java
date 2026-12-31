@@ -1,8 +1,10 @@
 package com.canoestudio.retrofuturecore.tag;
 
 import com.canoestudio.retrofuturecore.RetroFutureCore;
+import com.canoestudio.retrofuturecore.datapack.PackFolders;
 import com.canoestudio.retrofuturecore.datapack.PackFormat;
 import com.canoestudio.retrofuturecore.structure.DataPacks;
+import com.canoestudio.retrofuturecore.structure.DataTags;
 import com.canoestudio.retrofuturecore.structure.WorldFiles;
 
 import com.google.gson.JsonElement;
@@ -35,7 +37,7 @@ import java.util.Map;
 public final class WorldTags {
 
     /** For the report and the self-test: tag files read from the world's packs at the last load. */
-    public static volatile int files;
+    private static volatile int files;
 
     private WorldTags() {
     }
@@ -81,7 +83,7 @@ public final class WorldTags {
         TagFiles.setWorld(copies);
         Tags.filesChanged();
         // Biome tags are read by structure.DataTags, which keeps its own cache.
-        com.canoestudio.retrofuturecore.structure.DataTags.clear();
+        DataTags.clear();
     }
 
     // ---- sync
@@ -132,11 +134,15 @@ public final class WorldTags {
 
     @Nullable
     private static JsonElement read(File file) {
-        try (Reader r = new InputStreamReader(com.canoestudio.retrofuturecore.datapack.PackFolders.open(file), StandardCharsets.UTF_8)) {
+        try (Reader r = new InputStreamReader(PackFolders.open(file), StandardCharsets.UTF_8)) {
             return new JsonParser().parse(r);
         } catch (IOException | RuntimeException e) {
             RetroFutureCore.LOGGER.error("Could not read world data pack tag file {}.", file, e);
             return null;
         }
+    }
+
+    public static int files() {
+        return files;
     }
 }

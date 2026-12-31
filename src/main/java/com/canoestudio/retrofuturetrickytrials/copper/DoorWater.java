@@ -10,7 +10,7 @@ import net.minecraft.block.state.IBlockState;
  * FlowingFluid.canHoldFluid} refuses a {@code DoorBlock} (1.12.2's {@code BlockDynamicLiquid.isBlocked}).
  *
  * <p>Called from Fluidlogged API's flow, for a door, sign, ladder or sugar cane it was about to let water displace.
- * Our doors are never waterlogged (Backport Core keeps the family's doors dry, as 1.13 and later do), so displacing
+ * Our doors are never waterlogged (RetroFutureCore keeps the family's doors dry, as 1.13 and later do), so displacing
  * one would replace it with water: a door placed in water broke at once, and one beside water as soon as it spread.
  */
 public final class DoorWater {

@@ -335,7 +335,7 @@ public final class SwampContent {
     private static boolean sourceLooked;
 
     /**
-     * Backport Core's {@code DecorationSource} (1.2.0 onward), asked by name so this works with the Core it compiles
+     * RetroFutureCore's {@code DecorationSource} (1.2.0 onward), asked by name so this works with the Core it compiles
      * against: whether the world's generator places this 1.19 feature itself.
      */
     public static boolean generatorPlaces(World world, String feature) {
@@ -375,7 +375,7 @@ public final class SwampContent {
             Class.forName("com.canoestudio.retrofuturecore.terrain.RtgBiomes").getMethod("register", Biome.class, String.class)
                     .invoke(null, biome, template);
         } catch (ReflectiveOperationException | LinkageError e) {
-            // A Backport Core without RtgBiomes.
+            // A RetroFutureCore without RtgBiomes.
         }
     }
 }

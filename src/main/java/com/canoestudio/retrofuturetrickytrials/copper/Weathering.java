@@ -21,7 +21,7 @@ import java.util.Random;
 /**
  * The oxidation chain every copper block belongs to: what it oxidizes into, what scraping returns it to,
  * and its waxed and unwaxed forms. The same table and the same rule as Caves &amp; Cliffs'
- * {@code copper/Weathering} (whose author proposes it for Backport Core), so copper ages alike whichever
+ * {@code copper/Weathering} (whose author proposes it for RetroFutureCore), so copper ages alike whichever
  * mod a block comes from.
  *
  * <h2>Oxidation (current Java)</h2>
@@ -31,7 +31,7 @@ import java.util.Random;
  * ages with chance {@code ((b + 1) / (a + b + 1))^2}, times 0.75 while unaffected.
  *
  * <h2>Two mods' copper</h2>
- * The table is Backport Core's ({@code copper.Oxidation}, CORE_REQUESTS #5), shared by every mod's copper. Until
+ * The table is RetroFutureCore's ({@code copper.Oxidation}, CORE_REQUESTS #5), shared by every mod's copper. Until
  * Caves &amp; Cliffs enters its own blocks there, they are entered by name ({@link #addOwnersBlocks}), so our
  * bulbs and doors wait for its copper and age with it.
  *
@@ -46,12 +46,12 @@ public final class Weathering {
     private Weathering() {
     }
 
-    /** Declares one shape's four stages, unaffected first, in Backport Core's table. */
+    /** Declares one shape's four stages, unaffected first, in RetroFutureCore's table. */
     public static void chain(Block... stages) {
         Oxidation.chain(stages);
     }
 
-    /** Declares a block and its waxed form, in Backport Core's table. */
+    /** Declares a block and its waxed form, in RetroFutureCore's table. */
     public static void waxed(Block plain, Block waxed) {
         Oxidation.waxed(plain, waxed);
     }
@@ -100,7 +100,7 @@ public final class Weathering {
         Oxidation.change(world, pos, state, to);
     }
 
-    /** A random tick on an unwaxed copper block: Backport Core's rule, while {@code copper.oxidation} is on. */
+    /** A random tick on an unwaxed copper block: RetroFutureCore's rule, while {@code copper.oxidation} is on. */
     public static void randomTick(World world, BlockPos pos, IBlockState state, Random rand) {
         if (ModConfig.copper.oxidation) {
             Oxidation.randomTick(world, pos, state, rand);

@@ -13,8 +13,10 @@ import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
 import javax.annotation.Nullable;
+import java.io.IOException;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
@@ -22,7 +24,7 @@ import java.util.Set;
 
 /**
  * Which boxes of an armor model of its own take a trim ({@link ProjectedTrim}), from
- * {@code assets/retrofuturecore/armor_trim_models.json} in Backport Core and in any resource pack (all are read; a later
+ * {@code assets/retrofuturecore/armor_trim_models.json} in RetroFutureCore and in any resource pack (all are read; a later
  * pack's entry for a model replaces an earlier one):
  *
  * <pre>
@@ -66,7 +68,7 @@ public final class TrimModelRules {
     /** For the self-tests: the model classes with rules. */
     public static Set<String> models() {
         load();
-        return java.util.Collections.unmodifiableSet(byClass.keySet());
+        return Collections.unmodifiableSet(byClass.keySet());
     }
 
     private static synchronized void load() {
@@ -89,7 +91,7 @@ public final class TrimModelRules {
                     RetroFutureCore.LOGGER.warn("Armor trims: cannot read {} from {}", FILE, res.getResourcePackName(), e);
                 }
             }
-        } catch (java.io.IOException e) {
+        } catch (IOException e) {
             // No file anywhere: the defaults.
         }
         byClass = out;

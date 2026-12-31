@@ -15,7 +15,7 @@ import java.util.List;
 
 /**
  * Stream Lf: the look and feel of 1.21 to 1.21.11 that stays with this mod. It declares the versions it brings (1.21,
- * 1.21.2, 1.21.6, 1.21.9, 1.21.11); Backport Core owns the rest of their look and feel since Core 1.4.7 (the options,
+ * 1.21.2, 1.21.6, 1.21.9, 1.21.11); RetroFutureCore owns the rest of their look and feel since Core 1.4.7 (the options,
  * air bubbles, chat drafts, rarities, fog, loading screen, F3 line, sprites, splashes, startup logo and wording), so
  * they apply whichever backport is the newest installed one.
  *
@@ -64,7 +64,7 @@ public final class LookAndFeel {
             v121.removeMenuMusic(track);
         }
 
-        // The versions this mod brings (Backport Core owns their look and feel pieces since 1.4.7).
+        // The versions this mod brings (RetroFutureCore owns their look and feel pieces since 1.4.7).
         Presentation.version("1.21.2");
         Contribution v1216 = Presentation.version("1.21.6");
         for (String track : lines("/assets/" + ID + "/texts/menu_music_1.21.6.txt")) {

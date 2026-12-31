@@ -225,8 +225,13 @@ public final class EffectParticles {
             return;
         }
         if (entity.world instanceof WorldServer && NetworkHandler.channel != null) {
-            ((WorldServer) entity.world).getEntityTracker().sendToTrackingAndSelf(entity,
-                    NetworkHandler.channel.getPacketFrom(new EffectParticlesMessage(entity.getEntityId(), now)));
+            // Not one packet through the entity tracker: a sent FMLProxyPacket's buffer is released, so the second
+            // player it went to was disconnected (refCnt: 0). The channel gives each player a copy.
+            EffectParticlesMessage message = new EffectParticlesMessage(entity.getEntityId(), now);
+            NetworkHandler.channel.sendToAllTracking(message, entity);
+            if (entity instanceof EntityPlayerMP && ((EntityPlayerMP) entity).connection != null) {
+                NetworkHandler.channel.sendTo(message, (EntityPlayerMP) entity);
+            }
             sent++;
         }
         if (empty) {

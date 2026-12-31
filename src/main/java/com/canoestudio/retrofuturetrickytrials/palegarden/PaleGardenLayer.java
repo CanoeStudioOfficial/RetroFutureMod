@@ -37,7 +37,7 @@ import javax.annotation.Nullable;
  * <h2>How this does it</h2>
  * 1.12.2's layers already decide where the roofed forest is; its temperature and humidity are those of the dark
  * forest's slot by definition. So each roofed forest cell of the 1:4 biome map (one quart, as vanilla's biome cells)
- * reads the seed's own continentalness, erosion and weirdness at that quart through Backport Core's
+ * reads the seed's own continentalness, erosion and weirdness at that quart through RetroFutureCore's
  * {@link ModernClimate} (1.18 to 26.x's noises, bit for bit) and becomes pale garden where
  * {@link OverworldSlots#plateau} says those pick the plateau slot. The patches are vanilla's, at vanilla's places
  * for the seed (where the 1.12 map has roofed forest there), and the boundary needs no blending because the terrain

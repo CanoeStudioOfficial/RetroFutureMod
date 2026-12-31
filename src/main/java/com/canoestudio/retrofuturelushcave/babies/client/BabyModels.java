@@ -11,7 +11,7 @@ import java.lang.reflect.Field;
 /**
  * When this mod's babies take 26.1's baby models (Game Drops Backport's request 1, stream 1): with Game Drops
  * Backport installed, as its {@code babies.enabled} and {@code babies.babyModels} settings say (read by name every
- * frame, so its settings screen applies at once); without it, when Backport Core's look is 26.1 or later. Otherwise
+ * frame, so its settings screen applies at once); without it, when RetroFutureCore's look is 26.1 or later. Otherwise
  * babies are 1.16's shrunken adults.
  */
 public final class BabyModels {

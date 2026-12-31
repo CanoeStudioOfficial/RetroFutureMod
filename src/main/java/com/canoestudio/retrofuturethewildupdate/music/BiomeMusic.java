@@ -24,11 +24,11 @@ import java.lang.reflect.Method;
  * volumes are 1.19.4's {@code sounds.json} (0.4 for the swamp's three, since 1.19.3; 1.0 for <i>Ancestry</i>).
  *
  * <p>The choosing rule alone lives here, in common code, so the server-side self-test checks it; the client hands
- * it to Backport Core's music ticker as the step "1.19 biome music" ({@code music.client.BiomeMusicClient}).
+ * it to RetroFutureCore's music ticker as the step "1.19 biome music" ({@code music.client.BiomeMusicClient}).
  *
  * <p>Where: 1.19 reads the biome at the camera's block. In a world with Caves &amp; Cliffs' 1.18 terrain that is its
  * client copy of the 3D biomes ({@code terrain.ClientBiomes}, by reflection), which is the only place the deep
- * dark exists; anywhere else the column's biome (Backport Core's {@code UndergroundBiomes.biomeAt}): 1.12.2's
+ * dark exists; anywhere else the column's biome (RetroFutureCore's {@code UndergroundBiomes.biomeAt}): 1.12.2's
  * swamp and swamp hills, which 1.18 folded into the swamp, and the mangrove swamp.
  */
 @Mod.EventBusSubscriber(modid = RetroFutureWildUpdate.MOD_ID)

@@ -18,7 +18,7 @@ import java.lang.reflect.Method;
  *   <li>Caves &amp; Cliffs' 1.18 terrain has three-dimensional noise biomes. Its generator keeps its terrain core's
  *       {@code BiomeSource} behind {@code biomes3d}, reached by reflection as Tricky Trials' trial chambers and Trails
  *       &amp; Tales' trail ruins reach it; the quart's biome is the answer.</li>
- *   <li>Elsewhere, 1.12.2's one biome per column, by the id Backport Core's {@code /locate biome} knows it by
+ *   <li>Elsewhere, 1.12.2's one biome per column, by the id RetroFutureCore's {@code /locate biome} knows it by
  *       (1.18's merges: birch forest hills is birch forest, mega taiga is old growth pine taiga, ...).</li>
  * </ul>
  */

@@ -8,7 +8,7 @@ import net.minecraft.util.ResourceLocation;
 import net.minecraftforge.fml.common.registry.ForgeRegistries;
 
 /**
- * Where the 1.16 blocks and mobs of the bastion, ruined portal and fossil files come from, through Backport Core's
+ * Where the 1.16 blocks and mobs of the bastion, ruined portal and fossil files come from, through RetroFutureCore's
  * {@link ModernPalette}.
  *
  * <ul>

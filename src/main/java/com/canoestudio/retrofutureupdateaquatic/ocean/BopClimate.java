@@ -26,7 +26,7 @@ import javax.annotation.Nullable;
  * from BoP's temperature layer instead: the one its {@code tempScheme} setting chose (latitude bands, small, medium or
  * large zones, or random), the same instance {@code GenLayerClimate} reads to place the land biomes. Its heat runs from
  * 0 (ice cap and tundra) to 8 (tropical, hot desert and wasteland) and maps 1/2/3/2/1 onto frozen, cold, normal,
- * lukewarm and warm, about the shares 1.13's noise gives. The coast rule and deep forms stay 1.13's. Backport Core's
+ * lukewarm and warm, about the shares 1.13's noise gives. The coast rule and deep forms stay 1.13's. RetroFutureCore's
  * ocean biome weights move those cuts, measured on the map, so each ocean's share scales the way it does on the noise
  * ({@link Heat}).</p>
  *

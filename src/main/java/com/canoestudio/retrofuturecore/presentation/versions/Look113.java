@@ -15,7 +15,7 @@ import net.minecraftforge.fml.common.eventhandler.EventPriority;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 
 /**
- * 1.13's look and feel that Backport Core owns since 1.4.7 (moved out of Update Aquatic Backport): the pieces that apply whichever
+ * 1.13's look and feel that RetroFutureCore owns since 1.4.7 (moved out of Update Aquatic Backport): the pieces that apply whichever
  * backport is the newest installed one, as long as it is 1.13 or later ({@code Presentation.core}).
  * Both sides, plain data; the client code is {@code client.Look113Client}.
  *
@@ -50,12 +50,12 @@ public final class Look113 {
             OptionScreen.CHAT, true);
 
     /** For the self-tests: whether the furnace's recipe book was registered (an installed version is 1.13 or later). */
-    public static volatile boolean furnaceBook;
+    private static volatile boolean furnaceBook;
 
     private Look113() {
     }
 
-    /** From Backport Core's construction, both sides, before any backport registers. */
+    /** From RetroFutureCore's construction, both sides, before any backport registers. */
     static void register() {
         Contribution v113 = Presentation.core("1.13");
         v113.addSplashes("Thank you for the fish!", "All rumors are true!", "Truly gone fishing!")
@@ -87,5 +87,10 @@ public final class Look113 {
             // An older Update Aquatic jar registers the same book; the same id replaces it, so there is one.
             SmeltingBooks.register(SmeltingBook.furnace());
         }
+    }
+
+    /** For Core's self-tests: {@link #furnaceBook}. */
+    public static boolean furnaceBookForTests() {
+        return furnaceBook;
     }
 }

@@ -23,7 +23,7 @@ import java.util.Locale;
 import java.util.Random;
 
 /**
- * Today's {@code exploration_map} loot function, for structures found through Backport Core's
+ * Today's {@code exploration_map} loot function, for structures found through RetroFutureCore's
  * {@link Structures}: turns the item into a filled map centered on the nearest structure of a kind, with
  * the unexplored land drawn in, a decoration on the structure and today's name
  * ({@code filled_map.<kind>}). As today's loot table filters it out, nothing is given when there is no

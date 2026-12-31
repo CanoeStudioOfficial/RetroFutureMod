@@ -2,11 +2,14 @@ package com.canoestudio.retrofuturecore.goat;
 
 import com.canoestudio.retrofuturecore.RetroFutureCore;
 import com.canoestudio.retrofuturecore.creative.CreativePlacement;
+import com.canoestudio.retrofuturecore.recipe.PackRecipes;
 import com.canoestudio.retrofuturecore.supply.SuppliedBlocks;
 import com.canoestudio.retrofuturecore.util.RetroFutureCheck;
+import com.canoestudio.retrofuturecore.util.ModIds;
 
 import net.minecraft.advancements.Advancement;
 import net.minecraft.block.Block;
+import net.minecraft.block.state.IBlockState;
 import net.minecraft.entity.EnumCreatureType;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.player.EntityPlayerMP;
@@ -51,7 +54,7 @@ import java.util.Map;
  *       remap is a rename, and Forge keeps the old name as an alias. The 17 sound events, which Forge also saves, are
  *       renamed the same way.</li>
  *   <li><b>Older backports:</b> a Caves &amp; Cliffs or Wild Update that did not ask (older than 1.3.0) registers its
- *       own goat; Core then registers nothing, logs a {@code Backport check:} line, and points its own names back to
+ *       own goat; Core then registers nothing, logs a {@code RetroFuture check:} line, and points its own names back to
  *       that goat, so a world saved with Core's goat keeps its goats.</li>
  *   <li><b>Horns:</b> 1.19's goat loses a horn ramming a {@code #snaps_goat_horn} block. The update that owns goat horns
  *       (Wild Update) hands in the rule ({@link #setHornSnapping}); without it the goat is 1.17's and keeps its horns.</li>
@@ -63,8 +66,8 @@ import java.util.Map;
 @Mod.EventBusSubscriber(modid = RetroFutureCore.MOD_ID)
 public final class Goats {
 
-    public static final String CAVES_AND_CLIFFS = "retrofuturelushcave";
-    public static final String WILD_UPDATE = "retrofuturethewildupdate";
+    public static final String CAVES_AND_CLIFFS = ModIds.CAVES_AND_CLIFFS;
+    public static final String WILD_UPDATE = ModIds.WILD_UPDATE;
 
     /** {@code retrofuturecore:goat}, Core's entity id 3 (the boats have 0 and 1, the falling speleothem 2). */
     public static final ResourceLocation GOAT = new ResourceLocation(RetroFutureCore.MOD_ID, "goat");
@@ -93,7 +96,7 @@ public final class Goats {
     /** 1.19's horn snapping, from the update that owns goat horns. */
     public interface HornSnapping {
         /** @return true for a block in 1.19's {@code #snaps_goat_horn} */
-        boolean snapsHorn(net.minecraft.block.state.IBlockState state);
+        boolean snapsHorn(IBlockState state);
 
         /** @return true when goat horns exist in this game (a goat only loses a horn it can drop) */
         boolean hornsOn();
@@ -152,7 +155,7 @@ public final class Goats {
         ResourceLocation id = new ResourceLocation(RetroFutureCore.MOD_ID, path);
         SoundEvent event = new SoundEvent(id);
         // Made when whichever backport asks first is the active mod: named directly, so FML doesn't warn.
-        com.canoestudio.retrofuturecore.recipe.PackRecipes.forceName(event, id);
+        PackRecipes.forceName(event, id);
         SOUNDS.add(event);
         return event;
     }
@@ -249,7 +252,7 @@ public final class Goats {
             }
             wanted = s != null && s.enabled() && legacy == null;
             if (legacy != null) {
-                RetroFutureCheck.log(Level.INFO, "goat-legacy", "an older " + legacy + " has its own goat, so Backport Core "
+                RetroFutureCheck.log(Level.INFO, "goat-legacy", "an older " + legacy + " has its own goat, so RetroFutureCore "
                         + "registers none. Update it to 1.3.0 or newer for the shared goat.");
             }
         }
@@ -386,6 +389,6 @@ public final class Goats {
 
     /** @return true for a honey block: Buzzy Bees' or Core's supplied one */
     static boolean isHoney(Block block) {
-        return block != Blocks.AIR && (block == block("retrofuturebuzzybees", "honey_block") || block == SuppliedBlocks.block("honey_block"));
+        return block != Blocks.AIR && (block == block(ModIds.BUZZY_BEES, "honey_block") || block == SuppliedBlocks.block("honey_block"));
     }
 }

@@ -120,17 +120,17 @@ public class BlockTurtleEgg extends Block {
         world.playSound(null, pos, TurtleSounds.EGG_BREAK, SoundCategory.BLOCKS, 0.7F, 0.9F + world.rand.nextFloat() * 0.2F);
         int eggs = state.getValue(EGGS);
         if (eggs <= 1) {
-            // Backport Core 1.5.0's patch of World.destroyBlock emits block_destroy, as today's destroyBlock does.
+            // RetroFutureCore 1.5.0's patch of World.destroyBlock emits block_destroy, as today's destroyBlock does.
             world.destroyBlock(pos, false);
         } else {
             world.setBlockState(pos, state.withProperty(EGGS, eggs - 1), 2);
             world.playEvent(2001, pos, Block.getStateId(state));
-            // Current Java's game event (vibrations), through Backport Core: one egg of several broken.
+            // Current Java's game event (vibrations), through RetroFutureCore: one egg of several broken.
             gameEvent(world, GameEvent.BLOCK_DESTROY, pos, state);
         }
     }
 
-    /** Server only; Backport Core's dispatcher does nothing until a backport with listeners turns it on. */
+    /** Server only; RetroFutureCore's dispatcher does nothing until a backport with listeners turns it on. */
     static void gameEvent(World world, GameEvent event, BlockPos pos, IBlockState state) {
         if (!world.isRemote) {
             GameEvents.emit(world, event, pos, GameEventContext.of(state));

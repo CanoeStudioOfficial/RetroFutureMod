@@ -22,7 +22,7 @@ import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import javax.annotation.Nullable;
 
 /**
- * What 1.21 to 1.21.11 changed in the sounds 1.12.2 already has (Backport Core's {@code lookAndFeel.sounds}).
+ * What 1.21 to 1.21.11 changed in the sounds 1.12.2 already has (RetroFutureCore's {@code lookAndFeel.sounds}).
  *
  * <p>Mojang's later files of these sounds are the same recordings, only quieter; each number is the later file's
  * strength against 1.12.2's, measured sample against sample.

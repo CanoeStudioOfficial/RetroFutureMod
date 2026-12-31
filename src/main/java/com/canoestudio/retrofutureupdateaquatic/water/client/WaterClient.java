@@ -415,7 +415,7 @@ public final class WaterClient {
     }
 
     /**
-     * The fog color under water. A step of Backport Core's fog pipeline ({@code lookfeel.client.UnderwaterFogStep},
+     * The fog color under water. A step of RetroFutureCore's fog pipeline ({@code lookfeel.client.UnderwaterFogStep},
      * version 1.13), so later versions' fog changes run after it.
      */
     public static void fogColor(FogPipeline.Colors event) {
@@ -496,7 +496,7 @@ public final class WaterClient {
         return from + t * (to - from);
     }
 
-    /** The fog density under water: a step of Backport Core's fog pipeline, as {@link #fogColor}. */
+    /** The fog density under water: a step of RetroFutureCore's fog pipeline, as {@link #fogColor}. */
     public static void fogDensity(FogPipeline.Density event) {
         if (!fogOn() || event.state.getMaterial() != Material.WATER) {
             return;
@@ -525,7 +525,7 @@ public final class WaterClient {
 
     @SubscribeEvent
     public static void airBar(RenderGameOverlayEvent.Post event) {
-        // Backport Core draws the whole bar, refill included, while it shows 1.21.2's bubbles: no second row over it.
+        // RetroFutureCore draws the whole bar, refill included, while it shows 1.21.2's bubbles: no second row over it.
         if (event.getType() != RenderGameOverlayEvent.ElementType.AIR || !airOn()
                 || com.canoestudio.retrofuturecore.hud.HudCompat.coreDrawsAir()
                 || !com.canoestudio.retrofuturecore.CoreConfig.lookAndFeel.airAfterSurfacing) {

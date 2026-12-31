@@ -81,7 +81,7 @@ public final class FloraContent {
         return ModConfig.flora.enabled;
     }
 
-    /** Pre-init: this mod ships these first (1.21.5), so it owns them in Backport Core's table. */
+    /** Pre-init: this mod ships these first (1.21.5), so it owns them in RetroFutureCore's table. */
     public static void preInit() {
         if (enabled()) {
             BlockOwnership.declare(RetroFutureTrickyTrials.MOD_ID, "bush", "firefly_bush", "cactus_flower", "short_dry_grass",

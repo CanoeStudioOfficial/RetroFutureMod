@@ -45,7 +45,7 @@ final class PlateauHeights {
                 }
             }
         } catch (LinkageError e) {
-            // A Backport Core without plateaus: nothing levels the land.
+            // A RetroFutureCore without plateaus: nothing levels the land.
             return bare;
         }
         if (plateaus.isEmpty()) {

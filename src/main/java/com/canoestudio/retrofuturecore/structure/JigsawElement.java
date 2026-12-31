@@ -1,7 +1,9 @@
 package com.canoestudio.retrofuturecore.structure;
 
+import com.canoestudio.retrofuturecore.RetroFutureCore;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
 
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.Mirror;
@@ -91,7 +93,7 @@ public abstract class JigsawElement {
 
     /** @return the element as its pool file wrote it */
     public JsonObject json() {
-        return new com.google.gson.JsonParser().parse(this.json.toString()).getAsJsonObject();
+        return new JsonParser().parse(this.json.toString()).getAsJsonObject();
     }
 
     @Override
@@ -178,7 +180,7 @@ public abstract class JigsawElement {
             this.legacy = legacy;
             if (json.has("corner_constraint") && !cornersReported) {
                 cornersReported = true;
-                com.canoestudio.retrofuturecore.RetroFutureCore.LOGGER.warn("A structure piece ({}) has a corner_constraint (26.4), which "
+                RetroFutureCore.LOGGER.warn("A structure piece ({}) has a corner_constraint (26.4), which "
                         + "asks the terrain's density functions: not supported, the piece is placed anywhere.", location);
             }
         }
@@ -187,8 +189,8 @@ public abstract class JigsawElement {
             return ModernTemplate.load(JigsawPools.templateId(this.location));
         }
 
-        private ModernTemplate.Frame frame() {
-            return ModernTemplate.frame(JigsawPools.templateId(this.location));
+        private TemplateFiles.Frame frame() {
+            return TemplateFiles.frame(JigsawPools.templateId(this.location));
         }
 
         /** @return the template's name as the pool file gives it */

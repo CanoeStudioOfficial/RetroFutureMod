@@ -1,6 +1,7 @@
 package com.canoestudio.retrofuturecore.horse.client;
 
 import java.lang.reflect.Field;
+import java.lang.reflect.Method;
 import java.util.HashSet;
 import java.util.Set;
 
@@ -8,8 +9,11 @@ import javax.annotation.Nullable;
 
 import org.apache.logging.log4j.Level;
 
+import com.canoestudio.retrofuturecore.presentation.Presentation;
 import com.canoestudio.retrofuturecore.util.RetroFutureCheck;
+import com.canoestudio.retrofuturecore.util.ModIds;
 import com.canoestudio.retrofuturecore.util.ModOwner;
+import com.canoestudio.retrofuturecore.worn.client.GearLayer;
 
 import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.client.renderer.entity.layers.LayerRenderer;
@@ -23,6 +27,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.network.datasync.DataParameter;
 import net.minecraft.util.ResourceLocation;
+import net.minecraftforge.fml.common.Loader;
 import net.minecraftforge.fml.relauncher.ReflectionHelper;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
@@ -85,7 +90,7 @@ class ModernHorseArmorLayer implements LayerRenderer<AbstractHorse> {
         GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
     }
 
-    private static java.lang.reflect.Method villageArmorLayer;
+    private static Method villageArmorLayer;
     private static boolean villageLooked;
 
     /**
@@ -97,7 +102,7 @@ class ModernHorseArmorLayer implements LayerRenderer<AbstractHorse> {
     static boolean asLayer() {
         if (!villageLooked) {
             villageLooked = true;
-            if (net.minecraftforge.fml.common.Loader.isModLoaded("retrofuturevillageandpillage")) {
+            if (Loader.isModLoaded(ModIds.VILLAGE_AND_PILLAGE)) {
                 try {
                     villageArmorLayer = Class.forName("com.canoestudio.retrofuturevillageandpillage.mechanics.client.HorseArmorClient")
                             .getMethod("active");
@@ -114,13 +119,13 @@ class ModernHorseArmorLayer implements LayerRenderer<AbstractHorse> {
                 villageArmorLayer = null;
             }
         }
-        return com.canoestudio.retrofuturecore.presentation.Presentation.installedNewest().isAtLeast("1.14");
+        return Presentation.installedNewest().isAtLeast("1.14");
     }
 
     /** @return the armor's texture for the newer model, or null for none (or one laid out for 1.12.2's model) */
     @Nullable
     static ResourceLocation texture(EntityHorse horse, ItemStack stack) {
-        if (com.canoestudio.retrofuturecore.worn.client.GearLayer.instead(horse, false)) {
+        if (GearLayer.instead(horse, false)) {
             return null;
         }
         HorseArmorType type;
@@ -173,7 +178,7 @@ class ModernHorseArmorLayer implements LayerRenderer<AbstractHorse> {
         if (UNFIT.add(stack.getItem())) {
             RetroFutureCheck.log(Level.INFO, "horse-armor:" + stack.getItem().getRegistryName(), "horse armor "
                     + stack.getItem().getRegistryName() + " from " + ModOwner.ofClass(stack.getItem().getClass())
-                    + " has a texture for 1.12.2's horse model (" + name + "), which does not fit the newer one; Backport Core"
+                    + " has a texture for 1.12.2's horse model (" + name + "), which does not fit the newer one; RetroFutureCore"
                     + " does not draw it on the newer horse model. Turn off Core's modern textures to see it.");
         }
         return null;

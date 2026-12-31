@@ -1,6 +1,8 @@
 package com.canoestudio.retrofuturecore.gametest;
 
 import com.canoestudio.retrofuturecore.RetroFutureCore;
+import com.canoestudio.retrofuturecore.command.tick.ServerTickRateManager;
+import com.canoestudio.retrofuturecore.command.tick.Ticks;
 
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
@@ -80,7 +82,7 @@ public final class GameTestTicker {
         if (event.phase != TickEvent.Phase.END) {
             return;
         }
-        com.canoestudio.retrofuturecore.command.tick.ServerTickRateManager rate = com.canoestudio.retrofuturecore.command.tick.Ticks.server();
+        ServerTickRateManager rate = Ticks.server();
         if (rate != null && !rate.runsNormally()) {
             return;
         }

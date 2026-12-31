@@ -45,7 +45,7 @@ import java.util.Set;
  * every other netherite mod's gear. When it is the one kept, Future MC's JEI smithing page is hidden
  * as well, since its table can no longer be crafted.
  *
- * <h2>Backport Core</h2>
+ * <h2>RetroFutureCore</h2>
  * The hiding itself - creative menu, recipes, smelting, the visible twin for builders - is Backport
  * Core's {@link DuplicateBlocks}; this class tells it this mod's pairs and how
  * {@code compat.futureMcDuplicates} is set, and keeps the methods the rest of this mod calls.
@@ -89,10 +89,10 @@ public final class FutureMc {
         return Loader.isModLoaded(MOD_ID);
     }
 
-    /** Tells Backport Core this mod's pairs. From pre-init. */
+    /** Tells RetroFutureCore this mod's pairs. From pre-init. */
     public static void register() {
         DuplicateBlocks.register(RetroFutureVillageAndPillage.MOD_ID, MOD_ID, FutureMc::keep, FutureMc::pairs);
-        // Backport Core's shared blocks, which this mod had until 2.8.1, by the same setting.
+        // RetroFutureCore's shared blocks, which this mod had until 2.8.1, by the same setting.
         DuplicateBlocks.register("retrofuturecore", MOD_ID, FutureMc::keep, FutureMc::sharedPairs);
         // Sweet berries are an item without a block item, so they are not in the block pairs.
         DuplicateBlocks.registerItems(com.canoestudio.retrofuturevillageandpillage.fox.FoxContent::hiddenItems);
@@ -124,7 +124,7 @@ public final class FutureMc {
     }
 
     /**
-     * {Core's name, Future MC's name} for Backport Core's shared blocks (since 2.8.1): stripped logs and wood, the
+     * {Core's name, Future MC's name} for RetroFutureCore's shared blocks (since 2.8.1): stripped logs and wood, the
      * five wood trapdoors and blue ice, all under 1.14's names. Future MC has no wood buttons or pressure plates
      * (only crimson and warped) and no sea pickle, so those are not pairs.
      */

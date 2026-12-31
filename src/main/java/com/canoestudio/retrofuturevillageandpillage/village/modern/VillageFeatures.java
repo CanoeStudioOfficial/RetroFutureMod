@@ -26,7 +26,7 @@ import java.util.Random;
  * The features 1.14's village decoration pools place: trees, crop piles, flowers.
  *
  * <p>Trees use 1.12.2's own generators for the same trees, or Dynamic Trees' where it grows its own in the biome
- * (Backport Core's {@code DynamicTrees.grow}). The piles are 1.14's
+ * (RetroFutureCore's {@code DynamicTrees.grow}). The piles are 1.14's
  * {@code BlockPileFeature}, which 1.12.2 has no equivalent of.
  */
 final class VillageFeatures {

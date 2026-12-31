@@ -12,7 +12,7 @@ import java.util.Map;
  * {@code Minecraft.getSituationalMusic}, {@code biome.getBackgroundMusic().orElse(Musics.GAME)}.
  *
  * <p>The choosing logic alone: it reads no game state (the client fills in the situation) and plays nothing
- * (Backport Core's music ticker does). No client types, so the self-test checks the rules on a server.
+ * (RetroFutureCore's music ticker does). No client types, so the self-test checks the rules on a server.
  */
 public final class MusicChoice {
 

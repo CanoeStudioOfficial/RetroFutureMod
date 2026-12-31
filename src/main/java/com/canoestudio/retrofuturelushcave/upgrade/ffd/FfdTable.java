@@ -191,7 +191,7 @@ public final class FfdTable {
     }
 
     /**
-     * Backport Core 1.5.1's name for a Village &amp; Pillage or Update Aquatic block it took over (its shared blocks:
+     * RetroFutureCore 1.5.1's name for a Village &amp; Pillage or Update Aquatic block it took over (its shared blocks:
      * stripped logs and wood, the five woods' trapdoors, buttons and pressure plates, blue ice, sea pickles), tried
      * before the older name; null for any other name. Same states and metadata, so the meta carries over.
      */

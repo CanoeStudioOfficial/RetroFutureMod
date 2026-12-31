@@ -25,7 +25,7 @@ import java.util.List;
 import java.util.Random;
 
 /**
- * 26.4's icicle ({@code IcicleBlock}): a speleothem of packed ice, on Backport Core's {@link BlockSpeleothem}.
+ * 26.4's icicle ({@code IcicleBlock}): a speleothem of packed ice, on RetroFutureCore's {@link BlockSpeleothem}.
  *
  * <h2>Numbers (26.4 Pre-Release 1)</h2>
  * <ul>

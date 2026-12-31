@@ -6,7 +6,7 @@ import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 
 /**
- * The heights data packs ask for: Backport Core (1.10.0 and later) makes the dimensions a world's packs describe, and
+ * The heights data packs ask for: RetroFutureCore (1.10.0 and later) makes the dimensions a world's packs describe, and
  * one whose {@code dimension_type} goes below y 0 or above y 255 gets the extended height as it is first made.
  */
 public final class PackHeights {
@@ -26,7 +26,7 @@ public final class PackHeights {
                 // An older Core: it makes no dimensions.
                 heights = null;
             } catch (NoSuchMethodException e) {
-                RetroFutureLushCave.LOGGER.warn("Extended height: this Backport Core does not say how tall data packs' dimensions are.");
+                RetroFutureLushCave.LOGGER.warn("Extended height: this RetroFutureCore does not say how tall data packs' dimensions are.");
             }
         }
         if (heights == null) {

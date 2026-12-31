@@ -6,6 +6,7 @@ import com.canoestudio.retrofuturecore.brigadier.context.CommandContext;
 import com.canoestudio.retrofuturecore.brigadier.exceptions.CommandSyntaxException;
 import com.canoestudio.retrofuturecore.mcfunction.Errors;
 import com.canoestudio.retrofuturecore.mcfunction.Source;
+import com.canoestudio.retrofuturecore.util.ResourceIds;
 
 import net.minecraft.util.ResourceLocation;
 
@@ -41,7 +42,7 @@ public final class Ids {
             throw Errors.INVALID_ID.createWithContext(r, s);
         }
         // Built as (namespace, path): 1.12.2 folds a one-letter namespace into minecraft when given "c:x".
-        return com.canoestudio.retrofuturecore.util.ResourceIds.of(s);
+        return ResourceIds.of(s);
     }
 
     public static ArgumentType<ResourceLocation> id() {

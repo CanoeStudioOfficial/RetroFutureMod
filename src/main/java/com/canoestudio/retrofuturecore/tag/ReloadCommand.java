@@ -1,5 +1,11 @@
 package com.canoestudio.retrofuturecore.tag;
 
+import com.canoestudio.retrofuturecore.datapack.PackFiles;
+import com.canoestudio.retrofuturecore.datapack.PackFolders;
+import com.canoestudio.retrofuturecore.datapack.WorldPacks;
+import com.canoestudio.retrofuturecore.datapack.registry.DataRegistries;
+import com.canoestudio.retrofuturecore.enchantment.ModernEnchantments;
+
 import net.minecraft.command.CommandException;
 import net.minecraft.command.CommandReload;
 import net.minecraft.command.ICommandSender;
@@ -15,17 +21,17 @@ public final class ReloadCommand extends CommandReload {
 
     @Override
     public void execute(MinecraftServer server, ICommandSender sender, String[] args) throws CommandException {
-        com.canoestudio.retrofuturecore.datapack.PackFolders.once(() -> reload(server, sender, args));
+        PackFolders.once(() -> reload(server, sender, args));
     }
 
     private void reload(MinecraftServer server, ICommandSender sender, String[] args) throws CommandException {
-        com.canoestudio.retrofuturecore.datapack.PackFiles.forget();
+        PackFiles.forget();
         super.execute(server, sender, args);
         Tags.reload();
-        com.canoestudio.retrofuturecore.datapack.registry.DataRegistries.reloadServer();
+        DataRegistries.reloadServer();
         // Since 1.9.0: data pack enchantment values too.
-        com.canoestudio.retrofuturecore.enchantment.ModernEnchantments.load(true);
+        ModernEnchantments.load(true);
         // And the world's own data packs' recipes and tags, sent again to clients with Core (since 1.9.0).
-        com.canoestudio.retrofuturecore.datapack.WorldPacks.reload(server);
+        WorldPacks.reload(server);
     }
 }

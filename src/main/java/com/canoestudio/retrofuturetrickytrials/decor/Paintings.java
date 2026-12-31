@@ -20,7 +20,7 @@ import java.util.Set;
  * the order of its {@code placeable} tag. All 21 are placeable. 1.12.2's own 26 are 1.21's too, unchanged, and stay
  * vanilla paintings.
  *
- * <p>Since 1.9.0 they are registered in Backport Core's {@link PaintingVariants}, and this list is whatever that
+ * <p>Since 1.9.0 they are registered in RetroFutureCore's {@link PaintingVariants}, and this list is whatever that
  * registry holds besides 1.12.2's own: a data pack's {@code painting_variant} file can change one of ours (its size,
  * its picture) or add a painting, whose picture a resource pack gives ({@code <ns>:textures/painting/<path>.png}).
  * Ours save their bare name ({@code baroque}), as before; a pack's saves its id.

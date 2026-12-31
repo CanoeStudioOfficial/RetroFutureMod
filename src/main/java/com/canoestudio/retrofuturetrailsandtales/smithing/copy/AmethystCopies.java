@@ -34,7 +34,7 @@ import java.util.List;
  * numbers and sounds; tinted glass and the spyglass are not copied (nothing of ours is made from them).
  *
  * <p>Registered when the smithing stream or the calibrated sculk sensor is on. When Caves &amp; Cliffs is added to
- * a world later, Backport Core renames these to its blocks (they belong to it in Core's ownership table).
+ * a world later, RetroFutureCore renames these to its blocks (they belong to it in Core's ownership table).
  */
 @Mod.EventBusSubscriber(modid = RetroFutureTrailsAndTales.MOD_ID)
 public final class AmethystCopies {

@@ -2,6 +2,8 @@ package com.canoestudio.retrofuturecore.waterlog.builtin;
 
 import com.canoestudio.retrofuturecore.RetroFutureCore;
 import com.canoestudio.retrofuturecore.CoreConfig;
+import com.canoestudio.retrofuturecore.tag.BlockTag;
+import com.canoestudio.retrofuturecore.tag.Tags;
 import com.canoestudio.retrofuturecore.waterlog.Waterloggable;
 
 import net.minecraft.block.*;
@@ -21,7 +23,7 @@ import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.Predicate;
 
 /**
- * Which blocks hold water with the built-in waterlogging: the same rules Backport Core gives Fluidlogged API
+ * Which blocks hold water with the built-in waterlogging: the same rules RetroFutureCore gives Fluidlogged API
  * ({@code fluidlogged.WaterRules}), without it.
  *
  * <ul>
@@ -71,7 +73,7 @@ public final class Holders {
 
     /** @return whether any state of this block may hold water (fast: asked for every block drawn) */
     public static boolean holds(Block block) {
-        int generation = com.canoestudio.retrofuturecore.tag.Tags.generation();
+        int generation = Tags.generation();
         if (generation != cacheGeneration) {
             CACHE.clear();
             cacheGeneration = generation;
@@ -92,7 +94,7 @@ public final class Holders {
     private static volatile int cacheGeneration = -1;
 
     private static boolean tagged(String tag, Block block) {
-        com.canoestudio.retrofuturecore.tag.BlockTag t = com.canoestudio.retrofuturecore.tag.Tags.block(tag);
+        BlockTag t = Tags.block(tag);
         return t != null && t.exists() && t.contains(block);
     }
 
@@ -137,7 +139,7 @@ public final class Holders {
         }
         if (tagged(TAG, block)) {
             // A tag entry may name some states only (metadata), as Core's tag files allow.
-            return com.canoestudio.retrofuturecore.tag.Tags.block(TAG).contains(state);
+            return Tags.block(TAG).contains(state);
         }
         return !(block instanceof BlockSlab && ((BlockSlab) block).isDouble());
     }
@@ -184,7 +186,7 @@ public final class Holders {
         return false;
     }
 
-    /** @return true for a block registered by Backport Core or by a mod that requires it */
+    /** @return true for a block registered by RetroFutureCore or by a mod that requires it */
     static boolean isFamily(Block block) {
         ResourceLocation name = block.getRegistryName();
         if (name == null) {

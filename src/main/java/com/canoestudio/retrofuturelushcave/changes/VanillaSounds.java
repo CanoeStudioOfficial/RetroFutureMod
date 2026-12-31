@@ -28,7 +28,7 @@ import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import javax.annotation.Nullable;
 
 /**
- * What 1.17 and 1.18 changed in the sounds 1.12.2 already has (Backport Core's {@code lookAndFeel.sounds}): thunder is
+ * What 1.17 and 1.18 changed in the sounds 1.12.2 already has (RetroFutureCore's {@code lookAndFeel.sounds}): thunder is
  * heard within the server's view distance, 256 blocks at most; items and experience orbs follow the Ambient slider and a
  * cured zombie villager the Hostile one; using bone meal and dyeing a sheep have sounds.
  */

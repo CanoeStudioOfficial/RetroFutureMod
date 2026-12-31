@@ -14,7 +14,7 @@ import net.minecraftforge.fml.common.gameevent.TickEvent;
 import net.minecraftforge.fml.relauncher.Side;
 
 /**
- * Client side of stream M: hands 1.16's music choice to Backport Core's music owner ({@link Music116Step}, Core's
+ * Client side of stream M: hands 1.16's music choice to RetroFutureCore's music owner ({@link Music116Step}, Core's
  * ticker plays it) and runs the nether biomes' ambience ({@link BiomeSounds}).
  */
 public final class MusicClient {

@@ -27,7 +27,7 @@ import net.minecraftforge.oredict.ShapedOreRecipe;
  *
  * <p>The block of bamboo is made from 9 of the installed bamboo: Village & Pillage's
  * ({@code retrofuturevillageandpillage:bamboo}), or this mod's own copy of it when that mod is absent and the copy is
- * built (see {@code docs/PLAN.md}, Still open 5); with neither, the bamboo wood set is still registered
+ * built; with neither, the bamboo wood set is still registered
  * (a world keeps its blocks) but the block of bamboo cannot be crafted.
  *
  * <p>Map colors are 1.20's: planks, mosaic and stripped bamboo {@code COLOR_YELLOW}, the block of bamboo's
@@ -48,7 +48,7 @@ public final class BambooWoodContent {
         return ModConfig.bamboo.enabled;
     }
 
-    /** Pre-init: the blocks this mod ships first, for Backport Core's ownership table. */
+    /** Pre-init: the blocks this mod ships first, for RetroFutureCore's ownership table. */
     public static void preInit() {
         if (enabled()) {
             BlockOwnership.declare(RetroFutureTrailsAndTales.MOD_ID, "bamboo_block", "stripped_bamboo_block",

@@ -24,7 +24,7 @@ public final class HugeFungus {
     }
 
     /**
-     * A huge fungus here: Dynamic Trees' where Dynamic Trees - Backport grows it (through Backport Core's
+     * A huge fungus here: Dynamic Trees' where Dynamic Trees - Backport grows it (through RetroFutureCore's
      * {@code DynamicTrees.grow}: {@code dtbackport:crimson}, {@code dtbackport:warped}), otherwise the static one.
      * Dynamic Trees - Backport draws from {@code rand} exactly as {@link #place} would and refuses only before its first
      * draw, so a forest holds the same fungi in the same places either way. A planted (bone-mealed) fungus grows with

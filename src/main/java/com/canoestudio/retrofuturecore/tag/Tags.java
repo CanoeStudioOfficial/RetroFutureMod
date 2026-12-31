@@ -4,14 +4,28 @@ import com.canoestudio.retrofuturecore.RetroFutureCore;
 import com.canoestudio.retrofuturecore.CoreConfig;
 import com.canoestudio.retrofuturecore.catalog.At;
 import com.canoestudio.retrofuturecore.catalog.Catalog;
+import com.canoestudio.retrofuturecore.catalog.Entry;
 import com.canoestudio.retrofuturecore.locate.BiomeLocate;
+import com.canoestudio.retrofuturecore.settings.Family;
 import com.canoestudio.retrofuturecore.structure.DataPacks;
 import com.canoestudio.retrofuturecore.structure.DataTags;
+import com.canoestudio.retrofuturecore.structure.ModernItems;
+import com.canoestudio.retrofuturecore.structure.ModernPalette;
+import com.canoestudio.retrofuturecore.util.ResourceIds;
 
+import net.minecraft.block.state.IBlockState;
+import net.minecraft.enchantment.Enchantment;
+import net.minecraft.init.Items;
+import net.minecraft.item.Item;
+import net.minecraft.item.ItemStack;
+import net.minecraft.potion.PotionType;
 import net.minecraft.util.ResourceLocation;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
+import net.minecraftforge.fml.common.registry.ForgeRegistries;
 import net.minecraftforge.oredict.OreDictionary;
+import net.minecraftforge.registries.IForgeRegistry;
+import net.minecraftforge.registries.IForgeRegistryEntry;
 
 import javax.annotation.Nullable;
 import java.util.ArrayList;
@@ -270,7 +284,7 @@ public final class Tags {
             return null;
         }
         At at = Catalog.at(entry.format);
-        com.canoestudio.retrofuturecore.catalog.Entry e = block ? at.block(entry.id) : at.item(entry.id);
+        Entry e = block ? at.block(entry.id) : at.item(entry.id);
         return e == null ? null : e.id;
     }
 
@@ -287,11 +301,11 @@ public final class Tags {
      * A backport's own copy of a {@code minecraft:} name 1.12.2 lacks ({@code minecraft:cod} is Update Aquatic's
      * {@code retrofutureupdateaquatic:cod}): the newest family mod that has the path, then Core. Since 1.7.1.
      */
-    @javax.annotation.Nullable
-    static <V extends net.minecraftforge.registries.IForgeRegistryEntry<V>> V family(
-            net.minecraftforge.registries.IForgeRegistry<V> registry, String id) {
+    @Nullable
+    static <V extends IForgeRegistryEntry<V>> V family(
+            IForgeRegistry<V> registry, String id) {
         String path = location(id).getPath();
-        List<com.canoestudio.retrofuturecore.settings.Family.Member> members = com.canoestudio.retrofuturecore.settings.Family.MEMBERS;
+        List<Family.Member> members = Family.MEMBERS;
         for (int i = members.size() - 1; i >= 0; i--) {
             ResourceLocation rl = new ResourceLocation(members.get(i).modid, path);
             if (registry.containsKey(rl)) {
@@ -306,32 +320,32 @@ public final class Tags {
      * @return 1.12.2's stack for today's item id, as an item tag reads it: {@link ModernItems}, the item of the block
      *         state it became, or a family mod's or Core's item of that path; EMPTY when nothing has it. Since 1.8.0.
      */
-    public static net.minecraft.item.ItemStack modernStack(String todayId) {
+    public static ItemStack modernStack(String todayId) {
         String id = normalize(todayId);
-        net.minecraft.item.ItemStack stack = com.canoestudio.retrofuturecore.structure.ModernItems.stack(id);
+        ItemStack stack = ModernItems.stack(id);
         if (!stack.isEmpty()) {
             return stack;
         }
-        for (net.minecraft.block.state.IBlockState state : com.canoestudio.retrofuturecore.structure.ModernPalette.legacyStates(id)) {
-            net.minecraft.item.Item item = net.minecraft.item.Item.getItemFromBlock(state.getBlock());
-            if (item != net.minecraft.init.Items.AIR) {
-                return new net.minecraft.item.ItemStack(item, 1, state.getBlock().damageDropped(state));
+        for (IBlockState state : ModernPalette.legacyStates(id)) {
+            Item item = Item.getItemFromBlock(state.getBlock());
+            if (item != Items.AIR) {
+                return new ItemStack(item, 1, state.getBlock().damageDropped(state));
             }
         }
-        net.minecraft.item.Item own = family(net.minecraftforge.fml.common.registry.ForgeRegistries.ITEMS, id);
-        return own == null ? net.minecraft.item.ItemStack.EMPTY : new net.minecraft.item.ItemStack(own);
+        Item own = family(ForgeRegistries.ITEMS, id);
+        return own == null ? ItemStack.EMPTY : new ItemStack(own);
     }
 
     /** @return a family mod's or Core's enchantment for today's id 1.12.2 lacks ({@code minecraft:swift_sneak}), or null. Since 1.8.0. */
     @Nullable
-    public static net.minecraft.enchantment.Enchantment familyEnchantment(String todayId) {
-        return family(net.minecraftforge.fml.common.registry.ForgeRegistries.ENCHANTMENTS, normalize(todayId));
+    public static Enchantment familyEnchantment(String todayId) {
+        return family(ForgeRegistries.ENCHANTMENTS, normalize(todayId));
     }
 
     /** @return a family mod's or Core's potion for today's id 1.12.2 lacks ({@code minecraft:infested}), or null. Since 1.8.0. */
     @Nullable
-    public static net.minecraft.potion.PotionType familyPotion(String todayId) {
-        return family(net.minecraftforge.fml.common.registry.ForgeRegistries.POTION_TYPES, normalize(todayId));
+    public static PotionType familyPotion(String todayId) {
+        return family(ForgeRegistries.POTION_TYPES, normalize(todayId));
     }
 
     static String normalize(String id) {
@@ -339,7 +353,7 @@ public final class Tags {
         if (s.startsWith("#")) {
             s = s.substring(1);
         }
-        return s.indexOf(':') < 0 ? "minecraft:" + s : s;
+        return ResourceIds.full(s);
     }
 
     private static void listen() {

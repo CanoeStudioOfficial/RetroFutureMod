@@ -6,7 +6,7 @@ package com.canoestudio.retrofuturethewildupdate.warden;
  *
  * <p>The factor rises from 0 to 1 over the effect's first 22 ticks and falls back to 0 over its last 22. The ramp counts
  * the ticks since it started (26.x's {@code FactorData} counts its own ticks too), not the duration going down: an
- * infinite effect (Backport Core's, whose duration never changes) still darkens, and an effect lengthened while it
+ * infinite effect (RetroFutureCore's, whose duration never changes) still darkens, and an effect lengthened while it
  * runs does not jump.
  */
 public final class DarknessFactor {

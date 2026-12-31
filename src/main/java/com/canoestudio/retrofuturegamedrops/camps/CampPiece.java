@@ -32,7 +32,7 @@ import java.util.Arrays;
 import java.util.Random;
 
 /**
- * A piece of an abandoned camp: Backport Core's jigsaw piece (its element places itself: 26.3's legacy single
+ * A piece of an abandoned camp: RetroFutureCore's jigsaw piece (its element places itself: 26.3's legacy single
  * element skips the template's air, a feature element grows its tree), and, as 26.3's
  * {@code PoolElementStructurePiece}, it tells the terrain how it meets the ground ({@code beard_thin}).
  *

@@ -40,7 +40,7 @@ import java.util.Random;
  * way from stage 3, or dries it back one stage out of water. Rehydrating from dry takes four of those ticks, about
  * 20 minutes at the default random tick speed.
  *
- * <p>The water is Fluidlogged API's (Backport Core's {@link Waterloggable}), so this block has no
+ * <p>The water is Fluidlogged API's (RetroFutureCore's {@link Waterloggable}), so this block has no
  * {@code waterlogged} property; its four facings and four stages fill the metadata.
  */
 public class BlockDriedGhast extends BlockHorizontal implements Waterloggable {

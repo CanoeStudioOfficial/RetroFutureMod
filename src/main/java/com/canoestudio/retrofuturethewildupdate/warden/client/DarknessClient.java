@@ -92,7 +92,7 @@ public final class DarknessClient {
     }
 
     /**
-     * Hands Darkness to Backport Core's 26.1 lightmap ({@code presentation.Darkness}, Core 1.5.0), which lowers the
+     * Hands Darkness to RetroFutureCore's 26.1 lightmap ({@code presentation.Darkness}, Core 1.5.0), which lowers the
      * light by the factor and pulses it by Darkness Pulsing while it draws the lightmap.
      */
     public static void registerWithCore() {

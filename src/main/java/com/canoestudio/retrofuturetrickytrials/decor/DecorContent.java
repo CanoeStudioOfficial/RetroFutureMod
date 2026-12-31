@@ -108,7 +108,7 @@ public final class DecorContent {
         if (!enabled()) {
             return;
         }
-        Paintings.register(); // into Backport Core's painting_variant registry, before it reads data packs
+        Paintings.register(); // into RetroFutureCore's painting_variant registry, before it reads data packs
         for (Object[] disc : DISCS) {
             String name = (String) disc[0];
             ItemDecorDisc item = new ItemDecorDisc(name, Content.sound("music_disc." + name), (Integer) disc[1], (EnumRarity) disc[2]);

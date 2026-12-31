@@ -12,7 +12,7 @@ import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 
 /**
- * What 1.13 changed in the sounds 1.12.2 already has (Backport Core's {@code lookAndFeel.sounds}): a nether portal is
+ * What 1.13 changed in the sounds 1.12.2 already has (RetroFutureCore's {@code lookAndFeel.sounds}): a nether portal is
  * heard 10 blocks away, players swim with their own fourteen recordings, wooden doors open and close with others, caves
  * have a nineteenth noise, and a player hitting the water fast makes a bigger splash.
  */

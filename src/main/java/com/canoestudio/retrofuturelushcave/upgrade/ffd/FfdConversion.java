@@ -703,7 +703,7 @@ public final class FfdConversion {
     }
 
     /**
-     * Writes a section as Roughly Enough IDs and Just Enough IDs save it, and as Backport Core 2 reads it too: indices
+     * Writes a section as Roughly Enough IDs and Just Enough IDs save it, and as RetroFutureCore 2 reads it too: indices
      * into the section's {@code Palette} of state ids. NotEnoughIDs, the other mod with block ids over 4095, has
      * {@code Add2} instead (see {@link #translate}).
      */

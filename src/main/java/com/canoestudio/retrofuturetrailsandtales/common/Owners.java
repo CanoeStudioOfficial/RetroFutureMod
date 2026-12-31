@@ -17,7 +17,7 @@ import javax.annotation.Nullable;
  * <h2>The rule</h2>
  * Content belongs to the mod for the update it first shipped in. When the owner is installed this mod
  * registers nothing for it and uses the owner's; when it is not, this mod registers its own copy under its
- * own id, with the same states and metadata, so the owner can later rename it in place. Backport Core's
+ * own id, with the same states and metadata, so the owner can later rename it in place. RetroFutureCore's
  * {@link BlockOwnership} keeps the table; this class adds the family's mod ids and lookups by registry
  * name that never link against another mod's classes.
  */

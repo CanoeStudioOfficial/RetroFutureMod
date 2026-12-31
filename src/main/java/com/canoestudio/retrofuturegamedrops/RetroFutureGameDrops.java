@@ -16,7 +16,7 @@ import org.apache.logging.log4j.Logger;
  * Game Drops Backport: Minecraft's 26.x game drops (26.1 Tiny Takeover, 26.2, 26.3 and later 26.x) for 1.12.2.
  *
  * <h2>Layout</h2>
- * One package per stream of content (see {@code docs/PLAN.md}): each registers its own blocks, items,
+ * One package per stream of content: each registers its own blocks, items,
  * entities and sounds from its own {@code @Mod.EventBusSubscriber} class, behind its own config
  * category's {@code enabled} switch. This class only calls each stream's lifecycle hooks, one line per stream.
  *
@@ -40,7 +40,7 @@ public final class RetroFutureGameDrops {
     public static final Logger LOGGER = LogManager.getLogger(MOD_ID);
 
     /**
-     * How often each of this mod's biomes generates: its lines in Backport Core's one {@code biomes.weights} list
+     * How often each of this mod's biomes generates: its lines in RetroFutureCore's one {@code biomes.weights} list
      * (Core 1.6.0), set on Core's Biome Weights page. Core read this mod's own list, from before, across once.
      */
     public static final BiomeWeights BIOME_WEIGHTS = BiomeWeights.of(MOD_ID)
@@ -61,7 +61,7 @@ public final class RetroFutureGameDrops {
         com.canoestudio.retrofuturegamedrops.changes.VanillaSounds.init();
         com.canoestudio.retrofuturegamedrops.sulfur.SulfurContent.preInit();
         com.canoestudio.retrofuturegamedrops.poplar.PoplarContent.preInit(event.getSide().isClient());
-        // Boats are Backport Core's (boat/); ours saved before load as Core's.
+        // Boats are RetroFutureCore's (boat/); ours saved before load as Core's.
         com.canoestudio.retrofuturegamedrops.poplar.boat.BoatContent.preInit();
         CampsContent.preInit();
         com.canoestudio.retrofuturegamedrops.sulfurcaves.SulfurCavesContent.preInit();

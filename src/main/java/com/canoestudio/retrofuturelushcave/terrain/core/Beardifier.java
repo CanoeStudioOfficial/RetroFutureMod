@@ -18,7 +18,7 @@ import java.util.List;
  * <p>Every contribution is exactly 0.0 outside a box around its piece or junction ({@link #touches}), so where no
  * box reaches a noise cell the fill keeps its whole-cell shortcuts.
  *
- * <p>{@link #BEARD_BOX} is 1.19's {@code beard_box} (ancient cities, through Backport Core's terrain adaptation): air
+ * <p>{@link #BEARD_BOX} is 1.19's {@code beard_box} (ancient cities, through RetroFutureCore's terrain adaptation): air
  * through the whole of the piece's box above its ground and ground under it, falling off past the box's sides, top
  * and bottom. It and its pieces' junctions use 1.19.2's kernel (the gaussian alone, as a float, times the slope in
  * double); the rest keep 1.18.2's.
@@ -32,7 +32,7 @@ public final class Beardifier {
     /** 1.21's encapsulate (trial chambers): ground all around the piece's box, sides, top and bottom alike. */
     public static final int ENCAPSULATE = 4;
     /**
-     * Backport Core's plateau (in no version of Minecraft; RLCraft Dregora's OTG-built sites): the ground levels to the
+     * RetroFutureCore's plateau (in no version of Minecraft; RLCraft Dregora's OTG-built sites): the ground levels to the
      * piece's ground over its footprint and ramps back to its own height over a wide margin. Not a sum like the
      * others: {@link #level} moves the density toward the levelled ground, before the other pieces are added.
      */

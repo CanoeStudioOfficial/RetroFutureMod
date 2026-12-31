@@ -46,7 +46,7 @@ public final class OldChunks {
 
     /**
      * A block state as the sections store it: block id << 4 | meta. Over 16 bits for a block id over 4095, which
-     * Roughly Enough IDs, Just Enough IDs and Backport Core 2 allow: never to be kept in a char.
+     * Roughly Enough IDs, Just Enough IDs and RetroFutureCore 2 allow: never to be kept in a char.
      */
     public static int stateId(IBlockState state) {
         Block block = state.getBlock();

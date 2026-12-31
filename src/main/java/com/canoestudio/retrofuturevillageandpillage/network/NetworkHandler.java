@@ -44,8 +44,8 @@ public final class NetworkHandler {
         channel.registerMessage(PacketVillagerShake.Handler.class, PacketVillagerShake.class, 6, Side.CLIENT);
         // 26.3: a trade list sent again to an open trade screen. See trade.TradeScreen.
         channel.registerMessage(PacketTradeList.Handler.class, PacketTradeList.class, 7, Side.CLIENT);
-        // 1.14 completion streams own ids 10-19 (docs/V14_COMPLETION_PLAN.md).
-        // 18 was the campfire's dowsing burst, Backport Core's since 2.8.1 (its own channel).
+        // 1.14 completion streams own ids 10-19.
+        // 18 was the campfire's dowsing burst, RetroFutureCore's since 2.8.1 (its own channel).
         // flora: which mooshrooms are brown. See flora.Mooshrooms.
         channel.registerMessage(com.canoestudio.retrofuturevillageandpillage.flora.PacketMooshroomType.Handler.class,
                 com.canoestudio.retrofuturevillageandpillage.flora.PacketMooshroomType.class, 19, Side.CLIENT);

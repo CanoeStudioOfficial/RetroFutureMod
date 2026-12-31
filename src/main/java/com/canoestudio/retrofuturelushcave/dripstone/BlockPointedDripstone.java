@@ -30,7 +30,7 @@ import java.util.List;
 import java.util.Random;
 
 /**
- * Pointed dripstone: Backport Core's speleothem (Core 1.5.0, {@link BlockSpeleothem}: the states, support, thickness,
+ * Pointed dripstone: RetroFutureCore's speleothem (Core 1.5.0, {@link BlockSpeleothem}: the states, support, thickness,
  * tip merging, falling as {@code retrofuturecore:falling_speleothem}, stalagmite impaling, trident breaking and growth,
  * shared with Game Drops' icicles), with what only dripstone does:
  *

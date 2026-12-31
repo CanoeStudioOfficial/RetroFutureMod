@@ -21,16 +21,16 @@
 
 | 上游仓库 | 上游包 | 上游 modid | 上游主类 | 本仓库包 | 本仓库 modid | 本仓库主类 | 同步基线 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| `BackportCore` | `backportcore` | `backportcore` | `BackportCore` | `retrofuturecore` | `retrofuturecore` | `RetroFutureCore` | `d9299d6` (1.9.4) |
-| `CavesCliffsBackport` | `cavesandcliffsbackport` | `cavesandcliffsbackport` | `CavesAndCliffsBackport` | `retrofuturelushcave` | `retrofuturelushcave` | `RetroFutureLushCave` | `9c75517` (1.5.3) |
-| `UpdateAquaticBackport` | `updateaquaticbackport` | `updateaquaticbackport` | `UpdateAquaticBackport` | `retrofutureupdateaquatic` | `retrofutureupdateaquatic` | `RetroFutureUpdateAquatic` | `f2078b8` (1.6.3) |
-| `VillagerBackport` | `villagerbackport` | `villagerbackport` | `VillagerBackport` | `retrofuturevillageandpillage` | `retrofuturevillageandpillage` | `RetroFutureVillageAndPillage` | `56583f3` (2.11.2) |
-| `BuzzyBeesBackport` | `buzzybeesbackport` | `buzzybeesbackport` | `BuzzyBeesBackport` | `retrofuturebuzzybees` | `retrofuturebuzzybees` | `RetroFutureBuzzyBees` | `766fdf8` (1.4.3) |
-| `NetherUpdateBackport` | `netherupdatebackport` | `netherupdatebackport` | `NetherUpdateBackport` | `retrofuturenetherupdate` | `retrofuturenetherupdate` | `RetroFutureNetherUpdate` | `5d856db` (1.5.2) |
-| `WildUpdateBackport` | `wildupdatebackport` | `wildupdatebackport` | `WildUpdateBackport` | `retrofuturethewildupdate` | `retrofuturethewildupdate` | `RetroFutureWildUpdate` | `7833d9d` (1.4.4) |
-| `TrailsAndTalesBackport` | `trailsandtalesbackport` | `trailsandtalesbackport` | `TrailsAndTalesBackport` | `retrofuturetrailsandtales` | `retrofuturetrailsandtales` | `RetroFutureTrailsAndTales` | `43817a0` |
-| `TrickyTrialsBackport` | `trickytrialsbackport` | `trickytrialsbackport` | `TrickyTrialsBackport` | `retrofuturetrickytrials` | `retrofuturetrickytrials` | `RetroFutureTrickyTrials` | `5bc721b` (1.4.2) |
-| `GameDropsBackport` | `gamedropsbackport` | `gamedropsbackport` | `GameDropsBackport` | `retrofuturegamedrops` | `retrofuturegamedrops` | `RetroFutureGameDrops` | `202b5b3` |
+| `BackportCore` | `backportcore` | `backportcore` | `BackportCore` | `retrofuturecore` | `retrofuturecore` | `RetroFutureCore` | `5d6e0ffe` (1.9.5) |
+| `CavesCliffsBackport` | `cavesandcliffsbackport` | `cavesandcliffsbackport` | `CavesAndCliffsBackport` | `retrofuturelushcave` | `retrofuturelushcave` | `RetroFutureLushCave` | `a3f99e3` (1.5.4) |
+| `UpdateAquaticBackport` | `updateaquaticbackport` | `updateaquaticbackport` | `UpdateAquaticBackport` | `retrofutureupdateaquatic` | `retrofutureupdateaquatic` | `RetroFutureUpdateAquatic` | `615331b` (1.6.3) |
+| `VillagerBackport` | `villagerbackport` | `villagerbackport` | `VillagerBackport` | `retrofuturevillageandpillage` | `retrofuturevillageandpillage` | `RetroFutureVillageAndPillage` | `84ac930` (2.11.2) |
+| `BuzzyBeesBackport` | `buzzybeesbackport` | `buzzybeesbackport` | `BuzzyBeesBackport` | `retrofuturebuzzybees` | `retrofuturebuzzybees` | `RetroFutureBuzzyBees` | `c0c0819` (1.4.3) |
+| `NetherUpdateBackport` | `netherupdatebackport` | `netherupdatebackport` | `NetherUpdateBackport` | `retrofuturenetherupdate` | `retrofuturenetherupdate` | `RetroFutureNetherUpdate` | `87ebebc` (1.5.2) |
+| `WildUpdateBackport` | `wildupdatebackport` | `wildupdatebackport` | `WildUpdateBackport` | `retrofuturethewildupdate` | `retrofuturethewildupdate` | `RetroFutureWildUpdate` | `80d7fad` (1.4.4) |
+| `TrailsAndTalesBackport` | `trailsandtalesbackport` | `trailsandtalesbackport` | `TrailsAndTalesBackport` | `retrofuturetrailsandtales` | `retrofuturetrailsandtales` | `RetroFutureTrailsAndTales` | `5d9cf2e` (1.3.1) |
+| `TrickyTrialsBackport` | `trickytrialsbackport` | `trickytrialsbackport` | `TrickyTrialsBackport` | `retrofuturetrickytrials` | `retrofuturetrickytrials` | `RetroFutureTrickyTrials` | `7fb053d` (1.4.3) |
+| `GameDropsBackport` | `gamedropsbackport` | `gamedropsbackport` | `GameDropsBackport` | `retrofuturegamedrops` | `retrofuturegamedrops` | `RetroFutureGameDrops` | `6668d20` (1.4.1) |
 
 ---
 
@@ -56,6 +56,7 @@
 - 文件：`retrofuturelushcave/client/CustomizeWorldScreen.java`、`retrofuturecore/settings/client/SettingsScreen.java`
 - 来源：`81d45d52 Add sectioned world customization UI`（`+393 / -105`）
 - 说明：上游同名的 `CustomizeWorldScreen` 有自己的 packs 行实现；本仓库已用自研版覆盖（含数据包行、生物群系权重侧栏入口）。**该文件任何上游改动都不直接落盘，冲突一律取 ours**。
+- 同步注意（1.9.5）：上游把 `SettingsScreen` 的列表行/控件拆成了新文件 `settings/client/SettingsRow.java`、`SettingsControl.java`；本仓库继续使用自研的 `SettingsScreen.java`，这两个拆出的新文件不保留（已删除），后续同步仍以 ours 为准。
 
 ### P4　设置界面的方块渲染图标与手绘 family 图标
 
@@ -81,7 +82,7 @@
 
 - 独有文件：`retrofuturecore/asm/ActiniumWaterTransformer.java`、`retrofuturecore/waterlog/builtin/client/ActiniumWaterCompat.java`（初始导入即带，上游无此类）
 - 插件注册：`retrofuturecore/asm/RetroFutureCorePlugin.java` 中的 `ActiniumWaterTransformer`
-- 另有引用点：`retrofuturelushcave/height/compat/ShaderModHooks.java`、`height/asm/{ModCompatPatches,HeightTransformer,ClientPatches}.java`、`retrofuturecore/asm/{ScreenPatchesTransformer,TitlePanoramaTransformer}.java`、`retrofuturecore/presentation/VanillaRevisions.java`
+- 另有引用点：`retrofuturelushcave/height/compat/ShaderModHooks.java`、`height/asm/{ModCompatPatches,HeightTransformer,ClientPatches}.java`、`retrofuturecore/asm/{ProfilerPieTransformer,TitlePanoramaTransformer}.java`、`retrofuturecore/presentation/VanillaRevisions.java`（1.9.5 上游拆分了 `ScreenPatchesTransformer`，Actinium 检测移入 `ProfilerPieTransformer.actinium()`，F3 profiler 与标题全景两处仍跳过相应补丁）
 - 同步注意：上游没有这套类，合并 `RetroFutureCorePlugin` 的 transformer 列表时**不要丢掉 Actinium 条目**。
 
 ### P9　Mouse Tweaks 兼容注解

@@ -33,7 +33,7 @@ import java.util.List;
 /**
  * The mangrove boat and boats with chests for all seven woods.
  *
- * <p>The boats are Backport Core's ({@code retrofuturecore:boat} and {@code chest_boat}, Core's {@code boat/}, our
+ * <p>The boats are RetroFutureCore's ({@code retrofuturecore:boat} and {@code chest_boat}, Core's {@code boat/}, our
  * request 4): this registers the mangrove wood with Core and the items, under our names, and the recipes. Worlds
  * saved before (our own {@code retrofuturethewildupdate:boat} and {@code chest_boat}, ids 1 and 2) load as Core's, wood and
  * chest kept ({@link #preInit}). The mangrove boat exists only when the mangrove wood stream is on. Boats and boats

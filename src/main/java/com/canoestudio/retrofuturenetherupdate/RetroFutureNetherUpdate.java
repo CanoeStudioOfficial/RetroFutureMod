@@ -18,7 +18,7 @@ import org.apache.logging.log4j.Logger;
  * Nether Update Backport: Minecraft 1.16's nether blocks, mobs and items for 1.12.2.
  *
  * <h2>Layout</h2>
- * One package per stream of content (see {@code docs/PLAN.md}): each registers its own blocks, items,
+ * One package per stream of content: each registers its own blocks, items,
  * entities and sounds from its own {@code @Mod.EventBusSubscriber} class, behind its own config
  * category's {@code enabled} switch. {@code common} holds what several streams share. This class only
  * calls each stream's lifecycle hooks, one line per stream.
@@ -49,7 +49,7 @@ public final class RetroFutureNetherUpdate {
     public static final Logger LOGGER = LogManager.getLogger(MOD_NAME);
 
     /**
-     * How much room each nether biome takes: this mod's lines in Backport Core's one {@code biomes.weights} list (Core
+     * How much room each nether biome takes: this mod's lines in RetroFutureCore's one {@code biomes.weights} list (Core
      * 1.6.0), in the Nether tab of Core's Biome Weights page. Core read this mod's own list, from before, across once.
      * The 1.16 nether reads them as before ({@code BiomeContent.weights}).
      */
@@ -70,18 +70,18 @@ public final class RetroFutureNetherUpdate {
 
     @Mod.EventHandler
     public void preInit(FMLPreInitializationEvent event) {
-        // This mod's spawn eggs in Miscellaneous where vanilla lists each mob's (Backport Core's creative
+        // This mod's spawn eggs in Miscellaneous where vanilla lists each mob's (RetroFutureCore's creative
         // placement).
         com.canoestudio.retrofuturecore.creative.CreativePlacement.placeSpawnEggs(MOD_ID);
-        // The soul campfire applies mods.retrofuture.Campfire (Backport Core's docs/CRAFTTWEAKER.md).
+        // The soul campfire applies mods.retrofuture.Campfire (RetroFutureCore's docs/CRAFTTWEAKER.md).
         com.canoestudio.retrofuturecore.tweak.RecipeTweaks.register(com.canoestudio.retrofuturecore.tweak.RecipeTweaks.CAMPFIRE,
                 MOD_ID, args -> com.canoestudio.retrofuturenetherupdate.soul.campfire.SoulCampfireRecipes.probe(args));
-        // 1.16's overworld structure placement numbers, for Backport Core's table (seed parity with 1.16.5).
+        // 1.16's overworld structure placement numbers, for RetroFutureCore's table (seed parity with 1.16.5).
         com.canoestudio.retrofuturenetherupdate.worldgen.Placement116.register();
         NetworkHandler.init();
         com.canoestudio.retrofuturenetherupdate.changes.VanillaSounds.init();
         com.canoestudio.retrofuturenetherupdate.lookfeel.LookAndFeel.preInit();
-        // Today's triggers pack advancements may use; Backport Core tests their conditions.
+        // Today's triggers pack advancements may use; RetroFutureCore tests their conditions.
         com.canoestudio.retrofuturecore.advancement.ModernTrigger.handles("minecraft:shot_crossbow", "minecraft:target_hit");
         com.canoestudio.retrofuturenetherupdate.common.Triggers.init();
         // Family Rule 1: this mod's blocks are claimed here, before any registry event. Claimed only inside the

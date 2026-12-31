@@ -33,7 +33,7 @@ import java.util.Random;
 
 /**
  * The camps' chests, barrels and copper chests name 26.3's loot tables ({@code LootTable} in their block entity
- * data). Backport Core's palette renames each to ours, {@code retrofuturegamedrops:camps/<path>}, an empty 1.12.2 table
+ * data). RetroFutureCore's palette renames each to ours, {@code retrofuturegamedrops:camps/<path>}, an empty 1.12.2 table
  * that this fills at load with one entry: a roll of 26.3's own file ({@code camps/loot_table/<path>.json}), every
  * item looked up when the container is opened, so an item no installed mod has (a copper spear without Tricky Trials)
  * takes no part in its pool.
@@ -68,7 +68,7 @@ public final class CampLoot {
     @SubscribeEvent
     public void load(LootTableLoadEvent event) {
         String path = OURS.get(event.getName());
-        // A data pack's table of the same id has replaced ours already (Backport Core).
+        // A data pack's table of the same id has replaced ours already (RetroFutureCore).
         if (path != null && PackLootTables.find("minecraft:" + path) == null) {
             event.getTable().addPool(new LootPool(new LootEntry[] {new Modern(path)}, NONE, new RandomValueRange(1), new RandomValueRange(0),
                     RetroFutureGameDrops.MOD_ID + ":camps"));
@@ -106,7 +106,7 @@ public final class CampLoot {
         return ModernLoot.roll("minecraft:" + path, random, new LootContext.Builder((WorldServer) world).build(), origin);
     }
 
-    /** The camp tables to Backport Core's loot reader, with what only they use. */
+    /** The camp tables to RetroFutureCore's loot reader, with what only they use. */
     private static void register() {
         ModernLoot.registerTableSource(id -> {
             String path = id.startsWith("minecraft:") ? id.substring("minecraft:".length()) : null;
@@ -152,8 +152,8 @@ public final class CampLoot {
 
     /**
      * Today's item name to a stack of one: our own item (the explorer maps, the soft blocks stream's cushions and
-     * straw beds), the family owner's (Backport Core's item ownership), then 1.12.2's item and metadata under today's
-     * name (Backport Core's {@code ModernItems}: {@code cobweb} is {@code web}); EMPTY when there is none.
+     * straw beds), the family owner's (RetroFutureCore's item ownership), then 1.12.2's item and metadata under today's
+     * name (RetroFutureCore's {@code ModernItems}: {@code cobweb} is {@code web}); EMPTY when there is none.
      */
     public static ItemStack stack(String name) {
         String path = name.substring(name.indexOf(':') + 1);

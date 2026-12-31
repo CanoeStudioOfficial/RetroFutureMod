@@ -1,5 +1,10 @@
 package com.canoestudio.retrofuturecore.duplicate;
 
+import com.canoestudio.retrofuturecore.util.ModIds;
+
+import net.minecraft.util.ResourceLocation;
+import net.minecraftforge.fml.common.registry.ForgeRegistries;
+
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -19,16 +24,16 @@ import java.util.List;
  */
 public final class QuarkPairs {
 
-    static final String QUARK = "quark";
+    static final String QUARK = ModIds.QUARK;
 
     /** The backports that can register these blocks. */
-    private static final List<String> FAMILY = Arrays.asList("retrofuturevillageandpillage", "retrofutureupdateaquatic",
-            "retrofuturelushcave");
+    private static final List<String> FAMILY = Arrays.asList(ModIds.VILLAGE_AND_PILLAGE, ModIds.UPDATE_AQUATIC,
+            ModIds.CAVES_AND_CLIFFS);
 
     private QuarkPairs() {
     }
 
-    /** From Backport Core's pre-init. */
+    /** From RetroFutureCore's pre-init. */
     public static void preInit() {
         for (String family : FAMILY) {
             DuplicateBlocks.register(family, QUARK, () -> DuplicateBlocks.Keep.OURS, QuarkPairs::pairs);
@@ -36,15 +41,14 @@ public final class QuarkPairs {
         // Its nether basalt: a second block called Basalt, generated through the whole nether (some 75 times
         // as much as the 1.16 basalt of the nether's own biomes). With 1.16's nether there, only 1.16's basalt
         // generates; the other mod's block, its recipes and everything made from it stay.
-        DuplicateBlocks.registerGenerator(NETHER_UPDATE, QUARK, () -> has(NETHER_UPDATE, "basalt")
+        DuplicateBlocks.registerGenerator(ModIds.NETHER_UPDATE, QUARK, () -> has(ModIds.NETHER_UPDATE, "basalt")
                 ? DuplicateBlocks.Keep.OURS : DuplicateBlocks.Keep.BOTH, "vazkii.quark.world.world.BasaltGenerator");
     }
 
-    private static final String NETHER_UPDATE = "retrofuturenetherupdate";
 
     private static boolean has(String modId, String path) {
-        net.minecraft.util.ResourceLocation name = new net.minecraft.util.ResourceLocation(modId, path);
-        return net.minecraftforge.fml.common.registry.ForgeRegistries.BLOCKS.containsKey(name);
+        ResourceLocation name = new ResourceLocation(modId, path);
+        return ForgeRegistries.BLOCKS.containsKey(name);
     }
 
     static List<String[]> pairs() {

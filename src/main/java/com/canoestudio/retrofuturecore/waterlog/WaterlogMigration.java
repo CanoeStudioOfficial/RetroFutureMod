@@ -68,7 +68,7 @@ final class WaterlogMigration {
     }
 
     /**
-     * Registers the chunk listeners, once, from Backport Core's pre-init.
+     * Registers the chunk listeners, once, from RetroFutureCore's pre-init.
      *
      * <p>Not from {@link #register}: backports call that while blocks are being registered, and adding a
      * listener to the event bus from inside a registry event left the overworld's decoration broken for

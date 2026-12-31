@@ -14,7 +14,7 @@ import java.util.Map;
 
 /**
  * The mod's one GUI handler. A stream registers its container factory here (server and client) and, from
- * its client class, its screen factory; the gui id is the stream's row number in {@code docs/PLAN.md}.
+ * its client class, its screen factory; each stream has its own gui id.
  *
  * <p>Factories return {@code Object} so no client type appears in a signature a server loads.
  */

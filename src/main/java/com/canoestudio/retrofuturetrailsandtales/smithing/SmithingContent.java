@@ -41,7 +41,7 @@ import java.util.function.Supplier;
  * <li>The seventeen templates ({@link Templates}), each duplicating with 7 diamonds and its block, as 1.20.6's
  * recipes; a block another family mod owns (cobbled deepslate, blackstone) is used when that mod is installed, and
  * the recipe is left out without it.</li>
- * <li>Backport Core does the smithing ({@code smithing.SmithingTemplates}) and the trims ({@code smithing.ArmorTrims}):
+ * <li>RetroFutureCore does the smithing ({@code smithing.SmithingTemplates}) and the trims ({@code smithing.ArmorTrims}):
  * this registers the netherite upgrade template, the sixteen patterns and 1.20's ten materials.</li>
  * <li>The table: this mod's 1.20 container ({@link ContainerSmithing}) on whichever smithing table is in the game -
  * Village &amp; Pillage's, Nether Update's copy, or this mod's own copy ({@link BlockSmithingTable}) when neither
@@ -178,7 +178,7 @@ public final class SmithingContent {
      * 1.20's {@code TrimMaterials}, in its order, with its colors: the item in the addition slot and the palette.
      * Iron, gold, diamond and netherite take their {@code _darker} palette on armor of their own kind. Copper and
      * amethyst are any mod's by ore name (Caves &amp; Cliffs' first, our copies without it); netherite is any netherite
-     * mod's ingot, as Backport Core finds them.
+     * mod's ingot, as RetroFutureCore finds them.
      */
     static void registerMaterials() {
         material("quartz", item(Items.QUARTZ, 0), 0xE3D4C4, stacks(Items.QUARTZ, 0));

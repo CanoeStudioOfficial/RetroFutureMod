@@ -34,7 +34,7 @@ import java.util.List;
  * Stream Mu: the Otherside disc, 1.18's biome music and the tracks 1.18 added to the game and menu music. No
  * entity ids, no packets (ids 60-64 are unused; a 1.18 world's biomes come in the terrain's packet 65).
  *
- * <p>This class is common: the disc, its loot, the sound events and the menu tracks handed to Backport Core. Which
+ * <p>This class is common: the disc, its loot, the sound events and the menu tracks handed to RetroFutureCore. Which
  * music plays is {@link MusicChoice}, where the player is {@link MusicRegions}; the client part is
  * {@code music.client}.
  */
@@ -82,7 +82,7 @@ public final class MusicContent {
     }
 
     /**
-     * From the mod's pre-init, on both sides: 1.18's menu tracks join Backport Core's menu music pool.
+     * From the mod's pre-init, on both sides: 1.18's menu tracks join RetroFutureCore's menu music pool.
      *
      * <p>Naming the version is also what makes Core run 1.18's music step (a version's steps are skipped until
      * that version is installed).

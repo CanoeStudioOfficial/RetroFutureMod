@@ -16,7 +16,7 @@ import java.util.function.IntBinaryOperator;
 /**
  * 26.3's jigsaw assembly ({@code JigsawStructure.findGenerationPoint} and {@code JigsawPlacement.addPieces}) for
  * abandoned camps, draw for draw: the start piece's rotation and element, the start projected to
- * {@code WORLD_SURFACE_WG} at its middle, then Backport Core's {@link ModernJigsaw} (26.x's {@code Placer}) to the
+ * {@code WORLD_SURFACE_WG} at its middle, then RetroFutureCore's {@link ModernJigsaw} (26.x's {@code Placer}) to the
  * structure's {@code size}, inside a box {@code max_distance_from_center} out from the start, with 26.3's expansion
  * hack and its nameless feature jigsaws (the camps' {@code minecraft:down} joints grow trees). No camp jigsaw has a
  * placement or selection priority. Every camp element is rigid: the ground is asked only for the start.
@@ -75,7 +75,7 @@ public final class CampLayout {
     }
 
     /**
-     * The children of a stub made from {@code random}, the start piece first: Backport Core's {@link ModernJigsaw}
+     * The children of a stub made from {@code random}, the start piece first: RetroFutureCore's {@link ModernJigsaw}
      * with 26.3's rules (priorities, nameless features, the expansion hack as the structure says).
      *
      * @param minY the world's lowest block; @param maxY its highest

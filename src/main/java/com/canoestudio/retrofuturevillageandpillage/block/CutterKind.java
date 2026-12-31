@@ -87,6 +87,6 @@ public enum CutterKind {
     /** Blocks this saw will not accept, whatever the rules decided. */
     abstract String[] blocked();
 
-    /** Scripts' changes to this saw's cuts, kept by Backport Core. */
+    /** Scripts' changes to this saw's cuts, kept by RetroFutureCore. */
     abstract TweakList<TweakRecipe> tweaks();
 }

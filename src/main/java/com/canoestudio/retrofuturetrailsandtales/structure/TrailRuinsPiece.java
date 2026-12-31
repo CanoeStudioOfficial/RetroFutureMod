@@ -23,7 +23,7 @@ import java.util.List;
 import java.util.Random;
 
 /**
- * One trail ruins piece: 1.20.1's {@code PoolElementStructurePiece} with a {@code SinglePoolElement}. Backport Core
+ * One trail ruins piece: 1.20.1's {@code PoolElementStructurePiece} with a {@code SinglePoolElement}. RetroFutureCore
  * places the file and its {@code rule} processors (gravel to dirt and coarse dirt, mud bricks to packed mud); this adds
  * what Core leaves out, the {@code capped} archaeology processors that turn some of the gravel into suspicious gravel
  * with the common or rare table ({@link Archaeology}). As 1.20.1's piece it tells the terrain how it meets the ground

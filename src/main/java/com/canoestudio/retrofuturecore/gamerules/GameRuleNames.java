@@ -13,6 +13,7 @@ import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.TreeMap;
 import java.util.TreeSet;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -376,7 +377,7 @@ public final class GameRuleNames {
     }
 
     /**
-     * One {@code Backport check} line per game, at the first server start (the worlds are loaded, so every mod has
+     * One {@code RetroFuture check} line per game, at the first server start (the worlds are loaded, so every mod has
      * added its rules): whether the current names are shown, the rules other mods added under a current name (one rule
      * with the old name), the mod rules paired by hand, and the overworld's rules that keep their own name.
      */
@@ -386,7 +387,7 @@ public final class GameRuleNames {
         }
         checked = true;
         List<String> under = new ArrayList<String>();
-        for (Map.Entry<String, String> e : new java.util.TreeMap<String, String>(ADDED).entrySet()) {
+        for (Map.Entry<String, String> e : new TreeMap<String, String>(ADDED).entrySet()) {
             under.add(e.getKey() + " (" + e.getValue() + ") = " + storedName(e.getKey()));
         }
         List<String> own = new ArrayList<String>();

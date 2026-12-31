@@ -1,13 +1,14 @@
 package com.canoestudio.retrofuturecore.presentation.versions;
 
 import com.canoestudio.retrofuturecore.presentation.Contribution;
+import com.canoestudio.retrofuturecore.presentation.Feature;
 import com.canoestudio.retrofuturecore.presentation.Presentation;
 import com.canoestudio.retrofuturecore.presentation.option.CycleOption;
 import com.canoestudio.retrofuturecore.presentation.option.OptionScreen;
 import net.minecraft.util.ResourceLocation;
 
 /**
- * 1.15's look and feel that Backport Core owns since 1.4.7 (moved out of Buzzy Bees Backport): the pieces that apply whichever
+ * 1.15's look and feel that RetroFutureCore owns since 1.4.7 (moved out of Buzzy Bees Backport): the pieces that apply whichever
  * backport is the newest installed one, as long as it is 1.15 or later ({@code Presentation.core}).
  * Both sides, plain data; the client code is {@code client.Look115Client}.
  *
@@ -41,10 +42,10 @@ public final class Look115 {
     private Look115() {
     }
 
-    /** From Backport Core's construction, both sides, before any backport registers. */
+    /** From RetroFutureCore's construction, both sides, before any backport registers. */
     static void register() {
-        TOGGLE_SNEAK.feature(com.canoestudio.retrofuturecore.presentation.Feature.SNEAK_SPRINT_TOGGLES);
-        TOGGLE_SPRINT.feature(com.canoestudio.retrofuturecore.presentation.Feature.SNEAK_SPRINT_TOGGLES);
+        TOGGLE_SNEAK.feature(Feature.SNEAK_SPRINT_TOGGLES);
+        TOGGLE_SPRINT.feature(Feature.SNEAK_SPRINT_TOGGLES);
         Contribution v115 = Presentation.core("1.15");
         v115.addSplashes("In case it isn't obvious, foxes aren't players.", "Buzzy Bees!",
                         "Minecraft Java Edition presents: Disgusting Bugs")

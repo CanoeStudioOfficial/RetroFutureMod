@@ -38,7 +38,7 @@ import java.util.function.Supplier;
  *
  * <ul>
  *   <li>Seven spears ({@link ItemSpear}, {@link SpearTier}): wooden, stone, copper, iron, golden, diamond and
- *       netherite. Crafted from two sticks and one material on a diagonal; the netherite spear by Backport Core's
+ *       netherite. Crafted from two sticks and one material on a diagonal; the netherite spear by RetroFutureCore's
  *       smithing upgrade from a diamond spear, when a netherite mod is installed. A dropped netherite spear does not
  *       burn ({@link EntityFireproofItem}, entity id 55).</li>
  *   <li>The jab and the charge ({@link SpearAttacks}); the client's half in {@code spear.client}.</li>

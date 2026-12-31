@@ -19,7 +19,7 @@ import java.util.List;
  * The pattern language the patches are written in. A pattern is a run of consecutive real instructions (labels,
  * line numbers and frames between them are skipped); members match by MCP name (dev) or SRG name (an instance), plus
  * descriptor. Nothing here loads a class. The plain helpers underneath (matching a name, finding a method, the next
- * real instruction, reading and writing classes) are Backport Core's {@link AsmUtil}.
+ * real instruction, reading and writing classes) are RetroFutureCore's {@link AsmUtil}.
  */
 public final class Asm {
 

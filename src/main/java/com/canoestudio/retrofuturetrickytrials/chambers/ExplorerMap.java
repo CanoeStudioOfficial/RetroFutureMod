@@ -34,12 +34,12 @@ import java.util.Random;
  * <ul>
  *   <li>The map: a zoom-2 map centered on the nearest trial chambers ({@code #on_trial_chambers_maps} is
  *       {@code minecraft:trial_chambers} alone), with the biome preview, a {@code "+"} decoration of today's trial
- *       chambers type (Backport Core's {@link MapIcons}: its sprite and the map item's color, 12741452) and the name
- *       {@code filled_map.trial_chambers}. The search is Backport Core's {@code /locate}, today's 100 regions out from
+ *       chambers type (RetroFutureCore's {@link MapIcons}: its sprite and the map item's color, 12741452) and the name
+ *       {@code filled_map.trial_chambers}. The search is RetroFutureCore's {@code /locate}, today's 100 regions out from
  *       the villager.</li>
  *   <li>The trade: 12 emeralds and a compass, 12 uses. With Village &amp; Pillage Backport, its current-Java
  *       cartographer table ({@code trades.modernCartographer}) already sells this map at journeyman; with its 1.14
- *       table, this mod adds the map to that table's journeyman pool through Backport Core's {@link TradeRegistry}.
+ *       table, this mod adds the map to that table's journeyman pool through RetroFutureCore's {@link TradeRegistry}.
  *       Without it, 1.12.2's cartographer career gets it at its fourth level, beside the monument map, which is where
  *       1.21.11 has it too.</li>
  *   <li>No vanilla 1.21.11 chest holds one (its only {@code exploration_map} loot is the buried treasure map).</li>
@@ -47,7 +47,7 @@ import java.util.Random;
  */
 public final class ExplorerMap {
 
-    /** Today's sprite name, shared with every backport that asks Backport Core for it. */
+    /** Today's sprite name, shared with every backport that asks RetroFutureCore for it. */
     public static final String ICON = "trial_chambers";
     public static final String STRUCTURE = "minecraft:trial_chambers";
     /** The map's item name (today's {@code ITEM_NAME}), vanilla's key. */

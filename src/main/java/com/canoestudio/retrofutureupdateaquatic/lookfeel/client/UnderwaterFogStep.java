@@ -6,7 +6,7 @@ import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
 /**
- * 1.13's underwater visibility as one step of Backport Core's fog pipeline. The fog itself is stream W's
+ * 1.13's underwater visibility as one step of RetroFutureCore's fog pipeline. The fog itself is stream W's
  * ({@link WaterClient#fogColor}, {@link WaterClient#fogDensity}), unchanged; Core runs it on Forge's fog events
  * with every other version's fog steps, oldest version first.
  */

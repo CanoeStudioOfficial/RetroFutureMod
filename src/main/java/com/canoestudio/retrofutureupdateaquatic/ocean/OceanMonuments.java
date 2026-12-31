@@ -33,7 +33,7 @@ final class OceanMonuments extends StructureOceanMonument {
     private final List<Biome> spawnBiomes = new ArrayList<Biome>();
     private final List<Biome> waterBiomes = new ArrayList<Biome>();
 
-    /** False once an older Backport Core turned out to have no {@link MonumentTerrain}. */
+    /** False once an older RetroFutureCore turned out to have no {@link MonumentTerrain}. */
     private static boolean coreTerrain = true;
 
     OceanMonuments() {

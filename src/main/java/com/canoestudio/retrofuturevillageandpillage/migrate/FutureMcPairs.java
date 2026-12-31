@@ -12,7 +12,7 @@ import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.nbt.NBTTagList;
 
 /**
- * This mod's part of Backport Core's Future MC table: which of this mod's blocks and items stand in
+ * This mod's part of RetroFutureCore's Future MC table: which of this mod's blocks and items stand in
  * for Future MC's, where the names alone don't say.
  *
  * <p>Core does the converting - {@code /futuremc}, and worlds Future MC has been taken out of (its
@@ -42,7 +42,7 @@ public final class FutureMcPairs {
         // Future MC's "mossy stone" slab is drawn with mossy cobblestone, 1.14's mossy cobblestone slab.
         table.rename("mossy_stone_slab", VB + "mossy_cobblestone_slab");
         table.rename("mossy_stone_double_slab", VB + "mossy_cobblestone_double_slab");
-        // Stripped logs and wood, the wood trapdoors and blue ice are Backport Core's since 2.8.1 (its shared blocks).
+        // Stripped logs and wood, the wood trapdoors and blue ice are RetroFutureCore's since 2.8.1 (its shared blocks).
         for (String path : com.canoestudio.retrofuturecore.shared.SharedBlocks.woodNames()) {
             table.rename(path, "retrofuturecore:" + path);
         }

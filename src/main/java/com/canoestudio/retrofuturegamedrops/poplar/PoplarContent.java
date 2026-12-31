@@ -34,7 +34,7 @@ import net.minecraftforge.oredict.ShapelessOreRecipe;
  * <ul>
  *   <li>The poplar wood set ({@link WoodSet}; 26.3's {@code BlockSetType.POPLAR} uses the defaults, which are 1.12.2's
  *       wooden sounds), red, orange and yellow poplar leaves, the poplar sapling (a red, orange or yellow poplar),
- *       the potted sapling and the boat ({@code boat.BoatContent}; the chest boat with Wild Update; Backport Core's entities).</li>
+ *       the potted sapling and the boat ({@code boat.BoatContent}; the chest boat with Wild Update; RetroFutureCore's entities).</li>
  *   <li>The red shrub ({@link BlockRedShrub}) and the shelf mushroom ({@link BlockShelfMushroom}).</li>
  *   <li>The dappled forest ({@link BiomeDappledForest}, placed by {@link DappledForestLayer}); its trees, fallen
  *       poplars and ground cover are all in {@link PoplarFeatures}, for other terrain to call.</li>
@@ -90,7 +90,7 @@ public final class PoplarContent {
     }
 
     /**
-     * Pre-init: this mod ships these first (26.3), so it owns them in Backport Core's table; on a client, the models and
+     * Pre-init: this mod ships these first (26.3), so it owns them in RetroFutureCore's table; on a client, the models and
      * renderers (a class a dedicated server never loads).
      */
     public static void preInit(boolean client) {
@@ -226,7 +226,7 @@ public final class PoplarContent {
             Class.forName("com.canoestudio.retrofuturecore.terrain.RtgBiomes").getMethod("register", Biome.class, String.class)
                     .invoke(null, biome, template);
         } catch (ReflectiveOperationException | LinkageError e) {
-            // A Backport Core without RtgBiomes.
+            // A RetroFutureCore without RtgBiomes.
         }
     }
 }

@@ -6,7 +6,7 @@ import java.util.Locale;
 import java.util.Map;
 
 /**
- * The family's biome weights (Backport Core's {@code biomes.weights}) in the 1.18 terrain. The climate places every
+ * The family's biome weights (RetroFutureCore's {@code biomes.weights}) in the 1.18 terrain. The climate places every
  * biome in a box of climate space; a weight moves the borders of its biome's boxes, TerraBlender-style, so the biome
  * grows into or gives way to its neighbors along the climate, and its patches stay where the seed puts them, only
  * larger or smaller.

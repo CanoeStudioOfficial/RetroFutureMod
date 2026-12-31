@@ -17,7 +17,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
- * 1.14's recipe books for this mod's cooking blocks, kept by Backport Core ({@link SmeltingBooks}), as the furnace's is.
+ * 1.14's recipe books for this mod's cooking blocks, kept by RetroFutureCore ({@link SmeltingBooks}), as the furnace's is.
  *
  * <ul>
  *   <li><b>Blast furnace</b>: the ores and metals it takes ({@link FurnaceKind#BLAST_FURNACE}), tabs Blocks (iron ore)

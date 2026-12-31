@@ -30,9 +30,6 @@ public final class ModernDebugLines {
     private static final String[][] CATEGORIES = {{"MONSTER", "MO"}, {"CREATURE", "C"}, {"AMBIENT", "AM"}, {"AXOLOTLS", "AX"},
             {"UNDERGROUND_WATER_CREATURE", "UWC"}, {"WATER_CREATURE", "WC"}, {"WATER_AMBIENT", "WA"}, {"MISC", "MI"}};
 
-    /** For the client self-test. */
-    public static volatile int edits;
-
     private ModernDebugLines() {
     }
 
@@ -70,7 +67,6 @@ public final class ModernDebugLines {
             }
             lines.left.add("Post Effects: " + String.join(", ", effects));
         }
-        edits++;
     }
 
     /** 26.1's "Speed: %.3f blocks/tick": the camera entity's movement over its last tick. */
@@ -95,7 +91,7 @@ public final class ModernDebugLines {
         StringBuilder s = new StringBuilder("SC: ").append(m.group(1));
         for (String[] c : CATEGORIES) {
             EnumCreatureType type = type(c[0]);
-            s.append(", ").append(c[1]).append(": ").append(type == null ? 0 : world.countEntities(type, true));
+            s.append(", ").append(c[1]).append(": ").append(type == null ? 0 : MobCounts.count(world, type));
         }
         return s.toString();
     }

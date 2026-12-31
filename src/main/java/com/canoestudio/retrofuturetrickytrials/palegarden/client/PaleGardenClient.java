@@ -24,7 +24,7 @@ import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import java.util.Random;
 
 /**
- * Client parts of the pale garden: the falling pale oak leaf, the sign renderer (the boats are Backport Core's), and the pale
+ * Client parts of the pale garden: the falling pale oak leaf, the sign renderer (the boats are RetroFutureCore's), and the pale
  * garden's gray fog.
  */
 public final class PaleGardenClient {

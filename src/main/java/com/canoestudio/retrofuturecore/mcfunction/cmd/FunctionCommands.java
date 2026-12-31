@@ -2,6 +2,7 @@ package com.canoestudio.retrofuturecore.mcfunction.cmd;
 
 import com.canoestudio.retrofuturecore.brigadier.CommandDispatcher;
 import com.canoestudio.retrofuturecore.brigadier.arguments.IntegerArgumentType;
+import com.canoestudio.retrofuturecore.brigadier.arguments.StringArgumentType;
 import com.canoestudio.retrofuturecore.brigadier.builder.ArgumentBuilder;
 import com.canoestudio.retrofuturecore.brigadier.context.CommandContext;
 import com.canoestudio.retrofuturecore.brigadier.exceptions.CommandSyntaxException;
@@ -13,11 +14,15 @@ import com.canoestudio.retrofuturecore.mcfunction.Functions;
 import com.canoestudio.retrofuturecore.mcfunction.McFunction;
 import com.canoestudio.retrofuturecore.mcfunction.Schedule;
 import com.canoestudio.retrofuturecore.mcfunction.Source;
+import com.canoestudio.retrofuturecore.mcfunction.arg.Coords;
+import com.canoestudio.retrofuturecore.mcfunction.arg.EntityArg;
 import com.canoestudio.retrofuturecore.mcfunction.arg.Ids;
 import com.canoestudio.retrofuturecore.mcfunction.arg.Misc;
 import com.canoestudio.retrofuturecore.mcfunction.nbt.DataTarget;
+import com.canoestudio.retrofuturecore.mcfunction.nbt.NbtArgs;
 import com.canoestudio.retrofuturecore.mcfunction.nbt.NbtPath;
 import com.canoestudio.retrofuturecore.mcfunction.nbt.Snbt;
+import com.canoestudio.retrofuturecore.structure.DataPacks;
 
 import net.minecraft.nbt.NBTBase;
 import net.minecraft.nbt.NBTTagCompound;
@@ -55,7 +60,7 @@ public final class FunctionCommands {
         d.register(literal("function").requires(level(2))
                 .then(argument("name", Ids.tagged())
                         .executes(ctx -> run(ctx, null))
-                        .then(argument("arguments", com.canoestudio.retrofuturecore.mcfunction.nbt.NbtArgs.compound())
+                        .then(argument("arguments", NbtArgs.compound())
                                 .executes(ctx -> run(ctx, ctx.getArgument("arguments", NBTTagCompound.class))))
                         .then(with(literal("with")))));
 
@@ -67,9 +72,9 @@ public final class FunctionCommands {
                                         .then(literal("append").executes(ctx -> schedule(ctx, false)))
                                         .then(literal("replace").executes(ctx -> schedule(ctx, true))))))
                 .then(literal("clear")
-                        .then(argument("function", com.canoestudio.retrofuturecore.brigadier.arguments.StringArgumentType.greedyString())
+                        .then(argument("function", StringArgumentType.greedyString())
                                 .executes(ctx -> {
-                                    String name = com.canoestudio.retrofuturecore.brigadier.arguments.StringArgumentType.getString(ctx, "function");
+                                    String name = StringArgumentType.getString(ctx, "function");
                                     int n = Schedule.of(ctx.getSource().server).clear(name);
                                     if (n == 0) {
                                         throw Errors.dynamic("No schedule with id %s").create(name);
@@ -98,20 +103,20 @@ public final class FunctionCommands {
     }
 
     private static ArgumentBuilder<Source, ?> with(ArgumentBuilder<Source, ?> with) {
-        with.then(literal("block").then(argument("sourcePos", com.canoestudio.retrofuturecore.mcfunction.arg.Coords.blockPos())
+        with.then(literal("block").then(argument("sourcePos", Coords.blockPos())
                 .executes(ctx -> runWith(ctx, DataTarget.block(ctx.getSource().world,
-                        com.canoestudio.retrofuturecore.mcfunction.arg.Coords.loadedBlockPos(ctx, "sourcePos")), null))
-                .then(argument("path", com.canoestudio.retrofuturecore.mcfunction.nbt.NbtArgs.path())
+                        Coords.loadedBlockPos(ctx, "sourcePos")), null))
+                .then(argument("path", NbtArgs.path())
                         .executes(ctx -> runWith(ctx, DataTarget.block(ctx.getSource().world,
-                                com.canoestudio.retrofuturecore.mcfunction.arg.Coords.loadedBlockPos(ctx, "sourcePos")), ctx.getArgument("path", NbtPath.class))))));
-        with.then(literal("entity").then(argument("source", com.canoestudio.retrofuturecore.mcfunction.arg.EntityArg.entity())
-                .executes(ctx -> runWith(ctx, DataTarget.entity(com.canoestudio.retrofuturecore.mcfunction.arg.EntityArg.getEntity(ctx, "source")), null))
-                .then(argument("path", com.canoestudio.retrofuturecore.mcfunction.nbt.NbtArgs.path())
-                        .executes(ctx -> runWith(ctx, DataTarget.entity(com.canoestudio.retrofuturecore.mcfunction.arg.EntityArg.getEntity(ctx, "source")),
+                                Coords.loadedBlockPos(ctx, "sourcePos")), ctx.getArgument("path", NbtPath.class))))));
+        with.then(literal("entity").then(argument("source", EntityArg.entity())
+                .executes(ctx -> runWith(ctx, DataTarget.entity(EntityArg.getEntity(ctx, "source")), null))
+                .then(argument("path", NbtArgs.path())
+                        .executes(ctx -> runWith(ctx, DataTarget.entity(EntityArg.getEntity(ctx, "source")),
                                 ctx.getArgument("path", NbtPath.class))))));
         with.then(literal("storage").then(argument("source", Ids.id())
                 .executes(ctx -> runWith(ctx, DataTarget.storage(ctx.getSource(), Ids.id(ctx, "source")), null))
-                .then(argument("path", com.canoestudio.retrofuturecore.mcfunction.nbt.NbtArgs.path())
+                .then(argument("path", NbtArgs.path())
                         .executes(ctx -> runWith(ctx, DataTarget.storage(ctx.getSource(), Ids.id(ctx, "source")), ctx.getArgument("path", NbtPath.class))))));
         return with;
     }
@@ -191,14 +196,15 @@ public final class FunctionCommands {
         Source s = ctx.getSource();
         long at = s.server.getWorld(0).getTotalWorldTime() + time;
         Schedule.of(s.server).add(name.id, name.tag, at, replace);
-        s.success(msg(name.tag ? "Scheduled tag '%s' in %s ticks at gametime %s" : "Scheduled function '%s' in %s ticks at gametime %s", name.id, time, at), true);
+        s.success(msg(name.tag ? "Scheduled tag '%s' in %s ticks at gametime %s" : "Scheduled function '%s' in %s ticks at gametime %s", name.id, time, at),
+                true);
         return (int) Math.floorMod(at, Integer.MAX_VALUE);
     }
 
     /** {@code /reload}: re-reads the packs, then 1.12.2's own data (loot, advancements), then the functions. */
     public static void reload(Source s) {
         PackRepository.reload();
-        com.canoestudio.retrofuturecore.structure.DataPacks.scanDropIns();
+        DataPacks.scanDropIns();
         s.server.reload();
         Engine e = Engine.get();
         if (e != null) {

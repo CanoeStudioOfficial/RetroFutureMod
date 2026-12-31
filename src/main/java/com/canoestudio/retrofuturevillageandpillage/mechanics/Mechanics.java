@@ -61,7 +61,7 @@ import java.util.Set;
 /**
  * 1.14's changes to things 1.12.2 already has (and 1.18's illagers), each behind its setting in
  * {@link ModConfig.Mechanics}. Everything here is an event or a task added to a mob; the three that need a patch (the
- * crouch's eyes, map icons and torches on panes) are Backport Core's, switched on from {@link #preInit}.
+ * crouch's eyes, map icons and torches on panes) are RetroFutureCore's, switched on from {@link #preInit}.
  */
 public final class Mechanics {
 
@@ -80,7 +80,7 @@ public final class Mechanics {
     public static void preInit() {
         MinecraftForge.EVENT_BUS.register(new Mechanics());
         com.canoestudio.retrofuturevillageandpillage.block.ModStats.register();
-        // Backport Core 1.5.0's advancement lists: 1.14's effects for How Did We Get Here? (Raid Omen is 1.21's, asked
+        // RetroFutureCore 1.5.0's advancement lists: 1.14's effects for How Did We Get Here? (Raid Omen is 1.21's, asked
         // only with a 1.21 backport), and 1.14's raiders for Monster Hunter and Monsters Hunted.
         com.canoestudio.retrofuturecore.advancement.AllEffects.register("bad_omen", () -> com.canoestudio.retrofuturevillageandpillage.raid.ModEffects.badOmen);
         com.canoestudio.retrofuturecore.advancement.AllEffects.register("hero_of_the_village",
@@ -95,7 +95,7 @@ public final class Mechanics {
         CrouchSync.register();
         ModernSiege.init();
         SugarCane.register();
-        // Backport Core's pose engine: 1.14's shorter crouch.
+        // RetroFutureCore's pose engine: 1.14's shorter crouch.
         Poses.register(new PoseRules() {
             @Override
             public boolean enabled() {
@@ -107,9 +107,9 @@ public final class Mechanics {
                 return crouch();
             }
         });
-        // Backport Core's crawling rule, shared with Update Aquatic Backport: on while either mod has it on.
+        // RetroFutureCore's crawling rule, shared with Update Aquatic Backport: on while either mod has it on.
         PoseRules.enableCrawling(RetroFutureVillageAndPillage.MOD_ID, Mechanics::crawling);
-        // Backport Core's patch P35.
+        // RetroFutureCore's patch P35.
         BlockRules.torchesOnPanes(() -> ModConfig.mechanics.torchesOnPanes);
         Cartography.preInit();
     }

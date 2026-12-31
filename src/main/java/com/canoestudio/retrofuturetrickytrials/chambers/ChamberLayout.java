@@ -21,7 +21,7 @@ import java.util.Random;
  * sorted by {@code selection_priority}, the pieces they open queued by {@code placement_priority}
  * ({@code SequencedPriorityIterator}), the pools looked up through the structure's {@code pool_aliases}, all inside a
  * box {@code max_distance_from_center} out from the start and kept {@code dimension_padding} off the world's floor and
- * roof (Backport Core's {@link ModernJigsaw}). Every chamber piece is rigid, so the ground is never asked.
+ * roof (RetroFutureCore's {@link ModernJigsaw}). Every chamber piece is rigid, so the ground is never asked.
  *
  * <p>The layout is always worked out in 1.21's own heights (y -64 to 319), so it is vanilla's piece for piece;
  * {@link TrialChambersStructure} then moves it to the world's start height. The stub is ours; the placer, pools,
@@ -110,7 +110,7 @@ public final class ChamberLayout {
     }
 
     /**
-     * The children of a stub already made from {@code random}: Backport Core's {@link ModernJigsaw} with 1.21's rules
+     * The children of a stub already made from {@code random}: RetroFutureCore's {@link ModernJigsaw} with 1.21's rules
      * (priorities, the stub's pool aliases, no expansion hack), kept {@code dimension_padding} off the floor and roof.
      */
     public static List<ChamberPiece> assemble(Stub stub, Random random) {

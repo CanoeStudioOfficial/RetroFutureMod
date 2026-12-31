@@ -219,10 +219,10 @@ public final class ModConfig {
         public com.canoestudio.retrofuturecore.duplicate.DuplicateBlocks.Keep duplicates = com.canoestudio.retrofuturecore.duplicate.DuplicateBlocks.Keep.OURS;
     }
 
-    /** Mirrors Village &amp; Pillage's own campfire category; Backport Core's campfire reads these without V&amp;P. */
+    /** Mirrors Village &amp; Pillage's own campfire category; RetroFutureCore's campfire reads these without V&amp;P. */
     public static final class Campfire {
         @Config.RequiresMcRestart
-        // No "enabled" since 1.2.1: the campfire is Backport Core's (its shared blocks), in every game.
+        // No "enabled" since 1.2.1: the campfire is RetroFutureCore's (its shared blocks), in every game.
 
         @Config.Comment({"How long one item takes to cook, in ticks. 1.14's is 600 (30 seconds), three times a furnace."})
         @Config.RangeInt(min = 1, max = 72000)

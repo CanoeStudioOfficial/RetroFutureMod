@@ -36,7 +36,7 @@ public final class CopperGearBlocks {
     private CopperGearBlocks() {
     }
 
-    /** The random tick of an unwaxed, not fully oxidized block: Backport Core's rule, while copper oxidizes. */
+    /** The random tick of an unwaxed, not fully oxidized block: RetroFutureCore's rule, while copper oxidizes. */
     static void age(World world, BlockPos pos, IBlockState state, Random rand) {
         if (ModConfig.copper.oxidation) {
             Oxidation.randomTick(world, pos, state, rand);

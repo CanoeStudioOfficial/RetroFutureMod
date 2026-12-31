@@ -122,7 +122,7 @@ public class BlockScaffolding extends Block implements Waterloggable {
      * 1.14's {@code Material.MISCELLANEOUS}, sand-colored on maps. It blocks movement as far as
      * water and falling blocks are concerned - so flowing water cannot wash scaffolding away - while
      * {@link #isPassable} lets mobs plan paths through it. A water source it holds is Fluidlogged
-     * API's, through Backport Core ({@link Waterloggable}), as current Java waterlogs scaffolding.
+     * API's, through RetroFutureCore ({@link Waterloggable}), as current Java waterlogs scaffolding.
      */
     static final Material MATERIAL = new Material(MapColor.SAND) {
         @Override

@@ -42,7 +42,7 @@ import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
  * and the 1:1 map stored in chunks, which is vanilla's voronoi zoom of that same 1:4 map. The grove goes into the
  * 1:4 map ({@link Grove}, which reads the patch mask at the same scale), and the zoom is pointed at the new 1:4 map,
  * so the 1:1 map is the zoom of the map with groves, block for block as vanilla's two maps agree. The zoom itself
- * stays in place, so Backport Core's later steps on the same event (it seeds the hills layer's river noise and swaps
+ * stays in place, so RetroFutureCore's later steps on the same event (it seeds the hills layer's river noise and swaps
  * the voronoi zoom for 1.15's fuzzy one, both at {@code LOWEST}) find the layers they look for.
  *
  * <p>Caves &amp; Cliffs' 1.18 terrain places biomes by 1.20's climate (its {@code Editions.CHERRY}) and does not use

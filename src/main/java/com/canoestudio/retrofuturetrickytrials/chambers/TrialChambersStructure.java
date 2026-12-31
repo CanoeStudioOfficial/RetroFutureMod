@@ -27,7 +27,7 @@ import java.util.function.Consumer;
 /**
  * 1.21's trial chambers: structure set {@code trial_chambers} (its {@code random_spread} grid, read from vanilla's file
  * by {@link ChamberSettings}), the jigsaw structure of {@link ChamberLayout}, valid where the stub's noise biome is in
- * {@code #has_structure/trial_chambers} ({@link ChamberBiomes}). Built from the populate step by Backport Core's
+ * {@code #has_structure/trial_chambers} ({@link ChamberBiomes}). Built from the populate step by RetroFutureCore's
  * scattered driver, so it works on any terrain.
  *
  * <p>Heights (decided 2026-11-07): in a world that goes down to y -64 (Caves &amp; Cliffs' extended height) the
@@ -169,7 +169,7 @@ public final class TrialChambersStructure extends ScatteredStructure {
     private static final int REACH_CHUNKS = 10;
 
     /**
-     * Backport Core's terrain adaptation planner: every start whose box, grown by 12 blocks, reaches chunk (cx, cz),
+     * RetroFutureCore's terrain adaptation planner: every start whose box, grown by 12 blocks, reaches chunk (cx, cz),
      * laid out (and kept) as the populate step will lay it out. Loads no chunks.
      */
     public void startsNear(World world, int cx, int cz, Consumer<StructureStart> out) {

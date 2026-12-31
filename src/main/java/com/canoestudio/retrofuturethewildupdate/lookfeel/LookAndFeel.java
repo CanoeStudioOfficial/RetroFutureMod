@@ -8,7 +8,7 @@ import com.canoestudio.retrofuturethewildupdate.RetroFutureWildUpdate;
 import net.minecraft.util.ResourceLocation;
 
 /**
- * Stream Lf: 1.19.x's look and feel, the changes 1.19 to 1.19.4 made beyond their content. Backport Core owns every
+ * Stream Lf: 1.19.x's look and feel, the changes 1.19 to 1.19.4 made beyond their content. RetroFutureCore owns every
  * piece only one version can have at a time (the panorama, the splash list, the menu music, the options screens, the
  * F3 keys, changed defaults) and shows the newest installed version's; this class declares 1.19 to 1.19.4 installed and
  * hands Core what is this mod's own.
@@ -20,7 +20,7 @@ import net.minecraft.util.ResourceLocation;
  *       installed is nothing);</li>
  *   <li>Darkness Pulsing (22w12a, Accessibility Settings): the scale the warden stream's Darkness reads.</li>
  * </ul>
- * The rest of 1.19.x's look and feel is Backport Core's own since Core 1.4.7 ({@code presentation.versions.Look119}:
+ * The rest of 1.19.x's look and feel is RetroFutureCore's own since Core 1.4.7 ({@code presentation.versions.Look119}:
  * the title logo, the Mojang Studios logo, the button, check box and creative tab textures, the Accessibility icon, the
  * multiplayer warning, the splashes, vanilla's text, F3 + F's removal and the F3 "Allocation rate" line, Auto-Jump off,
  * Damage Tilt, Glint Speed and Glint Strength with their patches), so that any 1.19 or later backport has it.

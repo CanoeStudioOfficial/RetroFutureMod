@@ -1,5 +1,7 @@
 package com.canoestudio.retrofuturecore.command.tick;
 
+import com.canoestudio.retrofuturecore.command.tick.client.ClientTicks;
+
 import io.netty.buffer.ByteBuf;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraftforge.fml.common.network.NetworkRegistry;
@@ -14,7 +16,7 @@ import javax.annotation.Nullable;
 /**
  * 1.20.3's {@code ClientboundTickingStatePacket} (rate, frozen) and {@code ClientboundTickingStepPacket} (steps), on
  * their own channel. Sent to everyone on each change, and to a player on joining, respawning and changing
- * dimension (26.3's {@code PlayerList.sendLevelInfo}). A client without Backport Core ignores the channel.
+ * dimension (26.3's {@code PlayerList.sendLevelInfo}). A client without RetroFutureCore ignores the channel.
  */
 public final class TickNetwork {
 
@@ -90,7 +92,7 @@ public final class TickNetwork {
         public static final class Handler implements IMessageHandler<State, IMessage> {
             @Override
             public IMessage onMessage(State message, MessageContext ctx) {
-                com.canoestudio.retrofuturecore.command.tick.client.ClientTicks.schedule(() -> applyState(message.tickRate, message.frozen));
+                ClientTicks.schedule(() -> applyState(message.tickRate, message.frozen));
                 return null;
             }
         }
@@ -120,7 +122,7 @@ public final class TickNetwork {
         public static final class Handler implements IMessageHandler<Step, IMessage> {
             @Override
             public IMessage onMessage(Step message, MessageContext ctx) {
-                com.canoestudio.retrofuturecore.command.tick.client.ClientTicks.schedule(() -> applyStep(message.steps));
+                ClientTicks.schedule(() -> applyStep(message.steps));
                 return null;
             }
         }

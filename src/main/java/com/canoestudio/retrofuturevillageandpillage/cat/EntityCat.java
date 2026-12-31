@@ -90,7 +90,7 @@ public class EntityCat extends EntityTameable {
 
     private static final DataParameter<Integer> TYPE = EntityDataManager.createKey(EntityCat.class, DataSerializers.VARINT);
     /**
-     * A data pack's new coat (Backport Core 1.9.0's {@code cat_variant}): its id, else empty. Its {@code CatType} is
+     * A data pack's new coat (RetroFutureCore 1.9.0's {@code cat_variant}): its id, else empty. Its {@code CatType} is
      * the int Core keeps for it (1000 and up), which a client on a server does not know, so the id is sent too.
      */
     private static final DataParameter<String> PACK_TYPE = EntityDataManager.createKey(EntityCat.class, DataSerializers.STRING);
@@ -223,7 +223,7 @@ public class EntityCat extends EntityTameable {
     }
 
     /**
-     * Registers the eleven with Backport Core's {@code cat_variant} (1.9.0), each bound to its {@code CatType}, by
+     * Registers the eleven with RetroFutureCore's {@code cat_variant} (1.9.0), each bound to its {@code CatType}, by
      * 1.14's rule: any coat at random, the black one only under a full moon or always in a witch hut.
      */
     static void registerVariants() {
@@ -601,7 +601,7 @@ public class EntityCat extends EntityTameable {
     public IEntityLivingData onInitialSpawn(DifficultyInstance difficulty, @Nullable IEntityLivingData data) {
         data = super.onInitialSpawn(difficulty, data);
         if (com.canoestudio.retrofuturecore.datapack.registry.MobVariants.packChanged(com.canoestudio.retrofuturecore.datapack.registry.MobVariants.Kind.CAT)) {
-            // A data pack changed or added coats: today's pick over them all (Backport Core 1.9.0).
+            // A data pack changed or added coats: today's pick over them all (RetroFutureCore 1.9.0).
             BlockPos pos = new BlockPos(this);
             String id = com.canoestudio.retrofuturecore.datapack.registry.MobVariants.pick(com.canoestudio.retrofuturecore.datapack.registry.MobVariants.Kind.CAT, this.world, pos, this.rand);
             if (id != null) {

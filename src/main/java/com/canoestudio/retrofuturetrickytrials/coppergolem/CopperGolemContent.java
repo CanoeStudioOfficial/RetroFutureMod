@@ -175,7 +175,7 @@ public final class CopperGolemContent {
             }
         }
         BlockOwnership.declare(RetroFutureTrickyTrials.MOD_ID, names);
-        // Backport Core's oxidation table: each shape's four stages and their waxed forms.
+        // RetroFutureCore's oxidation table: each shape's four stages and their waxed forms.
         Oxidation.chain(CHESTS[0]);
         Oxidation.chain(STATUES[0]);
         for (int stage = 0; stage < 4; stage++) {

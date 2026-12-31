@@ -18,7 +18,7 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 import java.util.Iterator;
 
 /**
- * 26.3's menus, on Forge's GUI events (no patch): the pause menu's Open to LAN slot (button 7, which Backport Core
+ * 26.3's menus, on Forge's GUI events (no patch): the pause menu's Open to LAN slot (button 7, which RetroFutureCore
  * places) becomes World Options..., and the in-world Options screen loses Difficulty and its lock (26.1 moved them to
  * World Options).
  */

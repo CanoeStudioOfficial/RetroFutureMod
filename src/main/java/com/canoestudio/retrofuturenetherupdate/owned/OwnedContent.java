@@ -214,7 +214,7 @@ public final class OwnedContent {
     }
 
     /**
-     * Called from pre-init. Backport Core asks the smithing table's owner how its upgrades are set up; without
+     * Called from pre-init. RetroFutureCore asks the smithing table's owner how its upgrades are set up; without
      * Village &amp; Pillage this mod is that owner, with Village &amp; Pillage's defaults: upgrades on, other
      * mods' netherite found by name, crafting-grid upgrades of other mods left as they are.
      */

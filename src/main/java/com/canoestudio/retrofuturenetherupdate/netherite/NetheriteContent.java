@@ -38,7 +38,7 @@ import java.util.Map;
  *
  * <p>Numbers from 1.16.5: ancient debris 30/1200 and the netherite block 50/1200 (both diamond pickaxe, so
  * explosions never break them); the netherite block is a beacon base and the ingot a beacon payment. Upgrades
- * from diamond go through the smithing table (Backport Core's {@link SmithingUpgrades}, read by Village &amp;
+ * from diamond go through the smithing table (RetroFutureCore's {@link SmithingUpgrades}, read by Village &amp;
  * Pillage's table, or this mod's identical copy of it when Village &amp; Pillage is absent: {@code owned}).
  */
 @Mod.EventBusSubscriber(modid = RetroFutureNetherUpdate.MOD_ID)
@@ -132,7 +132,7 @@ public final class NetheriteContent {
                 .tracker(64, 20, true).build());
     }
 
-    /** Called from init: the smithing upgrades, for whichever smithing table reads Backport Core's registry. */
+    /** Called from init: the smithing upgrades, for whichever smithing table reads RetroFutureCore's registry. */
     public static void init() {
         if (!enabled()) {
             return;

@@ -1,6 +1,7 @@
 package com.canoestudio.retrofuturecore.compat;
 
 import com.canoestudio.retrofuturecore.RetroFutureCore;
+import com.canoestudio.retrofuturecore.util.ModIds;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.crafting.IRecipe;
@@ -11,6 +12,7 @@ import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.common.registry.ForgeRegistries;
 import net.minecraftforge.oredict.OreDictionary;
 
+import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
@@ -26,16 +28,16 @@ import java.util.Map;
  * that mod's own fallback copies.
  *
  * <p>Only ore names are added, so nothing here needs any of those mods; with none installed the names are unused.
- * Every item is looked up by id under the family's mod ids, so whichever backport owns it (or Backport Core when it
+ * Every item is looked up by id under the family's mod ids, so whichever backport owns it (or RetroFutureCore when it
  * supplies it) is found. Runs at the start of the recipe registry event, when every item exists and before any
  * recipe (theirs included) is built or its conditions read.
  */
 public final class DelightOres {
 
     private static final String[] FAMILY = {
-            RetroFutureCore.MOD_ID, "retrofuturelushcave", "retrofuturetrailsandtales", "retrofuturetrickytrials",
-            "retrofutureupdateaquatic", "retrofuturebuzzybees", "retrofuturegamedrops", "retrofuturenetherupdate",
-            "retrofuturethewildupdate", "retrofuturevillageandpillage"};
+            RetroFutureCore.MOD_ID, ModIds.CAVES_AND_CLIFFS, ModIds.TRAILS_AND_TALES, ModIds.TRICKY_TRIALS,
+            ModIds.UPDATE_AQUATIC, ModIds.BUZZY_BEES, ModIds.GAME_DROPS, ModIds.NETHER_UPDATE,
+            ModIds.WILD_UPDATE, ModIds.VILLAGE_AND_PILLAGE};
 
     /** Item path to the ore names it joins. */
     private static final Map<String, String[]> ORES = new LinkedHashMap<String, String[]>();
@@ -94,7 +96,7 @@ public final class DelightOres {
                 if (had == null) {
                     ORES.put(path, new String[] {group});
                 } else {
-                    String[] both = java.util.Arrays.copyOf(had, had.length + 1);
+                    String[] both = Arrays.copyOf(had, had.length + 1);
                     both[had.length] = group;
                     ORES.put(path, both);
                 }

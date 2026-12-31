@@ -1,5 +1,8 @@
 package com.canoestudio.retrofuturecore.mechanics;
 
+import com.canoestudio.retrofuturecore.gameevent.GameEvent;
+import com.canoestudio.retrofuturecore.gameevent.GameEventContext;
+import com.canoestudio.retrofuturecore.gameevent.GameEvents;
 import com.canoestudio.retrofuturecore.presentation.Presentation;
 
 import net.minecraft.block.Block;
@@ -76,8 +79,8 @@ public final class PistonRules {
      */
     private static void breakEffects(Block block, World world, BlockPos pos, IBlockState state) {
         if (!world.isRemote) {
-            com.canoestudio.retrofuturecore.gameevent.GameEvents.emit(world, com.canoestudio.retrofuturecore.gameevent.GameEvent.BLOCK_DESTROY,
-                    pos, com.canoestudio.retrofuturecore.gameevent.GameEventContext.of(state));
+            GameEvents.emit(world, GameEvent.BLOCK_DESTROY,
+                    pos, GameEventContext.of(state));
         } else if (!(block instanceof BlockFire) && !state.getMaterial().isLiquid() && breakEffectsOn()) {
             // Not for water or lava: 26.x's liquids have no break sound (SoundType.EMPTY) and no break particles,
             // where 1.12.2's would play the default stone sound.

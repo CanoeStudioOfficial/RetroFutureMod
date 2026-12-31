@@ -64,7 +64,7 @@ import java.util.WeakHashMap;
 /**
  * The "changes" stream: 26.1 to 26.3's changes to things 1.12.2 already has, one setting each
  * ({@code docs/streams/changes.md}). This class holds the ones done with events; {@link ChangeHooks} the ones the
- * patches call, {@link TimeCommand} the commands; {@code /gamerule}'s messages are Backport Core's command, turned on here.
+ * patches call, {@link TimeCommand} the commands; {@code /gamerule}'s messages are RetroFutureCore's command, turned on here.
  */
 @Mod.EventBusSubscriber(modid = RetroFutureGameDrops.MOD_ID)
 public final class Changes {

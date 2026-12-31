@@ -121,14 +121,14 @@ public final class Swimming {
     private Swimming() {
     }
 
-    /** From Backport Core's pre-init: the rule and its movement go to the engine, off until someone's switch is on. */
+    /** From RetroFutureCore's pre-init: the rule and its movement go to the engine, off until someone's switch is on. */
     public static void init() {
         Poses.register(RULES);
         Poses.registerMovement(new SwimMovement());
         MinecraftForge.EVENT_BUS.register(new Events());
     }
 
-    /** From Backport Core's post-init: the effects that change swimming, when Update Aquatic Backport has them. */
+    /** From RetroFutureCore's post-init: the effects that change swimming, when Update Aquatic Backport has them. */
     public static void postInit() {
         dolphinsGrace = uaEffect("dolphins_grace");
         slowFalling = uaEffect("slow_falling");
@@ -211,7 +211,7 @@ public final class Swimming {
         if (Loader.instance().hasReachedState(LoaderState.POSTINITIALIZATION)) {
             legacy = now;
             if (now) {
-                RetroFutureCore.LOGGER.info("Swimming: an older Update Aquatic Backport swims by its own rules; Backport Core's stand aside.");
+                RetroFutureCore.LOGGER.info("Swimming: an older Update Aquatic Backport swims by its own rules; RetroFutureCore's stand aside.");
             }
         }
         return now;

@@ -1,7 +1,9 @@
 package com.canoestudio.retrofuturecore.presentation.client;
 
+import com.canoestudio.retrofuturecore.RetroFutureCore;
 import com.canoestudio.retrofuturecore.presentation.Contribution;
 import com.canoestudio.retrofuturecore.presentation.GameVersion;
+import com.canoestudio.retrofuturecore.presentation.LookArea;
 import com.canoestudio.retrofuturecore.presentation.Presentation;
 import com.canoestudio.retrofuturecore.presentation.VanillaRevisions;
 
@@ -44,7 +46,7 @@ public final class TitleLogo {
     @Nullable
     static GameVersion sourceVersion(String path) {
         GameVersion found = null;
-        for (Contribution c : Presentation.installed(com.canoestudio.retrofuturecore.presentation.LookArea.TITLE)) {
+        for (Contribution c : Presentation.installed(LookArea.TITLE)) {
             if (c.replacedAssets().containsKey(path)) {
                 found = c.version();
             }
@@ -73,11 +75,11 @@ public final class TitleLogo {
             return VanillaRevisions.TitleLogo.CLASSIC;
         }
         try (IResource r = mc.getResourceManager().getResource(new ResourceLocation(LOGO))) {
-            if (!(com.canoestudio.retrofuturecore.RetroFutureCore.MOD_ID + ":vanilla_by_version").equals(r.getResourcePackName())) {
+            if (!(RetroFutureCore.MOD_ID + ":vanilla_by_version").equals(r.getResourcePackName())) {
                 return VanillaRevisions.TitleLogo.CLASSIC;
             }
         } catch (Exception e) {
-            return VanillaRevisions.TitleLogo.CLASSIC;
+            return VanillaRevisions.TitleLogo.CLASSIC; // no logo file: 1.12.2's own
         }
         return VanillaRevisions.TitleLogo.LOGO_1_20;
     }

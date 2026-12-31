@@ -18,7 +18,7 @@ import net.minecraft.world.biome.Biome;
 import net.minecraftforge.common.BiomeDictionary;
 
 /**
- * 1.16's music choice as Backport Core's "1.16" music step: 1.16.5's {@code Minecraft.getSituationalMusic} with
+ * 1.16's music choice as RetroFutureCore's "1.16" music step: 1.16.5's {@code Minecraft.getSituationalMusic} with
  * Forge 1.12.2's per-dimension music first, the nether biomes' tracks ({@link MusicChoice}), and 1.16's game music
  * that no longer cuts off another track (20w17a). Core's ticker (1.16.5's {@code MusicManager}) plays it; this class
  * only reads the situation from the client.

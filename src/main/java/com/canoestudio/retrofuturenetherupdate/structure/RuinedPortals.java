@@ -118,7 +118,7 @@ public final class RuinedPortals extends ScatteredStructure {
     /**
      * @return the ruined portal the biome at the chunk's middle quart lists, or null for none (the end, the void). In
      * a world whose generator decides where ruined portals start (Caves &amp; Cliffs Backport's 1.18 terrain, through
-     * Backport Core's {@code StartRules}), the one it names, or null where it starts none.
+     * RetroFutureCore's {@code StartRules}), the one it names, or null where it starts none.
      */
     @Nullable
     Type type(World world, int chunkX, int chunkZ) {
@@ -189,7 +189,7 @@ public final class RuinedPortals extends ScatteredStructure {
     }
 
     /**
-     * Seed maps tell ruined portals apart by their type (the biome's configured ruined portal): Backport Core's
+     * Seed maps tell ruined portals apart by their type (the biome's configured ruined portal): RetroFutureCore's
      * seed-parity dump names starts {@code ruined_portal_<type>} with it.
      */
     @Override

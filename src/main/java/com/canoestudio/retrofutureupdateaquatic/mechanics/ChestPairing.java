@@ -32,7 +32,7 @@ import javax.annotation.Nullable;
  *
  * <p>Stored in the chest tile entity's Forge data ({@code getTileData()}, saved with it and sent to clients with the
  * chunk) under {@link #KEY}: -1 single, else the {@link EnumFacing#getIndex() index} of the direction to the other
- * half. Backport Core's structures store it from the files' {@code type}. A chest without it (from before this, or placed by
+ * half. RetroFutureCore's structures store it from the files' {@code type}. A chest without it (from before this, or placed by
  * another structure or a command) pairs as
  * 1.12.2 would, with a neighbor of the same kind that has no stored pairing either and pairs back; the server then
  * stores that. A stored pairing counts only while the other half stores the way back to it.

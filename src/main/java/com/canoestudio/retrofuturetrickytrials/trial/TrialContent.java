@@ -86,7 +86,7 @@ public final class TrialContent {
 
     @SubscribeEvent
     public static void registerItems(RegistryEvent.Register<Item> event) {
-        // Backport Core 1.4.5 lists the ominous bottle as ours; others ask whether we register it.
+        // RetroFutureCore 1.4.5 lists the ominous bottle as ours; others ask whether we register it.
         ItemOwnership.provides(TrialContent::enabled, "ominous_bottle");
         if (!enabled()) {
             return;

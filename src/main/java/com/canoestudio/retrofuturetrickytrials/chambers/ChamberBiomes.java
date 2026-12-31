@@ -18,7 +18,7 @@ import java.lang.reflect.Method;
  * <ul>
  *   <li>Caves &amp; Cliffs' 1.18 terrain has three-dimensional noise biomes. Its generator keeps its terrain core's
  *       {@code BiomeSource} behind {@code biomes3d}, reached by reflection as Wild Update's ancient cities reach it
- *       (Backport Core has no public way yet); the quart's biome name is checked against the tag.</li>
+ *       (RetroFutureCore has no public way yet); the quart's biome name is checked against the tag.</li>
  *   <li>1.12.2's terrain has one biome per column, all of them in the tag (oceans, rivers, beaches and mushroom
  *       fields included), so any overworld biome passes, except where Wild Update's deep dark is at the stub (its
  *       {@code DeepDark.at}, found by name when it is installed).</li>

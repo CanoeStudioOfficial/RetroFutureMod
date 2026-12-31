@@ -40,7 +40,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Create World's Customize screen for the Caves &amp; Cliffs world type, in the family's settings look (Backport Core's
+ * Create World's Customize screen for the Caves &amp; Cliffs world type, in the family's settings look (RetroFutureCore's
  * settings screen): the vanilla preset (Normal, Large Biomes, Amplified), the modded biomes' share, region size and
  * mods when a mod with overworld biomes is installed, the data packs with biomes (their on/off is the one of Core's Data
  * Packs screen), and a way to Core's Biome Weights page. What it sets goes into the
@@ -49,7 +49,7 @@ import java.util.Map;
  */
 public final class CustomizeWorldScreen extends GuiScreen {
 
-    // Backport Core's settings palette (SettingsStyle).
+    // RetroFutureCore's settings palette (SettingsStyle).
     private static final int PANEL = 0xFF2B2B2B;
     private static final int WELL = 0xFF1B1B1B;
     private static final int BEVEL_LIGHT = 0xFF5E5E5E;

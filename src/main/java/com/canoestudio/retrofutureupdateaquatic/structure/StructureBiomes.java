@@ -31,7 +31,7 @@ public final class StructureBiomes {
     }
 
     /**
-     * @return the biome a start in this chunk reads: the newest installed version's point (Backport Core's
+     * @return the biome a start in this chunk reads: the newest installed version's point (RetroFutureCore's
      *         placement table), the block biome at (9, 9) for 1.13 to 1.15, the 1:4 cell at (4x + 2, 4z + 2) from 1.16
      */
     public static Biome middle(World world, int chunkX, int chunkZ) {

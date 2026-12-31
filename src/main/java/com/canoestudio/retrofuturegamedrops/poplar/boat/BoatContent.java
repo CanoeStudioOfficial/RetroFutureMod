@@ -21,7 +21,7 @@ import javax.annotation.Nullable;
 /**
  * The poplar boat and, with Wild Update (the owner of chest boats, Rule 2), the poplar chest boat.
  *
- * <p>The boats are Backport Core's ({@code retrofuturecore:boat} and {@code chest_boat}, Core's {@code boat/}, our
+ * <p>The boats are RetroFutureCore's ({@code retrofuturecore:boat} and {@code chest_boat}, Core's {@code boat/}, our
  * {@code docs/CORE_REQUESTS.md} 5): this registers poplar with Core, the items under our names, and the recipes, 26.3's:
  * five planks in a U make a boat; a boat and a chest, shapeless, make the chest boat. Both burn for 1200 ticks. Worlds
  * saved before (our own {@code retrofuturegamedrops:boat} and {@code chest_boat}, ids 6 and 7) load as Core's, wood and

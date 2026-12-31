@@ -35,7 +35,7 @@ import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
  * <ul>
  *   <li>Placement is 1.13's (spacing, separation and salt of {@code ShipwreckStructure},
  *       {@code OceanRuinStructure} and {@code BuriedTreasureStructure}), so the same seed puts them where
- *       1.13 does; driven by Backport Core's {@link ScatteredStructure} from the populate step and laid out
+ *       1.13 does; driven by RetroFutureCore's {@link ScatteredStructure} from the populate step and laid out
  *       on its terrain heights, so it works on any terrain Core can predict.</li>
  *   <li>Biomes are 1.13's, read at the chunk's block (9, 9): sunken shipwrecks in every ocean, beached ones
  *       and buried treasure on beaches, warm ruins in warm and lukewarm oceans, cold ruins in the rest
@@ -107,7 +107,7 @@ public final class StructureContent {
     }
 
     /**
-     * Backport Core's {@code /locate structure}, under today's ids and tags: a shipwreck is beached where its start's
+     * RetroFutureCore's {@code /locate structure}, under today's ids and tags: a shipwreck is beached where its start's
      * biome makes it one, an ocean ruin warm or cold by its ocean, and buried treasure is reported at the chest's
      * column ((9, 9) in the chunk, today's {@code locate_offset}).
      */

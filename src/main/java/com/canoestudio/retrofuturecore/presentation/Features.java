@@ -1,5 +1,6 @@
 package com.canoestudio.retrofuturecore.presentation;
 
+import com.canoestudio.retrofuturecore.RetroFutureCore;
 import com.canoestudio.retrofuturecore.CoreConfig;
 
 import net.minecraftforge.fml.common.FMLCommonHandler;
@@ -34,7 +35,7 @@ public final class Features {
     public static synchronized void request(Feature feature, boolean on) {
         REQUESTED.put(feature, on);
         ModContainer mod = Loader.instance().activeModContainer();
-        com.canoestudio.retrofuturecore.RetroFutureCore.LOGGER.info("Features: {} {} by {}", feature.field(), on ? "on" : "off",
+        RetroFutureCore.LOGGER.info("Features: {} {} by {}", feature.field(), on ? "on" : "off",
                 mod == null ? "unknown" : mod.getModId());
     }
 

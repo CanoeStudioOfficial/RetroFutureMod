@@ -19,7 +19,7 @@ import java.util.Random;
 import java.util.concurrent.ThreadLocalRandom;
 
 /**
- * What 1.14 changed in the sounds 1.12.2 already has (Backport Core's {@code lookAndFeel.sounds}).
+ * What 1.14 changed in the sounds 1.12.2 already has (RetroFutureCore's {@code lookAndFeel.sounds}).
  *
  * <ul>
  *   <li>Cats: 1.12.2 plays them at volume 0.4; 1.14 at 1, with the volume in {@code sounds.json} instead, so each sound

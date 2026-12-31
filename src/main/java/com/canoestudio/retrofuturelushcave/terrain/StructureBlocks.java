@@ -40,7 +40,7 @@ import java.util.Random;
 
 /**
  * Data packs' structures in the 1.18 terrain, built where 26.4 builds them: at the start of their decoration step,
- * before that step's features (Backport Core's {@code StructureSteps.stamp}). A house is there when the trees are
+ * before that step's features (RetroFutureCore's {@code StructureSteps.stamp}). A house is there when the trees are
  * planted, so none grows inside it, and the snow falls on its roof.
  *
  * <p>The terrain core's chunks hold codes, not 1.12 states. A block the core has a code for keeps it, so features

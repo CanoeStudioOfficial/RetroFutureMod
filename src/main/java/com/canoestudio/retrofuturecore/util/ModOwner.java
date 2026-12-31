@@ -1,10 +1,14 @@
 package com.canoestudio.retrofuturecore.util;
 
+import com.canoestudio.retrofuturecore.settings.Family;
+
+import net.minecraft.launchwrapper.Launch;
 import net.minecraftforge.fml.common.Loader;
 import net.minecraftforge.fml.common.ModContainer;
 
 import javax.annotation.Nullable;
 import java.io.File;
+import java.io.IOException;
 import java.net.URL;
 import java.net.URLDecoder;
 import java.security.CodeSource;
@@ -59,7 +63,7 @@ public final class ModOwner {
         return false;
     }
 
-    /** @return true for Backport Core and the backports (any mod in com.canoestudio) */
+    /** @return true for RetroFutureCore and the backports (any mod in com.canoestudio) */
     public static boolean isFamily(@Nullable ModContainer mod) {
         if (mod == null) {
             return false;
@@ -155,7 +159,7 @@ public final class ModOwner {
     private static File canonical(File f) {
         try {
             return f.getCanonicalFile();
-        } catch (java.io.IOException e) {
+        } catch (IOException e) {
             return f.getAbsoluteFile();
         }
     }
@@ -167,6 +171,7 @@ public final class ModOwner {
             URL url = cs == null ? null : cs.getLocation();
             return url == null ? null : fileOf(url, null);
         } catch (Exception e) {
+            // Only names a mod in a message: unknown is an answer.
             return null;
         }
     }
@@ -174,13 +179,14 @@ public final class ModOwner {
     @Nullable
     private static File sourceOfResource(String path) {
         try {
-            ClassLoader loader = net.minecraft.launchwrapper.Launch.classLoader;
+            ClassLoader loader = Launch.classLoader;
             if (loader == null) {
                 loader = ModOwner.class.getClassLoader();
             }
             URL url = loader.getResource(path);
             return url == null ? null : fileOf(url, path);
         } catch (Throwable e) {
+            // Only names a mod in a message: unknown is an answer.
             return null;
         }
     }

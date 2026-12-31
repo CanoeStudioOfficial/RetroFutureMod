@@ -32,7 +32,7 @@ import org.apache.logging.log4j.Logger;
         name = RetroFutureVillageAndPillage.MOD_NAME,
         version = RetroFutureVillageAndPillage.VERSION,
         acceptedMinecraftVersions = "[1.12.2]",
-        // Backport Core holds the code the backports share: textures, Future MC migration, duplicate
+        // RetroFutureCore holds the code the backports share: textures, Future MC migration, duplicate
         // hiding, smithing upgrades and the terrain the villages are planned on.
         dependencies = "required-after:retrofuturecore@[1.9.1,)",
         // A client without the mod can still join a server that has it: the trading changes are all
@@ -49,7 +49,7 @@ public final class RetroFutureVillageAndPillage {
     public static final Logger LOGGER = LogManager.getLogger(MOD_NAME);
 
     /**
-     * How often the bamboo jungle generates: its line in Backport Core's {@code biomes.weights} list (Core 1.6.0), set on
+     * How often the bamboo jungle generates: its line in RetroFutureCore's {@code biomes.weights} list (Core 1.6.0), set on
      * Core's Biome Weights page. It scales the one-in-{@code bambooJungleRarity} roll (see BambooJungleLayers).
      */
     public static final BiomeWeights BIOME_WEIGHTS = BiomeWeights.of(MOD_ID)
@@ -60,7 +60,7 @@ public final class RetroFutureVillageAndPillage {
     public static RetroFutureVillageAndPillage instance;
 
     /**
-     * The systems this mod applies CraftTweaker's {@code mods.retrofuture.*} changes to (Backport Core keeps them; see
+     * The systems this mod applies CraftTweaker's {@code mods.retrofuture.*} changes to (RetroFutureCore keeps them; see
      * Core's docs/CRAFTTWEAKER.md), each with what {@code /backporttweaks} prints. Lambdas, not method references,
      * so no system class loads before its content is registered.
      */
@@ -81,7 +81,7 @@ public final class RetroFutureVillageAndPillage {
                         com.canoestudio.retrofuturevillageandpillage.block.FurnaceKind.BLAST_FURNACE, args));
         com.canoestudio.retrofuturecore.tweak.RecipeTweaks.register(com.canoestudio.retrofuturecore.tweak.RecipeTweaks.CAMPFIRE,
                 MOD_ID, args -> com.canoestudio.retrofuturecore.shared.campfire.CampfireRecipes.probe(args));
-        // The campfire is Backport Core's since 2.8.1; its cooking settings and statistic stay here.
+        // The campfire is RetroFutureCore's since 2.8.1; its cooking settings and statistic stay here.
         com.canoestudio.retrofuturecore.shared.campfire.CampfireContent.settings(MOD_ID, () -> ModConfig.campfire.cookTime,
                 () -> ModConfig.campfire.extraFoods, () -> ModConfig.campfire.excludedFoods);
         com.canoestudio.retrofuturecore.shared.campfire.CampfireContent.cookStat(player ->
@@ -98,9 +98,9 @@ public final class RetroFutureVillageAndPillage {
 
     @Mod.EventHandler
     public void preInit(FMLPreInitializationEvent event) {
-        // 1.14's structure placement numbers, for Backport Core's table (seed parity with 1.14).
+        // 1.14's structure placement numbers, for RetroFutureCore's table (seed parity with 1.14).
         com.canoestudio.retrofuturevillageandpillage.worldgen.Placement114.register();
-        // This mod's spawn eggs in Miscellaneous where vanilla lists each mob's (Backport Core's creative placement).
+        // This mod's spawn eggs in Miscellaneous where vanilla lists each mob's (RetroFutureCore's creative placement).
         com.canoestudio.retrofuturecore.creative.CreativePlacement.placeSpawnEggs(MOD_ID);
         // Dynamic Trees' jungle trees in the bamboo jungles where it is installed (assets/retrofuturevillageandpillage/worldgen).
         com.canoestudio.retrofuturecore.compat.DynamicTrees.biomeData(new net.minecraft.util.ResourceLocation(MOD_ID, "worldgen/dynamictrees.json"));
@@ -113,16 +113,16 @@ public final class RetroFutureVillageAndPillage {
 
         // 1.14 (and 1.18) behavior changes to things 1.12.2 already has (mechanics/).
         com.canoestudio.retrofuturevillageandpillage.mechanics.Mechanics.preInit();
-        // Today's triggers pack advancements may use; Backport Core tests their conditions.
+        // Today's triggers pack advancements may use; RetroFutureCore tests their conditions.
         com.canoestudio.retrofuturecore.advancement.ModernTrigger.handles("minecraft:shot_crossbow", "minecraft:voluntary_exile",
                 "minecraft:hero_of_the_village");
 
-        // 1.14's look and feel (panorama, splashes, options, F3 keys) for Backport Core's presentation module.
+        // 1.14's look and feel (panorama, splashes, options, F3 keys) for RetroFutureCore's presentation module.
         com.canoestudio.retrofuturevillageandpillage.lookfeel.LookAndFeel.preInit();
 
-        // What this mod tells Backport Core: its Future MC pairs, both for hiding duplicates and for
+        // What this mod tells RetroFutureCore: its Future MC pairs, both for hiding duplicates and for
         // converting worlds; how the smithing table is set up; and this mod's switch for axe stripping, which
-        // Backport Core does since 2.8.1 (the stripped logs are Core's shared blocks).
+        // RetroFutureCore does since 2.8.1 (the stripped logs are Core's shared blocks).
         com.canoestudio.retrofuturevillageandpillage.compat.FutureMc.register();
         com.canoestudio.retrofuturevillageandpillage.migrate.FutureMcPairs.register();
         com.canoestudio.retrofuturecore.smithing.SmithingUpgrades.configure(
@@ -195,13 +195,13 @@ public final class RetroFutureVillageAndPillage {
     public void init(net.minecraftforge.fml.common.event.FMLInitializationEvent event) {
         com.canoestudio.retrofuturevillageandpillage.job.MasonCareer.register();
         com.canoestudio.retrofuturevillageandpillage.fox.FoxContent.init();
-        // Sea pickles compost at 65% (1.14); they are Backport Core's shared block since 2.8.1.
+        // Sea pickles compost at 65% (1.14); they are RetroFutureCore's shared block since 2.8.1.
         net.minecraft.block.Block pickle = com.canoestudio.retrofuturecore.shared.SharedBlocks.seaPickle();
         if (pickle != null) {
             com.canoestudio.retrofuturevillageandpillage.block.Compostables.register(0.65F, net.minecraft.item.Item.getItemFromBlock(pickle));
         }
         com.canoestudio.retrofuturevillageandpillage.mechanics.Parity114.init();
-        // Villages and outposts for Backport Core's /locate structure, under today's ids.
+        // Villages and outposts for RetroFutureCore's /locate structure, under today's ids.
         com.canoestudio.retrofuturevillageandpillage.village.modern.VillageLocate.register();
     }
 

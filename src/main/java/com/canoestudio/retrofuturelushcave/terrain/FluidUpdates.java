@@ -48,7 +48,7 @@ import java.util.WeakHashMap;
  * structures are placed during decoration, before the chunk ticks, so a structure that opens a marked fluid lets it
  * flow. The generator keeps only the marked fluids that are exposed when the chunk is finished, before 1.12's
  * population. So every block 1.12's population sets ({@code Chunk.populate}: the structures' pieces, other mods'
- * {@code IWorldGenerator}s, the family's structures placed through Backport Core) is seen here
+ * {@code IWorldGenerator}s, the family's structures placed through RetroFutureCore) is seen here
  * ({@link #populationWrite}, called by {@code Chunk.setBlockState} while Forge's {@code Chunk.populating} is set): a
  * block that does not stop motion is an opening, and the fluid source above it or beside it, if the generator has not
  * placed its updates yet, the population has not set it, and the aquifer flagged its position, gets the same update
@@ -63,7 +63,7 @@ import java.util.WeakHashMap;
  *       BlockStaticLiquid.updateLiquid does, then BlockDynamicLiquid.updateTick runs on the flowing state, which
  *       spreads a source down and to the sides as FlowingFluid.tick does (every block it places ticks in turn) and
  *       leaves the source still (no mixing check on the source itself, as 1.18's tick has none);</li>
- *   <li>water kept in a block (Backport Core's waterlogging, at every height: Fluidlogged API with Core's section
+ *   <li>water kept in a block (RetroFutureCore's waterlogging, at every height: Fluidlogged API with Core's section
  *       store keeps y below 0 and above 255) gets the same tick, which Fluidlogged API runs on the kept water;</li>
  *   <li>post-processing of any other block: a plant that cannot stay goes without a drop (1.18's updateShape gives
  *       air), anything else gets a neighbor update (sand and gravel over a lake fall, glow lichen loses faces

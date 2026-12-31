@@ -232,7 +232,7 @@ public final class BiomeContent {
     }
 
     /**
-     * Backport Core's {@code biomes.weights} for the nether biomes as kind -> weight (Core 1.6.0; this mod's own list
+     * RetroFutureCore's {@code biomes.weights} for the nether biomes as kind -> weight (Core 1.6.0; this mod's own list
      * before). The number is parsed as a float, as it always was; missing or unreadable entries are left out, which
      * {@link NetherBiomeSource} reads as 1.
      */

@@ -317,7 +317,7 @@ public class EntitySulfurCube extends EntityAgeable {
         return true;
     }
 
-    /** A game event for Wild Update's sculk, through Backport Core (nothing without a listener). */
+    /** A game event for Wild Update's sculk, through RetroFutureCore (nothing without a listener). */
     void vibration(GameEvent event, Entity source) {
         GameEvents.emit(this.world, event, new Vec3d(this.posX, this.posY, this.posZ), GameEventContext.of(source));
     }
@@ -633,7 +633,7 @@ public class EntitySulfurCube extends EntityAgeable {
         this.motionY = ny;
         this.motionZ = nz;
         if (bounced) {
-            // 26.2's bounce game event (Backport Core 1.4.4's GameEvent.BOUNCE): sculk hears a bouncing cube.
+            // 26.2's bounce game event (RetroFutureCore 1.4.4's GameEvent.BOUNCE): sculk hears a bouncing cube.
             vibration(GameEvent.BOUNCE, this);
             this.velocityChanged = true;
         }

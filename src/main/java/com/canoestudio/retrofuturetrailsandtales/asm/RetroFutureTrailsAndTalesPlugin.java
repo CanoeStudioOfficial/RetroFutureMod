@@ -6,7 +6,7 @@ import net.minecraftforge.fml.relauncher.IFMLLoadingPlugin;
 import javax.annotation.Nullable;
 import java.util.Map;
 
-@IFMLLoadingPlugin.Name("Trails and Tales Backport Core")
+@IFMLLoadingPlugin.Name("Trails and Tales RetroFutureCore")
 @IFMLLoadingPlugin.MCVersion("1.12.2")
 @IFMLLoadingPlugin.TransformerExclusions("com.canoestudio.retrofuturetrailsandtales.asm.")
 @IFMLLoadingPlugin.SortingIndex(1001)

@@ -2,6 +2,7 @@ package com.canoestudio.retrofuturecore.mcfunction;
 
 import com.canoestudio.retrofuturecore.RetroFutureCore;
 import com.canoestudio.retrofuturecore.brigadier.exceptions.CommandSyntaxException;
+import com.canoestudio.retrofuturecore.util.ResourceIds;
 
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.nbt.NBTTagList;
@@ -145,7 +146,7 @@ public final class Schedule extends WorldSavedData {
         for (int i = 0; i < list.tagCount(); i++) {
             NBTTagCompound c = list.getCompoundTagAt(i);
             try {
-                events.add(new Event(com.canoestudio.retrofuturecore.util.ResourceIds.of(c.getString("Name")), "tag".equals(c.getString("Type")), c.getLong("TriggerTime")));
+                events.add(new Event(ResourceIds.of(c.getString("Name")), "tag".equals(c.getString("Type")), c.getLong("TriggerTime")));
             } catch (RuntimeException ignored) {
                 // a bad id: dropped
             }

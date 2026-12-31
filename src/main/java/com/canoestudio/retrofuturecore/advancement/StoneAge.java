@@ -5,6 +5,7 @@ import com.canoestudio.retrofuturecore.ownership.BlockOwnership;
 import com.canoestudio.retrofuturecore.presentation.GameVersion;
 import com.canoestudio.retrofuturecore.presentation.Presentation;
 import com.canoestudio.retrofuturecore.supply.SuppliedTable;
+import com.canoestudio.retrofuturecore.util.ModIds;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 
@@ -61,13 +62,13 @@ public final class StoneAge {
 
     /** {version, block path, the mods that may register it}: today's {@code #stone_tool_materials} after 1.12.2. */
     static final String[][] ADDED = {
-            {"1.16", "blackstone", "retrofuturenetherupdate", RetroFutureCore.MOD_ID},
-            {"1.17", "cobbled_deepslate", "retrofuturelushcave", "retrofuturethewildupdate", RetroFutureCore.MOD_ID},
+            {"1.16", "blackstone", ModIds.NETHER_UPDATE, RetroFutureCore.MOD_ID},
+            {"1.17", "cobbled_deepslate", ModIds.CAVES_AND_CLIFFS, ModIds.WILD_UPDATE, RetroFutureCore.MOD_ID},
     };
 
     /** For the self-tests: the criteria the last change added, and how many times the advancement was changed. */
-    public static volatile List<String> lastAdded = new ArrayList<String>();
-    public static volatile int applied;
+    private static volatile List<String> lastAdded = new ArrayList<String>();
+    private static volatile int applied;
 
     @Nullable
     private static Advancement changed;
@@ -224,5 +225,13 @@ public final class StoneAge {
                 }
             }
         }
+    }
+
+    public static List<String> lastAdded() {
+        return lastAdded;
+    }
+
+    public static int applied() {
+        return applied;
     }
 }

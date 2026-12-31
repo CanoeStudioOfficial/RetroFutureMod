@@ -1,6 +1,6 @@
 package com.canoestudio.retrofuturecore.worldgen.pack.biome;
 
-import com.canoestudio.retrofuturecore.worldgen.pack.noise.M;
+import com.canoestudio.retrofuturecore.worldgen.pack.noise.ModernMath;
 import com.canoestudio.retrofuturecore.worldgen.pack.noise.Noise;
 import com.canoestudio.retrofuturecore.worldgen.pack.noise.Rng;
 import com.canoestudio.retrofuturecore.worldgen.pack.noise.Simplex;
@@ -71,7 +71,7 @@ public final class PackBiome {
     }
 
     static int clampQuart(int y, int min, int size) {
-        return M.clamp(y - min, 0, size - 1);
+        return ModernMath.clamp(y - min, 0, size - 1);
     }
 
     @Override

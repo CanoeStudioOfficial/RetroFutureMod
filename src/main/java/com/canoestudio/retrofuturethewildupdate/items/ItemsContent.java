@@ -176,7 +176,7 @@ public final class ItemsContent {
             return;
         }
         LootFunctionManager.registerFunction(new SetInstrument.Serializer());
-        // Today's minecraft:set_instrument in a data pack's loot table (Backport Core's reader).
+        // Today's minecraft:set_instrument in a data pack's loot table (RetroFutureCore's reader).
         com.canoestudio.retrofuturecore.loot.ModernLoot.registerFunction("set_instrument", (fn, stack, ctx) -> {
             Instrument.random(SetInstrument.tag(com.canoestudio.retrofuturecore.loot.ModernLoot.string(fn, "options", SetInstrument.ALL)), ctx.random).write(stack);
             return stack;

@@ -33,7 +33,7 @@ public final class ChamberSettings {
     public final int startMaxY;
     public final int paddingBottom;
     public final int paddingTop;
-    /** {@code pool_aliases}, in file order (Backport Core resolves them). */
+    /** {@code pool_aliases}, in file order (RetroFutureCore resolves them). */
     public final ModernJigsaw.PoolAliases aliases;
     /** The structure set's grid. */
     public final ScatteredPlacement grid;

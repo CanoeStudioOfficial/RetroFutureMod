@@ -1,6 +1,7 @@
 package com.canoestudio.retrofuturecore.presentation.client;
 
 import com.canoestudio.retrofuturecore.RetroFutureCore;
+import com.canoestudio.retrofuturecore.presentation.Presentation;
 import com.canoestudio.retrofuturecore.presentation.VanillaRevisions;
 
 import net.minecraft.client.Minecraft;
@@ -45,7 +46,7 @@ public final class VideoOptions {
         if (changed) {
             s.saveOptions();
             RetroFutureCore.LOGGER.info("Presentation: Video Settings as of {}: anaglyph {}, VBOs {}",
-                    com.canoestudio.retrofuturecore.presentation.Presentation.newest(), s.anaglyph, s.useVbo);
+                    Presentation.newest(), s.anaglyph, s.useVbo);
         }
     }
 

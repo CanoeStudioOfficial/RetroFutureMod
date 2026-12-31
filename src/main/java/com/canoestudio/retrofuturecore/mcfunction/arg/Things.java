@@ -4,35 +4,49 @@ import com.canoestudio.retrofuturecore.brigadier.StringReader;
 import com.canoestudio.retrofuturecore.brigadier.arguments.ArgumentType;
 import com.canoestudio.retrofuturecore.brigadier.context.CommandContext;
 import com.canoestudio.retrofuturecore.brigadier.exceptions.CommandSyntaxException;
+import com.canoestudio.retrofuturecore.datapack.component.Components;
 import com.canoestudio.retrofuturecore.mcfunction.Errors;
 import com.canoestudio.retrofuturecore.mcfunction.Source;
 import com.canoestudio.retrofuturecore.mcfunction.nbt.EntityNbt;
 import com.canoestudio.retrofuturecore.mcfunction.nbt.ItemComponents;
 import com.canoestudio.retrofuturecore.mcfunction.nbt.NbtPath;
 import com.canoestudio.retrofuturecore.mcfunction.nbt.Snbt;
+import com.canoestudio.retrofuturecore.mcfunction.text.Texts;
+import com.canoestudio.retrofuturecore.structure.BlockNbt;
 import com.canoestudio.retrofuturecore.structure.ModernExport;
 import com.canoestudio.retrofuturecore.structure.ModernItems;
 import com.canoestudio.retrofuturecore.structure.ModernPalette;
+import com.canoestudio.retrofuturecore.structure.ModernTemplate;
 import com.canoestudio.retrofuturecore.tag.Tags;
+import com.canoestudio.retrofuturecore.util.ResourceIds;
 import com.canoestudio.retrofuturecore.waterlog.Waterloggable;
 import com.canoestudio.retrofuturecore.waterlog.Waterlogging;
+import com.google.gson.JsonObject;
 
 import net.minecraft.block.Block;
+import net.minecraft.block.BlockLiquid;
+import net.minecraft.block.properties.IProperty;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTBase;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
+import net.minecraft.util.Mirror;
 import net.minecraft.util.ResourceLocation;
+import net.minecraft.util.Rotation;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
 import javax.annotation.Nullable;
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.function.Predicate;
 
 /**
@@ -209,7 +223,7 @@ public final class Things {
                 return want.getItem() == s.getItem() && (!want.getHasSubtypes() || want.getMetadata() == s.getMetadata())
                         && ModernItems.sameEgg(want, s);
             }
-            Item item = Item.REGISTRY.getObject(com.canoestudio.retrofuturecore.util.ResourceIds.of(id));
+            Item item = Item.REGISTRY.getObject(ResourceIds.of(id));
             return item != null && item == s.getItem();
         };
     }
@@ -242,9 +256,9 @@ public final class Things {
                         String k = key.toString();
                         if (sub) {
                             // key~value is an item sub-predicate (26.x): the value is tested, not just the component's presence
-                            com.google.gson.JsonObject test = new com.google.gson.JsonObject();
-                            test.add(k, com.canoestudio.retrofuturecore.mcfunction.text.Texts.nbtToJson(value, false));
-                            one = s -> !s.isEmpty() && com.canoestudio.retrofuturecore.datapack.component.Components.matchesPredicates(s, test, null);
+                            JsonObject test = new JsonObject();
+                            test.add(k, Texts.nbtToJson(value, false));
+                            one = s -> !s.isEmpty() && Components.matchesPredicates(s, test, null);
                         } else {
                             one = s -> has(s, k, value);
                         }
@@ -332,11 +346,11 @@ public final class Things {
             if (r.tile != null || nbt != null) {
                 TileEntity te = w.getTileEntity(pos);
                 if (te != null) {
-                    com.canoestudio.retrofuturecore.structure.BlockNbt.load(te, nbt == null ? new NBTTagCompound() : nbt, r.tile, 0, true);
+                    BlockNbt.load(te, nbt == null ? new NBTTagCompound() : nbt, r.tile, 0, true);
                 }
             }
-            com.canoestudio.retrofuturecore.structure.ModernTemplate.pairChest(w, pos, name.indexOf(':') < 0 ? "minecraft:" + name : name, props,
-                    net.minecraft.util.Mirror.NONE, net.minecraft.util.Rotation.NONE);
+            ModernTemplate.pairChest(w, pos, ResourceIds.full(name), props,
+                    Mirror.NONE, Rotation.NONE);
             return true;
         }
 
@@ -346,7 +360,7 @@ public final class Things {
             boolean wet = r.water || kind instanceof Waterloggable
                     && ((Waterloggable) kind).waterNeed(r.state) == Waterloggable.Need.REQUIRED;
             if (r.state.getMaterial().isLiquid() || !wet) {
-                return !Waterlogging.hasWaterSource(w, pos) || kind instanceof net.minecraft.block.BlockLiquid
+                return !Waterlogging.hasWaterSource(w, pos) || kind instanceof BlockLiquid
                         ? w.setBlockState(pos, r.state, flags) : Waterlogging.placeDry(w, pos, r.state, flags);
             }
             return Waterlogging.placeWithWater(w, pos, r.state, flags) || w.getBlockState(pos) == r.state;
@@ -361,14 +375,14 @@ public final class Things {
         }
 
         @Nullable
-        private java.util.Set<IBlockState> legacy;
+        private Set<IBlockState> legacy;
 
         /** True when the state is one 1.12.2 state of this block (any properties): cached per argument. */
         boolean sameBlock(IBlockState state) {
-            java.util.Set<IBlockState> set = legacy;
+            Set<IBlockState> set = legacy;
             if (set == null) {
-                set = new java.util.HashSet<IBlockState>(ModernPalette.legacyStates(name));
-                ModernPalette.Resolved r = ModernPalette.resolveUpToDate(name, java.util.Collections.<String, String>emptyMap());
+                set = new HashSet<IBlockState>(ModernPalette.legacyStates(name));
+                ModernPalette.Resolved r = ModernPalette.resolveUpToDate(name, Collections.<String, String>emptyMap());
                 if (r.state != null) {
                     set.add(r.state);
                 }
@@ -399,7 +413,7 @@ public final class Things {
 
     /** True for a block whose metadata picks a kind (stone's granite), not a shape or facing. */
     private static boolean hasVariantMeta(IBlockState s) {
-        for (net.minecraft.block.properties.IProperty<?> p : s.getPropertyKeys()) {
+        for (IProperty<?> p : s.getPropertyKeys()) {
             String n = p.getName();
             if (n.equals("variant") || n.equals("type") || n.equals("color")) {
                 return true;
@@ -514,7 +528,7 @@ public final class Things {
         }
         if (in.nbt != null) {
             TileEntity te = w.getTileEntity(pos);
-            if (te == null || !NbtPath.matches(in.nbt, com.canoestudio.retrofuturecore.structure.BlockNbt.view(te))) {
+            if (te == null || !NbtPath.matches(in.nbt, BlockNbt.view(te))) {
                 return false;
             }
         }
@@ -522,9 +536,9 @@ public final class Things {
     }
 
     private static boolean legacyHas(IBlockState state, String key, String value) {
-        for (net.minecraft.block.properties.IProperty<?> p : state.getPropertyKeys()) {
+        for (IProperty<?> p : state.getPropertyKeys()) {
             if (p.getName().equals(key)) {
-                return value.equals(String.valueOf(state.getValue(p)).toLowerCase(java.util.Locale.ROOT));
+                return value.equals(String.valueOf(state.getValue(p)).toLowerCase(Locale.ROOT));
             }
         }
         // A property 1.12.2's block does not have (waterlogged=false): true only for its default.

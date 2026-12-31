@@ -14,7 +14,7 @@ import java.util.HashSet;
 import java.util.Set;
 
 /**
- * {@code /locate biome} in the 1.18 terrain, through Backport Core's biome search: every biome as 26.x's
+ * {@code /locate biome} in the 1.18 terrain, through RetroFutureCore's biome search: every biome as 26.x's
  * {@code findClosestBiome3d} finds it, the noise biome ({@code getNoiseBiome}) at each quart the search asks, so the
  * meadow, the grove, the slopes and peaks, the cave biomes and the newer editions' biomes are found where the 1.18
  * terrain has them; where another mod's biome takes a 1.18 biome's place ({@link ModdedBiomes}), that biome.

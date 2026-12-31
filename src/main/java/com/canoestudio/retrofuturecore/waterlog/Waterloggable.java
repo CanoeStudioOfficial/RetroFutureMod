@@ -1,9 +1,12 @@
 package com.canoestudio.retrofuturecore.waterlog;
 
 import net.minecraft.block.state.IBlockState;
+import net.minecraft.util.EnumFacing;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.IBlockAccess;
 import net.minecraft.world.World;
+
+import javax.annotation.Nullable;
 
 /**
  * A family block that 1.13 or later made waterloggable.
@@ -13,14 +16,14 @@ import net.minecraft.world.World;
  * dry as it was before 1.13, and {@link Waterlogging} answers "no water" for it. A block names no Fluidlogged API
  * type, so it loads either way.
  *
- * <p>With Fluidlogged API installed, Backport Core's coremod adds its {@code fluidlogged.FluidloggedWaterloggable}
+ * <p>With Fluidlogged API installed, RetroFutureCore's coremod adds its {@code fluidlogged.FluidloggedWaterloggable}
  * (an {@code IFluidloggable}) to every class that implements this interface, so Fluidlogged API treats the block
  * as its own and is answered from three simple choices the block makes: {@link #waterNeed}, {@link #canHoldWater}
  * and {@link #onWaterChanged}. A block never deals with Fluidlogged API directly and never implements its
  * {@code IFluidloggable} itself.
  *
  * <h2>What Fluidlogged API decides</h2>
- * Backport Core's own {@code FluidloggableEvent} handler ({@code fluidlogged.WaterRules}, at {@code HIGHEST}) is
+ * RetroFutureCore's own {@code FluidloggableEvent} handler ({@code fluidlogged.WaterRules}, at {@code HIGHEST}) is
  * asked first, for every block of this interface: it refuses every fluid but water, and flowing water unless the
  * block opts in ({@link #acceptsFlowingWater}), before Fluidlogged API's built-in list of stairs, slabs and the
  * like could let them in. A server's Fluidlogged API config and other mods' handlers come next; with neither,
@@ -61,7 +64,7 @@ public interface Waterloggable {
     /**
      * @return whether flowing (non-source) water may run into this state; false unless overridden, as in 1.13 and
      * later, where a waterloggable block only takes a water source ({@code IWaterLoggable.canPlaceLiquid}: {@code
-     * fluid == Fluids.WATER}). Backport Core's rules ask this before Fluidlogged API's own list.
+     * fluid == Fluids.WATER}). RetroFutureCore's rules ask this before Fluidlogged API's own list.
      */
     default boolean acceptsFlowingWater(IBlockState state) {
         return false;
@@ -73,8 +76,8 @@ public interface Waterloggable {
      * {@code FlowingFluid.canPassThroughWall} stops flow through full faces: waterlogged leaves keep their water.
      * Asked only with Fluidlogged API.
      */
-    @javax.annotation.Nullable
-    default Boolean waterFlowsThrough(IBlockState state, IBlockAccess world, BlockPos pos, net.minecraft.util.EnumFacing side) {
+    @Nullable
+    default Boolean waterFlowsThrough(IBlockState state, IBlockAccess world, BlockPos pos, EnumFacing side) {
         return null;
     }
 

@@ -151,7 +151,7 @@ final class Particles {
         }
     }
 
-    /** Water at a position, as the block sees it (Backport Core's kept water included). */
+    /** Water at a position, as the block sees it (RetroFutureCore's kept water included). */
     static final class TilePotentSulfurAccess {
         static boolean water(World world, BlockPos pos) {
             return com.canoestudio.retrofuturecore.waterlog.Waterlogging.hasWaterSource(world, pos);

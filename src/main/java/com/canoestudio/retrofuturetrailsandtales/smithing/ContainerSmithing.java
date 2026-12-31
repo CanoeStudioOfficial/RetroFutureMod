@@ -26,7 +26,7 @@ import javax.annotation.Nullable;
  * first input slot it fits, template, base, then addition (1.20's {@code getSlotToQuickMoveTo}).</li>
  * <li>The result is {@link SmithingTemplates#find}'s; taking it uses up one of each input (the template too) and
  * plays the smithing table's sound.</li>
- * <li>Transforms keep the base's enchantments, name and damage; trims write the trim (Backport Core).</li>
+ * <li>Transforms keep the base's enchantments, name and damage; trims write the trim (RetroFutureCore).</li>
  * </ul>
  */
 public class ContainerSmithing extends Container {

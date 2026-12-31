@@ -40,7 +40,7 @@ import java.util.Map;
  *   <li><i>Serious Dedication</i>: 1.16 took {@code husbandry/break_diamond_hoe} out for the netherite hoe's
  *       ({@code retrofuturenetherupdate:husbandry/obtain_netherite_hoe}), so the old one is removed.</li>
  * </ul>
- * Monster Hunter and Monsters Hunted are Backport Core's ({@code advancement.MonsterHunter}, Core 1.5.0): this mod
+ * Monster Hunter and Monsters Hunted are RetroFutureCore's ({@code advancement.MonsterHunter}, Core 1.5.0): this mod
  * gives it 1.16.5's four new hostile mobs ({@link #monsterHunter}).
  */
 public final class VanillaAdvancements {

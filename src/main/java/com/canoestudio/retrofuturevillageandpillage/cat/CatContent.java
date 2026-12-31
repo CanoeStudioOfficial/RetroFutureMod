@@ -41,7 +41,7 @@ import net.minecraftforge.fml.common.registry.EntityEntryBuilder;
 @Mod.EventBusSubscriber(modid = RetroFutureVillageAndPillage.MOD_ID)
 public final class CatContent {
 
-    /** Network id within this mod; see docs/V14_COMPLETION_PLAN.md for who owns which. */
+    /** Network id within this mod. */
     private static final int CAT_ID = 107;
 
     /** 1.14's cat spawn egg colors. */

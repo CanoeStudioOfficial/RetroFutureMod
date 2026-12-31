@@ -10,7 +10,9 @@ import com.canoestudio.retrofuturecore.structure.ScatteredPlacement;
 import com.canoestudio.retrofuturecore.structure.StartRule;
 import com.canoestudio.retrofuturecore.structure.StructureRandoms;
 import com.canoestudio.retrofuturecore.structure.Structures;
+import com.canoestudio.retrofuturecore.util.ResourceIds;
 import com.canoestudio.retrofuturecore.worldgen.pack.biome.PackBiome;
+import com.canoestudio.retrofuturecore.worldgen.pack.gen.Numbers;
 import com.canoestudio.retrofuturecore.worldgen.pack.gen.PackData;
 import com.canoestudio.retrofuturecore.worldgen.pack.gen.Tags;
 import com.canoestudio.retrofuturecore.worldgen.pack.gen.Vanilla;
@@ -212,7 +214,7 @@ final class Starts {
                 if (!o.get("structure").isJsonPrimitive()) {
                     continue;
                 }
-                String of = full(o.get("structure").getAsString());
+                String of = ResourceIds.full(o.get("structure").getAsString());
                 JsonElement file = data.json("structure", of);
                 if (file == null || !file.isJsonObject()) {
                     continue;
@@ -232,10 +234,6 @@ final class Starts {
         } catch (RuntimeException e) {
             RetroFutureCore.LOGGER.error("Structure set {} can't be read: {}", id, e.toString());
         }
-    }
-
-    private static String full(String id) {
-        return id.indexOf(':') < 0 ? "minecraft:" + id : id;
     }
 
     @Nullable
@@ -283,7 +281,7 @@ final class Starts {
         }
         for (Group g : this.of(full)) {
             for (Member m : g.members) {
-                for (String b : full.contains(m.id) ? m.biomes : java.util.Collections.<String>emptySet()) {
+                for (String b : full.contains(m.id) ? m.biomes : Collections.<String>emptySet()) {
                     if (this.possible.contains(b)) {
                         return true;
                     }
@@ -318,7 +316,8 @@ final class Starts {
                 double away = from.distanceSq((c.x << 4) + 8, 32, (c.z << 4) + 8);
                 String id = away < bestAway ? g.at(c.x, c.z) : null;
                 if (id != null && wanted.contains(id)) {
-                    best = new StructureLocate.Found(new BlockPos((c.x << 4) + g.placement.offsetX(), g.placement.offsetY(), (c.z << 4) + g.placement.offsetZ()), id, c);
+                    best = new StructureLocate.Found(new BlockPos((c.x << 4) + g.placement.offsetX(), g.placement.offsetY(), (c.z << 4)
+                            + g.placement.offsetZ()), id, c);
                     bestAway = away;
                 }
             }
@@ -600,7 +599,7 @@ final class Starts {
     }
 
     private HeightProviders.Context heights() {
-        com.canoestudio.retrofuturecore.worldgen.pack.gen.Numbers.Heights h = this.level.heights();
+        Numbers.Heights h = this.level.heights();
         return new HeightProviders.Context(h.minY, h.height, h.seaLevel, true);
     }
 
@@ -628,7 +627,7 @@ final class Starts {
         if (def != null) {
             return DataStructures.startOf(def, this.world, chunkX, chunkZ) != null;
         }
-        String pool = m.json.has("start_pool") && m.json.get("start_pool").isJsonPrimitive() ? full(m.json.get("start_pool").getAsString()) : "";
+        String pool = m.json.has("start_pool") && m.json.get("start_pool").isJsonPrimitive() ? ResourceIds.full(m.json.get("start_pool").getAsString()) : "";
         JsonElement known = pool.startsWith("minecraft:") ? Vanilla.get().json("minecraft", "starts", pool.substring(10)) : null;
         if (known == null || m.json.has("start_jigsaw_name") && known.getAsJsonArray().get(0).getAsJsonArray().size() < 7) {
             return false;

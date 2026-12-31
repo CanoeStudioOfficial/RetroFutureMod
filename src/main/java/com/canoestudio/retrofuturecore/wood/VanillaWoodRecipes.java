@@ -1,6 +1,7 @@
 package com.canoestudio.retrofuturecore.wood;
 
 import com.canoestudio.retrofuturecore.RetroFutureCore;
+import com.canoestudio.retrofuturecore.util.ModIds;
 
 import net.minecraft.init.Blocks;
 import net.minecraft.item.ItemStack;
@@ -32,7 +33,7 @@ public final class VanillaWoodRecipes {
     }
 
     public static synchronized void narrowToOak(IForgeRegistry<IRecipe> registry) {
-        if (done || Loader.isModLoaded("retrofuturevillageandpillage")) {
+        if (done || Loader.isModLoaded(ModIds.VILLAGE_AND_PILLAGE)) {
             return;
         }
         done = true;

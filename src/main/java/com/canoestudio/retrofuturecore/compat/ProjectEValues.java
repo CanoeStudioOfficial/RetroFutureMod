@@ -4,7 +4,9 @@ import com.canoestudio.retrofuturecore.RetroFutureCore;
 import com.canoestudio.retrofuturecore.smithing.SmithingTemplates;
 import com.canoestudio.retrofuturecore.smithing.SmithingUpgrades;
 import com.canoestudio.retrofuturecore.structure.ModernItems;
+import com.canoestudio.retrofuturecore.util.ModIds;
 import com.canoestudio.retrofuturecore.util.ModOwner;
+import com.canoestudio.retrofuturecore.util.ResourceIds;
 import net.minecraft.creativetab.CreativeTabs;
 import net.minecraft.init.Items;
 import net.minecraft.item.Item;
@@ -193,7 +195,7 @@ public final class ProjectEValues {
     @SuppressWarnings("unchecked")
     private static List<ItemStack[]> cuts() throws ReflectiveOperationException {
         List<ItemStack[]> all = new ArrayList<ItemStack[]>();
-        if (Loader.isModLoaded("retrofuturevillageandpillage")) {
+        if (Loader.isModLoaded(ModIds.VILLAGE_AND_PILLAGE)) {
             Class<?> kinds = Class.forName("com.canoestudio.retrofuturevillageandpillage.block.CutterKind");
             Class<?> recipes = Class.forName("com.canoestudio.retrofuturevillageandpillage.block.StonecutterRecipes");
             Method of = recipes.getMethod("of", kinds);
@@ -253,7 +255,7 @@ public final class ProjectEValues {
     }
 
     private static List<ItemStack> named(Map<String, List<ItemStack>> ours, String name) {
-        List<ItemStack> stacks = ours.get(name.indexOf(':') < 0 ? "minecraft:" + name : name);
+        List<ItemStack> stacks = ours.get(ResourceIds.full(name));
         return stacks == null ? new ArrayList<ItemStack>() : stacks;
     }
 

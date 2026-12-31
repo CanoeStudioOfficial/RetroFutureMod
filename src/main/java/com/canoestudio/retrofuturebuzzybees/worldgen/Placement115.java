@@ -5,7 +5,7 @@ import com.canoestudio.retrofuturecore.worldgen.StructurePlacements;
 import com.canoestudio.retrofuturecore.worldgen.StructurePlacements.BiomePoint;
 
 /**
- * 1.15's structure placement, for Backport Core's placement table (the newest installed version's numbers
+ * 1.15's structure placement, for RetroFutureCore's placement table (the newest installed version's numbers
  * win), so a world with this mod matches 1.15's seed maps. Every number is 1.15.2's own, read from its
  * decompiled code: {@code ChunkGeneratorSettings} for the spacings and separations, each feature's
  * {@code getRandomSalt} (or its {@code setLargeFeatureWithSalt} call) for the salts.

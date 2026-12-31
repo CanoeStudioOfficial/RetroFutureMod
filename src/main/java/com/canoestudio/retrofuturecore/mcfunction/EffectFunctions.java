@@ -4,6 +4,7 @@ import com.canoestudio.retrofuturecore.RetroFutureCore;
 import com.canoestudio.retrofuturecore.enchantment.EffectContext;
 import com.canoestudio.retrofuturecore.enchantment.FunctionRunner;
 import com.canoestudio.retrofuturecore.brigadier.exceptions.CommandSyntaxException;
+import com.canoestudio.retrofuturecore.util.ResourceIds;
 import net.minecraft.entity.Entity;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.math.Vec3d;
@@ -42,7 +43,7 @@ final class EffectFunctions extends FunctionRunner {
         McFunction fn = null;
         if (engine != null && functions != null && !function.isEmpty() && ctx.world instanceof WorldServer) {
             try {
-                fn = functions.function(com.canoestudio.retrofuturecore.util.ResourceIds.of(function));
+                fn = functions.function(ResourceIds.of(function));
             } catch (RuntimeException e) {
                 fn = null;
             }

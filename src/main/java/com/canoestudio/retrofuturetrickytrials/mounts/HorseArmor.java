@@ -26,7 +26,7 @@ import java.util.UUID;
  * <p>1.21.11's {@code ArmorMaterials.NETHERITE} for the body: 19 armor, 3 toughness, 0.1 knockback resistance (the
  * tooltip's "+1"). 1.12.2's horse armor is a Forge {@link HorseArmorType} whose protection the horse applies itself; the
  * toughness and knockback resistance are added here, to horses and (stream 24) zombie horses wearing it. Made from
- * diamond horse armor and a netherite ingot through Backport Core's {@code SmithingUpgrades}, so only when a netherite
+ * diamond horse armor and a netherite ingot through RetroFutureCore's {@code SmithingUpgrades}, so only when a netherite
  * mod is installed.
  */
 @Mod.EventBusSubscriber(modid = RetroFutureTrickyTrials.MOD_ID)

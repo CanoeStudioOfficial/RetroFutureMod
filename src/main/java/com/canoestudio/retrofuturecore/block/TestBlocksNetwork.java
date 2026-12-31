@@ -1,5 +1,6 @@
 package com.canoestudio.retrofuturecore.block;
 
+import com.canoestudio.retrofuturecore.block.client.TestBlocksClient;
 import com.canoestudio.retrofuturecore.gametest.GameTestInstance;
 import com.canoestudio.retrofuturecore.gametest.GameTestRegistry;
 import com.canoestudio.retrofuturecore.gametest.TestStructures;
@@ -288,7 +289,7 @@ public final class TestBlocksNetwork {
     public static final class StatusHandler implements IMessageHandler<InstanceStatus, IMessage> {
         @Override
         public IMessage onMessage(InstanceStatus message, MessageContext ctx) {
-            com.canoestudio.retrofuturecore.block.client.TestBlocksClient.status(message);
+            TestBlocksClient.status(message);
             return null;
         }
     }

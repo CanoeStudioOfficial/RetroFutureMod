@@ -1,6 +1,7 @@
 package com.canoestudio.retrofuturecore.pose;
 
 import com.canoestudio.retrofuturecore.RetroFutureCore;
+import com.canoestudio.retrofuturecore.pose.client.SwimmingClient;
 import com.canoestudio.retrofuturecore.waterlog.Waterlogging;
 import com.google.common.collect.MapMaker;
 
@@ -88,7 +89,7 @@ public final class SwimMovement implements PlayerMovement {
     @Override
     public void beforeClientMove(EntityPlayer player) {
         if (Swimming.on()) {
-            com.canoestudio.retrofuturecore.pose.client.SwimmingClient.beforeMove(player);
+            SwimmingClient.beforeMove(player);
         }
     }
 

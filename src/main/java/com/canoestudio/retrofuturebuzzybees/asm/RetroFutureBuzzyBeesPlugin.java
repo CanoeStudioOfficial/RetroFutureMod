@@ -8,13 +8,13 @@ import net.minecraftforge.fml.relauncher.IFMLLoadingPlugin;
 import javax.annotation.Nullable;
 import java.util.Map;
 
-@IFMLLoadingPlugin.Name("Buzzy Bees Backport Core")
+@IFMLLoadingPlugin.Name("Buzzy Bees RetroFutureCore")
 @IFMLLoadingPlugin.MCVersion("1.12.2")
 @IFMLLoadingPlugin.TransformerExclusions("com.canoestudio.retrofuturebuzzybees.asm.")
 @IFMLLoadingPlugin.SortingIndex(1001)
 public final class RetroFutureBuzzyBeesPlugin implements IFMLLoadingPlugin {
 
-    public static final Logger LOG = LogManager.getLogger("Buzzy Bees Backport Core");
+    public static final Logger LOG = LogManager.getLogger("Buzzy Bees RetroFutureCore");
 
     @Override
     public String[] getASMTransformerClass() {

@@ -142,7 +142,7 @@ public final class BlockSounds {
         }
     }
 
-    /** Backport Core's {@code lookAndFeel.sounds} also decides the pressure plates. */
+    /** RetroFutureCore's {@code lookAndFeel.sounds} also decides the pressure plates. */
     @SubscribeEvent
     public static void configSaved(ConfigChangedEvent.PostConfigChangedEvent event) {
         apply();

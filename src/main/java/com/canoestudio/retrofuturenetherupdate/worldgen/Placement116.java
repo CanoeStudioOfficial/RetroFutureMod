@@ -5,10 +5,10 @@ import com.canoestudio.retrofuturecore.worldgen.StructurePlacements;
 import com.canoestudio.retrofuturecore.worldgen.StructurePlacements.BiomePoint;
 
 /**
- * 1.16's overworld structure placement, for Backport Core's placement table (the newest installed version's
+ * 1.16's overworld structure placement, for RetroFutureCore's placement table (the newest installed version's
  * numbers win), so a world with this mod matches 1.16.5's seed maps. Every number is 1.16.5's own, read from
  * its decompiled code ({@code DimensionStructuresSettings.DEFAULTS}, {@code ChunkGenerator}, {@code BiomeMaker},
- * {@code OverworldBiomeProvider}) and checked against Backport Core's vanilla oracle ({@code Oracle1165OW}).
+ * {@code OverworldBiomeProvider}) and checked against RetroFutureCore's vanilla oracle ({@code Oracle1165OW}).
  *
  * <ul>
  *   <li>Villages 32/8 (salt 10387312), outposts 32/8 (165745296), the four temples 32/8 (14357617 desert pyramid,
@@ -25,7 +25,7 @@ import com.canoestudio.retrofuturecore.worldgen.StructurePlacements.BiomePoint;
  *       ({@code PillagerOutpostStructure.isNearVillage}); Village &amp; Pillage reads that from the version.</li>
  * </ul>
  * The spawn biomes (1.16's {@code playerSpawnFriendly}: plains, forest, taiga, wooded hills, taiga hills, jungle,
- * jungle hills) are 1.12.2's seven, and the biome search is 1.13's (Backport Core's P8); the block-scale biome is
+ * jungle hills) are 1.12.2's seven, and the biome search is 1.13's (RetroFutureCore's P8); the block-scale biome is
  * 1.15's zoom (Core, from 1.15 on).
  */
 public final class Placement116 {

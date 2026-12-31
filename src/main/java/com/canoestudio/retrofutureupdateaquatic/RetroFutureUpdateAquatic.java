@@ -18,7 +18,7 @@ import org.apache.logging.log4j.Logger;
  * Update Aquatic Backport: Minecraft 1.13's oceans, ocean mobs and their items for 1.12.2.
  *
  * <h2>Layout</h2>
- * One package per stream of content (see {@code docs/PLAN.md}): each registers its own blocks, items,
+ * One package per stream of content: each registers its own blocks, items,
  * entities and sounds from its own {@code @Mod.EventBusSubscriber} class, behind its own config
  * category's {@code enabled} switch. {@code common} holds what several streams share. This class only
  * calls each stream's lifecycle hooks, one line per stream.
@@ -43,7 +43,7 @@ public final class RetroFutureUpdateAquatic {
     public static final Logger LOGGER = LogManager.getLogger(MOD_NAME);
 
     /**
-     * How often each ocean biome generates: its line in Backport Core's {@code biomes.weights} list (Core 1.6.0), set on
+     * How often each ocean biome generates: its line in RetroFutureCore's {@code biomes.weights} list (Core 1.6.0), set on
      * Core's Biome Weights page. Each weight moves the temperature thresholds of 1.13's ocean layer (see OceanWeights).
      */
     public static final BiomeWeights BIOME_WEIGHTS = BiomeWeights.of(MOD_ID)
@@ -65,17 +65,17 @@ public final class RetroFutureUpdateAquatic {
 
     @Mod.EventHandler
     public void preInit(FMLPreInitializationEvent event) {
-        // 1.13's structure placement numbers, for Backport Core's table (seed parity with 1.13).
+        // 1.13's structure placement numbers, for RetroFutureCore's table (seed parity with 1.13).
         com.canoestudio.retrofutureupdateaquatic.structure.Placement113.register();
         com.canoestudio.retrofutureupdateaquatic.common.VanillaIds.registerFixes();
-        // This mod's spawn eggs in Miscellaneous where vanilla lists each mob's (Backport Core's creative placement).
+        // This mod's spawn eggs in Miscellaneous where vanilla lists each mob's (RetroFutureCore's creative placement).
         com.canoestudio.retrofuturecore.creative.CreativePlacement.placeSpawnEggs(MOD_ID);
         NetworkHandler.init();
         com.canoestudio.retrofutureupdateaquatic.common.VanillaSounds.init();
-        // Today's triggers pack advancements may use; Backport Core tests their conditions (lightning and buckets are Core's own).
+        // Today's triggers pack advancements may use; RetroFutureCore tests their conditions (lightning and buckets are Core's own).
         com.canoestudio.retrofuturecore.advancement.ModernTrigger.handles("minecraft:channeled_lightning");
         com.canoestudio.retrofutureupdateaquatic.lookfeel.LookAndFeel.preInit();
-        // Axe stripping is Backport Core's since 1.3.1 (the stripped logs are its shared blocks); this mod's switch.
+        // Axe stripping is RetroFutureCore's since 1.3.1 (the stripped logs are its shared blocks); this mod's switch.
         com.canoestudio.retrofuturecore.shared.SharedBlocks.axeStripping(() -> ModConfig.woodset.axeStripping);
         com.canoestudio.retrofutureupdateaquatic.structure.StructureContent.preInit();
         com.canoestudio.retrofutureupdateaquatic.swim.SwimContent.preInit(event.getSide().isClient());

@@ -19,7 +19,7 @@ import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.common.gameevent.TickEvent;
 
 /**
- * The client side of {@code versions.Look118}: 1.17 and 1.18's look and feel that Backport Core owns since 1.4.7
+ * The client side of {@code versions.Look118}: 1.17 and 1.18's look and feel that RetroFutureCore owns since 1.4.7
  * (moved out of Caves &amp; Cliffs Backport): the clouds at 192 and Hide Lightning Flashes (1.18), the fog farther out
  * (1.18.1) and the F3 Block and Chunk rows (1.18.2), each one step of Core's pipelines (which run a step only once the
  * newest installed version is its version or later, and leave out an older jar's step of the same version and name),
@@ -33,15 +33,14 @@ public final class Look118Client {
     /** Caves &amp; Cliffs Backport's own copy, in its releases before 1.1.6. */
     static final String LEGACY = "com.canoestudio.retrofuturelushcave.lookfeel.client.LookAndFeelClient";
 
-    /** For the client self-tests: frames that drew the indicator, sky colors undone, F3 frames edited. */
+    /** For the client self-tests: frames that drew the indicator, F3 frames edited. */
     public static volatile int indicatorFrames;
-    public static volatile int flashesHidden;
     public static volatile int debugEdits;
 
     private Look118Client() {
     }
 
-    /** From Backport Core's client pre-init, before any backport's client code. */
+    /** From RetroFutureCore's client pre-init, before any backport's client code. */
     static void init() {
         // Core's ModernClouds draws at FogPipeline.cloudHeight too, so the clouds move there as well.
         FogPipeline.add("1.18", "clouds at 192, lightning flashes", new FogPipeline.Step() {
@@ -59,7 +58,6 @@ public final class Look118Client {
                     sky.red = rgb[0];
                     sky.green = rgb[1];
                     sky.blue = rgb[2];
-                    flashesHidden++;
                 }
             }
         });

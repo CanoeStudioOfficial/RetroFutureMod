@@ -18,7 +18,7 @@ import org.apache.logging.log4j.Logger;
  * 1.12.2.
  *
  * <h2>Layout</h2>
- * One package per stream of content (see {@code docs/PLAN.md}): each registers its own blocks, items,
+ * One package per stream of content: each registers its own blocks, items,
  * entities and sounds from its own {@code @Mod.EventBusSubscriber} class, behind its own config
  * category's {@code enabled} switch. {@code common} holds what several streams share. This class only
  * calls each stream's lifecycle hooks, one line per stream.
@@ -45,7 +45,7 @@ public final class RetroFutureTrailsAndTales {
     public static final Logger LOGGER = LogManager.getLogger(MOD_NAME);
 
     /**
-     * How often each of this mod's biomes generates: its lines in Backport Core's one {@code biomes.weights} list
+     * How often each of this mod's biomes generates: its lines in RetroFutureCore's one {@code biomes.weights} list
      * (Core 1.6.0), set on Core's Biome Weights page. Core read this mod's own list, from before, across once.
      */
     public static final BiomeWeights BIOME_WEIGHTS = BiomeWeights.of(MOD_ID)
@@ -56,7 +56,7 @@ public final class RetroFutureTrailsAndTales {
 
     @Mod.EventHandler
     public void preInit(FMLPreInitializationEvent event) {
-        // This mod's spawn eggs in Miscellaneous where vanilla lists each mob's (Backport Core's creative
+        // This mod's spawn eggs in Miscellaneous where vanilla lists each mob's (RetroFutureCore's creative
         // placement).
         com.canoestudio.retrofuturecore.creative.CreativePlacement.placeSpawnEggs(MOD_ID);
         NetworkHandler.init();
@@ -78,7 +78,7 @@ public final class RetroFutureTrailsAndTales {
         com.canoestudio.retrofuturetrailsandtales.biome.CherryGroveContent.preInit();
         com.canoestudio.retrofuturetrailsandtales.smithing.SmithingContent.preInit();
         com.canoestudio.retrofuturetrailsandtales.sculk.SensorContent.preInit();
-        // Boats are Backport Core's (boat/; Core's placer covers their game event); ours saved before load as Core's.
+        // Boats are RetroFutureCore's (boat/; Core's placer covers their game event); ours saved before load as Core's.
         com.canoestudio.retrofuturetrailsandtales.boat.BoatContent.preInit();
         com.canoestudio.retrofuturetrailsandtales.presentation1205.Presentation1205.preInit();
         com.canoestudio.retrofuturetrailsandtales.structure.StructuresContent.preInit();

@@ -5,7 +5,7 @@ import com.canoestudio.retrofuturecore.worldgen.StructurePlacements;
 import com.canoestudio.retrofuturecore.worldgen.StructurePlacements.BiomePoint;
 
 /**
- * 1.14's structure placement, for Backport Core's placement table (the newest installed version's numbers
+ * 1.14's structure placement, for RetroFutureCore's placement table (the newest installed version's numbers
  * win). Every number is 1.14.4's own, read from its decompiled code: {@code ChunkGeneratorSettings} for the
  * spacings and separations, each feature's {@code getRandomSalt} (or its {@code setLargeFeatureWithSalt}
  * call) for the salts. The villages and outposts that read it are in {@code village/modern}, the biome map in
@@ -19,7 +19,7 @@ import com.canoestudio.retrofuturecore.worldgen.StructurePlacements.BiomePoint;
  *   <li>1.14's bamboo jungles get jungle temples; strongholds go in the mushroom field shore too (1.14's "has
  *       stronghold"; the bamboo jungles are above sea level, so 1.12.2's rule has them already).</li>
  * </ul>
- * Backport Core applies the rules every version from 1.13 on shares (temples on their four grids, with
+ * RetroFutureCore applies the rules every version from 1.13 on shares (temples on their four grids, with
  * {@code /locate Temple} finding any of the four; the monument's squares; the strongholds' and spawn point's
  * biome search; the hills layer's seeding).
  */

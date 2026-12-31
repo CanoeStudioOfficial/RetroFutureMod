@@ -1,6 +1,7 @@
 package com.canoestudio.retrofuturecore.pose;
 
 import com.canoestudio.retrofuturecore.RetroFutureCore;
+import com.canoestudio.retrofuturecore.attribute.CoreAttributes;
 import com.google.common.collect.MapMaker;
 
 import net.minecraft.entity.Entity;
@@ -149,7 +150,7 @@ public final class Poses {
         if (standsDown == null) {
             standsDown = anyLoaded(RESIZERS);
             if (standsDown) {
-                RetroFutureCore.LOGGER.info("Player poses: another installed mod resizes players; Backport Core leaves them alone.");
+                RetroFutureCore.LOGGER.info("Player poses: another installed mod resizes players; RetroFutureCore leaves them alone.");
             }
         }
         return standsDown;
@@ -185,7 +186,7 @@ public final class Poses {
 
     /** @return the box the player would have in this pose where they stand now */
     public static AxisAlignedBB box(EntityPlayer player, Pose pose) {
-        float scale = com.canoestudio.retrofuturecore.attribute.CoreAttributes.scale(player);
+        float scale = CoreAttributes.scale(player);
         double half = pose.width * scale / 2.0D;
         return new AxisAlignedBB(player.posX - half, player.posY, player.posZ - half,
                 player.posX + half, player.posY + height(player, pose) * scale, player.posZ + half);
@@ -320,7 +321,8 @@ public final class Poses {
 
     private static boolean anyRule(EntityPlayer player, int which) {
         for (PoseRules rules : RULES) {
-            if (rules.enabled() && rules.appliesTo(player) && (which == 0 ? rules.isSwimming(player) : which == 1 ? rules.isSpinAttacking(player) : rules.crawls())) {
+            if (rules.enabled() && rules.appliesTo(player)
+                    && (which == 0 ? rules.isSwimming(player) : which == 1 ? rules.isSpinAttacking(player) : rules.crawls())) {
                 return true;
             }
         }
@@ -331,7 +333,7 @@ public final class Poses {
     static void apply(EntityPlayer player, PoseState state, Pose pose) {
         if (resized(player, pose)) {
             float height = height(player, pose);
-            float scale = com.canoestudio.retrofuturecore.attribute.CoreAttributes.scale(player); // minecraft:scale
+            float scale = CoreAttributes.scale(player); // minecraft:scale
             if (player.width != pose.width * scale || player.height != height * scale) {
                 setSize(player, pose.width, height);
             }
@@ -351,7 +353,7 @@ public final class Poses {
         }
         // Standing or sneaking: grow back only into room, as vanilla's updateSize does.
         Pose target = pose == Pose.SNEAKING || player.isSneaking() ? Pose.SNEAKING : Pose.STANDING;
-        float scale = com.canoestudio.retrofuturecore.attribute.CoreAttributes.scale(player); // minecraft:scale
+        float scale = CoreAttributes.scale(player); // minecraft:scale
         float width = target.width * scale;
         if (player.width == width && player.height == target.height * scale) {
             player.eyeHeight = player.getDefaultEyeHeight();

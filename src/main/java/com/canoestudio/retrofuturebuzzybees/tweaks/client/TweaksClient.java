@@ -9,7 +9,7 @@ import net.minecraftforge.fml.common.gameevent.TickEvent;
 /**
  * Client half of the tweaks: closing the death screen once the server has respawned the player
  * (doImmediateRespawn). Also registers {@link ElytraClient} (elytra while rising) and {@link HardcoreDeathScreen}
- * (1.15's Hardcore buttons). 1.15's splashes and the Sneak and Sprint toggles are Backport Core's since Core 1.4.7.
+ * (1.15's Hardcore buttons). 1.15's splashes and the Sneak and Sprint toggles are RetroFutureCore's since Core 1.4.7.
  */
 public final class TweaksClient {
 

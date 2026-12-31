@@ -21,7 +21,7 @@ import javax.annotation.Nullable;
 /**
  * The pale oak boat and, with Wild Update (the owner of chest boats, Rule 2), the pale oak chest boat.
  *
- * <p>The boats are Backport Core's ({@code retrofuturecore:boat} and {@code chest_boat}, Core's {@code boat/}, our
+ * <p>The boats are RetroFutureCore's ({@code retrofuturecore:boat} and {@code chest_boat}, Core's {@code boat/}, our
  * request #9): this registers pale oak with Core, the items under our names, and the recipes, 1.21.4's: five planks in
  * a U make a boat; a boat and a chest, shapeless, make the chest boat. Worlds saved before (our own
  * {@code retrofuturetrickytrials:boat}, id 30) load as Core's, wood kept ({@link #preInit}).
@@ -29,7 +29,7 @@ import javax.annotation.Nullable;
 @Mod.EventBusSubscriber(modid = RetroFutureTrickyTrials.MOD_ID)
 public final class BoatContent {
 
-    /** Our boat woods, in registration order: items and recipes are Backport Core's {@link BoatItems} (Core 1.6.0). */
+    /** Our boat woods, in registration order: items and recipes are RetroFutureCore's {@link BoatItems} (Core 1.6.0). */
     public static final BoatItems BOATS = new BoatItems(RetroFutureTrickyTrials.MOD_ID)
             .wood("pale_oak", false, () -> planks("pale_oak_planks"), () -> true);
 

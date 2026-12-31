@@ -17,7 +17,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * This stream's system toasts. With Backport Core 1.4.5 or later they go to Core's {@code SystemToasts}, the family's
+ * This stream's system toasts. With RetroFutureCore 1.4.5 or later they go to Core's {@code SystemToasts}, the family's
  * one drawer (the same toast in Core's slots, with the newest installed version's look); with Core 1.4.4 this class
  * draws them itself, as below.
  *
@@ -201,7 +201,7 @@ public final class SystemToast1205 implements IToast, SystemToastView {
         CoreDrawer.call("clear", null, null, null);
     }
 
-    /** @return true when Backport Core draws the toasts (1.4.5 or later) */
+    /** @return true when RetroFutureCore draws the toasts (1.4.5 or later) */
     public static boolean coreDraws() {
         return CoreDrawer.CORE != null;
     }

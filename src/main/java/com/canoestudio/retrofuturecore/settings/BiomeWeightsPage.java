@@ -1,6 +1,7 @@
 package com.canoestudio.retrofuturecore.settings;
 
 import com.canoestudio.retrofuturecore.RetroFutureCore;
+import com.canoestudio.retrofuturecore.CoreConfig;
 import com.canoestudio.retrofuturecore.worldgen.BiomeWeights;
 
 import net.minecraftforge.common.config.Configuration;
@@ -12,6 +13,7 @@ import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 /**
@@ -51,7 +53,7 @@ public final class BiomeWeightsPage {
      */
     @Nullable
     static SettingsModel.Page build(@Nullable SettingsModel.Page core) {
-        Configuration cfg = SettingsModel.configurationOf(RetroFutureCore.MOD_ID, com.canoestudio.retrofuturecore.CoreConfig.class);
+        Configuration cfg = SettingsModel.configurationOf(RetroFutureCore.MOD_ID, CoreConfig.class);
         if (cfg == null || !cfg.hasCategory(CATEGORY) || !cfg.getCategory(CATEGORY).containsKey(KEY)) {
             return null;
         }
@@ -95,7 +97,7 @@ public final class BiomeWeightsPage {
         if (!Loader.isModLoaded(r.modid)) {
             return;
         }
-        String path = "biomes." + r.dimension().name().toLowerCase(java.util.Locale.ENGLISH) + "." + r.modid;
+        String path = "biomes." + r.dimension().name().toLowerCase(Locale.ENGLISH) + "." + r.modid;
         SettingsModel.Group g = groups.get(path);
         if (g == null) {
             Family.Member m = Family.get(r.modid);
@@ -129,7 +131,7 @@ public final class BiomeWeightsPage {
     public static BiomeWeights.Dimension dimension(SettingsModel.Group g) {
         String[] parts = g.path.split("\\.");
         try {
-            return BiomeWeights.Dimension.valueOf(parts[1].toUpperCase(java.util.Locale.ENGLISH));
+            return BiomeWeights.Dimension.valueOf(parts[1].toUpperCase(Locale.ENGLISH));
         } catch (RuntimeException e) {
             return BiomeWeights.Dimension.OVERWORLD;
         }

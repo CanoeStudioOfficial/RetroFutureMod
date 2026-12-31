@@ -2,6 +2,7 @@ package com.canoestudio.retrofuturecore.enchantment;
 
 import com.canoestudio.retrofuturecore.datapack.PackFormat;
 import com.canoestudio.retrofuturecore.loot.ModernLoot;
+import com.canoestudio.retrofuturecore.structure.ModernItems;
 import com.canoestudio.retrofuturecore.tag.Tags;
 
 import com.google.gson.JsonArray;
@@ -141,7 +142,7 @@ public final class EnchantmentDef {
         ItemStack want = ModernLoot.item(s, format);
         return !want.isEmpty() && want.getItem() == stack.getItem()
                 && (!want.getHasSubtypes() || want.getMetadata() == stack.getMetadata())
-                && com.canoestudio.retrofuturecore.structure.ModernItems.sameEgg(want, stack);
+                && ModernItems.sameEgg(want, stack);
     }
 
     /** An enchantment holder set: {@code "#tag"}, one id, or a list of ids. */

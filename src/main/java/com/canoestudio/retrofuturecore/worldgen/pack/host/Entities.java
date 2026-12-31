@@ -2,8 +2,10 @@ package com.canoestudio.retrofuturecore.worldgen.pack.host;
 
 import com.canoestudio.retrofuturecore.datapack.component.Nbt;
 import com.canoestudio.retrofuturecore.structure.ModernTemplate;
+import com.canoestudio.retrofuturecore.worldgen.pack.feature.Region;
 import com.google.gson.JsonObject;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityList;
 import net.minecraft.nbt.JsonToNBT;
 import net.minecraft.nbt.NBTException;
 import net.minecraft.nbt.NBTTagCompound;
@@ -24,7 +26,7 @@ final class Entities {
     private static final String OWN = "retrofuturecore:as_saved";
 
     /** Hands a mob of the game's own structures to a chunk being decorated. */
-    static boolean hand(com.canoestudio.retrofuturecore.worldgen.pack.feature.Region to, Entity entity) {
+    static boolean hand(Region to, Entity entity) {
         NBTTagCompound data = new NBTTagCompound();
         if (!entity.writeToNBTOptional(data)) {
             return false;
@@ -46,7 +48,7 @@ final class Entities {
         if (e.has("id") && e.get("id").getAsString().equals(OWN)) {
             try {
                 NBTTagCompound data = JsonToNBT.getTagFromJson(tag.get("snbt").getAsString());
-                return net.minecraft.entity.EntityList.createEntityFromNBT(data, world);
+                return EntityList.createEntityFromNBT(data, world);
             } catch (NBTException ex) {
                 throw new IllegalArgumentException(tag.toString(), ex);
             }

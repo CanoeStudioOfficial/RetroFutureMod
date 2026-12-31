@@ -1,7 +1,10 @@
 package com.canoestudio.retrofuturecore.shared.campfire;
 
 
+import com.canoestudio.retrofuturecore.shared.campfire.client.CampfireParticles;
+
 import io.netty.buffer.ByteBuf;
+import net.minecraft.client.Minecraft;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import net.minecraftforge.fml.common.network.NetworkRegistry;
@@ -65,10 +68,10 @@ public class PacketCampfireDowse implements IMessage {
 
         @Override
         public IMessage onMessage(final PacketCampfireDowse message, MessageContext ctx) {
-            net.minecraft.client.Minecraft.getMinecraft().addScheduledTask(new Runnable() {
+            Minecraft.getMinecraft().addScheduledTask(new Runnable() {
                 @Override
                 public void run() {
-                    com.canoestudio.retrofuturecore.shared.campfire.client.CampfireParticles.dowse(message);
+                    CampfireParticles.dowse(message);
                 }
             });
             return null;

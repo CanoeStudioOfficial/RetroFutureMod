@@ -37,7 +37,7 @@ import net.minecraft.world.gen.layer.IntCache;
  *       river noise seeded with the world seed. 1.12.2's hills layer never seeds the two zoom layers of its
  *       river noise ({@code initWorldGenSeed} only reaches its biome parent), so which areas turn into their
  *       rare variants differs from 1.13 on, whose layer contexts all get the seed.</li>
- *   <li>Everything else is vanilla 1.12.2's class with 1.14's salt, which Backport Core's vanilla oracle
+ *   <li>Everything else is vanilla 1.12.2's class with 1.14's salt, which RetroFutureCore's vanilla oracle
  *       ({@code tools/vanilla-oracle}) shows to give 1.14.4's map cell for cell. 1.13's ocean temperatures
  *       are Update Aquatic's, which mixes them in after this.</li>
  * </ul>
@@ -109,7 +109,7 @@ final class Layers114 {
         private final int jungle = Biome.getIdForBiome(Biomes.JUNGLE);
         private final int bamboo;
         private final int rarity;
-        /** Backport Core's {@code biomes.weights} line for the bamboo jungle, read when the world's map is built. */
+        /** RetroFutureCore's {@code biomes.weights} line for the bamboo jungle, read when the world's map is built. */
         private final double weight;
 
         RareBiomeLarge(long salt, GenLayer parent, Biome bamboo, int rarity) {

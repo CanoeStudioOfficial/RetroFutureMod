@@ -2,12 +2,17 @@ package com.canoestudio.retrofuturecore.hud;
 
 import com.canoestudio.retrofuturecore.RetroFutureCore;
 import com.canoestudio.retrofuturecore.CoreConfig;
+import com.canoestudio.retrofuturecore.presentation.Feature;
+import com.canoestudio.retrofuturecore.presentation.Features;
 
 import net.minecraftforge.fml.common.Loader;
 import net.minecraftforge.fml.common.ModContainer;
 
 import javax.annotation.Nullable;
 import java.io.File;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.util.EnumSet;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -109,12 +114,12 @@ public final class HudCompat {
             // No file yet: RPG-Hud writes its default, vanilla.
             String type = "vanilla";
             try {
-                for (String line : java.nio.file.Files.readAllLines(settings.toPath(), java.nio.charset.StandardCharsets.UTF_8)) {
+                for (String line : Files.readAllLines(settings.toPath(), StandardCharsets.UTF_8)) {
                     if (line.trim().startsWith("H:hud_type=")) {
                         type = line.trim().substring("H:hud_type=".length()).trim();
                     }
                 }
-            } catch (java.io.IOException | RuntimeException e) {
+            } catch (IOException | RuntimeException e) {
                 type = "vanilla";
             }
             rpgHudStyled = !"vanilla".equalsIgnoreCase(type);
@@ -133,7 +138,7 @@ public final class HudCompat {
      * as Update Aquatic Backport's refill after surfacing, leaves them to Core then.
      */
     public static boolean coreDrawsAir() {
-        return com.canoestudio.retrofuturecore.presentation.Features.on(com.canoestudio.retrofuturecore.presentation.Feature.AIR_BUBBLE_POP)
+        return Features.on(Feature.AIR_BUBBLE_POP)
                 && !stepsAside(Bar.AIR);
     }
 

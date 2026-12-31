@@ -86,7 +86,7 @@ final class OnShelfTransform {
         return BLOCK;
     }
 
-    /** Backport Core's {@code ModernWall} (the family's walls), by name so no Core version is needed to link. */
+    /** RetroFutureCore's {@code ModernWall} (the family's walls), by name so no Core version is needed to link. */
     private static boolean isModernWall(Block block) {
         for (Class<?> c = block.getClass(); c != null && c != Block.class; c = c.getSuperclass()) {
             if ("com.canoestudio.retrofuturecore.block.ModernWall".equals(c.getName())) {

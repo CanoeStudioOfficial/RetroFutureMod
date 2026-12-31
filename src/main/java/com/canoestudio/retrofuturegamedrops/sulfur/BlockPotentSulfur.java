@@ -36,7 +36,7 @@ import java.util.Random;
  * block, else {@code wet}. A block that newly becomes a geyser restarts its countdown.
  *
  * <h2>Water</h2>
- * A water source above means a still water block or water kept in a block (Backport Core, with Fluidlogged
+ * A water source above means a still water block or water kept in a block (RetroFutureCore, with Fluidlogged
  * API), as 26.3 reads the fluid state there.
  */
 public class BlockPotentSulfur extends Block implements ITileEntityProvider {

@@ -10,8 +10,8 @@ import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.common.network.FMLNetworkEvent;
 
 /**
- * Swimming's client side that is still this mod's: players raise a trident to throw it, through Backport Core's model
- * hook, and the server's switches are forgotten on leaving it. Input and sprinting while swimming are Backport Core's
+ * Swimming's client side that is still this mod's: players raise a trident to throw it, through RetroFutureCore's model
+ * hook, and the server's switches are forgotten on leaving it. Input and sprinting while swimming are RetroFutureCore's
  * ({@code pose.client.SwimmingClient}) since its 1.6.0.
  */
 public final class SwimClient {

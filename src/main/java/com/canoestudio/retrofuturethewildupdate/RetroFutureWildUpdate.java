@@ -17,7 +17,7 @@ import org.apache.logging.log4j.Logger;
  * Wild Update Backport: Minecraft 1.19's sculk, warden, mangroves, mud, frogs and allays for 1.12.2.
  *
  * <h2>Layout</h2>
- * One package per stream of content (see {@code docs/PLAN.md}): each registers its own blocks, items,
+ * One package per stream of content: each registers its own blocks, items,
  * entities and sounds from its own {@code @Mod.EventBusSubscriber} class, behind its own config
  * category's {@code enabled} switch. {@code common} holds what several streams share. This class only
  * calls each stream's lifecycle hooks, one line per stream.
@@ -44,7 +44,7 @@ public final class RetroFutureWildUpdate {
     public static final Logger LOGGER = LogManager.getLogger(MOD_NAME);
 
     /**
-     * How often each of this mod's biomes generates: its lines in Backport Core's one {@code biomes.weights} list
+     * How often each of this mod's biomes generates: its lines in RetroFutureCore's one {@code biomes.weights} list
      * (Core 1.6.0), set on Core's Biome Weights page. Core read this mod's own list, from before, across once.
      */
     public static final BiomeWeights BIOME_WEIGHTS = BiomeWeights.of(MOD_ID)
@@ -56,19 +56,19 @@ public final class RetroFutureWildUpdate {
 
     @Mod.EventHandler
     public void preInit(FMLPreInitializationEvent event) {
-        // This mod's spawn eggs in Miscellaneous where vanilla lists each mob's (Backport Core's creative
+        // This mod's spawn eggs in Miscellaneous where vanilla lists each mob's (RetroFutureCore's creative
         // placement).
         com.canoestudio.retrofuturecore.creative.CreativePlacement.placeSpawnEggs(MOD_ID);
         NetworkHandler.init();
-        // Game events and vibrations are Backport Core's (gameevent/), with 1.19.2's rules for this mod's
+        // Game events and vibrations are RetroFutureCore's (gameevent/), with 1.19.2's rules for this mod's
         // listeners; Core registers the avoid_vibration trigger and the vibration particle.
         com.canoestudio.retrofuturecore.gameevent.GameEvents.require("1.19", () -> ModConfig.vibrations.enabled);
-        // Boats are Backport Core's (boat/; Core's placer covers their game event); ours saved before load as Core's.
+        // Boats are RetroFutureCore's (boat/; Core's placer covers their game event); ours saved before load as Core's.
         com.canoestudio.retrofuturethewildupdate.boat.BoatContent.preInit();
-        // Goats are Backport Core's since 1.6.0: ask for them with our settings.
+        // Goats are RetroFutureCore's since 1.6.0: ask for them with our settings.
         com.canoestudio.retrofuturethewildupdate.goat.GoatContent.preInit();
         com.canoestudio.retrofuturethewildupdate.sculk.KillMobNearCatalystTrigger.register();
-        // Today's triggers pack advancements may use; Backport Core tests their conditions.
+        // Today's triggers pack advancements may use; RetroFutureCore tests their conditions.
         com.canoestudio.retrofuturecore.advancement.ModernTrigger.handles("minecraft:kill_mob_near_sculk_catalyst",
                 "minecraft:allay_drop_item_on_block", "minecraft:thrown_item_picked_up_by_entity");
         com.canoestudio.retrofuturethewildupdate.frog.FrogContent.registerTriggers();

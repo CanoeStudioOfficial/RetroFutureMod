@@ -29,7 +29,7 @@ public final class TitlePanoramaTransformer implements IClassTransformer {
         if (!TARGET.equals(transformedName) || basicClass == null) {
             return basicClass;
         }
-        if (ScreenPatchesTransformer.actinium()) {
+        if (ProfilerPieTransformer.actinium()) {
             // Actinium redirects the panorama call inside drawScreen; replacing it here makes its
             // injection fail (Scanned 0 target(s)) and the game dies at launch.
             Asm.skipped(PATCH, WHAT, "Actinium present, leaving drawScreen untouched");

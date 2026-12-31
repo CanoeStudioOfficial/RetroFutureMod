@@ -4,7 +4,7 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Older backport jars that still run their own copy of a piece Backport Core now owns (Core 1.4.7 moved the
+ * Older backport jars that still run their own copy of a piece RetroFutureCore now owns (Core 1.4.7 moved the
  * version-feel pieces that are not tied to one backport's content into Core, {@link Presentation#core(String)}).
  *
  * <p>Options, F3 keys, F3 text, fog steps and the single-slot pieces dedupe by themselves (an older jar's option

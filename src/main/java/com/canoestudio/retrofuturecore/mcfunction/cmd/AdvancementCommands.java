@@ -3,6 +3,7 @@ package com.canoestudio.retrofuturecore.mcfunction.cmd;
 import com.canoestudio.retrofuturecore.brigadier.CommandDispatcher;
 import com.canoestudio.retrofuturecore.brigadier.arguments.StringArgumentType;
 import com.canoestudio.retrofuturecore.brigadier.builder.ArgumentBuilder;
+import com.canoestudio.retrofuturecore.brigadier.builder.LiteralArgumentBuilder;
 import com.canoestudio.retrofuturecore.brigadier.context.CommandContext;
 import com.canoestudio.retrofuturecore.brigadier.exceptions.CommandSyntaxException;
 import com.canoestudio.retrofuturecore.brigadier.exceptions.Dynamic2CommandExceptionType;
@@ -21,6 +22,7 @@ import net.minecraft.util.ResourceLocation;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
+import java.util.Locale;
 
 import static com.canoestudio.retrofuturecore.mcfunction.Engine.argument;
 import static com.canoestudio.retrofuturecore.mcfunction.Engine.literal;
@@ -55,7 +57,7 @@ public final class AdvancementCommands {
     }
 
     public static void register(CommandDispatcher<Source> d) {
-        com.canoestudio.retrofuturecore.brigadier.builder.LiteralArgumentBuilder<Source> root = literal("advancement");
+        LiteralArgumentBuilder<Source> root = literal("advancement");
         root.requires(level(2));
         for (String action : new String[] {"grant", "revoke"}) {
             boolean grant = action.equals("grant");
@@ -66,7 +68,7 @@ public final class AdvancementCommands {
                     .then(argument("criterion", StringArgumentType.greedyString())
                             .executes(ctx -> criterion(ctx, grant, StringArgumentType.getString(ctx, "criterion"))))));
             for (Mode m : new Mode[] {Mode.FROM, Mode.THROUGH, Mode.UNTIL}) {
-                targets.then(literal(m.name().toLowerCase(java.util.Locale.ROOT)).then(argument("advancement", Ids.id())
+                targets.then(literal(m.name().toLowerCase(Locale.ROOT)).then(argument("advancement", Ids.id())
                         .executes(ctx -> perform(ctx, grant, around(ctx, m)))));
             }
             root.then(literal(action).then(targets));

@@ -17,7 +17,7 @@ import javax.annotation.Nullable;
  * id, with the same states and metadata, so the owner can later rename it in place.
  *
  * <h2>Lookups by name</h2>
- * The family's ownership table is Backport Core's {@code BlockOwnership}; this class keeps the owners'
+ * The family's ownership table is RetroFutureCore's {@code BlockOwnership}; this class keeps the owners'
  * mod ids and the by-name lookups every stream uses, which never link against another mod's classes.
  */
 public final class Owners {

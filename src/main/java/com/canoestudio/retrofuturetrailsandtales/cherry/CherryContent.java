@@ -60,7 +60,7 @@ public final class CherryContent {
         return ModConfig.cherry.enabled;
     }
 
-    /** Pre-init: tell Backport Core which blocks this mod ships first. */
+    /** Pre-init: tell RetroFutureCore which blocks this mod ships first. */
     /**
      * Init: 26.3's {@code cherry_checked} and {@code cherry_bees_005}, which Game Drops Backport's camps grow in their
      * jigsaw pools, are this mod's worldgen cherry where a cherry sapling would survive (the bee nest needs a bee

@@ -7,7 +7,7 @@ import net.minecraft.util.math.BlockPos;
 
 /**
  * {@code /locate biome minecraft:ice_caves}: our patches under snowy oceans, at 26.4's depth below the ground, through
- * Backport Core's biome search (as the sulfur caves). In Caves &amp; Cliffs' 1.18 terrain made before its 26.4 edition,
+ * RetroFutureCore's biome search (as the sulfur caves). In Caves &amp; Cliffs' 1.18 terrain made before its 26.4 edition,
  * 26.4's climate box over its noise ({@link IceCaves.Modern#mask}), the one the generator carves by; with the edition
  * nothing here (Caves &amp; Cliffs' own search finds its ice caves biome); elsewhere the terrain's own biomes.
  *

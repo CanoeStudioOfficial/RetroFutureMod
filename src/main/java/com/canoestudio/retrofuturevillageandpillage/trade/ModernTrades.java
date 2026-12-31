@@ -183,7 +183,7 @@ public final class ModernTrades {
         // another. A shuffle is the same draw. 1.14.4 drew two and kept whatever they gave.
         Collections.shuffle(pool, random);
         int added = 0;
-        // A data pack's trade_set amount (Backport Core 1.9.0), else two.
+        // A data pack's trade_set amount (RetroFutureCore 1.9.0), else two.
         int count = com.canoestudio.retrofuturecore.datapack.registry.PackTrades.villagerAmount(careerKey, tier, random, TRADES_PER_LEVEL);
         for (Trade trade : pool) {
             if (added >= count) {
@@ -650,7 +650,7 @@ public final class ModernTrades {
     }
 
     /**
-     * Today's {@code TreasureMapForEmeralds} for a structure found through Backport Core's {@code /locate} registry
+     * Today's {@code TreasureMapForEmeralds} for a structure found through RetroFutureCore's {@code /locate} registry
      * (this mod's villages, Core's temples, Tricky Trials Backport's trial chambers): offered only when an installed
      * mod has registered the structure, and only if one is found within today's 100 regions.
      */

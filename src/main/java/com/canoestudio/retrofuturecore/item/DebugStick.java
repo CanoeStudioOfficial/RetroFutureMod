@@ -1,6 +1,7 @@
 package com.canoestudio.retrofuturecore.item;
 
 import com.canoestudio.retrofuturecore.RetroFutureCore;
+import com.canoestudio.retrofuturecore.util.ModIds;
 
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -31,13 +32,13 @@ public final class DebugStick {
 
     public static final ResourceLocation ID = new ResourceLocation(RetroFutureCore.MOD_ID, "debug_stick");
     /** Update Aquatic Backport's stick, before its 1.3.1. */
-    public static final ResourceLocation LEGACY_ID = new ResourceLocation("retrofutureupdateaquatic", "debug_stick");
+    public static final ResourceLocation LEGACY_ID = new ResourceLocation(ModIds.UPDATE_AQUATIC, "debug_stick");
 
     @Nullable
     private static ItemDebugStick item;
 
     /** For the self-test and the log: names remapped since start. */
-    public static volatile int remapped;
+    private static volatile int remapped;
 
     private DebugStick() {
     }
@@ -103,5 +104,9 @@ public final class DebugStick {
                 RetroFutureCore.LOGGER.info("Debug stick: saved {} stacks now load as {}.", m.key, to);
             }
         }
+    }
+
+    public static int remapped() {
+        return remapped;
     }
 }

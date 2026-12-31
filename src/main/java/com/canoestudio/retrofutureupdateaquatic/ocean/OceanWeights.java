@@ -6,7 +6,7 @@ import java.util.Arrays;
 import java.util.Random;
 
 /**
- * Backport Core's {@code biomes.weights} for the ocean biomes: each weight scales its biome's share of the ocean by
+ * RetroFutureCore's {@code biomes.weights} for the ocean biomes: each weight scales its biome's share of the ocean by
  * moving the temperature thresholds of 1.13's {@code OceanLayer} (above 0.4 warm, above 0.2 lukewarm, below -0.4
  * frozen, below -0.2 cold), so the warmer or colder water grows or shrinks at its edges, along the temperature map, and
  * normal ocean takes up the difference. At weight 1 for every biome the thresholds are exactly 1.13's.

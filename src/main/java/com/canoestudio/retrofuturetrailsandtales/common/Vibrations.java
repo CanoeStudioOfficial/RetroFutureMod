@@ -13,7 +13,7 @@ import net.minecraft.world.World;
 import javax.annotation.Nullable;
 
 /**
- * 1.20's {@code gameEvent} calls, on Backport Core's shared game events: what this mod's blocks and mobs post,
+ * 1.20's {@code gameEvent} calls, on RetroFutureCore's shared game events: what this mod's blocks and mobs post,
  * heard by every backport's sculk sensors, wardens and allays. Nothing happens unless some backport has game
  * events on.
  */

@@ -21,7 +21,7 @@ import java.util.Iterator;
  * <p>1.12.2's {@code Biome} constructor gives every biome a squid entry (weight 10, groups of 4) among its water
  * creatures, so squid spawn in swamp water, ponds and lakes anywhere. 1.13.1 kept them to rivers, oceans and
  * beaches; 1.14 dropped the beaches, and from then on (1.14.4's biome classes, current Java) only the oceans and
- * rivers list squid. Current Java wins (docs/PLAN.md): oceans and rivers.
+ * rivers list squid. Current Java wins: oceans and rivers.
  *
  * <ul>
  *   <li>At load complete, once every mod has made its biomes and spawn lists, the squid entry ({@code EntitySquid}

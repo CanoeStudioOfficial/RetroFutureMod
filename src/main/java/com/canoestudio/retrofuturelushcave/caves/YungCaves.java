@@ -205,7 +205,7 @@ public final class YungCaves {
             char[] after = primer.data();
             boolean changed = false;
             for (int i = 0; i < after.length; i++) {
-                // The array alone does not say it: Roughly Enough IDs keeps every block elsewhere, and Backport Core 2
+                // The array alone does not say it: Roughly Enough IDs keeps every block elsewhere, and RetroFutureCore 2
                 // those with ids over 4095.
                 if (after[i] == before[i] && !primer.written.get(i)) {
                     continue;

@@ -1,6 +1,7 @@
 package com.canoestudio.retrofuturecore.presentation.versions;
 
 import com.canoestudio.retrofuturecore.RetroFutureCore;
+import com.canoestudio.retrofuturecore.presentation.Feature;
 import com.canoestudio.retrofuturecore.presentation.Presentation;
 import com.canoestudio.retrofuturecore.presentation.option.CycleOption;
 import com.canoestudio.retrofuturecore.presentation.option.OptionScreen;
@@ -14,7 +15,7 @@ import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 
 /**
- * 1.21's look and feel that Backport Core owns since 1.4.7 (moved out of Tricky Trials Backport): the pieces that apply whichever
+ * 1.21's look and feel that RetroFutureCore owns since 1.4.7 (moved out of Tricky Trials Backport): the pieces that apply whichever
  * backport is the newest installed one, as long as it is 1.21 or later ({@code Presentation.core}).
  * Both sides, plain data; the client code is {@code client.Look121Client} (handlers in {@code look121.client}).
  *
@@ -72,19 +73,21 @@ public final class Look121 {
     private Look121() {
     }
 
-    /** From Backport Core's construction, both sides, before any backport registers. */
+    /** From RetroFutureCore's construction, both sides, before any backport registers. */
     static void register() {
         // 1.21.2: Video Settings has Reduce FPS when after VSync; Accessibility Settings ends with the outline.
         INACTIVITY_FPS_LIMIT.valueTooltips("options.inactivityFpsLimit.minimized.tooltip", "options.inactivityFpsLimit.afk.tooltip");
         HIGH_CONTRAST_OUTLINE.tooltip("options.accessibility.high_contrast_block_outline.tooltip");
-        INACTIVITY_FPS_LIMIT.feature(com.canoestudio.retrofuturecore.presentation.Feature.REDUCE_FPS_WHEN_INACTIVE);
-        HIGH_CONTRAST_OUTLINE.feature(com.canoestudio.retrofuturecore.presentation.Feature.HIGH_CONTRAST_OUTLINE);
-        INVERT_MOUSE_X.feature(com.canoestudio.retrofuturecore.presentation.Feature.INVERT_MOUSE_X);
-        SPRINT_WINDOW.feature(com.canoestudio.retrofuturecore.presentation.Feature.SPRINT_WINDOW);
-        SAVE_CHAT_DRAFTS.feature(com.canoestudio.retrofuturecore.presentation.Feature.CHAT_DRAFTS);
+        INACTIVITY_FPS_LIMIT.feature(Feature.REDUCE_FPS_WHEN_INACTIVE);
+        HIGH_CONTRAST_OUTLINE.feature(Feature.HIGH_CONTRAST_OUTLINE);
+        INVERT_MOUSE_X.feature(Feature.INVERT_MOUSE_X);
+        SPRINT_WINDOW.feature(Feature.SPRINT_WINDOW);
+        SAVE_CHAT_DRAFTS.feature(Feature.CHAT_DRAFTS);
         Presentation.core("1.21.2")
-                .replaceAsset("textures/gui/sprites/container/slot_highlight_back.png", look("1.21.2", "textures/gui/sprites/container/slot_highlight_back.png"))
-                .replaceAsset("textures/gui/sprites/container/slot_highlight_front.png", look("1.21.2", "textures/gui/sprites/container/slot_highlight_front.png"))
+                .replaceAsset("textures/gui/sprites/container/slot_highlight_back.png",
+                        look("1.21.2", "textures/gui/sprites/container/slot_highlight_back.png"))
+                .replaceAsset("textures/gui/sprites/container/slot_highlight_front.png",
+                        look("1.21.2", "textures/gui/sprites/container/slot_highlight_front.png"))
                 .option(INACTIVITY_FPS_LIMIT.after("ENABLE_VSYNC"))
                 .option(HIGH_CONTRAST_OUTLINE);
 

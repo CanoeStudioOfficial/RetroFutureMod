@@ -8,13 +8,13 @@ import net.minecraftforge.fml.relauncher.IFMLLoadingPlugin;
 import javax.annotation.Nullable;
 import java.util.Map;
 
-@IFMLLoadingPlugin.Name("Tricky Trials Backport Core")
+@IFMLLoadingPlugin.Name("Tricky Trials RetroFutureCore")
 @IFMLLoadingPlugin.MCVersion("1.12.2")
 @IFMLLoadingPlugin.TransformerExclusions("com.canoestudio.retrofuturetrickytrials.asm.")
 @IFMLLoadingPlugin.SortingIndex(1001)
 public final class RetroFutureTrickyTrialsPlugin implements IFMLLoadingPlugin {
 
-    public static final Logger LOG = LogManager.getLogger("Tricky Trials Backport Core");
+    public static final Logger LOG = LogManager.getLogger("Tricky Trials RetroFutureCore");
 
     static final String FLORA_HOOKS = "com/canoestudio/retrofuturetrickytrials/flora/FloraHooks";
 

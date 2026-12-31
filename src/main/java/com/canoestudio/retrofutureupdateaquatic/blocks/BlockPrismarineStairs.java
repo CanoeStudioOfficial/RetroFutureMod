@@ -12,7 +12,7 @@ import net.minecraft.block.state.IBlockState;
  * strength, sound and map color from the block it is made of - and only hides its constructor. This
  * exists to open it.
  *
- * <p>Waterloggable, as every 1.13 stair: a water source only (Backport Core's rules, before Fluidlogged API's
+ * <p>Waterloggable, as every 1.13 stair: a water source only (RetroFutureCore's rules, before Fluidlogged API's
  * built-in list, which would also let in lava and flowing water).
  */
 public final class BlockPrismarineStairs extends BlockStairs implements Waterloggable {

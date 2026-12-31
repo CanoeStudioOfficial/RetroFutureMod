@@ -136,7 +136,7 @@ public class RenderWolfVariant extends RenderWolf {
     }
 
     /**
-     * A data pack's texture for the wolf's variant (Backport Core 1.9.0's {@code wolf_variant}), or null for this
+     * A data pack's texture for the wolf's variant (RetroFutureCore 1.9.0's {@code wolf_variant}), or null for this
      * mod's own. Only once a pack changed wolf variants; a pack's {@code minecraft:} texture for one of the nine is
      * this mod's copy (1.12.2 has none of them), so ours is kept.
      */

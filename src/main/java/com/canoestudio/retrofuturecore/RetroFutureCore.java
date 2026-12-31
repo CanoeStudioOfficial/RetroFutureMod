@@ -1,78 +1,247 @@
 package com.canoestudio.retrofuturecore;
 
+import com.canoestudio.retrofuturecore.loot.LootTableDump;
+import com.canoestudio.retrofuturecore.loot.DumpLootCommand;
+import com.canoestudio.retrofuturecore.loot.LootTableTweaks;
+import com.canoestudio.retrofuturecore.tweak.RecipeTweaks;
+import com.canoestudio.retrofuturecore.advancement.AdventuringTime;
+import com.canoestudio.retrofuturecore.advancement.AllEffects;
+import com.canoestudio.retrofuturecore.advancement.MonsterHunter;
+import com.canoestudio.retrofuturecore.advancement.PackAdvancements;
+import com.canoestudio.retrofuturecore.advancement.StoneAge;
+import com.canoestudio.retrofuturecore.asm.BloodmoonLightmapTransformer;
+import com.canoestudio.retrofuturecore.attachment.Attachments;
+import com.canoestudio.retrofuturecore.attribute.CoreAttributes;
+import com.canoestudio.retrofuturecore.attribute.client.AttributeClient;
+import com.canoestudio.retrofuturecore.block.JigsawNetwork;
+import com.canoestudio.retrofuturecore.block.TestBlocksNetwork;
+import com.canoestudio.retrofuturecore.boat.BoatNetwork;
+import com.canoestudio.retrofuturecore.boat.Boats;
+import com.canoestudio.retrofuturecore.boat.ItemWoodBoat;
+import com.canoestudio.retrofuturecore.boat.client.BoatLeashRender;
+import com.canoestudio.retrofuturecore.boat.client.ChestBoatKey;
+import com.canoestudio.retrofuturecore.boat.client.RenderWoodBoat;
+import com.canoestudio.retrofuturecore.client.ModernTextures;
+import com.canoestudio.retrofuturecore.client.SpawnEggModels;
+import com.canoestudio.retrofuturecore.client.modernpacks.ModernModels;
+import com.canoestudio.retrofuturecore.client.modernpacks.ModernNamesPack;
+import com.canoestudio.retrofuturecore.client.modernpacks.ModernPacks;
+import com.canoestudio.retrofuturecore.client.modernpacks.PackSounds;
+import com.canoestudio.retrofuturecore.command.ModernCommands;
+import com.canoestudio.retrofuturecore.command.SeedCommand;
+import com.canoestudio.retrofuturecore.command.swing.Swings;
+import com.canoestudio.retrofuturecore.command.swing.client.ClientSwings;
+import com.canoestudio.retrofuturecore.command.tick.TickEvents;
+import com.canoestudio.retrofuturecore.command.tick.TickNetwork;
+import com.canoestudio.retrofuturecore.command.tick.client.ClientTicks;
+import com.canoestudio.retrofuturecore.compat.DelightOres;
+import com.canoestudio.retrofuturecore.compat.DynamicTrees;
+import com.canoestudio.retrofuturecore.compat.ProjectEValues;
+import com.canoestudio.retrofuturecore.compat.client.ItemMyHold;
+import com.canoestudio.retrofuturecore.compat.dregora.DregoraWorlds;
+import com.canoestudio.retrofuturecore.config.BiomeWeightsImport;
 import com.canoestudio.retrofuturecore.config.ConfigImport;
+import com.canoestudio.retrofuturecore.creative.client.CreativeTabsClient;
+import com.canoestudio.retrofuturecore.creative.client.SpawnerPick;
+import com.canoestudio.retrofuturecore.datapack.DatapackCommand;
+import com.canoestudio.retrofuturecore.datapack.PackFolders;
+import com.canoestudio.retrofuturecore.datapack.PackRepository;
+import com.canoestudio.retrofuturecore.datapack.WorldEntries;
+import com.canoestudio.retrofuturecore.datapack.WorldPackSync;
+import com.canoestudio.retrofuturecore.datapack.WorldPacks;
+import com.canoestudio.retrofuturecore.datapack.client.PackBannerPatterns;
+import com.canoestudio.retrofuturecore.datapack.dump.DumpCommand;
+import com.canoestudio.retrofuturecore.datapack.registry.DataRegistries;
+import com.canoestudio.retrofuturecore.datapack.registry.RegistrySync;
 import com.canoestudio.retrofuturecore.duplicate.DuplicateBlocks;
+import com.canoestudio.retrofuturecore.duplicate.QuarkPairs;
+import com.canoestudio.retrofuturecore.emulated.EmulatedContent;
+import com.canoestudio.retrofuturecore.emulated.client.EmulatedClient;
+import com.canoestudio.retrofuturecore.emulated.dialog.DialogCommand;
+import com.canoestudio.retrofuturecore.emulated.dialog.Dialogs;
+import com.canoestudio.retrofuturecore.enchantment.ModernEnchantments;
+import com.canoestudio.retrofuturecore.entity.GolemFight;
+import com.canoestudio.retrofuturecore.entity.GolemStep;
+import com.canoestudio.retrofuturecore.entity.HangingRules;
+import com.canoestudio.retrofuturecore.entity.LeadSync;
+import com.canoestudio.retrofuturecore.freeze.FreezeEvents;
+import com.canoestudio.retrofuturecore.freeze.FreezeNetwork;
+import com.canoestudio.retrofuturecore.freeze.client.FreezeClient;
+import com.canoestudio.retrofuturecore.gameevent.AvoidVibrationTrigger;
+import com.canoestudio.retrofuturecore.gameevent.GameEventEmitters;
+import com.canoestudio.retrofuturecore.gameevent.GameEventNetwork;
+import com.canoestudio.retrofuturecore.gameevent.GameEvents;
+import com.canoestudio.retrofuturecore.gameevent.client.VibrationClient;
+import com.canoestudio.retrofuturecore.gamerules.GameRulesNetwork;
+import com.canoestudio.retrofuturecore.gamerules.NewWorldDifficulty;
+import com.canoestudio.retrofuturecore.gamerules.NewWorldRules;
+import com.canoestudio.retrofuturecore.gametest.GameTestTicker;
+import com.canoestudio.retrofuturecore.goat.Goats;
+import com.canoestudio.retrofuturecore.goat.client.GoatClient;
+import com.canoestudio.retrofuturecore.horse.client.HorseLook;
+import com.canoestudio.retrofuturecore.hud.HudCompat;
+import com.canoestudio.retrofuturecore.join.ClientViews;
+import com.canoestudio.retrofuturecore.light.LateLight;
+import com.canoestudio.retrofuturecore.light.LightEngine;
+import com.canoestudio.retrofuturecore.light.LightUpdates;
+import com.canoestudio.retrofuturecore.light.client.LightEngineClient;
+import com.canoestudio.retrofuturecore.light.client.LightUpdatesClient;
+import com.canoestudio.retrofuturecore.locate.LocateCommand;
+import com.canoestudio.retrofuturecore.locate.VanillaLocate;
+import com.canoestudio.retrofuturecore.locator.LocatorBar;
+import com.canoestudio.retrofuturecore.loot.LootModifiers;
+import com.canoestudio.retrofuturecore.map.client.MapIconRenderer;
+import com.canoestudio.retrofuturecore.mcfunction.BiomeNetwork;
+import com.canoestudio.retrofuturecore.mcfunction.ModernFunctions;
+import com.canoestudio.retrofuturecore.mcfunction.ModernStats;
+import com.canoestudio.retrofuturecore.mcfunction.client.BiomeClient;
+import com.canoestudio.retrofuturecore.mcfunction.client.ModernKeysClient;
+import com.canoestudio.retrofuturecore.mcfunction.client.PostEffectsClient;
+import com.canoestudio.retrofuturecore.mcfunction.entity.client.InteractionClient;
+import com.canoestudio.retrofuturecore.mcfunction.text.ModernKeys;
+import com.canoestudio.retrofuturecore.mechanics.CancelUse;
+import com.canoestudio.retrofuturecore.mechanics.CreativeEating;
+import com.canoestudio.retrofuturecore.mechanics.FirstEntityId;
+import com.canoestudio.retrofuturecore.mechanics.HorseFeeding;
+import com.canoestudio.retrofuturecore.mechanics.Jukeboxes;
+import com.canoestudio.retrofuturecore.mechanics.QuitHang;
+import com.canoestudio.retrofuturecore.mechanics.client.JukeboxClient;
 import com.canoestudio.retrofuturecore.migrate.FutureMcCommand;
+import com.canoestudio.retrofuturecore.ownership.CopyRemapping;
+import com.canoestudio.retrofuturecore.pearl.EnderPearls;
+import com.canoestudio.retrofuturecore.pose.CoreMoves;
 import com.canoestudio.retrofuturecore.pose.PoseEvents;
 import com.canoestudio.retrofuturecore.pose.PoseNetwork;
+import com.canoestudio.retrofuturecore.pose.Swimming;
+import com.canoestudio.retrofuturecore.pose.client.PoseClient;
+import com.canoestudio.retrofuturecore.pose.client.SwimmingClient;
+import com.canoestudio.retrofuturecore.presentation.CommandUsageNetwork;
+import com.canoestudio.retrofuturecore.presentation.CopyToClipboard;
+import com.canoestudio.retrofuturecore.presentation.JoinShield;
+import com.canoestudio.retrofuturecore.presentation.PingNetwork;
 import com.canoestudio.retrofuturecore.presentation.Presentation;
 import com.canoestudio.retrofuturecore.presentation.SpawnProgress;
 import com.canoestudio.retrofuturecore.presentation.VersionedDefaults;
+import com.canoestudio.retrofuturecore.presentation.client.HighContrastPack;
+import com.canoestudio.retrofuturecore.presentation.client.PresentationClient;
+import com.canoestudio.retrofuturecore.presentation.client.VanillaAssetPack;
+import com.canoestudio.retrofuturecore.presentation.versions.CoreLooks;
+import com.canoestudio.retrofuturecore.presentation.versions.client.Look115Client;
+import com.canoestudio.retrofuturecore.recipe.MachineRecipes;
+import com.canoestudio.retrofuturecore.recipe.PackRecipes;
+import com.canoestudio.retrofuturecore.recipe.RecipeOrder;
+import com.canoestudio.retrofuturecore.recipe.RecipeUnlocks;
+import com.canoestudio.retrofuturecore.recipe.book.SmeltingBooks;
+import com.canoestudio.retrofuturecore.recipe.book.client.ClientBooks;
+import com.canoestudio.retrofuturecore.seedcheck.OverworldDump;
+import com.canoestudio.retrofuturecore.settings.RetroFutureSettings;
+import com.canoestudio.retrofuturecore.settings.SettingsNetwork;
+import com.canoestudio.retrofuturecore.settings.client.SettingsClient;
+import com.canoestudio.retrofuturecore.shape.client.ShapeOutlines;
+import com.canoestudio.retrofuturecore.shared.SharedBlocks;
+import com.canoestudio.retrofuturecore.simulation.HeldTicks;
+import com.canoestudio.retrofuturecore.simulation.SimulationDistance;
+import com.canoestudio.retrofuturecore.smithing.client.ArmorTrimsClient;
+import com.canoestudio.retrofuturecore.sound.client.MojangAssets;
+import com.canoestudio.retrofuturecore.spacing.StructureSpacing;
+import com.canoestudio.retrofuturecore.spacing.WorldGenerators;
+import com.canoestudio.retrofuturecore.speleothem.Speleothems;
+import com.canoestudio.retrofuturecore.speleothem.client.SpeleothemClient;
+import com.canoestudio.retrofuturecore.structure.DataStructures;
+import com.canoestudio.retrofuturecore.structure.JigsawPiece;
+import com.canoestudio.retrofuturecore.structure.ModernBlockScan;
+import com.canoestudio.retrofuturecore.structure.StructureCommand;
+import com.canoestudio.retrofuturecore.supply.SuppliedBlocks;
+import com.canoestudio.retrofuturecore.supply.tile.SuppliedTiles;
+import com.canoestudio.retrofuturecore.tag.PackTagOres;
+import com.canoestudio.retrofuturecore.tag.ReloadCommand;
+import com.canoestudio.retrofuturecore.tag.Tags;
+import com.canoestudio.retrofuturecore.terrain.RtgBiomes;
+import com.canoestudio.retrofuturecore.tweak.TweaksCommand;
+import com.canoestudio.retrofuturecore.util.CrashCheck;
+import com.canoestudio.retrofuturecore.util.IdUsage;
+import com.canoestudio.retrofuturecore.util.MissingModsCheck;
+import com.canoestudio.retrofuturecore.util.PatchCheck;
+import com.canoestudio.retrofuturecore.util.VanillaReplacements;
+import com.canoestudio.retrofuturecore.util.VanillaTileEntityIds;
+import com.canoestudio.retrofuturecore.util.WorldGenCheck;
+import com.canoestudio.retrofuturecore.vex.client.VexLook;
+import com.canoestudio.retrofuturecore.waterlog.Waterlogging;
+import com.canoestudio.retrofuturecore.waterlog.builtin.client.WaterDebugLine;
+import com.canoestudio.retrofuturecore.waterlog.builtin.client.WaterRender;
+import com.canoestudio.retrofuturecore.worldgen.DeferredPlacement;
+import com.canoestudio.retrofuturecore.worldgen.FlatGenerators;
+import com.canoestudio.retrofuturecore.worldgen.ModernWorldgen;
+import com.canoestudio.retrofuturecore.worldgen.UndergroundBiomes;
+import com.canoestudio.retrofuturecore.worldgen.client.FlatPresetsClient;
+import com.canoestudio.retrofuturecore.worldgen.client.UndergroundBiomesClient;
+import com.canoestudio.retrofuturecore.worldgen.pack.host.PackWorlds;
+import com.canoestudio.retrofuturecore.worldgen.pack.host.client.PackLooks;
+import com.canoestudio.retrofuturecore.worn.AnimalGear;
+import com.canoestudio.retrofuturecore.worn.EquipSounds;
+import com.canoestudio.retrofuturecore.worn.Equippables;
 
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.world.gen.structure.MapGenStructureIO;
 import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.fml.common.FMLCommonHandler;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.common.event.FMLConstructionEvent;
 import net.minecraftforge.fml.common.event.FMLInitializationEvent;
+import net.minecraftforge.fml.common.event.FMLLoadCompleteEvent;
 import net.minecraftforge.fml.common.event.FMLPostInitializationEvent;
 import net.minecraftforge.fml.common.event.FMLPreInitializationEvent;
 import net.minecraftforge.fml.common.event.FMLServerAboutToStartEvent;
 import net.minecraftforge.fml.common.event.FMLServerStartedEvent;
 import net.minecraftforge.fml.common.event.FMLServerStartingEvent;
+import net.minecraftforge.fml.common.event.FMLServerStoppedEvent;
+import net.minecraftforge.fml.common.event.FMLServerStoppingEvent;
+import net.minecraftforge.fml.common.registry.GameRegistry;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 /**
- * Backport Core - the code and assets the update backports share.
+ * RetroFutureCore's mod class: starts every part of the library, in the phases FML calls. What the parts are is in
+ * {@code docs/API.md} and in each package's own description.
  *
- * <p>Its own blocks are only today's jigsaw block ({@code block.CoreBlocks}); its entities are the family's boats.
- * What it holds (see {@code docs/API.md}):
  * <ul>
- * <li>{@code client.ModernTextures} - vanilla's textures as the newest installed backport's version has them, and the switch back to
- * 1.12.2's look ({@code textures.modernTextures}).</li>
- * <li>{@code duplicate.DuplicateBlocks} - hiding one half of each block pair two mods both add.</li>
- * <li>{@code migrate} - turning another mod's blocks and items into the backports' own, in a world
- * that still has that mod or one it has been taken out of. Each backport adds its own pairs.</li>
- * <li>{@code ownership.BlockOwnership} - which backport owns each shared block.</li>
- * <li>{@code smithing.SmithingUpgrades} - the netherite-style upgrades a smithing table reads.</li>
- * <li>{@code trade.TradeRegistry} - villager and wandering trader trades other mods add.</li>
- * <li>{@code terrain} - where the ground will be, before a chunk exists, on vanilla, superflat and
- * modded terrain: for laying out structures ahead of generation.</li>
- * <li>{@code structure} - today's structure files read into 1.12.2 blocks, structures scattered the
- * way today's game scatters them, and finding the nearest of a kind.</li>
- * <li>{@code waterlog} - 1.13's waterlogging for the family's blocks, through Fluidlogged API when it is installed.</li>
- * <li>{@code pose} - 1.14's player poses: the swimming pose and crawling, their hitbox and eyes, sent to
- * other players and drawn; and the movement hooks a backport's swimming rules use.</li>
- * <li>{@code worldgen} - seed parity: the structure placement table each backport fills with its version's
- * numbers (newest wins), and the overworld rules 1.13 and later share (biome search, hills seeding, 1.15's
- * biome zoom, temples on four grids).</li>
- * <li>{@code creative} - the backports' blocks and items in vanilla's creative tabs, each next to its vanilla
- * neighbor.</li>
- * <li>{@code presentation} - each version's look and feel (panorama, world-loading screen, options screens,
- * splashes, menu music, F3 keys, fog), following the newest installed backport.</li>
+ *   <li>Constructor: the crash report section, and settings taken over from other mods' files, before this mod's own
+ *       settings are read for the first time.</li>
+ *   <li>{@link #construct}: Core's own version looks and, on a client, its resource packs, before FML loads the
+ *       resources.</li>
+ *   <li>{@link #preInit}: blocks, network channels, event handlers and renderers.</li>
+ *   <li>{@link #init}: creative tabs, natural spawns, and the names worlds save structures under. Every block is
+ *       registered by now.</li>
+ *   <li>{@link #postInit}: recipes, ore names and generators, other mods' included.</li>
+ *   <li>{@link #loadComplete}: data packs' structures, tags and registries, the settings screen, and the checks that
+ *       write "RetroFuture check:" lines. Every mod has loaded.</li>
+ *   <li>{@link #serverAboutToStart} to {@link #serverStopped}: the world's own data packs, the commands and the function
+ *       engine, for a dedicated server and for each singleplayer world.</li>
  * </ul>
  *
- * <p>Its own small coremod ({@code asm}, every patch in {@code docs/PATCHES.md}) gives the pose engine the
- * hooks 1.12.2 lacks; each patch does exactly what vanilla does until a backport turns its rules on. No
- * Mixin. It requires no other mod. Waterlogging is built in (waterlog/builtin); Fluidlogged API, when installed,
- * gives the blocks their water instead; it and every other mod are reached by name, behind a {@code Loader.isModLoaded} check.
+ * <p>Client code runs only behind a check of the side, and no field or method signature here names a client class: a
+ * dedicated server has none of them, and Java looks a class up only when the call that needs it runs.
+ *
+ * <p>No other mod is required. Fluidlogged API and every other mod are reached by name, behind a
+ * {@code Loader.isModLoaded} check. The patches 1.12.2 needs are in {@code asm} ({@code docs/PATCHES.md}); no Mixin.
  */
 @Mod(
         modid = RetroFutureCore.MOD_ID,
         name = RetroFutureCore.MOD_NAME,
         version = RetroFutureCore.VERSION,
         acceptedMinecraftVersions = "[1.12.2]",
-        // Waterlogging is Fluidlogged API's, on both sides, when it is installed, and Core's own otherwise (see
-        // waterlog/). Optional: this only orders it first. Never bundled.
+        // Optional: this only loads Fluidlogged API first when it is installed. It does the waterlogging then, on both
+        // sides; without it Core's own does (waterlog/).
         dependencies = "after:fluidlogged_api@[3.3.3,)",
-        // Its pose channel carries poses, and Core's swimming switch only to clients with 1.6.0 or later; a player
-        // whose client lacks the library never swims by Core's own switch. Such a client can join a server with it.
+        // A client without the library, or with an older one, can join a server that has it. It gets no poses, and never
+        // swims by Core's own switch (only clients with 1.6.0 or later are told of it).
         acceptableRemoteVersions = "*"
 )
 public final class RetroFutureCore {
 
     public static final String MOD_ID = "retrofuturecore";
     public static final String MOD_NAME = "RetroFutureCore";
-    public static final String VERSION = "1.9.1";
+    public static final String VERSION = "1.9.5";
 
     public static final Logger LOGGER = LogManager.getLogger(MOD_NAME);
 
@@ -81,423 +250,434 @@ public final class RetroFutureCore {
      * an older mod's setting can become this one's default (see {@link ConfigImport}).
      */
     public RetroFutureCore() {
-        // The "RetroFutureCore" section of crash reports (util/CrashCheck, with patch P93), for crashes while mods load.
-        // Not in the coremod's injectData: FMLCommonHandler loads EventBus, too early for mixins on it.
-        com.canoestudio.retrofuturecore.util.CrashCheck.register();
+        // First, for crashes while mods load. Not in the coremod's injectData: FMLCommonHandler loads EventBus, too
+        // early for mixins on it.
+        CrashCheck.register();
         ConfigImport.importOnce();
         ConfigImport.keepResourcePacksOff();
-        // The backports' own biomes.weights lists into Core's one list (1.6.0), once per backport.
-        com.canoestudio.retrofuturecore.config.BiomeWeightsImport.run();
+        BiomeWeightsImport.run();
     }
 
-    /**
-     * The texture packs go in before FML's one resource load ahead of pre-init - see ModernTextures.
-     * The call names no client type, so a dedicated server never loads that class.
-     */
     @Mod.EventHandler
     public void construct(FMLConstructionEvent event) {
-        // Core's own version-feel pieces (1.4.7), before any backport registers its own and before the startup reload.
-        com.canoestudio.retrofuturecore.presentation.versions.CoreLooks.register();
+        // Before any backport registers its own looks, and before the first resource load.
+        CoreLooks.register();
         if (event.getSide().isClient()) {
-            // P65B: Bloodmoon's lightmap tint fixed up after Bloodmoon's own transformer (Cleanroom's slots).
-            com.canoestudio.retrofuturecore.asm.BloodmoonLightmapTransformer.register();
-            com.canoestudio.retrofuturecore.client.ModernTextures.install();
-            com.canoestudio.retrofuturecore.client.modernpacks.ModernPacks.install();
-            com.canoestudio.retrofuturecore.presentation.client.VanillaAssetPack.install();
-            com.canoestudio.retrofuturecore.sound.client.MojangAssets.install();
-            com.canoestudio.retrofuturecore.client.modernpacks.ModernNamesPack.install();
-            com.canoestudio.retrofuturecore.datapack.client.PackBannerPatterns.install();
-            com.canoestudio.retrofuturecore.presentation.versions.client.Look115Client.start();
-            com.canoestudio.retrofuturecore.presentation.client.HighContrastPack.install();
+            // After Bloodmoon's own transformer, which is registered by now (on Cleanroom, see the class).
+            BloodmoonLightmapTransformer.register();
+            installResourcePacks();
         }
+    }
+
+    /** Client only, and before FML's one resource load ahead of pre-init. */
+    private static void installResourcePacks() {
+        ModernTextures.install();
+        ModernPacks.install();
+        VanillaAssetPack.install();
+        MojangAssets.install();
+        ModernNamesPack.install();
+        PackBannerPatterns.install();
+        Look115Client.start();
+        HighContrastPack.install();
     }
 
     @Mod.EventHandler
     public void preInit(FMLPreInitializationEvent event) {
-        net.minecraftforge.common.MinecraftForge.EVENT_BUS.register(new com.canoestudio.retrofuturecore.recipe.PackRecipes());
-        com.canoestudio.retrofuturecore.advancement.PackAdvancements.preInit();
-        // Data pack enchantments (enchantment/ModernEnchantments): new ones register after every mod's, effects run on events.
-        com.canoestudio.retrofuturecore.enchantment.ModernEnchantments.preInit();
-        // Pack functions and today's command engine (mcfunction/): the tick hook and /forceload's chunk tickets.
-        com.canoestudio.retrofuturecore.mcfunction.ModernFunctions.preInit();
-        // The supplied blocks decide after every mod's lowest-priority block registration (supply/SuppliedBlocks.Late).
-        com.canoestudio.retrofuturecore.supply.SuppliedBlocks.subscribeLate();
-        // RLCraft Dregora's endgame biomes and sites for other world types (compat/dregora/).
-        com.canoestudio.retrofuturecore.compat.dregora.DregoraWorlds.preInit();
-        MinecraftForge.EVENT_BUS.register(new CoreConfig.EventHandler());
-        // Blocks more than one backport needs, owned here since 1.5.1 (shared/, docs/SHARED_BLOCKS.md).
-        com.canoestudio.retrofuturecore.shared.SharedBlocks.preInit();
-        // Names the mods behind a world's missing blocks and items ("RetroFuture check:", util/MissingModsCheck).
-        MinecraftForge.EVENT_BUS.register(new com.canoestudio.retrofuturecore.util.MissingModsCheck());
-        PoseNetwork.init();
-        // 1.13's swimming as a shared rule (pose/Swimming): a backport's switch, or Core's movement.swimming.
-        com.canoestudio.retrofuturecore.pose.Swimming.init();
-        com.canoestudio.retrofuturecore.pose.CoreMoves.init();
-        com.canoestudio.retrofuturecore.freeze.FreezeNetwork.init();
-        // 1.6.0 data attachments: Core's capability on every entity, tile entity, chunk and world (attachment/).
-        com.canoestudio.retrofuturecore.attachment.Attachments.init();
-        com.canoestudio.retrofuturecore.speleothem.Speleothems.preInit();
-        if (event.getSide().isClient()) {
-            com.canoestudio.retrofuturecore.speleothem.client.SpeleothemClient.preInit();
-            // Data packs' display entities and light block (emulated/, since 1.9.0).
-            com.canoestudio.retrofuturecore.emulated.client.EmulatedClient.preInit();
-            // 1.19.4's interaction entity, for pack functions (mcfunction/entity).
-            com.canoestudio.retrofuturecore.mcfunction.entity.client.InteractionClient.preInit();
-            // 1.14's horse model with Core's 1.14 textures (horse/client/HorseLook).
-            com.canoestudio.retrofuturecore.horse.client.HorseLook.preInit();
-            // 1.19.3's vex model with Core's 1.19 textures (vex/client/VexLook).
-            com.canoestudio.retrofuturecore.vex.client.VexLook.preInit();
-            // Multi-box block outlines (shape/client/ShapeOutlines, 1.6.0).
-            com.canoestudio.retrofuturecore.shape.client.ShapeOutlines.register();
-            // The goat's renderer (goat/, since 1.6.0; registered only when a backport asks for the goat).
-            com.canoestudio.retrofuturecore.goat.client.GoatClient.preInit();
-            // Data packs' biomes and dimensions: fog, sky, water, particles, sounds, music.
-            com.canoestudio.retrofuturecore.worldgen.pack.host.client.PackLooks.preInit();
-            com.canoestudio.retrofuturecore.mcfunction.client.BiomeClient.init();
+        boolean client = event.getSide().isClient();
+        prepareContent();
+        registerMovement();
+        if (client) {
+            registerRenderers();
         }
-        MinecraftForge.EVENT_BUS.register(new com.canoestudio.retrofuturecore.freeze.FreezeEvents());
-        MinecraftForge.EVENT_BUS.register(new com.canoestudio.retrofuturecore.entity.GolemStep());
-        MinecraftForge.EVENT_BUS.register(new com.canoestudio.retrofuturecore.entity.GolemFight());
-        MinecraftForge.EVENT_BUS.register(new com.canoestudio.retrofuturecore.entity.HangingRules());
-        MinecraftForge.EVENT_BUS.register(new com.canoestudio.retrofuturecore.entity.LeadSync());
-        MinecraftForge.EVENT_BUS.register(new com.canoestudio.retrofuturecore.worn.Equippables());
-        MinecraftForge.EVENT_BUS.register(new com.canoestudio.retrofuturecore.worn.EquipSounds());
-        com.canoestudio.retrofuturecore.worn.AnimalGear.init();
-        com.canoestudio.retrofuturecore.settings.SettingsNetwork.init();
-        com.canoestudio.retrofuturecore.presentation.CommandUsageNetwork.init();
-        // The Game Rules screen's server side and Create World's chosen rules (gamerules/).
-        com.canoestudio.retrofuturecore.gamerules.GameRulesNetwork.init();
-        // World data packs' recipes and tags to clients with Core (datapack/WorldPackSync, Phase 9).
-        com.canoestudio.retrofuturecore.datapack.WorldPackSync.init();
-        com.canoestudio.retrofuturecore.datapack.WorldEntries.init();
-        com.canoestudio.retrofuturecore.worldgen.pack.host.PackWorlds.init();
-        // Players without Core, or with an older one, in a world whose packs add entries (join/, since 1.9.0).
-        com.canoestudio.retrofuturecore.join.ClientViews.init();
-        com.canoestudio.retrofuturecore.enchantment.ModernEnchantments.initSync();
-        com.canoestudio.retrofuturecore.datapack.registry.RegistrySync.init();
-        com.canoestudio.retrofuturecore.tag.PackTagOres.init();
-        com.canoestudio.retrofuturecore.recipe.MachineRecipes.init();
-        // Dialogs from data packs and /dialog (emulated/dialog, since 1.9.0).
-        com.canoestudio.retrofuturecore.emulated.dialog.Dialogs.init();
-        MinecraftForge.EVENT_BUS.register(new com.canoestudio.retrofuturecore.gamerules.NewWorldRules());
-        MinecraftForge.EVENT_BUS.register(new com.canoestudio.retrofuturecore.gamerules.NewWorldDifficulty());
-        com.canoestudio.retrofuturecore.recipe.book.SmeltingBooks.init();
-        // Game events and vibrations, for every backport that requires them (gameevent/).
-        com.canoestudio.retrofuturecore.gameevent.GameEventNetwork.init();
-        com.canoestudio.retrofuturecore.worldgen.UndergroundBiomes.init();
-        MinecraftForge.EVENT_BUS.register(new com.canoestudio.retrofuturecore.worldgen.UndergroundBiomes.Events());
-        MinecraftForge.EVENT_BUS.register(new com.canoestudio.retrofuturecore.worldgen.DeferredPlacement.Events());
-        net.minecraftforge.fml.common.registry.GameRegistry.registerWorldGenerator(
-                new com.canoestudio.retrofuturecore.worldgen.DeferredPlacement.Generator(), Integer.MAX_VALUE);
-        com.canoestudio.retrofuturecore.gameevent.AvoidVibrationTrigger.register();
-        MinecraftForge.EVENT_BUS.register(new com.canoestudio.retrofuturecore.gameevent.GameEvents.Events());
-        MinecraftForge.EVENT_BUS.register(new PoseEvents());
-        com.canoestudio.retrofuturecore.attribute.CoreAttributes.preInit();
-        if (event.getSide().isClient()) {
-            com.canoestudio.retrofuturecore.attribute.client.AttributeClient.preInit();
-        }
-        MinecraftForge.EVENT_BUS.register(new com.canoestudio.retrofuturecore.mechanics.CreativeEating());
-        MinecraftForge.EVENT_BUS.register(new com.canoestudio.retrofuturecore.mechanics.HorseFeeding());
-        com.canoestudio.retrofuturecore.advancement.AdventuringTime.register();
-        com.canoestudio.retrofuturecore.presentation.PingNetwork.init();
-        // 1.21.6's locator bar: other players' waypoints, for the clients that ask (locator/).
-        com.canoestudio.retrofuturecore.locator.LocatorBar.init();
-        // 26.4: pausing cancels an item in use (a drawn bow no longer fires; mechanics/CancelUse).
-        com.canoestudio.retrofuturecore.mechanics.CancelUse.init();
-        // 1.20.3's /tick: the rate and the frozen state reach the client (command/tick/).
-        com.canoestudio.retrofuturecore.command.tick.TickNetwork.init();
-        com.canoestudio.retrofuturecore.mcfunction.BiomeNetwork.init();
-        // Today's jigsaw block: its screen's two packets (block/).
-        com.canoestudio.retrofuturecore.block.JigsawNetwork.init();
-        // 1.21.5's test blocks: their screens' packets, and the test runner's tick (block/, gametest/).
-        com.canoestudio.retrofuturecore.block.TestBlocksNetwork.init();
-        com.canoestudio.retrofuturecore.gametest.GameTestTicker.init();
-        // 1.14's light update packet: light the server changes in a chunk its players have reaches them (light/).
-        com.canoestudio.retrofuturecore.light.LightUpdates.init();
-        MinecraftForge.EVENT_BUS.register(new com.canoestudio.retrofuturecore.light.LightUpdates.Events());
-        MinecraftForge.EVENT_BUS.register(new com.canoestudio.retrofuturecore.light.LateLight.Events());
-        // Core's light engine (lighting.engine, on by default; P123, light/LightEngine).
-        com.canoestudio.retrofuturecore.light.LightEngine.init();
-        MinecraftForge.EVENT_BUS.register(new com.canoestudio.retrofuturecore.light.LightEngine.Events());
-        // 26.3's /swing: the animation and its duration reach the client (command/swing/).
-        com.canoestudio.retrofuturecore.command.swing.Swings.init();
-        MinecraftForge.EVENT_BUS.register(new com.canoestudio.retrofuturecore.command.tick.TickEvents());
-        MinecraftForge.EVENT_BUS.register(new com.canoestudio.retrofuturecore.advancement.AdventuringTime.Events());
-        // How Did We Get Here? with the effects the installed backports register (advancement/AllEffects).
-        MinecraftForge.EVENT_BUS.register(new com.canoestudio.retrofuturecore.advancement.AllEffects.Events());
-        MinecraftForge.EVENT_BUS.register(new com.canoestudio.retrofuturecore.advancement.MonsterHunter.Events());
-        // Stone Age with 1.16's blackstone and 1.17's cobbled deepslate, whichever mod registered each (advancement/StoneAge).
-        MinecraftForge.EVENT_BUS.register(new com.canoestudio.retrofuturecore.advancement.StoneAge.Events());
-        MinecraftForge.EVENT_BUS.register(new SpawnProgress.Events());
-        // 1.21.4: the joining player is not ticked or hurt while the client's join screen covers the view.
-        MinecraftForge.EVENT_BUS.register(new com.canoestudio.retrofuturecore.presentation.JoinShield.Events());
-        MinecraftForge.EVENT_BUS.register(new com.canoestudio.retrofuturecore.simulation.SimulationDistance.Events());
-        MinecraftForge.EVENT_BUS.register(new com.canoestudio.retrofuturecore.simulation.HeldTicks.Events());
-        // Vanilla's recipe unlocking for the backports' recipes (recipe/).
-        MinecraftForge.EVENT_BUS.register(new com.canoestudio.retrofuturecore.recipe.RecipeUnlocks.Events());
-        // The family's modern items under the Farmer's Delight Legacy family's ore names (compat/DelightOres).
-        MinecraftForge.EVENT_BUS.register(new com.canoestudio.retrofuturecore.compat.DelightOres.Events());
-        // Today's global loot modifiers: loot tables, block and mob drops, from code and data files (loot/, 1.6.0).
-        com.canoestudio.retrofuturecore.loot.LootModifiers.init();
-        // The modern loot tables scripts can change (loot/LootTableTweaks, mods.retrofuture.LootTables).
-        com.canoestudio.retrofuturecore.tweak.RecipeTweaks.register(
-                com.canoestudio.retrofuturecore.tweak.RecipeTweaks.LOOT_TABLES, RetroFutureCore.MOD_ID,
-                com.canoestudio.retrofuturecore.loot.LootTableTweaks::probe);
-        // Rule 1: another backport's copies become their owner's when the owner is added to a world (ownership/).
-        MinecraftForge.EVENT_BUS.register(new com.canoestudio.retrofuturecore.ownership.CopyRemapping());
-        // Waterlogging, with Fluidlogged API or without it (waterlog/). Listening from here, never from inside a
-        // registry event (see WaterlogMigration).
-        com.canoestudio.retrofuturecore.waterlog.Waterlogging.init();
-        // The overworld rules 1.13 and later share, applied by the newest installed backport (worldgen/).
-        com.canoestudio.retrofuturecore.worldgen.ModernWorldgen.init();
-        com.canoestudio.retrofuturecore.worldgen.FlatGenerators.init();
-        // Blocks another installed mod adds under its own names that the backports add too (duplicate/).
-        com.canoestudio.retrofuturecore.duplicate.QuarkPairs.preInit();
-        com.canoestudio.retrofuturecore.compat.DynamicTrees.preInit();
-        // Every block name the structure files would place, before the block registry event (structure/ModernBlockScan).
-        com.canoestudio.retrofuturecore.structure.ModernBlockScan.scan();
-        // The family's boats and chest boats (boat/): the backports' old boats renamed as they load, and using one
-        // places an entity (entity_place).
-        com.canoestudio.retrofuturecore.boat.Boats.registerFixes();
-        // 1.19's inventory key on a chest boat: the client asks for the boat's chest (boat/BoatNetwork).
-        com.canoestudio.retrofuturecore.boat.BoatNetwork.init();
-        // 1.15's copy_to_clipboard click action, so tellraw keeps it (presentation/CopyToClipboard).
-        com.canoestudio.retrofuturecore.presentation.CopyToClipboard.init();
-        // Jukeboxes that play data packs' songs from any item (mechanics/Jukeboxes).
-        com.canoestudio.retrofuturecore.mechanics.Jukeboxes.init();
-        com.canoestudio.retrofuturecore.gameevent.GameEventEmitters.addEntityPlacer(
-                stack -> stack.getItem() instanceof com.canoestudio.retrofuturecore.boat.ItemWoodBoat);
-        if (event.getSide().isClient()) {
-            com.canoestudio.retrofuturecore.boat.client.RenderWoodBoat.register();
-            com.canoestudio.retrofuturecore.boat.client.ChestBoatKey.init();
-            // Leashed boats' ropes (boat/BoatLeash).
-            com.canoestudio.retrofuturecore.boat.client.BoatLeashRender.init();
-            if (com.canoestudio.retrofuturecore.waterlog.Waterlogging.isBuiltIn()) {
-                // Backport Core's own waterlogging, drawn and synced (waterlog/builtin/client).
-                com.canoestudio.retrofuturecore.waterlog.builtin.client.WaterRender.init();
-            }
-            if (com.canoestudio.retrofuturecore.waterlog.Waterlogging.isAvailable()) {
-                net.minecraftforge.common.MinecraftForge.EVENT_BUS.register(
-                        new com.canoestudio.retrofuturecore.waterlog.builtin.client.WaterDebugLine());
-            }
-            com.canoestudio.retrofuturecore.pose.client.PoseClient.init();
-            com.canoestudio.retrofuturecore.pose.client.SwimmingClient.init();
-            com.canoestudio.retrofuturecore.freeze.client.FreezeClient.init();
-            // Map decorations newer than 1.12.2, drawn from their own sprites (map/, patch P34).
-            com.canoestudio.retrofuturecore.map.client.MapIconRenderer.init();
-            com.canoestudio.retrofuturecore.presentation.client.PresentationClient.init();
-            com.canoestudio.retrofuturecore.worldgen.client.UndergroundBiomesClient.init();
-            com.canoestudio.retrofuturecore.worldgen.client.FlatPresetsClient.init();
-            com.canoestudio.retrofuturecore.settings.client.SettingsClient.init();
-            com.canoestudio.retrofuturecore.recipe.book.client.ClientBooks.init();
-            com.canoestudio.retrofuturecore.gameevent.client.VibrationClient.init();
-            com.canoestudio.retrofuturecore.light.client.LightUpdatesClient.init();
-            com.canoestudio.retrofuturecore.light.client.LightEngineClient.init();
-            // 1.20's armor trims, worn and on item icons (smithing/).
-            com.canoestudio.retrofuturecore.smithing.client.ArmorTrimsClient.init();
-            // 1.21.5's spawn eggs, each its own texture (client.SpawnEggModels).
-            com.canoestudio.retrofuturecore.client.SpawnEggModels.init();
-            com.canoestudio.retrofuturecore.command.tick.client.ClientTicks.init();
-            com.canoestudio.retrofuturecore.command.swing.client.ClientSwings.init();
-            // 26.3's /posteffect, drawn with 1.12.2's shader group (mcfunction/client/PostEffectsClient).
-            com.canoestudio.retrofuturecore.mcfunction.client.PostEffectsClient.init();
-            com.canoestudio.retrofuturecore.mechanics.client.JukeboxClient.init();
-            // 1.19.3's pick block on a spawner (creative/client/SpawnerPick).
-            com.canoestudio.retrofuturecore.creative.client.SpawnerPick.init();
+        registerMobsAndEquipment();
+        registerPackSync();
+        registerNewWorldChoices();
+        registerGameEvents();
+        registerAttributes(client);
+        registerNetworks();
+        registerLight();
+        registerPlayEvents();
+        registerWorldRules();
+        registerBoatsAndJukeboxes();
+        if (client) {
+            startClient();
         }
     }
 
-    /** Every mod's blocks are registered and none has been listed anywhere yet. */
+    /** What data packs, other mods and the backports share: recipes, enchantments, functions and blocks. */
+    private static void prepareContent() {
+        MinecraftForge.EVENT_BUS.register(new PackRecipes());
+        PackAdvancements.preInit();
+        ModernEnchantments.preInit();
+        ModernFunctions.preInit();
+        // Its handler has to run after every mod's lowest-priority block registration (SuppliedBlocks.Late).
+        SuppliedBlocks.subscribeLate();
+        DregoraWorlds.preInit();
+        MinecraftForge.EVENT_BUS.register(new CoreConfig.EventHandler());
+        SharedBlocks.preInit();
+        MinecraftForge.EVENT_BUS.register(new MissingModsCheck());
+    }
+
+    /** Poses, swimming and freezing, the data kept on entities, tiles, chunks and worlds, and pointed dripstone. */
+    private static void registerMovement() {
+        PoseNetwork.init();
+        Swimming.init();
+        CoreMoves.init();
+        FreezeNetwork.init();
+        Attachments.init();
+        Speleothems.preInit();
+    }
+
+    /** Client only: renderers and models, which 1.12.2 takes in pre-init. */
+    private static void registerRenderers() {
+        SpeleothemClient.preInit();
+        EmulatedClient.preInit();
+        InteractionClient.preInit();
+        HorseLook.preInit();
+        VexLook.preInit();
+        ShapeOutlines.register();
+        GoatClient.preInit();
+        PackLooks.preInit();
+        BiomeClient.init();
+    }
+
+    private static void registerMobsAndEquipment() {
+        MinecraftForge.EVENT_BUS.register(new FreezeEvents());
+        MinecraftForge.EVENT_BUS.register(new GolemStep());
+        MinecraftForge.EVENT_BUS.register(new GolemFight());
+        MinecraftForge.EVENT_BUS.register(new HangingRules());
+        MinecraftForge.EVENT_BUS.register(new LeadSync());
+        MinecraftForge.EVENT_BUS.register(new Equippables());
+        MinecraftForge.EVENT_BUS.register(new EquipSounds());
+        AnimalGear.init();
+    }
+
+    /** Settings, and what a world's data packs add, sent to clients. */
+    private static void registerPackSync() {
+        SettingsNetwork.init();
+        CommandUsageNetwork.init();
+        GameRulesNetwork.init();
+        WorldPackSync.init();
+        WorldEntries.init();
+        PackWorlds.init();
+        ClientViews.init();
+        ModernEnchantments.initSync();
+        RegistrySync.init();
+        PackTagOres.init();
+        MachineRecipes.init();
+        Dialogs.init();
+    }
+
+    private static void registerNewWorldChoices() {
+        MinecraftForge.EVENT_BUS.register(new NewWorldRules());
+        MinecraftForge.EVENT_BUS.register(new NewWorldDifficulty());
+        SmeltingBooks.init();
+    }
+
+    /** Game events and vibrations, and the two parts of world generation that write past a chunk's own bounds. */
+    private static void registerGameEvents() {
+        GameEventNetwork.init();
+        UndergroundBiomes.init();
+        MinecraftForge.EVENT_BUS.register(new UndergroundBiomes.Events());
+        MinecraftForge.EVENT_BUS.register(new DeferredPlacement.Events());
+        // The highest weight: after every other mod's generator.
+        GameRegistry.registerWorldGenerator(new DeferredPlacement.Generator(), Integer.MAX_VALUE);
+        AvoidVibrationTrigger.register();
+        MinecraftForge.EVENT_BUS.register(new GameEvents.Events());
+        MinecraftForge.EVENT_BUS.register(new PoseEvents());
+    }
+
+    private static void registerAttributes(boolean client) {
+        CoreAttributes.preInit();
+        if (client) {
+            AttributeClient.preInit();
+        }
+        MinecraftForge.EVENT_BUS.register(new CreativeEating());
+        MinecraftForge.EVENT_BUS.register(new HorseFeeding());
+        AdventuringTime.register();
+    }
+
+    private static void registerNetworks() {
+        PingNetwork.init();
+        LocatorBar.init();
+        CancelUse.init();
+        TickNetwork.init();
+        BiomeNetwork.init();
+        JigsawNetwork.init();
+        TestBlocksNetwork.init();
+        GameTestTicker.init();
+    }
+
+    private static void registerLight() {
+        LightUpdates.init();
+        MinecraftForge.EVENT_BUS.register(new LightUpdates.Events());
+        MinecraftForge.EVENT_BUS.register(new LateLight.Events());
+        LightEngine.init();
+        MinecraftForge.EVENT_BUS.register(new LightEngine.Events());
+    }
+
+    /** Handlers for a running game: /swing and /tick, advancements, joining, recipes and loot. */
+    private static void registerPlayEvents() {
+        Swings.init();
+        MinecraftForge.EVENT_BUS.register(new TickEvents());
+        MinecraftForge.EVENT_BUS.register(new AdventuringTime.Events());
+        MinecraftForge.EVENT_BUS.register(new AllEffects.Events());
+        MinecraftForge.EVENT_BUS.register(new MonsterHunter.Events());
+        MinecraftForge.EVENT_BUS.register(new StoneAge.Events());
+        MinecraftForge.EVENT_BUS.register(new SpawnProgress.Events());
+        MinecraftForge.EVENT_BUS.register(new JoinShield.Events());
+        MinecraftForge.EVENT_BUS.register(new SimulationDistance.Events());
+        MinecraftForge.EVENT_BUS.register(new HeldTicks.Events());
+        MinecraftForge.EVENT_BUS.register(new RecipeUnlocks.Events());
+        MinecraftForge.EVENT_BUS.register(new DelightOres.Events());
+        LootModifiers.init();
+        // The modern loot tables scripts can change (loot/LootTableTweaks, mods.retrofuture.LootTables).
+        RecipeTweaks.register(RecipeTweaks.LOOT_TABLES, RetroFutureCore.MOD_ID, LootTableTweaks::probe);
+        MinecraftForge.EVENT_BUS.register(new CopyRemapping());
+    }
+
+    /** Waterlogging, world generation and the blocks several mods add. */
+    private static void registerWorldRules() {
+        // Its handlers are registered here, never from inside a registry event (see WaterlogMigration).
+        Waterlogging.init();
+        ModernWorldgen.init();
+        FlatGenerators.init();
+        QuarkPairs.preInit();
+        DynamicTrees.preInit();
+        // Every block name the structure files would place, before the block registry event.
+        ModernBlockScan.scan();
+    }
+
+    private static void registerBoatsAndJukeboxes() {
+        Boats.registerFixes();
+        BoatNetwork.init();
+        CopyToClipboard.init();
+        Jukeboxes.init();
+        // Using a boat places an entity, which vibrations hear.
+        GameEventEmitters.addEntityPlacer(stack -> stack.getItem() instanceof ItemWoodBoat);
+    }
+
+    /** Client only: drawing, screens, keys and the client's side of each network channel. */
+    private static void startClient() {
+        RenderWoodBoat.register();
+        ChestBoatKey.init();
+        BoatLeashRender.init();
+        if (Waterlogging.isBuiltIn()) {
+            WaterRender.init();
+        }
+        if (Waterlogging.isAvailable()) {
+            MinecraftForge.EVENT_BUS.register(new WaterDebugLine());
+        }
+        PoseClient.init();
+        SwimmingClient.init();
+        FreezeClient.init();
+        MapIconRenderer.init();
+        PresentationClient.init();
+        UndergroundBiomesClient.init();
+        FlatPresetsClient.init();
+        SettingsClient.init();
+        ClientBooks.init();
+        VibrationClient.init();
+        LightUpdatesClient.init();
+        LightEngineClient.init();
+        ArmorTrimsClient.init();
+        SpawnEggModels.init();
+        ClientTicks.init();
+        ClientSwings.init();
+        PostEffectsClient.init();
+        JukeboxClient.init();
+        PackSounds.init();
+        SpawnerPick.init();
+    }
+
     @Mod.EventHandler
     public void init(FMLInitializationEvent event) {
+        // Every mod's blocks are registered, and none has been listed in a creative tab yet.
         DuplicateBlocks.hideFromCreative();
-        // The goat's natural spawning, with the settings of the backport that asked (goat/Goats).
-        com.canoestudio.retrofuturecore.goat.Goats.init();
-        // RLCraft Dregora made as another world type: its preset's missing content (compat/dregora/).
-        com.canoestudio.retrofuturecore.compat.dregora.DregoraWorlds.init();
+        Goats.init();
+        DregoraWorlds.init();
         if (event.getSide().isClient()) {
-            com.canoestudio.retrofuturecore.presentation.client.PresentationClient.initLate();
-            // The backports' items in vanilla's tabs, each by its vanilla neighbor (creative/).
-            com.canoestudio.retrofuturecore.creative.client.CreativeTabsClient.install();
-            // Item My Hold - Reforged holds flat block items as items, not as their blocks (compat/client/ItemMyHold).
-            com.canoestudio.retrofuturecore.compat.client.ItemMyHold.init();
+            PresentationClient.initLate();
+            CreativeTabsClient.install();
+            ItemMyHold.init();
         }
-        // Saved jigsaw pieces (bastions and the like) of every backport that uses Core's assembler.
-        net.minecraft.world.gen.structure.MapGenStructureIO.registerStructureComponent(
-                com.canoestudio.retrofuturecore.structure.JigsawPiece.class, "BCJigsaw");
-        // Saved starts and pieces of the structures today's data files describe (structure/DataStructures).
-        com.canoestudio.retrofuturecore.structure.DataStructures.registerSaveNames();
-        // 1.12.2's structures under today's ids for /locate (each backport registers its own in its init).
-        com.canoestudio.retrofuturecore.locate.VanillaLocate.register();
+        registerStructureNames();
     }
 
-    /** Recipes another mod added after the recipe registry event. */
+    /** The names worlds save structures under, and the ones /locate finds 1.12.2's own by. */
+    private static void registerStructureNames() {
+        MapGenStructureIO.registerStructureComponent(JigsawPiece.class, "BCJigsaw");
+        DataStructures.registerSaveNames();
+        VanillaLocate.register();
+    }
+
     @Mod.EventHandler
     public void postInit(FMLPostInitializationEvent event) {
-        com.canoestudio.retrofuturecore.pose.Swimming.postInit();
-        com.canoestudio.retrofuturecore.compat.dregora.DregoraWorlds.postInit();
+        Swimming.postInit();
+        DregoraWorlds.postInit();
+        // Recipes another mod added after the recipe registry event.
         DuplicateBlocks.removeLateRecipes();
-        // Data packs' c:, forge: and vanilla item tags into the Ore Dictionary, before pack smelting reads ore names.
-        com.canoestudio.retrofuturecore.tag.PackTagOres.postInit();
-        com.canoestudio.retrofuturecore.recipe.PackRecipes.postInit();
-        // World generators of another mod whose duplicate blocks are hidden.
+        // Data packs' item tags go into the Ore Dictionary before pack smelting reads ore names.
+        PackTagOres.postInit();
+        PackRecipes.postInit();
         DuplicateBlocks.removeGenerators();
-        // The backports' biomes to Realistic Terrain Generation, before it locks its list at load complete.
-        com.canoestudio.retrofuturecore.terrain.RtgBiomes.postInit();
-        // The backports' items get EMC in ProjectE.
-        com.canoestudio.retrofuturecore.compat.ProjectEValues.postInit();
+        // Before Realistic Terrain Generation locks its list of biomes at load complete.
+        RtgBiomes.postInit();
+        ProjectEValues.postInit();
     }
 
-    /** Every mod has loaded: the backports' vanilla text and assets go into the client's languages and textures. */
     @Mod.EventHandler
-    public void loadComplete(net.minecraftforge.fml.common.event.FMLLoadCompleteEvent event) {
-        // Every backport's settings on Core's settings screen. Each backport keeps its own row in the mod list, so
-        // Forge's mod-list search finds it; its Config button opens this screen on its own page.
-        com.canoestudio.retrofuturecore.settings.RetroFutureSettings.build();
-        // A mod that registered its own tile entity under a vanilla id (util/VanillaTileEntityIds) is named in the log.
-        com.canoestudio.retrofuturecore.util.VanillaTileEntityIds.check("at load complete");
-        // The other "RetroFuture check:" lines (docs/TROUBLESHOOTING.md): block ids, replaced vanilla entries, skipped patches.
-        com.canoestudio.retrofuturecore.util.IdUsage.check();
-        com.canoestudio.retrofuturecore.util.VanillaReplacements.check();
-        com.canoestudio.retrofuturecore.util.PatchCheck.check();
-        // Structures from today's data files, after every backport registered the structures it generates itself.
-        // Each of these reads the drop-in packs through: their folders are read once for all (datapack/PackFolders).
-        com.canoestudio.retrofuturecore.datapack.PackFolders.<RuntimeException>once(() -> {
-            com.canoestudio.retrofuturecore.structure.DataStructures.load();
-            // Other mods' structures on today's grids (spacing/), after every mod registered its world generators.
-            com.canoestudio.retrofuturecore.spacing.StructureSpacing.load();
-            // Today's tags (tag/Tags): each worked out once, so a missing entry is in the log now.
-            com.canoestudio.retrofuturecore.tag.Tags.loadComplete();
-            // Data-driven registries (datapack/registry): variants, trims, paintings, banners, songs, damage types,
-            // trades. Before the client's trim atlas below.
-            com.canoestudio.retrofuturecore.datapack.registry.DataRegistries.load();
-            // Data pack enchantment values from the global packs, once the tags are known.
-            com.canoestudio.retrofuturecore.enchantment.ModernEnchantments.load(false);
-        });
-        // Today's translation keys for vanilla's names, which packs write in text (mcfunction/text/ModernKeys).
-        if (event.getSide().isClient()) {
-            com.canoestudio.retrofuturecore.mcfunction.client.ModernKeysClient.loadComplete();
+    public void loadComplete(FMLLoadCompleteEvent event) {
+        boolean client = event.getSide().isClient();
+        RetroFutureSettings.build();
+        checkInstallation();
+        // Each of these reads the drop-in packs through: their folders are read once for all.
+        PackFolders.<RuntimeException>once(RetroFutureCore::loadPackData);
+        // The translation keys of today's names, which packs write in text.
+        if (client) {
+            ModernKeysClient.loadComplete();
         } else {
-            com.canoestudio.retrofuturecore.mcfunction.text.ModernKeys.apply();
+            ModernKeys.apply();
         }
-        // What this game makes of each of those names (config/retrofuturecore/modern_blocks_report.txt).
-        com.canoestudio.retrofuturecore.structure.ModernBlockScan.report();
-        // Supplied tiles saved under Core's or an owner's id load as the block they belong to now (supply/tile, P97).
-        com.canoestudio.retrofuturecore.supply.tile.SuppliedTiles.renames();
+        ModernBlockScan.report();
+        SuppliedTiles.renames();
         if (Boolean.getBoolean("retrofuturecore.suppliedcheck")) {
-            com.canoestudio.retrofuturecore.supply.SuppliedBlocks.checkLayouts();
+            SuppliedBlocks.checkLayouts();
         }
-        if (event.getSide().isClient()) {
-            com.canoestudio.retrofuturecore.presentation.client.PresentationClient.loadComplete();
-            com.canoestudio.retrofuturecore.creative.client.CreativeTabsClient.loadComplete();
-            com.canoestudio.retrofuturecore.smithing.client.ArmorTrimsClient.loadComplete();
-            com.canoestudio.retrofuturecore.horse.client.HorseLook.loadComplete();
-            com.canoestudio.retrofuturecore.vex.client.VexLook.loadComplete();
-            com.canoestudio.retrofuturecore.client.modernpacks.ModernModels.install();
-            // Which HUD mods draw bars the backports then leave alone.
-            com.canoestudio.retrofuturecore.hud.HudCompat.log();
+        if (client) {
+            finishClient();
         }
     }
 
-    /** The world-loading grid records the spawn area from here (integrated and dedicated servers alike). */
+    /** The "RetroFuture check:" lines of the log (docs/TROUBLESHOOTING.md). */
+    private static void checkInstallation() {
+        VanillaTileEntityIds.check("at load complete");
+        IdUsage.check();
+        VanillaReplacements.check();
+        PatchCheck.check();
+    }
+
+    private static void loadPackData() {
+        // After every backport registered the structures it generates itself.
+        DataStructures.load();
+        // After every mod registered its world generators.
+        StructureSpacing.load();
+        // Each tag is worked out once here, so a missing entry is in the log now.
+        Tags.loadComplete();
+        // Before the client's armor trim atlas (finishClient), which draws the trims read here.
+        DataRegistries.load();
+        // After the tags, which enchantments name.
+        ModernEnchantments.load(false);
+    }
+
+    /** Client only: the backports' text and textures, now that every mod has added its own. */
+    private static void finishClient() {
+        PresentationClient.loadComplete();
+        CreativeTabsClient.loadComplete();
+        ArmorTrimsClient.loadComplete();
+        HorseLook.loadComplete();
+        VexLook.loadComplete();
+        ModernModels.install();
+        HudCompat.log();
+    }
+
+    /** Before the world is loaded, on integrated and dedicated servers alike. */
     @Mod.EventHandler
     public void serverAboutToStart(FMLServerAboutToStartEvent event) {
+        // The world-loading screen's grid records the spawn area from here.
         SpawnProgress.start();
-        com.canoestudio.retrofuturecore.recipe.RecipeOrder.reset();
-        // Smithing and stonecutter recipes for ProjectE, which works out its values when the server starts.
-        com.canoestudio.retrofuturecore.compat.ProjectEValues.tableRecipes();
-        // Again, for a mod that registers tile entities late.
-        com.canoestudio.retrofuturecore.util.VanillaTileEntityIds.check("as the server starts");
-        com.canoestudio.retrofuturecore.util.PatchCheck.check();
-        // Generators a mod registered late get their gates too.
-        com.canoestudio.retrofuturecore.spacing.WorldGenerators.apply();
-        // This world's data packs, before its first chunks (datapack/WorldPacks).
-        com.canoestudio.retrofuturecore.datapack.WorldPacks.serverAboutToStart(event.getServer());
-        // No entity gets id 0, which 1.12.2's firework rocket cannot boost (mechanics/FirstEntityId).
-        com.canoestudio.retrofuturecore.mechanics.FirstEntityId.skipZero();
-        // Mined statistics for blocks 1.12.2 keeps none for, before the scoreboard loads.
-        com.canoestudio.retrofuturecore.mcfunction.ModernStats.serverAboutToStart();
-        // 1.18's Simulation Distance: the client's option, or server.properties on a dedicated server (simulation/).
-        com.canoestudio.retrofuturecore.simulation.SimulationDistance.serverAboutToStart(event.getServer());
+        RecipeOrder.reset();
+        // ProjectE works out its values when the server starts, so smithing and stonecutter recipes go in before.
+        ProjectEValues.tableRecipes();
+        // Both a second time: some mods register tile entities late, and some classes are patched only by now.
+        VanillaTileEntityIds.check("as the server starts");
+        PatchCheck.check();
+        // For generators a mod registered late.
+        WorldGenerators.apply();
+        // Before the world's first chunks.
+        WorldPacks.serverAboutToStart(event.getServer());
+        FirstEntityId.skipZero();
+        // Before the scoreboard loads.
+        ModernStats.serverAboutToStart();
+        SimulationDistance.serverAboutToStart(event.getServer());
         // A client applies them at its title screen; a dedicated server has none, so here.
         if (event.getSide().isServer()) {
             VersionedDefaults.apply(Presentation.installed(), null);
         }
     }
 
+    /**
+     * The commands, between the data they answer about. A command with the name of one of 1.12.2's replaces it.
+     * ModernFunctions comes last, since its {@code /reload} calls the one registered before it (ReloadCommand).
+     */
     @Mod.EventHandler
     public void serverStarting(FMLServerStartingEvent event) {
         event.registerServerCommand(new FutureMcCommand());
-        // Data pack enchantment values, with this world's packs.
-        com.canoestudio.retrofuturecore.enchantment.ModernEnchantments.load(true);
-        com.canoestudio.retrofuturecore.recipe.RecipeUnlocks.serverStarting();
-        // Today's /locate, in place of 1.12.2's (same name, so it replaces vanilla's).
-        event.registerServerCommand(new com.canoestudio.retrofuturecore.locate.LocateCommand());
-        // 1.15's /seed (click to copy), in place of 1.12.2's.
-        event.registerServerCommand(new com.canoestudio.retrofuturecore.command.SeedCommand());
-        // What scripts changed in the family's own systems (tweak/, docs/CRAFTTWEAKER.md).
-        event.registerServerCommand(new com.canoestudio.retrofuturecore.tweak.TweaksCommand());
-        // Today's copies of structures saved before (structure/ModernExport).
-        event.registerServerCommand(new com.canoestudio.retrofuturecore.structure.StructureCommand());
-        // /reload also reads the tags again (tag/ReloadCommand), as today's does.
-        event.registerServerCommand(new com.canoestudio.retrofuturecore.tag.ReloadCommand());
-        // The server-only data-driven registries (trades, damage types) with this world's packs.
-        com.canoestudio.retrofuturecore.datapack.registry.DataRegistries.reloadServer();
-        // Canonical dumps of recipes, loot, tags, trades and advancements, for comparing builds (datapack/dump).
-        event.registerServerCommand(new com.canoestudio.retrofuturecore.datapack.dump.DumpCommand());
+        // Again, with this world's packs.
+        ModernEnchantments.load(true);
+        RecipeUnlocks.serverStarting();
+        registerCommands(event);
+        // The registries only a server reads (trades, damage types), with this world's packs.
+        DataRegistries.reloadServer();
+        registerPackCommands(event);
+        ModernCommands.serverStarting(event);
+        WorldPacks.serverStarting(event.getServer());
+        if (EmulatedContent.active()) {
+            event.registerServerCommand(new DialogCommand());
+        }
+        // The function engine itself starts in serverStarted, once every mod's commands exist.
+        ModernFunctions.serverStarting(event);
+    }
+
+    private static void registerCommands(FMLServerStartingEvent event) {
+        event.registerServerCommand(new LocateCommand());
+        event.registerServerCommand(new SeedCommand());
+        event.registerServerCommand(new TweaksCommand());
+        event.registerServerCommand(new StructureCommand());
+        event.registerServerCommand(new ReloadCommand());
+    }
+
+    private static void registerPackCommands(FMLServerStartingEvent event) {
+        event.registerServerCommand(new DumpCommand());
         // LootTableTweaker's /dumploot: every modern and 1.12.2 table as a pool/entry/item/weight table (loot/LootTableDump).
-        event.registerServerCommand(new com.canoestudio.retrofuturecore.loot.DumpLootCommand());
-        // Today's /datapack over Core's data packs (datapack/), with dataPacks.enabled.
-        if (com.canoestudio.retrofuturecore.datapack.PackRepository.active()) {
-            event.registerServerCommand(new com.canoestudio.retrofuturecore.datapack.DatapackCommand());
+        event.registerServerCommand(new DumpLootCommand());
+        if (PackRepository.active()) {
+            event.registerServerCommand(new DatapackCommand());
         }
-        // Today's commands 1.12.2 lacks, each behind its own setting (command/).
-        com.canoestudio.retrofuturecore.command.ModernCommands.serverStarting(event);
-        // The world's own data packs' recipes and tags (datapack/WorldPacks, Phase 9).
-        com.canoestudio.retrofuturecore.datapack.WorldPacks.serverStarting(event.getServer());
-        if (com.canoestudio.retrofuturecore.emulated.EmulatedContent.active()) {
-            event.registerServerCommand(new com.canoestudio.retrofuturecore.emulated.dialog.DialogCommand());
-        }
-        // /function, /reload, /trigger and /modern for pack functions (mcfunction/); the engine starts in serverStarted.
-        com.canoestudio.retrofuturecore.mcfunction.ModernFunctions.serverStarting(event);
-    }
-
-    /** Before the server saves its players and worlds: online players' ender pearls go into their data (pearl/EnderPearls). */
-    @Mod.EventHandler
-    public void serverStopping(net.minecraftforge.fml.common.event.FMLServerStoppingEvent event) {
-        com.canoestudio.retrofuturecore.pearl.EnderPearls.serverStopping();
-    }
-
-    @Mod.EventHandler
-    public void serverStopped(net.minecraftforge.fml.common.event.FMLServerStoppedEvent event) {
-        com.canoestudio.retrofuturecore.command.ModernCommands.serverStopped();
-        com.canoestudio.retrofuturecore.loot.LootTableDump.clear();
-        com.canoestudio.retrofuturecore.datapack.WorldPacks.serverStopped();
-        com.canoestudio.retrofuturecore.mcfunction.ModernFunctions.serverStopped();
-        com.canoestudio.retrofuturecore.datapack.PackRepository.reload();
-        com.canoestudio.retrofuturecore.enchantment.ModernEnchantments.load(false);
-        SpawnProgress.stop();
-        // Last: the client may be waiting for this server (mechanics/QuitHang).
-        com.canoestudio.retrofuturecore.mechanics.QuitHang.serverStopped(
-                net.minecraftforge.fml.common.FMLCommonHandler.instance().getMinecraftServerInstance());
     }
 
     /** Also starts {@code -Dretrofuturecore.seeddump=<folder>}: the overworld's seed-parity dump (a dev tool). */
     @Mod.EventHandler
     public void serverStarted(FMLServerStartedEvent event) {
-        com.canoestudio.retrofuturecore.compat.ProjectEValues.serverStarted();
+        MinecraftServer server = FMLCommonHandler.instance().getMinecraftServerInstance();
+        ProjectEValues.serverStarted();
         // With nothing prepared (1.21.9), a singleplayer world goes on to the chunks around the joining player.
         SpawnProgress.finish(!event.getSide().isServer());
-        // RLCraft Dregora's biome quests, in a world of another world type (compat/dregora/).
-        com.canoestudio.retrofuturecore.compat.dregora.DregoraWorlds.serverStarted();
-        // Who generates the overworld, the nether and the end ("RetroFuture check:", util/WorldGenCheck).
-        com.canoestudio.retrofuturecore.util.WorldGenCheck.check();
-        com.canoestudio.retrofuturecore.util.CrashCheck.selfTest();
-        // Today's command engine, once every mod's commands exist; then the packs' functions (mcfunction/).
-        com.canoestudio.retrofuturecore.mcfunction.ModernFunctions.serverStarted(
-                net.minecraftforge.fml.common.FMLCommonHandler.instance().getMinecraftServerInstance());
-        com.canoestudio.retrofuturecore.datapack.WorldPacks.serverStarted();
-        com.canoestudio.retrofuturecore.seedcheck.OverworldDump.serverStarted(
-                net.minecraftforge.fml.common.FMLCommonHandler.instance().getMinecraftServerInstance());
+        DregoraWorlds.serverStarted();
+        WorldGenCheck.check();
+        CrashCheck.selfTest();
+        // Every mod's commands exist by now, which the packs' functions call.
+        ModernFunctions.serverStarted(server);
+        WorldPacks.serverStarted();
+        OverworldDump.serverStarted(server);
+    }
+
+    @Mod.EventHandler
+    public void serverStopping(FMLServerStoppingEvent event) {
+        // Before the server saves its players: online players' ender pearls go into their data.
+        EnderPearls.serverStopping();
+    }
+
+    @Mod.EventHandler
+    public void serverStopped(FMLServerStoppedEvent event) {
+        ModernCommands.serverStopped();
+        LootTableDump.clear();
+        WorldPacks.serverStopped();
+        ModernFunctions.serverStopped();
+        PackRepository.reload();
+        ModernEnchantments.load(false);
+        SpawnProgress.stop();
+        // Last: the client may be waiting for this server.
+        QuitHang.serverStopped(FMLCommonHandler.instance().getMinecraftServerInstance());
     }
 }

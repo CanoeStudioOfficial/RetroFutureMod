@@ -81,7 +81,7 @@ public final class ModernGenerator implements IChunkGenerator, TerrainSource, St
     @Nullable
     private final ModernStructures.Village village;
     /**
-     * The village generator in use: {@link #village}, or the one a backport put in its place through Backport Core's
+     * The village generator in use: {@link #village}, or the one a backport put in its place through RetroFutureCore's
      * {@code StructureGenerators} (Village &amp; Pillage's 1.14 villages, which ask {@link #startRule} where they start).
      */
     private final MapGenStructure villages;
@@ -946,7 +946,7 @@ public final class ModernGenerator implements IChunkGenerator, TerrainSource, St
     }
 
     /**
-     * Gives the waterlogged blocks of a chunk just generated their water (Backport Core's waterlogging; without
+     * Gives the waterlogged blocks of a chunk just generated their water (RetroFutureCore's waterlogging; without
      * Fluidlogged API, nothing). Called when the chunk is loaded into the world, right after {@link #generateChunk}.
      */
     void placeWater(Chunk chunk) {
@@ -1065,7 +1065,7 @@ public final class ModernGenerator implements IChunkGenerator, TerrainSource, St
     }
 
     /**
-     * Backport Core's {@link FreezeTopLayer.Climate}: snow over the family's structures, built after the pipeline's
+     * RetroFutureCore's {@link FreezeTopLayer.Climate}: snow over the family's structures, built after the pipeline's
      * freeze_top_layer, by 1.18's temperatures (Biome.coldEnoughToSnow at the zoomed 3D biome), as that feature.
      */
     @Override
@@ -1077,7 +1077,7 @@ public final class ModernGenerator implements IChunkGenerator, TerrainSource, St
     }
 
     // ---------------------------------------------------------------------------------------------
-    // Backport Core's ModernGeneration: other backports' own generators of 1.18's features step aside here, and
+    // RetroFutureCore's ModernGeneration: other backports' own generators of 1.18's features step aside here, and
     // their biome rules (Update Aquatic's ocean temperatures, fish, drowned) read 1.18's 3D biome.
 
     @Override
@@ -1102,7 +1102,7 @@ public final class ModernGenerator implements IChunkGenerator, TerrainSource, St
     }
 
     // ---------------------------------------------------------------------------------------------
-    // Where the family's structures start (Backport Core's StructureSource)
+    // Where the family's structures start (RetroFutureCore's StructureSource)
 
     /**
      * 1.18.2's structure sets for the structures other backports build (Update Aquatic's shipwrecks, ocean ruins and
@@ -1258,7 +1258,7 @@ public final class ModernGenerator implements IChunkGenerator, TerrainSource, St
     }
 
     // ---------------------------------------------------------------------------------------------
-    // What this generator decorates itself (Backport Core's DecorationSource)
+    // What this generator decorates itself (RetroFutureCore's DecorationSource)
 
     private java.util.Set<String> placed;
 

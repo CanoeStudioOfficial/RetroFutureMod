@@ -27,7 +27,7 @@ public final class SharedSounds {
     public static final SoundEvent WET_GRASS_HIT = event("block.wet_grass.hit");
     public static final SoundEvent WET_GRASS_FALL = event("block.wet_grass.fall");
 
-    /** 1.13's {@code music.under_water} (1.13-pre1): Axolotl, Dragon Fish and Shuniji, played by Backport Core's music owner. */
+    /** 1.13's {@code music.under_water} (1.13-pre1): Axolotl, Dragon Fish and Shuniji, played by RetroFutureCore's music owner. */
     public static final SoundEvent MUSIC_UNDER_WATER = event("music.under_water");
 
     /** 1.13's {@code SoundType.WET_GRASS}: volume 1, pitch 1. */

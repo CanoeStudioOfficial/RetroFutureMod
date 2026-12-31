@@ -1,13 +1,14 @@
 package com.canoestudio.retrofuturecore.presentation.versions;
 
 import com.canoestudio.retrofuturecore.presentation.Contribution;
+import com.canoestudio.retrofuturecore.presentation.Feature;
 import com.canoestudio.retrofuturecore.presentation.Presentation;
 import com.canoestudio.retrofuturecore.presentation.option.OptionScreen;
 import com.canoestudio.retrofuturecore.presentation.option.ToggleOption;
 import net.minecraft.util.ResourceLocation;
 
 /**
- * 26.4's (Deep Freeze's) look and feel that Backport Core owns, applying while 26.4 is the newest installed version
+ * 26.4's (Deep Freeze's) look and feel that RetroFutureCore owns, applying while 26.4 is the newest installed version
  * (Game Drops Backport registers it). Built on 26.4 Pre-Release 1. Both sides, plain data; the client code is
  * {@code client.Look264Client} (screens in {@code look264.client}).
  *
@@ -34,7 +35,7 @@ public final class Look264 {
 
     static void register() {
         IMPROVED_FOG.tooltip("options.improvedFog.tooltip");
-        Presentation.core("26.4").option(IMPROVED_FOG.feature(com.canoestudio.retrofuturecore.presentation.Feature.IMPROVED_FOG));
+        Presentation.core("26.4").option(IMPROVED_FOG.feature(Feature.IMPROVED_FOG));
         assets();
     }
 

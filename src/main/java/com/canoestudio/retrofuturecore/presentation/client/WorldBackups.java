@@ -1,6 +1,7 @@
 package com.canoestudio.retrofuturecore.presentation.client;
 
 import com.canoestudio.retrofuturecore.RetroFutureCore;
+import com.canoestudio.retrofuturecore.presentation.LookArea;
 import com.canoestudio.retrofuturecore.presentation.Presentation;
 
 import net.minecraft.client.Minecraft;
@@ -20,6 +21,7 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 
 import java.io.File;
 import java.io.IOException;
+import java.lang.reflect.Field;
 import java.nio.file.FileVisitResult;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -41,7 +43,7 @@ public final class WorldBackups {
 
     @SubscribeEvent(priority = EventPriority.LOW)
     public void onInit(GuiScreenEvent.InitGuiEvent.Post event) {
-        if (!(event.getGui() instanceof GuiWorldEdit) || !Presentation.isAtLeast(com.canoestudio.retrofuturecore.presentation.LookArea.MENUS, "1.13")) {
+        if (!(event.getGui() instanceof GuiWorldEdit) || !Presentation.isAtLeast(LookArea.MENUS, "1.13")) {
             return;
         }
         GuiScreen gui = event.getGui();
@@ -85,7 +87,7 @@ public final class WorldBackups {
 
     /** Edit World's {@code lastScreen} (the world list), by its type: Optimize World goes back there. */
     static GuiScreen lastScreen(GuiScreen editWorld) {
-        for (java.lang.reflect.Field f : GuiWorldEdit.class.getDeclaredFields()) {
+        for (Field f : GuiWorldEdit.class.getDeclaredFields()) {
             if (f.getType() == GuiScreen.class) {
                 try {
                     f.setAccessible(true);

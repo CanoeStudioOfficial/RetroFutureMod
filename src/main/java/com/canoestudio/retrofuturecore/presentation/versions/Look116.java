@@ -7,7 +7,7 @@ import com.canoestudio.retrofuturecore.presentation.option.SliderOption;
 import net.minecraft.util.ResourceLocation;
 
 /**
- * 1.16's look and feel that Backport Core owns since 1.4.7 (moved out of Nether Update Backport): the pieces that apply whichever
+ * 1.16's look and feel that RetroFutureCore owns since 1.4.7 (moved out of Nether Update Backport): the pieces that apply whichever
  * backport is the newest installed one, as long as it is 1.16 or later ({@code Presentation.core}).
  * Both sides, plain data; the client code is {@code client.Look116Client}.
  *
@@ -56,7 +56,7 @@ public final class Look116 {
         return new ResourceLocation("retrofuturecore", "look/1.16/" + path);
     }
 
-    /** From Backport Core's construction, both sides, before any backport registers. */
+    /** From RetroFutureCore's construction, both sides, before any backport registers. */
     static void register() {
         Contribution v116 = Presentation.core("1.16");
         v116.addSplashes(rl("texts/splashes_added.txt"))

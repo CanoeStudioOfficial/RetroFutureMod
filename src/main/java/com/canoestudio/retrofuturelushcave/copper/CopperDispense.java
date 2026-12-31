@@ -20,7 +20,7 @@ import java.util.LinkedHashSet;
 import java.util.Set;
 
 /**
- * 1.17: a dispenser with honeycomb waxes the copper block in front of it (any mod's copper in Backport Core's table),
+ * 1.17: a dispenser with honeycomb waxes the copper block in front of it (any mod's copper in RetroFutureCore's table),
  * using one honeycomb, with the wax particles, as 1.18.2's honeycomb dispense behavior. Anything else goes to the
  * behavior registered before (by default, dropping the honeycomb). Every wax item is covered: those with the ore name
  * honeycomb and those in {@code copper.waxItems}.

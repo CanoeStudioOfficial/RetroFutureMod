@@ -34,7 +34,7 @@ public final class WolfData {
     @Nullable
     public WolfVariant variant;
     /**
-     * A data pack's new variant (Backport Core 1.9.0): its id, while {@link #variant} is pale. Null for this mod's
+     * A data pack's new variant (RetroFutureCore 1.9.0): its id, while {@link #variant} is pale. Null for this mod's
      * nine.
      */
     @Nullable
@@ -85,7 +85,7 @@ public final class WolfData {
     }
 
     /**
-     * Sets the variant by id: one of the nine, or a data pack's new one (Backport Core 1.9.0).
+     * Sets the variant by id: one of the nine, or a data pack's new one (RetroFutureCore 1.9.0).
      *
      * @return false for an id neither knows, which changes nothing
      */

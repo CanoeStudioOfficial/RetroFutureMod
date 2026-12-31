@@ -40,7 +40,7 @@ import java.util.List;
 
 /**
  * Stream Sc: the calibrated sculk sensor, this mod's copy of the sculk sensor when Wild Update Backport (its
- * owner) is absent, and 1.20's vibration rules for the whole game (Backport Core's game events, required as
+ * owner) is absent, and 1.20's vibration rules for the whole game (RetroFutureCore's game events, required as
  * "1.20" while this stream is on).
  *
  * <ul>
@@ -84,7 +84,7 @@ public final class SensorContent {
         if (!enabled()) {
             return;
         }
-        // 1.20's game events and vibration rules, for every backport's listeners (Backport Core's gameevent).
+        // 1.20's game events and vibration rules, for every backport's listeners (RetroFutureCore's gameevent).
         GameEvents.require("1.20", SensorContent::enabled);
         SensorActivation.addHandler(Resonance::resonate);
     }

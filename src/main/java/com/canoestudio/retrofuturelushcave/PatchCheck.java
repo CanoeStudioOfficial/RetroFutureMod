@@ -17,7 +17,7 @@ import java.util.Map;
  * vanilla stops reading it. A patch that loads such a local is a VerifyError only in the real game, and only once the
  * class is linked: the dev runs recompile Minecraft with javac and never show it, and extended height's own start-up
  * check loads its targets without linking them. Without the property this does nothing. The check itself is
- * Backport Core's.
+ * RetroFutureCore's.
  */
 public final class PatchCheck {
 

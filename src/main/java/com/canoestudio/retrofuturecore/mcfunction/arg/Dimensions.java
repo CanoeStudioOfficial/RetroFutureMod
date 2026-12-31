@@ -5,10 +5,15 @@ import com.canoestudio.retrofuturecore.brigadier.context.CommandContext;
 import com.canoestudio.retrofuturecore.brigadier.exceptions.CommandSyntaxException;
 import com.canoestudio.retrofuturecore.mcfunction.Errors;
 import com.canoestudio.retrofuturecore.mcfunction.Source;
+import com.canoestudio.retrofuturecore.util.ResourceIds;
+import com.canoestudio.retrofuturecore.worldgen.pack.host.PackDimension;
+import com.canoestudio.retrofuturecore.worldgen.pack.host.PackWorlds;
 
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.world.DimensionType;
 import net.minecraft.world.WorldServer;
+
+import java.util.Locale;
 
 import javax.annotation.Nullable;
 
@@ -38,9 +43,9 @@ public final class Dimensions {
 
     @Nullable
     public static WorldServer find(Source s, ResourceLocation id) {
-        com.canoestudio.retrofuturecore.worldgen.pack.host.PackDimension pack = com.canoestudio.retrofuturecore.worldgen.pack.host.PackWorlds.dimension(id.toString());
+        PackDimension pack = PackWorlds.dimension(id.toString());
         if (pack != null) {
-            com.canoestudio.retrofuturecore.worldgen.pack.host.PackWorlds.keep(pack.number);
+            PackWorlds.keep(pack.number);
             return s.server.getWorld(pack.number);
         }
         for (WorldServer w : s.server.worlds) {
@@ -62,12 +67,12 @@ public final class Dimensions {
         if (dim == 1) {
             return new ResourceLocation("minecraft", "the_end");
         }
-        com.canoestudio.retrofuturecore.worldgen.pack.host.PackDimension pack = com.canoestudio.retrofuturecore.worldgen.pack.host.PackWorlds.dimension(dim);
+        PackDimension pack = PackWorlds.dimension(dim);
         if (pack != null) {
-            return com.canoestudio.retrofuturecore.util.ResourceIds.of(pack.id);
+            return ResourceIds.of(pack.id);
         }
         DimensionType t = w.provider.getDimensionType();
-        String name = t.getName().toLowerCase(java.util.Locale.ROOT).replaceAll("[^a-z0-9_./-]", "_");
+        String name = t.getName().toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9_./-]", "_");
         return new ResourceLocation("minecraft", name);
     }
 

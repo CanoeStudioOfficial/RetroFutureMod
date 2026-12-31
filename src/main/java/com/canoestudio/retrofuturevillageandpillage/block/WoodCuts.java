@@ -37,7 +37,7 @@ import java.util.Set;
  *
  * <h2>Which blocks</h2>
  * Each wood's parts are named by today's ids, found in whichever installed mod registers them: 1.12.2's own (with its
- * old names, such as {@code minecraft:log:1} or {@code minecraft:wooden_door}), Backport Core's shared stripped logs,
+ * old names, such as {@code minecraft:log:1} or {@code minecraft:wooden_door}), RetroFutureCore's shared stripped logs,
  * trapdoors, buttons and pressure plates, and the backports' woods, signs, hanging signs and shelves. A cut appears
  * only when both ends are installed. Core's decorative stand-ins for an absent backport's blocks (which have no
  * recipes) are left out, so a wood's cuts come with the mod that adds the wood.

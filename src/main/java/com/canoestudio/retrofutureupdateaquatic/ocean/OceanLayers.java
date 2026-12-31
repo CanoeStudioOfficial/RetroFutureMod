@@ -36,7 +36,7 @@ import java.util.Random;
  * replaced that layer with its own, its output is mixed the same way at block scale instead.
  *
  * <h2>Biome weights</h2>
- * Backport Core's {@code biomes.weights} lines for the seven biomes move the temperature thresholds
+ * RetroFutureCore's {@code biomes.weights} lines for the seven biomes move the temperature thresholds
  * ({@link OceanWeights}): shallow cells read one set, deep cells another. With every weight at 1 there is one
  * temperature map with 1.13's thresholds, exactly as before.
  *

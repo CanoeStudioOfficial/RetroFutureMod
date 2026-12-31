@@ -38,7 +38,7 @@ import java.util.Set;
  * {@code limit} blocks. So which gravel or sand becomes suspicious depends on the whole file, not on the chunk being
  * built, and is worked out here in full for every chunk (the result is the same each time).
  *
- * <p>Backport Core places the files and their per-block {@code rule} processors (with the same per-position random, so
+ * <p>RetroFutureCore places the files and their per-block {@code rule} processors (with the same per-position random, so
  * gravel turns to dirt where 1.20 turns it); it skips {@code capped}. {@link #place} then puts the suspicious blocks
  * this works out into the chunk, by name ({@code retrofuturetrailsandtales:suspicious_gravel}, {@code LootTable} and
  * {@code LootTableSeed} in its tile entity).
@@ -231,7 +231,7 @@ public final class Archaeology {
         return steps;
     }
 
-    /** @return true if the list has a {@code capped} processor, the only one Backport Core leaves to us */
+    /** @return true if the list has a {@code capped} processor, the only one RetroFutureCore leaves to us */
     public static boolean hasListStep(ResourceLocation id) {
         for (Step s : list(id)) {
             if (s instanceof CappedStep) {
@@ -527,7 +527,7 @@ public final class Archaeology {
     /**
      * 1.20's world generation schedules no tick for the blocks a structure places, so its sand and gravel over air or
      * water stay put until the world runs and a neighbor changes. 1.12.2's {@code onBlockAdded} schedules the fall of
-     * every falling block a structure sets outside the generator's own decoration (Backport Core's scattered driver and
+     * every falling block a structure sets outside the generator's own decoration (RetroFutureCore's scattered driver and
      * this mod's generators run as world generators), and a plain gravel block that falls takes the suspicious one beside
      * it along. This takes back the pending ticks of the falling blocks inside {@code box} (both corners included); every
      * other tick of those columns is put back as it was.

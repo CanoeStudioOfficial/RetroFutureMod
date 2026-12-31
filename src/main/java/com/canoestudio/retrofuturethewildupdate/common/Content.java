@@ -35,7 +35,7 @@ public final class Content {
 
     /**
      * Items this mod makes compostable, for Village &amp; Pillage's composter: asked for while items register, handed
-     * over from init (Backport Core's {@code compat.Composting}, Core 1.6.0).
+     * over from init (RetroFutureCore's {@code compat.Composting}, Core 1.6.0).
      */
     public static final Composting COMPOST =
             new Composting(RetroFutureWildUpdate.LOGGER);
@@ -79,7 +79,7 @@ public final class Content {
     /** Registers a given item for a block, under the block's name, with its model at metadata 0. */
     public static <I extends Item> I blockItem(IForgeRegistry<Item> registry, Block block, I item) {
         item.setRegistryName(block.getRegistryName());
-        // In vanilla's tab, next to the vanilla block of the same name (Backport Core's creative placement).
+        // In vanilla's tab, next to the vanilla block of the same name (RetroFutureCore's creative placement).
         // Only a block with an item is placed: one without has no place in the creative menu. An ItemBlock
         // shows its block's tab; another item (a door's) has its own.
         if (item instanceof ItemBlock) {

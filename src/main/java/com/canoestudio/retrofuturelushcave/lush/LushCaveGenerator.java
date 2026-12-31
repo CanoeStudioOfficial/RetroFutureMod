@@ -313,7 +313,7 @@ public final class LushCaveGenerator implements IWorldGenerator {
     public static final String AZALEA_SPECIES = "dtbackport:azalea";
 
     /**
-     * Grows Dynamic Trees - Backport's azalea through Backport Core at a tree's spot.
+     * Grows Dynamic Trees - Backport's azalea through RetroFutureCore at a tree's spot.
      *
      * @return whether a tree stands there now: Core's grow can answer true where Dynamic Trees found the soil good but
      * its trunk had no room (another tree's leaves in the spot), and then took its rooty soil back, so the trunk is
@@ -356,7 +356,7 @@ public final class LushCaveGenerator implements IWorldGenerator {
 
     /**
      * Whether the azalea trees over lush caves are Dynamic Trees - Backport's in this world: Dynamic Trees (linked
-     * through Backport Core) and the add-on are installed, and Dynamic Trees runs in the dimension. A spot it refuses
+     * through RetroFutureCore) and the add-on are installed, and Dynamic Trees runs in the dimension. A spot it refuses
      * then gets no tree, not the static one.
      */
     public static boolean dynamicAzaleas(World world) {

@@ -16,7 +16,7 @@ import java.util.Map;
  *
  * <p>This is the music-choosing logic of the mod and nothing else: it reads no game state (the client fills in the
  * situation) and plays nothing ({@link MusicPlayer} does). The family's presentation plan moves the music pool and
- * the shared music hooks into Backport Core later; this class is the part that moves. Its API:
+ * the shared music hooks into RetroFutureCore later; this class is the part that moves. Its API:
  * <ul>
  *   <li>{@link Track}: what a situation asks for (1.16's {@code BackgroundMusicSelector}).</li>
  *   <li>{@link #MENU}, {@link #CREDITS}: the two situations outside a world.</li>

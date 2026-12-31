@@ -23,7 +23,7 @@ import net.minecraft.world.World;
 /**
  * Wool or concrete stairs in two colors (bit 8 of the metadata picks one; {@link SoftColors}). Everything else is
  * vanilla's {@link BlockStairs}: corners, upside-down placement, strength and sound from the full block.
- * Waterloggable, as 26.x's stairs (Backport Core, with Fluidlogged API).
+ * Waterloggable, as 26.x's stairs (RetroFutureCore, with Fluidlogged API).
  */
 public class BlockSoftStairs extends BlockStairs implements Waterloggable {
 

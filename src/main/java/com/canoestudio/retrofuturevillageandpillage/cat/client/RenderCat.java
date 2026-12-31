@@ -61,7 +61,7 @@ public class RenderCat extends RenderLiving<EntityCat> {
         boolean baby = newBaby(cat);
         String pack = cat.packType();
         if (pack != null || com.canoestudio.retrofuturecore.datapack.registry.MobVariants.packChanged(com.canoestudio.retrofuturecore.datapack.registry.MobVariants.Kind.CAT)) {
-            // A data pack's coat, or one of ours a pack drew anew (Backport Core 1.9.0's cat_variant).
+            // A data pack's coat, or one of ours a pack drew anew (RetroFutureCore 1.9.0's cat_variant).
             com.canoestudio.retrofuturecore.datapack.registry.MobVariants.Variant v = com.canoestudio.retrofuturecore.datapack.registry.MobVariants.get(com.canoestudio.retrofuturecore.datapack.registry.MobVariants.Kind.CAT,
                     pack != null ? pack : "minecraft:" + EntityCat.TYPES[type >= 0 && type < TEXTURES.length ? type : 0]);
             ResourceLocation t = v == null ? null : v.texture(baby ? "baby_adult" : "adult");

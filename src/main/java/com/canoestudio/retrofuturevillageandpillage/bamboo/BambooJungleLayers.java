@@ -33,7 +33,7 @@ import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
  * proportion and size of bamboo jungles are 1.14's; their places are not.
  *
  * <h2>Biome weight</h2>
- * Backport Core's {@code biomes.weights} line {@code retrofuturevillageandpillage:bamboo_jungle} scales both maps' one-in-ten roll
+ * RetroFutureCore's {@code biomes.weights} line {@code retrofuturevillageandpillage:bamboo_jungle} scales both maps' one-in-ten roll
  * ({@link #weighted}): at 1 it is the roll alone, so seeds keep 1.14's map; at 0 there is no bamboo jungle.
  */
 final class BambooJungleLayers {

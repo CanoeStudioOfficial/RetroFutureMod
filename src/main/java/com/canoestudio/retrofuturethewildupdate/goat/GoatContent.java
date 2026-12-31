@@ -8,7 +8,7 @@ import com.canoestudio.retrofuturethewildupdate.common.Owners;
 /**
  * Stream Gt: goats, for goat horns.
  *
- * <p>Caves &amp; Cliffs owns goats (family rule 1). Until Backport Core 1.6.0 this mod carried a copy of its goat for
+ * <p>Caves &amp; Cliffs owns goats (family rule 1). Until RetroFutureCore 1.6.0 this mod carried a copy of its goat for
  * games without it ({@code retrofuturethewildupdate:goat}); the goat is Core's now ({@code retrofuturecore:goat}, Core's
  * {@code goat.Goats}), so this only asks Core for it with this mod's settings. With Caves &amp; Cliffs installed its
  * settings win, as they did when the copy stood aside. A world's {@code retrofuturethewildupdate:goat} and its sound events

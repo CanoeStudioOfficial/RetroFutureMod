@@ -14,7 +14,7 @@ import java.util.Random;
 
 /**
  * 1.21's own loot tables (as 1.21.11 ships them), for what trial spawners eject, what vaults give and what
- * ominous trial mobs wear. Backport Core's data pack loot reader rolls them: a data pack's table of the same
+ * ominous trial mobs wear. RetroFutureCore's data pack loot reader rolls them: a data pack's table of the same
  * id comes first, then this mod's copy (see {@link TrialData}), then 1.12.2's own table of that name, so a
  * config may point at any loot table of the game. Ids are looked up when the table is rolled; an entry whose
  * item this game doesn't have is left out of its pool.

@@ -133,7 +133,7 @@ public final class HeightContent {
     }
 
     /**
-     * Whether that lighting mod's engine runs. Backport Core 1.8.0's light engine switches Alfheim's and Phosphor's
+     * Whether that lighting mod's engine runs. RetroFutureCore 1.8.0's light engine switches Alfheim's and Phosphor's
      * mixins off (its {@code LightTakeover}); their code then never touches the world, so nothing of theirs needs
      * patching or limits the height.
      */
@@ -180,10 +180,10 @@ public final class HeightContent {
                         + HeightCorePlugin.PHOSPHOR_NAMES + ")";
             }
         }
-        // A Backport Core without its terrain API (before 1.3.0; Forge's version check normally stops that first)
+        // A RetroFutureCore without its terrain API (before 1.3.0; Forge's version check normally stops that first)
         // would crash with NoClassDefFoundError when a Caves & Cliffs world is made.
         if (HeightContent.class.getClassLoader().getResource("com/canoestudio/retrofuturecore/terrain/TerrainSource.class") == null) {
-            return "the installed Backport Core has no terrain API; install Backport Core 1.3.0 or newer";
+            return "the installed RetroFutureCore has no terrain API; install RetroFutureCore 1.3.0 or newer";
         }
         ClassLoader loader = HeightContent.class.getClassLoader();
         for (Map.Entry<String, Boolean> target : HeightTransformer.targets(client).entrySet()) {

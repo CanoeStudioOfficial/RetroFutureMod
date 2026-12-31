@@ -8,13 +8,13 @@ import org.apache.logging.log4j.Logger;
 import javax.annotation.Nullable;
 import java.util.Map;
 
-@IFMLLoadingPlugin.Name("Wild Update Backport Core")
+@IFMLLoadingPlugin.Name("Wild Update RetroFutureCore")
 @IFMLLoadingPlugin.MCVersion("1.12.2")
 @IFMLLoadingPlugin.TransformerExclusions("com.canoestudio.retrofuturethewildupdate.asm.")
 @IFMLLoadingPlugin.SortingIndex(1001)
 public final class RetroFutureWildUpdatePlugin implements IFMLLoadingPlugin {
 
-    public static final Logger LOG = LogManager.getLogger("Wild Update Backport Core");
+    public static final Logger LOG = LogManager.getLogger("Wild Update RetroFutureCore");
 
     @Override
     public String[] getASMTransformerClass() {

@@ -17,7 +17,7 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 
 /**
  * Current Java's two crossbow poses for players, {@code HumanoidModel.ArmPose.CROSSBOW_CHARGE} and {@code CROSSBOW_HOLD}
- * ({@code AnimationUtils.animateCrossbowCharge} and {@code animateCrossbowHold}), on Backport Core's player model hook
+ * ({@code AnimationUtils.animateCrossbowCharge} and {@code animateCrossbowHold}), on RetroFutureCore's player model hook
  * (Core's patch P3, run after 1.12.2's own angles for the player model and its armor). 1.12.2 has only the bow's pose,
  * which this mod used before.
  *

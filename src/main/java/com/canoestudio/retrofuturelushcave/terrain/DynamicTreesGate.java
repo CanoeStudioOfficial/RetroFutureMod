@@ -13,7 +13,7 @@ import javax.annotation.Nullable;
 /**
  * Dynamic Trees grows its own trees in a 1.12 world and cancels 1.12's TREE and BIG_SHROOM decoration (and CACTUS,
  * unless {@code vanillaCactusWorldGen}) in every biome its biome database says to. The 1.18 terrain places its trees
- * itself, so each 1.18 tree (huge mushroom, cactus patch) asks Backport Core the same question for the biome its own
+ * itself, so each 1.18 tree (huge mushroom, cactus patch) asks RetroFutureCore the same question for the biome its own
  * biome filter read where it lands ({@link DynamicTrees#replacesTrees}, the 1.18 biome as the 1.12 biome the world
  * stores for it) and steps aside where Dynamic Trees grows its own; Dynamic Trees' world generator then grows its
  * trees there, each by the biome at its own spot. Asked per tree, not per chunk: a chunk across a biome border has
@@ -60,7 +60,7 @@ final class DynamicTreesGate implements Decorator.TreeGate {
     /**
      * Dynamic Trees - Backport's trees (cherry, mangrove, pale oak) where the 1.18 terrain places them, by the chunk
      * whose population grows them: the chunk being generated is not in the world yet, so each is grown once its spot
-     * is populated ({@link #growHanded}), through Backport Core as the backports' own decoration grows them.
+     * is populated ({@link #growHanded}), through RetroFutureCore as the backports' own decoration grows them.
      */
     private final java.util.Map<Long, java.util.List<Object[]>> handed = new java.util.concurrent.ConcurrentHashMap<>();
     private final java.util.Map<String, Boolean> species = new java.util.concurrent.ConcurrentHashMap<>();

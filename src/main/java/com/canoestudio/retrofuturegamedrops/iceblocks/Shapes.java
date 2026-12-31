@@ -72,7 +72,7 @@ public final class Shapes {
             Reg.ignoreProperties(full, BlockShapedSlab.VARIANT);
         }
         if (wall) {
-            // Backport Core's 1.16+ wall (low and tall sides), the family's one wall class (CORE_REQUESTS #8).
+            // RetroFutureCore's 1.16+ wall (low and tall sides), the family's one wall class (CORE_REQUESTS #8).
             wa = Reg.block(registry, prefix + "_wall", new Wall(state, toolRequired), tool);
             Reg.multipartFile(wa);
         }

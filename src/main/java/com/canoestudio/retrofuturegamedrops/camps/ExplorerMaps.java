@@ -39,10 +39,10 @@ import java.util.Map;
  * its own texture and name, made by loot and trades as filled maps were.
  *
  * <ul>
- *   <li>A map is made where its structure exists: today's {@code exploration_map} loot function asks Backport Core's
+ *   <li>A map is made where its structure exists: today's {@code exploration_map} loot function asks RetroFutureCore's
  *       {@code /locate} for the destination tag's nearest structure; none (no backport has the structure, or none is
  *       in range) and the map is not made, as 26.3's {@code filtered} modifier discards a map without an id. A zoom-2
- *       map centered on it, with the biome preview and a {@code "+"} decoration of today's type (Backport Core's
+ *       map centered on it, with the biome preview and a {@code "+"} decoration of today's type (RetroFutureCore's
  *       {@link MapIcons} for the types 1.12.2 lacks).</li>
  *   <li>26.3's {@code ExplorerMapItemFix}, live: a filled map whose {@code "+"} decoration is one of the explorer
  *       types (the monument and mansion maps 1.12.2's cartographer sells, the village, swamp, jungle, trial chambers and
@@ -52,7 +52,7 @@ import java.util.Map;
  */
 public final class ExplorerMaps {
 
-    /** One map item: its decoration (Backport Core's sprite name, or a 1.12.2 type) and 1.21's old name key. */
+    /** One map item: its decoration (RetroFutureCore's sprite name, or a 1.12.2 type) and 1.21's old name key. */
     static final class Kind {
         final String item;
         final String icon;
@@ -137,7 +137,7 @@ public final class ExplorerMaps {
      * @param decoration  today's decoration id, {@code minecraft:mineshaft}
      * @param searchRadius the function's {@code search_radius} (26.3: 50), in regions
      * @param skipExisting the function's {@code skip_existing_chunks} (26.3: true): pass over the structures another
-     *                     map already leads to, and claim the one found (Backport Core's {@code StructureClaims})
+     *                     map already leads to, and claim the one found (RetroFutureCore's {@code StructureClaims})
      * @return the map, or null where no such structure can be found
      */
     @Nullable

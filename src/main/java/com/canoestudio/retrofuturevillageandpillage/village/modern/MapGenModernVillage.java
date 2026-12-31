@@ -44,7 +44,7 @@ import java.lang.reflect.Field;
  * settings still apply.
  *
  * <p>A world generator that builds its structure generators without Forge's event offers its village generator
- * through Backport Core's {@code StructureGenerators} instead (Caves &amp; Cliffs Backport's 1.18 terrain), and this
+ * through RetroFutureCore's {@code StructureGenerators} instead (Caves &amp; Cliffs Backport's 1.18 terrain), and this
  * takes its place there too. Where that generator rules where villages start ({@code StartRules}: 1.18.2's village
  * set, its biome checks and the type each start is), the start check, the nearest search, {@code /locate} and the
  * village's type follow it, and the 1.18 terrain is shaped around the houses (1.18's beard_thin, through
@@ -128,7 +128,7 @@ public class MapGenModernVillage extends MapGenVillage implements com.canoestudi
     /**
      * 1.14's {@code VillageFeature.isFeatureChunk}: the region's candidate chunk on 1.12.2's grid (which is
      * 1.14's: spacing 32, separation 8, salt 10387312), whose biome at the newest installed version's point
-     * (Backport Core's placement table: the block biome at (9, 9) to 1.15, the 1:4 cell at (4x + 2, 4z + 2) from
+     * (RetroFutureCore's placement table: the block biome at (9, 9) to 1.15, the 1:4 cell at (4x + 2, 4z + 2) from
      * 1.16) is a village biome. 1.12.2 reads the 1:4 cell at (8, 8) instead, which moves villages near biome
      * edges off the seed maps. With OTG, its own biome list and 1.12.2's point.
      */
@@ -204,7 +204,7 @@ public class MapGenModernVillage extends MapGenVillage implements com.canoestudi
 
     /**
      * The world generator's rule for where villages start, where it has one (Caves &amp; Cliffs Backport's 1.18
-     * terrain, through Backport Core's {@code StartRules}: 1.18.2's villages), or null for 1.14's.
+     * terrain, through RetroFutureCore's {@code StartRules}: 1.18.2's villages), or null for 1.14's.
      */
     @javax.annotation.Nullable
     private StartRule rule() {
@@ -240,7 +240,7 @@ public class MapGenModernVillage extends MapGenVillage implements com.canoestudi
 
     /**
      * Every village whose box (grown by 12 blocks, 1.18's adapt_noise box) reaches a chunk, laid out first if it was
-     * not, for Backport Core's {@code TerrainAdaptation}: a 1.18 generator shapes its terrain around the houses
+     * not, for RetroFutureCore's {@code TerrainAdaptation}: a 1.18 generator shapes its terrain around the houses
      * before the chunk exists. The layout reads only {@code TerrainHeights}, so laying it out early changes nothing.
      * Loads and generates nothing.
      */
@@ -292,7 +292,7 @@ public class MapGenModernVillage extends MapGenVillage implements com.canoestudi
     }
 
     /**
-     * The 1.14 village type that starts in a chunk, for Backport Core's {@code /locate structure}: the start rule
+     * The 1.14 village type that starts in a chunk, for RetroFutureCore's {@code /locate structure}: the start rule
      * ({@link #canSpawnStructureAtCoords}) and the type {@link #getStructureStart} gives it, from the biome at
      * block (9, 9). Villages not yet generated are found too, since the seed and the biome decide both. A village
      * already generated the 1.12.2 way, before 1.14 villages were switched on, is not one of today's types and is
@@ -486,7 +486,7 @@ public class MapGenModernVillage extends MapGenVillage implements com.canoestudi
     /**
      * Places the chunk's village pieces, then - for villages built 1.12.2's way - the workstations
      * 1.12.2's houses lack. See {@link com.canoestudio.retrofuturevillageandpillage.village.LegacyHouseWorkstations}.
-     * Then snow over the pieces (1.14's freeze_top_layer, Backport Core's {@code FreezeTopLayer}): 1.12.2's own
+     * Then snow over the pieces (1.14's freeze_top_layer, RetroFutureCore's {@code FreezeTopLayer}): 1.12.2's own
      * snow pass comes later in a Default world but skips every column a lamp lights, and Caves &amp; Cliffs' 1.18
      * terrain snowed before the village was built.
      */
@@ -567,7 +567,7 @@ public class MapGenModernVillage extends MapGenVillage implements com.canoestudi
         MinecraftForge.TERRAIN_GEN_BUS.register(new MapGenModernVillage.Swap());
         if (ModConfig.villages.style == Style.MODERN) {
             // A world generator that builds its own village generator (Caves & Cliffs Backport's 1.18 terrain)
-            // offers it through Backport Core; 1.14's villages take its place, and its terrain adapts to them.
+            // offers it through RetroFutureCore; 1.14's villages take its place, and its terrain adapts to them.
             StructureGenerators.register(Structures.VILLAGE, (world, standIn) -> {
                 if (!(standIn instanceof MapGenVillage) || ModConfig.villages.style != Style.MODERN) {
                     return null;

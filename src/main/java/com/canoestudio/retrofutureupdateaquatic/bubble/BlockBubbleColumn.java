@@ -47,7 +47,7 @@ import java.util.Random;
  *       0.7, downward -0.03 down to -0.3, and their fall distance resets. In the top block, under
  *       nothing (no collision box, no fluid), upward +0.1 up to 1.8 and downward -0.03 down to -0.9, with splash and
  *       bubble particles. Projectiles other than the ender pearl get the same push without a cap (today's
- *       {@code Projectile}); thrown ones meet the column through Backport Core's patch P180 (1.16.2's pearls in
+ *       {@code Projectile}); thrown ones meet the column through RetroFutureCore's patch P180 (1.16.2's pearls in
  *       columns, the pearl stasis chamber).</li>
  *   <li>A boat on top of a column rocks instead of being pushed, and after 60 ticks is thrown up or sinks
  *       ({@link BoatRocking}).</li>

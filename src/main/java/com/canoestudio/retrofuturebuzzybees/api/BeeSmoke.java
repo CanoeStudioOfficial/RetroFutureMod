@@ -16,7 +16,7 @@ import java.util.function.Predicate;
 /**
  * What calms bees under a hive: 1.15's {@code CampfireBlock.isSmokeyPos}, and fire directly beneath.
  *
- * <p>The campfire is Backport Core's (since Core 1.5.1, its shared blocks), read by name and its {@code lit}
+ * <p>The campfire is RetroFutureCore's (since Core 1.5.1, its shared blocks), read by name and its {@code lit}
  * property; beside an older Village &amp; Pillage it is that mod's, and an older world's this mod's own copy. Other mods add theirs - Nether Update's soul campfire - with {@link #addSource}.
  */
 public final class BeeSmoke {

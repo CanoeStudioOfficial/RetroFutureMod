@@ -15,7 +15,7 @@ import org.apache.logging.log4j.Logger;
  * Buzzy Bees Backport: Minecraft 1.15's bees, hives, honey, iron golem repair and smaller changes for 1.12.2.
  *
  * <h2>Layout</h2>
- * One package per stream of content (see {@code docs/PLAN.md}): each registers its own blocks, items,
+ * One package per stream of content: each registers its own blocks, items,
  * entities and sounds from its own {@code @Mod.EventBusSubscriber} class, behind its own config
  * category's {@code enabled} switch. {@code common} holds what several streams share. This class only
  * calls each stream's lifecycle hooks, one line per stream.
@@ -44,19 +44,19 @@ public final class RetroFutureBuzzyBees {
 
     @Mod.EventHandler
     public void preInit(FMLPreInitializationEvent event) {
-        // 1.15's structure placement numbers, for Backport Core's table (seed parity with 1.15).
+        // 1.15's structure placement numbers, for RetroFutureCore's table (seed parity with 1.15).
         com.canoestudio.retrofuturebuzzybees.worldgen.Placement115.register();
-        // Its campfire applies mods.retrofuture.Campfire (Backport Core's docs/CRAFTTWEAKER.md).
+        // Its campfire applies mods.retrofuture.Campfire (RetroFutureCore's docs/CRAFTTWEAKER.md).
         com.canoestudio.retrofuturecore.tweak.RecipeTweaks.register(com.canoestudio.retrofuturecore.tweak.RecipeTweaks.CAMPFIRE,
                 MOD_ID, args -> com.canoestudio.retrofuturecore.shared.campfire.CampfireRecipes.probe(args));
-        // The campfire is Backport Core's since 1.2.1; its cooking settings stay here (V&P's win when both are installed).
+        // The campfire is RetroFutureCore's since 1.2.1; its cooking settings stay here (V&P's win when both are installed).
         com.canoestudio.retrofuturecore.shared.campfire.CampfireContent.settings(MOD_ID, () -> ModConfig.campfire.cookTime,
                 () -> ModConfig.campfire.extraFoods, () -> ModConfig.campfire.excludedFoods);
         NetworkHandler.init();
         // 1.15's vindicators also use the fifth idle sound; 1.12.2 has the file but never plays it (Core's lookAndFeel.sounds).
         com.canoestudio.retrofuturecore.sound.ModernSounds.version("1.15").add("entity.vindication_illager.ambient",
                 com.canoestudio.retrofuturecore.sound.ModernSounds.entry("mob/vindication_illager/idle5"));
-        // Today's triggers pack advancements may use; Backport Core tests their conditions.
+        // Today's triggers pack advancements may use; RetroFutureCore tests their conditions.
         com.canoestudio.retrofuturecore.advancement.ModernTrigger.handles("minecraft:bee_nest_destroyed", "minecraft:slide_down_block");
         com.canoestudio.retrofuturebuzzybees.lookfeel.LookAndFeel.preInit();
         com.canoestudio.retrofuturebuzzybees.common.Compat.preInit();

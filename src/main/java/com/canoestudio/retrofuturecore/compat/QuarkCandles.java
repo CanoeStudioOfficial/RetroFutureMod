@@ -16,7 +16,7 @@ import java.util.Map;
 import javax.annotation.Nullable;
 
 /**
- * The backports' candles in place of Quark's, whose candle Backport Core hides beside them: influence on Quark's
+ * The backports' candles in place of Quark's, whose candle RetroFutureCore hides beside them: influence on Quark's
  * matrix enchanting (patch P21) and the enchanting power Quark gives its own candles. Everything is read from
  * Quark's own settings, by reflection, so its config file still decides; nothing here runs without Quark.
  */
@@ -46,6 +46,7 @@ public final class QuarkCandles {
             influenceMax = matrix.getField("influenceMax");
             candleInfluences = matrix.getField("candleInfluences");
         } catch (Throwable t) {
+            // Another Quark version: its enchanting table does without the candles.
             allowInfluencing = null;
         }
         try {
@@ -53,6 +54,7 @@ public final class QuarkCandles {
             enchantPower = candleFeature.getField("enchantPower");
             featureEnabled = Class.forName("vazkii.quark.base.module.ModuleLoader").getMethod("isFeatureEnabled", Class.class);
         } catch (Throwable t) {
+            // Another Quark version: its candles give no enchanting power then.
             enchantPower = null;
         }
     }
@@ -84,6 +86,7 @@ public final class QuarkCandles {
                 }
             }
         } catch (Throwable t) {
+            // Quark changed the setting: not asked again.
             allowInfluencing = null;
         }
     }
@@ -103,6 +106,7 @@ public final class QuarkCandles {
             }
             return enchantPower.getFloat(null);
         } catch (Throwable t) {
+            // Quark changed the setting: not asked again.
             enchantPower = null;
             return 0;
         }
@@ -124,6 +128,7 @@ public final class QuarkCandles {
             }
             return Math.max(1, candleFeature.getField("candlesCrafted").getInt(null));
         } catch (Throwable t) {
+            // Quark without the setting makes no candles.
             return 0;
         }
     }

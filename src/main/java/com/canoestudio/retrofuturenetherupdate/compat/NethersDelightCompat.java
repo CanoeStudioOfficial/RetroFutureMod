@@ -17,7 +17,7 @@ import net.minecraftforge.oredict.OreDictionary;
  * <ul>
  *   <li>The netherite machete: a diamond machete and a netherite ingot on the smithing table. That mod registers
  *       it only in Future MC's, Netherized's or Farmer's Future Delight's table.</li>
- *   <li>The {@code blockCampfire} ore name for the campfire (Backport Core's, or whichever mod adds one named
+ *   <li>The {@code blockCampfire} ore name for the campfire (RetroFutureCore's, or whichever mod adds one named
  *       {@code campfire}). That mod gives it only to Future MC's and Farmer's Future Delight's, and its blackstone
  *       stove recipe needs it.</li>
  * </ul>

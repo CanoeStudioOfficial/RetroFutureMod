@@ -25,7 +25,7 @@ public final class Owners {
 
     /**
      * Village &amp; Pillage Backport. Its stripped logs and wood, blue ice and the five woods' trapdoors, buttons and
-     * plates, and the sea pickle, are Backport Core's since 1.3.1 (Core's shared blocks).
+     * plates, and the sea pickle, are RetroFutureCore's since 1.3.1 (Core's shared blocks).
      */
     public static final String VILLAGE_AND_PILLAGE = "retrofuturevillageandpillage";
 

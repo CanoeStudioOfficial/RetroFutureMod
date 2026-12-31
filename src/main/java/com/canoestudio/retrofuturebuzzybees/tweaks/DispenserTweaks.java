@@ -34,7 +34,7 @@ import net.minecraft.world.World;
  */
 final class DispenserTweaks {
 
-    /** Backport Core's (its shared blocks, since 1.5.1). */
+    /** RetroFutureCore's (its shared blocks, since 1.5.1). */
     private static final ResourceLocation CORE_CAMPFIRE = new ResourceLocation("retrofuturecore", "campfire");
     private static final ResourceLocation CAMPFIRE = new ResourceLocation("retrofuturevillageandpillage", "campfire");
     /** This mod's identical copy, registered when Village &amp; Pillage is absent. */

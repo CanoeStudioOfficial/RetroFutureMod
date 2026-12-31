@@ -1,6 +1,6 @@
 #version 120
 
-// Backport Core: the picture with left and right swapped (the posteffect enchantencore:mirror_h).
+// RetroFutureCore: the picture with left and right swapped (the posteffect enchantencore:mirror_h).
 
 uniform sampler2D DiffuseSampler;
 

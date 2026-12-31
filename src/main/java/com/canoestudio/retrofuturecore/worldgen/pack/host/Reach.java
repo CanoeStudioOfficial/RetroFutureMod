@@ -1,5 +1,6 @@
 package com.canoestudio.retrofuturecore.worldgen.pack.host;
 
+import com.canoestudio.retrofuturecore.util.ResourceIds;
 import com.canoestudio.retrofuturecore.worldgen.pack.block.BlockTable;
 import com.canoestudio.retrofuturecore.worldgen.pack.density.Fns;
 import com.canoestudio.retrofuturecore.worldgen.pack.gen.Layers;
@@ -63,7 +64,7 @@ final class Reach {
             if (s.isEmpty() || s.length() > 200 || s.charAt(0) == '#' || s.indexOf(' ') >= 0) {
                 return;
             }
-            String id = Fns.id(s);
+            String id = ResourceIds.full(s);
             if (!this.seen.add(id)) {
                 return;
             }

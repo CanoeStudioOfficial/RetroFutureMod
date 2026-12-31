@@ -21,7 +21,7 @@ import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import javax.annotation.Nullable;
 
 /**
- * What 26.1 to 26.4 changed in the sounds 1.12.2 already has (Backport Core's {@code lookAndFeel.sounds}): ender chests,
+ * What 26.1 to 26.4 changed in the sounds 1.12.2 already has (RetroFutureCore's {@code lookAndFeel.sounds}): ender chests,
  * chickens and their steps are quieter, so is fire put out, and dyeing a pet's collar has a sound.
  */
 @Mod.EventBusSubscriber(modid = RetroFutureGameDrops.MOD_ID)

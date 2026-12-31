@@ -38,7 +38,7 @@ import java.util.function.Supplier;
  *       the biome. The {@code _bees} variants get 26.3's bee nest
  *       decorator at post-init ({@link CampBees}) where Buzzy Bees is installed.</li>
  *   <li>cherry, pale oak and the three poplars: their owners' trees, grown from the owner's sapling (found by today's
- *       name through Backport Core's palette). The owning stream may register a placer of its own for these feature
+ *       name through RetroFutureCore's palette). The owning stream may register a placer of its own for these feature
  *       names with {@link JigsawPools#feature}; registered later, it wins. Without the owner, no tree. The
  *       {@code cherry_bees_005} tree gets its nest as the vanilla {@code _bees} trees do, whoever places it.</li>
  *   <li>bamboo ({@code bamboo_no_podzol}): 26.3's {@code BambooFeature}, a stalk of 5-16, with the owner's bamboo.</li>
@@ -97,7 +97,7 @@ final class CampTrees {
         return b == Blocks.GRASS || b == Blocks.DIRT || b == Blocks.FARMLAND || path.endsWith("moss_block") || path.equals("mud");
     }
 
-    /** The tree, or Dynamic Trees' where it grows its own in the biome (Backport Core's {@code DynamicTrees.grow}). */
+    /** The tree, or Dynamic Trees' where it grows its own in the biome (RetroFutureCore's {@code DynamicTrees.grow}). */
     static void grow(World world, BlockPos pos, Random random, String feature, Supplier<WorldGenerator> tree) {
         if (!soil(world, pos)) {
             return;

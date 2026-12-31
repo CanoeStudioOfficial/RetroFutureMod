@@ -245,7 +245,7 @@ public final class Compostables {
         if (stack.isEmpty()) {
             return 0.0F;
         }
-        // Scripts' changes (mods.retrofuture.Composter, kept by Backport Core) go over everything below.
+        // Scripts' changes (mods.retrofuture.Composter, kept by RetroFutureCore) go over everything below.
         return com.canoestudio.retrofuturecore.tweak.RecipeTweaks.value(
                 com.canoestudio.retrofuturecore.tweak.RecipeTweaks.COMPOSTABLES, stack, ownChanceFor(stack));
     }

@@ -5,8 +5,8 @@ import com.canoestudio.retrofuturenetherupdate.RetroFutureNetherUpdate;
 import net.minecraft.util.ResourceLocation;
 
 /**
- * Stream Lf: 1.16's look and feel, the changes 1.16 made beyond its content. Backport Core owns every piece that
- * only one version can have at a time and shows the newest installed version's. Since Backport Core 1.4.7 Core
+ * Stream Lf: 1.16's look and feel, the changes 1.16 made beyond its content. RetroFutureCore owns every piece that
+ * only one version can have at a time and shows the newest installed version's. Since RetroFutureCore 1.4.7 Core
  * also owns 1.16's own pieces that are not tied to this mod's content (its {@code presentation.versions.Look116}:
  * Entity Distance, Distortion Effects, FOV Effects and their patches, F3 + F4 and F3 + N, the F3 text, the
  * Create New World redirect, the title and startup logos, the button, check box and Accessibility textures, the

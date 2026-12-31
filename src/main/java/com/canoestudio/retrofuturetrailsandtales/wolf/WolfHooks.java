@@ -32,7 +32,7 @@ public final class WolfHooks {
 
     /** 1.20.5's {@code Wolf.WolfPackData}. */
     public static final class PackData implements IEntityLivingData {
-        /** The pack's variant id: one of the nine, or a data pack's (Backport Core 1.9.0). */
+        /** The pack's variant id: one of the nine, or a data pack's (RetroFutureCore 1.9.0). */
         public final String variant;
 
         public PackData(String variant) {
@@ -63,7 +63,7 @@ public final class WolfHooks {
 
     /**
      * A new wolf's variant: its biome's, or, once a data pack changed or added wolf variants, today's pick over
-     * them all (Backport Core 1.9.0's {@code wolf_variant}).
+     * them all (RetroFutureCore 1.9.0's {@code wolf_variant}).
      */
     static void pickSpawnVariant(EntityWolf wolf, WolfData d) {
         BlockPos pos = new BlockPos(wolf);
@@ -79,7 +79,7 @@ public final class WolfHooks {
         d.packId = null;
     }
 
-    /** Registers the nine with Backport Core's {@code wolf_variant} (1.9.0), by their biome rule. Pre-init. */
+    /** Registers the nine with RetroFutureCore's {@code wolf_variant} (1.9.0), by their biome rule. Pre-init. */
     static void registerVariants() {
         for (final WolfVariant v : WolfVariant.values()) {
             java.util.Map<String, ResourceLocation> tex = new java.util.LinkedHashMap<String, ResourceLocation>();

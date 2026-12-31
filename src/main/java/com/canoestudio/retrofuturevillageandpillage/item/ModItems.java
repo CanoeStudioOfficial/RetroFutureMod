@@ -56,7 +56,7 @@ public final class ModItems {
     private static <T extends Item> T add(RegistryEvent.Register<Item> event, String name, T item) {
         item.setRegistryName(new ResourceLocation(RetroFutureVillageAndPillage.MOD_ID, name));
         item.setTranslationKey(RetroFutureVillageAndPillage.MOD_ID + "." + name);
-        // Vanilla's tab, next to the vanilla item of the same name (Backport Core's creative placement).
+        // Vanilla's tab, next to the vanilla item of the same name (RetroFutureCore's creative placement).
         CreativePlacement.place(item);
 
         event.getRegistry().register(item);

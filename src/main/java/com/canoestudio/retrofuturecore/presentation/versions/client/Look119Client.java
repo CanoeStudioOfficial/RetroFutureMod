@@ -10,22 +10,19 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * The client side of {@code versions.Look119}: 1.19's look and feel that Backport Core owns since 1.4.7. 1.19's change
+ * The client side of {@code versions.Look119}: 1.19's look and feel that RetroFutureCore owns since 1.4.7. 1.19's change
  * to the F3 text (22w12a), the "Allocation rate" line under "Mem" (Wild Update Backport's until 1.1.3: the step keeps
  * its version and name, so an older Wild Update jar's copy is left out).
  */
 @SideOnly(Side.CLIENT)
 public final class Look119Client {
 
-    /** For the client self-test. */
-    public static volatile int debugEdits;
-
     private static final AllocationRate RATE = new AllocationRate();
 
     private Look119Client() {
     }
 
-    /** From Backport Core's client pre-init, before any backport's client code. */
+    /** From RetroFutureCore's client pre-init, before any backport's client code. */
     static void init() {
         DebugText.add("1.19", "allocation rate", Look119Client::debugText);
     }
@@ -42,7 +39,6 @@ public final class Look119Client {
         Runtime rt = Runtime.getRuntime();
         long used = rt.totalMemory() - rt.freeMemory();
         lines.right.add(mem + 1, line(RATE.bytesPerSecond(used, System.currentTimeMillis())));
-        debugEdits++;
     }
 
     public static String line(long bytesPerSecond) {

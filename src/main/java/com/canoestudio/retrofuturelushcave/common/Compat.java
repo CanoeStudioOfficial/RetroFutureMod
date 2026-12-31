@@ -20,7 +20,7 @@ import java.util.List;
  * <h2>Composting</h2>
  * The composter is a 1.14 block. When a mod that has one is installed, the items 1.14 lets you compost
  * from this update (azaleas, moss, dripleaf, glow berries and the rest) are added to it. Streams ask with
- * {@code Content.COMPOST.add} while registering items, and {@link #init} hands them over (Backport Core's
+ * {@code Content.COMPOST.add} while registering items, and {@link #init} hands them over (RetroFutureCore's
  * {@code compat.Composting}, Core 1.6.0).
  *
  * <h2>Stonecutting</h2>

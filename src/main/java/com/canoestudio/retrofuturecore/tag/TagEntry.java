@@ -1,6 +1,7 @@
 package com.canoestudio.retrofuturecore.tag;
 
 import com.canoestudio.retrofuturecore.datapack.PackFormat;
+import com.canoestudio.retrofuturecore.util.ResourceIds;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
@@ -99,7 +100,7 @@ public final class TagEntry {
         if (s.isEmpty()) {
             throw new IllegalArgumentException("empty id");
         }
-        String id = s.indexOf(':') < 0 ? "minecraft:" + s : s;
+        String id = ResourceIds.full(s);
         return new TagEntry(id, tag, required, meta, props == null || props.isEmpty() ? null : props, source, format);
     }
 

@@ -25,7 +25,7 @@ import net.minecraftforge.fml.relauncher.SideOnly;
  * mushrooms on its back and head where a red one has red ones.
  *
  * <p>Where the red ones have 1.21.5's cow model, with its muzzle (Tricky Trials Backport, or a resource pack through
- * Backport Core), so do the brown ones, with 1.21.5's texture.
+ * RetroFutureCore), so do the brown ones, with 1.21.5's texture.
  *
  * <p>The mushroom layer is 1.12.2's {@code LayerMooshroomMushroom} line for line, with the block
  * swapped - same three mushrooms, same angles - so a brown mooshroom and a red one stand side by side

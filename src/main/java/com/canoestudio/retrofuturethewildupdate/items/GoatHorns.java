@@ -29,7 +29,7 @@ import java.util.UUID;
  * {@code retrofuturethewildupdate:goat_horn} with an {@code instrument} string tag.
  *
  * <h2>The goat</h2>
- * The goat is Backport Core's since Core 1.6.0, with or without Caves &amp; Cliffs. 1.19's horn snapping is this
+ * The goat is RetroFutureCore's since Core 1.6.0, with or without Caves &amp; Cliffs. 1.19's horn snapping is this
  * mod's: {@link #RULE}, which Core's goat runs each tick. (Until 1.3.0 this class ran it from outside on either
  * family goat, found by name, through reflection.)
  */
@@ -91,7 +91,7 @@ public final class GoatHorns {
     }
 
     /**
-     * 1.19's horn snapping, handed to Backport Core's goat ({@code retrofuturecore.goat.Goats#setHornSnapping}) from this
+     * 1.19's horn snapping, handed to RetroFutureCore's goat ({@code retrofuturecore.goat.Goats#setHornSnapping}) from this
      * mod's init while goat horns are on. Core's goat runs 1.19.2's {@code RamTarget} block ending with it: while it
      * charges with its head lowered, touches no mob, and the block ahead of it (or the one above) is in {@code
      * #snaps_goat_horn}, it plays its ram impact, loses a horn (dropped with {@link ItemsContent#HORN_BREAK}) and ends

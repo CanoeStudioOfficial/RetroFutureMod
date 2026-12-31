@@ -20,7 +20,7 @@ import net.minecraft.world.World;
  * ({@code setResistance(hardness * 5)}), wood sounds; right-clicked it opens 1.16's upgrade screen.
  *
  * <p>Village &amp; Pillage owns this block; with it installed this copy is never registered and its table
- * does the upgrades, reading the same Backport Core registry.
+ * does the upgrades, reading the same RetroFutureCore registry.
  */
 public final class BlockSmithingTable extends Block {
 

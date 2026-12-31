@@ -282,6 +282,6 @@ public final class TrialDataCheck {
     }
 
     private static void conditions(String at, JsonObject holder, List<String> problems) {
-        // Backport Core reads conditions, and names once in the log any it does not.
+        // RetroFutureCore reads conditions, and names once in the log any it does not.
     }
 }

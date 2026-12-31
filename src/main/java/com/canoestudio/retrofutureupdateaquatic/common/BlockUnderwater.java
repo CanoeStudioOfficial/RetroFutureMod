@@ -32,14 +32,14 @@ import javax.annotation.Nullable;
  * A plant-like block that lives in water: kelp, seagrass, coral and coral fans, the bubble column.
  *
  * <h2>Its water is waterlogging</h2>
- * The water in the block's own space is Fluidlogged API's, through Backport Core's {@link Waterloggable}: it
+ * The water in the block's own space is Fluidlogged API's, through RetroFutureCore's {@link Waterloggable}: it
  * is kept beside the block, flows, renders, carries boats and drowns mobs as any water does, and light goes
  * through it as through water. The block itself is not water and has no water property: ask
  * {@link Waterlogging#hasWater}.
  *
  * <ul>
  *   <li>{@link Waterloggable.Need#REQUIRED} blocks (kelp, seagrass, bubble columns) only exist in water. Drained,
- *       Backport Core removes them with nothing left. Placed anywhere without a water source, by a command or
+ *       RetroFutureCore removes them with nothing left. Placed anywhere without a water source, by a command or
  *       another mod, they get one at the end of the tick ({@link RequiredWater}), as today's game gives them
  *       one: their water is part of them.</li>
  *   <li>Broken, blown up or losing their support, they leave their water as a source

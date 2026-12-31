@@ -319,7 +319,7 @@ public final class CoreConfig {
         VANILLA,
         /** As VANILLA, but a player who sneaks while placing one (or emptying a bucket into one) keeps the water. */
         SNEAK,
-        /** Fluidlogged API's own list decides, as without Backport Core. */
+        /** Fluidlogged API's own list decides, as without RetroFutureCore. */
         ALWAYS
     }
 
@@ -332,17 +332,17 @@ public final class CoreConfig {
                 "signs, chests, ladders, rails and leaves take only water sources. SNEAK: the same, but sneak while",
                 "placing one of the dry blocks, or while emptying a bucket into it, and it keeps the water. ALWAYS:",
                 "Fluidlogged API's own list decides. The backports' own blocks follow current Java either way.",
-                "With Backport Core's own waterlogging, ALWAYS adds the doors, fence gates and the rest to the blocks",
+                "With RetroFutureCore's own waterlogging, ALWAYS adds the doors, fence gates and the rest to the blocks",
                 "holding water. Blocks already holding water keep it."
         })
         @Setting.Server
         public WaterloggingMode vanillaBlocks = WaterloggingMode.VANILLA;
 
         @Config.Comment({
-                "Without Fluidlogged API: Backport Core's own waterlogging, in every world and at every height. Saved",
+                "Without Fluidlogged API: RetroFutureCore's own waterlogging, in every world and at every height. Saved",
                 "as Fluidlogged API saves it, so a world keeps its water when Fluidlogged API is added or removed. With",
                 "Fluidlogged API installed it always does the waterlogging and this does nothing. Off: blocks hold no",
-                "water without Fluidlogged API, as before Backport Core 1.7.0. Takes effect on restart.",
+                "water without Fluidlogged API, as before RetroFutureCore 1.7.0. Takes effect on restart.",
                 "",
                 "On a server, the server's value decides: a client with it on draws no kept water and guesses no bucket",
                 "fills while the server has it off. A client needs it on itself (and a restart) to see the water of a",
@@ -359,7 +359,7 @@ public final class CoreConfig {
         @Config.Comment({"How often each of the backports' biomes generates, as 'modid:biome=number': 1 is the default, 2",
                 "doubles it, 0.5 halves it, 0 turns it off. Only chunks generated from now on change; chunks already",
                 "generated keep their biomes. A line for a mod that isn't installed does nothing; a missing line is 1.",
-                "Until Backport Core 1.6.0 each backport had its own list;",
+                "Until RetroFutureCore 1.6.0 each backport had its own list;",
                 "Core read those into this one once. Nether Update's nether biomes: 1 is 1.16's map for the seed, more",
                 "grows a biome, less shrinks it, 0 removes it."})
         @Setting.NewChunks
@@ -510,7 +510,7 @@ public final class CoreConfig {
         @Config.Comment({
                 "1.14's crawling: with no room to stand or crouch, such as under a trapdoor, you lie flat and crawl.",
                 "With Village & Pillage Backport or Update Aquatic Backport installed, their Crawling setting decides",
-                "instead. On a server, the server's setting counts, for players with Backport Core 1.6.1 or later."
+                "instead. On a server, the server's setting counts, for players with RetroFutureCore 1.6.1 or later."
         })
         @Setting.Server
         public boolean crawling = true;
@@ -518,15 +518,15 @@ public final class CoreConfig {
         @Config.Comment({
                 "1.14's shorter crouch: crouching makes you 1.5 blocks tall, so you fit through 1.5-block gaps. With",
                 "Village & Pillage Backport installed, its Short Crouch setting decides instead. On a server, the",
-                "server's setting counts, for players with Backport Core 1.6.1 or later."
+                "server's setting counts, for players with RetroFutureCore 1.6.1 or later."
         })
         @Setting.Server
         public boolean shortCrouch = true;
 
         @Config.Comment({
-                "How the Crawl key works (Options > Controls > Backport Core; unbound by default): on, a press starts",
+                "How the Crawl key works (Options > Controls > RetroFutureCore; unbound by default): on, a press starts",
                 "crawling and the next press stops it; off, you crawl while you hold it. It works where crawling is",
-                "on, on land, and on a server only if the server has Backport Core 1.8.0 or later.",
+                "on, on land, and on a server only if the server has RetroFutureCore 1.8.0 or later.",
                 "",
                 "Client only; a server ignores it. Not shown with Aqua Acrobatics installed, which has its own."
         })
@@ -661,7 +661,7 @@ public final class CoreConfig {
 
         @Config.Comment({
                 "For modpacks: a version the game looks like even without a backport of it installed, such as 1.16",
-                "or 26.4: Backport Core's own pieces of each version up to it (panorama, menus, options screens,",
+                "or 26.4: RetroFutureCore's own pieces of each version up to it (panorama, menus, options screens,",
                 "splashes, chat, F3). Content still comes only from installed backports. A newer installed backport",
                 "still sets the look, and Newest Look and the Look & Feel switches still apply. Empty: none.",
                 "",

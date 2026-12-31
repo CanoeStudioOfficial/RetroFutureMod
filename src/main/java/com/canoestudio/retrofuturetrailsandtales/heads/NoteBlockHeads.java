@@ -103,7 +103,7 @@ public final class NoteBlockHeads {
             case 5:
                 return HeadsContent.IMITATE_ENDER_DRAGON;
             default:
-                // The player head (3): the sound its data names (note_block_sound), which Backport Core keeps with it.
+                // The player head (3): the sound its data names (note_block_sound), which RetroFutureCore keeps with it.
                 String own = tile.getTileData().getCompoundTag("retrofuturecore:kept").getString("note_block_sound");
                 return own.isEmpty() ? null : SoundEvent.REGISTRY.getObject(new net.minecraft.util.ResourceLocation(own));
         }

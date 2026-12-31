@@ -1,5 +1,7 @@
 package com.canoestudio.retrofuturecore.presentation.client;
 
+import com.canoestudio.retrofuturecore.presentation.LookArea;
+import com.canoestudio.retrofuturecore.presentation.Presentation;
 import com.canoestudio.retrofuturecore.presentation.option.CycleOption;
 import com.canoestudio.retrofuturecore.presentation.option.PresentationOption;
 import com.canoestudio.retrofuturecore.presentation.option.SliderOption;
@@ -216,7 +218,7 @@ public final class OptionWidgets {
 
         /** 1.21.11 (25w41a): the knob follows the mouse and snaps to the nearest value when let go. */
         static boolean snapsOnRelease() {
-            return com.canoestudio.retrofuturecore.presentation.Presentation.isAtLeast(com.canoestudio.retrofuturecore.presentation.LookArea.OPTIONS, "1.21.11");
+            return Presentation.isAtLeast(LookArea.OPTIONS, "1.21.11");
         }
     }
 }

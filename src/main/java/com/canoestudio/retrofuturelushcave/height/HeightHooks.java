@@ -1,3 +1,4 @@
+
 package com.canoestudio.retrofuturelushcave.height;
 
 import com.canoestudio.retrofuturelushcave.RetroFutureLushCave;
@@ -41,7 +42,7 @@ public final class HeightHooks {
     public static final String DATA_FILE = RetroFutureLushCave.MOD_ID + "_height.dat";
 
     /** Block changes outside y 0-255 waiting for their entry's next update (server thread only). */
-    private static final Map<PlayerChunkMapEntry, Set<BlockPos>> OUTSIDE = new WeakHashMap<PlayerChunkMapEntry, Set<BlockPos>>();
+    private static final Map<PlayerChunkMapEntry, Set<BlockPos>> OUTSIDE = java.util.Collections.synchronizedMap(new WeakHashMap<PlayerChunkMapEntry, Set<BlockPos>>());
 
     private HeightHooks() {
     }
@@ -101,6 +102,12 @@ public final class HeightHooks {
                 HeightDimensions.serverWorldConstructed(world, saveDir);
             }
             return;
+        }
+        if (!world.isRemote) {
+            File saveDir = worldDirectory(world.getSaveHandler());
+            if (saveDir != null) {
+                restoreWorldType(info, saveDir);
+            }
         }
         boolean ours = HeightContent.isModernType(info.getTerrainType());
         if (world.isRemote) {

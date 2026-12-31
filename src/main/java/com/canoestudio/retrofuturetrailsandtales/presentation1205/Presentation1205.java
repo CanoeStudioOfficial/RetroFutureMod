@@ -7,7 +7,7 @@ import net.minecraft.util.ResourceLocation;
 
 /**
  * Stream presentation1205: 1.20.5's world warnings and its new language, each on its own config option and only while
- * Backport Core's newest installed version is 1.20.5 or later.
+ * RetroFutureCore's newest installed version is 1.20.5 or later.
  *
  * <ul>
  *   <li>Chunk toasts (24w03a): in singleplayer a red "Failed to load chunk at [x, z]" or "Failed to save chunk at

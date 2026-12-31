@@ -1,6 +1,7 @@
 package com.canoestudio.retrofuturecore.horse.client;
 
-import com.canoestudio.retrofuturecore.util.BackportCheck;
+import com.canoestudio.retrofuturecore.util.RetroFutureCheck;
+import com.canoestudio.retrofuturecore.util.ModIds;
 
 import net.minecraft.client.model.ModelBase;
 import net.minecraft.client.model.ModelRenderer;
@@ -26,9 +27,9 @@ import javax.annotation.Nullable;
 public final class MapFaces {
 
     /** Village &amp; Pillage's villager without clothes, which its layer draws over a blanked vanilla skin. */
-    private static final ResourceLocation VILLAGER = new ResourceLocation("retrofuturevillageandpillage", "textures/entity/villager/villager.png");
+    private static final ResourceLocation VILLAGER = new ResourceLocation(ModIds.VILLAGE_AND_PILLAGE, "textures/entity/villager/villager.png");
     /** Tricky Trials' mooshroom, whose model binds its own texture when drawn. */
-    private static final ResourceLocation MOOSHROOM = new ResourceLocation("retrofuturetrickytrials", "textures/entity/cow/red_mooshroom.png");
+    private static final ResourceLocation MOOSHROOM = new ResourceLocation(ModIds.TRICKY_TRIALS, "textures/entity/cow/red_mooshroom.png");
     private static Method texture;
 
     private MapFaces() {
@@ -66,7 +67,7 @@ public final class MapFaces {
                 return new Face(manager, model.getClass().getSimpleName().equals("ModelBabyWolf") ? head(model) : model, texture(own, entity));
             }
         } catch (ReflectiveOperationException | RuntimeException e) {
-            BackportCheck.failedOnce("map-faces", "map mods: no face for " + entity.getClass().getName(), e);
+            RetroFutureCheck.failedOnce("map-faces", "map mods: no face for " + entity.getClass().getName(), e);
         }
         return own;
     }

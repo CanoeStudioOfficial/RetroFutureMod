@@ -1,6 +1,7 @@
 package com.canoestudio.retrofuturecore.loot;
 
 import com.canoestudio.retrofuturecore.RetroFutureCore;
+import com.canoestudio.retrofuturecore.predicate.EntityTests;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;

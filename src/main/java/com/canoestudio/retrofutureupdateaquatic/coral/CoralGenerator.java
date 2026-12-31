@@ -35,7 +35,7 @@ import java.util.Random;
  *       on each open side 20% a wall fan;</li>
  *   <li>one chunk in 16 gets up to 20 sea pickles scattered on the floor.</li>
  * </ul>
- * Sea pickles are Backport Core's (its shared blocks, since 1.3.1), whatever else is installed.
+ * Sea pickles are RetroFutureCore's (its shared blocks, since 1.3.1), whatever else is installed.
  *
  * <p>Not in a world whose generator runs today's generation ({@link ModernWorlds}: Caves &amp; Cliffs Backport's 1.18
  * terrain), which places 1.18.2's reefs and sea pickles itself, with this mod's blocks. Nor in a superflat world

@@ -16,14 +16,14 @@ import java.lang.reflect.Method;
  * Where the deep dark is (the plan's <i>Decided</i> 1).
  *
  * <ul>
- *   <li><b>1.18 terrain</b> (Caves &amp; Cliffs' {@code cavesandcliffs} worlds, through Backport Core 1.2.0's
+ *   <li><b>1.18 terrain</b> (Caves &amp; Cliffs' {@code cavesandcliffs} worlds, through RetroFutureCore 1.2.0's
  *       {@code ModernGeneration}): 1.19's own 3D biome, {@code minecraft:deep_dark}, at real heights.</li>
  *   <li><b>Any other overworld</b>: 1.19 picks the deep dark as a bottom biome where erosion is low (the
  *       mountains' and high ground's erosion levels 0 and 1, {@code OverworldBiomeBuilder}). 1.12.2 has no erosion,
  *       so the high ground stands in: a column whose 1.12 biome is a hills, mountain or plateau biome (Forge's
  *       {@code HILLS} or {@code MOUNTAIN}, or a base height of 0.45 and up), never an ocean, river or
  *       beach. Heights are 1.19's moved up by {@link #shift} (59 in a 0-255 world): y 1 to 40, 1.19's -58 to -19.
- *       Backport Core's {@code biomes.weights} line {@code retrofuturethewildupdate:deep_dark} scales it ({@link #column}):
+ *       RetroFutureCore's {@code biomes.weights} line {@code retrofuturethewildupdate:deep_dark} scales it ({@link #column}):
  *       1 is exactly the high ground; below 1 a subset of it, above 1 more land too, decided per cell of 128 blocks;
  *       0 none.</li>
  *   <li><b>Superflat</b>: as today's, the preset's one biome everywhere, so the deep dark only where that biome is
@@ -51,7 +51,7 @@ public final class DeepDark {
 
     /**
      * @return true where the world's terrain carves an ancient city's {@code beard_box} in its own noise: 1.18 terrain
-     *     whose Beardifier has it (Backport Core's {@code TerrainAdaptation} has no way to ask yet). Elsewhere the city
+     *     whose Beardifier has it (RetroFutureCore's {@code TerrainAdaptation} has no way to ask yet). Elsewhere the city
      *     carves its beard into the blocks itself.
      */
     public static boolean terrainCarvesCities(World world) {
@@ -152,7 +152,7 @@ public final class DeepDark {
     /**
      * 1.19's {@code Structure.isValidBiome}: the noise biome of the quart (not the zoomed biome a block reports, which
      * may be a neighbor's). Caves &amp; Cliffs' generator keeps its terrain core's {@code BiomeSource} behind its 3D
-     * biomes; reached by reflection until Backport Core's {@code ModernGeneration} offers it
+     * biomes; reached by reflection until RetroFutureCore's {@code ModernGeneration} offers it
      * ({@code docs/CORE_REQUESTS.md} DD-1). Anywhere else, {@link #at}.
      */
     public static boolean noiseAt(World world, BlockPos pos) {

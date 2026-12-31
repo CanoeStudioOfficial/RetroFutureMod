@@ -13,7 +13,7 @@ import java.lang.reflect.Field;
 /**
  * No structure starts in an old chunk of an upgraded world, and none reaches into one (1.18: ProtoChunk refuses a
  * start in an upgrading chunk, and an old chunk is past the structure steps). Every structure generator built on
- * {@code MapGenStructure} goes through {@code recursiveGenerate} when it makes a start (1.12's own, Backport Core's
+ * {@code MapGenStructure} goes through {@code recursiveGenerate} when it makes a start (1.12's own, RetroFutureCore's
  * {@code ScatteredStructure}, {@code ModernJigsaw} and data-driven structures, every family backport's, other mods'):
  * the coremod hands each new start here ({@code ModCompatPatches.StructureGuardPatch}). A start that would lie in or
  * reach into an old chunk is emptied (no pieces), so nothing is built; it is still kept, so the same chunk is not

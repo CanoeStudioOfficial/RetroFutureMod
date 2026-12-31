@@ -11,7 +11,7 @@ import javax.annotation.Nullable;
 import java.lang.reflect.Method;
 
 /**
- * The shelf's game events, as 1.21.9 posts them, sent through Backport Core's game event module, which Wild Update's
+ * The shelf's game events, as 1.21.9 posts them, sent through RetroFutureCore's game event module, which Wild Update's
  * sculk sensors (and anything else listening) hear.
  *
  * <ul>
@@ -50,7 +50,7 @@ public final class ShelfGameEvents {
     private ShelfGameEvents() {
     }
 
-    /** @return true if Backport Core's game event module is in this game */
+    /** @return true if RetroFutureCore's game event module is in this game */
     public static synchronized boolean available() {
         if (!looked) {
             looked = true;

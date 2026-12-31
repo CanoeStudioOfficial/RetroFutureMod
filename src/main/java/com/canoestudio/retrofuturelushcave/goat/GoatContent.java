@@ -6,7 +6,7 @@ import com.canoestudio.retrofuturelushcave.ModConfig;
 /**
  * Stream Gt: goats and screaming goats.
  *
- * <p>The goat is Backport Core's since Core 1.6.0 ({@code retrofuturecore:goat}, Core's {@code goat.Goats}): this mod's
+ * <p>The goat is RetroFutureCore's since Core 1.6.0 ({@code retrofuturecore:goat}, Core's {@code goat.Goats}): this mod's
  * goat moved there unchanged, so Wild Update Backport no longer needs a copy of it. Here are only this mod's part:
  * asking Core for the goat with this mod's settings (the owner's, so they win over Wild Update's), the boat
  * advancement ({@code retrofuturelushcave:husbandry/ride_a_boat_with_a_goat}, which Core grants), and the kids'

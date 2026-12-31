@@ -1542,7 +1542,7 @@ public final class ModConfig {
         }
     }
 
-    /** Filled in by its 1.14 completion stream (docs/V14_COMPLETION_PLAN.md). */
+    /** Filled in by its 1.14 completion stream. */
     public static final class Trader {
 
         @Config.Comment("Whether this mod adds the wandering trader and trader llamas.")
@@ -1608,7 +1608,7 @@ public final class ModConfig {
         public boolean oneAtATime = true;
     }
 
-    /** Filled in by its 1.14 completion stream (docs/V14_COMPLETION_PLAN.md). */
+    /** Filled in by its 1.14 completion stream. */
     public static final class Cats {
 
         @Config.Comment("Whether this mod adds cats, and 1.14's ocelots.")
@@ -1640,7 +1640,7 @@ public final class ModConfig {
         public boolean phantomsFearCats = true;
     }
 
-    /** Filled in by its 1.14 completion stream (docs/V14_COMPLETION_PLAN.md). */
+    /** Filled in by its 1.14 completion stream. */
     public static final class Foxes {
 
         @Config.Comment({
@@ -1723,7 +1723,7 @@ public final class ModConfig {
         public String[] foxBiomeBlacklist = {};
     }
 
-    /** Filled in by its 1.14 completion stream (docs/V14_COMPLETION_PLAN.md). */
+    /** Filled in by its 1.14 completion stream. */
     public static final class Bamboo {
 
         @Config.Comment({
@@ -1785,10 +1785,10 @@ public final class ModConfig {
         public int pandaBambooJungleWeight = 80;
     }
 
-    /** Filled in by its 1.14 completion stream (docs/V14_COMPLETION_PLAN.md). */
+    /** Filled in by its 1.14 completion stream. */
     public static final class Campfire {
 
-        // No "enabled" since 2.8.1: the campfire is Backport Core's (its shared blocks), in every game.
+        // No "enabled" since 2.8.1: the campfire is RetroFutureCore's (its shared blocks), in every game.
 
         @Config.Comment({
                 "How long one item takes to cook, in ticks. 1.14's is 600 (30 seconds), three times",
@@ -1817,7 +1817,7 @@ public final class ModConfig {
         public String[] excludedFoods = {};
     }
 
-    /** Filled in by its 1.14 completion stream (docs/V14_COMPLETION_PLAN.md). */
+    /** Filled in by its 1.14 completion stream. */
     public static final class Flora {
 
         @Config.Comment({
@@ -1867,7 +1867,7 @@ public final class ModConfig {
         public boolean witherKillsPlantRoses = true;
     }
 
-    /** Filled in by its 1.14 completion stream (docs/V14_COMPLETION_PLAN.md). */
+    /** Filled in by its 1.14 completion stream. */
     public static final class Building {
 
         @Config.Comment({
@@ -1900,18 +1900,18 @@ public final class ModConfig {
     }
 
     /**
-     * The last blocks 1.14's villages place that 1.12.2 lacks, Backport Core's since 2.8.1 (its shared blocks). Extends
+     * The last blocks 1.14's villages place that 1.12.2 lacks, RetroFutureCore's since 2.8.1 (its shared blocks). Extends
      * {@code Object}, as every category must.
      */
     public static final class VillageBlocks {
 
-        // No "enabled" since 2.8.1: these blocks are Backport Core's (its shared blocks), in every game.
+        // No "enabled" since 2.8.1: these blocks are RetroFutureCore's (its shared blocks), in every game.
 
         @Config.Comment({
                 "Right-clicking a vanilla log or bark block with any axe strips it, as in 1.14: the",
                 "stripped log keeps its direction, bark becomes stripped wood, and the axe takes one",
                 "point of damage. Does nothing if another mod (Future MC, Quark) already handled the",
-                "click. The stripped logs are Backport Core's; Update Aquatic Backport has the same",
+                "click. The stripped logs are RetroFutureCore's; Update Aquatic Backport has the same",
                 "setting, and either one off turns it off."
         })
         public boolean axeStripping = true;

@@ -22,7 +22,7 @@ import java.util.Map;
  *
  * <ul>
  *   <li>the four 1.16 biomes go into Nether API's registry, beside vanilla's hell and the other mods' biomes, weighted
- *       from Nether API's hell weight (8) times Backport Core's {@code biomes.weights} (0 leaves a biome out);</li>
+ *       from Nether API's hell weight (8) times RetroFutureCore's {@code biomes.weights} (0 leaves a biome out);</li>
  *   <li>their top and filler blocks become 1.16's (nylium, soul sand over soul soil, basalt), which Nether API's own
  *       surface builder lays (this mod's {@link NetherSurfaces} is for its own generator only);</li>
  *   <li>{@link NetherDecorator} and the per-biome decoration changes run in its nether too

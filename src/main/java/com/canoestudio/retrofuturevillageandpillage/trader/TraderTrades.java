@@ -102,7 +102,7 @@ public final class TraderTrades {
         return list;
     }
 
-    /** @return how many to pick from a pool: a data pack's {@code trade_set} amount (Backport Core 1.9.0), else ours */
+    /** @return how many to pick from a pool: a data pack's {@code trade_set} amount (RetroFutureCore 1.9.0), else ours */
     private static int amount(TradeRegistry.TraderPool pool, int own, Random random) {
         return com.canoestudio.retrofuturecore.datapack.registry.PackTrades.traderAmount(pool, random, own);
     }
@@ -125,7 +125,7 @@ public final class TraderTrades {
     }
 
     /**
-     * @return this mod's pool, then whatever other mods added to it through Backport Core's TradeRegistry, then
+     * @return this mod's pool, then whatever other mods added to it through RetroFutureCore's TradeRegistry, then
      * the scripts' changes ({@code mods.retrofuture.WanderingTrader}, Core's {@code TradeTweaks})
      */
     private static List<Trade> pool(List<Trade> own, TradeRegistry.TraderPool which) {
@@ -235,7 +235,7 @@ public final class TraderTrades {
         for (BlockPlanks.EnumType wood : BlockPlanks.EnumType.values()) {
             SPECIAL.add(from(v21, sell(log(wood, 8), 1, 4)));
         }
-        // Later woods' logs by their owners' names (poplar is Game Drops' own, through Backport Core).
+        // Later woods' logs by their owners' names (poplar is Game Drops' own, through RetroFutureCore).
         SPECIAL.add(from(v21, optionalSell(1, 8, 4, "retrofuturetrailsandtales:cherry_log")));
         SPECIAL.add(from(v21, optionalSell(1, 8, 4, "retrofuturethewildupdate:mangrove_log")));
         SPECIAL.add(from(v21, optionalSell(1, 8, 4, "retrofuturetrickytrials:pale_oak_log")));
@@ -245,7 +245,7 @@ public final class TraderTrades {
         // Ordinary.
         ORDINARY.add(from(v21, optionalSell(3, 1, 4, tropical)));
         ORDINARY.add(from(v21, optionalSell(3, 1, 4, puffer)));
-        // Sea pickles are Backport Core's (its shared blocks), or an older Update Aquatic's (before 1.3.1).
+        // Sea pickles are RetroFutureCore's (its shared blocks), or an older Update Aquatic's (before 1.3.1).
         ORDINARY.add(optionalSell(2, 1, 5, "retrofuturecore:sea_pickle", "retrofutureupdateaquatic:sea_pickle"));
         ORDINARY.add(sell(new ItemStack(Items.SLIME_BALL), 4, 5));
         ORDINARY.add(sell(new ItemStack(Blocks.GLOWSTONE), 2, 5));
@@ -276,7 +276,7 @@ public final class TraderTrades {
         for (BlockPlanks.EnumType wood : BlockPlanks.EnumType.values()) {
             ORDINARY.add(sell(new ItemStack(Blocks.SAPLING, 1, wood.getMetadata()), 5, 8));
         }
-        // The mangrove propagule (1.19) is Wild Update's own, through Backport Core.
+        // The mangrove propagule (1.19) is Wild Update's own, through RetroFutureCore.
         ORDINARY.add(from(v20, optionalSell(5, 1, 8, "retrofuturetrailsandtales:cherry_sapling")));
         ORDINARY.add(from(v21, optionalSell(5, 1, 8, "retrofuturetrickytrials:pale_oak_sapling")));
 
@@ -308,7 +308,7 @@ public final class TraderTrades {
         ORDINARY.add(sell(new ItemStack(Blocks.SAND, 8), 1, 8));
         ORDINARY.add(sell(new ItemStack(Blocks.SAND, 4, 1), 1, 6));
 
-        // 1.17's cave blocks, Caves & Cliffs Backport's (its pointed dripstone it adds itself, through Backport Core).
+        // 1.17's cave blocks, Caves & Cliffs Backport's (its pointed dripstone it adds itself, through RetroFutureCore).
         ORDINARY.add(from(v17, optionalSell(1, 2, 5, "retrofuturelushcave:small_dripleaf")));
         ORDINARY.add(from(v17, optionalSell(1, 2, 5, "retrofuturelushcave:rooted_dirt")));
         ORDINARY.add(from(v17, optionalSell(1, 2, 5, "retrofuturelushcave:moss_block")));

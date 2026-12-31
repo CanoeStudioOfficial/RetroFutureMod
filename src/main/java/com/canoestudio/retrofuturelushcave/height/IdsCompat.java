@@ -299,7 +299,7 @@ public final class IdsCompat {
 
     /**
      * Before {@code setDataFromNBT}: the section's palette (and REID's {@code Add2}), as their own read code sets them.
-     * Without them (Backport Core 2 has ids over 4095 itself, and its {@code setDataFromNBT} knows no {@code Palette}) a
+     * Without them (RetroFutureCore 2 has ids over 4095 itself, and its {@code setDataFromNBT} knows no {@code Palette}) a
      * section with a palette is read here.
      *
      * @return whether the section was read, so {@code setDataFromNBT} is not to be called

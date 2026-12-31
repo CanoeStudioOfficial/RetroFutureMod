@@ -1,5 +1,6 @@
 package com.canoestudio.retrofuturecore.recipe.book.client;
 
+import com.canoestudio.retrofuturecore.RetroFutureCore;
 import com.canoestudio.retrofuturecore.recipe.book.BookNetwork;
 import com.canoestudio.retrofuturecore.recipe.book.SmeltingBook;
 import com.canoestudio.retrofuturecore.recipe.book.SmeltingBooks;
@@ -144,7 +145,7 @@ public final class ClientBooks implements BookNetwork.ClientSide {
                 IInventory furnace = ObfuscationReflectionHelper.getPrivateValue(GuiFurnace.class, vanilla, "field_147086_v");
                 event.setGui(new GuiFurnaceBook(player, furnace));
             } catch (RuntimeException e) {
-                com.canoestudio.retrofuturecore.RetroFutureCore.LOGGER.warn("Smelting book: could not open the furnace with its book: {}", e.toString());
+                RetroFutureCore.LOGGER.warn("Smelting book: could not open the furnace with its book: {}", e.toString());
             }
         }
     }

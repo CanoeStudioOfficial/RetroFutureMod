@@ -12,7 +12,7 @@ import javax.annotation.Nullable;
  * Whether the populate scan gives a chunk's trees their nests, or the world has them another way or not at all.
  *
  * <ul>
- *   <li>A generator that places today's trees with their nests itself (Backport Core's {@link DecorationSource}:
+ *   <li>A generator that places today's trees with their nests itself (RetroFutureCore's {@link DecorationSource}:
  *       Caves &amp; Cliffs Backport's 1.18 terrain places 1.18's trees with their beehive decorators, bees included):
  *       the scan would add a second nest to trees that rolled theirs.</li>
  *   <li>A superflat world without {@code decoration} ({@link FlatWorlds#decoration}): superflat grows no trees, and

@@ -30,7 +30,7 @@ import java.util.Random;
  * fire charge or a burning arrow ({@link CandleEvents}), put out with an empty hand. Needs something under
  * it that holds up its middle; drops as many candles as it holds; pistons break it.
  *
- * <p>Waterloggable (1.18.2), through Backport Core's {@link Waterloggable}: placed into a water source it keeps
+ * <p>Waterloggable (1.18.2), through RetroFutureCore's {@link Waterloggable}: placed into a water source it keeps
  * the water and is unlit (candles are always placed unlit); water coming in puts a lit one out; a waterlogged one
  * cannot be lit ({@link BlockAbstractCandle#canLight(IBlockAccess, BlockPos, IBlockState)}). Candle cakes hold none.
  */

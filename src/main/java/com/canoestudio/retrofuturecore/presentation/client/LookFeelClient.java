@@ -2,6 +2,7 @@ package com.canoestudio.retrofuturecore.presentation.client;
 
 import com.canoestudio.retrofuturecore.RetroFutureCore;
 import com.canoestudio.retrofuturecore.CoreConfig;
+import com.canoestudio.retrofuturecore.client.ModernTextures;
 import com.canoestudio.retrofuturecore.presentation.LookArea;
 import com.canoestudio.retrofuturecore.presentation.Presentation;
 
@@ -20,7 +21,7 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 public final class LookFeelClient {
 
     /** For the self-tests: how many resource reloads a look change asked for. */
-    public static volatile int reloads;
+    private static volatile int reloads;
 
     /** Set by a caller whose own reload follows at once (the Resource Packs screen's Done after a pack change). */
     private static boolean skipNext;
@@ -68,7 +69,7 @@ public final class LookFeelClient {
         this.state = now;
         RetroFutureCore.LOGGER.info("Look and feel: now {} ({})", Presentation.newest(), now);
         PanoramaRenderer.resetChoice();
-        com.canoestudio.retrofuturecore.client.ModernTextures.sync();
+        ModernTextures.sync();
         String res = resources();
         if (!res.equals(this.resources)) {
             this.resources = res;
@@ -79,5 +80,10 @@ public final class LookFeelClient {
             Minecraft mc = Minecraft.getMinecraft();
             mc.addScheduledTask(mc::refreshResources);
         }
+    }
+
+    /** For Core's self-tests: {@link #reloads}. */
+    public static int reloadsForTests() {
+        return reloads;
     }
 }

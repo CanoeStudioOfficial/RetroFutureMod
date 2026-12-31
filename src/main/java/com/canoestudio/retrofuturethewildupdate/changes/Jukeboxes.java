@@ -12,7 +12,7 @@ import javax.annotation.Nullable;
 
 /**
  * 1.19.4's jukebox: a note above it every second while a disc plays, a redstone signal of 15 (patch P5 reads
- * {@link #isPlaying}), an end to the song, and discs through hoppers and droppers. Backport Core runs it
+ * {@link #isPlaying}), an end to the song, and discs through hoppers and droppers. RetroFutureCore runs it
  * ({@code mechanics.Jukeboxes}), as it does for data packs' songs; this turns it on for every disc. A jukebox saved by
  * an older version goes on where it was.
  */

@@ -20,7 +20,7 @@ import java.util.function.IntBinaryOperator;
  * (shuffled), each in shuffled rotations, inside a box {@code max_distance_from_center} out from the start, or the
  * parent's own box for a joint inside it. Records the jigsaw junctions as 1.20.1 does, for the terrain's beard.
  *
- * <p>The stub is ours; the placer is Backport Core's {@link ModernJigsaw} (1.20+'s, {@code Util.shuffle}'s n - 1
+ * <p>The stub is ours; the placer is RetroFutureCore's {@link ModernJigsaw} (1.20+'s, {@code Util.shuffle}'s n - 1
  * draws, the junctions kept), on Core's pools, elements and templates.
  */
 public final class TrailLayout {
@@ -73,7 +73,7 @@ public final class TrailLayout {
     }
 
     /**
-     * The children of a stub made from {@code random} (continue with the same random): Backport Core's
+     * The children of a stub made from {@code random} (continue with the same random): RetroFutureCore's
      * {@link ModernJigsaw} with 1.20.1's rules (no priorities, no aliases, no expansion hack: trail ruins have
      * {@code use_expansion_hack: false}), the ground asked for terrain-matching pieces.
      */

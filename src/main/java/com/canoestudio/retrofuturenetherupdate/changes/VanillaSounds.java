@@ -12,7 +12,7 @@ import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 
 /**
- * What 1.16 changed in the sounds 1.12.2 already has (Backport Core's {@code lookAndFeel.sounds}): rain falls and sounds
+ * What 1.16 changed in the sounds 1.12.2 already has (RetroFutureCore's {@code lookAndFeel.sounds}): rain falls and sounds
  * evenly around you and is heard with Minimal particles, the smallest slimes are heard (1.12.2 lists no file for them)
  * and the smallest slimes and magma cubes jump at a higher pitch, a snow golem throws at a lower one, and a nether
  * portal's trigger and travel sounds follow the Ambient slider.

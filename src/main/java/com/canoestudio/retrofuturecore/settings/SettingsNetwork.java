@@ -1,6 +1,7 @@
 package com.canoestudio.retrofuturecore.settings;
 
 import com.canoestudio.retrofuturecore.RetroFutureCore;
+import com.canoestudio.retrofuturecore.settings.client.SettingsClient;
 
 import io.netty.buffer.ByteBuf;
 
@@ -267,7 +268,7 @@ public final class SettingsNetwork {
     public static final class ValuesHandler implements IMessageHandler<Values, IMessage> {
         @Override
         public IMessage onMessage(Values message, MessageContext ctx) {
-            com.canoestudio.retrofuturecore.settings.client.SettingsClient.receiveValues(message.canEdit, message.values);
+            SettingsClient.receiveValues(message.canEdit, message.values);
             return null;
         }
     }
@@ -275,7 +276,7 @@ public final class SettingsNetwork {
     public static final class ResultHandler implements IMessageHandler<Result, IMessage> {
         @Override
         public IMessage onMessage(Result message, MessageContext ctx) {
-            com.canoestudio.retrofuturecore.settings.client.SettingsClient.receiveResult(message.status, message.applied, message.restart, message.rejected);
+            SettingsClient.receiveResult(message.status, message.applied, message.restart, message.rejected);
             return null;
         }
     }

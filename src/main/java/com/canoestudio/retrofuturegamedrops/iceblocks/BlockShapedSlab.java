@@ -34,7 +34,7 @@ import java.util.Random;
  */
 public abstract class BlockShapedSlab extends BlockSlab implements Waterloggable {
 
-    /** 1.13+: a slab holds water, a double slab does not (Backport Core's adapter, with Fluidlogged API). */
+    /** 1.13+: a slab holds water, a double slab does not (RetroFutureCore's adapter, with Fluidlogged API). */
     @Override
     public boolean canHoldWater(IBlockState state, net.minecraft.world.IBlockAccess world, net.minecraft.util.math.BlockPos pos) {
         return !isDouble();

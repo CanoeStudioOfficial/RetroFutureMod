@@ -16,7 +16,7 @@ import org.apache.logging.log4j.Logger;
  * Tricky Trials Backport (working name): Minecraft 1.21 and every later 1.21 drop for 1.12.2.
  *
  * <h2>Layout</h2>
- * One package per stream of content (see {@code docs/PLAN.md}): each registers its own blocks, items,
+ * One package per stream of content: each registers its own blocks, items,
  * entities and sounds from its own {@code @Mod.EventBusSubscriber} class, behind its own config
  * category's {@code enabled} switch. {@code common} holds what several streams share. This class only
  * calls each stream's lifecycle hooks, one line per stream.
@@ -41,7 +41,7 @@ public final class RetroFutureTrickyTrials {
     public static final Logger LOGGER = LogManager.getLogger(MOD_ID);
 
     /**
-     * How often each of this mod's biomes generates: its lines in Backport Core's one {@code biomes.weights} list
+     * How often each of this mod's biomes generates: its lines in RetroFutureCore's one {@code biomes.weights} list
      * (Core 1.6.0), set on Core's Biome Weights page. Core read this mod's own list, from before, across once.
      */
     public static final BiomeWeights BIOME_WEIGHTS = BiomeWeights.of(MOD_ID)
@@ -52,11 +52,11 @@ public final class RetroFutureTrickyTrials {
 
     @Mod.EventHandler
     public void preInit(FMLPreInitializationEvent event) {
-        // This mod's spawn eggs in Miscellaneous where vanilla lists each mob's (Backport Core's creative
+        // This mod's spawn eggs in Miscellaneous where vanilla lists each mob's (RetroFutureCore's creative
         // placement).
         com.canoestudio.retrofuturecore.creative.CreativePlacement.placeSpawnEggs(MOD_ID);
         com.canoestudio.retrofuturetrickytrials.common.VanillaAdvancements.preInit();
-        // Today's triggers pack advancements may use; Backport Core tests their conditions.
+        // Today's triggers pack advancements may use; RetroFutureCore tests their conditions.
         com.canoestudio.retrofuturecore.advancement.ModernTrigger.handles("minecraft:crafter_recipe_crafted", "minecraft:spear_mobs");
         com.canoestudio.retrofuturetrickytrials.common.VanillaIds.registerFixes();
         // The tweaks' sound events, made before the sound registry event (Forge loads event subscribers uninitialized).
@@ -67,7 +67,7 @@ public final class RetroFutureTrickyTrials {
         com.canoestudio.retrofuturetrickytrials.trial.ModernLoot.preInit();
         com.canoestudio.retrofuturetrickytrials.chambers.ChambersContent.preInit();
         com.canoestudio.retrofuturetrickytrials.palegarden.PaleGardenContent.preInit();
-        // Boats are Backport Core's (boat/); ours saved before load as Core's.
+        // Boats are RetroFutureCore's (boat/); ours saved before load as Core's.
         com.canoestudio.retrofuturetrickytrials.palegarden.boat.BoatContent.preInit();
         com.canoestudio.retrofuturetrickytrials.creaking.CreakingContent.preInit();
         com.canoestudio.retrofuturetrickytrials.resin.ResinContent.preInit();

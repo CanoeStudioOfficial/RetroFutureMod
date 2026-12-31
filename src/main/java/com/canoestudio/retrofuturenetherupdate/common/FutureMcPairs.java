@@ -37,7 +37,7 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * Stream Fm: this mod's entries in Backport Core's tables for the other mod that adds some of 1.16's blocks
+ * Stream Fm: this mod's entries in RetroFutureCore's tables for the other mod that adds some of 1.16's blocks
  * ({@code futuremc}, 0.2.21), so a world can move over and duplicates stay out of sight (Rule 3). Quiet compat: no
  * user-facing text names that mod.
  *
@@ -136,7 +136,7 @@ public final class FutureMcPairs {
 
         DuplicateBlocks.register(RetroFutureNetherUpdate.MOD_ID, FutureMcTable.FUTURE_MC, () -> ModConfig.compat.duplicates,
                 FutureMcPairs::blockPairs);
-        // Backport Core hides each item, the other mod's Kotlin items too (whose setCreativeTab refuses null), and
+        // RetroFutureCore hides each item, the other mod's Kotlin items too (whose setCreativeTab refuses null), and
         // removes their recipes.
         DuplicateBlocks.registerItems(FutureMcPairs::itemsToHide);
         // Ours checks DuplicateBlocks itself (AncientDebrisGeneration), so with theirs kept it stops on its own;
@@ -177,7 +177,7 @@ public final class FutureMcPairs {
     }
 
     /**
-     * From the mod's post-init, after Backport Core's (which removes the hidden items' smelting and the hidden
+     * From the mod's post-init, after RetroFutureCore's (which removes the hidden items' smelting and the hidden
      * mod's debris generator): the hidden debris smelts into the visible scrap.
      */
     public static void postInit() {

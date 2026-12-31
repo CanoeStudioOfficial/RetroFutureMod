@@ -19,7 +19,7 @@ import javax.annotation.Nullable;
  * <h2>What this mod owns</h2>
  * Everything 1.17 and 1.18 added. Nothing here is copied from another family mod: what we need from
  * them (honeycomb, basalt, tropical fish buckets) is looked up by name and used only when installed.
- * Backport Core's {@code BlockOwnership} table is told about our blocks for the later updates that copy
+ * RetroFutureCore's {@code BlockOwnership} table is told about our blocks for the later updates that copy
  * them.
  */
 public final class Owners {

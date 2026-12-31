@@ -88,7 +88,7 @@ public final class LittleMaidMace {
      * Load complete: reads the settings, then, with LittleMaidReengaged installed, joins the mace to its triggers.
      *
      * <p>The settings live in retrofuturetrickytrials.cfg but not in {@code ModConfig}: a compat for one mod that few
-     * packs use stays off Backport Core's settings screen (which lists {@code @Config} fields) and is edited in the
+     * packs use stays off RetroFutureCore's settings screen (which lists {@code @Config} fields) and is edited in the
      * file only. They are kept in Forge's own Configuration for the file, so its saves keep them.
      */
     public static void install() {

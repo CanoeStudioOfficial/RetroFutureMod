@@ -32,7 +32,7 @@ import java.util.List;
  * Restore (only when level.dat fails and level.dat_old reads; otherwise its tooltip says "No state to recover from
  * available") and Back, in one centered column with 8 pixels between rows.
  *
- * <p>Attempt to Restore makes a backup first (Backport Core's {@link WorldBackups#backup}, 1.13's Make Backup) and
+ * <p>Attempt to Restore makes a backup first (RetroFutureCore's {@link WorldBackups#backup}, 1.13's Make Backup) and
  * shows the backup toast, then moves level.dat aside as {@code level.dat_corrupted_<date>} and level.dat_old into its
  * place: "Recovery done" / "Recovery was successful!" (Continue opens the world, Back goes back), or "Failed to recover
  * from previous state.".

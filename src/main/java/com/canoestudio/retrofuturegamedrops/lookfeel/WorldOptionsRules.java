@@ -28,7 +28,7 @@ public final class WorldOptionsRules {
 
     /**
      * 26.3's Game Rules... ({@code createGameRulesButton}, then {@code updateButton}): only with commands (a host: as
-     * chosen on the screen; others: operator level 2), never in hardcore, and only with Backport Core on the server
+     * chosen on the screen; others: operator level 2), never in hardcore, and only with RetroFutureCore on the server
      * (it answers the screen).
      */
     public static boolean gameRulesActive(boolean hardcore, boolean commands, boolean serverHasCore) {

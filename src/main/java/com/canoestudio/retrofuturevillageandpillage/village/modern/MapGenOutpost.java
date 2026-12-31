@@ -104,7 +104,7 @@ public class MapGenOutpost extends MapGenStructure {
      * Outposts are this mod's own raid content: only with this mod's raids, only in the overworld,
      * only where structures are on, and only where the terrain can be predicted to plan on.
      * Never in superflat: no 1.12.2 preset can list them, and today's default preset has villages and no outposts
-     * (Backport Core's {@code FlatWorlds}).
+     * (RetroFutureCore's {@code FlatWorlds}).
      */
     private static boolean allowedIn(World world) {
         if (world.isRemote || !ModConfig.raids.outposts || !Raids.usingOwnRaids()
@@ -137,7 +137,7 @@ public class MapGenOutpost extends MapGenStructure {
 
     /**
      * The world generator's rule for where outposts start, where it has one (Caves &amp; Cliffs Backport's 1.18
-     * terrain, through Backport Core's {@code StartRules}: 1.18's outposts), or null for 1.14's.
+     * terrain, through RetroFutureCore's {@code StartRules}: 1.18's outposts), or null for 1.14's.
      */
     @Nullable
     private StartRule rule() {
@@ -158,7 +158,7 @@ public class MapGenOutpost extends MapGenStructure {
 
     /**
      * Every outpost whose box (pillagers' margin included: 12 blocks, 1.18's adapt_noise box) reaches a chunk, laid
-     * out first if it was not, for Backport Core's {@code TerrainAdaptation}: a 1.18 generator shapes its terrain
+     * out first if it was not, for RetroFutureCore's {@code TerrainAdaptation}: a 1.18 generator shapes its terrain
      * around them before the chunk exists. Loads and generates nothing.
      */
     void startsNear(World world, int chunkX, int chunkZ, java.util.function.Consumer<StructureStart> out) {
@@ -195,7 +195,7 @@ public class MapGenOutpost extends MapGenStructure {
 
     /**
      * @return true if an outpost starts in this chunk (by the seed, laid out or not), skipping a start laid out with
-     *         nothing in it; for Backport Core's {@code /locate}. Loads and generates nothing.
+     *         nothing in it; for RetroFutureCore's {@code /locate}. Loads and generates nothing.
      */
     public boolean startsAt(World world, int chunkX, int chunkZ) {
         if (this.world == null) {
@@ -231,7 +231,7 @@ public class MapGenOutpost extends MapGenStructure {
             return false;
         }
 
-        // The newest installed version's biome point (Backport Core's table): block (9, 9) in 1.14 and 1.15,
+        // The newest installed version's biome point (RetroFutureCore's table): block (9, 9) in 1.14 and 1.15,
         // the 1:4 cell at (4x + 2, 4z + 2) from 1.16.
         Biome biome = StructurePlacements.biomeAt(this.world.getBiomeProvider(), chunkX, chunkZ);
         if (biome == null || !isOutpostBiome(biome)) {

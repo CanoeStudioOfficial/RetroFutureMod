@@ -35,12 +35,14 @@ import net.minecraft.util.DamageSource;
 import net.minecraft.util.EnumBlockRenderType;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.EnumHand;
+import net.minecraft.util.EnumParticleTypes;
 import net.minecraft.util.Mirror;
 import net.minecraft.util.NonNullList;
 import net.minecraft.util.Rotation;
 import net.minecraft.util.SoundCategory;
 import net.minecraft.util.math.AxisAlignedBB;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.RayTraceResult;
 import net.minecraft.world.IBlockAccess;
 import net.minecraft.world.World;
 import net.minecraftforge.fml.relauncher.Side;
@@ -56,7 +58,7 @@ import java.util.Random;
  * Three properties, all kept in metadata: {@code facing} (the way the logs lie, and which slot is
  * which), {@code lit}, and {@code signal_fire} - true while a hay bale sits directly underneath, which
  * sends the smoke up three times as high. 1.14's fourth, {@code waterlogged}, is Fluidlogged API's
- * water through Backport Core ({@link Waterloggable}), not a property: a campfire holds water as in
+ * water through RetroFutureCore ({@link Waterloggable}), not a property: a campfire holds water as in
  * 1.14, and water arriving puts a lit one out with the burst of smoke. One placed into water is placed
  * out, and none can be lit while it holds water. Without Fluidlogged API it holds no water, as before
  * 1.13: it is placed lit even where water was, and a water bucket puts a lit one out.
@@ -366,7 +368,7 @@ public class BlockCampfire extends Block implements ITileEntityProvider, Waterlo
     }
 
     @Override
-    public ItemStack getPickBlock(IBlockState state, net.minecraft.util.math.RayTraceResult target, World world,
+    public ItemStack getPickBlock(IBlockState state, RayTraceResult target, World world,
                                   BlockPos pos, EntityPlayer player) {
         return new ItemStack(this);
     }
@@ -451,7 +453,7 @@ public class BlockCampfire extends Block implements ITileEntityProvider, Waterlo
                     SoundCategory.BLOCKS, 0.5F + rand.nextFloat(), rand.nextFloat() * 0.7F + 0.6F, false);
         }
         if (rand.nextInt(5) == 0) {
-            world.spawnParticle(net.minecraft.util.EnumParticleTypes.LAVA,
+            world.spawnParticle(EnumParticleTypes.LAVA,
                     pos.getX() + 0.5D, pos.getY() + 0.5D, pos.getZ() + 0.5D,
                     rand.nextFloat() / 2.0F, 5.0E-5D, rand.nextFloat() / 2.0F);
         }

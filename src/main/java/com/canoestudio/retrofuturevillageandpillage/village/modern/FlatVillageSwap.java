@@ -19,7 +19,7 @@ import java.util.Map;
  * <p>{@code ChunkGeneratorFlat} builds its village generator straight into its own map of structures,
  * without the {@code InitMapGenEvent} every other generator posts, so {@link MapGenModernVillage}'s
  * usual swap never sees it. It is swapped here instead, keeping the preset's own village size and
- * spacing. Reading the map, and why this has to happen as the spawn search begins, is Backport Core's
+ * spacing. Reading the map, and why this has to happen as the spawn search begins, is RetroFutureCore's
  * {@link FlatTerrain}.
  */
 public final class FlatVillageSwap {

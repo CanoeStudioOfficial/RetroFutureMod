@@ -36,7 +36,7 @@ import java.io.IOException;
  * inheriting a field pointing at the wrong texture is a trap for whoever reads it next.
  *
  * <h2>The recipe book</h2>
- * 1.14's blast furnace and smoker each have their own book (Backport Core's, registered by {@code CookingBooks}):
+ * 1.14's blast furnace and smoker each have their own book (RetroFutureCore's, registered by {@code CookingBooks}):
  * the green button at guiLeft + 20 and the book beside the screen, as Core's furnace screen lays them out.
  */
 @SideOnly(Side.CLIENT)
@@ -51,7 +51,7 @@ public class GuiFurnaceVariant extends GuiContainer implements BookScreen {
 
     private final InventoryPlayer playerInventory;
     private final TileEntityFurnaceVariant furnace;
-    /** Null when Backport Core has no book for this furnace. */
+    /** Null when RetroFutureCore has no book for this furnace. */
     private final SmeltingBookGui book;
     private GuiButtonImage recipeButton;
     private boolean widthTooNarrow;

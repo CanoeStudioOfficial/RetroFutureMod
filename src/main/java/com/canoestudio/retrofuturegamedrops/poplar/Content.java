@@ -47,7 +47,7 @@ public final class Content {
     private Content() {
     }
 
-    /** This mod's names for Backport Core's wood sets ({@code wood.WoodSet}): blocks harvested by axes, items, models. */
+    /** This mod's names for RetroFutureCore's wood sets ({@code wood.WoodSet}): blocks harvested by axes, items, models. */
     public static final com.canoestudio.retrofuturecore.wood.WoodRegistrar WOOD = new com.canoestudio.retrofuturecore.wood.WoodRegistrar() {
         @Override
         public <B extends Block> B block(IForgeRegistry<Block> registry, String name, B block) {
@@ -100,7 +100,7 @@ public final class Content {
     /** Registers a given item for a block, under the block's name, with its model at metadata 0. */
     public static <I extends Item> I blockItem(IForgeRegistry<Item> registry, Block block, I item) {
         item.setRegistryName(block.getRegistryName());
-        // In vanilla's tab, next to the vanilla block of the same name (Backport Core's creative placement).
+        // In vanilla's tab, next to the vanilla block of the same name (RetroFutureCore's creative placement).
         // Only a block with an item is placed: one without has no place in the creative menu. An ItemBlock
         // shows its block's tab; another item (a door's) has its own.
         if (item instanceof ItemBlock) {

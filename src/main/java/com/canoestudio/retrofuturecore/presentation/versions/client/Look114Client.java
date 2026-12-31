@@ -23,7 +23,7 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 import org.lwjgl.input.Keyboard;
 
 /**
- * The client side of {@code versions.Look114}: 1.14's look and feel that Backport Core owns since 1.4.7 (moved out of
+ * The client side of {@code versions.Look114}: 1.14's look and feel that RetroFutureCore owns since 1.4.7 (moved out of
  * Village &amp; Pillage Backport's {@code lookfeel.client}): F3 + N and F3 + Esc (1.14.1), the F3 server chunk line
  * (1.14.2) and the hotbar scroll's Mouse Settings.
  *
@@ -41,17 +41,12 @@ public final class Look114Client {
     /** One wheel notch as this game's input library reports it (GLFW, which 1.14's {@code MouseHandler} reads, says 1.0). */
     static final double NOTCH = ScrollAccumulator.notch();
 
-    /** For the client self-test. */
-    public static volatile int pauseOnlyScreens;
-    /** For the client self-test. */
-    public static volatile int debugEdits;
-
     private final ScrollAccumulator scroll = new ScrollAccumulator();
 
     private Look114Client() {
     }
 
-    /** From Backport Core's client pre-init, before any backport's client code. */
+    /** From RetroFutureCore's client pre-init, before any backport's client code. */
     static void init() {
         Presentation.core("1.14.1").debugKey(Keyboard.KEY_N, "debug.creative_spectator.help", Look114Client::creativeSpectator);
         MinecraftForge.EVENT_BUS.register(new Look114Client());
@@ -74,7 +69,6 @@ public final class Look114Client {
         int at = lines.left.indexOf(client);
         if (world != null && at >= 0) {
             lines.left.add(at + 1, world.getChunkProvider().makeString());
-            debugEdits++;
         }
     }
 
@@ -106,7 +100,6 @@ public final class Look114Client {
                 && Presentation.isAtLeast(LookArea.DEBUG, "1.14.1") && Keyboard.isKeyDown(Keyboard.KEY_F3)
                 && Keyboard.isKeyDown(Keyboard.KEY_ESCAPE) && LegacyCopies.coreRuns(LEGACY_PAUSE)) {
             event.setGui(new GuiPauseOnly());
-            pauseOnlyScreens++;
         }
     }
 

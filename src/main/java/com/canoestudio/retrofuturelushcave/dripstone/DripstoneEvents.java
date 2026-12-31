@@ -41,13 +41,13 @@ import java.util.WeakHashMap;
 
 /**
  * What dripstone does outside its own blocks: drips landing in cauldrons and lava buckets on vanilla's cauldron. The
- * stalagmite and falling stalactite damage and tridents breaking pointed dripstone are Backport Core's
+ * stalagmite and falling stalactite damage and tridents breaking pointed dripstone are RetroFutureCore's
  * ({@code speleothem.SpeleothemEvents}). Registered on the event bus only when the stream is on.
  */
 public final class DripstoneEvents {
 
     /** Drips on their way down, per world: {cauldron position, world time they land}. Server thread only; lost on a restart. */
-    private static final Map<World, List<long[]>> DRIPS = new WeakHashMap<World, List<long[]>>();
+    private static final Map<World, List<long[]>> DRIPS = java.util.Collections.synchronizedMap(new WeakHashMap<World, List<long[]>>());
 
     // ------------------------------------------------------------------------------- drips
 

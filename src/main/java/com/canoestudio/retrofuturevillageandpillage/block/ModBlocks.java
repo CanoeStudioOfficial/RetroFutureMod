@@ -106,7 +106,7 @@ public final class ModBlocks {
     private static void add(RegistryEvent.Register<Block> event, String name, Block block) {
         block.setRegistryName(new ResourceLocation(RetroFutureVillageAndPillage.MOD_ID, name));
         block.setTranslationKey(RetroFutureVillageAndPillage.MOD_ID + "." + name);
-        // Vanilla's tab, next to the vanilla block of the same name (Backport Core's creative placement).
+        // Vanilla's tab, next to the vanilla block of the same name (RetroFutureCore's creative placement).
         CreativePlacement.place(block);
 
         event.getRegistry().register(block);

@@ -115,9 +115,9 @@ public final class ModConfig {
     // ------------------------------------------------------------------------------------------
 
     public static final class Woodset {
-        // No "enabled" since 1.3.1: these blocks are Backport Core's (its shared blocks), in every game.
+        // No "enabled" since 1.3.1: these blocks are RetroFutureCore's (its shared blocks), in every game.
 
-        // Backport Core strips the logs; Village & Pillage has the same switch, and either one off turns it off.
+        // RetroFutureCore strips the logs; Village & Pillage has the same switch, and either one off turns it off.
         @Config.Comment("Right-clicking a log with any axe strips it.")
         @Config.LangKey("config.retrofutureupdateaquatic.woodset.axeStripping")
         public boolean axeStripping = true;

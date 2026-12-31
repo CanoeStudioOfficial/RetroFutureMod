@@ -42,7 +42,7 @@ import java.util.Random;
  *
  * <h2>States</h2>
  * {@code thickness} (tip_merge, tip, frustum, middle, base) and {@code vertical_direction} (up, down), metadata
- * {@code thickness | (down ? 8 : 0)}; 26.3's {@code waterlogged} is Backport Core's kept water. Every segment works
+ * {@code thickness | (down ? 8 : 0)}; 26.3's {@code waterlogged} is RetroFutureCore's kept water. Every segment works
  * out its thickness from the segments before and after it, and two tips that meet merge unless the placer sneaked.
  *
  * <h2>Behavior</h2>

@@ -55,7 +55,7 @@ public final class CopperEvents {
     }
 
     /**
-     * Before the default priority, and it cancels: Backport Core's oxidation table is shared, so Caves &amp; Cliffs'
+     * Before the default priority, and it cancels: RetroFutureCore's oxidation table is shared, so Caves &amp; Cliffs'
      * own handler (default priority, not receiving canceled events) also knows our blocks, and it changes only the
      * clicked block, which leaves a door's other half mismatched and broken.
      */

@@ -8,7 +8,7 @@ import net.minecraftforge.fml.relauncher.Side;
  * The mod's one network channel.
  *
  * <h2>Packet ids</h2>
- * Each stream owns a block of five ids (see {@code docs/PLAN.md}) and registers its packets here, inside
+ * Each stream owns a block of five ids and registers its packets here, inside
  * its own block, so two streams can never pick the same number and merges stay mechanical:
  *
  * <pre>

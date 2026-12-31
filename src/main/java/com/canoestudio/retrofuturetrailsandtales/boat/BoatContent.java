@@ -21,7 +21,7 @@ import javax.annotation.Nullable;
 /**
  * Stream Bo: cherry boats, bamboo rafts, and their chest forms.
  *
- * <p>The boats are Backport Core's ({@code retrofuturecore:boat} and {@code chest_boat}, Core's {@code boat/}): this
+ * <p>The boats are RetroFutureCore's ({@code retrofuturecore:boat} and {@code chest_boat}, Core's {@code boat/}): this
  * registers our two woods with Core, the items under our names, and the recipes. Worlds saved before (our own
  * {@code retrofuturetrailsandtales:boat} and {@code chest_boat}, ids 1 and 2) load as Core's, wood and chest kept
  * ({@link #preInit}). Recipes are 1.20's: five planks in a U make a boat (bamboo planks a raft); a boat and a chest,
@@ -30,7 +30,7 @@ import javax.annotation.Nullable;
 @Mod.EventBusSubscriber(modid = RetroFutureTrailsAndTales.MOD_ID)
 public final class BoatContent {
 
-    /** Our boat woods, in registration order: items and recipes are Backport Core's {@link BoatItems} (Core 1.6.0). */
+    /** Our boat woods, in registration order: items and recipes are RetroFutureCore's {@link BoatItems} (Core 1.6.0). */
     public static final BoatItems BOATS = new BoatItems(RetroFutureTrailsAndTales.MOD_ID)
             .wood("cherry", false, () -> planks("cherry_planks"), () -> ModConfig.cherry.enabled)
             .wood("bamboo", true, () -> planks("bamboo_planks"), () -> ModConfig.bamboo.enabled);

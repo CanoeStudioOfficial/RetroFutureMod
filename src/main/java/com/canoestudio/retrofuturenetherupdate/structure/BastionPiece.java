@@ -37,7 +37,7 @@ import java.util.Random;
  * {@code piglin.BastionMobs.spawn} (by name, so this stream never links against P) for the mob, with the template's
  * weapon: a crossbow piglin keeps its crossbow (1.12.2 cannot read a {@code minecraft:crossbow} item), a sword piglin its
  * golden sword, and both brute templates (1.16.2's {@code melee_piglin}s) a brute. With piglins switched off nothing
- * spawns there. The stables' hoglins spawn as the template has them, through Backport Core's entity mapping, which reads
+ * spawns there. The stables' hoglins spawn as the template has them, through RetroFutureCore's entity mapping, which reads
  * their {@code CannotBeHunted} and gives them 1.16's first-spawn roll (one in five a baby).
  */
 public class BastionPiece extends JigsawPiece implements ModernJigsaw.Joined {

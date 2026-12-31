@@ -5,8 +5,8 @@ import com.canoestudio.retrofuturelushcave.RetroFutureLushCave;
 import net.minecraft.util.ResourceLocation;
 
 /**
- * Stream Lf: the look and feel of 1.17 and 1.18, the changes they made beyond their content. Backport Core owns
- * every piece only one version can have at a time and shows the newest installed version's. Since Backport Core
+ * Stream Lf: the look and feel of 1.17 and 1.18, the changes they made beyond their content. RetroFutureCore owns
+ * every piece only one version can have at a time and shows the newest installed version's. Since RetroFutureCore
  * 1.4.7 Core also owns 1.17's and 1.18's own pieces that are not tied to this mod's content (its
  * {@code presentation.versions.Look118}: Hide Lightning Flashes, the Autosave Indicator, the clouds at 192, 1.18.1's
  * fog, 1.18.2's F3 Block and Chunk rows, the brightness default, the splashes, the title and startup logos, the

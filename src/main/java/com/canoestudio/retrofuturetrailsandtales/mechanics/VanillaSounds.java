@@ -12,7 +12,7 @@ import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 
 /**
- * What 1.19.3 to 1.20.6 changed in the sounds 1.12.2 already has (Backport Core's {@code lookAndFeel.sounds}): doors,
+ * What 1.19.3 to 1.20.6 changed in the sounds 1.12.2 already has (RetroFutureCore's {@code lookAndFeel.sounds}): doors,
  * trapdoors and fence gates at volume 0.9, the gold and iron pressure plates' pitch ({@link BlockSounds} has their metal
  * sounds), and slimes on the Hostile slider.
  */

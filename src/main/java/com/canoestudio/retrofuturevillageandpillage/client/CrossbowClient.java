@@ -31,7 +31,7 @@ import net.minecraftforge.fml.relauncher.SideOnly;
  * The crossbow on a client: its projectiles' renderers, and how a player holds it loaded.
  *
  * <h2>The pose</h2>
- * Current Java's crossbow poses, charging and holding, are {@link CrossbowPose}'s, on Backport Core's player
+ * Current Java's crossbow poses, charging and holding, are {@link CrossbowPose}'s, on RetroFutureCore's player
  * model hook. Where that hook does not run (Mo' Bends), the nearest 1.12.2 has - the bow's draw, both arms
  * raised along the line of sight - is put on the model after it has chosen and before it draws.
  * {@code RenderLivingEvent.Pre} fires at exactly that point. Armour copies the model's poses, so it

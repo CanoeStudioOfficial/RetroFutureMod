@@ -26,7 +26,7 @@ import java.util.Random;
  * out from the start. Every piece of the city is rigid, so the ground is never asked.
  *
  * <p>The random is drawn as 1.19.2 draws it: {@code Util.shuffle}, a Fisher-Yates of n - 1 draws, for jigsaws,
- * rotations and pools alike (Backport Core 1.1.0's {@code Jigsaw} is 1.16.5's, whose pool shuffle is fastutil's n
+ * rotations and pools alike (RetroFutureCore 1.1.0's {@code Jigsaw} is 1.16.5's, whose pool shuffle is fastutil's n
  * draws, and has no start jigsaw or distance). Pools, elements, templates and the pieces themselves are Core's.
  */
 public final class CityLayout {

@@ -8,7 +8,7 @@ import com.canoestudio.retrofuturecore.presentation.option.ToggleOption;
 import net.minecraft.util.ResourceLocation;
 
 /**
- * 1.14's look and feel that Backport Core owns since 1.4.7 (moved out of Village & Pillage Backport (retrofuturevillageandpillage)): the pieces that apply whichever
+ * 1.14's look and feel that RetroFutureCore owns since 1.4.7 (moved out of Village & Pillage Backport (retrofuturevillageandpillage)): the pieces that apply whichever
  * backport is the newest installed one, as long as it is 1.14 or later ({@code Presentation.core}).
  * Both sides, plain data; the client code is {@code client.Look114Client}.
  *
@@ -39,7 +39,7 @@ public final class Look114 {
     private Look114() {
     }
 
-    /** From Backport Core's construction, both sides, before any backport registers. */
+    /** From RetroFutureCore's construction, both sides, before any backport registers. */
     static void register() {
         Contribution v114 = Presentation.core("1.14");
         v114.addSplashes(new ResourceLocation("retrofuturecore", "look/1.14/texts/splashes_added.txt"))

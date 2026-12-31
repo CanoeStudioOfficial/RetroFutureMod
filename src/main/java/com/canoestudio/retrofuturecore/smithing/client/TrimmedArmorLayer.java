@@ -2,6 +2,7 @@ package com.canoestudio.retrofuturecore.smithing.client;
 
 import com.canoestudio.retrofuturecore.RetroFutureCore;
 import com.canoestudio.retrofuturecore.smithing.ArmorTrims;
+import com.canoestudio.retrofuturecore.worn.client.WornEquipment;
 
 import net.minecraft.client.model.ModelBiped;
 import net.minecraft.client.renderer.entity.RenderLivingBase;
@@ -86,7 +87,7 @@ final class TrimmedArmorLayer extends LayerBipedArmor {
             } catch (ReflectiveOperationException e) {
                 throw new RuntimeException("Armor trims: renderArmorLayer", e);
             }
-            if (com.canoestudio.retrofuturecore.worn.client.WornEquipment.babyDone()) {
+            if (WornEquipment.babyDone()) {
                 continue;
             }
             ItemStack stack = entity.getItemStackFromSlot(slot);

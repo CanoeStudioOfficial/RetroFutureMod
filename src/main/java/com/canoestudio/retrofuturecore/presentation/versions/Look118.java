@@ -1,13 +1,14 @@
 package com.canoestudio.retrofuturecore.presentation.versions;
 
 import com.canoestudio.retrofuturecore.presentation.Contribution;
+import com.canoestudio.retrofuturecore.presentation.Feature;
 import com.canoestudio.retrofuturecore.presentation.Presentation;
 import com.canoestudio.retrofuturecore.presentation.option.OptionScreen;
 import com.canoestudio.retrofuturecore.presentation.option.ToggleOption;
 import net.minecraft.util.ResourceLocation;
 
 /**
- * 1.17 and 1.18's look and feel that Backport Core owns since 1.4.7 (moved out of Caves & Cliffs Backport): the pieces that apply whichever
+ * 1.17 and 1.18's look and feel that RetroFutureCore owns since 1.4.7 (moved out of Caves & Cliffs Backport): the pieces that apply whichever
  * backport is the newest installed one, as long as it is 1.17 or later ({@code Presentation.core}).
  * Both sides, plain data; the client code is {@code client.Look118Client}.
  *
@@ -49,7 +50,7 @@ public final class Look118 {
         return new ResourceLocation("retrofuturecore", "look/1.18/" + path);
     }
 
-    /** From Backport Core's construction, both sides, before any backport registers. */
+    /** From RetroFutureCore's construction, both sides, before any backport registers. */
     static void register() {
         Presentation.core("1.17")
                 .addSplashes(rl("texts/splashes_added_1_17.txt"))
@@ -74,7 +75,7 @@ public final class Look118 {
         HIDE_LIGHTNING_FLASHES.tooltip("options.hideLightningFlashes.tooltip");
         v118.option(HIDE_LIGHTNING_FLASHES.after(Presentation.MONOCHROME_LOGO.id()));
         // 1.18.2's Video Settings end with it (after FOV Effects): no anchor, so it goes last.
-        v118.option(AUTOSAVE_INDICATOR.feature(com.canoestudio.retrofuturecore.presentation.Feature.AUTOSAVE_INDICATOR));
+        v118.option(AUTOSAVE_INDICATOR.feature(Feature.AUTOSAVE_INDICATOR));
         // 1.18.1's fog and 1.18.2's F3 rows are client steps (client.Look118Client).
     }
 

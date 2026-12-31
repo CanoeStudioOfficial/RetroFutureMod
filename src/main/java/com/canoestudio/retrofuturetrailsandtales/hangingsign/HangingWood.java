@@ -60,7 +60,7 @@ public enum HangingWood {
 
     /**
      * What the recipe takes: 1.20's stripped log of this wood from whichever mod has it. For vanilla woods:
-     * Backport Core's (its shared blocks, from Core 1.5.1), else an older Village & Pillage's, else an older Update
+     * RetroFutureCore's (its shared blocks, from Core 1.5.1), else an older Village & Pillage's, else an older Update
      * Aquatic's copy, else this mod's own copy.
      *
      * @return the ingredient stack, or null when the wood's mod lacks it (no recipe)

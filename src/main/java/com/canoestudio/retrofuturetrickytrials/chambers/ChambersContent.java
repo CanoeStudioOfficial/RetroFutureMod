@@ -28,12 +28,12 @@ import net.minecraftforge.fml.common.gameevent.TickEvent;
  * <ul>
  *   <li>The structure ({@link TrialChambersStructure}): 1.21.11's structure set, structure, pools, processor list and
  *       templates, unchanged ({@code tools/chambers/generate.py}), laid out by 1.21's own jigsaw rules
- *       ({@link ChamberLayout}), placed by Backport Core's templates and scattered driver.</li>
+ *       ({@link ChamberLayout}), placed by RetroFutureCore's templates and scattered driver.</li>
  *   <li>Inside: the trials stream's trial spawners (their 1.21 configs, picked per chamber by the pool aliases), vaults
  *       and ominous vaults; chests, barrels, dispensers and pots roll 1.21's tables ({@link ChamberLoot}); breezes and
  *       bogged come from their streams' spawner configs.</li>
  *   <li>No natural spawns inside a piece (1.21's {@code spawn_overrides}, every category empty, by piece).</li>
- *   <li>{@code /locate structure minecraft:trial_chambers} (Backport Core), and the terrain adapts where a world's
+ *   <li>{@code /locate structure minecraft:trial_chambers} (RetroFutureCore), and the terrain adapts where a world's
  *       generator can ({@code terrain_adaptation: encapsulate}).</li>
  *   <li>The advancement <i>Minecraft: Trial(s) Edition</i>, parent of the trials stream's <i>Under Lock and Key</i>.</li>
  *   <li>The trial explorer map, sold by cartographers at journeyman ({@link ExplorerMap}).</li>

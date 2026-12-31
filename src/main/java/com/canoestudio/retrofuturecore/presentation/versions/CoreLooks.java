@@ -1,13 +1,16 @@
 package com.canoestudio.retrofuturecore.presentation.versions;
 
+import com.canoestudio.retrofuturecore.presentation.Contribution;
+import com.canoestudio.retrofuturecore.presentation.Presentation;
+import net.minecraft.util.ResourceLocation;
+
 /**
- * Backport Core's own version-feel pieces (Core 1.4.7): what each update changed beyond its content that is useful
+ * RetroFutureCore's own version-feel pieces (Core 1.4.7): what each update changed beyond its content that is useful
  * whichever backport is installed, moved out of the backport that brought it, so that a backport on its own (Caves &amp;
  * Cliffs alone) still has every earlier version's look and feel (1.13's command suggestions, 1.16's F3 + F4). Each
  * version's pieces are registered with {@code Presentation.core(version)} and apply up to the newest installed
  * version. Since Core 1.5.0 Core also has each version's title panorama and overlay ({@link #panoramas()}), so a pack's
  * Look Version shows the real title screen with no backport installed. Music stays in the backports.
- * {@code docs/CORE_FEEL.md} lists what moved.
  */
 public final class CoreLooks {
 
@@ -16,7 +19,7 @@ public final class CoreLooks {
     private CoreLooks() {
     }
 
-    /** From Backport Core's construction event, both sides. */
+    /** From RetroFutureCore's construction event, both sides. */
     public static synchronized void register() {
         if (registered) {
             return;
@@ -50,10 +53,10 @@ public final class CoreLooks {
     private static void panoramas() {
         for (String[] p : PANORAMAS) {
             String base = "retrofuturecore:look/" + p[0] + "/textures/gui/title/background/";
-            com.canoestudio.retrofuturecore.presentation.Contribution c = com.canoestudio.retrofuturecore.presentation.Presentation.core(p[0])
+            Contribution c = Presentation.core(p[0])
                     .panorama(base + "panorama_");
             if (!p[1].isEmpty()) {
-                c.panoramaOverlay(new net.minecraft.util.ResourceLocation(base + "panorama_overlay.png"));
+                c.panoramaOverlay(new ResourceLocation(base + "panorama_overlay.png"));
             }
         }
     }

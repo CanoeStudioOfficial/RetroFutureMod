@@ -14,7 +14,7 @@ import java.util.List;
 
 /**
  * Up to 1.1.1 this mod's config had {@code tweaks.toggleSneak} and {@code tweaks.toggleSprint}, which the Sneak and
- * Sprint options on Accessibility Settings showed and set. Since 1.1.2 the options and the toggle are Backport Core's
+ * Sprint options on Accessibility Settings showed and set. Since 1.1.2 the options and the toggle are RetroFutureCore's
  * (1.4.7), with the same ids, and the config switches are gone. An options.txt that has the options saved already
  * holds the config's value (every launch copied it there); where it has none, a {@code true} left in this mod's config
  * file becomes Toggle, once. Called from the client setup; names no client type (the server self-test reads it).

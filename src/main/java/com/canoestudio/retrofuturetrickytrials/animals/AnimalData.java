@@ -26,7 +26,7 @@ public final class AnimalData {
     public static Capability<AnimalData> CAP = null;
 
     FarmVariant variant = FarmVariant.TEMPERATE;
-    /** A data pack's variant (Backport Core 1.9.0): its id; {@link #variant} is then the model it is drawn on. */
+    /** A data pack's variant (RetroFutureCore 1.9.0): its id; {@link #variant} is then the model it is drawn on. */
     @Nullable
     String packId;
     /** A saved variant no data pack defines any more: saved again as it was, so putting the pack back restores it. */

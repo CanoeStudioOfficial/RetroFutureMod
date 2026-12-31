@@ -12,7 +12,7 @@ import net.minecraft.world.gen.IChunkGenerator;
 import java.util.Locale;
 
 /**
- * This mod's structures for Backport Core's {@code /locate structure}, under today's ids: the five village types
+ * This mod's structures for RetroFutureCore's {@code /locate structure}, under today's ids: the five village types
  * ({@code minecraft:village_plains} ...; tag {@code #minecraft:village}) and {@code minecraft:pillager_outpost}.
  *
  * <p>Villages are found on the grid {@link MapGenModernVillage} places them on, whichever terrain it stands in for

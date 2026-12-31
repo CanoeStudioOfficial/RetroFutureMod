@@ -47,7 +47,7 @@ import javax.annotation.Nullable;
  *   <li>25% spawn holding an ice ball (no sword or shovel). With one, it throws ice balls at a target within 16
  *       blocks ({@link EntityAIFrostbiteAttack}: ranged from 5 blocks out until 3); without one, melee only. A melee
  *       hit gives 3 s of Freezing.</li>
- *   <li>Immune to Freezing (undead; Backport Core's freeze ticks). In water 600 ticks with its eyes under, then 300
+ *   <li>Immune to Freezing (undead; RetroFutureCore's freeze ticks). In water 600 ticks with its eyes under, then 300
  *       more, it becomes a zombie (keeping its equipment), not a drowned.</li>
  *   <li>Drops 0-2 rotten flesh and 0-3 ice balls, each +0-1 per Looting level.</li>
  *   <li>Spawns as cold variants do ({@code checkColdVariantSpawnRules}): a monster's rules, and with the sky in view

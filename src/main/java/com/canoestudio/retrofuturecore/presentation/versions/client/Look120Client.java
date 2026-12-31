@@ -37,7 +37,7 @@ import java.io.InputStream;
 import java.nio.ByteBuffer;
 
 /**
- * The client side of {@code versions.Look120}: 1.20's look and feel that Backport Core owns since 1.4.7 (Trails &amp;
+ * The client side of {@code versions.Look120}: 1.20's look and feel that RetroFutureCore owns since 1.4.7 (Trails &amp;
  * Tales Backport's until 1.0.4).
  * <ul>
  *   <li>1.20.2's F3 + 1 (profiler chart) and F3 + 2 (FPS and TPS charts), which also keep the charts when F3 is pressed
@@ -61,8 +61,7 @@ public final class Look120Client {
 
     private static final float PI = (float) Math.PI;
 
-    /** Counters for the client self-test. */
-    public static volatile int guiScaleScrolls;
+    /** For the client self-test: whether the window has today's icon, and the held blocks posed. */
     public static volatile boolean iconSet;
     public static volatile int blockPosed;
 
@@ -75,7 +74,7 @@ public final class Look120Client {
     private Look120Client() {
     }
 
-    /** From Backport Core's client pre-init, before any backport's client code. */
+    /** From RetroFutureCore's client pre-init, before any backport's client code. */
     static void init() {
         Presentation.core("1.20.2")
                 .debugKey(Keyboard.KEY_1, "debug.profiler_chart.help", Look120Client::toggleProfilerChart)
@@ -145,7 +144,6 @@ public final class Look120Client {
             mc.gameSettings.saveOptions();
             ScaledResolution resolution = new ScaledResolution(mc);
             event.getGui().setWorldAndResolution(mc, resolution.getScaledWidth(), resolution.getScaledHeight());
-            guiScaleScrolls++;
         }
     }
 
@@ -230,7 +228,7 @@ public final class Look120Client {
     // ---- Shield (1.20.5) ----
 
     /**
-     * 1.20.5's {@code HumanoidModel.poseBlockingArm}, on Backport Core's player model hook (P3, after 1.12.2's own
+     * 1.20.5's {@code HumanoidModel.poseBlockingArm}, on RetroFutureCore's player model hook (P3, after 1.12.2's own
      * angles): 1.12.2's shield arm plus the head's pitch clamped to -80..25 degrees and its yaw to -30..30 degrees, so
      * the shield follows the look.
      */

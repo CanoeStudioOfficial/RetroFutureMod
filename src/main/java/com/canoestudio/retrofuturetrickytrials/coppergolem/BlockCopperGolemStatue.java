@@ -46,7 +46,7 @@ import java.util.Random;
  * a stage off and brings an unaffected unwaxed statue back to life as a copper golem ({@link CopperGolemEvents}).
  *
  * <p>Metadata: facing (2 bits) and pose (2 bits), all sixteen values. The item keeps the pose in its damage value and
- * the custom name the golem had. The water is Fluidlogged API's (Backport Core's {@link Waterloggable}).
+ * the custom name the golem had. The water is Fluidlogged API's (RetroFutureCore's {@link Waterloggable}).
  */
 public class BlockCopperGolemStatue extends Block implements Waterloggable {
 

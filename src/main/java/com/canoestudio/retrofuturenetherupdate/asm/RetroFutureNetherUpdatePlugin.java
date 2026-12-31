@@ -8,13 +8,13 @@ import net.minecraftforge.fml.relauncher.IFMLLoadingPlugin;
 import javax.annotation.Nullable;
 import java.util.Map;
 
-@IFMLLoadingPlugin.Name("Nether Update Backport Core")
+@IFMLLoadingPlugin.Name("Nether Update RetroFutureCore")
 @IFMLLoadingPlugin.MCVersion("1.12.2")
 @IFMLLoadingPlugin.TransformerExclusions("com.canoestudio.retrofuturenetherupdate.asm.")
 @IFMLLoadingPlugin.SortingIndex(1001)
 public final class RetroFutureNetherUpdatePlugin implements IFMLLoadingPlugin {
 
-    public static final Logger LOG = LogManager.getLogger("Nether Update Backport Core");
+    public static final Logger LOG = LogManager.getLogger("Nether Update RetroFutureCore");
 
     @Override
     public String[] getASMTransformerClass() {

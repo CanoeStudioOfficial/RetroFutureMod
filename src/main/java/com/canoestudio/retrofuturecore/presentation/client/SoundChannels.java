@@ -1,6 +1,7 @@
 package com.canoestudio.retrofuturecore.presentation.client;
 
 import com.canoestudio.retrofuturecore.RetroFutureCore;
+import com.canoestudio.retrofuturecore.presentation.LookArea;
 import com.canoestudio.retrofuturecore.presentation.Presentation;
 
 import net.minecraft.client.Minecraft;
@@ -41,7 +42,7 @@ public final class SoundChannels {
 
     /** @return true when the installed versions want 1.14's channels */
     public static boolean wanted() {
-        return Presentation.isAtLeast(com.canoestudio.retrofuturecore.presentation.LookArea.MUSIC, "1.14");
+        return Presentation.isAtLeast(LookArea.MUSIC, "1.14");
     }
 
     /** @return true when paulscode is set to 1.14's channels */

@@ -19,7 +19,7 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * 1.19's {@code minecraft:avoid_vibration} trigger, under Backport Core's name ({@code retrofuturecore:avoid_vibration}), shared by every backport's sensors:
+ * 1.19's {@code minecraft:avoid_vibration} trigger, under RetroFutureCore's name ({@code retrofuturecore:avoid_vibration}), shared by every backport's sensors:
  * a sneaking player's vibration was ignored by a sculk sensor or a warden. <i>Sneak 100</i> uses it.
  */
 public final class AvoidVibrationTrigger implements ICriterionTrigger<AvoidVibrationTrigger.Instance> {

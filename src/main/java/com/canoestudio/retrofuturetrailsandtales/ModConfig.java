@@ -434,7 +434,7 @@ public final class ModConfig {
 
     public static final class LookAndFeel {
         @Config.RequiresMcRestart
-        @Config.Comment("1.20's title screen, splashes, menu music, options and loading screen through Backport Core.")
+        @Config.Comment("1.20's title screen, splashes, menu music, options and loading screen through RetroFutureCore.")
         @Config.LangKey("config.retrofuturetrailsandtales.lookAndFeel.enabled")
         public boolean enabled = true;
 

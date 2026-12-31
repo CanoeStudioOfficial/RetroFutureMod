@@ -18,7 +18,7 @@ import java.util.Collections;
 import java.util.List;
 
 /**
- * This mod's entries in Backport Core's tables for the other mod that adds some of the same blocks ({@code futuremc},
+ * This mod's entries in RetroFutureCore's tables for the other mod that adds some of the same blocks ({@code futuremc},
  * 0.2.21), so a world can move over and duplicates stay out of sight (Rule 3). Quiet compat: no user-facing text
  * names that mod.
  *
@@ -83,7 +83,7 @@ public final class FutureMcPairs {
         // Village & Pillage's smithing table, which the smithing stream copies, does not turn.
         table.ignoreProperty("smithing_table", "facing");
         table.recordedStates("/assets/retrofuturetrailsandtales/migration/futuremc_states.json");
-        // The stripped logs and woods are Backport Core's from Core 1.5.1 (its shared blocks): theirs become Core's.
+        // The stripped logs and woods are RetroFutureCore's from Core 1.5.1 (its shared blocks): theirs become Core's.
         for (String wood : WOODS) {
             table.rename("stripped_" + wood + "_log", "retrofuturecore:stripped_" + wood + "_log");
             table.rename("stripped_" + wood + "_wood", "retrofuturecore:stripped_" + wood + "_wood");
@@ -98,7 +98,7 @@ public final class FutureMcPairs {
         }
     }
 
-    /** {Core's, Future MC's} for Backport Core's stripped logs and woods, while Core registers them. */
+    /** {Core's, Future MC's} for RetroFutureCore's stripped logs and woods, while Core registers them. */
     public static List<String[]> corePairs() {
         List<String[]> pairs = new ArrayList<String[]>();
         for (String wood : WOODS) {

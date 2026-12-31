@@ -50,11 +50,11 @@ import java.util.Random;
  *       1 (at the edge of its range), strongly powering the block below -> {@code cooldown} for 10 ticks ->
  *       {@code inactive}, with {@code sculk_clicking_stop}.</li>
  *   <li>A comparator reads the last vibration's frequency while active.</li>
- *   <li>Activating resonates amethyst beside it (Backport Core's {@link SensorActivation}; see
+ *   <li>Activating resonates amethyst beside it (RetroFutureCore's {@link SensorActivation}; see
  *       {@link Resonance}), then posts {@code sculk_sensor_tendrils_clicking}.</li>
  *   <li>Stepping on it schedules a step vibration from the entity (1.20's {@code forceScheduleVibration}),
  *       sneaking or not; a warden stepping on it does not.</li>
- *   <li>It holds water (Backport Core's {@link Waterloggable}); a waterlogged sensor clicks silently.</li>
+ *   <li>It holds water (RetroFutureCore's {@link Waterloggable}); a waterlogged sensor clicks silently.</li>
  * </ul>
  * The power lives in the tile entity: 1.20's {@code power} property is not part of any model.
  */

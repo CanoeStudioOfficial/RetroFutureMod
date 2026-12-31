@@ -3,6 +3,7 @@ package com.canoestudio.retrofuturecore.settings;
 import com.canoestudio.retrofuturecore.RetroFutureCore;
 import com.canoestudio.retrofuturecore.CoreConfig;
 import com.canoestudio.retrofuturecore.presentation.Contribution;
+import com.canoestudio.retrofuturecore.presentation.Feature;
 import com.canoestudio.retrofuturecore.presentation.GameVersion;
 import com.canoestudio.retrofuturecore.presentation.LookArea;
 import com.canoestudio.retrofuturecore.presentation.LookVersions;
@@ -136,11 +137,11 @@ public final class LookFeelPage {
 
     /** @return the single feature a Core {@code features} row sets, or null for any other setting */
     @Nullable
-    public static com.canoestudio.retrofuturecore.presentation.Feature feature(SettingsModel.Entry e) {
+    public static Feature feature(SettingsModel.Entry e) {
         if (!RetroFutureCore.MOD_ID.equals(e.group.page.modid) || !"features".equals(last(e.group.path))) {
             return null;
         }
-        for (com.canoestudio.retrofuturecore.presentation.Feature f : com.canoestudio.retrofuturecore.presentation.Feature.values()) {
+        for (Feature f : Feature.values()) {
             if (f.field().equals(e.name)) {
                 return f;
             }
@@ -167,7 +168,7 @@ public final class LookFeelPage {
             String r = LookVersions.range(LookVersions.of(area));
             return r.isEmpty() ? null : r;
         }
-        com.canoestudio.retrofuturecore.presentation.Feature feature = feature(e);
+        Feature feature = feature(e);
         if (feature != null) {
             return feature.since().toString();
         }

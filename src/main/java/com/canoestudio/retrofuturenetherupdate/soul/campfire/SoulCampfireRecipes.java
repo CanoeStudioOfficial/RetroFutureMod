@@ -84,11 +84,11 @@ public final class SoulCampfireRecipes {
         if (input.isEmpty()) {
             return ItemStack.EMPTY;
         }
-        // Village & Pillage or Buzzy Bees installed: exactly what their campfire, Backport Core's since 1.5.1, cooks.
+        // Village & Pillage or Buzzy Bees installed: exactly what their campfire, RetroFutureCore's since 1.5.1, cooks.
         if (CampfireContent.hasSettings()) {
             return CampfireRecipes.result(input);
         }
-        // Scripts' changes (mods.retrofuture.Campfire, kept by Backport Core) go over the rule and the config.
+        // Scripts' changes (mods.retrofuture.Campfire, kept by RetroFutureCore) go over the rule and the config.
         ItemStack out = com.canoestudio.retrofuturecore.tweak.RecipeTweaks.result(
                 com.canoestudio.retrofuturecore.tweak.RecipeTweaks.CAMPFIRE_RECIPES, input, ownResult(input));
         return out.isEmpty() ? ItemStack.EMPTY : out.copy();

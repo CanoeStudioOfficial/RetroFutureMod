@@ -7,7 +7,7 @@ import net.minecraftforge.fml.common.network.simpleimpl.SimpleNetworkWrapper;
  * The mod's one network channel.
  *
  * <h2>Packet ids</h2>
- * Each stream owns a block of five ids (see {@code docs/PLAN.md}) and registers its packets here, inside
+ * Each stream owns a block of five ids and registers its packets here, inside
  * its own block, so two streams can never pick the same number and merges stay mechanical:
  *
  * <pre>
@@ -31,6 +31,6 @@ public final class NetworkHandler {
     public static void init() {
         channel = NetworkRegistry.INSTANCE.newSimpleChannel(CHANNEL);
         // Streams register their packets below, in id order.
-        // 35 was the campfire's dowsing burst, Backport Core's since 1.2.1 (its own channel).
+        // 35 was the campfire's dowsing burst, RetroFutureCore's since 1.2.1 (its own channel).
     }
 }

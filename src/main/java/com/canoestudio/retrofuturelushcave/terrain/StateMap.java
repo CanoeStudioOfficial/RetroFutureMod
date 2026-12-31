@@ -24,7 +24,7 @@ import java.util.Map;
  * variant differs, else a block registered under the 1.18 name (this mod's first, then {@code minecraft}, then any
  * other mod's: the family's backports register 1.13+ blocks under their modern names). Properties with the same name
  * on the 1.12 block are copied over; the rest are dropped. {@code waterlogged=true} becomes a flag: the water is
- * placed through Backport Core's waterlogging once the chunk is in the world. A state nothing resolves becomes air (a
+ * placed through RetroFutureCore's waterlogging once the chunk is in the world. A state nothing resolves becomes air (a
  * plant, a fluid plant) or water (a waterlogged one), logged once.
  *
  * <p>Codes are registered by the core's feature classes as they are initialized; {@link #state} resolves new ones as
@@ -613,7 +613,7 @@ public final class StateMap {
     /**
      * A block registered under this 1.18 name: this mod's, then vanilla's, then any other mod's (Village &amp; Pillage's
      * bamboo, sweet berry bush, cornflower and lily of the valley; Buzzy Bees' bee nest; Update Aquatic's kelp and
-     * coral). Of two mods' copies, the one Backport Core's duplicate hiding keeps (Village &amp; Pillage's or Future
+     * coral). Of two mods' copies, the one RetroFutureCore's duplicate hiding keeps (Village &amp; Pillage's or Future
      * MC's sweet berry bush, as its settings say), else a backport family member's, else the first by id. A mod
      * outside the family can use a 1.18 name for something else: Lost Infinity's {@code lostinfinity:kelp} is a dry
      * plant for its own dimension, and sorted before Update Aquatic's by id it once filled 1.18 oceans with air pockets.
