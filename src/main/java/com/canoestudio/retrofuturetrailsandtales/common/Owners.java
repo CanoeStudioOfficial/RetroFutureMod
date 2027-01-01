@@ -1,5 +1,7 @@
 package com.canoestudio.retrofuturetrailsandtales.common;
 
+import com.canoestudio.retrofuturecore.util.ModIds;
+
 import com.canoestudio.retrofuturecore.ownership.BlockOwnership;
 import com.canoestudio.retrofuturetrailsandtales.RetroFutureTrailsAndTales;
 
@@ -23,26 +25,26 @@ import javax.annotation.Nullable;
  */
 public final class Owners {
 
-    public static final String UPDATE_AQUATIC = "retrofutureupdateaquatic";
+    public static final String UPDATE_AQUATIC = "update_aquatic";
     /** Owns the smithing table, bamboo, stripped logs and the five woods' extra signs, among others. */
-    public static final String VILLAGE_AND_PILLAGE = "retrofuturevillageandpillage";
+    public static final String VILLAGE_AND_PILLAGE = "village_and_pillage";
     /** Owns honeycomb (sign waxing). */
-    public static final String BUZZY_BEES = "retrofuturebuzzybees";
+    public static final String BUZZY_BEES = "buzzy_bees";
     /** Owns chains, crimson and warped wood, netherite, bastions and piglins. */
-    public static final String NETHER_UPDATE = "retrofuturenetherupdate";
+    public static final String NETHER_UPDATE = "nether_update";
     /** Owns amethyst, copper, glow ink, moss and the grove. */
-    public static final String CAVES_AND_CLIFFS = "retrofuturelushcave";
+    public static final String CAVES_AND_CLIFFS = "lush_caves";
     /** Owns sculk and the sculk sensor, mangrove wood, mud bricks, chest boats and ancient cities. */
-    public static final String WILD_UPDATE = "retrofuturethewildupdate";
+    public static final String WILD_UPDATE = "wild_update";
     /** Game Drops Backport (26.x): poplar. */
-    public static final String GAME_DROPS = "retrofuturegamedrops";
+    public static final String GAME_DROPS = "game_drops";
 
     private Owners() {
     }
 
     /** @return true if that family mod is installed */
     public static boolean present(String owner) {
-        return Loader.isModLoaded(owner);
+        return ModIds.loaded(owner);
     }
 
     /**
@@ -50,7 +52,7 @@ public final class Owners {
      * Call from the block registry event (Core's table is complete by then).
      */
     public static boolean shouldRegisterCopy(String path) {
-        return BlockOwnership.shouldRegister(RetroFutureTrailsAndTales.MOD_ID, path);
+        return BlockOwnership.shouldRegister(RetroFutureTrailsAndTales.MODULE_ID, path);
     }
 
     /**

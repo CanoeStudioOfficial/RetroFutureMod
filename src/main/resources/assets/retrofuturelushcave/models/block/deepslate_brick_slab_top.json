@@ -1,8 +1,0 @@
-{
-  "parent": "retrofuturelushcave:block/slab_top",
-  "textures": {
-    "bottom": "retrofuturelushcave:block/deepslate_bricks",
-    "top": "retrofuturelushcave:block/deepslate_bricks",
-    "side": "retrofuturelushcave:block/deepslate_bricks"
-  }
-}

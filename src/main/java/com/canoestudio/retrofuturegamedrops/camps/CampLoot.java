@@ -157,7 +157,7 @@ public final class CampLoot {
      */
     public static ItemStack stack(String name) {
         String path = name.substring(name.indexOf(':') + 1);
-        Item owned = ItemOwnership.item(path, RetroFutureGameDrops.MOD_ID);
+        Item owned = ItemOwnership.item(path, RetroFutureGameDrops.MODULE_ID);
         if (owned != null) {
             return new ItemStack(owned);
         }

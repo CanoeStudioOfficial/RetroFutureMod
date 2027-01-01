@@ -1,5 +1,7 @@
 package com.canoestudio.retrofuturegamedrops.icecaves;
 
+import com.canoestudio.retrofuturecore.util.ModIds;
+
 import com.canoestudio.retrofuturecore.worldgen.BiomeWeights;
 
 import com.canoestudio.retrofuturecore.terrain.WorldHeights;
@@ -192,7 +194,7 @@ public final class IceCaves {
         if (BiomeDictionary.hasType(biome, BiomeDictionary.Type.NETHER) || BiomeDictionary.hasType(biome, BiomeDictionary.Type.END)) {
             return false;
         }
-        return !Loader.isModLoaded("retrofutureupdateaquatic") || BiomeDictionary.hasType(biome, BiomeDictionary.Type.OCEAN);
+        return !ModIds.loaded("retrofuturecore") || BiomeDictionary.hasType(biome, BiomeDictionary.Type.OCEAN);
     }
 
     @Nullable

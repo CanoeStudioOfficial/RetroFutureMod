@@ -1,0 +1,10 @@
+{
+  "parent": "retrofuturecore:block/template_sculk_shrieker",
+  "textures": {
+    "bottom": "retrofuturecore:block/sculk_shrieker_bottom",
+    "inner_top": "retrofuturecore:block/sculk_shrieker_inner_top",
+    "particle": "retrofuturecore:block/sculk_shrieker_bottom",
+    "side": "retrofuturecore:block/sculk_shrieker_side",
+    "top": "retrofuturecore:block/sculk_shrieker_top"
+  }
+}

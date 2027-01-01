@@ -31,9 +31,9 @@ import java.util.Set;
 public final class ArchetypeItems {
 
     /** Namespaces a 26.3 name is looked for in, in order, after 1.12.2's own items. */
-    private static final String[] FAMILY = {RetroFutureGameDrops.MOD_ID, "retrofuturelushcave", "retrofuturethewildupdate",
-            "retrofuturetrickytrials", "retrofuturetrailsandtales", "retrofuturenetherupdate", "retrofuturebuzzybees",
-            "retrofutureupdateaquatic", "retrofuturevillageandpillage", "retrofuturecore"};
+    private static final String[] FAMILY = {RetroFutureGameDrops.MOD_ID, "retrofuturecore", "retrofuturecore",
+            "retrofuturecore", "retrofuturecore", "retrofuturecore", "retrofuturecore",
+            "retrofuturecore", "retrofuturecore", "retrofuturecore"};
 
     /** 26.3 names that are a different item or metadata in 1.12.2: "item@meta", meta -1 for any. */
     private static final Map<String, String[]> OLD = new HashMap<String, String[]>();

@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "half=bottom": {
+      "model": "retrofuturecore:polished_calcite_slab"
+    },
+    "half=top": {
+      "model": "retrofuturecore:polished_calcite_slab_top"
+    }
+  }
+}

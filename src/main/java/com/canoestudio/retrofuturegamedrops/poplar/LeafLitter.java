@@ -1,5 +1,9 @@
 package com.canoestudio.retrofuturegamedrops.poplar;
 
+import com.canoestudio.retrofuturecore.RetroFutureCore;
+
+import com.canoestudio.retrofuturecore.util.ModIds;
+
 import net.minecraft.block.Block;
 import net.minecraft.init.Blocks;
 import net.minecraft.util.ResourceLocation;
@@ -15,7 +19,7 @@ import javax.annotation.Nullable;
  */
 final class LeafLitter {
 
-    private static final ResourceLocation OWNER = new ResourceLocation(Owners.TRICKY_TRIALS, "leaf_litter");
+    private static final ResourceLocation OWNER = new ResourceLocation(RetroFutureCore.MOD_ID, "leaf_litter");
 
     private LeafLitter() {
     }
@@ -23,7 +27,7 @@ final class LeafLitter {
     /** @return Tricky Trials' leaf litter, or null when it is not in this game */
     @Nullable
     static Block block() {
-        if (!Loader.isModLoaded(Owners.TRICKY_TRIALS)) {
+        if (!ModIds.loaded(Owners.TRICKY_TRIALS)) {
             return null;
         }
         Block b = ForgeRegistries.BLOCKS.getValue(OWNER);

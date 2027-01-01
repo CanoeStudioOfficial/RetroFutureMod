@@ -5,7 +5,7 @@
     "minecraft:nether_wart_block",
     "minecraft:sponge",
     {
-      "id": "retrofuturenetherupdate:warped_wart_block",
+      "id": "retrofuturecore:warped_wart_block",
       "required": false
     },
     {
@@ -13,7 +13,7 @@
       "required": false
     },
     {
-      "id": "retrofutureupdateaquatic:dried_kelp_block",
+      "id": "retrofuturecore:dried_kelp_block",
       "required": false
     },
     {
@@ -21,7 +21,7 @@
       "required": false
     },
     {
-      "id": "retrofuturenetherupdate:target",
+      "id": "retrofuturecore:target",
       "required": false
     },
     {
@@ -29,7 +29,7 @@
       "required": false
     },
     {
-      "id": "retrofuturenetherupdate:shroomlight",
+      "id": "retrofuturecore:shroomlight",
       "required": false
     },
     {
@@ -37,7 +37,7 @@
       "required": false
     },
     {
-      "id": "retrofuturelushcave:moss_block",
+      "id": "retrofuturecore:moss_block",
       "required": false
     },
     {
@@ -45,7 +45,7 @@
       "required": false
     },
     {
-      "id": "retrofuturelushcave:moss_carpet",
+      "id": "retrofuturecore:moss_carpet",
       "required": false
     },
     {
@@ -53,7 +53,7 @@
       "required": false
     },
     {
-      "id": "retrofuturetrickytrials:pale_moss_block",
+      "id": "retrofuturecore:pale_moss_block",
       "required": false
     },
     {
@@ -61,7 +61,7 @@
       "required": false
     },
     {
-      "id": "retrofuturethewildupdate:sculk",
+      "id": "retrofuturecore:sculk",
       "required": false
     },
     {

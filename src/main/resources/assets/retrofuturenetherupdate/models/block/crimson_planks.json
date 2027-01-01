@@ -1,6 +1,0 @@
-{
-  "parent": "block/cube_all",
-  "textures": {
-    "all": "retrofuturenetherupdate:block/crimson_planks"
-  }
-}

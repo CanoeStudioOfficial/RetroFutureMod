@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "retrofuturecore:polished_blackstone"
+    }
+  ],
+  "result": {
+    "item": "retrofuturecore:polished_blackstone_button"
+  },
+  "conditions": [
+    {
+      "type": "retrofuturecore:items",
+      "items": [
+        "retrofuturecore:polished_blackstone",
+        "retrofuturecore:polished_blackstone_button"
+      ]
+    }
+  ]
+}

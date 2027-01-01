@@ -2,7 +2,7 @@
   "values": [
     "minecraft:clay",
     {
-      "id": "retrofuturelushcave:moss_block",
+      "id": "retrofuturecore:moss_block",
       "required": false
     },
     {

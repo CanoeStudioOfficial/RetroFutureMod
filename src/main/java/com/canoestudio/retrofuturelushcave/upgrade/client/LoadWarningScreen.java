@@ -55,18 +55,18 @@ public final class LoadWarningScreen extends GuiScreen {
         }
         String done = LoadChanges.backup(this.dir);
         String backup = done != null && new File(done).isFile()
-                ? I18n.format("gui.retrofuturelushcave.loadwarning.backupdone", done)
-                : I18n.format("gui.retrofuturelushcave.loadwarning.backup", LoadChanges.backupDir(this.dir).getAbsolutePath());
+                ? I18n.format("gui.retrofuturecore.loadwarning.backupdone", done)
+                : I18n.format("gui.retrofuturecore.loadwarning.backup", LoadChanges.backupDir(this.dir).getAbsolutePath());
         this.lines.addAll(this.fontRenderer.listFormattedStringToWidth(TextFormatting.GRAY + backup, wrap));
 
         int bottom = this.height - 28;
-        String label = I18n.format("gui.retrofuturelushcave.loadwarning.dontshow");
+        String label = I18n.format("gui.retrofuturecore.loadwarning.dontshow");
         int boxWidth = 13 + this.fontRenderer.getStringWidth(label);
         this.dontShow = new GuiCheckBox(DONT_SHOW, this.width / 2 - boxWidth / 2, bottom - 20, label, this.checked);
         this.buttonList.add(this.dontShow);
         this.buttonList.add(new GuiButton(BACK, this.width / 2 - 155, bottom, 150, 20, I18n.format("gui.back")));
         this.buttonList.add(new GuiButton(CONTINUE, this.width / 2 + 5, bottom, 150, 20,
-                I18n.format("gui.retrofuturelushcave.loadwarning.continue")));
+                I18n.format("gui.retrofuturecore.loadwarning.continue")));
     }
 
     @Override
@@ -112,7 +112,7 @@ public final class LoadWarningScreen extends GuiScreen {
     public void drawScreen(int mouseX, int mouseY, float partialTicks) {
         drawDefaultBackground();
         int y = Math.max(20, (this.height - 28 - 24 - (this.lines.size() * 10) - 34) / 2);
-        drawCenteredString(this.fontRenderer, TextFormatting.BOLD + I18n.format("gui.retrofuturelushcave.loadwarning.title"),
+        drawCenteredString(this.fontRenderer, TextFormatting.BOLD + I18n.format("gui.retrofuturecore.loadwarning.title"),
                 this.width / 2, y, 0xFFFF55);
         drawCenteredString(this.fontRenderer, this.worldName, this.width / 2, y + 14, 0xA0A0A0);
         y += 34;

@@ -32,18 +32,18 @@ public final class LookAndFeel {
     /**
      * 1.19's Darkness Pulsing (Accessibility Settings), 0 to 100%: how far the Darkness effect's pulse darkens the
      * screen. 1.19.4's {@code darknessEffectScale}; the warden stream reads it by its id
-     * ({@code Presentation.option("retrofuturethewildupdate:darkness_effect_scale")}) or through {@link #darknessScale()}.
+     * ({@code Presentation.option("retrofuturecore:darkness_effect_scale")}) or through {@link #darknessScale()}.
      */
     public static final SliderOption DARKNESS = new SliderOption(ID + ":darkness_effect_scale",
             "options.darknessEffectScale", OptionScreen.ACCESSIBILITY, 0.0, 1.0, 0.0, 1.0);
 
     /** Caves &amp; Cliffs' 1.18 menu tracks, which 1.19 took off the title screen. */
     static final String[] MENU_REMOVED_1_19 = {
-            "retrofuturelushcave:music/game/infinite_amethyst",
-            "retrofuturelushcave:music/game/left_to_bloom",
-            "retrofuturelushcave:music/game/one_more_day",
-            "retrofuturelushcave:music/game/stand_tall",
-            "retrofuturelushcave:music/game/wending",
+            "retrofuturecore:music/game/infinite_amethyst",
+            "retrofuturecore:music/game/left_to_bloom",
+            "retrofuturecore:music/game/one_more_day",
+            "retrofuturecore:music/game/stand_tall",
+            "retrofuturecore:music/game/wending",
     };
 
     /** The tracks 1.19 put on the title screen (1.19's {@code music.menu}, weight 1 each, at volume 0.4). */
@@ -79,7 +79,7 @@ public final class LookAndFeel {
         // 1.19.4's Accessibility Settings: ... Distortion Effects, FOV Effects, Darkness Pulsing, Damage Tilt, Glint
         // Speed, Glint Strength ... FOV Effects is Core's (from Nether Update); Damage Tilt and the glint sliders are
         // Core's and follow Darkness Pulsing.
-        v119.option(DARKNESS.after("retrofuturenetherupdate:fov_effect_scale"));
+        v119.option(DARKNESS.after("retrofuturecore:fov_effect_scale"));
 
         // 1.19.1, 1.19.3 and 1.19.4: their pieces are Core's (splashes, creative tabs, options, Auto-Jump off).
         Presentation.version("1.19.1");

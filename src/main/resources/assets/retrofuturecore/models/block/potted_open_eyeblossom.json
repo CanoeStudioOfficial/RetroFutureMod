@@ -1,0 +1,7 @@
+{
+  "parent": "retrofuturecore:block/flower_pot_cross_emissive",
+  "textures": {
+    "cross_emissive": "retrofuturecore:block/open_eyeblossom_emissive",
+    "plant": "retrofuturecore:block/open_eyeblossom"
+  }
+}

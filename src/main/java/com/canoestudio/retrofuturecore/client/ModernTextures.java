@@ -1,5 +1,7 @@
 package com.canoestudio.retrofuturecore.client;
 
+import com.canoestudio.retrofuturecore.util.ModIds;
+
 import java.io.IOException;
 import java.util.Collections;
 import java.util.List;
@@ -67,7 +69,7 @@ public final class ModernTextures {
         apply(active);
         // Above every mod's own pack: their textures drawn on 1.12.2's netherrack, on the modern one (Core 1.7.0).
         ModdedBaseTextures.install(defaultPacks());
-        if (Loader.isModLoaded(EatingStages.MOD)) {
+        if (ModIds.loaded(EatingStages.MOD)) {
             EatingStages.install(defaultPacks());
         }
         MinecraftForge.EVENT_BUS.register(new ModernTextures.Listener());

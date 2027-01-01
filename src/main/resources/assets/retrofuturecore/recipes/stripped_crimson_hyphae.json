@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "group": "retrofuturecore:bark",
+  "pattern": [
+    "##",
+    "##"
+  ],
+  "key": {
+    "#": {
+      "item": "retrofuturecore:stripped_crimson_stem"
+    }
+  },
+  "result": {
+    "item": "retrofuturecore:stripped_crimson_hyphae",
+    "count": 3
+  },
+  "conditions": [
+    {
+      "type": "retrofuturecore:items",
+      "items": [
+        "retrofuturecore:stripped_crimson_hyphae",
+        "retrofuturecore:stripped_crimson_stem"
+      ]
+    }
+  ]
+}

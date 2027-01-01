@@ -1,5 +1,7 @@
 package com.canoestudio.retrofuturelushcave.deepslate;
 
+import com.canoestudio.retrofuturecore.util.ModIds;
+
 import com.canoestudio.retrofuturelushcave.RetroFutureLushCave;
 import com.canoestudio.retrofuturelushcave.ModConfig;
 import com.canoestudio.retrofuturelushcave.copper.CopperContent;
@@ -119,7 +121,7 @@ public final class RawOreMachines {
     }
 
     private static void machine(String mod, String name, Job job) {
-        if (!Loader.isModLoaded(mod)) {
+        if (!ModIds.loaded(mod)) {
             return;
         }
         try {

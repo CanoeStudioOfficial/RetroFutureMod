@@ -1,5 +1,7 @@
 package com.canoestudio.retrofuturetrailsandtales.smithing.copy;
 
+import com.canoestudio.retrofuturecore.util.ModIds;
+
 import com.canoestudio.retrofuturetrailsandtales.ModConfig;
 import com.canoestudio.retrofuturetrailsandtales.RetroFutureTrailsAndTales;
 import com.canoestudio.retrofuturetrailsandtales.common.Content;
@@ -55,7 +57,7 @@ public final class AmethystCopies {
 
     public static boolean registering() {
         return (ModConfig.smithing.enabled || ModConfig.calibratedSculkSensor.enabled)
-                && !Loader.isModLoaded(Owners.CAVES_AND_CLIFFS) && Owners.shouldRegisterCopy("amethyst_block");
+                && !ModIds.loaded(Owners.CAVES_AND_CLIFFS) && Owners.shouldRegisterCopy("amethyst_block");
     }
 
     public static void preInit() {

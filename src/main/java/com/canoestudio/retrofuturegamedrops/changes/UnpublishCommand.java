@@ -29,7 +29,7 @@ public final class UnpublishCommand extends CommandBase {
 
     @Override
     public String getUsage(ICommandSender sender) {
-        return "commands.retrofuturegamedrops.unpublish.usage";
+        return "commands.retrofuturecore.unpublish.usage";
     }
 
     @Override

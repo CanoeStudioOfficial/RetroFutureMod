@@ -72,7 +72,7 @@ public final class Translate {
 
     /** Villager rank name for a level, 1 to 5. */
     public static String levelName(int level) {
-        return of("gui.retrofuturevillageandpillage.level." + level, defaultLevelName(level));
+        return of("gui.retrofuturecore.level." + level, defaultLevelName(level));
     }
 
     private static String defaultLevelName(int level) {

@@ -181,7 +181,7 @@ public class TileEntityComposter extends TileEntity implements ISidedInventory {
 
     @Override
     public String getName() {
-        return "container.retrofuturevillageandpillage.composter";
+        return "container.retrofuturecore.composter";
     }
 
     @Override

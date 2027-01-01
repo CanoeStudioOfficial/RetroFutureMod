@@ -1,8 +1,0 @@
-{
-  "parent": "retrofuturetrailsandtales:block/slab_top",
-  "textures": {
-    "bottom": "retrofuturetrailsandtales:block/cherry_planks",
-    "side": "retrofuturetrailsandtales:block/cherry_planks",
-    "top": "retrofuturetrailsandtales:block/cherry_planks"
-  }
-}

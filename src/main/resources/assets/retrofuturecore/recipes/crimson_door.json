@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "group": "retrofuturecore:wooden_door",
+  "pattern": [
+    "##",
+    "##",
+    "##"
+  ],
+  "key": {
+    "#": {
+      "item": "retrofuturecore:crimson_planks"
+    }
+  },
+  "result": {
+    "item": "retrofuturecore:crimson_door",
+    "count": 3
+  },
+  "conditions": [
+    {
+      "type": "retrofuturecore:items",
+      "items": [
+        "retrofuturecore:crimson_door",
+        "retrofuturecore:crimson_planks"
+      ]
+    }
+  ]
+}

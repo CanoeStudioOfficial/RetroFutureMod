@@ -1,0 +1,7 @@
+{
+  "parent": "retrofuturecore:block/cube_column_uv_locked_z",
+  "textures": {
+    "end": "retrofuturecore:block/bamboo_block_top",
+    "side": "retrofuturecore:block/bamboo_block"
+  }
+}

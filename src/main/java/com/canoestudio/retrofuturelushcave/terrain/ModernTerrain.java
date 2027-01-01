@@ -1,5 +1,7 @@
 package com.canoestudio.retrofuturelushcave.terrain;
 
+import com.canoestudio.retrofuturecore.util.ModIds;
+
 import com.canoestudio.retrofuturelushcave.RetroFutureLushCave;
 import com.canoestudio.retrofuturelushcave.ModConfig;
 import com.canoestudio.retrofuturelushcave.height.Heights;
@@ -68,7 +70,7 @@ public final class ModernTerrain {
         for (com.canoestudio.retrofuturecore.worldgen.BiomeWeights.Registered r
                 : com.canoestudio.retrofuturecore.worldgen.BiomeWeights.registered()) {
             int id = ClimateWeights.biome(r.biome);
-            if (id >= 0 && Biomes.overworld(id) && net.minecraftforge.fml.common.Loader.isModLoaded(r.modid)) {
+            if (id >= 0 && Biomes.overworld(id) && ModIds.loaded(r.modid)) {
                 w[id] = com.canoestudio.retrofuturecore.worldgen.BiomeWeights.weight(r.modid, r.biome);
             }
         }
@@ -276,17 +278,17 @@ public final class ModernTerrain {
             if (blocks("cherry_log", "cherry_leaves", "pink_petals")) {
                 e |= Editions.CHERRY;
             }
-            if (net.minecraftforge.fml.common.Loader.isModLoaded("retrofuturetrickytrials")
+            if (ModIds.loaded("retrofuturecore")
                     && net.minecraftforge.fml.common.registry.ForgeRegistries.BIOMES.containsKey(
-                    new net.minecraft.util.ResourceLocation("retrofuturetrickytrials", "pale_garden"))) {
+                    new net.minecraft.util.ResourceLocation("retrofuturecore", "pale_garden"))) {
                 // 1.21.5's placement (Tricky Trials covers up to 1.21.11), or 1.21.4's when the setting asks.
                 e |= ModConfig.height.paleGarden1214 ? Editions.PALE : Editions.PALE | Editions.SPRING;
             }
-            if (net.minecraftforge.fml.common.Loader.isModLoaded("retrofuturegamedrops")
-                    && biome("retrofuturegamedrops", "sulfur_caves") && biome("retrofuturegamedrops", "dappled_forest")) {
+            if (ModIds.loaded("retrofuturecore")
+                    && biome("retrofuturecore", "sulfur_caves") && biome("retrofuturecore", "dappled_forest")) {
                 // 26.2's sulfur caves and 26.3's dappled forest.
                 e |= Editions.GAME_DROPS;
-                if (biome("retrofuturegamedrops", "ice_caves")) {
+                if (biome("retrofuturecore", "ice_caves")) {
                     // 26.4's ice caves (Game Drops 1.1.0).
                     e |= Editions.DEEP_FREEZE;
                 }
@@ -302,16 +304,16 @@ public final class ModernTerrain {
      * biomes', and a change between two runs moves no terrain.
      */
     static int installedRules() {
-        if (net.minecraftforge.fml.common.Loader.isModLoaded("retrofuturegamedrops")) {
+        if (ModIds.loaded("retrofuturecore")) {
             return com.canoestudio.retrofuturelushcave.terrain.core.Rules.V263;
         }
-        if (net.minecraftforge.fml.common.Loader.isModLoaded("retrofuturetrickytrials")) {
+        if (ModIds.loaded("retrofuturecore")) {
             return com.canoestudio.retrofuturelushcave.terrain.core.Rules.V121;
         }
-        if (net.minecraftforge.fml.common.Loader.isModLoaded("retrofuturetrailsandtales")) {
+        if (ModIds.loaded("retrofuturecore")) {
             return com.canoestudio.retrofuturelushcave.terrain.core.Rules.V120;
         }
-        if (net.minecraftforge.fml.common.Loader.isModLoaded("retrofuturethewildupdate")) {
+        if (ModIds.loaded("retrofuturecore")) {
             return com.canoestudio.retrofuturelushcave.terrain.core.Rules.V119;
         }
         return com.canoestudio.retrofuturelushcave.terrain.core.Rules.V118;

@@ -1,8 +1,0 @@
-{
-  "parent": "retrofuturetrickytrials:block/slab_top",
-  "textures": {
-    "bottom": "retrofuturetrickytrials:block/tuff_bricks",
-    "side": "retrofuturetrickytrials:block/tuff_bricks",
-    "top": "retrofuturetrickytrials:block/tuff_bricks"
-  }
-}

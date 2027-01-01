@@ -1,8 +1,0 @@
-{
-  "parent": "block/stairs",
-  "textures": {
-    "bottom": "retrofuturegamedrops:block/snow_bricks",
-    "side": "retrofuturegamedrops:block/snow_bricks",
-    "top": "retrofuturegamedrops:block/snow_bricks"
-  }
-}

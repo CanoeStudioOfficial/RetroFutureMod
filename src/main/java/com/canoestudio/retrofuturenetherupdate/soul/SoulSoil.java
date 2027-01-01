@@ -1,5 +1,7 @@
 package com.canoestudio.retrofuturenetherupdate.soul;
 
+import com.canoestudio.retrofuturecore.RetroFutureCore;
+
 import com.canoestudio.retrofuturenetherupdate.ModConfig;
 import com.canoestudio.retrofuturenetherupdate.common.Owners;
 import com.canoestudio.retrofuturenetherupdate.common.shape.Shapes;
@@ -23,7 +25,7 @@ import net.minecraftforge.common.IPlantable;
  */
 public class SoulSoil extends Shapes.Plain {
 
-    private static final ResourceLocation WITHER_ROSE = new ResourceLocation(Owners.VILLAGE_AND_PILLAGE, "wither_rose");
+    private static final ResourceLocation WITHER_ROSE = new ResourceLocation(RetroFutureCore.MOD_ID, "wither_rose");
 
     public SoulSoil(SoundType sound) {
         super(Material.GROUND, MapColor.BROWN, 0.5F, 0.5F, sound);

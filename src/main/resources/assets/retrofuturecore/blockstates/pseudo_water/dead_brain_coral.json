@@ -1,0 +1,17 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "retrofuturecore:dead_brain_coral"
+      }
+    },
+    {
+      "when": {
+        "surface": "true"
+      },
+      "apply": {
+        "model": "retrofuturecore:water_surface"
+      }
+    }
+  ]
+}

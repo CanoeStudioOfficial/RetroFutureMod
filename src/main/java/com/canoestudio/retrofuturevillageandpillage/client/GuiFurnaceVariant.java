@@ -45,9 +45,9 @@ public class GuiFurnaceVariant extends GuiContainer implements BookScreen {
     private static final int BOOK_BUTTON = 10;
 
     private static final ResourceLocation SMOKER =
-            new ResourceLocation("retrofuturevillageandpillage", "textures/gui/smoker.png");
+            new ResourceLocation("retrofuturecore", "textures/gui/smoker.png");
     private static final ResourceLocation BLAST_FURNACE =
-            new ResourceLocation("retrofuturevillageandpillage", "textures/gui/blast_furnace.png");
+            new ResourceLocation("retrofuturecore", "textures/gui/blast_furnace.png");
 
     private final InventoryPlayer playerInventory;
     private final TileEntityFurnaceVariant furnace;

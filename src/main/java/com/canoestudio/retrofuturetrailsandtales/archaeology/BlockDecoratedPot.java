@@ -239,7 +239,7 @@ public class BlockDecoratedPot extends Block implements Waterloggable {
     // --- breaking --------------------------------------------------------------------------------
 
     /** Tricky Trials Backport's mace (1.21). */
-    static final net.minecraft.util.ResourceLocation MACE = new net.minecraft.util.ResourceLocation("retrofuturetrickytrials", "mace");
+    static final net.minecraft.util.ResourceLocation MACE = new net.minecraft.util.ResourceLocation("retrofuturecore", "mace");
 
     /**
      * 1.20's {@code breaks_decorated_pots} item tag: swords, axes, pickaxes, shovels, hoes, the trident; and 1.21's mace,

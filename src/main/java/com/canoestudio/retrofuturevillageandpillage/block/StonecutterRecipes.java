@@ -318,9 +318,9 @@ public final class StonecutterRecipes {
     }
 
     /** The mods whose blocks {@link #VANILLA_CUTS} names with {@code *}, in the order they are looked for. */
-    private static final String[] FAMILY = {"minecraft", RetroFutureVillageAndPillage.MOD_ID, "retrofuturenetherupdate",
-            "retrofuturelushcave", "retrofuturetrickytrials", "retrofuturetrailsandtales", "retrofuturethewildupdate",
-            "retrofuturegamedrops", "retrofuturebuzzybees", "retrofutureupdateaquatic"};
+    private static final String[] FAMILY = {"minecraft", RetroFutureVillageAndPillage.MOD_ID, "retrofuturecore",
+            "retrofuturecore", "retrofuturecore", "retrofuturecore", "retrofuturecore",
+            "retrofuturecore", "retrofuturecore", "retrofuturecore"};
 
     /**
      * Vanilla's stonecutting recipes that reading crafting recipes cannot reach, for the blocks the

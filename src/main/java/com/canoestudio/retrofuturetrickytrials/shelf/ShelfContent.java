@@ -70,7 +70,7 @@ public final class ShelfContent {
         for (ShelfWood wood : ShelfWood.values()) {
             names[wood.ordinal()] = wood.shelfName();
         }
-        BlockOwnership.declare(RetroFutureTrickyTrials.MOD_ID, names);
+        BlockOwnership.declare(RetroFutureTrickyTrials.MODULE_ID, names);
     }
 
     @SubscribeEvent(priority = EventPriority.LOWEST)

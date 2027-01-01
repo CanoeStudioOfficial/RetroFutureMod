@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "group": "retrofuturecore:wooden_pressure_plate",
+  "pattern": [
+    "##"
+  ],
+  "key": {
+    "#": {
+      "item": "retrofuturecore:warped_planks"
+    }
+  },
+  "result": {
+    "item": "retrofuturecore:warped_pressure_plate"
+  },
+  "conditions": [
+    {
+      "type": "retrofuturecore:items",
+      "items": [
+        "retrofuturecore:warped_planks",
+        "retrofuturecore:warped_pressure_plate"
+      ]
+    }
+  ]
+}

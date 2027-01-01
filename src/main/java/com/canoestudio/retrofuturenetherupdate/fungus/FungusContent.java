@@ -164,8 +164,8 @@ public final class FungusContent {
 
     @SubscribeEvent
     public static void registerBlocks(RegistryEvent.Register<Block> event) {
-        BlockOwnership.declare(RetroFutureNetherUpdate.MOD_ID, names().toArray(new String[0]));
-        BlockOwnership.declare(RetroFutureNetherUpdate.MOD_ID, pottedNames().toArray(new String[0]));
+        BlockOwnership.declare(RetroFutureNetherUpdate.MODULE_ID, names().toArray(new String[0]));
+        BlockOwnership.declare(RetroFutureNetherUpdate.MODULE_ID, pottedNames().toArray(new String[0]));
         if (!enabled()) {
             return;
         }

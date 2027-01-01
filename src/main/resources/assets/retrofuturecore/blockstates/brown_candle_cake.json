@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=false": {
+      "model": "retrofuturecore:brown_candle_cake"
+    },
+    "lit=true": {
+      "model": "retrofuturecore:brown_candle_cake_lit"
+    }
+  }
+}

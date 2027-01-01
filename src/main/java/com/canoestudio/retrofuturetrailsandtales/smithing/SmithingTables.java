@@ -1,5 +1,9 @@
 package com.canoestudio.retrofuturetrailsandtales.smithing;
 
+import com.canoestudio.retrofuturecore.RetroFutureCore;
+
+import com.canoestudio.retrofuturecore.util.ModIds;
+
 import com.canoestudio.retrofuturecore.smithing.SmithingTemplates;
 import com.canoestudio.retrofuturetrailsandtales.RetroFutureTrailsAndTales;
 import com.canoestudio.retrofuturetrailsandtales.common.Owners;
@@ -28,14 +32,14 @@ import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
  */
 public final class SmithingTables {
 
-    private static final ResourceLocation VP_TABLE = new ResourceLocation(Owners.VILLAGE_AND_PILLAGE, "smithing_table");
-    private static final ResourceLocation NU_TABLE = new ResourceLocation(Owners.NETHER_UPDATE, "smithing_table");
+    private static final ResourceLocation VP_TABLE = new ResourceLocation(RetroFutureCore.MOD_ID, "smithing_table");
+    private static final ResourceLocation NU_TABLE = new ResourceLocation(RetroFutureCore.MOD_ID, "smithing_table");
 
     private SmithingTables() {
     }
 
     static void preInit() {
-        if (Loader.isModLoaded(Owners.VILLAGE_AND_PILLAGE) || Loader.isModLoaded(Owners.NETHER_UPDATE)) {
+        if (ModIds.loaded(Owners.VILLAGE_AND_PILLAGE) || ModIds.loaded(Owners.NETHER_UPDATE)) {
             MinecraftForge.EVENT_BUS.register(new SmithingTables());
         }
     }
@@ -54,7 +58,7 @@ public final class SmithingTables {
     }
 
     static void open(EntityPlayer player, BlockPos pos) {
-        player.openGui(RetroFutureTrailsAndTales.instance, SmithingGui.SMITHING, player.world, pos.getX(), pos.getY(), pos.getZ());
+        player.openGui(RetroFutureCore.instance, SmithingGui.SMITHING, player.world, pos.getX(), pos.getY(), pos.getZ());
     }
 
     @SubscribeEvent(priority = EventPriority.HIGH)

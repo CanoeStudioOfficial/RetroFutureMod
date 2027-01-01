@@ -65,7 +65,7 @@ public final class Waterlogging {
             synchronized (Waterlogging.class) {
                 b = backend;
                 if (b == null) {
-                    if (Loader.isModLoaded(FLUIDLOGGED_API)) {
+                    if (ModIds.loaded(FLUIDLOGGED_API)) {
                         b = load("fluidlogged.FluidloggedWater");
                     } else if (CoreConfig.waterlogging.builtIn && !olderFamilyMod()) {
                         b = new BuiltinWater();
@@ -126,7 +126,7 @@ public final class Waterlogging {
      * own (or none). Only reach Fluidlogged API's classes when this is true.
      */
     public static boolean isFluidloggedApi() {
-        return Loader.isModLoaded(FLUIDLOGGED_API);
+        return ModIds.loaded(FLUIDLOGGED_API);
     }
 
     /** @return true when RetroFutureCore's own waterlogging is in use (Fluidlogged API not installed, setting on) */

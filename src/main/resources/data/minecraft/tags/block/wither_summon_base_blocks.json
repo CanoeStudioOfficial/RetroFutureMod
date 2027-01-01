@@ -2,7 +2,7 @@
   "values": [
     "minecraft:soul_sand",
     {
-      "id": "retrofuturenetherupdate:soul_soil",
+      "id": "retrofuturecore:soul_soil",
       "required": false
     },
     {

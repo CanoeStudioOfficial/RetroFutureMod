@@ -1,5 +1,7 @@
 package com.canoestudio.retrofuturevillageandpillage.compat;
 
+import com.canoestudio.retrofuturecore.util.ModIds;
+
 import com.canoestudio.retrofuturevillageandpillage.RetroFutureVillageAndPillage;
 import com.canoestudio.retrofuturevillageandpillage.job.Employment;
 import com.canoestudio.retrofuturevillageandpillage.trade.TradeTables;
@@ -51,7 +53,7 @@ public final class VillageNamesCompat {
     private final Map<EntityVillager, int[]> before = java.util.Collections.synchronizedMap(new WeakHashMap<EntityVillager, int[]>());
 
     public static void register() {
-        if (Loader.isModLoaded(MOD_ID)) {
+        if (ModIds.loaded(MOD_ID)) {
             net.minecraftforge.common.MinecraftForge.EVENT_BUS.register(new VillageNamesCompat());
             RetroFutureVillageAndPillage.LOGGER.info("Village Names found: jobless villagers keep 1.14's empty trade list.");
         }

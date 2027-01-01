@@ -2,7 +2,7 @@
   "values": [
     "minecraft:obsidian",
     {
-      "id": "retrofuturenetherupdate:crying_obsidian",
+      "id": "retrofuturecore:crying_obsidian",
       "required": false
     },
     {
@@ -10,7 +10,7 @@
       "required": false
     },
     {
-      "id": "retrofuturenetherupdate:netherite_block",
+      "id": "retrofuturecore:netherite_block",
       "required": false
     },
     {
@@ -18,7 +18,7 @@
       "required": false
     },
     {
-      "id": "retrofuturenetherupdate:ancient_debris",
+      "id": "retrofuturecore:ancient_debris",
       "required": false
     },
     {

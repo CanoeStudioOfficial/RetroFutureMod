@@ -22,9 +22,9 @@ import java.util.function.Predicate;
 public class BeeSmoke {
 
     private static final ResourceLocation CORE_CAMPFIRE = new ResourceLocation("retrofuturecore", "campfire");
-    private static final ResourceLocation CAMPFIRE = new ResourceLocation("retrofuturevillageandpillage", "campfire");
+    private static final ResourceLocation CAMPFIRE = new ResourceLocation("retrofuturecore", "campfire");
     /** This mod's identical copy of it, registered when Village &amp; Pillage is absent. */
-    private static final ResourceLocation OUR_CAMPFIRE = new ResourceLocation("retrofuturebuzzybees", "campfire");
+    private static final ResourceLocation OUR_CAMPFIRE = new ResourceLocation("retrofuturecore", "campfire");
     private static final List<Predicate<IBlockState>> SOURCES = new ArrayList<Predicate<IBlockState>>();
     /** 1.15's smoke column: a solid block that fills the middle of the column stops the smoke. */
     private static final AxisAlignedBB COLUMN = new AxisAlignedBB(6.0D / 16, 0.0D, 6.0D / 16, 10.0D / 16, 1.0D, 10.0D / 16);

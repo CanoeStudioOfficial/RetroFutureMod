@@ -1,5 +1,7 @@
 package com.canoestudio.retrofuturecore.pose;
 
+import com.canoestudio.retrofuturecore.util.ModIds;
+
 import com.canoestudio.retrofuturecore.RetroFutureCore;
 import com.canoestudio.retrofuturecore.CoreConfig;
 import com.google.common.collect.MapMaker;
@@ -137,7 +139,7 @@ public final class Swimming {
     /** Update Aquatic's effect: {@code minecraft:<name>}, or {@code retrofutureupdateaquatic:<name>} from an older jar. */
     private static Potion uaEffect(String name) {
         Potion p = Potion.REGISTRY.getObject(new ResourceLocation("minecraft", name));
-        return p != null ? p : Potion.REGISTRY.getObject(new ResourceLocation("retrofutureupdateaquatic", name));
+        return p != null ? p : Potion.REGISTRY.getObject(new ResourceLocation("retrofuturecore", name));
     }
 
     static synchronized void enable(String owner, BooleanSupplier on) {
@@ -207,7 +209,7 @@ public final class Swimming {
         if (known != null) {
             return known;
         }
-        boolean now = Loader.isModLoaded("retrofutureupdateaquatic") && !OWNERS.containsKey("retrofutureupdateaquatic");
+        boolean now = ModIds.loaded("retrofuturecore") && !OWNERS.containsKey("retrofuturecore");
         if (Loader.instance().hasReachedState(LoaderState.POSTINITIALIZATION)) {
             legacy = now;
             if (now) {

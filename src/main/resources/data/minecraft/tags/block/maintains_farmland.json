@@ -9,7 +9,7 @@
     "minecraft:pumpkin_stem",
     "minecraft:wheat",
     {
-      "id": "retrofuturetrailsandtales:torchflower",
+      "id": "retrofuturecore:torchflower",
       "required": false
     },
     {

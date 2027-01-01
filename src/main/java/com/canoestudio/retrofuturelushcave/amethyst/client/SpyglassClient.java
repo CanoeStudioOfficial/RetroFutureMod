@@ -67,8 +67,8 @@ public final class SpyglassClient {
     }
 
     /** Not in vanilla: held, it looks through a spyglass anywhere in the inventory. */
-    static final KeyBinding ZOOM = new KeyBinding("key.retrofuturelushcave.spyglassZoom", Keyboard.KEY_Z,
-            "key.categories.retrofuturelushcave");
+    static final KeyBinding ZOOM = new KeyBinding("key.retrofuturecore.spyglassZoom", Keyboard.KEY_Z,
+            "key.categories.retrofuturecore");
 
     /** The zoom key is looking through a spyglass right now. */
     private static boolean keyZoom;

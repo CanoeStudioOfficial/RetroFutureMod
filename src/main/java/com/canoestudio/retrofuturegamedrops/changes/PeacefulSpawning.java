@@ -51,7 +51,7 @@ public final class PeacefulSpawning {
      * the dragon has no egg and no spawn list.
      */
     public static final Set<ResourceLocation> ALLOWED_MONSTERS = Collections.unmodifiableSet(new HashSet<ResourceLocation>(
-            Arrays.asList(new ResourceLocation("retrofuturenetherupdate", "piglin"), new ResourceLocation("shulker"))));
+            Arrays.asList(new ResourceLocation("retrofuturecore", "piglin"), new ResourceLocation("shulker"))));
 
     private PeacefulSpawning() {
     }

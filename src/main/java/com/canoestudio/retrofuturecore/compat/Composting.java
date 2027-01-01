@@ -47,7 +47,7 @@ public final class Composting {
 
     /** Hands every request to V&amp;P's composter, if V&amp;P is installed. Call it from the owner's init. */
     public void handOver() {
-        if (Loader.isModLoaded(ModIds.VILLAGE_AND_PILLAGE) && !this.entries.isEmpty()) {
+        if (ModIds.loaded(ModIds.VILLAGE_AND_PILLAGE) && !this.entries.isEmpty()) {
             try {
                 Method register = Class.forName("com.canoestudio.retrofuturevillageandpillage.block.Compostables")
                         .getMethod("register", float.class, Item.class);

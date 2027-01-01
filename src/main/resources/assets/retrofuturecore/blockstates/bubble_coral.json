@@ -1,0 +1,9 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "retrofuturecore:bubble_coral"
+      }
+    }
+  ]
+}

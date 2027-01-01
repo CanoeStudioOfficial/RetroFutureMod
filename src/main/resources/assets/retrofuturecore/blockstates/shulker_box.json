@@ -1,0 +1,22 @@
+{
+  "variants": {
+    "facing=down": {
+      "model": "retrofuturecore:shulker_box"
+    },
+    "facing=up": {
+      "model": "retrofuturecore:shulker_box"
+    },
+    "facing=north": {
+      "model": "retrofuturecore:shulker_box"
+    },
+    "facing=south": {
+      "model": "retrofuturecore:shulker_box"
+    },
+    "facing=west": {
+      "model": "retrofuturecore:shulker_box"
+    },
+    "facing=east": {
+      "model": "retrofuturecore:shulker_box"
+    }
+  }
+}

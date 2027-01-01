@@ -35,7 +35,7 @@ public final class LookAndFeel {
     /** 1.20's four menu tracks, in this mod's sounds. */
     static final String[] MENU_TRACKS = {"a_familiar_room", "bromeliad", "crescent_dunes", "echo_in_the_wind"};
     /** The mods whose sounds may hold 1.19's tracks: vanilla's own name, and Wild Update's. */
-    static final String[] TRACK_OWNERS = {"minecraft", "retrofuturethewildupdate"};
+    static final String[] TRACK_OWNERS = {"minecraft", "retrofuturecore"};
 
     private static boolean registered;
 

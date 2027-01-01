@@ -1,7 +1,0 @@
-{
-  "parent": "block/cube_column",
-  "textures": {
-    "end": "retrofuturenetherupdate:block/lodestone_top",
-    "side": "retrofuturenetherupdate:block/lodestone_side"
-  }
-}

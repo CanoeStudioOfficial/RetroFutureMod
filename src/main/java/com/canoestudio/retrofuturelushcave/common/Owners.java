@@ -1,5 +1,9 @@
 package com.canoestudio.retrofuturelushcave.common;
 
+import com.canoestudio.retrofuturelushcave.RetroFutureLushCave;
+
+import com.canoestudio.retrofuturecore.util.ModIds;
+
 import net.minecraft.block.Block;
 import net.minecraft.item.Item;
 import net.minecraft.util.ResourceLocation;
@@ -25,19 +29,19 @@ import javax.annotation.Nullable;
 public final class Owners {
 
     /** 1.13: tropical fish buckets (axolotl breeding), the drowned (copper drops), fish (axolotl prey). */
-    public static final String UPDATE_AQUATIC = "retrofutureupdateaquatic";
+    public static final String UPDATE_AQUATIC = "update_aquatic";
 
     /** 1.14: the composter, stonecutter and blast furnace, foxes. */
-    public static final String VILLAGE_AND_PILLAGE = "retrofuturevillageandpillage";
+    public static final String VILLAGE_AND_PILLAGE = "village_and_pillage";
 
     /** 1.15: honeycomb, which waxes copper and makes candles. */
-    public static final String BUZZY_BEES = "retrofuturebuzzybees";
+    public static final String BUZZY_BEES = "buzzy_bees";
 
     /** 1.16: basalt, smelted into our smooth basalt. */
-    public static final String NETHER_UPDATE = "retrofuturenetherupdate";
+    public static final String NETHER_UPDATE = "nether_update";
 
     /** Game Drops Backport: 26.x's drops (26.1's baby models follow its settings). */
-    public static final String GAME_DROPS = "retrofuturegamedrops";
+    public static final String GAME_DROPS = "game_drops";
 
     private Owners() {
     }
@@ -52,7 +56,7 @@ public final class Owners {
      * whatever the load order.
      */
     public static void declare(boolean enabled, String... names) {
-        String us = com.canoestudio.retrofuturelushcave.RetroFutureLushCave.MOD_ID;
+        String us = com.canoestudio.retrofuturelushcave.RetroFutureLushCave.MODULE_ID;
         for (String n : names) {
             String had = com.canoestudio.retrofuturecore.ownership.BlockOwnership.owner(n);
             if (had != null && !had.equals(us)) {
@@ -66,7 +70,7 @@ public final class Owners {
 
     /** @return true if the owning mod is installed, so its block is used and ours is never registered */
     public static boolean present(String owner) {
-        return Loader.isModLoaded(owner);
+        return ModIds.loaded(owner);
     }
 
     /**

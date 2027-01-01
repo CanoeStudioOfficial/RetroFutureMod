@@ -1,0 +1,6 @@
+{
+  "parent": "retrofuturecore:item/handheld_mace",
+  "textures": {
+    "layer0": "retrofuturecore:item/mace"
+  }
+}

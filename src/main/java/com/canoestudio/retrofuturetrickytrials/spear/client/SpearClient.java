@@ -1,5 +1,7 @@
 package com.canoestudio.retrofuturetrickytrials.spear.client;
 
+import com.canoestudio.retrofuturecore.util.ModIds;
+
 import com.canoestudio.retrofuturecore.api.SpearItem;
 import com.canoestudio.retrofuturetrickytrials.RetroFutureTrickyTrials;
 import com.canoestudio.retrofuturetrickytrials.common.Content;
@@ -72,7 +74,7 @@ public final class SpearClient {
      * Item My Hold - Reforged (client only) draws every held item in a visible hand with its own sway. With it
      * installed an idle spear is left to it, so a spear is held like every other item; charges and jabs stay ours.
      */
-    private static final boolean ITEM_MY_HOLD = Loader.isModLoaded("itemmyholdreforged");
+    private static final boolean ITEM_MY_HOLD = ModIds.loaded("itemmyholdreforged");
     /**
      * True while this class draws the spear in first person itself (charge and jab). Otherwise, with Item My Hold -
      * Reforged installed, it draws the spear in its own arm and tool pose, and the long in-hand model takes

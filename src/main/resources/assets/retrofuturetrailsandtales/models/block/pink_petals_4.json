@@ -1,7 +1,0 @@
-{
-  "parent": "retrofuturetrailsandtales:block/flowerbed_4",
-  "textures": {
-    "flowerbed": "retrofuturetrailsandtales:block/pink_petals",
-    "stem": "retrofuturetrailsandtales:block/pink_petals_stem"
-  }
-}

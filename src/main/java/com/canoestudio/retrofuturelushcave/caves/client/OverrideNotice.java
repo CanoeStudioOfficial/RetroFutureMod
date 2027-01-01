@@ -50,7 +50,7 @@ public final class OverrideNotice {
         FontRenderer font = gui.mc.fontRenderer;
         int wrap = Math.min(gui.width - 16, 460);
         List<String> warn = font.listFormattedStringToWidth(I18n.format(what), wrap);
-        List<String> hint = font.listFormattedStringToWidth(I18n.format("retrofuturelushcave.createworld.change"), wrap);
+        List<String> hint = font.listFormattedStringToWidth(I18n.format("retrofuturecore.createworld.change"), wrap);
 
         // The free band: under every button that is not in the bottom row, over the bottom row.
         int bottomRow = gui.height;

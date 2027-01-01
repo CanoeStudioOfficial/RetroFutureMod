@@ -1,0 +1,9 @@
+{
+  "parent": "retrofuturecore:block/template_vault",
+  "textures": {
+    "bottom": "retrofuturecore:block/vault_bottom_ominous",
+    "front": "retrofuturecore:block/vault_front_on_ominous",
+    "side": "retrofuturecore:block/vault_side_on_ominous",
+    "top": "retrofuturecore:block/vault_top_ominous"
+  }
+}

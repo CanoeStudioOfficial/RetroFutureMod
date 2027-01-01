@@ -283,7 +283,7 @@ public final class ModernStats {
 
     /** @return true when Update Aquatic keeps {@code stat.timeSinceRest} (its phantoms' insomnia) */
     static boolean restCounted() {
-        return Loader.isModLoaded(ModIds.UPDATE_AQUATIC);
+        return ModIds.loaded(ModIds.UPDATE_AQUATIC);
     }
 
     public static final class Events {

@@ -46,7 +46,7 @@ public final class GuiCrafter extends GuiContainer {
 
     @Override
     protected void drawGuiContainerForegroundLayer(int mouseX, int mouseY) {
-        String title = I18n.format("container.retrofuturetrickytrials.crafter");
+        String title = I18n.format("container.retrofuturecore.crafter");
         this.fontRenderer.drawString(title, (this.xSize - this.fontRenderer.getStringWidth(title)) / 2, 6, 0x404040);
         this.fontRenderer.drawString(this.player.getDisplayName().getUnformattedText(), 8, this.ySize - 94, 0x404040);
         ItemStack result = preview();

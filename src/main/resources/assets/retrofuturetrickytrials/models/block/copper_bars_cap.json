@@ -1,7 +1,0 @@
-{
-  "parent": "retrofuturetrickytrials:block/template_bars_cap",
-  "textures": {
-    "bars": "retrofuturetrickytrials:block/copper_bars",
-    "edge": "retrofuturetrickytrials:block/copper_bars"
-  }
-}

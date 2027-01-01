@@ -1,5 +1,7 @@
 package com.canoestudio.retrofuturecore.smithing;
 
+import com.canoestudio.retrofuturecore.util.ModIds;
+
 import com.canoestudio.retrofuturecore.RetroFutureCore;
 import com.canoestudio.retrofuturecore.tweak.RecipeTweaks;
 import com.canoestudio.retrofuturecore.util.ResourceIds;
@@ -379,7 +381,7 @@ public final class ArmorTrims {
 
     /** Each mod with trims applies the scripts' trim changes; {@code /backporttweaks armortrims} lists them. */
     private static void tweaksFrom(String modid) {
-        if (!Loader.isModLoaded(modid)) {
+        if (!ModIds.loaded(modid)) {
             return; // a script's own id
         }
         RecipeTweaks.register(RecipeTweaks.ARMOR_TRIMS,

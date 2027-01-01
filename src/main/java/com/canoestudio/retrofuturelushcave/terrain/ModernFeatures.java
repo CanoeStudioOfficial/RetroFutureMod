@@ -1,5 +1,7 @@
 package com.canoestudio.retrofuturelushcave.terrain;
 
+import com.canoestudio.retrofuturecore.util.ModIds;
+
 import com.canoestudio.retrofuturelushcave.RetroFutureLushCave;
 import com.canoestudio.retrofuturelushcave.terrain.core.Decorator;
 import com.canoestudio.retrofuturelushcave.terrain.core.Marks;
@@ -89,7 +91,7 @@ final class ModernFeatures {
     /** Tricky Trials' spring plants, or null when it is not installed (or its plants are turned off). */
     @Nullable
     static ModernFeatures of(@Nullable Decorator.TreeGate gate) {
-        if (!Loader.isModLoaded("retrofuturetrickytrials")) {
+        if (!ModIds.loaded("retrofuturecore")) {
             return null;
         }
         try {

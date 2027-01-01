@@ -1,5 +1,7 @@
 package com.canoestudio.retrofuturevillageandpillage.babies.client;
 
+import com.canoestudio.retrofuturecore.util.ModIds;
+
 import com.canoestudio.retrofuturecore.presentation.Presentation;
 import com.canoestudio.retrofuturevillageandpillage.RetroFutureVillageAndPillage;
 import com.canoestudio.retrofuturevillageandpillage.babies.client.render.BabyWrapper;
@@ -22,7 +24,7 @@ import java.lang.reflect.Field;
 @SideOnly(Side.CLIENT)
 public final class BabyModels {
 
-    private static final String GAME_DROPS = "retrofuturegamedrops";
+    private static final String GAME_DROPS = "retrofuturecore";
 
     private static Boolean gameDrops;
     private static Object babiesConfig;
@@ -36,7 +38,7 @@ public final class BabyModels {
     /** @return true when babies draw 26.1's models */
     public static boolean active() {
         if (gameDrops == null) {
-            gameDrops = Loader.isModLoaded(GAME_DROPS);
+            gameDrops = ModIds.loaded(GAME_DROPS);
         }
         if (gameDrops) {
             return gameDropsSays();

@@ -1,5 +1,7 @@
 package com.canoestudio.retrofuturenetherupdate.soul.campfire;
 
+import com.canoestudio.retrofuturecore.util.ModIds;
+
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.inventory.InventoryHelper;
 import net.minecraft.item.ItemStack;
@@ -140,7 +142,7 @@ public class TileEntitySoulCampfire extends TileEntity implements ITickable {
     public static boolean dropsFood() {
         return com.canoestudio.retrofuturenetherupdate.ModConfig.changes.enabled
                 && com.canoestudio.retrofuturenetherupdate.ModConfig.changes.campfireDropsFood
-                && !net.minecraftforge.fml.common.Loader.isModLoaded("retrofuturelushcave");
+                && !ModIds.loaded("retrofuturecore");
     }
 
     private void markUpdated() {

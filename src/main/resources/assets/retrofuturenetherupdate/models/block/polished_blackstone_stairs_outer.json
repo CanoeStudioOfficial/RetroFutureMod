@@ -1,8 +1,0 @@
-{
-  "parent": "block/outer_stairs",
-  "textures": {
-    "bottom": "retrofuturenetherupdate:block/polished_blackstone",
-    "top": "retrofuturenetherupdate:block/polished_blackstone",
-    "side": "retrofuturenetherupdate:block/polished_blackstone"
-  }
-}

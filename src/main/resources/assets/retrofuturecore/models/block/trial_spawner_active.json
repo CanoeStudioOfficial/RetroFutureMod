@@ -1,0 +1,8 @@
+{
+  "parent": "retrofuturecore:block/cube_bottom_top_inner_faces",
+  "textures": {
+    "bottom": "retrofuturecore:block/trial_spawner_bottom",
+    "side": "retrofuturecore:block/trial_spawner_side_active",
+    "top": "retrofuturecore:block/trial_spawner_top_active"
+  }
+}

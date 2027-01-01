@@ -1,5 +1,7 @@
 package com.canoestudio.retrofuturetrickytrials.ghast;
 
+import com.canoestudio.retrofuturecore.RetroFutureCore;
+
 import com.canoestudio.retrofuturecore.structure.ScatteredStructure;
 import com.canoestudio.retrofuturecore.structure.Structures;
 import com.canoestudio.retrofuturetrickytrials.RetroFutureTrickyTrials;
@@ -48,7 +50,7 @@ import java.util.Random;
 @Mod.EventBusSubscriber(modid = RetroFutureTrickyTrials.MOD_ID)
 public final class DriedGhastSources implements IWorldGenerator {
 
-    public static final ResourceLocation BARTERING = new ResourceLocation(Owners.NETHER_UPDATE, "gameplay/piglin_bartering");
+    public static final ResourceLocation BARTERING = new ResourceLocation(RetroFutureCore.MOD_ID, "gameplay/piglin_bartering");
     public static final int BARTER_WEIGHT = 10;
     /** After Core's structure driver (weight 0). */
     static final int GENERATOR_WEIGHT = 1000;

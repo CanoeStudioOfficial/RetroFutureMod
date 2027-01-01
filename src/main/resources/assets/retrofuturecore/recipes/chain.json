@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "N",
+    "I",
+    "N"
+  ],
+  "key": {
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "N": {
+      "item": "minecraft:iron_nugget"
+    }
+  },
+  "result": {
+    "item": "retrofuturecore:chain"
+  },
+  "conditions": [
+    {
+      "type": "retrofuturecore:items",
+      "items": [
+        "retrofuturecore:chain"
+      ]
+    }
+  ]
+}

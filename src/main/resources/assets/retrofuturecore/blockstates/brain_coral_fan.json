@@ -1,0 +1,9 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "retrofuturecore:brain_coral_fan"
+      }
+    }
+  ]
+}

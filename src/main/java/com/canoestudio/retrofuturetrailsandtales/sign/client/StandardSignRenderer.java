@@ -1,5 +1,7 @@
 package com.canoestudio.retrofuturetrailsandtales.sign.client;
 
+import com.canoestudio.retrofuturecore.RetroFutureCore;
+
 import com.canoestudio.retrofuturetrailsandtales.RetroFutureTrailsAndTales;
 import com.canoestudio.retrofuturetrailsandtales.common.Owners;
 import com.canoestudio.retrofuturecore.wood.WoodKind;
@@ -107,7 +109,7 @@ public class StandardSignRenderer extends TileEntitySpecialRenderer<TileEntitySi
                 String wood = path.endsWith("_wall_sign") ? path.substring(0, path.length() - "_wall_sign".length())
                         : path.endsWith("_sign") ? path.substring(0, path.length() - "_sign".length()) : null;
                 if (wood != null) {
-                    t = new ResourceLocation(Owners.VILLAGE_AND_PILLAGE, "textures/entity/signs/" + wood + ".png");
+                    t = new ResourceLocation(RetroFutureCore.MOD_ID, "textures/entity/signs/" + wood + ".png");
                 }
             }
             TEXTURES.put(block, t);

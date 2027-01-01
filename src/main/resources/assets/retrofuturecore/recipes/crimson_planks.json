@@ -1,0 +1,36 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "group": "retrofuturecore:planks",
+  "ingredients": [
+    [
+      {
+        "item": "retrofuturecore:crimson_stem"
+      },
+      {
+        "item": "retrofuturecore:stripped_crimson_stem"
+      },
+      {
+        "item": "retrofuturecore:crimson_hyphae"
+      },
+      {
+        "item": "retrofuturecore:stripped_crimson_hyphae"
+      }
+    ]
+  ],
+  "result": {
+    "item": "retrofuturecore:crimson_planks",
+    "count": 4
+  },
+  "conditions": [
+    {
+      "type": "retrofuturecore:items",
+      "items": [
+        "retrofuturecore:crimson_hyphae",
+        "retrofuturecore:crimson_planks",
+        "retrofuturecore:crimson_stem",
+        "retrofuturecore:stripped_crimson_hyphae",
+        "retrofuturecore:stripped_crimson_stem"
+      ]
+    }
+  ]
+}

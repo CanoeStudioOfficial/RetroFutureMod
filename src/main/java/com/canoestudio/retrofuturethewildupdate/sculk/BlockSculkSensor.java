@@ -71,7 +71,7 @@ public class BlockSculkSensor extends Block implements Waterloggable {
     public static final int COOLDOWN_TICKS = 1;
     public static final int RANGE = 8;
     private static final AxisAlignedBB SHAPE = new AxisAlignedBB(0, 0, 0, 1, 0.5D, 1);
-    private static final ResourceLocation WARDEN = new ResourceLocation("retrofuturethewildupdate", "warden");
+    private static final ResourceLocation WARDEN = new ResourceLocation("retrofuturecore", "warden");
 
     public BlockSculkSensor() {
         super(SculkContent.SCULK_MATERIAL, net.minecraft.block.material.MapColor.CYAN);

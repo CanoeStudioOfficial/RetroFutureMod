@@ -1,0 +1,21 @@
+{
+  "conditions": [
+    {
+      "type": "retrofuturecore:bamboo"
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "group": "sticks",
+  "pattern": [
+    "#",
+    "#"
+  ],
+  "key": {
+    "#": {
+      "item": "retrofuturecore:bamboo"
+    }
+  },
+  "result": {
+    "item": "minecraft:stick"
+  }
+}

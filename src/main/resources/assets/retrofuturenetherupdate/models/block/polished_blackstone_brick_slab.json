@@ -1,8 +1,0 @@
-{
-  "parent": "retrofuturenetherupdate:block/slab",
-  "textures": {
-    "bottom": "retrofuturenetherupdate:block/polished_blackstone_bricks",
-    "top": "retrofuturenetherupdate:block/polished_blackstone_bricks",
-    "side": "retrofuturenetherupdate:block/polished_blackstone_bricks"
-  }
-}

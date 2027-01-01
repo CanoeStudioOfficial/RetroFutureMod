@@ -32,7 +32,7 @@ import java.util.Set;
  * Block tuff = RetroFutureContent.block(RetroFutureApi.CAVES_AND_CLIFFS, "tuff");
  * Item trident = RetroFutureContent.item(RetroFutureApi.UPDATE_AQUATIC, "trident");
  * Map<ResourceLocation, Block> lush = RetroFutureContent.blocks(RetroFutureApi.CAVES_AND_CLIFFS);
- * boolean ours = RetroFutureContent.owns(new ResourceLocation("retrofuturetrickytrials", "mace"));
+ * boolean ours = RetroFutureContent.owns(new ResourceLocation("retrofuturecore", "mace"));
  * }</pre>
  */
 public final class RetroFutureContent {

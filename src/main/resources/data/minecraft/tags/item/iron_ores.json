@@ -2,7 +2,7 @@
   "values": [
     "minecraft:iron_ore",
     {
-      "id": "retrofuturelushcave:deepslate_iron_ore",
+      "id": "retrofuturecore:deepslate_iron_ore",
       "required": false
     },
     {

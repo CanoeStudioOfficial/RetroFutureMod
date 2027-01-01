@@ -1,8 +1,0 @@
-{
-  "parent": "block/stairs",
-  "textures": {
-    "bottom": "retrofuturegamedrops:block/calcite",
-    "side": "retrofuturegamedrops:block/calcite",
-    "top": "retrofuturegamedrops:block/calcite"
-  }
-}

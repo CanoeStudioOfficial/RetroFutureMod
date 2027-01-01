@@ -1,0 +1,7 @@
+{
+  "parent": "retrofuturecore:block/template_shelf_inventory",
+  "textures": {
+    "all": "retrofuturecore:block/mangrove_shelf",
+    "particle": "retrofuturecore:block/stripped_mangrove_log"
+  }
+}

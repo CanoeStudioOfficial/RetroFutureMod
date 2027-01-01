@@ -1,5 +1,7 @@
 package com.canoestudio.retrofuturetrickytrials.mounts;
 
+import com.canoestudio.retrofuturecore.util.ModIds;
+
 import com.canoestudio.retrofuturecore.smithing.SmithingUpgrades;
 import com.canoestudio.retrofuturetrickytrials.ModConfig;
 import com.canoestudio.retrofuturetrickytrials.RetroFutureTrickyTrials;
@@ -68,7 +70,7 @@ public final class MountsContent {
      */
     public static boolean camelHusks() {
         if (camelHusks == null) {
-            camelHusks = enabled() && Loader.isModLoaded(Owners.TRAILS_AND_TALES) && CamelHusks.supported();
+            camelHusks = enabled() && ModIds.loaded(Owners.TRAILS_AND_TALES) && CamelHusks.supported();
         }
         return camelHusks;
     }

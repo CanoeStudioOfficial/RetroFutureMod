@@ -26,7 +26,7 @@ import java.util.Map;
  */
 public class WoodSignRenderer extends TileEntitySpecialRenderer<WoodSign.Tile> {
 
-    private static final String DYE_KEY = "retrofuturevillageandpillage:Color";
+    private static final String DYE_KEY = "retrofuturecore:Color";
 
     /** 1.14's sign text colors by dye name; drawn at 40%, as 1.14 draws them. */
     private static final Map<String, Integer> TEXT_COLORS = new HashMap<String, Integer>();

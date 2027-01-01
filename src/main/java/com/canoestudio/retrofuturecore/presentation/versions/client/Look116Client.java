@@ -1,5 +1,7 @@
 package com.canoestudio.retrofuturecore.presentation.versions.client;
 
+import com.canoestudio.retrofuturecore.util.ModIds;
+
 import org.lwjgl.input.Keyboard;
 import org.lwjgl.opengl.GL11;
 
@@ -179,7 +181,7 @@ public final class Look116Client {
     static void hideFutureMc() {
         if (!futureMcLooked) {
             futureMcLooked = true;
-            if (Loader.isModLoaded("futuremc")) {
+            if (ModIds.loaded("futuremc")) {
                 try {
                     Field f = Class.forName("thedarkcolour.futuremc.client.ClientEvents")
                             .getDeclaredField("showGameModeSwitcher");

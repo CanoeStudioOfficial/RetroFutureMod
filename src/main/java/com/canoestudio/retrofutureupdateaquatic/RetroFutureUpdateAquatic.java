@@ -1,5 +1,9 @@
 package com.canoestudio.retrofutureupdateaquatic;
 
+import com.canoestudio.retrofuturecore.util.ModIds;
+
+import com.canoestudio.retrofuturecore.settings.RetroFutureSettings;
+
 import com.canoestudio.retrofuturecore.worldgen.BiomeWeights;
 import com.canoestudio.retrofutureupdateaquatic.common.Content;
 import com.canoestudio.retrofutureupdateaquatic.network.NetworkHandler;
@@ -27,16 +31,10 @@ import org.apache.logging.log4j.Logger;
  * Current Java Edition as minecraft.wiki describes it, with 1.14.4's decompiled code for the numbers the
  * wiki leaves out. Where today's game differs from 1.13, today's wins.
  */
-@Mod(
-        modid = RetroFutureUpdateAquatic.MOD_ID,
-        name = RetroFutureUpdateAquatic.MOD_NAME,
-        version = RetroFutureUpdateAquatic.VERSION,
-        acceptedMinecraftVersions = "[1.12.2]",
-        dependencies = "required-after:retrofuturecore@[1.9.1,)"
-)
 public final class RetroFutureUpdateAquatic {
 
-    public static final String MOD_ID = "retrofutureupdateaquatic";
+    public static final String MOD_ID = "retrofuturecore";
+    public static final String MODULE_ID = "update_aquatic";
     public static final String MOD_NAME = "RetroFuture Update Aquatic";
     public static final String VERSION = "1.6.1";
 
@@ -46,25 +44,20 @@ public final class RetroFutureUpdateAquatic {
      * How often each ocean biome generates: its line in RetroFutureCore's {@code biomes.weights} list (Core 1.6.0), set on
      * Core's Biome Weights page. Each weight moves the temperature thresholds of 1.13's ocean layer (see OceanWeights).
      */
-    public static final BiomeWeights BIOME_WEIGHTS = BiomeWeights.of(MOD_ID)
-            .register("warm_ocean", 1.0D, "retrofutureupdateaquatic:brain_coral_block")
-            .register("lukewarm_ocean", 1.0D, "retrofutureupdateaquatic:tropical_fish_bucket")
-            .register("deep_lukewarm_ocean", 1.0D, "retrofutureupdateaquatic:pufferfish_bucket")
-            .register("cold_ocean", 1.0D, "retrofutureupdateaquatic:salmon_bucket")
-            .register("deep_cold_ocean", 1.0D, "retrofutureupdateaquatic:cod_bucket")
+    public static final BiomeWeights BIOME_WEIGHTS = BiomeWeights.of(MODULE_ID)
+            .register("warm_ocean", 1.0D, "retrofuturecore:brain_coral_block")
+            .register("lukewarm_ocean", 1.0D, "retrofuturecore:tropical_fish_bucket")
+            .register("deep_lukewarm_ocean", 1.0D, "retrofuturecore:pufferfish_bucket")
+            .register("cold_ocean", 1.0D, "retrofuturecore:salmon_bucket")
+            .register("deep_cold_ocean", 1.0D, "retrofuturecore:cod_bucket")
             .register("frozen_ocean", 1.0D, "minecraft:ice")
             .register("deep_frozen_ocean", 1.0D, "minecraft:packed_ice");
-
-    @Mod.Instance(MOD_ID)
-    public static RetroFutureUpdateAquatic instance;
-
     public RetroFutureUpdateAquatic() {
         // Before any mod's pre-init: see FishContent.createWaterAmbient.
         com.canoestudio.retrofutureupdateaquatic.fish.FishContent.createWaterAmbient();
     }
-
-    @Mod.EventHandler
-    public void preInit(FMLPreInitializationEvent event) {
+    public static void preInit(FMLPreInitializationEvent event) {
+        RetroFutureSettings.register(MODULE_ID, ModConfig.class);
         // 1.13's structure placement numbers, for RetroFutureCore's table (seed parity with 1.13).
         com.canoestudio.retrofutureupdateaquatic.structure.Placement113.register();
         com.canoestudio.retrofutureupdateaquatic.common.VanillaIds.registerFixes();
@@ -87,37 +80,29 @@ public final class RetroFutureUpdateAquatic {
             com.canoestudio.retrofutureupdateaquatic.client.ClientSetup.init();
         }
     }
-
-    @Mod.EventHandler
-    public void init(FMLInitializationEvent event) {
+    public static void init(FMLInitializationEvent event) {
         Content.COMPOST.handOver();
         com.canoestudio.retrofutureupdateaquatic.common.WaterSpawning.init();
         com.canoestudio.retrofutureupdateaquatic.trident.TridentContent.init();
         com.canoestudio.retrofutureupdateaquatic.structure.StructureContent.init();
         com.canoestudio.retrofutureupdateaquatic.mechanics.BlockChanges.init();
         // Only with Hwyla: HwylaNames implements its API, so loading it without Hwyla fails.
-        if (net.minecraftforge.fml.common.Loader.isModLoaded("waila")) {
+        if (ModIds.loaded("waila")) {
             com.canoestudio.retrofutureupdateaquatic.compat.HwylaNames.init();
         }
     }
-
-    @Mod.EventHandler
-    public void postInit(FMLPostInitializationEvent event) {
+    public static void postInit(FMLPostInitializationEvent event) {
         com.canoestudio.retrofutureupdateaquatic.turtle.TurtleContent.postInit();
         com.canoestudio.retrofutureupdateaquatic.dolphin.DolphinContent.postInit();
         com.canoestudio.retrofutureupdateaquatic.mobs.MobsContent.postInit();
         com.canoestudio.retrofutureupdateaquatic.compat.RtgCompat.postInit();
     }
-
-    @Mod.EventHandler
-    public void loadComplete(FMLLoadCompleteEvent event) {
+    public static void loadComplete(FMLLoadCompleteEvent event) {
         // After every mod's post-init: their biomes' spawn lists are final.
         com.canoestudio.retrofutureupdateaquatic.mechanics.SquidSpawning.loadComplete();
         com.canoestudio.retrofutureupdateaquatic.compat.PillarCompat.loadComplete();
     }
-
-    @Mod.EventHandler
-    public void serverStarting(FMLServerStartingEvent event) {
+    public static void serverStarting(FMLServerStartingEvent event) {
         com.canoestudio.retrofutureupdateaquatic.mechanics.Commands113.register(event);
     }
 
@@ -126,8 +111,7 @@ public final class RetroFutureUpdateAquatic {
      *
      * <p>Reached by name, so a release jar - which has no test classes - never links against them.
      */
-    @Mod.EventHandler
-    public void serverStarted(FMLServerStartedEvent event) {
+    public static void serverStarted(FMLServerStartedEvent event) {
         String selftest = System.getProperty(MOD_ID + ".selftest");
         // The client tests (`client`, `clientwater`) make their own worlds and run on the client.
         if (selftest == null || selftest.isEmpty() || selftest.startsWith("client")) {

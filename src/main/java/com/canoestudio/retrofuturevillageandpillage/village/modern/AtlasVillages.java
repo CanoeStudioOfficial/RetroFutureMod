@@ -1,5 +1,7 @@
 package com.canoestudio.retrofuturevillageandpillage.village.modern;
 
+import com.canoestudio.retrofuturecore.util.ModIds;
+
 import com.canoestudio.retrofuturevillageandpillage.RetroFutureVillageAndPillage;
 
 import net.minecraft.nbt.NBTBase;
@@ -227,7 +229,7 @@ public final class AtlasVillages {
             return available.booleanValue();
         }
         available = Boolean.FALSE;
-        if (!Loader.isModLoaded(ATLAS)) {
+        if (!ModIds.loaded(ATLAS)) {
             return false;
         }
         try {

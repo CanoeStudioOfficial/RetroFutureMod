@@ -48,7 +48,7 @@ public final class LoadChanges {
     }
 
     public static final String FILE = RetroFutureLushCave.MOD_ID + "_loadwarning.dat";
-    public static final String UPGRADE = "gui.retrofuturelushcave.loadwarning.upgrade";
+    public static final String UPGRADE = "gui.retrofuturecore.loadwarning.upgrade";
 
     private static final List<Source> SOURCES = new CopyOnWriteArrayList<Source>();
     private static final Set<String> FAILED = Collections.newSetFromMap(new ConcurrentHashMap<String, Boolean>());

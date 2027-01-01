@@ -177,7 +177,7 @@ public final class CopperContent {
                 ours.add(name(shape, stage, true));
             }
         }
-        BlockOwnership.declare(RetroFutureTrickyTrials.MOD_ID, ours.toArray(new String[0]));
+        BlockOwnership.declare(RetroFutureTrickyTrials.MODULE_ID, ours.toArray(new String[0]));
         RetroFutureTrickyTrials.LOGGER.info("Registered {} copper blocks ({}).", ALL.size(), copies ? "with copies of the 1.17 set" : "1.21's only");
     }
 

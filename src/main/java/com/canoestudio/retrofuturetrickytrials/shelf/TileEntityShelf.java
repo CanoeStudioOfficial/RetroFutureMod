@@ -219,7 +219,7 @@ public class TileEntityShelf extends TileEntity implements IInventory {
 
     @Override
     public String getName() {
-        return getBlockType() == null ? "container.retrofuturetrickytrials.shelf" : getBlockType().getTranslationKey() + ".name";
+        return getBlockType() == null ? "container.retrofuturecore.shelf" : getBlockType().getTranslationKey() + ".name";
     }
 
     @Override

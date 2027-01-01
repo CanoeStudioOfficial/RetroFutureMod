@@ -1,0 +1,7 @@
+{
+  "parent": "retrofuturecore:block/template_bars_cap",
+  "textures": {
+    "bars": "retrofuturecore:block/oxidized_copper_bars",
+    "edge": "retrofuturecore:block/oxidized_copper_bars"
+  }
+}

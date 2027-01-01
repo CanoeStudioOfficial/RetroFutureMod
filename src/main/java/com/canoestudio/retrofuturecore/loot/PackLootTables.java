@@ -1,5 +1,7 @@
 package com.canoestudio.retrofuturecore.loot;
 
+import com.canoestudio.retrofuturecore.util.ModIds;
+
 import com.canoestudio.retrofuturecore.RetroFutureCore;
 import com.canoestudio.retrofuturecore.CoreConfig;
 import com.canoestudio.retrofuturecore.datapack.PackFolders;
@@ -372,13 +374,8 @@ public final class PackLootTables {
         if (!mapped.equals(id.toString())) {
             return new ResourceLocation(mapped);
         }
-        List<Family.Member> members = Family.MEMBERS;
-        for (int i = members.size() - 1; i >= 0; i--) {
-            String modid = members.get(i).modid;
-            if (Loader.isModLoaded(modid)
-                    && PackLootTables.class.getResource("/assets/" + modid + "/loot_tables/" + id.getPath() + ".json") != null) {
-                return new ResourceLocation(modid, id.getPath());
-            }
+        if (PackLootTables.class.getResource("/assets/" + RetroFutureCore.MOD_ID + "/loot_tables/" + id.getPath() + ".json") != null) {
+            return new ResourceLocation(RetroFutureCore.MOD_ID, id.getPath());
         }
         return null;
     }

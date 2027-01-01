@@ -6,7 +6,7 @@
     "minecraft:grass",
     "minecraft:mycelium",
     {
-      "id": "retrofuturelushcave:rooted_dirt",
+      "id": "retrofuturecore:rooted_dirt",
       "required": false
     },
     {
@@ -14,7 +14,7 @@
       "required": false
     },
     {
-      "id": "retrofuturelushcave:moss_block",
+      "id": "retrofuturecore:moss_block",
       "required": false
     },
     {
@@ -22,7 +22,7 @@
       "required": false
     },
     {
-      "id": "retrofuturethewildupdate:mud",
+      "id": "retrofuturecore:mud",
       "required": false
     },
     {
@@ -30,7 +30,7 @@
       "required": false
     },
     {
-      "id": "retrofuturethewildupdate:muddy_mangrove_roots",
+      "id": "retrofuturecore:muddy_mangrove_roots",
       "required": false
     },
     {

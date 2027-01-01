@@ -2,7 +2,7 @@
   "values": [
     "#minecraft:moss_blocks",
     {
-      "id": "retrofutureupdateaquatic:tube_coral_block",
+      "id": "retrofuturecore:tube_coral_block",
       "required": false
     },
     {
@@ -10,7 +10,7 @@
       "required": false
     },
     {
-      "id": "retrofutureupdateaquatic:brain_coral_block",
+      "id": "retrofuturecore:brain_coral_block",
       "required": false
     },
     {
@@ -18,7 +18,7 @@
       "required": false
     },
     {
-      "id": "retrofutureupdateaquatic:bubble_coral_block",
+      "id": "retrofuturecore:bubble_coral_block",
       "required": false
     },
     {
@@ -26,7 +26,7 @@
       "required": false
     },
     {
-      "id": "retrofutureupdateaquatic:fire_coral_block",
+      "id": "retrofuturecore:fire_coral_block",
       "required": false
     },
     {
@@ -34,7 +34,7 @@
       "required": false
     },
     {
-      "id": "retrofutureupdateaquatic:horn_coral_block",
+      "id": "retrofuturecore:horn_coral_block",
       "required": false
     },
     {
@@ -42,7 +42,7 @@
       "required": false
     },
     {
-      "id": "retrofutureupdateaquatic:dead_tube_coral_block",
+      "id": "retrofuturecore:dead_tube_coral_block",
       "required": false
     },
     {
@@ -50,7 +50,7 @@
       "required": false
     },
     {
-      "id": "retrofutureupdateaquatic:dead_brain_coral_block",
+      "id": "retrofuturecore:dead_brain_coral_block",
       "required": false
     },
     {
@@ -58,7 +58,7 @@
       "required": false
     },
     {
-      "id": "retrofutureupdateaquatic:dead_bubble_coral_block",
+      "id": "retrofuturecore:dead_bubble_coral_block",
       "required": false
     },
     {
@@ -66,7 +66,7 @@
       "required": false
     },
     {
-      "id": "retrofutureupdateaquatic:dead_fire_coral_block",
+      "id": "retrofuturecore:dead_fire_coral_block",
       "required": false
     },
     {
@@ -74,7 +74,7 @@
       "required": false
     },
     {
-      "id": "retrofutureupdateaquatic:dead_horn_coral_block",
+      "id": "retrofuturecore:dead_horn_coral_block",
       "required": false
     },
     {
@@ -83,7 +83,7 @@
     },
     "minecraft:sponge",
     {
-      "id": "retrofutureupdateaquatic:dried_kelp_block",
+      "id": "retrofuturecore:dried_kelp_block",
       "required": false
     },
     {
@@ -91,7 +91,7 @@
       "required": false
     },
     {
-      "id": "retrofuturetrickytrials:resin_block",
+      "id": "retrofuturecore:resin_block",
       "required": false
     },
     {
@@ -99,7 +99,7 @@
       "required": false
     },
     {
-      "id": "retrofuturetrickytrials:resin_bricks",
+      "id": "retrofuturecore:resin_bricks",
       "required": false
     },
     {
@@ -107,7 +107,7 @@
       "required": false
     },
     {
-      "id": "retrofuturetrickytrials:chiseled_resin_bricks",
+      "id": "retrofuturecore:chiseled_resin_bricks",
       "required": false
     },
     {
@@ -119,7 +119,7 @@
     "minecraft:pumpkin",
     "minecraft:lit_pumpkin",
     {
-      "id": "retrofuturethewildupdate:ochre_froglight",
+      "id": "retrofuturecore:ochre_froglight",
       "required": false
     },
     {
@@ -127,7 +127,7 @@
       "required": false
     },
     {
-      "id": "retrofuturethewildupdate:pearlescent_froglight",
+      "id": "retrofuturecore:pearlescent_froglight",
       "required": false
     },
     {
@@ -135,7 +135,7 @@
       "required": false
     },
     {
-      "id": "retrofuturethewildupdate:verdant_froglight",
+      "id": "retrofuturecore:verdant_froglight",
       "required": false
     },
     {

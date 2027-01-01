@@ -1,5 +1,7 @@
 package com.canoestudio.retrofuturetrailsandtales.smithing.copy;
 
+import com.canoestudio.retrofuturecore.util.ModIds;
+
 import com.canoestudio.retrofuturecore.ownership.ItemOwnership;
 import com.canoestudio.retrofuturetrailsandtales.ModConfig;
 import com.canoestudio.retrofuturetrailsandtales.RetroFutureTrailsAndTales;
@@ -31,7 +33,7 @@ import net.minecraftforge.oredict.OreDictionary;
 @Mod.EventBusSubscriber(modid = RetroFutureTrailsAndTales.MOD_ID)
 public final class CopperCopies {
 
-    static final String TRICKY_TRIALS = "retrofuturetrickytrials";
+    static final String TRICKY_TRIALS = "retrofuturecore";
 
     public static Block ore;
     public static Item ingot;
@@ -42,9 +44,9 @@ public final class CopperCopies {
 
     public static boolean registering() {
         return (ModConfig.smithing.enabled || ModConfig.archaeology.enabled)
-                && !Loader.isModLoaded(Owners.CAVES_AND_CLIFFS) && !Loader.isModLoaded(TRICKY_TRIALS)
+                && !ModIds.loaded(Owners.CAVES_AND_CLIFFS) && !ModIds.loaded(TRICKY_TRIALS)
                 && Owners.shouldRegisterCopy("copper_ore")
-                && ItemOwnership.shouldRegisterItem(RetroFutureTrailsAndTales.MOD_ID, "copper_ingot");
+                && ItemOwnership.shouldRegisterItem(RetroFutureTrailsAndTales.MODULE_ID, "copper_ingot");
     }
 
     public static void preInit() {

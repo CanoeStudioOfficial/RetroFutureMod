@@ -4,6 +4,9 @@
 API 类已对齐高版本 Minecraft（Mojang 原版）类名，旧类保留为 `@Deprecated` 转发/基类。
 同步规则见 `CODEPATH.md` P15；CraftTweaker 脚本方法见 `docs/CRAFTTWEAKER.md`。
 
+
+> 注意：大洗牌后所有模块共用 modid/命名空间 `retrofuturecore`，`RetroFutureApi` 的模块常量与 `ModIds` 模块键不再作为注册命名空间使用；`RetroFutureContent` 的 `*s()` / `*s(modid)` 过滤在统一命名空间下等价于查看全部本 mod 内容。
+
 ---
 
 ## 0. 命名对照（新类 ← 旧 `@Deprecated` 类）

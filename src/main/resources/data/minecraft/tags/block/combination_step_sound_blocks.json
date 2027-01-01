@@ -3,7 +3,7 @@
     "#minecraft:wool_carpets",
     "minecraft:snow_layer",
     {
-      "id": "retrofuturelushcave:moss_carpet",
+      "id": "retrofuturecore:moss_carpet",
       "required": false
     },
     {
@@ -11,7 +11,7 @@
       "required": false
     },
     {
-      "id": "retrofuturenetherupdate:nether_sprouts",
+      "id": "retrofuturecore:nether_sprouts",
       "required": false
     },
     {
@@ -19,7 +19,7 @@
       "required": false
     },
     {
-      "id": "retrofuturenetherupdate:warped_roots",
+      "id": "retrofuturecore:warped_roots",
       "required": false
     },
     {
@@ -27,7 +27,7 @@
       "required": false
     },
     {
-      "id": "retrofuturenetherupdate:crimson_roots",
+      "id": "retrofuturecore:crimson_roots",
       "required": false
     },
     {

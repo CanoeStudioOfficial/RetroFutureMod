@@ -174,7 +174,7 @@ public final class CopperGolemContent {
                 names[w * 8 + stage * 2 + 1] = statueName(stage, w == 1);
             }
         }
-        BlockOwnership.declare(RetroFutureTrickyTrials.MOD_ID, names);
+        BlockOwnership.declare(RetroFutureTrickyTrials.MODULE_ID, names);
         // RetroFutureCore's oxidation table: each shape's four stages and their waxed forms.
         Oxidation.chain(CHESTS[0]);
         Oxidation.chain(STATUES[0]);

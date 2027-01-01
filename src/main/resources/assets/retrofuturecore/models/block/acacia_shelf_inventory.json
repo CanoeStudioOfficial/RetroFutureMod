@@ -1,0 +1,7 @@
+{
+  "parent": "retrofuturecore:block/template_shelf_inventory",
+  "textures": {
+    "all": "retrofuturecore:block/acacia_shelf",
+    "particle": "retrofuturecore:block/stripped_acacia_log"
+  }
+}

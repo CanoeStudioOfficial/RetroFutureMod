@@ -30,10 +30,10 @@ public final class MapLocking {
     public static final int LOCKED_DIMENSION = 0x4C4F434B;
 
     /** On the stack too, so the client can say "Locked" - the dimension is never sent to it. */
-    public static final String LOCKED_TAG = "retrofuturevillageandpillage:locked";
+    public static final String LOCKED_TAG = "retrofuturecore:locked";
 
     /** Asks the result slot to lock the map when it is taken, as the zoom tag asks vanilla to zoom. */
-    static final String LOCK_REQUEST = "retrofuturevillageandpillage:lock";
+    static final String LOCK_REQUEST = "retrofuturecore:lock";
 
     private MapLocking() {
     }

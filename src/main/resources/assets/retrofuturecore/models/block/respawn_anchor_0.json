@@ -1,0 +1,8 @@
+{
+  "parent": "block/cube_bottom_top",
+  "textures": {
+    "top": "retrofuturecore:block/respawn_anchor_top_off",
+    "bottom": "retrofuturecore:block/respawn_anchor_bottom",
+    "side": "retrofuturecore:block/respawn_anchor_side0"
+  }
+}

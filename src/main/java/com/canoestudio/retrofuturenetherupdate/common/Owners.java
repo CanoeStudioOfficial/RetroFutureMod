@@ -1,5 +1,7 @@
 package com.canoestudio.retrofuturenetherupdate.common;
 
+import com.canoestudio.retrofuturecore.util.ModIds;
+
 import net.minecraft.block.Block;
 import net.minecraft.item.Item;
 import net.minecraft.util.ResourceLocation;
@@ -21,20 +23,20 @@ import javax.annotation.Nullable;
 public final class Owners {
 
     /** Owns the smithing table, campfire, lantern, crossbow, composter, loom and 1.13's stripped logs and blue ice. */
-    public static final String VILLAGE_AND_PILLAGE = "retrofuturevillageandpillage";
+    public static final String VILLAGE_AND_PILLAGE = "village_and_pillage";
 
     /** Owns 1.13's blocks, and a copy of Village &amp; Pillage's 1.13 blocks when that is absent. */
-    public static final String UPDATE_AQUATIC = "retrofutureupdateaquatic";
+    public static final String UPDATE_AQUATIC = "update_aquatic";
 
     /** Game Drops Backport: 26.x's drops (26.1's golden dandelion, which piglins love, and baby models). */
-    public static final String GAME_DROPS = "retrofuturegamedrops";
+    public static final String GAME_DROPS = "game_drops";
 
     private Owners() {
     }
 
     /** @return true if the owning mod is installed, so its block is used and ours is never registered */
     public static boolean present(String owner) {
-        return Loader.isModLoaded(owner);
+        return ModIds.loaded(owner);
     }
 
     /**

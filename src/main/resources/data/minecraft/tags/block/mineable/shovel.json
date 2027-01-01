@@ -13,7 +13,7 @@
     "minecraft:snow_layer",
     "minecraft:soul_sand",
     {
-      "id": "retrofuturenetherupdate:soul_soil",
+      "id": "retrofuturecore:soul_soil",
       "required": false
     },
     {
@@ -21,7 +21,7 @@
       "required": false
     },
     {
-      "id": "retrofuturelushcave:rooted_dirt",
+      "id": "retrofuturecore:rooted_dirt",
       "required": false
     },
     {
@@ -29,7 +29,7 @@
       "required": false
     },
     {
-      "id": "retrofuturethewildupdate:muddy_mangrove_roots",
+      "id": "retrofuturecore:muddy_mangrove_roots",
       "required": false
     },
     {
@@ -37,7 +37,7 @@
       "required": false
     },
     {
-      "id": "retrofuturethewildupdate:mud",
+      "id": "retrofuturecore:mud",
       "required": false
     },
     {
@@ -45,7 +45,7 @@
       "required": false
     },
     {
-      "id": "retrofuturetrailsandtales:suspicious_sand",
+      "id": "retrofuturecore:suspicious_sand",
       "required": false
     },
     {
@@ -53,7 +53,7 @@
       "required": false
     },
     {
-      "id": "retrofuturetrailsandtales:suspicious_gravel",
+      "id": "retrofuturecore:suspicious_gravel",
       "required": false
     },
     {

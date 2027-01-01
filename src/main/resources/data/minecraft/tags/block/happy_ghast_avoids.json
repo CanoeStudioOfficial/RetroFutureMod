@@ -4,7 +4,7 @@
     "minecraft:fire",
     "minecraft:magma",
     {
-      "id": "retrofuturevillageandpillage:wither_rose",
+      "id": "retrofuturecore:wither_rose",
       "required": false
     },
     {

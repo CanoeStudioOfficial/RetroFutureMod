@@ -29,7 +29,7 @@ final class Particles {
     }
 
     static void stitch(TextureMap map) {
-        bubble = map.registerSprite(new net.minecraft.util.ResourceLocation("retrofuturegamedrops", "particle/bubble_white"));
+        bubble = map.registerSprite(new net.minecraft.util.ResourceLocation("retrofuturecore", "particle/bubble_white"));
         for (int i = 0; i < 8; i++) {
             GAS[i] = sprite(map, "noxious_gas", i);
             BASE[i] = sprite(map, "geyser_base", i);
@@ -39,7 +39,7 @@ final class Particles {
     }
 
     private static TextureAtlasSprite sprite(TextureMap map, String kind, int i) {
-        return map.registerSprite(new net.minecraft.util.ResourceLocation("retrofuturegamedrops",
+        return map.registerSprite(new net.minecraft.util.ResourceLocation("retrofuturecore",
                 String.format("particle/%s_%02d", kind, i + 1)));
     }
 

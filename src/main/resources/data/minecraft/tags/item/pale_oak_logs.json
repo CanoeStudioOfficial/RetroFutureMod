@@ -1,7 +1,7 @@
 {
   "values": [
     {
-      "id": "retrofuturetrickytrials:pale_oak_log",
+      "id": "retrofuturecore:pale_oak_log",
       "required": false
     },
     {
@@ -9,7 +9,7 @@
       "required": false
     },
     {
-      "id": "retrofuturetrickytrials:pale_oak_wood",
+      "id": "retrofuturecore:pale_oak_wood",
       "required": false
     },
     {
@@ -17,7 +17,7 @@
       "required": false
     },
     {
-      "id": "retrofuturetrickytrials:stripped_pale_oak_log",
+      "id": "retrofuturecore:stripped_pale_oak_log",
       "required": false
     },
     {
@@ -25,7 +25,7 @@
       "required": false
     },
     {
-      "id": "retrofuturetrickytrials:stripped_pale_oak_wood",
+      "id": "retrofuturecore:stripped_pale_oak_wood",
       "required": false
     },
     {

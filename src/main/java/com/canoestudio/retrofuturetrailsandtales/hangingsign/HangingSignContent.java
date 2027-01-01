@@ -72,7 +72,7 @@ public final class HangingSignContent {
             names.add(w.name + "_hanging_sign");
             names.add(w.name + "_wall_hanging_sign");
         }
-        BlockOwnership.declare(RetroFutureTrailsAndTales.MOD_ID, names.toArray(new String[0]));
+        BlockOwnership.declare(RetroFutureTrailsAndTales.MODULE_ID, names.toArray(new String[0]));
     }
 
     @SubscribeEvent

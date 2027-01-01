@@ -1,0 +1,6 @@
+{
+  "parent": "block/item_frame_map",
+  "textures": {
+    "back": "retrofuturecore:block/glow_item_frame"
+  }
+}

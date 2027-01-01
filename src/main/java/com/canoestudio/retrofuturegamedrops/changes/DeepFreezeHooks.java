@@ -26,9 +26,9 @@ import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
  */
 public final class DeepFreezeHooks {
 
-    private static final ResourceLocation BRITTLE_ICE = new ResourceLocation("retrofuturegamedrops", "brittle_ice");
-    private static final ResourceLocation CRIMSON_NYLIUM = new ResourceLocation("retrofuturenetherupdate", "crimson_nylium");
-    private static final ResourceLocation WARPED_NYLIUM = new ResourceLocation("retrofuturenetherupdate", "warped_nylium");
+    private static final ResourceLocation BRITTLE_ICE = new ResourceLocation("retrofuturecore", "brittle_ice");
+    private static final ResourceLocation CRIMSON_NYLIUM = new ResourceLocation("retrofuturecore", "crimson_nylium");
+    private static final ResourceLocation WARPED_NYLIUM = new ResourceLocation("retrofuturecore", "warped_nylium");
 
     /** How many populations run now (server thread): world generation keeps 1.12.2's mushroom rule. */
     private static int populating;

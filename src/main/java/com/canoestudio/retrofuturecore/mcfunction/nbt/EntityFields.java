@@ -68,14 +68,14 @@ final class EntityFields {
     private static final String[][] STATES = {{"BlockState", "Block", "Data"}, {"DisplayState", "DisplayTile", "DisplayData"},
             {"carriedBlockState", "carried", "carriedData"}, {"inBlockState", "inTile", "inData"}};
     /** Today's field and where a backport keeps it in the Forge data. */
-    private static final String[][] FORGE = {{"AgeLocked", "AgeLocked"}, {"sound_variant", "retrofuturegamedrops:SoundVariant"},
-            {"ShotAtAngle", "BuzzyBeesShotAtAngle"}, {"Count", "retrofuturelushcave:Count"},
-            {"Trusting", "retrofuturevillageandpillage:Trusting"}, {"age_locked", "AgeLocked"},
+    private static final String[][] FORGE = {{"AgeLocked", "AgeLocked"}, {"sound_variant", "retrofuturecore:SoundVariant"},
+            {"ShotAtAngle", "BuzzyBeesShotAtAngle"}, {"Count", "retrofuturecore:Count"},
+            {"Trusting", "retrofuturecore:Trusting"}, {"age_locked", "AgeLocked"},
             {"home_radius", EntityExtras.HOME_RADIUS}, {"explosion_power", EntityExtras.POWER},
             {"explosion_speed_factor", EntityExtras.SPEED_FACTOR}, {"dangerous", EntityExtras.DANGEROUS}, {"invulnerable_time", EntityExtras.INVULNERABLE}};
     /** The clocks of a zombie drowning and a skeleton freezing; -1 is not running, which the backports save as nothing. */
-    private static final String[][] CLOCKS = {{"InWaterTime", "retrofutureupdateaquatic:InWaterTime"},
-            {"DrownedConversionTime", "retrofutureupdateaquatic:DrownedConversionTime"}};
+    private static final String[][] CLOCKS = {{"InWaterTime", "retrofuturecore:InWaterTime"},
+            {"DrownedConversionTime", "retrofuturecore:DrownedConversionTime"}};
     /** A villager's numbers in Village &amp; Pillage Backport's compound; a zombie villager's are in {@link #CARRIED}'s. */
     private static final String[] TRADER = {"Xp", "RestocksToday", "FoodLevel", "LastRestock", "LastGossipDecay"};
     /** Village &amp; Pillage Backport's record of who a zombie villager was, for its cure. */
@@ -84,13 +84,13 @@ final class EntityFields {
     /** Village &amp; Pillage Backport's compound of a raider, and its fields. */
     private static final String RAIDER = ModIds.VILLAGE_AND_PILLAGE;
     /** Nether Update Backport's anger of zombified piglins, wolves, endermen and polar bears ({@code AngerTime}, {@code AngryAt}). */
-    private static final String ANGER = "retrofuturenetherupdate:anger";
+    private static final String ANGER = "retrofuturecore:anger";
     private static final String[][] RAID = {{"RaidId", "RaidId"}, {"Wave", "RaidWave"}, {"PatrolLeader", "RaidLeader"}};
     private static final String[] CATS = {"tabby", "black", "red", "siamese", "british_shorthair", "calico", "persian",
             "ragdoll", "white", "jellie", "all_black"};
-    private static final String BROWN = "retrofuturevillageandpillage:BrownMooshroom";
-    private static final String STEW = "retrofuturevillageandpillage:StewEffect";
-    private static final String STEW_TIME = "retrofuturevillageandpillage:StewEffectDuration";
+    private static final String BROWN = "retrofuturecore:BrownMooshroom";
+    private static final String STEW = "retrofuturecore:StewEffect";
+    private static final String STEW_TIME = "retrofuturecore:StewEffectDuration";
     private static final String FREEZE = "BCFreeze";
     private static final String[] OPERATIONS = {"add_value", "add_multiplied_base", "add_multiplied_total"};
 

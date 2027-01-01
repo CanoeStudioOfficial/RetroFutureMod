@@ -167,9 +167,7 @@ public final class PoiLocate {
         tag("#minecraft:bee_home", "minecraft:beehive", "minecraft:bee_nest");
         tag("#minecraft:village", "#minecraft:acquirable_job_site", "minecraft:home", "minecraft:meeting");
         NAMESPACES.add("minecraft");
-        for (Family.Member member : Family.MEMBERS) {
-            NAMESPACES.add(member.modid);
-        }
+        NAMESPACES.add(RetroFutureCore.MOD_ID);
     }
 
     private PoiLocate() {

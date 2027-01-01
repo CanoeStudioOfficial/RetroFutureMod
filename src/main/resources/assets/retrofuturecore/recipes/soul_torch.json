@@ -1,0 +1,44 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "X",
+    "#",
+    "S"
+  ],
+  "key": {
+    "X": [
+      {
+        "item": "minecraft:coal",
+        "data": 0
+      },
+      {
+        "item": "minecraft:coal",
+        "data": 1
+      }
+    ],
+    "#": {
+      "item": "minecraft:stick"
+    },
+    "S": [
+      {
+        "item": "minecraft:soul_sand"
+      },
+      {
+        "item": "retrofuturecore:soul_soil"
+      }
+    ]
+  },
+  "result": {
+    "item": "retrofuturecore:soul_torch",
+    "count": 4
+  },
+  "conditions": [
+    {
+      "type": "retrofuturecore:items",
+      "items": [
+        "retrofuturecore:soul_soil",
+        "retrofuturecore:soul_torch"
+      ]
+    }
+  ]
+}

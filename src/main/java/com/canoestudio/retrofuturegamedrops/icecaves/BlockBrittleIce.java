@@ -58,7 +58,7 @@ public class BlockBrittleIce extends BlockBreakable {
     public static final int MAX_AGE = 3;
     public static final int TICK_DELAY = 24;
 
-    private static final ResourceLocation FROSTBITE = new ResourceLocation("retrofuturegamedrops", "frostbite");
+    private static final ResourceLocation FROSTBITE = new ResourceLocation("retrofuturecore", "frostbite");
 
     private final SoundEvent crack;
 

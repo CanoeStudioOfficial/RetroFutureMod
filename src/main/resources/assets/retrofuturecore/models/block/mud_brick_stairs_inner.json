@@ -1,0 +1,8 @@
+{
+  "parent": "block/inner_stairs",
+  "textures": {
+    "bottom": "retrofuturecore:block/mud_bricks",
+    "side": "retrofuturecore:block/mud_bricks",
+    "top": "retrofuturecore:block/mud_bricks"
+  }
+}

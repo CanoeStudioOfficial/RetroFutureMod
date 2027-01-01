@@ -1,5 +1,7 @@
 package com.canoestudio.retrofuturelushcave.deepslate;
 
+import com.canoestudio.retrofuturecore.util.ModIds;
+
 import com.canoestudio.retrofuturelushcave.RetroFutureLushCave;
 import com.canoestudio.retrofuturelushcave.ModConfig;
 
@@ -43,7 +45,7 @@ public final class RawOreNames {
                 reason = "*";
             } else if (t.startsWith("ore") && t.length() > 3 && Character.isUpperCase(t.charAt(3))) {
                 n.add(t);
-            } else if (Loader.isModLoaded(t)) {
+            } else if (ModIds.loaded(t)) {
                 all = false;
                 reason = reason == null ? t : reason + ", " + t;
             }

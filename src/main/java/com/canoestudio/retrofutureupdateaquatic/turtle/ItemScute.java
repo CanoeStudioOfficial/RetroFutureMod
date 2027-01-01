@@ -18,6 +18,6 @@ public class ItemScute extends Item {
 
     @Override
     public String getTranslationKey(ItemStack stack) {
-        return Presentation.isAtLeast(RENAMED_IN) ? "item.retrofutureupdateaquatic.turtle_scute" : super.getTranslationKey(stack);
+        return Presentation.isAtLeast(RENAMED_IN) ? "item.retrofuturecore.turtle_scute" : super.getTranslationKey(stack);
     }
 }

@@ -1,5 +1,7 @@
 package com.canoestudio.retrofuturecore.settings;
 
+import com.canoestudio.retrofuturecore.util.ModIds;
+
 import com.canoestudio.retrofuturecore.RetroFutureCore;
 
 import net.minecraftforge.common.MinecraftForge;
@@ -65,17 +67,17 @@ public final class RetroFutureSettings {
         LookFeelPage.prepare();
         Map<String, Class<?>[]> all = new LinkedHashMap<String, Class<?>[]>();
         for (Family.Member m : Family.MEMBERS) {
-            if (Loader.isModLoaded(m.modid)) {
+            if (ModIds.loaded(m.modid)) {
                 all.put(m.modid, REGISTERED.containsKey(m.modid) ? REGISTERED.get(m.modid) : new Class<?>[0]);
             }
         }
         for (Map.Entry<String, Class<?>[]> e : REGISTERED.entrySet()) {
-            if (!all.containsKey(e.getKey()) && Loader.isModLoaded(e.getKey())) {
+            if (!all.containsKey(e.getKey()) && ModIds.loaded(e.getKey())) {
                 all.put(e.getKey(), e.getValue());
             }
         }
         for (String modid : CONFIGURATIONS.keySet()) {
-            if (!all.containsKey(modid) && Loader.isModLoaded(modid)) {
+            if (!all.containsKey(modid) && ModIds.loaded(modid)) {
                 all.put(modid, new Class<?>[0]);
             }
         }
@@ -149,15 +151,15 @@ public final class RetroFutureSettings {
                         cfg.save();
                     }
                 } else {
-                    ConfigManager.sync(modid, Config.Type.INSTANCE);
+                    ConfigManager.sync(RetroFutureCore.MOD_ID, Config.Type.INSTANCE);
                 }
             } catch (RuntimeException ex) {
                 RetroFutureCore.LOGGER.error("Settings: saving {} failed", modid, ex);
             }
-            ConfigChangedEvent event = new ConfigChangedEvent.OnConfigChangedEvent(modid, null, worldRunning, m.getValue());
+            ConfigChangedEvent event = new ConfigChangedEvent.OnConfigChangedEvent(RetroFutureCore.MOD_ID, null, worldRunning, m.getValue());
             MinecraftForge.EVENT_BUS.post(event);
             if (event.getResult() != Event.Result.DENY) {
-                MinecraftForge.EVENT_BUS.post(new ConfigChangedEvent.PostConfigChangedEvent(modid, null, worldRunning, m.getValue()));
+                MinecraftForge.EVENT_BUS.post(new ConfigChangedEvent.PostConfigChangedEvent(RetroFutureCore.MOD_ID, null, worldRunning, m.getValue()));
             }
         }
         return new LinkedHashSet<String>(mods.keySet());

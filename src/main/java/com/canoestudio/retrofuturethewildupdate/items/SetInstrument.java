@@ -17,7 +17,7 @@ import java.util.Random;
 /**
  * 1.19's {@code set_instrument} loot function: a random instrument from one of the instrument tags.
  *
- * <p>In a loot table: {@code {"function": "retrofuturethewildupdate:set_instrument", "options": "#minecraft:regular_goat_horns"}}
+ * <p>In a loot table: {@code {"function": "retrofuturecore:set_instrument", "options": "#minecraft:regular_goat_horns"}}
  * ({@code #minecraft:screaming_goat_horns}, {@code #minecraft:goat_horns}).
  */
 public final class SetInstrument extends LootFunction {

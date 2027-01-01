@@ -1,0 +1,208 @@
+{
+  "variants": {
+    "eggs=1,hatch=0": [
+      {
+        "model": "retrofuturecore:turtle_egg"
+      },
+      {
+        "model": "retrofuturecore:turtle_egg",
+        "y": 90
+      },
+      {
+        "model": "retrofuturecore:turtle_egg",
+        "y": 180
+      },
+      {
+        "model": "retrofuturecore:turtle_egg",
+        "y": 270
+      }
+    ],
+    "eggs=1,hatch=1": [
+      {
+        "model": "retrofuturecore:slightly_cracked_turtle_egg"
+      },
+      {
+        "model": "retrofuturecore:slightly_cracked_turtle_egg",
+        "y": 90
+      },
+      {
+        "model": "retrofuturecore:slightly_cracked_turtle_egg",
+        "y": 180
+      },
+      {
+        "model": "retrofuturecore:slightly_cracked_turtle_egg",
+        "y": 270
+      }
+    ],
+    "eggs=1,hatch=2": [
+      {
+        "model": "retrofuturecore:very_cracked_turtle_egg"
+      },
+      {
+        "model": "retrofuturecore:very_cracked_turtle_egg",
+        "y": 90
+      },
+      {
+        "model": "retrofuturecore:very_cracked_turtle_egg",
+        "y": 180
+      },
+      {
+        "model": "retrofuturecore:very_cracked_turtle_egg",
+        "y": 270
+      }
+    ],
+    "eggs=2,hatch=0": [
+      {
+        "model": "retrofuturecore:two_turtle_eggs"
+      },
+      {
+        "model": "retrofuturecore:two_turtle_eggs",
+        "y": 90
+      },
+      {
+        "model": "retrofuturecore:two_turtle_eggs",
+        "y": 180
+      },
+      {
+        "model": "retrofuturecore:two_turtle_eggs",
+        "y": 270
+      }
+    ],
+    "eggs=2,hatch=1": [
+      {
+        "model": "retrofuturecore:two_slightly_cracked_turtle_eggs"
+      },
+      {
+        "model": "retrofuturecore:two_slightly_cracked_turtle_eggs",
+        "y": 90
+      },
+      {
+        "model": "retrofuturecore:two_slightly_cracked_turtle_eggs",
+        "y": 180
+      },
+      {
+        "model": "retrofuturecore:two_slightly_cracked_turtle_eggs",
+        "y": 270
+      }
+    ],
+    "eggs=2,hatch=2": [
+      {
+        "model": "retrofuturecore:two_very_cracked_turtle_eggs"
+      },
+      {
+        "model": "retrofuturecore:two_very_cracked_turtle_eggs",
+        "y": 90
+      },
+      {
+        "model": "retrofuturecore:two_very_cracked_turtle_eggs",
+        "y": 180
+      },
+      {
+        "model": "retrofuturecore:two_very_cracked_turtle_eggs",
+        "y": 270
+      }
+    ],
+    "eggs=3,hatch=0": [
+      {
+        "model": "retrofuturecore:three_turtle_eggs"
+      },
+      {
+        "model": "retrofuturecore:three_turtle_eggs",
+        "y": 90
+      },
+      {
+        "model": "retrofuturecore:three_turtle_eggs",
+        "y": 180
+      },
+      {
+        "model": "retrofuturecore:three_turtle_eggs",
+        "y": 270
+      }
+    ],
+    "eggs=3,hatch=1": [
+      {
+        "model": "retrofuturecore:three_slightly_cracked_turtle_eggs"
+      },
+      {
+        "model": "retrofuturecore:three_slightly_cracked_turtle_eggs",
+        "y": 90
+      },
+      {
+        "model": "retrofuturecore:three_slightly_cracked_turtle_eggs",
+        "y": 180
+      },
+      {
+        "model": "retrofuturecore:three_slightly_cracked_turtle_eggs",
+        "y": 270
+      }
+    ],
+    "eggs=3,hatch=2": [
+      {
+        "model": "retrofuturecore:three_very_cracked_turtle_eggs"
+      },
+      {
+        "model": "retrofuturecore:three_very_cracked_turtle_eggs",
+        "y": 90
+      },
+      {
+        "model": "retrofuturecore:three_very_cracked_turtle_eggs",
+        "y": 180
+      },
+      {
+        "model": "retrofuturecore:three_very_cracked_turtle_eggs",
+        "y": 270
+      }
+    ],
+    "eggs=4,hatch=0": [
+      {
+        "model": "retrofuturecore:four_turtle_eggs"
+      },
+      {
+        "model": "retrofuturecore:four_turtle_eggs",
+        "y": 90
+      },
+      {
+        "model": "retrofuturecore:four_turtle_eggs",
+        "y": 180
+      },
+      {
+        "model": "retrofuturecore:four_turtle_eggs",
+        "y": 270
+      }
+    ],
+    "eggs=4,hatch=1": [
+      {
+        "model": "retrofuturecore:four_slightly_cracked_turtle_eggs"
+      },
+      {
+        "model": "retrofuturecore:four_slightly_cracked_turtle_eggs",
+        "y": 90
+      },
+      {
+        "model": "retrofuturecore:four_slightly_cracked_turtle_eggs",
+        "y": 180
+      },
+      {
+        "model": "retrofuturecore:four_slightly_cracked_turtle_eggs",
+        "y": 270
+      }
+    ],
+    "eggs=4,hatch=2": [
+      {
+        "model": "retrofuturecore:four_very_cracked_turtle_eggs"
+      },
+      {
+        "model": "retrofuturecore:four_very_cracked_turtle_eggs",
+        "y": 90
+      },
+      {
+        "model": "retrofuturecore:four_very_cracked_turtle_eggs",
+        "y": 180
+      },
+      {
+        "model": "retrofuturecore:four_very_cracked_turtle_eggs",
+        "y": 270
+      }
+    ]
+  }
+}

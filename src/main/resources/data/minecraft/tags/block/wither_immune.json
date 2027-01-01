@@ -11,7 +11,7 @@
     "minecraft:repeating_command_block",
     "minecraft:structure_block",
     {
-      "id": "retrofuturethewildupdate:reinforced_deepslate",
+      "id": "retrofuturecore:reinforced_deepslate",
       "required": false
     },
     {

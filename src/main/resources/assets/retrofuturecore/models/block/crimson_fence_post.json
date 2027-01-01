@@ -1,0 +1,6 @@
+{
+  "parent": "block/fence_post",
+  "textures": {
+    "texture": "retrofuturecore:block/crimson_planks"
+  }
+}

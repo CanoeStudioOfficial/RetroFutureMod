@@ -1,5 +1,7 @@
 package com.canoestudio.retrofuturevillageandpillage.block;
 
+import com.canoestudio.retrofuturecore.RetroFutureCore;
+
 import com.canoestudio.retrofuturevillageandpillage.GuiHandler;
 import com.canoestudio.retrofuturevillageandpillage.RetroFutureVillageAndPillage;
 
@@ -113,7 +115,7 @@ public class BlockGrindstone extends BlockWorkstationShaped {
     public boolean onBlockActivated(World world, BlockPos pos, IBlockState state, EntityPlayer player,
                                     EnumHand hand, EnumFacing facing, float hitX, float hitY, float hitZ) {
         if (!world.isRemote) {
-            player.openGui(RetroFutureVillageAndPillage.instance, GuiHandler.GRINDSTONE, world,
+            player.openGui(RetroFutureCore.instance, GuiHandler.GRINDSTONE, world,
                     pos.getX(), pos.getY(), pos.getZ());
         }
         return true;

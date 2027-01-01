@@ -1,8 +1,0 @@
-{
-  "parent": "block/outer_stairs",
-  "textures": {
-    "bottom": "retrofuturegamedrops:block/polished_calcite_bricks",
-    "side": "retrofuturegamedrops:block/polished_calcite_bricks",
-    "top": "retrofuturegamedrops:block/polished_calcite_bricks"
-  }
-}

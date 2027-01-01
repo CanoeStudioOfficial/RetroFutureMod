@@ -127,7 +127,7 @@ public final class SnifferContent {
     /** Pre-init: tell RetroFutureCore which blocks this mod ships first, and register the digging loot. */
     public static void preInit() {
         if (enabled()) {
-            BlockOwnership.declare(RetroFutureTrailsAndTales.MOD_ID, "torchflower", "potted_torchflower", "torchflower_crop",
+            BlockOwnership.declare(RetroFutureTrailsAndTales.MODULE_ID, "torchflower", "potted_torchflower", "torchflower_crop",
                     "pitcher_crop", "pitcher_plant", "sniffer_egg");
             LootTableList.register(EntitySniffer.DIGGING_LOOT);
         }

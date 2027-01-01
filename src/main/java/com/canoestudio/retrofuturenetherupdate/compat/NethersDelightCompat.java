@@ -1,5 +1,7 @@
 package com.canoestudio.retrofuturenetherupdate.compat;
 
+import com.canoestudio.retrofuturecore.util.ModIds;
+
 import com.canoestudio.retrofuturecore.smithing.SmithingUpgrades;
 import com.canoestudio.retrofuturenetherupdate.RetroFutureNetherUpdate;
 
@@ -32,7 +34,7 @@ public final class NethersDelightCompat {
     }
 
     public static boolean active() {
-        return Loader.isModLoaded(MOD_ID);
+        return ModIds.loaded(MOD_ID);
     }
 
     /** From post-init. */

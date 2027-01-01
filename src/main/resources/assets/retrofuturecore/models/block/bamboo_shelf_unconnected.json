@@ -1,0 +1,7 @@
+{
+  "parent": "retrofuturecore:block/template_shelf_unconnected",
+  "textures": {
+    "all": "retrofuturecore:block/bamboo_shelf",
+    "particle": "retrofuturecore:block/stripped_bamboo_block"
+  }
+}

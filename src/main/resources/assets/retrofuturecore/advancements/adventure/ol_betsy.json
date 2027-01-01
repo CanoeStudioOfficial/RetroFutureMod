@@ -1,0 +1,28 @@
+{
+  "conditions": [
+    {
+      "type": "retrofuturecore:crossbow"
+    }
+  ],
+  "parent": "minecraft:adventure/root",
+  "display": {
+    "icon": {
+      "item": "retrofuturecore:crossbow"
+    },
+    "title": {
+      "translate": "advancements.retrofuturecore.ol_betsy.title"
+    },
+    "description": {
+      "translate": "advancements.retrofuturecore.ol_betsy.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "ol_betsy": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

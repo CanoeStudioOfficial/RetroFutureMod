@@ -49,8 +49,8 @@ public final class FrostbiteEvents {
 
     public static final int FREEZING_TICKS = 140;
     public static final int CONVERSION_TICKS = 300;
-    static final String TAG = "retrofuturegamedrops:Freezing";
-    private static final ResourceLocation DROWNED = new ResourceLocation("retrofutureupdateaquatic", "drowned");
+    static final String TAG = "retrofuturecore:Freezing";
+    private static final ResourceLocation DROWNED = new ResourceLocation("retrofuturecore", "drowned");
 
     @SubscribeEvent
     public void livingUpdate(LivingEvent.LivingUpdateEvent event) {

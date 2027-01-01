@@ -13,8 +13,8 @@ import net.minecraft.util.ResourceLocation;
 /** 1.14.4's {@code DrownedRenderer}: drowned body, its translucent outer layer, armor, and the swimming tilt. */
 final class RenderDrowned extends RenderBiped<EntityDrowned> {
 
-    private static final ResourceLocation TEXTURE = new ResourceLocation("retrofutureupdateaquatic", "textures/entity/zombie/drowned.png");
-    private static final ResourceLocation OUTER = new ResourceLocation("retrofutureupdateaquatic", "textures/entity/zombie/drowned_outer_layer.png");
+    private static final ResourceLocation TEXTURE = new ResourceLocation("retrofuturecore", "textures/entity/zombie/drowned.png");
+    private static final ResourceLocation OUTER = new ResourceLocation("retrofuturecore", "textures/entity/zombie/drowned_outer_layer.png");
 
     RenderDrowned(RenderManager manager) {
         super(manager, new ModelDrowned(0.0F, 0.0F), 0.5F);

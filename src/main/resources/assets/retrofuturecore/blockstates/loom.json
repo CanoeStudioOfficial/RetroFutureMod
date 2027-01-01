@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "retrofuturecore:loom"
+    },
+    "facing=south": {
+      "model": "retrofuturecore:loom",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "retrofuturecore:loom",
+      "y": 270
+    },
+    "facing=east": {
+      "model": "retrofuturecore:loom",
+      "y": 90
+    }
+  }
+}

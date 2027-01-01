@@ -1,5 +1,7 @@
 package com.canoestudio.retrofuturetrickytrials.animals.client;
 
+import com.canoestudio.retrofuturecore.util.ModIds;
+
 import com.canoestudio.retrofuturetrickytrials.ModConfig;
 import com.canoestudio.retrofuturetrickytrials.animals.AnimalsContent;
 import com.canoestudio.retrofuturetrickytrials.animals.EntityColoredEgg;
@@ -45,7 +47,7 @@ public final class AnimalsClient {
         if (ModConfig.animals.chickenVariants) {
             RenderingRegistry.registerEntityRenderingHandler(EntityChicken.class, FarmRenderers.Chicken::new);
         }
-        if (Loader.isModLoaded(BETTER_ANIMALS)) {
+        if (ModIds.loaded(BETTER_ANIMALS)) {
             MinecraftForge.EVENT_BUS.register(new AnimalsClient.Adopter());
         }
         if (AnimalsContent.eggs()) {

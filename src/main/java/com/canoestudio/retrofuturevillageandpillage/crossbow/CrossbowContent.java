@@ -1,5 +1,7 @@
 package com.canoestudio.retrofuturevillageandpillage.crossbow;
 
+import com.canoestudio.retrofuturecore.util.ModIds;
+
 import com.canoestudio.retrofuturecore.creative.CreativePlacement;
 import com.canoestudio.retrofuturevillageandpillage.ModConfig;
 import com.canoestudio.retrofuturevillageandpillage.RetroFutureVillageAndPillage;
@@ -64,7 +66,7 @@ public final class CrossbowContent {
             case OFF:
                 return false;
             default:
-                return !futureMcHasCrossbow() && !Loader.isModLoaded("crossbows");
+                return !futureMcHasCrossbow() && !ModIds.loaded("crossbows");
         }
     }
 
@@ -85,7 +87,7 @@ public final class CrossbowContent {
     }
 
     private static boolean readFutureMcCrossbow() {
-        if (!Loader.isModLoaded("futuremc")) {
+        if (!ModIds.loaded("futuremc")) {
             return false;
         }
         try {

@@ -64,9 +64,9 @@ import java.util.function.Supplier;
 public final class SuppliedSigns {
 
     /** Trails &amp; Tales' sign data key in {@code ForgeCaps}. */
-    public static final String SIDES_KEY = "retrofuturetrailsandtales:sign";
+    public static final String SIDES_KEY = "retrofuturecore:sign";
     /** Village &amp; Pillage's front color key in the tile's Forge data (a dye name). */
-    public static final String COLOR_KEY = "retrofuturevillageandpillage:Color";
+    public static final String COLOR_KEY = "retrofuturecore:Color";
 
     private SuppliedSigns() {
     }

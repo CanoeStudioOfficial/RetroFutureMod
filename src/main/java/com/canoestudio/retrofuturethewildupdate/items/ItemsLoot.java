@@ -1,5 +1,7 @@
 package com.canoestudio.retrofuturethewildupdate.items;
 
+import com.canoestudio.retrofuturecore.RetroFutureCore;
+
 import com.canoestudio.retrofuturethewildupdate.common.Owners;
 
 import net.minecraft.enchantment.Enchantment;
@@ -38,7 +40,7 @@ import java.util.Set;
  */
 public final class ItemsLoot {
 
-    public static final ResourceLocation OUTPOST = new ResourceLocation(Owners.VILLAGE_AND_PILLAGE, "chests/pillager_outpost");
+    public static final ResourceLocation OUTPOST = new ResourceLocation(RetroFutureCore.MOD_ID, "chests/pillager_outpost");
 
     private static final LootCondition[] NONE = new LootCondition[0];
 
@@ -58,8 +60,8 @@ public final class ItemsLoot {
             return;
         }
         LootEntry entry = new LootEntryItem(horn, 1, 0, new LootFunction[] {new SetInstrument(NONE, SetInstrument.REGULAR)}, NONE,
-                "retrofuturethewildupdate:goat_horn");
+                "retrofuturecore:goat_horn");
         table.addPool(new LootPool(new LootEntry[] {entry}, NONE, new RandomValueRange(0, 1), new RandomValueRange(0),
-                "retrofuturethewildupdate:goat_horn"));
+                "retrofuturecore:goat_horn"));
     }
 }

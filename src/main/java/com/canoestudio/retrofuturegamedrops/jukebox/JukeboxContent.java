@@ -98,9 +98,9 @@ public final class JukeboxContent {
             if (flurry == null || !LootTableList.CHESTS_IGLOO_CHEST.equals(event.getName())) {
                 return;
             }
-            LootEntry disc = new LootEntryItem(flurry, 1, 0, new LootFunction[0], new LootCondition[0], "retrofuturegamedrops:music_disc_flurry");
+            LootEntry disc = new LootEntryItem(flurry, 1, 0, new LootFunction[0], new LootCondition[0], "retrofuturecore:music_disc_flurry");
             event.getTable().addPool(new LootPool(new LootEntry[] {disc}, new LootCondition[] {new RandomChance(0.3F)},
-                    new RandomValueRange(1), new RandomValueRange(0), "retrofuturegamedrops:flurry"));
+                    new RandomValueRange(1), new RandomValueRange(0), "retrofuturecore:flurry"));
         }
     }
 }

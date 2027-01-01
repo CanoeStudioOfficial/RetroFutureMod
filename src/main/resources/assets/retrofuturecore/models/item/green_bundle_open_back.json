@@ -1,0 +1,6 @@
+{
+  "parent": "retrofuturecore:item/template_bundle_open_back",
+  "textures": {
+    "layer0": "retrofuturecore:item/green_bundle_open_back"
+  }
+}

@@ -1,5 +1,7 @@
 package com.canoestudio.retrofuturecore.util;
 
+import com.canoestudio.retrofuturecore.util.ModIds;
+
 import net.minecraft.world.WorldServer;
 import net.minecraft.world.gen.ChunkProviderServer;
 import net.minecraftforge.common.DimensionManager;
@@ -53,7 +55,7 @@ public final class WorldGenCheck {
                 }
                 if (!foreign) {
                     line.append(". Nothing to do.");
-                } else if (DIMENSIONS[i] == -1 && Loader.isModLoaded(ModIds.NETHER_UPDATE)) {
+                } else if (DIMENSIONS[i] == -1 && ModIds.loaded(ModIds.NETHER_UPDATE)) {
                     line.append(". Another mod generates the nether; Nether Update Backport's biomes.otherMods setting "
                             + "decides whose biomes appear. If the backports' nether biomes or structures are missing, "
                             + "send us this line.");

@@ -1,5 +1,7 @@
 package com.canoestudio.retrofuturelushcave.height;
 
+import com.canoestudio.retrofuturecore.util.ModIds;
+
 import com.canoestudio.retrofuturelushcave.height.asm.PatchReport;
 import net.minecraftforge.fml.common.Loader;
 import net.minecraftforge.fml.common.ModContainer;
@@ -28,7 +30,7 @@ final class ValkyrieCheck {
     /** Why extended height cannot run with the installed Valkyrie, or null (not installed, or patched). */
     @Nullable
     static String unpatched() {
-        if (!Loader.isModLoaded("valkyrie") || optiFine()) {
+        if (!ModIds.loaded("valkyrie") || optiFine()) {
             // With OptiFine, Valkyrie leaves its frustum mixins out (mixins.valkyrieOptifineIncompatible.json).
             return null;
         }

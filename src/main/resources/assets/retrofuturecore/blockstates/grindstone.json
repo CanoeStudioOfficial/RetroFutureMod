@@ -1,0 +1,16 @@
+{
+    "variants": {
+        "face=floor,facing=east":  { "model": "retrofuturecore:grindstone", "y": 90 },
+        "face=floor,facing=west":  { "model": "retrofuturecore:grindstone", "y": 270 },
+        "face=floor,facing=south": { "model": "retrofuturecore:grindstone", "y": 180 },
+        "face=floor,facing=north": { "model": "retrofuturecore:grindstone" },
+        "face=wall,facing=east":  { "model": "retrofuturecore:grindstone", "x": 90, "y": 90 },
+        "face=wall,facing=west":  { "model": "retrofuturecore:grindstone", "x": 90, "y": 270 },
+        "face=wall,facing=south": { "model": "retrofuturecore:grindstone", "x": 90, "y": 180 },
+        "face=wall,facing=north": { "model": "retrofuturecore:grindstone", "x": 90 },
+        "face=ceiling,facing=east":  { "model": "retrofuturecore:grindstone", "x": 180, "y": 270 },
+        "face=ceiling,facing=west":  { "model": "retrofuturecore:grindstone", "x": 180, "y": 90 },
+        "face=ceiling,facing=south": { "model": "retrofuturecore:grindstone", "x": 180 },
+        "face=ceiling,facing=north": { "model": "retrofuturecore:grindstone", "x": 180, "y": 180 }
+    }
+}

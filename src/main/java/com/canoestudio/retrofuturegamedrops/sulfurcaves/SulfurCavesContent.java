@@ -1,5 +1,7 @@
 package com.canoestudio.retrofuturegamedrops.sulfurcaves;
 
+import com.canoestudio.retrofuturecore.util.ModIds;
+
 import com.canoestudio.retrofuturecore.creative.CreativePlacement;
 import com.canoestudio.retrofuturecore.ownership.BlockOwnership;
 import com.canoestudio.retrofuturegamedrops.RetroFutureGameDrops;
@@ -96,7 +98,7 @@ public final class SulfurCavesContent {
     public static IBlockState tuff() {
         Block b = BlockOwnership.block("tuff");
         if (b == null) {
-            ResourceLocation tt = new ResourceLocation("retrofuturetrickytrials", "tuff");
+            ResourceLocation tt = new ResourceLocation("retrofuturecore", "tuff");
             b = ForgeRegistries.BLOCKS.containsKey(tt) ? ForgeRegistries.BLOCKS.getValue(tt) : null;
         }
         if (b == null || b == Blocks.AIR) {
@@ -107,7 +109,7 @@ public final class SulfurCavesContent {
 
     /** @return true when no family mod registers tuff, so we copy it */
     static boolean copiesTuff() {
-        return !BlockOwnership.ownerProvides("tuff") && !Loader.isModLoaded("retrofuturetrickytrials");
+        return !BlockOwnership.ownerProvides("tuff") && !ModIds.loaded("retrofuturecore");
     }
 
     static ResourceLocation id(String name) {

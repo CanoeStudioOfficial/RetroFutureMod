@@ -1,5 +1,7 @@
 package com.canoestudio.retrofuturegamedrops.poplar;
 
+import com.canoestudio.retrofuturecore.util.ModIds;
+
 import com.canoestudio.retrofuturegamedrops.RetroFutureGameDrops;
 import com.canoestudio.retrofuturegamedrops.poplar.Owners;
 
@@ -32,7 +34,7 @@ public final class Compost {
 
     /** Init: hands the chances to Village &amp; Pillage's composter, if it is installed. */
     public static void init() {
-        if (!Loader.isModLoaded(Owners.VILLAGE_AND_PILLAGE) || CHANCES.isEmpty()) {
+        if (!ModIds.loaded(Owners.VILLAGE_AND_PILLAGE) || CHANCES.isEmpty()) {
             return;
         }
         try {

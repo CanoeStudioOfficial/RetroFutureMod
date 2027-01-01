@@ -1,0 +1,6 @@
+{
+  "parent": "retrofuturecore:block/template_fire_side",
+  "textures": {
+    "fire": "retrofuturecore:block/soul_fire_1"
+  }
+}

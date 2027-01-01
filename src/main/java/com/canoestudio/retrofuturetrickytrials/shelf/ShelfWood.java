@@ -39,7 +39,7 @@ public enum ShelfWood {
 
     /** The family mods that may register a copy of a stripped log when its owner is absent, in the order asked. */
     private static final String[] STRIPPED_LOG_COPIES = {
-            "retrofuturevillageandpillage", Owners.UPDATE_AQUATIC, Owners.TRAILS_AND_TALES, Owners.WILD_UPDATE,
+            "retrofuturecore", Owners.UPDATE_AQUATIC, Owners.TRAILS_AND_TALES, Owners.WILD_UPDATE,
             Owners.NETHER_UPDATE, Owners.CAVES_AND_CLIFFS, Owners.BUZZY_BEES, RetroFutureTrickyTrials.MOD_ID};
 
     public final String name;

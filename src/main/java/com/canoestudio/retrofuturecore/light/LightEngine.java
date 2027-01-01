@@ -1,5 +1,7 @@
 package com.canoestudio.retrofuturecore.light;
 
+import com.canoestudio.retrofuturecore.util.ModIds;
+
 import it.unimi.dsi.fastutil.longs.Long2IntOpenHashMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.longs.LongArrayFIFOQueue;
@@ -279,9 +281,9 @@ public final class LightEngine {
         String other = OtherLightEngines.running();
         if (!CoreConfig.lighting.engine) {
             offReason = "lighting.engine is off";
-        } else if (Loader.isModLoaded("cubicchunks")) {
+        } else if (ModIds.loaded("cubicchunks")) {
             offReason = "Cubic Chunks lights its own worlds";
-        } else if (Loader.isModLoaded("pulsar")) {
+        } else if (ModIds.loaded("pulsar")) {
             // Pulsar (Cleanroom) is a whole light engine of its own, RGB light and all, hooked where this one is
             // (World.checkLightFor, Chunk.getLightFor, chunk sends): it is left to light the world.
             offReason = "Pulsar lights the world";

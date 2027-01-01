@@ -5,7 +5,7 @@
     "minecraft:red_mushroom_block",
     "minecraft:mycelium",
     {
-      "id": "retrofuturenetherupdate:shroomlight",
+      "id": "retrofuturecore:shroomlight",
       "required": false
     },
     {

@@ -1,5 +1,7 @@
 package com.canoestudio.retrofuturenetherupdate.biome;
 
+import com.canoestudio.retrofuturecore.util.ModIds;
+
 import com.canoestudio.retrofuturenetherupdate.ModConfig;
 import com.canoestudio.retrofuturenetherupdate.RetroFutureNetherUpdate;
 
@@ -66,7 +68,7 @@ public final class NetherApiCompat {
 
     /** From {@link BiomeContent#postInit}: after Nether API's transformer has made every hell biome netherrack. */
     static void postInit() {
-        if (!Loader.isModLoaded(MOD_ID)) {
+        if (!ModIds.loaded(MOD_ID)) {
             return;
         }
         loaded = true;

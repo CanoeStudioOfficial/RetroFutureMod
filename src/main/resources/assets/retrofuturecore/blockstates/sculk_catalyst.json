@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "bloom=false": {
+      "model": "retrofuturecore:sculk_catalyst"
+    },
+    "bloom=true": {
+      "model": "retrofuturecore:sculk_catalyst_bloom"
+    }
+  }
+}

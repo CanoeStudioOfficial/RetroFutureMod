@@ -1,0 +1,30 @@
+{
+  "variants": {
+    "facing=down": {
+      "model": "retrofuturecore:ice_crystal",
+      "x": 180
+    },
+    "facing=east": {
+      "model": "retrofuturecore:ice_crystal",
+      "x": 90,
+      "y": 90
+    },
+    "facing=north": {
+      "model": "retrofuturecore:ice_crystal",
+      "x": 90
+    },
+    "facing=south": {
+      "model": "retrofuturecore:ice_crystal",
+      "x": 90,
+      "y": 180
+    },
+    "facing=up": {
+      "model": "retrofuturecore:ice_crystal"
+    },
+    "facing=west": {
+      "model": "retrofuturecore:ice_crystal",
+      "x": 90,
+      "y": 270
+    }
+  }
+}

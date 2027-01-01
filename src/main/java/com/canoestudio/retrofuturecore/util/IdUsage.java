@@ -1,5 +1,7 @@
 package com.canoestudio.retrofuturecore.util;
 
+import com.canoestudio.retrofuturecore.util.ModIds;
+
 import net.minecraft.util.ResourceLocation;
 import net.minecraftforge.fml.common.Loader;
 import net.minecraftforge.fml.common.registry.ForgeRegistries;
@@ -27,7 +29,7 @@ public final class IdUsage {
 
     public static void check() {
         RetroFutureCheck.run("block ids", () -> {
-            boolean lifted = Loader.isModLoaded("jeid") || Loader.isModLoaded("reid");
+            boolean lifted = ModIds.loaded("jeid") || ModIds.loaded("reid");
             int limit = Integer.getInteger("retrofuturecore.check.blocklimit", BLOCK_LIMIT);
             int blocks = ForgeRegistries.BLOCKS.getKeys().size();
             int items = ForgeRegistries.ITEMS.getKeys().size();
@@ -35,7 +37,7 @@ public final class IdUsage {
             String line = "block ids used: " + blocks + " of " + limit + " (" + percent + "%), item ids " + items + " of "
                     + ITEM_LIMIT + ". Most blocks: " + topBlocks(5) + ".";
             if (lifted) {
-                RetroFutureCheck.log(Level.INFO, "ids", line + " " + (Loader.isModLoaded("jeid") ? "JEID" : "REID")
+                RetroFutureCheck.log(Level.INFO, "ids", line + " " + (ModIds.loaded("jeid") ? "JEID" : "REID")
                         + " is installed, so the 4096 limit does not apply.");
             } else if (percent >= 90) {
                 RetroFutureCheck.log(Level.WARN, "ids", line + " Near the limit: install JEID (or REID) to lift it, or "

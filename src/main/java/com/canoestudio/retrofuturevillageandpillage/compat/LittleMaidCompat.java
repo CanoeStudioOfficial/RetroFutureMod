@@ -1,5 +1,7 @@
 package com.canoestudio.retrofuturevillageandpillage.compat;
 
+import com.canoestudio.retrofuturecore.util.ModIds;
+
 import com.canoestudio.retrofuturevillageandpillage.RetroFutureVillageAndPillage;
 import com.canoestudio.retrofuturevillageandpillage.crossbow.CrossbowContent;
 
@@ -36,7 +38,7 @@ public final class LittleMaidCompat {
 
     /** Load complete: LittleMaidReengaged registered its triggers during its own init. */
     public static void install() {
-        if (!Loader.isModLoaded(MOD_ID) || CrossbowContent.crossbow == null) {
+        if (!ModIds.loaded(MOD_ID) || CrossbowContent.crossbow == null) {
             return;
         }
         try {
@@ -45,7 +47,7 @@ public final class LittleMaidCompat {
                     : "LittleMaidReengaged: the crossbow is already set in the maids' archer triggers.");
         } catch (ReflectiveOperationException | RuntimeException e) {
             RetroFutureVillageAndPillage.LOGGER.warn("LittleMaidReengaged: could not add the crossbow to the maids' archer triggers; "
-                    + "add \"archer:retrofuturevillageandpillage:crossbow\" to its Trigger.ItemIds config instead.", e);
+                    + "add \"archer:retrofuturecore:crossbow\" to its Trigger.ItemIds config instead.", e);
         }
     }
 

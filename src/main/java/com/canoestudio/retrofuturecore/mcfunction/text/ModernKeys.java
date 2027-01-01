@@ -151,23 +151,21 @@ public final class ModernKeys {
      * replaces the advancement names it as vanilla does, {@code advancements.adventure.ol_betsy.title}.
      */
     private static void advancements(Map<String, String> out) {
-        for (Family.Member m : Family.MEMBERS) {
-            String prefix = "advancements." + m.modid + ".";
-            try (InputStream in = ModernKeys.class.getResourceAsStream("/assets/" + m.modid + "/lang/en_us.lang")) {
-                if (in == null) {
-                    continue;
-                }
-                for (String key : LanguageMap.parseLangFile(in).keySet()) {
-                    String name = key.startsWith(prefix) ? translated(key) : null;
-                    if (name != null) {
-                        for (String tab : TABS) {
-                            add(out, "advancements." + tab + "." + key.substring(prefix.length()), name, "");
-                        }
+        String prefix = "advancements." + RetroFutureCore.MOD_ID + ".";
+        try (InputStream in = ModernKeys.class.getResourceAsStream("/assets/" + RetroFutureCore.MOD_ID + "/lang/en_us.lang")) {
+            if (in == null) {
+                return;
+            }
+            for (String key : LanguageMap.parseLangFile(in).keySet()) {
+                String name = key.startsWith(prefix) ? translated(key) : null;
+                if (name != null) {
+                    for (String tab : TABS) {
+                        add(out, "advancements." + tab + "." + key.substring(prefix.length()), name, "");
                     }
                 }
-            } catch (IOException e) {
-                RetroFutureCore.LOGGER.debug("Could not read {}'s language file", m.modid, e);
             }
+        } catch (IOException e) {
+            RetroFutureCore.LOGGER.debug("Could not read the language file", e);
         }
     }
 

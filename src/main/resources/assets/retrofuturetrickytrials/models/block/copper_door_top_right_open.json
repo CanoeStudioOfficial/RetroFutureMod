@@ -1,7 +1,0 @@
-{
-  "parent": "retrofuturetrickytrials:block/door_top_right_open",
-  "textures": {
-    "bottom": "retrofuturetrickytrials:block/copper_door_bottom",
-    "top": "retrofuturetrickytrials:block/copper_door_top"
-  }
-}

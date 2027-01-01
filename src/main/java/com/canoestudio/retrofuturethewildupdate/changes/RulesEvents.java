@@ -1,5 +1,7 @@
 package com.canoestudio.retrofuturethewildupdate.changes;
 
+import com.canoestudio.retrofuturecore.util.ModIds;
+
 import com.canoestudio.retrofuturethewildupdate.ModConfig;
 import com.canoestudio.retrofuturethewildupdate.RetroFutureWildUpdate;
 import com.canoestudio.retrofuturethewildupdate.common.Owners;
@@ -48,7 +50,7 @@ public final class RulesEvents {
     }
 
     public static void init() {
-        if (Loader.isModLoaded("fluidlogged_api")) {
+        if (ModIds.loaded("fluidlogged_api")) {
             try {
                 net.minecraftforge.common.MinecraftForge.EVENT_BUS.register(
                         Class.forName("com.canoestudio.retrofuturethewildupdate.changes.LeavesWater"));
@@ -134,6 +136,6 @@ public final class RulesEvents {
     static LootEntry mangroveLogs(Item log) {
         LootCondition[] none = new LootCondition[0];
         LootFunction[] count = {new SetCount(none, new RandomValueRange(1.0F, 3.0F))};
-        return new LootEntryItem(log, 3, 0, count, none, "retrofuturethewildupdate:mangrove_log");
+        return new LootEntryItem(log, 3, 0, count, none, "retrofuturecore:mangrove_log");
     }
 }

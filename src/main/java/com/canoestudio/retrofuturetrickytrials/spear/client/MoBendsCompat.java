@@ -1,5 +1,7 @@
 package com.canoestudio.retrofuturetrickytrials.spear.client;
 
+import com.canoestudio.retrofuturecore.util.ModIds;
+
 import com.canoestudio.retrofuturetrickytrials.RetroFutureTrickyTrials;
 
 import net.minecraft.client.model.ModelBiped;
@@ -135,7 +137,7 @@ final class MoBendsCompat {
             return;
         }
         looked = true;
-        if (!Loader.isModLoaded(MOD_ID)) {
+        if (!ModIds.loaded(MOD_ID)) {
             return;
         }
         try {

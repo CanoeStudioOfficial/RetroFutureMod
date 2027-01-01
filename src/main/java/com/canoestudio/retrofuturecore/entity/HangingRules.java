@@ -1,5 +1,7 @@
 package com.canoestudio.retrofuturecore.entity;
 
+import com.canoestudio.retrofuturecore.RetroFutureCore;
+
 import com.canoestudio.retrofuturecore.util.ModIds;
 import com.canoestudio.retrofuturecore.util.ResourceIds;
 import com.google.common.base.Predicate;
@@ -43,8 +45,8 @@ import java.util.Locale;
 public final class HangingRules {
 
     /** Update Aquatic Backport's frame for floors and ceilings: its {@code Facing} is today's. */
-    private static final ResourceLocation FLOOR_FRAME = new ResourceLocation(ModIds.UPDATE_AQUATIC, "item_frame");
-    private static final ResourceLocation MODERN_PAINTING = new ResourceLocation(ModIds.TRICKY_TRIALS, "painting");
+    private static final ResourceLocation FLOOR_FRAME = new ResourceLocation(RetroFutureCore.MOD_ID, "item_frame");
+    private static final ResourceLocation MODERN_PAINTING = new ResourceLocation(RetroFutureCore.MOD_ID, "painting");
     private static final String FIXED = "RetroFutureCoreFixed";
 
     private static boolean frame(String id) {

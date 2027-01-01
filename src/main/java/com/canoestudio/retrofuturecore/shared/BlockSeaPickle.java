@@ -1,5 +1,7 @@
 package com.canoestudio.retrofuturecore.shared;
 
+import com.canoestudio.retrofuturecore.RetroFutureCore;
+
 import com.canoestudio.retrofuturecore.light.LateLight;
 import com.canoestudio.retrofuturecore.util.ModIds;
 import com.canoestudio.retrofuturecore.waterlog.Waterloggable;
@@ -95,11 +97,11 @@ public class BlockSeaPickle extends Block implements Waterloggable, IGrowable {
 
     /** Living coral blocks a waterlogged pickle grows on with bone meal: current Java's {@code #coral_blocks}. */
     static final ResourceLocation[] CORAL_BLOCKS = {
-            new ResourceLocation(ModIds.UPDATE_AQUATIC, "tube_coral_block"),
-            new ResourceLocation(ModIds.UPDATE_AQUATIC, "brain_coral_block"),
-            new ResourceLocation(ModIds.UPDATE_AQUATIC, "bubble_coral_block"),
-            new ResourceLocation(ModIds.UPDATE_AQUATIC, "fire_coral_block"),
-            new ResourceLocation(ModIds.UPDATE_AQUATIC, "horn_coral_block"),
+            new ResourceLocation(RetroFutureCore.MOD_ID, "tube_coral_block"),
+            new ResourceLocation(RetroFutureCore.MOD_ID, "brain_coral_block"),
+            new ResourceLocation(RetroFutureCore.MOD_ID, "bubble_coral_block"),
+            new ResourceLocation(RetroFutureCore.MOD_ID, "fire_coral_block"),
+            new ResourceLocation(RetroFutureCore.MOD_ID, "horn_coral_block"),
     };
 
     /**

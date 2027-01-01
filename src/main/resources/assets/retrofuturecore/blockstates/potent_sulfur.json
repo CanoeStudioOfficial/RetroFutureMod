@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "potent_sulfur_state=dry": {
+      "model": "retrofuturecore:potent_sulfur"
+    },
+    "potent_sulfur_state=wet": {
+      "model": "retrofuturecore:potent_sulfur"
+    },
+    "potent_sulfur_state=dormant": {
+      "model": "retrofuturecore:potent_sulfur"
+    },
+    "potent_sulfur_state=erupting": {
+      "model": "retrofuturecore:potent_sulfur"
+    },
+    "potent_sulfur_state=continuous": {
+      "model": "retrofuturecore:potent_sulfur"
+    }
+  }
+}

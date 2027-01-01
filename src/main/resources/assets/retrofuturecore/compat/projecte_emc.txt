@@ -3,7 +3,7 @@
 # value <emc> <today's name, or a registry name>...
 # make <count> <output> = <count> <input> + ...   (ore:<name> is an Ore Dictionary name)
 
-value 1 azalea_leaves bush cherry_leaves crimson_roots dead_brain_coral dead_brain_coral_fan dead_bubble_coral dead_bubble_coral_fan dead_fire_coral dead_fire_coral_fan dead_horn_coral dead_horn_coral_fan dead_tube_coral dead_tube_coral_fan firefly_bush flowering_azalea_leaves retrofuturegamedrops:brittle_ice retrofuturegamedrops:ice_ball retrofuturegamedrops:ice_crystal retrofuturegamedrops:icicle kelp mangrove_leaves nether_sprouts orange_poplar_leaves pale_hanging_moss pale_oak_leaves red_poplar_leaves red_shrub seagrass short_dry_grass tall_dry_grass warped_roots yellow_poplar_leaves
+value 1 azalea_leaves bush cherry_leaves crimson_roots dead_brain_coral dead_brain_coral_fan dead_bubble_coral dead_bubble_coral_fan dead_fire_coral dead_fire_coral_fan dead_horn_coral dead_horn_coral_fan dead_tube_coral dead_tube_coral_fan firefly_bush flowering_azalea_leaves retrofuturecore:brittle_ice retrofuturecore:ice_ball retrofuturecore:ice_crystal retrofuturecore:icicle kelp mangrove_leaves nether_sprouts orange_poplar_leaves pale_hanging_moss pale_oak_leaves red_poplar_leaves red_shrub seagrass short_dry_grass tall_dry_grass warped_roots yellow_poplar_leaves
 value 2 cobbled_deepslate
 value 4 basalt blackstone cinnabar dead_brain_coral_block dead_bubble_coral_block dead_fire_coral_block dead_horn_coral_block dead_tube_coral_block mangrove_roots pink_petals sculk_vein tuff wildflowers
 value 8 bamboo_planks cherry_planks crimson_planks glow_lichen mangrove_planks pale_oak_planks poplar_planks twisting_vines warped_planks weeping_vines
@@ -20,7 +20,7 @@ value 256 piglin_head
 value 512 piglin_banner_pattern
 value 768 crying_obsidian
 value 1024 nautilus_shell
-value 2048 retrofuturegamedrops:music_disc_flurry music_disc_bounce music_disc_lava_chicken music_disc_tears sniffer_egg
+value 2048 retrofuturecore:music_disc_flurry music_disc_bounce music_disc_lava_chicken music_disc_tears sniffer_egg
 value 6144 music_disc_otherside
 value 7497 netherite_upgrade_smithing_template
 value 7533 snout_armor_trim_smithing_template

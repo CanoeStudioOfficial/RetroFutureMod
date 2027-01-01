@@ -1,5 +1,7 @@
 package com.canoestudio.retrofuturetrailsandtales.heads;
 
+import com.canoestudio.retrofuturecore.RetroFutureCore;
+
 import com.canoestudio.retrofuturecore.ownership.BlockOwnership;
 import com.canoestudio.retrofuturetrailsandtales.ModConfig;
 import com.canoestudio.retrofuturetrailsandtales.RetroFutureTrailsAndTales;
@@ -49,7 +51,7 @@ import java.util.List;
 public final class HeadsContent {
 
     /** Nether Update's piglin; only an adult one drops the head. */
-    public static final ResourceLocation PIGLIN = new ResourceLocation(Owners.NETHER_UPDATE, "piglin");
+    public static final ResourceLocation PIGLIN = new ResourceLocation(RetroFutureCore.MOD_ID, "piglin");
 
     private static final List<SoundEvent> SOUNDS = new ArrayList<SoundEvent>();
     public static final SoundEvent IMITATE_SKELETON = event("block.note_block.imitate.skeleton");
@@ -80,7 +82,7 @@ public final class HeadsContent {
 
     public static void preInit() {
         if (enabled()) {
-            BlockOwnership.declare(RetroFutureTrailsAndTales.MOD_ID, "piglin_head");
+            BlockOwnership.declare(RetroFutureTrailsAndTales.MODULE_ID, "piglin_head");
             MinecraftForge.EVENT_BUS.register(NoteBlockHeads.class);
         }
     }

@@ -1,0 +1,52 @@
+{
+  "variants": {
+    "copper_golem_pose=standing,facing=south": {
+      "model": "retrofuturecore:copper_golem_statue"
+    },
+    "copper_golem_pose=standing,facing=west": {
+      "model": "retrofuturecore:copper_golem_statue"
+    },
+    "copper_golem_pose=standing,facing=north": {
+      "model": "retrofuturecore:copper_golem_statue"
+    },
+    "copper_golem_pose=standing,facing=east": {
+      "model": "retrofuturecore:copper_golem_statue"
+    },
+    "copper_golem_pose=sitting,facing=south": {
+      "model": "retrofuturecore:copper_golem_statue"
+    },
+    "copper_golem_pose=sitting,facing=west": {
+      "model": "retrofuturecore:copper_golem_statue"
+    },
+    "copper_golem_pose=sitting,facing=north": {
+      "model": "retrofuturecore:copper_golem_statue"
+    },
+    "copper_golem_pose=sitting,facing=east": {
+      "model": "retrofuturecore:copper_golem_statue"
+    },
+    "copper_golem_pose=running,facing=south": {
+      "model": "retrofuturecore:copper_golem_statue"
+    },
+    "copper_golem_pose=running,facing=west": {
+      "model": "retrofuturecore:copper_golem_statue"
+    },
+    "copper_golem_pose=running,facing=north": {
+      "model": "retrofuturecore:copper_golem_statue"
+    },
+    "copper_golem_pose=running,facing=east": {
+      "model": "retrofuturecore:copper_golem_statue"
+    },
+    "copper_golem_pose=star,facing=south": {
+      "model": "retrofuturecore:copper_golem_statue"
+    },
+    "copper_golem_pose=star,facing=west": {
+      "model": "retrofuturecore:copper_golem_statue"
+    },
+    "copper_golem_pose=star,facing=north": {
+      "model": "retrofuturecore:copper_golem_statue"
+    },
+    "copper_golem_pose=star,facing=east": {
+      "model": "retrofuturecore:copper_golem_statue"
+    }
+  }
+}

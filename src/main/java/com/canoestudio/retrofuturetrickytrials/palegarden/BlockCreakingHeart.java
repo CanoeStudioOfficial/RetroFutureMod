@@ -93,7 +93,7 @@ public class BlockCreakingHeart extends Block implements CreakingHeartHost {
      * The light an awake heart gives off with {@code paleGarden.creakingHeartGlow} on. The JVM property
      * {@code retrofuturetrickytrials.creakingHeartLight} sets another level (0-15), for comparing them.
      */
-    public static final int GLOW_LIGHT = Math.max(0, Math.min(15, Integer.getInteger("retrofuturetrickytrials.creakingHeartLight", 6)));
+    public static final int GLOW_LIGHT = Math.max(0, Math.min(15, Integer.getInteger("retrofuturecore.creakingHeartLight", 6)));
 
     /** @return {@link #GLOW_LIGHT} for an awake heart with {@code paleGarden.creakingHeartGlow} on, else 0 */
     public static int glowLight(State state) {

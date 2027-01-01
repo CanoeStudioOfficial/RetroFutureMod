@@ -1,5 +1,7 @@
 package com.canoestudio.retrofuturetrailsandtales.bamboo.plant;
 
+import com.canoestudio.retrofuturecore.util.ModIds;
+
 import com.canoestudio.retrofuturetrailsandtales.ModConfig;
 import com.canoestudio.retrofuturetrailsandtales.RetroFutureTrailsAndTales;
 import com.canoestudio.retrofuturetrailsandtales.common.Content;
@@ -38,13 +40,13 @@ public final class BambooPlant {
 
     /** @return true if this game gets our copy: the bamboo stream is on and nobody else adds bamboo */
     public static boolean registering() {
-        return ModConfig.bamboo.enabled && !Loader.isModLoaded(Owners.VILLAGE_AND_PILLAGE)
+        return ModConfig.bamboo.enabled && !ModIds.loaded(Owners.VILLAGE_AND_PILLAGE)
                 && Owners.shouldRegisterCopy("bamboo");
     }
 
     /** The owner leaves jungles alone when Future MC puts its own bamboo there; so does the copy. */
     static boolean futureMcBamboo() {
-        return Loader.isModLoaded("futuremc");
+        return ModIds.loaded("futuremc");
     }
 
     @SubscribeEvent

@@ -1,5 +1,7 @@
 package com.canoestudio.retrofutureupdateaquatic.compat;
 
+import com.canoestudio.retrofuturecore.util.ModIds;
+
 import com.canoestudio.retrofutureupdateaquatic.common.BlockUnderwater;
 
 import mcp.mobius.waila.api.IWailaConfigHandler;
@@ -32,7 +34,7 @@ public final class HwylaNames implements IWailaDataProvider {
 
     /** From init. */
     public static void init() {
-        if (Loader.isModLoaded(MODID)) {
+        if (ModIds.loaded(MODID)) {
             FMLInterModComms.sendMessage(MODID, "register", HwylaNames.class.getName() + ".register");
         }
     }

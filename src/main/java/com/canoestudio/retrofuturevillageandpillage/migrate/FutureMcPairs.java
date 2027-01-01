@@ -76,7 +76,7 @@ public final class FutureMcPairs {
             return dye == null ? null : new FutureMcTable.ItemTarget(dye, 0);
         });
 
-        table.recordedStates("/assets/retrofuturevillageandpillage/migration/futuremc_states.json");
+        table.recordedStates("/assets/retrofuturecore/migration/futuremc_states.json");
 
         table.contents((ours, stack) -> {
             if (ours instanceof TileEntityLectern) {

@@ -1,0 +1,7 @@
+{
+  "parent": "retrofuturecore:block/template_potted_azalea_bush",
+  "textures": {
+    "top": "retrofuturecore:block/potted_azalea_bush_top",
+    "side": "retrofuturecore:block/potted_azalea_bush_side"
+  }
+}

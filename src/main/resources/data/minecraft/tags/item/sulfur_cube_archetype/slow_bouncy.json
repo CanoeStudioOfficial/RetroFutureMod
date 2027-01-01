@@ -9,7 +9,7 @@
     "#minecraft:terracotta",
     "#minecraft:glazed_terracotta",
     {
-      "id": "retrofuturelushcave:amethyst_block",
+      "id": "retrofuturecore:amethyst_block",
       "required": false
     },
     {
@@ -18,7 +18,7 @@
     },
     "minecraft:stone",
     {
-      "id": "retrofuturenetherupdate:basalt",
+      "id": "retrofuturecore:basalt",
       "required": false
     },
     {
@@ -26,7 +26,7 @@
       "required": false
     },
     {
-      "id": "retrofuturenetherupdate:blackstone",
+      "id": "retrofuturecore:blackstone",
       "required": false
     },
     {
@@ -35,7 +35,7 @@
     },
     "minecraft:brick_block",
     {
-      "id": "retrofuturelushcave:calcite",
+      "id": "retrofuturecore:calcite",
       "required": false
     },
     {
@@ -43,7 +43,7 @@
       "required": false
     },
     {
-      "id": "retrofuturegamedrops:chiseled_cinnabar",
+      "id": "retrofuturecore:chiseled_cinnabar",
       "required": false
     },
     {
@@ -51,7 +51,7 @@
       "required": false
     },
     {
-      "id": "retrofuturelushcave:chiseled_deepslate",
+      "id": "retrofuturecore:chiseled_deepslate",
       "required": false
     },
     {
@@ -59,7 +59,7 @@
       "required": false
     },
     {
-      "id": "retrofuturenetherupdate:chiseled_nether_bricks",
+      "id": "retrofuturecore:chiseled_nether_bricks",
       "required": false
     },
     {
@@ -67,7 +67,7 @@
       "required": false
     },
     {
-      "id": "retrofuturenetherupdate:chiseled_polished_blackstone",
+      "id": "retrofuturecore:chiseled_polished_blackstone",
       "required": false
     },
     {
@@ -79,7 +79,7 @@
     "minecraft:sandstone",
     "minecraft:stonebrick",
     {
-      "id": "retrofuturegamedrops:chiseled_sulfur",
+      "id": "retrofuturecore:chiseled_sulfur",
       "required": false
     },
     {
@@ -87,7 +87,7 @@
       "required": false
     },
     {
-      "id": "retrofuturetrickytrials:chiseled_tuff",
+      "id": "retrofuturecore:chiseled_tuff",
       "required": false
     },
     {
@@ -95,7 +95,7 @@
       "required": false
     },
     {
-      "id": "retrofuturetrickytrials:chiseled_tuff_bricks",
+      "id": "retrofuturecore:chiseled_tuff_bricks",
       "required": false
     },
     {
@@ -103,7 +103,7 @@
       "required": false
     },
     {
-      "id": "retrofuturegamedrops:cinnabar",
+      "id": "retrofuturecore:cinnabar",
       "required": false
     },
     {
@@ -111,7 +111,7 @@
       "required": false
     },
     {
-      "id": "retrofuturegamedrops:cinnabar_bricks",
+      "id": "retrofuturecore:cinnabar_bricks",
       "required": false
     },
     {
@@ -119,7 +119,7 @@
       "required": false
     },
     {
-      "id": "retrofuturelushcave:cobbled_deepslate",
+      "id": "retrofuturecore:cobbled_deepslate",
       "required": false
     },
     {
@@ -128,7 +128,7 @@
     },
     "minecraft:cobblestone",
     {
-      "id": "retrofuturelushcave:cracked_deepslate_bricks",
+      "id": "retrofuturecore:cracked_deepslate_bricks",
       "required": false
     },
     {
@@ -136,7 +136,7 @@
       "required": false
     },
     {
-      "id": "retrofuturelushcave:cracked_deepslate_tiles",
+      "id": "retrofuturecore:cracked_deepslate_tiles",
       "required": false
     },
     {
@@ -144,7 +144,7 @@
       "required": false
     },
     {
-      "id": "retrofuturenetherupdate:cracked_nether_bricks",
+      "id": "retrofuturecore:cracked_nether_bricks",
       "required": false
     },
     {
@@ -152,7 +152,7 @@
       "required": false
     },
     {
-      "id": "retrofuturenetherupdate:cracked_polished_blackstone_bricks",
+      "id": "retrofuturecore:cracked_polished_blackstone_bricks",
       "required": false
     },
     {
@@ -160,7 +160,7 @@
       "required": false
     },
     {
-      "id": "retrofuturenetherupdate:crimson_nylium",
+      "id": "retrofuturecore:crimson_nylium",
       "required": false
     },
     {
@@ -168,7 +168,7 @@
       "required": false
     },
     {
-      "id": "retrofuturenetherupdate:crying_obsidian",
+      "id": "retrofuturecore:crying_obsidian",
       "required": false
     },
     {
@@ -177,7 +177,7 @@
     },
     "minecraft:prismarine",
     {
-      "id": "retrofuturelushcave:deepslate",
+      "id": "retrofuturecore:deepslate",
       "required": false
     },
     {
@@ -185,7 +185,7 @@
       "required": false
     },
     {
-      "id": "retrofuturelushcave:deepslate_bricks",
+      "id": "retrofuturecore:deepslate_bricks",
       "required": false
     },
     {
@@ -193,7 +193,7 @@
       "required": false
     },
     {
-      "id": "retrofuturelushcave:deepslate_tiles",
+      "id": "retrofuturecore:deepslate_tiles",
       "required": false
     },
     {
@@ -202,7 +202,7 @@
     },
     "minecraft:diamond_block",
     {
-      "id": "retrofuturelushcave:dripstone_block",
+      "id": "retrofuturecore:dripstone_block",
       "required": false
     },
     {
@@ -213,7 +213,7 @@
     "minecraft:end_stone",
     "minecraft:end_bricks",
     {
-      "id": "retrofuturenetherupdate:gilded_blackstone",
+      "id": "retrofuturecore:gilded_blackstone",
       "required": false
     },
     {
@@ -224,7 +224,7 @@
     "minecraft:lapis_block",
     "minecraft:mossy_cobblestone",
     {
-      "id": "retrofuturethewildupdate:mud_bricks",
+      "id": "retrofuturecore:mud_bricks",
       "required": false
     },
     {
@@ -236,7 +236,7 @@
     "minecraft:observer",
     "minecraft:obsidian",
     {
-      "id": "retrofuturenetherupdate:polished_basalt",
+      "id": "retrofuturecore:polished_basalt",
       "required": false
     },
     {
@@ -244,7 +244,7 @@
       "required": false
     },
     {
-      "id": "retrofuturenetherupdate:polished_blackstone",
+      "id": "retrofuturecore:polished_blackstone",
       "required": false
     },
     {
@@ -252,7 +252,7 @@
       "required": false
     },
     {
-      "id": "retrofuturenetherupdate:polished_blackstone_bricks",
+      "id": "retrofuturecore:polished_blackstone_bricks",
       "required": false
     },
     {
@@ -260,7 +260,7 @@
       "required": false
     },
     {
-      "id": "retrofuturegamedrops:polished_cinnabar",
+      "id": "retrofuturecore:polished_cinnabar",
       "required": false
     },
     {
@@ -268,7 +268,7 @@
       "required": false
     },
     {
-      "id": "retrofuturelushcave:polished_deepslate",
+      "id": "retrofuturecore:polished_deepslate",
       "required": false
     },
     {
@@ -276,7 +276,7 @@
       "required": false
     },
     {
-      "id": "retrofuturegamedrops:polished_sulfur",
+      "id": "retrofuturecore:polished_sulfur",
       "required": false
     },
     {
@@ -284,7 +284,7 @@
       "required": false
     },
     {
-      "id": "retrofuturetrickytrials:polished_tuff",
+      "id": "retrofuturecore:polished_tuff",
       "required": false
     },
     {
@@ -294,7 +294,7 @@
     "minecraft:purpur_block",
     "minecraft:purpur_pillar",
     {
-      "id": "retrofuturenetherupdate:quartz_bricks",
+      "id": "retrofuturecore:quartz_bricks",
       "required": false
     },
     {
@@ -306,7 +306,7 @@
     "minecraft:redstone_lamp",
     "minecraft:sea_lantern",
     {
-      "id": "retrofuturelushcave:smooth_basalt",
+      "id": "retrofuturecore:smooth_basalt",
       "required": false
     },
     {
@@ -314,7 +314,7 @@
       "required": false
     },
     {
-      "id": "retrofuturegamedrops:sulfur",
+      "id": "retrofuturecore:sulfur",
       "required": false
     },
     {
@@ -322,7 +322,7 @@
       "required": false
     },
     {
-      "id": "retrofuturegamedrops:sulfur_bricks",
+      "id": "retrofuturecore:sulfur_bricks",
       "required": false
     },
     {
@@ -330,7 +330,7 @@
       "required": false
     },
     {
-      "id": "retrofuturelushcave:tuff",
+      "id": "retrofuturecore:tuff",
       "required": false
     },
     {
@@ -338,7 +338,7 @@
       "required": false
     },
     {
-      "id": "retrofuturetrickytrials:tuff_bricks",
+      "id": "retrofuturecore:tuff_bricks",
       "required": false
     },
     {
@@ -346,7 +346,7 @@
       "required": false
     },
     {
-      "id": "retrofuturenetherupdate:warped_nylium",
+      "id": "retrofuturecore:warped_nylium",
       "required": false
     },
     {

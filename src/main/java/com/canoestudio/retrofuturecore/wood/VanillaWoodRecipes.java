@@ -33,7 +33,7 @@ public final class VanillaWoodRecipes {
     }
 
     public static synchronized void narrowToOak(IForgeRegistry<IRecipe> registry) {
-        if (done || Loader.isModLoaded(ModIds.VILLAGE_AND_PILLAGE)) {
+        if (done || ModIds.loaded(ModIds.VILLAGE_AND_PILLAGE)) {
             return;
         }
         done = true;

@@ -1,5 +1,7 @@
 package com.canoestudio.retrofuturethewildupdate.allay;
 
+import com.canoestudio.retrofuturecore.util.ModIds;
+
 import com.canoestudio.retrofuturecore.structure.Structures;
 import com.canoestudio.retrofuturecore.worldgen.FlatWorlds;
 import com.canoestudio.retrofuturethewildupdate.RetroFutureWildUpdate;
@@ -90,7 +92,7 @@ public final class AllayStructures {
             return;
         }
         MinecraftForge.TERRAIN_GEN_BUS.register(new AllayStructures.Mansions());
-        if (Loader.isModLoaded(Owners.VILLAGE_AND_PILLAGE)) {
+        if (ModIds.loaded(Owners.VILLAGE_AND_PILLAGE)) {
             addOutpostCage();
             if (cageIndex >= 0) {
                 // After Village & Pillage's outposts (weight 1).

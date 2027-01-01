@@ -149,7 +149,7 @@ public final class CustomizeWorldScreen extends GuiScreen {
         int bx = this.width - 10 - bw;
         int resetX = bx - 2 * (bw + 4);
         int by = 6;
-        this.buttonList.add(new GuiButton(ID_RESET, resetX, by, bw, 20, I18n.format("retrofuturelushcave.customize.reset")));
+        this.buttonList.add(new GuiButton(ID_RESET, resetX, by, bw, 20, I18n.format("retrofuturecore.customize.reset")));
         this.buttonList.add(new GuiButton(ID_CANCEL, bx - (bw + 4), by, bw, 20, I18n.format("gui.cancel")));
         this.buttonList.add(new GuiButton(ID_DONE, bx, by, bw, 20, I18n.format("gui.done")));
         this.titleRoom = Math.max(20, resetX - 34);
@@ -202,10 +202,10 @@ public final class CustomizeWorldScreen extends GuiScreen {
 
                 @Override
                 String label(int v) {
-                    return I18n.format("retrofuturelushcave.customize.share.value", v);
+                    return I18n.format("retrofuturecore.customize.share.value", v);
                 }
             };
-            y = add(new SliderRow("retrofuturelushcave.customize.share", this.share, () -> this.options.moddedShare >= 0,
+            y = add(new SliderRow("retrofuturecore.customize.share", this.share, () -> this.options.moddedShare >= 0,
                     () -> this.options = this.options.withModdedShare(-1)), y);
             this.regionSize = new Slider(2, 6, 1) {
                 @Override
@@ -225,10 +225,10 @@ public final class CustomizeWorldScreen extends GuiScreen {
 
                 @Override
                 String label(int v) {
-                    return I18n.format("retrofuturelushcave.customize.regionSize.value", v);
+                    return I18n.format("retrofuturecore.customize.regionSize.value", v);
                 }
             };
-            y = add(new SliderRow("retrofuturelushcave.customize.regionSize", this.regionSize, () -> this.options.regionSize > 0,
+            y = add(new SliderRow("retrofuturecore.customize.regionSize", this.regionSize, () -> this.options.regionSize > 0,
                     () -> this.options = this.options.withRegionSize(-1)), y);
             for (int i = 0; i < this.modIds.size(); i++) {
                 y = add(new ModRow(this.modIds.get(i), ID_MOD + i), y);
@@ -271,15 +271,15 @@ public final class CustomizeWorldScreen extends GuiScreen {
 
     private String sectionLabel(String key) {
         if ("preset".equals(key)) {
-            return I18n.format("retrofuturelushcave.customize.preset");
+            return I18n.format("retrofuturecore.customize.preset");
         }
         if ("modded".equals(key)) {
-            return I18n.format("retrofuturelushcave.customize.modded");
+            return I18n.format("retrofuturecore.customize.modded");
         }
         if ("packs".equals(key)) {
-            return I18n.format("retrofuturelushcave.customize.packs");
+            return I18n.format("retrofuturecore.customize.packs");
         }
-        return I18n.format("retrofuturelushcave.customize.weights");
+        return I18n.format("retrofuturecore.customize.weights");
     }
 
     /** @return the block a section shows in the sidebar */
@@ -293,7 +293,7 @@ public final class CustomizeWorldScreen extends GuiScreen {
         if ("packs".equals(key)) {
             return "minecraft:chest";
         }
-        return "retrofuturelushcave:amethyst_block";
+        return "retrofuturecore:amethyst_block";
     }
 
     @Override
@@ -341,7 +341,7 @@ public final class CustomizeWorldScreen extends GuiScreen {
         if (m != null) {
             icon(m, 10, 7, 16);
         }
-        this.fontRenderer.drawStringWithShadow(trim(I18n.format("retrofuturelushcave.customize.title"), this.titleRoom), 30, 10, 0xFFFFFF);
+        this.fontRenderer.drawStringWithShadow(trim(I18n.format("retrofuturecore.customize.title"), this.titleRoom), 30, 10, 0xFFFFFF);
         for (int[] r : this.sideRects) {
             String key = this.sections.get(r[4]);
             boolean sel = key.equals(this.section);
@@ -710,7 +710,7 @@ public final class CustomizeWorldScreen extends GuiScreen {
     }
 
     static String presetKey(int preset) {
-        return "retrofuturelushcave.customize.preset." + Presets.name(preset);
+        return "retrofuturecore.customize.preset." + Presets.name(preset);
     }
 
     /** An integer slider drawn as the settings screen's: vanilla's button with a handle and a mark at the default. */
@@ -865,7 +865,7 @@ public final class CustomizeWorldScreen extends GuiScreen {
             String name = container != null ? container.getName() : this.modid;
             int nameW = this.toggle.x - x - 20;
             fontRenderer.drawString(trim(name, nameW), x + 14, y + 3, on() ? TEXT : MUTED);
-            fontRenderer.drawString(trim(I18n.format("retrofuturelushcave.customize.mod.biomes", mods.get(this.modid)), nameW),
+            fontRenderer.drawString(trim(I18n.format("retrofuturecore.customize.mod.biomes", mods.get(this.modid)), nameW),
                     x + 14, y + 13, DIM);
         }
 
@@ -879,7 +879,7 @@ public final class CustomizeWorldScreen extends GuiScreen {
 
         @Override
         String info() {
-            return I18n.format("retrofuturelushcave.customize.mod.info");
+            return I18n.format("retrofuturecore.customize.mod.info");
         }
     }
 
@@ -920,9 +920,9 @@ public final class CustomizeWorldScreen extends GuiScreen {
             this.toggle.drawButton(mc, mouseX, mouseY, partialTicks);
             int nameW = this.toggle.x - x - 20;
             fontRenderer.drawString(trim(NewWorldPacks.name(this.pack), nameW), x + 14, y + 3, on() ? TEXT : MUTED);
-            String count = this.biomes.added.isEmpty() ? "" : I18n.format("retrofuturelushcave.customize.packs.new", this.biomes.added.size());
+            String count = this.biomes.added.isEmpty() ? "" : I18n.format("retrofuturecore.customize.packs.new", this.biomes.added.size());
             if (!this.biomes.changed.isEmpty()) {
-                count += (count.isEmpty() ? "" : ", ") + I18n.format("retrofuturelushcave.customize.packs.changed", this.biomes.changed.size());
+                count += (count.isEmpty() ? "" : ", ") + I18n.format("retrofuturecore.customize.packs.changed", this.biomes.changed.size());
             }
             fontRenderer.drawString(trim(count, nameW), x + 14, y + 13, DIM);
         }
@@ -938,7 +938,7 @@ public final class CustomizeWorldScreen extends GuiScreen {
         @Override
         String info() {
             // On the switch what it does, elsewhere the pack's biomes by name.
-            return this.toggle.isMouseOver() ? I18n.format("retrofuturelushcave.customize.packs.info")
+            return this.toggle.isMouseOver() ? I18n.format("retrofuturecore.customize.packs.info")
                     : trim(this.names, 2 * (mainW - 16) - 60);
         }
     }
@@ -956,7 +956,7 @@ public final class CustomizeWorldScreen extends GuiScreen {
             this.open.x = x + 6;
             this.open.y = y + 3;
             this.open.width = Math.min(180, w - 12);
-            this.open.displayString = I18n.format("retrofuturelushcave.customize.packs.open");
+            this.open.displayString = I18n.format("retrofuturecore.customize.packs.open");
             this.open.drawButton(mc, mouseX, mouseY, partialTicks);
         }
 
@@ -971,7 +971,7 @@ public final class CustomizeWorldScreen extends GuiScreen {
 
         @Override
         String info() {
-            return I18n.format("retrofuturelushcave.customize.packs.open.info");
+            return I18n.format("retrofuturecore.customize.packs.open.info");
         }
     }
 
@@ -1019,7 +1019,7 @@ public final class CustomizeWorldScreen extends GuiScreen {
 
         @Override
         String info() {
-            return I18n.format("retrofuturelushcave.customize.weights.info");
+            return I18n.format("retrofuturecore.customize.weights.info");
         }
     }
 

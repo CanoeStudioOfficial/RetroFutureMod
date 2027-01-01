@@ -34,7 +34,7 @@ public final class CookingBooks {
 
     /** From init, once the blocks exist. Both sides. */
     public static void init() {
-        Block blast = Block.getBlockFromName("retrofuturevillageandpillage:blast_furnace");
+        Block blast = Block.getBlockFromName("retrofuturecore:blast_furnace");
         if (blast != null) {
             SmeltingBooks.register(new SmeltingBook(new ResourceLocation("minecraft", "blast_furnace"),
                     c -> c != null && c.getClass() == ContainerFurnaceVariant.class
@@ -44,7 +44,7 @@ public final class CookingBooks {
                     new SmeltingBook.Tab(s -> s.getItem() instanceof ItemBlock, new ItemStack(Blocks.IRON_ORE)),
                     new SmeltingBook.Tab(s -> true, new ItemStack(Items.IRON_SHOVEL), new ItemStack(Items.GOLDEN_LEGGINGS))));
         }
-        Block smoker = Block.getBlockFromName("retrofuturevillageandpillage:smoker");
+        Block smoker = Block.getBlockFromName("retrofuturecore:smoker");
         if (smoker != null) {
             SmeltingBooks.register(new SmeltingBook(new ResourceLocation("minecraft", "smoker"),
                     c -> c != null && c.getClass() == ContainerFurnaceVariant.class

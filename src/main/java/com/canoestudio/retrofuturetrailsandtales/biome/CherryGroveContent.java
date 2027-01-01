@@ -1,5 +1,7 @@
 package com.canoestudio.retrofuturetrailsandtales.biome;
 
+import com.canoestudio.retrofuturecore.util.ModIds;
+
 import com.canoestudio.retrofuturetrailsandtales.ModConfig;
 import com.canoestudio.retrofuturetrailsandtales.RetroFutureTrailsAndTales;
 import com.canoestudio.retrofuturetrailsandtales.cherry.CherryContent;
@@ -80,7 +82,7 @@ public final class CherryGroveContent {
 
     /** Init: the other backports' tables. */
     public static void init() {
-        if (biome != null && Loader.isModLoaded(Owners.BUZZY_BEES)) {
+        if (biome != null && ModIds.loaded(Owners.BUZZY_BEES)) {
             bees();
         }
     }

@@ -1,0 +1,42 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "group": "retrofuturecore:netherite_ingot",
+  "ingredients": [
+    {
+      "item": "retrofuturecore:netherite_scrap"
+    },
+    {
+      "item": "retrofuturecore:netherite_scrap"
+    },
+    {
+      "item": "retrofuturecore:netherite_scrap"
+    },
+    {
+      "item": "retrofuturecore:netherite_scrap"
+    },
+    {
+      "item": "minecraft:gold_ingot"
+    },
+    {
+      "item": "minecraft:gold_ingot"
+    },
+    {
+      "item": "minecraft:gold_ingot"
+    },
+    {
+      "item": "minecraft:gold_ingot"
+    }
+  ],
+  "result": {
+    "item": "retrofuturecore:netherite_ingot"
+  },
+  "conditions": [
+    {
+      "type": "retrofuturecore:items",
+      "items": [
+        "retrofuturecore:netherite_ingot",
+        "retrofuturecore:netherite_scrap"
+      ]
+    }
+  ]
+}

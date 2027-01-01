@@ -1,6 +1,0 @@
-{
-  "parent": "retrofuturetrickytrials:block/template_lantern",
-  "textures": {
-    "lantern": "retrofuturetrickytrials:block/exposed_copper_lantern"
-  }
-}

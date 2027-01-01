@@ -1,0 +1,7 @@
+{
+  "parent": "retrofuturecore:block/cross_emissive",
+  "textures": {
+    "cross": "retrofuturecore:block/firefly_bush",
+    "cross_emissive": "retrofuturecore:block/firefly_bush_emissive"
+  }
+}

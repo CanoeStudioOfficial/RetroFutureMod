@@ -1,5 +1,7 @@
 package com.canoestudio.retrofuturecore.ownership;
 
+import com.canoestudio.retrofuturecore.RetroFutureCore;
+
 import com.canoestudio.retrofuturecore.util.ModIds;
 
 import net.minecraft.block.Block;
@@ -157,7 +159,7 @@ public final class BlockOwnership {
     /** @return true if the block's owner is installed and registering its blocks */
     public static synchronized boolean ownerProvides(String path) {
         String owner = OWNERS.get(path);
-        if (owner == null || !Loader.isModLoaded(owner)) {
+        if (owner == null || !ModIds.loaded(owner)) {
             return false;
         }
         BooleanSupplier one = PROVIDES_NAME.get(path);
@@ -185,7 +187,7 @@ public final class BlockOwnership {
         if (!ownerProvides(path)) {
             return null;
         }
-        ResourceLocation name = new ResourceLocation(owner(path), path);
+        ResourceLocation name = new ResourceLocation(RetroFutureCore.MOD_ID, path);
         Block block = ForgeRegistries.BLOCKS.containsKey(name) ? ForgeRegistries.BLOCKS.getValue(name) : null;
         return block == null || block == Blocks.AIR ? null : block;
     }
@@ -200,7 +202,7 @@ public final class BlockOwnership {
         if (owned != null) {
             return owned;
         }
-        ResourceLocation name = new ResourceLocation(fallbackModId, path);
+        ResourceLocation name = new ResourceLocation(RetroFutureCore.MOD_ID, path);
         Block block = ForgeRegistries.BLOCKS.containsKey(name) ? ForgeRegistries.BLOCKS.getValue(name) : null;
         return block == null || block == Blocks.AIR ? null : block;
     }

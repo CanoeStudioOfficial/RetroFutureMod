@@ -45,15 +45,15 @@ public final class FallingLeaves {
 
     /** Leaves whose own mod draws their own falling leaves. */
     private static final Set<ResourceLocation> OWN_PARTICLES = new HashSet<ResourceLocation>(Arrays.asList(
-            new ResourceLocation("retrofuturetrailsandtales", "cherry_leaves"),
-            new ResourceLocation("retrofuturegamedrops", "red_poplar_leaves"),
-            new ResourceLocation("retrofuturegamedrops", "orange_poplar_leaves"),
-            new ResourceLocation("retrofuturegamedrops", "yellow_poplar_leaves")));
+            new ResourceLocation("retrofuturecore", "cherry_leaves"),
+            new ResourceLocation("retrofuturecore", "red_poplar_leaves"),
+            new ResourceLocation("retrofuturecore", "orange_poplar_leaves"),
+            new ResourceLocation("retrofuturecore", "yellow_poplar_leaves")));
 
     /** Caves & Cliffs Backport's azalea leaves: no block color handler, 26.3's fixed color. */
     private static final Set<ResourceLocation> AZALEA_LEAVES = new HashSet<ResourceLocation>(Arrays.asList(
-            new ResourceLocation("retrofuturelushcave", "azalea_leaves"),
-            new ResourceLocation("retrofuturelushcave", "flowering_azalea_leaves")));
+            new ResourceLocation("retrofuturecore", "azalea_leaves"),
+            new ResourceLocation("retrofuturecore", "flowering_azalea_leaves")));
 
     private static final Map<IBlockState, IBlockState> SOURCES = new ConcurrentHashMap<IBlockState, IBlockState>();
     /** Stands for "no tinted leaf" in {@link #SOURCES}, which cannot hold null. */

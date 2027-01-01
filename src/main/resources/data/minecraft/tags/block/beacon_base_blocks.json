@@ -5,7 +5,7 @@
     "minecraft:gold_block",
     "minecraft:iron_block",
     {
-      "id": "retrofuturenetherupdate:netherite_block",
+      "id": "retrofuturecore:netherite_block",
       "required": false
     },
     {

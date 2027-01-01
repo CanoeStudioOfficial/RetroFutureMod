@@ -39,7 +39,7 @@ import java.util.Map;
 @SideOnly(Side.CLIENT)
 public final class VillagerSkin {
 
-    private static final String ROOT = "retrofuturevillageandpillage";
+    private static final String ROOT = "retrofuturecore";
 
     /** 1.14's plain villager body, drawn under everything else. */
     public static final ResourceLocation BASE =

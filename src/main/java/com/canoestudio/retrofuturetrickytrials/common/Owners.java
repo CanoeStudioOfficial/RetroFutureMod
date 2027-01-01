@@ -1,5 +1,9 @@
 package com.canoestudio.retrofuturetrickytrials.common;
 
+import com.canoestudio.retrofuturetrickytrials.RetroFutureTrickyTrials;
+
+import com.canoestudio.retrofuturecore.util.ModIds;
+
 import com.canoestudio.retrofuturecore.ownership.BlockOwnership;
 
 import net.minecraft.block.Block;
@@ -30,21 +34,21 @@ import javax.annotation.Nullable;
  */
 public final class Owners {
 
-    public static final String UPDATE_AQUATIC = "retrofutureupdateaquatic";
+    public static final String UPDATE_AQUATIC = "update_aquatic";
     /** Bad Omen, raids, Raid Omen; the loom, smithing table, lantern, composter. The ominous bottle is ours (1.21). */
-    public static final String VILLAGE_AND_PILLAGE = "retrofuturevillageandpillage";
+    public static final String VILLAGE_AND_PILLAGE = "village_and_pillage";
     /** Honeycomb (copper waxing), bees. */
-    public static final String BUZZY_BEES = "retrofuturebuzzybees";
+    public static final String BUZZY_BEES = "buzzy_bees";
     /** Netherite, chains, crimson and warped wood. */
-    public static final String NETHER_UPDATE = "retrofuturenetherupdate";
+    public static final String NETHER_UPDATE = "nether_update";
     /** Copper, tuff, the lightning rod, moss. */
-    public static final String CAVES_AND_CLIFFS = "retrofuturelushcave";
+    public static final String CAVES_AND_CLIFFS = "lush_caves";
     /** Mangrove wood and swamps, chest boats. */
-    public static final String WILD_UPDATE = "retrofuturethewildupdate";
+    public static final String WILD_UPDATE = "wild_update";
     /** Decorated pots and sherds, armor trims, hanging signs, cherry and bamboo wood, camels. */
-    public static final String TRAILS_AND_TALES = "retrofuturetrailsandtales";
+    public static final String TRAILS_AND_TALES = "trails_and_tales";
     /** Game Drops Backport (26.x): poplar, the dappled forest. */
-    public static final String GAME_DROPS = "retrofuturegamedrops";
+    public static final String GAME_DROPS = "game_drops";
 
     /** The four oxidation stages, in order, as vanilla names their blocks' prefixes. */
     public static final String[] OXIDATION = {"", "exposed_", "weathered_", "oxidized_"};
@@ -54,18 +58,18 @@ public final class Owners {
 
     /** @return true if the owning mod is installed */
     public static boolean present(String owner) {
-        return Loader.isModLoaded(owner);
+        return ModIds.loaded(owner);
     }
 
     /** @return true if this mod should register its own copy of an owned block */
     public static boolean copy(String path) {
-        return BlockOwnership.shouldRegister(Content.MOD_ID, path);
+        return BlockOwnership.shouldRegister(RetroFutureTrickyTrials.MODULE_ID, path);
     }
 
     /** @return the owner's block if it provides it, else ours; null if neither is registered */
     @Nullable
     public static Block block(String path) {
-        return BlockOwnership.resolve(path, Content.MOD_ID);
+        return BlockOwnership.resolve(path, RetroFutureTrickyTrials.MODULE_ID);
     }
 
     /**

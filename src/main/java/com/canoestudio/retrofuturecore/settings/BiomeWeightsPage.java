@@ -1,5 +1,7 @@
 package com.canoestudio.retrofuturecore.settings;
 
+import com.canoestudio.retrofuturecore.util.ModIds;
+
 import com.canoestudio.retrofuturecore.RetroFutureCore;
 import com.canoestudio.retrofuturecore.CoreConfig;
 import com.canoestudio.retrofuturecore.worldgen.BiomeWeights;
@@ -94,7 +96,7 @@ public final class BiomeWeightsPage {
     }
 
     private static void add(SettingsModel.Page page, Map<String, SettingsModel.Group> groups, Property list, BiomeWeights.Registered r) {
-        if (!Loader.isModLoaded(r.modid)) {
+        if (!ModIds.loaded(r.modid)) {
             return;
         }
         String path = "biomes." + r.dimension().name().toLowerCase(Locale.ENGLISH) + "." + r.modid;

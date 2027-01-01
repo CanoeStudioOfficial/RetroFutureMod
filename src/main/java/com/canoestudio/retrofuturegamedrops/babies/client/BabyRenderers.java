@@ -1,5 +1,7 @@
 package com.canoestudio.retrofuturegamedrops.babies.client;
 
+import com.canoestudio.retrofuturecore.util.ModIds;
+
 import com.canoestudio.retrofuturecore.presentation.LookArea;
 import com.canoestudio.retrofuturecore.presentation.Presentation;
 import com.canoestudio.retrofuturegamedrops.RetroFutureGameDrops;
@@ -221,7 +223,7 @@ public final class BabyRenderers {
         wrap(map, EntityPolarBear.class, RenderPolarBear.class,
                 new BabyRender<EntityPolarBear>(rm, new BabyPolarBearModel(), 0.9F,
                         BabyRenderers.<EntityPolarBear>fixed(BabyRender.tex("bear/polarbear_baby"))));
-        if (Loader.isModLoaded("retrofuturevillageandpillage")) {
+        if (ModIds.loaded("retrofuturecore")) {
             RetroFutureGameDrops.LOGGER.info("Village & Pillage is installed: it owns villagers' rendering, baby villagers left to it");
         } else {
             wrap(map, EntityVillager.class, RenderVillager.class, villager(rm));
@@ -431,7 +433,7 @@ public final class BabyRenderers {
         zombieVillager.addLayer(new OverlayLayer<EntityZombie>(zombieVillager, zvModel,
                 OverlayLayer.<EntityZombie>plain(BabyRender.tex("zombie_villager/baby/plains")), false));
         wrap(map, EntityZombieVillager.class, RenderZombieVillager.class, zombieVillager);
-        if (Loader.isModLoaded("retrofuturenetherupdate")) {
+        if (ModIds.loaded("retrofuturecore")) {
             RetroFutureGameDrops.LOGGER.info("Nether Update is installed: baby zombie pigmen left to it");
         } else {
             wrap(map, EntityPigZombie.class, RenderPigZombie.class, zombie(rm, BabyHumanoidModel.zombifiedPiglin(), true,

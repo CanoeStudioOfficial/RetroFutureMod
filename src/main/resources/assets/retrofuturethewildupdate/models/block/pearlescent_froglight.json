@@ -1,7 +1,0 @@
-{
-  "parent": "block/cube_column",
-  "textures": {
-    "end": "retrofuturethewildupdate:block/pearlescent_froglight_top",
-    "side": "retrofuturethewildupdate:block/pearlescent_froglight_side"
-  }
-}

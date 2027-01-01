@@ -1,0 +1,11 @@
+{
+  "parent": "retrofuturecore:block/template_cauldron_level1",
+  "textures": {
+    "content": "retrofuturecore:block/powder_snow",
+    "inside": "retrofuturecore:block/cauldron_inner",
+    "particle": "retrofuturecore:block/cauldron_side",
+    "top": "retrofuturecore:block/cauldron_top",
+    "bottom": "retrofuturecore:block/cauldron_bottom",
+    "side": "retrofuturecore:block/cauldron_side"
+  }
+}

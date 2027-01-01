@@ -1,0 +1,8 @@
+{
+  "parent": "block/orientable",
+  "textures": {
+    "top": "retrofuturecore:blocks/blast_furnace_top",
+    "front": "retrofuturecore:blocks/blast_furnace_front",
+    "side": "retrofuturecore:blocks/blast_furnace_side"
+  }
+}

@@ -1,5 +1,7 @@
 package com.canoestudio.retrofuturecore.ownership;
 
+import com.canoestudio.retrofuturecore.RetroFutureCore;
+
 import com.canoestudio.retrofuturecore.util.ModIds;
 
 import net.minecraft.item.Item;
@@ -94,7 +96,7 @@ public final class ItemOwnership {
     }
 
     private static synchronized boolean provided(@Nullable String owner, String name) {
-        if (owner == null || !Loader.isModLoaded(owner)) {
+        if (owner == null || !ModIds.loaded(owner)) {
             return false;
         }
         BooleanSupplier registering = PROVIDES.get(name);

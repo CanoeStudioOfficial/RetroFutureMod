@@ -19,7 +19,7 @@ import java.util.List;
  * as the world loads (numeric ids, so active effects carry over). Forge keeps no alias after that first load:
  * this mod has no potion types, so nothing else names them.
  */
-@Mod.EventBusSubscriber(modid = "retrofuturevillageandpillage")
+@Mod.EventBusSubscriber(modid = "retrofuturecore")
 public final class VanillaIds {
 
     /** The effects that moved to {@code minecraft:}. */
@@ -56,7 +56,7 @@ public final class VanillaIds {
     }
 
     private static <T extends IForgeRegistryEntry<T>> T target(IForgeRegistry<T> registry, ResourceLocation missing, List<String> names) {
-        if (!"retrofuturevillageandpillage".equals(missing.getNamespace()) || !names.contains(missing.getPath())) {
+        if (!"retrofuturecore".equals(missing.getNamespace()) || !names.contains(missing.getPath())) {
             return null;
         }
         ResourceLocation id = id(missing.getPath());

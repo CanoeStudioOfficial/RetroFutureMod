@@ -20,7 +20,7 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 public class GuiSmithingTable extends GuiContainer {
 
     public static final ResourceLocation TEXTURE =
-            new ResourceLocation("retrofuturevillageandpillage", "textures/gui/smithing.png");
+            new ResourceLocation("retrofuturecore", "textures/gui/smithing.png");
 
     private final InventoryPlayer playerInventory;
 
@@ -39,7 +39,7 @@ public class GuiSmithingTable extends GuiContainer {
     @Override
     protected void drawGuiContainerForegroundLayer(int mouseX, int mouseY) {
         // 1.16 puts the title beside the hammer rather than centred.
-        String title = Names.translateOr("container.retrofuturevillageandpillage.smithing_table", "Upgrade Gear");
+        String title = Names.translateOr("container.retrofuturecore.smithing_table", "Upgrade Gear");
         this.fontRenderer.drawString(title, 60, 18, 4210752);
         this.fontRenderer.drawString(this.playerInventory.getDisplayName().getUnformattedText(),
                 8, this.ySize - 96 + 2, 4210752);

@@ -1,5 +1,7 @@
 package com.canoestudio.retrofuturecore.asm;
 
+import com.canoestudio.retrofuturecore.util.ModIds;
+
 import java.lang.reflect.Proxy;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -96,7 +98,7 @@ public final class BloodmoonLightmapTransformer implements IClassTransformer {
      * Called while mods are built: Forge makes EntityRenderer later, in Minecraft.init.
      */
     public static void register() {
-        if (explicit || !Loader.isModLoaded("bloodmoon")) {
+        if (explicit || !ModIds.loaded("bloodmoon")) {
             return;
         }
         try {

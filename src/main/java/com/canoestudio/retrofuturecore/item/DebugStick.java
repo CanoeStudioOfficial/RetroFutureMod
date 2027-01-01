@@ -32,7 +32,7 @@ public final class DebugStick {
 
     public static final ResourceLocation ID = new ResourceLocation(RetroFutureCore.MOD_ID, "debug_stick");
     /** Update Aquatic Backport's stick, before its 1.3.1. */
-    public static final ResourceLocation LEGACY_ID = new ResourceLocation(ModIds.UPDATE_AQUATIC, "debug_stick");
+    public static final ResourceLocation LEGACY_ID = new ResourceLocation(RetroFutureCore.MOD_ID, "debug_stick");
 
     @Nullable
     private static ItemDebugStick item;

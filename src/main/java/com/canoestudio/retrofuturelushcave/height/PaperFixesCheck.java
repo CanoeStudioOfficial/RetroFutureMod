@@ -1,5 +1,7 @@
 package com.canoestudio.retrofuturelushcave.height;
 
+import com.canoestudio.retrofuturecore.util.ModIds;
+
 import com.canoestudio.retrofuturelushcave.height.asm.PatchReport;
 import net.minecraftforge.fml.common.Loader;
 import net.minecraftforge.fml.common.ModContainer;
@@ -35,7 +37,7 @@ final class PaperFixesCheck {
     /** Why extended height cannot run with the installed PaperFixes, or null (not installed, options off, or patched). */
     @Nullable
     static String unpatched(ClassLoader loader) {
-        if (!Loader.isModLoaded("paperfixes")) {
+        if (!ModIds.loaded("paperfixes")) {
             return null;
         }
         if (option("pathingChunkCache") && !PatchReport.classPatched("PaperFixesPathingChunkCache")) {

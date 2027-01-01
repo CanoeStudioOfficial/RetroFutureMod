@@ -1,0 +1,10 @@
+retrofuturecore:music/game/infinite_amethyst 1
+retrofuturecore:music/game/left_to_bloom 1
+retrofuturecore:music/game/one_more_day 1
+retrofuturecore:music/game/stand_tall 1
+retrofuturecore:music/game/wending 1
+retrofuturecore:music/game/infinite_amethyst 1
+retrofuturecore:music/game/left_to_bloom 1
+retrofuturecore:music/game/one_more_day 1
+retrofuturecore:music/game/stand_tall 1
+retrofuturecore:music/game/wending 1

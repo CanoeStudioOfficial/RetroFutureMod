@@ -1,7 +1,7 @@
 {
   "values": [
     {
-      "id": "retrofuturevillageandpillage:lantern",
+      "id": "retrofuturecore:lantern",
       "required": false
     },
     {
@@ -9,7 +9,7 @@
       "required": false
     },
     {
-      "id": "retrofuturenetherupdate:soul_lantern",
+      "id": "retrofuturecore:soul_lantern",
       "required": false
     },
     {
@@ -17,7 +17,7 @@
       "required": false
     },
     {
-      "id": "retrofuturetrickytrials:copper_lantern",
+      "id": "retrofuturecore:copper_lantern",
       "required": false
     },
     {
@@ -25,7 +25,7 @@
       "required": false
     },
     {
-      "id": "retrofuturetrickytrials:exposed_copper_lantern",
+      "id": "retrofuturecore:exposed_copper_lantern",
       "required": false
     },
     {
@@ -33,7 +33,7 @@
       "required": false
     },
     {
-      "id": "retrofuturetrickytrials:weathered_copper_lantern",
+      "id": "retrofuturecore:weathered_copper_lantern",
       "required": false
     },
     {
@@ -41,7 +41,7 @@
       "required": false
     },
     {
-      "id": "retrofuturetrickytrials:oxidized_copper_lantern",
+      "id": "retrofuturecore:oxidized_copper_lantern",
       "required": false
     },
     {
@@ -49,7 +49,7 @@
       "required": false
     },
     {
-      "id": "retrofuturetrickytrials:waxed_copper_lantern",
+      "id": "retrofuturecore:waxed_copper_lantern",
       "required": false
     },
     {
@@ -57,7 +57,7 @@
       "required": false
     },
     {
-      "id": "retrofuturetrickytrials:waxed_exposed_copper_lantern",
+      "id": "retrofuturecore:waxed_exposed_copper_lantern",
       "required": false
     },
     {
@@ -65,7 +65,7 @@
       "required": false
     },
     {
-      "id": "retrofuturetrickytrials:waxed_weathered_copper_lantern",
+      "id": "retrofuturecore:waxed_weathered_copper_lantern",
       "required": false
     },
     {
@@ -73,7 +73,7 @@
       "required": false
     },
     {
-      "id": "retrofuturetrickytrials:waxed_oxidized_copper_lantern",
+      "id": "retrofuturecore:waxed_oxidized_copper_lantern",
       "required": false
     },
     {

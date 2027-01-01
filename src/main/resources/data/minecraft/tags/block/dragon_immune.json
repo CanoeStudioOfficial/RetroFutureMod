@@ -14,7 +14,7 @@
     "minecraft:repeating_command_block",
     "minecraft:structure_block",
     {
-      "id": "retrofuturenetherupdate:crying_obsidian",
+      "id": "retrofuturecore:crying_obsidian",
       "required": false
     },
     {
@@ -22,7 +22,7 @@
       "required": false
     },
     {
-      "id": "retrofuturethewildupdate:reinforced_deepslate",
+      "id": "retrofuturecore:reinforced_deepslate",
       "required": false
     },
     {

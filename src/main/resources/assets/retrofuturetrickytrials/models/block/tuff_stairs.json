@@ -1,8 +1,0 @@
-{
-  "parent": "block/stairs",
-  "textures": {
-    "bottom": "retrofuturetrickytrials:block/tuff",
-    "side": "retrofuturetrickytrials:block/tuff",
-    "top": "retrofuturetrickytrials:block/tuff"
-  }
-}

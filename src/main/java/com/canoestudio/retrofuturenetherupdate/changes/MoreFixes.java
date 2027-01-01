@@ -1,5 +1,7 @@
 package com.canoestudio.retrofuturenetherupdate.changes;
 
+import com.canoestudio.retrofuturecore.util.ModIds;
+
 import com.canoestudio.retrofuturenetherupdate.ModConfig;
 import com.canoestudio.retrofuturenetherupdate.RetroFutureNetherUpdate;
 import com.canoestudio.retrofuturenetherupdate.common.Content;
@@ -110,8 +112,8 @@ public final class MoreFixes {
 
     /** @return the carved pumpkin: Update Aquatic Backport's 1.13 one, else 1.12.2's pumpkin, which has the face */
     static ItemStack carvedPumpkin() {
-        Item carved = Loader.isModLoaded("retrofutureupdateaquatic")
-                ? ForgeRegistries.ITEMS.getValue(new ResourceLocation("retrofutureupdateaquatic", "carved_pumpkin")) : null;
+        Item carved = ModIds.loaded("retrofuturecore")
+                ? ForgeRegistries.ITEMS.getValue(new ResourceLocation("retrofuturecore", "carved_pumpkin")) : null;
         return new ItemStack(carved != null && carved != Items.AIR ? carved : Item.getItemFromBlock(Blocks.PUMPKIN));
     }
 

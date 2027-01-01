@@ -1,7 +1,7 @@
 {
   "values": [
     {
-      "id": "retrofuturelushcave:copper_block",
+      "id": "retrofuturecore:copper_block",
       "required": false
     },
     {
@@ -9,7 +9,7 @@
       "required": false
     },
     {
-      "id": "retrofuturelushcave:exposed_copper",
+      "id": "retrofuturecore:exposed_copper",
       "required": false
     },
     {
@@ -17,7 +17,7 @@
       "required": false
     },
     {
-      "id": "retrofuturelushcave:weathered_copper",
+      "id": "retrofuturecore:weathered_copper",
       "required": false
     },
     {
@@ -25,7 +25,7 @@
       "required": false
     },
     {
-      "id": "retrofuturelushcave:oxidized_copper",
+      "id": "retrofuturecore:oxidized_copper",
       "required": false
     },
     {
@@ -33,7 +33,7 @@
       "required": false
     },
     {
-      "id": "retrofuturelushcave:waxed_copper_block",
+      "id": "retrofuturecore:waxed_copper_block",
       "required": false
     },
     {
@@ -41,7 +41,7 @@
       "required": false
     },
     {
-      "id": "retrofuturelushcave:waxed_exposed_copper",
+      "id": "retrofuturecore:waxed_exposed_copper",
       "required": false
     },
     {
@@ -49,7 +49,7 @@
       "required": false
     },
     {
-      "id": "retrofuturelushcave:waxed_weathered_copper",
+      "id": "retrofuturecore:waxed_weathered_copper",
       "required": false
     },
     {
@@ -57,7 +57,7 @@
       "required": false
     },
     {
-      "id": "retrofuturelushcave:waxed_oxidized_copper",
+      "id": "retrofuturecore:waxed_oxidized_copper",
       "required": false
     },
     {

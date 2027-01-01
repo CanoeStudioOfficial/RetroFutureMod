@@ -1,5 +1,7 @@
 package com.canoestudio.retrofuturecore.compat;
 
+import com.canoestudio.retrofuturecore.util.ModIds;
+
 import com.canoestudio.retrofuturecore.RetroFutureCore;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.math.BlockPos;
@@ -51,7 +53,7 @@ public final class DynamicTrees {
 
     /** Core pre-init. */
     public static void preInit() {
-        if (!Loader.isModLoaded(MOD_ID)) {
+        if (!ModIds.loaded(MOD_ID)) {
             return;
         }
         try {
@@ -118,7 +120,7 @@ public final class DynamicTrees {
             return false;
         }
         String name = biome.getRegistryName().toString();
-        String wood = name.equals("retrofuturenetherupdate:crimson_forest") ? "crimson" : name.equals("retrofuturenetherupdate:warped_forest") ? "warped" : null;
+        String wood = name.equals("retrofuturecore:crimson_forest") ? "crimson" : name.equals("retrofuturecore:warped_forest") ? "warped" : null;
         try {
             // Its first versions grew them where Nether Update Backport's stood, and none where that placed none.
             return wood != null && FungusForests.THERE && DynamicTreesLink.active(world) && DynamicTreesLink.has("dtbackport:" + wood);

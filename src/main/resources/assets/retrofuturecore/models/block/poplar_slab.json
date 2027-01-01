@@ -1,0 +1,8 @@
+{
+  "parent": "retrofuturecore:block/slab",
+  "textures": {
+    "bottom": "retrofuturecore:block/poplar_planks",
+    "side": "retrofuturecore:block/poplar_planks",
+    "top": "retrofuturecore:block/poplar_planks"
+  }
+}

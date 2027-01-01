@@ -66,7 +66,7 @@ public final class EntityNbt {
     // ---- entities
 
     /** Where the Wild Update Backport keeps a player's warden warnings, under today's field names; absent before the first. */
-    private static final String WARDEN = "retrofuturethewildupdate:warden_spawn_tracker";
+    private static final String WARDEN = "retrofuturecore:warden_spawn_tracker";
 
     /** Where an entity's {@code data} is kept in 1.12.2's Forge entity data. */
     static final String DATA = "retrofuturecore:data";
@@ -286,7 +286,7 @@ public final class EntityNbt {
         DifficultyInstance difficulty = mob.world.getDifficultyForLocation(new BlockPos(mob));
         String profession = modern.getCompoundTag("VillagerData").getString("profession");
         boolean job = !profession.isEmpty() && !"none".equals(ResourceIds.of(profession).getPath());
-        boolean workstations = Loader.isModLoaded(ModIds.VILLAGE_AND_PILLAGE);
+        boolean workstations = ModIds.loaded(ModIds.VILLAGE_AND_PILLAGE);
         if (mob instanceof EntityVillager && (job || !profession.isEmpty() && workstations)) {
             // Without trades Village & Pillage takes a newcomer's job away until it finds a workstation, as today's
             // game does below level two.

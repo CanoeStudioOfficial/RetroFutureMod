@@ -1,5 +1,7 @@
 package com.canoestudio.retrofuturecore.worldgen.pack.host;
 
+import com.canoestudio.retrofuturecore.util.ModIds;
+
 import com.canoestudio.retrofuturecore.RetroFutureCore;
 import com.canoestudio.retrofuturecore.CoreConfig;
 import com.canoestudio.retrofuturecore.datapack.PackRepository;
@@ -879,7 +881,7 @@ public final class PackWorlds {
         @SubscribeEvent
         public void onMissing(RegistryEvent.MissingMappings<Biome> event) {
             for (RegistryEvent.MissingMappings.Mapping<Biome> m : event.getAllMappings()) {
-                if (!Loader.isModLoaded(m.key.getNamespace()) || m.key.getNamespace().equals("minecraft")) {
+                if (!ModIds.loaded(m.key.getNamespace()) || m.key.getNamespace().equals("minecraft")) {
                     m.ignore();
                 }
             }

@@ -1,0 +1,37 @@
+{
+  "type": "retrofuturecore:nether_wood_shaped",
+  "pattern": [
+    "X",
+    "X",
+    "#"
+  ],
+  "key": {
+    "#": {
+      "item": "minecraft:stick"
+    },
+    "X": [
+      {
+        "item": "minecraft:planks",
+        "data": 32767
+      },
+      {
+        "item": "retrofuturecore:crimson_planks"
+      },
+      {
+        "item": "retrofuturecore:warped_planks"
+      }
+    ]
+  },
+  "result": {
+    "item": "minecraft:wooden_sword"
+  },
+  "conditions": [
+    {
+      "type": "retrofuturecore:items",
+      "items": [
+        "retrofuturecore:crimson_planks",
+        "retrofuturecore:warped_planks"
+      ]
+    }
+  ]
+}

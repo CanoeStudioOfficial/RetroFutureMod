@@ -32,7 +32,7 @@ import javax.annotation.Nullable;
 public final class LushLoot {
 
     /** Update Aquatic Backport's shipwreck supply chest. */
-    public static final ResourceLocation SHIPWRECK_SUPPLY = new ResourceLocation("retrofutureupdateaquatic", "chests/shipwreck_supply");
+    public static final ResourceLocation SHIPWRECK_SUPPLY = new ResourceLocation("retrofuturecore", "chests/shipwreck_supply");
     /** The name of Update Aquatic's placeholder entry for moss. */
     static final String MOSS_PLACEHOLDER = "minecraft:moss_block";
     public static final String GLOW_BERRIES_ENTRY = RetroFutureLushCave.MOD_ID + ":glow_berries";

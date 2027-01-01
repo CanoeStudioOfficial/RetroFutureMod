@@ -50,7 +50,7 @@ import java.util.Map;
 public final class ExperienceOrbs {
 
     /** The orb's count in its Forge data (1.17's {@code Count}). */
-    public static final String COUNT = "retrofuturelushcave:Count";
+    public static final String COUNT = "retrofuturecore:Count";
 
     private static final Field CLOSEST_PLAYER = ObfuscationReflectionHelper.findField(EntityXPOrb.class, "field_80001_f");
     private static final Field TARGET_COLOR = ObfuscationReflectionHelper.findField(EntityXPOrb.class, "field_80002_g");

@@ -1,0 +1,8 @@
+{
+  "parent": "block/stairs",
+  "textures": {
+    "bottom": "retrofuturecore:block/polished_sulfur",
+    "side": "retrofuturecore:block/polished_sulfur",
+    "top": "retrofuturecore:block/polished_sulfur"
+  }
+}

@@ -1,5 +1,7 @@
 package com.canoestudio.retrofuturecore.hud;
 
+import com.canoestudio.retrofuturecore.util.ModIds;
+
 import com.canoestudio.retrofuturecore.RetroFutureCore;
 import com.canoestudio.retrofuturecore.CoreConfig;
 import com.canoestudio.retrofuturecore.presentation.Feature;
@@ -78,7 +80,7 @@ public final class HudCompat {
         if (installed == null) {
             Map<String, String> found = new LinkedHashMap<>();
             for (String id : MODS.keySet()) {
-                if (Loader.isModLoaded(id)) {
+                if (ModIds.loaded(id)) {
                     found.put(id, name(id));
                 }
             }

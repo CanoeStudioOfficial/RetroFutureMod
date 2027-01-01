@@ -1,5 +1,7 @@
 package com.canoestudio.retrofuturetrickytrials.common;
 
+import com.canoestudio.retrofuturecore.RetroFutureCore;
+
 import com.canoestudio.retrofuturetrickytrials.RetroFutureTrickyTrials;
 
 import net.minecraft.entity.player.EntityPlayer;
@@ -34,7 +36,7 @@ public final class Guis implements IGuiHandler {
 
     /** Called once from the mod's init. */
     public static void init() {
-        NetworkRegistry.INSTANCE.registerGuiHandler(RetroFutureTrickyTrials.instance, new Guis());
+        NetworkRegistry.INSTANCE.registerGuiHandler(RetroFutureCore.instance, new Guis());
     }
 
     public static void container(int id, Factory factory) {
@@ -47,7 +49,7 @@ public final class Guis implements IGuiHandler {
     }
 
     public static void open(int id, EntityPlayer player, World world, BlockPos pos) {
-        player.openGui(RetroFutureTrickyTrials.instance, id, world, pos.getX(), pos.getY(), pos.getZ());
+        player.openGui(RetroFutureCore.instance, id, world, pos.getX(), pos.getY(), pos.getZ());
     }
 
     @Override

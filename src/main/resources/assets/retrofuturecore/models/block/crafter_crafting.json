@@ -1,0 +1,9 @@
+{
+  "parent": "retrofuturecore:block/crafter_triggered",
+  "textures": {
+    "top": "retrofuturecore:block/crafter_top_crafting",
+    "north": "retrofuturecore:block/crafter_north_crafting",
+    "east": "retrofuturecore:block/crafter_east_crafting",
+    "west": "retrofuturecore:block/crafter_west_crafting"
+  }
+}

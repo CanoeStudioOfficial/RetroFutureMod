@@ -1,5 +1,7 @@
 package com.canoestudio.retrofuturetrailsandtales.migrate;
 
+import com.canoestudio.retrofuturecore.util.ModIds;
+
 import com.canoestudio.retrofuturecore.duplicate.DuplicateBlocks;
 import com.canoestudio.retrofuturecore.migrate.FutureMcTable;
 import com.canoestudio.retrofuturetrailsandtales.ModConfig;
@@ -82,7 +84,7 @@ public final class FutureMcPairs {
         table.renameProperty("bamboo", "mature", "stage", true);
         // Village & Pillage's smithing table, which the smithing stream copies, does not turn.
         table.ignoreProperty("smithing_table", "facing");
-        table.recordedStates("/assets/retrofuturetrailsandtales/migration/futuremc_states.json");
+        table.recordedStates("/assets/retrofuturecore/migration/futuremc_states.json");
         // The stripped logs and woods are RetroFutureCore's from Core 1.5.1 (its shared blocks): theirs become Core's.
         for (String wood : WOODS) {
             table.rename("stripped_" + wood + "_log", "retrofuturecore:stripped_" + wood + "_log");
@@ -92,7 +94,7 @@ public final class FutureMcPairs {
         DuplicateBlocks.register(RetroFutureTrailsAndTales.MOD_ID, FutureMcTable.FUTURE_MC, () -> ModConfig.compat.duplicates,
                 FutureMcPairs::blockPairs);
         // Village & Pillage pairs Core's stripped logs with Future MC's by its own setting; without it, this mod does.
-        if (!Loader.isModLoaded("retrofuturevillageandpillage")) {
+        if (!ModIds.loaded("retrofuturecore")) {
             DuplicateBlocks.register("retrofuturecore", FutureMcTable.FUTURE_MC, () -> ModConfig.compat.duplicates,
                     FutureMcPairs::corePairs);
         }
@@ -116,7 +118,7 @@ public final class FutureMcPairs {
     @SubscribeEvent(priority = EventPriority.HIGH)
     public static void stripFirst(PlayerInteractEvent.RightClickBlock event) {
         if (!event.isCanceled() && ModConfig.compat.duplicates == DuplicateBlocks.Keep.OURS
-                && Loader.isModLoaded(FutureMcTable.FUTURE_MC)) {
+                && ModIds.loaded(FutureMcTable.FUTURE_MC)) {
             AxeStripping.onRightClickBlock(event);
         }
     }

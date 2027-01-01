@@ -1,5 +1,7 @@
 package com.canoestudio.retrofuturebuzzybees.common;
 
+import com.canoestudio.retrofuturecore.util.ModIds;
+
 import net.minecraft.block.Block;
 import net.minecraft.item.Item;
 import net.minecraft.util.ResourceLocation;
@@ -24,14 +26,14 @@ import javax.annotation.Nullable;
 public final class Owners {
 
     /** Owns stripped logs and wood, blue ice, sea pickles and the five woods' trapdoors, buttons and plates. */
-    public static final String VILLAGE_AND_PILLAGE = "retrofuturevillageandpillage";
+    public static final String VILLAGE_AND_PILLAGE = "village_and_pillage";
 
     private Owners() {
     }
 
     /** @return true if the owning mod is installed, so its block is used and ours is never registered */
     public static boolean present(String owner) {
-        return Loader.isModLoaded(owner);
+        return ModIds.loaded(owner);
     }
 
     /**

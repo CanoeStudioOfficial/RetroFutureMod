@@ -305,14 +305,7 @@ public final class Tags {
     static <V extends IForgeRegistryEntry<V>> V family(
             IForgeRegistry<V> registry, String id) {
         String path = location(id).getPath();
-        List<Family.Member> members = Family.MEMBERS;
-        for (int i = members.size() - 1; i >= 0; i--) {
-            ResourceLocation rl = new ResourceLocation(members.get(i).modid, path);
-            if (registry.containsKey(rl)) {
-                return registry.getValue(rl);
-            }
-        }
-        ResourceLocation core = new ResourceLocation("retrofuturecore", path);
+        ResourceLocation core = new ResourceLocation(RetroFutureCore.MOD_ID, path);
         return registry.containsKey(core) ? registry.getValue(core) : null;
     }
 

@@ -68,7 +68,7 @@ public class TileSculkShrieker extends TileEntity implements ITickable, Vibratio
     public static final ResourceLocation WARDEN = new ResourceLocation(RetroFutureWildUpdate.MOD_ID, "warden");
     public static final ResourceLocation DARKNESS = new ResourceLocation("minecraft", "darkness");
     /** Set to true in a warden's {@code getEntityData()} when a shrieker summoned it. */
-    public static final String SUMMONED = "retrofuturethewildupdate:summoned_by_shrieker";
+    public static final String SUMMONED = "retrofuturecore:summoned_by_shrieker";
 
     private static final int LISTENER_RADIUS = 8;
     private static final int WARNING_SOUND_RADIUS = 10;

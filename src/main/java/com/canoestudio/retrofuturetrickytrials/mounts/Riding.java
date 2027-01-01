@@ -51,7 +51,7 @@ public final class Riding {
 
     static final Set<ResourceLocation> FLOATERS = new HashSet<ResourceLocation>(Arrays.asList(
             new ResourceLocation("horse"), new ResourceLocation("zombie_horse"), new ResourceLocation("mule"), new ResourceLocation("donkey"),
-            new ResourceLocation("retrofuturetrailsandtales", "camel"), new ResourceLocation(RetroFutureTrickyTrials.MOD_ID, "camel_husk")));
+            new ResourceLocation("retrofuturecore", "camel"), new ResourceLocation(RetroFutureTrickyTrials.MOD_ID, "camel_husk")));
 
     private Riding() {
     }

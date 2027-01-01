@@ -94,7 +94,7 @@ public final class HeightCorePlugin implements IFMLLoadingPlugin {
 
         String why = null;
         Object home = data.get("mcLocation");
-        if (home instanceof File && !configEnabled(new File((File) home, "config/retrofuturelushcave.cfg"))) {
+        if (home instanceof File && !configEnabled(new File((File) home, "config/retrofuturecore.cfg"))) {
             why = "the config switch height.enabled is off";
         }
         if (why == null) {

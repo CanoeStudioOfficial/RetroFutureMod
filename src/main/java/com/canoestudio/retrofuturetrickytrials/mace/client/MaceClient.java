@@ -1,5 +1,7 @@
 package com.canoestudio.retrofuturetrickytrials.mace.client;
 
+import com.canoestudio.retrofuturecore.util.ModIds;
+
 import com.canoestudio.retrofuturetrickytrials.RetroFutureTrickyTrials;
 import com.canoestudio.retrofuturetrickytrials.client.PackOverrides;
 import com.canoestudio.retrofuturetrickytrials.mace.MaceContent;
@@ -39,7 +41,7 @@ public final class MaceClient {
     }
 
     public static void init() {
-        if (MaceContent.enabled() && Loader.isModLoaded("itemmyholdreforged")) {
+        if (MaceContent.enabled() && ModIds.loaded("itemmyholdreforged")) {
             MinecraftForge.EVENT_BUS.register(new MaceClient());
         }
     }

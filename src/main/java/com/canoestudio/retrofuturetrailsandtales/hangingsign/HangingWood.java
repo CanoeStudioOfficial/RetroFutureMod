@@ -1,5 +1,7 @@
 package com.canoestudio.retrofuturetrailsandtales.hangingsign;
 
+import com.canoestudio.retrofuturecore.util.ModIds;
+
 import com.canoestudio.retrofuturetrailsandtales.ModConfig;
 import com.canoestudio.retrofuturetrailsandtales.common.Owners;
 
@@ -55,7 +57,7 @@ public enum HangingWood {
         if (this == BAMBOO) {
             return ModConfig.bamboo.enabled;
         }
-        return this.mod == null || Loader.isModLoaded(this.mod);
+        return this.mod == null || ModIds.loaded(this.mod);
     }
 
     /**

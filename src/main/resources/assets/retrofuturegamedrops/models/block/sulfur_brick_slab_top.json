@@ -1,8 +1,0 @@
-{
-  "parent": "retrofuturegamedrops:block/slab_top",
-  "textures": {
-    "bottom": "retrofuturegamedrops:block/sulfur_bricks",
-    "side": "retrofuturegamedrops:block/sulfur_bricks",
-    "top": "retrofuturegamedrops:block/sulfur_bricks"
-  }
-}

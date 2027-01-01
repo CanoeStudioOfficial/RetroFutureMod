@@ -1,5 +1,7 @@
 package com.canoestudio.retrofuturetrickytrials.flora;
 
+import com.canoestudio.retrofuturecore.util.ModIds;
+
 import com.canoestudio.retrofuturecore.ownership.BlockOwnership;
 import com.canoestudio.retrofuturetrickytrials.ModConfig;
 import com.canoestudio.retrofuturetrickytrials.RetroFutureTrickyTrials;
@@ -84,7 +86,7 @@ public final class FloraContent {
     /** Pre-init: this mod ships these first (1.21.5), so it owns them in RetroFutureCore's table. */
     public static void preInit() {
         if (enabled()) {
-            BlockOwnership.declare(RetroFutureTrickyTrials.MOD_ID, "bush", "firefly_bush", "cactus_flower", "short_dry_grass",
+            BlockOwnership.declare(RetroFutureTrickyTrials.MODULE_ID, "bush", "firefly_bush", "cactus_flower", "short_dry_grass",
                     "tall_dry_grass", "leaf_litter", "wildflowers");
         }
     }
@@ -204,7 +206,7 @@ public final class FloraContent {
      * 30%; without it, nothing composts.
      */
     private static void compost() {
-        if (!Loader.isModLoaded(Owners.VILLAGE_AND_PILLAGE) || COMPOST.isEmpty()) {
+        if (!ModIds.loaded(Owners.VILLAGE_AND_PILLAGE) || COMPOST.isEmpty()) {
             return;
         }
         try {

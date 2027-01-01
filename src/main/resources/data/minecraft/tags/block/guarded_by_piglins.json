@@ -8,7 +8,7 @@
     "minecraft:gold_block",
     "minecraft:trapped_chest",
     {
-      "id": "retrofuturevillageandpillage:barrel",
+      "id": "retrofuturecore:barrel",
       "required": false
     },
     {
@@ -16,7 +16,7 @@
       "required": false
     },
     {
-      "id": "retrofuturenetherupdate:gilded_blackstone",
+      "id": "retrofuturecore:gilded_blackstone",
       "required": false
     },
     {
@@ -24,7 +24,7 @@
       "required": false
     },
     {
-      "id": "retrofuturelushcave:raw_gold_block",
+      "id": "retrofuturecore:raw_gold_block",
       "required": false
     },
     {

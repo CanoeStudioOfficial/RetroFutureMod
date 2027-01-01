@@ -1,0 +1,29 @@
+{
+  "display": {
+    "icon": {
+      "item": "minecraft:stone_axe"
+    },
+    "title": {
+      "translate": "advancements.retrofuturecore.wax_off.title"
+    },
+    "description": {
+      "translate": "advancements.retrofuturecore.wax_off.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "parent": "retrofuturecore:husbandry/wax_on",
+  "criteria": {
+    "code": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "conditions": [
+    {
+      "type": "minecraft:item_exists",
+      "item": "retrofuturecore:waxed_copper_block"
+    }
+  ]
+}

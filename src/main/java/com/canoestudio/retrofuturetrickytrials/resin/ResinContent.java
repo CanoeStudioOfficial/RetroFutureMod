@@ -66,7 +66,7 @@ public final class ResinContent {
     /** Pre-init: this mod ships these first (1.21.4), so it owns them in RetroFutureCore's table. */
     public static void preInit() {
         if (enabled()) {
-            BlockOwnership.declare(RetroFutureTrickyTrials.MOD_ID, "resin_clump", "resin_clump_down", "resin_clump_up",
+            BlockOwnership.declare(RetroFutureTrickyTrials.MODULE_ID, "resin_clump", "resin_clump_down", "resin_clump_up",
                     "resin_clump_up_down", "resin_block", "resin_bricks", "resin_brick_stairs", "resin_brick_slab",
                     "resin_brick_double_slab", "resin_brick_wall", "chiseled_resin_bricks");
         }

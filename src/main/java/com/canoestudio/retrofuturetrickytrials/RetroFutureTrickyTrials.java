@@ -1,5 +1,7 @@
 package com.canoestudio.retrofuturetrickytrials;
 
+import com.canoestudio.retrofuturecore.settings.RetroFutureSettings;
+
 import com.canoestudio.retrofuturecore.worldgen.BiomeWeights;
 import com.canoestudio.retrofuturetrickytrials.network.NetworkHandler;
 
@@ -24,16 +26,10 @@ import org.apache.logging.log4j.Logger;
  * <h2>Behavior source</h2>
  * Current Java Edition as minecraft.wiki describes it; the 1.21.x client jars for assets and names.
  */
-@Mod(
-        modid = RetroFutureTrickyTrials.MOD_ID,
-        name = RetroFutureTrickyTrials.MOD_NAME,
-        version = RetroFutureTrickyTrials.VERSION,
-        acceptedMinecraftVersions = "[1.12.2]",
-        dependencies = "required-after:retrofuturecore@[1.9.1,);before:quark"
-)
 public final class RetroFutureTrickyTrials {
 
-    public static final String MOD_ID = "retrofuturetrickytrials";
+    public static final String MOD_ID = "retrofuturecore";
+    public static final String MODULE_ID = "tricky_trials";
     /** From gradle.properties' mod_name, the one place the (not yet final) display name is written. */
     public static final String MOD_NAME = "RetroFuture Tricky Trials";
     public static final String VERSION = "1.4.1";
@@ -44,14 +40,10 @@ public final class RetroFutureTrickyTrials {
      * How often each of this mod's biomes generates: its lines in RetroFutureCore's one {@code biomes.weights} list
      * (Core 1.6.0), set on Core's Biome Weights page. Core read this mod's own list, from before, across once.
      */
-    public static final BiomeWeights BIOME_WEIGHTS = BiomeWeights.of(MOD_ID)
-            .register("pale_garden", 1.0D, "retrofuturetrickytrials:pale_oak_sapling");
-
-    @Mod.Instance(MOD_ID)
-    public static RetroFutureTrickyTrials instance;
-
-    @Mod.EventHandler
-    public void preInit(FMLPreInitializationEvent event) {
+    public static final BiomeWeights BIOME_WEIGHTS = BiomeWeights.of(MODULE_ID)
+            .register("pale_garden", 1.0D, "retrofuturecore:pale_oak_sapling");
+    public static void preInit(FMLPreInitializationEvent event) {
+        RetroFutureSettings.register(MODULE_ID, ModConfig.class);
         // This mod's spawn eggs in Miscellaneous where vanilla lists each mob's (RetroFutureCore's creative
         // placement).
         com.canoestudio.retrofuturecore.creative.CreativePlacement.placeSpawnEggs(MOD_ID);
@@ -106,9 +98,7 @@ public final class RetroFutureTrickyTrials {
             com.canoestudio.retrofuturetrickytrials.nautilus.client.NautilusClient.init();
         }
     }
-
-    @Mod.EventHandler
-    public void init(FMLInitializationEvent event) {
+    public static void init(FMLInitializationEvent event) {
         com.canoestudio.retrofuturetrickytrials.common.Guis.init();
         com.canoestudio.retrofuturetrickytrials.common.VanillaAdvancements.init();
         com.canoestudio.retrofuturetrickytrials.copper.CopperContent.init();
@@ -125,9 +115,7 @@ public final class RetroFutureTrickyTrials {
         com.canoestudio.retrofuturetrickytrials.coppergolem.CopperGolemEvents.init();
         com.canoestudio.retrofuturetrickytrials.nautilus.NautilusContent.init();
     }
-
-    @Mod.EventHandler
-    public void postInit(FMLPostInitializationEvent event) {
+    public static void postInit(FMLPostInitializationEvent event) {
         com.canoestudio.retrofuturetrickytrials.bogged.BoggedContent.postInit();
         com.canoestudio.retrofuturetrickytrials.decor.DecorContent.postInit();
         com.canoestudio.retrofuturetrickytrials.flora.FloraContent.postInit();
@@ -138,18 +126,14 @@ public final class RetroFutureTrickyTrials {
     }
 
     /** Other mods' own registries are filled by now (LittleMaidReengaged's mode triggers). */
-    @Mod.EventHandler
-    public void loadComplete(net.minecraftforge.fml.common.event.FMLLoadCompleteEvent event) {
+    public static void loadComplete(net.minecraftforge.fml.common.event.FMLLoadCompleteEvent event) {
         com.canoestudio.retrofuturetrickytrials.mace.LittleMaidMace.install();
     }
-
-    @Mod.EventHandler
-    public void serverStarting(FMLServerStartingEvent event) {
+    public static void serverStarting(FMLServerStartingEvent event) {
     }
 
     /** Reads a pack's trial files and chamber rules again and reports their problems (docs/TRIAL_CHAMBERS_MODPACKS.md). */
-    @Mod.EventHandler
-    public void serverAboutToStart(net.minecraftforge.fml.common.event.FMLServerAboutToStartEvent event) {
+    public static void serverAboutToStart(net.minecraftforge.fml.common.event.FMLServerAboutToStartEvent event) {
         if (com.canoestudio.retrofuturetrickytrials.trial.TrialContent.enabled()) {
             com.canoestudio.retrofuturetrickytrials.trial.TrialDataCheck.run();
         }
@@ -160,8 +144,7 @@ public final class RetroFutureTrickyTrials {
      *
      * <p>Reached by name, so a release jar - which has no test classes - never links against them.
      */
-    @Mod.EventHandler
-    public void serverStarted(FMLServerStartedEvent event) {
+    public static void serverStarted(FMLServerStartedEvent event) {
         PatchCheck.runIfAsked();
         String selftest = System.getProperty(MOD_ID + ".selftest");
         if (selftest == null || selftest.isEmpty()) {

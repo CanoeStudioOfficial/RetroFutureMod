@@ -1,5 +1,7 @@
 package com.canoestudio.retrofuturethewildupdate.music;
 
+import com.canoestudio.retrofuturecore.util.ModIds;
+
 import com.canoestudio.retrofuturethewildupdate.RetroFutureWildUpdate;
 import com.canoestudio.retrofuturethewildupdate.common.Content;
 import com.canoestudio.retrofuturethewildupdate.common.Owners;
@@ -170,7 +172,7 @@ public final class BiomeMusic {
             return;
         }
         looked = true;
-        if (!Loader.isModLoaded(Owners.CAVES_AND_CLIFFS)) {
+        if (!ModIds.loaded(Owners.CAVES_AND_CLIFFS)) {
             return;
         }
         try {

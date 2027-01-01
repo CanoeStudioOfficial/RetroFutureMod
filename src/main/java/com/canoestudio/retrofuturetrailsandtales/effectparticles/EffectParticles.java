@@ -70,10 +70,10 @@ public final class EffectParticles {
             new ResourceLocation("minecraft", "weaving"),
             new ResourceLocation("minecraft", "oozing"),
             new ResourceLocation("minecraft", "infested"),
-            new ResourceLocation("retrofuturetrickytrials", "wind_charged"),
-            new ResourceLocation("retrofuturetrickytrials", "weaving"),
-            new ResourceLocation("retrofuturetrickytrials", "oozing"),
-            new ResourceLocation("retrofuturetrickytrials", "infested"));
+            new ResourceLocation("retrofuturecore", "wind_charged"),
+            new ResourceLocation("retrofuturecore", "weaving"),
+            new ResourceLocation("retrofuturecore", "oozing"),
+            new ResourceLocation("retrofuturecore", "infested"));
 
     /** Server: what each entity's trackers were last sent. Server thread only. */
     private static final Map<EntityLivingBase, Synced> LAST = new WeakHashMap<EntityLivingBase, Synced>();

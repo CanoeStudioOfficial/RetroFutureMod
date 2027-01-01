@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=east": {
+      "model": "retrofuturecore:big_dripleaf_stem",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "retrofuturecore:big_dripleaf_stem"
+    },
+    "facing=south": {
+      "model": "retrofuturecore:big_dripleaf_stem",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "retrofuturecore:big_dripleaf_stem",
+      "y": 270
+    }
+  }
+}

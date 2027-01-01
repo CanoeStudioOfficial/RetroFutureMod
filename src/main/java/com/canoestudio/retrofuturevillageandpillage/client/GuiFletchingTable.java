@@ -43,9 +43,9 @@ public class GuiFletchingTable extends GuiStonecutter {
     private static int lastTab = -1;
 
     private static final String[] SLOT_KEYS = {
-            "container.retrofuturevillageandpillage.fletching_table.tip",
-            "container.retrofuturevillageandpillage.fletching_table.shaft",
-            "container.retrofuturevillageandpillage.fletching_table.feather"};
+            "container.retrofuturecore.fletching_table.tip",
+            "container.retrofuturecore.fletching_table.shaft",
+            "container.retrofuturecore.fletching_table.feather"};
     private static final String[] SLOT_NAMES = {"Tip", "Shaft", "Feather"};
 
     private final ContainerFletchingTable table;
@@ -54,7 +54,7 @@ public class GuiFletchingTable extends GuiStonecutter {
     private final ItemStack[] icons = {new ItemStack(Blocks.PLANKS), new ItemStack(Items.ARROW)};
 
     public GuiFletchingTable(InventoryPlayer playerInventory, ContainerFletchingTable container) {
-        super(playerInventory, container, "container.retrofuturevillageandpillage.fletching_table", "Fletching Table");
+        super(playerInventory, container, "container.retrofuturecore.fletching_table", "Fletching Table");
         this.table = container;
     }
 
@@ -234,8 +234,8 @@ public class GuiFletchingTable extends GuiStonecutter {
 
     private static String tabName(int tab) {
         return tab == ContainerFletchingTable.TAB_SAW
-                ? Names.translateOr("container.retrofuturevillageandpillage.fletching_table.saw", "Saw")
-                : Names.translateOr("container.retrofuturevillageandpillage.fletching_table.arrows", "Arrows");
+                ? Names.translateOr("container.retrofuturecore.fletching_table.saw", "Saw")
+                : Names.translateOr("container.retrofuturecore.fletching_table.arrows", "Arrows");
     }
 
     @Override

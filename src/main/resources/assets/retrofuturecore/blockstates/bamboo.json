@@ -1,0 +1,58 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "age": "0"
+      },
+      "apply": [
+        {
+          "model": "retrofuturecore:bamboo1_age0"
+        },
+        {
+          "model": "retrofuturecore:bamboo2_age0"
+        },
+        {
+          "model": "retrofuturecore:bamboo3_age0"
+        },
+        {
+          "model": "retrofuturecore:bamboo4_age0"
+        }
+      ]
+    },
+    {
+      "when": {
+        "age": "1"
+      },
+      "apply": [
+        {
+          "model": "retrofuturecore:bamboo1_age1"
+        },
+        {
+          "model": "retrofuturecore:bamboo2_age1"
+        },
+        {
+          "model": "retrofuturecore:bamboo3_age1"
+        },
+        {
+          "model": "retrofuturecore:bamboo4_age1"
+        }
+      ]
+    },
+    {
+      "when": {
+        "leaves": "small"
+      },
+      "apply": {
+        "model": "retrofuturecore:bamboo_small_leaves"
+      }
+    },
+    {
+      "when": {
+        "leaves": "large"
+      },
+      "apply": {
+        "model": "retrofuturecore:bamboo_large_leaves"
+      }
+    }
+  ]
+}

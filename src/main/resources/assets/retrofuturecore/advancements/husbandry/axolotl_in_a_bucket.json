@@ -1,0 +1,29 @@
+{
+  "display": {
+    "icon": {
+      "item": "retrofuturecore:axolotl_bucket"
+    },
+    "title": {
+      "translate": "advancements.retrofuturecore.axolotl_in_a_bucket.title"
+    },
+    "description": {
+      "translate": "advancements.retrofuturecore.axolotl_in_a_bucket.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "parent": "minecraft:husbandry/root",
+  "criteria": {
+    "code": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "conditions": [
+    {
+      "type": "minecraft:item_exists",
+      "item": "retrofuturecore:axolotl_bucket"
+    }
+  ]
+}

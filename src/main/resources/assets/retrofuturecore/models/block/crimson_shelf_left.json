@@ -1,0 +1,7 @@
+{
+  "parent": "retrofuturecore:block/template_shelf_left",
+  "textures": {
+    "all": "retrofuturecore:block/crimson_shelf",
+    "particle": "retrofuturecore:block/stripped_crimson_stem"
+  }
+}

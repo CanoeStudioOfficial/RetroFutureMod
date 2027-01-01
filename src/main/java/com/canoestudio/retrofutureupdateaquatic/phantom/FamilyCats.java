@@ -1,5 +1,7 @@
 package com.canoestudio.retrofutureupdateaquatic.phantom;
 
+import com.canoestudio.retrofuturecore.RetroFutureCore;
+
 import com.canoestudio.retrofutureupdateaquatic.RetroFutureUpdateAquatic;
 import com.canoestudio.retrofutureupdateaquatic.common.Owners;
 
@@ -49,7 +51,7 @@ import java.util.Random;
 @Mod.EventBusSubscriber(modid = RetroFutureUpdateAquatic.MOD_ID)
 public final class FamilyCats {
 
-    private static final ResourceLocation CAT = new ResourceLocation(Owners.VILLAGE_AND_PILLAGE, "cat");
+    private static final ResourceLocation CAT = new ResourceLocation(RetroFutureCore.MOD_ID, "cat");
     /** Village &amp; Pillage's handler acts when {@code ticksExisted} is a multiple of this. */
     private static final int OWNER_FEAR_INTERVAL = 10;
     /** A tamed ocelot's volume ({@code EntityOcelot.getSoundVolume}); 1.14's cat has the same. */

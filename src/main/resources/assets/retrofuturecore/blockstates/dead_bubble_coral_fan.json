@@ -1,0 +1,9 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "retrofuturecore:dead_bubble_coral_fan"
+      }
+    }
+  ]
+}

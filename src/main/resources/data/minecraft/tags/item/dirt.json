@@ -3,7 +3,7 @@
     "minecraft:dirt@0",
     "minecraft:dirt@1",
     {
-      "id": "retrofuturelushcave:rooted_dirt",
+      "id": "retrofuturecore:rooted_dirt",
       "required": false
     },
     {

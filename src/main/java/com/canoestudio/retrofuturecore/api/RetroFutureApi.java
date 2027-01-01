@@ -48,15 +48,15 @@ public final class RetroFutureApi {
 
     /** Mod ids of the ten backports. */
     public static final String CORE = "retrofuturecore";
-    public static final String BUZZY_BEES = "retrofuturebuzzybees";
-    public static final String CAVES_AND_CLIFFS = "retrofuturelushcave";
-    public static final String GAME_DROPS = "retrofuturegamedrops";
-    public static final String NETHER_UPDATE = "retrofuturenetherupdate";
-    public static final String WILD_UPDATE = "retrofuturethewildupdate";
-    public static final String TRAILS_AND_TALES = "retrofuturetrailsandtales";
-    public static final String TRICKY_TRIALS = "retrofuturetrickytrials";
-    public static final String UPDATE_AQUATIC = "retrofutureupdateaquatic";
-    public static final String VILLAGE_AND_PILLAGE = "retrofuturevillageandpillage";
+    public static final String BUZZY_BEES = "retrofuturecore";
+    public static final String CAVES_AND_CLIFFS = "retrofuturecore";
+    public static final String GAME_DROPS = "retrofuturecore";
+    public static final String NETHER_UPDATE = "retrofuturecore";
+    public static final String WILD_UPDATE = "retrofuturecore";
+    public static final String TRAILS_AND_TALES = "retrofuturecore";
+    public static final String TRICKY_TRIALS = "retrofuturecore";
+    public static final String UPDATE_AQUATIC = "retrofuturecore";
+    public static final String VILLAGE_AND_PILLAGE = "retrofuturecore";
 
     private RetroFutureApi() {
     }

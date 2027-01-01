@@ -1,0 +1,41 @@
+{
+  "type": "retrofuturecore:nether_wood_shaped",
+  "pattern": [
+    "I",
+    "S",
+    "#"
+  ],
+  "key": {
+    "#": [
+      {
+        "item": "minecraft:planks",
+        "data": 32767
+      },
+      {
+        "item": "retrofuturecore:crimson_planks"
+      },
+      {
+        "item": "retrofuturecore:warped_planks"
+      }
+    ],
+    "S": {
+      "item": "minecraft:stick"
+    },
+    "I": {
+      "item": "minecraft:iron_ingot"
+    }
+  },
+  "result": {
+    "item": "minecraft:tripwire_hook",
+    "count": 2
+  },
+  "conditions": [
+    {
+      "type": "retrofuturecore:items",
+      "items": [
+        "retrofuturecore:crimson_planks",
+        "retrofuturecore:warped_planks"
+      ]
+    }
+  ]
+}

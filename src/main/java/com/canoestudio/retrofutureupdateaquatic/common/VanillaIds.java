@@ -24,7 +24,7 @@ import java.util.List;
  * as the world loads (numeric ids, so active effects carry over). Forge keeps no alias after that first load:
  * potion items, which name their type by string, are rewritten by {@link #registerFixes} where there are any.
  */
-@Mod.EventBusSubscriber(modid = "retrofutureupdateaquatic")
+@Mod.EventBusSubscriber(modid = "retrofuturecore")
 public final class VanillaIds {
 
     /** The effects that moved to {@code minecraft:}. */
@@ -44,7 +44,7 @@ public final class VanillaIds {
      * splash and lingering potions and tipped arrows in any inventory, and tipped arrows and effect clouds in the world.
      */
     public static void registerFixes() {
-        ModFixs fixes = FMLCommonHandler.instance().getDataFixer().init("retrofutureupdateaquatic", DATA_VERSION);
+        ModFixs fixes = FMLCommonHandler.instance().getDataFixer().init("retrofuturecore", DATA_VERSION);
         fixes.registerFix(FixTypes.ITEM_INSTANCE, new IFixableData() {
             @Override
             public int getFixVersion() {
@@ -73,14 +73,14 @@ public final class VanillaIds {
         });
     }
 
-    /** {@code "Potion":"retrofutureupdateaquatic:<moved name>"} becomes {@code "minecraft:<moved name>"}. */
+    /** {@code "Potion":"retrofuturecore:<moved name>"} becomes {@code "minecraft:<moved name>"}. */
     static void fixPotion(NBTTagCompound tag) {
         if (!tag.hasKey("Potion", 8)) {
             return;
         }
         String name = tag.getString("Potion");
         int colon = name.indexOf(':');
-        if (colon > 0 && "retrofutureupdateaquatic".equals(name.substring(0, colon)) && POTIONS.contains(name.substring(colon + 1))) {
+        if (colon > 0 && "retrofuturecore".equals(name.substring(0, colon)) && POTIONS.contains(name.substring(colon + 1))) {
             tag.setString("Potion", "minecraft:" + name.substring(colon + 1));
         }
     }
@@ -111,7 +111,7 @@ public final class VanillaIds {
     }
 
     private static <T extends IForgeRegistryEntry<T>> T target(IForgeRegistry<T> registry, ResourceLocation missing, List<String> names) {
-        if (!"retrofutureupdateaquatic".equals(missing.getNamespace()) || !names.contains(missing.getPath())) {
+        if (!"retrofuturecore".equals(missing.getNamespace()) || !names.contains(missing.getPath())) {
             return null;
         }
         ResourceLocation id = id(missing.getPath());

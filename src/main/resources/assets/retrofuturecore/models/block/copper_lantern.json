@@ -1,0 +1,6 @@
+{
+  "parent": "retrofuturecore:block/template_lantern",
+  "textures": {
+    "lantern": "retrofuturecore:block/copper_lantern"
+  }
+}

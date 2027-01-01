@@ -1,5 +1,7 @@
 package com.canoestudio.retrofuturevillageandpillage.compat;
 
+import com.canoestudio.retrofuturecore.RetroFutureCore;
+
 import com.canoestudio.retrofuturevillageandpillage.GuiHandler;
 import com.canoestudio.retrofuturevillageandpillage.ModConfig;
 import com.canoestudio.retrofuturevillageandpillage.RetroFutureVillageAndPillage;
@@ -45,7 +47,7 @@ public final class FutureMcFletchingTable {
             return;
         }
         if (!event.getWorld().isRemote) {
-            event.getEntityPlayer().openGui(RetroFutureVillageAndPillage.instance, GuiHandler.FLETCHING, event.getWorld(),
+            event.getEntityPlayer().openGui(RetroFutureCore.instance, GuiHandler.FLETCHING, event.getWorld(),
                     pos.getX(), pos.getY(), pos.getZ());
         }
         event.setCanceled(true);

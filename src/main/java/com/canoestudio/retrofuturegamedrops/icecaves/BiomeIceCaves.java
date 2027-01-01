@@ -47,7 +47,7 @@ public class BiomeIceCaves extends Biome {
         list.add(new SpawnListEntry(EntityCreeper.class, 100, 4, 4));
         list.add(new SpawnListEntry(EntitySkeleton.class, 90, 4, 4));
         list.add(new SpawnListEntry(EntityStray.class, 10, 4, 4));
-        EntityEntry frostbite = ForgeRegistries.ENTITIES.getValue(new ResourceLocation("retrofuturegamedrops", "frostbite"));
+        EntityEntry frostbite = ForgeRegistries.ENTITIES.getValue(new ResourceLocation("retrofuturecore", "frostbite"));
         if (frostbite != null && EntityLiving.class.isAssignableFrom(frostbite.getEntityClass())) {
             list.add(new SpawnListEntry((Class<? extends EntityLiving>) frostbite.getEntityClass(), 50, 4, 4));
         }

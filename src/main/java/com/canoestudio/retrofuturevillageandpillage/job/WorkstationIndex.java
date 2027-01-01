@@ -212,7 +212,7 @@ public final class WorkstationIndex {
     static boolean isBell(IBlockState state) {
         net.minecraft.util.ResourceLocation name = state.getBlock().getRegistryName();
         return name != null && "bell".equals(name.getPath())
-                && ("retrofuturevillageandpillage".equals(name.getNamespace()) || "futuremc".equals(name.getNamespace()));
+                && ("retrofuturecore".equals(name.getNamespace()) || "futuremc".equals(name.getNamespace()));
     }
 
     /** @return true if this is the head half of a bed, the half a villager calls home. */

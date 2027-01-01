@@ -28,7 +28,7 @@ import java.util.WeakHashMap;
 @Mod.EventBusSubscriber(modid = RetroFutureBuzzyBees.MOD_ID)
 public final class BellRedstone {
 
-    private static final ResourceLocation BELL = new ResourceLocation("retrofuturevillageandpillage", "bell");
+    private static final ResourceLocation BELL = new ResourceLocation("retrofuturecore", "bell");
     private static final Map<World, Set<BlockPos>> POWERED = Collections.synchronizedMap(new WeakHashMap<World, Set<BlockPos>>());
     private static Method ring;
     private static boolean looked;

@@ -42,7 +42,7 @@ import javax.annotation.Nullable;
  */
 public final class Gossip {
 
-    private static final String ROOT = "retrofuturevillageandpillage";
+    private static final String ROOT = "retrofuturecore";
     private static final String GOSSIP = "Gossip";
     private static final String LAST_DECAY = "LastGossipDecay";
 

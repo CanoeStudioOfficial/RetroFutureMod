@@ -54,7 +54,7 @@ public enum Instrument {
 
     /** @return the tooltip's translation key, 1.19's {@code instrument.minecraft.<id>} under this mod */
     public String translationKey() {
-        return "instrument.retrofuturethewildupdate." + this.id;
+        return "instrument.retrofuturecore." + this.id;
     }
 
     /** @return the instrument named by a string, namespaced or not; null if none */

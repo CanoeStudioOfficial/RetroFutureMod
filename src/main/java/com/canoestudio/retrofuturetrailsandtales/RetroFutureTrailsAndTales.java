@@ -1,5 +1,7 @@
 package com.canoestudio.retrofuturetrailsandtales;
 
+import com.canoestudio.retrofuturecore.settings.RetroFutureSettings;
+
 import com.canoestudio.retrofuturecore.worldgen.BiomeWeights;
 import com.canoestudio.retrofuturetrailsandtales.common.Content;
 import com.canoestudio.retrofuturetrailsandtales.network.NetworkHandler;
@@ -27,18 +29,10 @@ import org.apache.logging.log4j.Logger;
  * Current Java Edition as minecraft.wiki describes it, with 1.14.4's decompiled code for the numbers the
  * wiki leaves out. Where today's game differs from 1.20, today's wins.
  */
-@Mod(
-        modid = RetroFutureTrailsAndTales.MOD_ID,
-        name = RetroFutureTrailsAndTales.MOD_NAME,
-        version = RetroFutureTrailsAndTales.VERSION,
-        acceptedMinecraftVersions = "[1.12.2]",
-        // Loaded before quark, so recipes are listed first: its trapdoor recipe takes any planks, and listed
-        // ahead of this mod's it turned this mod's planks into oak trapdoors instead of their own.
-        dependencies = "required-after:retrofuturecore@[1.9.0,);before:quark"
-)
 public final class RetroFutureTrailsAndTales {
 
-    public static final String MOD_ID = "retrofuturetrailsandtales";
+    public static final String MOD_ID = "retrofuturecore";
+    public static final String MODULE_ID = "trails_and_tales";
     public static final String MOD_NAME = "RetroFuture Trails & Tales";
     public static final String VERSION = "1.3.0";
 
@@ -48,14 +42,10 @@ public final class RetroFutureTrailsAndTales {
      * How often each of this mod's biomes generates: its lines in RetroFutureCore's one {@code biomes.weights} list
      * (Core 1.6.0), set on Core's Biome Weights page. Core read this mod's own list, from before, across once.
      */
-    public static final BiomeWeights BIOME_WEIGHTS = BiomeWeights.of(MOD_ID)
-            .register("cherry_grove", 1.0D, "retrofuturetrailsandtales:cherry_log");
-
-    @Mod.Instance(MOD_ID)
-    public static RetroFutureTrailsAndTales instance;
-
-    @Mod.EventHandler
-    public void preInit(FMLPreInitializationEvent event) {
+    public static final BiomeWeights BIOME_WEIGHTS = BiomeWeights.of(MODULE_ID)
+            .register("cherry_grove", 1.0D, "retrofuturecore:cherry_log");
+    public static void preInit(FMLPreInitializationEvent event) {
+        RetroFutureSettings.register(MODULE_ID, ModConfig.class);
         // This mod's spawn eggs in Miscellaneous where vanilla lists each mob's (RetroFutureCore's creative
         // placement).
         com.canoestudio.retrofuturecore.creative.CreativePlacement.placeSpawnEggs(MOD_ID);
@@ -89,9 +79,7 @@ public final class RetroFutureTrailsAndTales {
             com.canoestudio.retrofuturetrailsandtales.client.ClientSetup.init();
         }
     }
-
-    @Mod.EventHandler
-    public void init(FMLInitializationEvent event) {
+    public static void init(FMLInitializationEvent event) {
         com.canoestudio.retrofuturetrailsandtales.sniffer.SnifferContent.init();
         Content.COMPOST.handOver();
         com.canoestudio.retrofuturetrailsandtales.armadillo.ArmadilloContent.init();
@@ -106,17 +94,13 @@ public final class RetroFutureTrailsAndTales {
         com.canoestudio.retrofuturetrailsandtales.structure.StructuresContent.init();
         com.canoestudio.retrofuturetrailsandtales.mechanics.BlockSounds.apply();
     }
-
-    @Mod.EventHandler
-    public void postInit(FMLPostInitializationEvent event) {
+    public static void postInit(FMLPostInitializationEvent event) {
         com.canoestudio.retrofuturetrailsandtales.smithing.SmithingContent.postInit();
         if (event.getSide().isClient()) {
             com.canoestudio.retrofuturetrailsandtales.client.ClientSetup.postInit();
         }
     }
-
-    @Mod.EventHandler
-    public void serverStarting(FMLServerStartingEvent event) {
+    public static void serverStarting(FMLServerStartingEvent event) {
     }
 
     /**
@@ -124,8 +108,7 @@ public final class RetroFutureTrailsAndTales {
      *
      * <p>Reached by name, so a release jar - which has no test classes - never links against them.
      */
-    @Mod.EventHandler
-    public void serverStarted(FMLServerStartedEvent event) {
+    public static void serverStarted(FMLServerStartedEvent event) {
         PatchCheck.runIfAsked();
         String selftest = System.getProperty(MOD_ID + ".selftest");
         if (selftest == null || selftest.isEmpty()) {

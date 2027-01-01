@@ -1,0 +1,52 @@
+{
+  "variants": {
+    "color=white,half=bottom": {
+      "model": "retrofuturecore:white_wool_slab"
+    },
+    "color=white,half=top": {
+      "model": "retrofuturecore:white_wool_slab_top"
+    },
+    "color=orange,half=bottom": {
+      "model": "retrofuturecore:orange_wool_slab"
+    },
+    "color=orange,half=top": {
+      "model": "retrofuturecore:orange_wool_slab_top"
+    },
+    "color=magenta,half=bottom": {
+      "model": "retrofuturecore:magenta_wool_slab"
+    },
+    "color=magenta,half=top": {
+      "model": "retrofuturecore:magenta_wool_slab_top"
+    },
+    "color=light_blue,half=bottom": {
+      "model": "retrofuturecore:light_blue_wool_slab"
+    },
+    "color=light_blue,half=top": {
+      "model": "retrofuturecore:light_blue_wool_slab_top"
+    },
+    "color=yellow,half=bottom": {
+      "model": "retrofuturecore:yellow_wool_slab"
+    },
+    "color=yellow,half=top": {
+      "model": "retrofuturecore:yellow_wool_slab_top"
+    },
+    "color=lime,half=bottom": {
+      "model": "retrofuturecore:lime_wool_slab"
+    },
+    "color=lime,half=top": {
+      "model": "retrofuturecore:lime_wool_slab_top"
+    },
+    "color=pink,half=bottom": {
+      "model": "retrofuturecore:pink_wool_slab"
+    },
+    "color=pink,half=top": {
+      "model": "retrofuturecore:pink_wool_slab_top"
+    },
+    "color=gray,half=bottom": {
+      "model": "retrofuturecore:gray_wool_slab"
+    },
+    "color=gray,half=top": {
+      "model": "retrofuturecore:gray_wool_slab_top"
+    }
+  }
+}

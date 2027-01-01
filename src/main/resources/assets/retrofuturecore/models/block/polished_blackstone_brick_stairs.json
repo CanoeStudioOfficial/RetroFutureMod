@@ -1,0 +1,8 @@
+{
+  "parent": "block/stairs",
+  "textures": {
+    "bottom": "retrofuturecore:block/polished_blackstone_bricks",
+    "top": "retrofuturecore:block/polished_blackstone_bricks",
+    "side": "retrofuturecore:block/polished_blackstone_bricks"
+  }
+}

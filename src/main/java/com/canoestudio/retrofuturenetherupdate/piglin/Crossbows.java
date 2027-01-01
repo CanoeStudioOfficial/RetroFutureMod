@@ -30,7 +30,7 @@ import javax.annotation.Nullable;
 public final class Crossbows {
 
     /** Where to look, in order: the owner's, the copy, then the crossbows the owner itself steps aside for. */
-    private static final String[] NAMES = {Owners.VILLAGE_AND_PILLAGE + ":crossbow", "retrofuturenetherupdate:crossbow",
+    private static final String[] NAMES = {Owners.VILLAGE_AND_PILLAGE + ":crossbow", "retrofuturecore:crossbow",
             "futuremc:crossbow", "crossbows:crossbow"};
 
     private Crossbows() {

@@ -56,8 +56,8 @@ import javax.annotation.Nullable;
  */
 public class EntityFrostbite extends EntityZombie implements IRangedAttackMob {
 
-    public static final ResourceLocation LOOT = new ResourceLocation("retrofuturegamedrops", "entities/frostbite");
-    public static final ResourceLocation ICE_CAVES = new ResourceLocation("retrofuturegamedrops", "ice_caves");
+    public static final ResourceLocation LOOT = new ResourceLocation("retrofuturecore", "entities/frostbite");
+    public static final ResourceLocation ICE_CAVES = new ResourceLocation("retrofuturecore", "ice_caves");
     public static final int FREEZING_TICKS_ON_MELEE = 60;
     public static final int MELEE_ATTACK_TICKS = 30;
     public static final float MAX_RANGE = 16.0F;

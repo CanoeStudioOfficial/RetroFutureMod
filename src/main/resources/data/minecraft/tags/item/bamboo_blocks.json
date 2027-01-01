@@ -1,7 +1,7 @@
 {
   "values": [
     {
-      "id": "retrofuturetrailsandtales:bamboo_block",
+      "id": "retrofuturecore:bamboo_block",
       "required": false
     },
     {
@@ -9,7 +9,7 @@
       "required": false
     },
     {
-      "id": "retrofuturetrailsandtales:stripped_bamboo_block",
+      "id": "retrofuturecore:stripped_bamboo_block",
       "required": false
     },
     {

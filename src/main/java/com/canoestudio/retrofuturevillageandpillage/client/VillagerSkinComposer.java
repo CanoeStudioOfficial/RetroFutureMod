@@ -135,7 +135,7 @@ public final class VillagerSkinComposer {
                 canvas = zombieBody(canvas, size / SIZE);
             }
 
-            ResourceLocation location = new ResourceLocation("retrofuturevillageandpillage", "composed/" + key);
+            ResourceLocation location = new ResourceLocation("retrofuturecore", "composed/" + key);
             Minecraft.getMinecraft().getTextureManager().loadTexture(location, new DynamicTexture(canvas));
             return location;
         } catch (RuntimeException e) {

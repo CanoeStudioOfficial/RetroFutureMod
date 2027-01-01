@@ -1,5 +1,7 @@
 package com.canoestudio.retrofuturenetherupdate.compat;
 
+import com.canoestudio.retrofuturecore.util.ModIds;
+
 import com.canoestudio.retrofuturenetherupdate.RetroFutureNetherUpdate;
 import com.canoestudio.retrofuturenetherupdate.netherite.NetheriteContent;
 import net.minecraftforge.event.RegistryEvent;
@@ -23,7 +25,7 @@ public final class ExtraGolemsCompat {
     }
 
     public static boolean active() {
-        return Loader.isModLoaded(MOD_ID) && NetheriteContent.enabled();
+        return ModIds.loaded(MOD_ID) && NetheriteContent.enabled();
     }
 
     @SubscribeEvent

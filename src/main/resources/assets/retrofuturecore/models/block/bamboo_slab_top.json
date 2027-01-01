@@ -1,0 +1,8 @@
+{
+  "parent": "retrofuturecore:block/slab_top",
+  "textures": {
+    "bottom": "retrofuturecore:block/bamboo_planks",
+    "side": "retrofuturecore:block/bamboo_planks",
+    "top": "retrofuturecore:block/bamboo_planks"
+  }
+}

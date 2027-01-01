@@ -1,0 +1,21 @@
+{
+  "parent": "retrofuturecore:husbandry/obtain_sniffer_egg",
+  "display": {
+    "icon": {
+      "item": "retrofuturecore:torchflower_seeds"
+    },
+    "title": {
+      "translate": "advancements.retrofuturecore.husbandry.feed_snifflet.title"
+    },
+    "description": {
+      "translate": "advancements.retrofuturecore.husbandry.feed_snifflet.description"
+    },
+    "frame": "task",
+    "hidden": true
+  },
+  "criteria": {
+    "feed_snifflet": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

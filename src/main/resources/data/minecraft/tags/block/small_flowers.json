@@ -3,7 +3,7 @@
     "minecraft:red_flower",
     "minecraft:yellow_flower",
     {
-      "id": "retrofuturevillageandpillage:cornflower",
+      "id": "retrofuturecore:cornflower",
       "required": false
     },
     {
@@ -11,7 +11,7 @@
       "required": false
     },
     {
-      "id": "retrofuturevillageandpillage:lily_of_the_valley",
+      "id": "retrofuturecore:lily_of_the_valley",
       "required": false
     },
     {
@@ -19,7 +19,7 @@
       "required": false
     },
     {
-      "id": "retrofuturevillageandpillage:wither_rose",
+      "id": "retrofuturecore:wither_rose",
       "required": false
     },
     {
@@ -27,7 +27,7 @@
       "required": false
     },
     {
-      "id": "retrofuturetrailsandtales:torchflower",
+      "id": "retrofuturecore:torchflower",
       "required": false
     },
     {
@@ -35,7 +35,7 @@
       "required": false
     },
     {
-      "id": "retrofuturetrickytrials:closed_eyeblossom",
+      "id": "retrofuturecore:closed_eyeblossom",
       "required": false
     },
     {
@@ -43,7 +43,7 @@
       "required": false
     },
     {
-      "id": "retrofuturegamedrops:golden_dandelion",
+      "id": "retrofuturecore:golden_dandelion",
       "required": false
     },
     {

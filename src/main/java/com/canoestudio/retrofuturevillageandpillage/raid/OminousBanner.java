@@ -16,7 +16,7 @@ import net.minecraft.util.text.TextFormatting;
 public final class OminousBanner {
 
     /** Marks a banner as ominous, so it is recognised whatever name a player gives it. */
-    public static final String TAG = "retrofuturevillageandpillage:ominous";
+    public static final String TAG = "retrofuturecore:ominous";
 
     private OminousBanner() {
     }

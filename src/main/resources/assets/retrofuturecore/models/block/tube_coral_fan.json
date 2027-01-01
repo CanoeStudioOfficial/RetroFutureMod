@@ -1,0 +1,6 @@
+{
+  "parent": "retrofuturecore:block/coral_fan",
+  "textures": {
+    "fan": "retrofuturecore:block/tube_coral_fan"
+  }
+}

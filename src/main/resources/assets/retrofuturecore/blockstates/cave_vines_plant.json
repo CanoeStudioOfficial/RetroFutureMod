@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "berries=false": {
+      "model": "retrofuturecore:cave_vines_plant"
+    },
+    "berries=true": {
+      "model": "retrofuturecore:cave_vines_plant_lit"
+    }
+  }
+}

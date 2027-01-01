@@ -37,7 +37,7 @@ public class ChamberPiece extends JigsawPiece implements TerrainAdaptation.Adapt
 
     /** 1.21's {@code #minecraft:features_cannot_replace}, by today's name; looked up as blocks when first needed. */
     static final String[] CANNOT_REPLACE = {"minecraft:bedrock", "minecraft:mob_spawner", "minecraft:chest", "minecraft:end_portal_frame",
-            "minecraft:reinforced_deepslate", "retrofuturetrickytrials:trial_spawner", "retrofuturetrickytrials:vault"};
+            "minecraft:reinforced_deepslate", "retrofuturecore:trial_spawner", "retrofuturecore:vault"};
     private static Set<Block> cannotReplace;
     /** The one chamber processor list, whose last processor is {@code protected_blocks}. */
     static final String PROTECTING_LIST = "minecraft:trial_chambers_copper_bulb_degradation";

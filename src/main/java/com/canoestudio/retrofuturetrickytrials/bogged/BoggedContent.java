@@ -1,5 +1,7 @@
 package com.canoestudio.retrofuturetrickytrials.bogged;
 
+import com.canoestudio.retrofuturecore.RetroFutureCore;
+
 import com.canoestudio.retrofuturetrickytrials.ModConfig;
 import com.canoestudio.retrofuturetrickytrials.RetroFutureTrickyTrials;
 import com.canoestudio.retrofuturetrickytrials.common.Content;
@@ -99,7 +101,7 @@ public final class BoggedContent {
         out.add(Biomes.SWAMPLAND);
         out.add(Biomes.MUTATED_SWAMPLAND);
         if (Owners.present(Owners.WILD_UPDATE)) {
-            Biome mangrove = ForgeRegistries.BIOMES.getValue(new ResourceLocation(Owners.WILD_UPDATE, "mangrove_swamp"));
+            Biome mangrove = ForgeRegistries.BIOMES.getValue(new ResourceLocation(RetroFutureCore.MOD_ID, "mangrove_swamp"));
             if (mangrove != null) {
                 out.add(mangrove);
             }

@@ -161,8 +161,8 @@ public final class SharedBlocks {
      * {@link BlockOwnership}. From pre-init: every backport asks the table from its registry events, later.
      */
     public static void preInit() {
-        boolean vp = Loader.isModLoaded(VILLAGE_AND_PILLAGE);
-        boolean ua = Loader.isModLoaded(UPDATE_AQUATIC);
+        boolean vp = false;
+        boolean ua = false;
         if (vp && older(VILLAGE_AND_PILLAGE, "2.8.1")) {
             woodLegacy = VILLAGE_AND_PILLAGE;
         } else if (ua && !vp && older(UPDATE_AQUATIC, "1.3.1")) {
@@ -174,7 +174,7 @@ public final class SharedBlocks {
         }
         if (vp && older(VILLAGE_AND_PILLAGE, "2.8.1")) {
             campfireLegacy = VILLAGE_AND_PILLAGE;
-        } else if (!vp && Loader.isModLoaded(BUZZY_BEES) && older(BUZZY_BEES, "1.2.1")) {
+        } else if (!vp && ModIds.loaded(BUZZY_BEES) && older(BUZZY_BEES, "1.2.1")) {
             // Buzzy Bees before 1.2.1 registers its copy whenever V&P is absent.
             campfireLegacy = BUZZY_BEES;
         }

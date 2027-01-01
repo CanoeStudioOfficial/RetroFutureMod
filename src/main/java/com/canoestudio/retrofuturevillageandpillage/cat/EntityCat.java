@@ -83,10 +83,10 @@ public class EntityCat extends EntityTameable {
     public static final int ALL_BLACK = 10;
 
     public static final ResourceLocation MORNING_GIFT = LootTableList.register(
-            new ResourceLocation("retrofuturevillageandpillage", "gameplay/cat_morning_gift"));
+            new ResourceLocation("retrofuturecore", "gameplay/cat_morning_gift"));
 
     private static final ResourceLocation LOOT = LootTableList.register(
-            new ResourceLocation("retrofuturevillageandpillage", "entities/cat"));
+            new ResourceLocation("retrofuturecore", "entities/cat"));
 
     private static final DataParameter<Integer> TYPE = EntityDataManager.createKey(EntityCat.class, DataSerializers.VARINT);
     /**

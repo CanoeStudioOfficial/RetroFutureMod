@@ -1,5 +1,7 @@
 package com.canoestudio.retrofuturetrickytrials.bundle;
 
+import com.canoestudio.retrofuturecore.util.ModIds;
+
 import com.canoestudio.retrofuturetrickytrials.ModConfig;
 import com.canoestudio.retrofuturetrickytrials.RetroFutureTrickyTrials;
 import com.canoestudio.retrofuturetrickytrials.common.Content;
@@ -69,7 +71,7 @@ public final class BundleContent {
     static final List<String> VILLAGE_CHESTS = Arrays.asList("village_cartographer", "village_desert_house",
             "village_plains_house", "village_savanna_house", "village_snowy_house", "village_taiga_house",
             "village_tannery", "village_weaponsmith");
-    static final String VILLAGE_OWNER = "retrofuturevillageandpillage";
+    static final String VILLAGE_OWNER = "retrofuturecore";
 
     private BundleContent() {
     }
@@ -136,7 +138,7 @@ public final class BundleContent {
         ResourceLocation name = event.getName();
         boolean ownerChest = VILLAGE_OWNER.equals(name.getNamespace()) && name.getPath().startsWith("chests/village/")
                 && VILLAGE_CHESTS.contains(name.getPath().substring("chests/village/".length()));
-        boolean blacksmith = !Loader.isModLoaded(VILLAGE_OWNER) && "minecraft".equals(name.getNamespace())
+        boolean blacksmith = !ModIds.loaded(VILLAGE_OWNER) && "minecraft".equals(name.getNamespace())
                 && "chests/village_blacksmith".equals(name.getPath());
         if (ownerChest || blacksmith) {
             event.getTable().addPool(villageBundlePool());

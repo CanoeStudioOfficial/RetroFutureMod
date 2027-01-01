@@ -1,5 +1,7 @@
 package com.canoestudio.retrofuturecore.pose.client;
 
+import com.canoestudio.retrofuturecore.util.ModIds;
+
 import com.canoestudio.retrofuturecore.asm.Asm;
 import com.canoestudio.retrofuturecore.attribute.CoreAttributes;
 import com.canoestudio.retrofuturecore.pose.Crawling;
@@ -105,7 +107,7 @@ public final class PoseClient {
             if (state == null) {
                 return false;
             }
-            modelHooksWork = "applied".equals(state) && !Loader.isModLoaded("mobends");
+            modelHooksWork = "applied".equals(state) && !ModIds.loaded("mobends");
         }
         return modelHooksWork;
     }
@@ -286,7 +288,7 @@ public final class PoseClient {
      */
     static boolean smoothCamera() {
         if (smoothCameraByOthers == null) {
-            smoothCameraByOthers = Poses.standsDown() || Loader.isModLoaded("randompatches");
+            smoothCameraByOthers = Poses.standsDown() || ModIds.loaded("randompatches");
         }
         return CoreConfig.movement.smoothCameraHeight && !smoothCameraByOthers;
     }

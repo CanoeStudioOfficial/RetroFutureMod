@@ -1,5 +1,23 @@
 package com.canoestudio.retrofuturecore;
 
+import com.canoestudio.retrofuturevillageandpillage.RetroFutureVillageAndPillage;
+
+import com.canoestudio.retrofutureupdateaquatic.RetroFutureUpdateAquatic;
+
+import com.canoestudio.retrofuturetrickytrials.RetroFutureTrickyTrials;
+
+import com.canoestudio.retrofuturetrailsandtales.RetroFutureTrailsAndTales;
+
+import com.canoestudio.retrofuturethewildupdate.RetroFutureWildUpdate;
+
+import com.canoestudio.retrofuturenetherupdate.RetroFutureNetherUpdate;
+
+import com.canoestudio.retrofuturelushcave.RetroFutureLushCave;
+
+import com.canoestudio.retrofuturegamedrops.RetroFutureGameDrops;
+
+import com.canoestudio.retrofuturebuzzybees.RetroFutureBuzzyBees;
+
 import com.canoestudio.retrofuturecore.loot.LootTableDump;
 import com.canoestudio.retrofuturecore.loot.DumpLootCommand;
 import com.canoestudio.retrofuturecore.loot.LootTableTweaks;
@@ -245,6 +263,9 @@ public final class RetroFutureCore {
 
     public static final Logger LOGGER = LogManager.getLogger(MOD_NAME);
 
+    @Mod.Instance(MOD_ID)
+    public static RetroFutureCore instance;
+
     /**
      * FML builds this before it reads this mod's config for the first time, which is the one moment
      * an older mod's setting can become this one's default (see {@link ConfigImport}).
@@ -302,10 +323,20 @@ public final class RetroFutureCore {
         if (client) {
             startClient();
         }
-    }
+            RetroFutureBuzzyBees.preInit(event);
+        RetroFutureGameDrops.preInit(event);
+        RetroFutureLushCave.preInit(event);
+        RetroFutureNetherUpdate.preInit(event);
+        RetroFutureWildUpdate.preInit(event);
+        RetroFutureTrailsAndTales.preInit(event);
+        RetroFutureTrickyTrials.preInit(event);
+        RetroFutureUpdateAquatic.preInit(event);
+        RetroFutureVillageAndPillage.preInit(event);
+}
 
     /** What data packs, other mods and the backports share: recipes, enchantments, functions and blocks. */
     private static void prepareContent() {
+        RetroFutureSettings.register(RetroFutureCore.MOD_ID, CoreConfig.class);
         MinecraftForge.EVENT_BUS.register(new PackRecipes());
         PackAdvancements.preInit();
         ModernEnchantments.preInit();
@@ -502,7 +533,16 @@ public final class RetroFutureCore {
             ItemMyHold.init();
         }
         registerStructureNames();
-    }
+            RetroFutureBuzzyBees.init(event);
+        RetroFutureGameDrops.init(event);
+        RetroFutureLushCave.init(event);
+        RetroFutureNetherUpdate.init(event);
+        RetroFutureWildUpdate.init(event);
+        RetroFutureTrailsAndTales.init(event);
+        RetroFutureTrickyTrials.init(event);
+        RetroFutureUpdateAquatic.init(event);
+        RetroFutureVillageAndPillage.init(event);
+}
 
     /** The names worlds save structures under, and the ones /locate finds 1.12.2's own by. */
     private static void registerStructureNames() {
@@ -524,10 +564,27 @@ public final class RetroFutureCore {
         // Before Realistic Terrain Generation locks its list of biomes at load complete.
         RtgBiomes.postInit();
         ProjectEValues.postInit();
-    }
+            RetroFutureBuzzyBees.postInit(event);
+        RetroFutureGameDrops.postInit(event);
+        RetroFutureLushCave.postInit(event);
+        RetroFutureNetherUpdate.postInit(event);
+        RetroFutureWildUpdate.postInit(event);
+        RetroFutureTrailsAndTales.postInit(event);
+        RetroFutureTrickyTrials.postInit(event);
+        RetroFutureUpdateAquatic.postInit(event);
+        RetroFutureVillageAndPillage.postInit(event);
+}
 
     @Mod.EventHandler
     public void loadComplete(FMLLoadCompleteEvent event) {
+        RetroFutureBuzzyBees.loadComplete(event);
+        RetroFutureLushCave.loadComplete(event);
+        RetroFutureNetherUpdate.loadComplete(event);
+        RetroFutureWildUpdate.loadComplete(event);
+        RetroFutureTrickyTrials.loadComplete(event);
+        RetroFutureUpdateAquatic.loadComplete(event);
+        RetroFutureVillageAndPillage.loadComplete(event);
+
         boolean client = event.getSide().isClient();
         RetroFutureSettings.build();
         checkInstallation();
@@ -604,7 +661,10 @@ public final class RetroFutureCore {
         if (event.getSide().isServer()) {
             VersionedDefaults.apply(Presentation.installed(), null);
         }
-    }
+            RetroFutureWildUpdate.serverAboutToStart(event);
+        RetroFutureTrickyTrials.serverAboutToStart(event);
+        RetroFutureVillageAndPillage.serverStarting(event);
+}
 
     /**
      * The commands, between the data they answer about. A command with the name of one of 1.12.2's replaces it.
@@ -627,7 +687,16 @@ public final class RetroFutureCore {
         }
         // The function engine itself starts in serverStarted, once every mod's commands exist.
         ModernFunctions.serverStarting(event);
-    }
+            RetroFutureBuzzyBees.serverStarting(event);
+        RetroFutureGameDrops.serverStarting(event);
+        RetroFutureLushCave.serverStarting(event);
+        RetroFutureNetherUpdate.serverStarting(event);
+        RetroFutureWildUpdate.serverStarting(event);
+        RetroFutureTrailsAndTales.serverStarting(event);
+        RetroFutureTrickyTrials.serverStarting(event);
+        RetroFutureUpdateAquatic.serverStarting(event);
+        RetroFutureVillageAndPillage.serverStarted(event);
+}
 
     private static void registerCommands(FMLServerStartingEvent event) {
         event.registerServerCommand(new LocateCommand());
@@ -660,7 +729,16 @@ public final class RetroFutureCore {
         ModernFunctions.serverStarted(server);
         WorldPacks.serverStarted();
         OverworldDump.serverStarted(server);
-    }
+            RetroFutureBuzzyBees.serverStarted(event);
+        RetroFutureGameDrops.serverStarted(event);
+        RetroFutureLushCave.serverStarted(event);
+        RetroFutureNetherUpdate.serverStarted(event);
+        RetroFutureWildUpdate.serverStarted(event);
+        RetroFutureTrailsAndTales.serverStarted(event);
+        RetroFutureTrickyTrials.serverStarted(event);
+        RetroFutureUpdateAquatic.serverStarted(event);
+        RetroFutureVillageAndPillage.selfTest(event);
+}
 
     @Mod.EventHandler
     public void serverStopping(FMLServerStoppingEvent event) {
@@ -679,5 +757,6 @@ public final class RetroFutureCore {
         SpawnProgress.stop();
         // Last: the client may be waiting for this server.
         QuitHang.serverStopped(FMLCommonHandler.instance().getMinecraftServerInstance());
-    }
+            RetroFutureNetherUpdate.serverStopped(event);
+}
 }

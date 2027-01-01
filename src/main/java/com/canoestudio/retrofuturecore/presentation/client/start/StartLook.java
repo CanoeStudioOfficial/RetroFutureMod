@@ -121,9 +121,9 @@ final class StartLook {
 
     /** @return the newest version one of the family's mods brings, or 1.12.2 */
     static GameVersion ofFamily(Collection<String> mods) {
-        String[][] family = {{"retrofuturegamedrops", "26.4"}, {"retrofuturetrickytrials", "1.21.11"}, {"retrofuturetrailsandtales", "1.20.5"},
-                {"retrofuturethewildupdate", "1.19.4"}, {"retrofuturelushcave", "1.18.2"}, {"retrofuturenetherupdate", "1.16.4"},
-                {"retrofuturebuzzybees", "1.15.2"}, {"retrofuturevillageandpillage", "1.14"}, {"retrofutureupdateaquatic", "1.13"}};
+        String[][] family = {{"retrofuturecore", "26.4"}, {"retrofuturecore", "1.21.11"}, {"retrofuturecore", "1.20.5"},
+                {"retrofuturecore", "1.19.4"}, {"retrofuturecore", "1.18.2"}, {"retrofuturecore", "1.16.4"},
+                {"retrofuturecore", "1.15.2"}, {"retrofuturecore", "1.14"}, {"retrofuturecore", "1.13"}};
         for (String[] mod : family) {
             if (mods.contains(mod[0])) {
                 return GameVersion.parse(mod[1]);

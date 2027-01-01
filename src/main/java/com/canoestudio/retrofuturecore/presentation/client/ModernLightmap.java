@@ -1,5 +1,7 @@
 package com.canoestudio.retrofuturecore.presentation.client;
 
+import com.canoestudio.retrofuturecore.util.ModIds;
+
 import com.canoestudio.retrofuturecore.RetroFutureCore;
 import com.canoestudio.retrofuturecore.asm.Asm;
 import com.canoestudio.retrofuturecore.client.posteffect.CoreShaders;
@@ -227,7 +229,7 @@ public final class ModernLightmap {
     public static boolean hardcoreDarkness() {
         if (hardcoreDarkness == null) {
             hardcoreDarkness = Boolean.FALSE;
-            if (Loader.isModLoaded("hardcoredarkness")) {
+            if (ModIds.loaded("hardcoredarkness")) {
                 try {
                     hardcoreDarknessEnabled = Class.forName("lumien.hardcoredarkness.handler.AsmHandler").getMethod("enabled");
                     hardcoreDarkness = Boolean.TRUE;

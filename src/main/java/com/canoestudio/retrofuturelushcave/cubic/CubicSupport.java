@@ -1,5 +1,7 @@
 package com.canoestudio.retrofuturelushcave.cubic;
 
+import com.canoestudio.retrofuturecore.util.ModIds;
+
 import com.canoestudio.retrofuturelushcave.RetroFutureLushCave;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldType;
@@ -45,7 +47,7 @@ public final class CubicSupport {
     @Nullable
     public static WorldType preInit() {
         for (String[] mod : CONFLICTS) {
-            if (Loader.isModLoaded(mod[0])) {
+            if (ModIds.loaded(mod[0])) {
                 RetroFutureLushCave.LOGGER.warn("Cubic Chunks is installed, but so is {}: no Caves & Cliffs world type.",
                         mod[1]);
                 return null;

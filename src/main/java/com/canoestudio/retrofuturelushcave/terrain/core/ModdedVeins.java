@@ -64,12 +64,12 @@ public final class ModdedVeins {
      */
     public ModdedVeins(OverworldNoise noise, int[] upper, int[] lower, double frequency) {
         Xoroshiro.Positional p = noise.positional;
-        this.toggle = new DoubleNoise(p.fromHashOf("retrofuturelushcave:modded_ore_veininess"), -8, 1.0D);
-        this.veinA = new DoubleNoise(p.fromHashOf("retrofuturelushcave:modded_ore_vein_a"), -7, 1.0D);
-        this.veinB = new DoubleNoise(p.fromHashOf("retrofuturelushcave:modded_ore_vein_b"), -7, 1.0D);
-        this.gap = new DoubleNoise(p.fromHashOf("retrofuturelushcave:modded_ore_gap"), -5, 1.0D);
-        this.selector = new DoubleNoise(p.fromHashOf("retrofuturelushcave:modded_ore_vein_metal"), -9, 1.0D, 1.0D);
-        this.random = p.fromHashOf("retrofuturelushcave:modded_ore").forkPositional();
+        this.toggle = new DoubleNoise(p.fromHashOf("retrofuturecore:modded_ore_veininess"), -8, 1.0D);
+        this.veinA = new DoubleNoise(p.fromHashOf("retrofuturecore:modded_ore_vein_a"), -7, 1.0D);
+        this.veinB = new DoubleNoise(p.fromHashOf("retrofuturecore:modded_ore_vein_b"), -7, 1.0D);
+        this.gap = new DoubleNoise(p.fromHashOf("retrofuturecore:modded_ore_gap"), -5, 1.0D);
+        this.selector = new DoubleNoise(p.fromHashOf("retrofuturecore:modded_ore_vein_metal"), -9, 1.0D, 1.0D);
+        this.random = p.fromHashOf("retrofuturecore:modded_ore").forkPositional();
         this.upper = upper.clone();
         this.lower = lower.clone();
         double[] samples = selectorSamples();

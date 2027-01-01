@@ -27,7 +27,7 @@ import java.util.Set;
 public final class SculkTags {
 
     /** 1.16's nylium, basalt, blackstone and soul soil. */
-    static final String NETHER_UPDATE = "retrofuturenetherupdate";
+    static final String NETHER_UPDATE = "retrofuturecore";
 
     private static Set<Block> extra;
     private static Set<Block> worldGenExtra;

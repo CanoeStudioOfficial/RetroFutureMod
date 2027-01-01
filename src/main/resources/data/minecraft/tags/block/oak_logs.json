@@ -2,7 +2,7 @@
   "values": [
     "minecraft:log[variant=oak]",
     {
-      "id": "retrofuturetrailsandtales:stripped_oak_log",
+      "id": "retrofuturecore:stripped_oak_log",
       "required": false
     },
     {
@@ -10,7 +10,7 @@
       "required": false
     },
     {
-      "id": "retrofuturetrailsandtales:stripped_oak_wood",
+      "id": "retrofuturecore:stripped_oak_wood",
       "required": false
     },
     {

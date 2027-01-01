@@ -1,5 +1,7 @@
 package com.canoestudio.retrofuturetrickytrials.coppergolem;
 
+import com.canoestudio.retrofuturecore.RetroFutureCore;
+
 import com.canoestudio.retrofuturecore.copper.Oxidation;
 import com.canoestudio.retrofuturetrickytrials.ModConfig;
 import com.canoestudio.retrofuturetrickytrials.RetroFutureTrickyTrials;
@@ -101,7 +103,7 @@ public final class CopperGolemEvents {
             return known;
         }
         if (Owners.present(Owners.UPDATE_AQUATIC)) {
-            Block carved = ForgeRegistries.BLOCKS.getValue(new ResourceLocation(Owners.UPDATE_AQUATIC, "carved_pumpkin"));
+            Block carved = ForgeRegistries.BLOCKS.getValue(new ResourceLocation(RetroFutureCore.MOD_ID, "carved_pumpkin"));
             if (carved != null && carved != Blocks.AIR) {
                 return carvedPumpkin = carved;
             }

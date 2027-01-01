@@ -1,5 +1,7 @@
 package com.canoestudio.retrofuturecore.terrain;
 
+import com.canoestudio.retrofuturecore.util.ModIds;
+
 import com.canoestudio.retrofuturecore.RetroFutureCore;
 import com.canoestudio.retrofuturecore.terrain.rtg.RtgRealisticBiomes;
 
@@ -104,7 +106,7 @@ public final class RtgBiomes {
     }
 
     private static void handOver(Map<Biome, Template> biomes) {
-        if (failed || !Loader.isModLoaded(MODID)) {
+        if (failed || !ModIds.loaded(MODID)) {
             return;
         }
         try {

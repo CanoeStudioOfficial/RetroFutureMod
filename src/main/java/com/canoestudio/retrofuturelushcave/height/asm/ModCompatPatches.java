@@ -357,7 +357,7 @@ final class ModCompatPatches {
 
         @Override
         protected void apply(ClassNode node) {
-            if (Boolean.getBoolean("retrofuturelushcave.height.skipOtgPatch")) {
+            if (Boolean.getBoolean("retrofuturecore.height.skipOtgPatch")) {
                 // The self-test's control run: OTG as it ships.
                 return;
             }

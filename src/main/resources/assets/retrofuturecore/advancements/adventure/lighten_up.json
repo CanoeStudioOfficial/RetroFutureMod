@@ -1,0 +1,19 @@
+{
+  "parent": "retrofuturecore:adventure/minecraft_trials_edition",
+  "display": {
+    "icon": {
+      "item": "retrofuturecore:copper_bulb"
+    },
+    "title": {
+      "translate": "advancements.adventure.lighten_up.title"
+    },
+    "description": {
+      "translate": "advancements.adventure.lighten_up.description"
+    }
+  },
+  "criteria": {
+    "lighten_up": {
+      "trigger": "retrofuturecore:lighten_up"
+    }
+  }
+}

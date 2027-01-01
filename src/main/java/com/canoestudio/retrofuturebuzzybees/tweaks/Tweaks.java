@@ -142,7 +142,7 @@ public final class Tweaks {
         }
     }
 
-    static final ResourceLocation SCAFFOLDING = new ResourceLocation("retrofuturevillageandpillage", "scaffolding");
+    static final ResourceLocation SCAFFOLDING = new ResourceLocation("retrofuturecore", "scaffolding");
 
     // ---- magma under mobs that make no steps ----
 
@@ -383,6 +383,6 @@ public final class Tweaks {
             return 0.05F;
         }
         ResourceLocation id = EntityList.getKey(animal);
-        return id != null && "retrofuturevillageandpillage:fox".equals(id.toString()) ? 0.05F : 0.0F;
+        return id != null && "retrofuturecore:fox".equals(id.toString()) ? 0.05F : 0.0F;
     }
 }

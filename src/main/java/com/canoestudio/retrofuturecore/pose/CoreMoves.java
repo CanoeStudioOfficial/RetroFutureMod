@@ -1,5 +1,7 @@
 package com.canoestudio.retrofuturecore.pose;
 
+import com.canoestudio.retrofuturecore.util.ModIds;
+
 import com.canoestudio.retrofuturecore.CoreConfig;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.player.EntityPlayerMP;
@@ -65,12 +67,12 @@ public final class CoreMoves {
 
     /** @return true if no backport that brings crawling is installed, so Core's {@code movement.crawling} decides */
     static boolean crawlByCore() {
-        return !Loader.isModLoaded("retrofuturevillageandpillage") && !Loader.isModLoaded("retrofutureupdateaquatic");
+        return !ModIds.loaded("retrofuturecore") && !ModIds.loaded("retrofuturecore");
     }
 
     /** @return true if no backport that brings the short crouch is installed, so Core's switch decides */
     static boolean crouchByCore() {
-        return !Loader.isModLoaded("retrofuturevillageandpillage");
+        return !ModIds.loaded("retrofuturecore");
     }
 
     /** @return Core's crawling: deciding and on (the server's, on a client) */

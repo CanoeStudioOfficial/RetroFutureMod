@@ -1,0 +1,12 @@
+{
+  "parent": "block/cube",
+  "textures": {
+    "particle": "retrofuturecore:blocks/cartography_table_side3",
+    "down": "blocks/planks_big_oak",
+    "up": "retrofuturecore:blocks/cartography_table_top",
+    "north": "retrofuturecore:blocks/cartography_table_side3",
+    "east": "retrofuturecore:blocks/cartography_table_side3",
+    "south": "retrofuturecore:blocks/cartography_table_side1",
+    "west": "retrofuturecore:blocks/cartography_table_side2"
+  }
+}

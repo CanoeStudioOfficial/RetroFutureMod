@@ -8,7 +8,7 @@
     "minecraft:tripwire",
     "minecraft:unlit_redstone_torch[facing=up]",
     {
-      "id": "retrofuturenetherupdate:soul_torch",
+      "id": "retrofuturecore:soul_torch",
       "required": false
     },
     {
@@ -16,7 +16,7 @@
       "required": false
     },
     {
-      "id": "retrofuturetrickytrials:copper_torch",
+      "id": "retrofuturecore:copper_torch",
       "required": false
     },
     {
@@ -24,7 +24,7 @@
       "required": false
     },
     {
-      "id": "retrofuturetrickytrials:cactus_flower",
+      "id": "retrofuturecore:cactus_flower",
       "required": false
     },
     {

@@ -1,5 +1,7 @@
 package com.canoestudio.retrofuturecore.horse.client;
 
+import com.canoestudio.retrofuturecore.RetroFutureCore;
+
 import com.canoestudio.retrofuturecore.util.RetroFutureCheck;
 import com.canoestudio.retrofuturecore.util.ModIds;
 
@@ -27,9 +29,9 @@ import javax.annotation.Nullable;
 public final class MapFaces {
 
     /** Village &amp; Pillage's villager without clothes, which its layer draws over a blanked vanilla skin. */
-    private static final ResourceLocation VILLAGER = new ResourceLocation(ModIds.VILLAGE_AND_PILLAGE, "textures/entity/villager/villager.png");
+    private static final ResourceLocation VILLAGER = new ResourceLocation(RetroFutureCore.MOD_ID, "textures/entity/villager/villager.png");
     /** Tricky Trials' mooshroom, whose model binds its own texture when drawn. */
-    private static final ResourceLocation MOOSHROOM = new ResourceLocation(ModIds.TRICKY_TRIALS, "textures/entity/cow/red_mooshroom.png");
+    private static final ResourceLocation MOOSHROOM = new ResourceLocation(RetroFutureCore.MOD_ID, "textures/entity/cow/red_mooshroom.png");
     private static Method texture;
 
     private MapFaces() {

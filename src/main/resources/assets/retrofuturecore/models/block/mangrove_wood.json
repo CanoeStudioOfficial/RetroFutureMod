@@ -1,0 +1,7 @@
+{
+  "parent": "block/cube_column",
+  "textures": {
+    "end": "retrofuturecore:block/mangrove_log",
+    "side": "retrofuturecore:block/mangrove_log"
+  }
+}

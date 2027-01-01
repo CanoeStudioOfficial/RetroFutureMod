@@ -1,5 +1,7 @@
 package com.canoestudio.retrofuturecore.duplicate;
 
+import com.canoestudio.retrofuturecore.util.ModIds;
+
 import com.canoestudio.retrofuturecore.RetroFutureCore;
 import com.canoestudio.retrofuturecore.util.BlockStates;
 
@@ -192,7 +194,7 @@ public final class DuplicateBlocks {
         Map<Block, Block> pairs = new HashMap<Block, Block>();
         for (Source source : SOURCES) {
             Keep keep = source.keep.get();
-            if (keep == Keep.BOTH || !Loader.isModLoaded(source.theirModId)) {
+            if (keep == Keep.BOTH || !ModIds.loaded(source.theirModId)) {
                 continue;
             }
             int found = 0;
@@ -295,7 +297,7 @@ public final class DuplicateBlocks {
     /** Post-init: takes out every registered generator whose mod's duplicates are hidden. Safe to call twice. */
     public static synchronized void removeGenerators() {
         for (Generator g : GENERATORS) {
-            if (g.keep.get() != Keep.OURS || !Loader.isModLoaded(g.theirModId)) {
+            if (g.keep.get() != Keep.OURS || !ModIds.loaded(g.theirModId)) {
                 continue;
             }
             int removed = removeGenerators(g.className);

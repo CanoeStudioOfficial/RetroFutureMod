@@ -1,5 +1,7 @@
 package com.canoestudio.retrofuturebuzzybees.migrate;
 
+import com.canoestudio.retrofuturecore.util.ModIds;
+
 import com.canoestudio.retrofuturecore.migrate.FutureMcTable;
 import com.canoestudio.retrofuturebuzzybees.RetroFutureBuzzyBees;
 import com.canoestudio.retrofuturebuzzybees.ModConfig;
@@ -46,7 +48,7 @@ public final class FutureMcBees {
     }
 
     private static boolean active() {
-        return ModConfig.compat.convertRemoved && !Loader.isModLoaded(FutureMcTable.FUTURE_MC);
+        return ModConfig.compat.convertRemoved && !ModIds.loaded(FutureMcTable.FUTURE_MC);
     }
 
     /** After RetroFutureCore's conversion of the same chunk (it runs at normal priority). */

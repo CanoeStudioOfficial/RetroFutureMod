@@ -67,7 +67,7 @@ public class TileEntityBarrel extends TileEntityLockableLoot {
         return 64;
     }
 
-    private static final String NAME_KEY = "container.retrofuturevillageandpillage.barrel";
+    private static final String NAME_KEY = "container.retrofuturecore.barrel";
 
     @Override
     public String getName() {

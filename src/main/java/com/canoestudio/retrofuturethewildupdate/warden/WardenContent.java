@@ -48,7 +48,7 @@ public final class WardenContent {
     public static final ResourceLocation WARDEN = Content.id("warden");
     public static final ResourceLocation DARKNESS_ID = new ResourceLocation("minecraft", "darkness");
     /** Set to true in a warden's {@code getEntityData()} by the shrieker that summons it (1.19's TRIGGERED spawn). */
-    public static final String SUMMONED = "retrofuturethewildupdate:summoned_by_shrieker";
+    public static final String SUMMONED = "retrofuturecore:summoned_by_shrieker";
     private static final ResourceLocation LISTENING_ANGRY_ID = Content.id("entity.warden.listening_angry");
     private static final ResourceLocation CATALYST_ID = Content.id("sculk_catalyst");
 

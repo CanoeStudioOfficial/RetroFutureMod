@@ -33,7 +33,7 @@ public final class EntityNetheriteGolem extends GolemBase {
 
     @Override
     public List<String> addSpecialDesc(List<String> list) {
-        list.add(TextFormatting.GOLD + trans("entitytip.retrofuturenetherupdate.fireproof"));
+        list.add(TextFormatting.GOLD + trans("entitytip.retrofuturecore.fireproof"));
         return list;
     }
 }

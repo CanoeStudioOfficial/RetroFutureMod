@@ -34,7 +34,7 @@
     "minecraft:trapped_chest",
     "minecraft:vine",
     {
-      "id": "retrofuturevillageandpillage:barrel",
+      "id": "retrofuturecore:barrel",
       "required": false
     },
     {
@@ -42,7 +42,7 @@
       "required": false
     },
     {
-      "id": "retrofuturebuzzybees:bee_nest",
+      "id": "retrofuturecore:bee_nest",
       "required": false
     },
     {
@@ -50,7 +50,7 @@
       "required": false
     },
     {
-      "id": "retrofuturebuzzybees:beehive",
+      "id": "retrofuturecore:beehive",
       "required": false
     },
     {
@@ -58,7 +58,7 @@
       "required": false
     },
     {
-      "id": "retrofuturevillageandpillage:cartography_table",
+      "id": "retrofuturecore:cartography_table",
       "required": false
     },
     {
@@ -66,7 +66,7 @@
       "required": false
     },
     {
-      "id": "retrofuturevillageandpillage:fletching_table",
+      "id": "retrofuturecore:fletching_table",
       "required": false
     },
     {
@@ -74,7 +74,7 @@
       "required": false
     },
     {
-      "id": "retrofuturevillageandpillage:lectern",
+      "id": "retrofuturecore:lectern",
       "required": false
     },
     {
@@ -82,7 +82,7 @@
       "required": false
     },
     {
-      "id": "retrofuturevillageandpillage:smithing_table",
+      "id": "retrofuturecore:smithing_table",
       "required": false
     },
     {
@@ -90,7 +90,7 @@
       "required": false
     },
     {
-      "id": "retrofuturenetherupdate:soul_campfire",
+      "id": "retrofuturecore:soul_campfire",
       "required": false
     },
     {
@@ -98,7 +98,7 @@
       "required": false
     },
     {
-      "id": "retrofuturetrailsandtales:bamboo_mosaic",
+      "id": "retrofuturecore:bamboo_mosaic",
       "required": false
     },
     {
@@ -106,7 +106,7 @@
       "required": false
     },
     {
-      "id": "retrofuturetrailsandtales:bamboo_mosaic_slab",
+      "id": "retrofuturecore:bamboo_mosaic_slab",
       "required": false
     },
     {
@@ -114,7 +114,7 @@
       "required": false
     },
     {
-      "id": "retrofuturetrailsandtales:bamboo_mosaic_stairs",
+      "id": "retrofuturecore:bamboo_mosaic_stairs",
       "required": false
     },
     {
@@ -122,7 +122,7 @@
       "required": false
     },
     {
-      "id": "retrofuturetrailsandtales:chiseled_bookshelf",
+      "id": "retrofuturecore:chiseled_bookshelf",
       "required": false
     },
     {

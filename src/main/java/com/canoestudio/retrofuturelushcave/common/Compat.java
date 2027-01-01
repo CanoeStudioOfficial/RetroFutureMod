@@ -1,5 +1,7 @@
 package com.canoestudio.retrofuturelushcave.common;
 
+import com.canoestudio.retrofuturecore.util.ModIds;
+
 import com.canoestudio.retrofuturelushcave.RetroFutureLushCave;
 
 import net.minecraftforge.fml.client.event.ConfigChangedEvent;
@@ -56,7 +58,7 @@ public final class Compat {
 
     /** Called from the mod's init, after every registry event. */
     public static void init() {
-        if (Loader.isModLoaded(Owners.VILLAGE_AND_PILLAGE) && !STONECUT.isEmpty()) {
+        if (ModIds.loaded(Owners.VILLAGE_AND_PILLAGE) && !STONECUT.isEmpty()) {
             addStonecutting();
         }
         Content.COMPOST.handOver();

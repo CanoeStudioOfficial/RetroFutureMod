@@ -1,5 +1,7 @@
 package com.canoestudio.retrofuturelushcave.deepslate;
 
+import com.canoestudio.retrofuturecore.util.ModIds;
+
 import com.canoestudio.retrofuturelushcave.RetroFutureLushCave;
 import com.canoestudio.retrofuturelushcave.ModConfig;
 import com.canoestudio.retrofuturelushcave.common.ModSounds;
@@ -567,7 +569,7 @@ public final class ModdedOres {
         }
         for (String e : include) {
             String[] p = e.split(":");
-            boolean found = "*".equals(p[1]) ? Loader.isModLoaded(p[0]) : r.containsKey(new ResourceLocation(p[0], p[1]));
+            boolean found = "*".equals(p[1]) ? ModIds.loaded(p[0]) : r.containsKey(new ResourceLocation(p[0], p[1]));
             if (!found) {
                 LEFT_OUT.put(e, "listed in deepslate.moddedOresInclude, but no such " + ("*".equals(p[1]) ? "mod" : "block"));
                 RetroFutureLushCave.LOGGER.warn("deepslate.moddedOresInclude lists {}: no such {}.", e, "*".equals(p[1]) ? "mod" : "block");

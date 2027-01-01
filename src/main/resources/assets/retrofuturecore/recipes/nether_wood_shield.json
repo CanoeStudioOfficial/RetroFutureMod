@@ -1,0 +1,37 @@
+{
+  "type": "retrofuturecore:nether_wood_shaped",
+  "pattern": [
+    "WoW",
+    "WWW",
+    " W "
+  ],
+  "key": {
+    "W": [
+      {
+        "item": "minecraft:planks",
+        "data": 32767
+      },
+      {
+        "item": "retrofuturecore:crimson_planks"
+      },
+      {
+        "item": "retrofuturecore:warped_planks"
+      }
+    ],
+    "o": {
+      "item": "minecraft:iron_ingot"
+    }
+  },
+  "result": {
+    "item": "minecraft:shield"
+  },
+  "conditions": [
+    {
+      "type": "retrofuturecore:items",
+      "items": [
+        "retrofuturecore:crimson_planks",
+        "retrofuturecore:warped_planks"
+      ]
+    }
+  ]
+}

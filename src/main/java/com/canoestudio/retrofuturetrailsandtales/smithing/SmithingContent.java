@@ -1,5 +1,9 @@
 package com.canoestudio.retrofuturetrailsandtales.smithing;
 
+import com.canoestudio.retrofuturecore.RetroFutureCore;
+
+import com.canoestudio.retrofuturecore.util.ModIds;
+
 import com.canoestudio.retrofuturecore.smithing.ArmorTrims;
 import com.canoestudio.retrofuturecore.smithing.SmithingTemplates;
 import com.canoestudio.retrofuturecore.smithing.SmithingUpgrades;
@@ -66,7 +70,7 @@ public final class SmithingContent {
 
     /** Our copy of the smithing table: only without Village &amp; Pillage (its owner) and Nether Update (which copies it). */
     public static boolean registersTable() {
-        return enabled() && !Loader.isModLoaded(Owners.NETHER_UPDATE) && Owners.shouldRegisterCopy("smithing_table");
+        return enabled() && !ModIds.loaded(Owners.NETHER_UPDATE) && Owners.shouldRegisterCopy("smithing_table");
     }
 
     /** From the mod's pre-init. */
@@ -85,7 +89,7 @@ public final class SmithingContent {
     /** From the mod's init. */
     public static void init() {
         if (enabled()) {
-            NetworkRegistry.INSTANCE.registerGuiHandler(RetroFutureTrailsAndTales.instance, new SmithingGui());
+            NetworkRegistry.INSTANCE.registerGuiHandler(RetroFutureCore.instance, new SmithingGui());
             SmithingLoot.register();
         }
         com.canoestudio.retrofuturetrailsandtales.smithing.copy.CopperCopies.init();

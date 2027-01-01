@@ -1,0 +1,21 @@
+{
+  "conditions": [
+    {
+      "type": "minecraft:item_exists",
+      "item": "retrofuturecore:honeycomb"
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "HH",
+    "HH"
+  ],
+  "key": {
+    "H": {
+      "item": "retrofuturecore:honeycomb"
+    }
+  },
+  "result": {
+    "item": "retrofuturecore:honeycomb_block"
+  }
+}

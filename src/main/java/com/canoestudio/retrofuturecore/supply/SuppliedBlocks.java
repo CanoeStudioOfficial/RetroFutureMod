@@ -1,5 +1,7 @@
 package com.canoestudio.retrofuturecore.supply;
 
+import com.canoestudio.retrofuturecore.util.ModIds;
+
 import java.io.File;
 import java.io.IOException;
 import java.io.PrintWriter;
@@ -501,7 +503,7 @@ public final class SuppliedBlocks {
 
     /** @return true when the row's owner is installed and registered its block */
     static boolean ownerHas(SuppliedTable.Row row) {
-        return row.owner != null && Loader.isModLoaded(row.owner) && registered(new ResourceLocation(row.owner, row.ownerName)) != null;
+        return row.owner != null && ModIds.loaded(row.owner) && registered(new ResourceLocation(row.owner, row.ownerName)) != null;
     }
 
     /**
@@ -510,7 +512,7 @@ public final class SuppliedBlocks {
      * @since 1.9.0
      */
     static boolean switchedOff(SuppliedTable.Row row) {
-        return row.owner != null && Loader.isModLoaded(row.owner) && !ownerHas(row);
+        return row.owner != null && ModIds.loaded(row.owner) && !ownerHas(row);
     }
 
     /** @return true if a structure would get this block from another source today */

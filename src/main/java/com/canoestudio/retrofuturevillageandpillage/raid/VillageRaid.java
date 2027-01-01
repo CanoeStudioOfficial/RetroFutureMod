@@ -179,7 +179,7 @@ public final class VillageRaid implements RaidView.Raid {
     }
 
     private static ITextComponent raidName() {
-        return new TextComponentTranslation("event.retrofuturevillageandpillage.raid");
+        return new TextComponentTranslation("event.retrofuturecore.raid");
     }
 
     private static ITextComponent withSuffix(ITextComponent suffix) {
@@ -354,7 +354,7 @@ public final class VillageRaid implements RaidView.Raid {
             count = getRaiderCount();
             if (count > 0 && count <= 2) {
                 this.bossInfo.setName(withSuffix(new TextComponentTranslation(
-                        "event.retrofuturevillageandpillage.raid.raiders_remaining", count)));
+                        "event.retrofuturecore.raid.raiders_remaining", count)));
             } else {
                 this.bossInfo.setName(raidName());
             }
@@ -419,9 +419,9 @@ public final class VillageRaid implements RaidView.Raid {
             this.bossInfo.setVisible(true);
             if (isVictory()) {
                 this.bossInfo.setPercent(0.0F);
-                this.bossInfo.setName(withSuffix(new TextComponentTranslation("event.retrofuturevillageandpillage.raid.victory")));
+                this.bossInfo.setName(withSuffix(new TextComponentTranslation("event.retrofuturecore.raid.victory")));
             } else {
-                this.bossInfo.setName(withSuffix(new TextComponentTranslation("event.retrofuturevillageandpillage.raid.defeat")));
+                this.bossInfo.setName(withSuffix(new TextComponentTranslation("event.retrofuturecore.raid.defeat")));
             }
         }
     }

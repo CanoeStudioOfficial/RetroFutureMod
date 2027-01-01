@@ -230,7 +230,7 @@ public final class ChamberShell {
         if (extended && y < 0) {
             if (!deepslateLooked) {
                 deepslateLooked = true;
-                Block b = ForgeRegistries.BLOCKS.getValue(new ResourceLocation("retrofuturelushcave", "deepslate"));
+                Block b = ForgeRegistries.BLOCKS.getValue(new ResourceLocation("retrofuturecore", "deepslate"));
                 deepslate = b == Blocks.AIR ? null : b;
             }
             if (deepslate != null) {

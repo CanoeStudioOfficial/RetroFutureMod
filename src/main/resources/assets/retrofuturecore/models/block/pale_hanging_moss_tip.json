@@ -1,0 +1,6 @@
+{
+  "parent": "block/cross",
+  "textures": {
+    "cross": "retrofuturecore:block/pale_hanging_moss_tip"
+  }
+}

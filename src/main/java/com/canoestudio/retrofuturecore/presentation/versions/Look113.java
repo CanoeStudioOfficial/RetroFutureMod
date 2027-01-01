@@ -35,7 +35,7 @@ import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 public final class Look113 {
 
     /** The ids' namespace: the backport the options came from, so options.txt keeps the player's values. */
-    private static final String UA = "retrofutureupdateaquatic";
+    private static final String UA = "retrofuturecore";
 
     /**
      * 1.13's Biome Blend (Video Settings): the radius of the square the biome colors are averaged over, 0 to 7,

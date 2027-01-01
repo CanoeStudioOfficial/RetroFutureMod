@@ -1,5 +1,7 @@
 package com.canoestudio.retrofuturecore.pose;
 
+import com.canoestudio.retrofuturecore.util.ModIds;
+
 import com.canoestudio.retrofuturecore.RetroFutureCore;
 import com.canoestudio.retrofuturecore.attribute.CoreAttributes;
 import com.google.common.collect.MapMaker;
@@ -397,7 +399,7 @@ public final class Poses {
 
     private static boolean anyLoaded(String[] ids) {
         for (String id : ids) {
-            if (Loader.isModLoaded(id)) {
+            if (ModIds.loaded(id)) {
                 return true;
             }
         }

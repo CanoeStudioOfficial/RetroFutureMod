@@ -1,5 +1,7 @@
 package com.canoestudio.retrofuturevillageandpillage.block;
 
+import com.canoestudio.retrofuturecore.RetroFutureCore;
+
 import com.canoestudio.retrofuturevillageandpillage.GuiHandler;
 import com.canoestudio.retrofuturevillageandpillage.RetroFutureVillageAndPillage;
 
@@ -105,7 +107,7 @@ public class BlockLectern extends BlockWorkstationShaped {
                                     EnumHand hand, EnumFacing facing, float hitX, float hitY, float hitZ) {
         if (state.getValue(HAS_BOOK).booleanValue()) {
             if (!world.isRemote) {
-                player.openGui(RetroFutureVillageAndPillage.instance, GuiHandler.LECTERN, world,
+                player.openGui(RetroFutureCore.instance, GuiHandler.LECTERN, world,
                         pos.getX(), pos.getY(), pos.getZ());
             }
             return true;

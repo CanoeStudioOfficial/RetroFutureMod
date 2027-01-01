@@ -1,5 +1,7 @@
 package com.canoestudio.retrofuturelushcave.upgrade.ffd;
 
+import com.canoestudio.retrofuturecore.util.ModIds;
+
 import com.canoestudio.retrofuturelushcave.RetroFutureLushCave;
 import com.canoestudio.retrofuturelushcave.height.HeightHooks;
 import com.canoestudio.retrofuturelushcave.terrain.BiomeMap;
@@ -143,7 +145,7 @@ public final class FfdConversion {
 
     /** Whether this game can convert an FFD world: FFD is not installed, and this mod's extended height is on. */
     public static boolean possible() {
-        return !Loader.isModLoaded(FfdTable.MOD_ID) && WorldUpgrade.refusal() == null;
+        return !ModIds.loaded(FfdTable.MOD_ID) && WorldUpgrade.refusal() == null;
     }
 
     static void sawFfdWorld() {
@@ -157,7 +159,7 @@ public final class FfdConversion {
     public static void worldConstructed(World world, File dir, WorldInfo info) {
         lazy = null;
         if (world.isRemote || world.provider == null || world.provider.getDimension() != 0
-                || Loader.isModLoaded(FfdTable.MOD_ID)) {
+                || ModIds.loaded(FfdTable.MOD_ID)) {
             return;
         }
         File state = new File(new File(dir, "data"), STATE_FILE);

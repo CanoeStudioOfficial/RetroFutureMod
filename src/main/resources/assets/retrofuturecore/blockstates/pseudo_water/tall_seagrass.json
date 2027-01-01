@@ -1,0 +1,28 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "retrofuturecore:tall_seagrass_bottom"
+      },
+      "when": {
+        "half": "lower"
+      }
+    },
+    {
+      "apply": {
+        "model": "retrofuturecore:tall_seagrass_top"
+      },
+      "when": {
+        "half": "upper"
+      }
+    },
+    {
+      "when": {
+        "surface": "true"
+      },
+      "apply": {
+        "model": "retrofuturecore:water_surface"
+      }
+    }
+  ]
+}

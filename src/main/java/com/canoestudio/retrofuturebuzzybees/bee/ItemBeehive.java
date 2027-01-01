@@ -40,7 +40,7 @@ public class ItemBeehive extends ItemBlock {
         NBTTagCompound tag = stack.getSubCompound("BlockEntityTag");
         int bees = tag == null ? 0 : tag.getTagList("Bees", 10).tagCount();
         int honey = tag == null ? 0 : tag.getInteger("HoneyLevel");
-        tooltip.add(I18n.format("tooltip.retrofuturebuzzybees.beehive.bees", bees, TileEntityBeehive.MAX_BEES));
-        tooltip.add(I18n.format("tooltip.retrofuturebuzzybees.beehive.honey", honey, TileEntityBeehive.MAX_HONEY));
+        tooltip.add(I18n.format("tooltip.retrofuturecore.beehive.bees", bees, TileEntityBeehive.MAX_BEES));
+        tooltip.add(I18n.format("tooltip.retrofuturecore.beehive.honey", honey, TileEntityBeehive.MAX_HONEY));
     }
 }

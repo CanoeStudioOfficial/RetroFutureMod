@@ -1,0 +1,28 @@
+{
+  "conditions": [
+    {
+      "type": "retrofuturecore:crossbow"
+    }
+  ],
+  "parent": "retrofuturecore:adventure/ol_betsy",
+  "display": {
+    "icon": {
+      "item": "retrofuturecore:crossbow"
+    },
+    "title": {
+      "translate": "advancements.retrofuturecore.whos_the_pillager_now.title"
+    },
+    "description": {
+      "translate": "advancements.retrofuturecore.whos_the_pillager_now.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "whos_the_pillager_now": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

@@ -1,5 +1,7 @@
 package com.canoestudio.retrofuturecore.presentation.client;
 
+import com.canoestudio.retrofuturecore.util.ModIds;
+
 import com.canoestudio.retrofuturecore.RetroFutureCore;
 import com.canoestudio.retrofuturecore.CoreConfig;
 import com.canoestudio.retrofuturecore.client.ModernTextures;
@@ -132,7 +134,7 @@ public final class PresentationClient {
         DebugScreen.init();
         RenderOptions.init();
         // Celeritas's own Video Settings gets a RetroFutureCore page; by name, as a build without its jar leaves the class out.
-        if (Loader.isModLoaded("celeritas")) {
+        if (ModIds.loaded("celeritas")) {
             try {
                 Class.forName("com.canoestudio.retrofuturecore.compat.client.CeleritasVideoPage").getMethod("register").invoke(null);
             } catch (ReflectiveOperationException | LinkageError e) {

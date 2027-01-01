@@ -1,5 +1,7 @@
 package com.canoestudio.retrofuturecore.light;
 
+import com.canoestudio.retrofuturecore.util.ModIds;
+
 import java.util.ArrayList;
 import java.util.List;
 
@@ -22,7 +24,7 @@ final class OtherLightEngines {
                 return "Alfheim";
             }
             if (n.startsWith("me.jellysquid.mods.phosphor.")) {
-                return Loader.isModLoaded("phosphor-lighting") ? phosphorName() : "Phosphor";
+                return ModIds.loaded("phosphor-lighting") ? phosphorName() : "Phosphor";
             }
         }
         return null;
@@ -31,10 +33,10 @@ final class OtherLightEngines {
     /** The mods whose mixins {@code asm.LightTakeover} switched off (P127), by name. */
     static List<String> switchedOff() {
         List<String> taken = new ArrayList<String>();
-        if (Loader.isModLoaded("alfheim") && LightTakeover.OFF.contains("mixins.alfheim.json")) {
+        if (ModIds.loaded("alfheim") && LightTakeover.OFF.contains("mixins.alfheim.json")) {
             taken.add("Alfheim");
         }
-        if (Loader.isModLoaded("phosphor-lighting") && LightTakeover.OFF.contains("mixins.phosphor.json")) {
+        if (ModIds.loaded("phosphor-lighting") && LightTakeover.OFF.contains("mixins.phosphor.json")) {
             taken.add(phosphorName());
         }
         return taken;

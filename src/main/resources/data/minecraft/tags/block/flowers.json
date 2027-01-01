@@ -7,7 +7,7 @@
     "minecraft:double_plant[half=lower,variant=sunflower]",
     "minecraft:double_plant[half=lower,variant=syringa]",
     {
-      "id": "retrofuturelushcave:flowering_azalea_leaves",
+      "id": "retrofuturecore:flowering_azalea_leaves",
       "required": false
     },
     {
@@ -15,7 +15,7 @@
       "required": false
     },
     {
-      "id": "retrofuturetrailsandtales:cherry_leaves",
+      "id": "retrofuturecore:cherry_leaves",
       "required": false
     },
     {
@@ -23,7 +23,7 @@
       "required": false
     },
     {
-      "id": "retrofuturetrickytrials:cactus_flower",
+      "id": "retrofuturecore:cactus_flower",
       "required": false
     },
     {

@@ -1,5 +1,7 @@
 package com.canoestudio.retrofuturenetherupdate.biome.client;
 
+import com.canoestudio.retrofuturecore.util.ModIds;
+
 import com.canoestudio.retrofuturenetherupdate.biome.BiomeContent;
 import com.canoestudio.retrofuturenetherupdate.biome.NetherApiCompat;
 import com.canoestudio.retrofuturenetherupdate.biome.NetherBiomes;
@@ -41,7 +43,7 @@ public final class BiomeClient {
         }
         MinecraftForge.EVENT_BUS.register(new BiomeClient());
         WorldProviderNether.setFogSource(BiomeClient::fog);
-        if (net.minecraftforge.fml.common.Loader.isModLoaded(NetherApiCompat.MOD_ID)) {
+        if (ModIds.loaded(NetherApiCompat.MOD_ID)) {
             MinecraftForge.EVENT_BUS.register(NetherApiFog.class);
         }
         if (Minecraft.getMinecraft().getResourceManager() instanceof IReloadableResourceManager) {

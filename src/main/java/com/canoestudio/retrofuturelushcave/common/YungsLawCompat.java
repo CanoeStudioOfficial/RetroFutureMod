@@ -1,5 +1,7 @@
 package com.canoestudio.retrofuturelushcave.common;
 
+import com.canoestudio.retrofuturecore.util.ModIds;
+
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.util.HashSet;
@@ -57,7 +59,7 @@ public final class YungsLawCompat implements IWorldGenerator {
 
     /** At init: registers the pass when YUNG's Law is installed. */
     public static void init() {
-        if (Loader.isModLoaded(MODID)) {
+        if (ModIds.loaded(MODID)) {
             instance = new YungsLawCompat();
             GameRegistry.registerWorldGenerator(instance, Integer.MAX_VALUE);
         }

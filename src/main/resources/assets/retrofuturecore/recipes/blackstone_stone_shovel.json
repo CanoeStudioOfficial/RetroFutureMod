@@ -1,0 +1,32 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "X",
+    "#",
+    "#"
+  ],
+  "key": {
+    "#": {
+      "item": "minecraft:stick"
+    },
+    "X": [
+      {
+        "item": "minecraft:cobblestone"
+      },
+      {
+        "item": "retrofuturecore:blackstone"
+      }
+    ]
+  },
+  "result": {
+    "item": "minecraft:stone_shovel"
+  },
+  "conditions": [
+    {
+      "type": "retrofuturecore:items",
+      "items": [
+        "retrofuturecore:blackstone"
+      ]
+    }
+  ]
+}

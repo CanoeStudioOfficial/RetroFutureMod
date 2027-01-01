@@ -141,7 +141,7 @@ public final class PaleGardenContent {
     public static void preInit() {
         if (enabled()) {
             PaleGardenLayer.register();
-            BlockOwnership.declare(RetroFutureTrickyTrials.MOD_ID, "pale_oak_log", "pale_oak_wood", "stripped_pale_oak_log",
+            BlockOwnership.declare(RetroFutureTrickyTrials.MODULE_ID, "pale_oak_log", "pale_oak_wood", "stripped_pale_oak_log",
                     "stripped_pale_oak_wood", "pale_oak_planks", "pale_oak_stairs", "pale_oak_slab", "pale_oak_double_slab",
                     "pale_oak_fence", "pale_oak_fence_gate", "pale_oak_door", "pale_oak_trapdoor", "pale_oak_pressure_plate",
                     "pale_oak_button", "pale_oak_sign", "pale_oak_wall_sign", "pale_oak_leaves", "pale_oak_sapling",

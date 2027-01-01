@@ -1,5 +1,7 @@
 package com.canoestudio.retrofuturecore.freeze;
 
+import com.canoestudio.retrofuturecore.RetroFutureCore;
+
 import com.canoestudio.retrofuturecore.CoreConfig;
 import com.canoestudio.retrofuturecore.presentation.GameVersion;
 import com.canoestudio.retrofuturecore.presentation.Presentation;
@@ -98,7 +100,7 @@ public final class FreezeTicks {
     /** Effects that hold the counter up and set the damage while active, in registration order. */
     private static final Map<Potion, Float> EFFECTS = new LinkedHashMap<Potion, Float>();
     private static final Ids IMMUNE = new Ids(), EXTRA = new Ids(), WEARABLES = new Ids();
-    private static final ResourceLocation STRIDER = new ResourceLocation(ModIds.NETHER_UPDATE, "strider");
+    private static final ResourceLocation STRIDER = new ResourceLocation(RetroFutureCore.MOD_ID, "strider");
 
     private FreezeTicks() {
     }

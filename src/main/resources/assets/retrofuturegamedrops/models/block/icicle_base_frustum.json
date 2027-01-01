@@ -1,8 +1,0 @@
-{
-  "parent": "retrofuturegamedrops:block/template_icicle_base",
-  "textures": {
-    "cross": "retrofuturegamedrops:block/icicle_frustum",
-    "side": "retrofuturegamedrops:block/icicle_side",
-    "top": "retrofuturegamedrops:block/icicle_top"
-  }
-}

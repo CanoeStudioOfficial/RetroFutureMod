@@ -1,0 +1,12 @@
+{
+  "parent": "block/cube",
+  "textures": {
+    "particle": "retrofuturecore:blocks/smithing_table_front",
+    "down": "retrofuturecore:blocks/smithing_table_bottom",
+    "up": "retrofuturecore:blocks/smithing_table_top",
+    "north": "retrofuturecore:blocks/smithing_table_front",
+    "east": "retrofuturecore:blocks/smithing_table_side",
+    "south": "retrofuturecore:blocks/smithing_table_front",
+    "west": "retrofuturecore:blocks/smithing_table_side"
+  }
+}

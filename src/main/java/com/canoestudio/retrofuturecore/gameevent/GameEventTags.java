@@ -108,7 +108,7 @@ public final class GameEventTags {
         return state.getBlock() == Blocks.WOOL;
     }
 
-    private static final ResourceLocation WARDEN = new ResourceLocation("retrofuturethewildupdate", "warden");
+    private static final ResourceLocation WARDEN = new ResourceLocation("retrofuturecore", "warden");
 
     private static final Set<Block> DAMPENERS = new CopyOnWriteArraySet<Block>();
 

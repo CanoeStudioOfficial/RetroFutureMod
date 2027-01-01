@@ -1,5 +1,7 @@
 package com.canoestudio.retrofuturethewildupdate;
 
+import com.canoestudio.retrofuturecore.settings.RetroFutureSettings;
+
 import com.canoestudio.retrofuturecore.worldgen.BiomeWeights;
 import com.canoestudio.retrofuturethewildupdate.common.Content;
 import com.canoestudio.retrofuturethewildupdate.network.NetworkHandler;
@@ -26,18 +28,10 @@ import org.apache.logging.log4j.Logger;
  * Current Java Edition as minecraft.wiki describes it, with 1.14.4's decompiled code for the numbers the
  * wiki leaves out. Where today's game differs from 1.13, today's wins.
  */
-@Mod(
-        modid = RetroFutureWildUpdate.MOD_ID,
-        name = RetroFutureWildUpdate.MOD_NAME,
-        version = RetroFutureWildUpdate.VERSION,
-        acceptedMinecraftVersions = "[1.12.2]",
-        // Loaded before quark, so recipes are listed first: its trapdoor recipe takes any planks, and listed
-        // ahead of this mod's it turned this mod's planks into oak trapdoors instead of their own.
-        dependencies = "required-after:retrofuturecore@[1.9.1,);before:quark"
-)
 public final class RetroFutureWildUpdate {
 
-    public static final String MOD_ID = "retrofuturethewildupdate";
+    public static final String MOD_ID = "retrofuturecore";
+    public static final String MODULE_ID = "wild_update";
     public static final String MOD_NAME = "RetroFuture Wild Update";
     public static final String VERSION = "1.4.3";
 
@@ -47,15 +41,11 @@ public final class RetroFutureWildUpdate {
      * How often each of this mod's biomes generates: its lines in RetroFutureCore's one {@code biomes.weights} list
      * (Core 1.6.0), set on Core's Biome Weights page. Core read this mod's own list, from before, across once.
      */
-    public static final BiomeWeights BIOME_WEIGHTS = BiomeWeights.of(MOD_ID)
-            .register("mangrove_swamp", 1.0D, "retrofuturethewildupdate:mangrove_propagule")
-            .register("deep_dark", 1.0D, "retrofuturethewildupdate:sculk_catalyst");
-
-    @Mod.Instance(MOD_ID)
-    public static RetroFutureWildUpdate instance;
-
-    @Mod.EventHandler
-    public void preInit(FMLPreInitializationEvent event) {
+    public static final BiomeWeights BIOME_WEIGHTS = BiomeWeights.of(MODULE_ID)
+            .register("mangrove_swamp", 1.0D, "retrofuturecore:mangrove_propagule")
+            .register("deep_dark", 1.0D, "retrofuturecore:sculk_catalyst");
+    public static void preInit(FMLPreInitializationEvent event) {
+        RetroFutureSettings.register(MODULE_ID, ModConfig.class);
         // This mod's spawn eggs in Miscellaneous where vanilla lists each mob's (RetroFutureCore's creative
         // placement).
         com.canoestudio.retrofuturecore.creative.CreativePlacement.placeSpawnEggs(MOD_ID);
@@ -84,9 +74,7 @@ public final class RetroFutureWildUpdate {
             com.canoestudio.retrofuturethewildupdate.client.ClientSetup.init();
         }
     }
-
-    @Mod.EventHandler
-    public void init(FMLInitializationEvent event) {
+    public static void init(FMLInitializationEvent event) {
         Content.COMPOST.handOver();
         com.canoestudio.retrofuturethewildupdate.mangrove.MangroveContent.init();
         com.canoestudio.retrofuturethewildupdate.mud.MudContent.init();
@@ -97,23 +85,15 @@ public final class RetroFutureWildUpdate {
         com.canoestudio.retrofuturethewildupdate.changes.ChangesContent.init();
         com.canoestudio.retrofuturethewildupdate.deepdark.DeepDarkContent.init();
     }
-
-    @Mod.EventHandler
-    public void postInit(FMLPostInitializationEvent event) {
+    public static void postInit(FMLPostInitializationEvent event) {
     }
-
-    @Mod.EventHandler
-    public void loadComplete(net.minecraftforge.fml.common.event.FMLLoadCompleteEvent event) {
+    public static void loadComplete(net.minecraftforge.fml.common.event.FMLLoadCompleteEvent event) {
         com.canoestudio.retrofuturethewildupdate.swamp.SwampContent.loadComplete();
     }
-
-    @Mod.EventHandler
-    public void serverAboutToStart(net.minecraftforge.fml.common.event.FMLServerAboutToStartEvent event) {
+    public static void serverAboutToStart(net.minecraftforge.fml.common.event.FMLServerAboutToStartEvent event) {
         com.canoestudio.retrofuturethewildupdate.swamp.SwampContent.applyPlacement();
     }
-
-    @Mod.EventHandler
-    public void serverStarting(FMLServerStartingEvent event) {
+    public static void serverStarting(FMLServerStartingEvent event) {
     }
 
     /**
@@ -121,8 +101,7 @@ public final class RetroFutureWildUpdate {
      *
      * <p>Reached by name, so a release jar - which has no test classes - never links against them.
      */
-    @Mod.EventHandler
-    public void serverStarted(FMLServerStartedEvent event) {
+    public static void serverStarted(FMLServerStartedEvent event) {
         PatchCheck.runIfAsked();
         String selftest = System.getProperty(MOD_ID + ".selftest");
         if (selftest == null || selftest.isEmpty()) {

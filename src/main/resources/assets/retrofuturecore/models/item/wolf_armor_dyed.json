@@ -1,0 +1,7 @@
+{
+  "parent": "item/generated",
+  "textures": {
+    "layer0": "retrofuturecore:item/wolf_armor",
+    "layer1": "retrofuturecore:item/wolf_armor_overlay"
+  }
+}

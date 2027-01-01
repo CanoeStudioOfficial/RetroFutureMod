@@ -18,7 +18,7 @@ public final class DregoraWorlds {
 
     /** RLCraft Dregora's preset mod is installed. */
     public static boolean installed() {
-        return Loader.isModLoaded("dregorarl");
+        return ModIds.loaded("dregorarl");
     }
 
     /** From preInit: the blight biomes register, the sites build in generated chunks. */
@@ -36,7 +36,7 @@ public final class DregoraWorlds {
         if (!installed()) {
             return;
         }
-        if (Loader.isModLoaded(ModIds.ICE_AND_FIRE)) {
+        if (ModIds.loaded(ModIds.ICE_AND_FIRE)) {
             DregoraLairs.register();
         }
     }
@@ -50,7 +50,7 @@ public final class DregoraWorlds {
 
     /** From server started: the quests are loaded. */
     public static void serverStarted() {
-        if (installed() && Loader.isModLoaded("betterquesting")) {
+        if (installed() && ModIds.loaded("betterquesting")) {
             DregoraQuests.retarget();
         }
     }

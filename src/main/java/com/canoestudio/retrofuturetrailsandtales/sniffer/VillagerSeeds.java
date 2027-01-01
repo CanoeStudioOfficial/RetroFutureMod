@@ -1,5 +1,7 @@
 package com.canoestudio.retrofuturetrailsandtales.sniffer;
 
+import com.canoestudio.retrofuturecore.util.ModIds;
+
 import com.canoestudio.retrofuturetrailsandtales.RetroFutureTrailsAndTales;
 import com.canoestudio.retrofuturetrailsandtales.common.Owners;
 import net.minecraft.entity.passive.EntityVillager;
@@ -45,7 +47,7 @@ public final class VillagerSeeds {
             return forceFarmers;
         }
         if (farmers == null) {
-            farmers = Loader.isModLoaded(Owners.VILLAGE_AND_PILLAGE);
+            farmers = ModIds.loaded(Owners.VILLAGE_AND_PILLAGE);
         }
         return farmers;
     }

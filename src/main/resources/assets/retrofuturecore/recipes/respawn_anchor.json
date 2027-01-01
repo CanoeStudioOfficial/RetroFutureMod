@@ -1,0 +1,28 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "OOO",
+    "GGG",
+    "OOO"
+  ],
+  "key": {
+    "O": {
+      "item": "retrofuturecore:crying_obsidian"
+    },
+    "G": {
+      "item": "minecraft:glowstone"
+    }
+  },
+  "result": {
+    "item": "retrofuturecore:respawn_anchor"
+  },
+  "conditions": [
+    {
+      "type": "retrofuturecore:items",
+      "items": [
+        "retrofuturecore:crying_obsidian",
+        "retrofuturecore:respawn_anchor"
+      ]
+    }
+  ]
+}

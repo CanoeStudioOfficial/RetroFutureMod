@@ -1,0 +1,7 @@
+{
+  "parent": "block/cube_column",
+  "textures": {
+    "end": "retrofuturecore:block/basalt_top",
+    "side": "retrofuturecore:block/basalt_side"
+  }
+}

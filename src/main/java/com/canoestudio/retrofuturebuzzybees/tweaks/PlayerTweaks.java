@@ -125,7 +125,7 @@ public final class PlayerTweaks {
         }
         player.setSpawnPoint(bed, false);
         if (bed.equals(player.getBedLocation(player.dimension))) {
-            player.sendMessage(new TextComponentTranslation("block.retrofuturebuzzybees.set_spawn"));
+            player.sendMessage(new TextComponentTranslation("block.retrofuturecore.set_spawn"));
         }
     }
 
@@ -296,7 +296,7 @@ public final class PlayerTweaks {
         }
     }
 
-    private static final ResourceLocation PHANTOM = new ResourceLocation("retrofutureupdateaquatic", "phantom");
+    private static final ResourceLocation PHANTOM = new ResourceLocation("retrofuturecore", "phantom");
 
     /** doInsomnia off: no phantoms (Update Aquatic's, when its spawner goes through Forge's spawn check). */
     @SubscribeEvent

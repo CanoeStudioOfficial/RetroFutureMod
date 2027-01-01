@@ -1,5 +1,7 @@
 package com.canoestudio.retrofuturevillageandpillage.raid;
 
+import com.canoestudio.retrofuturecore.util.ModIds;
+
 import com.canoestudio.retrofuturevillageandpillage.ModConfig;
 import com.canoestudio.retrofuturevillageandpillage.RetroFutureVillageAndPillage;
 
@@ -74,7 +76,7 @@ public final class Raids {
     /** Picks the raid system. Run in postInit, once every mod has loaded its classes. */
     public static void init() {
         Source source = ModConfig.compat.raids;
-        boolean installed = Loader.isModLoaded(RaidsBackportRaids.MOD_ID);
+        boolean installed = ModIds.loaded(RaidsBackportRaids.MOD_ID);
 
         if ((source == Source.AUTO || source == Source.RAIDS_BACKPORT) && installed) {
             raidsBackport = RaidsBackportRaids.create();

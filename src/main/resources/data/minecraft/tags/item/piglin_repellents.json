@@ -1,7 +1,7 @@
 {
   "values": [
     {
-      "id": "retrofuturenetherupdate:soul_torch",
+      "id": "retrofuturecore:soul_torch",
       "required": false
     },
     {
@@ -9,7 +9,7 @@
       "required": false
     },
     {
-      "id": "retrofuturenetherupdate:soul_lantern",
+      "id": "retrofuturecore:soul_lantern",
       "required": false
     },
     {
@@ -17,7 +17,7 @@
       "required": false
     },
     {
-      "id": "retrofuturenetherupdate:soul_campfire",
+      "id": "retrofuturecore:soul_campfire",
       "required": false
     },
     {

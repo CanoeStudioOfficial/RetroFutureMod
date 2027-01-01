@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "group": "retrofuturecore:wooden_button",
+  "ingredients": [
+    {
+      "item": "retrofuturecore:warped_planks"
+    }
+  ],
+  "result": {
+    "item": "retrofuturecore:warped_button"
+  },
+  "conditions": [
+    {
+      "type": "retrofuturecore:items",
+      "items": [
+        "retrofuturecore:warped_button",
+        "retrofuturecore:warped_planks"
+      ]
+    }
+  ]
+}

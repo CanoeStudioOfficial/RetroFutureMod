@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "###",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "retrofuturecore:blackstone"
+    }
+  },
+  "result": {
+    "item": "retrofuturecore:blackstone_wall",
+    "count": 6
+  },
+  "conditions": [
+    {
+      "type": "retrofuturecore:items",
+      "items": [
+        "retrofuturecore:blackstone",
+        "retrofuturecore:blackstone_wall"
+      ]
+    }
+  ]
+}

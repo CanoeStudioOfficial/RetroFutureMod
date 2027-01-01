@@ -29,7 +29,7 @@ import java.util.Random;
  * ({@code filled_map.<kind>}). As today's loot table filters it out, nothing is given when there is no
  * such structure within the search radius.
  *
- * <pre>{"function": "retrofutureupdateaquatic:exploration_map", "destination": "buried_treasure",
+ * <pre>{"function": "retrofuturecore:exploration_map", "destination": "buried_treasure",
  *  "decoration": "red_x", "zoom": 1, "search_radius": 50, "skip_existing_chunks": false}</pre>
  *
  * <p>Today's game searches from the chest; 1.12.2's loot context has no position, so the search starts

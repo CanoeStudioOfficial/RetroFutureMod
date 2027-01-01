@@ -44,7 +44,7 @@ import java.util.List;
 public final class Employment {
 
     /** Marks a villager this mod has already made a decision about. */
-    private static final String ROOT = "retrofuturevillageandpillage";
+    private static final String ROOT = "retrofuturecore";
     private static final String SEEN = "EmploymentChecked";
 
     /**

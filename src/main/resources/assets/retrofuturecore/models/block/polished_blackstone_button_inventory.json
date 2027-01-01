@@ -1,0 +1,6 @@
+{
+  "parent": "block/button_inventory",
+  "textures": {
+    "texture": "retrofuturecore:block/polished_blackstone"
+  }
+}

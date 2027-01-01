@@ -71,7 +71,7 @@ public final class BookshelfContent {
 
     public static void preInit() {
         if (enabled()) {
-            BlockOwnership.declare(RetroFutureTrailsAndTales.MOD_ID, "chiseled_bookshelf");
+            BlockOwnership.declare(RetroFutureTrailsAndTales.MODULE_ID, "chiseled_bookshelf");
         }
     }
 

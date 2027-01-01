@@ -51,7 +51,7 @@ public final class NautilusAi {
     /** NEAREST_VISIBLE_LIVING_ENTITIES' range. */
     public static final double SENSOR_RANGE = 16.0D;
     /** 1.21.11's {@code #nautilus_hostiles}: the pufferfish (Update Aquatic's mob). */
-    public static final ResourceLocation PUFFERFISH = new ResourceLocation("retrofutureupdateaquatic", "pufferfish");
+    public static final ResourceLocation PUFFERFISH = new ResourceLocation("retrofuturecore", "pufferfish");
 
     private NautilusAi() {
     }

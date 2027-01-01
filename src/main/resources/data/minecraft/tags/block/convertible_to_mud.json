@@ -3,7 +3,7 @@
     "minecraft:dirt[variant=coarse_dirt]",
     "minecraft:dirt[variant=dirt]",
     {
-      "id": "retrofuturelushcave:rooted_dirt",
+      "id": "retrofuturecore:rooted_dirt",
       "required": false
     },
     {

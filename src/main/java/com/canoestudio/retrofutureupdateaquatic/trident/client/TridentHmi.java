@@ -1,5 +1,7 @@
 package com.canoestudio.retrofutureupdateaquatic.trident.client;
 
+import com.canoestudio.retrofuturecore.util.ModIds;
+
 import net.minecraft.client.renderer.block.model.IBakedModel;
 import net.minecraft.client.renderer.block.model.ItemCameraTransforms;
 import net.minecraft.client.renderer.block.model.ItemTransformVec3f;
@@ -21,7 +23,7 @@ import org.lwjgl.util.vector.Vector3f;
  */
 final class TridentHmi {
 
-    static final boolean LOADED = Loader.isModLoaded("itemmyholdreforged");
+    static final boolean LOADED = ModIds.loaded("itemmyholdreforged");
     /** Set while {@link TridentClient#renderHand} is drawing the held item (raised throw and riptide). */
     static boolean ownRender;
 

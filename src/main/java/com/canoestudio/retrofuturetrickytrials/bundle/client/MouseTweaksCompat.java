@@ -1,5 +1,7 @@
 package com.canoestudio.retrofuturetrickytrials.bundle.client;
 
+import com.canoestudio.retrofuturecore.util.ModIds;
+
 import com.canoestudio.retrofuturetrickytrials.RetroFutureTrickyTrials;
 
 import net.minecraft.client.gui.inventory.GuiContainer;
@@ -78,7 +80,7 @@ final class MouseTweaksCompat {
             return;
         }
         looked = true;
-        loaded = Loader.isModLoaded(MOD_ID);
+        loaded = ModIds.loaded(MOD_ID);
         if (!loaded) {
             return;
         }

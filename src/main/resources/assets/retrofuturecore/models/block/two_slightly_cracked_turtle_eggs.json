@@ -1,0 +1,6 @@
+{
+  "parent": "retrofuturecore:block/template_two_turtle_eggs",
+  "textures": {
+    "all": "retrofuturecore:block/turtle_egg_slightly_cracked"
+  }
+}

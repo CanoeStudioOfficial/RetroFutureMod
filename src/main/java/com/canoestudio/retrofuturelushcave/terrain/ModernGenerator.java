@@ -920,7 +920,7 @@ public final class ModernGenerator implements IChunkGenerator, TerrainSource, St
             return null;
         }
         net.minecraft.nbt.NBTTagCompound tag = tile.writeToNBT(new net.minecraft.nbt.NBTTagCompound());
-        tag.setString("LootTable", "retrofuturetrailsandtales:archaeology/desert_well");
+        tag.setString("LootTable", "retrofuturecore:archaeology/desert_well");
         long seed = ((long) pos.getX() & 0x3FFFFFFL) << 38 | ((long) pos.getY() & 0xFFFL) | ((long) pos.getZ() & 0x3FFFFFFL) << 12;
         tag.setLong("LootTableSeed", seed);
         tile.readFromNBT(tag);

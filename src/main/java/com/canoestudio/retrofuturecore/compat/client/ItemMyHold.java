@@ -1,5 +1,7 @@
 package com.canoestudio.retrofuturecore.compat.client;
 
+import com.canoestudio.retrofuturecore.util.ModIds;
+
 import com.canoestudio.retrofuturecore.RetroFutureCore;
 
 import net.minecraft.block.Block;
@@ -59,7 +61,7 @@ public final class ItemMyHold {
     }
 
     public static void init() {
-        if (!Loader.isModLoaded(MOD_ID)) {
+        if (!ModIds.loaded(MOD_ID)) {
             return;
         }
         try {

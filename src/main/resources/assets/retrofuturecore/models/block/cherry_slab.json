@@ -1,0 +1,8 @@
+{
+  "parent": "retrofuturecore:block/slab",
+  "textures": {
+    "bottom": "retrofuturecore:block/cherry_planks",
+    "side": "retrofuturecore:block/cherry_planks",
+    "top": "retrofuturecore:block/cherry_planks"
+  }
+}

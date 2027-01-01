@@ -389,7 +389,7 @@ public final class ItemCrossbow extends Item {
             return;
         }
         ItemStack first = loaded.get(0);
-        tooltip.add(I18n.format("item.retrofuturevillageandpillage.crossbow.projectile", first.getDisplayName()));
+        tooltip.add(I18n.format("item.retrofuturecore.crossbow.projectile", first.getDisplayName()));
         if (flag.isAdvanced() && first.getItem() == Items.FIREWORKS) {
             List<String> lines = new ArrayList<String>();
             Items.FIREWORKS.addInformation(first, world, lines, flag);

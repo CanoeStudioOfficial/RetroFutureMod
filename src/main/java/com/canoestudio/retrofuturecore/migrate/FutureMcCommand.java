@@ -1,5 +1,7 @@
 package com.canoestudio.retrofuturecore.migrate;
 
+import com.canoestudio.retrofuturecore.util.ModIds;
+
 import com.canoestudio.retrofuturecore.RetroFutureCore;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonObject;
@@ -124,7 +126,7 @@ public final class FutureMcCommand extends CommandBase {
     }
 
     private static void needFutureMc() throws CommandException {
-        if (!Loader.isModLoaded(FutureMcTable.FUTURE_MC)) {
+        if (!ModIds.loaded(FutureMcTable.FUTURE_MC)) {
             throw new CommandException("Future MC isn't installed. Its blocks are converted automatically "
                     + "when a world that had them loads without it.");
         }

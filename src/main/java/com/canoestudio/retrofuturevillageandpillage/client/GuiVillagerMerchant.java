@@ -72,7 +72,7 @@ import java.util.Locale;
 public class GuiVillagerMerchant extends GuiContainer {
 
     private static final ResourceLocation TEXTURE =
-            new ResourceLocation("retrofuturevillageandpillage", "textures/gui/merchant.png");
+            new ResourceLocation("retrofuturecore", "textures/gui/merchant.png");
 
     /** The texture is wider than the 256 square GUIs usually use, so sizes are passed explicitly. */
     private static final float TEX_W = 512.0F;
@@ -452,7 +452,7 @@ public class GuiVillagerMerchant extends GuiContainer {
             this.fontRenderer.drawString(title, left, 6, 4210752);
         }
 
-        String trades = Translate.of("gui.retrofuturevillageandpillage.trades", "Trades");
+        String trades = Translate.of("gui.retrofuturecore.trades", "Trades");
         this.fontRenderer.drawString(trades, 53 - this.fontRenderer.getStringWidth(trades) / 2, 6, 4210752);
 
         this.fontRenderer.drawString(
@@ -506,8 +506,8 @@ public class GuiVillagerMerchant extends GuiContainer {
         int next = VillagerLevel.xpForNextLevel(VillagerLevel.levelFor(xp));
 
         String text = next > 0
-                ? Translate.of("gui.retrofuturevillageandpillage.xp.progress", "%s/%s XP", xp, next)
-                : Translate.of("gui.retrofuturevillageandpillage.xp.max", "%s XP", xp);
+                ? Translate.of("gui.retrofuturecore.xp.progress", "%s/%s XP", xp, next)
+                : Translate.of("gui.retrofuturecore.xp.max", "%s XP", xp);
 
         drawHoveringText(text, mouseX, mouseY);
     }
@@ -529,7 +529,7 @@ public class GuiVillagerMerchant extends GuiContainer {
         }
 
         if (isPointInRegion(186, 35, 22, 21, mouseX, mouseY)) {
-            drawHoveringText(Translate.of("gui.retrofuturevillageandpillage.outofstock",
+            drawHoveringText(Translate.of("gui.retrofuturecore.outofstock",
                     "Villagers restock up to two times per day."), mouseX, mouseY);
         }
     }

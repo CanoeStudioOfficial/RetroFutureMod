@@ -19,7 +19,7 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 public class GuiSmithingTable extends GuiContainer {
 
     public static final ResourceLocation TEXTURE =
-            new ResourceLocation("retrofuturenetherupdate", "textures/gui/smithing.png");
+            new ResourceLocation("retrofuturecore", "textures/gui/smithing.png");
 
     private final InventoryPlayer playerInventory;
 

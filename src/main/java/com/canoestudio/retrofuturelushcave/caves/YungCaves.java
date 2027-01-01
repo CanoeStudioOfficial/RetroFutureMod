@@ -1,5 +1,7 @@
 package com.canoestudio.retrofuturelushcave.caves;
 
+import com.canoestudio.retrofuturecore.util.ModIds;
+
 import com.canoestudio.retrofuturelushcave.ExperimentalSwitches;
 import com.canoestudio.retrofuturelushcave.RetroFutureLushCave;
 import com.canoestudio.retrofuturelushcave.terrain.StateMap;
@@ -53,7 +55,7 @@ public final class YungCaves {
     /** Better Caves installed and carving the overworld: our caves then stop below y 0. */
     public static boolean caves() {
         if (caves == null) {
-            caves = Loader.isModLoaded(BETTER_CAVES) && whitelisted(0);
+            caves = ModIds.loaded(BETTER_CAVES) && whitelisted(0);
         }
         return caves;
     }
@@ -100,7 +102,7 @@ public final class YungCaves {
 
     /** Better Mineshafts' generator from Forge's event, or ours when it is not installed. */
     public static MapGenMineshaft mineshafts(MapGenMineshaft ours) {
-        if (!Loader.isModLoaded(BETTER_MINESHAFTS)) {
+        if (!ModIds.loaded(BETTER_MINESHAFTS)) {
             return ours;
         }
         MapGenBase gen = TerrainGen.getModdedMapGen(new MapGenMineshaft(), InitMapGenEvent.EventType.MINESHAFT);
@@ -113,7 +115,7 @@ public final class YungCaves {
 
     /** Better Caves' carvers for one world, from Forge's event as a 1.12 generator would get them; null without it. */
     public static Carvers carvers(World world) {
-        if (!Loader.isModLoaded(BETTER_CAVES) || !whitelisted(world.provider.getDimension())) {
+        if (!ModIds.loaded(BETTER_CAVES) || !whitelisted(world.provider.getDimension())) {
             return null;
         }
         Carvers c = fresh();

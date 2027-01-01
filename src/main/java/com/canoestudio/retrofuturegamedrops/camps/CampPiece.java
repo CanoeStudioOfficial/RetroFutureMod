@@ -63,7 +63,7 @@ public class CampPiece extends JigsawPiece implements TerrainAdaptation.Adapting
     }
 
     /** 26.3's cushion entity, the camps' only entity, by the soft blocks stream's name. */
-    static final ResourceLocation CUSHION = new ResourceLocation("retrofuturegamedrops", "cushion");
+    static final ResourceLocation CUSHION = new ResourceLocation("retrofuturecore", "cushion");
 
     @Override
     public boolean addComponentParts(World world, Random random, StructureBoundingBox chunk) {

@@ -1,5 +1,7 @@
 package com.canoestudio.retrofuturebuzzybees.nestgen;
 
+import com.canoestudio.retrofuturecore.util.ModIds;
+
 import com.canoestudio.retrofuturecore.worldgen.FlatWorlds;
 import com.canoestudio.retrofuturebuzzybees.ModConfig;
 import com.canoestudio.retrofuturecore.api.bee.BeeNests;
@@ -31,7 +33,7 @@ public final class DynamicTreeNests implements IWorldGenerator {
     }
 
     static void preInit() {
-        if (!Loader.isModLoaded("dynamictrees")) {
+        if (!ModIds.loaded("dynamictrees")) {
             return;
         }
         BeeNests.addTree(state -> isTrunk(state.getBlock()));

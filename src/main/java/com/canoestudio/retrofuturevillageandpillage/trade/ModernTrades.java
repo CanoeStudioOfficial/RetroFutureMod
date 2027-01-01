@@ -79,7 +79,7 @@ public final class ModernTrades {
      * {@code minecraft:} as current Java names them, and under Game Drops' own id from a jar before that.
      */
     private static final List<String> FREEZING_POTIONS = Arrays.asList("minecraft:freezing", "minecraft:long_freezing",
-            "retrofuturegamedrops:freezing", "retrofuturegamedrops:long_freezing");
+            "retrofuturecore:freezing", "retrofuturecore:long_freezing");
     /**
      * Other backports' potions, also under {@code minecraft:} now: not 1.12.2's own, so not offered, as before they moved
      * there.
@@ -88,8 +88,8 @@ public final class ModernTrades {
             "long_turtle_master", "strong_turtle_master", "wind_charged", "weaving", "oozing", "infested");
 
     /** The candles a master librarian sells, by name: Deeper Depths', then Caves &amp; Cliffs Backport's. */
-    private static final String[] YELLOW_CANDLES = {"deeperdepths:yellow_candle", "retrofuturelushcave:yellow_candle"};
-    private static final String[] RED_CANDLES = {"deeperdepths:red_candle", "retrofuturelushcave:red_candle"};
+    private static final String[] YELLOW_CANDLES = {"deeperdepths:yellow_candle", "retrofuturecore:yellow_candle"};
+    private static final String[] RED_CANDLES = {"deeperdepths:red_candle", "retrofuturecore:red_candle"};
 
     /** Career key ("profession registry name/career name") to its five levels of pools. */
     private static final Map<String, Trade[][]> TABLES = new HashMap<String, Trade[][]>();
@@ -307,10 +307,10 @@ public final class ModernTrades {
         table("minecraft:farmer", "fisherman",
                 level(buy(Items.STRING, 20, 16), buy(Items.COAL, 10, 16),
                         convert(stack(Items.FISH, 6, 0), 1, stack(Items.COOKED_FISH, 6, 0), 16),
-                        optionalSell(3, 1, 16, "retrofutureupdateaquatic:cod_bucket", "futuremc:cod_bucket")),
+                        optionalSell(3, 1, 16, "retrofuturecore:cod_bucket", "futuremc:cod_bucket")),
                 level(buy(stack(Items.FISH, 15, 0), 16),
                         convert(stack(Items.FISH, 6, 1), 1, stack(Items.COOKED_FISH, 6, 1), 16),
-                        optionalSell(2, 1, STOCK, "retrofuturecore:campfire", "retrofuturevillageandpillage:campfire", "futuremc:campfire")),
+                        optionalSell(2, 1, STOCK, "retrofuturecore:campfire", "retrofuturecore:campfire", "futuremc:campfire")),
                 level(buy(stack(Items.FISH, 13, 1), 16), enchanted(Items.FISHING_ROD, 3)),
                 level(buy(stack(Items.FISH, 6, 2), 12)),
                 level(buy(stack(Items.FISH, 4, 3), 12), boatForVillage()));
@@ -338,17 +338,17 @@ public final class ModernTrades {
                 level(buy(Items.STICK, 32, 16), sell(Items.ARROW, 1, 16, STOCK),
                         convert(new ItemStack(Blocks.GRAVEL, 10), 1, new ItemStack(Items.FLINT, 10), 12)),
                 level(buy(Items.FLINT, 26, 12), sell(Items.BOW, 2, 1, STOCK)),
-                level(buy(Items.STRING, 14, 16), optionalSell(3, 1, STOCK, "retrofuturevillageandpillage:crossbow", "futuremc:crossbow", "crossbows:crossbow")),
+                level(buy(Items.STRING, 14, 16), optionalSell(3, 1, STOCK, "retrofuturecore:crossbow", "futuremc:crossbow", "crossbows:crossbow")),
                 level(buy(Items.FEATHER, 24, 16), enchanted(Items.BOW, 2)),
                 level(buy(new ItemStack(Blocks.TRIPWIRE_HOOK, 8), 12),
-                        optionalEnchanted(3, "retrofuturevillageandpillage:crossbow", "futuremc:crossbow", "crossbows:crossbow"),
+                        optionalEnchanted(3, "retrofuturecore:crossbow", "futuremc:crossbow", "crossbows:crossbow"),
                         tippedArrows()));
 
         table("minecraft:librarian", "librarian",
                 level(buy(Items.PAPER, 24, 16), enchantedBook(),
                         between(TradeVersion.V1_14, TradeVersion.V1_15, sell(new ItemStack(Blocks.BOOKSHELF), 6, 3, STOCK)),
                         from(TradeVersion.V1_15, sell(new ItemStack(Blocks.BOOKSHELF), 9, 1, STOCK))),
-                level(buy(Items.BOOK, 4, 12), enchantedBook(), optionalSell(1, 1, STOCK, "retrofuturevillageandpillage:lantern", "futuremc:lantern")),
+                level(buy(Items.BOOK, 4, 12), enchantedBook(), optionalSell(1, 1, STOCK, "retrofuturecore:lantern", "futuremc:lantern")),
                 level(buy(dye(EnumDyeColor.BLACK, 5), 12), enchantedBook(), sell(new ItemStack(Blocks.GLASS), 1, 4, STOCK)),
                 level(buy(Items.WRITABLE_BOOK, 2, 12), enchantedBook(), sell(Items.CLOCK, 5, 1, STOCK),
                         sell(Items.COMPASS, 4, 1, STOCK)),
@@ -384,7 +384,7 @@ public final class ModernTrades {
                 level(buy(Items.ROTTEN_FLESH, 32, 16), sell(Items.REDSTONE, 1, 2, STOCK)),
                 level(buy(Items.GOLD_INGOT, 3, 12), sell(dye(EnumDyeColor.BLUE, 1), 1, STOCK)),
                 level(buy(Items.RABBIT_FOOT, 2, 12), sell(new ItemStack(Blocks.GLOWSTONE), 4, 1, STOCK)),
-                level(optionalBuy(4, 12, "retrofutureupdateaquatic:scute", "oe:turtle_scute"), buy(Items.GLASS_BOTTLE, 9, 12),
+                level(optionalBuy(4, 12, "retrofuturecore:scute", "oe:turtle_scute"), buy(Items.GLASS_BOTTLE, 9, 12),
                         sell(Items.ENDER_PEARL, 5, 1, STOCK)),
                 level(buy(Items.NETHER_WART, 22, 12), sell(Items.EXPERIENCE_BOTTLE, 3, 1, STOCK)));
 
@@ -424,7 +424,7 @@ public final class ModernTrades {
                         buy(new ItemStack(Blocks.STONE, 16, 3), 16), sell(new ItemStack(Blocks.STONE, 1, 6), 1, 4, 16),
                         sell(new ItemStack(Blocks.STONE, 1, 4), 1, 4, 16), sell(new ItemStack(Blocks.STONE, 1, 2), 1, 4, 16),
                         // 1.17's dripstone block, with Caves & Cliffs Backport.
-                        from(TradeVersion.V1_17, optionalSell(1, 4, 16, "retrofuturelushcave:dripstone_block"))),
+                        from(TradeVersion.V1_17, optionalSell(1, 4, 16, "retrofuturecore:dripstone_block"))),
                 concat(level(buy(Items.QUARTZ, 12, 12)), everyColour(Blocks.STAINED_HARDENED_CLAY, 1, 1, STOCK),
                         glazedTerracotta()),
                 level(sell(new ItemStack(Blocks.QUARTZ_BLOCK, 1, 2), 1, 1, STOCK), sell(new ItemStack(Blocks.QUARTZ_BLOCK), 1, 1, STOCK)));
@@ -434,14 +434,14 @@ public final class ModernTrades {
                         sell(Items.RABBIT_STEW, 1, 1, STOCK)),
                 level(buy(Items.COAL, 15, 16), sell(Items.COOKED_PORKCHOP, 1, 5, 16), sell(Items.COOKED_CHICKEN, 1, 8, 16)),
                 level(buy(Items.MUTTON, 7, 16), buy(Items.BEEF, 10, 16)),
-                level(optionalBuy(10, 12, "retrofutureupdateaquatic:dried_kelp_block", "oe:dried_kelp_block")),
+                level(optionalBuy(10, 12, "retrofuturecore:dried_kelp_block", "oe:dried_kelp_block")),
                 level(sweetBerriesBuy(10, 12)));
 
         table("minecraft:butcher", "leather",
                 level(buy(Items.LEATHER, 6, 16), dyed(Items.LEATHER_LEGGINGS, 3), dyed(Items.LEATHER_CHESTPLATE, 7)),
                 level(buy(Items.FLINT, 26, 12), dyed(Items.LEATHER_HELMET, 5), dyed(Items.LEATHER_BOOTS, 4)),
                 level(buy(Items.RABBIT_HIDE, 9, 12), dyed(Items.LEATHER_CHESTPLATE, 7)),
-                level(optionalBuy(4, 12, "retrofutureupdateaquatic:scute", "oe:turtle_scute"), dyedHorseArmor(6)),
+                level(optionalBuy(4, 12, "retrofuturecore:scute", "oe:turtle_scute"), dyedHorseArmor(6)),
                 level(sell(Items.SADDLE, 6, 1, STOCK), dyed(Items.LEATHER_HELMET, 5)));
     }
 
@@ -883,7 +883,7 @@ public final class ModernTrades {
 
     /** The armourer's, weaponsmith's and toolsmith's bell, which is this mod's own block. */
     private static Trade bell() {
-        return optionalSell(36, 1, STOCK, "retrofuturevillageandpillage:bell");
+        return optionalSell(36, 1, STOCK, "retrofuturecore:bell");
     }
 
     /**

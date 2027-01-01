@@ -38,7 +38,7 @@ public final class NethersDelightTransformer implements IClassTransformer {
     private static final String BARTER_EVENTS = PACKAGE + "common.event.NDPiglinBarterEvents";
 
     private static final String THEIRS = "farmers_future_delight";
-    private static final String OURS = "retrofuturenetherupdate";
+    private static final String OURS = "retrofuturecore";
     /** A class of Farmer's Future Delight that Nether's Delight Legacy itself calls. */
     private static final String FFD_CLASS = "xy177/farmersfuturedelight/api/WorkstationRecipes.class";
 

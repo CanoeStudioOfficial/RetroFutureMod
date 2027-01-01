@@ -1,0 +1,7 @@
+{
+  "parent": "retrofuturecore:block/template_bars_side_alt",
+  "textures": {
+    "bars": "retrofuturecore:block/copper_bars",
+    "edge": "retrofuturecore:block/copper_bars"
+  }
+}

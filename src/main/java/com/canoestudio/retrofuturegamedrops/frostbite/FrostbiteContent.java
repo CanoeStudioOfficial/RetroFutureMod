@@ -1,5 +1,7 @@
 package com.canoestudio.retrofuturegamedrops.frostbite;
 
+import com.canoestudio.retrofuturecore.RetroFutureCore;
+
 import com.canoestudio.retrofuturecore.advancement.MonsterHunter;
 import com.canoestudio.retrofuturecore.creative.CreativePlacement;
 import com.canoestudio.retrofuturecore.freeze.FreezeTicks;
@@ -123,13 +125,13 @@ public final class FrostbiteContent {
         frostbite(Biomes.MUTATED_ICE_FLATS, 25);
         frostbite(Biomes.FROZEN_RIVER, 25);
         frostbite(Biomes.FROZEN_OCEAN, 25);
-        frostbite(biome("retrofutureupdateaquatic:deep_frozen_ocean"), 25);
-        frostbite(biome("retrofuturelushcave:frozen_peaks"), 25);
-        frostbite(biome("retrofuturelushcave:jagged_peaks"), 10);
-        frostbite(biome("retrofuturelushcave:snowy_slopes"), 10);
-        for (Biome b : new Biome[] {Biomes.FROZEN_RIVER, Biomes.FROZEN_OCEAN, biome("retrofutureupdateaquatic:deep_frozen_ocean"),
-                biome("retrofuturelushcave:frozen_peaks"), biome("retrofuturelushcave:jagged_peaks"),
-                biome("retrofuturelushcave:snowy_slopes")}) {
+        frostbite(biome("retrofuturecore:deep_frozen_ocean"), 25);
+        frostbite(biome("retrofuturecore:frozen_peaks"), 25);
+        frostbite(biome("retrofuturecore:jagged_peaks"), 10);
+        frostbite(biome("retrofuturecore:snowy_slopes"), 10);
+        for (Biome b : new Biome[] {Biomes.FROZEN_RIVER, Biomes.FROZEN_OCEAN, biome("retrofuturecore:deep_frozen_ocean"),
+                biome("retrofuturecore:frozen_peaks"), biome("retrofuturecore:jagged_peaks"),
+                biome("retrofuturecore:snowy_slopes")}) {
             if (b != null && !has(b, EntityStray.class)) {
                 b.getSpawnableList(EnumCreatureType.MONSTER).add(new Biome.SpawnListEntry(EntityStray.class, 95, GROUP, GROUP));
             }
@@ -207,9 +209,9 @@ public final class FrostbiteContent {
         }
         // Entity ids 16-20 are the 26.4 frostbite stream's. Tracked as the zombie (80 blocks) and as thrown items.
         EntityRegistry.registerModEntity(FROSTBITE, EntityFrostbite.class, RetroFutureGameDrops.MOD_ID + ".frostbite", 16,
-                RetroFutureGameDrops.instance, 80, 3, true, EGG_PRIMARY, EGG_SECONDARY);
+                RetroFutureCore.instance, 80, 3, true, EGG_PRIMARY, EGG_SECONDARY);
         EntityRegistry.registerModEntity(ICE_BALL, EntityIceBall.class, RetroFutureGameDrops.MOD_ID + ".ice_ball", 17,
-                RetroFutureGameDrops.instance, 64, 10, true);
+                RetroFutureCore.instance, 64, 10, true);
         CreativePlacement.placeSpawnEgg(FROSTBITE);
     }
 }

@@ -50,7 +50,7 @@ import java.util.List;
 public class GuiLoom extends GuiContainer {
 
     private static final ResourceLocation TEXTURE =
-            new ResourceLocation("retrofuturevillageandpillage", "textures/gui/loom.png");
+            new ResourceLocation("retrofuturecore", "textures/gui/loom.png");
 
     /** The two colours a preview is drawn in: a grey banner with the design picked out in white. */
     private static final EnumDyeColor PREVIEW_BASE = EnumDyeColor.GRAY;
@@ -209,7 +209,7 @@ public class GuiLoom extends GuiContainer {
 
     @Override
     protected void drawGuiContainerForegroundLayer(int mouseX, int mouseY) {
-        String title = Names.translateOr("container.retrofuturevillageandpillage.loom", "Loom");
+        String title = Names.translateOr("container.retrofuturecore.loom", "Loom");
 
         this.fontRenderer.drawString(title, 8, 4, 4210752);
         this.fontRenderer.drawString(this.playerInventory.getDisplayName().getUnformattedText(),

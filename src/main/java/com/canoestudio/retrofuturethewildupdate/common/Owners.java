@@ -1,5 +1,7 @@
 package com.canoestudio.retrofuturethewildupdate.common;
 
+import com.canoestudio.retrofuturecore.util.ModIds;
+
 import net.minecraft.block.Block;
 import net.minecraft.item.Item;
 import net.minecraft.util.ResourceLocation;
@@ -23,25 +25,25 @@ import javax.annotation.Nullable;
 public final class Owners {
 
     /** 1.14: the wandering trader, pillager outposts, scaffolding, the composter, sign dyeing, stripped logs. */
-    public static final String VILLAGE_AND_PILLAGE = "retrofuturevillageandpillage";
+    public static final String VILLAGE_AND_PILLAGE = "village_and_pillage";
 
     /** 1.15: bee nests (in mangrove trees). */
-    public static final String BUZZY_BEES = "retrofuturebuzzybees";
+    public static final String BUZZY_BEES = "buzzy_bees";
 
     /** 1.17 and 1.18: goats, deepslate, pointed dripstone, rooted dirt, moss, amethyst, glow lichen. */
-    public static final String CAVES_AND_CLIFFS = "retrofuturelushcave";
+    public static final String CAVES_AND_CLIFFS = "lush_caves";
 
     /** 1.13: kelp, seagrass and the water plants' technique. */
-    public static final String UPDATE_AQUATIC = "retrofutureupdateaquatic";
+    public static final String UPDATE_AQUATIC = "update_aquatic";
     /** Game Drops Backport (26.x): 26.1 took name tags out of the ancient city's chests. */
-    public static final String GAME_DROPS = "retrofuturegamedrops";
+    public static final String GAME_DROPS = "game_drops";
 
     private Owners() {
     }
 
     /** @return true if the owning mod is installed, so its block is used and ours is never registered */
     public static boolean present(String owner) {
-        return Loader.isModLoaded(owner);
+        return ModIds.loaded(owner);
     }
 
     /**

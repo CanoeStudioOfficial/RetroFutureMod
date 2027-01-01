@@ -1,5 +1,7 @@
 package com.canoestudio.retrofuturelushcave.babies.client;
 
+import com.canoestudio.retrofuturecore.util.ModIds;
+
 import com.canoestudio.retrofuturecore.presentation.GameVersion;
 import com.canoestudio.retrofuturecore.presentation.Presentation;
 import com.canoestudio.retrofuturelushcave.common.Owners;
@@ -65,7 +67,7 @@ public final class BabyModels {
         if (resolved) {
             return;
         }
-        gameDrops = Loader.isModLoaded(Owners.GAME_DROPS);
+        gameDrops = ModIds.loaded(Owners.GAME_DROPS);
         if (gameDrops) {
             try {
                 Field section = Class.forName("com.canoestudio.retrofuturegamedrops.ModConfig").getField("babies");

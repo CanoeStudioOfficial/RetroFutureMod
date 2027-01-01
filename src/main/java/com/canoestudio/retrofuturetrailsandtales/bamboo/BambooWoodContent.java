@@ -51,7 +51,7 @@ public final class BambooWoodContent {
     /** Pre-init: the blocks this mod ships first, for RetroFutureCore's ownership table. */
     public static void preInit() {
         if (enabled()) {
-            BlockOwnership.declare(RetroFutureTrailsAndTales.MOD_ID, "bamboo_block", "stripped_bamboo_block",
+            BlockOwnership.declare(RetroFutureTrailsAndTales.MODULE_ID, "bamboo_block", "stripped_bamboo_block",
                     "bamboo_planks", "bamboo_mosaic", "bamboo_stairs", "bamboo_mosaic_stairs", "bamboo_slab",
                     "bamboo_mosaic_slab", "bamboo_fence", "bamboo_fence_gate", "bamboo_door", "bamboo_trapdoor",
                     "bamboo_pressure_plate", "bamboo_button", "bamboo_sign", "bamboo_wall_sign");

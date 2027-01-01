@@ -1,0 +1,6 @@
+{
+  "parent": "retrofuturecore:block/template_wall_side",
+  "textures": {
+    "wall": "retrofuturecore:block/calcite"
+  }
+}

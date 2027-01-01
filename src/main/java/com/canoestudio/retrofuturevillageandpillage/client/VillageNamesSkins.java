@@ -1,5 +1,7 @@
 package com.canoestudio.retrofuturevillageandpillage.client;
 
+import com.canoestudio.retrofuturecore.util.ModIds;
+
 import com.canoestudio.retrofuturevillageandpillage.ModConfig;
 import com.canoestudio.retrofuturevillageandpillage.RetroFutureVillageAndPillage;
 import com.canoestudio.retrofuturevillageandpillage.compat.VillageNamesCompat;
@@ -70,7 +72,7 @@ final class VillageNamesSkins {
     static boolean active() {
         if (!looked) {
             looked = true;
-            if (Loader.isModLoaded(VillageNamesCompat.MOD_ID)) {
+            if (ModIds.loaded(VillageNamesCompat.MOD_ID)) {
                 find();
             }
         }

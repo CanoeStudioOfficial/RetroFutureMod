@@ -132,7 +132,7 @@ public final class CopperGearContent {
             }
             Oxidation.chain(chainOf);
         }
-        BlockOwnership.declare(RetroFutureTrickyTrials.MOD_ID, BLOCKS.keySet().toArray(new String[0]));
+        BlockOwnership.declare(RetroFutureTrickyTrials.MODULE_ID, BLOCKS.keySet().toArray(new String[0]));
     }
 
     private static <B extends Block> B add(IForgeRegistry<Block> r, String name, B block, @Nullable String tool) {

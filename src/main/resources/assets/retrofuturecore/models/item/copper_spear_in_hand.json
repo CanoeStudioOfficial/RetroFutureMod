@@ -1,0 +1,6 @@
+{
+  "parent": "retrofuturecore:item/spear_in_hand",
+  "textures": {
+    "layer0": "retrofuturecore:item/copper_spear_in_hand"
+  }
+}

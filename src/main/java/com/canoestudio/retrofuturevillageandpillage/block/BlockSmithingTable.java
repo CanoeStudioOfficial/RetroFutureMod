@@ -1,5 +1,7 @@
 package com.canoestudio.retrofuturevillageandpillage.block;
 
+import com.canoestudio.retrofuturecore.RetroFutureCore;
+
 import com.canoestudio.retrofuturecore.smithing.SmithingUpgrades;
 
 import com.canoestudio.retrofuturevillageandpillage.GuiHandler;
@@ -36,7 +38,7 @@ public class BlockSmithingTable extends BlockWorkstation {
             return false;
         }
         if (!world.isRemote) {
-            player.openGui(RetroFutureVillageAndPillage.instance, GuiHandler.SMITHING, world,
+            player.openGui(RetroFutureCore.instance, GuiHandler.SMITHING, world,
                     pos.getX(), pos.getY(), pos.getZ());
         }
         return true;

@@ -1,0 +1,6 @@
+{
+  "parent": "retrofuturecore:block/template_fence_gate",
+  "textures": {
+    "texture": "retrofuturecore:block/mangrove_planks"
+  }
+}

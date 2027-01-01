@@ -43,7 +43,7 @@
     "minecraft:wheat",
     "minecraft:yellow_flower",
     {
-      "id": "retrofuturetrickytrials:bush",
+      "id": "retrofuturecore:bush",
       "required": false
     },
     {
@@ -51,7 +51,7 @@
       "required": false
     },
     {
-      "id": "retrofuturetrickytrials:short_dry_grass",
+      "id": "retrofuturecore:short_dry_grass",
       "required": false
     },
     {
@@ -59,7 +59,7 @@
       "required": false
     },
     {
-      "id": "retrofuturetrickytrials:tall_dry_grass",
+      "id": "retrofuturecore:tall_dry_grass",
       "required": false
     },
     {
@@ -67,7 +67,7 @@
       "required": false
     },
     {
-      "id": "retrofuturegamedrops:golden_dandelion",
+      "id": "retrofuturecore:golden_dandelion",
       "required": false
     },
     {
@@ -75,7 +75,7 @@
       "required": false
     },
     {
-      "id": "retrofuturetrailsandtales:torchflower",
+      "id": "retrofuturecore:torchflower",
       "required": false
     },
     {
@@ -83,7 +83,7 @@
       "required": false
     },
     {
-      "id": "retrofuturevillageandpillage:cornflower",
+      "id": "retrofuturecore:cornflower",
       "required": false
     },
     {
@@ -91,7 +91,7 @@
       "required": false
     },
     {
-      "id": "retrofuturevillageandpillage:wither_rose",
+      "id": "retrofuturecore:wither_rose",
       "required": false
     },
     {
@@ -99,7 +99,7 @@
       "required": false
     },
     {
-      "id": "retrofuturevillageandpillage:lily_of_the_valley",
+      "id": "retrofuturecore:lily_of_the_valley",
       "required": false
     },
     {
@@ -107,7 +107,7 @@
       "required": false
     },
     {
-      "id": "retrofuturetrickytrials:cactus_flower",
+      "id": "retrofuturecore:cactus_flower",
       "required": false
     },
     {
@@ -115,7 +115,7 @@
       "required": false
     },
     {
-      "id": "retrofuturenetherupdate:soul_torch",
+      "id": "retrofuturecore:soul_torch",
       "required": false
     },
     {
@@ -123,7 +123,7 @@
       "required": false
     },
     {
-      "id": "retrofuturetrickytrials:copper_torch",
+      "id": "retrofuturecore:copper_torch",
       "required": false
     },
     {
@@ -131,7 +131,7 @@
       "required": false
     },
     {
-      "id": "retrofuturenetherupdate:warped_fungus",
+      "id": "retrofuturecore:warped_fungus",
       "required": false
     },
     {
@@ -139,7 +139,7 @@
       "required": false
     },
     {
-      "id": "retrofuturenetherupdate:warped_roots",
+      "id": "retrofuturecore:warped_roots",
       "required": false
     },
     {
@@ -147,7 +147,7 @@
       "required": false
     },
     {
-      "id": "retrofuturenetherupdate:nether_sprouts",
+      "id": "retrofuturecore:nether_sprouts",
       "required": false
     },
     {
@@ -155,7 +155,7 @@
       "required": false
     },
     {
-      "id": "retrofuturenetherupdate:crimson_fungus",
+      "id": "retrofuturecore:crimson_fungus",
       "required": false
     },
     {
@@ -163,7 +163,7 @@
       "required": false
     },
     {
-      "id": "retrofuturenetherupdate:crimson_roots",
+      "id": "retrofuturecore:crimson_roots",
       "required": false
     },
     {
@@ -171,7 +171,7 @@
       "required": false
     },
     {
-      "id": "retrofuturelushcave:hanging_roots",
+      "id": "retrofuturecore:hanging_roots",
       "required": false
     },
     {
@@ -179,7 +179,7 @@
       "required": false
     },
     {
-      "id": "retrofuturetrickytrials:closed_eyeblossom",
+      "id": "retrofuturecore:closed_eyeblossom",
       "required": false
     },
     {
@@ -187,7 +187,7 @@
       "required": false
     },
     {
-      "id": "retrofuturelushcave:moss_carpet",
+      "id": "retrofuturecore:moss_carpet",
       "required": false
     },
     {
@@ -195,7 +195,7 @@
       "required": false
     },
     {
-      "id": "retrofuturetrickytrials:heavy_core",
+      "id": "retrofuturecore:heavy_core",
       "required": false
     },
     {
@@ -203,7 +203,7 @@
       "required": false
     },
     {
-      "id": "retrofuturegamedrops:red_shrub",
+      "id": "retrofuturecore:red_shrub",
       "required": false
     },
     {

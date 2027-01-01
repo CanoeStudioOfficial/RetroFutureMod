@@ -1,8 +1,0 @@
-{
-  "parent": "block/inner_stairs",
-  "textures": {
-    "bottom": "retrofuturegamedrops:block/cinnabar",
-    "side": "retrofuturegamedrops:block/cinnabar",
-    "top": "retrofuturegamedrops:block/cinnabar"
-  }
-}

@@ -211,7 +211,7 @@ public final class HeightTransformer implements IClassTransformer {
      * receives it (after every earlier transformer, OptiFine's class replacements included), to read the code a
      * pack's other mods leave when a site is not found.
      */
-    private static final String DUMP = System.getProperty("retrofuturelushcave.height.dump");
+    private static final String DUMP = System.getProperty("retrofuturecore.height.dump");
 
     private static void dump(String name, byte[] bytes) {
         try {

@@ -1,5 +1,7 @@
 package com.canoestudio.retrofuturenetherupdate.owned;
 
+import com.canoestudio.retrofuturecore.RetroFutureCore;
+
 import com.canoestudio.retrofuturecore.smithing.SmithingUpgrades;
 import com.canoestudio.retrofuturenetherupdate.RetroFutureNetherUpdate;
 import com.canoestudio.retrofuturenetherupdate.common.GuiHandler;
@@ -38,7 +40,7 @@ public final class BlockSmithingTable extends Block {
             return false;
         }
         if (!world.isRemote) {
-            player.openGui(RetroFutureNetherUpdate.instance, GuiHandler.SMITHING, world, pos.getX(), pos.getY(), pos.getZ());
+            player.openGui(RetroFutureCore.instance, GuiHandler.SMITHING, world, pos.getX(), pos.getY(), pos.getZ());
         }
         return true;
     }

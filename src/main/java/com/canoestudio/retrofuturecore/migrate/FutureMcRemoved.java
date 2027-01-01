@@ -1,5 +1,7 @@
 package com.canoestudio.retrofuturecore.migrate;
 
+import com.canoestudio.retrofuturecore.util.ModIds;
+
 import com.canoestudio.retrofuturecore.RetroFutureCore;
 
 import net.minecraft.block.Block;
@@ -67,7 +69,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 @Mod.EventBusSubscriber(modid = RetroFutureCore.MOD_ID)
 public final class FutureMcRemoved {
 
-    private static final String FLAG = "retrofuturevillageandpillage:futuremcGeneration";
+    private static final String FLAG = "retrofuturecore:futuremcGeneration";
 
     /** Old block number to Future MC block name, from this load's missing names. */
     private static final Map<Integer, String> fresh = new HashMap<Integer, String>();
@@ -85,7 +87,7 @@ public final class FutureMcRemoved {
     }
 
     private static boolean active() {
-        return !Loader.isModLoaded(FutureMcTable.FUTURE_MC) && FutureMcTable.anyConvertsRemoved();
+        return !ModIds.loaded(FutureMcTable.FUTURE_MC) && FutureMcTable.anyConvertsRemoved();
     }
 
     @SubscribeEvent

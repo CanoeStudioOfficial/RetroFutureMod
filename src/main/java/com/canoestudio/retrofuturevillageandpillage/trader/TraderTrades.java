@@ -221,9 +221,9 @@ public final class TraderTrades {
 
         // Special. 1.14 to 1.20: the fish buckets, packed and blue ice, gunpowder and podzol. 1.21: ice, gunpowder,
         // podzol, logs, the enchanted pickaxe and the long invisibility potion.
-        String[] tropical = {"retrofutureupdateaquatic:tropical_fish_bucket", "futuremc:tropical_fish_bucket"};
-        String[] puffer = {"retrofutureupdateaquatic:pufferfish_bucket", "futuremc:pufferfish_bucket"};
-        String[] blueIce = {"retrofuturecore:blue_ice", "retrofuturevillageandpillage:blue_ice", "retrofutureupdateaquatic:blue_ice", "oe:blue_ice", "futuremc:blue_ice"};
+        String[] tropical = {"retrofuturecore:tropical_fish_bucket", "futuremc:tropical_fish_bucket"};
+        String[] puffer = {"retrofuturecore:pufferfish_bucket", "futuremc:pufferfish_bucket"};
+        String[] blueIce = {"retrofuturecore:blue_ice", "retrofuturecore:blue_ice", "retrofuturecore:blue_ice", "oe:blue_ice", "futuremc:blue_ice"};
         SPECIAL.add(between(v14, v21, optionalSell(5, 1, 4, tropical)));
         SPECIAL.add(between(v14, v21, optionalSell(5, 1, 4, puffer)));
         SPECIAL.add(between(v14, v21, sell(new ItemStack(Blocks.PACKED_ICE), 3, 6)));
@@ -236,9 +236,9 @@ public final class TraderTrades {
             SPECIAL.add(from(v21, sell(log(wood, 8), 1, 4)));
         }
         // Later woods' logs by their owners' names (poplar is Game Drops' own, through RetroFutureCore).
-        SPECIAL.add(from(v21, optionalSell(1, 8, 4, "retrofuturetrailsandtales:cherry_log")));
-        SPECIAL.add(from(v21, optionalSell(1, 8, 4, "retrofuturethewildupdate:mangrove_log")));
-        SPECIAL.add(from(v21, optionalSell(1, 8, 4, "retrofuturetrickytrials:pale_oak_log")));
+        SPECIAL.add(from(v21, optionalSell(1, 8, 4, "retrofuturecore:cherry_log")));
+        SPECIAL.add(from(v21, optionalSell(1, 8, 4, "retrofuturecore:mangrove_log")));
+        SPECIAL.add(from(v21, optionalSell(1, 8, 4, "retrofuturecore:pale_oak_log")));
         SPECIAL.add(from(v21, enchantedPickaxe()));
         SPECIAL.add(from(v21, sell(potion(PotionTypes.LONG_INVISIBILITY), 5, 1)));
 
@@ -246,14 +246,14 @@ public final class TraderTrades {
         ORDINARY.add(from(v21, optionalSell(3, 1, 4, tropical)));
         ORDINARY.add(from(v21, optionalSell(3, 1, 4, puffer)));
         // Sea pickles are RetroFutureCore's (its shared blocks), or an older Update Aquatic's (before 1.3.1).
-        ORDINARY.add(optionalSell(2, 1, 5, "retrofuturecore:sea_pickle", "retrofutureupdateaquatic:sea_pickle"));
+        ORDINARY.add(optionalSell(2, 1, 5, "retrofuturecore:sea_pickle", "retrofuturecore:sea_pickle"));
         ORDINARY.add(sell(new ItemStack(Items.SLIME_BALL), 4, 5));
         ORDINARY.add(sell(new ItemStack(Blocks.GLOWSTONE), 2, 5));
-        ORDINARY.add(optionalSell(5, 1, 5, "retrofutureupdateaquatic:nautilus_shell", "oe:nautilus_shell", "futuremc:nautilus_shell"));
+        ORDINARY.add(optionalSell(5, 1, 5, "retrofuturecore:nautilus_shell", "oe:nautilus_shell", "futuremc:nautilus_shell"));
         ORDINARY.add(sell(new ItemStack(Blocks.TALLGRASS, 1, BlockTallGrass.EnumType.FERN.getMeta()), 1, 12));
         ORDINARY.add(sell(new ItemStack(Items.REEDS), 1, 8));
         ORDINARY.add(sell(new ItemStack(Blocks.PUMPKIN), 1, 4));
-        ORDINARY.add(optionalSell(3, 1, 12, "retrofutureupdateaquatic:kelp", "oe:kelp", "futuremc:kelp"));
+        ORDINARY.add(optionalSell(3, 1, 12, "retrofuturecore:kelp", "oe:kelp", "futuremc:kelp"));
         ORDINARY.add(sell(new ItemStack(Blocks.CACTUS), 3, 8));
         ORDINARY.add(sell(new ItemStack(Blocks.YELLOW_FLOWER), 1, 12));
         for (BlockFlower.EnumFlowerType flower : new BlockFlower.EnumFlowerType[] {
@@ -264,11 +264,11 @@ public final class TraderTrades {
             ORDINARY.add(sell(new ItemStack(Blocks.RED_FLOWER, 1, flower.getMeta()), 1, 12));
         }
         ORDINARY.add(sell(new ItemStack(Blocks.RED_FLOWER, 1, BlockFlower.EnumFlowerType.BLUE_ORCHID.getMeta()), 1, 8));
-        ORDINARY.add(optionalSell(1, 1, 12, "retrofuturevillageandpillage:cornflower", "futuremc:cornflower"));
-        ORDINARY.add(optionalSell(1, 1, 7, "retrofuturevillageandpillage:lily_of_the_valley", "futuremc:lily_of_the_valley"));
-        ORDINARY.add(from(v21, optionalSell(1, 1, 7, "retrofuturetrickytrials:open_eyeblossom")));
-        ORDINARY.add(from(v21, optionalSell(1, 1, 12, "retrofuturetrickytrials:wildflowers")));
-        ORDINARY.add(from(v21, optionalSell(1, 1, 12, "retrofuturetrickytrials:tall_dry_grass")));
+        ORDINARY.add(optionalSell(1, 1, 12, "retrofuturecore:cornflower", "futuremc:cornflower"));
+        ORDINARY.add(optionalSell(1, 1, 7, "retrofuturecore:lily_of_the_valley", "futuremc:lily_of_the_valley"));
+        ORDINARY.add(from(v21, optionalSell(1, 1, 7, "retrofuturecore:open_eyeblossom")));
+        ORDINARY.add(from(v21, optionalSell(1, 1, 12, "retrofuturecore:wildflowers")));
+        ORDINARY.add(from(v21, optionalSell(1, 1, 12, "retrofuturecore:tall_dry_grass")));
         ORDINARY.add(sell(new ItemStack(Items.WHEAT_SEEDS), 1, 12));
         ORDINARY.add(sell(new ItemStack(Items.BEETROOT_SEEDS), 1, 12));
         ORDINARY.add(sell(new ItemStack(Items.PUMPKIN_SEEDS), 1, 12));
@@ -277,8 +277,8 @@ public final class TraderTrades {
             ORDINARY.add(sell(new ItemStack(Blocks.SAPLING, 1, wood.getMetadata()), 5, 8));
         }
         // The mangrove propagule (1.19) is Wild Update's own, through RetroFutureCore.
-        ORDINARY.add(from(v20, optionalSell(5, 1, 8, "retrofuturetrailsandtales:cherry_sapling")));
-        ORDINARY.add(from(v21, optionalSell(5, 1, 8, "retrofuturetrickytrials:pale_oak_sapling")));
+        ORDINARY.add(from(v20, optionalSell(5, 1, 8, "retrofuturecore:cherry_sapling")));
+        ORDINARY.add(from(v21, optionalSell(5, 1, 8, "retrofuturecore:pale_oak_sapling")));
 
         // Dyes, three for an emerald. The four 1.14 split off from other items are taken from a mod
         // that adds them when there is one, and are 1.12.2's bone meal, ink sac, cocoa beans and lapis
@@ -292,13 +292,13 @@ public final class TraderTrades {
         String[] corals = {"tube", "brain", "bubble", "fire", "horn"};
         String[] oeColors = {"blue", "pink", "purple", "red", "yellow"};
         for (int i = 0; i < corals.length; i++) {
-            ORDINARY.add(optionalSell(3, 1, 8, "retrofutureupdateaquatic:" + corals[i] + "_coral_block", "oe:" + oeColors[i] + "_coral_block"));
+            ORDINARY.add(optionalSell(3, 1, 8, "retrofuturecore:" + corals[i] + "_coral_block", "oe:" + oeColors[i] + "_coral_block"));
         }
 
         // 1.14 to 1.20 sold vines and mushrooms one at a time and lily pads in twos; 1.21 in threes and fives.
         ORDINARY.add(between(v14, v21, sell(new ItemStack(Blocks.VINE), 1, 12)));
         ORDINARY.add(from(v21, sell(new ItemStack(Blocks.VINE, 3), 1, 4)));
-        ORDINARY.add(from(v21, optionalSell(1, 3, 4, "retrofuturetrickytrials:pale_hanging_moss")));
+        ORDINARY.add(from(v21, optionalSell(1, 3, 4, "retrofuturecore:pale_hanging_moss")));
         ORDINARY.add(between(v14, v21, sell(new ItemStack(Blocks.BROWN_MUSHROOM), 1, 12)));
         ORDINARY.add(between(v14, v21, sell(new ItemStack(Blocks.RED_MUSHROOM), 1, 12)));
         ORDINARY.add(from(v21, sell(new ItemStack(Blocks.BROWN_MUSHROOM, 3), 1, 4)));
@@ -309,13 +309,13 @@ public final class TraderTrades {
         ORDINARY.add(sell(new ItemStack(Blocks.SAND, 4, 1), 1, 6));
 
         // 1.17's cave blocks, Caves & Cliffs Backport's (its pointed dripstone it adds itself, through RetroFutureCore).
-        ORDINARY.add(from(v17, optionalSell(1, 2, 5, "retrofuturelushcave:small_dripleaf")));
-        ORDINARY.add(from(v17, optionalSell(1, 2, 5, "retrofuturelushcave:rooted_dirt")));
-        ORDINARY.add(from(v17, optionalSell(1, 2, 5, "retrofuturelushcave:moss_block")));
-        ORDINARY.add(from(v21, optionalSell(1, 2, 5, "retrofuturetrickytrials:pale_moss_block")));
-        ORDINARY.add(from(v21, optionalSell(3, 1, 12, "retrofuturetrickytrials:firefly_bush")));
+        ORDINARY.add(from(v17, optionalSell(1, 2, 5, "retrofuturecore:small_dripleaf")));
+        ORDINARY.add(from(v17, optionalSell(1, 2, 5, "retrofuturecore:rooted_dirt")));
+        ORDINARY.add(from(v17, optionalSell(1, 2, 5, "retrofuturecore:moss_block")));
+        ORDINARY.add(from(v21, optionalSell(1, 2, 5, "retrofuturecore:pale_moss_block")));
+        ORDINARY.add(from(v21, optionalSell(3, 1, 12, "retrofuturecore:firefly_bush")));
         // 26.2's sulfur spikes. Game Drops adds the golden dandelion, name tag, poplar and shelf mushroom itself.
-        ORDINARY.add(from(v26, optionalSell(1, 2, 5, "retrofuturegamedrops:sulfur_spike")));
+        ORDINARY.add(from(v26, optionalSell(1, 2, 5, "retrofuturecore:sulfur_spike")));
     }
 
     /** The trade, from that version's table on. */
@@ -358,7 +358,7 @@ public final class TraderTrades {
             case BLACK:
             case BROWN:
             case BLUE:
-                modern = "retrofuturevillageandpillage:" + color.getName() + "_dye";
+                modern = "retrofuturecore:" + color.getName() + "_dye";
                 break;
             default:
                 modern = null;

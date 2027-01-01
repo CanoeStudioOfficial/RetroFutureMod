@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "half=bottom": {
+      "model": "retrofuturecore:stone_slab"
+    },
+    "half=top": {
+      "model": "retrofuturecore:stone_slab_top"
+    }
+  }
+}

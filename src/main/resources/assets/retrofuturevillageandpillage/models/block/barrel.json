@@ -1,8 +1,0 @@
-{
-  "parent": "block/cube_bottom_top",
-  "textures": {
-    "top": "retrofuturevillageandpillage:blocks/barrel_top",
-    "bottom": "retrofuturevillageandpillage:blocks/barrel_bottom",
-    "side": "retrofuturevillageandpillage:blocks/barrel_side"
-  }
-}

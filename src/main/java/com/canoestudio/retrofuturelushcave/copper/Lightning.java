@@ -129,7 +129,7 @@ public final class Lightning {
         rememberCaster(bolt, owner);
         world.addWeatherEffect(bolt);
         net.minecraft.util.SoundEvent thunder = net.minecraftforge.fml.common.registry.ForgeRegistries.SOUND_EVENTS.getValue(
-                new net.minecraft.util.ResourceLocation("retrofutureupdateaquatic", "item.trident.thunder"));
+                new net.minecraft.util.ResourceLocation("retrofuturecore", "item.trident.thunder"));
         if (thunder != null) {
             world.playSound(null, pos, thunder, net.minecraft.util.SoundCategory.WEATHER, 5.0F, 1.0F);
         }
@@ -139,7 +139,7 @@ public final class Lightning {
     static boolean channeling(Entity projectile) {
         net.minecraft.enchantment.Enchantment channeling = net.minecraftforge.fml.common.registry.ForgeRegistries.ENCHANTMENTS.getValue(
                 new net.minecraft.util.ResourceLocation("minecraft", "channeling"));
-        if (channeling == null || !"retrofutureupdateaquatic".equals(net.minecraft.entity.EntityList.getKey(projectile) == null ? null
+        if (channeling == null || !"retrofuturecore".equals(net.minecraft.entity.EntityList.getKey(projectile) == null ? null
                 : net.minecraft.entity.EntityList.getKey(projectile).getNamespace())) {
             return false;
         }

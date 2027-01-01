@@ -171,13 +171,13 @@ public final class IceCavesGen implements IWorldGenerator {
     }
 
     static IBlockState calcite() {
-        Block b = named("retrofuturelushcave:calcite");
+        Block b = named("retrofuturecore:calcite");
         return b != null ? b.getDefaultState() : Blocks.PACKED_ICE.getDefaultState();
     }
 
     @Nullable
     static IBlockState deepslate() {
-        Block b = named("retrofuturelushcave:deepslate");
+        Block b = named("retrofuturecore:deepslate");
         return b == null ? null : b.getDefaultState();
     }
 
@@ -626,7 +626,7 @@ public final class IceCavesGen implements IWorldGenerator {
         /** The 21 {@code ice_cave_ore_*} placements, in 26.4's order (counts, rarities and heights as vanilla's ores). */
         void ores(int x0, int z0) {
             String coal = "minecraft:coal_ore", iron = "minecraft:iron_ore", gold = "minecraft:gold_ore", red = "minecraft:redstone_ore";
-            String diamond = "minecraft:diamond_ore", lapis = "minecraft:lapis_ore", copper = "retrofuturelushcave:copper_ore";
+            String diamond = "minecraft:diamond_ore", lapis = "minecraft:lapis_ore", copper = "retrofuturecore:copper_ore";
             hosted(x0, z0, 30, false, coal, 17, 0.0F, U, 136, TOP);
             hosted(x0, z0, 20, false, coal, 17, 0.5F, T, 0, 192);
             hosted(x0, z0, 90, false, iron, 9, 0.0F, T, 80, 384);
@@ -692,7 +692,7 @@ public final class IceCavesGen implements IWorldGenerator {
                     continue;
                 }
                 final IBlockState stoneOre = ore.getDefaultState();
-                final Block deep = named(oreId.replace("minecraft:", "retrofuturelushcave:").replace(":", ":deepslate_"));
+                final Block deep = named(oreId.replace("minecraft:", "retrofuturecore:").replace(":", ":deepslate_"));
                 blob(p, size, discard, (s, y) -> oreTarget(s, y, stoneOre, deep == null ? stoneOre : deep.getDefaultState()));
             }
         }

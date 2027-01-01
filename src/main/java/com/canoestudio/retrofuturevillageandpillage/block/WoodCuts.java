@@ -119,9 +119,9 @@ public final class WoodCuts {
     };
 
     /** The namespaces a {@code *:} name is looked for in, in order: 1.12.2, the family, then Core's shared blocks. */
-    private static final String[] NAMESPACES = {"minecraft", RetroFutureVillageAndPillage.MOD_ID, "retrofuturenetherupdate",
-            "retrofuturelushcave", "retrofuturetrickytrials", "retrofuturetrailsandtales", "retrofuturethewildupdate",
-            "retrofuturegamedrops", "retrofuturebuzzybees", "retrofutureupdateaquatic", "retrofuturecore"};
+    private static final String[] NAMESPACES = {"minecraft", RetroFutureVillageAndPillage.MOD_ID, "retrofuturecore",
+            "retrofuturecore", "retrofuturecore", "retrofuturecore", "retrofuturecore",
+            "retrofuturecore", "retrofuturecore", "retrofuturecore", "retrofuturecore"};
 
     /** One wood: its name, planks per log, and each part's candidate names, first installed wins. */
     public static final class Wood {

@@ -64,7 +64,7 @@ public final class BiomeMusic {
     public static final Map<String, List<Entry>> ADDED_26_2 = new LinkedHashMap<String, List<Entry>>();
     /** fingerspit's five tracks, 26.2's, which Game Drops Backport ships. */
     public static final String[] FINGERSPIT = {"ebb", "home", "memories", "nightly", "shores"};
-    private static final String GAME_DROPS = "retrofuturegamedrops";
+    private static final String GAME_DROPS = "retrofuturecore";
 
     /** 1.18's music biomes, whose lists 1.20 rewrote; Caves &amp; Cliffs chooses where they play. */
     public static final String[] REGIONS_1_18 = {"lush_caves", "dripstone_caves", "meadow", "grove", "snowy_slopes",
@@ -277,11 +277,11 @@ public final class BiomeMusic {
                 if (shipped(RetroFutureTrailsAndTales.MOD_ID, "music/game/" + track)) {
                     return RetroFutureTrailsAndTales.MOD_ID + ":music/game/" + track;
                 }
-                return shipped("retrofuturelushcave", "music/game/" + track) ? "retrofuturelushcave:music/game/" + track : null;
+                return shipped("retrofuturecore", "music/game/" + track) ? "retrofuturecore:music/game/" + track : null;
             }
         }
-        String owner = track.startsWith("swamp/") ? "retrofuturethewildupdate"
-                : isFingerspit(track) ? GAME_DROPS : "retrofuturelushcave";
+        String owner = track.startsWith("swamp/") ? "retrofuturecore"
+                : isFingerspit(track) ? GAME_DROPS : "retrofuturecore";
         return shipped(owner, "music/game/" + track) ? owner + ":music/game/" + track : null;
     }
 

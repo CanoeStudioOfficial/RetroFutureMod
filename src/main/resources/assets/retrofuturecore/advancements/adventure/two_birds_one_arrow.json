@@ -1,0 +1,31 @@
+{
+  "conditions": [
+    {
+      "type": "retrofuturecore:crossbow"
+    }
+  ],
+  "parent": "retrofuturecore:adventure/ol_betsy",
+  "display": {
+    "icon": {
+      "item": "retrofuturecore:crossbow"
+    },
+    "title": {
+      "translate": "advancements.retrofuturecore.two_birds_one_arrow.title"
+    },
+    "description": {
+      "translate": "advancements.retrofuturecore.two_birds_one_arrow.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "two_birds_one_arrow": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "rewards": {
+    "experience": 65
+  }
+}

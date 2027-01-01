@@ -1,0 +1,14 @@
+{
+  "parent": "item/generated",
+  "textures": {
+    "layer0": "retrofuturecore:item/wolf_armor"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "retrofuturecore:dyed": 1
+      },
+      "model": "retrofuturecore:item/wolf_armor_dyed"
+    }
+  ]
+}

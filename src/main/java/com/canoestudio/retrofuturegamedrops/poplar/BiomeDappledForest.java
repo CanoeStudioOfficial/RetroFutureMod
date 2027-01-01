@@ -1,5 +1,7 @@
 package com.canoestudio.retrofuturegamedrops.poplar;
 
+import com.canoestudio.retrofuturecore.RetroFutureCore;
+
 import net.minecraft.block.BlockDirt;
 import net.minecraft.entity.EntityLiving;
 import net.minecraft.entity.passive.EntityChicken;
@@ -73,7 +75,7 @@ public class BiomeDappledForest extends Biome {
     /** Init: Village &amp; Pillage's fox, weight 4 in groups of 2-4, when it is installed. */
     @SuppressWarnings("unchecked")
     void addFox() {
-        EntityEntry fox = ForgeRegistries.ENTITIES.getValue(new ResourceLocation(Owners.VILLAGE_AND_PILLAGE, "fox"));
+        EntityEntry fox = ForgeRegistries.ENTITIES.getValue(new ResourceLocation(RetroFutureCore.MOD_ID, "fox"));
         if (fox != null && EntityLiving.class.isAssignableFrom(fox.getEntityClass())) {
             this.spawnableCreatureList.add(new SpawnListEntry((Class<? extends EntityLiving>) fox.getEntityClass(), 4, 2, 4));
         }

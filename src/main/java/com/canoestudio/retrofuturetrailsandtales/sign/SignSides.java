@@ -26,7 +26,7 @@ import javax.annotation.Nullable;
 public final class SignSides {
 
     /** Village & Pillage's front color tag (its {@code flora.SignColor}), in the tile's Forge data. */
-    public static final String FRONT_COLOR_KEY = "retrofuturevillageandpillage:Color";
+    public static final String FRONT_COLOR_KEY = "retrofuturecore:Color";
 
     /** 1.20's {@code DyeColor.getTextColor()}, by 1.12.2 metadata (white first). */
     private static final int[] TEXT_COLORS = {

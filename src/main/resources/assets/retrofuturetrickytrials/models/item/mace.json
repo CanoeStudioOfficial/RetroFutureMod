@@ -1,6 +1,0 @@
-{
-  "parent": "retrofuturetrickytrials:item/handheld_mace",
-  "textures": {
-    "layer0": "retrofuturetrickytrials:item/mace"
-  }
-}

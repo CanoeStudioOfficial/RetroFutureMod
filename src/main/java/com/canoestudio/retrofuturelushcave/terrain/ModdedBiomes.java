@@ -1,5 +1,7 @@
 package com.canoestudio.retrofuturelushcave.terrain;
 
+import com.canoestudio.retrofuturecore.util.ModIds;
+
 import com.canoestudio.retrofuturelushcave.RetroFutureLushCave;
 import com.canoestudio.retrofuturelushcave.ModConfig;
 import com.canoestudio.retrofuturelushcave.terrain.core.Biomes;
@@ -145,9 +147,9 @@ public final class ModdedBiomes {
 
     /** The modids whose biomes {@link BiomeMap} places by their 1.18 names: the family's. */
     static final Set<String> FAMILY = new java.util.HashSet<>(java.util.Arrays.asList("minecraft",
-            RetroFutureLushCave.MOD_ID, "retrofuturecore", "retrofuturevillageandpillage", "retrofutureupdateaquatic",
-            "retrofuturebuzzybees", "retrofuturenetherupdate", "retrofuturethewildupdate", "retrofuturetrailsandtales",
-            "retrofuturetrickytrials", "retrofuturegamedrops"));
+            RetroFutureLushCave.MOD_ID, "retrofuturecore", "retrofuturecore", "retrofuturecore",
+            "retrofuturecore", "retrofuturecore", "retrofuturecore", "retrofuturecore",
+            "retrofuturecore", "retrofuturecore"));
 
     // ---- the candidates
 
@@ -631,7 +633,7 @@ public final class ModdedBiomes {
     /** Biomes O' Plenty's present overworld biomes (its config decides which), by registry path. */
     private static Map<String, Biome> biomesOPlenty(Set<String> excluded) {
         Map<String, Biome> out = new TreeMap<>();
-        if (!Loader.isModLoaded("biomesoplenty")) {
+        if (!ModIds.loaded("biomesoplenty")) {
             return out;
         }
         try {

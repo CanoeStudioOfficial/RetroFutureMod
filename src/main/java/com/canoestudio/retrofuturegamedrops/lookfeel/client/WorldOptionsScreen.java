@@ -148,7 +148,7 @@ public final class WorldOptionsScreen extends GuiScreen {
             this.personalMode = add(new Cycle(left, y, 308, "options.worldOptions.personal_game_mode",
                     "options.worldOptions.personal_game_mode.tooltip"));
             y += 24;
-            this.allow = add(new Cycle(left, y, 150, "retrofuturegamedrops.worldOptions.allowCommands", "options.worldOptions.allow_commands.tooltip"));
+            this.allow = add(new Cycle(left, y, 150, "retrofuturecore.worldOptions.allowCommands", "options.worldOptions.allow_commands.tooltip"));
             this.difficulty = add(new Cycle(right, y, 130, "options.difficulty", null));
             this.lock = add(new GuiLockIconButton(nextId(), right + 130, y));
             y += 24;

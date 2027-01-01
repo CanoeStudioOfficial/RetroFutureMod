@@ -99,7 +99,7 @@ public final class PoplarContent {
                 com.canoestudio.retrofuturegamedrops.poplar.client.PoplarClient.init();
             }
             DappledForestLayer.register();
-            BlockOwnership.declare(RetroFutureGameDrops.MOD_ID, "poplar_log", "poplar_wood", "stripped_poplar_log",
+            BlockOwnership.declare(RetroFutureGameDrops.MODULE_ID, "poplar_log", "poplar_wood", "stripped_poplar_log",
                     "stripped_poplar_wood", "poplar_planks", "poplar_stairs", "poplar_slab", "poplar_double_slab",
                     "poplar_fence", "poplar_fence_gate", "poplar_door", "poplar_trapdoor", "poplar_pressure_plate",
                     "poplar_button", "poplar_sign", "poplar_wall_sign", "red_poplar_leaves", "orange_poplar_leaves",

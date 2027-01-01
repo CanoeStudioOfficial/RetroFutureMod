@@ -99,10 +99,10 @@ public class RecordItem extends MusicDiscItem {
     public static Map<String, ItemRecord> builtIn() {
         Map<String, ItemRecord> out = new LinkedHashMap<String, ItemRecord>();
         String[] ids = {
-                "retrofuturelushcave:music_disc_otherside",
-                "retrofuturenetherupdate:music_disc_pigstep",
-                "retrofuturethewildupdate:music_disc_5",
-                "retrofuturegamedrops:music_disc_bounce"
+                "retrofuturecore:music_disc_otherside",
+                "retrofuturecore:music_disc_pigstep",
+                "retrofuturecore:music_disc_5",
+                "retrofuturecore:music_disc_bounce"
         };
         for (String name : ids) {
             Item item = ForgeRegistries.ITEMS.getValue(new ResourceLocation(name));

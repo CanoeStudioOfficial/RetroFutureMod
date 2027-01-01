@@ -121,7 +121,7 @@ public final class ArchaeologyContent {
         for (String s : SHERDS) {
             names.add(s + "_pottery_sherd");
         }
-        BlockOwnership.declare(RetroFutureTrailsAndTales.MOD_ID, names.toArray(new String[0]));
+        BlockOwnership.declare(RetroFutureTrailsAndTales.MODULE_ID, names.toArray(new String[0]));
         ArchaeologyLoot.register();
         Population.register();
     }

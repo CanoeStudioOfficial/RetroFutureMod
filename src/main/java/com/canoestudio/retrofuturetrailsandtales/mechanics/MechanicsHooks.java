@@ -33,7 +33,7 @@ import java.util.WeakHashMap;
 public final class MechanicsHooks {
 
     /** The entity tag key holding a shot arrow's item, as 1.20.3's {@code AbstractArrow.pickupItemStack}. */
-    public static final String ARROW_ITEM = "retrofuturetrailsandtales:item";
+    public static final String ARROW_ITEM = "retrofuturecore:item";
 
     private static final Map<EntityLivingBase, Vec3d> EATING = new WeakHashMap<EntityLivingBase, Vec3d>();
 

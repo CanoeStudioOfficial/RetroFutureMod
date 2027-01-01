@@ -1,5 +1,7 @@
 package com.canoestudio.retrofuturecore.supply.tile;
 
+import com.canoestudio.retrofuturecore.util.ModIds;
+
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.LinkedHashMap;
@@ -65,27 +67,27 @@ public final class SuppliedTiles {
     private static final Map<String, Kind> KINDS = new LinkedHashMap<String, Kind>();
 
     static {
-        kind("retrofuturevillageandpillage", "wood_sign", SuppliedSigns.TileVillage.class);
-        kind("retrofuturenetherupdate", "nether_sign", SuppliedSigns.TileNether.class);
-        kind("retrofuturethewildupdate", "mangrove_sign", SuppliedSigns.TileMangrove.class);
-        kind("retrofuturetrailsandtales", "sign", SuppliedSigns.TileTrails.class);
-        kind("retrofuturetrickytrials", "sign", SuppliedSigns.TileTricky.class);
-        kind("retrofuturegamedrops", "sign", SuppliedSigns.TileDrops.class);
-        kind("retrofuturetrailsandtales", "hanging_sign", SuppliedSigns.TileHanging.class);
+        kind("retrofuturecore", "wood_sign", SuppliedSigns.TileVillage.class);
+        kind("retrofuturecore", "nether_sign", SuppliedSigns.TileNether.class);
+        kind("retrofuturecore", "mangrove_sign", SuppliedSigns.TileMangrove.class);
+        kind("retrofuturecore", "sign", SuppliedSigns.TileTrails.class);
+        kind("retrofuturecore", "sign", SuppliedSigns.TileTricky.class);
+        kind("retrofuturecore", "sign", SuppliedSigns.TileDrops.class);
+        kind("retrofuturecore", "hanging_sign", SuppliedSigns.TileHanging.class);
         // Hanging signs no backport has (pale oak): Core's alone, never renamed.
         kind(RetroFutureCore.MOD_ID, "hanging_sign", SuppliedSigns.TileHangingCore.class);
-        kind("retrofuturevillageandpillage", "barrel", SuppliedContainers.BarrelTile.class);
-        kind("retrofuturevillageandpillage", "smoker", SuppliedContainers.SmokerTile.class);
-        kind("retrofuturevillageandpillage", "blast_furnace", SuppliedContainers.BlastFurnaceTile.class);
-        kind("retrofuturevillageandpillage", "lectern", SuppliedLectern.Tile.class);
-        kind("retrofuturevillageandpillage", "bell", SuppliedBell.Tile.class);
-        kind("retrofuturebuzzybees", "beehive", SuppliedHive.Tile.class);
-        kind("retrofuturetrailsandtales", "chiseled_bookshelf", SuppliedBookshelf.Tile.class);
-        kind("retrofuturetrickytrials", "shelf", SuppliedShelf.Tile.class);
-        kind("retrofuturetrailsandtales", "decorated_pot", SuppliedArchaeology.PotTile.class);
-        kind("retrofuturetrailsandtales", "brushable_block", SuppliedArchaeology.BrushableTile.class);
-        kind("retrofuturetrickytrials", "copper_chest", SuppliedContainers.CopperChestTile.class);
-        kind("retrofuturenetherupdate", "soul_campfire", SuppliedLights.SoulCampfireTile.class);
+        kind("retrofuturecore", "barrel", SuppliedContainers.BarrelTile.class);
+        kind("retrofuturecore", "smoker", SuppliedContainers.SmokerTile.class);
+        kind("retrofuturecore", "blast_furnace", SuppliedContainers.BlastFurnaceTile.class);
+        kind("retrofuturecore", "lectern", SuppliedLectern.Tile.class);
+        kind("retrofuturecore", "bell", SuppliedBell.Tile.class);
+        kind("retrofuturecore", "beehive", SuppliedHive.Tile.class);
+        kind("retrofuturecore", "chiseled_bookshelf", SuppliedBookshelf.Tile.class);
+        kind("retrofuturecore", "shelf", SuppliedShelf.Tile.class);
+        kind("retrofuturecore", "decorated_pot", SuppliedArchaeology.PotTile.class);
+        kind("retrofuturecore", "brushable_block", SuppliedArchaeology.BrushableTile.class);
+        kind("retrofuturecore", "copper_chest", SuppliedContainers.CopperChestTile.class);
+        kind("retrofuturecore", "soul_campfire", SuppliedLights.SoulCampfireTile.class);
     }
 
     private static boolean registered;
@@ -136,29 +138,29 @@ public final class SuppliedTiles {
         switch (row.shape) {
             case "sign":
             case "wall_sign":
-                owner = row.owner == null ? "retrofuturetrailsandtales" : row.owner;
-                id = "retrofuturevillageandpillage".equals(owner) ? "wood_sign" : "retrofuturenetherupdate".equals(owner) ? "nether_sign"
-                        : "retrofuturethewildupdate".equals(owner) ? "mangrove_sign" : "sign";
+                owner = row.owner == null ? "retrofuturecore" : row.owner;
+                id = "retrofuturecore".equals(owner) ? "wood_sign" : "retrofuturecore".equals(owner) ? "nether_sign"
+                        : "retrofuturecore".equals(owner) ? "mangrove_sign" : "sign";
                 break;
             case "hanging_sign":
             case "wall_hanging_sign":
-                owner = row.owner == null ? RetroFutureCore.MOD_ID : "retrofuturetrailsandtales";
+                owner = row.owner == null ? RetroFutureCore.MOD_ID : "retrofuturecore";
                 id = "hanging_sign";
                 break;
             case "furnace":
-                owner = "retrofuturevillageandpillage";
+                owner = "retrofuturecore";
                 id = row.name;
                 break;
             case "beehive":
-                owner = "retrofuturebuzzybees";
+                owner = "retrofuturecore";
                 id = "beehive";
                 break;
             case "brushable":
-                owner = "retrofuturetrailsandtales";
+                owner = "retrofuturecore";
                 id = "brushable_block";
                 break;
             case "campfire":
-                owner = "retrofuturenetherupdate";
+                owner = "retrofuturecore";
                 id = "soul_campfire";
                 break;
             case "torch":
@@ -340,7 +342,7 @@ public final class SuppliedTiles {
             if (RetroFutureCore.MOD_ID.equals(k.owner.getNamespace())) {
                 continue;
             }
-            boolean ownerTile = Loader.isModLoaded(k.owner.getNamespace()) && reg != null && reg.getObject(k.owner) != null
+            boolean ownerTile = ModIds.loaded(k.owner.getNamespace()) && reg != null && reg.getObject(k.owner) != null
                     && reg.getObject(k.owner) != k.tile;
             if (!ownerTile) {
                 TileIds.put(k.owner, k.core);

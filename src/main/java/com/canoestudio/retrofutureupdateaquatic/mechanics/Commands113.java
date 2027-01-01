@@ -1,5 +1,7 @@
 package com.canoestudio.retrofutureupdateaquatic.mechanics;
 
+import com.canoestudio.retrofuturecore.util.ModIds;
+
 import net.minecraft.command.CommandException;
 import net.minecraft.command.CommandGive;
 import net.minecraft.command.CommandResultStats;
@@ -42,7 +44,7 @@ public final class Commands113 {
     }
 
     public static void register(FMLServerStartingEvent event) {
-        if (!Loader.isModLoaded("retrofuturegamedrops")) {
+        if (!ModIds.loaded("retrofuturecore")) {
             event.registerServerCommand(new Time());
         }
         event.registerServerCommand(new Give());

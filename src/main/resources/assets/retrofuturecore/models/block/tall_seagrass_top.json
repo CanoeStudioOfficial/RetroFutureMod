@@ -1,0 +1,6 @@
+{
+  "parent": "retrofuturecore:block/template_seagrass",
+  "textures": {
+    "texture": "retrofuturecore:block/tall_seagrass_top"
+  }
+}

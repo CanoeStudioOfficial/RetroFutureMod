@@ -230,7 +230,7 @@ public final class SmallTweaks {
             conduitLooked = true;
             conduitPower = Potion.REGISTRY.getObject(new ResourceLocation("minecraft", "conduit_power"));
             if (conduitPower == null) {
-                conduitPower = Potion.REGISTRY.getObject(new ResourceLocation("retrofutureupdateaquatic", "conduit_power"));
+                conduitPower = Potion.REGISTRY.getObject(new ResourceLocation("retrofuturecore", "conduit_power"));
             }
         }
         return conduitPower;

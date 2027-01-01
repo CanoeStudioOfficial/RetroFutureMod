@@ -81,7 +81,7 @@ final class JeiSmithing {
 
         @Override
         public String getTitle() {
-            return Names.translateOr("jei.retrofuturevillageandpillage.smithing", "Smithing");
+            return Names.translateOr("jei.retrofuturecore.smithing", "Smithing");
         }
 
         @Override

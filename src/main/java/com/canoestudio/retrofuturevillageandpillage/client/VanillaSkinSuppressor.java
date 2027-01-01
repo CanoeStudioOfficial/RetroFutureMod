@@ -50,7 +50,7 @@ public final class VanillaSkinSuppressor {
 
     /** A fully transparent image, so the renderer's own pass has nothing to draw. */
     private static final ResourceLocation BLANK =
-            new ResourceLocation("retrofuturevillageandpillage", "blank_villager_skin");
+            new ResourceLocation("retrofuturecore", "blank_villager_skin");
 
     private static boolean applied;
 

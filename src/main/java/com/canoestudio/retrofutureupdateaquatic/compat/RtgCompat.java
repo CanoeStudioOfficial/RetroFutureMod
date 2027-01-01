@@ -1,5 +1,7 @@
 package com.canoestudio.retrofutureupdateaquatic.compat;
 
+import com.canoestudio.retrofuturecore.util.ModIds;
+
 import com.canoestudio.retrofutureupdateaquatic.RetroFutureUpdateAquatic;
 import com.canoestudio.retrofutureupdateaquatic.ocean.OceanContent;
 
@@ -48,7 +50,7 @@ public final class RtgCompat {
 
     /** Post-init: RTG registers its own biomes in its post-init and locks the list at load complete. */
     public static void postInit() {
-        if (!Loader.isModLoaded(MODID) || !OceanContent.enabled()) {
+        if (!ModIds.loaded(MODID) || !OceanContent.enabled()) {
             return;
         }
         try {

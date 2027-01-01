@@ -1,5 +1,7 @@
 package com.canoestudio.retrofuturegamedrops.sulfurcube;
 
+import com.canoestudio.retrofuturecore.RetroFutureCore;
+
 import com.canoestudio.retrofuturecore.creative.CreativePlacement;
 import com.canoestudio.retrofuturegamedrops.RetroFutureGameDrops;
 import com.canoestudio.retrofuturegamedrops.ModConfig;
@@ -154,7 +156,7 @@ public final class SulfurCubes {
         }
         // Entity id 1 (the stream's 1-5). 26.3: tracked 10 chunks out, like the slime.
         EntityRegistry.registerModEntity(ID, EntitySulfurCube.class, RetroFutureGameDrops.MOD_ID + ".sulfur_cube", 1,
-                RetroFutureGameDrops.instance, 160, 3, true, EGG_PRIMARY, EGG_SECONDARY);
+                RetroFutureCore.instance, 160, 3, true, EGG_PRIMARY, EGG_SECONDARY);
         CreativePlacement.placeSpawnEgg(ID);
     }
 

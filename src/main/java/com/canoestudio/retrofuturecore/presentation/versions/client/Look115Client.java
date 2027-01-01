@@ -1,5 +1,7 @@
 package com.canoestudio.retrofuturecore.presentation.versions.client;
 
+import com.canoestudio.retrofuturecore.util.ModIds;
+
 import com.canoestudio.retrofuturecore.presentation.LegacyCopies;
 import com.canoestudio.retrofuturecore.presentation.Presentation;
 import com.canoestudio.retrofuturecore.presentation.client.DebugText;
@@ -56,7 +58,7 @@ public final class Look115Client {
 
     /** From Core's construction: the title the game itself gave the window. */
     public static void start() {
-        OWNER.start(current(), Loader.isModLoaded("customwindowtitle"));
+        OWNER.start(current(), ModIds.loaded("customwindowtitle"));
     }
 
     /** The window's title now, or null where this Display cannot say. */

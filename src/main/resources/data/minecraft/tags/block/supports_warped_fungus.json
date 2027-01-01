@@ -4,7 +4,7 @@
     "#minecraft:nylium",
     "minecraft:mycelium",
     {
-      "id": "retrofuturenetherupdate:soul_soil",
+      "id": "retrofuturecore:soul_soil",
       "required": false
     },
     {

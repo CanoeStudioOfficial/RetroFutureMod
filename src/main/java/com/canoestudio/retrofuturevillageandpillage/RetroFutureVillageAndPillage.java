@@ -1,5 +1,9 @@
 package com.canoestudio.retrofuturevillageandpillage;
 
+import com.canoestudio.retrofuturecore.RetroFutureCore;
+
+import com.canoestudio.retrofuturecore.settings.RetroFutureSettings;
+
 import com.canoestudio.retrofuturecore.worldgen.BiomeWeights;
 import com.canoestudio.retrofuturevillageandpillage.compat.VillagerAccess;
 import com.canoestudio.retrofuturevillageandpillage.network.NetworkHandler;
@@ -27,22 +31,10 @@ import org.apache.logging.log4j.Logger;
  * <p>The blocks are its own rather than borrowed from mods that already back-port them, so it runs
  * on a bare 1.12.2 install with nothing else present.
  */
-@Mod(
-        modid = RetroFutureVillageAndPillage.MOD_ID,
-        name = RetroFutureVillageAndPillage.MOD_NAME,
-        version = RetroFutureVillageAndPillage.VERSION,
-        acceptedMinecraftVersions = "[1.12.2]",
-        // RetroFutureCore holds the code the backports share: textures, Future MC migration, duplicate
-        // hiding, smithing upgrades and the terrain the villages are planned on.
-        dependencies = "required-after:retrofuturecore@[1.9.1,)",
-        // A client without the mod can still join a server that has it: the trading changes are all
-        // server-side, and the server sends the resulting trade list the way it always does. Such a
-        // client will not see this mod's blocks, so a server using them should expect it installed.
-        acceptableRemoteVersions = "*"
-)
 public final class RetroFutureVillageAndPillage {
 
-    public static final String MOD_ID = "retrofuturevillageandpillage";
+    public static final String MOD_ID = "retrofuturecore";
+    public static final String MODULE_ID = "village_and_pillage";
     public static final String MOD_NAME = "RetroFuture Village & Pillage";
     public static final String VERSION = "2.11.0";
 
@@ -52,13 +44,10 @@ public final class RetroFutureVillageAndPillage {
      * How often the bamboo jungle generates: its line in RetroFutureCore's {@code biomes.weights} list (Core 1.6.0), set on
      * Core's Biome Weights page. It scales the one-in-{@code bambooJungleRarity} roll (see BambooJungleLayers).
      */
-    public static final BiomeWeights BIOME_WEIGHTS = BiomeWeights.of(MOD_ID)
-            .register("bamboo_jungle", 1.0D, "retrofuturevillageandpillage:bamboo");
+    public static final BiomeWeights BIOME_WEIGHTS = BiomeWeights.of(MODULE_ID)
+            .register("bamboo_jungle", 1.0D, "retrofuturecore:bamboo");
 
     /** Required by Forge's GUI system, which keys screens on the owning mod instance. */
-    @Mod.Instance(MOD_ID)
-    public static RetroFutureVillageAndPillage instance;
-
     /**
      * The systems this mod applies CraftTweaker's {@code mods.retrofuture.*} changes to (RetroFutureCore keeps them; see
      * Core's docs/CRAFTTWEAKER.md), each with what {@code /backporttweaks} prints. Lambdas, not method references,
@@ -82,7 +71,7 @@ public final class RetroFutureVillageAndPillage {
         com.canoestudio.retrofuturecore.tweak.RecipeTweaks.register(com.canoestudio.retrofuturecore.tweak.RecipeTweaks.CAMPFIRE,
                 MOD_ID, args -> com.canoestudio.retrofuturecore.shared.campfire.CampfireRecipes.probe(args));
         // The campfire is RetroFutureCore's since 2.8.1; its cooking settings and statistic stay here.
-        com.canoestudio.retrofuturecore.shared.campfire.CampfireContent.settings(MOD_ID, () -> ModConfig.campfire.cookTime,
+        com.canoestudio.retrofuturecore.shared.campfire.CampfireContent.settings(MODULE_ID, () -> ModConfig.campfire.cookTime,
                 () -> ModConfig.campfire.extraFoods, () -> ModConfig.campfire.excludedFoods);
         com.canoestudio.retrofuturecore.shared.campfire.CampfireContent.cookStat(player ->
                 com.canoestudio.retrofuturevillageandpillage.block.ModStats.award(player, com.canoestudio.retrofuturevillageandpillage.block.ModStats.campfire));
@@ -95,9 +84,8 @@ public final class RetroFutureVillageAndPillage {
         com.canoestudio.retrofuturecore.tweak.RecipeTweaks.register(com.canoestudio.retrofuturecore.tweak.RecipeTweaks.LOOM,
                 MOD_ID, args -> com.canoestudio.retrofuturevillageandpillage.block.BannerPatterns.probe());
     }
-
-    @Mod.EventHandler
-    public void preInit(FMLPreInitializationEvent event) {
+    public static void preInit(FMLPreInitializationEvent event) {
+        RetroFutureSettings.register(MODULE_ID, ModConfig.class);
         // 1.14's structure placement numbers, for RetroFutureCore's table (seed parity with 1.14).
         com.canoestudio.retrofuturevillageandpillage.worldgen.Placement114.register();
         // This mod's spawn eggs in Miscellaneous where vanilla lists each mob's (RetroFutureCore's creative placement).
@@ -134,7 +122,7 @@ public final class RetroFutureVillageAndPillage {
         com.canoestudio.retrofuturecore.datapack.registry.PackTrades.villagerType(
                 com.canoestudio.retrofuturevillageandpillage.data.VillagerTypes::of);
         com.canoestudio.retrofuturecore.shared.SharedBlocks.axeStripping(() -> ModConfig.villageBlocks.axeStripping);
-        net.minecraftforge.fml.common.network.NetworkRegistry.INSTANCE.registerGuiHandler(this, new GuiHandler());
+        net.minecraftforge.fml.common.network.NetworkRegistry.INSTANCE.registerGuiHandler(RetroFutureCore.instance, new GuiHandler());
 
         MinecraftForge.EVENT_BUS.register(new RestockHandler());
         MinecraftForge.EVENT_BUS.register(new PricingHandler());
@@ -191,8 +179,7 @@ public final class RetroFutureVillageAndPillage {
      * Careers are added here rather than in preInit because the vanilla profession they attach to has
      * to exist first, and registries are only populated once preInit is over.
      */
-    @Mod.EventHandler
-    public void init(net.minecraftforge.fml.common.event.FMLInitializationEvent event) {
+    public static void init(net.minecraftforge.fml.common.event.FMLInitializationEvent event) {
         com.canoestudio.retrofuturevillageandpillage.job.MasonCareer.register();
         com.canoestudio.retrofuturevillageandpillage.fox.FoxContent.init();
         // Sea pickles compost at 65% (1.14); they are RetroFutureCore's shared block since 2.8.1.
@@ -206,8 +193,7 @@ public final class RetroFutureVillageAndPillage {
     }
 
     /** Catches recipes for hidden duplicates that were added after the recipe registry event. */
-    @Mod.EventHandler
-    public void postInit(net.minecraftforge.fml.common.event.FMLPostInitializationEvent event) {
+    public static void postInit(net.minecraftforge.fml.common.event.FMLPostInitializationEvent event) {
         com.canoestudio.retrofuturevillageandpillage.compat.FutureMc.removeLateRecipes();
         com.canoestudio.retrofuturevillageandpillage.block.CropSounds.apply();
         com.canoestudio.retrofuturevillageandpillage.mechanics.Mechanics.init();
@@ -220,8 +206,7 @@ public final class RetroFutureVillageAndPillage {
     }
 
     /** Every mod's recipes are in by now, so the smithing table's upgrades can be gathered. */
-    @Mod.EventHandler
-    public void loadComplete(net.minecraftforge.fml.common.event.FMLLoadCompleteEvent event) {
+    public static void loadComplete(net.minecraftforge.fml.common.event.FMLLoadCompleteEvent event) {
         com.canoestudio.retrofuturecore.smithing.SmithingUpgrades.isActive();
         com.canoestudio.retrofuturevillageandpillage.compat.LittleMaidCompat.install();
     }
@@ -233,8 +218,7 @@ public final class RetroFutureVillageAndPillage {
      * registry belongs to whatever server it last joined - so a table built against the previous one
      * would offer shapes this world has never heard of.
      */
-    @Mod.EventHandler
-    public void serverStarting(net.minecraftforge.fml.common.event.FMLServerAboutToStartEvent event) {
+    public static void serverStarting(net.minecraftforge.fml.common.event.FMLServerAboutToStartEvent event) {
         // Belt and braces: if another JEI plugin crashed JEI's startup, its runtime never arrived and
         // the careers' own trades were never put back. No world may build trades from the 1.14 view.
         com.canoestudio.retrofuturevillageandpillage.compat.JeiTradeLists.restore();
@@ -247,8 +231,7 @@ public final class RetroFutureVillageAndPillage {
      * Starts the headless self-test when a test build asks for one ({@code -Pselftest=all}). Reached by name,
      * so a release jar, which has no test classes, never links against them.
      */
-    @Mod.EventHandler
-    public void selfTest(net.minecraftforge.fml.common.event.FMLServerStartedEvent event) {
+    public static void selfTest(net.minecraftforge.fml.common.event.FMLServerStartedEvent event) {
         String selftest = System.getProperty(MOD_ID + ".selftest");
         if (selftest == null || selftest.isEmpty() || selftest.startsWith("client")) {
             return;
@@ -262,8 +245,7 @@ public final class RetroFutureVillageAndPillage {
     }
 
     /** Registers the commands this mod adds: the one that draws a village, /forgive, /librarian and /discount. */
-    @Mod.EventHandler
-    public void serverStarted(net.minecraftforge.fml.common.event.FMLServerStartingEvent event) {
+    public static void serverStarted(net.minecraftforge.fml.common.event.FMLServerStartingEvent event) {
         event.registerServerCommand(new com.canoestudio.retrofuturevillageandpillage.home.VillageCommand());
         event.registerServerCommand(new com.canoestudio.retrofuturevillageandpillage.trade.ForgiveCommand());
         event.registerServerCommand(new com.canoestudio.retrofuturevillageandpillage.trade.LibrarianCommand());

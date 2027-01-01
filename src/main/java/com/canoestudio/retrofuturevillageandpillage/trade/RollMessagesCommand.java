@@ -32,7 +32,7 @@ public final class RollMessagesCommand extends CommandBase {
     public static final String NAME = "rollmessages";
 
     /** Kept in the persisted tag so it survives death, as a player's own setting should. */
-    private static final String HIDDEN = "retrofuturevillageandpillage:hideBookRolls";
+    private static final String HIDDEN = "retrofuturecore:hideBookRolls";
 
     @Override
     public String getName() {

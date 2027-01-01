@@ -1,5 +1,7 @@
 package com.canoestudio.retrofuturecore.supply;
 
+import com.canoestudio.retrofuturecore.util.ModIds;
+
 import com.canoestudio.retrofuturecore.RetroFutureCore;
 import com.canoestudio.retrofuturecore.datapack.PackFormat;
 import com.canoestudio.retrofuturecore.recipe.PackRecipes;
@@ -387,7 +389,7 @@ public final class SuppliedRecipes {
                 Item item = SuppliedBlocks.itemOf(copy);
                 return item == Items.AIR ? ItemStack.EMPTY : new ItemStack(item);
             }
-            if (row.owner != null && Loader.isModLoaded(row.owner)) {
+            if (row.owner != null && ModIds.loaded(row.owner)) {
                 ItemStack s = registered(new ResourceLocation(row.owner, row.ownerName));
                 if (!s.isEmpty()) {
                     return s;
@@ -398,15 +400,8 @@ public final class SuppliedRecipes {
         if (!vanilla.isEmpty()) {
             return vanilla;
         }
-        for (Family.Member m : Family.MEMBERS) {
-            if (!RetroFutureCore.MOD_ID.equals(m.modid) && Loader.isModLoaded(m.modid)) {
-                ItemStack s = registered(new ResourceLocation(m.modid, id));
-                if (!s.isEmpty()) {
-                    return s;
-                }
-            }
-        }
-        return ItemStack.EMPTY;
+        ItemStack s = registered(new ResourceLocation(RetroFutureCore.MOD_ID, id));
+        return s.isEmpty() ? ItemStack.EMPTY : s;
     }
 
     private static ItemStack registered(ResourceLocation id) {

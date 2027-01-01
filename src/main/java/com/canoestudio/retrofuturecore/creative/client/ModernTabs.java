@@ -1,5 +1,7 @@
 package com.canoestudio.retrofuturecore.creative.client;
 
+import com.canoestudio.retrofuturecore.util.ModIds;
+
 import com.canoestudio.retrofuturecore.RetroFutureCore;
 import com.canoestudio.retrofuturecore.asm.Asm;
 import com.canoestudio.retrofuturecore.block.CoreBlocks;
@@ -468,7 +470,7 @@ public final class ModernTabs {
 
     /** @return Village &amp; Pillage Backport's ominous banner, or an empty stack without it */
     public static ItemStack ominousBanner() {
-        if (!Loader.isModLoaded("retrofuturevillageandpillage")) {
+        if (!ModIds.loaded("retrofuturecore")) {
             return ItemStack.EMPTY;
         }
         try {
@@ -484,7 +486,7 @@ public final class ModernTabs {
 
     /** @return true for the ominous banner: a banner with Village &amp; Pillage Backport's tag */
     public static boolean isOminousBanner(ItemStack stack) {
-        return stack.getItem() == Items.BANNER && stack.hasTagCompound() && stack.getTagCompound().getBoolean("retrofuturevillageandpillage:ominous");
+        return stack.getItem() == Items.BANNER && stack.hasTagCompound() && stack.getTagCompound().getBoolean("retrofuturecore:ominous");
     }
 
     /**

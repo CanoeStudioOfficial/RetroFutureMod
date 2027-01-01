@@ -2,7 +2,7 @@
   "values": [
     "minecraft:wool[color=gray]",
     {
-      "id": "retrofuturelushcave:deepslate",
+      "id": "retrofuturecore:deepslate",
       "required": false
     },
     {
@@ -10,7 +10,7 @@
       "required": false
     },
     {
-      "id": "retrofuturelushcave:deepslate_bricks",
+      "id": "retrofuturecore:deepslate_bricks",
       "required": false
     },
     {
@@ -18,7 +18,7 @@
       "required": false
     },
     {
-      "id": "retrofuturelushcave:deepslate_tiles",
+      "id": "retrofuturecore:deepslate_tiles",
       "required": false
     },
     {
@@ -26,7 +26,7 @@
       "required": false
     },
     {
-      "id": "retrofuturelushcave:deepslate_brick_slab",
+      "id": "retrofuturecore:deepslate_brick_slab",
       "required": false
     },
     {
@@ -34,7 +34,7 @@
       "required": false
     },
     {
-      "id": "retrofuturelushcave:deepslate_tile_slab",
+      "id": "retrofuturecore:deepslate_tile_slab",
       "required": false
     },
     {
@@ -42,7 +42,7 @@
       "required": false
     },
     {
-      "id": "retrofuturelushcave:deepslate_brick_stairs",
+      "id": "retrofuturecore:deepslate_brick_stairs",
       "required": false
     },
     {
@@ -50,7 +50,7 @@
       "required": false
     },
     {
-      "id": "retrofuturelushcave:deepslate_tile_wall",
+      "id": "retrofuturecore:deepslate_tile_wall",
       "required": false
     },
     {
@@ -58,7 +58,7 @@
       "required": false
     },
     {
-      "id": "retrofuturelushcave:deepslate_brick_wall",
+      "id": "retrofuturecore:deepslate_brick_wall",
       "required": false
     },
     {
@@ -66,7 +66,7 @@
       "required": false
     },
     {
-      "id": "retrofuturelushcave:cobbled_deepslate",
+      "id": "retrofuturecore:cobbled_deepslate",
       "required": false
     },
     {
@@ -74,7 +74,7 @@
       "required": false
     },
     {
-      "id": "retrofuturelushcave:cracked_deepslate_bricks",
+      "id": "retrofuturecore:cracked_deepslate_bricks",
       "required": false
     },
     {
@@ -82,7 +82,7 @@
       "required": false
     },
     {
-      "id": "retrofuturelushcave:cracked_deepslate_tiles",
+      "id": "retrofuturecore:cracked_deepslate_tiles",
       "required": false
     },
     {

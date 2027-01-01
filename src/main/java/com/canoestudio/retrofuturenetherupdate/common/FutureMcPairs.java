@@ -1,5 +1,7 @@
 package com.canoestudio.retrofuturenetherupdate.common;
 
+import com.canoestudio.retrofuturecore.util.ModIds;
+
 import com.canoestudio.retrofuturecore.duplicate.DuplicateBlocks;
 import com.canoestudio.retrofuturecore.migrate.FutureMcTable;
 import com.canoestudio.retrofuturenetherupdate.ModConfig;
@@ -132,7 +134,7 @@ public final class FutureMcPairs {
             }
             return null;
         });
-        table.recordedStates("/assets/retrofuturenetherupdate/migration/futuremc_states.json");
+        table.recordedStates("/assets/retrofuturecore/migration/futuremc_states.json");
 
         DuplicateBlocks.register(RetroFutureNetherUpdate.MOD_ID, FutureMcTable.FUTURE_MC, () -> ModConfig.compat.duplicates,
                 FutureMcPairs::blockPairs);
@@ -149,7 +151,7 @@ public final class FutureMcPairs {
     public static List<Item> itemsToHide() {
         List<Item> hide = new ArrayList<Item>();
         DuplicateBlocks.Keep keep = ModConfig.compat.duplicates;
-        if (keep == DuplicateBlocks.Keep.BOTH || !Loader.isModLoaded(FutureMcTable.FUTURE_MC)) {
+        if (keep == DuplicateBlocks.Keep.BOTH || !ModIds.loaded(FutureMcTable.FUTURE_MC)) {
             return hide;
         }
         for (String[] pair : itemPairs()) {
@@ -182,7 +184,7 @@ public final class FutureMcPairs {
      */
     public static void postInit() {
         DuplicateBlocks.Keep keep = ModConfig.compat.duplicates;
-        if (keep == DuplicateBlocks.Keep.BOTH || !Loader.isModLoaded(FutureMcTable.FUTURE_MC)) {
+        if (keep == DuplicateBlocks.Keep.BOTH || !ModIds.loaded(FutureMcTable.FUTURE_MC)) {
             return;
         }
         Block ourDebris = block(RetroFutureNetherUpdate.MOD_ID, "ancient_debris");

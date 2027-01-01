@@ -1,5 +1,7 @@
 package com.canoestudio.retrofuturelushcave.height;
 
+import com.canoestudio.retrofuturecore.util.ModIds;
+
 import com.canoestudio.retrofuturelushcave.RetroFutureLushCave;
 import net.minecraft.block.Block;
 import net.minecraft.block.state.IBlockState;
@@ -106,8 +108,8 @@ public final class IdsCompat {
      * our save code. Registers the biome hook when their int biome array is reachable.
      */
     static void init() {
-        if (!Loader.isModLoaded(MOD_ID)) {
-            if (Loader.isModLoaded(NEID)) {
+        if (!ModIds.loaded(MOD_ID)) {
+            if (ModIds.loaded(NEID)) {
                 add2 = true;
                 String failed = roundTrip();
                 if (failed != null) {

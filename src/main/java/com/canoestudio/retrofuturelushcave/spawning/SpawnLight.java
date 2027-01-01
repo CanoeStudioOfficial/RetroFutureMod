@@ -1,5 +1,7 @@
 package com.canoestudio.retrofuturelushcave.spawning;
 
+import com.canoestudio.retrofuturecore.util.ModIds;
+
 import com.canoestudio.retrofuturelushcave.RetroFutureLushCave;
 import com.canoestudio.retrofuturelushcave.ModConfig;
 
@@ -175,7 +177,7 @@ public final class SpawnLight {
 
     /** @return whether Wild Update Backport is installed with its Nether spawn light change on */
     public static boolean wildUpdateOwnsNether() {
-        if (!Loader.isModLoaded("retrofuturethewildupdate")) {
+        if (!ModIds.loaded("retrofuturecore")) {
             return false;
         }
         try {

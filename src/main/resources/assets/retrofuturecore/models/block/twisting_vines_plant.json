@@ -1,0 +1,6 @@
+{
+  "parent": "block/cross",
+  "textures": {
+    "cross": "retrofuturecore:block/twisting_vines_plant"
+  }
+}

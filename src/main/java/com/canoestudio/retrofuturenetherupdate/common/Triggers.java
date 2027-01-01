@@ -30,7 +30,7 @@ import java.util.Set;
  * {@link #fire(EntityPlayer, String)} when one happens; the advancement JSON asks for it:
  *
  * <pre>
- *   "criteria": {"charged": {"trigger": "retrofuturenetherupdate:event",
+ *   "criteria": {"charged": {"trigger": "retrofuturecore:event",
  *                            "conditions": {"event": "charge_respawn_anchor_max"}}}
  * </pre>
  *

@@ -1,5 +1,7 @@
 package com.canoestudio.retrofuturevillageandpillage.compat;
 
+import com.canoestudio.retrofuturecore.util.ModIds;
+
 import com.canoestudio.retrofuturevillageandpillage.ModConfig;
 import com.canoestudio.retrofuturevillageandpillage.RetroFutureVillageAndPillage;
 import com.canoestudio.retrofuturevillageandpillage.trade.ModernTrades;
@@ -63,7 +65,7 @@ public final class JeiTradeLists {
 
     /** Puts the 1.14 tables in place, for JEI Villagers to read. */
     public static synchronized void swapIn() {
-        if (!SWAPPED.isEmpty() || !Loader.isModLoaded("jeivillagers")
+        if (!SWAPPED.isEmpty() || !ModIds.loaded("jeivillagers")
                 || ModConfig.trades.table != TradeTables.Table.MODERN) {
             return;
         }

@@ -1,7 +1,0 @@
-{
-  "parent": "retrofuturethewildupdate:block/door_top_right_open",
-  "textures": {
-    "bottom": "blocks/door_acacia_lower",
-    "top": "blocks/door_acacia_upper"
-  }
-}

@@ -31,7 +31,7 @@ import java.util.TreeMap;
  * tables ({@code Flattening}, {@code ModernItems}, {@code BlockOwnership}, {@code SuppliedBlocks}) are unchanged.
  *
  * <pre>
- * Catalog.block("minecraft:cherry_planks").owner()      // "retrofuturetrailsandtales"
+ * Catalog.block("minecraft:cherry_planks").owner()      // "retrofuturecore"
  * Catalog.at(PackFormat.of(15)).block("minecraft:grass") // the 1.20 name, today's short_grass
  * </pre>
  *
@@ -186,7 +186,7 @@ public final class Catalog {
         return out;
     }
 
-    /** @return the blocks and items a family mod owns ({@code "retrofuturetrailsandtales"}), blocks first */
+    /** @return the blocks and items a family mod owns ({@code "retrofuturecore"}), blocks first */
     public static List<Entry> byOwner(String modid) {
         List<Entry> out = new ArrayList<Entry>();
         for (Entry e : data().blocks.values()) {

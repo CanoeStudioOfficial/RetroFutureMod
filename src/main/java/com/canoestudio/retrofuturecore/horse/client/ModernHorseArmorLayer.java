@@ -102,7 +102,7 @@ class ModernHorseArmorLayer implements LayerRenderer<AbstractHorse> {
     static boolean asLayer() {
         if (!villageLooked) {
             villageLooked = true;
-            if (Loader.isModLoaded(ModIds.VILLAGE_AND_PILLAGE)) {
+            if (ModIds.loaded(ModIds.VILLAGE_AND_PILLAGE)) {
                 try {
                     villageArmorLayer = Class.forName("com.canoestudio.retrofuturevillageandpillage.mechanics.client.HorseArmorClient")
                             .getMethod("active");

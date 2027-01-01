@@ -239,7 +239,7 @@ public abstract class TileEntityFurnaceVariant extends TileEntityFurnace {
     }
 
     private String nameKey() {
-        return "container.retrofuturevillageandpillage."
+        return "container.retrofuturecore."
                 + plainName().toLowerCase(Locale.ENGLISH).replace(' ', '_');
     }
 

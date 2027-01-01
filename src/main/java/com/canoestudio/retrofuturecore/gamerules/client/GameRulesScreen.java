@@ -1,5 +1,7 @@
 package com.canoestudio.retrofuturecore.gamerules.client;
 
+import com.canoestudio.retrofuturecore.util.ModIds;
+
 import com.canoestudio.retrofuturecore.gamerules.GameRuleNames;
 import com.canoestudio.retrofuturecore.gamerules.GameRuleTable;
 import com.canoestudio.retrofuturecore.gamerules.GameRulesNetwork;
@@ -144,7 +146,7 @@ public final class GameRulesScreen extends GuiScreen {
 
     private static boolean anyLoaded(String[] mods) {
         for (String mod : mods) {
-            if (Loader.isModLoaded(mod)) {
+            if (ModIds.loaded(mod)) {
                 return true;
             }
         }

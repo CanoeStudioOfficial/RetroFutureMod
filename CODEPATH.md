@@ -22,15 +22,20 @@
 | 上游仓库 | 上游包 | 上游 modid | 上游主类 | 本仓库包 | 本仓库 modid | 本仓库主类 | 同步基线 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | `BackportCore` | `backportcore` | `backportcore` | `BackportCore` | `retrofuturecore` | `retrofuturecore` | `RetroFutureCore` | `5d6e0ffe` (1.9.5) |
-| `CavesCliffsBackport` | `cavesandcliffsbackport` | `cavesandcliffsbackport` | `CavesAndCliffsBackport` | `retrofuturelushcave` | `retrofuturelushcave` | `RetroFutureLushCave` | `a3f99e3` (1.5.4) |
-| `UpdateAquaticBackport` | `updateaquaticbackport` | `updateaquaticbackport` | `UpdateAquaticBackport` | `retrofutureupdateaquatic` | `retrofutureupdateaquatic` | `RetroFutureUpdateAquatic` | `615331b` (1.6.3) |
-| `VillagerBackport` | `villagerbackport` | `villagerbackport` | `VillagerBackport` | `retrofuturevillageandpillage` | `retrofuturevillageandpillage` | `RetroFutureVillageAndPillage` | `84ac930` (2.11.2) |
-| `BuzzyBeesBackport` | `buzzybeesbackport` | `buzzybeesbackport` | `BuzzyBeesBackport` | `retrofuturebuzzybees` | `retrofuturebuzzybees` | `RetroFutureBuzzyBees` | `c0c0819` (1.4.3) |
-| `NetherUpdateBackport` | `netherupdatebackport` | `netherupdatebackport` | `NetherUpdateBackport` | `retrofuturenetherupdate` | `retrofuturenetherupdate` | `RetroFutureNetherUpdate` | `87ebebc` (1.5.2) |
-| `WildUpdateBackport` | `wildupdatebackport` | `wildupdatebackport` | `WildUpdateBackport` | `retrofuturethewildupdate` | `retrofuturethewildupdate` | `RetroFutureWildUpdate` | `80d7fad` (1.4.4) |
-| `TrailsAndTalesBackport` | `trailsandtalesbackport` | `trailsandtalesbackport` | `TrailsAndTalesBackport` | `retrofuturetrailsandtales` | `retrofuturetrailsandtales` | `RetroFutureTrailsAndTales` | `5d9cf2e` (1.3.1) |
-| `TrickyTrialsBackport` | `trickytrialsbackport` | `trickytrialsbackport` | `TrickyTrialsBackport` | `retrofuturetrickytrials` | `retrofuturetrickytrials` | `RetroFutureTrickyTrials` | `7fb053d` (1.4.3) |
-| `GameDropsBackport` | `gamedropsbackport` | `gamedropsbackport` | `GameDropsBackport` | `retrofuturegamedrops` | `retrofuturegamedrops` | `RetroFutureGameDrops` | `6668d20` (1.4.1) |
+| `CavesCliffsBackport` | `cavesandcliffsbackport` | `cavesandcliffsbackport` | `CavesAndCliffsBackport` | `retrofuturelushcave` | `retrofuturecore` | `RetroFutureLushCave` | `a3f99e3` (1.5.4) |
+| `UpdateAquaticBackport` | `updateaquaticbackport` | `updateaquaticbackport` | `UpdateAquaticBackport` | `retrofutureupdateaquatic` | `retrofuturecore` | `RetroFutureUpdateAquatic` | `615331b` (1.6.3) |
+| `VillagerBackport` | `villagerbackport` | `villagerbackport` | `VillagerBackport` | `retrofuturevillageandpillage` | `retrofuturecore` | `RetroFutureVillageAndPillage` | `84ac930` (2.11.2) |
+| `BuzzyBeesBackport` | `buzzybeesbackport` | `buzzybeesbackport` | `BuzzyBeesBackport` | `retrofuturebuzzybees` | `retrofuturecore` | `RetroFutureBuzzyBees` | `c0c0819` (1.4.3) |
+| `NetherUpdateBackport` | `netherupdatebackport` | `netherupdatebackport` | `NetherUpdateBackport` | `retrofuturenetherupdate` | `retrofuturecore` | `RetroFutureNetherUpdate` | `87ebebc` (1.5.2) |
+| `WildUpdateBackport` | `wildupdatebackport` | `wildupdatebackport` | `WildUpdateBackport` | `retrofuturethewildupdate` | `retrofuturecore` | `RetroFutureWildUpdate` | `80d7fad` (1.4.4) |
+| `TrailsAndTalesBackport` | `trailsandtalesbackport` | `trailsandtalesbackport` | `TrailsAndTalesBackport` | `retrofuturetrailsandtales` | `retrofuturecore` | `RetroFutureTrailsAndTales` | `5d9cf2e` (1.3.1) |
+| `TrickyTrialsBackport` | `trickytrialsbackport` | `trickytrialsbackport` | `TrickyTrialsBackport` | `retrofuturetrickytrials` | `retrofuturecore` | `RetroFutureTrickyTrials` | `7fb053d` (1.4.3) |
+| `GameDropsBackport` | `gamedropsbackport` | `gamedropsbackport` | `GameDropsBackport` | `retrofuturegamedrops` | `retrofuturecore` | `RetroFutureGameDrops` | `6668d20` (1.4.1) |
+
+
+> **统一 modid（大洗牌）**：自本次重构起，十个模块的 Forge modid、注册命名空间、语言/资源目录、配置、网络相关标识统一为 `retrofuturecore`，只保留一个 `@Mod`（`RetroFutureCore`）；其余模块主类改为普通静态生命周期类，由 Core 依次调用。
+> 模块内部逻辑键（`MODULE_ID`、`ModIds.*`、各模块 `Owners.*`）使用短名：`buzzy_bees`、`game_drops`、`lush_caves`、`nether_update`、`wild_update`、`trails_and_tales`、`tricky_trials`、`update_aquatic`、`village_and_pillage`；`Family` 设置页与 `config.*` 语言键也按这些短名分组。
+> 配置合并为单个 `config/retrofuturecore.cfg`（各模块 `@Config(category = "<短名>")`）；资源合并到 `assets/retrofuturecore/` 与 `retrofuturecore_packs/`；旧存档/旧模块命名空间不做兼容（已确认）。
 
 ---
 

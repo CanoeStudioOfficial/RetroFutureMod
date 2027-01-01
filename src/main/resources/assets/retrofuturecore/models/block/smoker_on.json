@@ -1,0 +1,12 @@
+{
+  "parent": "block/cube",
+  "textures": {
+    "particle": "retrofuturecore:blocks/smoker_front_on",
+    "down": "retrofuturecore:blocks/smoker_bottom",
+    "up": "retrofuturecore:blocks/smoker_top",
+    "north": "retrofuturecore:blocks/smoker_front_on",
+    "east": "retrofuturecore:blocks/smoker_side",
+    "south": "retrofuturecore:blocks/smoker_side",
+    "west": "retrofuturecore:blocks/smoker_side"
+  }
+}

@@ -32,7 +32,7 @@ public final class WardenSpawnTracker {
     private static final double WARNING_CHECK_DIAMETER = 48.0D;
     private static final int DECREASE_WARNING_LEVEL_EVERY_INTERVAL = 12000;
     private static final int WARNING_LEVEL_INCREASE_COOLDOWN = 200;
-    static final String KEY = "retrofuturethewildupdate:warden_spawn_tracker";
+    static final String KEY = "retrofuturecore:warden_spawn_tracker";
 
     private int ticksSinceLastWarning;
     private int warningLevel;

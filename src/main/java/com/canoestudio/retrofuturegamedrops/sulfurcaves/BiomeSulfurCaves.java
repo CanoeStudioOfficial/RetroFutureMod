@@ -42,7 +42,7 @@ public class BiomeSulfurCaves extends Biome {
     @SuppressWarnings("unchecked")
     static List<SpawnListEntry> monsters() {
         List<SpawnListEntry> list = new ArrayList<SpawnListEntry>();
-        EntityEntry cube = ForgeRegistries.ENTITIES.getValue(new ResourceLocation("retrofuturegamedrops", "sulfur_cube"));
+        EntityEntry cube = ForgeRegistries.ENTITIES.getValue(new ResourceLocation("retrofuturecore", "sulfur_cube"));
         if (cube != null && EntityLiving.class.isAssignableFrom(cube.getEntityClass())) {
             list.add(new SpawnListEntry((Class<? extends EntityLiving>) cube.getEntityClass(), 100, 2, 4));
         }

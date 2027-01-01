@@ -1,5 +1,7 @@
 package com.canoestudio.retrofuturethewildupdate;
 
+import com.canoestudio.retrofuturecore.RetroFutureCore;
+
 import com.canoestudio.retrofuturecore.settings.Setting;
 import net.minecraftforge.common.config.Config;
 import net.minecraftforge.common.config.ConfigManager;
@@ -23,58 +25,58 @@ import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
  *       written into {@code en_us.lang} by the stream's generator.</li>
  * </ul>
  */
-@Config(modid = RetroFutureWildUpdate.MOD_ID, name = RetroFutureWildUpdate.MOD_ID)
+@Config(modid = RetroFutureCore.MOD_ID, name = RetroFutureCore.MOD_ID, category = "wild_update")
 public final class ModConfig {
-    @Setting.Feature(icon = "retrofuturethewildupdate:sculk_sensor")
-    @Config.LangKey("config.retrofuturethewildupdate.vibrations")
+    @Setting.Feature(icon = "retrofuturecore:sculk_sensor")
+    @Config.LangKey("config.wild_update.vibrations")
     @Config.Comment("Game events and vibrations: what sculk sensors, shriekers, wardens and allays hear.")
     public static final Vibrations vibrations = new Vibrations();
-    @Setting.Feature(icon = "retrofuturethewildupdate:mangrove_log")
-    @Config.LangKey("config.retrofuturethewildupdate.mangrove")
+    @Setting.Feature(icon = "retrofuturecore:mangrove_log")
+    @Config.LangKey("config.wild_update.mangrove")
     @Config.Comment("The mangrove wood set, mangrove roots, muddy mangrove roots, leaves and propagules.")
     public static final Mangrove mangrove = new Mangrove();
-    @Setting.Feature(icon = "retrofuturethewildupdate:mud")
-    @Config.LangKey("config.retrofuturethewildupdate.mud")
+    @Setting.Feature(icon = "retrofuturecore:mud")
+    @Config.LangKey("config.wild_update.mud")
     @Config.Comment("Mud, packed mud, mud bricks and their stairs, slabs and walls.")
     public static final Mud mud = new Mud();
-    @Setting.Feature(icon = "retrofuturethewildupdate:oak_chest_boat")
-    @Config.LangKey("config.retrofuturethewildupdate.boats")
+    @Setting.Feature(icon = "retrofuturecore:oak_chest_boat")
+    @Config.LangKey("config.wild_update.boats")
     @Config.Comment("The mangrove boat and boats with chests.")
     public static final Boats boats = new Boats();
-    @Setting.Feature(icon = "retrofuturethewildupdate:sculk")
-    @Config.LangKey("config.retrofuturethewildupdate.sculk")
+    @Setting.Feature(icon = "retrofuturecore:sculk")
+    @Config.LangKey("config.wild_update.sculk")
     @Config.Comment("Sculk, sculk veins, sculk catalysts, sculk sensors and sculk shriekers.")
     public static final Sculk sculk = new Sculk();
-    @Setting.Feature(icon = "retrofuturethewildupdate:ochre_froglight")
-    @Config.LangKey("config.retrofuturethewildupdate.frogs")
+    @Setting.Feature(icon = "retrofuturecore:ochre_froglight")
+    @Config.LangKey("config.wild_update.frogs")
     @Config.Comment("Frogs, tadpoles, frogspawn and froglights.")
     public static final Frogs frogs = new Frogs();
     @Setting.Feature(icon = "minecraft:noteblock")
-    @Config.LangKey("config.retrofuturethewildupdate.allay")
+    @Config.LangKey("config.wild_update.allay")
     @Config.Comment("The allay.")
     public static final Allay allay = new Allay();
-    @Setting.Feature(icon = "retrofuturethewildupdate:sculk_shrieker")
-    @Config.LangKey("config.retrofuturethewildupdate.warden")
+    @Setting.Feature(icon = "retrofuturecore:sculk_shrieker")
+    @Config.LangKey("config.wild_update.warden")
     @Config.Comment("The warden and the Darkness effect.")
     public static final Warden warden = new Warden();
-    @Setting.Feature(icon = "retrofuturethewildupdate:recovery_compass")
-    @Config.LangKey("config.retrofuturethewildupdate.items")
+    @Setting.Feature(icon = "retrofuturecore:recovery_compass")
+    @Config.LangKey("config.wild_update.items")
     @Config.Comment("The recovery compass, echo shards, music disc 5, disc fragments, goat horns and Swift Sneak.")
     public static final Items items = new Items();
     @Setting.Feature(icon = "minecraft:book")
-    @Config.LangKey("config.retrofuturethewildupdate.changes")
+    @Config.LangKey("config.wild_update.changes")
     @Config.Comment("Smaller changes from 1.19 to 1.19.4 to existing blocks, items and mobs.")
     public static final Changes changes = new Changes();
-    @Setting.Feature(icon = "retrofuturethewildupdate:mangrove_propagule")
-    @Config.LangKey("config.retrofuturethewildupdate.swamp")
+    @Setting.Feature(icon = "retrofuturecore:mangrove_propagule")
+    @Config.LangKey("config.wild_update.swamp")
     @Config.Comment("Mangrove swamps.")
     public static final Swamp swamp = new Swamp();
-    @Setting.Feature(icon = "retrofuturethewildupdate:reinforced_deepslate")
-    @Config.LangKey("config.retrofuturethewildupdate.deepDark")
+    @Setting.Feature(icon = "retrofuturecore:reinforced_deepslate")
+    @Config.LangKey("config.wild_update.deepDark")
     @Config.Comment("The deep dark and ancient cities.")
     public static final DeepDark deepDark = new DeepDark();
-    @Setting.Feature(icon = "retrofuturethewildupdate:goat_horn")
-    @Config.LangKey("config.retrofuturethewildupdate.goats")
+    @Setting.Feature(icon = "retrofuturecore:goat_horn")
+    @Config.LangKey("config.wild_update.goats")
     @Config.Comment("Goats and screaming goats, when Caves & Cliffs (which owns them) is not installed.")
     public static final Goats goats = new Goats();
     // ------------------------------------------------------------------------------------------
@@ -83,177 +85,177 @@ public final class ModConfig {
 
     public static final class Vibrations {
         @Config.Comment("Game events are sent to sculk sensors, shriekers, wardens and allays. Off, none of them hears anything.")
-        @Config.LangKey("config.retrofuturethewildupdate.vibrations.enabled")
+        @Config.LangKey("config.wild_update.vibrations.enabled")
         public boolean enabled = true;
     }
 
     public static final class Mangrove {
         @Config.RequiresMcRestart
         @Config.Comment("Mangrove logs, wood, planks, their building blocks, roots, leaves and propagules. Off, nothing is registered.")
-        @Config.LangKey("config.retrofuturethewildupdate.mangrove.enabled")
+        @Config.LangKey("config.wild_update.mangrove.enabled")
         public boolean enabled = true;
     }
 
     public static final class Mud {
         @Config.RequiresMcRestart
         @Config.Comment("Mud, packed mud, mud bricks and their stairs, slab and wall. Off, nothing is registered.")
-        @Config.LangKey("config.retrofuturethewildupdate.mud.enabled")
+        @Config.LangKey("config.wild_update.mud.enabled")
         public boolean enabled = true;
     }
 
     public static final class Boats {
         @Config.RequiresMcRestart
         @Config.Comment("The mangrove boat and boats with chests for every wood. Off, nothing is registered.")
-        @Config.LangKey("config.retrofuturethewildupdate.boats.enabled")
+        @Config.LangKey("config.wild_update.boats.enabled")
         public boolean enabled = true;
     }
 
     public static final class Sculk {
         @Config.RequiresMcRestart
         @Config.Comment("Sculk, sculk veins, sculk catalysts, sculk sensors and sculk shriekers. Off, nothing is registered.")
-        @Config.LangKey("config.retrofuturethewildupdate.sculk.enabled")
+        @Config.LangKey("config.wild_update.sculk.enabled")
         public boolean enabled = true;
     }
 
     public static final class Frogs {
         @Config.RequiresMcRestart
         @Config.Comment("Frogs, tadpoles, frogspawn, froglights and the bucket of tadpole. Off, nothing is registered.")
-        @Config.LangKey("config.retrofuturethewildupdate.frogs.enabled")
+        @Config.LangKey("config.wild_update.frogs.enabled")
         public boolean enabled = true;
     }
 
     public static final class Allay {
         @Config.RequiresMcRestart
         @Config.Comment("The allay and its spawn egg. Off, nothing is registered.")
-        @Config.LangKey("config.retrofuturethewildupdate.allay.enabled")
+        @Config.LangKey("config.wild_update.allay.enabled")
         public boolean enabled = true;
     }
 
     public static final class Warden {
         @Config.RequiresMcRestart
         @Config.Comment("The warden, Darkness and the warden's spawn egg. Off, nothing is registered and shriekers summon nothing.")
-        @Config.LangKey("config.retrofuturethewildupdate.warden.enabled")
+        @Config.LangKey("config.wild_update.warden.enabled")
         public boolean enabled = true;
     }
 
     public static final class Items {
         @Config.RequiresMcRestart
         @Config.Comment("The recovery compass, echo shards, music disc 5, disc fragments, goat horns and Swift Sneak. Off, nothing is registered.")
-        @Config.LangKey("config.retrofuturethewildupdate.items.enabled")
+        @Config.LangKey("config.wild_update.items.enabled")
         public boolean enabled = true;
     }
 
     public static final class Changes {
         @Config.RequiresMcRestart
         @Config.Comment("The smaller 1.19.x changes to existing blocks, items and mobs. Off, all of them are left as 1.12.2 has them.")
-        @Config.LangKey("config.retrofuturethewildupdate.changes.enabled")
+        @Config.LangKey("config.wild_update.changes.enabled")
         public boolean enabled = true;
 
         @Config.RequiresMcRestart
         @Config.Comment("Minecarts with chest, furnace, TNT and hopper drop themselves when broken and are crafted shapeless (1.19).")
-        @Config.LangKey("config.retrofuturethewildupdate.changes.minecarts")
+        @Config.LangKey("config.wild_update.changes.minecarts")
         public boolean minecarts = true;
 
         @Config.Comment("Ores and spawners blown up by TNT a player lit drop experience (1.19).")
-        @Config.LangKey("config.retrofuturethewildupdate.changes.explosionExperience")
+        @Config.LangKey("config.wild_update.changes.explosionExperience")
         public boolean explosionExperience = true;
 
         @Config.RequiresMcRestart
         @Config.Comment("Iron golem and snow golem spawn eggs (1.19.3).")
-        @Config.LangKey("config.retrofuturethewildupdate.changes.golemSpawnEggs")
+        @Config.LangKey("config.wild_update.changes.golemSpawnEggs")
         public boolean golemSpawnEggs = true;
 
         @Config.Comment("Creepers can be ignited with a fire charge (1.19.3).")
-        @Config.LangKey("config.retrofuturethewildupdate.changes.creeperFireCharge")
+        @Config.LangKey("config.wild_update.changes.creeperFireCharge")
         public boolean creeperFireCharge = true;
 
         @Config.Comment("An enderman's carried block drops as if mined with a Silk Touch tool (1.19.3).")
-        @Config.LangKey("config.retrofuturethewildupdate.changes.endermanBlockDrops")
+        @Config.LangKey("config.wild_update.changes.endermanBlockDrops")
         public boolean endermanBlockDrops = true;
 
         @Config.RequiresWorldRestart
         @Config.Comment("Rabbits always drop one raw rabbit, cooked when on fire (1.19.3).")
-        @Config.LangKey("config.retrofuturethewildupdate.changes.rabbitDrops")
+        @Config.LangKey("config.wild_update.changes.rabbitDrops")
         public boolean rabbitDrops = true;
 
         @Config.Comment("Playing jukeboxes show notes, give a redstone signal of 15, and take discs from hoppers and droppers (1.19.4).")
-        @Config.LangKey("config.retrofuturethewildupdate.changes.jukeboxes")
+        @Config.LangKey("config.wild_update.changes.jukeboxes")
         public boolean jukeboxes = true;
 
         @Config.Comment("Using a chestplate, elytra or other armor swaps it with what is worn (1.19.4).")
-        @Config.LangKey("config.retrofuturethewildupdate.changes.armorSwap")
+        @Config.LangKey("config.wild_update.changes.armorSwap")
         public boolean armorSwap = true;
 
         @Config.Comment("The camera's hurt tilt shows which way a hit came from, on servers and in singleplayer (1.19.4).")
-        @Config.LangKey("config.retrofuturethewildupdate.changes.hurtTilt")
+        @Config.LangKey("config.wild_update.changes.hurtTilt")
         public boolean hurtTilt = true;
 
         @Config.Comment("Foals' health, speed and jump vary around their parents' average (1.19.4).")
-        @Config.LangKey("config.retrofuturethewildupdate.changes.foalStats")
+        @Config.LangKey("config.wild_update.changes.foalStats")
         public boolean foalStats = true;
 
         @Config.Comment("Splash and lingering water bottles put out burning mobs and players (1.19.3).")
-        @Config.LangKey("config.retrofuturethewildupdate.changes.waterExtinguishes")
+        @Config.LangKey("config.wild_update.changes.waterExtinguishes")
         public boolean waterExtinguishes = true;
 
         @Config.RequiresMcRestart
         @Config.Comment("The polar bear spawn egg's colors of 1.19.3.")
-        @Config.LangKey("config.retrofuturethewildupdate.changes.polarBearEgg")
+        @Config.LangKey("config.wild_update.changes.polarBearEgg")
         public boolean polarBearEgg = true;
 
         @Config.RequiresMcRestart
         @Config.Comment("The effect colors of potions and tipped arrows of 1.19.4.")
-        @Config.LangKey("config.retrofuturethewildupdate.changes.potionColors")
+        @Config.LangKey("config.wild_update.changes.potionColors")
         public boolean potionColors = true;
 
         @Setting.Client
         @Config.Comment("Potions have no enchantment glint unless enchanted (1.19.4).")
-        @Config.LangKey("config.retrofuturethewildupdate.changes.potionGlint")
+        @Config.LangKey("config.wild_update.changes.potionGlint")
         public boolean potionGlint = true;
 
         @Setting.Client
         @Config.RequiresMcRestart
         @Config.Comment("The tops of doors no longer flip when they open (1.19's door models).")
-        @Config.LangKey("config.retrofuturethewildupdate.changes.doorModels")
+        @Config.LangKey("config.wild_update.changes.doorModels")
         public boolean doorModels = true;
 
         @Config.Comment("Opening shulker boxes pop the blocks attached to their open faces (1.19.3).")
-        @Config.LangKey("config.retrofuturethewildupdate.changes.shulkerBoxes")
+        @Config.LangKey("config.wild_update.changes.shulkerBoxes")
         public boolean shulkerBoxes = true;
 
         @Config.Comment("Endermen and skeletons spawn in the Nether at light level 7 and below (1.19.3).")
-        @Config.LangKey("config.retrofuturethewildupdate.changes.netherSpawnLight")
+        @Config.LangKey("config.wild_update.changes.netherSpawnLight")
         public boolean netherSpawnLight = true;
 
         @Config.Comment("Scaffolding burns in a furnace as long as bamboo (1.19).")
-        @Config.LangKey("config.retrofuturethewildupdate.changes.scaffoldingFuel")
+        @Config.LangKey("config.wild_update.changes.scaffoldingFuel")
         public boolean scaffoldingFuel = true;
 
         @Config.Comment("All leaves can be waterlogged (1.19), the other backports' leaves too, such as azalea leaves, which are otherwise kept dry as in 1.18. Needs Fluidlogged API, which waterlogs vanilla's leaves by itself.")
-        @Config.LangKey("config.retrofuturethewildupdate.changes.leavesWaterlog")
+        @Config.LangKey("config.wild_update.changes.leavesWaterlog")
         public boolean leavesWaterlog = true;
 
         @Config.Comment({"The game rules of 1.19.3 and 1.19.4: blockExplosionDropDecay, mobExplosionDropDecay, tntExplosionDropDecay,",
                 "snowAccumulationHeight, waterSourceConversion, lavaSourceConversion, globalSoundEvents, commandModificationBlockLimit",
                 "and doVinesSpread. At their defaults the game plays as 1.12.2 does, except that every block TNT blows up drops."})
-        @Config.LangKey("config.retrofuturethewildupdate.changes.gameRules")
+        @Config.LangKey("config.wild_update.changes.gameRules")
         public boolean gameRules = true;
 
         @Config.Comment("Mobs do not spawn on chorus flowers or scaffolding (1.19.3).")
-        @Config.LangKey("config.retrofuturethewildupdate.changes.spawnBlocks")
+        @Config.LangKey("config.wild_update.changes.spawnBlocks")
         public boolean spawnBlocks = true;
 
         @Config.Comment("A spawner placed or set without a mob is empty: no pig, no flames, no spawning until a spawn egg is used on it (1.19.3).")
-        @Config.LangKey("config.retrofuturethewildupdate.changes.emptySpawners")
+        @Config.LangKey("config.wild_update.changes.emptySpawners")
         public boolean emptySpawners = true;
 
         @Config.Comment("A renamed armor stand keeps its name when placed, and the armor stand item keeps it when the stand is broken (1.19.4).")
-        @Config.LangKey("config.retrofuturethewildupdate.changes.armorStandNames")
+        @Config.LangKey("config.wild_update.changes.armorStandNames")
         public boolean armorStandNames = true;
 
         @Config.RequiresWorldRestart
         @Config.Comment("Bonus chests can hold mangrove logs (1.19).")
-        @Config.LangKey("config.retrofuturethewildupdate.changes.mangroveBonusChest")
+        @Config.LangKey("config.wild_update.changes.mangroveBonusChest")
         public boolean mangroveBonusChest = true;
     }
 
@@ -261,7 +263,7 @@ public final class ModConfig {
         @Config.RequiresWorldRestart
         @Config.Comment("Mangrove swamps generate in newly generated chunks.")
         @Setting.NewChunks
-        @Config.LangKey("config.retrofuturethewildupdate.swamp.enabled")
+        @Config.LangKey("config.wild_update.swamp.enabled")
         public boolean enabled = true;
     }
 
@@ -269,7 +271,7 @@ public final class ModConfig {
         @Config.RequiresWorldRestart
         @Config.Comment("The deep dark and ancient cities generate in newly generated chunks.")
         @Setting.NewChunks
-        @Config.LangKey("config.retrofuturethewildupdate.deepDark.enabled")
+        @Config.LangKey("config.wild_update.deepDark.enabled")
         public boolean enabled = true;
     }
 
@@ -277,24 +279,24 @@ public final class ModConfig {
     public static final class Goats {
         @Config.RequiresMcRestart
         @Config.Comment("Goats, when Caves & Cliffs is not installed (with it, its goats are used). Off, nothing is registered.")
-        @Config.LangKey("config.retrofuturethewildupdate.goats.enabled")
+        @Config.LangKey("config.wild_update.goats.enabled")
         public boolean enabled = true;
 
         @Config.RequiresMcRestart
         @Config.Comment({"How often goats spawn in the biomes of spawnBiomes, next to those biomes' other animals",
                 "(sheep are 12, cows 8, llamas 5). 0: goats never spawn on their own."})
-        @Config.LangKey("config.retrofuturethewildupdate.goats.spawnWeight")
+        @Config.LangKey("config.wild_update.goats.spawnWeight")
         @Config.RangeInt(min = 0, max = 100)
         public int spawnWeight = 10;
 
         @Config.RequiresMcRestart
         @Config.Comment("The biomes goats spawn in, in groups of 1 to 3, on stone, gravel, snow and packed ice.")
-        @Config.LangKey("config.retrofuturethewildupdate.goats.spawnBiomes")
+        @Config.LangKey("config.wild_update.goats.spawnBiomes")
         public String[] spawnBiomes = {"minecraft:extreme_hills", "minecraft:smaller_extreme_hills", "minecraft:extreme_hills_with_trees",
                 "minecraft:mutated_extreme_hills", "minecraft:mutated_extreme_hills_with_trees"};
 
         @Config.Comment("Goats ram players and mobs that stand still near them. Off, goats never ram.")
-        @Config.LangKey("config.retrofuturethewildupdate.goats.ramming")
+        @Config.LangKey("config.wild_update.goats.ramming")
         public boolean ramming = true;
     }
 

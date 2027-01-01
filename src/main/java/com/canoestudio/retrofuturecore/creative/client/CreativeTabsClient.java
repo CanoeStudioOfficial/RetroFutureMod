@@ -1,5 +1,7 @@
 package com.canoestudio.retrofuturecore.creative.client;
 
+import com.canoestudio.retrofuturecore.util.ModIds;
+
 import com.canoestudio.retrofuturecore.RetroFutureCore;
 import com.canoestudio.retrofuturecore.creative.CreativePlacement;
 import com.canoestudio.retrofuturecore.creative.CreativePlacement.Placement;
@@ -670,7 +672,7 @@ public final class CreativeTabsClient {
         for (String m : missing) {
             w.println("  missing: " + m);
         }
-        if (Loader.isModLoaded("jei")) {
+        if (ModIds.loaded("jei")) {
             try {
                 Object registry = Class.forName("mezz.jei.Internal").getMethod("getIngredientRegistry").invoke(null);
                 Collection<?> all = (Collection<?>) registry.getClass()

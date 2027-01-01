@@ -70,25 +70,25 @@ public final class LegacyHouseWorkstations {
     private static Spot[] spotsFor(StructureComponent piece) {
         if (piece instanceof StructureVillagePieces.House1) {
             // Beside the crafting table (7, 1, 1), its back to the front wall.
-            return new Spot[]{new Spot(6, 1, 1, "retrofuturevillageandpillage:lectern", true)};
+            return new Spot[]{new Spot(6, 1, 1, "retrofuturecore:lectern", true)};
         }
         if (piece instanceof StructureVillagePieces.House2) {
-            return new Spot[]{new Spot(7, 1, 3, "retrofuturevillageandpillage:blast_furnace"),
-                    new Spot(8, 1, 3, "retrofuturevillageandpillage:smithing_table"),
-                    new Spot(9, 1, 3, "retrofuturevillageandpillage:grindstone")};
+            return new Spot[]{new Spot(7, 1, 3, "retrofuturecore:blast_furnace"),
+                    new Spot(8, 1, 3, "retrofuturecore:smithing_table"),
+                    new Spot(9, 1, 3, "retrofuturecore:grindstone")};
         }
         if (piece instanceof StructureVillagePieces.Hall) {
             // Against the back wall: one block nearer the front closes off the space behind the counter.
-            return new Spot[]{new Spot(7, 1, 4, "retrofuturevillageandpillage:smoker")};
+            return new Spot[]{new Spot(7, 1, 4, "retrofuturecore:smoker")};
         }
         if (piece instanceof StructureVillagePieces.Church) {
             return new Spot[]{new Spot(1, 1, 2, "minecraft:brewing_stand")};
         }
         if (piece instanceof StructureVillagePieces.Field1 || piece instanceof StructureVillagePieces.Field2) {
-            return new Spot[]{new Spot(0, 1, 0, "retrofuturevillageandpillage:composter")};
+            return new Spot[]{new Spot(0, 1, 0, "retrofuturecore:composter")};
         }
         if (piece instanceof StructureVillagePieces.Well) {
-            return new Spot[]{new Spot(0, 12, 0, "retrofuturevillageandpillage:bell")};
+            return new Spot[]{new Spot(0, 12, 0, "retrofuturecore:bell")};
         }
         if (piece instanceof StructureVillagePieces.House3) {
             return new Spot[]{new Spot(5, 1, 9, RANDOM)};

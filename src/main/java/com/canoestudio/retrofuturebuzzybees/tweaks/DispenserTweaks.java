@@ -36,9 +36,9 @@ final class DispenserTweaks {
 
     /** RetroFutureCore's (its shared blocks, since 1.5.1). */
     private static final ResourceLocation CORE_CAMPFIRE = new ResourceLocation("retrofuturecore", "campfire");
-    private static final ResourceLocation CAMPFIRE = new ResourceLocation("retrofuturevillageandpillage", "campfire");
+    private static final ResourceLocation CAMPFIRE = new ResourceLocation("retrofuturecore", "campfire");
     /** This mod's identical copy, registered when Village &amp; Pillage is absent. */
-    private static final ResourceLocation OUR_CAMPFIRE = new ResourceLocation("retrofuturebuzzybees", "campfire");
+    private static final ResourceLocation OUR_CAMPFIRE = new ResourceLocation("retrofuturecore", "campfire");
 
     private DispenserTweaks() {
     }
@@ -133,7 +133,7 @@ final class DispenserTweaks {
 
     private static boolean hive(World world, BlockPos pos) {
         ResourceLocation id = world.getBlockState(pos).getBlock().getRegistryName();
-        return id != null && ("retrofuturebuzzybees:beehive".equals(id.toString()) || "retrofuturebuzzybees:bee_nest".equals(id.toString()));
+        return id != null && ("retrofuturecore:beehive".equals(id.toString()) || "retrofuturecore:bee_nest".equals(id.toString()));
     }
 
     /** @return a campfire's {@code lit} property, or null for anything else */

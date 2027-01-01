@@ -1,0 +1,8 @@
+{
+  "parent": "block/inner_stairs",
+  "textures": {
+    "bottom": "retrofuturecore:block/cinnabar_bricks",
+    "side": "retrofuturecore:block/cinnabar_bricks",
+    "top": "retrofuturecore:block/cinnabar_bricks"
+  }
+}

@@ -1,5 +1,7 @@
 package com.canoestudio.retrofuturecore.settings.client;
 
+import com.canoestudio.retrofuturecore.util.ModIds;
+
 import com.canoestudio.retrofuturecore.settings.Setting;
 import com.canoestudio.retrofuturecore.settings.SettingsModel;
 
@@ -73,7 +75,7 @@ final class ListEditScreen extends GuiScreen {
             boolean all = true;
             for (String d : defaults) {
                 ResourceLocation rl = id(d);
-                if (rl == null || (Loader.isModLoaded(rl.getNamespace()) || "minecraft".equals(rl.getNamespace())) && !registry(k).containsKey(rl)) {
+                if (rl == null || (ModIds.loaded(rl.getNamespace()) || "minecraft".equals(rl.getNamespace())) && !registry(k).containsKey(rl)) {
                     all = false;
                     break;
                 }
@@ -232,7 +234,7 @@ final class ListEditScreen extends GuiScreen {
         if ("oredict".equals(rl.getNamespace())) {
             return null; // an ore dictionary name, not a registry id
         }
-        if (!"minecraft".equals(rl.getNamespace()) && !Loader.isModLoaded(rl.getNamespace())) {
+        if (!"minecraft".equals(rl.getNamespace()) && !ModIds.loaded(rl.getNamespace())) {
             return "retrofuturecore.settings.list.notInstalled";
         }
         if ("*".equals(rl.getPath())) {

@@ -1,5 +1,7 @@
 package com.canoestudio.retrofuturecore.compat.client;
 
+import com.canoestudio.retrofuturecore.util.ModIds;
+
 import com.canoestudio.retrofuturecore.RetroFutureCore;
 
 import net.minecraft.client.Minecraft;
@@ -58,7 +60,7 @@ public final class OtgReplacedBiomeColors {
     }
 
     public static void init() {
-        if (!Loader.isModLoaded("openterraingenerator")) {
+        if (!ModIds.loaded("openterraingenerator")) {
             return;
         }
         try {

@@ -1,5 +1,7 @@
 package com.canoestudio.retrofuturelushcave.upgrade;
 
+import com.canoestudio.retrofuturecore.util.ModIds;
+
 import com.canoestudio.retrofuturelushcave.RetroFutureLushCave;
 import com.canoestudio.retrofuturelushcave.height.HeightContent;
 import com.canoestudio.retrofuturelushcave.height.HeightHooks;
@@ -295,7 +297,7 @@ public final class WorldUpgrade {
      */
     @Nullable
     public static String refusal() {
-        if (Loader.isModLoaded("cubicchunks")) {
+        if (ModIds.loaded("cubicchunks")) {
             return "Cubic Chunks is installed (it stores its own heights; this mod's extended height is off with it)";
         }
         if (!HeightContent.allowed()) {

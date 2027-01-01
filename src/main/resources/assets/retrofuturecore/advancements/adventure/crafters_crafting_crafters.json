@@ -1,0 +1,24 @@
+{
+  "parent": "minecraft:adventure/root",
+  "display": {
+    "icon": {
+      "item": "retrofuturecore:crafter"
+    },
+    "title": {
+      "translate": "advancements.adventure.crafters_crafting_crafters.title"
+    },
+    "description": {
+      "translate": "advancements.adventure.crafters_crafting_crafters.description"
+    }
+  },
+  "criteria": {
+    "crafter_crafted_crafter": {
+      "trigger": "retrofuturecore:crafter_crafted",
+      "conditions": {
+        "item": {
+          "item": "retrofuturecore:crafter"
+        }
+      }
+    }
+  }
+}

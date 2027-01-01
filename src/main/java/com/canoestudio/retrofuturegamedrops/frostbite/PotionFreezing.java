@@ -23,7 +23,7 @@ public class PotionFreezing extends Potion {
 
     public PotionFreezing() {
         super(true, COLOR);
-        setPotionName("effect.retrofuturegamedrops.freezing");
+        setPotionName("effect.retrofuturecore.freezing");
     }
 
     @Override

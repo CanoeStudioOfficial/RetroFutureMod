@@ -245,9 +245,9 @@ public final class Goats {
         if (wanted == null) {
             Settings s = settings();
             // An older Caves & Cliffs registers its goat in any game; an older Wild Update only without Caves & Cliffs.
-            if (Loader.isModLoaded(CAVES_AND_CLIFFS) && !REQUESTS.containsKey(CAVES_AND_CLIFFS)) {
+            if (ModIds.loaded(CAVES_AND_CLIFFS) && !REQUESTS.containsKey(CAVES_AND_CLIFFS)) {
                 legacy = CAVES_AND_CLIFFS;
-            } else if (Loader.isModLoaded(WILD_UPDATE) && !REQUESTS.containsKey(WILD_UPDATE) && !Loader.isModLoaded(CAVES_AND_CLIFFS)) {
+            } else if (ModIds.loaded(WILD_UPDATE) && !REQUESTS.containsKey(WILD_UPDATE) && !ModIds.loaded(CAVES_AND_CLIFFS)) {
                 legacy = WILD_UPDATE;
             }
             wanted = s != null && s.enabled() && legacy == null;

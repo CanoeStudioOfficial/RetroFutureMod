@@ -1,5 +1,7 @@
 package com.canoestudio.retrofuturethewildupdate.frog;
 
+import com.canoestudio.retrofuturecore.util.ModIds;
+
 import com.canoestudio.retrofuturethewildupdate.RetroFutureWildUpdate;
 import com.canoestudio.retrofuturethewildupdate.common.Content;
 import com.canoestudio.retrofuturethewildupdate.common.Owners;
@@ -30,7 +32,7 @@ public final class AxolotlPrey {
 
     /** Called from the frogs' init, once the tadpole is registered. */
     public static void init() {
-        if (Loader.isModLoaded(Owners.CAVES_AND_CLIFFS) && add()) {
+        if (ModIds.loaded(Owners.CAVES_AND_CLIFFS) && add()) {
             MinecraftForge.EVENT_BUS.register(new Events());
         }
     }

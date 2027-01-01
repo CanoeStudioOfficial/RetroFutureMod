@@ -26,7 +26,7 @@ import net.minecraft.util.ResourceLocation;
 public final class Look119 {
 
     /** The options keep Wild Update's ids, so their saved values carry over. */
-    private static final String WU = "retrofuturethewildupdate";
+    private static final String WU = "retrofuturecore";
     private static final String DIR = "look/1.19/";
 
     /** LWJGL 2's {@code Keyboard.KEY_F}, written as a number so this class loads on a dedicated server. */

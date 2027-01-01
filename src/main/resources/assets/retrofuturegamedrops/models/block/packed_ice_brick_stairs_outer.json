@@ -1,8 +1,0 @@
-{
-  "parent": "block/outer_stairs",
-  "textures": {
-    "bottom": "retrofuturegamedrops:block/packed_ice_bricks",
-    "side": "retrofuturegamedrops:block/packed_ice_bricks",
-    "top": "retrofuturegamedrops:block/packed_ice_bricks"
-  }
-}

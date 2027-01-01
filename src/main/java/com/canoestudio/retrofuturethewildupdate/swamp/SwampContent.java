@@ -269,7 +269,7 @@ public final class SwampContent {
 
     // --- tropical fish --------------------------------------------------------------------------
 
-    private static final String UA = "retrofutureupdateaquatic";
+    private static final String UA = "retrofuturecore";
     private static final String WATER_AMBIENT = "UPDATEAQUATICBACKPORT_WATER_AMBIENT";
     private static Biome.SpawnListEntry fish;
     private static boolean fishLooked;

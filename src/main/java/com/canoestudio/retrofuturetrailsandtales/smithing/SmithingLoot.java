@@ -1,5 +1,7 @@
 package com.canoestudio.retrofuturetrailsandtales.smithing;
 
+import com.canoestudio.retrofuturecore.util.ModIds;
+
 import com.canoestudio.retrofuturetrailsandtales.common.Owners;
 
 import net.minecraft.item.Item;
@@ -69,11 +71,11 @@ final class SmithingLoot {
         add("minecraft:chests/woodland_mansion", one(Templates.VEX, 1, 1));
         add("minecraft:entities/elder_guardian", one(Templates.TIDE, 4, 1));
 
-        String outpost = Loader.isModLoaded(Owners.VILLAGE_AND_PILLAGE) ? Owners.VILLAGE_AND_PILLAGE + ":chests/pillager_outpost"
+        String outpost = ModIds.loaded(Owners.VILLAGE_AND_PILLAGE) ? Owners.VILLAGE_AND_PILLAGE + ":chests/pillager_outpost"
                 : "minecraft:chests/woodland_mansion";
         add(outpost, one(Templates.SENTRY, 3, 2));
 
-        if (Loader.isModLoaded(Owners.UPDATE_AQUATIC)) {
+        if (ModIds.loaded(Owners.UPDATE_AQUATIC)) {
             for (String s : new String[] {"map", "supply", "treasure"}) {
                 add(Owners.UPDATE_AQUATIC + ":chests/shipwreck_" + s, one(Templates.COAST, 5, 2));
             }
@@ -81,7 +83,7 @@ final class SmithingLoot {
             add("minecraft:chests/simple_dungeon", one(Templates.COAST, 5, 2));
         }
 
-        if (Loader.isModLoaded(Owners.NETHER_UPDATE)) {
+        if (ModIds.loaded(Owners.NETHER_UPDATE)) {
             for (String s : new String[] {"bridge", "hoglin_stable", "other"}) {
                 add(Owners.NETHER_UPDATE + ":chests/bastion_" + s, one(Templates.SNOUT, 11, 1));
                 add(Owners.NETHER_UPDATE + ":chests/bastion_" + s, one(Templates.NETHERITE_UPGRADE, 9, 1));
@@ -96,7 +98,7 @@ final class SmithingLoot {
         List<Drop> city = new ArrayList<Drop>();
         city.add(new Drop(Templates.WARD, 75, 4, 1));
         city.add(new Drop(Templates.SILENCE, 75, 1, 1));
-        add(Loader.isModLoaded(Owners.WILD_UPDATE) ? Owners.WILD_UPDATE + ":chests/ancient_city"
+        add(ModIds.loaded(Owners.WILD_UPDATE) ? Owners.WILD_UPDATE + ":chests/ancient_city"
                 : "minecraft:chests/abandoned_mineshaft", city);
 
         MinecraftForge.EVENT_BUS.register(new SmithingLoot());
@@ -131,7 +133,7 @@ final class SmithingLoot {
             return;
         }
         for (List<Drop> drops : pools) {
-            String name = "retrofuturetrailsandtales:" + drops.get(0).template.itemName();
+            String name = "retrofuturecore:" + drops.get(0).template.itemName();
             if (event.getTable().getPool(name) != null) {
                 continue;
             }

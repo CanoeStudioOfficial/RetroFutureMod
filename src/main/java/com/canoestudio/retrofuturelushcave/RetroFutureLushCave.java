@@ -1,5 +1,7 @@
 package com.canoestudio.retrofuturelushcave;
 
+import com.canoestudio.retrofuturecore.settings.RetroFutureSettings;
+
 import com.canoestudio.retrofuturecore.worldgen.BiomeWeights;
 import com.canoestudio.retrofuturelushcave.network.NetworkHandler;
 
@@ -25,17 +27,10 @@ import org.apache.logging.log4j.Logger;
  * Current Java Edition as minecraft.wiki describes it. Where today's game differs from 1.17 or 1.18,
  * today's wins.
  */
-@Mod(
-        modid = RetroFutureLushCave.MOD_ID,
-        name = RetroFutureLushCave.MOD_NAME,
-        version = RetroFutureLushCave.VERSION,
-        acceptedMinecraftVersions = "[1.12.2]",
-        // Loads before the later updates of the family, so this mod's ownership declarations come first.
-        dependencies = "required-after:retrofuturecore@[1.9.1,);after:lostcities;before:retrofuturethewildupdate;before:retrofuturetrailsandtales;before:retrofuturetrickytrials"
-)
 public final class RetroFutureLushCave {
 
-    public static final String MOD_ID = "retrofuturelushcave";
+    public static final String MOD_ID = "retrofuturecore";
+    public static final String MODULE_ID = "lush_caves";
     public static final String MOD_NAME = "RetroFuture Lush Caves";
     public static final String VERSION = "1.5.1";
 
@@ -46,22 +41,17 @@ public final class RetroFutureLushCave {
      * Core's one {@code biomes.weights} list (Core 1.6.0), set on Core's Biome Weights page. Core read this mod's own
      * list, from before, across once. Caves &amp; Cliffs worlds (1.18 terrain) don't use them.
      */
-    public static final BiomeWeights BIOME_WEIGHTS = BiomeWeights.of(MOD_ID)
-            .register("lush_caves", 1.0D, "retrofuturelushcave:moss_block")
-            .register("dripstone_caves", 1.0D, "retrofuturelushcave:pointed_dripstone");
-
-    @Mod.Instance(MOD_ID)
-    public static RetroFutureLushCave instance;
-
+    public static final BiomeWeights BIOME_WEIGHTS = BiomeWeights.of(MODULE_ID)
+            .register("lush_caves", 1.0D, "retrofuturecore:moss_block")
+            .register("dripstone_caves", 1.0D, "retrofuturecore:pointed_dripstone");
     /** Before any mod's pre-init: what must exist before the first spawn list is read. */
     public RetroFutureLushCave() {
         // Changed defaults into an installed config, before Forge reads it into ModConfig.
         ConfigMigration.run();
         com.canoestudio.retrofuturelushcave.glowsquid.GlowSquidContent.construct();
     }
-
-    @Mod.EventHandler
-    public void preInit(FMLPreInitializationEvent event) {
+    public static void preInit(FMLPreInitializationEvent event) {
+        RetroFutureSettings.register(MODULE_ID, ModConfig.class);
         // This mod's spawn eggs in Miscellaneous where vanilla lists each mob's (RetroFutureCore's creative
         // placement).
         com.canoestudio.retrofuturecore.creative.CreativePlacement.placeSpawnEggs(MOD_ID);
@@ -92,9 +82,7 @@ public final class RetroFutureLushCave {
             com.canoestudio.retrofuturelushcave.client.ClientSetup.init();
         }
     }
-
-    @Mod.EventHandler
-    public void init(FMLInitializationEvent event) {
+    public static void init(FMLInitializationEvent event) {
         com.canoestudio.retrofuturelushcave.height.DefaultWorldType.serverInit();
         com.canoestudio.retrofuturelushcave.common.Compat.init();
         com.canoestudio.retrofuturelushcave.common.YungsLawCompat.init();
@@ -117,22 +105,16 @@ public final class RetroFutureLushCave {
         com.canoestudio.retrofuturelushcave.terrain.ModernLocate.register();
         com.canoestudio.retrofuturelushcave.compat.lostcities.LostCitiesCompat.init();
     }
-
-    @Mod.EventHandler
-    public void postInit(FMLPostInitializationEvent event) {
+    public static void postInit(FMLPostInitializationEvent event) {
         com.canoestudio.retrofuturelushcave.deepslate.ModdedOres.postInit();
         if (com.canoestudio.retrofuturelushcave.copper.CopperContent.enabled()) {
             com.canoestudio.retrofuturelushcave.copper.CopperDispense.register();
         }
     }
-
-    @Mod.EventHandler
-    public void loadComplete(net.minecraftforge.fml.common.event.FMLLoadCompleteEvent event) {
+    public static void loadComplete(net.minecraftforge.fml.common.event.FMLLoadCompleteEvent event) {
         com.canoestudio.retrofuturelushcave.deepslate.ModdedOres.loadComplete();
     }
-
-    @Mod.EventHandler
-    public void serverStarting(FMLServerStartingEvent event) {
+    public static void serverStarting(FMLServerStartingEvent event) {
         com.canoestudio.retrofuturelushcave.common.YungsLawCompat.serverStarting();
         event.registerServerCommand(new com.canoestudio.retrofuturelushcave.upgrade.UpgradeCommand());
     }
@@ -142,8 +124,7 @@ public final class RetroFutureLushCave {
      *
      * <p>Reached by name, so a release jar - which has no test classes - never links against them.
      */
-    @Mod.EventHandler
-    public void serverStarted(FMLServerStartedEvent event) {
+    public static void serverStarted(FMLServerStartedEvent event) {
         PatchCheck.runIfAsked();
         String selftest = System.getProperty(MOD_ID + ".selftest");
         if (selftest == null || selftest.isEmpty()) {

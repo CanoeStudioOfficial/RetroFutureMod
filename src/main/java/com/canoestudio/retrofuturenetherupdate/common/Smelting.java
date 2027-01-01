@@ -22,7 +22,7 @@ import java.util.Map;
  * Furnace recipes from {@code assets/retrofuturenetherupdate/smelting.json}, which the generators write from
  * 1.16's smelting recipes (1.12.2's JSON recipes cannot smelt).
  *
- * <pre>    {"stone": [{"input": "retrofuturenetherupdate:polished_blackstone_bricks", "output": "...", "xp": 0.1}]}</pre>
+ * <pre>    {"stone": [{"input": "retrofuturecore:polished_blackstone_bricks", "output": "...", "xp": 0.1}]}</pre>
  *
  * <p>One section per stream, merged by {@code tools/assets.py merge_smelting}. An entry whose input or
  * output does not exist (its stream is off) is skipped. Blast furnaces and smokers that read furnace

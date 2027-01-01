@@ -1,5 +1,7 @@
 package com.canoestudio.retrofutureupdateaquatic.compat;
 
+import com.canoestudio.retrofuturecore.util.ModIds;
+
 import com.canoestudio.retrofuturecore.waterlog.Waterlogging;
 import com.canoestudio.retrofutureupdateaquatic.RetroFutureUpdateAquatic;
 
@@ -47,7 +49,7 @@ public final class PillarCompat {
 
     /** Load complete: Pillar's enum exists from its class load, but nothing places structures before a world. */
     public static void loadComplete() {
-        if (!Loader.isModLoaded(MODID)) {
+        if (!ModIds.loaded(MODID)) {
             return;
         }
         try {

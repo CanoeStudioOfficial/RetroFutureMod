@@ -1,0 +1,6 @@
+{
+  "parent": "retrofuturecore:block/template_orientable_trapdoor_open",
+  "textures": {
+    "texture": "retrofuturecore:block/crimson_trapdoor"
+  }
+}

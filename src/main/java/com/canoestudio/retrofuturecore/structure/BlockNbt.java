@@ -62,12 +62,12 @@ public final class BlockNbt {
     private static final String[] AS_IS = {"config", "shared_data", "server_data", "normal_config", "ominous_config"};
 
     /** Update Aquatic Backport's smelted items of a furnace: {@code {id, Damage, Count}}, and here the {@code recipe}. */
-    private static final String SMELTED = "retrofutureupdateaquatic:RecipesUsed";
+    private static final String SMELTED = "retrofuturecore:RecipesUsed";
     /** Tricky Trials Backport's name of a placed head. */
-    private static final String HEAD_NAME = "retrofuturetrickytrials:custom_name";
+    private static final String HEAD_NAME = "retrofuturecore:custom_name";
     /** Wild Update Backport's jukebox clock, and Game Drops Backport's place in a playlist. */
-    private static final String JUKEBOX = "retrofuturethewildupdate:jukebox";
-    private static final String PLAYLIST = "retrofuturegamedrops:playlist_position";
+    private static final String JUKEBOX = "retrofuturecore:jukebox";
+    private static final String PLAYLIST = "retrofuturecore:playlist_position";
     /** Caves &amp; Cliffs Backport's glowing sign. */
     private static final String GLOWING = "GlowingText";
 

@@ -4,7 +4,7 @@
     "#minecraft:logs",
     "#minecraft:bamboo_blocks",
     {
-      "id": "retrofuturetrailsandtales:bamboo_mosaic",
+      "id": "retrofuturecore:bamboo_mosaic",
       "required": false
     },
     {

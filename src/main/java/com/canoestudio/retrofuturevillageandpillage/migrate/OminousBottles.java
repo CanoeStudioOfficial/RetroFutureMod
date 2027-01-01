@@ -36,7 +36,7 @@ import javax.annotation.Nullable;
 public final class OminousBottles {
 
     public static final ResourceLocation OLD_BOTTLE = new ResourceLocation(RetroFutureVillageAndPillage.MOD_ID, "ominous_bottle");
-    public static final ResourceLocation TRICKY_TRIALS_BOTTLE = new ResourceLocation("retrofuturetrickytrials", "ominous_bottle");
+    public static final ResourceLocation TRICKY_TRIALS_BOTTLE = new ResourceLocation("retrofuturecore", "ominous_bottle");
     public static final ResourceLocation DEEPER_DEPTHS_BOTTLE = new ResourceLocation("deeperdepths", "ominous_bottle");
 
     /** Bottle levels I to V, metadata 0 to 4. */

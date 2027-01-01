@@ -62,8 +62,8 @@ public final class Playlists {
         }
     }
 
-    static final String POSITION = "retrofuturegamedrops:playlist_position";
-    static final String STARTED = "retrofuturegamedrops:song_started";
+    static final String POSITION = "retrofuturecore:playlist_position";
+    static final String STARTED = "retrofuturecore:song_started";
 
     /** @return the song a disc plays, by its registry name, or null */
     @Nullable

@@ -1,5 +1,7 @@
 package com.canoestudio.retrofuturecore.datapack;
 
+import com.canoestudio.retrofuturecore.util.ModIds;
+
 import com.canoestudio.retrofuturecore.RetroFutureCore;
 import com.canoestudio.retrofuturecore.CoreConfig;
 import com.canoestudio.retrofuturecore.datapack.registry.DataRegistries;
@@ -317,13 +319,13 @@ public final class PackReport {
         if (rest.equals("retrofuturecore/removed_recipes.json")) {
             return "removed recipes";
         }
-        if (rest.startsWith("trial_spawner/") && Loader.isModLoaded(TRIALS)) {
+        if (rest.startsWith("trial_spawner/") && ModIds.loaded(TRIALS)) {
             return "trial spawners (Tricky Trials Backport)";
         }
         return null;
     }
 
-    private static final String TRIALS = "retrofuturetrickytrials";
+    private static final String TRIALS = "retrofuturecore";
 
     /** @return true for a tag file of a registry {@link com.canoestudio.retrofuturecore.tag.WorldTags} reads */
     private static boolean worldTag(String rest) {

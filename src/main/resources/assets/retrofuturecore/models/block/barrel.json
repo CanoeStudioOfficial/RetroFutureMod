@@ -1,0 +1,8 @@
+{
+  "parent": "block/cube_bottom_top",
+  "textures": {
+    "top": "retrofuturecore:blocks/barrel_top",
+    "bottom": "retrofuturecore:blocks/barrel_bottom",
+    "side": "retrofuturecore:blocks/barrel_side"
+  }
+}

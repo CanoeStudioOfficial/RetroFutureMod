@@ -1,8 +1,0 @@
-{
-  "parent": "block/outer_stairs",
-  "textures": {
-    "bottom": "retrofuturethewildupdate:block/mud_bricks",
-    "side": "retrofuturethewildupdate:block/mud_bricks",
-    "top": "retrofuturethewildupdate:block/mud_bricks"
-  }
-}

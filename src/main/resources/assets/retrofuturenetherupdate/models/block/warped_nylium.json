@@ -1,8 +1,0 @@
-{
-  "parent": "block/cube_bottom_top",
-  "textures": {
-    "top": "retrofuturenetherupdate:block/warped_nylium",
-    "bottom": "retrofuturenetherupdate:block/netherrack",
-    "side": "retrofuturenetherupdate:block/warped_nylium_side"
-  }
-}

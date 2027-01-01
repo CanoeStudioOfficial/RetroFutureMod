@@ -1,7 +1,7 @@
 {
   "values": [
     {
-      "id": "retrofuturenetherupdate:crimson_stem",
+      "id": "retrofuturecore:crimson_stem",
       "required": false
     },
     {
@@ -9,7 +9,7 @@
       "required": false
     },
     {
-      "id": "retrofuturenetherupdate:stripped_crimson_stem",
+      "id": "retrofuturecore:stripped_crimson_stem",
       "required": false
     },
     {
@@ -17,7 +17,7 @@
       "required": false
     },
     {
-      "id": "retrofuturenetherupdate:crimson_hyphae",
+      "id": "retrofuturecore:crimson_hyphae",
       "required": false
     },
     {
@@ -25,7 +25,7 @@
       "required": false
     },
     {
-      "id": "retrofuturenetherupdate:stripped_crimson_hyphae",
+      "id": "retrofuturecore:stripped_crimson_hyphae",
       "required": false
     },
     {

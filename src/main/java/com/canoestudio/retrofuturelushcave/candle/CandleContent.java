@@ -1,5 +1,7 @@
 package com.canoestudio.retrofuturelushcave.candle;
 
+import com.canoestudio.retrofuturecore.util.ModIds;
+
 import com.canoestudio.retrofuturecore.compat.QuarkCandles;
 import com.canoestudio.retrofuturelushcave.RetroFutureLushCave;
 import com.canoestudio.retrofuturelushcave.ModConfig;
@@ -146,7 +148,7 @@ public final class CandleContent {
             fromTallow.setRegistryName(Content.id("candle_from_tallow"));
             r.register(fromTallow);
         }
-        if (net.minecraftforge.fml.common.Loader.isModLoaded("quark")) {
+        if (ModIds.loaded("quark")) {
             for (BlockCandle c : candles) {
                 OreDictionary.registerOre("blockCandle", new ItemStack(c));
             }

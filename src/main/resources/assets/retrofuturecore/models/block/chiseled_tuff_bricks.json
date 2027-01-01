@@ -1,0 +1,7 @@
+{
+  "parent": "block/cube_column",
+  "textures": {
+    "end": "retrofuturecore:block/chiseled_tuff_bricks_top",
+    "side": "retrofuturecore:block/chiseled_tuff_bricks"
+  }
+}

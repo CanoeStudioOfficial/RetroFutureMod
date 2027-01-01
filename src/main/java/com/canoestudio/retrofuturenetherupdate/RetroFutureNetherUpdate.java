@@ -1,5 +1,9 @@
 package com.canoestudio.retrofuturenetherupdate;
 
+import com.canoestudio.retrofuturecore.RetroFutureCore;
+
+import com.canoestudio.retrofuturecore.settings.RetroFutureSettings;
+
 import com.canoestudio.retrofuturecore.worldgen.BiomeWeights;
 import com.canoestudio.retrofuturenetherupdate.common.Content;
 import com.canoestudio.retrofuturenetherupdate.network.NetworkHandler;
@@ -31,18 +35,10 @@ import org.apache.logging.log4j.Logger;
  * The display name is not final. It is substituted from {@code gradle.properties} ({@code mod_name}) at
  * build time; never write it anywhere else. The mod id is permanent.
  */
-@Mod(
-        modid = RetroFutureNetherUpdate.MOD_ID,
-        name = RetroFutureNetherUpdate.MOD_NAME,
-        version = RetroFutureNetherUpdate.VERSION,
-        acceptedMinecraftVersions = "[1.12.2]",
-        // Loaded before quark, so recipes are listed first: its trapdoor recipe takes any planks, and listed
-        // ahead of this mod's it turned this mod's planks into oak trapdoors instead of their own.
-        dependencies = "required-after:retrofuturecore@[1.9.1,);after:golems;before:quark"
-)
 public final class RetroFutureNetherUpdate {
 
-    public static final String MOD_ID = "retrofuturenetherupdate";
+    public static final String MOD_ID = "retrofuturecore";
+    public static final String MODULE_ID = "nether_update";
     public static final String MOD_NAME = "RetroFuture Nether Update";
     public static final String VERSION = "1.5.1";
 
@@ -53,23 +49,18 @@ public final class RetroFutureNetherUpdate {
      * 1.6.0), in the Nether tab of Core's Biome Weights page. Core read this mod's own list, from before, across once.
      * The 1.16 nether reads them as before ({@code BiomeContent.weights}).
      */
-    public static final BiomeWeights BIOME_WEIGHTS = BiomeWeights.of(MOD_ID)
+    public static final BiomeWeights BIOME_WEIGHTS = BiomeWeights.of(MODULE_ID)
             .register("nether_wastes", 1.0D, "minecraft:netherrack", BiomeWeights.Dimension.NETHER)
-            .register("crimson_forest", 1.0D, "retrofuturenetherupdate:crimson_nylium", BiomeWeights.Dimension.NETHER)
-            .register("warped_forest", 1.0D, "retrofuturenetherupdate:warped_nylium", BiomeWeights.Dimension.NETHER)
+            .register("crimson_forest", 1.0D, "retrofuturecore:crimson_nylium", BiomeWeights.Dimension.NETHER)
+            .register("warped_forest", 1.0D, "retrofuturecore:warped_nylium", BiomeWeights.Dimension.NETHER)
             .register("soul_sand_valley", 1.0D, "minecraft:soul_sand", BiomeWeights.Dimension.NETHER)
-            .register("basalt_deltas", 1.0D, "retrofuturenetherupdate:basalt", BiomeWeights.Dimension.NETHER);
-
-    @Mod.Instance(MOD_ID)
-    public static RetroFutureNetherUpdate instance;
-
+            .register("basalt_deltas", 1.0D, "retrofuturecore:basalt", BiomeWeights.Dimension.NETHER);
     public RetroFutureNetherUpdate() {
         // Renamed settings, rewritten in the file before Forge first reads it into ModConfig.
         ConfigMigration.run();
     }
-
-    @Mod.EventHandler
-    public void preInit(FMLPreInitializationEvent event) {
+    public static void preInit(FMLPreInitializationEvent event) {
+        RetroFutureSettings.register(MODULE_ID, ModConfig.class);
         // This mod's spawn eggs in Miscellaneous where vanilla lists each mob's (RetroFutureCore's creative
         // placement).
         com.canoestudio.retrofuturecore.creative.CreativePlacement.placeSpawnEggs(MOD_ID);
@@ -92,14 +83,14 @@ public final class RetroFutureNetherUpdate {
                 com.canoestudio.retrofuturenetherupdate.netherite.NetheriteContent.NAMES,
                 com.canoestudio.retrofuturenetherupdate.soul.SoulContent.NAMES,
                 com.canoestudio.retrofuturenetherupdate.stone.StoneContent.NAMES}) {
-            com.canoestudio.retrofuturecore.ownership.BlockOwnership.declare(MOD_ID, names);
+            com.canoestudio.retrofuturecore.ownership.BlockOwnership.declare(MODULE_ID, names);
         }
         com.canoestudio.retrofuturenetherupdate.owned.OwnedContent.preInit();
         com.canoestudio.retrofuturenetherupdate.mobs.MobsContent.preInit();
         com.canoestudio.retrofuturenetherupdate.changes.ChangesContent.preInit();
         com.canoestudio.retrofuturenetherupdate.structure.StructureContent.preInit();
         com.canoestudio.retrofuturenetherupdate.common.FutureMcPairs.preInit();
-        net.minecraftforge.fml.common.network.NetworkRegistry.INSTANCE.registerGuiHandler(this,
+        net.minecraftforge.fml.common.network.NetworkRegistry.INSTANCE.registerGuiHandler(RetroFutureCore.instance,
                 new com.canoestudio.retrofuturenetherupdate.common.GuiHandler());
 
         // Client-only setup lives in a class a dedicated server never loads. The call names no client
@@ -108,9 +99,7 @@ public final class RetroFutureNetherUpdate {
             com.canoestudio.retrofuturenetherupdate.client.ClientSetup.init();
         }
     }
-
-    @Mod.EventHandler
-    public void init(FMLInitializationEvent event) {
+    public static void init(FMLInitializationEvent event) {
         Content.COMPOST.handOver();
         com.canoestudio.retrofuturenetherupdate.common.Smelting.init();
         com.canoestudio.retrofuturenetherupdate.blocks.BlocksContent.init();
@@ -120,29 +109,21 @@ public final class RetroFutureNetherUpdate {
         com.canoestudio.retrofuturenetherupdate.structure.StructureContent.init();
         com.canoestudio.retrofuturenetherupdate.compat.ExtraGolemsCompat.init();
     }
-
-    @Mod.EventHandler
-    public void postInit(FMLPostInitializationEvent event) {
+    public static void postInit(FMLPostInitializationEvent event) {
         com.canoestudio.retrofuturenetherupdate.strider.StriderContent.postInit();
         com.canoestudio.retrofuturenetherupdate.biome.BiomeContent.postInit();
         com.canoestudio.retrofuturenetherupdate.common.FutureMcPairs.postInit();
         com.canoestudio.retrofuturenetherupdate.compat.NethersDelightCompat.postInit();
     }
-
-    @Mod.EventHandler
-    public void loadComplete(FMLLoadCompleteEvent event) {
+    public static void loadComplete(FMLLoadCompleteEvent event) {
         com.canoestudio.retrofuturenetherupdate.fungus.FungusContent.noCharcoal();
     }
-
-    @Mod.EventHandler
-    public void serverStarting(FMLServerStartingEvent event) {
+    public static void serverStarting(FMLServerStartingEvent event) {
         if (com.canoestudio.retrofuturenetherupdate.biome.BiomeContent.enabled()) {
             event.registerServerCommand(new com.canoestudio.retrofuturenetherupdate.biome.NetherBiomesCommand());
         }
     }
-
-    @Mod.EventHandler
-    public void serverStopped(net.minecraftforge.fml.common.event.FMLServerStoppedEvent event) {
+    public static void serverStopped(net.minecraftforge.fml.common.event.FMLServerStoppedEvent event) {
         if (com.canoestudio.retrofuturenetherupdate.biome.BiomeContent.enabled()) {
             com.canoestudio.retrofuturenetherupdate.biome.NetherMode.reset();
         }
@@ -153,8 +134,7 @@ public final class RetroFutureNetherUpdate {
      *
      * <p>Reached by name, so a release jar - which has no test classes - never links against them.
      */
-    @Mod.EventHandler
-    public void serverStarted(FMLServerStartedEvent event) {
+    public static void serverStarted(FMLServerStartedEvent event) {
         String selftest = System.getProperty(MOD_ID + ".selftest");
         // "babyrender" is a client test that opens its own world (ClientBabyRenderTest): no server tests run in it.
         if (selftest == null || selftest.isEmpty() || "babyrender".equals(selftest)) {

@@ -22,7 +22,7 @@ import net.minecraftforge.fml.common.registry.EntityEntry;
 @Mod.EventBusSubscriber(modid = RetroFutureTrickyTrials.MOD_ID)
 public final class IllagersFleeCreaking {
 
-    private static final ResourceLocation PILLAGER = new ResourceLocation("retrofuturevillageandpillage", "pillager");
+    private static final ResourceLocation PILLAGER = new ResourceLocation("retrofuturecore", "pillager");
 
     private IllagersFleeCreaking() {
     }

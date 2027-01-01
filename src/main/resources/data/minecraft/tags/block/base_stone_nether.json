@@ -2,7 +2,7 @@
   "values": [
     "minecraft:netherrack",
     {
-      "id": "retrofuturenetherupdate:basalt",
+      "id": "retrofuturecore:basalt",
       "required": false
     },
     {
@@ -10,7 +10,7 @@
       "required": false
     },
     {
-      "id": "retrofuturenetherupdate:blackstone",
+      "id": "retrofuturecore:blackstone",
       "required": false
     },
     {

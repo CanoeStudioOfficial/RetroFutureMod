@@ -1,5 +1,7 @@
 package com.canoestudio.retrofuturetrickytrials.nautilus;
 
+import com.canoestudio.retrofuturecore.RetroFutureCore;
+
 import com.canoestudio.retrofuturecore.smithing.SmithingUpgrades;
 import com.canoestudio.retrofuturetrickytrials.ModConfig;
 import com.canoestudio.retrofuturetrickytrials.RetroFutureTrickyTrials;
@@ -81,7 +83,7 @@ public final class NautilusContent {
     public static final int COLD_WEIGHT = 2;
     /** {@code Drowned.ZOMBIE_NAUTILUS_JOCKEY_CHANCE}. */
     public static final float JOCKEY_CHANCE = 0.5F;
-    public static final ResourceLocation DROWNED = new ResourceLocation(Owners.UPDATE_AQUATIC, "drowned");
+    public static final ResourceLocation DROWNED = new ResourceLocation(RetroFutureCore.MOD_ID, "drowned");
     /** Update Aquatic's chests that 1.21.11 gives nautilus armor. */
     public static final String[] ARMOR_CHESTS = {"buried_treasure", "shipwreck_map", "shipwreck_supply", "shipwreck_treasure",
             "underwater_ruin_big", "underwater_ruin_small"};

@@ -73,7 +73,7 @@ public final class BlocksContent {
 
     @SubscribeEvent
     public static void registerBlocks(RegistryEvent.Register<Block> event) {
-        BlockOwnership.declare(RetroFutureNetherUpdate.MOD_ID, NAMES);
+        BlockOwnership.declare(RetroFutureNetherUpdate.MODULE_ID, NAMES);
         if (!enabled()) {
             return;
         }

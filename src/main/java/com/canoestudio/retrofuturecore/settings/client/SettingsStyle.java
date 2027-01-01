@@ -329,10 +329,8 @@ final class SettingsStyle {
             int colon = name.indexOf(':');
             String path = colon >= 0 ? name.substring(colon + 1) : name;
             String namespace = colon >= 0 ? name.substring(0, colon) : "minecraft";
-            for (Family.Member m : Family.MEMBERS) {
-                if (!m.modid.equals(namespace) && (item = item(m.modid + ":" + path)) != null) {
-                    break;
-                }
+            if (!RetroFutureCore.MOD_ID.equals(namespace)) {
+                item = item(RetroFutureCore.MOD_ID + ":" + path);
             }
         }
         ItemStack stack = item == null ? null : new ItemStack(item, 1, meta);

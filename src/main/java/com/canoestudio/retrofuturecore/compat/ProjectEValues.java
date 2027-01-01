@@ -60,7 +60,7 @@ public final class ProjectEValues {
 
     /** The values and conversions of the file. ProjectE takes values in postInit at the latest. */
     public static void postInit() {
-        if (!Loader.isModLoaded(PROJECT_E)) {
+        if (!ModIds.loaded(PROJECT_E)) {
             return;
         }
         try {
@@ -166,7 +166,7 @@ public final class ProjectEValues {
      */
     @SuppressWarnings("unchecked")
     public static void serverStarted() {
-        if (!Loader.isModLoaded(PROJECT_E) || !makesNameTags()) {
+        if (!ModIds.loaded(PROJECT_E) || !makesNameTags()) {
             return;
         }
         try {
@@ -195,7 +195,7 @@ public final class ProjectEValues {
     @SuppressWarnings("unchecked")
     private static List<ItemStack[]> cuts() throws ReflectiveOperationException {
         List<ItemStack[]> all = new ArrayList<ItemStack[]>();
-        if (Loader.isModLoaded(ModIds.VILLAGE_AND_PILLAGE)) {
+        if (ModIds.loaded(ModIds.VILLAGE_AND_PILLAGE)) {
             Class<?> kinds = Class.forName("com.canoestudio.retrofuturevillageandpillage.block.CutterKind");
             Class<?> recipes = Class.forName("com.canoestudio.retrofuturevillageandpillage.block.StonecutterRecipes");
             Method of = recipes.getMethod("of", kinds);

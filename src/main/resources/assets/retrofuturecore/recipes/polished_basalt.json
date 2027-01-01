@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "SS",
+    "SS"
+  ],
+  "key": {
+    "S": {
+      "item": "retrofuturecore:basalt"
+    }
+  },
+  "result": {
+    "item": "retrofuturecore:polished_basalt",
+    "count": 4
+  },
+  "conditions": [
+    {
+      "type": "retrofuturecore:items",
+      "items": [
+        "retrofuturecore:basalt",
+        "retrofuturecore:polished_basalt"
+      ]
+    }
+  ]
+}

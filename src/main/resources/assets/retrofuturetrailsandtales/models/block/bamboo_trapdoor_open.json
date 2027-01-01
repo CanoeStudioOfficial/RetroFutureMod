@@ -1,6 +1,0 @@
-{
-  "parent": "retrofuturetrailsandtales:block/template_orientable_trapdoor_open",
-  "textures": {
-    "texture": "retrofuturetrailsandtales:block/bamboo_trapdoor"
-  }
-}

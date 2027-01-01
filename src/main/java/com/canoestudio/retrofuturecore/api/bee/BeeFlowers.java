@@ -38,9 +38,9 @@ public class BeeFlowers {
 
     /** Village & Pillage's 1.14 flowers, by name: the mod is optional. */
     private static final String[] FAMILY_FLOWERS = {
-            "retrofuturevillageandpillage:cornflower", "retrofuturevillageandpillage:lily_of_the_valley", "retrofuturevillageandpillage:wither_rose"};
+            "retrofuturecore:cornflower", "retrofuturecore:lily_of_the_valley", "retrofuturecore:wither_rose"};
     /** Village & Pillage's sweet berry bush, grown by bees as 1.15 does. */
-    private static final ResourceLocation SWEET_BERRY_BUSH = new ResourceLocation("retrofuturevillageandpillage", "sweet_berry_bush");
+    private static final ResourceLocation SWEET_BERRY_BUSH = new ResourceLocation("retrofuturecore", "sweet_berry_bush");
 
     protected BeeFlowers() {
     }

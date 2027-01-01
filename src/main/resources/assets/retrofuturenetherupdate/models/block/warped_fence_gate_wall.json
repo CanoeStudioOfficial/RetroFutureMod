@@ -1,6 +1,0 @@
-{
-  "parent": "retrofuturenetherupdate:block/template_fence_gate_wall",
-  "textures": {
-    "texture": "retrofuturenetherupdate:block/warped_planks"
-  }
-}

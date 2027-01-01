@@ -56,9 +56,9 @@ public final class SmithingJei implements IModPlugin {
 
     /** Smithing tables that open 1.20's three-slot screen, as their mods name them. */
     private static final String[] TABLES = {
-            "retrofuturetrailsandtales:smithing_table",
-            "retrofuturevillageandpillage:smithing_table",
-            "retrofuturenetherupdate:smithing_table",
+            "retrofuturecore:smithing_table",
+            "retrofuturecore:smithing_table",
+            "retrofuturecore:smithing_table",
     };
 
     static IJeiHelpers helpers;

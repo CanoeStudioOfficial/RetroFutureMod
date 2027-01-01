@@ -39,7 +39,7 @@ public final class FutureMcPairs {
         FutureMcTable.contributor(RetroFutureBuzzyBees.MOD_ID, () -> ModConfig.compat.convertRemoved)
                 .ignoreProperty("bee_nest", "full")
                 .ignoreProperty("beehive", "full")
-                .recordedStates("/assets/retrofuturebuzzybees/migration/futuremc_states.json");
+                .recordedStates("/assets/retrofuturecore/migration/futuremc_states.json");
         DuplicateBlocks.register(RetroFutureBuzzyBees.MOD_ID, FutureMcTable.FUTURE_MC, () -> ModConfig.compat.duplicates, () -> {
             List<String[]> pairs = new ArrayList<String[]>();
             for (String name : BLOCKS) {

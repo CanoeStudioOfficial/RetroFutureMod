@@ -1,5 +1,7 @@
 package com.canoestudio.retrofuturelushcave.terrain;
 
+import com.canoestudio.retrofuturecore.util.ModIds;
+
 import com.canoestudio.retrofuturelushcave.RetroFutureLushCave;
 import com.canoestudio.retrofuturelushcave.terrain.core.Decorator;
 import net.minecraft.init.Blocks;
@@ -110,7 +112,7 @@ final class ModDecoration {
     private static void botaniaFlowers(World world, int x, int z, ChunkPos chunk) {
         if (botaniaState == 0) {
             botaniaState = -1;
-            if (Loader.isModLoaded("botania")) {
+            if (ModIds.loaded("botania")) {
                 try {
                     botaniaHandler = Class.forName("vazkii.botania.common.core.handler.BiomeDecorationHandler")
                             .getMethod("onWorldDecoration", DecorateBiomeEvent.Decorate.class);
@@ -266,7 +268,7 @@ final class ModDecoration {
      */
     @Nullable
     static Decorator.TreeGate quarkStones() {
-        if (!Loader.isModLoaded("quark")) {
+        if (!ModIds.loaded("quark")) {
             return null;
         }
         try {

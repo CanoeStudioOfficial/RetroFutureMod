@@ -1,5 +1,7 @@
 package com.canoestudio.retrofuturevillageandpillage.compat;
 
+import com.canoestudio.retrofuturecore.util.ModIds;
+
 import com.canoestudio.retrofuturevillageandpillage.RetroFutureVillageAndPillage;
 import com.canoestudio.retrofuturevillageandpillage.restock.WorkSounds;
 import com.canoestudio.retrofuturevillageandpillage.trade.TradeTables;
@@ -101,7 +103,7 @@ public final class TradeStagesCompat {
         if (!resolved) {
             resolved = true;
 
-            if (Loader.isModLoaded(MOD_ID)) {
+            if (ModIds.loaded(MOD_ID)) {
                 try {
                     wrapper = Class.forName(WRAPPER);
                     getLevel = wrapper.getMethod("tsl$getTradeLevel");

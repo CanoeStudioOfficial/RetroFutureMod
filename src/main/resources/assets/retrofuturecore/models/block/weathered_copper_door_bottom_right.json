@@ -1,0 +1,7 @@
+{
+  "parent": "retrofuturecore:block/door_bottom_right",
+  "textures": {
+    "bottom": "retrofuturecore:block/weathered_copper_door_bottom",
+    "top": "retrofuturecore:block/weathered_copper_door_top"
+  }
+}

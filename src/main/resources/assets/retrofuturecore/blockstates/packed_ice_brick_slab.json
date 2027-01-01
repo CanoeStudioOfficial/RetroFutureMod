@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "half=bottom": {
+      "model": "retrofuturecore:packed_ice_brick_slab"
+    },
+    "half=top": {
+      "model": "retrofuturecore:packed_ice_brick_slab_top"
+    }
+  }
+}

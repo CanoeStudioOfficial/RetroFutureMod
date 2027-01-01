@@ -1,5 +1,7 @@
 package com.canoestudio.retrofuturenetherupdate.biome;
 
+import com.canoestudio.retrofuturecore.util.ModIds;
+
 import com.canoestudio.retrofuturenetherupdate.RetroFutureNetherUpdate;
 
 import net.minecraft.util.ResourceLocation;
@@ -110,7 +112,7 @@ public final class OtherNethers {
     /** Finds the other mods' nether biomes and makes their regions. */
     static void collect() {
         List<Region> out = new ArrayList<Region>();
-        if (Loader.isModLoaded(BOP)) {
+        if (ModIds.loaded(BOP)) {
             Region common = new Region(BOP, BOP + ":nether_common", 13);
             Region rare = new Region(BOP, BOP + ":nether_rare", 2);
             for (Region r : new Region[] {common, rare}) {

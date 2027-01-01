@@ -4,7 +4,7 @@
     "minecraft:dirt[variant=podzol]",
     "minecraft:mycelium",
     {
-      "id": "retrofuturenetherupdate:crimson_nylium",
+      "id": "retrofuturecore:crimson_nylium",
       "required": false
     },
     {
@@ -12,7 +12,7 @@
       "required": false
     },
     {
-      "id": "retrofuturenetherupdate:warped_nylium",
+      "id": "retrofuturecore:warped_nylium",
       "required": false
     },
     {

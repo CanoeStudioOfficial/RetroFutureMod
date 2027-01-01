@@ -30,7 +30,7 @@ import net.minecraft.util.ResourceLocation;
 public final class Look120 {
 
     /** The option keeps Trails &amp; Tales' id, so its saved value carries over. */
-    private static final String TT = "retrofuturetrailsandtales";
+    private static final String TT = "retrofuturecore";
     private static final String DIR = "look/1.20/";
 
     /** The title logo Core serves for {@code minecraft:textures/gui/title/minecraft.png} from 1.20 on. */

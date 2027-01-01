@@ -307,8 +307,8 @@ public final class MerchantOverlay {
 
         String label = Translate.levelName(level);
         String progress = maxed
-                ? Translate.of("gui.retrofuturevillageandpillage.xp.max", "%s XP", currentXp)
-                : Translate.of("gui.retrofuturevillageandpillage.xp.progress", "%s/%s XP",
+                ? Translate.of("gui.retrofuturecore.xp.max", "%s XP", currentXp)
+                : Translate.of("gui.retrofuturecore.xp.progress", "%s/%s XP",
                         currentXp, VillagerLevel.xpForNextLevel(level));
 
         String text = label + "  " + progress;

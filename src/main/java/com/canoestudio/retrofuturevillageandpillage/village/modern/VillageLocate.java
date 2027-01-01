@@ -76,7 +76,7 @@ public final class VillageLocate {
                         com.canoestudio.retrofuturecore.structure.Structures.PILLAGER_OUTPOST)) {
                     return null;
                 }
-                throw new StructureLocate.Unavailable("commands.retrofuturevillageandpillage.locate.nooutposts");
+                throw new StructureLocate.Unavailable("commands.retrofuturecore.locate.nooutposts");
             }
             return new StructureLocate.Grid(outposts.placement(),
                     (x, z) -> outposts.startsAt(world, x, z) ? "minecraft:pillager_outpost" : null);
@@ -89,13 +89,13 @@ public final class VillageLocate {
      */
     static StructureLocate.Unavailable whyNoModernVillages(WorldServer world) {
         if (ModConfig.villages.style != MapGenModernVillage.Style.MODERN) {
-            return new StructureLocate.Unavailable("commands.retrofuturevillageandpillage.locate.legacy");
+            return new StructureLocate.Unavailable("commands.retrofuturecore.locate.legacy");
         }
         IChunkGenerator generator = world.getChunkProvider().chunkGenerator;
         if (generator != null && !(generator instanceof ChunkGeneratorOverworld)) {
-            return new StructureLocate.Unavailable("commands.retrofuturevillageandpillage.locate.othergen", ownerOf(generator.getClass(), world));
+            return new StructureLocate.Unavailable("commands.retrofuturecore.locate.othergen", ownerOf(generator.getClass(), world));
         }
-        return new StructureLocate.Unavailable("commands.retrofuturevillageandpillage.locate.nomodern");
+        return new StructureLocate.Unavailable("commands.retrofuturecore.locate.nomodern");
     }
 
     /**

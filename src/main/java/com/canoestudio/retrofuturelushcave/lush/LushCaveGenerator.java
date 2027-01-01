@@ -1,5 +1,7 @@
 package com.canoestudio.retrofuturelushcave.lush;
 
+import com.canoestudio.retrofuturecore.util.ModIds;
+
 import com.canoestudio.retrofuturecore.waterlog.Waterlogging;
 import com.canoestudio.retrofuturelushcave.ModConfig;
 import com.canoestudio.retrofuturelushcave.common.CaveRegions;
@@ -362,7 +364,7 @@ public final class LushCaveGenerator implements IWorldGenerator {
     public static boolean dynamicAzaleas(World world) {
         // Lush off: no azalea species of ours and no rooted dirt or hanging roots to place around one.
         if (!LushContent.enabled() || world == null || world.isRemote || !com.canoestudio.retrofuturecore.compat.DynamicTrees.loaded()
-                || !net.minecraftforge.fml.common.Loader.isModLoaded("dtbackport")) {
+                || !ModIds.loaded("dtbackport")) {
             return false;
         }
         // Core grows an add-on's species wherever Dynamic Trees has a biome database for the dimension (its
@@ -459,9 +461,9 @@ public final class LushCaveGenerator implements IWorldGenerator {
         Block[] n = newer;
         if (n == null) {
             n = new Block[] {
-                com.canoestudio.retrofuturecore.ownership.BlockOwnership.resolve("mud", "retrofuturethewildupdate"),
-                com.canoestudio.retrofuturecore.ownership.BlockOwnership.resolve("muddy_mangrove_roots", "retrofuturethewildupdate"),
-                com.canoestudio.retrofuturecore.ownership.BlockOwnership.resolve("pale_moss_block", "retrofuturetrickytrials"),
+                com.canoestudio.retrofuturecore.ownership.BlockOwnership.resolve("mud", "retrofuturecore"),
+                com.canoestudio.retrofuturecore.ownership.BlockOwnership.resolve("muddy_mangrove_roots", "retrofuturecore"),
+                com.canoestudio.retrofuturecore.ownership.BlockOwnership.resolve("pale_moss_block", "retrofuturecore"),
                 Owners.ourBlock("powder_snow")};
             newer = n;
         }

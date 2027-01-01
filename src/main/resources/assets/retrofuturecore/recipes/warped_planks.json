@@ -1,0 +1,36 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "group": "retrofuturecore:planks",
+  "ingredients": [
+    [
+      {
+        "item": "retrofuturecore:warped_stem"
+      },
+      {
+        "item": "retrofuturecore:stripped_warped_stem"
+      },
+      {
+        "item": "retrofuturecore:warped_hyphae"
+      },
+      {
+        "item": "retrofuturecore:stripped_warped_hyphae"
+      }
+    ]
+  ],
+  "result": {
+    "item": "retrofuturecore:warped_planks",
+    "count": 4
+  },
+  "conditions": [
+    {
+      "type": "retrofuturecore:items",
+      "items": [
+        "retrofuturecore:stripped_warped_hyphae",
+        "retrofuturecore:stripped_warped_stem",
+        "retrofuturecore:warped_hyphae",
+        "retrofuturecore:warped_planks",
+        "retrofuturecore:warped_stem"
+      ]
+    }
+  ]
+}

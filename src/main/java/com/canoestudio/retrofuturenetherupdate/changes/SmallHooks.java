@@ -1,5 +1,7 @@
 package com.canoestudio.retrofuturenetherupdate.changes;
 
+import com.canoestudio.retrofuturecore.RetroFutureCore;
+
 import com.canoestudio.retrofuturenetherupdate.ModConfig;
 import com.canoestudio.retrofuturenetherupdate.common.AngerGameRules;
 import com.canoestudio.retrofuturenetherupdate.common.Owners;
@@ -456,7 +458,7 @@ public final class SmallHooks {
                     set.add(b);
                 }
             }
-            Block scaffolding = ForgeRegistries.BLOCKS.getValue(new ResourceLocation(Owners.VILLAGE_AND_PILLAGE, "scaffolding"));
+            Block scaffolding = ForgeRegistries.BLOCKS.getValue(new ResourceLocation(RetroFutureCore.MOD_ID, "scaffolding"));
             if (scaffolding != null && scaffolding != Blocks.AIR) {
                 set.add(scaffolding);
             }

@@ -18,8 +18,8 @@ import net.minecraft.util.ResourceLocation;
  */
 public class RenderFrostbite extends RenderBiped<EntityZombie> {
 
-    public static final ResourceLocation TEXTURE = new ResourceLocation("retrofuturegamedrops", "textures/entity/zombie/frostbite.png");
-    public static final ResourceLocation OUTER = new ResourceLocation("retrofuturegamedrops", "textures/entity/zombie/frostbite_outer_layer.png");
+    public static final ResourceLocation TEXTURE = new ResourceLocation("retrofuturecore", "textures/entity/zombie/frostbite.png");
+    public static final ResourceLocation OUTER = new ResourceLocation("retrofuturecore", "textures/entity/zombie/frostbite_outer_layer.png");
 
     public RenderFrostbite(RenderManager manager) {
         super(manager, new ModelFrostbite(0.0F), 0.5F);

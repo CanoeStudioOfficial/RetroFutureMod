@@ -1,5 +1,7 @@
 package com.canoestudio.retrofuturecore.structure;
 
+import com.canoestudio.retrofuturecore.util.ModIds;
+
 import com.canoestudio.retrofuturecore.RetroFutureCore;
 import com.canoestudio.retrofuturecore.catalog.Catalog;
 import com.canoestudio.retrofuturecore.creative.CreativePlacement;
@@ -149,15 +151,7 @@ public final class ModernItems {
             return null;
         }
         String path = key.substring("minecraft:".length());
-        for (Family.Member m : Family.MEMBERS) {
-            if (!RetroFutureCore.MOD_ID.equals(m.modid) && Loader.isModLoaded(m.modid)) {
-                Item item = registered(new ResourceLocation(m.modid, path));
-                if (item != null) {
-                    return item;
-                }
-            }
-        }
-        return null;
+        return registered(new ResourceLocation(RetroFutureCore.MOD_ID, path));
     }
 
     /** @return 1.12.2's item for today's name (its metadata is {@link #stack}'s), or null */

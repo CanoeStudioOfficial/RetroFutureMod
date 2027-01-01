@@ -1,5 +1,7 @@
 package com.canoestudio.retrofuturetrickytrials.tweaks;
 
+import com.canoestudio.retrofuturecore.util.ModIds;
+
 import com.canoestudio.retrofuturetrickytrials.ModConfig;
 import com.canoestudio.retrofuturetrickytrials.RetroFutureTrickyTrials;
 import net.minecraft.util.math.BlockPos;
@@ -20,7 +22,7 @@ import java.lang.reflect.Field;
  */
 public final class SpawnChunks {
 
-    static final String TT_MOD = "retrofuturetrailsandtales";
+    static final String TT_MOD = "retrofuturecore";
     static final String TT_CLASS = "com.canoestudio.retrofuturetrailsandtales.mechanics.SpawnChunks";
 
     private SpawnChunks() {
@@ -32,7 +34,7 @@ public final class SpawnChunks {
 
     /** With Trails &amp; Tales: its radius becomes 0 (1.21.9), or stays its own 2 with the setting off. */
     public static void postInit() {
-        if (!Loader.isModLoaded(TT_MOD)) {
+        if (!ModIds.loaded(TT_MOD)) {
             return;
         }
         try {

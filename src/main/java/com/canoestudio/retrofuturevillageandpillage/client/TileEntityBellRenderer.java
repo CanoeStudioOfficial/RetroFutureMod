@@ -31,7 +31,7 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 public class TileEntityBellRenderer extends TileEntitySpecialRenderer<TileEntityBell> {
 
     private static final ResourceLocation TEXTURE =
-            new ResourceLocation("retrofuturevillageandpillage", "textures/blocks/bell_body.png");
+            new ResourceLocation("retrofuturecore", "textures/blocks/bell_body.png");
 
     private final BellModel model = new BellModel();
 

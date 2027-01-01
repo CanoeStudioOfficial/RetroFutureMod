@@ -1,5 +1,7 @@
 package com.canoestudio.retrofuturelushcave.height;
 
+import com.canoestudio.retrofuturecore.util.ModIds;
+
 import com.canoestudio.retrofuturelushcave.RetroFutureLushCave;
 import com.canoestudio.retrofuturelushcave.ModConfig;
 import com.canoestudio.retrofuturelushcave.height.asm.HeightCorePlugin;
@@ -138,7 +140,7 @@ public final class HeightContent {
      * patching or limits the height.
      */
     private static boolean lightsWorld(String modId) {
-        if (!Loader.isModLoaded(modId)) {
+        if (!ModIds.loaded(modId)) {
             return false;
         }
         String config = "alfheim".equals(modId) ? "mixins.alfheim.json" : "mixins.phosphor.json";
@@ -160,7 +162,7 @@ public final class HeightContent {
             return plugin != null ? plugin : "the coremod did not run";
         }
         for (String[] mod : CONFLICT_MODS) {
-            if (Loader.isModLoaded(mod[0])) {
+            if (ModIds.loaded(mod[0])) {
                 return mod[1] + " is installed (it changes the same height and lighting code)";
             }
         }

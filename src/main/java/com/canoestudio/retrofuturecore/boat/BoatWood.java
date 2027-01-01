@@ -17,7 +17,7 @@ import java.util.function.Supplier;
 
 /**
  * The family's boat woods, by id: {@code "minecraft:oak"} ... {@code "minecraft:dark_oak"} (registered here) and each
- * backport's own ({@code "retrofuturethewildupdate:mangrove"}, {@code "retrofuturetrailsandtales:cherry"}, ...), which the
+ * backport's own ({@code "retrofuturecore:mangrove"}, {@code "retrofuturecore:cherry"}, ...), which the
  * wood's owner registers while its items are registered.
  *
  * <p>1.12.2's boat type enum indexes a texture array, so no mod can add a wood to vanilla's boat. Every boat of a wood
@@ -42,7 +42,7 @@ public final class BoatWood {
         }
     }
 
-    /** {@code "retrofuturetrailsandtales:bamboo"}. */
+    /** {@code "retrofuturecore:bamboo"}. */
     public final String id;
     /** Vanilla's boat type for the six old woods, null for new woods. */
     @Nullable
@@ -74,7 +74,7 @@ public final class BoatWood {
      * Registers a backport's wood, or returns it if it is registered already. Call it while registering items (the
      * owner's {@code RegistryEvent.Register<Item>}), before making its {@link ItemWoodBoat}s.
      *
-     * @param id     {@code "retrofuturetrailsandtales:cherry"}
+     * @param id     {@code "retrofuturecore:cherry"}
      * @param planks one of the wood's planks (a crash drops three, as vanilla's boats drop theirs)
      * @param raft   1.20's raft model and seat height (bamboo)
      */

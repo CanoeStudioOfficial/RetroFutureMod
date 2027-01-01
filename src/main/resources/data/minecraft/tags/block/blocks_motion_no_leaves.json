@@ -123,7 +123,7 @@
     "minecraft:tnt",
     "minecraft:trapped_chest",
     {
-      "id": "retrofuturelushcave:cut_copper",
+      "id": "retrofuturecore:cut_copper",
       "required": false
     },
     {
@@ -131,7 +131,7 @@
       "required": false
     },
     {
-      "id": "retrofuturelushcave:exposed_cut_copper",
+      "id": "retrofuturecore:exposed_cut_copper",
       "required": false
     },
     {
@@ -139,7 +139,7 @@
       "required": false
     },
     {
-      "id": "retrofuturelushcave:weathered_cut_copper",
+      "id": "retrofuturecore:weathered_cut_copper",
       "required": false
     },
     {
@@ -147,7 +147,7 @@
       "required": false
     },
     {
-      "id": "retrofuturelushcave:oxidized_cut_copper",
+      "id": "retrofuturecore:oxidized_cut_copper",
       "required": false
     },
     {
@@ -155,7 +155,7 @@
       "required": false
     },
     {
-      "id": "retrofuturelushcave:waxed_cut_copper",
+      "id": "retrofuturecore:waxed_cut_copper",
       "required": false
     },
     {
@@ -163,7 +163,7 @@
       "required": false
     },
     {
-      "id": "retrofuturelushcave:waxed_exposed_cut_copper",
+      "id": "retrofuturecore:waxed_exposed_cut_copper",
       "required": false
     },
     {
@@ -171,7 +171,7 @@
       "required": false
     },
     {
-      "id": "retrofuturelushcave:waxed_weathered_cut_copper",
+      "id": "retrofuturecore:waxed_weathered_cut_copper",
       "required": false
     },
     {
@@ -179,7 +179,7 @@
       "required": false
     },
     {
-      "id": "retrofuturelushcave:waxed_oxidized_cut_copper",
+      "id": "retrofuturecore:waxed_oxidized_cut_copper",
       "required": false
     },
     {
@@ -187,7 +187,7 @@
       "required": false
     },
     {
-      "id": "retrofuturetrickytrials:chiseled_copper",
+      "id": "retrofuturecore:chiseled_copper",
       "required": false
     },
     {
@@ -195,7 +195,7 @@
       "required": false
     },
     {
-      "id": "retrofuturetrickytrials:exposed_chiseled_copper",
+      "id": "retrofuturecore:exposed_chiseled_copper",
       "required": false
     },
     {
@@ -203,7 +203,7 @@
       "required": false
     },
     {
-      "id": "retrofuturetrickytrials:weathered_chiseled_copper",
+      "id": "retrofuturecore:weathered_chiseled_copper",
       "required": false
     },
     {
@@ -211,7 +211,7 @@
       "required": false
     },
     {
-      "id": "retrofuturetrickytrials:oxidized_chiseled_copper",
+      "id": "retrofuturecore:oxidized_chiseled_copper",
       "required": false
     },
     {
@@ -219,7 +219,7 @@
       "required": false
     },
     {
-      "id": "retrofuturetrickytrials:waxed_chiseled_copper",
+      "id": "retrofuturecore:waxed_chiseled_copper",
       "required": false
     },
     {
@@ -227,7 +227,7 @@
       "required": false
     },
     {
-      "id": "retrofuturetrickytrials:waxed_exposed_chiseled_copper",
+      "id": "retrofuturecore:waxed_exposed_chiseled_copper",
       "required": false
     },
     {
@@ -235,7 +235,7 @@
       "required": false
     },
     {
-      "id": "retrofuturetrickytrials:waxed_weathered_chiseled_copper",
+      "id": "retrofuturecore:waxed_weathered_chiseled_copper",
       "required": false
     },
     {
@@ -243,7 +243,7 @@
       "required": false
     },
     {
-      "id": "retrofuturetrickytrials:waxed_oxidized_chiseled_copper",
+      "id": "retrofuturecore:waxed_oxidized_chiseled_copper",
       "required": false
     },
     {
@@ -251,7 +251,7 @@
       "required": false
     },
     {
-      "id": "retrofuturetrickytrials:copper_grate",
+      "id": "retrofuturecore:copper_grate",
       "required": false
     },
     {
@@ -259,7 +259,7 @@
       "required": false
     },
     {
-      "id": "retrofuturetrickytrials:exposed_copper_grate",
+      "id": "retrofuturecore:exposed_copper_grate",
       "required": false
     },
     {
@@ -267,7 +267,7 @@
       "required": false
     },
     {
-      "id": "retrofuturetrickytrials:weathered_copper_grate",
+      "id": "retrofuturecore:weathered_copper_grate",
       "required": false
     },
     {
@@ -275,7 +275,7 @@
       "required": false
     },
     {
-      "id": "retrofuturetrickytrials:oxidized_copper_grate",
+      "id": "retrofuturecore:oxidized_copper_grate",
       "required": false
     },
     {
@@ -283,7 +283,7 @@
       "required": false
     },
     {
-      "id": "retrofuturetrickytrials:waxed_copper_grate",
+      "id": "retrofuturecore:waxed_copper_grate",
       "required": false
     },
     {
@@ -291,7 +291,7 @@
       "required": false
     },
     {
-      "id": "retrofuturetrickytrials:waxed_exposed_copper_grate",
+      "id": "retrofuturecore:waxed_exposed_copper_grate",
       "required": false
     },
     {
@@ -299,7 +299,7 @@
       "required": false
     },
     {
-      "id": "retrofuturetrickytrials:waxed_weathered_copper_grate",
+      "id": "retrofuturecore:waxed_weathered_copper_grate",
       "required": false
     },
     {
@@ -307,7 +307,7 @@
       "required": false
     },
     {
-      "id": "retrofuturetrickytrials:waxed_oxidized_copper_grate",
+      "id": "retrofuturecore:waxed_oxidized_copper_grate",
       "required": false
     },
     {
@@ -315,7 +315,7 @@
       "required": false
     },
     {
-      "id": "retrofutureupdateaquatic:dead_tube_coral_block",
+      "id": "retrofuturecore:dead_tube_coral_block",
       "required": false
     },
     {
@@ -323,7 +323,7 @@
       "required": false
     },
     {
-      "id": "retrofutureupdateaquatic:dead_brain_coral_block",
+      "id": "retrofuturecore:dead_brain_coral_block",
       "required": false
     },
     {
@@ -331,7 +331,7 @@
       "required": false
     },
     {
-      "id": "retrofutureupdateaquatic:dead_bubble_coral_block",
+      "id": "retrofuturecore:dead_bubble_coral_block",
       "required": false
     },
     {
@@ -339,7 +339,7 @@
       "required": false
     },
     {
-      "id": "retrofutureupdateaquatic:dead_fire_coral_block",
+      "id": "retrofuturecore:dead_fire_coral_block",
       "required": false
     },
     {
@@ -347,7 +347,7 @@
       "required": false
     },
     {
-      "id": "retrofutureupdateaquatic:dead_horn_coral_block",
+      "id": "retrofuturecore:dead_horn_coral_block",
       "required": false
     },
     {
@@ -355,7 +355,7 @@
       "required": false
     },
     {
-      "id": "retrofuturevillageandpillage:bell",
+      "id": "retrofuturecore:bell",
       "required": false
     },
     {
@@ -363,7 +363,7 @@
       "required": false
     },
     {
-      "id": "retrofuturetrailsandtales:bamboo_mosaic",
+      "id": "retrofuturecore:bamboo_mosaic",
       "required": false
     },
     {
@@ -371,7 +371,7 @@
       "required": false
     },
     {
-      "id": "retrofuturetrailsandtales:suspicious_gravel",
+      "id": "retrofuturecore:suspicious_gravel",
       "required": false
     },
     {
@@ -379,7 +379,7 @@
       "required": false
     },
     {
-      "id": "retrofuturethewildupdate:muddy_mangrove_roots",
+      "id": "retrofuturecore:muddy_mangrove_roots",
       "required": false
     },
     {
@@ -387,7 +387,7 @@
       "required": false
     },
     {
-      "id": "retrofuturetrailsandtales:chiseled_bookshelf",
+      "id": "retrofuturecore:chiseled_bookshelf",
       "required": false
     },
     {
@@ -395,7 +395,7 @@
       "required": false
     },
     {
-      "id": "retrofuturenetherupdate:soul_soil",
+      "id": "retrofuturecore:soul_soil",
       "required": false
     },
     {
@@ -403,7 +403,7 @@
       "required": false
     },
     {
-      "id": "retrofuturenetherupdate:basalt",
+      "id": "retrofuturecore:basalt",
       "required": false
     },
     {
@@ -411,7 +411,7 @@
       "required": false
     },
     {
-      "id": "retrofuturenetherupdate:polished_basalt",
+      "id": "retrofuturecore:polished_basalt",
       "required": false
     },
     {
@@ -419,7 +419,7 @@
       "required": false
     },
     {
-      "id": "retrofuturethewildupdate:packed_mud",
+      "id": "retrofuturecore:packed_mud",
       "required": false
     },
     {
@@ -427,7 +427,7 @@
       "required": false
     },
     {
-      "id": "retrofuturethewildupdate:mud_bricks",
+      "id": "retrofuturecore:mud_bricks",
       "required": false
     },
     {
@@ -435,7 +435,7 @@
       "required": false
     },
     {
-      "id": "retrofuturetrickytrials:resin_block",
+      "id": "retrofuturecore:resin_block",
       "required": false
     },
     {
@@ -443,7 +443,7 @@
       "required": false
     },
     {
-      "id": "retrofuturetrickytrials:resin_bricks",
+      "id": "retrofuturecore:resin_bricks",
       "required": false
     },
     {
@@ -451,7 +451,7 @@
       "required": false
     },
     {
-      "id": "retrofuturetrickytrials:chiseled_resin_bricks",
+      "id": "retrofuturecore:chiseled_resin_bricks",
       "required": false
     },
     {
@@ -459,7 +459,7 @@
       "required": false
     },
     {
-      "id": "retrofutureupdateaquatic:dried_kelp_block",
+      "id": "retrofuturecore:dried_kelp_block",
       "required": false
     },
     {
@@ -467,7 +467,7 @@
       "required": false
     },
     {
-      "id": "retrofuturevillageandpillage:barrel",
+      "id": "retrofuturecore:barrel",
       "required": false
     },
     {
@@ -475,7 +475,7 @@
       "required": false
     },
     {
-      "id": "retrofuturevillageandpillage:smoker",
+      "id": "retrofuturecore:smoker",
       "required": false
     },
     {
@@ -483,7 +483,7 @@
       "required": false
     },
     {
-      "id": "retrofuturevillageandpillage:blast_furnace",
+      "id": "retrofuturecore:blast_furnace",
       "required": false
     },
     {
@@ -491,7 +491,7 @@
       "required": false
     },
     {
-      "id": "retrofuturevillageandpillage:cartography_table",
+      "id": "retrofuturecore:cartography_table",
       "required": false
     },
     {
@@ -499,7 +499,7 @@
       "required": false
     },
     {
-      "id": "retrofuturevillageandpillage:fletching_table",
+      "id": "retrofuturecore:fletching_table",
       "required": false
     },
     {
@@ -507,7 +507,7 @@
       "required": false
     },
     {
-      "id": "retrofuturevillageandpillage:lectern",
+      "id": "retrofuturecore:lectern",
       "required": false
     },
     {
@@ -515,7 +515,7 @@
       "required": false
     },
     {
-      "id": "retrofuturevillageandpillage:smithing_table",
+      "id": "retrofuturecore:smithing_table",
       "required": false
     },
     {
@@ -523,7 +523,7 @@
       "required": false
     },
     {
-      "id": "retrofuturenetherupdate:soul_campfire",
+      "id": "retrofuturecore:soul_campfire",
       "required": false
     },
     {
@@ -531,7 +531,7 @@
       "required": false
     },
     {
-      "id": "retrofuturenetherupdate:warped_nylium",
+      "id": "retrofuturecore:warped_nylium",
       "required": false
     },
     {
@@ -539,7 +539,7 @@
       "required": false
     },
     {
-      "id": "retrofuturenetherupdate:warped_wart_block",
+      "id": "retrofuturecore:warped_wart_block",
       "required": false
     },
     {
@@ -547,7 +547,7 @@
       "required": false
     },
     {
-      "id": "retrofuturenetherupdate:crimson_nylium",
+      "id": "retrofuturecore:crimson_nylium",
       "required": false
     },
     {
@@ -555,7 +555,7 @@
       "required": false
     },
     {
-      "id": "retrofuturenetherupdate:shroomlight",
+      "id": "retrofuturecore:shroomlight",
       "required": false
     },
     {
@@ -563,7 +563,7 @@
       "required": false
     },
     {
-      "id": "retrofuturenetherupdate:target",
+      "id": "retrofuturecore:target",
       "required": false
     },
     {
@@ -571,7 +571,7 @@
       "required": false
     },
     {
-      "id": "retrofuturebuzzybees:bee_nest",
+      "id": "retrofuturecore:bee_nest",
       "required": false
     },
     {
@@ -579,7 +579,7 @@
       "required": false
     },
     {
-      "id": "retrofuturebuzzybees:beehive",
+      "id": "retrofuturecore:beehive",
       "required": false
     },
     {
@@ -587,7 +587,7 @@
       "required": false
     },
     {
-      "id": "retrofuturebuzzybees:honey_block",
+      "id": "retrofuturecore:honey_block",
       "required": false
     },
     {
@@ -595,7 +595,7 @@
       "required": false
     },
     {
-      "id": "retrofuturebuzzybees:honeycomb_block",
+      "id": "retrofuturecore:honeycomb_block",
       "required": false
     },
     {
@@ -603,7 +603,7 @@
       "required": false
     },
     {
-      "id": "retrofuturenetherupdate:netherite_block",
+      "id": "retrofuturecore:netherite_block",
       "required": false
     },
     {
@@ -611,7 +611,7 @@
       "required": false
     },
     {
-      "id": "retrofuturenetherupdate:ancient_debris",
+      "id": "retrofuturecore:ancient_debris",
       "required": false
     },
     {
@@ -619,7 +619,7 @@
       "required": false
     },
     {
-      "id": "retrofuturenetherupdate:crying_obsidian",
+      "id": "retrofuturecore:crying_obsidian",
       "required": false
     },
     {
@@ -627,7 +627,7 @@
       "required": false
     },
     {
-      "id": "retrofuturenetherupdate:lodestone",
+      "id": "retrofuturecore:lodestone",
       "required": false
     },
     {
@@ -635,7 +635,7 @@
       "required": false
     },
     {
-      "id": "retrofuturenetherupdate:blackstone",
+      "id": "retrofuturecore:blackstone",
       "required": false
     },
     {
@@ -643,7 +643,7 @@
       "required": false
     },
     {
-      "id": "retrofuturenetherupdate:polished_blackstone",
+      "id": "retrofuturecore:polished_blackstone",
       "required": false
     },
     {
@@ -651,7 +651,7 @@
       "required": false
     },
     {
-      "id": "retrofuturenetherupdate:polished_blackstone_bricks",
+      "id": "retrofuturecore:polished_blackstone_bricks",
       "required": false
     },
     {
@@ -659,7 +659,7 @@
       "required": false
     },
     {
-      "id": "retrofuturenetherupdate:cracked_polished_blackstone_bricks",
+      "id": "retrofuturecore:cracked_polished_blackstone_bricks",
       "required": false
     },
     {
@@ -667,7 +667,7 @@
       "required": false
     },
     {
-      "id": "retrofuturenetherupdate:chiseled_polished_blackstone",
+      "id": "retrofuturecore:chiseled_polished_blackstone",
       "required": false
     },
     {
@@ -675,7 +675,7 @@
       "required": false
     },
     {
-      "id": "retrofuturenetherupdate:gilded_blackstone",
+      "id": "retrofuturecore:gilded_blackstone",
       "required": false
     },
     {
@@ -683,7 +683,7 @@
       "required": false
     },
     {
-      "id": "retrofuturenetherupdate:chiseled_nether_bricks",
+      "id": "retrofuturecore:chiseled_nether_bricks",
       "required": false
     },
     {
@@ -691,7 +691,7 @@
       "required": false
     },
     {
-      "id": "retrofuturenetherupdate:cracked_nether_bricks",
+      "id": "retrofuturecore:cracked_nether_bricks",
       "required": false
     },
     {
@@ -699,7 +699,7 @@
       "required": false
     },
     {
-      "id": "retrofuturenetherupdate:quartz_bricks",
+      "id": "retrofuturecore:quartz_bricks",
       "required": false
     },
     {
@@ -707,7 +707,7 @@
       "required": false
     },
     {
-      "id": "retrofuturelushcave:amethyst_block",
+      "id": "retrofuturecore:amethyst_block",
       "required": false
     },
     {
@@ -715,7 +715,7 @@
       "required": false
     },
     {
-      "id": "retrofuturelushcave:budding_amethyst",
+      "id": "retrofuturecore:budding_amethyst",
       "required": false
     },
     {
@@ -723,7 +723,7 @@
       "required": false
     },
     {
-      "id": "retrofuturelushcave:tuff",
+      "id": "retrofuturecore:tuff",
       "required": false
     },
     {
@@ -731,7 +731,7 @@
       "required": false
     },
     {
-      "id": "retrofuturetrickytrials:polished_tuff",
+      "id": "retrofuturecore:polished_tuff",
       "required": false
     },
     {
@@ -739,7 +739,7 @@
       "required": false
     },
     {
-      "id": "retrofuturetrickytrials:chiseled_tuff",
+      "id": "retrofuturecore:chiseled_tuff",
       "required": false
     },
     {
@@ -747,7 +747,7 @@
       "required": false
     },
     {
-      "id": "retrofuturetrickytrials:tuff_bricks",
+      "id": "retrofuturecore:tuff_bricks",
       "required": false
     },
     {
@@ -755,7 +755,7 @@
       "required": false
     },
     {
-      "id": "retrofuturetrickytrials:chiseled_tuff_bricks",
+      "id": "retrofuturecore:chiseled_tuff_bricks",
       "required": false
     },
     {
@@ -763,7 +763,7 @@
       "required": false
     },
     {
-      "id": "retrofuturegamedrops:sulfur",
+      "id": "retrofuturecore:sulfur",
       "required": false
     },
     {
@@ -771,7 +771,7 @@
       "required": false
     },
     {
-      "id": "retrofuturegamedrops:polished_sulfur",
+      "id": "retrofuturecore:polished_sulfur",
       "required": false
     },
     {
@@ -779,7 +779,7 @@
       "required": false
     },
     {
-      "id": "retrofuturegamedrops:sulfur_bricks",
+      "id": "retrofuturecore:sulfur_bricks",
       "required": false
     },
     {
@@ -787,7 +787,7 @@
       "required": false
     },
     {
-      "id": "retrofuturegamedrops:chiseled_sulfur",
+      "id": "retrofuturecore:chiseled_sulfur",
       "required": false
     },
     {
@@ -795,7 +795,7 @@
       "required": false
     },
     {
-      "id": "retrofuturegamedrops:cinnabar",
+      "id": "retrofuturecore:cinnabar",
       "required": false
     },
     {
@@ -803,7 +803,7 @@
       "required": false
     },
     {
-      "id": "retrofuturegamedrops:polished_cinnabar",
+      "id": "retrofuturecore:polished_cinnabar",
       "required": false
     },
     {
@@ -811,7 +811,7 @@
       "required": false
     },
     {
-      "id": "retrofuturegamedrops:cinnabar_bricks",
+      "id": "retrofuturecore:cinnabar_bricks",
       "required": false
     },
     {
@@ -819,7 +819,7 @@
       "required": false
     },
     {
-      "id": "retrofuturegamedrops:chiseled_cinnabar",
+      "id": "retrofuturecore:chiseled_cinnabar",
       "required": false
     },
     {
@@ -827,7 +827,7 @@
       "required": false
     },
     {
-      "id": "retrofuturelushcave:calcite",
+      "id": "retrofuturecore:calcite",
       "required": false
     },
     {
@@ -835,7 +835,7 @@
       "required": false
     },
     {
-      "id": "retrofuturelushcave:tinted_glass",
+      "id": "retrofuturecore:tinted_glass",
       "required": false
     },
     {
@@ -843,7 +843,7 @@
       "required": false
     },
     {
-      "id": "retrofuturethewildupdate:sculk",
+      "id": "retrofuturecore:sculk",
       "required": false
     },
     {
@@ -851,7 +851,7 @@
       "required": false
     },
     {
-      "id": "retrofuturelushcave:dripstone_block",
+      "id": "retrofuturecore:dripstone_block",
       "required": false
     },
     {
@@ -859,7 +859,7 @@
       "required": false
     },
     {
-      "id": "retrofuturelushcave:moss_block",
+      "id": "retrofuturecore:moss_block",
       "required": false
     },
     {
@@ -867,7 +867,7 @@
       "required": false
     },
     {
-      "id": "retrofuturethewildupdate:mud",
+      "id": "retrofuturecore:mud",
       "required": false
     },
     {
@@ -875,7 +875,7 @@
       "required": false
     },
     {
-      "id": "retrofuturelushcave:deepslate",
+      "id": "retrofuturecore:deepslate",
       "required": false
     },
     {
@@ -883,7 +883,7 @@
       "required": false
     },
     {
-      "id": "retrofuturelushcave:cobbled_deepslate",
+      "id": "retrofuturecore:cobbled_deepslate",
       "required": false
     },
     {
@@ -891,7 +891,7 @@
       "required": false
     },
     {
-      "id": "retrofuturelushcave:polished_deepslate",
+      "id": "retrofuturecore:polished_deepslate",
       "required": false
     },
     {
@@ -899,7 +899,7 @@
       "required": false
     },
     {
-      "id": "retrofuturelushcave:deepslate_tiles",
+      "id": "retrofuturecore:deepslate_tiles",
       "required": false
     },
     {
@@ -907,7 +907,7 @@
       "required": false
     },
     {
-      "id": "retrofuturelushcave:deepslate_bricks",
+      "id": "retrofuturecore:deepslate_bricks",
       "required": false
     },
     {
@@ -915,7 +915,7 @@
       "required": false
     },
     {
-      "id": "retrofuturelushcave:chiseled_deepslate",
+      "id": "retrofuturecore:chiseled_deepslate",
       "required": false
     },
     {
@@ -923,7 +923,7 @@
       "required": false
     },
     {
-      "id": "retrofuturelushcave:cracked_deepslate_bricks",
+      "id": "retrofuturecore:cracked_deepslate_bricks",
       "required": false
     },
     {
@@ -931,7 +931,7 @@
       "required": false
     },
     {
-      "id": "retrofuturelushcave:cracked_deepslate_tiles",
+      "id": "retrofuturecore:cracked_deepslate_tiles",
       "required": false
     },
     {
@@ -939,7 +939,7 @@
       "required": false
     },
     {
-      "id": "retrofuturelushcave:smooth_basalt",
+      "id": "retrofuturecore:smooth_basalt",
       "required": false
     },
     {
@@ -947,7 +947,7 @@
       "required": false
     },
     {
-      "id": "retrofuturelushcave:raw_iron_block",
+      "id": "retrofuturecore:raw_iron_block",
       "required": false
     },
     {
@@ -955,7 +955,7 @@
       "required": false
     },
     {
-      "id": "retrofuturelushcave:raw_copper_block",
+      "id": "retrofuturecore:raw_copper_block",
       "required": false
     },
     {
@@ -963,7 +963,7 @@
       "required": false
     },
     {
-      "id": "retrofuturelushcave:raw_gold_block",
+      "id": "retrofuturecore:raw_gold_block",
       "required": false
     },
     {
@@ -971,7 +971,7 @@
       "required": false
     },
     {
-      "id": "retrofuturethewildupdate:ochre_froglight",
+      "id": "retrofuturecore:ochre_froglight",
       "required": false
     },
     {
@@ -979,7 +979,7 @@
       "required": false
     },
     {
-      "id": "retrofuturethewildupdate:verdant_froglight",
+      "id": "retrofuturecore:verdant_froglight",
       "required": false
     },
     {
@@ -987,7 +987,7 @@
       "required": false
     },
     {
-      "id": "retrofuturethewildupdate:pearlescent_froglight",
+      "id": "retrofuturecore:pearlescent_froglight",
       "required": false
     },
     {
@@ -995,7 +995,7 @@
       "required": false
     },
     {
-      "id": "retrofuturethewildupdate:reinforced_deepslate",
+      "id": "retrofuturecore:reinforced_deepslate",
       "required": false
     },
     {
@@ -1003,7 +1003,7 @@
       "required": false
     },
     {
-      "id": "retrofuturetrailsandtales:decorated_pot",
+      "id": "retrofuturecore:decorated_pot",
       "required": false
     },
     {
@@ -1011,7 +1011,7 @@
       "required": false
     },
     {
-      "id": "retrofuturetrickytrials:pale_moss_block",
+      "id": "retrofuturecore:pale_moss_block",
       "required": false
     },
     {

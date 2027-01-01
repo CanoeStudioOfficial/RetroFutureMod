@@ -1,5 +1,7 @@
 package com.canoestudio.retrofuturelushcave.compat.lostcities;
 
+import com.canoestudio.retrofuturecore.util.ModIds;
+
 import com.canoestudio.retrofuturelushcave.RetroFutureLushCave;
 import com.canoestudio.retrofuturelushcave.height.HeightContent;
 
@@ -35,7 +37,7 @@ public final class LostCitiesCompat {
 
     /** Init: registers the world type when Lost Cities is installed and the Caves &amp; Cliffs type exists. */
     public static void init() {
-        if (!Loader.isModLoaded(MOD_ID) || !HeightContent.allowed() || HeightContent.worldType() == null) {
+        if (!ModIds.loaded(MOD_ID) || !HeightContent.allowed() || HeightContent.worldType() == null) {
             return;
         }
         for (WorldType t : WorldType.WORLD_TYPES) {

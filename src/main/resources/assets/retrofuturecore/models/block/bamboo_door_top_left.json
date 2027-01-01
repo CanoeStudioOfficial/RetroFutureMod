@@ -1,0 +1,7 @@
+{
+  "parent": "retrofuturecore:block/door_top_left",
+  "textures": {
+    "bottom": "retrofuturecore:block/bamboo_door_bottom",
+    "top": "retrofuturecore:block/bamboo_door_top"
+  }
+}

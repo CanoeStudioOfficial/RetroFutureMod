@@ -1,0 +1,28 @@
+{
+  "blocks": [
+    {
+      "input": "minecraft:nether_brick",
+      "output": "retrofuturecore:cracked_nether_bricks",
+      "xp": 0.1
+    },
+    {
+      "input": "retrofuturecore:nether_gold_ore",
+      "output": "minecraft:gold_ingot",
+      "xp": 1.0
+    }
+  ],
+  "netherite": [
+    {
+      "input": "retrofuturecore:ancient_debris",
+      "output": "retrofuturecore:netherite_scrap",
+      "xp": 2.0
+    }
+  ],
+  "stone": [
+    {
+      "input": "retrofuturecore:polished_blackstone_bricks",
+      "output": "retrofuturecore:cracked_polished_blackstone_bricks",
+      "xp": 0.1
+    }
+  ]
+}

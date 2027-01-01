@@ -1,7 +1,7 @@
 {
   "values": [
     {
-      "id": "retrofuturelushcave:amethyst_block",
+      "id": "retrofuturecore:amethyst_block",
       "required": false
     },
     {
@@ -9,7 +9,7 @@
       "required": false
     },
     {
-      "id": "retrofuturelushcave:budding_amethyst",
+      "id": "retrofuturecore:budding_amethyst",
       "required": false
     },
     {

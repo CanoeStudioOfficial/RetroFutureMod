@@ -97,11 +97,11 @@ final class JeiFletching {
     static void registerCategories(IRecipeCategoryRegistration registry) {
         IGuiHelper gui = registry.getJeiHelpers().getGuiHelper();
         if (stonecutterShown()) {
-            registry.addRecipeCategories(new CutCategory(gui, STONECUTTING, "jei.retrofuturevillageandpillage.stonecutting",
+            registry.addRecipeCategories(new CutCategory(gui, STONECUTTING, "jei.retrofuturecore.stonecutting",
                     "Stonecutting", new ItemStack(ours("stonecutter"))));
         }
         if (sawShown()) {
-            registry.addRecipeCategories(new CutCategory(gui, SAW, "jei.retrofuturevillageandpillage.fletching_saw",
+            registry.addRecipeCategories(new CutCategory(gui, SAW, "jei.retrofuturecore.fletching_saw",
                     "Fletching Table: Saw", fletchingTables().get(0)));
         }
         if (arrowsShown()) {
@@ -287,7 +287,7 @@ final class JeiFletching {
 
         @Override
         public String getTitle() {
-            return Names.translateOr("jei.retrofuturevillageandpillage.fletching_arrows", "Fletching Table: Arrows");
+            return Names.translateOr("jei.retrofuturecore.fletching_arrows", "Fletching Table: Arrows");
         }
 
         @Override

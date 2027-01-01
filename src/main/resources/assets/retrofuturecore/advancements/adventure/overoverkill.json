@@ -1,0 +1,26 @@
+{
+  "parent": "minecraft:adventure/root",
+  "display": {
+    "icon": {
+      "item": "retrofuturecore:mace"
+    },
+    "title": {
+      "translate": "advancements.adventure.overoverkill.title"
+    },
+    "description": {
+      "translate": "advancements.adventure.overoverkill.description"
+    },
+    "frame": "challenge"
+  },
+  "criteria": {
+    "overoverkill": {
+      "trigger": "retrofuturecore:mace_smash",
+      "conditions": {
+        "min_damage": 100
+      }
+    }
+  },
+  "rewards": {
+    "experience": 50
+  }
+}

@@ -134,7 +134,7 @@ public final class ModernTileData {
         if (ForgeRegistries.ITEMS.containsKey(rl)) {
             return rl.toString();
         }
-        ResourceLocation tnt = new ResourceLocation("retrofuturetrailsandtales", rl.getPath());
+        ResourceLocation tnt = new ResourceLocation("retrofuturecore", rl.getPath());
         if (ForgeRegistries.ITEMS.containsKey(tnt)) {
             return tnt.toString();
         }

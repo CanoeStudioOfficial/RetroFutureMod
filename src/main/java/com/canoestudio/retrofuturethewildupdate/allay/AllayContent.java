@@ -1,5 +1,7 @@
 package com.canoestudio.retrofuturethewildupdate.allay;
 
+import com.canoestudio.retrofuturecore.RetroFutureCore;
+
 import com.canoestudio.retrofuturethewildupdate.ModConfig;
 import com.canoestudio.retrofuturethewildupdate.RetroFutureWildUpdate;
 import com.canoestudio.retrofuturethewildupdate.common.Content;
@@ -102,7 +104,7 @@ public final class AllayContent {
     /** @return the amethyst chime: Caves &amp; Cliffs', else ours */
     @Nullable
     static SoundEvent chime() {
-        SoundEvent theirs = ForgeRegistries.SOUND_EVENTS.getValue(new ResourceLocation(Owners.CAVES_AND_CLIFFS, "block.amethyst_block.chime"));
+        SoundEvent theirs = ForgeRegistries.SOUND_EVENTS.getValue(new ResourceLocation(RetroFutureCore.MOD_ID, "block.amethyst_block.chime"));
         if (theirs != null) {
             return theirs;
         }

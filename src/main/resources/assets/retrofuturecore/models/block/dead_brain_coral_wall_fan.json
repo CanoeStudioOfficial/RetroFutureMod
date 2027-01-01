@@ -1,0 +1,6 @@
+{
+  "parent": "retrofuturecore:block/coral_wall_fan",
+  "textures": {
+    "fan": "retrofuturecore:block/dead_brain_coral_fan"
+  }
+}

@@ -74,7 +74,7 @@ public final class WindBurst {
     public static final ValueTrigger FALL_AFTER_WIND_CHARGE = new ValueTrigger(Content.id("fall_after_wind_charge"), "min_height");
 
     /** Village &amp; Pillage's bell, by name: the mod is optional. */
-    static final String BELL = "retrofuturevillageandpillage:bell";
+    static final String BELL = "retrofuturecore:bell";
 
     /** Blocks that open like wooden doors though their material is metal (copper doors and trapdoors). */
     private static final Set<Block> OPENABLE = Collections.synchronizedSet(new HashSet<Block>());
@@ -269,7 +269,7 @@ public final class WindBurst {
                 }
             }
             block.onBlockActivated(world, pos, state, null, EnumHand.MAIN_HAND, facing, 0.5F, 0.5F, 0.5F);
-        } else if (block == Blocks.CHORUS_FLOWER || "retrofuturetrailsandtales:decorated_pot".equals(String.valueOf(block.getRegistryName()))) {
+        } else if (block == Blocks.CHORUS_FLOWER || "retrofuturecore:decorated_pot".equals(String.valueOf(block.getRegistryName()))) {
             world.destroyBlock(pos, true);
         } else if (block.getRegistryName() != null && block.getRegistryName().getPath().endsWith("candle")
                 || block.getRegistryName() != null && block.getRegistryName().getPath().endsWith("candle_cake")) {

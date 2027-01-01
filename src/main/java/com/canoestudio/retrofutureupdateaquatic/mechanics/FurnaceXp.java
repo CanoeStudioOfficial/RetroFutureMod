@@ -32,7 +32,7 @@ import net.minecraftforge.common.util.Constants;
 public final class FurnaceXp {
 
     /** In the furnace's Forge data ({@code TileEntity.getTileData}). */
-    static final String KEY = "retrofutureupdateaquatic:RecipesUsed";
+    static final String KEY = "retrofuturecore:RecipesUsed";
 
     private FurnaceXp() {
     }

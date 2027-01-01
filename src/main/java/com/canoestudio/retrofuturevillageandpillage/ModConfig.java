@@ -1,5 +1,7 @@
 package com.canoestudio.retrofuturevillageandpillage;
 
+import com.canoestudio.retrofuturecore.RetroFutureCore;
+
 import com.canoestudio.retrofuturecore.settings.Setting;
 import net.minecraftforge.common.config.Config;
 import net.minecraftforge.common.config.ConfigManager;
@@ -14,105 +16,105 @@ import net.minecraftforge.fml.common.gameevent.PlayerEvent;
  * host. Nothing is synced to clients yet because nothing in this phase is visible client-side -
  * the client only ever sees the resulting trade list, which vanilla already sends.
  */
-@Config(modid = RetroFutureVillageAndPillage.MOD_ID, name = "retrofuturevillageandpillage")
+@Config(modid = RetroFutureCore.MOD_ID, name = RetroFutureCore.MOD_ID, category = "village_and_pillage")
 public final class ModConfig {
 
-    @Config.LangKey("config.retrofuturevillageandpillage.restock")
+    @Config.LangKey("config.village_and_pillage.restock")
     @Config.Comment("How villagers replenish their trades.")
     @Setting.Feature(icon = "minecraft:clock")
     public static final Restock restock = new Restock();
 
-    @Config.LangKey("config.retrofuturevillageandpillage.pricing")
+    @Config.LangKey("config.village_and_pillage.pricing")
     @Config.Comment("Supply-and-demand pricing and villager experience.")
     @Setting.Feature(icon = "minecraft:emerald", toggle = "demandPricing")
     public static final Pricing pricing = new Pricing();
 
-    @Config.LangKey("config.retrofuturevillageandpillage.trades")
+    @Config.LangKey("config.village_and_pillage.trades")
     @Config.Comment("Which trades villagers offer.")
     @Setting.Feature(icon = "minecraft:enchanted_book")
     public static final Trades trades = new Trades();
 
-    @Config.LangKey("config.retrofuturevillageandpillage.jobs")
+    @Config.LangKey("config.village_and_pillage.jobs")
     @Config.Comment("Workstations villagers go to work at.")
-    @Setting.Feature(icon = "retrofuturevillageandpillage:lectern")
+    @Setting.Feature(icon = "retrofuturecore:lectern")
     public static final Jobs jobs = new Jobs();
 
-    @Config.LangKey("config.retrofuturevillageandpillage.workstations")
+    @Config.LangKey("config.village_and_pillage.workstations")
     @Config.Comment("What the workstation blocks accept and produce.")
-    @Setting.Feature(icon = "retrofuturevillageandpillage:stonecutter")
+    @Setting.Feature(icon = "retrofuturecore:stonecutter")
     public static final Workstations workstations = new Workstations();
 
-    @Config.LangKey("config.retrofuturevillageandpillage.villages")
+    @Config.LangKey("config.village_and_pillage.villages")
     @Config.Comment("Which villages generate: 1.14's or 1.12.2's.")
-    @Setting.Feature(icon = "retrofuturevillageandpillage:bell")
+    @Setting.Feature(icon = "retrofuturecore:bell")
     public static final Villages villages = new Villages();
 
-    @Config.LangKey("config.retrofuturevillageandpillage.homes")
+    @Config.LangKey("config.village_and_pillage.homes")
     @Config.Comment("Beds, sleeping, breeding and iron golems.")
     @Setting.Feature(icon = "minecraft:bed@14")
     public static final Homes homes = new Homes();
 
-    @Config.LangKey("config.retrofuturevillageandpillage.raids")
+    @Config.LangKey("config.village_and_pillage.raids")
     @Config.Comment("Raids, raiders and Hero of the Village, as villagers live through them.")
-    @Setting.Feature(icon = "retrofuturevillageandpillage:pillager_crossbow")
+    @Setting.Feature(icon = "retrofuturecore:pillager_crossbow")
     public static final Raids raids = new Raids();
 
-    @Config.LangKey("config.retrofuturevillageandpillage.display")
+    @Config.LangKey("config.village_and_pillage.display")
     @Config.Comment("What the trade screen shows.")
     @Setting.Feature(icon = "minecraft:item_frame")
     public static final Display display = new Display();
 
-    @Config.LangKey("config.retrofuturevillageandpillage.compat")
+    @Config.LangKey("config.village_and_pillage.compat")
     @Config.Comment("Getting along with other mods that add the same blocks.")
     @Setting.Feature(icon = "minecraft:command_block")
     public static final Compat compat = new Compat();
 
-    @Config.LangKey("config.retrofuturevillageandpillage.sounds")
+    @Config.LangKey("config.village_and_pillage.sounds")
     @Config.Comment("1.14 sounds for vanilla blocks.")
     @Setting.Feature(icon = "minecraft:noteblock")
     public static final Sounds sounds = new Sounds();
 
-    @Config.LangKey("config.retrofuturevillageandpillage.trader")
+    @Config.LangKey("config.village_and_pillage.trader")
     @Config.Comment("The wandering trader and its llamas.")
     @Setting.Feature(icon = "minecraft:lead")
     public static final Trader trader = new Trader();
 
-    @Config.LangKey("config.retrofuturevillageandpillage.cats")
+    @Config.LangKey("config.village_and_pillage.cats")
     @Config.Comment("Cats, and ocelots as 1.14 changed them.")
     @Setting.Feature(icon = "minecraft:fish")
     public static final Cats cats = new Cats();
 
-    @Config.LangKey("config.retrofuturevillageandpillage.foxes")
+    @Config.LangKey("config.village_and_pillage.foxes")
     @Config.Comment("Foxes and sweet berries.")
-    @Setting.Feature(icon = "retrofuturevillageandpillage:sweet_berries")
+    @Setting.Feature(icon = "retrofuturecore:sweet_berries")
     public static final Foxes foxes = new Foxes();
 
-    @Config.LangKey("config.retrofuturevillageandpillage.bamboo")
+    @Config.LangKey("config.village_and_pillage.bamboo")
     @Config.Comment("Bamboo, scaffolding, the bamboo jungle and pandas.")
-    @Setting.Feature(icon = "retrofuturevillageandpillage:bamboo")
+    @Setting.Feature(icon = "retrofuturecore:bamboo")
     public static final Bamboo bamboo = new Bamboo();
 
-    @Config.LangKey("config.retrofuturevillageandpillage.campfire")
+    @Config.LangKey("config.village_and_pillage.campfire")
     @Config.Comment("The campfire.")
     @Setting.Feature(icon = "retrofuturecore:campfire")
     public static final Campfire campfire = new Campfire();
 
-    @Config.LangKey("config.retrofuturevillageandpillage.flora")
+    @Config.LangKey("config.village_and_pillage.flora")
     @Config.Comment("1.14's flowers, dyes, suspicious stew and leather horse armor.")
-    @Setting.Feature(icon = "retrofuturevillageandpillage:cornflower")
+    @Setting.Feature(icon = "retrofuturecore:cornflower")
     public static final Flora flora = new Flora();
 
-    @Config.LangKey("config.retrofuturevillageandpillage.building")
+    @Config.LangKey("config.village_and_pillage.building")
     @Config.Comment("1.14's stone slabs, stairs and walls, smooth stone and wood signs.")
-    @Setting.Feature(icon = "retrofuturevillageandpillage:stone_brick_wall")
+    @Setting.Feature(icon = "retrofuturecore:stone_brick_wall")
     public static final Building building = new Building();
 
-    @Config.LangKey("config.retrofuturevillageandpillage.villageBlocks")
+    @Config.LangKey("config.village_and_pillage.villageBlocks")
     @Config.Comment("1.14's stripped logs, wood trapdoors, buttons and pressure plates, and blue ice.")
     @Setting.Feature(icon = "retrofuturecore:stripped_oak_log")
     public static final VillageBlocks villageBlocks = new VillageBlocks();
 
-    @Config.LangKey("config.retrofuturevillageandpillage.mechanics")
+    @Config.LangKey("config.village_and_pillage.mechanics")
     @Config.Comment("How 1.14 changed things 1.12.2 already has: crouching, explosions, illagers and more.")
     @Setting.Feature(icon = "minecraft:tnt")
     public static final Mechanics mechanics = new Mechanics();
@@ -552,17 +554,17 @@ public final class ModConfig {
         @Setting.ListOf(Setting.Kind.BLOCK)
         public String[] workstations = {
                 // This mod's own workstations, one per 1.14 profession.
-                "retrofuturevillageandpillage:lectern=librarian",
-                "retrofuturevillageandpillage:barrel=fisherman",
-                "retrofuturevillageandpillage:composter=farmer",
-                "retrofuturevillageandpillage:cartography_table=cartographer",
-                "retrofuturevillageandpillage:fletching_table=fletcher",
-                "retrofuturevillageandpillage:smithing_table=tool",
-                "retrofuturevillageandpillage:loom=shepherd",
-                "retrofuturevillageandpillage:blast_furnace=armor",
-                "retrofuturevillageandpillage:smoker=butcher",
-                "retrofuturevillageandpillage:grindstone=weapon",
-                "retrofuturevillageandpillage:stonecutter=mason",
+                "retrofuturecore:lectern=librarian",
+                "retrofuturecore:barrel=fisherman",
+                "retrofuturecore:composter=farmer",
+                "retrofuturecore:cartography_table=cartographer",
+                "retrofuturecore:fletching_table=fletcher",
+                "retrofuturecore:smithing_table=tool",
+                "retrofuturecore:loom=shepherd",
+                "retrofuturecore:blast_furnace=armor",
+                "retrofuturecore:smoker=butcher",
+                "retrofuturecore:grindstone=weapon",
+                "retrofuturecore:stonecutter=mason",
 
                 // The two 1.12.2 already had, which 1.14 uses for the same jobs.
                 "minecraft:brewing_stand=cleric",
@@ -679,7 +681,7 @@ public final class ModConfig {
         @Setting.NewChunks
         @Setting.ListOf(Setting.Kind.BLOCK)
         public String[] workstationWeights = {
-                "retrofuturevillageandpillage:lectern=2",
+                "retrofuturecore:lectern=2",
         };
 
         @Config.Comment({
@@ -1071,7 +1073,7 @@ public final class ModConfig {
                 "Villagers throw a Hero of the Village gifts now and then, as in 1.14.",
                 "",
                 "What each profession gives is a loot table in",
-                "retrofuturevillageandpillage:gameplay/hero_of_the_village/<profession>_gift. Babies give a",
+                "retrofuturecore:gameplay/hero_of_the_village/<profession>_gift. Babies give a",
                 "poppy and villagers without a job give wheat seeds. With Raids Backport, its own",
                 "gifts are left as they are and this only fills in the professions it has none for."
         })
@@ -1104,7 +1106,7 @@ public final class ModConfig {
                 "if they are listed ahead of them."
         })
         @Setting.ListOf(Setting.Kind.ENTITY)
-        public String[] pillagers = {"retrofuturevillageandpillage:pillager", "raids:pillager", "minecraft:vindication_illager"};
+        public String[] pillagers = {"retrofuturecore:pillager", "raids:pillager", "minecraft:vindication_illager"};
 
         @Config.Comment({
                 "The crossbow a pillager carries, by registry name: the first one installed. This",
@@ -1114,8 +1116,8 @@ public final class ModConfig {
                 "The first of these that players can have is also the one outpost chests hold."
         })
         @Setting.ListOf(Setting.Kind.ITEM)
-        public String[] crossbows = {"retrofuturevillageandpillage:crossbow", "futuremc:crossbow", "crossbows:crossbow",
-                "spartanweaponry:crossbow_wood", "retrofuturevillageandpillage:pillager_crossbow"};
+        public String[] crossbows = {"retrofuturecore:crossbow", "futuremc:crossbow", "crossbows:crossbow",
+                "spartanweaponry:crossbow_wood", "retrofuturecore:pillager_crossbow"};
 
         @Config.Comment({
                 "Pillager patrols roam the overworld, as in 1.14: from the fifth day, by day, now and",
@@ -1155,7 +1157,7 @@ public final class ModConfig {
 
         @Config.Comment("See pillagers.")
         @Setting.ListOf(Setting.Kind.ENTITY)
-        public String[] ravagers = {"retrofuturevillageandpillage:ravager", "raids:ravager"};
+        public String[] ravagers = {"retrofuturecore:ravager", "raids:ravager"};
 
         @Config.Comment({
                 "More mobs to treat as raiders, by registry name: e.g. 'somemod:marauder'.",

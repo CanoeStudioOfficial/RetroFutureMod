@@ -152,7 +152,7 @@ public class GuiHandler implements IGuiHandler {
                                 String name, String fallbackTitle) {
         return new com.canoestudio.retrofuturevillageandpillage.client.GuiStonecutter(player.inventory,
                 cutter(player, world, pos, kind, name),
-                "container.retrofuturevillageandpillage." + name, fallbackTitle);
+                "container.retrofuturecore." + name, fallbackTitle);
     }
 
     private Object loomScreen(EntityPlayer player, World world, BlockPos pos) {

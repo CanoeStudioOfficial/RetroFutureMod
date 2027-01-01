@@ -33,7 +33,7 @@ import java.util.List;
 public class GuiStonecutter extends GuiContainer {
 
     static final ResourceLocation TEXTURE =
-            new ResourceLocation("retrofuturevillageandpillage", "textures/gui/stonecutter.png");
+            new ResourceLocation("retrofuturecore", "textures/gui/stonecutter.png");
 
     private static final int COLUMNS = 4;
     private static final int ROWS = 3;

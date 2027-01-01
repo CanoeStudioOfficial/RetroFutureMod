@@ -4,7 +4,7 @@
     "minecraft:glass",
     "minecraft:stained_glass",
     {
-      "id": "retrofuturelushcave:tinted_glass",
+      "id": "retrofuturecore:tinted_glass",
       "required": false
     },
     {

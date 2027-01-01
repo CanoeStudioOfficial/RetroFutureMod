@@ -2,7 +2,7 @@
   "values": [
     "minecraft:lapis_ore",
     {
-      "id": "retrofuturelushcave:deepslate_lapis_ore",
+      "id": "retrofuturecore:deepslate_lapis_ore",
       "required": false
     },
     {

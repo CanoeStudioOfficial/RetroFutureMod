@@ -50,7 +50,7 @@ import java.util.List;
  */
 public final class Zombification {
 
-    private static final String ROOT = "retrofuturevillageandpillage";
+    private static final String ROOT = "retrofuturecore";
     private static final String CARRIED = "CarriedVillager";
     private static final String OFFERS = "Offers";
     private static final String CAREER_ID = "CareerId";

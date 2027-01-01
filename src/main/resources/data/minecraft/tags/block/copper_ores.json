@@ -1,7 +1,7 @@
 {
   "values": [
     {
-      "id": "retrofuturelushcave:copper_ore",
+      "id": "retrofuturecore:copper_ore",
       "required": false
     },
     {
@@ -9,7 +9,7 @@
       "required": false
     },
     {
-      "id": "retrofuturelushcave:deepslate_copper_ore",
+      "id": "retrofuturecore:deepslate_copper_ore",
       "required": false
     },
     {

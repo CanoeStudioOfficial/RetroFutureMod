@@ -1,5 +1,7 @@
 package com.canoestudio.retrofutureupdateaquatic.turtle;
 
+import com.canoestudio.retrofuturecore.RetroFutureCore;
+
 import com.canoestudio.retrofutureupdateaquatic.RetroFutureUpdateAquatic;
 import com.canoestudio.retrofutureupdateaquatic.common.Owners;
 
@@ -50,8 +52,8 @@ public final class TurtleEvents {
     /** Water Breathing from the shell: today's 200 ticks, no particles. */
     public static final int SHELL_BREATHING_TICKS = 200;
 
-    private static final ResourceLocation VP_CAT = new ResourceLocation(Owners.VILLAGE_AND_PILLAGE, "cat");
-    private static final ResourceLocation VP_FOX = new ResourceLocation(Owners.VILLAGE_AND_PILLAGE, "fox");
+    private static final ResourceLocation VP_CAT = new ResourceLocation(RetroFutureCore.MOD_ID, "cat");
+    private static final ResourceLocation VP_FOX = new ResourceLocation(RetroFutureCore.MOD_ID, "fox");
     private static final ResourceLocation DROWNED = new ResourceLocation(RetroFutureUpdateAquatic.MOD_ID, "drowned");
 
     private TurtleEvents() {

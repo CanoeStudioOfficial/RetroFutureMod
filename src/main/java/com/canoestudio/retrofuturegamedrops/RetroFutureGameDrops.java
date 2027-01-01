@@ -23,16 +23,10 @@ import org.apache.logging.log4j.Logger;
  * <h2>Behavior source</h2>
  * Current Java Edition as minecraft.wiki describes it; each 26.x release's client jar for assets and names.
  */
-@Mod(
-        modid = RetroFutureGameDrops.MOD_ID,
-        name = RetroFutureGameDrops.MOD_NAME,
-        version = RetroFutureGameDrops.VERSION,
-        acceptedMinecraftVersions = "[1.12.2]",
-        dependencies = "required-after:retrofuturecore@[1.9.0,)"
-)
 public final class RetroFutureGameDrops {
 
-    public static final String MOD_ID = "retrofuturegamedrops";
+    public static final String MOD_ID = "retrofuturecore";
+    public static final String MODULE_ID = "game_drops";
     /** From gradle.properties' mod_name, the one place the display name is written. */
     public static final String MOD_NAME = "RetroFuture Game Drops";
     public static final String VERSION = "1.4.0";
@@ -43,19 +37,14 @@ public final class RetroFutureGameDrops {
      * How often each of this mod's biomes generates: its lines in RetroFutureCore's one {@code biomes.weights} list
      * (Core 1.6.0), set on Core's Biome Weights page. Core read this mod's own list, from before, across once.
      */
-    public static final BiomeWeights BIOME_WEIGHTS = BiomeWeights.of(MOD_ID)
-            .register("dappled_forest", 1.0D, "retrofuturegamedrops:red_shrub|minecraft:tallgrass@1")
-            .register("sulfur_caves", 1.0D, "retrofuturegamedrops:red_shrub|minecraft:tallgrass@1")
-            .register("ice_caves", 1.0D, "retrofuturegamedrops:red_shrub|minecraft:tallgrass@1");
-
-    @Mod.Instance(MOD_ID)
-    public static RetroFutureGameDrops instance;
-
-    @Mod.EventHandler
-    public void preInit(FMLPreInitializationEvent event) {
+    public static final BiomeWeights BIOME_WEIGHTS = BiomeWeights.of(MODULE_ID)
+            .register("dappled_forest", 1.0D, "retrofuturecore:red_shrub|minecraft:tallgrass@1")
+            .register("sulfur_caves", 1.0D, "retrofuturecore:red_shrub|minecraft:tallgrass@1")
+            .register("ice_caves", 1.0D, "retrofuturecore:red_shrub|minecraft:tallgrass@1");
+    public static void preInit(FMLPreInitializationEvent event) {
         // Core's settings screen lists the family members it knows by itself; this mod is newer than Core 1.4.0's
         // list, so it registers its page.
-        RetroFutureSettings.register(MOD_ID, ModConfig.class);
+        RetroFutureSettings.register(MODULE_ID, ModConfig.class);
         com.canoestudio.retrofuturegamedrops.frostbite.VanillaIds.registerFixes();
         com.canoestudio.retrofuturegamedrops.network.NetworkHandler.init();
         com.canoestudio.retrofuturegamedrops.changes.VanillaSounds.init();
@@ -87,9 +76,7 @@ public final class RetroFutureGameDrops {
             }
         }
     }
-
-    @Mod.EventHandler
-    public void init(FMLInitializationEvent event) {
+    public static void init(FMLInitializationEvent event) {
         com.canoestudio.retrofuturegamedrops.softblocks.SoftBlocks.init();
         com.canoestudio.retrofuturegamedrops.babies.BabiesContent.init();
         com.canoestudio.retrofuturegamedrops.poplar.PoplarContent.init();
@@ -98,9 +85,7 @@ public final class RetroFutureGameDrops {
         com.canoestudio.retrofuturegamedrops.icecaves.IceCavesContent.init();
         com.canoestudio.retrofuturegamedrops.frostbite.FrostbiteContent.init();
     }
-
-    @Mod.EventHandler
-    public void postInit(FMLPostInitializationEvent event) {
+    public static void postInit(FMLPostInitializationEvent event) {
         if (event.getSide().isClient()) {
             // Reached by name, so the dedicated server never loads a client class.
             try {
@@ -117,9 +102,7 @@ public final class RetroFutureGameDrops {
         com.canoestudio.retrofuturegamedrops.changes.DeepFreezeChanges.postInit();
         CampsContent.postInit();
     }
-
-    @Mod.EventHandler
-    public void serverStarting(net.minecraftforge.fml.common.event.FMLServerStartingEvent event) {
+    public static void serverStarting(net.minecraftforge.fml.common.event.FMLServerStartingEvent event) {
         com.canoestudio.retrofuturegamedrops.changes.Changes.serverStarting(event);
     }
 
@@ -129,8 +112,7 @@ public final class RetroFutureGameDrops {
      *
      * <p>The self-test is reached by name, so a release jar - which has no test classes - never links against it.
      */
-    @Mod.EventHandler
-    public void serverStarted(FMLServerStartedEvent event) {
+    public static void serverStarted(FMLServerStartedEvent event) {
         PatchCheck.runIfAsked();
         String selftest = System.getProperty(MOD_ID + ".selftest");
         if (selftest == null || selftest.isEmpty()) {

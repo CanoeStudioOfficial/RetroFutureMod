@@ -2,7 +2,7 @@
   "values": [
     "minecraft:iron_bars",
     {
-      "id": "retrofuturetrickytrials:copper_bars",
+      "id": "retrofuturecore:copper_bars",
       "required": false
     },
     {
@@ -10,7 +10,7 @@
       "required": false
     },
     {
-      "id": "retrofuturetrickytrials:exposed_copper_bars",
+      "id": "retrofuturecore:exposed_copper_bars",
       "required": false
     },
     {
@@ -18,7 +18,7 @@
       "required": false
     },
     {
-      "id": "retrofuturetrickytrials:weathered_copper_bars",
+      "id": "retrofuturecore:weathered_copper_bars",
       "required": false
     },
     {
@@ -26,7 +26,7 @@
       "required": false
     },
     {
-      "id": "retrofuturetrickytrials:oxidized_copper_bars",
+      "id": "retrofuturecore:oxidized_copper_bars",
       "required": false
     },
     {
@@ -34,7 +34,7 @@
       "required": false
     },
     {
-      "id": "retrofuturetrickytrials:waxed_copper_bars",
+      "id": "retrofuturecore:waxed_copper_bars",
       "required": false
     },
     {
@@ -42,7 +42,7 @@
       "required": false
     },
     {
-      "id": "retrofuturetrickytrials:waxed_exposed_copper_bars",
+      "id": "retrofuturecore:waxed_exposed_copper_bars",
       "required": false
     },
     {
@@ -50,7 +50,7 @@
       "required": false
     },
     {
-      "id": "retrofuturetrickytrials:waxed_weathered_copper_bars",
+      "id": "retrofuturecore:waxed_weathered_copper_bars",
       "required": false
     },
     {
@@ -58,7 +58,7 @@
       "required": false
     },
     {
-      "id": "retrofuturetrickytrials:waxed_oxidized_copper_bars",
+      "id": "retrofuturecore:waxed_oxidized_copper_bars",
       "required": false
     },
     {

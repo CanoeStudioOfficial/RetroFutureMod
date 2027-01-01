@@ -26,7 +26,7 @@ import net.minecraft.util.ResourceLocation;
  */
 public final class Look114 {
 
-    private static final String VP = "retrofuturevillageandpillage";
+    private static final String VP = "retrofuturecore";
 
     /** 1.14's Scroll Sensitivity (Mouse Settings), 0.01 to 10: how far one wheel notch scrolls the hotbar. */
     public static final SliderOption SCROLL_SENSITIVITY = new SliderOption(VP + ":mouse_wheel_sensitivity",

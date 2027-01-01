@@ -22,16 +22,16 @@ import java.util.Set;
 final class Steps implements IWorldGenerator {
     private static final String OURS = "com.canoestudio.";
     private static final Set<String> FEATURES = new HashSet<String>(Arrays.asList(
-            "retrofuturenetherupdate.blocks.NetherGoldGeneration", "retrofuturenetherupdate.netherite.AncientDebrisGeneration",
-            "retrofuturenetherupdate.stone.BlackstoneGeneration",
-            "retrofuturelushcave.amethyst.GeodeGenerator", "retrofuturelushcave.copper.CopperOreGenerator",
-            "retrofuturelushcave.deepslate.DeepslateLayer", "retrofuturelushcave.dripstone.DripstoneCaveGenerator",
-            "retrofuturelushcave.lush.LushCaveGenerator", "retrofuturelushcave.powdersnow.PowderSnowGenerator",
-            "retrofuturethewildupdate.deepdark.DeepDarkFeatures",
-            "retrofuturetrailsandtales.smithing.copy.CopperOreGenerator", "retrofuturetrailsandtales.smithing.copy.GeodeGenerator",
-            "retrofuturetrickytrials.copper.CopperOreGenerator", "retrofuturetrickytrials.tuff.TuffGenerator",
-            "retrofuturegamedrops.icecaves.IceCavesGen", "retrofuturegamedrops.sulfurcaves.SulfurCavesGen",
-            "retrofuturevillageandpillage.flora.FloraWorldGen", "retrofuturevillageandpillage.fox.BerryBushGenerator"));
+            "retrofuturecore.blocks.NetherGoldGeneration", "retrofuturecore.netherite.AncientDebrisGeneration",
+            "retrofuturecore.stone.BlackstoneGeneration",
+            "retrofuturecore.amethyst.GeodeGenerator", "retrofuturecore.copper.CopperOreGenerator",
+            "retrofuturecore.deepslate.DeepslateLayer", "retrofuturecore.dripstone.DripstoneCaveGenerator",
+            "retrofuturecore.lush.LushCaveGenerator", "retrofuturecore.powdersnow.PowderSnowGenerator",
+            "retrofuturecore.deepdark.DeepDarkFeatures",
+            "retrofuturecore.smithing.copy.CopperOreGenerator", "retrofuturecore.smithing.copy.GeodeGenerator",
+            "retrofuturecore.copper.CopperOreGenerator", "retrofuturecore.tuff.TuffGenerator",
+            "retrofuturecore.icecaves.IceCavesGen", "retrofuturecore.sulfurcaves.SulfurCavesGen",
+            "retrofuturecore.flora.FloraWorldGen", "retrofuturecore.fox.BerryBushGenerator"));
     private static boolean done;
 
     private final IWorldGenerator own;

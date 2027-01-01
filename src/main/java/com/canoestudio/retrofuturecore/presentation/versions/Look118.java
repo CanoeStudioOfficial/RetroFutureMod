@@ -28,7 +28,7 @@ import net.minecraft.util.ResourceLocation;
  */
 public final class Look118 {
 
-    private static final String ID = "retrofuturelushcave";
+    private static final String ID = "retrofuturecore";
 
     /** 1.18's Hide Lightning Flashes (Accessibility Settings, 21w37a): lightning no longer flashes the sky. */
     public static final ToggleOption HIDE_LIGHTNING_FLASHES = new ToggleOption(ID + ":hide_lightning_flashes",

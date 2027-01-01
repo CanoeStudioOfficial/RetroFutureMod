@@ -85,7 +85,7 @@ public final class CherryContent {
 
     public static void preInit() {
         if (enabled()) {
-            BlockOwnership.declare(RetroFutureTrailsAndTales.MOD_ID, "cherry_log", "cherry_wood", "stripped_cherry_log",
+            BlockOwnership.declare(RetroFutureTrailsAndTales.MODULE_ID, "cherry_log", "cherry_wood", "stripped_cherry_log",
                     "stripped_cherry_wood", "cherry_planks", "cherry_stairs", "cherry_slab", "cherry_fence",
                     "cherry_fence_gate", "cherry_door", "cherry_trapdoor", "cherry_pressure_plate", "cherry_button",
                     "cherry_sign", "cherry_wall_sign", "cherry_leaves", "cherry_sapling", "potted_cherry_sapling",

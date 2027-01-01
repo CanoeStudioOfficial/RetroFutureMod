@@ -579,7 +579,7 @@ public final class SmithingUpgrades {
 
     /** Future MC's smithing recipes, read by reflection. */
     private static void fromFutureMc(Map<Item, List<Upgrade>> map) {
-        if (!Loader.isModLoaded(ModIds.FUTURE_MC)) {
+        if (!ModIds.loaded(ModIds.FUTURE_MC)) {
             return;
         }
         try {
@@ -604,7 +604,7 @@ public final class SmithingUpgrades {
 
     /** Spartan Netherite's public diamond-to-netherite map. */
     private static void fromSpartanNetherite(Map<Item, List<Upgrade>> map) {
-        if (!Loader.isModLoaded("spartannetherite")) {
+        if (!ModIds.loaded("spartannetherite")) {
             return;
         }
         try {

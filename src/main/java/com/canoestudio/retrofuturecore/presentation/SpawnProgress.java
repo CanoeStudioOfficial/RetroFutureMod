@@ -1,5 +1,7 @@
 package com.canoestudio.retrofuturecore.presentation;
 
+import com.canoestudio.retrofuturecore.util.ModIds;
+
 import com.canoestudio.retrofuturecore.RetroFutureCore;
 
 import net.minecraft.entity.Entity;
@@ -72,8 +74,8 @@ public final class SpawnProgress {
 
     /** The classes that resize {@code initialWorldChunkLoad}'s area (their {@code prepareBlocks()}), first found wins. */
     private static final String[][] AREA_OWNERS = {
-            {"retrofuturetrailsandtales", "com.canoestudio.retrofuturetrailsandtales.mechanics.SpawnChunks"},
-            {"retrofuturetrickytrials", "com.canoestudio.retrofuturetrickytrials.tweaks.SpawnChunks"},
+            {"retrofuturecore", "com.canoestudio.retrofuturetrailsandtales.mechanics.SpawnChunks"},
+            {"retrofuturecore", "com.canoestudio.retrofuturetrickytrials.tweaks.SpawnChunks"},
     };
 
     /** By dimension, then chunk. */
@@ -415,7 +417,7 @@ public final class SpawnProgress {
             return test < 0 ? -1 : test;
         }
         for (String[] owner : AREA_OWNERS) {
-            if (!Loader.isModLoaded(owner[0])) {
+            if (!ModIds.loaded(owner[0])) {
                 continue;
             }
             try {

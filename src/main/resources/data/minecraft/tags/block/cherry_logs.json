@@ -1,7 +1,7 @@
 {
   "values": [
     {
-      "id": "retrofuturetrailsandtales:cherry_log",
+      "id": "retrofuturecore:cherry_log",
       "required": false
     },
     {
@@ -9,7 +9,7 @@
       "required": false
     },
     {
-      "id": "retrofuturetrailsandtales:cherry_wood",
+      "id": "retrofuturecore:cherry_wood",
       "required": false
     },
     {
@@ -17,7 +17,7 @@
       "required": false
     },
     {
-      "id": "retrofuturetrailsandtales:stripped_cherry_log",
+      "id": "retrofuturecore:stripped_cherry_log",
       "required": false
     },
     {
@@ -25,7 +25,7 @@
       "required": false
     },
     {
-      "id": "retrofuturetrailsandtales:stripped_cherry_wood",
+      "id": "retrofuturecore:stripped_cherry_wood",
       "required": false
     },
     {

@@ -2,10 +2,10 @@
   "ambient.cave": {
     "replace": false,
     "sounds": [
-      "retrofuturetrickytrials:ambient/cave/cave20",
-      "retrofuturetrickytrials:ambient/cave/cave21",
-      "retrofuturetrickytrials:ambient/cave/cave22",
-      "retrofuturetrickytrials:ambient/cave/cave23"
+      "retrofuturecore:ambient/cave/cave20",
+      "retrofuturecore:ambient/cave/cave21",
+      "retrofuturecore:ambient/cave/cave22",
+      "retrofuturecore:ambient/cave/cave23"
     ]
   }
 }

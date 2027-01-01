@@ -1,5 +1,7 @@
 package com.canoestudio.retrofuturecore.util;
 
+import com.canoestudio.retrofuturecore.util.ModIds;
+
 import net.minecraft.block.Block;
 import net.minecraft.item.Item;
 import net.minecraftforge.event.RegistryEvent;
@@ -45,7 +47,7 @@ public final class MissingModsCheck {
             List<String> gone = new ArrayList<String>();
             List<String> renamed = new ArrayList<String>();
             for (Map.Entry<String, Integer> e : byMod.entrySet()) {
-                if (Loader.isModLoaded(e.getKey())) {
+                if (ModIds.loaded(e.getKey())) {
                     renamed.add(ModOwner.ofMod(e.getKey()) + " (" + e.getValue() + ")");
                 } else {
                     gone.add(e.getKey() + " (" + e.getValue() + ")");

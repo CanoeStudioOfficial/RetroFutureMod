@@ -1,0 +1,6 @@
+{
+  "parent": "retrofuturecore:block/flower_pot_cross",
+  "textures": {
+    "plant": "retrofuturecore:block/warped_roots_pot"
+  }
+}

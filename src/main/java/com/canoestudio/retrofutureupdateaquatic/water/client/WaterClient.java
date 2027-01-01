@@ -1,5 +1,7 @@
 package com.canoestudio.retrofutureupdateaquatic.water.client;
 
+import com.canoestudio.retrofuturecore.util.ModIds;
+
 import com.canoestudio.retrofuturecore.presentation.client.FogPipeline;
 import com.canoestudio.retrofuturecore.terrain.WorldHeights;
 import com.canoestudio.retrofutureupdateaquatic.ModConfig;
@@ -208,7 +210,7 @@ public final class WaterClient {
      */
     @SubscribeEvent(priority = EventPriority.LOWEST) // after Fluidlogged API puts its models in (at LOW)
     public static void flatFluids(ModelBakeEvent event) {
-        if (!net.minecraftforge.fml.common.Loader.isModLoaded("fluidlogged_api")) {
+        if (!ModIds.loaded("fluidlogged_api")) {
             return;
         }
         // Only the fluid blocks' own model names. Never getObject over getKeys(): VintageFix bakes each model on its

@@ -1,6 +1,0 @@
-{
-  "parent": "retrofuturenetherupdate:item/crossbow_base",
-  "textures": {
-    "layer0": "retrofuturenetherupdate:items/crossbow_pulling_0"
-  }
-}

@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "group": "retrofuturecore:wooden_door",
+  "pattern": [
+    "##",
+    "##",
+    "##"
+  ],
+  "key": {
+    "#": {
+      "item": "retrofuturecore:warped_planks"
+    }
+  },
+  "result": {
+    "item": "retrofuturecore:warped_door",
+    "count": 3
+  },
+  "conditions": [
+    {
+      "type": "retrofuturecore:items",
+      "items": [
+        "retrofuturecore:warped_door",
+        "retrofuturecore:warped_planks"
+      ]
+    }
+  ]
+}

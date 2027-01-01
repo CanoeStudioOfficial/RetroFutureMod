@@ -9,7 +9,7 @@
     "minecraft:lit_redstone_ore",
     "minecraft:redstone_ore",
     {
-      "id": "retrofuturelushcave:deepslate_diamond_ore",
+      "id": "retrofuturecore:deepslate_diamond_ore",
       "required": false
     },
     {
@@ -17,7 +17,7 @@
       "required": false
     },
     {
-      "id": "retrofuturelushcave:deepslate_emerald_ore",
+      "id": "retrofuturecore:deepslate_emerald_ore",
       "required": false
     },
     {
@@ -25,7 +25,7 @@
       "required": false
     },
     {
-      "id": "retrofuturelushcave:raw_gold_block",
+      "id": "retrofuturecore:raw_gold_block",
       "required": false
     },
     {
@@ -33,7 +33,7 @@
       "required": false
     },
     {
-      "id": "retrofuturelushcave:deepslate_gold_ore",
+      "id": "retrofuturecore:deepslate_gold_ore",
       "required": false
     },
     {
@@ -41,7 +41,7 @@
       "required": false
     },
     {
-      "id": "retrofuturelushcave:deepslate_redstone_ore",
+      "id": "retrofuturecore:deepslate_redstone_ore",
       "required": false
     },
     {

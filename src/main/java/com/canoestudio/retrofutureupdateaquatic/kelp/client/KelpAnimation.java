@@ -32,9 +32,9 @@ import java.util.Set;
 public final class KelpAnimation {
 
     private static final Set<String> SPRITES = new HashSet<String>(Arrays.asList(
-            "retrofutureupdateaquatic:block/kelp", "retrofutureupdateaquatic:block/kelp_plant",
-            "retrofutureupdateaquatic:block/seagrass", "retrofutureupdateaquatic:block/tall_seagrass_top",
-            "retrofutureupdateaquatic:block/tall_seagrass_bottom"));
+            "retrofuturecore:block/kelp", "retrofuturecore:block/kelp_plant",
+            "retrofuturecore:block/seagrass", "retrofuturecore:block/tall_seagrass_top",
+            "retrofuturecore:block/tall_seagrass_bottom"));
 
     /** The sprites taken out, to put back when the setting is turned on again. */
     private static final List<TextureAtlasSprite> STILL = new ArrayList<TextureAtlasSprite>();

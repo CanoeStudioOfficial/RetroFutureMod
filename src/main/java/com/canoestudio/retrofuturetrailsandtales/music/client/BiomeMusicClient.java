@@ -34,7 +34,7 @@ public final class BiomeMusicClient {
 
     public static final int MIN_DELAY = 12000;
     public static final int MAX_DELAY = 24000;
-    private static final String CC = "retrofuturelushcave";
+    private static final String CC = "retrofuturecore";
     private static final String CC_PREFIX = "music.overworld.";
 
     /** For the client self-test: the last music biome the step chose, or null. */

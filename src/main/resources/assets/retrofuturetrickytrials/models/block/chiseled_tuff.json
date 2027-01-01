@@ -1,7 +1,0 @@
-{
-  "parent": "block/cube_column",
-  "textures": {
-    "end": "retrofuturetrickytrials:block/chiseled_tuff_top",
-    "side": "retrofuturetrickytrials:block/chiseled_tuff"
-  }
-}

@@ -1,0 +1,25 @@
+{
+  "conditions": [
+    {
+      "type": "retrofuturecore:bamboo"
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "I~I",
+    "I I",
+    "I I"
+  ],
+  "key": {
+    "~": {
+      "item": "minecraft:string"
+    },
+    "I": {
+      "item": "retrofuturecore:bamboo"
+    }
+  },
+  "result": {
+    "item": "retrofuturecore:scaffolding",
+    "count": 6
+  }
+}

@@ -202,25 +202,25 @@ public final class StateMap {
         FALLBACK.put("cherry_leaves", "minecraft:leaves[variant=birch,check_decay=false,decayable=true]");
         FALLBACK.put("pink_petals", "minecraft:air");
         // 1.20's desert well archaeology (Trails & Tales Backport's block); plain sand without it.
-        v("suspicious_sand", "retrofuturetrailsandtales:suspicious_sand[dusted=0]");
+        v("suspicious_sand", "retrofuturecore:suspicious_sand[dusted=0]");
         FALLBACK.put("suspicious_sand", "minecraft:sand");
         // 1.21.4's pale garden (Tricky Trials Backport): its leaves without the decay check, as 1.12's tree
         // generators place leaves; the creaking heart dormant (Tricky's 1.21.5 state for a heart by day).
-        v("pale_oak_leaves", "retrofuturetrickytrials:pale_oak_leaves[check_decay=false,decayable=true]");
-        v("creaking_heart", "retrofuturetrickytrials:creaking_heart[creaking_heart_state=dormant]");
+        v("pale_oak_leaves", "retrofuturecore:pale_oak_leaves[check_decay=false,decayable=true]");
+        v("creaking_heart", "retrofuturecore:creaking_heart[creaking_heart_state=dormant]");
         FALLBACK.put("pale_oak_log", "minecraft:log2[variant=dark_oak]");
         FALLBACK.put("pale_oak_leaves", "minecraft:leaves2[variant=dark_oak,check_decay=false,decayable=true]");
         FALLBACK.put("creaking_heart", "minecraft:log2[variant=dark_oak]");
         FALLBACK.put("pale_moss_block", "minecraft:dirt");
         FALLBACK.put("pale_moss_carpet", "minecraft:air");
         // Game Drops' sulfur caves' bands, by its ids (other mods have blocks named sulfur): stone without them.
-        v("sulfur", "retrofuturegamedrops:sulfur");
-        v("cinnabar", "retrofuturegamedrops:cinnabar");
+        v("sulfur", "retrofuturecore:sulfur");
+        v("cinnabar", "retrofuturecore:cinnabar");
         FALLBACK.put("sulfur", "minecraft:stone");
         FALLBACK.put("cinnabar", "minecraft:stone");
         // 26.3's dappled forest (Game Drops Backport): its leaves without the decay check, as the pale oak's.
         for (String c : new String[]{"red", "orange", "yellow"}) {
-            v(c + "_poplar_leaves", "retrofuturegamedrops:" + c + "_poplar_leaves[check_decay=false,decayable=true]");
+            v(c + "_poplar_leaves", "retrofuturecore:" + c + "_poplar_leaves[check_decay=false,decayable=true]");
         }
         FALLBACK.put("poplar_log", "minecraft:log[variant=birch]");
         FALLBACK.put("red_poplar_leaves", "minecraft:leaves[variant=oak,check_decay=false,decayable=true]");

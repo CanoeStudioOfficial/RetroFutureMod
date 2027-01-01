@@ -3,7 +3,7 @@
     "#minecraft:gold_ores",
     "minecraft:gold_block",
     {
-      "id": "retrofuturenetherupdate:gilded_blackstone",
+      "id": "retrofuturecore:gilded_blackstone",
       "required": false
     },
     {
@@ -13,7 +13,7 @@
     "minecraft:light_weighted_pressure_plate",
     "minecraft:gold_ingot",
     {
-      "id": "retrofuturevillageandpillage:bell",
+      "id": "retrofuturecore:bell",
       "required": false
     },
     {
@@ -35,7 +35,7 @@
     "minecraft:golden_axe",
     "minecraft:golden_hoe",
     {
-      "id": "retrofuturelushcave:raw_gold_block",
+      "id": "retrofuturecore:raw_gold_block",
       "required": false
     },
     {
@@ -43,7 +43,7 @@
       "required": false
     },
     {
-      "id": "retrofuturegamedrops:golden_dandelion",
+      "id": "retrofuturecore:golden_dandelion",
       "required": false
     },
     {

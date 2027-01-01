@@ -15,7 +15,7 @@ public final class MapLockTooltip {
     @SubscribeEvent
     public void onTooltip(ItemTooltipEvent event) {
         if (event.getItemStack().getItem() instanceof net.minecraft.item.ItemMap && MapLocking.isLocked(event.getItemStack(), null)) {
-            event.getToolTip().add(1, TextFormatting.GRAY + Translate.of("filled_map.retrofuturevillageandpillage.locked", "Locked"));
+            event.getToolTip().add(1, TextFormatting.GRAY + Translate.of("filled_map.retrofuturecore.locked", "Locked"));
         }
     }
 }

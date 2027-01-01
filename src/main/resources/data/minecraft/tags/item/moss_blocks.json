@@ -1,7 +1,7 @@
 {
   "values": [
     {
-      "id": "retrofuturelushcave:moss_block",
+      "id": "retrofuturecore:moss_block",
       "required": false
     },
     {
@@ -9,7 +9,7 @@
       "required": false
     },
     {
-      "id": "retrofuturetrickytrials:pale_moss_block",
+      "id": "retrofuturecore:pale_moss_block",
       "required": false
     },
     {

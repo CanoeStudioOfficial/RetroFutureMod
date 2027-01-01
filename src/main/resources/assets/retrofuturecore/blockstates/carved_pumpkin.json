@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "retrofuturecore:carved_pumpkin"
+    },
+    "facing=south": {
+      "model": "retrofuturecore:carved_pumpkin",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "retrofuturecore:carved_pumpkin",
+      "y": 270
+    },
+    "facing=east": {
+      "model": "retrofuturecore:carved_pumpkin",
+      "y": 90
+    }
+  }
+}

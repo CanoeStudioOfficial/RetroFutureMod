@@ -1,5 +1,7 @@
 package com.canoestudio.retrofuturevillageandpillage.block;
 
+import com.canoestudio.retrofuturecore.RetroFutureCore;
+
 import com.canoestudio.retrofuturevillageandpillage.GuiHandler;
 import com.canoestudio.retrofuturevillageandpillage.RetroFutureVillageAndPillage;
 
@@ -47,7 +49,7 @@ public class BlockFletchingTable extends BlockWorkstation {
                 && !com.canoestudio.retrofuturevillageandpillage.ModConfig.workstations.fletchingArrowTab) {
             return false;
         }
-        player.openGui(RetroFutureVillageAndPillage.instance, GuiHandler.FLETCHING, world,
+        player.openGui(RetroFutureCore.instance, GuiHandler.FLETCHING, world,
                 pos.getX(), pos.getY(), pos.getZ());
         return true;
     }

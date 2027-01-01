@@ -39,7 +39,7 @@ import java.util.Set;
 public final class VillagerTradeData {
 
     /** Our private compound inside the entity's ForgeData tag. */
-    private static final String ROOT = "retrofuturevillageandpillage";
+    private static final String ROOT = "retrofuturecore";
 
     private static final String LAST_RESTOCK = "LastRestock";
     private static final String RESTOCKS_TODAY = "RestocksToday";

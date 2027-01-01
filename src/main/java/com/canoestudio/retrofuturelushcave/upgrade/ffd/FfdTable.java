@@ -200,7 +200,7 @@ public final class FfdTable {
         int colon = target.indexOf(':');
         String ns = target.substring(0, colon);
         String path = target.substring(colon + 1);
-        if (!"retrofuturevillageandpillage".equals(ns) && !"retrofutureupdateaquatic".equals(ns)) {
+        if (!"retrofuturecore".equals(ns) && !"retrofuturecore".equals(ns)) {
             return null;
         }
         boolean shared = path.matches("stripped_(oak|spruce|birch|jungle|acacia|dark_oak)_(log|wood)")

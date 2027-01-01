@@ -1,5 +1,7 @@
 package com.canoestudio.retrofuturelushcave.copper;
 
+import com.canoestudio.retrofuturecore.RetroFutureCore;
+
 import com.canoestudio.retrofuturelushcave.RetroFutureLushCave;
 import com.canoestudio.retrofuturelushcave.common.Owners;
 
@@ -18,7 +20,7 @@ import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 @Mod.EventBusSubscriber(modid = RetroFutureLushCave.MOD_ID)
 public final class DrownedCopper {
 
-    static final ResourceLocation DROWNED = new ResourceLocation(Owners.UPDATE_AQUATIC, "drowned");
+    static final ResourceLocation DROWNED = new ResourceLocation(RetroFutureCore.MOD_ID, "drowned");
 
     private DrownedCopper() {
     }

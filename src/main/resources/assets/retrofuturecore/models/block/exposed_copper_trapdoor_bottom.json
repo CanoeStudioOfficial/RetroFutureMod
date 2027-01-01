@@ -1,0 +1,6 @@
+{
+  "parent": "retrofuturecore:block/template_trapdoor_bottom",
+  "textures": {
+    "texture": "retrofuturecore:block/exposed_copper_trapdoor"
+  }
+}

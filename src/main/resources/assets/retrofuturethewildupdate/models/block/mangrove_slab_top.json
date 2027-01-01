@@ -1,8 +1,0 @@
-{
-  "parent": "retrofuturethewildupdate:block/slab_top",
-  "textures": {
-    "bottom": "retrofuturethewildupdate:block/mangrove_planks",
-    "side": "retrofuturethewildupdate:block/mangrove_planks",
-    "top": "retrofuturethewildupdate:block/mangrove_planks"
-  }
-}

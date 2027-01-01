@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=up": {
+      "model": "retrofuturecore:piglin_head"
+    },
+    "facing=north": {
+      "model": "retrofuturecore:piglin_head"
+    },
+    "facing=south": {
+      "model": "retrofuturecore:piglin_head"
+    },
+    "facing=west": {
+      "model": "retrofuturecore:piglin_head"
+    },
+    "facing=east": {
+      "model": "retrofuturecore:piglin_head"
+    }
+  }
+}

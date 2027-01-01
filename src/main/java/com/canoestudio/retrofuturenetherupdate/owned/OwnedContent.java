@@ -1,5 +1,7 @@
 package com.canoestudio.retrofuturenetherupdate.owned;
 
+import com.canoestudio.retrofuturecore.util.ModIds;
+
 import com.canoestudio.retrofuturecore.smithing.SmithingUpgrades;
 import com.canoestudio.retrofuturenetherupdate.RetroFutureNetherUpdate;
 import com.canoestudio.retrofuturenetherupdate.common.Content;
@@ -79,7 +81,7 @@ public final class OwnedContent {
 
     /** @return true when this game has no Village &amp; Pillage, so this mod registers its copies */
     public static boolean copies() {
-        return !Loader.isModLoaded(Owners.VILLAGE_AND_PILLAGE);
+        return !ModIds.loaded(Owners.VILLAGE_AND_PILLAGE);
     }
 
     /**
@@ -87,7 +89,7 @@ public final class OwnedContent {
      * crossbows the owner itself steps aside for
      */
     public static boolean crossbowCopy() {
-        return copies() && !futureMcHasCrossbow() && !Loader.isModLoaded("crossbows");
+        return copies() && !futureMcHasCrossbow() && !ModIds.loaded("crossbows");
     }
 
     @Nullable
@@ -106,7 +108,7 @@ public final class OwnedContent {
     }
 
     private static boolean readFutureMcCrossbow() {
-        if (!Loader.isModLoaded("futuremc")) {
+        if (!ModIds.loaded("futuremc")) {
             return false;
         }
         try {

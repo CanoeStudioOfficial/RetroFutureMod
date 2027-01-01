@@ -1,5 +1,7 @@
 package com.canoestudio.retrofuturetrickytrials.mace;
 
+import com.canoestudio.retrofuturecore.util.ModIds;
+
 import com.canoestudio.retrofuturetrickytrials.RetroFutureTrickyTrials;
 import com.canoestudio.retrofuturetrickytrials.common.Content;
 import com.canoestudio.retrofuturetrickytrials.common.WindBurst;
@@ -93,7 +95,7 @@ public final class LittleMaidMace {
      */
     public static void install() {
         readConfig();
-        if (!Loader.isModLoaded(MOD_ID) || MaceContent.mace == null || !enabled) {
+        if (!ModIds.loaded(MOD_ID) || MaceContent.mace == null || !enabled) {
             return;
         }
         for (String name : MAID_CLASSES) {
@@ -124,7 +126,7 @@ public final class LittleMaidMace {
         } catch (ReflectiveOperationException | RuntimeException e) {
             trigger = null;
             RetroFutureTrickyTrials.LOGGER.warn("LittleMaidReengaged: could not add the mace to the maids' fencer triggers; "
-                    + "add retrofuturetrickytrials:mace to its sword triggers in its config instead.", e);
+                    + "add retrofuturecore:mace to its sword triggers in its config instead.", e);
         }
         if (trigger != null) {
             RetroFutureTrickyTrials.LOGGER.info("LittleMaidReengaged: fencer maids take the mace ({}).", trigger);
@@ -135,7 +137,7 @@ public final class LittleMaidMace {
     static void readConfig() {
         Configuration cfg = forgeConfiguration();
         if (cfg == null) {
-            RetroFutureTrickyTrials.LOGGER.warn("LittleMaidMob compat: retrofuturetrickytrials.cfg not found through Forge; using the defaults.");
+            RetroFutureTrickyTrials.LOGGER.warn("LittleMaidMob compat: retrofuturecore.cfg not found through Forge; using the defaults.");
             return;
         }
         ConfigCategory cat = cfg.getCategory(CATEGORY);

@@ -55,7 +55,7 @@ public final class TimeCommand extends CommandBase {
 
     @Override
     public String getUsage(ICommandSender sender) {
-        return Changes.on(ModConfig.changes.timeCommand) ? "commands.retrofuturegamedrops.time.usage" : this.vanilla.getUsage(sender);
+        return Changes.on(ModConfig.changes.timeCommand) ? "commands.retrofuturecore.time.usage" : this.vanilla.getUsage(sender);
     }
 
     @Override

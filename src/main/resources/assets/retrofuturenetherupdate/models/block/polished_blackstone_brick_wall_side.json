@@ -1,6 +1,0 @@
-{
-  "parent": "retrofuturenetherupdate:block/template_wall_side",
-  "textures": {
-    "wall": "retrofuturenetherupdate:block/polished_blackstone_bricks"
-  }
-}

@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "retrofuturecore:stonecutter"
+    },
+    "facing=south": {
+      "model": "retrofuturecore:stonecutter",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "retrofuturecore:stonecutter",
+      "y": 270
+    },
+    "facing=east": {
+      "model": "retrofuturecore:stonecutter",
+      "y": 90
+    }
+  }
+}

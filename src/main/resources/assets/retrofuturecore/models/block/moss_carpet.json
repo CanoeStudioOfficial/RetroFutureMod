@@ -1,0 +1,7 @@
+{
+  "parent": "block/carpet",
+  "textures": {
+    "particle": "retrofuturecore:block/moss_block",
+    "wool": "retrofuturecore:block/moss_block"
+  }
+}

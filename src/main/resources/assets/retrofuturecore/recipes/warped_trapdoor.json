@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "group": "retrofuturecore:wooden_trapdoor",
+  "pattern": [
+    "###",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "retrofuturecore:warped_planks"
+    }
+  },
+  "result": {
+    "item": "retrofuturecore:warped_trapdoor",
+    "count": 2
+  },
+  "conditions": [
+    {
+      "type": "retrofuturecore:items",
+      "items": [
+        "retrofuturecore:warped_planks",
+        "retrofuturecore:warped_trapdoor"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+{
+  "parent": "retrofuturecore:block/template_icicle",
+  "textures": {
+    "cross": "retrofuturecore:block/icicle_tip"
+  }
+}

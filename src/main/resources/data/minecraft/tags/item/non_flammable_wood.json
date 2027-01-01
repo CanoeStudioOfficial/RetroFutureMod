@@ -1,7 +1,7 @@
 {
   "values": [
     {
-      "id": "retrofuturenetherupdate:warped_stem",
+      "id": "retrofuturecore:warped_stem",
       "required": false
     },
     {
@@ -9,7 +9,7 @@
       "required": false
     },
     {
-      "id": "retrofuturenetherupdate:stripped_warped_stem",
+      "id": "retrofuturecore:stripped_warped_stem",
       "required": false
     },
     {
@@ -17,7 +17,7 @@
       "required": false
     },
     {
-      "id": "retrofuturenetherupdate:warped_hyphae",
+      "id": "retrofuturecore:warped_hyphae",
       "required": false
     },
     {
@@ -25,7 +25,7 @@
       "required": false
     },
     {
-      "id": "retrofuturenetherupdate:stripped_warped_hyphae",
+      "id": "retrofuturecore:stripped_warped_hyphae",
       "required": false
     },
     {
@@ -33,7 +33,7 @@
       "required": false
     },
     {
-      "id": "retrofuturenetherupdate:crimson_stem",
+      "id": "retrofuturecore:crimson_stem",
       "required": false
     },
     {
@@ -41,7 +41,7 @@
       "required": false
     },
     {
-      "id": "retrofuturenetherupdate:stripped_crimson_stem",
+      "id": "retrofuturecore:stripped_crimson_stem",
       "required": false
     },
     {
@@ -49,7 +49,7 @@
       "required": false
     },
     {
-      "id": "retrofuturenetherupdate:crimson_hyphae",
+      "id": "retrofuturecore:crimson_hyphae",
       "required": false
     },
     {
@@ -57,7 +57,7 @@
       "required": false
     },
     {
-      "id": "retrofuturenetherupdate:stripped_crimson_hyphae",
+      "id": "retrofuturecore:stripped_crimson_hyphae",
       "required": false
     },
     {
@@ -65,7 +65,7 @@
       "required": false
     },
     {
-      "id": "retrofuturenetherupdate:crimson_planks",
+      "id": "retrofuturecore:crimson_planks",
       "required": false
     },
     {
@@ -73,7 +73,7 @@
       "required": false
     },
     {
-      "id": "retrofuturenetherupdate:warped_planks",
+      "id": "retrofuturecore:warped_planks",
       "required": false
     },
     {
@@ -81,7 +81,7 @@
       "required": false
     },
     {
-      "id": "retrofuturenetherupdate:crimson_slab",
+      "id": "retrofuturecore:crimson_slab",
       "required": false
     },
     {
@@ -89,7 +89,7 @@
       "required": false
     },
     {
-      "id": "retrofuturenetherupdate:warped_slab",
+      "id": "retrofuturecore:warped_slab",
       "required": false
     },
     {
@@ -97,7 +97,7 @@
       "required": false
     },
     {
-      "id": "retrofuturenetherupdate:crimson_pressure_plate",
+      "id": "retrofuturecore:crimson_pressure_plate",
       "required": false
     },
     {
@@ -105,7 +105,7 @@
       "required": false
     },
     {
-      "id": "retrofuturenetherupdate:warped_pressure_plate",
+      "id": "retrofuturecore:warped_pressure_plate",
       "required": false
     },
     {
@@ -113,7 +113,7 @@
       "required": false
     },
     {
-      "id": "retrofuturenetherupdate:crimson_fence",
+      "id": "retrofuturecore:crimson_fence",
       "required": false
     },
     {
@@ -121,7 +121,7 @@
       "required": false
     },
     {
-      "id": "retrofuturenetherupdate:warped_fence",
+      "id": "retrofuturecore:warped_fence",
       "required": false
     },
     {
@@ -129,7 +129,7 @@
       "required": false
     },
     {
-      "id": "retrofuturenetherupdate:crimson_trapdoor",
+      "id": "retrofuturecore:crimson_trapdoor",
       "required": false
     },
     {
@@ -137,7 +137,7 @@
       "required": false
     },
     {
-      "id": "retrofuturenetherupdate:warped_trapdoor",
+      "id": "retrofuturecore:warped_trapdoor",
       "required": false
     },
     {
@@ -145,7 +145,7 @@
       "required": false
     },
     {
-      "id": "retrofuturenetherupdate:crimson_fence_gate",
+      "id": "retrofuturecore:crimson_fence_gate",
       "required": false
     },
     {
@@ -153,7 +153,7 @@
       "required": false
     },
     {
-      "id": "retrofuturenetherupdate:warped_fence_gate",
+      "id": "retrofuturecore:warped_fence_gate",
       "required": false
     },
     {
@@ -161,7 +161,7 @@
       "required": false
     },
     {
-      "id": "retrofuturenetherupdate:crimson_stairs",
+      "id": "retrofuturecore:crimson_stairs",
       "required": false
     },
     {
@@ -169,7 +169,7 @@
       "required": false
     },
     {
-      "id": "retrofuturenetherupdate:warped_stairs",
+      "id": "retrofuturecore:warped_stairs",
       "required": false
     },
     {
@@ -177,7 +177,7 @@
       "required": false
     },
     {
-      "id": "retrofuturenetherupdate:crimson_button",
+      "id": "retrofuturecore:crimson_button",
       "required": false
     },
     {
@@ -185,7 +185,7 @@
       "required": false
     },
     {
-      "id": "retrofuturenetherupdate:warped_button",
+      "id": "retrofuturecore:warped_button",
       "required": false
     },
     {
@@ -193,7 +193,7 @@
       "required": false
     },
     {
-      "id": "retrofuturenetherupdate:crimson_door",
+      "id": "retrofuturecore:crimson_door",
       "required": false
     },
     {
@@ -201,7 +201,7 @@
       "required": false
     },
     {
-      "id": "retrofuturenetherupdate:warped_door",
+      "id": "retrofuturecore:warped_door",
       "required": false
     },
     {
@@ -209,7 +209,7 @@
       "required": false
     },
     {
-      "id": "retrofuturenetherupdate:crimson_sign",
+      "id": "retrofuturecore:crimson_sign",
       "required": false
     },
     {
@@ -217,7 +217,7 @@
       "required": false
     },
     {
-      "id": "retrofuturenetherupdate:warped_sign",
+      "id": "retrofuturecore:warped_sign",
       "required": false
     },
     {
@@ -225,7 +225,7 @@
       "required": false
     },
     {
-      "id": "retrofuturetrailsandtales:warped_hanging_sign",
+      "id": "retrofuturecore:warped_hanging_sign",
       "required": false
     },
     {
@@ -233,7 +233,7 @@
       "required": false
     },
     {
-      "id": "retrofuturetrailsandtales:crimson_hanging_sign",
+      "id": "retrofuturecore:crimson_hanging_sign",
       "required": false
     },
     {
@@ -241,7 +241,7 @@
       "required": false
     },
     {
-      "id": "retrofuturetrickytrials:warped_shelf",
+      "id": "retrofuturecore:warped_shelf",
       "required": false
     },
     {
@@ -249,7 +249,7 @@
       "required": false
     },
     {
-      "id": "retrofuturetrickytrials:crimson_shelf",
+      "id": "retrofuturecore:crimson_shelf",
       "required": false
     },
     {

@@ -1,5 +1,7 @@
 package com.canoestudio.retrofuturetrickytrials.chambers;
 
+import com.canoestudio.retrofuturecore.util.ModIds;
+
 import com.canoestudio.retrofuturecore.locate.StructureLocate;
 import com.canoestudio.retrofuturecore.map.MapIcons;
 import com.canoestudio.retrofuturecore.trade.TradeRegistry;
@@ -75,7 +77,7 @@ public final class ExplorerMap {
 
     /** Init, after the chambers' {@code /locate} is registered. */
     static void init() {
-        if (Loader.isModLoaded(Owners.VILLAGE_AND_PILLAGE)) {
+        if (ModIds.loaded(Owners.VILLAGE_AND_PILLAGE)) {
             TradeRegistry.addVillagerTrade(CAREER, JOURNEYMAN, new TradeRegistry.VillagerTrade() {
                 @Override
                 public boolean available() {

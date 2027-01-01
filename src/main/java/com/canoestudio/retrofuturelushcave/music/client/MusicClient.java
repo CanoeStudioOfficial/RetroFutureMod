@@ -79,7 +79,7 @@ public final class MusicClient {
     /** @return true when Game Drops Backport's fingerspit tracks are installed (26.2, which added them to the lists) */
     public static boolean fingerspitShipped() {
         // By name in its sounds.json: the file itself may be one Core downloads.
-        try (java.io.InputStream in = MusicClient.class.getResourceAsStream("/assets/retrofuturegamedrops/sounds.json")) {
+        try (java.io.InputStream in = MusicClient.class.getResourceAsStream("/assets/retrofuturecore/sounds.json")) {
             return in != null && org.apache.commons.io.IOUtils.toString(in, java.nio.charset.StandardCharsets.UTF_8).contains("music/game/ebb");
         } catch (java.io.IOException e) {
             return false;

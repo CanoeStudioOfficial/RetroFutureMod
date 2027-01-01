@@ -1,0 +1,7 @@
+{
+  "parent": "block/cube_column",
+  "textures": {
+    "end": "retrofuturecore:block/pearlescent_froglight_top",
+    "side": "retrofuturecore:block/pearlescent_froglight_side"
+  }
+}

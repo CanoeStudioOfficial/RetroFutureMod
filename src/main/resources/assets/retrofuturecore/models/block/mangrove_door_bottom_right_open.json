@@ -1,0 +1,7 @@
+{
+  "parent": "retrofuturecore:block/door_bottom_right_open",
+  "textures": {
+    "bottom": "retrofuturecore:block/mangrove_door_bottom",
+    "top": "retrofuturecore:block/mangrove_door_top"
+  }
+}

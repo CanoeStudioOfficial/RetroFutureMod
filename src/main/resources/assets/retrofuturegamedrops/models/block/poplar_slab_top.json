@@ -1,8 +1,0 @@
-{
-  "parent": "retrofuturegamedrops:block/slab_top",
-  "textures": {
-    "bottom": "retrofuturegamedrops:block/poplar_planks",
-    "side": "retrofuturegamedrops:block/poplar_planks",
-    "top": "retrofuturegamedrops:block/poplar_planks"
-  }
-}

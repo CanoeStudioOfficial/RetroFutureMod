@@ -1,7 +1,0 @@
-{
-  "parent": "block/cube_column",
-  "textures": {
-    "end": "retrofuturenetherupdate:block/basalt_top",
-    "side": "retrofuturenetherupdate:block/basalt_side"
-  }
-}

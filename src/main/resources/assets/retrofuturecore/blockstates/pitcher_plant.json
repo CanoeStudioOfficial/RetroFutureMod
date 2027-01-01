@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "half=lower": {
+      "model": "retrofuturecore:pitcher_plant_bottom"
+    },
+    "half=upper": {
+      "model": "retrofuturecore:pitcher_plant_top"
+    }
+  }
+}

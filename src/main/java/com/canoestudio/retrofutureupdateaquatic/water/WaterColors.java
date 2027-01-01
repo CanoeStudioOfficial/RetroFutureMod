@@ -1,5 +1,7 @@
 package com.canoestudio.retrofutureupdateaquatic.water;
 
+import com.canoestudio.retrofuturecore.util.ModIds;
+
 import com.canoestudio.retrofutureupdateaquatic.RetroFutureUpdateAquatic;
 
 import net.minecraft.init.Biomes;
@@ -189,7 +191,7 @@ public final class WaterColors {
 
     private static synchronized void readBop() {
         if (!bopChecked) {
-            if (Loader.isModLoaded(BOP)) {
+            if (ModIds.loaded(BOP)) {
                 Map<String, int[]> m = new HashMap<String, int[]>();
                 for (Object[] row : BopWaterColors.TABLE) {
                     m.put((String) row[0], new int[] {(Integer) row[1], (Integer) row[2]});
@@ -381,7 +383,7 @@ public final class WaterColors {
             return "no color given";
         }
         String mod = key.substring(0, key.indexOf(':'));
-        if (!key.endsWith(":*") && ("minecraft".equals(mod) || Loader.isModLoaded(mod))
+        if (!key.endsWith(":*") && ("minecraft".equals(mod) || ModIds.loaded(mod))
                 && !ForgeRegistries.BIOMES.containsKey(new ResourceLocation(key))) {
             return "no biome " + key;
         }

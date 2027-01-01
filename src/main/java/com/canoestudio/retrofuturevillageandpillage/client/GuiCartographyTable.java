@@ -31,7 +31,7 @@ import javax.annotation.Nullable;
 public class GuiCartographyTable extends GuiContainer {
 
     private static final ResourceLocation TEXTURE =
-            new ResourceLocation("retrofuturevillageandpillage", "textures/gui/cartography_table.png");
+            new ResourceLocation("retrofuturecore", "textures/gui/cartography_table.png");
 
     /** 1.14's widest map. Paper on one of these does nothing, and the screen says so. */
     private static final int MAX_SCALE = 4;
@@ -53,7 +53,7 @@ public class GuiCartographyTable extends GuiContainer {
 
     @Override
     protected void drawGuiContainerForegroundLayer(int mouseX, int mouseY) {
-        String title = Names.translateOr("container.retrofuturevillageandpillage.cartography_table",
+        String title = Names.translateOr("container.retrofuturecore.cartography_table",
                 "Cartography Table");
 
         this.fontRenderer.drawString(title, 8, 4, 4210752);

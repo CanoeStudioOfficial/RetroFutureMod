@@ -21,7 +21,7 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 public class GuiGrindstone extends GuiContainer {
 
     private static final ResourceLocation TEXTURE =
-            new ResourceLocation("retrofuturevillageandpillage", "textures/gui/grindstone.png");
+            new ResourceLocation("retrofuturecore", "textures/gui/grindstone.png");
 
     private final InventoryPlayer playerInventory;
 
@@ -40,7 +40,7 @@ public class GuiGrindstone extends GuiContainer {
 
     @Override
     protected void drawGuiContainerForegroundLayer(int mouseX, int mouseY) {
-        String title = Names.translateOr("container.retrofuturevillageandpillage.grindstone", "Repair & Disenchant");
+        String title = Names.translateOr("container.retrofuturecore.grindstone", "Repair & Disenchant");
 
         this.fontRenderer.drawString(title,
                 this.xSize / 2 - this.fontRenderer.getStringWidth(title) / 2, 4, 4210752);

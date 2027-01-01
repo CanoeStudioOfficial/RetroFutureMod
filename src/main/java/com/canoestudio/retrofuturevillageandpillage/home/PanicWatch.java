@@ -200,7 +200,7 @@ public final class PanicWatch {
     }
 
     /** The Nether Update Backport's zoglin. */
-    public static final ResourceLocation ZOGLIN = new ResourceLocation("retrofuturenetherupdate", "zoglin");
+    public static final ResourceLocation ZOGLIN = new ResourceLocation("retrofuturecore", "zoglin");
 
     private static boolean zoglinLooked;
     @Nullable

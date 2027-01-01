@@ -1,5 +1,7 @@
 package com.canoestudio.retrofuturetrickytrials.copper;
 
+import com.canoestudio.retrofuturecore.RetroFutureCore;
+
 import com.canoestudio.retrofuturecore.copper.Oxidation;
 import com.canoestudio.retrofuturetrickytrials.ModConfig;
 import com.canoestudio.retrofuturetrickytrials.common.Owners;
@@ -141,7 +143,7 @@ public final class Weathering {
 
     @Nullable
     private static Block theirs(String name) {
-        ResourceLocation id = new ResourceLocation(Owners.CAVES_AND_CLIFFS, name);
+        ResourceLocation id = new ResourceLocation(RetroFutureCore.MOD_ID, name);
         Block b = ForgeRegistries.BLOCKS.getValue(id);
         return b != null && id.equals(b.getRegistryName()) ? b : null;
     }

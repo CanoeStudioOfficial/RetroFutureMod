@@ -14,7 +14,7 @@ import java.util.function.BooleanSupplier;
 /**
  * Recipe condition {@code retrofuturenetherupdate:items}: true when every item named exists.
  *
- * <pre>    "conditions": [{"type": "retrofuturenetherupdate:items", "items": ["retrofuturenetherupdate:blackstone"]}]</pre>
+ * <pre>    "conditions": [{"type": "retrofuturecore:items", "items": ["retrofuturecore:blackstone"]}]</pre>
  *
  * <p>Every recipe the generators write carries it, listing each of this mod's items the recipe uses or
  * makes. A stream switched off registers nothing, so its recipes, and other streams' recipes that use its

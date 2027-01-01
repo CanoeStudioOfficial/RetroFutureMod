@@ -26,7 +26,7 @@ public final class NetworkHandler {
      * Channel names share a global namespace and are capped at 20 characters, so this uses the mod
      * id rather than something descriptive that might collide with another mod.
      */
-    private static final String CHANNEL = RetroFutureVillageAndPillage.MOD_ID;
+    private static final String CHANNEL = RetroFutureVillageAndPillage.MODULE_ID;
 
     private static SimpleNetworkWrapper channel;
 

@@ -443,8 +443,8 @@ public final class ChamberRules {
     /** A chamber template's processor: its trial spawners and vaults, as the rules and events say. */
     @Nullable
     public static TemplateBlock process(World world, BlockPos pos, TemplateBlock block, Random random) {
-        boolean spawner = block.is("minecraft:trial_spawner") || block.is("retrofuturetrickytrials:trial_spawner");
-        boolean vault = !spawner && (block.is("minecraft:vault") || block.is("retrofuturetrickytrials:vault"));
+        boolean spawner = block.is("minecraft:trial_spawner") || block.is("retrofuturecore:trial_spawner");
+        boolean vault = !spawner && (block.is("minecraft:vault") || block.is("retrofuturecore:vault"));
         if (!spawner && !vault) {
             return block;
         }

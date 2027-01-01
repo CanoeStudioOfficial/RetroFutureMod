@@ -1,5 +1,7 @@
 package com.canoestudio.retrofuturelushcave.deepslate;
 
+import com.canoestudio.retrofuturecore.util.ModIds;
+
 import com.canoestudio.retrofuturelushcave.RetroFutureLushCave;
 import com.canoestudio.retrofuturelushcave.ModConfig;
 import com.canoestudio.retrofuturelushcave.common.BlockBasic;
@@ -536,7 +538,7 @@ public final class ModdedRawOres {
 
     /** For tests: whether Loader has a mod. */
     static boolean loaded(String modid) {
-        return Loader.isModLoaded(modid);
+        return ModIds.loaded(modid);
     }
 
     /** For {@link RawOreMachines}: the active metals. */

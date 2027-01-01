@@ -1,8 +1,0 @@
-{
-  "parent": "retrofuturegamedrops:block/slab_top",
-  "textures": {
-    "bottom": "retrofuturegamedrops:block/cinnabar_bricks",
-    "side": "retrofuturegamedrops:block/cinnabar_bricks",
-    "top": "retrofuturegamedrops:block/cinnabar_bricks"
-  }
-}

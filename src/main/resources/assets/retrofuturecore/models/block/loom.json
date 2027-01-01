@@ -1,0 +1,9 @@
+{
+  "parent": "block/orientable",
+  "textures": {
+    "top": "retrofuturecore:blocks/loom_top",
+    "bottom": "retrofuturecore:blocks/loom_bottom",
+    "front": "retrofuturecore:blocks/loom_front",
+    "side": "retrofuturecore:blocks/loom_side"
+  }
+}

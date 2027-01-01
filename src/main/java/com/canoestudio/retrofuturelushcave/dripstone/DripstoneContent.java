@@ -1,5 +1,7 @@
 package com.canoestudio.retrofuturelushcave.dripstone;
 
+import com.canoestudio.retrofuturecore.RetroFutureCore;
+
 import com.canoestudio.retrofuturelushcave.RetroFutureLushCave;
 import com.canoestudio.retrofuturelushcave.ModConfig;
 import com.canoestudio.retrofuturelushcave.common.BlockBasic;
@@ -63,7 +65,7 @@ public final class DripstoneContent {
         Owners.declare(enabled(), BLOCK_NAMES);
         if (enabled()) {
             EntityRegistry.registerModEntity(Content.id("falling_stalactite"), EntityFallingStalactite.class,
-                    RetroFutureLushCave.MOD_ID + ".falling_stalactite", FALLING_STALACTITE_ID, RetroFutureLushCave.instance, 1, 20, false);
+                    RetroFutureLushCave.MOD_ID + ".falling_stalactite", FALLING_STALACTITE_ID, RetroFutureCore.instance, 1, 20, false);
         }
     }
 

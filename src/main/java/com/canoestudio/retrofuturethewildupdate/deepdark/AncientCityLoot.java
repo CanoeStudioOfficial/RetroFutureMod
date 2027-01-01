@@ -98,15 +98,15 @@ public final class AncientCityLoot {
         add(e, Items.BOOK, 5, 0, new EnchantRandomly(NONE, null));
         add(e, Items.BOOK, 5, 0, count(3, 10));
         add(e, Items.BONE, 5, 0, count(1, 15));
-        add(e, foreign("retrofuturenetherupdate:soul_torch"), "soul_torch", 5, count(1, 15));
+        add(e, foreign("retrofuturecore:soul_torch"), "soul_torch", 5, count(1, 15));
         add(e, Items.COAL, 7, 0, count(6, 15));
         return new LootPool(e.toArray(new LootEntry[0]), NONE, new RandomValueRange(5, 10), new RandomValueRange(0),
-                "retrofuturethewildupdate:ancient_city");
+                "retrofuturecore:ancient_city");
     }
 
     static LootPool iceBox() {
         List<LootEntry> e = new ArrayList<LootEntry>();
-        Item stew = foreign("retrofuturevillageandpillage:suspicious_stew");
+        Item stew = foreign("retrofuturecore:suspicious_stew");
         if (stew != null) {
             e.add(new LootEntryItem(stew, 1, 0, new LootFunction[] {new StewEffect(NONE), count(2, 6)}, NONE, "suspicious_stew"));
         } else {
@@ -117,7 +117,7 @@ public final class AncientCityLoot {
         add(e, Item.getItemFromBlock(net.minecraft.init.Blocks.PACKED_ICE), 2, 0, count(2, 6));
         add(e, Items.SNOWBALL, 4, 0, count(2, 6));
         return new LootPool(e.toArray(new LootEntry[0]), NONE, new RandomValueRange(4, 10), new RandomValueRange(0),
-                "retrofuturethewildupdate:ancient_city_ice_box");
+                "retrofuturecore:ancient_city_ice_box");
     }
 
     private static void add(List<LootEntry> entries, Item item, int weight, int quality, LootFunction... functions) {

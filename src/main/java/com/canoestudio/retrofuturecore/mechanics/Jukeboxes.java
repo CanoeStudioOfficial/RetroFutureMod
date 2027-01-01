@@ -75,7 +75,7 @@ public final class Jukeboxes {
     public static final String CHANNEL = "retrofuturecore_song";
     static final String KEY = RetroFutureCore.MOD_ID + ":jukebox";
     /** Wild Update Backport's own state, before it used this class: read once. */
-    private static final String OLD_KEY = "retrofuturethewildupdate:jukebox";
+    private static final String OLD_KEY = "retrofuturecore:jukebox";
     private static final ResourceLocation CAPABILITY = new ResourceLocation(RetroFutureCore.MOD_ID, "jukebox");
     /** 26.4's {@code SONG_END_PADDING_TICKS}. */
     public static final int END_PADDING = 20;

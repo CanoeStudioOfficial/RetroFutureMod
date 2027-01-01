@@ -1,5 +1,7 @@
 package com.canoestudio.retrofuturelushcave.powdersnow;
 
+import com.canoestudio.retrofuturecore.RetroFutureCore;
+
 import com.canoestudio.retrofuturecore.freeze.FreezeTicks;
 import com.canoestudio.retrofuturelushcave.ModConfig;
 import com.canoestudio.retrofuturelushcave.common.Owners;
@@ -208,9 +210,9 @@ public final class Freezing {
         return id != null && (id.equals(FOX) || id.equals(FROSTBITE) || WALKERS.has(ModConfig.powderSnow.walkableMobs, id));
     }
 
-    static final ResourceLocation FOX = new ResourceLocation(Owners.VILLAGE_AND_PILLAGE, "fox");
+    static final ResourceLocation FOX = new ResourceLocation(RetroFutureCore.MOD_ID, "fox");
     /** Game Drops' frostbite (26.4). */
-    static final ResourceLocation FROSTBITE = new ResourceLocation(Owners.GAME_DROPS, "frostbite");
+    static final ResourceLocation FROSTBITE = new ResourceLocation(RetroFutureCore.MOD_ID, "frostbite");
 
     /** @return whether powder snow holds this entity up: a mob that walks on it, or anything in warm boots (Core's list) */
     public static boolean canWalkOn(Entity entity) {

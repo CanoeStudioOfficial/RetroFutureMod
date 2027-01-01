@@ -1,0 +1,6 @@
+{
+  "parent": "retrofuturecore:block/mossy_carpet_side",
+  "textures": {
+    "side": "retrofuturecore:block/pale_moss_carpet_side_tall"
+  }
+}

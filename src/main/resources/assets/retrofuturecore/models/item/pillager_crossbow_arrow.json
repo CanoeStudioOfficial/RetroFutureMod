@@ -1,0 +1,7 @@
+{
+  "parent": "retrofuturecore:item/pillager_crossbow",
+  "textures": {
+    "layer0": "retrofuturecore:items/crossbow_arrow"
+  },
+  "overrides": []
+}

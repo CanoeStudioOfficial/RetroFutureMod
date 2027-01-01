@@ -1,8 +1,0 @@
-{
-  "parent": "block/outer_stairs",
-  "textures": {
-    "bottom": "retrofuturelushcave:block/oxidized_cut_copper",
-    "top": "retrofuturelushcave:block/oxidized_cut_copper",
-    "side": "retrofuturelushcave:block/oxidized_cut_copper"
-  }
-}

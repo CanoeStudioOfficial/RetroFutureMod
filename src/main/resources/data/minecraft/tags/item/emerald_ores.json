@@ -2,7 +2,7 @@
   "values": [
     "minecraft:emerald_ore",
     {
-      "id": "retrofuturelushcave:deepslate_emerald_ore",
+      "id": "retrofuturecore:deepslate_emerald_ore",
       "required": false
     },
     {

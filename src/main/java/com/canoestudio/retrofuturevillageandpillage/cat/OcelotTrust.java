@@ -61,7 +61,7 @@ import java.util.List;
  */
 public final class OcelotTrust {
 
-    static final String TRUSTING = "retrofuturevillageandpillage:Trusting";
+    static final String TRUSTING = "retrofuturecore:Trusting";
 
     /** Tamed ocelots waiting for the end of the tick to become cats. */
     private static final List<EntityOcelot> PENDING = new ArrayList<EntityOcelot>();

@@ -1,5 +1,9 @@
 package com.canoestudio.retrofuturegamedrops.softblocks;
 
+import com.canoestudio.retrofuturecore.RetroFutureCore;
+
+import com.canoestudio.retrofuturecore.util.ModIds;
+
 import com.canoestudio.retrofuturecore.creative.CreativePlacement;
 import com.canoestudio.retrofuturecore.structure.ModernItems;
 import com.canoestudio.retrofuturecore.structure.ModernPalette;
@@ -243,7 +247,7 @@ public final class SoftBlocks {
         if (enabled()) {
             // Entity id 11 (the stream's 11-15). 26.3: tracked 10 chunks out, never updated after it spawns.
             EntityRegistry.registerModEntity(new ResourceLocation(RetroFutureGameDrops.MOD_ID, "cushion"), EntityCushion.class,
-                    RetroFutureGameDrops.MOD_ID + ".cushion", 11, RetroFutureGameDrops.instance, 160, Integer.MAX_VALUE, false);
+                    RetroFutureGameDrops.MOD_ID + ".cushion", 11, RetroFutureCore.instance, 160, Integer.MAX_VALUE, false);
         }
     }
 
@@ -325,7 +329,7 @@ public final class SoftBlocks {
         }
         sleepInStrawBed = new net.minecraft.stats.StatBasic(SLEEP_STAT,
                 new net.minecraft.util.text.TextComponentTranslation(SLEEP_STAT)).registerStat();
-        if (Loader.isModLoaded("retrofuturevillageandpillage")) {
+        if (ModIds.loaded("retrofuturecore")) {
             try {
                 Class.forName("com.canoestudio.retrofuturevillageandpillage.block.Compostables")
                         .getMethod("register", float.class, Item.class).invoke(null, 0.85F, strawBed.item);

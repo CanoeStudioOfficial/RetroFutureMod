@@ -1,0 +1,8 @@
+{
+  "parent": "retrofuturecore:block/slab",
+  "textures": {
+    "bottom": "retrofuturecore:block/snow_bricks",
+    "side": "retrofuturecore:block/snow_bricks",
+    "top": "retrofuturecore:block/snow_bricks"
+  }
+}

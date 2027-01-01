@@ -1,0 +1,7 @@
+{
+  "parent": "retrofuturecore:block/template_shelf_left",
+  "textures": {
+    "all": "retrofuturecore:block/birch_shelf",
+    "particle": "retrofuturecore:block/stripped_birch_log"
+  }
+}

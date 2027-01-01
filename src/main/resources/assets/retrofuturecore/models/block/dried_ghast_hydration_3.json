@@ -1,0 +1,13 @@
+{
+  "parent": "retrofuturecore:block/dried_ghast",
+  "textures": {
+    "bottom": "retrofuturecore:block/dried_ghast_hydration_3_bottom",
+    "east": "retrofuturecore:block/dried_ghast_hydration_3_east",
+    "north": "retrofuturecore:block/dried_ghast_hydration_3_north",
+    "particle": "retrofuturecore:block/dried_ghast_hydration_3_north",
+    "south": "retrofuturecore:block/dried_ghast_hydration_3_south",
+    "tentacles": "retrofuturecore:block/dried_ghast_hydration_3_tentacles",
+    "top": "retrofuturecore:block/dried_ghast_hydration_3_top",
+    "west": "retrofuturecore:block/dried_ghast_hydration_3_west"
+  }
+}

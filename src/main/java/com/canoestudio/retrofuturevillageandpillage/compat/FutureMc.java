@@ -1,5 +1,7 @@
 package com.canoestudio.retrofuturevillageandpillage.compat;
 
+import com.canoestudio.retrofuturecore.util.ModIds;
+
 import com.canoestudio.retrofuturecore.duplicate.DuplicateBlocks;
 import com.canoestudio.retrofuturevillageandpillage.ModConfig;
 import com.canoestudio.retrofuturevillageandpillage.RetroFutureVillageAndPillage;
@@ -86,7 +88,7 @@ public final class FutureMc {
     }
 
     public static boolean isLoaded() {
-        return Loader.isModLoaded(MOD_ID);
+        return ModIds.loaded(MOD_ID);
     }
 
     /** Tells RetroFutureCore this mod's pairs. From pre-init. */

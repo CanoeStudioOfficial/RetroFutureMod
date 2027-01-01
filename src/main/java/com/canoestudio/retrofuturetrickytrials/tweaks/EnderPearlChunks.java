@@ -1,5 +1,7 @@
 package com.canoestudio.retrofuturetrickytrials.tweaks;
 
+import com.canoestudio.retrofuturecore.RetroFutureCore;
+
 import com.canoestudio.retrofuturetrickytrials.ModConfig;
 import com.canoestudio.retrofuturetrickytrials.RetroFutureTrickyTrials;
 import net.minecraft.entity.Entity;
@@ -54,7 +56,7 @@ public final class EnderPearlChunks {
 
     /** Registers the (unused) callback Forge needs before any ticket; tickets left from a crash are released. */
     public static void init() {
-        ForgeChunkManager.setForcedChunkLoadingCallback(RetroFutureTrickyTrials.instance, new ForgeChunkManager.LoadingCallback() {
+        ForgeChunkManager.setForcedChunkLoadingCallback(RetroFutureCore.instance, new ForgeChunkManager.LoadingCallback() {
             @Override
             public void ticketsLoaded(List<ForgeChunkManager.Ticket> tickets, World world) {
                 for (ForgeChunkManager.Ticket t : tickets) {
@@ -145,7 +147,7 @@ public final class EnderPearlChunks {
         }
         Loader l = map.get(pearl);
         if (l == null) {
-            ForgeChunkManager.Ticket ticket = ForgeChunkManager.requestTicket(RetroFutureTrickyTrials.instance, world, ForgeChunkManager.Type.NORMAL);
+            ForgeChunkManager.Ticket ticket = ForgeChunkManager.requestTicket(RetroFutureCore.instance, world, ForgeChunkManager.Type.NORMAL);
             if (ticket == null) {
                 return;
             }

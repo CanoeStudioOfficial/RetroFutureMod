@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "sculk_sensor_phase=active": {
+      "model": "retrofuturecore:sculk_sensor_active"
+    },
+    "sculk_sensor_phase=cooldown": {
+      "model": "retrofuturecore:sculk_sensor_inactive"
+    },
+    "sculk_sensor_phase=inactive": {
+      "model": "retrofuturecore:sculk_sensor_inactive"
+    }
+  }
+}

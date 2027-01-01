@@ -34,7 +34,7 @@ import java.util.Map;
  *
  * <pre>{@code
  * public static final BiomeWeights BIOME_WEIGHTS = BiomeWeights.of(MOD_ID)
- *         .register("cherry_grove", 1.0D, "retrofuturetrailsandtales:cherry_sapling");
+ *         .register("cherry_grove", 1.0D, "retrofuturecore:cherry_sapling");
  * double w = BIOME_WEIGHTS.get("cherry_grove");
  * }</pre>
  *

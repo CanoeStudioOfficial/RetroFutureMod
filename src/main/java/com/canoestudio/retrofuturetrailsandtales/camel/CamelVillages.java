@@ -69,7 +69,7 @@ public final class CamelVillages {
 
     static final String VP_START = "VBP_ModernVillage";
     static final String VP_PIECE = "VBP_ModernPiece";
-    static final String VP_POOLS = "/assets/retrofuturevillageandpillage/structures/village/pools.json";
+    static final String VP_POOLS = "/assets/retrofuturecore/structures/village/pools.json";
     static final String TOWN_CENTERS = "village/desert/town_centers";
     private static final String[] STRUCTURE_NAMES = {"Village", "OTGVillage"};
 

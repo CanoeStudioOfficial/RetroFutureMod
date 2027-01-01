@@ -1,5 +1,7 @@
 package com.canoestudio.retrofuturelushcave.lush;
 
+import com.canoestudio.retrofuturecore.util.ModIds;
+
 import com.canoestudio.retrofuturelushcave.RetroFutureLushCave;
 import com.canoestudio.retrofuturelushcave.ModConfig;
 import com.canoestudio.retrofuturelushcave.common.Content;
@@ -235,7 +237,7 @@ public final class LushContent {
      * {@code bee_growables}; 1.18.2's bee bone-meals them).
      */
     static void bees() {
-        if (!net.minecraftforge.fml.common.Loader.isModLoaded("retrofuturebuzzybees")) {
+        if (!ModIds.loaded("retrofuturecore")) {
             return;
         }
         try {

@@ -106,7 +106,7 @@ public final class Contribution {
     }
 
     /**
-     * The six faces from one path prefix: {@code panorama("retrofuturevillageandpillage:textures/gui/title/background/panorama_")}
+     * The six faces from one path prefix: {@code panorama("retrofuturecore:textures/gui/title/background/panorama_")}
      * means {@code panorama_0.png} to {@code panorama_5.png} there.
      */
     public Contribution panorama(String prefix) {
@@ -220,7 +220,7 @@ public final class Contribution {
 
     /**
      * A title-screen music track this version added: a sound file by its sound name, as sounds.json names it
-     * ({@code "retrofuturevillageandpillage:music/menu/stand_tall"} is {@code assets/retrofuturevillageandpillage/sounds/music/menu/stand_tall.ogg}).
+     * ({@code "retrofuturecore:music/menu/stand_tall"} is {@code assets/retrofuturevillageandpillage/sounds/music/menu/stand_tall.ogg}).
      * Streamed, at full volume, with this weight among the pool (vanilla's tracks weigh 1 each).
      */
     public Contribution addMenuMusic(String soundName, int weight) {
@@ -273,7 +273,7 @@ public final class Contribution {
 
     /**
      * One of vanilla's own assets as this version shipped it: {@code replaceAsset("textures/gui/title/minecraft.png",
-     * new ResourceLocation("retrofuturenetherupdate", "textures/gui/title/minecraft.png"))}. Core serves {@code
+     * new ResourceLocation("retrofuturecore", "textures/gui/title/minecraft.png"))}. Core serves {@code
      * minecraft:<path>} from the newest installed version that replaces it, through its own resource pack above
      * vanilla's (a player's resource packs still win, as in vanilla). The file is read from the backport's jar.
      * Core never ships a vanilla asset.
@@ -302,7 +302,7 @@ public final class Contribution {
 
     /**
      * This version's rewording of vanilla's own text: a folder in the backport's assets holding {@code <code>.lang}
-     * files ({@code new ResourceLocation("retrofuturenetherupdate", "vanilla_text")} is {@code
+     * files ({@code new ResourceLocation("retrofuturecore", "vanilla_text")} is {@code
      * assets/retrofuturenetherupdate/vanilla_text/en_us.lang} and so on), each with vanilla's keys only. Core loads
      * every installed version's files into {@code minecraft}'s language, oldest version first, so where two
      * versions reword one key the newest wins, whatever order the mods load in. Keep vanilla's keys out of the
@@ -316,7 +316,7 @@ public final class Contribution {
     /**
      * This version's built-in High Contrast resource pack (1.19.4's {@code resourcepacks/high_contrast.zip}): a folder
      * in the backport's assets laid out as the pack's {@code assets/minecraft/} ({@code new ResourceLocation(
-     * "retrofuturegamedrops", "vanilla/high_contrast")} holds {@code textures/gui/sprites/widget/button.png} and so on).
+     * "retrofuturecore", "vanilla/high_contrast")} holds {@code textures/gui/sprites/widget/button.png} and so on).
      * The newest installed version's pack is the one Core serves while the High Contrast option is on, putting its
      * button, language and lock sprites into 1.12.2's {@code widgets.png} sheet. With none installed the option is
      * greyed out, as vanilla's is without the pack. Since Core 1.4.5.

@@ -27,7 +27,7 @@ import net.minecraft.util.ResourceLocation;
  */
 public final class Look115 {
 
-    private static final String BB = "retrofuturebuzzybees";
+    private static final String BB = "retrofuturecore";
     private static final String[] NAMES = {"hold", "toggle"};
     private static final String[] VALUE_KEYS = {"options.key.hold", "options.key.toggle"};
 

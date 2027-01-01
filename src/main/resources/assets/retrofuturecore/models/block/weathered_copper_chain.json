@@ -1,0 +1,6 @@
+{
+  "parent": "retrofuturecore:block/template_chain",
+  "textures": {
+    "texture": "retrofuturecore:block/weathered_copper_chain"
+  }
+}

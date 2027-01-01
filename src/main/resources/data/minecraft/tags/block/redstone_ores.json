@@ -3,7 +3,7 @@
     "minecraft:lit_redstone_ore",
     "minecraft:redstone_ore",
     {
-      "id": "retrofuturelushcave:deepslate_redstone_ore",
+      "id": "retrofuturecore:deepslate_redstone_ore",
       "required": false
     },
     {

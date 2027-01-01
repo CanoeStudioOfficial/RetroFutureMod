@@ -1,5 +1,7 @@
 package com.canoestudio.retrofutureupdateaquatic.common;
 
+import com.canoestudio.retrofuturecore.util.ModIds;
+
 import net.minecraft.block.Block;
 import net.minecraft.item.Item;
 import net.minecraft.util.ResourceLocation;
@@ -27,14 +29,14 @@ public final class Owners {
      * Village &amp; Pillage Backport. Its stripped logs and wood, blue ice and the five woods' trapdoors, buttons and
      * plates, and the sea pickle, are RetroFutureCore's since 1.3.1 (Core's shared blocks).
      */
-    public static final String VILLAGE_AND_PILLAGE = "retrofuturevillageandpillage";
+    public static final String VILLAGE_AND_PILLAGE = "village_and_pillage";
 
     private Owners() {
     }
 
     /** @return true if the owning mod is installed, so its block is used and ours is never registered */
     public static boolean present(String owner) {
-        return Loader.isModLoaded(owner);
+        return ModIds.loaded(owner);
     }
 
     /**

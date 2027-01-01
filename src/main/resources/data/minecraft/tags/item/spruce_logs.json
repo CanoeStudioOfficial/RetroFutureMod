@@ -2,7 +2,7 @@
   "values": [
     "minecraft:log@1",
     {
-      "id": "retrofuturetrailsandtales:stripped_spruce_log",
+      "id": "retrofuturecore:stripped_spruce_log",
       "required": false
     },
     {
@@ -10,7 +10,7 @@
       "required": false
     },
     {
-      "id": "retrofuturetrailsandtales:stripped_spruce_wood",
+      "id": "retrofuturecore:stripped_spruce_wood",
       "required": false
     },
     {

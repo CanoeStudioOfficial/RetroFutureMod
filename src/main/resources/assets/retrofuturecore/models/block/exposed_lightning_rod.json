@@ -1,0 +1,7 @@
+{
+  "parent": "retrofuturecore:block/lightning_rod",
+  "textures": {
+    "texture": "retrofuturecore:block/exposed_lightning_rod",
+    "particle": "retrofuturecore:block/exposed_lightning_rod"
+  }
+}

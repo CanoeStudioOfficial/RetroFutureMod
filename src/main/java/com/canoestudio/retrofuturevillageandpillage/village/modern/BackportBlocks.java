@@ -36,13 +36,13 @@ import java.util.Map;
  */
 final class BackportBlocks {
 
-    private static final String VB = "retrofuturevillageandpillage:";
+    private static final String VB = "retrofuturecore:";
 
     /** RetroFutureCore, which has the blocks two backports need (its shared blocks, since 1.5.1). */
     private static final String BC = "retrofuturecore:";
 
     /** Update Aquatic Backport, whose sea pickle an older version (before 1.3.1) keeps. */
-    private static final String UA = "retrofutureupdateaquatic:";
+    private static final String UA = "retrofuturecore:";
 
     private static final String[] WOODS = {"oak", "spruce", "birch", "jungle", "acacia", "dark_oak"};
 

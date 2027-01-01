@@ -1,0 +1,7 @@
+{
+  "parent": "retrofuturecore:block/template_bars_post_ends",
+  "textures": {
+    "bars": "retrofuturecore:block/exposed_copper_bars",
+    "edge": "retrofuturecore:block/exposed_copper_bars"
+  }
+}

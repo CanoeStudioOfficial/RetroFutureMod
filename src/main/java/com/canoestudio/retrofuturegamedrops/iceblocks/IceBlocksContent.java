@@ -1,5 +1,7 @@
 package com.canoestudio.retrofuturegamedrops.iceblocks;
 
+import com.canoestudio.retrofuturecore.util.ModIds;
+
 import com.canoestudio.retrofuturegamedrops.RetroFutureGameDrops;
 import com.canoestudio.retrofuturegamedrops.ModConfig;
 
@@ -54,8 +56,8 @@ import javax.annotation.Nullable;
 @Mod.EventBusSubscriber(modid = RetroFutureGameDrops.MOD_ID)
 public final class IceBlocksContent {
 
-    public static final String CAVES_AND_CLIFFS = "retrofuturelushcave";
-    public static final String WILD_UPDATE = "retrofuturethewildupdate";
+    public static final String CAVES_AND_CLIFFS = "retrofuturecore";
+    public static final String WILD_UPDATE = "retrofuturecore";
 
     public static Block packedIceBricks;
     public static Shapes packedIceBrickShapes;
@@ -79,12 +81,12 @@ public final class IceBlocksContent {
 
     /** The calcite set exists only beside Caves &amp; Cliffs' calcite (Rule 2). */
     public static boolean calcite() {
-        return Loader.isModLoaded(CAVES_AND_CLIFFS);
+        return ModIds.loaded(CAVES_AND_CLIFFS);
     }
 
     /** Chiseled soulshale comes only from Wild Update's ancient cities. */
     public static boolean soulshale() {
-        return Loader.isModLoaded(WILD_UPDATE);
+        return ModIds.loaded(WILD_UPDATE);
     }
 
     public static void preInit() {
@@ -217,9 +219,9 @@ public final class IceBlocksContent {
                 return;
             }
             LootPool pool = event.getTable().getPool(POOL);
-            if (pool != null && pool.getEntry("retrofuturegamedrops:chiseled_soulshale") == null) {
+            if (pool != null && pool.getEntry("retrofuturecore:chiseled_soulshale") == null) {
                 pool.addEntry(new LootEntryItem(Item.getItemFromBlock(chiseledSoulshale), 3, 0, new LootFunction[0],
-                        new LootCondition[0], "retrofuturegamedrops:chiseled_soulshale"));
+                        new LootCondition[0], "retrofuturecore:chiseled_soulshale"));
             }
         }
     }

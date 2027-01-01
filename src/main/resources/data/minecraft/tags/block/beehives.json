@@ -1,7 +1,7 @@
 {
   "values": [
     {
-      "id": "retrofuturebuzzybees:bee_nest",
+      "id": "retrofuturecore:bee_nest",
       "required": false
     },
     {
@@ -9,7 +9,7 @@
       "required": false
     },
     {
-      "id": "retrofuturebuzzybees:beehive",
+      "id": "retrofuturecore:beehive",
       "required": false
     },
     {

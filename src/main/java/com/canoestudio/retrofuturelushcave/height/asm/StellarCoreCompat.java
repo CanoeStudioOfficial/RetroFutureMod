@@ -27,7 +27,7 @@ import static com.canoestudio.retrofuturelushcave.height.asm.Asm.*;
  */
 public final class StellarCoreCompat {
 
-    static final String CONFIG = "mixins.retrofuturelushcave.stellarcore.json";
+    static final String CONFIG = "mixins.retrofuturecore.stellarcore.json";
     private static final String MERGED = "Lorg/spongepowered/asm/mixin/transformer/meta/MixinMerged;";
     private static final String STELLAR = "github.kasuminova.stellarcore.";
 
