@@ -32,7 +32,7 @@ public final class ItemWoodSign extends ItemSign {
 
     final SignWood wood;
 
-    ItemWoodSign(SignWood wood) {
+    public ItemWoodSign(SignWood wood) {
         this.wood = wood;
     }
 

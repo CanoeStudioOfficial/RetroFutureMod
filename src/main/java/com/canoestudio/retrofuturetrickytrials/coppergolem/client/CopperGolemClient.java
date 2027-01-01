@@ -1,5 +1,10 @@
 package com.canoestudio.retrofuturetrickytrials.coppergolem.client;
 
+import com.canoestudio.retrofuturetrickytrials.coppergolem.ItemCopperChest;
+import com.canoestudio.retrofuturecore.api.CopperChestItem;
+import com.canoestudio.retrofuturetrickytrials.coppergolem.ItemCopperGolemStatue;
+import com.canoestudio.retrofuturecore.api.CopperGolemStatueItem;
+
 import com.canoestudio.retrofuturetrickytrials.coppergolem.BlockCopperChest;
 import com.canoestudio.retrofuturetrickytrials.coppergolem.BlockCopperGolemStatue;
 import com.canoestudio.retrofuturetrickytrials.coppergolem.CopperGolemContent;
@@ -35,16 +40,16 @@ public final class CopperGolemClient {
         /** The chest and statue items are drawn by their own renderer ({@code builtin/entity} models). */
         @SubscribeEvent
         public void models(ModelRegistryEvent event) {
+            // Every copper chest and statue in CopperChestItem.all() / CopperGolemStatueItem.all(): the built-in ones and
+            // those other mods registered through the API.
             CopperGolemRenderers.Items items = new CopperGolemRenderers.Items();
-            for (Block[][] set : new Block[][][] {CopperGolemContent.CHESTS, CopperGolemContent.STATUES}) {
-                for (Block[] row : set) {
-                    for (Block b : row) {
-                        Item item = Item.getItemFromBlock(b);
-                        if (b instanceof BlockCopperChest || b instanceof BlockCopperGolemStatue) {
-                            item.setTileEntityItemStackRenderer(items);
-                        }
-                    }
-                }
+            for (ItemCopperChest chest
+                    : CopperChestItem.all()) {
+                chest.setTileEntityItemStackRenderer(items);
+            }
+            for (ItemCopperGolemStatue statue
+                    : CopperGolemStatueItem.all()) {
+                statue.setTileEntityItemStackRenderer(items);
             }
         }
     }

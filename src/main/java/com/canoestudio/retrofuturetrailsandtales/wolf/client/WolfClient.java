@@ -1,5 +1,7 @@
 package com.canoestudio.retrofuturetrailsandtales.wolf.client;
 
+import com.canoestudio.retrofuturecore.api.AnimalArmorItem;
+
 import com.canoestudio.retrofuturetrailsandtales.RetroFutureTrailsAndTales;
 import com.canoestudio.retrofuturetrailsandtales.wolf.ItemWolfArmor;
 import com.canoestudio.retrofuturetrailsandtales.wolf.WolfContent;
@@ -48,8 +50,9 @@ public final class WolfClient {
         /** The item shows its overlay only when dyed: 1.20.5 tints it with a transparent color when it is not. */
         @SubscribeEvent
         public void models(ModelRegistryEvent event) {
-            if (WolfContent.wolfArmor != null) {
-                WolfContent.wolfArmor.addPropertyOverride(new ResourceLocation(RetroFutureTrailsAndTales.MOD_ID, "dyed"),
+            // Every wolf armor in AnimalArmorItem.all(): the built-in one and those other mods registered through the API.
+            for (ItemWolfArmor armor : AnimalArmorItem.all()) {
+                armor.addPropertyOverride(new ResourceLocation(RetroFutureTrailsAndTales.MOD_ID, "dyed"),
                         (stack, world, entity) -> ItemWolfArmor.hasColor(stack) ? 1.0F : 0.0F);
             }
         }
@@ -57,9 +60,9 @@ public final class WolfClient {
         /** 1.20.5's item color: layer 1 (the overlay) in the dyed color. */
         @SubscribeEvent
         public void colors(ColorHandlerEvent.Item event) {
-            if (WolfContent.wolfArmor != null) {
+            for (ItemWolfArmor armor : AnimalArmorItem.all()) {
                 event.getItemColors().registerItemColorHandler((stack, tint) -> tint != 1 ? -1
-                        : ItemWolfArmor.hasColor(stack) ? ItemWolfArmor.getColor(stack) : -1, WolfContent.wolfArmor);
+                        : ItemWolfArmor.hasColor(stack) ? ItemWolfArmor.getColor(stack) : -1, armor);
             }
         }
     }

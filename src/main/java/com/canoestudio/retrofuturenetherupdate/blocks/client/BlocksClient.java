@@ -1,5 +1,7 @@
 package com.canoestudio.retrofuturenetherupdate.blocks.client;
 
+import com.canoestudio.retrofuturecore.api.CompassItem;
+
 import com.canoestudio.retrofuturenetherupdate.blocks.BlocksContent;
 import com.canoestudio.retrofuturenetherupdate.blocks.ItemLodestoneCompass;
 
@@ -33,8 +35,9 @@ public final class BlocksClient {
 
     @SubscribeEvent
     public void models(ModelRegistryEvent event) {
-        if (BlocksContent.lodestoneCompass != null) {
-            BlocksContent.lodestoneCompass.addPropertyOverride(new ResourceLocation("angle"), new Needle());
+        // Every lodestone compass in CompassItem.all(): the built-in one and those registered through the API.
+        for (ItemLodestoneCompass compass : CompassItem.all()) {
+            compass.addPropertyOverride(new ResourceLocation("angle"), new Needle());
         }
     }
 

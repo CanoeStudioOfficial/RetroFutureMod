@@ -1,6 +1,6 @@
 package com.canoestudio.retrofuturebuzzybees.bee;
 
-import com.canoestudio.retrofuturebuzzybees.api.BeeSmoke;
+import com.canoestudio.retrofuturecore.api.bee.BeeSmoke;
 
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockFire;

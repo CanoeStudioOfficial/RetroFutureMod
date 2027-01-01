@@ -23,7 +23,7 @@ import net.minecraft.world.World;
  */
 public class ItemStrawBed extends ItemBlock {
 
-    ItemStrawBed(BlockStrawBed block) {
+    public ItemStrawBed(BlockStrawBed block) {
         super(block);
         setMaxStackSize(16);
     }

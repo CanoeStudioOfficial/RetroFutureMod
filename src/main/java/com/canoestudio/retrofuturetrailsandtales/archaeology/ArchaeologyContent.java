@@ -80,7 +80,7 @@ public final class ArchaeologyContent {
             DECORATED_POT.getPlaceSound(), DECORATED_POT.getHitSound(), DECORATED_POT.getFallSound());
     static final SoundEvent POT_INSERT = event("block.decorated_pot.insert");
     static final SoundEvent POT_INSERT_FAIL = event("block.decorated_pot.insert_fail");
-    static final SoundEvent BRUSH_GENERIC = event("item.brush.brushing.generic");
+    public static final SoundEvent BRUSH_GENERIC = event("item.brush.brushing.generic");
     static final SoundEvent BRUSH_SAND = event("item.brush.brushing.sand");
     static final SoundEvent BRUSH_GRAVEL = event("item.brush.brushing.gravel");
     static final SoundEvent BRUSH_SAND_COMPLETED = event("item.brush.brushing.sand.complete");
@@ -220,7 +220,7 @@ public final class ArchaeologyContent {
     // --- brushing: the other hand waits -----------------------------------------------------------
 
     private static boolean brushing(EntityPlayer player) {
-        return brush != null && player.isHandActive() && player.getActiveItemStack().getItem() == brush;
+        return player.isHandActive() && player.getActiveItemStack().getItem() instanceof ItemBrush;
     }
 
     @SubscribeEvent

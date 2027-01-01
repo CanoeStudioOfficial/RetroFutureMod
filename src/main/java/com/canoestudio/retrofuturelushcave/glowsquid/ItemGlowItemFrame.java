@@ -28,7 +28,7 @@ public class ItemGlowItemFrame extends Item {
         if (facing == EnumFacing.DOWN || facing == EnumFacing.UP || !player.canPlayerEdit(at, facing, stack)) {
             return EnumActionResult.FAIL;
         }
-        EntityGlowItemFrame frame = new EntityGlowItemFrame(world, at, facing);
+        EntityGlowItemFrame frame = new EntityGlowItemFrame(world, at, facing, stack.getItem());
         if (frame.onValidSurface()) {
             if (!world.isRemote) {
                 frame.playPlaceSound();

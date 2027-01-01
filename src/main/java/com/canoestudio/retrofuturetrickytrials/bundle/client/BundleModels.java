@@ -49,22 +49,22 @@ final class BundleModels {
     private BundleModels() {
     }
 
-    static ModelResourceLocation inventory(String name) {
-        return new ModelResourceLocation(RetroFutureTrickyTrials.MOD_ID + ":" + name, "inventory");
+    static ModelResourceLocation inventory(String namespace, String name) {
+        return new ModelResourceLocation(namespace + ":" + name, "inventory");
     }
 
     /** Wraps one bundle's baked model; leaves it alone if any of its three models is missing. */
-    static void wrap(IRegistry<ModelResourceLocation, IBakedModel> registry, Item item, String name) {
-        IBakedModel closed = registry.getObject(inventory(name));
-        IBakedModel back = registry.getObject(inventory(name + "_open_back"));
-        IBakedModel front = registry.getObject(inventory(name + "_open_front"));
+    static void wrap(IRegistry<ModelResourceLocation, IBakedModel> registry, Item item, String namespace, String name) {
+        IBakedModel closed = registry.getObject(inventory(namespace, name));
+        IBakedModel back = registry.getObject(inventory(namespace, name + "_open_back"));
+        IBakedModel front = registry.getObject(inventory(namespace, name + "_open_front"));
         if (closed == null || back == null || front == null) {
-            RetroFutureTrickyTrials.LOGGER.warn("Bundle model {} is incomplete; it will not open.", name);
+            RetroFutureTrickyTrials.LOGGER.warn("Bundle model {}:{} is incomplete; it will not open.", namespace, name);
             return;
         }
         Open open = new Open(closed, back, front);
         OPEN.put(item, open);
-        registry.putObject(inventory(name), new Closed(closed, open));
+        registry.putObject(inventory(namespace, name), new Closed(closed, open));
     }
 
     /** Delegates everything to a model. */

@@ -2,7 +2,7 @@ package com.canoestudio.retrofuturebuzzybees.nestgen;
 
 import com.canoestudio.retrofuturecore.worldgen.FlatWorlds;
 import com.canoestudio.retrofuturebuzzybees.ModConfig;
-import com.canoestudio.retrofuturebuzzybees.api.BeeNests;
+import com.canoestudio.retrofuturecore.api.bee.BeeNests;
 import net.minecraft.block.Block;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.world.World;

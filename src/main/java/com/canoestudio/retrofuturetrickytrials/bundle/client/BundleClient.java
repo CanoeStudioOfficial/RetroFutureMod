@@ -1,9 +1,9 @@
 package com.canoestudio.retrofuturetrickytrials.bundle.client;
 
+import com.canoestudio.retrofuturecore.api.BundleItem;
 import com.canoestudio.retrofuturetrickytrials.RetroFutureTrickyTrials;
 import com.canoestudio.retrofuturetrickytrials.bundle.BundleClickMessage;
 import com.canoestudio.retrofuturetrickytrials.bundle.BundleClicks;
-import com.canoestudio.retrofuturetrickytrials.bundle.BundleContent;
 import com.canoestudio.retrofuturetrickytrials.bundle.BundleContents;
 import com.canoestudio.retrofuturetrickytrials.bundle.BundleSelectMessage;
 import com.canoestudio.retrofuturetrickytrials.bundle.BundleTooltipLines;
@@ -84,19 +84,30 @@ public final class BundleClient {
 
     @SubscribeEvent
     public void registerModels(ModelRegistryEvent event) {
-        for (Map.Entry<String, ItemBundle> entry : BundleContent.BUNDLES.entrySet()) {
-            String name = entry.getKey();
-            ModelLoader.registerItemVariants(entry.getValue(), new ResourceLocation(RetroFutureTrickyTrials.MOD_ID, name),
-                    new ResourceLocation(RetroFutureTrickyTrials.MOD_ID, name + "_open_back"),
-                    new ResourceLocation(RetroFutureTrickyTrials.MOD_ID, name + "_open_front"));
-            entry.getValue().setTileEntityItemStackRenderer(BundleModels.Renderer.INSTANCE);
+        // Every bundle in BundleItem.all(): the built-in bundles and those other mods registered through the API,
+        // each with its models in its own namespace.
+        for (ItemBundle bundle : BundleItem.all()) {
+            ResourceLocation id = bundle.getRegistryName();
+            if (id == null) {
+                continue;
+            }
+            String namespace = id.getNamespace();
+            String name = id.getPath();
+            ModelLoader.registerItemVariants(bundle, new ResourceLocation(namespace, name),
+                    new ResourceLocation(namespace, name + "_open_back"),
+                    new ResourceLocation(namespace, name + "_open_front"));
+            bundle.setTileEntityItemStackRenderer(BundleModels.Renderer.INSTANCE);
         }
     }
 
     @SubscribeEvent
     public void bakeModels(ModelBakeEvent event) {
-        for (Map.Entry<String, ItemBundle> entry : BundleContent.BUNDLES.entrySet()) {
-            BundleModels.wrap(event.getModelRegistry(), entry.getValue(), entry.getKey());
+        for (ItemBundle bundle : BundleItem.all()) {
+            ResourceLocation id = bundle.getRegistryName();
+            if (id == null) {
+                continue;
+            }
+            BundleModels.wrap(event.getModelRegistry(), bundle, id.getNamespace(), id.getPath());
         }
     }
 
@@ -106,7 +117,8 @@ public final class BundleClient {
 
     @SubscribeEvent
     public void mouse(GuiScreenEvent.MouseInputEvent.Pre event) {
-        if (!(event.getGui() instanceof GuiContainer) || BundleContent.BUNDLES.isEmpty()) {
+        // isEmpty() builds no list: this runs on every mouse input while a container screen is open.
+        if (!(event.getGui() instanceof GuiContainer) || BundleItem.isEmpty()) {
             return;
         }
         GuiContainer gui = (GuiContainer) event.getGui();

@@ -3,6 +3,7 @@ package com.canoestudio.retrofuturelushcave.amethyst.client;
 import com.canoestudio.retrofuturelushcave.RetroFutureLushCave;
 import com.canoestudio.retrofuturelushcave.ModConfig;
 import com.canoestudio.retrofuturelushcave.amethyst.AmethystContent;
+import com.canoestudio.retrofuturecore.api.SpyglassItem;
 import com.canoestudio.retrofuturelushcave.amethyst.ItemSpyglass;
 import com.canoestudio.retrofuturelushcave.client.PackOverrides;
 
@@ -140,34 +141,49 @@ public final class SpyglassClient {
         }
     }
 
-    private static ModelResourceLocation inventory(String name) {
-        return new ModelResourceLocation(RetroFutureLushCave.MOD_ID + ":" + name, "inventory");
+    private static ModelResourceLocation inventory(String namespace, String name) {
+        return new ModelResourceLocation(namespace + ":" + name, "inventory");
     }
 
     @SubscribeEvent
     public void registerModels(ModelRegistryEvent event) {
-        if (AmethystContent.spyglass != null) {
-            ModelLoader.registerItemVariants(AmethystContent.spyglass,
-                    new ResourceLocation(RetroFutureLushCave.MOD_ID, "spyglass"),
-                    new ResourceLocation(RetroFutureLushCave.MOD_ID, "spyglass_in_hand"));
+        // Every spyglass in SpyglassItem.all(): the built-in one and those other mods registered through the API.
+        for (ItemSpyglass spyglass : SpyglassItem.all()) {
+            ResourceLocation id = spyglass.getRegistryName();
+            if (id == null) {
+                continue;
+            }
+            String namespace = id.getNamespace();
+            String name = id.getPath();
+            ModelLoader.registerItemVariants(spyglass, new ResourceLocation(namespace, name),
+                    new ResourceLocation(namespace, name + "_in_hand"));
         }
     }
 
     @SubscribeEvent
     public void bakeModels(ModelBakeEvent event) {
-        IBakedModel icon = event.getModelRegistry().getObject(inventory("spyglass"));
-        IBakedModel held = event.getModelRegistry().getObject(inventory("spyglass_in_hand"));
-        if (icon == null || held == null) {
-            RetroFutureLushCave.LOGGER.warn("Spyglass model is incomplete; it is held as its icon.");
-            return;
+        for (ItemSpyglass spyglass : SpyglassItem.all()) {
+            ResourceLocation id = spyglass.getRegistryName();
+            if (id == null) {
+                continue;
+            }
+            String namespace = id.getNamespace();
+            String name = id.getPath();
+            IBakedModel icon = event.getModelRegistry().getObject(inventory(namespace, name));
+            IBakedModel held = event.getModelRegistry().getObject(inventory(namespace, name + "_in_hand"));
+            if (icon == null || held == null) {
+                RetroFutureLushCave.LOGGER.warn("Spyglass model {} is incomplete; it is held as its icon.", id);
+                continue;
+            }
+            // A pack that replaces spyglass.json alone (as for 1.12.2 and C&C before 1.1.3, where one model was drawn
+            // everywhere) has its model held too; a pack that also has spyglass_in_hand.json gets that one held.
+            if (RetroFutureLushCave.MOD_ID.equals(namespace) && "spyglass".equals(name)
+                    && PackOverrides.replaced("models/item/spyglass.json") && !PackOverrides.replaced("models/item/spyglass_in_hand.json")) {
+                event.getModelRegistry().putObject(inventory(namespace, name), new ByPerspective(icon, icon));
+                continue;
+            }
+            event.getModelRegistry().putObject(inventory(namespace, name), new ByPerspective(icon, new SeamlessSpyglassModel(held)));
         }
-        // A pack that replaces spyglass.json alone (as for 1.12.2 and C&C before 1.1.3, where one model was drawn
-        // everywhere) has its model held too; a pack that also has spyglass_in_hand.json gets that one held.
-        if (PackOverrides.replaced("models/item/spyglass.json") && !PackOverrides.replaced("models/item/spyglass_in_hand.json")) {
-            event.getModelRegistry().putObject(inventory("spyglass"), new ByPerspective(icon, icon));
-            return;
-        }
-        event.getModelRegistry().putObject(inventory("spyglass"), new ByPerspective(icon, new SeamlessSpyglassModel(held)));
     }
 
     /** The icon in the GUI, on the ground and in frames; the in-hand model held, worn and in first person. */

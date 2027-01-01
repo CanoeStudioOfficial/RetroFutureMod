@@ -33,7 +33,7 @@ public class ItemSoftBlock extends ItemBlock {
     private final String shape;
     private final int burnTime;
 
-    ItemSoftBlock(Block block, String shape, int burnTime) {
+    public ItemSoftBlock(Block block, String shape, int burnTime) {
         super(block);
         this.shape = shape;
         this.burnTime = burnTime;

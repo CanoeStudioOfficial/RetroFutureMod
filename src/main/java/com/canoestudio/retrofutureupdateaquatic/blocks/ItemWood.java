@@ -39,7 +39,7 @@ public final class ItemWood extends Item {
 
     final BlockPlanks.EnumType type;
 
-    ItemWood(BlockPlanks.EnumType type) {
+    public ItemWood(BlockPlanks.EnumType type) {
         this.type = type;
     }
 

@@ -53,7 +53,7 @@ public final class HorseArmor {
 
     /** Netherite horse armor: protection 19, one to a stack. */
     public static final class ItemNetheriteHorseArmor extends Item {
-        ItemNetheriteHorseArmor() {
+        public ItemNetheriteHorseArmor() {
             setMaxStackSize(1);
             setCreativeTab(CreativeTabs.MISC);
         }

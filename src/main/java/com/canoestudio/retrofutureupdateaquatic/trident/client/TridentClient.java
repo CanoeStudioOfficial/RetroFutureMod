@@ -1,7 +1,7 @@
 package com.canoestudio.retrofutureupdateaquatic.trident.client;
 
+import com.canoestudio.retrofuturecore.api.TridentItem;
 import com.canoestudio.retrofutureupdateaquatic.RetroFutureUpdateAquatic;
-import com.canoestudio.retrofutureupdateaquatic.common.Content;
 import com.canoestudio.retrofutureupdateaquatic.trident.DrownedConversion;
 import com.canoestudio.retrofutureupdateaquatic.trident.EntityDrowned;
 import com.canoestudio.retrofutureupdateaquatic.trident.EntityTrident;
@@ -21,6 +21,7 @@ import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.EnumHand;
 import net.minecraft.util.EnumHandSide;
+import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.registry.IRegistry;
 import net.minecraftforge.client.event.ModelBakeEvent;
@@ -66,28 +67,49 @@ public final class TridentClient {
 
     @SubscribeEvent
     public static void registerModels(ModelRegistryEvent event) {
-        ItemTrident trident = TridentContent.trident();
-        if (trident == null) {
+        if (TridentItem.all().isEmpty()) {
             return;
         }
         RenderingRegistry.registerEntityRenderingHandler(EntityTrident.class, RenderTrident::new);
         RenderingRegistry.registerEntityRenderingHandler(EntityDrowned.class, RenderDrowned::new);
-        ModelLoader.registerItemVariants(trident, Content.id("trident"), Content.id("trident_in_hand"), Content.id("trident_throwing"));
-        trident.setTileEntityItemStackRenderer(new TridentItemRenderer());
+        // Every trident in TridentItem.all(): the built-in one and those other mods registered through the API, each
+        // with its models in its own namespace.
+        for (ItemTrident trident : TridentItem.all()) {
+            ResourceLocation id = trident.getRegistryName();
+            if (id == null) {
+                continue;
+            }
+            String namespace = id.getNamespace();
+            String path = id.getPath();
+            ModelLoader.setCustomModelResourceLocation(trident, 0,
+                    new ModelResourceLocation(namespace + ":" + path, "inventory"));
+            ModelLoader.registerItemVariants(trident, new ResourceLocation(namespace, path),
+                    new ResourceLocation(namespace, path + "_in_hand"),
+                    new ResourceLocation(namespace, path + "_throwing"));
+            trident.setTileEntityItemStackRenderer(new TridentItemRenderer());
+        }
     }
 
     @SubscribeEvent
     public static void bakeModels(ModelBakeEvent event) {
-        if (TridentContent.trident() == null) {
+        if (TridentItem.all().isEmpty()) {
             return;
         }
         IRegistry<ModelResourceLocation, IBakedModel> registry = event.getModelRegistry();
-        ModelResourceLocation key = new ModelResourceLocation(Content.id("trident"), "inventory");
-        IBakedModel flat = registry.getObject(key);
-        IBakedModel inHand = registry.getObject(new ModelResourceLocation(Content.id("trident_in_hand"), "inventory"));
-        IBakedModel throwing = registry.getObject(new ModelResourceLocation(Content.id("trident_throwing"), "inventory"));
-        if (flat != null && inHand != null) {
-            registry.putObject(key, new TridentBakedModel(flat, inHand, throwing));
+        for (ItemTrident trident : TridentItem.all()) {
+            ResourceLocation id = trident.getRegistryName();
+            if (id == null) {
+                continue;
+            }
+            String namespace = id.getNamespace();
+            String path = id.getPath();
+            ModelResourceLocation key = new ModelResourceLocation(namespace + ":" + path, "inventory");
+            IBakedModel flat = registry.getObject(key);
+            IBakedModel inHand = registry.getObject(new ModelResourceLocation(namespace + ":" + path + "_in_hand", "inventory"));
+            IBakedModel throwing = registry.getObject(new ModelResourceLocation(namespace + ":" + path + "_throwing", "inventory"));
+            if (flat != null && inHand != null) {
+                registry.putObject(key, new TridentBakedModel(flat, inHand, throwing));
+            }
         }
     }
 

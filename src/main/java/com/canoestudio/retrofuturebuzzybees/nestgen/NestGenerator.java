@@ -2,8 +2,8 @@ package com.canoestudio.retrofuturebuzzybees.nestgen;
 
 import com.canoestudio.retrofuturebuzzybees.RetroFutureBuzzyBees;
 import com.canoestudio.retrofuturebuzzybees.ModConfig;
-import com.canoestudio.retrofuturebuzzybees.api.BeeFlowers;
-import com.canoestudio.retrofuturebuzzybees.api.BeeNests;
+import com.canoestudio.retrofuturecore.api.bee.BeeFlowers;
+import com.canoestudio.retrofuturecore.api.bee.BeeNests;
 import com.canoestudio.retrofuturebuzzybees.common.Content;
 
 import net.minecraft.block.Block;

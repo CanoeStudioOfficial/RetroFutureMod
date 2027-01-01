@@ -163,7 +163,7 @@ public final class HeadsContent {
      * 1.20's head behavior: put it on the first mob or armor stand in front that can wear it, or fail
      * (the failure click, the head stays in the dispenser).
      */
-    static final IBehaviorDispenseItem EQUIP = new BehaviorDefaultDispenseItem() {
+    public static final IBehaviorDispenseItem EQUIP = new BehaviorDefaultDispenseItem() {
         private boolean success;
 
         @Override

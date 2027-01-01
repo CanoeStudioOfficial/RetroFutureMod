@@ -1,5 +1,9 @@
 package com.canoestudio.retrofuturetrailsandtales.archaeology.client;
 
+import com.canoestudio.retrofuturetrailsandtales.archaeology.ItemDecoratedPot;
+import com.canoestudio.retrofuturecore.api.DecoratedPotItem;
+import com.canoestudio.retrofuturecore.api.BrushItem;
+
 import com.canoestudio.retrofuturetrailsandtales.archaeology.ArchaeologyContent;
 import com.canoestudio.retrofuturetrailsandtales.archaeology.BlockDecoratedPot;
 import com.canoestudio.retrofuturetrailsandtales.archaeology.BlockSuspicious;
@@ -47,11 +51,14 @@ public final class ArchaeologyClient {
     /** Called from the item registry event's end: the items exist by then. */
     @SubscribeEvent
     public void registerModels(net.minecraftforge.client.event.ModelRegistryEvent event) {
-        if (ArchaeologyContent.potItem != null) {
-            ArchaeologyContent.potItem.setTileEntityItemStackRenderer(new RenderDecoratedPot.ItemRenderer());
+        // Every decorated pot in DecoratedPotItem.all(): the built-in one and those other mods registered through the API.
+        for (ItemDecoratedPot pot
+                : DecoratedPotItem.all()) {
+            pot.setTileEntityItemStackRenderer(new RenderDecoratedPot.ItemRenderer());
         }
-        if (ArchaeologyContent.brush != null) {
-            ArchaeologyContent.brush.addPropertyOverride(new ResourceLocation("brushing"),
+        // Every brush in BrushItem.all(): the built-in one and those other mods registered through the API.
+        for (ItemBrush brush : BrushItem.all()) {
+            brush.addPropertyOverride(new ResourceLocation("brushing"),
                     (stack, world, entity) -> ItemBrush.brushing(stack, entity));
         }
     }
@@ -100,7 +107,7 @@ public final class ArchaeologyClient {
     public void renderHand(RenderSpecificHandEvent event) {
         Minecraft mc = Minecraft.getMinecraft();
         EntityPlayerSP player = mc.player;
-        if (player == null || ArchaeologyContent.brush == null || event.getItemStack().getItem() != ArchaeologyContent.brush
+        if (player == null || !(event.getItemStack().getItem() instanceof ItemBrush)
                 || !player.isHandActive() || player.getActiveHand() != event.getHand() || player.getItemInUseCount() <= 0) {
             return;
         }

@@ -4,8 +4,11 @@ import io.netty.buffer.ByteBuf;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.item.EntityItemFrame;
 import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.init.Items;
 import net.minecraft.init.SoundEvents;
+import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.SoundEvent;
 import net.minecraft.util.math.BlockPos;
@@ -26,12 +29,27 @@ import javax.annotation.Nullable;
  */
 public class EntityGlowItemFrame extends EntityItemFrame implements IEntityAdditionalSpawnData {
 
+    /** The item that placed this frame; null means the built-in glow item frame. */
+    @Nullable
+    private Item frameItem;
+
     public EntityGlowItemFrame(World world) {
         super(world);
     }
 
     public EntityGlowItemFrame(World world, BlockPos pos, EnumFacing facing) {
         super(world, pos, facing);
+    }
+
+    public EntityGlowItemFrame(World world, BlockPos pos, EnumFacing facing, @Nullable Item frameItem) {
+        super(world, pos, facing);
+        this.frameItem = frameItem;
+    }
+
+    /** @return the stack this frame drops and is picked as */
+    private ItemStack frameStack() {
+        Item item = this.frameItem != null && this.frameItem != Items.AIR ? this.frameItem : GlowSquidContent.glowItemFrame;
+        return new ItemStack(item);
     }
 
     /** Every sound the vanilla frame's code plays, as the glow frame's own. */
@@ -56,7 +74,7 @@ public class EntityGlowItemFrame extends EntityItemFrame implements IEntityAddit
     public void dropItemOrSelf(@Nullable Entity breaker, boolean dropSelf) {
         boolean creative = breaker instanceof EntityPlayer && ((EntityPlayer) breaker).capabilities.isCreativeMode;
         if (dropSelf && !creative && this.world.getGameRules().getBoolean("doEntityDrops")) {
-            this.entityDropItem(new ItemStack(GlowSquidContent.glowItemFrame), 0.0F);
+            this.entityDropItem(this.frameStack(), 0.0F);
         }
         super.dropItemOrSelf(breaker, false);
     }
@@ -64,7 +82,7 @@ public class EntityGlowItemFrame extends EntityItemFrame implements IEntityAddit
     @Override
     public ItemStack getPickedResult(RayTraceResult target) {
         ItemStack held = this.getDisplayedItem();
-        return held.isEmpty() ? new ItemStack(GlowSquidContent.glowItemFrame) : held.copy();
+        return held.isEmpty() ? this.frameStack() : held.copy();
     }
 
     /** A mod entity's spawn packet carries a position but not what a hanging entity hangs on. */
@@ -72,12 +90,39 @@ public class EntityGlowItemFrame extends EntityItemFrame implements IEntityAddit
     public void writeSpawnData(ByteBuf buffer) {
         buffer.writeLong(this.hangingPosition.toLong());
         buffer.writeByte(this.facingDirection == null ? 0 : this.facingDirection.getHorizontalIndex());
+        buffer.writeInt(this.frameItem == null ? 0 : Item.getIdFromItem(this.frameItem));
     }
 
     @Override
     public void readSpawnData(ByteBuf buffer) {
         this.hangingPosition = BlockPos.fromLong(buffer.readLong());
         this.updateFacingWithBoundingBox(EnumFacing.byHorizontalIndex(buffer.readByte()));
+        int frameId = buffer.readInt();
+        if (frameId > 0) {
+            Item item = Item.REGISTRY.getObjectById(frameId);
+            if (item != null && item != Items.AIR) {
+                this.frameItem = item;
+            }
+        }
+    }
+
+    @Override
+    public void writeEntityToNBT(NBTTagCompound compound) {
+        super.writeEntityToNBT(compound);
+        if (this.frameItem != null) {
+            compound.setInteger("GlowFrameItem", Item.getIdFromItem(this.frameItem));
+        }
+    }
+
+    @Override
+    public void readEntityFromNBT(NBTTagCompound compound) {
+        super.readEntityFromNBT(compound);
+        if (compound.hasKey("GlowFrameItem")) {
+            Item item = Item.REGISTRY.getObjectById(compound.getInteger("GlowFrameItem"));
+            if (item != null && item != Items.AIR) {
+                this.frameItem = item;
+            }
+        }
     }
 
     /** Current Java: the frame is drawn with block light 5 at least. */

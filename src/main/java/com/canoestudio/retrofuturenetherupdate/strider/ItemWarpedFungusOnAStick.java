@@ -18,7 +18,7 @@ import net.minecraft.world.World;
  */
 public final class ItemWarpedFungusOnAStick extends Item {
 
-    ItemWarpedFungusOnAStick() {
+    public ItemWarpedFungusOnAStick() {
         setMaxStackSize(1);
         setMaxDamage(100);
     }

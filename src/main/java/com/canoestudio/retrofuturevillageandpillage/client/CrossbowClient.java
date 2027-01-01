@@ -1,5 +1,7 @@
 package com.canoestudio.retrofuturevillageandpillage.client;
 
+import com.canoestudio.retrofuturecore.api.CrossbowItem;
+
 import com.canoestudio.retrofuturevillageandpillage.crossbow.EntityCrossbowArrow;
 import com.canoestudio.retrofuturevillageandpillage.crossbow.EntityCrossbowFirework;
 import com.canoestudio.retrofuturevillageandpillage.crossbow.EntityCrossbowSpectralArrow;
@@ -63,15 +65,17 @@ public final class CrossbowClient {
     /** The crossbow is held close to the camera, where 1.12.2's per-pixel item edges show seams; close them. */
     @SubscribeEvent
     public void onModelBake(net.minecraftforge.client.event.ModelBakeEvent event) {
-        ItemCrossbow item = com.canoestudio.retrofuturevillageandpillage.crossbow.CrossbowContent.crossbow;
-        if (item == null || item.getRegistryName() == null) {
-            return;
-        }
-        net.minecraft.client.renderer.block.model.ModelResourceLocation key =
-                new net.minecraft.client.renderer.block.model.ModelResourceLocation(item.getRegistryName(), "inventory");
-        net.minecraft.client.renderer.block.model.IBakedModel model = event.getModelRegistry().getObject(key);
-        if (model != null && !(model instanceof SeamlessItemModel)) {
-            event.getModelRegistry().putObject(key, new SeamlessItemModel(model));
+        // Every crossbow in CrossbowItem.all(): the built-in one and those other mods registered through the API.
+        for (ItemCrossbow item : CrossbowItem.all()) {
+            if (item.getRegistryName() == null) {
+                continue;
+            }
+            net.minecraft.client.renderer.block.model.ModelResourceLocation key =
+                    new net.minecraft.client.renderer.block.model.ModelResourceLocation(item.getRegistryName(), "inventory");
+            net.minecraft.client.renderer.block.model.IBakedModel model = event.getModelRegistry().getObject(key);
+            if (model != null && !(model instanceof SeamlessItemModel)) {
+                event.getModelRegistry().putObject(key, new SeamlessItemModel(model));
+            }
         }
     }
 

@@ -1,5 +1,6 @@
 package com.canoestudio.retrofuturetrickytrials.spear.client;
 
+import com.canoestudio.retrofuturecore.api.SpearItem;
 import com.canoestudio.retrofuturetrickytrials.RetroFutureTrickyTrials;
 import com.canoestudio.retrofuturetrickytrials.common.Content;
 import com.canoestudio.retrofuturetrickytrials.network.NetworkHandler;
@@ -306,31 +307,44 @@ public final class SpearClient {
     // Models
     // ------------------------------------------------------------------------------------------
 
-    private static ModelResourceLocation inventory(String name) {
-        return new ModelResourceLocation(RetroFutureTrickyTrials.MOD_ID + ":" + name, "inventory");
+    private static ModelResourceLocation inventory(String namespace, String name) {
+        return new ModelResourceLocation(namespace + ":" + name, "inventory");
     }
 
     @SubscribeEvent
     public void registerModels(ModelRegistryEvent event) {
-        for (ItemSpear spear : SpearContent.spears().values()) {
-            String name = spear.getTier().itemName;
-            ModelLoader.registerItemVariants(spear, new ResourceLocation(RetroFutureTrickyTrials.MOD_ID, name),
-                    new ResourceLocation(RetroFutureTrickyTrials.MOD_ID, name + "_in_hand"));
+        // Every spear in SpearItem.all(): the built-in ones and those other mods registered through the API, each
+        // with its models in its own namespace.
+        for (ItemSpear spear : SpearItem.all()) {
+            ResourceLocation id = spear.getRegistryName();
+            if (id == null) {
+                continue;
+            }
+            String namespace = id.getNamespace();
+            String name = id.getPath();
+            ModelLoader.setCustomModelResourceLocation(spear, 0, inventory(namespace, name));
+            ModelLoader.registerItemVariants(spear, new ResourceLocation(namespace, name),
+                    new ResourceLocation(namespace, name + "_in_hand"));
         }
     }
 
     @SubscribeEvent
     public void bakeModels(ModelBakeEvent event) {
         IRegistry<ModelResourceLocation, IBakedModel> registry = event.getModelRegistry();
-        for (ItemSpear spear : SpearContent.spears().values()) {
-            String name = spear.getTier().itemName;
-            IBakedModel icon = registry.getObject(inventory(name));
-            IBakedModel held = registry.getObject(inventory(name + "_in_hand"));
-            if (icon == null || held == null) {
-                RetroFutureTrickyTrials.LOGGER.warn("Spear model {} is incomplete; it is held as its icon.", name);
+        for (ItemSpear spear : SpearItem.all()) {
+            ResourceLocation id = spear.getRegistryName();
+            if (id == null) {
                 continue;
             }
-            registry.putObject(inventory(name), new ByPerspective(icon, new SeamlessHeldModel(held)));
+            String namespace = id.getNamespace();
+            String name = id.getPath();
+            IBakedModel icon = registry.getObject(inventory(namespace, name));
+            IBakedModel held = registry.getObject(inventory(namespace, name + "_in_hand"));
+            if (icon == null || held == null) {
+                RetroFutureTrickyTrials.LOGGER.warn("Spear model {} is incomplete; it is held as its icon.", id);
+                continue;
+            }
+            registry.putObject(inventory(namespace, name), new ByPerspective(icon, new SeamlessHeldModel(held)));
         }
     }
 

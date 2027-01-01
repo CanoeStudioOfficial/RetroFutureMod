@@ -24,7 +24,7 @@ import net.minecraft.world.World;
  */
 public class ItemCushion extends Item {
 
-    ItemCushion() {
+    public ItemCushion() {
         setHasSubtypes(true);
         setMaxDamage(0);
         setMaxStackSize(16);

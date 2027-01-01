@@ -40,7 +40,7 @@ import java.util.List;
  */
 public final class ItemDebugStick extends Item {
 
-    ItemDebugStick() {
+    public ItemDebugStick() {
         setMaxStackSize(1);
     }
 

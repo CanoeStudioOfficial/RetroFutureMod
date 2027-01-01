@@ -155,8 +155,8 @@ public final class PiglinContent {
     }
 
     /** The Snout banner pattern: a pattern item (one to a stack, uncommon), named "Banner Pattern" over "Snout". */
-    static final class ItemSnoutPattern extends Item {
-        ItemSnoutPattern() {
+    public static final class ItemSnoutPattern extends Item {
+        public ItemSnoutPattern() {
             setMaxStackSize(1);
         }
 

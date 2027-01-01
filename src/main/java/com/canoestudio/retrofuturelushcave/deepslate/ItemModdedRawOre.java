@@ -16,7 +16,7 @@ public class ItemModdedRawOre extends Item {
 
     final ModdedRawOres.Metal metal;
 
-    ItemModdedRawOre(ModdedRawOres.Metal metal) {
+    public ItemModdedRawOre(ModdedRawOres.Metal metal) {
         this.metal = metal;
     }
 

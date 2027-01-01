@@ -1,6 +1,6 @@
 package com.canoestudio.retrofuturebuzzybees.bee;
 
-import com.canoestudio.retrofuturebuzzybees.api.BeeFlowers;
+import com.canoestudio.retrofuturecore.api.bee.BeeFlowers;
 
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.entity.Entity;

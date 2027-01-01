@@ -1,5 +1,7 @@
 package com.canoestudio.retrofuturetrickytrials.decor;
 
+import com.canoestudio.retrofuturetrickytrials.RetroFutureTrickyTrials;
+
 import net.minecraft.client.resources.I18n;
 import net.minecraft.client.util.ITooltipFlag;
 import net.minecraft.item.EnumRarity;
@@ -22,10 +24,22 @@ import java.util.List;
  */
 public class ItemTrimTemplate extends Item {
 
+    private final String namespace;
     private final String pattern;
 
     ItemTrimTemplate(String pattern) {
+        this(RetroFutureTrickyTrials.MOD_ID, pattern);
+    }
+
+    /** A trim template of another namespace: its tooltip uses {@code trim_pattern.<namespace>.<pattern>}. */
+    public ItemTrimTemplate(String namespace, String pattern) {
+        this.namespace = namespace;
         this.pattern = pattern;
+    }
+
+    /** @return the namespace its pattern and tooltip keys live in */
+    public String namespace() {
+        return this.namespace;
     }
 
     /** @return the trim pattern's name, such as {@code flow} */
@@ -41,8 +55,8 @@ public class ItemTrimTemplate extends Item {
     @Override
     @SideOnly(Side.CLIENT)
     public void addInformation(ItemStack stack, @Nullable World world, List<String> tooltip, ITooltipFlag flag) {
-        String key = "item.retrofuturetrickytrials.smithing_template";
-        tooltip.add(TextFormatting.GRAY + I18n.format("trim_pattern.retrofuturetrickytrials." + this.pattern));
+        String key = "item." + this.namespace + ".smithing_template";
+        tooltip.add(TextFormatting.GRAY + I18n.format("trim_pattern." + this.namespace + "." + this.pattern));
         tooltip.add("");
         tooltip.add(TextFormatting.GRAY + I18n.format(key + ".applies_to"));
         tooltip.add(" " + TextFormatting.BLUE + I18n.format(key + ".armor_trim.applies_to"));

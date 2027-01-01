@@ -37,7 +37,7 @@ import javax.annotation.Nullable;
 @Mod.EventBusSubscriber(modid = RetroFutureNetherUpdate.MOD_ID)
 public final class ItemLodestoneCompass extends Item {
 
-    ItemLodestoneCompass() {
+    public ItemLodestoneCompass() {
         setMaxStackSize(1);
     }
 
@@ -101,13 +101,13 @@ public final class ItemLodestoneCompass extends Item {
         ItemStack held = player.getHeldItem(hand);
         boolean inPlace = !player.capabilities.isCreativeMode && held.getCount() == 1;
         if (inPlace) {
-            ItemStack bound = held.getItem() == BlocksContent.lodestoneCompass ? held : new ItemStack(BlocksContent.lodestoneCompass);
+            ItemStack bound = held.getItem() instanceof ItemLodestoneCompass ? held : new ItemStack(BlocksContent.lodestoneCompass);
             bind(bound, world, pos);
             if (bound != held) {
                 player.setHeldItem(hand, bound);
             }
         } else {
-            ItemStack bound = new ItemStack(BlocksContent.lodestoneCompass);
+            ItemStack bound = new ItemStack(held.getItem() instanceof ItemLodestoneCompass ? held.getItem() : BlocksContent.lodestoneCompass);
             bind(bound, world, pos);
             if (!player.capabilities.isCreativeMode) {
                 held.shrink(1);

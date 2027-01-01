@@ -311,9 +311,9 @@ public class EntityStrider extends EntityAnimal {
         if (!(rider instanceof EntityPlayer)) {
             return false;
         }
-        Item stick = StriderContent.stick;
         EntityPlayer player = (EntityPlayer) rider;
-        return stick != null && (player.getHeldItemMainhand().getItem() == stick || player.getHeldItemOffhand().getItem() == stick);
+        return player.getHeldItemMainhand().getItem() instanceof ItemWarpedFungusOnAStick
+                || player.getHeldItemOffhand().getItem() instanceof ItemWarpedFungusOnAStick;
     }
 
     @Override

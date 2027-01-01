@@ -1,5 +1,8 @@
 package com.canoestudio.retrofuturetrailsandtales.heads.client;
 
+import com.canoestudio.retrofuturetrailsandtales.heads.ItemPiglinHead;
+import com.canoestudio.retrofuturecore.api.PiglinHeadItem;
+
 import com.canoestudio.retrofuturetrailsandtales.RetroFutureTrailsAndTales;
 import com.canoestudio.retrofuturetrailsandtales.heads.HeadsContent;
 import com.canoestudio.retrofuturetrailsandtales.heads.TilePiglinHead;
@@ -41,8 +44,10 @@ public final class HeadsClient {
 
     @SubscribeEvent
     public void registerModels(ModelRegistryEvent event) {
-        if (HeadsContent.headItem != null) {
-            HeadsContent.headItem.setTileEntityItemStackRenderer(new RenderPiglinHead.ItemRenderer());
+        // Every piglin head in PiglinHeadItem.all(): the built-in one and those other mods registered through the API.
+        for (ItemPiglinHead head
+                : PiglinHeadItem.all()) {
+            head.setTileEntityItemStackRenderer(new RenderPiglinHead.ItemRenderer());
         }
     }
 

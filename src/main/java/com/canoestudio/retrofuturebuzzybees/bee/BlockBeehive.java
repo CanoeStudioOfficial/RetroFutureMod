@@ -4,7 +4,7 @@ import com.canoestudio.retrofuturecore.gameevent.GameEvent;
 import com.canoestudio.retrofuturecore.gameevent.GameEventContext;
 import com.canoestudio.retrofuturecore.gameevent.GameEventEmitters;
 import com.canoestudio.retrofuturecore.gameevent.GameEvents;
-import com.canoestudio.retrofuturebuzzybees.api.BeeSmoke;
+import com.canoestudio.retrofuturecore.api.bee.BeeSmoke;
 import com.canoestudio.retrofuturebuzzybees.common.Advancements;
 import com.canoestudio.retrofuturebuzzybees.common.Owners;
 

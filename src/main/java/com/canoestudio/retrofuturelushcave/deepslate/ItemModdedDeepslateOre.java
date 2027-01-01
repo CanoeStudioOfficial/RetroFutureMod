@@ -17,7 +17,7 @@ public class ItemModdedDeepslateOre extends ItemBlock {
 
     private final ModdedOres.Form form;
 
-    ItemModdedDeepslateOre(BlockModdedDeepslateOre block) {
+    public ItemModdedDeepslateOre(BlockModdedDeepslateOre block) {
         super(block);
         this.form = block.form;
     }

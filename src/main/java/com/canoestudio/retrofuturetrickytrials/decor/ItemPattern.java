@@ -26,7 +26,7 @@ public class ItemPattern extends Item {
     private final boolean description;
     private final EnumRarity rarity;
 
-    ItemPattern(@Nullable BannerPattern pattern, boolean description, EnumRarity rarity) {
+    public ItemPattern(@Nullable BannerPattern pattern, boolean description, EnumRarity rarity) {
         this.pattern = pattern;
         this.description = description;
         this.rarity = rarity;

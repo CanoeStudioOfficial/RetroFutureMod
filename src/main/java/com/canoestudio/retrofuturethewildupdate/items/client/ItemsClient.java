@@ -1,5 +1,8 @@
 package com.canoestudio.retrofuturethewildupdate.items.client;
 
+import com.canoestudio.retrofuturecore.api.RecoveryCompassItem;
+import com.canoestudio.retrofuturecore.api.InstrumentItem;
+
 import com.canoestudio.retrofuturethewildupdate.items.EnchantmentSwiftSneak;
 import com.canoestudio.retrofuturethewildupdate.items.ItemsContent;
 import com.canoestudio.retrofuturethewildupdate.items.LastDeathLocation;
@@ -35,13 +38,12 @@ public final class ItemsClient {
 
     @SubscribeEvent
     public void models(ModelRegistryEvent event) {
-        Item compass = ItemsContent.recoveryCompass();
-        if (compass != null) {
+        // Every recovery compass in RecoveryCompassItem.all(): the built-in one and those registered through the API.
+        for (Item compass : RecoveryCompassItem.all()) {
             compass.addPropertyOverride(new ResourceLocation("angle"), new RecoveryCompassAngle());
         }
-        Item horn = ItemsContent.goatHorn();
-        if (horn != null) {
-            // 1.19's "tooting": 1 while this very stack is in use.
+        // 1.19's "tooting": 1 while this very stack is in use. Every horn in InstrumentItem.all(): built-in and API's.
+        for (Item horn : InstrumentItem.all()) {
             horn.addPropertyOverride(new ResourceLocation("tooting"), (stack, world, entity) ->
                     entity != null && entity.isHandActive() && entity.getActiveItemStack() == stack ? 1.0F : 0.0F);
         }

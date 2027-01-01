@@ -16,7 +16,7 @@ import javax.annotation.Nullable;
  */
 public final class ItemCarvedPumpkin extends ItemBlock {
 
-    ItemCarvedPumpkin(Block block) {
+    public ItemCarvedPumpkin(Block block) {
         super(block);
     }
 

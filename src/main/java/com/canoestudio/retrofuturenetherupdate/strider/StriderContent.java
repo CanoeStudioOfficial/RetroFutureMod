@@ -1,5 +1,7 @@
 package com.canoestudio.retrofuturenetherupdate.strider;
 
+import com.canoestudio.retrofuturecore.api.OnAStickItem;
+
 import com.canoestudio.retrofuturenetherupdate.ModConfig;
 import com.canoestudio.retrofuturenetherupdate.RetroFutureNetherUpdate;
 import com.canoestudio.retrofuturenetherupdate.common.Content;
@@ -53,12 +55,10 @@ public final class StriderContent {
         return ModConfig.striders.enabled;
     }
 
-    /** Warped fungus (stream F's, by name) and the warped fungus on a stick tempt striders. */
+    /** Warped fungus (stream F's, by name) and every warped fungus on a stick tempt striders. */
     static Set<Item> temptItems() {
         Set<Item> items = new HashSet<Item>();
-        if (stick != null) {
-            items.add(stick);
-        }
+        OnAStickItem.addAllTo(items);
         Item fungus = Owners.ours("warped_fungus");
         if (fungus != null) {
             items.add(fungus);
