@@ -58,10 +58,10 @@
 - 说明：上游同名的 `CustomizeWorldScreen` 有自己的 packs 行实现；本仓库已用自研版覆盖（含数据包行、生物群系权重侧栏入口）。**该文件任何上游改动都不直接落盘，冲突一律取 ours**。
 - 同步注意（1.9.5）：上游把 `SettingsScreen` 的列表行/控件拆成了新文件 `settings/client/SettingsRow.java`、`SettingsControl.java`；本仓库继续使用自研的 `SettingsScreen.java`，这两个拆出的新文件不保留（已删除），后续同步仍以 ours 为准。
 
-### P4　设置界面的方块渲染图标与手绘 family 图标
+### P4　设置界面的方块渲染图标与统一 RetroFuture family 图标
 
-- 文件：`retrofuturecore/settings/client/SettingsStyle.java`（`blockIcon()` / `familyIcon()` / `icon()`，比上游多约 63 行）、`retrofuturecore/settings/Family.java`（`Member.block` 字段）、`assets/retrofuturecore/textures/gui/family/*.png`
-- 说明：每个成员用 3D 方块渲染作为图标，缺方块时回退到手绘 png。png 为本仓库原创，**上游同名 png 与 SettingsStyle 不得覆盖**。
+- 文件：`retrofuturecore/settings/client/SettingsStyle.java`（`blockIcon()` / `familyIcon()` / `icon()`，比上游多约 63 行）、`retrofuturecore/settings/Family.java`（`Member.block` 字段）、`retrofuturecore/client/TexturesPackEntry.java`、`assets/retrofuturecore/textures/gui/family/{retrofuture-series.png,retrofuturecore.png}`
+- 说明：每个成员用 3D 方块渲染作为图标，缺方块时回退到统一的 RetroFuture logo `retrofuture-series.png`。所有上游家族 logo（`backport-core.png` 与 9 个 `*-backport.png`）均已删除，`Family` 各成员的 `icon` 统一为 `retrofuture-series`，`TexturesPackEntry.ICON` 也指向 `retrofuture-series.png`。**上游同名 png 不得重新引入，SettingsStyle 不得覆盖**。
 
 ### P5　Dynamic Trees 外层树叶含水
 
@@ -133,7 +133,7 @@
 1. `assets/*/sounds/**/*.ogg` 一律不落盘（P1）。
 2. `CoreConfig.Assets.sounds` 的字段名与 `ASK` 默认值（P2）。
 3. `CustomizeWorldScreen.java`、`SettingsScreen.java` 的自研布局（P3）。
-4. `SettingsStyle.blockIcon/familyIcon` 与 `textures/gui/family/*.png`（P4）。
+4. `SettingsStyle.blockIcon/familyIcon` 与 `textures/gui/family/` 下仅保留的 RetroFuture 图标（`retrofuture-series.png`、`retrofuturecore.png`；上游 `backport-core.png` / `*-backport.png` 不得恢复）（P4）。
 5. `Compat/DynamicTrees*.java`、`changes/SmallFixes.java`、P6 列出的 15 个文件（P5–P7）。
 6. `RetroFutureCorePlugin` 的 Actinium 条目与 transformer 顺序（P8）。
 7. 全部 `retrofuture*` 命名与 lang 品牌文案（P10）。

@@ -53,7 +53,7 @@ public final class TexturesPackEntry extends ResourcePackListEntry {
 
     /** For the self-tests: frames of the Resource Packs screen drawn with the row on it. */
     private static int frames;
-    private static final ResourceLocation ICON = new ResourceLocation(RetroFutureCore.MOD_ID, "textures/gui/family/backport-core.png");
+    private static final ResourceLocation ICON = new ResourceLocation(RetroFutureCore.MOD_ID, "textures/gui/family/retrofuture-series.png");
 
     /** The row on the open screen; it outlives a resize, which builds the screen's lists again. */
     private static WeakReference<TexturesPackEntry> current = new WeakReference<>(null);
